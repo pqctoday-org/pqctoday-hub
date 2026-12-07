@@ -41,7 +41,8 @@ export const buttonVariants = cva(
         icon: 'h-touch w-touch touch-manipulation',
         // UX grammar sizes: the label wraps and the button grows, never clips.
         role: 'h-auto min-h-touch px-5 py-2 whitespace-normal text-center',
-        dense: 'h-auto min-h-[36px] px-3.5 py-1.5 whitespace-normal text-center',
+        // 36 px from 768 px; 44 px on a phone, like every control there (quiet included).
+        dense: 'h-auto min-h-[36px] max-md:min-h-touch px-3.5 py-1.5 whitespace-normal text-center',
         tile: 'h-auto min-h-[88px] w-full px-4 py-3 flex-col items-start justify-start text-left whitespace-normal gap-1 rounded-2xl!',
       },
     },

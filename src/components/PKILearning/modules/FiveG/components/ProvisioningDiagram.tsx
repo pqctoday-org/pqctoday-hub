@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Factory, Truck, Server, CreditCard, Lock } from 'lucide-react'
+import { Factory, Server, CreditCard, Lock } from 'lucide-react'
 
 interface ProvisioningDiagramProps {
   step: number
@@ -16,13 +16,13 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
       {/* Node 1: IDEMIA / Thales (SIM Factory) */}
       <div
         className={`
-        relative z-10 w-24 h-24 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500
-        ${step <= 3 ? 'border-primary bg-primary/10 shadow-[0_0_20px_hsl(var(--primary)/0.2)]' : 'border-border bg-card/40'}
+        relative z-10 w-24 h-24 rounded-xl flex flex-col items-center justify-center border-2
+        ${step <= 3 ? 'border-primary bg-primary/10' : 'border-border bg-card/40'}
       `}
       >
         <Factory className="w-8 h-8 mb-2" />
         <div className="font-bold text-center text-xs">SIM Factory</div>
-        <div className="text-[10px] text-muted-foreground mt-0.5">Illustrated HSM zone</div>
+        <div className="type-small text-muted-foreground mt-0.5">Illustrated HSM zone</div>
       </div>
 
       {/* Path 1: Factory to USIM (Personalization) */}
@@ -40,29 +40,15 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
 
         {/* Step 3: Encrypt for Transport (Lock Icon appears on line) */}
         {step === 3 && (
-          <div className="absolute top-1/2 left-1/4 -translate-y-1/2 bg-background/80 p-2 rounded-full border border-secondary animate-bounce">
+          <div className="absolute top-1/2 left-1/4 -translate-y-1/2 bg-background/80 p-2 rounded-full border border-secondary">
             <Lock size={16} className="text-secondary" />
-          </div>
-        )}
-
-        {/* Step 4: Transport / Import (Truck moving L -> R) */}
-        {step >= 3 && step <= 4 && (
-          <div
-            className="absolute top-1/2 left-0 w-8 h-8 -translate-y-1/2 transition-all duration-[2000ms]"
-            style={{ left: step === 4 ? '100%' : '20%', opacity: step === 4 ? 0 : 1 }}
-          >
-            <Truck className="text-foreground w-6 h-6" />
           </div>
         )}
 
         {/* Labels */}
         <div className="absolute top-1/3 w-full text-center">
-          {step === 0 && (
-            <span className="text-xs text-primary animate-pulse">Sample key generation</span>
-          )}
-          {step === 1 && (
-            <span className="text-xs text-secondary animate-pulse">Computing OPc...</span>
-          )}
+          {step === 0 && <span className="text-xs text-primary">Sample key generation</span>}
+          {step === 1 && <span className="text-xs text-secondary">Computing OPc...</span>}
           {step === 2 && (
             <span className="text-xs text-primary font-bold">Illustrated card writing</span>
           )}
@@ -78,24 +64,24 @@ export const ProvisioningDiagram: React.FC<ProvisioningDiagramProps> = ({
       {/* Node 2: MNO Core (UDM) */}
       <div
         className={`
-        relative z-10 w-24 h-24 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500
-        ${step === 4 && accepted ? 'border-success bg-success/10 shadow-[0_0_20px_hsl(var(--success)/0.2)]' : 'border-border bg-card/40'}
+        relative z-10 w-24 h-24 rounded-xl flex flex-col items-center justify-center border-2
+        ${step === 4 && accepted ? 'border-success bg-success/10' : 'border-border bg-card/40'}
       `}
       >
         <Server className="w-8 h-8 mb-2" />
         <div className="font-bold text-center text-xs">MNO Core</div>
-        <div className="text-[10px] text-muted-foreground mt-0.5">Illustrated UDM zone</div>
+        <div className="type-small text-muted-foreground mt-0.5">Illustrated UDM zone</div>
       </div>
 
       {/* Node 3: USIM (Physical Card) - Positioned absolutely bottom center */}
       <div
         className={`
-        absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-20 h-20 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500
-        ${step === 2 ? 'border-primary bg-primary/10 shadow-[0_0_20px_hsl(var(--primary)/0.2)]' : 'border-border bg-card/40'}
+        absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-20 h-20 rounded-xl flex flex-col items-center justify-center border-2
+        ${step === 2 ? 'border-primary bg-primary/10' : 'border-border bg-card/40'}
       `}
       >
         <CreditCard className="w-6 h-6 mb-2 rotate-90" />
-        <div className="font-bold text-center text-[10px]">USIM</div>
+        <div className="font-bold text-center type-small">USIM</div>
       </div>
 
       {/* Background Matrix/Grid Effect */}

@@ -17,7 +17,7 @@ export function TlsObservationLab() {
   const observation = useMemo(() => parseTlsObservation(output, exitCode), [output, exitCode])
   return (
     <section className="glass-panel p-4 space-y-4" aria-label="TLS observation sample lab">
-      <h3 className="text-sm font-bold">Test a negotiated-group alert</h3>
+      <h3 className="type-block-title">Test a negotiated-group alert</h3>
       <p className="text-sm text-muted-foreground">
         These two OpenSSL 3.6.3 captures use a fictional service. Their TLS cipher suite and RSA-PSS
         authentication are identical; the separately observed key-exchange group differs. This
@@ -66,7 +66,7 @@ export function TlsObservationLab() {
       <label className="block text-sm">
         OpenSSL brief output
         <textarea
-          className="w-full min-h-48 font-mono text-xs bg-muted border rounded p-2"
+          className="w-full min-h-48 font-mono text-xs bg-muted border rounded p-2 max-md:min-h-touch"
           value={output}
           onChange={(e) => setOutput(e.target.value)}
         />
@@ -76,7 +76,7 @@ export function TlsObservationLab() {
         <input
           type="number"
           value={exitCode}
-          className="ml-2 border rounded p-1 bg-muted"
+          className="ml-2 border rounded p-1 bg-muted max-md:min-h-touch"
           onChange={(e) => setExitCode(e.target.value === '' ? 1 : Number(e.target.value))}
         />
       </label>

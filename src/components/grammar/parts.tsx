@@ -301,6 +301,30 @@ export function PageTabBar({
   if (import.meta.env.DEV && visible.length > 6)
     throw new Error('A page has at most 6 tabs (handoff 4.1, part C)')
   const refs = React.useRef<Record<string, HTMLButtonElement | null>>({})
+  const listRef = React.useRef<HTMLDivElement>(null)
+  const [canScrollRight, setCanScrollRight] = React.useState(false)
+  const updateScrollCue = React.useCallback(() => {
+    const el = listRef.current
+    if (!el) return
+    setCanScrollRight(el.scrollWidth - el.clientWidth - el.scrollLeft > 2)
+  }, [])
+  React.useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    updateScrollCue()
+    el.addEventListener('scroll', updateScrollCue, { passive: true })
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateScrollCue) : null
+    ro?.observe(el)
+    return () => {
+      el.removeEventListener('scroll', updateScrollCue)
+      ro?.disconnect()
+    }
+  }, [updateScrollCue, visible.length])
+  // Labels, counts and late fonts change scrollWidth without resizing the bar.
+  const tabsSignature = visible.map((t) => `${t.label}|${t.count ?? ''}|${t.note ?? ''}`).join('\n')
+  React.useEffect(() => {
+    updateScrollCue()
+  }, [tabsSignature, updateScrollCue])
   const move = (to: number) => {
     const t = visible[(to + visible.length) % visible.length]
     rememberTabMove({ label, slug: t.slug })
@@ -326,58 +350,71 @@ export function PageTabBar({
     // refs is a ref object read at effect time, not render time
 
     refs.current[value]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [value])
+    updateScrollCue()
+  }, [value, updateScrollCue])
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      data-page-part="C"
-      className={cn('flex gap-0.5 overflow-x-auto border-b border-border', className)}
-    >
-      {visible.map((t, i) => {
-        const selected = t.slug === value
-        return (
-          // eslint-disable-next-line no-restricted-syntax -- a tab is not a Button: the tablist pattern needs role="tab" on the raw element
-          <button
-            key={t.slug}
-            ref={(el) => {
-              refs.current[t.slug] = el
-            }}
-            role="tab"
-            type="button"
-            id={tabId ? tabId(t.slug) : `tab-${t.slug}`}
-            aria-selected={selected}
-            aria-controls={selected && panelId ? panelId(t.slug) : undefined}
-            title={t.dot ? 'In progress' : undefined}
-            data-workshop-target={t.workshopTarget ?? `tab-${t.slug}`}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => {
-              rememberTabMove(null)
-              onChange(t.slug)
-            }}
-            onKeyDown={(e) => onKeyDown(e, i)}
-            className={cn(
-              // The board's tab: 13 px, 800, 39 px high (44 px on a phone); the chosen tab is ink text
-              // over a 3 px violet underline, the others are the secondary text colour.
-              'min-h-[39px] shrink-0 whitespace-nowrap px-3 py-2 font-sans text-[13px] font-extrabold leading-tight max-md:min-h-touch border-b-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-              selected
-                ? 'border-highlight-border text-foreground'
-                : 'border-transparent text-fg2 hover:text-foreground'
-            )}
-          >
-            {t.label}
-            {t.count !== undefined && <span className="ml-1 font-semibold">{t.count}</span>}
-            {t.note && <span className="ml-1.5 font-semibold text-muted-foreground">{t.note}</span>}
-            {t.dot && (
-              <span
-                aria-hidden="true"
-                data-tab-dot
-                className="ml-1.5 inline-block size-1.5 rounded-full bg-primary align-middle"
-              />
-            )}
-          </button>
-        )
-      })}
+    <div className={cn('relative', className)}>
+      <div
+        ref={listRef}
+        role="tablist"
+        aria-label={label}
+        data-page-part="C"
+        className="flex gap-0.5 overflow-x-auto border-b border-border"
+      >
+        {visible.map((t, i) => {
+          const selected = t.slug === value
+          return (
+            // eslint-disable-next-line no-restricted-syntax -- a tab is not a Button: the tablist pattern needs role="tab" on the raw element
+            <button
+              key={t.slug}
+              ref={(el) => {
+                refs.current[t.slug] = el
+              }}
+              role="tab"
+              type="button"
+              id={tabId ? tabId(t.slug) : `tab-${t.slug}`}
+              aria-selected={selected}
+              aria-controls={selected && panelId ? panelId(t.slug) : undefined}
+              title={t.dot ? 'In progress' : undefined}
+              data-workshop-target={t.workshopTarget ?? `tab-${t.slug}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => {
+                rememberTabMove(null)
+                onChange(t.slug)
+              }}
+              onKeyDown={(e) => onKeyDown(e, i)}
+              className={cn(
+                // The board's tab: 13 px, 800, 39 px high (44 px on a phone); the chosen tab is ink text
+                // over a 3 px violet underline, the others are the secondary text colour.
+                'min-h-[39px] shrink-0 whitespace-nowrap px-2.5 sm:px-4 py-2 font-sans text-[13px] font-extrabold leading-tight max-md:min-h-touch border-b-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                selected
+                  ? 'border-highlight-border text-foreground'
+                  : 'border-transparent text-fg2 hover:text-foreground'
+              )}
+            >
+              {t.label}
+              {t.count !== undefined && <span className="ml-1 font-semibold">{t.count}</span>}
+              {t.note && (
+                <span className="ml-1.5 font-semibold text-muted-foreground">{t.note}</span>
+              )}
+              {t.dot && (
+                <span
+                  aria-hidden="true"
+                  data-tab-dot
+                  className="ml-1.5 inline-block size-1.5 rounded-full bg-primary align-middle"
+                />
+              )}
+            </button>
+          )
+        })}
+      </div>
+      {canScrollRight && (
+        <span
+          aria-hidden="true"
+          data-tab-scroll-fade
+          className="pointer-events-none absolute top-0 bottom-px right-0 w-8 bg-gradient-to-l from-background via-background/80 to-transparent"
+        />
+      )}
     </div>
   )
 }

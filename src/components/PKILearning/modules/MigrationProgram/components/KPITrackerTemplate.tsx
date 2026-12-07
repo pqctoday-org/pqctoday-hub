@@ -629,7 +629,7 @@ export const KPITrackerTemplate: React.FC<KPITrackerTemplateProps> = ({ roadmapO
           value={startYear ?? ''}
           onChange={(e) => setStartYear(e.target.value ? parseInt(e.target.value, 10) : null)}
           placeholder="e.g. 2024"
-          className="w-32 rounded-md border border-input bg-background px-3 py-2 text-sm"
+          className="w-32 rounded-md border border-input bg-background px-3 py-2 text-sm max-md:min-h-touch"
         />
       </div>
 

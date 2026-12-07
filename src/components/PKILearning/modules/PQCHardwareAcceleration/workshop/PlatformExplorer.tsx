@@ -60,7 +60,7 @@ export const PlatformExplorer: React.FC = () => {
       <CommonPlatformResults />
 
       <div className="border-t border-border pt-6">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-section-title flex items-center gap-2">
           <FlaskConical size={18} className="text-primary" /> Step 3B — Historical Arm and KV260
           acceleration experiments
         </h3>
@@ -89,7 +89,7 @@ export const PlatformExplorer: React.FC = () => {
                 {pl.cryptoFeatures.map((f) => (
                   <span
                     key={f}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-status-success border border-success/30"
+                    className="type-small px-1.5 py-0.5 rounded bg-success/10 text-status-success border border-success/30"
                   >
                     {f}
                   </span>
@@ -97,13 +97,13 @@ export const PlatformExplorer: React.FC = () => {
                 {pl.missing.map((f) => (
                   <span
                     key={f}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-destructive border border-destructive/30 line-through"
+                    className="type-small px-1.5 py-0.5 rounded bg-destructive/10 text-destructive border border-destructive/30 line-through"
                   >
                     {f}
                   </span>
                 ))}
               </div>
-              <div className="text-[10px] text-muted-foreground italic">{pl.featureSource}</div>
+              <div className="type-small text-muted-foreground italic">{pl.featureSource}</div>
             </div>
           )
         })}
@@ -119,7 +119,7 @@ export const PlatformExplorer: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={() => setAlgo(r.algorithm)}
-              className={`border text-xs ${
+              className={`max-md:min-h-touch border text-xs ${
                 algo === r.algorithm
                   ? 'border-primary/50 bg-primary/10 text-primary'
                   : 'border-border'
@@ -134,13 +134,13 @@ export const PlatformExplorer: React.FC = () => {
       {/* Chart / table */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h3 className="text-lg font-bold text-foreground">{algo} — signatures per second</h3>
+          <h4 className="type-block-title">{algo} — signatures per second</h4>
           <div className="flex gap-1">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setView('chart')}
-              className={view === 'chart' ? 'bg-muted' : ''}
+              className={`max-md:min-h-touch ${view === 'chart' ? 'bg-muted' : ''}`}
               aria-pressed={view === 'chart'}
             >
               <BarChart3 size={14} className="mr-1" /> Chart
@@ -149,7 +149,7 @@ export const PlatformExplorer: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={() => setView('table')}
-              className={view === 'table' ? 'bg-muted' : ''}
+              className={`max-md:min-h-touch ${view === 'table' ? 'bg-muted' : ''}`}
               aria-pressed={view === 'table'}
             >
               <Table2 size={14} className="mr-1" /> Table
@@ -166,16 +166,12 @@ export const PlatformExplorer: React.FC = () => {
             {PLATFORM_ORDER.map((p) => {
               const v = row.ops[p] // eslint-disable-line security/detect-object-injection
               return (
-                <div
-                  key={p}
-                  className="space-y-1"
-                  title={`${PLATFORMS[p].label}: ${fmt(v)} signatures/s (${completionInterval(v)} completion interval)`}
-                >
+                <div key={p} className="space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="font-bold text-foreground">
                       {PLATFORMS[p].label}
                       {p === 'kv260' && KV260_FPGA_ROWS.includes(algo) && (
-                        <span className="ml-1.5 text-[9px] px-1 rounded bg-success/15 text-status-success">
+                        <span className="ml-1.5 type-small px-1 rounded bg-success/15 text-status-success">
                           FPGA
                         </span>
                       )}
@@ -200,13 +196,13 @@ export const PlatformExplorer: React.FC = () => {
                 </div>
               )
             })}
-            <div className="flex justify-between text-[10px] text-muted-foreground pt-1">
+            <div className="flex justify-between type-small text-muted-foreground pt-1">
               <span>0.1/s</span>
               <span>10/s</span>
               <span>1,000/s</span>
               <span>100,000/s</span>
             </div>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Logarithmic scale — each step is 100×.
             </p>
           </div>
@@ -241,17 +237,17 @@ export const PlatformExplorer: React.FC = () => {
             </table>
           </div>
         )}
-        <p className="text-[10px] text-muted-foreground flex items-start gap-1">
+        <p className="type-small text-muted-foreground flex items-start gap-1">
           <FlaskConical size={11} className="mt-0.5 shrink-0" /> {BENCH_0927_NOTE}
         </p>
       </div>
 
       {/* Engine update: 09-24 -> 09-26 */}
       <div className="glass-panel p-5 space-y-3">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <RefreshCw size={16} className="text-primary" /> Same boards, two days later: the software
           update
-        </h3>
+        </h4>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Between the two runs our engine moved ML-DSA onto hand-written NEON (SIMD) assembly,
           reworked SLH-DSA’s hashing, and the KV260 loaded its SLH-DSA hash-engine bitstream.
@@ -291,7 +287,7 @@ export const PlatformExplorer: React.FC = () => {
                           >
                             {x.toFixed(1)}×
                             {fpga && (
-                              <span className="ml-1 text-[9px] px-1 rounded bg-success/15 text-status-success">
+                              <span className="ml-1 type-code px-1 rounded bg-success/15 text-status-success">
                                 FPGA
                               </span>
                             )}
@@ -324,17 +320,17 @@ export const PlatformExplorer: React.FC = () => {
             differences of a few tens of percent between runs.
           </li>
         </ul>
-        <p className="text-[10px] text-muted-foreground flex items-start gap-1">
+        <p className="type-small text-muted-foreground flex items-start gap-1">
           <FlaskConical size={11} className="mt-0.5 shrink-0" /> {BENCH_0926_NOTE}
         </p>
       </div>
 
       {/* One feature on/off, M4 Pro */}
       <div className="glass-panel p-5 space-y-3">
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <ToggleRight size={16} className="text-primary" /> Switch one thing on, measure again (M4
           Pro)
-        </h3>
+        </h4>
         <p className="text-xs text-muted-foreground leading-relaxed">
           The cleanest way to credit an acceleration: same machine, same engine, one feature on or
           off, runs alternated. Left: letting SLH-DSA’s SHAKE use the M4’s SHA-3 instructions.
@@ -399,7 +395,7 @@ export const PlatformExplorer: React.FC = () => {
             why they show no change.
           </li>
         </ul>
-        <p className="text-[10px] text-muted-foreground flex items-start gap-1">
+        <p className="type-small text-muted-foreground flex items-start gap-1">
           <FlaskConical size={11} className="mt-0.5 shrink-0" /> {M4_AB_0927.note} hsm 476f97d1,
           full optimisation, 4 workers, background 83–92% CPU idle.
         </p>
@@ -408,7 +404,7 @@ export const PlatformExplorer: React.FC = () => {
       {/* Three lessons from the numbers */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="text-sm font-bold text-foreground">1 · Same scheme, opposite winner</h4>
+          <h4 className="type-block-title">1 · Same scheme, opposite winner</h4>
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-muted-foreground">
@@ -450,7 +446,7 @@ export const PlatformExplorer: React.FC = () => {
         </div>
 
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="text-sm font-bold text-foreground">2 · Lattice vs hash: a 5,000× gap</h4>
+          <h4 className="type-block-title">2 · Lattice vs hash: a 5,000× gap</h4>
           <p className="text-xs text-muted-foreground leading-relaxed">
             On the CPUs, ML-DSA-65 signs <strong>more than 5,000× faster</strong> than
             SLH-DSA-SHAKE-128s (i.MX 95: {fmt(mldsa65.ops.mx95)} vs {fmt(shake.ops.mx95)} per
@@ -461,7 +457,7 @@ export const PlatformExplorer: React.FC = () => {
         </div>
 
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+          <h4 className="type-block-title flex items-center gap-1.5">
             <Cpu size={14} /> 3 · Core generation, same instructions
           </h4>
           <p className="text-xs text-muted-foreground leading-relaxed">

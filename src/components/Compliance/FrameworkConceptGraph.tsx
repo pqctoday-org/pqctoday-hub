@@ -333,9 +333,7 @@ export function FrameworkConceptGraph({
         className="border-t border-border p-4 space-y-3"
         aria-label="Recorded relationships and generated context"
       >
-        <h4 className="text-sm font-semibold font-display text-heading">
-          Relationships in this view
-        </h4>
+        <h4 className="type-block-title">Relationships in this view</h4>
         <p className="text-xs text-muted-foreground">
           These are recorded Hub mappings and generated context links for learning. A relationship
           label, reference or model confidence index does not establish legal equivalence,

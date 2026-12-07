@@ -431,7 +431,7 @@ function AppMessageStep({ hsm }: { hsm: UseHSMResult }) {
               type="text"
               value={plaintext}
               onChange={(e) => setPlaintext(e.target.value)}
-              className="min-w-0 flex-1 bg-muted/30 border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="min-w-0 flex-1 bg-muted/30 border border-border rounded px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary max-md:min-h-touch"
               maxLength={200}
             />
           </div>
@@ -458,7 +458,7 @@ export const MLSCryptoOperations: React.FC = () => {
   return (
     <div className="glass-panel p-6 space-y-4">
       <div>
-        <h2 className="text-lg font-semibold">Live MLS crypto primitives</h2>
+        <h2 className="type-section-title">Live MLS crypto primitives</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Three in-browser operations that underpin every MLS session. Run each step to see real key
           material and verify the cryptographic invariants. Enable HSM mode below to route all steps

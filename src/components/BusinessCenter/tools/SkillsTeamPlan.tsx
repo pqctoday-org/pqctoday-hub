@@ -90,9 +90,10 @@ export function buildMarkdown(state: PlanState): string {
   ].join('\n')
 }
 export const SkillsTeamPlan: React.FC<{
+  hideHeader?: boolean
   initialModelInput?: string
   initialChoices?: Record<string, string>
-}> = ({ initialModelInput, initialChoices }) => {
+}> = ({ hideHeader = false, initialModelInput, initialChoices }) => {
   const addExecutiveDocument = useModuleStore((state) => state.addExecutiveDocument)
   const storedInputs = useSavedArtifactInputs<PlanState>('skills-team-plan')
   const saved = initialModelInput === undefined && !initialChoices ? storedInputs : undefined
@@ -180,9 +181,10 @@ export const SkillsTeamPlan: React.FC<{
           }}
         />
       )}
+
       <header>
-        <h2 className="text-lg font-semibold font-display text-heading">Skills &amp; Team Plan</h2>
-        <p className="text-sm text-muted-foreground">
+        <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>Skills &amp; Team Plan</h2>
+        <p className={hideHeader ? 'hidden' : 'text-sm text-muted-foreground'}>
           Size and source a fictional migration team. Delivery and coordination allocations add to
           the same headline shown in the export.
         </p>
@@ -321,7 +323,7 @@ export const SkillsTeamPlan: React.FC<{
         )}
       />
       <section className="glass-panel p-4 text-xs text-muted-foreground">
-        <h3 className="font-semibold">Where this sizing comes from</h3>
+        <h3 className="type-block-title">Where this sizing comes from</h3>
         <p>
           Reference:{' '}
           <a

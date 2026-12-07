@@ -156,7 +156,7 @@ const OperationSimulator: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <Globe size={18} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">KMIP Operation Lab</h3>
+        <h3 className="type-section-title">KMIP Operation Lab</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         Compare illustrative KMIP v3.0 (draft) XML with provider-specific API examples, then execute
@@ -181,7 +181,7 @@ const OperationSimulator: React.FC = () => {
               selectedOp.id === op.id
                 ? 'bg-primary/10 text-primary border-primary/30'
                 : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-            }`}
+            } max-md:min-h-touch`}
           >
             {op.name}
           </Button>
@@ -195,13 +195,11 @@ const OperationSimulator: React.FC = () => {
         {/* KMIP XML */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-primary uppercase tracking-wider">
-              Illustrative KMIP v3.0 (draft) XML
-            </span>
+            <span className="type-eyebrow text-primary">Illustrative KMIP v3.0 (draft) XML</span>
             <Button
               variant="ghost"
               onClick={() => setShowResponse(!showResponse)}
-              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors max-md:min-h-touch"
             >
               {showResponse ? 'Show Request' : 'Show Response'}
               {showResponse ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
@@ -215,9 +213,7 @@ const OperationSimulator: React.FC = () => {
         {/* Provider API */}
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-accent uppercase tracking-wider">
-              Illustrative provider API
-            </span>
+            <span className="type-eyebrow text-accent">Illustrative provider API</span>
             <div className="flex gap-1 ml-auto">
               {Object.keys(PROVIDER_LABELS).map((id) => (
                 <Button
@@ -228,7 +224,7 @@ const OperationSimulator: React.FC = () => {
                     selectedProvider === id
                       ? 'bg-accent/10 text-accent border-accent/30'
                       : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {PROVIDER_LABELS[id].short}
                 </Button>
@@ -252,9 +248,7 @@ const OperationSimulator: React.FC = () => {
       <div className="space-y-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-primary">
-              Live browser-local exercise
-            </p>
+            <p className="type-eyebrow text-primary">Live browser-local exercise</p>
             <p className="mt-1 text-sm font-semibold text-foreground">
               {LIVE_EXERCISE_LABELS[selectedOp.id] ?? 'CreateKeyPair (ML-KEM-768)'}
             </p>
@@ -289,16 +283,16 @@ const OperationSimulator: React.FC = () => {
                 <span className="text-sm font-semibold text-foreground">
                   {liveResult.operation} · {liveResult.status}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   {liveResult.responseWireLen} response bytes
                 </span>
               </div>
-              <pre className="mt-2 max-h-44 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/40 p-2 text-[10px] text-muted-foreground">
+              <pre className="mt-2 max-h-44 overflow-auto whitespace-pre-wrap break-words rounded bg-muted/40 p-2 type-small text-muted-foreground">
                 {JSON.stringify(liveResult.summary, null, 2)}
               </pre>
             </div>
             <div className="min-w-0 rounded-lg border border-border bg-background/70 p-3">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="type-eyebrow mb-2 text-muted-foreground">
                 Causal trace · policy → KMIP → PKCS#11
               </p>
               <AuditTrailPanel events={liveAudit} detailed />
@@ -340,7 +334,7 @@ const PqcKeyTypeMapping: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <Shield size={18} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">PQC Key Type Mapping</h3>
+        <h3 className="type-section-title">PQC Key Type Mapping</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         KMIP 3.0 (Committee Specification Draft 02, 7 May 2026; KMIP 2.1 is the OASIS Standard, and
@@ -359,7 +353,7 @@ const PqcKeyTypeMapping: React.FC = () => {
               familyFilter === f
                 ? 'bg-primary/10 text-primary border-primary/30'
                 : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-            }`}
+            } max-md:min-h-touch`}
           >
             {f === 'all' ? 'All' : f}
           </Button>
@@ -394,7 +388,7 @@ const PqcKeyTypeMapping: React.FC = () => {
                 <td className="py-2 px-2 font-mono font-bold text-foreground">{kt.kmipEnum}</td>
                 <td className="py-2 px-2 text-muted-foreground">{kt.nistStandard}</td>
                 <td className="py-2 px-2">
-                  <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">
+                  <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary type-small font-medium">
                     L{kt.securityLevel}
                   </span>
                 </td>
@@ -412,7 +406,7 @@ const PqcKeyTypeMapping: React.FC = () => {
                   return (
                     <td key={id} className="py-2 px-2 text-center">
                       <span
-                        className={`px-1.5 py-0.5 rounded border text-[10px] font-medium whitespace-nowrap ${getStatusStyle(status)}`}
+                        className={`px-1.5 py-0.5 rounded border type-small font-medium whitespace-nowrap ${getStatusStyle(status)}`}
                       >
                         {status}
                       </span>
@@ -444,7 +438,8 @@ const PqcKeyTypeMapping: React.FC = () => {
 
 const StatusIcon: React.FC<{ status: string }> = ({ status }) => {
   if (status === 'success') return <CheckCircle2 size={14} className="text-success" />
-  if (status === 'in-progress') return <Loader2 size={14} className="text-primary animate-spin" />
+  // A sample status, not live work: the icon stays still.
+  if (status === 'in-progress') return <Loader2 size={14} className="text-primary" />
   return <Clock size={14} className="text-muted-foreground" />
 }
 
@@ -460,7 +455,7 @@ const CrossProviderSync: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <Server size={18} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">Cross-Provider Key Sync</h3>
+        <h3 className="type-section-title">Cross-Provider Key Sync</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         Walk through an illustrative deployment scenario: a KMIP orchestrator managing an ML-KEM-768
@@ -479,9 +474,9 @@ const CrossProviderSync: React.FC = () => {
               activeStep.id === step.id
                 ? 'bg-primary/10 text-primary border-primary/30'
                 : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-            }`}
+            } max-md:min-h-touch`}
           >
-            <span className="w-5 h-5 rounded-full bg-background border border-current flex items-center justify-center text-[10px] font-bold">
+            <span className="w-5 h-5 rounded-full bg-background border border-current flex items-center justify-center type-small font-bold">
               {step.id}
             </span>
             {step.title.split(' ').slice(0, 2).join(' ')}
@@ -494,32 +489,28 @@ const CrossProviderSync: React.FC = () => {
         {/* Left: description + KMIP snippet */}
         <div className="space-y-3">
           <div>
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="type-block-title">
               Step {activeStep.id}: {activeStep.title}
             </h4>
             <p className="text-xs text-muted-foreground mt-1">{activeStep.description}</p>
           </div>
 
           <div>
-            <span className="text-[10px] font-bold text-primary uppercase tracking-wider">
-              KMIP Request (abbreviated)
-            </span>
+            <span className="type-eyebrow text-primary">KMIP Request (abbreviated)</span>
             <pre className="bg-muted/30 rounded-lg p-3 text-xs font-mono border border-border mt-1">
               <code>{activeStep.kmipSnippet}</code>
             </pre>
           </div>
 
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <span className="text-[10px] font-medium text-muted-foreground">Orchestrator</span>
+            <span className="type-small font-medium text-muted-foreground">Orchestrator</span>
             <p className="text-sm font-bold text-foreground">{activeStep.orchestrator}</p>
           </div>
         </div>
 
         {/* Right: provider status cards */}
         <div className="space-y-2">
-          <span className="text-[10px] font-bold text-accent uppercase tracking-wider">
-            Backend Status
-          </span>
+          <span className="type-eyebrow text-accent">Backend Status</span>
           {activeStep.targets.map((target) => {
             const status = activeStep.statuses[target] ?? 'pending'
             return (
@@ -530,7 +521,7 @@ const CrossProviderSync: React.FC = () => {
                 <ProviderIcon name={target} />
                 <div className="flex-1">
                   <p className="text-sm font-medium text-foreground">{target}</p>
-                  <p className="text-[10px] text-muted-foreground capitalize">{status}</p>
+                  <p className="type-small text-muted-foreground capitalize">{status}</p>
                 </div>
                 <StatusIcon status={status} />
               </div>
@@ -544,7 +535,7 @@ const CrossProviderSync: React.FC = () => {
                 const next = KMIP_SYNC_SCENARIO.find((s) => s.id === activeStep.id + 1)
                 if (next) setActiveStep(next)
               }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors text-sm font-medium mt-2"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors text-sm font-medium mt-2 max-md:min-h-touch"
             >
               Next Step <ArrowRight size={14} />
             </Button>
@@ -590,7 +581,7 @@ const ReadinessChecklist: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-2">
         <CheckCircle2 size={18} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">KMIP PQC Checklist Review</h3>
+        <h3 className="type-section-title">KMIP PQC Checklist Review</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         Mark the sample considerations you have reviewed. These Hub teaching priorities are not a
@@ -620,9 +611,7 @@ const ReadinessChecklist: React.FC = () => {
       {/* Checklist by category */}
       {Array.from(categories.entries()).map(([category, items]) => (
         <div key={category}>
-          <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-            {category}
-          </h4>
+          <h4 className="type-eyebrow text-muted-foreground mb-2">{category}</h4>
           <div className="space-y-2">
             {items.map((item) => (
               <Button
@@ -633,7 +622,7 @@ const ReadinessChecklist: React.FC = () => {
                   checked.has(item.id)
                     ? 'bg-success/5 border-success/20'
                     : 'bg-muted/20 border-border hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <div
                   className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
@@ -652,7 +641,7 @@ const ReadinessChecklist: React.FC = () => {
                       {item.title}
                     </span>
                     {item.critical && (
-                      <span className="px-1.5 py-0.5 rounded bg-destructive/10 text-status-error text-[10px] font-medium border border-destructive/20">
+                      <span className="px-1.5 py-0.5 rounded bg-destructive/10 text-status-error type-small font-medium border border-destructive/20">
                         Critical
                       </span>
                     )}
@@ -704,7 +693,7 @@ export const KmipProtocolExplorer: React.FC = () => {
                 activeSection === idx
                   ? 'bg-primary/10 text-primary border-primary/30'
                   : 'bg-muted/30 text-muted-foreground border-border hover:bg-muted/50'
-              }`}
+              } max-md:min-h-touch`}
             >
               <Icon size={14} />
               {s.label}

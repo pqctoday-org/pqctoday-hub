@@ -30,7 +30,7 @@ function ZoneButton({
       // whitespace-normal + items-start override Button base
       // (`whitespace-nowrap items-center justify-center`), preventing
       // descriptive text from overflowing into the adjacent grid cell.
-      className={`h-auto p-3 rounded-lg border-2 transition-all w-full text-left whitespace-normal items-start justify-start min-w-0 ${s.border} ${active ? s.activeBg : s.bg} ${active ? 'ring-2 ring-primary/30' : ''}`}
+      className={`max-md:min-h-touch h-auto p-3 rounded-lg border-2 transition-all w-full text-left whitespace-normal items-start justify-start min-w-0 ${s.border} ${active ? s.activeBg : s.bg} ${active ? 'ring-2 ring-primary/30' : ''}`}
     >
       {children}
     </Button>
@@ -48,7 +48,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
     <div className="glass-panel p-4 sm:p-6 space-y-4 mb-6">
       <div className="flex items-center gap-2 mb-1">
         <Info size={16} className="text-primary shrink-0" />
-        <h3 className="text-lg font-bold text-gradient">CSWP.39 Crypto Agility Strategic Plan</h3>
+        <h3 className="type-section-title">CSWP.39 Crypto Agility Strategic Plan</h3>
       </div>
       <p className="text-xs text-muted-foreground">
         Interactive reproduction of NIST CSWP.39 Fig. 3. Click any zone to see what belongs there,
@@ -64,7 +64,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
             <span>Crypto Agility (iterative loop)</span>
             <ArrowRight size={14} />
           </div>
-          <span className="text-[10px] text-muted-foreground">NIST CSWP.39 Fig. 3</span>
+          <span className="type-small text-muted-foreground">NIST CSWP.39 Fig. 3</span>
         </div>
 
         {/* Governance band */}
@@ -87,7 +87,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
               ].map((item) => (
                 <span
                   key={item}
-                  className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded"
+                  className="type-small bg-primary/10 text-primary px-1.5 py-0.5 rounded"
                 >
                   {item}
                 </span>
@@ -105,7 +105,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
               <div className="space-y-0.5">
                 {['Code', 'Libraries', 'Applications', 'Files', 'Protocols', 'Systems'].map(
                   (item) => (
-                    <div key={item} className="text-[10px] text-muted-foreground">
+                    <div key={item} className="type-small text-muted-foreground">
                       · {item}
                     </div>
                   )
@@ -124,13 +124,13 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
               <div className="text-xs font-bold text-foreground tracking-wider">
                 MANAGEMENT TOOLS
               </div>
-              <div className="text-[10px] text-muted-foreground font-medium mb-1">
+              <div className="type-small text-muted-foreground font-medium mb-1">
                 Discovery / Assessment / Config / Enforcement
               </div>
               <div className="space-y-0.5">
                 {['Data', 'Crypto', 'Vulnerability', 'Assets', 'Log/SIEM', 'Zero-Trust'].map(
                   (item) => (
-                    <div key={item} className="text-[10px] text-muted-foreground">
+                    <div key={item} className="type-small text-muted-foreground">
                       · {item}
                     </div>
                   )
@@ -156,7 +156,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
                   'KPI Dashboards',
                   'Monitoring / Reports',
                 ].map((item) => (
-                  <div key={item} className="text-[10px] text-muted-foreground">
+                  <div key={item} className="type-small text-muted-foreground">
                     · {item}
                   </div>
                 ))}
@@ -166,7 +166,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
         </div>
 
         {/* Automation arrow */}
-        <div className="flex justify-center items-center gap-1 text-[10px] text-muted-foreground">
+        <div className="flex justify-center items-center gap-1 type-small text-muted-foreground">
           <ArrowDown size={12} />
           <span>Automation feeds Information Repository</span>
           <ArrowDown size={12} />
@@ -181,7 +181,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
           >
             <div className="space-y-1">
               <div className="text-xs font-bold text-status-warning tracking-wider">MITIGATION</div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Crypto gateway / compensating controls — use when direct migration is infeasible.
                 Pairs with a sunset plan.
               </p>
@@ -195,7 +195,7 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
           >
             <div className="space-y-1">
               <div className="text-xs font-bold text-status-info tracking-wider">MIGRATION</div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Full algorithm replacement — preferred path. Requires crypto agility: modular APIs,
                 updatable firmware.
               </p>
@@ -206,16 +206,14 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
 
       {/* Detail panel */}
       {detail && (
-        <div className="glass-panel p-4 border border-primary/20 space-y-3 animate-fade-in">
+        <div className="rounded-xl bg-card p-4 border border-primary/20 space-y-3">
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-primary" />
             <span className="font-bold text-foreground">{detail.title}</span>
           </div>
           <p className="text-sm text-foreground/80">{detail.what}</p>
           <div>
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1">
-              Contains
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-1">Contains</div>
             <ul className="space-y-0.5">
               {detail.contains.map((item) => (
                 <li key={item} className="text-xs text-foreground/70 flex gap-1.5">
@@ -227,15 +225,11 @@ export const CryptoAgilityProcessDiagram: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1">
-                CPM Pillar
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">CPM Pillar</div>
               <p className="text-xs text-foreground/80">{detail.cpmPillar}</p>
             </div>
             <div>
-              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1">
-                Reference
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Reference</div>
               <p className="text-xs text-foreground/80">{detail.cswpRef}</p>
             </div>
           </div>

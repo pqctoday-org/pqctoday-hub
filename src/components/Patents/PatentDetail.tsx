@@ -382,9 +382,7 @@ export function PatentDetail({
               Google Patents
             </a>
           </div>
-          <h2 className="text-sm font-semibold leading-snug font-display text-heading">
-            {patent.title}
-          </h2>
+          <h2 className="type-section-title">{patent.title}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {publicationScope(patent)}{' '}
             <a

@@ -11,7 +11,7 @@ interface Props {
 /** ● = grounded in a primary standard · ◆ = practitioner / framework view */
 const Badge: FC<{ kind: 'std' | 'view' }> = ({ kind }) => (
   <span
-    className={`mr-1 inline-block rounded px-1.5 py-0.5 align-middle text-[10px] font-semibold ${
+    className={`mr-1 inline-block rounded px-1.5 py-0.5 align-middle type-small font-semibold ${
       kind === 'std'
         ? 'bg-status-success/15 text-status-success'
         : 'bg-status-info/15 text-status-info'
@@ -30,7 +30,7 @@ const Section: FC<{
   <section id={id} className="glass-panel scroll-mt-24 p-5">
     <div className="mb-3 flex items-center gap-2">
       <Icon size={18} className="text-primary" />
-      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+      <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm leading-relaxed text-foreground/90">{children}</div>
   </section>
@@ -53,7 +53,7 @@ export const VerificationClosureIntroduction: FC<Props> = ({ onNavigateToWorksho
           <a
             key={s.id}
             href={`#${s.id}`}
-            className="rounded border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+            className="inline-flex max-md:min-h-touch items-center rounded border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
           >
             {s.label}
           </a>

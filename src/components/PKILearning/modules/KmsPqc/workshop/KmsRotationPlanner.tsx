@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo } from 'react'
+import { StatTiles } from '@/components/grammar'
 import { Link } from 'react-router'
 import {
   BarChart3,
@@ -205,7 +206,7 @@ export const KmsRotationPlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">KMS Rotation Planner</h3>
+        <h3 className="type-section-title mb-2">KMS Rotation Planner</h3>
         <p className="text-sm text-muted-foreground">
           Plan PQC key rotation for <strong>{scenario.name}</strong> &mdash; a fictional financial
           services scenario with {storageAnalysis.publicCount + storageAnalysis.secretCount} sample
@@ -214,26 +215,28 @@ export const KmsRotationPlanner: React.FC = () => {
       </div>
 
       {/* Enterprise overview */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {storageAnalysis.publicCount + storageAnalysis.secretCount}
-          </div>
-          <div className="text-xs text-muted-foreground">Sample material records</div>
-        </div>
-        <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{scenario.hsmCount}</div>
-          <div className="text-xs text-muted-foreground">HSMs</div>
-        </div>
-        <div className="glass-panel p-3 text-center border-destructive/20">
-          <div className="text-2xl font-bold text-destructive">{storageAnalysis.publicCount}</div>
-          <div className="text-xs text-muted-foreground">Asymmetric public entries</div>
-        </div>
-        <div className="glass-panel p-3 text-center border-success/20">
-          <div className="text-2xl font-bold text-success">{storageAnalysis.secretCount}</div>
-          <div className="text-xs text-muted-foreground">AES secret entries (not certificates)</div>
-        </div>
-      </div>
+      <StatTiles
+        title="Enterprise overview"
+        columns={4}
+        tiles={[
+          {
+            id: 'records',
+            label: 'Sample material records',
+            value: String(storageAnalysis.publicCount + storageAnalysis.secretCount),
+          },
+          { id: 'hsms', label: 'HSMs', value: String(scenario.hsmCount) },
+          {
+            id: 'public',
+            label: 'Asymmetric public entries',
+            value: String(storageAnalysis.publicCount),
+          },
+          {
+            id: 'secret',
+            label: 'AES secret entries (not certificates)',
+            value: String(storageAnalysis.secretCount),
+          },
+        ]}
+      />
 
       <p className="text-xs text-muted-foreground">
         The counts mix {storageAnalysis.publicCount} asymmetric-public entries and{' '}
@@ -262,7 +265,7 @@ export const KmsRotationPlanner: React.FC = () => {
                 migrationPhase === phase.id
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-              }`}
+              } max-md:min-h-touch`}
             >
               <PhaseIcon size={14} />
               {phase.label}
@@ -273,7 +276,7 @@ export const KmsRotationPlanner: React.FC = () => {
 
       {/* Phase detail */}
       <div className="glass-panel p-6 border-l-4 border-l-primary">
-        <h4 className="text-xl font-bold text-foreground mb-1">{currentPhase.title}</h4>
+        <h4 className="type-block-title mb-1">{currentPhase.title}</h4>
         <p className="text-sm text-muted-foreground mb-4">{currentPhase.description}</p>
         <div className="space-y-2">
           {currentPhase.tasks.map((task, idx) => (
@@ -304,24 +307,20 @@ export const KmsRotationPlanner: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <HardDrive size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Sample material-size comparison</h4>
+          <h4 className="type-block-title">Sample material-size comparison</h4>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
             <div className="text-xs text-muted-foreground mb-1">Current material inputs</div>
-            <div className="text-lg font-bold text-foreground">
-              {formatBytes(storageAnalysis.currentBytes)}
-            </div>
+            <div className="type-stat">{formatBytes(storageAnalysis.currentBytes)}</div>
           </div>
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-center">
             <div className="text-xs text-muted-foreground mb-1">Target material inputs</div>
-            <div className="text-lg font-bold text-primary">
-              {formatBytes(storageAnalysis.targetBytes)}
-            </div>
+            <div className="type-stat">{formatBytes(storageAnalysis.targetBytes)}</div>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-center">
             <div className="text-xs text-muted-foreground mb-1">Material-size ratio</div>
-            <div className="text-lg font-bold text-warning">
+            <div className="type-stat text-warning">
               {storageAnalysis.multiplier?.toFixed(1) ?? 'Not assessed'}x
             </div>
           </div>
@@ -332,16 +331,16 @@ export const KmsRotationPlanner: React.FC = () => {
           {storageAnalysis.rows.map((cat) => (
             <div
               key={cat.label}
-              className="flex items-center gap-3 bg-muted/50 rounded-lg p-3 border border-border"
+              className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-center gap-3"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
                   <span className="text-xs font-bold text-foreground">{cat.label}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     ({cat.count} sample entries)
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-[10px]">
+                <div className="flex items-center gap-2 type-small">
                   <span className="text-destructive">
                     {cat.currentAlgorithm}: {cat.currentSize.toLocaleString()} B each
                   </span>
@@ -368,7 +367,7 @@ export const KmsRotationPlanner: React.FC = () => {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center gap-2">
           <Network size={16} className="text-primary" />
-          <h4 className="text-sm font-bold">Material categories and unassessed transfer scope</h4>
+          <h4 className="type-block-title">Material categories and unassessed transfer scope</h4>
         </div>
         <p className="text-xs">
           Current public material:{' '}
@@ -404,9 +403,7 @@ export const KmsRotationPlanner: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <Cloud size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">
-            Provider-Specific Rotation Capabilities
-          </h4>
+          <h4 className="type-block-title">Provider-Specific Rotation Capabilities</h4>
         </div>
         <div className="space-y-3">
           {scenario.kmsProviders.map((provider) => {
@@ -415,13 +412,16 @@ export const KmsRotationPlanner: React.FC = () => {
             const status = fullProvider ? KMS_STATUS_LABELS[getKmsPqcStatus(fullProvider)] : null
 
             return (
-              <div key={provider.id} className="bg-muted/50 rounded-lg p-4 border border-border">
+              <div
+                key={provider.id}
+                className="border-t border-border pt-3 first:border-t-0 first:pt-0"
+              >
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <Shield size={14} className="text-primary" />
                   <span className="text-sm font-bold text-foreground">{provider.name}</span>
                   {status && (
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${status.className}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}
                     >
                       {status.label}
                     </span>
@@ -429,11 +429,11 @@ export const KmsRotationPlanner: React.FC = () => {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <div className="text-[10px] font-bold text-foreground mb-1">Auto-Rotation</div>
+                    <div className="type-small font-bold text-foreground mb-1">Auto-Rotation</div>
                     <p className="text-xs text-muted-foreground">{provider.rotationFeature}</p>
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold text-foreground mb-1">PQC Capability</div>
+                    <div className="type-small font-bold text-foreground mb-1">PQC Capability</div>
                     <p className="text-xs text-muted-foreground">{provider.pqcCapability}</p>
                   </div>
                 </div>
@@ -442,7 +442,7 @@ export const KmsRotationPlanner: React.FC = () => {
                     {fullProvider.pqcAlgorithms.kem.map((a) => (
                       <span
                         key={a.name}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20"
+                        className="type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20"
                       >
                         {a.name}
                       </span>
@@ -450,7 +450,7 @@ export const KmsRotationPlanner: React.FC = () => {
                     {fullProvider.pqcAlgorithms.sign.map((a) => (
                       <span
                         key={a.name}
-                        className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20"
+                        className="type-small px-1.5 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20"
                       >
                         {a.name}
                       </span>
@@ -463,7 +463,7 @@ export const KmsRotationPlanner: React.FC = () => {
         </div>
 
         {/* KMIP note */}
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mt-4">
+        <div className="border-t border-border pt-3 mt-4">
           <div className="flex items-start gap-2">
             <Info size={14} className="text-primary shrink-0 mt-0.5" />
             <p className="text-xs text-foreground/80">
@@ -479,20 +479,20 @@ export const KmsRotationPlanner: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <Calendar size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Compliance Deadlines</h4>
+          <h4 className="type-block-title">Compliance Deadlines</h4>
         </div>
         <div className="space-y-2">
           {scenario.complianceDeadlines.map((deadline) => (
             <div
               key={deadline.framework}
-              className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
+              className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-start gap-3"
             >
               <span className="text-sm font-bold text-primary shrink-0 w-12">
                 {deadline.deadline}
               </span>
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-bold text-foreground">{deadline.framework}</div>
-                <p className="text-[10px] text-muted-foreground">{deadline.requirement}</p>
+                <p className="type-small text-muted-foreground">{deadline.requirement}</p>
               </div>
             </div>
           ))}
@@ -501,7 +501,7 @@ export const KmsRotationPlanner: React.FC = () => {
 
       {/* Rotation Policy Reference */}
       <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-3">Rotation Policy Reference</h4>
+        <h4 className="type-block-title mb-3">Rotation Policy Reference</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -524,7 +524,7 @@ export const KmsRotationPlanner: React.FC = () => {
                       {policy.applicableTo.map((algo) => (
                         <span
                           key={algo}
-                          className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
+                          className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
                         >
                           {algo}
                         </span>

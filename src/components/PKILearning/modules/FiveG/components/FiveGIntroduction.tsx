@@ -17,7 +17,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
     <div className="space-y-6 w-full">
       {/* What is 5G Security? */}
       <section data-section-id="what-is-5g-security" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> What is 5G Security?
         </h2>
         <p className="text-foreground/80 leading-relaxed">
@@ -33,17 +33,17 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           when the home network has configured it, or when no Home Network Public Key is provisioned
           on the USIM.
         </p>
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-status-error mb-1">Pre-5G Problem</div>
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="py-3 first:pt-0 sm:py-0 sm:px-3 sm:first:pl-0">
+            <div className="type-block-title text-status-error mb-1">Pre-5G Problem</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>IMSI sent in cleartext over the air</li>
               <li>IMSI catchers track & intercept users</li>
               <li>No subscriber identity privacy</li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-primary mb-1">5G Solution</div>
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
+            <div className="type-block-title text-primary mb-1">5G Solution</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
                 SUCI conceals the identity; the USIM or the phone (ME) computes it, as the operator
@@ -57,8 +57,8 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
               </li>
             </ul>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <div className="text-sm font-bold text-success mb-1">PQC Future</div>
+          <div className="py-3 last:pb-0 sm:py-0 sm:px-3 sm:last:pr-0">
+            <div className="type-block-title text-success mb-1">PQC Future</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>
                 Profile C: <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip> (Kyber) concealment
@@ -72,7 +72,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* The Three Pillars */}
       <section data-section-id="three-pillars" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Radio size={20} /> The Three Pillars of 5G Security
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -82,7 +82,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
-            <div className="text-sm font-bold text-primary mb-1">Privacy (SUCI)</div>
+            <div className="type-block-title text-primary mb-1">Privacy (SUCI)</div>
             <p className="text-xs text-muted-foreground">
               Using the Home Network Public Key that the operator provisions, the USIM or the mobile
               equipment (ME), as the operator decides, conceals the subscriber&apos;s permanent
@@ -92,7 +92,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
-            <div className="text-sm font-bold text-success mb-1">Authentication (5G-AKA)</div>
+            <div className="type-block-title text-success mb-1">Authentication (5G-AKA)</div>
             <p className="text-xs text-muted-foreground">
               Mutual authentication ensures both the network and subscriber prove their identity.
               Uses the <InlineTooltip term="MILENAGE">MILENAGE</InlineTooltip> algorithm (AES-128
@@ -100,7 +100,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
-            <div className="text-sm font-bold text-warning mb-1">Provisioning</div>
+            <div className="type-block-title text-warning mb-1">Provisioning</div>
             <p className="text-xs text-muted-foreground">
               Secure SIM manufacturing and key distribution. Subscriber keys (K) are generated in{' '}
               <InlineTooltip term="HSM">HSMs</InlineTooltip>, encrypted for transport, and stored in
@@ -112,7 +112,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* SUCI Protection Schemes */}
       <section data-section-id="suci" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Key size={20} /> SUCI Protection Schemes
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -138,7 +138,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-            <div className="text-sm font-bold text-primary mb-2">
+            <div className="type-block-title text-primary mb-2">
               Profile A (<InlineTooltip term="X25519">X25519</InlineTooltip>)
             </div>
             <div className="space-y-1 text-xs text-muted-foreground">
@@ -152,7 +152,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </div>
           </div>
           <div className="bg-secondary/5 rounded-lg p-4 border border-secondary/20">
-            <div className="text-sm font-bold text-secondary mb-2">Profile B (P-256)</div>
+            <div className="type-block-title text-secondary mb-2">Profile B (P-256)</div>
             <div className="space-y-1 text-xs text-muted-foreground">
               <p>NIST secp256r1 curve (ECDH)</p>
               <p>33 B compressed ephemeral public key (point compression is mandatory)</p>
@@ -162,7 +162,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </div>
           </div>
           <div className="bg-tertiary/5 rounded-lg p-4 border border-tertiary/20">
-            <div className="text-sm font-bold text-tertiary mb-2">Profile C (ML-KEM)</div>
+            <div className="type-block-title text-tertiary mb-2">Profile C (ML-KEM)</div>
             <div className="space-y-1 text-xs text-muted-foreground">
               <p>ML-KEM-768 lattice-based KEM</p>
               <p>1,184 B public keys</p>
@@ -194,7 +194,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* 5G-AKA Authentication */}
       <section data-section-id="aka" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Lock size={20} /> 5G-AKA Authentication
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -203,7 +203,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           compute five cryptographic functions from the subscriber key (K) and a random challenge
           (RAND):
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">f1</span>
             <span className="text-foreground/80">
@@ -253,7 +253,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* SIM Provisioning & Supply Chain */}
       <section data-section-id="provisioning" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Server size={20} /> SIM Provisioning &amp; Supply Chain
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -264,7 +264,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           generation is often performed in an HSM and that MNO–UICC-vendor transport commonly uses
           TLS.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border text-sm space-y-2">
+        <div className="text-sm space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">1.</span>
             <span className="text-foreground/80">
@@ -316,7 +316,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
 
       {/* Post-Quantum Threat to 5G */}
       <section data-section-id="quantum-threat" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> Post-Quantum Threat to 5G
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
@@ -333,7 +333,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div className="bg-destructive/5 rounded-lg p-3 border border-destructive/20">
-            <div className="text-sm font-bold text-status-error mb-1">Quantum-Vulnerable</div>
+            <div className="type-block-title text-status-error mb-1">Quantum-Vulnerable</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>SUCI Profile A (X25519 ECDH)</li>
               <li>SUCI Profile B (P-256 ECDH)</li>
@@ -346,7 +346,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
             </ul>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
-            <div className="text-sm font-bold text-success mb-1">Quantum-Resistant</div>
+            <div className="type-block-title text-success mb-1">Quantum-Resistant</div>
             <ul className="text-xs text-muted-foreground space-y-1">
               <li>MILENAGE / 5G-AKA (AES-128)</li>
               <li>SIM provisioning (AES symmetric)</li>
@@ -401,7 +401,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
           </a>
           .
         </p>
-        <div className="bg-muted/50 rounded-lg p-3 border border-border text-xs space-y-1 mb-4">
+        <div className="text-xs space-y-1 mb-4">
           <p className="font-bold text-foreground/80">
             Hybrid Mode Secret Combination (this playground&apos;s own construction)
           </p>
@@ -431,7 +431,7 @@ export const FiveGIntroduction: React.FC<FiveGIntroductionProps> = ({ onNavigate
         <Button
           variant="ghost"
           onClick={onNavigateToSimulate}
-          className="btn btn-primary flex items-center gap-2 px-4 py-2"
+          className="btn btn-primary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
         >
           Try It in the Simulator <ArrowRight size={16} />
         </Button>

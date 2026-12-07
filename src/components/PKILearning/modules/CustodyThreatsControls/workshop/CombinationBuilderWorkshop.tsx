@@ -57,7 +57,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Layers size={16} className="text-primary" aria-hidden="true" />
             1. Select Account Type &amp; Control Stack
           </h3>
@@ -80,7 +80,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
               className="h-auto p-3 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{prof.label}</span>
-              <span className="text-[11px] opacity-80 mt-1">{prof.description}</span>
+              <span className="type-small opacity-80 mt-1">{prof.description}</span>
             </Button>
           ))}
         </div>
@@ -112,7 +112,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
           ).map((item) => (
             <label
               key={item.key}
-              className="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground"
+              className="flex items-center gap-2.5 p-3 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground max-md:min-h-touch"
             >
               <input
                 type="checkbox"
@@ -150,7 +150,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
                   aria-hidden="true"
                 />
               )}
-              <h4 className="text-xs font-bold text-foreground">{status.pattern}</h4>
+              <h4 className="type-block-title">{status.pattern}</h4>
             </div>
             <p className="text-xs text-muted-foreground">{status.explanation}</p>
           </div>
@@ -160,7 +160,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
       {/* Rule G1 + Residual Risk */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="font-bold text-foreground">Rule G1 Authority Assumptions Required</h4>
+          <h4 className="type-block-title">Rule G1 Authority Assumptions Required</h4>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
             {evaluation.g1Assumptions.map((a) => (
               <li key={a}>{a}</li>
@@ -168,7 +168,7 @@ export const CombinationBuilderWorkshop: React.FC<CombinationBuilderProps> = ({
           </ul>
         </div>
         <div className="glass-panel p-4 space-y-2">
-          <h4 className="font-bold text-foreground">Residual Risks Still Remaining</h4>
+          <h4 className="type-block-title">Residual Risks Still Remaining</h4>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
             {evaluation.residualRisks.map((r) => (
               <li key={r}>{r}</li>

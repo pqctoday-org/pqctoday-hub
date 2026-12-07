@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useId, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useMemo, useState, type CSSProperties } from 'react'
 import { Archive, Trash2 } from 'lucide-react'
 import { Eyebrow, StickerCard, StoryButton } from '@/components/storybook'
 import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
+import { getEntityProfile, type EntityProfile } from '@/services/knowledge/knowledgeProfiles'
 import type { AssistantTurn } from '@/store/useAssistantSessionStore'
 import { CopyLinkButton } from './AnswerRowItem'
 import {
@@ -18,8 +19,14 @@ import {
   SaveAnswerBlock,
   SourceLineBlock,
 } from './AssistantAnswerView'
-import { prepareAnswer, type RenderableAnswer } from './answerRules'
+import {
+  isRevisionTag,
+  prepareAnswer,
+  type PreparedAnswer,
+  type RenderableAnswer,
+} from './answerRules'
 import { COPY } from './copy'
+import { EntityProfileCard } from './EntityProfileCard'
 import { ResourceStepper } from './ResourceStepper'
 import { ResourceTabBar } from './ResourceTabBar'
 import { recipeHeaderFor } from './recipes/RecipeHeader'
@@ -31,7 +38,7 @@ export interface ResponseCardProps {
   /** True for the one open card; the others fold to one line. */
   open: boolean
   onOpen: () => void
-  /** The card's own tab and position; unset opens on the best-matching category tab, first resource. */
+  /** The card's own tab and position; unset opens on the first tab (Learn when the answer has lessons), first resource. */
   nav: CardNav | undefined
   onNav: (nav: CardNav) => void
   /** The phone sheet: smaller tabs and a slightly shorter stepper. */
@@ -45,12 +52,32 @@ export interface ResponseCardProps {
   onAskStandalone?: () => void
 }
 
+/** Ordered unique candidate tags for matching a loaded entity profile. */
+function profileCandidateTags(answer: RenderableAnswer, prepared: PreparedAnswer): string[] {
+  const tags: string[] = []
+  const push = (tag: string | undefined | null) => {
+    if (tag && !tags.includes(tag)) tags.push(tag)
+  }
+  if (answer.state === 'name' && answer.nameCard) push(answer.nameCard.tag)
+  if (answer.state === 'direct') push(answer.direct.tag)
+  if (prepared.source) push(prepared.source.tag)
+  for (const group of prepared.groups) {
+    if (group.rows[0]) push(group.rows[0].tag)
+  }
+  return tags
+}
+
 /** The short link of the record the answer was drawn from, when the answer has one. */
 function sourceLinkOf(answer: RenderableAnswer): { link: string; title: string } | null {
   if (answer.state === 'name' && answer.nameCard) {
+    if (isRevisionTag(answer.nameCard.tag)) return null
     return { link: answer.nameCard.goLink, title: answer.nameCard.title }
   }
-  if ((answer.state === 'direct' || answer.state === 'resources') && answer.source) {
+  if (
+    (answer.state === 'direct' || answer.state === 'resources') &&
+    answer.source &&
+    !isRevisionTag(answer.source.tag)
+  ) {
     return { link: answer.source.goLink, title: answer.source.title }
   }
   return null
@@ -87,6 +114,38 @@ export function ResponseCard({
     () => (answer ? buildResourceTabs(answer) : { tabs: [], total: 0, rankOf: {} }),
     [answer]
   )
+  const profileCandidates = useMemo(() => {
+    if (!open || !answer || !prepared || prepared.state === 'not-held' || prepared.held) {
+      return []
+    }
+    return profileCandidateTags(answer, prepared)
+  }, [open, answer, prepared])
+  const profileKey = profileCandidates.join('|')
+  const [resolvedProfile, setResolvedProfile] = useState<{
+    key: string
+    profile: EntityProfile
+  } | null>(null)
+
+  useEffect(() => {
+    if (profileCandidates.length === 0) return
+    let cancelled = false
+    void (async () => {
+      for (const tag of profileCandidates) {
+        const found = await getEntityProfile(tag)
+        if (cancelled) return
+        if (found) {
+          setResolvedProfile({ key: profileKey, profile: found })
+          return
+        }
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [profileKey, profileCandidates])
+
+  const entityProfile =
+    resolvedProfile && resolvedProfile.key === profileKey ? resolvedProfile.profile : null
 
   const handleArchive = () => {
     if (!onArchive) return
@@ -156,36 +215,41 @@ export function ResponseCard({
   }
 
   const topRow = (
-    <div className="flex items-start justify-between gap-2">
-      {(canArchive || onRemove) && (
-        <div className="flex shrink-0 items-center gap-1">
-          {canArchive && (
-            <StoryButton
-              variant="quiet"
-              onClick={handleArchive}
-              aria-label={COPY.archiveAnswerAria(turn.question)}
-              className="min-h-[36px] gap-1 px-2 text-xs"
-            >
-              <Archive size={14} aria-hidden="true" />
-              {COPY.archiveAnswer}
-            </StoryButton>
-          )}
-          {onRemove && (
-            <StoryButton
-              variant="quiet"
-              onClick={onRemove}
-              aria-label={COPY.deleteAnswerAria(turn.question)}
-              className="min-h-[36px] gap-1 px-2 text-xs"
-            >
-              <Trash2 size={14} aria-hidden="true" />
-              {COPY.deleteAnswer}
-            </StoryButton>
-          )}
-        </div>
-      )}
-      <QuestionBlock question={turn.question} />
+    <div className="space-y-1.5">
+      <div className="flex items-start justify-between gap-2">
+        {(canArchive || onRemove) && (
+          <div className="flex shrink-0 items-center gap-1">
+            {canArchive && (
+              <StoryButton
+                variant="quiet"
+                onClick={handleArchive}
+                aria-label={COPY.archiveAnswerAria(turn.question)}
+                className="min-h-[36px] gap-1 px-2 text-xs"
+              >
+                <Archive size={14} aria-hidden="true" />
+                {COPY.archiveAnswer}
+              </StoryButton>
+            )}
+            {onRemove && (
+              <StoryButton
+                variant="quiet"
+                onClick={onRemove}
+                aria-label={COPY.deleteAnswerAria(turn.question)}
+                className="min-h-[36px] gap-1 px-2 text-xs"
+              >
+                <Trash2 size={14} aria-hidden="true" />
+                {COPY.deleteAnswer}
+              </StoryButton>
+            )}
+          </div>
+        )}
+        <QuestionBlock question={turn.question} />
+      </div>
       {turn.carriedSubject && (
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <div
+          data-testid="followup-context-row"
+          className="flex flex-wrap items-center justify-end gap-2 text-xs text-muted-foreground"
+        >
           <span className="inline-flex items-center rounded-full border border-border bg-muted/60 px-2.5 py-0.5 font-medium text-foreground">
             {COPY.followingUpOn(turn.carriedSubject)}
           </span>
@@ -245,7 +309,17 @@ export function ResponseCard({
           <NoteBlock note={p.note} />
         </>
       ) : (
-        <AnswerTextBlock text={p.note.trim() ? p.note : COPY.noDirect} />
+        <AnswerTextBlock
+          text={
+            p.note.trim()
+              ? entityProfile
+                ? p.note.replace(COPY.noDirect, COPY.atAGlanceIntro)
+                : p.note
+              : entityProfile
+                ? COPY.atAGlanceIntro
+                : COPY.noDirect
+          }
+        />
       )}
       {p.passage && <PassageBlock {...p.passage} />}
       {p.nameCard && <NameCardBlock card={p.nameCard} onAction={onAction} />}
@@ -277,6 +351,7 @@ export function ResponseCard({
             )}
           </div>
         )}
+        {shown && entityProfile && <EntityProfileCard profile={entityProfile} />}
         {shown && resources.tabs.length > 0 && (
           <>
             <ResourceTabBar

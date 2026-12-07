@@ -311,7 +311,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                   variant="ghost"
                   onClick={handleUpload}
                   disabled={loading}
-                  className="w-full"
+                  className="w-full max-md:min-h-touch"
                 >
                   Proceed to Sign
                 </Button>
@@ -320,9 +320,9 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
 
             {step === 'PID_CHECK' && !pidCredential && (
               <div className="bg-warning/5 p-4 rounded border border-warning/30 text-warning">
-                <h4 className="font-bold flex items-center gap-2">
+                <h3 className="type-block-title text-warning flex items-center gap-2">
                   <Lock className="w-4 h-4" /> Identity Required
-                </h4>
+                </h3>
                 <p className="text-sm mt-1">
                   You must have a valid PID in your wallet to use QES services.
                 </p>
@@ -335,14 +335,19 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
             {step === 'AUTH' && (
               <div className="space-y-4">
                 <div className="bg-warning/5 p-4 rounded border border-warning/30">
-                  <h4 className="font-bold flex items-center gap-2">
+                  <h3 className="type-block-title flex items-center gap-2">
                     <Lock className="w-4 h-4" /> Authorization Required
-                  </h4>
+                  </h3>
                   <p className="text-sm mt-1">
                     Continue the simulated authorization; this does not contact a QTSP.
                   </p>
                 </div>
-                <Button variant="ghost" onClick={handleAuth} disabled={loading} className="w-full">
+                <Button
+                  variant="ghost"
+                  onClick={handleAuth}
+                  disabled={loading}
+                  className="w-full max-md:min-h-touch"
+                >
                   {loading && <Loader2 className="animate-spin mr-2" />} Authorize Access
                 </Button>
               </div>
@@ -357,7 +362,12 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                 <div className="flex items-center gap-2 text-sm text-muted-foreground justify-center">
                   <PenTool className="w-4 h-4" /> Ready to sign the sample document hash
                 </div>
-                <Button variant="ghost" onClick={handleSign} disabled={loading} className="w-full">
+                <Button
+                  variant="ghost"
+                  onClick={handleSign}
+                  disabled={loading}
+                  className="w-full max-md:min-h-touch"
+                >
                   {loading && <Loader2 className="animate-spin mr-2" />} Sign Document
                 </Button>
               </div>
@@ -366,7 +376,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
             {step === 'COMPLETE' && (
               <div className="bg-success/5 p-6 rounded-lg text-center border border-success/30">
                 <CheckCircle className="w-16 h-16 text-success mx-auto mb-4" />
-                <h2 className="text-2xl font-bold text-success">Sample Signature Checked</h2>
+                <h3 className="type-block-title text-success">Sample Signature Checked</h3>
                 <p className="text-success mt-2">
                   The selected algorithm signed the sample document hash and its signature check
                   passed. This demonstration does not establish legal QES status.
@@ -393,7 +403,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                   activeLogTab === 'protocol'
                     ? 'text-warning bg-muted/50 border-b-2 border-warning'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 Protocol log
               </Button>
@@ -404,7 +414,7 @@ export const QESProviderComponent: React.FC<QESProviderComponentProps> = ({
                   activeLogTab === 'openssl'
                     ? 'text-success bg-muted/50 border-b-2 border-success'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 OpenSSL log
               </Button>

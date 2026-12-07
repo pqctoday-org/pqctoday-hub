@@ -154,7 +154,7 @@ const VulnerabilityLandscape: React.FC = () => (
 
     {/* HNFL callout */}
     <div className="glass-panel p-4 border-l-4 border-l-destructive">
-      <h4 className="font-semibold text-foreground mb-2">Why Blockchain HNFL is Uniquely Severe</h4>
+      <h4 className="type-block-title mb-2">Why Blockchain HNFL is Uniquely Severe</h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
         Traditional systems can rotate keys and revoke certificates. Blockchain transaction records
         are <strong className="text-foreground">immutable and public</strong> — any public key ever
@@ -166,9 +166,7 @@ const VulnerabilityLandscape: React.FC = () => (
 
     {/* Signature size preview */}
     <div className="glass-panel p-4">
-      <h4 className="font-semibold text-foreground mb-3">
-        Why Migration Is Non-Trivial: Size Overhead
-      </h4>
+      <h4 className="type-block-title mb-3">Why Migration Is Non-Trivial: Size Overhead</h4>
       <p className="text-xs text-muted-foreground mb-3">
         Post-quantum signatures are significantly larger than elliptic curve signatures. This
         directly increases transaction fees and block space requirements. On Bitcoin these sizes
@@ -219,9 +217,7 @@ const BitcoinP2QRH: React.FC = () => (
     <div className="flex items-start gap-3">
       <Bitcoin size={24} className="text-warning mt-1 shrink-0" />
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">
-          BIP-360: Pay-to-Merkle-Root (P2MR)
-        </h3>
+        <h3 className="type-block-title mb-1">BIP-360: Pay-to-Merkle-Root (P2MR)</h3>
         <p className="text-sm text-muted-foreground">
           A draft BIP by Hunter Beast, Ethan Heilman and Isabel Foxen Duke (number assigned
           2024-12-18). A proposed soft fork that adds a new native SegWit output type, working like
@@ -233,7 +229,7 @@ const BitcoinP2QRH: React.FC = () => (
 
     {/* How it works */}
     <div className="glass-panel p-4">
-      <h4 className="font-semibold text-foreground mb-3">How P2MR Works</h4>
+      <h4 className="type-block-title mb-3">How P2MR Works</h4>
       <div className="space-y-3">
         <div className="flex items-start gap-3">
           <span className="w-6 h-6 rounded-full bg-warning/20 text-warning text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
@@ -296,7 +292,7 @@ const BitcoinP2QRH: React.FC = () => (
     {/* Comparison with P2TR */}
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-semibold text-foreground mb-2">P2TR (Current Taproot)</h4>
+        <h4 className="type-block-title mb-2">P2TR (Current Taproot)</h4>
         <ul className="text-xs text-muted-foreground space-y-1">
           <li className="flex items-start gap-1.5">
             <span className="text-status-success mt-0.5">✓</span> Small key-path spend (32 B pubkey)
@@ -314,7 +310,7 @@ const BitcoinP2QRH: React.FC = () => (
         </ul>
       </div>
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-semibold text-foreground mb-2">P2MR (Proposed BIP-360)</h4>
+        <h4 className="type-block-title mb-2">P2MR (Proposed BIP-360)</h4>
         <ul className="text-xs text-muted-foreground space-y-1">
           <li className="flex items-start gap-1.5">
             <span className="text-status-success mt-0.5">✓</span> Removes quantum-vulnerable
@@ -341,7 +337,7 @@ const BitcoinP2QRH: React.FC = () => (
 
     {/* Status */}
     <div className="glass-panel p-4 border-l-4 border-l-warning">
-      <h4 className="font-semibold text-foreground mb-2">Current Status</h4>
+      <h4 className="type-block-title mb-2">Current Status</h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
         BIP-360 is in <strong className="text-foreground">Draft</strong> status. Bitcoin&apos;s
         conservative upgrade process (demonstrated by the multi-year SegWit and Taproot activations)
@@ -376,9 +372,7 @@ const EthereumPQC: React.FC = () => (
     <div className="flex items-start gap-3">
       <Hexagon size={24} className="text-accent mt-1 shrink-0" />
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">
-          Ethereum: Two Paths to Quantum Resistance
-        </h3>
+        <h3 className="type-block-title mb-1">Ethereum: Two Paths to Quantum Resistance</h3>
         <p className="text-sm text-muted-foreground">
           Ethereum has a structural advantage over Bitcoin and Solana: smart accounts can deploy
           prototype PQ signature verifiers today without a hard fork using its Account Abstraction
@@ -394,9 +388,7 @@ const EthereumPQC: React.FC = () => (
         <span className="w-6 h-6 rounded-full bg-accent/20 text-accent text-xs font-bold flex items-center justify-center shrink-0">
           A
         </span>
-        <h4 className="font-semibold text-foreground">
-          Account Abstraction (ERC-4337) — Available Now
-        </h4>
+        <h4 className="type-block-title">Account Abstraction (ERC-4337) — Available Now</h4>
         <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-accent/20 text-accent">
           Live on Mainnet
         </span>
@@ -455,9 +447,7 @@ const EthereumPQC: React.FC = () => (
         <span className="w-6 h-6 rounded-full bg-accent/20 text-accent text-xs font-bold flex items-center justify-center shrink-0">
           B
         </span>
-        <h4 className="font-semibold text-foreground">
-          EIP-7702 Code Delegation — Pectra Hard Fork
-        </h4>
+        <h4 className="type-block-title">EIP-7702 Code Delegation — Pectra Hard Fork</h4>
         <span className="inline-block px-2 py-0.5 rounded text-xs font-medium bg-accent/20 text-accent">
           Live (Pectra)
         </span>
@@ -482,16 +472,14 @@ const EthereumPQC: React.FC = () => (
 
     {/* Long-term protocol — Vitalik's Feb 2026 Roadmap */}
     <div className="glass-panel p-4 border-l-4 border-l-accent">
-      <h4 className="font-semibold text-foreground mb-2">
-        Vitalik&apos;s PQ Defense Roadmap (Feb 2026)
-      </h4>
+      <h4 className="type-block-title mb-2">Vitalik&apos;s PQ Defense Roadmap (Feb 2026)</h4>
       <p className="text-sm text-muted-foreground leading-relaxed mb-3">
         In February 2026, Vitalik Buterin published a detailed roadmap identifying four
         quantum-vulnerable components and proposing specific solutions for each:
       </p>
       <div className="space-y-2 text-xs">
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             1
           </span>
           <span className="text-muted-foreground">
@@ -500,7 +488,7 @@ const EthereumPQC: React.FC = () => (
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             2
           </span>
           <span className="text-muted-foreground">
@@ -509,7 +497,7 @@ const EthereumPQC: React.FC = () => (
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             3
           </span>
           <span className="text-muted-foreground">
@@ -520,7 +508,7 @@ const EthereumPQC: React.FC = () => (
           </span>
         </div>
         <div className="flex items-start gap-2">
-          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+          <span className="w-5 h-5 rounded-full bg-accent/20 text-accent type-small font-bold flex items-center justify-center shrink-0 mt-0.5">
             4
           </span>
           <span className="text-muted-foreground">
@@ -560,7 +548,7 @@ const EthereumPQC: React.FC = () => (
 
     {/* Why Ethereum is better positioned */}
     <div className="glass-panel p-4 bg-muted/30">
-      <h4 className="font-semibold text-foreground mb-2 text-sm">
+      <h4 className="type-block-title mb-2">
         Why Ethereum is Better Positioned than Bitcoin or Solana
       </h4>
       <ul className="text-xs text-muted-foreground space-y-1">
@@ -593,7 +581,7 @@ const SolanaHardProblem: React.FC = () => (
     <div className="flex items-start gap-3">
       <Zap size={24} className="text-success mt-1 shrink-0" />
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Solana: The Structural Challenge</h3>
+        <h3 className="type-block-title mb-1">Solana: The Structural Challenge</h3>
         <p className="text-sm text-muted-foreground">
           Solana&apos;s quantum vulnerability is architecturally different from Bitcoin and
           Ethereum. Its design decision — making addresses equal to Ed25519 public keys — creates a
@@ -604,7 +592,7 @@ const SolanaHardProblem: React.FC = () => (
 
     {/* Core challenge */}
     <div className="glass-panel p-4 border-l-4 border-l-destructive">
-      <h4 className="font-semibold text-foreground mb-2">The Core Problem: Address = Public Key</h4>
+      <h4 className="type-block-title mb-2">The Core Problem: Address = Public Key</h4>
       <p className="text-sm text-muted-foreground leading-relaxed">
         In Bitcoin and Ethereum, addresses are derived from public keys via hash functions. The hash
         hides the public key until a transaction is signed. In Solana, the 32 B Ed25519 public key
@@ -616,7 +604,7 @@ const SolanaHardProblem: React.FC = () => (
 
     {/* Migration steps */}
     <div className="glass-panel p-4">
-      <h4 className="font-semibold text-foreground mb-3">What a User Migration Would Require</h4>
+      <h4 className="type-block-title mb-3">What a User Migration Would Require</h4>
       <div className="space-y-3">
         {[
           {
@@ -665,7 +653,7 @@ const SolanaHardProblem: React.FC = () => (
 
     {/* SIMD process */}
     <div className="glass-panel p-4">
-      <h4 className="font-semibold text-foreground mb-3">The SIMD Process</h4>
+      <h4 className="type-block-title mb-3">The SIMD Process</h4>
       <p className="text-sm text-muted-foreground leading-relaxed mb-3">
         Solana protocol changes go through Solana Improvement Documents (SIMDs) — a process similar
         to Bitcoin&apos;s BIPs and Ethereum&apos;s EIPs. A concrete proposal, SIMD-0461, would have
@@ -811,12 +799,12 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
                       : idx < currentPart
                         ? 'text-status-success'
                         : 'text-muted-foreground'
-                  }`}
+                  } max-md:min-h-touch max-md:min-w-touch`}
                 >
                   <div
                     className={`w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all ${
                       idx === currentPart
-                        ? 'border-primary bg-primary/10 shadow-[0_0_15px_hsl(var(--primary)/0.3)]'
+                        ? 'border-primary bg-primary/10'
                         : idx < currentPart
                           ? 'border-[hsl(var(--status-success))] bg-[hsl(var(--status-success)/0.1)]'
                           : 'border-border bg-background'
@@ -851,7 +839,7 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
       {currentPart < 4 ? (
         <div className="glass-panel p-6 min-h-[400px] md:min-h-[600px]">
           <div className="mb-6 border-b border-border pb-4">
-            <h2 className="text-2xl font-bold text-foreground">{PARTS[currentPart].title}</h2>
+            <h2 className="type-section-title">{PARTS[currentPart].title}</h2>
           </div>
           {currentPart === 0 && <VulnerabilityLandscape />}
           {currentPart === 1 && <BitcoinP2QRH />}
@@ -869,7 +857,7 @@ export const PQCMigrationFlow: React.FC<PQCMigrationFlowProps> = ({ onBack, onCo
             variant="ghost"
             onClick={() => setCurrentPart((p) => Math.max(0, p - 1))}
             disabled={currentPart === 0}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors text-sm text-foreground disabled:opacity-40 disabled:cursor-not-allowed max-md:min-h-touch"
           >
             <ChevronLeft size={16} />
             Previous

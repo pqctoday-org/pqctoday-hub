@@ -11,7 +11,7 @@ import { JURISDICTIONS_LEGACY as JURISDICTIONS } from '@/data/jurisdictionsData'
 import { useAssessmentSnapshot } from '@/hooks/assessment/useAssessmentSnapshot'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
-import { FacetPill, useToolUrlParamOrLocal } from '@/components/grammar'
+import { FacetPill, useToolUrlParamOrLocal, Expander } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { useComplianceSelectionStore } from '@/store/useComplianceSelectionStore'
 import { complianceFrameworks } from '@/data/complianceData'
@@ -199,12 +199,14 @@ export function ComplianceTimelineBuilderStandalone() {
                       none: 'no set date',
                     }
                     return (
-                      <span
-                        className="text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground"
-                        title="How this obligation's date behaves, per the compliance catalog"
-                      >
-                        {label[kind] ?? kind}
-                      </span>
+                      <>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground">
+                          {label[kind] ?? kind}
+                        </span>
+                        <Expander compact title="What this means">
+                          How this obligation's date behaves, per the compliance catalog
+                        </Expander>
+                      </>
                     )
                   })()}
                   {c.notes && <span className="text-muted-foreground/80">· {c.notes}</span>}
@@ -239,7 +241,7 @@ export function ComplianceTimelineBuilderStandalone() {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Globe size={16} className="text-primary" />
-          <h2 className="text-sm font-semibold font-display text-heading">Select jurisdictions</h2>
+          <h2 className="type-section-title">Select jurisdictions</h2>
           <span className="text-xs text-muted-foreground">
             ({selectedJurisdictions.length} selected)
           </span>

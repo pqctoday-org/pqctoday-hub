@@ -83,7 +83,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
     <div className="space-y-6">
       {/* Fleet Selector */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Plane size={16} className="text-primary" /> Fleet Composition
         </h3>
 
@@ -91,13 +91,13 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
           {fleetAircraft.map((ac) => (
             <div
               key={ac.id}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border ${GENERATION_COLORS[ac.generation]}`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-full type-chip border ${GENERATION_COLORS[ac.generation]}`}
             >
               {ac.name}
               <Button
                 variant="ghost"
                 onClick={() => handleRemoveAircraft(ac.id)}
-                className="hover:text-foreground transition-colors"
+                className="hover:text-foreground transition-colors max-md:min-h-touch max-md:min-w-touch"
                 aria-label={`Remove ${ac.name}`}
               >
                 <X size={12} />
@@ -117,7 +117,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => setAddAircraft('')}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 max-md:min-h-touch rounded-full type-chip border border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors"
                 >
                   <Plus size={12} /> Add
                 </Button>
@@ -130,7 +130,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
       {/* Interoperability Matrix */}
       {fleetAircraft.length >= 2 && (
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-bold text-foreground">Sample Upgrade-Category Matrix</h3>
+          <h3 className="type-block-title">Sample Upgrade-Category Matrix</h3>
           <p className="text-xs text-muted-foreground">
             These pair labels use the profiles&apos; declared upgrade categories, independently of
             the deployment slider. They are planning assumptions, not tested interoperability or
@@ -173,7 +173,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
                       return (
                         <td key={colAc.id} className="text-center py-2 px-3">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${INTEROP_COLORS[status]}`}
+                            className={`inline-block px-2 py-0.5 rounded type-chip ${INTEROP_COLORS[status]}`}
                           >
                             {PLANNING_LABELS[status]}
                           </span>
@@ -203,7 +203,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
 
       {/* PQC Penetration Slider */}
       <div className="glass-panel p-4 space-y-4">
-        <h3 className="text-sm font-bold text-foreground">Fleet PQC Deployment Scenario</h3>
+        <h3 className="type-block-title">Fleet PQC Deployment Scenario</h3>
         <div className="space-y-2">
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">PQC deployment (% of capable fleet):</span>
@@ -217,30 +217,26 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
             step={5}
             value={pqcPenetration}
             onChange={(e) => setPqcPenetration(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
         </div>
 
         {/* Results */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-foreground">
-              {fleetStats.totalAircraft.toLocaleString()}
-            </div>
+            <div className="type-stat">{fleetStats.totalAircraft.toLocaleString()}</div>
             <div className="text-muted-foreground">Total Fleet</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-status-success">
-              {fleetStats.protectedLinksPct}%
-            </div>
+            <div className="type-stat text-status-success">{fleetStats.protectedLinksPct}%</div>
             <div className="text-muted-foreground">Hypothetical aircraft deployment share</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-status-error">{fleetStats.unprotectedPct}%</div>
+            <div className="type-stat text-status-error">{fleetStats.unprotectedPct}%</div>
             <div className="text-muted-foreground">Other sample aircraft</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-status-warning">{fleetStats.gatewayPct}%</div>
+            <div className="type-stat text-status-warning">{fleetStats.gatewayPct}%</div>
             <div className="text-muted-foreground">Gateway-only classification share</div>
           </div>
         </div>
@@ -257,14 +253,14 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
 
       {/* Aircraft Detail Cards */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Aircraft Crypto Profiles</h3>
+        <h3 className="type-block-title">Aircraft Crypto Profiles</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {fleetAircraft.map((ac) => (
             <div key={ac.id} className="bg-muted/50 rounded-lg p-3 text-xs space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-foreground">{ac.name}</span>
                 <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold border ${GENERATION_COLORS[ac.generation]}`}
+                  className={`px-2 py-0.5 rounded type-chip border ${GENERATION_COLORS[ac.generation]}`}
                 >
                   {ac.generation}
                 </span>

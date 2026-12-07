@@ -12,7 +12,7 @@ interface Props {
 /** ● = grounded in a primary standard · ◆ = practitioner / framework view */
 const Badge: FC<{ kind: 'std' | 'view' }> = ({ kind }) => (
   <span
-    className={`inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded mr-1 align-middle ${
+    className={`inline-block type-small font-semibold px-1.5 py-0.5 rounded mr-1 align-middle ${
       kind === 'std'
         ? 'bg-status-success/15 text-status-success'
         : 'bg-status-info/15 text-status-info'
@@ -31,7 +31,7 @@ const Section: FC<{
   <section id={id} className="glass-panel p-5 scroll-mt-24">
     <div className="flex items-center gap-2 mb-3">
       <Icon size={18} className="text-primary" />
-      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+      <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-3 text-sm text-foreground/90 leading-relaxed">{children}</div>
   </section>

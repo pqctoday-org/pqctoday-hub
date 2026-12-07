@@ -117,7 +117,7 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these 7 scenarios to practice securing AI systems with post-quantum
           cryptography. Each exercise links directly to the relevant workshop tool.
@@ -130,10 +130,8 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
                   </span>
                 </div>
@@ -161,7 +159,7 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the AI Security & PQC quiz to verify your understanding.
               </p>
@@ -170,7 +168,7 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
           <Button
             variant="ghost"
             onClick={() => navigate('/learn/quiz')}
-            className="flex items-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors text-sm text-foreground"
+            className="max-md:min-h-touch flex items-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors text-sm text-foreground"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

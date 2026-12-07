@@ -115,9 +115,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
       <div className="glass-panel p-4 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
-              Family filter
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-2">Family filter</div>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant={familyFilter === 'all' ? 'gradient' : 'outline'}
@@ -139,7 +137,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
             </div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+            <div className="type-eyebrow text-muted-foreground mb-2">
               Use case (highlights the winner)
             </div>
             <div className="flex flex-wrap gap-2">
@@ -156,7 +154,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
             </div>
           </div>
         </div>
-        <div className="rounded-md border border-border bg-card/40 p-3 flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <Trophy size={16} className="text-status-success shrink-0" />
           <span className="text-xs text-foreground">
             <strong>Winner for "{useCase.label}":</strong> {winner.name} —{' '}
@@ -204,12 +202,8 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
                   onClick={() => toggleSort('combined')}
                   align="right"
                 />
-                <th className="px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                  Status
-                </th>
-                <th className="px-3 py-2 text-left text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
-                  Ref
-                </th>
+                <th className="type-eyebrow px-3 py-2 text-left text-muted-foreground">Status</th>
+                <th className="type-eyebrow px-3 py-2 text-left text-muted-foreground">Ref</th>
               </tr>
             </thead>
             <tbody>
@@ -245,7 +239,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
                     </td>
                     <td className="px-3 py-2">
                       <span
-                        className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${status?.tone ?? ''}`}
+                        className={`type-chip px-2 py-0.5 rounded border ${status?.tone ?? ''}`}
                       >
                         {status?.label ?? c.status}
                       </span>
@@ -270,12 +264,10 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
 
       {/* Per-candidate caveats — expanded for the winner */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-base font-bold text-foreground">Why this winner?</h3>
+        <h3 className="type-block-title">Why this winner?</h3>
         <p className="text-sm text-muted-foreground italic">{winner.whyAdvanced}</p>
         <div className="rounded-md border border-status-warning/30 bg-status-warning/5 p-3">
-          <div className="text-[10px] uppercase tracking-wider text-status-warning font-bold mb-1">
-            Caveats
-          </div>
+          <div className="type-eyebrow text-status-warning mb-1">Caveats</div>
           <p className="text-xs text-foreground/85 leading-relaxed">{winner.caveats}</p>
         </div>
       </div>
@@ -290,13 +282,11 @@ const SortHeader: React.FC<{
   onClick: () => void
   align?: 'left' | 'right'
 }> = ({ label, active, dir, onClick, align = 'left' }) => (
-  <th
-    className={`px-3 py-2 ${align === 'right' ? 'text-right' : 'text-left'} text-[10px] uppercase tracking-wider font-bold`}
-  >
+  <th className={`px-3 py-2 ${align === 'right' ? 'text-right' : 'text-left'} type-eyebrow`}>
     <Button
       variant="ghost"
       onClick={onClick}
-      className={`inline-flex items-center gap-1 px-0 py-0 h-auto text-[10px] uppercase tracking-wider font-bold ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+      className={`max-md:min-h-touch type-eyebrow inline-flex items-center gap-1 px-0 py-0 h-auto ${active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
     >
       {label}
       {active && (dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />)}

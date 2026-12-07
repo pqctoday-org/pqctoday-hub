@@ -734,7 +734,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                 onChange={(e) => setDeadlineSearch(e.target.value)}
                 placeholder="Search year, country, or name…"
                 aria-label="Search regulatory deadlines"
-                className="text-xs rounded-md border border-input bg-background px-2 py-1 w-56"
+                className="text-xs rounded-md border border-input bg-background px-2 py-1 w-56 max-md:min-h-touch"
               />
               <FilterDropdown
                 items={deadlineCountries}
@@ -752,38 +752,50 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
             <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
               {deadlineGroups.map(([source, group]) => (
                 <div key={source}>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
+                  <p className="type-eyebrow text-muted-foreground mb-1">
                     {source} ({group.length})
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {group.map((d) => {
                       const on = selectedDeadlines.some((x) => deadlineKey(x) === deadlineKey(d))
                       return (
-                        <Button
-                          key={deadlineKey(d)}
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleDeadline(d)}
-                          title={[
-                            d.issuer,
-                            d.kind,
-                            MILESTONE_STATUS_LABEL[d.status ?? 'unclassified'],
-                            d.sourceUrl,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                          className={`h-auto rounded px-2 py-0.5 text-[11px] border font-normal ${
-                            on
-                              ? 'bg-primary/15 border-primary/40 text-primary'
-                              : 'bg-background border-border text-muted-foreground'
-                          }`}
-                        >
-                          {d.year} · {d.label} ·{' '}
-                          <span className="italic">
-                            {MILESTONE_STATUS_LABEL[d.status ?? 'unclassified']}
-                          </span>
-                        </Button>
+                        <span key={deadlineKey(d)} className="inline-flex items-center gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            aria-pressed={on}
+                            onClick={() => toggleDeadline(d)}
+                            className={`h-auto flex-wrap whitespace-normal justify-start text-left rounded px-2 py-0.5 type-small border font-normal ${
+                              on
+                                ? 'bg-primary/15 border-primary/40 text-primary'
+                                : 'bg-background border-border text-muted-foreground'
+                            } max-md:min-h-touch`}
+                          >
+                            <span>
+                              {d.year} · {d.label} ·{' '}
+                              <span className="italic">
+                                {MILESTONE_STATUS_LABEL[d.status ?? 'unclassified']}
+                              </span>
+                            </span>
+                            {(d.issuer || d.kind) && (
+                              <span className="basis-full">
+                                {[d.issuer, d.kind].filter(Boolean).join(' · ')}
+                              </span>
+                            )}
+                          </Button>
+                          {d.sourceUrl && (
+                            <a
+                              href={d.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center type-small text-primary underline max-md:min-h-touch"
+                            >
+                              source{' '}
+                              <span className="sr-only">for {d.label} (opens in a new tab)</span>
+                            </a>
+                          )}
+                        </span>
                       )
                     })}
                   </div>
@@ -809,13 +821,12 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-base font-semibold text-foreground">
-              Mitigation Gateways (CSWP.39 §4.6)
-            </h3>
+            <h3 className="type-block-title">Mitigation Gateways (CSWP.39 §4.6)</h3>
             <p className="text-xs text-muted-foreground mt-1">
               For assets where direct migration is blocked, document the gateway / bump-in-the-wire
               that mitigates the risk. We suggest a planned end (sunset) date for each gateway;
-              CSWP.39 §4.6 does not prescribe one.
+              CSWP.39 §4.6 does not prescribe one. + Mine adds a chosen gateway product to My
+              Products, saved on the Migrate page.
             </p>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={addMitigation}>
@@ -830,7 +841,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
               <div key={idx} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-start">
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Asset (e.g., legacy MQ)"
                   value={row.asset}
                   onChange={(e) => updateMitigation(idx, { asset: e.target.value })}
@@ -858,13 +869,9 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                           : 'outline'
                       }
                       size="sm"
-                      className="h-7 px-2 text-[10px] shrink-0"
+                      className="h-7 px-2 type-small shrink-0"
                       onClick={() => toggleMyProduct(row.gatewayProductId)}
-                      title={
-                        myProductIdsBookmarked.includes(row.gatewayProductId)
-                          ? 'Remove from My Products'
-                          : 'Add to My Products (saves on /migrate)'
-                      }
+                      aria-pressed={myProductIdsBookmarked.includes(row.gatewayProductId)}
                     >
                       {myProductIdsBookmarked.includes(row.gatewayProductId) ? '★ Mine' : '+ Mine'}
                     </Button>
@@ -872,7 +879,7 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                 </div>
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Reason (why migration is blocked)"
                   value={row.reason}
                   onChange={(e) => updateMitigation(idx, { reason: e.target.value })}
@@ -881,12 +888,12 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                 <div className="flex gap-1">
                   <input
                     type="text"
-                    className="text-sm rounded-md border border-input bg-background p-2 flex-1"
+                    className="text-sm rounded-md border border-input bg-background p-2 flex-1 max-md:min-h-touch"
                     placeholder="Suggested sunset (YYYY-MM-DD, our suggestion)"
                     value={row.sunset}
                     onChange={(e) => updateMitigation(idx, { sunset: e.target.value })}
                     aria-label="Suggested sunset date"
-                    title="A Hub suggestion for a planned end date. CSWP.39 §4.6 does not set one."
+                    aria-describedby={`sunset-note-${idx}`}
                   />
                   <Button
                     type="button"
@@ -894,11 +901,14 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
                     size="sm"
                     onClick={() => removeMitigation(idx)}
                     aria-label="Remove mitigation"
-                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive"
+                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive max-md:min-h-touch max-md:min-w-touch"
                   >
                     ×
                   </Button>
                 </div>
+                <p id={`sunset-note-${idx}`} className="type-small text-muted-foreground">
+                  A Hub suggestion for a planned end date. CSWP.39 §4.6 does not set one.
+                </p>
               </div>
             ))}
           </div>

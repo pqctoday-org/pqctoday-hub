@@ -148,7 +148,6 @@ import {
   THREAT_RECORD_TYPES,
   type ThreatRecordType,
 } from '@/data/threatRecordTypes'
-import { formatDataSourceLine } from '@/lib/format'
 
 // Threat Detail Dialog Component - Moved outside to ./ThreatDetailDialog.tsx
 
@@ -800,10 +799,10 @@ export const ThreatsDashboard: React.FC<{
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     setPageActions({
       title: 'Quantum Threats',
-      dataSource: formatDataSourceLine(
-        threatsMetadata?.filename ?? 'quantum_threats_hsm_industries.csv',
-        threatsMetadata?.lastUpdate
-      ),
+      dataSource: {
+        name: threatsMetadata?.filename ?? 'quantum_threats_hsm_industries.csv',
+        updated: threatsMetadata?.lastUpdate,
+      },
       endorseUrl: buildEndorsementUrl({
         category: 'threat-endorsement',
         title: 'Endorse: Quantum Threats Dashboard',
@@ -1921,6 +1920,7 @@ export const ThreatsDashboard: React.FC<{
       title="At a glance"
       hideTitle={false}
       aside={`${threatsData.length.toLocaleString('en-GB')} threats in the knowledge file`}
+      phoneLayout="two-column-actions"
       tiles={glanceTiles}
     />
   )
@@ -2013,7 +2013,7 @@ export const ThreatsDashboard: React.FC<{
   return (
     <>
       <ListPage
-        className={cn('animate-fade-in pb-24', phoneGutter)}
+        className={cn('pb-24', phoneGutter)}
         header={header}
         notice={notice}
         learningFrame={

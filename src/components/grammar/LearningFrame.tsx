@@ -136,6 +136,7 @@ function StepControl({
 }) {
   const inRouter = useInRouterContext()
   if (step.href) {
+    // roleButtonClass merges as <Button> does, so a long label wraps on a phone.
     const cls = roleButtonClass(emphasis, true)
     if (inRouter && step.href.startsWith('/') && !step.href.startsWith('//')) {
       return (
@@ -170,7 +171,9 @@ export function NextAction({ hubStep, secondaryStep, ownToolsStep, className }: 
       <span className="type-eyebrow text-heading">Next</span>
       <StepControl step={hubStep} emphasis="primary" />
       {secondaryStep && <StepControl step={secondaryStep} emphasis="secondary" />}
-      <p className="type-small min-w-0 flex-1 text-muted-foreground">
+      {/* Basis 18rem, not 0: with flex-1 the text stayed beside the button and shrank to a
+          ~60 px column on phones; this way it wraps onto its own line when the row is narrow. */}
+      <p className="type-small min-w-0 flex-[1_1_18rem] text-muted-foreground">
         <strong className="font-semibold text-foreground">With your own tools:</strong>{' '}
         {ownToolsStep}
       </p>

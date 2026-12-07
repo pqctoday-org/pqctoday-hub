@@ -167,7 +167,6 @@
   --z-index-nav-backdrop: 69;
   --z-index-nav: 70;
   --z-index-modal: 70;
-  --z-index-airplane-toast: 80;
   --z-index-toast: 99;
   --z-index-overlay: 100;
   --z-index-dialog: 101;
@@ -195,6 +194,62 @@
   /* The bottom gap is only what the phone itself needs (the iPhone home bar), with a
      4 px floor; the old 22 px floor left an empty strip under the tabs on every phone. */
   --mobile-nav-height: calc(55px + max(4px, env(safe-area-inset-bottom)));
+}
+
+/* Faded status colours: bg-status-error/10, border-status-success/30, hover:bg-status-info/5 and
+   the like. The four status names map to the base tokens (error → destructive, success → success,
+   warning → warning, info → info), mixed to the given opacity the same way bg-destructive/10 is.
+   They are functional utilities that need the /N part, so no plain bg-status-error or
+   text-status-error utility is generated: those stay the component classes further down, with
+   their own tint, border and legible text, and the [data-embed] overrides still apply. The
+   tones are `inline reference`, so no new custom property is written to :root. */
+@theme inline reference {
+  --status-tone-error: var(--color-destructive);
+  --status-tone-success: var(--color-success);
+  --status-tone-warning: var(--color-warning);
+  --status-tone-info: var(--color-info);
+}
+
+/* prettier-ignore */
+@utility bg-status-* {
+  background-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  background-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  background-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility border-status-* {
+  border-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  border-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  border-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility text-status-* {
+  color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility fill-status-* {
+  fill: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  fill: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  fill: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility decoration-status-* {
+  text-decoration-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  text-decoration-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  text-decoration-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
+}
+
+/* prettier-ignore */
+@utility ring-status-* {
+  --tw-ring-color: --alpha(--value(--status-tone-*) / --modifier(integer)%);
+  --tw-ring-color: --alpha(--value(--status-tone-*) / --modifier([percentage]));
+  --tw-ring-color: --alpha(--value(--status-tone-*) / calc(--modifier([number]) * 100%));
 }
 
 /* The phone record viewer is a bottom sheet (min(40dvh,340px)). When the phone shell's bottom bar
@@ -394,7 +449,9 @@
        the warning/20 tint (protocol chips). 21% and 26% give 4.9:1 on those tints and
        more on the ground, card and muted. */
     --success-legible: 142.1 76.2% 21%;
-    --warning-legible: 38 92% 26%;
+    /* 4.232: the faded status tints now render; the status text has to clear 4.5:1 on its own
+       tint up to /30 (tokens.contrast.test.ts, "status text on its own faded tint"). */
+    --warning-legible: 38 92% 23%;
     /* a11y (WS9, 2026-08-02): 53% lightness gave 4.39:1 on the light page
        background — just under the 4.5:1 WCAG AA floor, so `.text-status-info`
        failed axe at 12px. 50% gives 4.83:1. This token exists precisely to be
@@ -403,7 +460,9 @@
        and 4.4:1 on the muted fill. 44% (lightness only, hue and saturation kept)
        clears 4.5:1 on ground, card, muted and highlight; the contrast test in
        src/styles/tokens.contrast.test.ts holds it. */
-    --info-legible: 217 91% 44%;
+    /* 4.232: the faded status tints now render; the status text has to clear 4.5:1 on its own
+       tint up to /30 (tokens.contrast.test.ts, "status text on its own faded tint"). */
+    --info-legible: 217 91% 39%;
     /* Wave A (2026-09-18): 38% measured 4.23:1 on bg-destructive/30 (#f5babb,
        the error-boundary "Reload" button). 36% gives 4.57:1 there and 5.28:1+
        on the /10–/15 tints. */
@@ -563,7 +622,9 @@
        .dark (it inherits the :root value), so its legible variant must be
        restated here or dark mode would pick up the darkened light-mode one. */
     --warning-legible: 47.9 95.8% 53.1%;
-    --info-legible: 213 93% 68%;
+    /* 4.232: the faded status tints now render; the status text has to clear 4.5:1 on its own
+       tint up to /30 (tokens.contrast.test.ts, "status text on its own faded tint"). */
+    --info-legible: 213 93% 77%;
     /* Storybook Blue 2026-11-25: 36.3% measured 4.3:1 on the new muted and
        highlight fills (4.8:1 on the card). 40% (lightness only) gives 5.2:1 on
        those and 5.8:1 on the card. */
@@ -657,6 +718,15 @@
 
   /* Print: force light-mode values so dark-theme text is visible on white paper */
   @media print {
+    /* A closed Expander or ClosedSection with printOpen prints open. The base layer hides
+       [hidden] with an important rule, so this joins that layer with a more specific selector. */
+    [data-print-open][hidden] {
+      display: block !important;
+    }
+    [data-print-open='flex'][hidden] {
+      display: flex !important;
+    }
+
     /* Repeating header — position:fixed at top:0 renders on every page */
     .print-header {
       position: fixed;
@@ -781,8 +851,8 @@
       --primary-legible: 189 90% 25%;
       --accent-legible: 153 60% 26%;
       --success-legible: 142.1 76.2% 21%;
-      --warning-legible: 38 92% 26%;
-      --info-legible: 217 91% 44%;
+      --warning-legible: 38 92% 23%;
+      --info-legible: 217 91% 39%;
       --destructive-legible: 0 84.2% 34%;
       --tertiary-legible: 270 95% 50%;
       --critical: 340 85% 38%;

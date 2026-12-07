@@ -50,7 +50,7 @@ export function SimTermsPanel({ onClose }: { onClose: () => void }) {
         <div className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
           Terms
         </div>
-        <h2 className="mb-3 text-base font-bold text-foreground">Plain-English sim vocabulary</h2>
+        <h2 className="type-section-title mb-3">Plain-English sim vocabulary</h2>
         <dl className="space-y-3">
           {GUIDED_DEFS.map((d) => (
             <div key={d.title} className="rounded-lg border border-border bg-card p-3">

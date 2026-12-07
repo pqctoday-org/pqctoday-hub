@@ -262,7 +262,7 @@ const TourCard: React.FC<{
       </div>
 
       {/* Content */}
-      <h3 className="font-bold text-foreground text-lg mb-2">{slide.title}</h3>
+      <h3 className="type-block-title mb-2">{slide.title}</h3>
       <p className="text-sm text-muted-foreground leading-relaxed mb-6">{slide.description}</p>
 
       {/* Dot indicators */}
@@ -523,7 +523,7 @@ export const GuidedTour: React.FC = () => {
             transition={{ duration: 0.2 }}
             className="glass-panel bg-card p-6 w-full max-w-md shadow-2xl border-primary/30 pointer-events-auto"
           >
-            <h3 className="font-bold text-foreground text-base mb-1">
+            <h3 className="type-block-title mb-1">
               How familiar are you with quantum computing and cryptography?
             </h3>
             <p className="text-xs text-muted-foreground mb-5">
@@ -590,7 +590,7 @@ export const GuidedTour: React.FC = () => {
             <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Step {roleStep + 1} of {roleTour.steps.length} · your role
             </p>
-            <h3 className="mb-1 text-base font-bold text-foreground">{step.title}</h3>
+            <h3 className="type-block-title mb-1">{step.title}</h3>
             <p className="mb-2 text-xs leading-relaxed text-muted-foreground">{step.description}</p>
             <p className="mb-4 text-[11px] italic leading-relaxed text-muted-foreground/80">
               {roleTour.promise}

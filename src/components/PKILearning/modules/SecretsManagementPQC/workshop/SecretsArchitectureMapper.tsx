@@ -18,6 +18,7 @@ import {
   type PQCRiskLevel,
 } from '../data/secretsConstants'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 const SECRET_TYPE_ICONS: Record<string, React.ReactNode> = {
   'api-key': <Key size={20} className="text-primary" />,
@@ -56,7 +57,6 @@ interface SecretCardProps {
 }
 
 const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle }) => {
-  const [expanded, setExpanded] = useState(false)
   const riskClass = RISK_BADGE_CLASSES[category.pqcRisk]
   const hndlClass = HNDL_BADGE_CLASSES[category.hndlExposure]
 
@@ -73,7 +73,7 @@ const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle })
       }`}
     >
       <div
-        className="cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="cursor-pointer rounded-sm max-md:min-h-touch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         onClick={onToggle}
         role="checkbox"
         aria-checked={selected}
@@ -108,45 +108,36 @@ const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle })
         <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{category.description}</p>
 
         <div className="flex flex-wrap gap-2 mb-2">
-          <span className={`text-[10px] px-2 py-0.5 rounded border font-bold ${riskClass}`}>
+          <span className={`type-chip px-2 py-0.5 rounded border ${riskClass}`}>
             {HNDL_RISK_LABELS[category.pqcRisk]} Risk
           </span>
-          <span className={`text-[10px] font-medium ${hndlClass}`}>
+          <span className={`type-small font-medium ${hndlClass}`}>
             {HNDL_LABELS[category.hndlExposure]}
           </span>
         </div>
       </div>
 
-      <Button
-        variant="ghost"
-        className="text-[10px] text-primary hover:underline"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-      >
-        {expanded ? 'Hide details' : 'Show mitigation'}
-      </Button>
-
-      {expanded && (
+      <Expander title="Show mitigation">
         <div className="mt-3 space-y-2 border-t border-border pt-2">
           <div>
-            <div className="text-[10px] font-bold text-foreground mb-1">Transit Risk</div>
-            <p className="text-[10px] text-muted-foreground">{category.transitRisk}</p>
+            <div className="type-small font-bold text-foreground mb-1">Transit Risk</div>
+            <p className="type-small text-muted-foreground">{category.transitRisk}</p>
           </div>
           <div>
-            <div className="text-[10px] font-bold text-foreground mb-1">At-Rest Risk</div>
-            <p className="text-[10px] text-muted-foreground">{category.atRestRisk}</p>
+            <div className="type-small font-bold text-foreground mb-1">At-Rest Risk</div>
+            <p className="type-small text-muted-foreground">{category.atRestRisk}</p>
           </div>
           <div>
-            <div className="text-[10px] font-bold text-primary mb-1">Mitigation Strategy</div>
-            <p className="text-[10px] text-muted-foreground">{category.mitigationStrategy}</p>
+            <div className="type-small font-bold text-primary mb-1">Mitigation Strategy</div>
+            <p className="type-small text-muted-foreground">{category.mitigationStrategy}</p>
           </div>
           <div>
-            <div className="text-[10px] font-bold text-muted-foreground mb-1">Example Products</div>
+            <div className="type-small font-bold text-muted-foreground mb-1">Example Products</div>
             <div className="flex flex-wrap gap-1">
               {category.exampleProducts.map((p) => (
                 <span
                   key={p}
-                  className="text-[9px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
+                  className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
                 >
                   {p}
                 </span>
@@ -154,7 +145,7 @@ const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle })
             </div>
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }
@@ -196,26 +187,12 @@ export const SecretsArchitectureMapper: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Instructions */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <div className="flex items-start gap-3">
-          <AlertTriangle size={18} className="text-status-warning shrink-0 mt-0.5" />
-          <div>
-            <div className="text-sm font-bold text-foreground mb-1">Select Your Secret Types</div>
-            <p className="text-xs text-muted-foreground">
-              Check each secret type present in your environment. The summary panel below will show
-              your prioritized migration actions based on PQC risk and HNDL exposure.
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Controls */}
       <div className="flex flex-wrap gap-2">
         <Button
           variant="ghost"
           onClick={selectAllCritical}
-          className="flex items-center gap-2 px-3 py-2 bg-status-error/10 text-status-error rounded-lg hover:bg-status-error/20 transition-colors text-sm border border-status-error/30 font-medium"
+          className="max-md:min-h-touch flex items-center gap-2 px-3 py-2 bg-status-error/10 text-status-error rounded-lg hover:bg-status-error/20 transition-colors text-sm border border-status-error/30 font-medium"
         >
           <AlertTriangle size={14} />
           Select All Critical ({totalCritical})
@@ -223,7 +200,7 @@ export const SecretsArchitectureMapper: React.FC = () => {
         <Button
           variant="ghost"
           onClick={clearAll}
-          className="px-3 py-2 rounded-lg border border-border hover:bg-muted transition-colors text-sm text-muted-foreground"
+          className="max-md:min-h-touch px-3 py-2 rounded-lg border border-border hover:bg-muted transition-colors text-sm text-muted-foreground"
         >
           Clear All
         </Button>
@@ -246,7 +223,7 @@ export const SecretsArchitectureMapper: React.FC = () => {
 
       {/* Summary Panel */}
       <div className="glass-panel p-6 border-primary/20">
-        <h3 className="text-lg font-bold text-foreground mb-4">Risk Summary</h3>
+        <h3 className="type-block-title mb-4">Risk Summary</h3>
 
         {selectedIds.size === 0 ? (
           <p className="text-muted-foreground text-sm">
@@ -281,8 +258,8 @@ export const SecretsArchitectureMapper: React.FC = () => {
                 ] as const
               ).map(({ risk, label, cls }) => (
                 <div key={risk} className={`rounded-lg p-3 border text-center ${cls}`}>
-                  <div className="text-xl font-bold">{countByRisk(risk as PQCRiskLevel)}</div>
-                  <div className="text-[10px] font-medium">{label}</div>
+                  <div className="type-stat text-current">{countByRisk(risk as PQCRiskLevel)}</div>
+                  <div className="type-small font-medium">{label}</div>
                 </div>
               ))}
             </div>
@@ -302,20 +279,17 @@ export const SecretsArchitectureMapper: React.FC = () => {
                 <div className="text-sm font-bold text-foreground mb-2">
                   Prioritized Migration Actions
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 divide-y divide-border">
                   {priorityActions.map((cat, idx) => (
-                    <div
-                      key={cat.id}
-                      className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
-                    >
+                    <div key={cat.id} className="flex items-start gap-3 p-3">
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${RISK_BADGE_CLASSES[cat.pqcRisk]}`}
+                        className={`type-chip px-1.5 py-0.5 rounded border shrink-0 ${RISK_BADGE_CLASSES[cat.pqcRisk]}`}
                       >
                         P{idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
                         <div className="text-xs font-bold text-foreground">{cat.name}</div>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                        <p className="type-small text-muted-foreground mt-0.5">
                           {cat.mitigationStrategy}
                         </p>
                       </div>

@@ -115,16 +115,13 @@ export const TLSClientPanel: React.FC = () => {
       )}
     >
       <div className="bg-muted/30 p-4 flex items-center justify-between">
-        <h2 className="text-xl font-bold flex items-center gap-2">
+        <h2 className="type-section-title flex items-center gap-2">
           <span
-            className={clsx(
-              'w-3 h-3 rounded-full',
-              isConnected ? 'bg-success animate-pulse' : 'bg-primary'
-            )}
+            className={clsx('w-3 h-3 rounded-full', isConnected ? 'bg-success' : 'bg-primary')}
           />
           TLS Client{' '}
           {isConnected && (
-            <span className="text-xs font-normal text-success bg-success/10 px-2 py-0.5 rounded ml-2">
+            <span className="type-chip text-success bg-success/10 px-2 py-0.5 rounded ml-2">
               Connected
             </span>
           )}
@@ -145,7 +142,7 @@ export const TLSClientPanel: React.FC = () => {
           <>
             {/* Messages Section - Moved to Top for Alignment */}
             <div className="bg-primary/10 rounded-lg p-4 border border-primary/20 space-y-4 mb-6">
-              <h3 className="text-xs uppercase tracking-wider text-primary font-semibold flex items-center gap-2">
+              <h3 className="type-eyebrow flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-primary"></span>
                 Application Data (Messaging)
               </h3>
@@ -198,8 +195,7 @@ export const TLSClientPanel: React.FC = () => {
                             <Button
                               variant="ghost"
                               onClick={() => navigator.clipboard.writeText(display)}
-                              className="text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
-                              title="Copy"
+                              className="text-muted-foreground hover:text-foreground flex-shrink-0 max-md:min-h-touch max-md:min-w-touch"
                               aria-label="Copy to clipboard"
                             >
                               <Copy size={12} />
@@ -216,7 +212,7 @@ export const TLSClientPanel: React.FC = () => {
             <div className="space-y-6">
               {/* Identity Selection */}
               <div>
-                <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 block flex items-center gap-2">
+                <span className="type-eyebrow text-muted-foreground mb-3 block flex items-center gap-2">
                   <Shield size={14} /> Client Identity (mTLS)
                 </span>
                 <div className="flex gap-2">
@@ -237,9 +233,8 @@ export const TLSClientPanel: React.FC = () => {
                           title: 'Client Identity Certificate',
                         })
                       }
-                      className="p-3 bg-muted hover:bg-muted/80 rounded-lg border border-border text-primary transition-colors"
-                      title="Inspect Identity Certificate"
-                      aria-label="Inspect certificate"
+                      className="p-3 bg-muted hover:bg-muted/80 rounded-lg border border-border text-primary transition-colors max-md:min-h-touch max-md:min-w-touch"
+                      aria-label="Inspect identity certificate"
                     >
                       <Eye size={18} />
                     </Button>
@@ -247,7 +242,7 @@ export const TLSClientPanel: React.FC = () => {
                 </div>
 
                 {certSelection === 'custom' && (
-                  <div className="space-y-3 mt-3 p-4 rounded-lg bg-muted border border-border">
+                  <div className="space-y-3 mt-3">
                     {/* ... (Keep custom import logic if needed, but for now assuming it's handled by modal or simplified) */}
                     <div>
                       <div className="text-xs text-muted-foreground flex items-center justify-between mb-1">
@@ -257,14 +252,14 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'cert' })}
-                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
+                          className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
                         >
                           <Import size={10} /> Import
                         </Button>
                       </div>
                       <textarea
                         id="client-cert-pem"
-                        className="w-full h-24 bg-card border border-border rounded p-2 text-xs font-mono"
+                        className="max-md:min-h-touch w-full h-24 bg-card border border-border rounded p-2 text-xs font-mono"
                         placeholder="-----BEGIN CERTIFICATE-----..."
                         value={clientConfig.certificates.certPem || ''}
                         onChange={(e) =>
@@ -282,14 +277,14 @@ export const TLSClientPanel: React.FC = () => {
                         <Button
                           variant="ghost"
                           onClick={() => setShowImport({ isOpen: true, type: 'key' })}
-                          className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
+                          className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
                         >
                           <Import size={10} /> Import
                         </Button>
                       </div>
                       <textarea
                         id="client-key-pem"
-                        className="w-full h-24 bg-card border border-border rounded p-2 text-xs font-mono"
+                        className="max-md:min-h-touch w-full h-24 bg-card border border-border rounded p-2 text-xs font-mono"
                         placeholder="-----BEGIN PRIVATE KEY-----..."
                         value={clientConfig.certificates.keyPem || ''}
                         onChange={(e) =>
@@ -307,14 +302,13 @@ export const TLSClientPanel: React.FC = () => {
               </div>
 
               {/* Verify Server Certificate Checkbox */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 max-md:min-h-touch">
                 <input
                   type="checkbox"
                   id="verifyServer"
                   className="checkbox checkbox-sm checkbox-primary"
                   checked={true}
                   disabled
-                  title="Server certificate verification is always required for secure TLS"
                 />
                 <label htmlFor="verifyServer" className="text-sm font-medium text-muted-foreground">
                   Verify Server Certificate <span className="text-success">(Always On)</span>
@@ -322,7 +316,7 @@ export const TLSClientPanel: React.FC = () => {
               </div>
 
               {/* Trusted Root CA */}
-              <div className="p-3 rounded-lg bg-muted/50 border border-border">
+              <div>
                 <div className="text-xs text-muted-foreground flex items-center justify-between mb-1">
                   <label htmlFor="client-ca-pem" className="flex items-center gap-1">
                     <Shield size={12} className="text-warning" /> Trusted Root CA
@@ -337,8 +331,7 @@ export const TLSClientPanel: React.FC = () => {
                             title: 'Trusted Root CA',
                           })
                         }
-                        className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
-                        title="Inspect Root CA"
+                        className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
                       >
                         <Eye size={10} className="mr-1" /> Inspect
                       </Button>
@@ -346,7 +339,7 @@ export const TLSClientPanel: React.FC = () => {
                     <Button
                       variant="ghost"
                       onClick={() => setShowImport({ isOpen: true, type: 'ca' })}
-                      className="text-[10px] text-primary hover:text-primary/80 flex items-center gap-1 font-bold"
+                      className="type-small text-primary hover:text-primary/80 flex items-center gap-1 font-bold max-md:min-h-touch"
                     >
                       <Import size={10} /> Import from Studio
                     </Button>
@@ -356,7 +349,7 @@ export const TLSClientPanel: React.FC = () => {
                   <textarea
                     id="client-ca-pem"
                     aria-label="Client trusted sample CA"
-                    className="w-full h-16 bg-card border border-border rounded p-2 text-xs font-mono pr-8"
+                    className="max-md:min-h-touch w-full h-16 bg-card border border-border rounded p-2 text-xs font-mono pr-8"
                     placeholder="-----BEGIN CERTIFICATE-----... (CA that signed server cert)"
                     value={clientConfig.certificates.caPem || ''}
                     onChange={(e) =>
@@ -368,7 +361,7 @@ export const TLSClientPanel: React.FC = () => {
                   />
                   <SampleTrustControls side="client" />
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   Import the Root CA that signed the server's certificate.
                 </p>
               </div>
@@ -390,7 +383,7 @@ export const TLSClientPanel: React.FC = () => {
 
             {/* Supported Groups */}
             <div>
-              <span className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 block">
+              <span className="type-eyebrow text-muted-foreground mb-3 block">
                 Key exchange groups
               </span>
 
@@ -408,7 +401,7 @@ export const TLSClientPanel: React.FC = () => {
               >
                 <div className="mt-1 rounded-lg border border-border overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="w-full text-[10px]">
+                    <table className="w-full type-small">
                       <thead>
                         <tr className="bg-muted text-muted-foreground">
                           <th className="p-1.5 text-left font-medium">Group</th>
@@ -454,7 +447,7 @@ export const TLSClientPanel: React.FC = () => {
                 disabled={isConnected}
                 onChange={(signatureAlgorithms) => setClientConfig({ signatureAlgorithms })}
               />
-              <p className="text-[10px] text-muted-foreground mb-2">
+              <p className="type-small text-muted-foreground mb-2">
                 SLH-DSA (FIPS 205) is not listed: OpenSSL registers no SLH-DSA TLS signature
                 schemes, so it cannot be negotiated here. No IETF working-group draft yet specifies
                 SLH-DSA for TLS 1.3 (an individual draft exists; signatures are 7–50 KB).
@@ -478,8 +471,7 @@ export const TLSClientPanel: React.FC = () => {
                     navigator.clipboard.writeText(clientConfig.rawConfig || '')
                     // Visual feedback via button text change handled inline
                   }}
-                  className="px-2 py-0.5 text-[10px] bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-primary hover:text-primary/80 transition-colors"
-                  title="Copy Config"
+                  className="px-2 py-0.5 type-small bg-muted hover:bg-muted/80 border border-border rounded flex items-center gap-1 text-primary hover:text-primary/80 transition-colors max-md:min-h-touch"
                 >
                   <Copy size={10} />
                   Copy
@@ -488,7 +480,7 @@ export const TLSClientPanel: React.FC = () => {
             </div>
             <textarea
               id="client-raw-config"
-              className="flex-grow w-full bg-muted border border-border rounded-lg p-4 font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary"
+              className="max-md:min-h-touch flex-grow w-full bg-muted border border-border rounded-lg p-4 font-mono text-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary"
               value={clientConfig.rawConfig || '# OpenSSL Client Config\n[default]\n...'}
               onChange={(e) => setClientConfig({ rawConfig: e.target.value })}
               spellCheck={false}

@@ -111,7 +111,7 @@ export function MigrationView() {
     <div className="space-y-4" data-tour="migration-root">
       {/* ── Intro ─────────────────────────────────────────────────────────── */}
       <div>
-        <h3 className="flex items-center gap-2 font-semibold text-primary">
+        <h3 className="type-block-title flex items-center gap-2">
           <ArrowRightLeft size={16} /> PQC Migration — label-only crypto, policy-driven algorithms
         </h3>
         <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
@@ -229,7 +229,7 @@ function MigrationMap({ activePolicy }: { activePolicy: string | null }) {
     cn('py-1.5 px-3 font-mono', mode === m && 'bg-primary/10 font-semibold text-primary')
   return (
     <div className="overflow-x-auto rounded-xl border border-border bg-card p-4">
-      <h4 className="mb-2 text-sm font-semibold text-primary">
+      <h4 className="type-block-title mb-2">
         Migration map — which label, which operation, which algorithm per mode
       </h4>
       <table className="w-full min-w-[720px] text-left text-[11px]">
@@ -288,7 +288,7 @@ function MigrationKeystore({ engine, bump }: { engine: KmipEngine; bump: number 
 
   return (
     <div className="rounded-xl border border-border bg-card p-4" data-testid="migration-keystore">
-      <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-primary">
+      <h4 className="type-block-title mb-2 flex items-center gap-2">
         <Boxes size={15} /> Key objects on this engine
         <span className="text-[11px] font-normal text-muted-foreground">
           — {objects.length} objects; deactivated rows are superseded predecessors, linked to their

@@ -82,6 +82,11 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
       coverage: 'teaches',
       reason: 'Host-key comparison context; not a selectable SSH operation.',
     },
+    'pki-enrollment:SLH-DSA': {
+      coverage: 'teaches',
+      reason:
+        'Reached only through the Learn lesson code the tool imports to show each step frame; the tool generates and enrolls ML-DSA and ML-KEM keys only.',
+    },
     'pki-workshop:ML-KEM': {
       coverage: 'teaches',
       reason: 'PQC migration context; the workshop does not issue a KEM certificate operation.',

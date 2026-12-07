@@ -1,15 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import {
-  Key,
-  Shield,
-  AlertTriangle,
-  CheckCircle,
-  ChevronRight,
-  ChevronDown,
-  Info,
-} from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Key, Shield, AlertTriangle, CheckCircle, Info } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 
 interface TPMKey {
   id: string
@@ -185,7 +177,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">TPM 2.0 Key Hierarchy Explorer</h3>
+        <h3 className="type-block-title mb-2">TPM 2.0 Key Hierarchy Explorer</h3>
         <p className="text-sm text-muted-foreground">
           Explore TPM 2.0 key hierarchies and understand the path to post-quantum attestation. TPM
           2.0 Library v185 adds ML-DSA and ML-KEM — see how each key type changes, and learn the
@@ -216,105 +208,101 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
 
       {/* Key Hierarchy Visualization */}
       <div className="glass-panel p-6">
-        <h4 className="text-sm font-bold text-foreground mb-4">TPM Key Hierarchy</h4>
+        <h4 className="type-block-title mb-4">TPM Key Hierarchy</h4>
 
         <div className="space-y-4">
           {groupedByHierarchy.map(({ hierarchy, keys }) => (
             <div key={hierarchy}>
               <div
-                className={`text-[10px] font-bold uppercase px-2 py-1 rounded mb-2 inline-block ${HIERARCHY_COLORS[hierarchy]}`}
+                className={`type-chip px-2 py-1 rounded mb-2 inline-block ${HIERARCHY_COLORS[hierarchy]}`}
               >
                 {hierarchy} hierarchy
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2 divide-y divide-border">
                 {keys.map((tpmKey) => {
                   const isExpanded = expandedKey === tpmKey.id
                   const statusConf = STATUS_CONFIG[tpmKey.pqcStatus]
                   const StatusIcon = statusConf.icon
 
                   return (
-                    <div
-                      key={tpmKey.id}
-                      className="rounded-lg border border-border bg-muted/30 overflow-hidden"
-                    >
-                      <Button
-                        variant="ghost"
-                        onClick={() => setExpandedKey(isExpanded ? null : tpmKey.id)}
-                        className="flex items-center gap-3 w-full p-3 text-left"
-                      >
-                        <div
-                          className={`p-1.5 rounded shrink-0 ${HIERARCHY_COLORS[tpmKey.hierarchy]}`}
-                        >
-                          <Key size={14} aria-hidden="true" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-medium text-foreground">
-                              {tpmKey.name}
-                            </span>
-                            <code className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-muted-foreground">
-                              {tpmKey.abbreviation}
-                            </code>
+                    <div key={tpmKey.id} className="overflow-hidden">
+                      <Expander
+                        className="px-4 border-b-0"
+                        open={isExpanded}
+                        onOpenChange={(open) => setExpandedKey(open ? tpmKey.id : null)}
+                        title={
+                          <span className="min-w-0 flex-1 flex items-start gap-3 py-2 text-left whitespace-normal">
                             <span
-                              className={`text-[10px] flex items-center gap-1 ${statusConf.color}`}
+                              className={`p-1.5 rounded shrink-0 ${HIERARCHY_COLORS[tpmKey.hierarchy]}`}
                             >
-                              <StatusIcon size={12} className={statusConf.color} />
-                              {statusConf.label}
+                              <Key size={14} aria-hidden="true" />
                             </span>
+                            <span className="flex-1 min-w-0">
+                              <span className="flex items-center gap-2 flex-wrap">
+                                <span className="text-sm font-medium text-foreground">
+                                  {tpmKey.name}
+                                </span>
+                                <code className="type-code px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-muted-foreground">
+                                  {tpmKey.abbreviation}
+                                </code>
+                                <span
+                                  className={`type-small flex items-center gap-1 ${statusConf.color}`}
+                                >
+                                  <StatusIcon size={12} className={statusConf.color} />
+                                  {statusConf.label}
+                                </span>
+                              </span>
+                              <span className="block type-small text-muted-foreground mt-0.5">
+                                {tpmKey.currentAlgorithm} — {tpmKey.keySize}
+                              </span>
+                            </span>
+                          </span>
+                        }
+                      >
+                        {isExpanded && (
+                          <div className="pb-4 border-t border-border/50 pt-3 space-y-3">
+                            <p className="text-xs text-foreground/80">{tpmKey.description}</p>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div className="p-2">
+                                <div className="type-small font-bold text-muted-foreground mb-1">
+                                  Used For
+                                </div>
+                                <ul className="space-y-0.5">
+                                  {tpmKey.usedFor.map((use) => (
+                                    <li
+                                      key={use}
+                                      className="type-small text-foreground/80 flex gap-1"
+                                    >
+                                      <span className="text-primary shrink-0">•</span> {use}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                              <div
+                                className={`rounded p-2 border ${
+                                  tpmKey.pqcStatus === 'quantum-safe'
+                                    ? 'bg-status-success/5 border-status-success/20'
+                                    : tpmKey.pqcStatus === 'spec-defined'
+                                      ? 'bg-status-warning/5 border-status-warning/20'
+                                      : 'bg-muted/50 border-border'
+                                }`}
+                              >
+                                <div className={`type-small font-bold mb-1 ${statusConf.color}`}>
+                                  PQC Migration Note
+                                </div>
+                                <p className="type-small text-foreground/80">{tpmKey.pqcNote}</p>
+                              </div>
+                            </div>
+
+                            <div className="type-small text-muted-foreground">
+                              <span className="font-bold">Standards ref:</span>{' '}
+                              {tpmKey.standardsRef}
+                            </div>
                           </div>
-                          <div className="text-[10px] text-muted-foreground mt-0.5">
-                            {tpmKey.currentAlgorithm} — {tpmKey.keySize}
-                          </div>
-                        </div>
-                        {isExpanded ? (
-                          <ChevronDown size={14} className="text-muted-foreground shrink-0" />
-                        ) : (
-                          <ChevronRight size={14} className="text-muted-foreground shrink-0" />
                         )}
-                      </Button>
-
-                      {isExpanded && (
-                        <div className="px-4 pb-4 border-t border-border/50 pt-3 space-y-3">
-                          <p className="text-xs text-foreground/80">{tpmKey.description}</p>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div className="bg-background rounded p-2 border border-border">
-                              <div className="text-[10px] font-bold text-muted-foreground mb-1">
-                                Used For
-                              </div>
-                              <ul className="space-y-0.5">
-                                {tpmKey.usedFor.map((use) => (
-                                  <li
-                                    key={use}
-                                    className="text-[10px] text-foreground/80 flex gap-1"
-                                  >
-                                    <span className="text-primary shrink-0">•</span> {use}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                            <div
-                              className={`rounded p-2 border ${
-                                tpmKey.pqcStatus === 'quantum-safe'
-                                  ? 'bg-status-success/5 border-status-success/20'
-                                  : tpmKey.pqcStatus === 'spec-defined'
-                                    ? 'bg-status-warning/5 border-status-warning/20'
-                                    : 'bg-muted/50 border-border'
-                              }`}
-                            >
-                              <div className={`text-[10px] font-bold mb-1 ${statusConf.color}`}>
-                                PQC Migration Note
-                              </div>
-                              <p className="text-[10px] text-foreground/80">{tpmKey.pqcNote}</p>
-                            </div>
-                          </div>
-
-                          <div className="text-[10px] text-muted-foreground">
-                            <span className="font-bold">Standards ref:</span> {tpmKey.standardsRef}
-                          </div>
-                        </div>
-                      )}
+                      </Expander>
                     </div>
                   )
                 })}
@@ -326,33 +314,26 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
 
       {/* Hybrid Approach */}
       <div className="glass-panel p-6">
-        <Button
-          variant="ghost"
-          onClick={() => setShowHybrid(!showHybrid)}
-          className="h-auto whitespace-normal flex items-center gap-2 w-full text-left"
+        <Expander
+          className="border-b-0"
+          open={showHybrid}
+          onOpenChange={setShowHybrid}
+          title={
+            <span className="flex items-center gap-2 py-1">
+              <Shield size={18} className="text-primary shrink-0" aria-hidden="true" />
+              <span className="type-block-title">
+                Hybrid Approach: RSA TPM + ML-DSA Software Key
+              </span>
+            </span>
+          }
         >
-          <Shield size={18} className="text-primary shrink-0" aria-hidden="true" />
-          <h4 className="text-sm font-bold text-foreground flex-1">
-            Hybrid Approach: RSA TPM + ML-DSA Software Key
-          </h4>
-          {showHybrid ? (
-            <ChevronDown size={16} className="text-muted-foreground" />
-          ) : (
-            <ChevronRight size={16} className="text-muted-foreground" />
-          )}
-        </Button>
-
-        {showHybrid && (
           <div className="mt-4 space-y-4">
             <p className="text-sm text-foreground/80">{HYBRID_APPROACH.description}</p>
 
-            <div className="space-y-2">
+            <div className="space-y-2 divide-y divide-border">
               <div className="text-xs font-bold text-foreground">Implementation Steps:</div>
               {HYBRID_APPROACH.steps.map((step, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
-                >
+                <div key={idx} className="flex items-start gap-3 p-3">
                   <span className="text-xs font-bold text-primary shrink-0 w-4">{idx + 1}</span>
                   <p className="text-xs text-foreground/80">{step}</p>
                 </div>
@@ -377,9 +358,9 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
               </ul>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="p-4">
               <div className="text-xs font-bold text-foreground mb-2">TCG TPM PQC Timeline</div>
-              <div className="space-y-2">
+              <div className="space-y-2 divide-y divide-border">
                 {[
                   {
                     year: 'Mar 2026',
@@ -392,20 +373,17 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
                       'PC Client Platform TPM Profile (PTP) 1.07, listed by TCG as 23 March 2026, adds larger data transport to the CRB interface and defines which ML-KEM Endorsement Key certificates are required.',
                   },
                 ].map((item) => (
-                  <div
-                    key={item.event}
-                    className="flex items-start gap-3 bg-background rounded p-2 border border-border"
-                  >
+                  <div key={item.event} className="flex items-start gap-3 p-2">
                     <span className="text-xs font-bold text-primary shrink-0 w-16">
                       {item.year}
                     </span>
-                    <p className="text-[10px] text-foreground/80">{item.event}</p>
+                    <p className="type-small text-foreground/80">{item.event}</p>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-        )}
+        </Expander>
       </div>
     </div>
   )

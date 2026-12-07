@@ -28,7 +28,7 @@ export const SizeComparator = () => {
             <Ruler size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Size comparator</h3>
+            <h3 className="type-block-title">Size comparator</h3>
             <p className="text-sm text-muted-foreground">
               Compare sizes in bytes across the parameter sets and two classical entries. Values
               come from the Hub&rsquo;s algorithm registry.
@@ -108,7 +108,7 @@ export const SizeComparator = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3">
-        <h3 className="text-lg font-bold text-gradient">Where the sizes are stated</h3>
+        <h3 className="type-block-title">Where the sizes are stated</h3>
         <p className="text-sm text-muted-foreground">
           Compare the ML-KEM and ML-DSA rows with these sentences.
         </p>

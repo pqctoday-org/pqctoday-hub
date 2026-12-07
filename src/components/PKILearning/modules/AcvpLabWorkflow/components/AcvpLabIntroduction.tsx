@@ -42,7 +42,7 @@ const Section: React.FC<SectionProps> = ({ id, title, icon, children }) => (
   <section data-section-id={id} className="glass-panel p-6 scroll-mt-20">
     <div className="mb-4 flex items-center gap-3">
       <div className="rounded-lg bg-primary/10 p-2">{icon}</div>
-      <h2 className="text-xl font-bold text-gradient">{title}</h2>
+      <h2 className="type-section-title">{title}</h2>
     </div>
     <div className="space-y-4 text-sm text-foreground/80">{children}</div>
   </section>
@@ -50,7 +50,7 @@ const Section: React.FC<SectionProps> = ({ id, title, icon, children }) => (
 
 const Callout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
-    <h3 className="mb-1 font-bold text-primary">{title}</h3>
+    <h3 className="type-block-title mb-1 text-primary">{title}</h3>
     <div className="space-y-2 text-xs text-muted-foreground">{children}</div>
   </div>
 )
@@ -353,7 +353,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               </span>
               <div>
                 <p className="font-semibold text-foreground">
-                  {s.step} <code className="ml-1 text-[11px] text-muted-foreground">{s.call}</code>
+                  {s.step} <code className="ml-1 type-small text-muted-foreground">{s.call}</code>
                 </p>
                 <p className="text-xs text-muted-foreground">{s.note}</p>
               </div>
@@ -864,14 +864,14 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
             <>
               <span className="font-semibold text-foreground">{EVIDENCE_CLASSES[id].label}</span>
               <br />
-              <code className="text-[10px] text-muted-foreground">{id}</code>
+              <code className="type-small text-muted-foreground">{id}</code>
             </>,
             EVIDENCE_CLASSES[id].meaning,
             <>“{EVIDENCE_CLASSES[id].permittedClaim}”</>,
           ])}
         />
         <div>
-          <h3 className="mb-2 font-semibold text-foreground">The claim ladder</h3>
+          <h3 className="type-block-title mb-2">The claim ladder</h3>
           <p className="mb-2">
             Public wording stays on the highest rung actually reached. Passing rung 6 does not imply
             rungs 7–9 <Cite s="hubPolicy" />.
@@ -881,7 +881,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
               <li key={rung} className="flex items-center gap-2 text-xs">
                 <span
                   className={
-                    'flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] font-bold ' +
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded type-small font-bold ' +
                     (i + 1 <= HUB_REACHABLE_MAX_RUNG
                       ? 'bg-primary/15 text-primary'
                       : 'bg-muted text-muted-foreground')
@@ -914,9 +914,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
           </p>
         </Callout>
         <div className="rounded-lg border border-border p-4">
-          <h3 className="mb-1 font-semibold text-foreground">
-            Generated counts, never typed by hand
-          </h3>
+          <h3 className="type-block-title mb-1">Generated counts, never typed by hand</h3>
           <p className="mb-2 text-xs text-muted-foreground">
             Read at build time from the Hub’s vector manifest
             (src/data/validation/validation-counts.generated.json): {counts.vectorFiles.active}{' '}

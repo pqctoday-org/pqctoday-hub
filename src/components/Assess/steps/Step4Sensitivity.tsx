@@ -68,9 +68,7 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
     <div className="space-y-4">
       {!hideHeading && (
         <>
-          <h3 className="text-xl font-bold font-display text-heading">
-            {stepContent.title ?? 'How sensitive is your data?'}
-          </h3>
+          <h3 className="type-block-title">{stepContent.title ?? 'How sensitive is your data?'}</h3>
           <p className="text-sm text-muted-foreground">
             {stepContent.description ?? (
               <>

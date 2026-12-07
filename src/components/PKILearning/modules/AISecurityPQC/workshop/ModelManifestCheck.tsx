@@ -68,7 +68,7 @@ export function ModelManifestCheck() {
 
   return (
     <section aria-labelledby={`${id}-heading`} className="glass-panel p-4 space-y-3">
-      <h4 id={`${id}-heading`} className="font-bold text-foreground">
+      <h4 id={`${id}-heading`} className="type-block-title">
         Verify a signed model manifest
       </h4>
       <p className="text-sm text-muted-foreground">
@@ -94,7 +94,7 @@ export function ModelManifestCheck() {
         <textarea
           id={`${id}-received`}
           rows={3}
-          className="w-full rounded-md border border-input bg-background p-2 font-mono text-sm"
+          className="max-md:min-h-touch w-full rounded-md border border-input bg-background p-2 font-mono text-sm"
           value={received}
           onChange={(event) => setArtifact(event.target.value)}
         />

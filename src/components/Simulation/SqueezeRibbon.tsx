@@ -57,7 +57,7 @@ export const SqueezeRibbon: React.FC = () => {
           <div>
             <h2
               id="squeeze-ribbon-heading"
-              className="text-base font-bold text-foreground flex items-center gap-2 flex-wrap"
+              className="type-section-title flex items-center gap-2 flex-wrap"
             >
               The 2026–2030 Squeeze
               <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-warning/30 bg-warning/10 text-warning uppercase tracking-wide">
@@ -91,7 +91,7 @@ export const SqueezeRibbon: React.FC = () => {
         <div id="squeeze-ribbon-body" className="mt-4 space-y-4">
           {/* CA/Browser Forum certificate-lifetime track */}
           <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
-            <h3 className="text-xs font-bold text-foreground mb-2">
+            <h3 className="type-block-title mb-2">
               CA/Browser Forum SC-081v3 — TLS certificate lifetime
             </h3>
             <ol className="flex items-center gap-2 flex-wrap" data-testid="cab-forum-track">

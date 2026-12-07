@@ -281,7 +281,7 @@ export function BatchView({
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
+        <h3 className="type-block-title flex items-center gap-2">
           <Layers size={16} className="text-primary" /> Batch & macros
           <span className="text-xs font-normal text-muted-foreground">
             — many operations, ONE KMIP request
@@ -324,7 +324,7 @@ export function BatchView({
       {/* Builder */}
       <section className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h4 className="text-xs font-semibold text-foreground">
+          <h4 className="type-block-title">
             Sequence <span className="font-mono text-muted-foreground">({items.length})</span>
           </h4>
           <div className="flex items-center gap-1.5">
@@ -518,7 +518,7 @@ export function BatchView({
       {result && (
         <section className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 flex-wrap">
-            <h4 className="text-xs font-semibold text-foreground">Batch result</h4>
+            <h4 className="type-block-title">Batch result</h4>
             <span
               className={cn(
                 'rounded px-1.5 py-0.5 text-[10px] font-semibold',

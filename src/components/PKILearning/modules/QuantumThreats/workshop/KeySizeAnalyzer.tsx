@@ -46,7 +46,7 @@ export const KeySizeAnalyzer: React.FC<KeySizeAnalyzerProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Key Size Analyzer</h3>
+        <h3 className="type-block-title mb-2">Key Size Analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Compare two algorithms side-by-side to see how their security profiles differ under
           quantum attack.
@@ -195,11 +195,11 @@ export const KeySizeAnalyzer: React.FC<KeySizeAnalyzerProps> = ({
       {/* Notes */}
       {dataA && dataB && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="rounded-lg border border-border p-3">
             <div className="text-xs font-bold text-primary mb-1">{dataA.name}</div>
             <p className="text-xs text-muted-foreground">{dataA.notes}</p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="rounded-lg border border-border p-3">
             <div className="text-xs font-bold text-secondary mb-1">{dataB.name}</div>
             <p className="text-xs text-muted-foreground">{dataB.notes}</p>
           </div>

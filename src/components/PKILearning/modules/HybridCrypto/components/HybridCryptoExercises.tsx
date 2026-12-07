@@ -100,7 +100,7 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand hybrid cryptography in practice. Each exercise
           pre-configures the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
@@ -113,9 +113,9 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -128,7 +128,7 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
               >
                 <Play size={14} fill="currentColor" /> Load &amp; Run
               </Button>
@@ -143,7 +143,7 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
             <div className="flex items-center gap-3">
               <BookOpen size={24} className="text-primary" />
               <div>
-                <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+                <h3 className="type-block-title">Test Your Knowledge</h3>
                 <p className="text-sm text-muted-foreground">
                   Take the Hybrid Cryptography quiz to test what you&apos;ve learned.
                 </p>
@@ -152,7 +152,7 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
             <Button
               variant="ghost"
               onClick={() => navigate('/learn/quiz')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+              className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
             >
               Take Quiz <ArrowRight size={14} />
             </Button>

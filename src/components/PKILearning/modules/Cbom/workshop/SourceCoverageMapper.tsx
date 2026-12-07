@@ -67,7 +67,7 @@ export function SourceCoverageMapper() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <Layers size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">
+          <h3 className="type-block-title">
             Discovery coverage over the sample estate ({TOTAL} assets)
           </h3>
         </div>
@@ -96,7 +96,7 @@ export function SourceCoverageMapper() {
                 />
                 <span className="text-sm font-medium text-foreground">{tool.name}</span>
                 {tool.netNew && (
-                  <span className="rounded bg-status-info/15 px-1 text-[10px] text-status-info">
+                  <span className="rounded bg-status-info/15 px-1 type-small text-status-info">
                     ＋ net-new
                   </span>
                 )}

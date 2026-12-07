@@ -106,7 +106,11 @@ function evidenceRow(e: TimelineEvent): React.ReactNode {
 export function timelineViewerExtra(rec: KnowledgeRecord): ViewerExtra | undefined {
   const key = rec.id.startsWith('TL:') ? rec.id.slice(3) : rec.id
   const e = findTimelineEvent(timelineData ?? [], key)
-  if (!e) return undefined
+  return e ? timelineEventExtra(e) : undefined
+}
+
+/** The viewer extra built from the event itself (a chart or a table that holds the event). */
+export function timelineEventExtra(e: TimelineEvent): ViewerExtra {
   const enrichment = getTimelineEnrichment(e.eventId, e.countryName, e.orgName, e.title)
   const notes = enrichment && hasSubstantiveEnrichment(enrichment) ? readingNotes(enrichment) : null
   const chips: ChipProps[] = []

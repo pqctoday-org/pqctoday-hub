@@ -82,9 +82,9 @@ type InspectionMode = 'passthrough' | 'inspect'
 
 function ConnectionDiagram({ mode, algorithm }: { mode: InspectionMode; algorithm: TLSAlgorithm }) {
   return (
-    <div className="bg-muted/50 rounded-lg p-4 border border-border">
+    <div>
       <div className="text-xs font-bold text-foreground mb-3">TLS Traffic Flow</div>
-      <div className="flex items-center gap-1 flex-wrap justify-center text-[10px]">
+      <div className="flex items-center gap-1 flex-wrap justify-center type-small">
         <div className="bg-primary/10 border border-primary/30 rounded px-2 py-1 text-primary font-bold">
           Client
         </div>
@@ -97,7 +97,7 @@ function ConnectionDiagram({ mode, algorithm }: { mode: InspectionMode; algorith
               <span className="font-normal">(intercept)</span>
             </div>
             <div className="flex flex-col items-center gap-0.5 mx-1">
-              <span className="text-[9px] text-muted-foreground">re-encrypt</span>
+              <span className="type-small text-muted-foreground">re-encrypt</span>
               <ArrowRight size={10} className="text-muted-foreground" />
             </div>
             <div className="bg-warning/10 border border-warning/30 rounded px-2 py-1 text-status-warning font-bold">
@@ -120,7 +120,7 @@ function ConnectionDiagram({ mode, algorithm }: { mode: InspectionMode; algorith
         </div>
       </div>
       {mode === 'inspect' && (
-        <div className="mt-2 text-[10px] text-muted-foreground text-center">
+        <div className="mt-2 type-small text-muted-foreground text-center">
           NGFW decrypts → inspects payload → re-encrypts with{' '}
           <span className="font-bold text-foreground">{algorithm.name}</span> cert
         </div>
@@ -155,7 +155,7 @@ export const TLSInspectionLab: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">TLS Inspection Lab</h3>
+        <h3 className="type-section-title mb-2">TLS Inspection Lab</h3>
         <p className="text-sm text-muted-foreground">
           Simulate TLS intercept proxy behavior with PQC certificates. Toggle between pass-through
           and full inspection modes to see performance and compatibility impact.
@@ -164,7 +164,7 @@ export const TLSInspectionLab: React.FC = () => {
 
       {/* Controls */}
       <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-4">Lab Configuration</h4>
+        <h4 className="type-block-title mb-4">Lab Configuration</h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div className="text-xs text-muted-foreground mb-2">Certificate Algorithm</div>
@@ -174,7 +174,7 @@ export const TLSInspectionLab: React.FC = () => {
                   variant="ghost"
                   key={algo.id}
                   onClick={() => setSelectedAlgoId(algo.id)}
-                  className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors ${
+                  className={`max-md:min-h-touch w-full text-left px-3 py-2 rounded-lg border text-xs transition-colors ${
                     selectedAlgoId === algo.id
                       ? 'bg-primary/10 border-primary/40 text-primary font-bold'
                       : 'bg-muted/50 border-border text-muted-foreground hover:border-primary/30'
@@ -202,7 +202,7 @@ export const TLSInspectionLab: React.FC = () => {
                 <Button
                   variant={inspectionMode === 'passthrough' ? 'outline' : 'ghost'}
                   onClick={() => setInspectionMode('passthrough')}
-                  className="flex-1 flex items-center gap-2"
+                  className="flex-1 flex items-center gap-2 max-md:min-h-touch"
                 >
                   <EyeOff size={14} />
                   Pass-Through
@@ -210,7 +210,7 @@ export const TLSInspectionLab: React.FC = () => {
                 <Button
                   variant={inspectionMode === 'inspect' ? 'outline' : 'ghost'}
                   onClick={() => setInspectionMode('inspect')}
-                  className="flex-1 flex items-center gap-2"
+                  className="flex-1 flex items-center gap-2 max-md:min-h-touch"
                 >
                   <Eye size={14} />
                   Full Inspect
@@ -229,10 +229,10 @@ export const TLSInspectionLab: React.FC = () => {
                 step={100}
                 value={connectionCount}
                 onChange={(e) => setConnectionCount(Number(e.target.value))}
-                className="w-full accent-primary"
+                className="w-full accent-primary max-md:min-h-touch"
                 aria-label="Concurrent connections"
               />
-              <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+              <div className="flex justify-between type-small text-muted-foreground mt-1">
                 <span>100</span>
                 <span>10,000</span>
               </div>
@@ -245,29 +245,27 @@ export const TLSInspectionLab: React.FC = () => {
 
       {/* Metrics */}
       <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-4">Size Metrics</h4>
+        <h4 className="type-block-title mb-4">Size Metrics</h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
+          <div className="text-center">
             <div
-              className={`text-lg font-bold ${stats.certOverheadKB > 4 ? 'text-status-error' : stats.certOverheadKB > 2 ? 'text-status-warning' : 'text-status-success'}`}
+              className={`type-stat ${stats.certOverheadKB > 4 ? 'text-status-error' : stats.certOverheadKB > 2 ? 'text-status-warning' : 'text-status-success'}`}
             >
               {stats.certOverheadKB > 0 ? `+${stats.certOverheadKB}` : stats.certOverheadKB} KB
             </div>
-            <div className="text-[10px] text-muted-foreground">Chain Size Overhead</div>
+            <div className="type-small text-muted-foreground">Chain Size Overhead</div>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-lg font-bold text-primary">{selectedAlgo.chainSizeKB} KB</div>
-            <div className="text-[10px] text-muted-foreground">Full Cert Chain</div>
+          <div className="text-center">
+            <div className="type-stat text-primary">{selectedAlgo.chainSizeKB} KB</div>
+            <div className="type-small text-muted-foreground">Full Cert Chain</div>
           </div>
           {inspectionMode === 'inspect' && (
-            <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-primary">
-                {stats.inspectionChainVolumeMB} MB
-              </div>
-              <div className="text-[10px] text-muted-foreground">
+            <div className="text-center">
+              <div className="type-stat text-primary">{stats.inspectionChainVolumeMB} MB</div>
+              <div className="type-small text-muted-foreground">
                 Illustrative aggregate chain volume
               </div>
-              <p className="mt-1 text-[10px] text-muted-foreground">
+              <p className="mt-1 type-small text-muted-foreground">
                 {connectionCount.toLocaleString()} connections × {selectedAlgo.chainSizeKB} KB × 2
                 legs ÷ 1,000. Decimal KB/MB; assumes one chain per leg, excludes other
                 handshake/application bytes, and does not model a time interval or data rate.
@@ -276,8 +274,8 @@ export const TLSInspectionLab: React.FC = () => {
           )}
           {inspectionMode === 'passthrough' && (
             <div className="bg-success/5 rounded-lg p-3 border border-success/30 text-center">
-              <div className="text-lg font-bold text-status-success">Pass-through</div>
-              <div className="text-[10px] text-muted-foreground">No Inspection Overhead</div>
+              <div className="type-block-title text-status-success">Pass-through</div>
+              <div className="type-small text-muted-foreground">No Inspection Overhead</div>
             </div>
           )}
         </div>
@@ -312,9 +310,7 @@ export const TLSInspectionLab: React.FC = () => {
 
       {/* Inspection Feasibility Matrix */}
       <div className="glass-panel p-5">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          Inspection Feasibility by Algorithm
-        </h4>
+        <h4 className="type-block-title mb-3">Inspection Feasibility by Algorithm</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -358,16 +354,13 @@ export const TLSInspectionLab: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           ML-DSA certificate sizes are minimums: the public key plus signature from FIPS 204 Table 2
           (hybrid rows also carry classical parts). Chain sizes are two-certificate examples: RSA,
           ECDSA and ML-DSA-65 from an IETF C509 draft (2,656, 1,651 and 11,869 B), and ML-DSA-87 as
           two times its certificate minimum. No handshake time is simulated or measured here.
         </p>
-        <p
-          className="text-[10px] text-muted-foreground mt-2"
-          data-testid="measured-handshake-sizes"
-        >
+        <p className="type-small text-muted-foreground mt-2" data-testid="measured-handshake-sizes">
           Measured handshake sizes from the Hub&apos;s sample capture (
           {MEASURED_HANDSHAKE_FACTS.runtime}, {MEASURED_HANDSHAKE_FACTS.measuredOn};{' '}
           {MEASURED_HANDSHAKE_FACTS.messageCount} handshake messages, leaf and intermediate

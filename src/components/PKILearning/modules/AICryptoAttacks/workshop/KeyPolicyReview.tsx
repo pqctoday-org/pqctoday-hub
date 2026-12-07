@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { KEY_POLICY_TEMPLATES, POLICY_SETTING_META } from '../data/keyPolicyData'
-import { ClaimLine, ReadingNote } from '../components/ClaimLine'
+import { ClaimLine } from '../components/ClaimLine'
 
 export const KeyPolicyReview: React.FC = () => {
   const [templateId, setTemplateId] = useState<string>(KEY_POLICY_TEMPLATES[0].id)
@@ -41,7 +41,7 @@ export const KeyPolicyReview: React.FC = () => {
             <KeyRound size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">
+            <h3 className="type-block-title">
               Step 2: KMS &amp; HSM Key-Policy Review (Configuration Simulator)
             </h3>
             <p className="text-sm text-muted-foreground">
@@ -70,7 +70,7 @@ export const KeyPolicyReview: React.FC = () => {
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-semibold text-foreground">{template.name}</span>
-            <span className="text-xs px-2 py-0.5 rounded bg-card border border-border text-muted-foreground">
+            <span className="type-chip px-2 py-0.5 rounded bg-card border border-border text-muted-foreground">
               {template.plane}
             </span>
           </div>
@@ -87,7 +87,7 @@ export const KeyPolicyReview: React.FC = () => {
                   variant="ghost"
                   onClick={() => toggleFlag(meta.key)}
                   aria-pressed={isFlagged}
-                  className={`h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3 rounded-lg border transition-colors ${
+                  className={`max-md:min-h-touch h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3 rounded-lg border transition-colors ${
                     isFlagged
                       ? 'bg-status-warning/15 border-status-warning/50'
                       : 'bg-card border-border hover:bg-muted/60'
@@ -95,14 +95,14 @@ export const KeyPolicyReview: React.FC = () => {
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="text-xs font-semibold text-foreground">{meta.label}</span>
-                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-muted text-foreground">
+                    <span className="type-code font-mono px-1.5 py-0.5 rounded bg-muted text-foreground">
                       {String(currentValue)}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1">{meta.meaning}</p>
+                  <p className="type-small text-muted-foreground mt-1">{meta.meaning}</p>
                   {checked ? (
                     <p
-                      className={`text-[11px] font-medium mt-1 ${
+                      className={`type-small font-medium mt-1 ${
                         isSafe ? 'text-status-success' : 'text-status-error'
                       }`}
                     >
@@ -111,7 +111,7 @@ export const KeyPolicyReview: React.FC = () => {
                         : 'Risky setting: must be flagged and remediated'}
                     </p>
                   ) : (
-                    <p className="text-[11px] text-primary mt-1">
+                    <p className="type-small text-primary mt-1">
                       {isFlagged ? 'Flagged as risky (click to unflag)' : 'Click to flag if risky'}
                     </p>
                   )}
@@ -155,15 +155,6 @@ export const KeyPolicyReview: React.FC = () => {
             </div>
           ) : null}
         </div>
-
-        <ReadingNote title="Scope boundary: classical model checking vs hypothesised AI">
-          <p>
-            This configuration simulator checks static policy attributes and IAM separation only. It
-            generates no PKCS #11 API call sequences, never exports keys, and distinguishes
-            classical formal model checking (Tookan, <code>AI-5.1</code>) from{' '}
-            <strong>hypothesised</strong> AI-automated API search (<code>AI-5.4</code>).
-          </p>
-        </ReadingNote>
 
         <div className="space-y-3">
           {template.claimIds.map((cid) => (

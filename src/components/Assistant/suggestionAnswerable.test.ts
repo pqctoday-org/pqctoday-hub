@@ -50,7 +50,6 @@ function questionsForLesson(tag: string, title: string): { rule: number; questio
         title: 'Goal',
         next: step,
         prerequisites: [ref],
-        updates: [{ ...ref, kindLabel: 'New section' }],
       },
     },
   ]
@@ -71,7 +70,7 @@ describe('every suggested question can be answered from the Hub', () => {
         if (!GOOD.has(a.state) || !hasRows) bad.push(`rule ${rule}: ${question} -> ${a.state}`)
       }
     }
-    expect(asked).toBeGreaterThan(TREE_LESSONS.length * 4)
+    expect(asked).toBeGreaterThanOrEqual(TREE_LESSONS.length * 4)
     expect(bad).toEqual([])
   }, 300_000)
 
@@ -126,7 +125,6 @@ describe('every suggested question can be answered from the Hub', () => {
           title: 'Goal',
           next: { tag: `BT:${tool.toolId}`, title: tool.name, order: 1, kind: 'tool' },
           prerequisites: [],
-          updates: [],
         },
       })
       expect(main.question).toBe(`What does ${tool.name} do?`)

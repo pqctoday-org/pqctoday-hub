@@ -24,7 +24,7 @@ import { BlockFrame } from '@/components/grammar/BlockFrame'
 import { algorithmTabs } from './algorithmTabs'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
-import { AlgorithmInfoModal } from './AlgorithmInfoModal'
+import { AlgorithmInfoSection } from './AlgorithmInfoSection'
 import { AlgorithmEntryDoors, personaEntryIntents, useEntryDismissed } from './AlgorithmEntryStrip'
 import { Cnsa20Panel } from './Cnsa20Panel'
 import { AlgorithmViewer } from './AlgorithmViewer'
@@ -53,7 +53,7 @@ import {
   transitionRowId,
   transitionRowSlug,
 } from './highlightMatch'
-import { formatDataSourceLine } from '@/lib/format'
+
 import {
   CardGrid,
   DataSourceLine,
@@ -353,12 +353,14 @@ export function AlgorithmsView({
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     setPageActions({
       title: 'Post-Quantum Algorithms & Protocols',
-      dataSource:
-        `Data sources: ${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ` +
-        formatDataSourceLine(
-          metadata?.filename ?? 'pqc_complete_algorithm_reference.csv',
-          metadata?.date ?? transitionMetadata?.date
-        ),
+      // Each tab draws its own Data source line under its list; Info goes to it.
+      dataSource: {
+        name: `${transitionMetadata?.filename ?? 'algorithms_transitions.csv'}, ${
+          metadata?.filename ?? 'pqc_complete_algorithm_reference.csv'
+        }`,
+        updated: metadata?.date ?? transitionMetadata?.date,
+        inPage: true,
+      },
       onExport: handleExportCsv,
       endorseUrl: buildEndorsementUrl({
         category: 'algorithm-endorsement',
@@ -534,7 +536,7 @@ export function AlgorithmsView({
       />
     ),
     tabs,
-    className: cn('animate-fade-in pb-24', phoneGutter),
+    className: cn('pb-24', phoneGutter),
   }
 
   // ── The filter slots Transition Guide and Detailed Comparison share ──
@@ -548,7 +550,13 @@ export function AlgorithmsView({
   const noFilters = slots.activeFilters.filters.length === 0
 
   const tilesFor = (tiles: StatTile[], aside: string) => (
-    <StatTiles title="At a glance" hideTitle={false} aside={aside} tiles={tiles} />
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside={aside}
+      phoneLayout="two-column-actions"
+      tiles={tiles}
+    />
   )
 
   // Sections every catalogue tab can carry.
@@ -736,7 +744,21 @@ export function AlgorithmsView({
   const dataLine = (file: { filename: string; date: Date | null } | null | undefined) =>
     file ? <DataSourceLine name={file.filename} updated={file.date ?? undefined} /> : null
 
-  const infoModal = <AlgorithmInfoModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
+  const infoModal = (
+    <AlgorithmInfoSection
+      open={infoOpen}
+      onOpenChange={(next) => {
+        setInfoOpen(next)
+        // The info control opens the section under the list: bring it into view.
+        if (next)
+          requestAnimationFrame(() =>
+            document
+              .getElementById('algorithm-about-data')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          )
+      }}
+    />
+  )
   const withModal = (node: ReactNode) => (
     <>
       {node}

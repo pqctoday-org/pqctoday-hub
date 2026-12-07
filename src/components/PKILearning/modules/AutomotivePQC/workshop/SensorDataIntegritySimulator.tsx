@@ -96,7 +96,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
                 variant="ghost"
                 key={sensor.id}
                 onClick={() => toggleSensor(sensor.id)}
-                className={`flex items-center gap-3 rounded-lg p-3 border text-left transition-colors ${
+                className={`max-md:min-h-touch flex items-center gap-3 rounded-lg p-3 border text-left transition-colors ${
                   isEnabled
                     ? 'border-primary/50 bg-primary/10'
                     : 'border-dashed border-border bg-muted/20'
@@ -111,7 +111,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-bold text-foreground truncate">{sensor.name}</div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     {formatDataRate(sensor.dataRateMBps)} &middot; {sensor.messageFrequencyHz} Hz
                   </div>
                 </div>
@@ -136,7 +136,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
               <div key={sensor.id}>
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-xs font-bold text-foreground">{sensor.name}</span>
-                  <span className="text-[10px] text-muted-foreground font-mono">
+                  <span className="type-code text-muted-foreground font-mono">
                     {sensor.messageFrequencyHz} msg/s required
                   </span>
                 </div>
@@ -234,7 +234,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
               variant="ghost"
               key={sensor.id}
               onClick={() => setSelectedSensorId(sensor.id)}
-              className={`text-xs px-2.5 py-1 rounded border transition-colors ${
+              className={`max-md:min-h-touch text-xs px-2.5 py-1 rounded border transition-colors ${
                 selectedSensorId === sensor.id
                   ? 'border-primary bg-primary/10 text-primary font-bold'
                   : 'border-border bg-muted/20 text-muted-foreground hover:text-foreground'
@@ -252,7 +252,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
               {selectedSensor.latencyBudgetMs} ms
             </span>
           </span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="type-small text-muted-foreground">
             {selectedSensor.messageFrequencyHz} Hz &middot;{' '}
             {formatDataRate(selectedSensor.dataRateMBps)}
           </span>
@@ -268,9 +268,9 @@ export const SensorDataIntegritySimulator: React.FC = () => {
             return (
               <div key={alg.algorithm}>
                 <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-[10px] font-mono text-foreground">{alg.algorithm}</span>
+                  <span className="type-code font-mono text-foreground">{alg.algorithm}</span>
                   <span
-                    className={`text-[10px] font-bold ${fits ? 'text-status-success' : 'text-status-error'}`}
+                    className={`type-small font-bold ${fits ? 'text-status-success' : 'text-status-error'}`}
                   >
                     {totalMs.toFixed(2)} ms {fits ? 'PASS' : 'FAIL'}
                   </span>
@@ -295,7 +295,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
                   <div className="absolute inset-y-0 right-0 w-px bg-foreground/40" />
                   {/* Percentage label */}
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-[9px] font-mono font-bold text-foreground drop-shadow-sm">
+                    <span className="type-code font-mono font-bold text-foreground drop-shadow-sm">
                       {clampedPct.toFixed(1)}%
                     </span>
                   </div>
@@ -305,7 +305,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
           })}
         </div>
 
-        <div className="flex items-center gap-4 mt-3 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-4 mt-3 type-small text-muted-foreground">
           <span className="flex items-center gap-1">
             <span className="w-3 h-2 rounded-sm bg-primary/60" /> Sign
           </span>
@@ -322,7 +322,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
       {enabledProfiles.length > 0 && (
         <div className="glass-panel p-4">
           <div className="text-sm font-bold text-foreground mb-3">Signature Bandwidth Overhead</div>
-          <p className="text-[10px] text-muted-foreground mb-3">
+          <p className="type-small text-muted-foreground mb-3">
             Percentage of raw sensor data rate consumed by signature bytes at message frequency.
           </p>
 
@@ -336,7 +336,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
                   {ALGORITHM_THROUGHPUT.map((alg) => (
                     <th
                       key={alg.algorithm}
-                      className="text-right p-2 text-muted-foreground font-medium text-[10px] font-mono"
+                      className="text-right p-2 text-muted-foreground font-medium type-code font-mono"
                     >
                       {alg.algorithm}
                     </th>
@@ -362,7 +362,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
                               />
                             </div>
                             <span
-                              className={`text-[10px] font-mono font-bold ${
+                              className={`type-code font-mono font-bold ${
                                 overhead < 0.01
                                   ? 'text-status-success'
                                   : overhead < 1
@@ -387,7 +387,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
           </div>
 
           <div className="mt-3 bg-status-info/10 rounded-lg p-3 border border-status-info/30">
-            <p className="text-[10px] text-foreground">
+            <p className="type-small text-foreground">
               <span className="font-bold">Key insight:</span> Signature overhead is negligible for
               high-bandwidth sensors (LiDAR, camera) but becomes noticeable for low-bandwidth
               sensors (ultrasonic, GPS/IMU) with large PQC signatures like SLH-DSA.

@@ -82,7 +82,7 @@ export function SimBriefSheet({
           <p className="text-[10.5px] font-bold uppercase leading-snug tracking-wide text-primary">
             {kicker}
           </p>
-          <h2 id="sim-brief-sheet-heading" className="truncate text-sm font-bold text-foreground">
+          <h2 id="sim-brief-sheet-heading" className="type-section-title truncate">
             {title}
           </h2>
         </div>

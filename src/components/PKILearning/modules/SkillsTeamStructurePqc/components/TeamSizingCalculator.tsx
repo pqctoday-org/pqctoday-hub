@@ -33,7 +33,7 @@ export const TeamAllocationEditor: React.FC<{
   return (
     <section aria-label="Staffing allocation" className="space-y-4">
       <div className="glass-panel p-4 space-y-2">
-        <h3 className="font-semibold">Fictional staffing allocation</h3>
+        <h3 className="type-block-title">Fictional staffing allocation</h3>
         {assessment.status === 'ready' ? (
           <div aria-live="polite">
             <p>
@@ -80,7 +80,7 @@ export const TeamAllocationEditor: React.FC<{
             className="glass-panel p-4 space-y-2"
           >
             {id === 'exec-sponsor' ? (
-              <h4 className="text-sm font-semibold">{ROLE_CROSSWALK[id].label}</h4>
+              <p className="type-small font-semibold">{ROLE_CROSSWALK[id].label}</p>
             ) : (
               <label className="block text-sm font-semibold" htmlFor={`allocation-${id}`}>
                 {ROLE_CROSSWALK[id].label}
@@ -198,8 +198,7 @@ export const TeamSizingCalculator: React.FC = () => {
         />
       )}
       <p className="text-sm text-muted-foreground">
-        Use a consistent fictional CBOM instance count. Inspect and edit the work allocation; the
-        framework ratios are planning references, not measured staffing requirements.
+        Use a consistent fictional CBOM instance count, then inspect and edit the work allocation.
       </p>
       <div className="glass-panel p-4 space-y-3">
         <label htmlFor="sts-instances" className="block text-sm font-semibold">

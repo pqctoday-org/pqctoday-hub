@@ -46,9 +46,7 @@ const Step1WhyAndCascade: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Gauge size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">
-          Why Quantum Risk Breaks the ERM Playbook
-        </h2>
+        <h2 className="type-section-title">Why Quantum Risk Breaks the ERM Playbook</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -66,7 +64,7 @@ const Step1WhyAndCascade: React.FC = () => (
           likelihood / High impact, review annually&quot; is risk <em>acknowledgment</em>, not risk{' '}
           <em>management</em>.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+        <div className="space-y-1.5">
           <p className="text-sm text-foreground/90">
             The fix is not a separate quantum-risk framework. It is adapting the existing ERM
             framework so quantum risk receives the same structured treatment — risk-appetite
@@ -81,7 +79,7 @@ const Step1WhyAndCascade: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <BarChart3 size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">KRIs: The Three-Level Cascade</h2>
+        <h2 className="type-section-title">KRIs: The Three-Level Cascade</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -96,12 +94,9 @@ const Step1WhyAndCascade: React.FC = () => (
             const meta = KRI_LEVELS[level]
             const kris = KRIS.filter((k) => k.level === level)
             return (
-              <div
-                key={level}
-                className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col"
-              >
+              <div key={level} className="flex flex-col">
                 <div className={`text-sm font-bold ${LEVEL_ACCENT[level]}`}>{meta.label}</div>
-                <div className="text-[10px] text-muted-foreground mb-2">
+                <div className="type-small text-muted-foreground mb-2">
                   {meta.audience} &mdash; {meta.cadence}
                 </div>
                 <p className="text-xs text-muted-foreground italic mb-3">{meta.question}</p>
@@ -109,7 +104,7 @@ const Step1WhyAndCascade: React.FC = () => (
                   {kris.map((k) => (
                     <li key={k.id} className="border-t border-border pt-1.5">
                       <span className="font-medium text-foreground">{k.name}</span>
-                      <span className="block text-[11px] text-muted-foreground">{k.threshold}</span>
+                      <span className="block type-small text-muted-foreground">{k.threshold}</span>
                     </li>
                   ))}
                 </ul>
@@ -131,7 +126,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <Scale size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Risk Appetite &amp; Tolerance</h2>
+        <h2 className="type-section-title">Risk Appetite &amp; Tolerance</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -140,7 +135,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
           legacy system and deferring it must be escalated, because no instrument defines which
           choice aligns with the board&apos;s intent. The statement operates at two levels.
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+        <div className="space-y-1.5">
           <div className="text-xs font-bold text-primary mb-1">
             Strategic level (board language)
           </div>
@@ -150,12 +145,12 @@ const Step2AppetiteAndHorizon: React.FC = () => (
           Operational tolerances (program language)
         </div>
         <IllustrativeTemplate />
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {RISK_TOLERANCES.map((t) => (
-            <div key={t.id} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={t.id} className="space-y-1.5 py-2 first:pt-0 last:pb-0">
               <div className="text-sm font-medium text-foreground">{t.dimension}</div>
               <p className="text-xs text-muted-foreground mt-0.5">{t.statement}</p>
-              {t.target && <p className="text-[11px] text-primary/80 mt-1">{t.target}</p>}
+              {t.target && <p className="type-small text-primary mt-1">{t.target}</p>}
             </div>
           ))}
         </div>
@@ -172,7 +167,7 @@ const Step2AppetiteAndHorizon: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Radar size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">
+        <h2 className="type-section-title">
           Regulatory Intelligence: The Quarterly Horizon Report
         </h2>
       </div>
@@ -186,8 +181,8 @@ const Step2AppetiteAndHorizon: React.FC = () => (
           listing each development&apos;s jurisdiction, effective date, migration-plan implications,
           and required action.
         </p>
-        <div className="rounded-lg border border-primary/20 bg-muted/50 p-4">
-          <h3 className="text-sm font-semibold text-foreground">
+        <div className="space-y-1.5">
+          <h3 className="type-block-title">
             U.S. federal example — NIST IR 8547 (final, October 2026)
           </h3>
           <p className="mt-2 text-xs text-foreground/80">
@@ -213,10 +208,10 @@ const Step2AppetiteAndHorizon: React.FC = () => (
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {REG_CLASSIFICATIONS.map((c) => (
-            <div key={c.status} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={c.status} className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">{c.label}</div>
-              <p className="text-[11px] text-muted-foreground">{c.definition}</p>
-              <p className="text-[11px] text-foreground/70 mt-1 border-t border-border pt-1">
+              <p className="type-small text-muted-foreground">{c.definition}</p>
+              <p className="type-small text-foreground/70 mt-1 border-t border-border pt-1">
                 {c.escalation}
               </p>
             </div>
@@ -236,7 +231,7 @@ const Step3HandoffAndVendors: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <GitMerge size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">The GRC-SOC Handoff</h2>
+        <h2 className="type-section-title">The GRC-SOC Handoff</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -258,7 +253,7 @@ const Step3HandoffAndVendors: React.FC = () => (
             </div>
           ))}
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-status-warning/30">
+        <div className="space-y-1.5 rounded-lg border border-status-warning/30 p-4">
           <p className="text-xs text-foreground/90">
             <strong>The exception register as a suppression list.</strong> The SOC must ingest the
             exception and deferral register as a <em>dynamic suppression list</em>. Without it,
@@ -275,7 +270,7 @@ const Step3HandoffAndVendors: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Network size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Third-Party Quantum Readiness</h2>
+        <h2 className="type-section-title">Third-Party Quantum Readiness</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -285,16 +280,13 @@ const Step3HandoffAndVendors: React.FC = () => (
         <IllustrativeTemplate />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {VENDOR_TIERS.map((v) => (
-            <div
-              key={v.tier}
-              className="bg-muted/50 rounded-lg p-3 border border-border flex flex-col"
-            >
+            <div key={v.tier} className="flex flex-col">
               <div className="text-sm font-bold text-foreground">
                 Tier {v.tier}: {v.name}
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1 flex-grow">{v.description}</p>
-              <p className="text-[10px] text-muted-foreground/80 mt-2">{v.examples}</p>
-              <p className="text-[11px] text-primary/80 mt-2 border-t border-border pt-2">
+              <p className="type-small text-muted-foreground mt-1 flex-grow">{v.description}</p>
+              <p className="type-small text-muted-foreground/80 mt-2">{v.examples}</p>
+              <p className="type-small text-primary mt-2 border-t border-border pt-2">
                 {v.treatment}
               </p>
             </div>
@@ -322,7 +314,7 @@ const Step4AssuranceAndCrisis: React.FC = () => (
         <div className="p-2 rounded-lg bg-primary/10">
           <ShieldCheck size={24} className="text-primary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">Audit, Assurance &amp; Insurance</h2>
+        <h2 className="type-section-title">Audit, Assurance &amp; Insurance</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -336,13 +328,13 @@ const Step4AssuranceAndCrisis: React.FC = () => (
         <IllustrativeTemplate />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {AUDIT_TIMELINE.map((m) => (
-            <div key={m.when} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={m.when} className="space-y-1.5">
               <div className="text-xs font-bold text-primary mb-1">{m.when}</div>
-              <p className="text-[11px] text-muted-foreground">{m.focus}</p>
+              <p className="type-small text-muted-foreground">{m.focus}</p>
             </div>
           ))}
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
+        <div className="space-y-1.5">
           <p className="text-xs text-foreground/90">
             <strong>Insurance.</strong> Ask your broker whether your insurer&apos;s renewal
             questionnaire covers cryptographic inventories, migration plans or crypto-agility, and
@@ -360,9 +352,7 @@ const Step4AssuranceAndCrisis: React.FC = () => (
         <div className="p-2 rounded-lg bg-secondary/10">
           <Megaphone size={24} className="text-secondary" />
         </div>
-        <h2 className="text-xl font-bold text-gradient">
-          Crisis Communications &amp; Crisis Governance
-        </h2>
+        <h2 className="type-section-title">Crisis Communications &amp; Crisis Governance</h2>
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
@@ -376,9 +366,9 @@ const Step4AssuranceAndCrisis: React.FC = () => (
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {CRISIS_COMMS_TEMPLATES.map((t) => (
-            <div key={t.id} className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div key={t.id} className="space-y-1.5">
               <div className="text-sm font-medium text-foreground">{t.audience}</div>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{t.purpose}</p>
+              <p className="type-small text-muted-foreground mt-0.5">{t.purpose}</p>
             </div>
           ))}
         </div>
@@ -423,7 +413,7 @@ interface IntroductionProps {
  * only in a closing paragraph.
  */
 const IllustrativeTemplate: React.FC = () => (
-  <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+  <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-0.5 type-small font-semibold text-muted-foreground">
     Illustrative policy template — your organization sets these values, no regulation does
   </p>
 )

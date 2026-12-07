@@ -12,7 +12,8 @@
 //                        cross-plane audit trail every op emits.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
-import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
+import { ClosedSection } from '@/components/grammar'
 import {
   Cpu,
   KeyRound,
@@ -34,7 +35,6 @@ import {
   Workflow,
   Clock,
   BookOpen,
-  X,
   Code2,
   Flag,
   Search,
@@ -425,11 +425,11 @@ export function KmipPlaygroundView() {
   // algorithm changes so a stale curve choice can't leak onto a PQC pick.
   const [keyLength, setKeyLength] = useState<number | undefined>(undefined)
   const [message, setMessage] = useState('hello post-quantum world')
-  /** CACP guide overlay — the canonical markdown guide is staged next to the
+  /** CACP guide, opened in the page — the canonical markdown guide is staged next to the
    * policies by scripts/build-kmip-wasm.sh, so it always matches the shipped
    * policy set. Fetched lazily on first open. */
   const [guideOpen, setGuideOpen] = useState(false)
-  const guideModalRef = useFocusTrap(guideOpen)
+  useScrollToWhenOpen(guideOpen, 'cacp-guide')
   const [guideMd, setGuideMd] = useState<string | null>(null)
   const openGuide = () => {
     setGuideOpen(true)
@@ -440,16 +440,6 @@ export function KmipPlaygroundView() {
         .catch(() => setGuideMd('# Guide unavailable\n\nCould not load CACP_GUIDE.md.'))
     }
   }
-  // Keyboard-accessible dismissal (the backdrop's click-to-close is
-  // pointer-only) — Escape closes the guide overlay while it's open.
-  useEffect(() => {
-    if (!guideOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setGuideOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [guideOpen])
 
   // Share lives ONLY in the top bar (2026-08-27 remediation) — register this
   // page's title/text so the global ShareButton (MainLayout.tsx) shows the
@@ -1166,7 +1156,7 @@ export function KmipPlaygroundView() {
   }
 
   return (
-    <div className="h-full overflow-auto animate-fade-in p-1">
+    <div className="h-full overflow-auto p-1">
       {/* B+ remediation 4.5 (2026-08-10). This was an ExecutiveRedirectBanner
           — "this is a hands-on engineering workbench", plus three links away.
           The site's clearest demonstration of crypto agility answered its most
@@ -1473,7 +1463,7 @@ export function KmipPlaygroundView() {
                         <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 items-start">
                           {/* ── Left · Operate (Plane 2 — KMIP lifecycle) ─────────────────── */}
                           <section className="rounded-xl border border-border bg-card p-4">
-                            <h3 className="font-semibold flex items-center gap-2 text-primary">
+                            <h3 className="type-block-title flex items-center gap-2">
                               <KeyRound size={16} /> Plane 2 · KMIP Lifecycle
                             </h3>
                             <p className="text-xs text-muted-foreground mt-1 mb-3">
@@ -1498,7 +1488,7 @@ export function KmipPlaygroundView() {
                             >
                               <h3
                                 id="kmip-lifecycle-result"
-                                className="font-semibold flex items-center gap-2 text-foreground"
+                                className="type-block-title flex items-center gap-2"
                               >
                                 <ScrollText size={16} /> Result
                               </h3>
@@ -1683,46 +1673,24 @@ export function KmipPlaygroundView() {
           hybrid status; content staged beside the policies so it matches the
           shipped engine. */}
       {guideOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Decorative click-to-dismiss backdrop; not a tab stop — keyboard
-              users dismiss via Escape (handled above) or the close button. */}
-          <div
-            className="absolute inset-0 bg-scrim/60"
-            aria-hidden="true"
-            onClick={() => setGuideOpen(false)}
-          />
-          <div
-            ref={guideModalRef}
-            className="relative flex h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl"
-            role="dialog"
-            aria-modal="true"
-            aria-label="KMIP Control Plane guide"
-          >
-            <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                <BookOpen size={14} className="text-primary" /> CACP guide
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setGuideOpen(false)}
-                aria-label="Close guide"
-                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-              >
-                <X size={14} />
-              </Button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 py-4" data-testid="cacp-guide-body">
-              {guideMd === null ? (
-                <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Loader2 size={13} className="animate-spin" /> Loading guide…
-                </p>
-              ) : (
-                <MarkdownView content={guideMd} />
-              )}
-            </div>
+        <ClosedSection
+          id="cacp-guide"
+          title="CACP guide"
+          summary="KMIP Control Plane guide"
+          open={guideOpen}
+          onOpenChange={setGuideOpen}
+          className="mt-4"
+        >
+          <div data-testid="cacp-guide-body">
+            {guideMd === null ? (
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Loader2 size={13} className="animate-spin" /> Loading guide…
+              </p>
+            ) : (
+              <MarkdownView content={guideMd} />
+            )}
           </div>
-        </div>
+        </ClosedSection>
       )}
     </div>
   )

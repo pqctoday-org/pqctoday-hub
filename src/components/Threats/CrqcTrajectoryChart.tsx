@@ -42,7 +42,7 @@ export const CrqcTrajectoryChart: React.FC = () => {
       aria-labelledby="crqc-trajectory-heading"
       data-testid="crqc-trajectory-chart"
     >
-      <h3 id="crqc-trajectory-heading" className="text-sm font-bold font-display text-heading">
+      <h3 id="crqc-trajectory-heading" className="type-block-title">
         CRQC progress evidence
       </h3>
       <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
@@ -52,7 +52,7 @@ export const CrqcTrajectoryChart: React.FC = () => {
       </p>
 
       <div className="mt-3">
-        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <h4 className="type-eyebrow text-muted-foreground">
           Recorded demonstrations in this curated list
         </h4>
         <ul className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -76,7 +76,7 @@ export const CrqcTrajectoryChart: React.FC = () => {
       </div>
 
       <div className="mt-4">
-        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <h4 className="type-eyebrow text-muted-foreground">
           Technology tracks · progress and challenge to scale
         </h4>
         <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -108,7 +108,7 @@ export const CrqcTrajectoryChart: React.FC = () => {
       </div>
 
       <div className="mt-4">
-        <h4 className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <h4 className="type-eyebrow text-muted-foreground">
           Contributing factors · demonstrated milestones and roadmaps
         </h4>
         <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">

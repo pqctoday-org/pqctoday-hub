@@ -31,7 +31,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
   return (
     <div className="space-y-6" data-testid="measured-handshake-calculator">
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-lg font-bold">Measured Handshake Comparison</h3>
+        <h3 className="type-block-title">Measured Handshake Comparison</h3>
         <p className="text-sm">
           Choose a retained sample, inspect every message, then compare a certificate-only
           substitution. These examples help you evaluate buffer and bandwidth requirements using
@@ -67,11 +67,11 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         </div>
       </section>
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold">Certificate alternatives</h3>
+        <h3 className="type-block-title">Certificate alternatives</h3>
         <p className="text-xs text-muted-foreground" data-testid="handshake-mitigations-note">
           {HANDSHAKE_MITIGATIONS_NOTE}
         </p>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={mitigations.includes('compression')}
@@ -86,7 +86,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
             </small>
           </span>
         </label>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={mitigations.includes('rpk')}
@@ -164,7 +164,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           . This excludes record protection and transport framing.
         </p>
         <a
-          className="text-primary underline text-sm"
+          className="inline-flex items-center text-primary underline text-sm max-md:min-h-touch"
           download="handshake-comparison.json"
           href={`data:application/json;charset=utf-8,${encodeURIComponent(exportHandshakeComparison(result))}`}
         >
@@ -172,8 +172,8 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         </a>
       </section>
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold">Transport and connection reuse</h3>
-        <label className="flex items-center gap-2">
+        <h3 className="type-block-title">Transport and connection reuse</h3>
+        <label className="flex items-center gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={mitigations.includes('http3-quic')}
@@ -192,7 +192,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         </p>
       </section>
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="font-bold">Resumption and MTC: different comparison boundaries</h3>
+        <h3 className="type-block-title">Resumption and MTC: different comparison boundaries</h3>
         <p className="text-sm">
           The selected capture has {result.authenticationComponentBytes.toLocaleString()} B of
           Certificate plus CertificateVerify. Removing just those leaves{' '}

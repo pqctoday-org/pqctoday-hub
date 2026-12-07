@@ -25,7 +25,7 @@ type Variant = 'hkdf' | 'xwing' | 'concat'
 const toHex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
 
 const Bytes: React.FC<{ label: string; value: Uint8Array }> = ({ label, value }) => (
-  <div className="text-[11px]">
+  <div className="type-small">
     <span className="text-muted-foreground">
       {label} ({value.length} B):
     </span>{' '}
@@ -72,7 +72,7 @@ export const CombinerPanel: React.FC<{ inputs: CombinerInputs }> = ({ inputs }) 
 
       {variant === 'hkdf' && (
         <div className="space-y-2">
-          <code className="text-[11px] block">
+          <code className="type-small block">
             HKDF-SHA-256(IKM = ss_M ‖ ss_X, salt = none, info = &quot;{HYBRID_KEM_INFO}&quot;)
           </code>
           <Bytes label="ss_M (ML-KEM-768)" value={inputs.ssM} />
@@ -87,9 +87,7 @@ export const CombinerPanel: React.FC<{ inputs: CombinerInputs }> = ({ inputs }) 
 
       {variant === 'xwing' && (
         <div className="space-y-2">
-          <code className="text-[11px] block">
-            SHA3-256(ss_M ‖ ss_X ‖ ct_X ‖ pk_X ‖ XWingLabel)
-          </code>
+          <code className="type-small block">SHA3-256(ss_M ‖ ss_X ‖ ct_X ‖ pk_X ‖ XWingLabel)</code>
           <Bytes label="ss_M (ML-KEM-768)" value={inputs.ssM} />
           <Bytes label="ss_X (X25519)" value={inputs.ssX} />
           <Bytes label="ct_X (sender's X25519 key share)" value={inputs.ctX} />
@@ -111,7 +109,7 @@ export const CombinerPanel: React.FC<{ inputs: CombinerInputs }> = ({ inputs }) 
 
       {variant === 'concat' && (
         <div className="space-y-2">
-          <code className="text-[11px] block">key = ss_M ‖ ss_X (no KDF)</code>
+          <code className="type-small block">key = ss_M ‖ ss_X (no KDF)</code>
           <Bytes label="Hybrid key" value={naive} />
           <p className="text-xs text-status-warning">
             A counter-example, not a design. ETSI TR 103 966 warns that this &ldquo;concatenation

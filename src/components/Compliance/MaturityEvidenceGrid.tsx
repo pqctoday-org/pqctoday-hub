@@ -307,7 +307,7 @@ export function MaturityEvidenceGrid({
       {selected && cellRequirements.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-semibold font-display text-heading">
+            <h4 className="type-block-title">
               {PILLARS.find((p) => p.id === selected.pillar)?.label} · Tier {selected.tier}{' '}
               {MATURITY_LEVEL_LABELS[selected.tier]}
             </h4>

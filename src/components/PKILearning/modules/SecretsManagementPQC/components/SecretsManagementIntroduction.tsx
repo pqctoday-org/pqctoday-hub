@@ -160,11 +160,11 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
               ].map((row) => (
                 <tr key={row.type} className="border-b border-border/50">
                   <td className="py-2 px-2 font-medium text-foreground">{row.type}</td>
-                  <td className="py-2 px-2 text-muted-foreground font-mono text-[10px]">
+                  <td className="py-2 px-2 text-muted-foreground font-mono type-code">
                     {row.classical}
                   </td>
-                  <td className="py-2 px-2 text-primary font-mono text-[10px]">{row.pqc}</td>
-                  <td className={`py-2 px-2 font-bold text-[10px] ${row.priorityCls}`}>
+                  <td className="py-2 px-2 text-primary font-mono type-code">{row.pqc}</td>
+                  <td className={`py-2 px-2 font-bold type-small ${row.priorityCls}`}>
                     {row.priority}
                   </td>
                 </tr>
@@ -298,7 +298,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                   <td className="py-2 px-2 font-medium text-foreground">{row.type}</td>
                   <td className="py-2 px-2 text-muted-foreground">{row.lifetime}</td>
                   <td className="py-2 px-2 text-muted-foreground">{row.exposure}</td>
-                  <td className={`py-2 px-2 font-bold text-[10px] ${row.riskCls}`}>{row.risk}</td>
+                  <td className={`py-2 px-2 font-bold type-small ${row.riskCls}`}>{row.risk}</td>
                 </tr>
               ))}
             </tbody>
@@ -343,38 +343,38 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
           <div className="text-sm font-bold text-foreground mb-3">Dynamic Secret Flow (Vault)</div>
           <div className="space-y-2 text-center">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
                 Application Pod (K8s)
               </div>
-              <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+              <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
                 Vault Agent Sidecar
               </div>
-              <div className="p-2 rounded bg-secondary/10 text-secondary text-[10px] font-bold">
+              <div className="p-2 rounded bg-secondary/10 text-secondary type-small font-bold">
                 HashiCorp Vault Server
               </div>
             </div>
             <div className="text-muted-foreground text-xs">
               &darr; Vault Agent authenticates via K8s SA JWT &darr;
             </div>
-            <div className="p-2 rounded bg-muted text-foreground text-[10px] font-bold">
+            <div className="p-2 rounded bg-muted text-foreground type-small font-bold">
               Vault Issues Scoped Token (TTL = 24h) — Auth via ML-DSA K8s JWT (planned)
             </div>
             <div className="text-muted-foreground text-xs">
               &darr; Token presented to DB secrets engine &darr;
             </div>
-            <div className="p-2 rounded bg-status-success/10 text-status-success text-[10px] font-bold border border-status-success/20">
+            <div className="p-2 rounded bg-status-success/10 text-status-success type-small font-bold border border-status-success/20">
               Dynamic DB Credentials Generated (TTL = 8h, unique per lease)
             </div>
             <div className="text-muted-foreground text-xs">
               &darr; Credentials written to /vault/secrets/ tmpfs &darr;
             </div>
-            <div className="p-2 rounded bg-primary/10 text-primary text-[10px] font-bold">
+            <div className="p-2 rounded bg-primary/10 text-primary type-small font-bold">
               Application Reads Credentials from tmpfs (never stored in env vars)
             </div>
             <div className="text-muted-foreground text-xs">
               &darr; On expiry or pod shutdown &darr;
             </div>
-            <div className="p-2 rounded bg-status-error/10 text-status-error text-[10px] font-bold border border-status-error/20">
+            <div className="p-2 rounded bg-status-error/10 text-status-error type-small font-bold border border-status-error/20">
               Vault Revokes Lease → DB User Dropped Automatically
             </div>
           </div>
@@ -478,9 +478,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             <div key={item.provider} className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
                 <span className="text-sm font-bold text-foreground">{item.provider}</span>
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded border font-bold ${item.statusCls}`}
-                >
+                <span className={`type-chip px-2 py-0.5 rounded border ${item.statusCls}`}>
                   {item.status}
                 </span>
               </div>
@@ -492,7 +490,7 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
                   </li>
                 ))}
               </ul>
-              <div className="bg-background rounded-lg p-3 border border-border text-[10px] text-foreground/80">
+              <div className="p-3 type-small text-foreground/80">
                 <strong>Recommended action:</strong> {item.note}
               </div>
             </div>

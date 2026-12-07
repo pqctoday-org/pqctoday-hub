@@ -68,7 +68,7 @@ export function Pkcs11CertificateDemo({ engine }: { engine: KmipEngine }) {
 
   return (
     <section className="rounded-xl border border-border bg-card p-4">
-      <h4 className="flex items-center gap-2 text-xs font-semibold text-foreground">
+      <h4 className="type-block-title flex items-center gap-2">
         <FileBadge2 size={14} className="text-status-info" /> A certificate on the token
       </h4>
       <p className="mt-1.5 text-[11px] text-muted-foreground">

@@ -206,7 +206,7 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
         <div className="flex items-center gap-2">
           <ShieldCheck size={18} className="text-primary shrink-0" aria-hidden="true" />
           <div>
-            <h3 className="font-semibold text-sm font-display text-heading">{label}</h3>
+            <h3 className="type-block-title">{label}</h3>
             <p className="text-xs text-muted-foreground mt-0.5">{authorityNote}</p>
           </div>
         </div>
@@ -266,7 +266,7 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
         (groups ? (
           groupedResults(groups, results).map((g) => (
             <section key={g.id} aria-label={g.heading ?? label} className="space-y-2">
-              {g.heading && <h4 className="text-xs font-semibold text-foreground">{g.heading}</h4>}
+              {g.heading && <h4 className="type-block-title">{g.heading}</h4>}
               <KnownAnswerTable rows={g.results.map(toRow)} />
             </section>
           ))

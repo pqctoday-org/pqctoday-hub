@@ -16,7 +16,7 @@ export function SignedMxExercise() {
   }
   return (
     <section className="glass-panel p-4 space-y-3">
-      <h4 className="font-semibold">Validate a signed MX answer</h4>
+      <h4 className="type-block-title">Validate a signed MX answer</h4>
       <p>
         Predict whether the resolver can authenticate the answer, needs TCP, or should reject it.
         The browser verifies the published ML-DSA-44 signature for{' '}
@@ -27,7 +27,7 @@ export function SignedMxExercise() {
       <fieldset className="space-x-3">
         <legend>UDP response budget</legend>
         {[1232, 4096].map((size) => (
-          <label key={size}>
+          <label key={size} className="inline-flex items-center gap-1 max-md:min-h-touch">
             <input
               type="radio"
               name={budgetGroup}
@@ -42,7 +42,7 @@ export function SignedMxExercise() {
         ))}
       </fieldset>
 
-      <label className="block">
+      <label className="flex items-center gap-1 max-md:min-h-touch">
         <input
           type="checkbox"
           checked={corrupt}

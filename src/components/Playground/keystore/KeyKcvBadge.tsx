@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useEffect } from 'react'
+import { Expander } from '@/components/grammar'
 import type { Key } from '../../../types'
 import { hash } from '../../../utils/webCrypto'
 import { bytesToHex, hexToBytes } from '../../../utils/dataInputUtils'
@@ -70,20 +71,24 @@ export function KeyKcvBadge({ k }: { k: Key }) {
   if (kcv === undefined) return null
   if (kcv === null) {
     return (
-      <span
-        className="text-[10px] font-mono text-muted-foreground"
-        title="Raw key bytes are not readable (non-extractable or asymmetric Web Crypto key) — cannot fingerprint"
-      >
-        KCV —
-      </span>
+      <>
+        <span className="text-[10px] font-mono text-muted-foreground">KCV —</span>
+        <Expander compact title="Why?">
+          Raw key bytes are not readable (non-extractable or asymmetric Web Crypto key) — cannot
+          fingerprint
+        </Expander>
+      </>
     )
   }
   return (
-    <span
-      className="inline-flex items-center gap-1 rounded bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
-      title="Key Check Value — first 3 B of SHA-256 over the raw key bytes (matches the HSM key table for symmetric/raw keys)."
-    >
-      KCV: {kcv}
-    </span>
+    <>
+      <span className="inline-flex items-center gap-1 rounded bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+        KCV: {kcv}
+      </span>
+      <Expander compact title="What this means">
+        Key Check Value — first 3 B of SHA-256 over the raw key bytes (matches the HSM key table for
+        symmetric/raw keys).
+      </Expander>
+    </>
   )
 }

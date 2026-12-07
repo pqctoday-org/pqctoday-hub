@@ -11,9 +11,9 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
   const claim = SOURCE_CLAIMS[id]
   const std = getStandard(claim.sourceId)
   return (
-    <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
+    <div className="py-3 first:pt-0 last:pb-0" data-claim={id}>
       {chip ? (
-        <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold mb-1 bg-primary/10 text-primary border-primary/30">
+        <span className="inline-block type-chip px-2 py-0.5 rounded border mb-1 bg-primary/10 text-primary border-primary/30">
           {chip}
         </span>
       ) : null}
@@ -35,7 +35,7 @@ export const ReadingNote: React.FC<{ title?: string; children: React.ReactNode }
   children,
 }) => (
   <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-    <h3 className="font-semibold text-foreground flex items-center gap-2">
+    <h3 className="type-block-title flex items-center gap-2">
       <Info size={16} aria-hidden="true" /> {title}
     </h3>
     <div className="text-sm text-muted-foreground space-y-2">{children}</div>

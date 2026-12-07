@@ -140,11 +140,6 @@ export const CertRotationPlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <p className="text-xs text-muted-foreground">
-        This sequential sample schedule is a teaching template, not a measurement of security
-        exposure or proof of completed deployment. Preparation is additional to the selected rollout
-        duration. Empty batches retain template time and must be adapted for an actual plan.
-      </p>
       {/* Configuration */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
@@ -221,23 +216,19 @@ export const CertRotationPlanner: React.FC = () => {
       {/* Summary Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {plan.totalCerts.toLocaleString()}
-          </div>
+          <div className="type-stat">{plan.totalCerts.toLocaleString()}</div>
           <div className="text-xs text-muted-foreground">Total Certs</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{plan.dailyRenewalRate}</div>
+          <div className="type-stat">{plan.dailyRenewalRate}</div>
           <div className="text-xs text-muted-foreground">Daily Renewals</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{plan.rolloutDays}d</div>
+          <div className="type-stat text-status-warning">{plan.rolloutDays}d</div>
           <div className="text-xs text-muted-foreground">Sample Rollout Duration</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">
-            {plan.leafSizeMultiplier.toFixed(1)}&times;
-          </div>
+          <div className="type-stat">{plan.leafSizeMultiplier.toFixed(1)}&times;</div>
           <div className="text-xs text-muted-foreground">Assumed leaf size ratio</div>
         </div>
       </div>
@@ -246,7 +237,7 @@ export const CertRotationPlanner: React.FC = () => {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2">
           <CalendarDays size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Illustrative Rollout Schedule</h3>
+          <h3 className="type-block-title">Illustrative Rollout Schedule</h3>
         </div>
 
         <p className="text-xs text-muted-foreground">
@@ -280,7 +271,7 @@ export const CertRotationPlanner: React.FC = () => {
                     className={`absolute inset-y-0 left-0 ${colors[idx]} rounded-full flex items-center px-2`}
                     style={{ width: `${widthPercent}%` }}
                   >
-                    <span className="text-[10px] text-primary-foreground font-medium truncate">
+                    <span className="type-small text-primary-foreground font-medium truncate">
                       {phase.days}d
                     </span>
                   </div>
@@ -304,7 +295,7 @@ export const CertRotationPlanner: React.FC = () => {
           </div>
         )}
         <section className="glass-panel space-y-2 p-4" aria-labelledby="gateway-renewal-evidence">
-          <h3 id="gateway-renewal-evidence" className="text-sm font-bold">
+          <h3 id="gateway-renewal-evidence" className="type-block-title">
             Check the renewal evidence
           </h3>
           <p className="text-sm">
@@ -312,7 +303,7 @@ export const CertRotationPlanner: React.FC = () => {
             and a successful verification by an internal staging client. The record covers an
             internal trust anchor and includes no public log acceptance result.
           </p>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
             <input
               type="checkbox"
               checked={stagingRecord}
@@ -320,7 +311,7 @@ export const CertRotationPlanner: React.FC = () => {
             />
             Use the Northstar staging ACME record
           </label>
-          <label className="flex items-start gap-2 text-sm">
+          <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
             <input
               type="checkbox"
               checked={publicLogRequired}
@@ -342,11 +333,6 @@ export const CertRotationPlanner: React.FC = () => {
               X.509 encoding and chain.
             </p>
           )}
-          <p className="text-xs text-muted-foreground">
-            The ratio above uses illustrative leaf file sizes. For a real rollout, exercise the
-            exact CA profile, enrollment client and relying party. Check the intended log separately
-            when policy requires public logging.
-          </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
             <a
               className="text-primary underline"

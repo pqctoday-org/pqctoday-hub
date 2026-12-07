@@ -114,7 +114,7 @@ const KeyDerivationTree: React.FC<KeyDerivationTreeProps> = ({ leaves }) => {
 
   return (
     <div className="glass-panel border border-border rounded-xl p-4 mb-4">
-      <h3 className="text-sm font-semibold text-foreground mb-3">BIP44 Derivation Tree</h3>
+      <h3 className="type-block-title mb-3">BIP44 Derivation Tree</h3>
       <pre className="font-mono text-xs leading-relaxed text-muted-foreground overflow-x-auto">
         <span className="text-foreground font-semibold">m</span>
         {' (master — HMAC-SHA512 of seed)\n'}
@@ -766,14 +766,14 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
           <div className="grid grid-cols-4 gap-2">
             {mnemonic.split(' ').map((word, i) => (
               <div key={i} className="flex items-center gap-1.5 rounded bg-muted/40 px-2 py-1">
-                <span className="text-[10px] text-muted-foreground font-mono w-4 shrink-0">
+                <span className="type-code text-muted-foreground font-mono w-4 shrink-0">
                   {i + 1}.
                 </span>
                 <span className="text-xs font-mono text-foreground font-semibold">{word}</span>
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Word 24 includes checksum bits. Each word encodes 11 bits from the entropy.
           </p>
         </div>
@@ -819,7 +819,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         />
       )}
 
-      <p className="text-[11px] text-muted-foreground text-center pt-4">
+      <p className="type-small text-muted-foreground text-center pt-4">
         Educational browser sandbox — mnemonics, seeds, and derived keys generated here are not for
         production wallets or real funds.
       </p>

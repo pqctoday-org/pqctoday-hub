@@ -39,7 +39,7 @@ export const MilestoneGateColumn: React.FC = () => {
           <div>
             <h2
               id="milestone-gate-heading"
-              className="text-base font-bold text-foreground flex items-center gap-2 flex-wrap"
+              className="type-section-title flex items-center gap-2 flex-wrap"
             >
               Milestone Gates (G0–G6 + Verification)
               <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary uppercase tracking-wide">

@@ -72,7 +72,7 @@ export const ExportControlClassifier: React.FC = () => {
       <div className="glass-panel p-4 space-y-2">
         <div className="flex items-center gap-2">
           <ShieldCheck size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">{product.productType}</h3>
+          <h3 className="type-block-title">{product.productType}</h3>
         </div>
         <p className="text-xs text-muted-foreground">{product.description}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -99,9 +99,9 @@ export const ExportControlClassifier: React.FC = () => {
       <div className="glass-panel p-4 space-y-3 border-l-4 border-primary">
         <div className="flex items-center gap-2">
           <Globe size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Export to {destination.country}</h3>
+          <h3 className="type-block-title">Export to {destination.country}</h3>
           <span
-            className={`ml-auto px-3 py-1 rounded-full text-xs font-bold border ${LICENSE_EASE_COLORS[destination.licenseEase]}`}
+            className={`ml-auto px-3 py-1 rounded-full type-chip border ${LICENSE_EASE_COLORS[destination.licenseEase]}`}
           >
             {destination.licenseEase.charAt(0).toUpperCase() + destination.licenseEase.slice(1)}
           </span>
@@ -137,9 +137,7 @@ export const ExportControlClassifier: React.FC = () => {
         {result.sovereignMandates.length > 0 &&
           result.sovereignMandates[0] !== 'N/A — export prohibited' && (
             <div className="bg-status-warning/10 rounded-lg p-3 border border-status-warning/20">
-              <h4 className="text-xs font-bold text-foreground mb-1">
-                Sovereign Crypto Requirements
-              </h4>
+              <h4 className="type-eyebrow mb-1">Sovereign Crypto Requirements</h4>
               <ul className="text-xs text-muted-foreground space-y-1">
                 {result.sovereignMandates.map((mandate, i) => (
                   <li key={i} className="flex items-start gap-1">
@@ -156,9 +154,7 @@ export const ExportControlClassifier: React.FC = () => {
 
       {/* All Destinations Comparison */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">
-          All Destinations: {product.productType}
-        </h3>
+        <h3 className="type-block-title">All Destinations: {product.productType}</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -181,7 +177,7 @@ export const ExportControlClassifier: React.FC = () => {
                   <td className="py-2 px-3 text-muted-foreground">{dest.alliance}</td>
                   <td className="text-center py-2 px-3">
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold border ${LICENSE_EASE_COLORS[dest.licenseEase]}`}
+                      className={`px-2 py-0.5 rounded type-chip border ${LICENSE_EASE_COLORS[dest.licenseEase]}`}
                     >
                       {dest.licenseEase}
                     </span>

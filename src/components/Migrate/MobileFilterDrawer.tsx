@@ -65,13 +65,13 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
           <div className="fixed inset-0 embed-backdrop z-[120] flex flex-col justify-end">
             {/* Backdrop */}
             <div
-              className="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity animate-in fade-in"
+              className="absolute inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
               onClick={() => setIsOpen(false)}
               role="presentation"
             />
 
             {/* Bottom Sheet */}
-            <div className="relative bg-card border-t border-border rounded-t-2xl animate-in slide-in-from-bottom-full duration-300 max-h-[85vh] flex flex-col">
+            <div className="relative bg-card border-t border-border rounded-t-2xl max-h-[85vh] flex flex-col">
               {/* Drawer Handle */}
               <div className="w-full flex justify-center pt-3 pb-1">
                 <div className="w-12 h-1.5 bg-muted rounded-full" />
@@ -79,7 +79,7 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
 
               {/* Header */}
               <div className="px-6 py-4 border-b border-border/50 flex items-center justify-between">
-                <h2 className="text-xl font-bold flex items-center gap-2 font-display text-heading">
+                <h2 className="type-section-title flex items-center gap-2">
                   <Filter size={20} className="text-primary" />
                   Refine Results
                 </h2>
@@ -94,7 +94,9 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
               </div>
 
               {/* Scrollable Content */}
-              <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-6">{filterContent}</div>
+              <div className="p-6 overflow-y-auto flex-1">
+                <div className="flex flex-col gap-6 pb-2">{filterContent}</div>
+              </div>
 
               {/* Footer Actions */}
               <div className="p-6 border-t border-border/50 bg-muted/20 flex gap-4">

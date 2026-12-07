@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Inbox, Send } from 'lucide-react'
 
 export type HpkeDiagramStage =
   'idle' | 'recipient-keygen' | 'sender-keygen' | 'encap' | 'seal' | 'decap' | 'open' | 'done'
@@ -40,14 +41,12 @@ export const HpkeDiagram: React.FC<HpkeDiagramProps> = ({ stage, modeLabel, kemL
       {/* Sender node */}
       <div
         className={`relative z-10 w-28 h-28 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500 ${
-          senderActive || bothSettled
-            ? 'border-primary bg-primary/10 shadow-glow'
-            : 'border-border bg-card/40'
+          senderActive || bothSettled ? 'border-primary bg-primary/10' : 'border-border bg-card/40'
         }`}
       >
-        <div className="text-2xl sm:text-3xl mb-1">📤</div>
+        <Send size={28} aria-hidden="true" className="mb-1 text-primary" />
         <div className="font-bold text-center text-sm">Sender</div>
-        <div className="text-[10px] text-muted-foreground mt-1">Alice</div>
+        <div className="type-small text-muted-foreground mt-1">Alice</div>
       </div>
 
       {/* Connection + packet */}
@@ -63,13 +62,13 @@ export const HpkeDiagram: React.FC<HpkeDiagramProps> = ({ stage, modeLabel, kemL
           />
         )}
         <div className="absolute top-1/3 w-full text-center px-2">
-          <span className="text-[11px] text-primary">
+          <span className="type-small text-primary">
             {kemLabel} · {modeLabel} mode
           </span>
         </div>
         <div className="absolute bottom-1/3 w-full text-center px-2">
           {/* No pulse: the fade took this muted caption below 4.5:1 contrast at its dimmest. */}
-          <span className="text-[11px] text-muted-foreground">{STAGE_LABEL[stage]}</span>
+          <span className="type-small text-muted-foreground">{STAGE_LABEL[stage]}</span>
         </div>
       </div>
 
@@ -77,13 +76,13 @@ export const HpkeDiagram: React.FC<HpkeDiagramProps> = ({ stage, modeLabel, kemL
       <div
         className={`relative z-10 w-28 h-28 rounded-xl flex flex-col items-center justify-center border-2 transition-all duration-500 ${
           recipientActive || bothSettled
-            ? 'border-secondary bg-secondary/10 shadow-glow'
+            ? 'border-secondary bg-secondary/10'
             : 'border-border bg-card/40'
         }`}
       >
-        <div className="text-2xl sm:text-3xl mb-1">📥</div>
+        <Inbox size={28} aria-hidden="true" className="mb-1 text-secondary" />
         <div className="font-bold text-center text-sm">Recipient</div>
-        <div className="text-[10px] text-muted-foreground mt-1">Bob</div>
+        <div className="type-small text-muted-foreground mt-1">Bob</div>
       </div>
     </div>
   )

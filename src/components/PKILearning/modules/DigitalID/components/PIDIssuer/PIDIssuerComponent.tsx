@@ -308,7 +308,7 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
                     will issue credentials. This simulation starts from PID issuance for simplicity.
                   </p>
                 </div>
-                <Button variant="ghost" onClick={handleStart} className="w-full">
+                <Button variant="ghost" onClick={handleStart} className="w-full max-md:min-h-touch">
                   Start Issuance Flow
                 </Button>
               </div>
@@ -328,7 +328,12 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
                     signed by the remote HSM.
                   </p>
                 </div>
-                <Button variant="ghost" onClick={runFlow} disabled={loading} className="w-full">
+                <Button
+                  variant="ghost"
+                  onClick={runFlow}
+                  disabled={loading}
+                  className="w-full max-md:min-h-touch"
+                >
                   {loading ? <Loader2 className="animate-spin mr-2" /> : null}
                   {failure ? 'Retry from authorization' : 'Proceed with Authentication'}
                 </Button>
@@ -337,7 +342,7 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
             {step === 'COMPLETE' && (
               <div className="text-center p-4 bg-success/5 rounded-lg border border-success/30">
                 <CheckCircle className="w-12 h-12 text-success mx-auto mb-2" />
-                <h3 className="text-lg font-bold text-success">Success!</h3>
+                <h3 className="type-block-title text-success">Success!</h3>
                 <p className="text-sm text-success">PID has been securely stored in your Wallet.</p>
                 <Button onClick={onBack} variant="outline" className="mt-4">
                   Return to Wallet
@@ -357,7 +362,7 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
                   activeLogTab === 'protocol'
                     ? 'text-primary bg-muted/50 border-b-2 border-primary'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 Protocol log
               </Button>
@@ -368,7 +373,7 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
                   activeLogTab === 'openssl'
                     ? 'text-success bg-muted/50 border-b-2 border-success'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 OpenSSL log
               </Button>
@@ -462,9 +467,7 @@ const StepIndicator = ({ current, busy, step, label, icon: Icon }: StepIndicator
         >
           {label}
         </p>
-        {status === 'active' && busy && (
-          <p className="text-xs text-primary animate-pulse">Processing...</p>
-        )}
+        {status === 'active' && busy && <p className="text-xs text-primary">Processing...</p>}
       </div>
       {status === 'completed' && <CheckCircle className="w-5 h-5 text-success ml-auto" />}
     </div>

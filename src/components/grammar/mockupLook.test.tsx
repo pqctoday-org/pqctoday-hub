@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import fs from 'node:fs'
 import { Button } from '@/components/ui/button'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
@@ -194,5 +195,26 @@ describe('shared parts, mockup look', () => {
     expect(within(message).getByRole('button', { name: 'Seed from my assessment' })).toBeDisabled()
     rerender(<BlockFrame title="Assumptions">Filled</BlockFrame>)
     expect(screen.queryByRole('button', { name: 'Load sample' })).not.toBeInTheDocument()
+  })
+
+  it('type-stat: the one number style, defined in the tokens and used by the StatTiles value', () => {
+    render(<StatTiles title="Sources" tiles={[{ id: 'a', value: '12', label: 'Alpha' }]} />)
+    expect(screen.getByText('12')).toHaveClass('type-stat')
+    const css = fs.readFileSync('src/styles/grammar-tokens.css', 'utf8')
+    const rule = css.match(/\.type-stat \{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toMatch(/font-size:\s*19px/)
+    expect(rule).toMatch(/line-height:\s*1\.15/)
+    expect(rule).toMatch(/font-weight:\s*700/)
+    expect(rule).toMatch(/color:\s*hsl\(var\(--heading\)\)/)
+    expect(css).toMatch(/min-width:\s*768px\)\s*\{\s*\.type-stat\s*\{\s*font-size:\s*26px/)
+  })
+
+  it('type-stat and type-hero-stat draw equal-width digits', () => {
+    const css = fs.readFileSync('src/styles/grammar-tokens.css', 'utf8')
+    for (const name of ['type-stat', 'type-hero-stat']) {
+      const rule = css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1] ?? ''
+      expect(rule, name).toMatch(/font-variant-numeric:\s*tabular-nums/)
+    }
+    expect(css).toMatch(/min-width:\s*768px\)\s*\{\s*\.type-hero-stat\s*\{\s*font-size:\s*48px/)
   })
 })

@@ -30,7 +30,7 @@ function ArchiveRenewalPractice() {
   return (
     <section className="glass-panel space-y-4 p-4 sm:p-6" aria-labelledby="archive-renewal">
       <div className="space-y-2">
-        <h4 id="archive-renewal" className="font-semibold">
+        <h4 id="archive-renewal" className="type-block-title">
           Choose an archive renewal plan
         </h4>
         <p className="text-sm text-muted-foreground">
@@ -141,7 +141,7 @@ export const SignatureLongevityCalculator = () => {
             <Clock size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Signature Longevity Calculator</h3>
+            <h3 className="type-section-title">Signature Longevity Calculator</h3>
             <p className="text-sm text-muted-foreground">
               How long must this signature stay evaluable, and what does that oblige you to do?
             </p>
@@ -149,7 +149,7 @@ export const SignatureLongevityCalculator = () => {
         </div>
 
         <fieldset className="border-0 p-0 m-0">
-          <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
+          <legend className="type-eyebrow text-muted-foreground mb-1.5">
             Required validity horizon
           </legend>
           <div className="flex flex-wrap gap-1.5">
@@ -217,16 +217,12 @@ export const SignatureLongevityCalculator = () => {
       <ArchiveRenewalPractice />
 
       <section className="space-y-3">
-        <h4 className="font-semibold">Stages inside a {horizon}-year window</h4>
-        <p className="text-xs text-muted-foreground">
-          The stage windows are this module&apos;s illustrative ranges, not dates for your algorithm
-          or your certificates.
-        </p>
+        <h4 className="type-block-title">Stages inside a {horizon}-year window</h4>
         {inScope.map((s) => (
           <div key={s.id} className="glass-panel p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h5 className="font-medium">{s.label}</h5>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+              <h5 className="type-block-title">{s.label}</h5>
+              <span className="type-chip px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {s.horizon}
               </span>
             </div>

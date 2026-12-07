@@ -125,7 +125,7 @@ export function V2p7EkCertReader({ isWasmReady, v2p7Status }: Props) {
       <div className="glass-panel p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold mb-2">Published V2.7 EK Certificate NV Reader</h2>
+            <h2 className="type-section-title mb-2">Published V2.7 EK Certificate NV Reader</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Reads X.509 certificates from the six profile-defined NV indices in published V2.7
               §5.3.1 (<code>0x01c00060/62/64/70/72/74</code>). Certificate storage is optional;

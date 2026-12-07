@@ -86,9 +86,7 @@ export function ClosureHandoverRegister() {
           </p>
         )}
         <div className="glass-panel p-4">
-          <h3 className="mb-1 font-semibold text-foreground">
-            Sample closure &amp; BAU handover checklist
-          </h3>
+          <h3 className="type-block-title mb-1">Sample closure &amp; BAU handover checklist</h3>
           <p className="text-sm text-muted-foreground">
             Use fictional owners, dates and acknowledgments to explore a closure discussion. This
             draft generates an inspectable sample record below. Save retains it locally; Markdown
@@ -98,7 +96,7 @@ export function ClosureHandoverRegister() {
         </div>
 
         <div className="glass-panel p-4">
-          <h4 className="mb-2 text-sm font-semibold text-foreground">
+          <h4 className="type-block-title mb-2">
             Handover register ({ownedCount}/{CAPABILITIES.length} assigned)
           </h4>
           <div className="space-y-2">
@@ -121,7 +119,7 @@ export function ClosureHandoverRegister() {
                     aria-label={`Handover date for ${c.label}`}
                     value={date[c.id] ?? ''}
                     onChange={(e) => setDate((p) => ({ ...p, [c.id]: e.target.value }))}
-                    className="rounded border border-border bg-transparent px-1.5 py-1 text-xs text-foreground"
+                    className="rounded border border-border bg-transparent px-1.5 py-1 text-xs text-foreground max-md:min-h-touch"
                   />
                 </span>
               </div>
@@ -130,9 +128,7 @@ export function ClosureHandoverRegister() {
         </div>
 
         <div className="glass-panel p-4">
-          <h4 className="mb-2 text-sm font-semibold text-foreground">
-            Entered sample acknowledgments
-          </h4>
+          <h4 className="type-block-title mb-2">Entered sample acknowledgments</h4>
           <div className="space-y-1.5">
             {CRITERIA.map((c) => (
               <Button
@@ -147,7 +143,7 @@ export function ClosureHandoverRegister() {
                     return next
                   })
                 }
-                className={`h-auto w-full justify-start whitespace-normal border p-2 text-left text-sm ${
+                className={`h-auto w-full justify-start whitespace-normal border p-2 text-left text-sm max-md:min-h-touch ${
                   crit.has(c.id)
                     ? 'border-status-success/40 bg-status-success/5 text-status-success'
                     : 'border-border text-foreground'

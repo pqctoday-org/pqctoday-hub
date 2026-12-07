@@ -77,7 +77,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
   return (
     <div className="space-y-6">
       <div className="glass-panel space-y-2 p-5">
-        <h3 className="text-lg font-semibold text-foreground">Draw the certification boundary</h3>
+        <h3 className="type-section-title">Draw the certification boundary</h3>
         <p className="text-sm text-muted-foreground">
           Choose a scheme and a delivery model, then place each {ANCHOR_SCENARIO.name}
           <FictionalBadge /> component inside or outside what that scheme evaluates. The findings
@@ -152,7 +152,12 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
           >
             Show the usual boundary
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setInside(new Set())}>
+          <Button
+            className="max-md:min-h-touch"
+            size="sm"
+            variant="ghost"
+            onClick={() => setInside(new Set())}
+          >
             <RotateCcw size={14} className="mr-1.5" aria-hidden="true" /> Clear
           </Button>
         </div>
@@ -163,7 +168,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
         aria-labelledby="boundary-findings"
         aria-live="polite"
       >
-        <h4 id="boundary-findings" className="font-semibold text-foreground">
+        <h4 id="boundary-findings" className="type-block-title">
           Findings — {lensMeta?.label}
         </h4>
         {findings.length === 0 ? (
@@ -171,15 +176,12 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
             <p>Nothing in this boundary contradicts how the scheme defines its object.</p>
           </Callout>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-border">
             {findings.map((f) => {
               const s = SEVERITY.get(f.severity)
               const Icon = s?.Icon ?? Info
               return (
-                <li
-                  key={`${f.severity}-${f.component}`}
-                  className="rounded-lg border border-border p-3"
-                >
+                <li key={`${f.severity}-${f.component}`} className="py-3 first:pt-0 last:pb-0">
                   <p
                     className={`flex items-center gap-2 text-xs font-semibold ${s?.className ?? ''}`}
                   >
@@ -195,7 +197,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
       </section>
 
       <section className="glass-panel space-y-3 p-5" aria-labelledby="boundary-preview">
-        <h4 id="boundary-preview" className="font-semibold text-foreground">
+        <h4 id="boundary-preview" className="type-block-title">
           What the record would say
         </h4>
         {errors > 0 ? (
@@ -206,7 +208,7 @@ export const BoundaryDrawer: FC<CertWorkshopStepProps> = ({ config }) => {
             </p>
           </Callout>
         ) : (
-          <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-4 text-sm">
+          <div className="space-y-2 text-sm">
             <p>
               <strong>Object:</strong> {ANCHOR_SCENARIO.name} {lensMeta?.object}, firmware{' '}
               {baseline?.firmware},{' '}

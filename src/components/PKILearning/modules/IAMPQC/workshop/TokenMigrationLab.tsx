@@ -469,7 +469,7 @@ export const TokenMigrationLab: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-gradient mb-2">Token Signing Migration Lab</h2>
+        <h2 className="type-section-title mb-2">Token Signing Migration Lab</h2>
         <p className="text-sm text-muted-foreground">
           Compare JWT signing algorithms side-by-side. Toggle between classical RS256/ES256 and
           quantum-safe ML-DSA variants to observe signature size impact and header changes.
@@ -524,7 +524,7 @@ export const TokenMigrationLab: React.FC = () => {
         </div>
 
         <div className="glass-panel p-4">
-          <label className="flex items-start gap-2 text-xs">
+          <label className="flex items-start gap-2 text-xs max-md:min-h-touch">
             <input
               type="checkbox"
               checked={changedPayload}
@@ -544,13 +544,11 @@ export const TokenMigrationLab: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Header Panel */}
         <div className="glass-panel p-4">
-          <div className="text-xs font-bold text-primary mb-2 uppercase tracking-wide">
-            Header (alg field)
-          </div>
-          <pre className="text-[10px] font-mono text-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre">
+          <div className="type-eyebrow text-primary mb-2">Header (alg field)</div>
+          <pre className="type-code font-mono text-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre">
             {JWT_HEADERS[selectedAlgorithm]}
           </pre>
-          <div className="mt-2 text-[10px] text-muted-foreground">
+          <div className="mt-2 type-small text-muted-foreground">
             The <code className="text-primary">alg</code> field must match the signing key type. JWK
             Set endpoint must expose the corresponding PQC public key.
           </div>
@@ -558,13 +556,11 @@ export const TokenMigrationLab: React.FC = () => {
 
         {/* Payload Panel */}
         <div className="glass-panel p-4">
-          <div className="text-xs font-bold text-secondary mb-2 uppercase tracking-wide">
-            Payload (unchanged)
-          </div>
-          <pre className="text-[10px] font-mono text-muted-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre">
+          <div className="type-eyebrow text-secondary mb-2">Payload (unchanged)</div>
+          <pre className="type-code font-mono text-muted-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre">
             {JWT_PAYLOAD}
           </pre>
-          <div className="mt-2 text-[10px] text-muted-foreground">
+          <div className="mt-2 type-small text-muted-foreground">
             The payload is algorithm-agnostic. No changes needed when migrating signing algorithm.
           </div>
         </div>
@@ -572,7 +568,7 @@ export const TokenMigrationLab: React.FC = () => {
         {/* Signature Panel */}
         <div className="glass-panel p-4">
           <div
-            className={`text-xs font-bold mb-2 uppercase tracking-wide ${isQuantumSafe ? 'text-status-success' : 'text-status-error'}`}
+            className={`type-eyebrow mb-2 ${isQuantumSafe ? 'text-status-success' : 'text-status-error'}`}
           >
             Signature ({displayedSigBytes.toLocaleString()} B)
           </div>
@@ -631,6 +627,8 @@ export const TokenMigrationLab: React.FC = () => {
                 : 'ready'
         }
         label="Token signing output"
+        // "Done" only for a signature the HSM made; the illustration signs nothing.
+        completion={liveSignatureHex ? undefined : false}
         firstVerb={isLive ? verbLabel('sign') : 'Show signature illustration'}
         error={
           signError
@@ -661,39 +659,33 @@ export const TokenMigrationLab: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp size={16} className="text-primary" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-foreground">Size Impact Analysis</h3>
+          <h3 className="type-block-title">Size Impact Analysis</h3>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-xl font-bold text-foreground">
-              {displayedSigBytes.toLocaleString()}
-            </div>
-            <div className="text-[10px] text-muted-foreground">Raw signature bytes</div>
+            <div className="type-stat">{displayedSigBytes.toLocaleString()}</div>
+            <div className="type-small text-muted-foreground">Raw signature bytes</div>
           </div>
           <div
             className={`rounded-lg p-3 border text-center ${parseFloat(sizeRatio) > 1 ? 'bg-warning/5 border-warning/20' : 'bg-status-success/5 border-status-success/20'}`}
           >
             <div
-              className={`text-xl font-bold ${parseFloat(sizeRatio) > 1 ? 'text-warning' : 'text-status-success'}`}
+              className={`type-stat ${parseFloat(sizeRatio) > 1 ? 'text-warning' : 'text-status-success'}`}
             >
               {formatRatio(displayedSigBytes, rs256Size)}
             </div>
-            <div className="text-[10px] text-muted-foreground">vs RS256 (256 B)</div>
+            <div className="type-small text-muted-foreground">vs RS256 (256 B)</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-xl font-bold text-foreground">
-              {formatDuration(algoData.timingMs, 'ms')}
-            </div>
-            <div className="text-[10px] text-muted-foreground">Signing time (est.)</div>
+            <div className="type-stat">{formatDuration(algoData.timingMs, 'ms')}</div>
+            <div className="type-small text-muted-foreground">Signing time (est.)</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-xl font-bold text-foreground">
+            <div className="type-stat">
               {tokenSizeEstimate?.total.toLocaleString() ?? 'Not assessed'}
             </div>
-            <div className="text-[10px] text-muted-foreground">
-              Illustrative compact-token bytes
-            </div>
+            <div className="type-small text-muted-foreground">Illustrative compact-token bytes</div>
           </div>
         </div>
 
@@ -715,7 +707,7 @@ export const TokenMigrationLab: React.FC = () => {
             const isActive = id === selectedAlgorithm
             return (
               <div key={id} className="flex items-center gap-3">
-                <div className="text-[10px] text-muted-foreground w-24 shrink-0 text-right">
+                <div className="type-small text-muted-foreground w-24 shrink-0 text-right">
                   {id}
                 </div>
                 <div className="flex-1 bg-muted/50 rounded-full h-4 overflow-hidden">
@@ -731,7 +723,7 @@ export const TokenMigrationLab: React.FC = () => {
                   />
                 </div>
                 <div
-                  className={`text-[10px] w-14 shrink-0 font-mono ${isActive ? (id.startsWith('ML-DSA') ? 'text-status-success font-bold' : 'text-status-error font-bold') : 'text-muted-foreground'}`}
+                  className={`type-code w-14 shrink-0 font-mono ${isActive ? (id.startsWith('ML-DSA') ? 'text-status-success font-bold' : 'text-status-error font-bold') : 'text-muted-foreground'}`}
                 >
                   {data.bytes.toLocaleString()} B
                 </div>
@@ -740,11 +732,11 @@ export const TokenMigrationLab: React.FC = () => {
           })}
         </div>
 
-        <div className="mt-4 bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3 mt-4">
           <div className="text-xs font-bold text-foreground mb-1">
             Infrastructure Considerations
           </div>
-          <ul className="text-[10px] text-muted-foreground space-y-1">
+          <ul className="type-small text-muted-foreground space-y-1">
             <li>
               &bull; Compare the compact token plus Authorization/Bearer framing and other request
               headers with the limits documented for the selected server and configuration
@@ -769,9 +761,7 @@ export const TokenMigrationLab: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-3">
           <Info size={16} className="text-accent" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-foreground">
-            Alternative: CBOR Token Encoding (CWT / COSE)
-          </h3>
+          <h3 className="type-block-title">Alternative: CBOR Token Encoding (CWT / COSE)</h3>
         </div>
         <p className="text-xs text-muted-foreground mb-4">
           JWT uses text-based JSON encoding. For constrained environments (IoT, mobile credentials,
@@ -782,10 +772,8 @@ export const TokenMigrationLab: React.FC = () => {
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-muted/40 rounded-lg p-3 border border-border">
-            <div className="text-[10px] font-bold text-primary uppercase tracking-wide mb-1">
-              JWT / JOSE
-            </div>
-            <ul className="text-[10px] text-muted-foreground space-y-0.5">
+            <div className="type-eyebrow text-primary mb-1">JWT / JOSE</div>
+            <ul className="type-small text-muted-foreground space-y-0.5">
               <li>&bull; Text (base64url JSON)</li>
               <li>&bull; Wide browser/library support</li>
               <li>&bull; RFC 9964 (ML-DSA for JOSE and COSE)</li>
@@ -793,10 +781,8 @@ export const TokenMigrationLab: React.FC = () => {
             </ul>
           </div>
           <div className="bg-muted/40 rounded-lg p-3 border border-border">
-            <div className="text-[10px] font-bold text-accent uppercase tracking-wide mb-1">
-              CWT / COSE
-            </div>
-            <ul className="text-[10px] text-muted-foreground space-y-0.5">
+            <div className="type-eyebrow text-accent mb-1">CWT / COSE</div>
+            <ul className="type-small text-muted-foreground space-y-0.5">
               <li>&bull; Binary (CBOR-encoded)</li>
               <li>&bull; Smaller envelope overhead</li>
               <li>&bull; RFC 9964 (ML-DSA for JOSE and COSE)</li>
@@ -804,10 +790,8 @@ export const TokenMigrationLab: React.FC = () => {
             </ul>
           </div>
           <div className="bg-muted/40 rounded-lg p-3 border border-border">
-            <div className="text-[10px] font-bold text-secondary uppercase tracking-wide mb-1">
-              When to choose
-            </div>
-            <ul className="text-[10px] text-muted-foreground space-y-0.5">
+            <div className="type-eyebrow text-secondary mb-1">When to choose</div>
+            <ul className="type-small text-muted-foreground space-y-0.5">
               <li>&bull; IoT / embedded: CWT/COSE</li>
               <li>&bull; Mobile credentials: CWT/COSE</li>
               <li>&bull; Enterprise SSO / web: JWT</li>
@@ -815,7 +799,7 @@ export const TokenMigrationLab: React.FC = () => {
             </ul>
           </div>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-3">
+        <p className="type-small text-muted-foreground mt-3">
           Both JWT and CWT use the same underlying ML-DSA (FIPS 204) signature — only the token
           envelope encoding differs. See <span className="text-primary">RFC 9964</span> and{' '}
           <span className="text-primary">RFC 9052</span> in the Library for specification details.
@@ -826,9 +810,7 @@ export const TokenMigrationLab: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-3">
           <ShieldCheck size={16} className="text-primary" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-foreground">
-            Verification Flow — Relying Party Perspective
-          </h3>
+          <h3 className="type-block-title">Verification Flow — Relying Party Perspective</h3>
         </div>
         <p className="text-xs text-muted-foreground mb-4">
           After the IdP signs a JWT, the relying party must verify it. The verification chain: fetch
@@ -845,11 +827,11 @@ export const TokenMigrationLab: React.FC = () => {
             JWKS Endpoint Response{' '}
             <span className="text-muted-foreground font-normal">(GET /.well-known/jwks.json)</span>
           </div>
-          <pre className="text-[10px] font-mono text-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre">
+          <pre className="type-code font-mono text-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre">
             {JWKS_EXAMPLES[selectedAlgorithm]}
           </pre>
           {isQuantumSafe && (
-            <p className="text-[10px] text-muted-foreground mt-1">
+            <p className="type-small text-muted-foreground mt-1">
               ML-DSA public keys use <code className="text-primary">kty: &quot;AKP&quot;</code>{' '}
               (Algorithm Key Pair) per RFC 9964. The <code className="text-primary">pub</code> field
               holds the base64url-encoded public key.
@@ -883,47 +865,42 @@ export const TokenMigrationLab: React.FC = () => {
           ).map(({ step, label, detail }) => (
             <div key={step} className="bg-muted/40 rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-bold text-primary bg-primary/10 rounded-full w-5 h-5 flex items-center justify-center shrink-0">
+                <span className="type-small font-bold text-primary bg-primary/10 rounded-full w-5 h-5 flex items-center justify-center shrink-0">
                   {step}
                 </span>
-                <span className="text-[10px] font-bold text-foreground">{label}</span>
+                <span className="type-small font-bold text-foreground">{label}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">{detail}</p>
+              <p className="type-small text-muted-foreground">{detail}</p>
             </div>
           ))}
         </div>
 
         <div className="flex flex-col gap-1">
           {!isLive && (
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Turn on the browser HSM above, then sign a token to unlock verification.
             </p>
           )}
           {isLive && !signed && (
-            <p className="text-[10px] text-muted-foreground">Sign a token first to verify it.</p>
+            <p className="type-small text-muted-foreground">Sign a token first to verify it.</p>
           )}
         </div>
       </div>
 
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong>{' '}
-          {isLive
-            ? 'All signing and verification operations execute in SoftHSMv3 WASM — an in-browser educational PKCS#11 v3.2 sandbox (not a FIPS 140-3 CMVP-validated production HSM). Real key pairs are generated and cached per algorithm, and signature sizes match the FIPS 204 / PKCS#1 / ECDSA specifications.'
-            : 'In illustration mode, signature data is representative. Enable Live HSM mode above to execute real PKCS#11 v3.2 signing and verification operations across all five algorithms.'}{' '}
-          Keys generated here are for educational use only — in production IAM deployments, verify
-          your HSM/KMS active FIPS 140-3 CMVP certificate, IdP/JWKS RFC 9964 support, and
-          proxy/gateway HTTP header limits.
-        </p>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        {isLive
+          ? 'Key pairs are generated and cached per algorithm, and signature sizes match the FIPS 204, PKCS#1 and ECDSA specifications.'
+          : 'Turn on Live HSM mode above to sign and verify with all five algorithms.'}{' '}
+        Before deploying, also check your IdP and JWKS support for RFC 9964 and the HTTP header
+        limits of your proxies and gateways.
+      </p>
 
       <KatValidationPanel
         specs={IAM_KAT_SPECS}
         label="IAM PQC Known Answer Tests"
         authorityNote="OpenID Connect · SAML 2.0 · FIPS 204 · FIPS 198-1 · NIST SP 800-132"
       />
-      <p className="text-[10px] text-muted-foreground -mt-2">
+      <p className="type-small text-muted-foreground -mt-2">
         Known issue: the password-derivation (PBKDF2) test errors with{' '}
         <code className="text-primary">CKR_ARGUMENTS_BAD</code> — this is a softhsm-wasm{' '}
         <code className="text-primary">C_DeriveKey</code> binding limitation, not a cryptographic

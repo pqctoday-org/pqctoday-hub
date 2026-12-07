@@ -106,10 +106,7 @@ export const ReportNextSteps = ({ result }: { result?: AssessmentResult }) => {
       className="mt-8 pt-6 border-t border-border"
       aria-labelledby="report-next-steps-heading"
     >
-      <h3
-        id="report-next-steps-heading"
-        className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground"
-      >
+      <h3 id="report-next-steps-heading" className="type-eyebrow mb-3 text-muted-foreground">
         Recommended next steps
       </h3>
       <div className="grid gap-3 sm:grid-cols-3">

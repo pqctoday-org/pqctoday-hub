@@ -24,7 +24,7 @@ export function FacetStrip({ items, label, className }: FacetStripProps) {
       role="group"
       aria-label={label}
       data-page-part="E"
-      className={cn('-mx-1 flex flex-nowrap gap-1.5 overflow-x-auto px-1 pb-1', className)}
+      className={cn('-mx-1 flex shrink-0 flex-nowrap gap-1.5 overflow-x-auto px-1 pb-2', className)}
     >
       {items.map((it) => (
         <FacetPill

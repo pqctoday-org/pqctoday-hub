@@ -32,7 +32,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
     <div className="space-y-6 w-full">
       {/* Section 1: Why Entropy Matters */}
       <section data-section-id="entropy" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shuffle size={20} /> Why Entropy Matters
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -90,7 +90,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 2: NIST SP 800-90 Family */}
       <section data-section-id="nist-sp-800-90-family" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <FileText size={20} /> NIST SP 800-90 Family
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -154,7 +154,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 3: DRBG Mechanisms (SP 800-90A) */}
       <section data-section-id="drbg" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Cog size={20} /> DRBG Mechanisms (SP 800-90A)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -169,7 +169,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             <div key={mech.name} className="bg-muted/50 rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-sm font-bold text-primary">{mech.name}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {mech.section}
                 </span>
               </div>
@@ -181,10 +181,10 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </div>
           ))}
         </div>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mb-3">
+        <div className="border-t border-border pt-3 mb-3">
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="text-sm font-bold text-foreground">SP 800-90A Rev. 2</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
+            <span className="type-small px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
               {SP800_90A_REV2_STATUS.stage} — not a draft, not a standard
             </span>
           </div>
@@ -210,7 +210,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 4: Entropy Testing (SP 800-90B) */}
       <section data-section-id="testing" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <TestTubes size={20} /> Entropy Testing (SP 800-90B)
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -256,8 +256,8 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
             </div>
             <p className="text-xs text-muted-foreground mb-2">
               Min-entropy measures worst-case predictability per sample,{' '}
-              <code className="text-[11px]">H_min = &minus;log₂(max p_i)</code>. For non-IID
-              sources, SP 800-90B takes the conservative minimum across all applicable estimators.
+              <code className="type-small">H_min = &minus;log₂(max p_i)</code>. For non-IID sources,
+              SP 800-90B takes the conservative minimum across all applicable estimators.
             </p>
             <div className="space-y-2">
               <div>
@@ -306,7 +306,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 5: CMVP ESV process */}
       <section data-section-id="esv" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <ShieldCheck size={20} /> CMVP Entropy Source Validation (ESV) Process
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -339,7 +339,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </div>
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-3 border border-border">
+        <div className="border-t border-border pt-3">
           <ul className="text-xs text-muted-foreground space-y-1">
             <li>
               Separate from a FIPS 140-3 module certificate. Since 7 November 2020 CMVP has required
@@ -379,7 +379,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           data-testid="ig-says-what"
           className="bg-primary/5 rounded-lg p-4 border border-primary/20 mt-4"
         >
-          <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+          <h3 className="type-block-title mb-2 flex items-center gap-2">
             <FileText size={16} className="text-primary" /> Which IG says what
           </h3>
           <p className="text-xs text-foreground/80 mb-3">
@@ -417,7 +417,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 6: TRNG vs QRNG */}
       <section data-section-id="qrng" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Cpu size={20} className="shrink-0" /> <InlineTooltip term="TRNG">TRNG</InlineTooltip> vs{' '}
           <Atom size={20} className="shrink-0" /> <InlineTooltip term="QRNG">QRNG</InlineTooltip>
         </h2>
@@ -467,7 +467,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
 
       {/* Section 7: Combining Sources for PQC */}
       <section data-section-id="combining" className="glass-panel p-6 scroll-mt-20">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Shield size={20} /> Combining Sources for PQC
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -479,7 +479,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
         <p className="text-foreground/80 leading-relaxed mb-4">
           Combining sources can add assurance, but only under stated conditions:
         </p>
-        <div className="bg-muted/50 rounded-lg p-4 border border-border mb-4">
+        <div className="border-t border-border pt-3 mb-4">
           <ul className="text-xs text-muted-foreground space-y-2">
             <li>
               <span className="font-medium text-foreground/70">Defense-in-depth:</span> A second
@@ -511,7 +511,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           data-testid="pqc-random-inputs"
           className="bg-primary/5 rounded-lg p-4 border border-primary/20 mb-4"
         >
-          <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+          <h3 className="type-block-title mb-2 flex items-center gap-2">
             <Atom size={16} className="text-primary" /> Random inputs in FIPS 203, 204 and 205
           </h3>
           <p className="text-xs text-foreground/80 mb-3">
@@ -569,7 +569,7 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
               </span>,
             ])}
           />
-          <p className="text-[11px] text-muted-foreground mt-3">
+          <p className="type-small text-muted-foreground mt-3">
             Errata state checked {PQC_ERRATA_STATE.checkedOn}:{' '}
             {PQC_ERRATA_STATE.entries.map((entry, i) => (
               <React.Fragment key={entry.standard}>

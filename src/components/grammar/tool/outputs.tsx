@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { BlockSkeleton } from '../BlockFrame'
 import { EmptyState } from '../FixedLines'
+import { CompletionLine } from '../LearningFrame'
 import { RoleButton } from '../RoleButton'
 import { verbLabel } from '../verbs'
 import {
@@ -55,6 +56,8 @@ export interface ToolOutputProps {
   error?: string
   /** Error: runs the same operation again. */
   onRetry?: () => void
+  /** Done: what the quiet inline line says ("Key pair generated"). Default "Done: <label>"; `false` leaves the line out. */
+  completion?: string | false
   /** The operation log, one line per call. */
   operations?: OperationEntry[]
   onCopyLog?: () => void
@@ -79,6 +82,7 @@ export function ToolOutput({
   readyLine,
   error,
   onRetry,
+  completion,
   operations,
   onCopyLog,
   values,
@@ -139,6 +143,10 @@ export function ToolOutput({
             </RoleButton>
           )}
         </div>
+      )}
+      {/* R-Restraint: a quiet inline line where the operation completes, not a pop-up. */}
+      {state === 'done' && completion !== false && (
+        <CompletionLine text={completion ?? `Done: ${label}`} />
       )}
       {shown && has(operations) && <OperationLog entries={operations ?? []} onCopy={onCopyLog} />}
       {state !== 'ready' && has(values) && (

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { GanttDetailPopover } from './GanttDetailPopover'
 import type { TimelinePhase } from '../../types/timeline'
 
@@ -48,44 +49,40 @@ function buildPhase(opts: BuildPhaseOptions): TimelinePhase {
   }
 }
 
-describe('GanttDetailPopover — electronic evidence', () => {
+// The record viewer's "Source & trust" keeps what the pop-up showed: the tier, the confidence, the
+// publication date and the source link (a new tab).
+describe('GanttDetailPopover — evidence', () => {
   const onClose = vi.fn()
+  const show = (phase: TimelinePhase) =>
+    render(
+      <MemoryRouter>
+        <GanttDetailPopover isOpen={true} onClose={onClose} phase={phase} />
+      </MemoryRouter>
+    )
+  const evidence = () => screen.getByTestId('timeline-source-evidence')
 
-  it('renders the evidence section with a source link when the primary event has a sourceUrl', () => {
-    const phase = buildPhase({
-      confidenceScore: 80,
-      trustedSourceIdStatus: 'registered',
-      sourceDate: '2025-06-01',
-    })
-
-    render(<GanttDetailPopover isOpen={true} onClose={onClose} phase={phase} />)
-
-    expect(screen.getByText('Electronic evidence')).toBeInTheDocument()
-    const link = screen.getByRole('link', { name: /view source/i })
-    expect(link).toBeInTheDocument()
+  it('shows the evidence with a source link that opens in a new tab', () => {
+    show(
+      buildPhase({
+        confidenceScore: 80,
+        trustedSourceIdStatus: 'registered',
+        sourceDate: '2025-06-01',
+      })
+    )
+    const link = within(evidence()).getByRole('link', { name: /view source/i })
     expect(link).toHaveAttribute('href', 'https://example.com/source')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
     expect(link).toHaveAttribute('target', '_blank')
+    expect(evidence()).toHaveTextContent(/80/)
   })
 
-  it('renders badges even with a low-confidence/proposed tier', () => {
-    const phase = buildPhase({
-      confidenceScore: 55,
-      trustedSourceIdStatus: 'proposed',
-    })
-
-    render(<GanttDetailPopover isOpen={true} onClose={onClose} phase={phase} />)
-
-    expect(screen.getByText('Electronic evidence')).toBeInTheDocument()
-    // Tier badge for "proposed" → Tier 2 label
-    expect(screen.getByText('Tier 2')).toBeInTheDocument()
+  it('shows the tier even with a low-confidence, proposed source', () => {
+    show(buildPhase({ confidenceScore: 55, trustedSourceIdStatus: 'proposed' }))
+    expect(within(evidence()).getByText('Tier 2')).toBeInTheDocument()
   })
 
-  it('hides the entire evidence section when the primary event has no evidence metadata', () => {
-    const phase = buildPhase({})
-
-    render(<GanttDetailPopover isOpen={true} onClose={onClose} phase={phase} />)
-
-    expect(screen.queryByText('Electronic evidence')).not.toBeInTheDocument()
+  it('has no evidence block when the event carries no evidence metadata', () => {
+    show(buildPhase({}))
+    expect(screen.queryByTestId('timeline-source-evidence')).toBeNull()
   })
 })

@@ -73,7 +73,7 @@ export function ChoosePqcOperation() {
 
   return (
     <section aria-labelledby={id} className="space-y-3 rounded-lg border border-border p-4">
-      <h3 id={id} className="font-semibold text-foreground">
+      <h3 id={id} className="type-block-title">
         Choose the cryptographic operation
       </h3>
       <fieldset className="flex flex-wrap gap-2">
@@ -99,7 +99,7 @@ export function ChoosePqcOperation() {
       <fieldset className="space-y-2">
         <legend className="mb-2 text-sm font-medium">Which operation fits?</legend>
         {choices.map((choice) => (
-          <label key={choice.id} className="flex items-center gap-2 text-sm">
+          <label key={choice.id} className="flex items-center gap-2 text-sm max-md:min-h-touch">
             <input
               type="radio"
               name={id}

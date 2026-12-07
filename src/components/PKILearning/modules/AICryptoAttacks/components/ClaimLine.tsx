@@ -12,9 +12,9 @@ import {
 } from '../data/sourceClaims'
 
 const MATURITY_BADGE: Record<ClaimMaturity, string> = {
-  demonstrated: 'bg-status-success/15 text-status-success border-status-success/40',
-  reported: 'bg-status-warning/15 text-status-warning border-status-warning/40',
-  hypothesised: 'bg-status-info/15 text-status-info border-status-info/40',
+  demonstrated: 'bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border',
+  reported: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
+  hypothesised: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
 }
 
 /**
@@ -30,24 +30,24 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
   return (
     <div className="p-3.5 rounded-lg bg-muted/50 border border-border space-y-2" data-claim={id}>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-card border border-border text-muted-foreground">
+        <span className="type-code font-mono px-1.5 py-0.5 rounded bg-card border border-border text-muted-foreground">
           {claim.id}
         </span>
         <span
-          className={`inline-block text-[10px] px-2 py-0.5 rounded border font-bold uppercase tracking-wide ${
+          className={`type-chip inline-block px-2 py-0.5 rounded border ${
             MATURITY_BADGE[claim.claimStatus]
           }`}
         >
           {claim.claimStatus}
         </span>
-        <span className="inline-block text-[10px] px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
+        <span className="inline-block type-chip px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
           AI role: {claim.causalRole}
         </span>
-        <span className="inline-block text-[10px] px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
+        <span className="inline-block type-chip px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
           scope: {claim.scopeLevel}
         </span>
         {chip ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
             {chip}
           </span>
         ) : null}
@@ -155,7 +155,7 @@ export const ReadingNote: React.FC<{ title?: string; children: React.ReactNode }
   children,
 }) => (
   <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-    <h3 className="font-semibold text-foreground flex items-center gap-2">
+    <h3 className="type-block-title flex items-center gap-2">
       <Info size={16} /> {title}
     </h3>
     <div className="text-sm text-muted-foreground space-y-2">{children}</div>

@@ -67,9 +67,7 @@ export function DiscoverySection({
           </div>
         ) : (
           <div>
-            <h4 className="text-sm font-semibold mb-2 font-display text-heading">
-              Your starting inventory
-            </h4>
+            <h4 className="type-block-title mb-2">Your starting inventory</h4>
             {specific || categories ? (
               <>
                 <div className="flex flex-wrap gap-1.5">

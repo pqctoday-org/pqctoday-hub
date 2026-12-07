@@ -117,7 +117,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Directory Services Analyzer</h3>
+        <h3 className="type-section-title mb-2">Directory Services Analyzer</h3>
         <p className="text-sm text-muted-foreground">
           Analyze quantum vulnerabilities in Active Directory, OpenLDAP, and Azure AD / Entra ID.
           Understand quantum risk scores and migration paths for each service.
@@ -151,21 +151,17 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
           <div className="flex items-center gap-3 flex-1">
             <Database size={24} className={hndlStyle.color} aria-hidden="true" />
             <div>
-              <h4 className="text-sm font-bold text-foreground">{service.name}</h4>
+              <h4 className="type-block-title">{service.name}</h4>
               <div className="flex items-center gap-2 mt-1">
-                <span
-                  className={`text-[10px] px-2 py-0.5 rounded border font-bold ${hndlStyle.bg}`}
-                >
+                <span className={`type-small px-2 py-0.5 rounded border font-bold ${hndlStyle.bg}`}>
                   Quantum Risk: {service.quantumScore}/10 — {hndlStyle.label}
                 </span>
               </div>
             </div>
           </div>
           <div className="text-right">
-            <div className={`text-2xl sm:text-4xl font-bold ${hndlStyle.color}`}>
-              {service.quantumScore}
-            </div>
-            <div className="text-[10px] text-muted-foreground">/ 10 quantum risk score</div>
+            <div className={`type-stat ${hndlStyle.color}`}>{service.quantumScore}</div>
+            <div className="type-small text-muted-foreground">/ 10 quantum risk score</div>
           </div>
         </div>
 
@@ -195,7 +191,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
             {service.protocols.map((p) => (
               <span
                 key={p}
-                className="text-[10px] px-2 py-0.5 rounded bg-muted border border-border text-muted-foreground"
+                className="type-small px-2 py-0.5 rounded bg-muted border border-border text-muted-foreground"
               >
                 {p}
               </span>
@@ -203,18 +199,18 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
           </div>
           <div className="space-y-2">
             <div>
-              <div className="text-[10px] font-bold text-status-error mb-0.5">
+              <div className="type-small font-bold text-status-error mb-0.5">
                 Key Exchange (Vulnerable)
               </div>
-              <code className="text-[10px] text-muted-foreground font-mono">
+              <code className="type-code text-muted-foreground font-mono">
                 {service.keyExchangeAlgorithm}
               </code>
             </div>
             <div>
-              <div className="text-[10px] font-bold text-muted-foreground mb-0.5">
+              <div className="type-small font-bold text-muted-foreground mb-0.5">
                 Auth Algorithm
               </div>
-              <code className="text-[10px] text-muted-foreground font-mono">
+              <code className="type-code text-muted-foreground font-mono">
                 {service.authAlgorithm}
               </code>
             </div>
@@ -226,11 +222,11 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
             <Clock size={14} className="text-primary" aria-hidden="true" />
             Vendor Timeline
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border mb-3">
+          <div className="mb-3">
             <p className="text-xs text-muted-foreground">{service.vendorTimeline}</p>
           </div>
           <div className="text-xs font-bold text-foreground mb-2">Migration Path</div>
-          <p className="text-[10px] text-muted-foreground">{service.migrationPath}</p>
+          <p className="type-small text-muted-foreground">{service.migrationPath}</p>
         </div>
       </div>
 
@@ -244,10 +240,10 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
           {service.vulnerabilities.map((vuln, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
+              className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-start gap-3"
             >
               <div className="w-5 h-5 rounded-full bg-status-error/10 border border-status-error/30 flex items-center justify-center shrink-0 mt-0.5">
-                <span className="text-[9px] font-bold text-status-error">{idx + 1}</span>
+                <span className="type-small font-bold text-status-error">{idx + 1}</span>
               </div>
               <p className="text-xs text-muted-foreground">{vuln}</p>
             </div>
@@ -277,7 +273,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
             {scenarios.map((scenario, idx) => (
               <div key={idx} className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/30 font-bold">
+                  <span className="type-small px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/30 font-bold">
                     Scenario {idx + 1}
                   </span>
                   <span className="text-sm font-bold text-foreground">{scenario.title}</span>
@@ -290,10 +286,10 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
                     aria-hidden="true"
                   />
                   <div>
-                    <div className="text-[10px] font-bold text-status-success mb-0.5">
+                    <div className="type-small font-bold text-status-success mb-0.5">
                       Mitigation
                     </div>
-                    <p className="text-[10px] text-muted-foreground">{scenario.mitigation}</p>
+                    <p className="type-small text-muted-foreground">{scenario.mitigation}</p>
                   </div>
                 </div>
               </div>

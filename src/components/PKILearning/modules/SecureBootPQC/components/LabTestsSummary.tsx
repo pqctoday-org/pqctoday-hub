@@ -18,7 +18,7 @@ export const LabTestsSummary: React.FC = () => (
         <li key={row.id} className="border-b border-border/50 pb-3">
           <p className="font-bold text-foreground">{row.who}</p>
           <p className="mt-1">{row.expects}</p>
-          <p className="mt-1 text-[10px]">Quoted in: {row.quoted}</p>
+          <p className="mt-1 type-small">Quoted in: {row.quoted}</p>
         </li>
       ))}
     </ul>

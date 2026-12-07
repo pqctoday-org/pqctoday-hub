@@ -62,7 +62,7 @@ for (const [moduleId, requirement, reason, source] of cases) {
       const checklist = page.getByTestId('production-capability-checklist')
       const worksheet = checklist.locator('#production-evidence-worksheet')
       const open = async () => {
-        await checklist.locator('summary').first().click()
+        await checklist.getByRole('button', { name: /Production Tool Capabilities/ }).click()
         await worksheet.getByText('Record evidence for your environment').click()
       }
       await open()

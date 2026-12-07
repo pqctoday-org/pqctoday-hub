@@ -54,7 +54,7 @@ export const EndorseButton: React.FC<EndorseButtonProps> = ({
           endorsed ? `You endorsed this — click to view on GitHub` : `Endorse ${resourceLabel}`
         }
       >
-        <Stamp size={16} className={endorsed ? '' : 'animate-bounce-subtle'} />
+        <Stamp size={16} />
         {endorsed ? 'Endorsed' : label}
       </Button>
     )
@@ -75,7 +75,7 @@ export const EndorseButton: React.FC<EndorseButtonProps> = ({
       }
       title={endorsed ? 'You endorsed this — click to view on GitHub' : `Endorse ${resourceLabel}`}
     >
-      <Stamp size={18} className={endorsed ? '' : 'animate-bounce-subtle'} />
+      <Stamp size={18} />
     </Button>
   )
 }

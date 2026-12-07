@@ -17,6 +17,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Understand how the quantum threat impacts certificate operations, VPN/SSH infrastructure, and deployment pipelines.',
     icon: AlertTriangle,
+    frame: {
+      shows:
+        'The ways the quantum threat reaches IT operations, including certificate rotation, VPN and SSH key exchange, monitoring thresholds and deployment pipelines, each with a severity and a worked scenario.',
+      limits:
+        'Timeframes are editorial planning windows, not regulatory dates, and the scenarios use round illustrative numbers. Size figures come from the GSMA table cited in the lesson, so check them against the algorithms you actually deploy.',
+      withYourTools:
+        'Pick one service and read its certificate with openssl x509 -in cert.pem -noout -text to note the key type and signature algorithm, then multiply the size difference by your certificate count.',
+    },
   },
   {
     id: 'what-to-learn',
@@ -24,6 +32,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Identify operational skills needed for PQC certificate management, network protocol migration, and monitoring.',
     icon: BookOpen,
+    frame: {
+      shows:
+        'The operational skills and infrastructure domains a PQC migration touches for IT operations, and a readiness score from the knowledge level you rate for each skill.',
+      limits:
+        'The skill list is authored for an operations role, and the readiness score only reflects your own ratings. Nothing tests the skills, so a high score is a self-report, not evidence of ability.',
+      withYourTools:
+        'Share the skill list with your on-call team, have each person rate it independently, and turn the largest disagreement into the first lab or runbook session.',
+    },
   },
   {
     id: 'how-to-act',
@@ -31,6 +47,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Build an operational action plan from infrastructure inventory to pilot migration execution.',
     icon: Rocket,
+    frame: {
+      shows:
+        'A phased action plan for operations, from immediate quick wins through 30-day, 90-day and six-month work, with a checklist per action and a completion percentage.',
+      limits:
+        'The phases and checklists are generic guidance, not a project plan for your estate. A ticked item records only that you ticked it, and nothing checks that the work was done.',
+      withYourTools:
+        'Export the plan, copy the 30-day items into your ticket tracker with owners and dates, and replace any item that does not fit your estate with one that does.',
+    },
   },
   {
     id: 'self-assessment',
@@ -38,6 +62,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Score your operational exposure across nine criteria to identify which infrastructure areas need the most urgent attention.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'How much of your operational infrastructure sits directly in the path of PQC migration work, scored from nine statements you check and banded as low, moderate or high exposure.',
+      limits:
+        'Each statement carries a fixed weight and the bands are cut at 40 and 70 percent. The result is a prompt for where to look first, not a risk assessment, and it knows nothing about your actual systems.',
+      withYourTools:
+        'Have two colleagues from different teams answer the same nine statements, then settle each disagreement by looking at the real systems before you accept the score.',
+    },
   },
 ]
 
@@ -61,16 +93,17 @@ function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">
-          Operational Infrastructure Exposure Checklist
-        </h3>
+        <h3 className="type-block-title">Operational Infrastructure Exposure Checklist</h3>
         <p className="text-sm text-muted-foreground">
           Check every statement that applies to your operational environment. Your score reflects
           how much of your infrastructure is directly in the path of PQC migration work.
         </p>
         <div className="space-y-3">
           {items.map((item) => (
-            <label key={item.id} className="flex items-start gap-3 cursor-pointer group">
+            <label
+              key={item.id}
+              className="flex items-start gap-3 cursor-pointer group max-md:min-h-touch"
+            >
               <input
                 type="checkbox"
                 className="sr-only"
@@ -106,7 +139,7 @@ function SelfAssessmentStep() {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Your exposure score</span>
-          <span className={`text-lg font-bold ${band.color}`}>
+          <span className={`type-stat ${band.color}`}>
             {score}/{maxScore} — {band.label}
           </span>
         </div>
@@ -132,17 +165,17 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Ops Exercises</h2>
+        <h2 className="type-section-title mb-2">Ops Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these operations-focused scenarios. Each
           exercise includes a concise decision checklist for what to verify in your own production
           tools.
         </p>
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {OPS_QUANTUM_EXERCISES.map((exercise, idx) => (
-            <div key={idx} className="glass-panel p-5 space-y-3">
+            <div key={idx} className="space-y-3 py-5 first:pt-0 last:pb-0">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+                <h3 className="type-block-title">{exercise.title}</h3>
                 <Button
                   variant="outline"
                   size="sm"
@@ -154,7 +187,7 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
                 </Button>
               </div>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-1.5">
+              <div className="space-y-1.5">
                 <p className="text-xs font-semibold text-foreground">
                   Operational decision checklist
                 </p>

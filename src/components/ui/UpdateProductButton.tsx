@@ -35,7 +35,7 @@ export const UpdateProductButton: React.FC<UpdateProductButtonProps> = ({
         aria-label={`Submit PQC update for ${resourceLabel}`}
         title={`Submit PQC update for ${resourceLabel}`}
       >
-        <PenLine size={16} className="animate-bounce-subtle" />
+        <PenLine size={16} />
         {label}
       </Button>
     )
@@ -50,7 +50,7 @@ export const UpdateProductButton: React.FC<UpdateProductButtonProps> = ({
       aria-label={`Submit PQC update for ${resourceLabel}`}
       title={`Submit PQC update for ${resourceLabel}`}
     >
-      <PenLine size={18} className="animate-bounce-subtle" />
+      <PenLine size={18} />
     </Button>
   )
 }

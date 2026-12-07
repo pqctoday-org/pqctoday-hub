@@ -20,7 +20,7 @@ export const CLMVendorEvaluator: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold text-foreground">CLM Vendor Evaluator</h2>
+        <h2 className="type-section-title">CLM Vendor Evaluator</h2>
         <p className="text-muted-foreground mt-2">
           Practice scoring Certificate Lifecycle Management (CLM) platforms on their readiness to
           support PQC certificate orchestration, Hybrid X.509 issuance, and HSM integration. The
@@ -43,14 +43,14 @@ export const CLMVendorEvaluator: React.FC = () => {
       </div>
 
       {vendor && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Criterion 1 */}
           <div
             className={`p-6 rounded-xl border ${vendor.api ? 'bg-success/10 border-success/30' : 'bg-destructive/10 border-destructive/30'}`}
           >
             <div className="flex items-center gap-3 mb-4">
               <Server size={24} className={vendor.api ? 'text-success' : 'text-destructive'} />
-              <h3 className="font-bold">47-Day ACME / EST Automation</h3>
+              <h3 className="type-block-title">47-Day ACME / EST Automation</h3>
             </div>
             <p className="text-sm text-muted-foreground mb-4">
               By 2029, publicly trusted TLS server certificates will have a maximum lifespan of 47
@@ -73,7 +73,7 @@ export const CLMVendorEvaluator: React.FC = () => {
           >
             <div className="flex items-center gap-3 mb-4">
               <ShieldCheck size={24} className={vendor.hsm ? 'text-success' : 'text-destructive'} />
-              <h3 className="font-bold">HSM ML-DSA Key Generation</h3>
+              <h3 className="type-block-title">HSM ML-DSA Key Generation</h3>
             </div>
             <p className="text-sm text-muted-foreground mb-4">
               Can the CLM orchestrate ML-DSA-65 key generation directly inside a FIPS 140-3 Level 3
@@ -96,7 +96,7 @@ export const CLMVendorEvaluator: React.FC = () => {
           >
             <div className="flex items-center gap-3 mb-4">
               <AlertCircle size={24} className={vendor.hybrid ? 'text-success' : 'text-warning'} />
-              <h3 className="font-bold">Hybrid / Composite Certificates</h3>
+              <h3 className="type-block-title">Hybrid / Composite Certificates</h3>
             </div>
             <p className="text-sm text-muted-foreground mb-4">
               Can the vendor issue and parse composite signatures (the IETF LAMPS composite ML-DSA

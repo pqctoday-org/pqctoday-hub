@@ -63,7 +63,7 @@ export const DeploymentRoadmapTracker: React.FC = () => {
             <div className="flex-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-bold text-foreground">{step.label}</span>
-                <span className="text-[10px] text-muted-foreground shrink-0">{step.source}</span>
+                <span className="type-small text-muted-foreground shrink-0">{step.source}</span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">{step.detail}</p>
             </div>
@@ -72,7 +72,7 @@ export const DeploymentRoadmapTracker: React.FC = () => {
       </div>
 
       <div className="bg-warning/5 rounded-lg p-4 border border-warning/20 space-y-2">
-        <h3 className="font-bold text-warning text-sm mb-1">
+        <h3 className="type-block-title text-warning mb-1">
           A separate, broader scenario: the root zone&apos;s own algorithm rollovers
         </h3>
         <p className="text-xs text-muted-foreground">

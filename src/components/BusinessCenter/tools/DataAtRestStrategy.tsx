@@ -212,7 +212,7 @@ export function buildMarkdown(s: DataAtRestState): string {
   return lines.join('\n')
 }
 
-export const DataAtRestStrategy: React.FC = () => {
+export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHeader = false }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<DataAtRestState>('data-at-rest-strategy')
   // Restore the user's last-saved strategy so it round-trips across visits.
@@ -293,10 +293,11 @@ export const DataAtRestStrategy: React.FC = () => {
           },
         ]}
       />
+
       <header className="flex items-start gap-3">
-        <Database size={24} className="text-primary shrink-0 mt-0.5" />
+        <Database size={24} className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'} />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">Data-at-Rest Strategy</h2>
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>Data-at-Rest Strategy</h2>
           <p className="text-sm text-muted-foreground">
             Phase 5 — Activity 5.6. Decide a per-data-store strategy: re-wrap the existing AES-256
             data key (DEK) under a new wrapping key, re-encrypt with a fresh AES-256 DEK,
@@ -310,7 +311,7 @@ export const DataAtRestStrategy: React.FC = () => {
       </header>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+        <h3 className="type-block-title">
           Data stores · {storeCount} store{storeCount === 1 ? '' : 's'}
         </h3>
         <p className="text-xs text-muted-foreground">

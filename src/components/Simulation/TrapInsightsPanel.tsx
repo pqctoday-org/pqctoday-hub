@@ -43,7 +43,7 @@ export function TrapInsightsPanel() {
           <div>
             <h2
               id="trap-insights-heading"
-              className="flex flex-wrap items-center gap-2 text-base font-bold text-foreground"
+              className="type-section-title flex flex-wrap items-center gap-2"
             >
               Trap insights
               <span className="rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-sim-chip font-medium uppercase tracking-wide text-warning">

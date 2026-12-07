@@ -18,6 +18,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Understand how the quantum threat impacts research data, academic publishing, and institutional infrastructure.',
     icon: AlertTriangle,
+    frame: {
+      shows:
+        'Six threat rows the guide ties to research work, each with a severity rating and the point at which that exposure starts.',
+      limits:
+        'Severity and timeframe are ratings typed into the module’s data file, not results of a risk model, and the example scenarios are illustrations rather than recorded incidents.',
+      withYourTools:
+        'In your group’s data management plan, add a column giving how many years each dataset must stay confidential, then sort the datasets by that column.',
+    },
   },
   {
     id: 'what-to-learn',
@@ -25,6 +33,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Identify PQC knowledge areas from algorithm foundations to cross-disciplinary applications.',
     icon: BookOpen,
+    frame: {
+      shows:
+        'The PQC skill areas for researchers, each with a target level, and a readiness percentage that rises as your self-rated levels move toward those targets.',
+      limits:
+        'The ratings are your own, so the percentage and the priority-gap list show the distance you report from each target, not what you can actually do. A gap is flagged only when it is two or more levels short.',
+      withYourTools:
+        'Pick the skills flagged as priority gaps, find one primary standard for each, and read its scope section before the next working session.',
+    },
   },
   {
     id: 'how-to-act',
@@ -32,6 +48,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Build a research action plan from data risk assessment to PQC publication and collaboration.',
     icon: Rocket,
+    frame: {
+      shows:
+        'A phased research action plan, from this week to six months, with a progress bar that counts the checklist items you tick.',
+      limits:
+        'The plan items are general guidance from the module’s data file, not tailored to your institution. Ticks are held only on the open page, so nothing is kept when you leave it.',
+      withYourTools:
+        'Use the Copy button or download the .md file, paste the first-phase items into your group’s task tracker, and name an owner for each one.',
+    },
   },
   {
     id: 'self-assessment',
@@ -39,6 +63,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Score your quantum risk exposure across nine research-specific criteria to prioritise protective actions.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'The weighted total of the nine research-specific exposure statements you tick, out of 100, banded as low, moderate or high exposure.',
+      limits:
+        'The weights and band cut-offs are fixed numbers in the module’s data file. The score sums the weights of the statements you tick, so it is not a measured risk.',
+      withYourTools:
+        'Go through the same nine statements with the person who manages your group’s data storage, note each one where your answers differ, and check the retention period of those datasets.',
+    },
   },
 ]
 
@@ -62,14 +94,17 @@ function SelfAssessmentStep() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-semibold text-foreground">Research Data Risk Checklist</h3>
+        <h3 className="type-block-title">Research Data Risk Checklist</h3>
         <p className="text-sm text-muted-foreground">
           Check every statement that applies to your research context. Your score reflects how much
           of your work is directly exposed to the quantum threat.
         </p>
         <div className="space-y-3">
           {items.map((item) => (
-            <label key={item.id} className="flex items-start gap-3 cursor-pointer group">
+            <label
+              key={item.id}
+              className="flex items-start gap-3 cursor-pointer group max-md:min-h-touch"
+            >
               <input
                 type="checkbox"
                 className="sr-only"
@@ -105,7 +140,7 @@ function SelfAssessmentStep() {
       <div className="glass-panel p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Your exposure score</span>
-          <span className={`text-lg font-bold ${band.color}`}>
+          <span className={`type-block-title ${band.color}`}>
             {score}/{maxScore} — {band.label}
           </span>
         </div>
@@ -131,16 +166,16 @@ function ExercisesTab() {
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Researcher Exercises</h2>
+        <h2 className="type-section-title mb-2">Researcher Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned to these research-focused scenarios. Each one gives fictional
           inputs and the Hub pages to work with. Attempt it first, then open the check to compare
           your answer with the criteria and the worked reasoning.
         </p>
-        <div className="space-y-4">
+        <div className="space-y-4 divide-y divide-border">
           {RESEARCH_QUANTUM_EXERCISES.map((exercise) => (
-            <div key={exercise.title} className="glass-panel p-5 space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+            <div key={exercise.title} className="p-5 space-y-3">
+              <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-xs text-muted-foreground italic">{exercise.audience}</p>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="space-y-1">
@@ -151,7 +186,7 @@ function ExercisesTab() {
                   ))}
                 </ul>
               </div>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-1">
+              <div className="p-3 space-y-1">
                 <p className="text-xs font-semibold text-foreground">Work with</p>
                 <ul className="list-disc pl-5 text-xs space-y-0.5">
                   {exercise.resources.map((resource) => (

@@ -24,7 +24,7 @@ export const FpkiProfilePair = () => (
           <FileBadge size={20} className="text-primary" />
         </div>
         <div>
-          <h3 className="text-lg font-bold text-gradient">Federal PKI Profile Pair</h3>
+          <h3 className="type-section-title">Federal PKI Profile Pair</h3>
           <p className="text-sm text-muted-foreground">
             The same authority maintaining a classical profile and a post-quantum one at the same
             time.
@@ -38,17 +38,15 @@ export const FpkiProfilePair = () => (
         const p = FPKI_PROFILE_PAIR[key]
         return (
           <section key={key} className={`glass-panel p-5 border ${tone}`}>
-            <h4 className="font-semibold">{p.label}</h4>
+            <h4 className="type-block-title">{p.label}</h4>
             <p className="mt-1 text-xs text-muted-foreground">{p.status}</p>
             <dl className="mt-3 space-y-2 text-sm">
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Algorithms
-                </dt>
+                <dt className="type-eyebrow text-muted-foreground">Algorithms</dt>
                 <dd className="mt-0.5 font-mono text-foreground">{p.algorithms}</dd>
               </div>
               <div>
-                <dt className="text-xs uppercase tracking-wide text-muted-foreground">Notes</dt>
+                <dt className="type-eyebrow text-muted-foreground">Notes</dt>
                 <dd className="mt-0.5 text-muted-foreground">{p.note}</dd>
               </div>
             </dl>

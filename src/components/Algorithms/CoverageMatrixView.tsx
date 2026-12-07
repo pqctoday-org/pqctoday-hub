@@ -317,7 +317,7 @@ export function CoverageMatrixView({
       )}
 
       <div className="space-y-1">
-        <h3 className="flex items-center gap-2 text-base font-semibold font-display text-heading">
+        <h3 className="type-block-title flex items-center gap-2">
           <Grid3x3 size={16} className="text-primary" aria-hidden="true" />
           Capability coverage matrix
         </h3>
@@ -377,7 +377,7 @@ export function CoverageMatrixView({
               className="glass-panel rounded-2xl min-w-0 max-w-full p-3"
               aria-label={`${ENGINE_LABEL[e]} totals`}
             >
-              <h4 className="text-sm font-semibold font-display text-heading">
+              <h4 className="type-block-title">
                 {ENGINE_LABEL[e] /* eslint-disable-line security/detect-object-injection */} engine
               </h4>
               <p className="text-xs text-muted-foreground">
@@ -468,9 +468,7 @@ export function CoverageMatrixView({
 
       {/* Definitions — always visible */}
       <section className="glass-panel rounded-2xl p-3" aria-label="Definitions">
-        <h4 className="text-sm font-semibold font-display text-heading">
-          How these numbers are computed
-        </h4>
+        <h4 className="type-block-title">How these numbers are computed</h4>
         <dl className="mt-1 space-y-1.5 text-xs">
           <div>
             <dt className="font-medium text-foreground">Denominator</dt>
@@ -620,7 +618,7 @@ export function CoverageMatrixView({
         <div className="border-b border-border bg-muted/20 p-4">
           <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-start">
             <div className="max-w-3xl space-y-1">
-              <h4 className="flex items-center gap-2 text-sm font-semibold font-display text-heading">
+              <h4 className="type-block-title flex items-center gap-2">
                 <ClipboardList size={16} className="text-primary" aria-hidden="true" />
                 Open gaps register
                 <span className="font-normal text-muted-foreground" data-testid="gap-total">
@@ -802,10 +800,7 @@ function OpenGapCard({
               </span>
               <span className="text-[11px] text-muted-foreground">{plain.scope}</span>
             </div>
-            <h5
-              id={`gap-title-${gap.id}`}
-              className="text-sm font-semibold leading-snug text-foreground"
-            >
+            <h5 id={`gap-title-${gap.id}`} className="type-block-title">
               {plain.title}
             </h5>
           </div>

@@ -161,13 +161,11 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
 
       {/* 1 — headline vs full claim */}
       <div className={`glass-panel space-y-4 p-5 ${ring('components')}`}>
-        <h3 className="text-base font-semibold text-foreground">
-          1. What did the “{record.eal}” get augmented with?
-        </h3>
+        <h3 className="type-block-title">1. What did the “{record.eal}” get augmented with?</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border border-border bg-muted/40 p-3">
             <p className="text-xs text-muted-foreground">Headline as a listing shows it</p>
-            <p className="font-mono text-lg font-bold text-foreground">{record.headline}</p>
+            <p className="type-block-title font-mono">{record.headline}</p>
             <p className="text-xs text-muted-foreground">{record.headlineSource}</p>
           </div>
           <div className="rounded-lg border border-border bg-muted/40 p-3">
@@ -235,7 +233,7 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
 
       {/* 2 — the record */}
       <div className={`glass-panel space-y-3 p-5 ${ring('recognition')}`}>
-        <h3 className="text-base font-semibold text-foreground">2. What the record says</h3>
+        <h3 className="type-block-title">2. What the record says</h3>
         <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
           <dt className="text-muted-foreground">Product</dt>
           <dd className="text-foreground">
@@ -273,9 +271,7 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
 
       {/* 3 — claims */}
       <div className={`glass-panel space-y-4 p-5 ${ring('claims')}`}>
-        <h3 className="text-base font-semibold text-foreground">
-          3. Which claims does this record support?
-        </h3>
+        <h3 className="type-block-title">3. Which claims does this record support?</h3>
         <ul className="space-y-4">
           {record.claims.map((c) => {
             const v = verdicts.get(key(record.id, c.id))
@@ -319,7 +315,7 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
       {/* Artifact */}
       <div className="glass-panel space-y-2 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-foreground">Your decoded claim</h3>
+          <h3 className="type-block-title">Your decoded claim</h3>
           <CopyButton text={artifact} label="Copy decoded claim" />
         </div>
         <CodeBlock
@@ -331,9 +327,7 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
 
       {/* Comparison */}
       <div className="glass-panel space-y-3 p-5">
-        <h3 className="text-base font-semibold text-foreground">
-          The three side by side — rank them?
-        </h3>
+        <h3 className="type-block-title">The three side by side — rank them?</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">Comparison of the three decoded certificates</caption>

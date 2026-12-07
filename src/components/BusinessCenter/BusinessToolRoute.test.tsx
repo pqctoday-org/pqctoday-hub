@@ -103,4 +103,38 @@ describe('BusinessToolRoute — provenance and resources', () => {
     expect(screen.getByText('Next step')).toBeInTheDocument()
     expect(screen.getByText(/CSWP\.39 §5 in the Library/)).toBeInTheDocument()
   })
+
+  it('suppresses the duplicate inner heading when a tool renders inside BusinessToolRoute', async () => {
+    renderTool('program-charter')
+    expect(screen.getByRole('heading', { level: 1, name: 'Program Charter' })).toBeInTheDocument()
+    await screen.findByText(/Gate G0:/i, {}, { timeout: 5000 })
+    // The inner title stays for the heading order (h1, then h2, then h3) but is visually hidden,
+    // and the one-line summary that repeats the page header is hidden.
+    const h2 = screen.getByRole('heading', { level: 2, name: 'Program Charter' })
+    expect(h2).toHaveClass('sr-only')
+    expect(screen.getByText(/Phase 0 — Executive Mandate\. Record sponsor sign-off/)).toHaveClass(
+      'hidden'
+    )
+  })
+
+  it('keeps a tool’s caveats and citations visible when the repeated title is hidden', async () => {
+    const { unmount } = renderTool('accelerated-execution-profile')
+    // Audit 2026-08-10 W5: two of the five triggers are this tool's additions.
+    expect(
+      await screen.findByText(
+        /are this tool.s additions, not the framework.s/,
+        {},
+        { timeout: 5000 }
+      )
+    ).toBeVisible()
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Accelerated Execution Profile' })
+    ).toHaveClass('sr-only')
+    unmount()
+    renderTool('refresh-cycle-alignment')
+    expect(
+      await screen.findByText(/NIST CSWP 39-upd1 §5 names this directly/, {}, { timeout: 5000 })
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Read §5' })).toBeVisible()
+  })
 })

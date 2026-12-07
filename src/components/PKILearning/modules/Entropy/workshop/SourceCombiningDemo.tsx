@@ -154,7 +154,7 @@ const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: stri
     </div>
     <p className="text-xs text-muted-foreground">{result.description}</p>
     <p className="text-xs font-mono text-foreground">{result.detail}</p>
-    <p className="text-[10px] text-muted-foreground border-t border-border pt-1">
+    <p className="type-small text-muted-foreground border-t border-border pt-1">
       <strong>Limit:</strong> {result.sampleLimit}
     </p>
   </div>
@@ -166,19 +166,19 @@ const FrequencyHistogram: React.FC<{ data: Uint8Array }> = ({ data }) => {
   const maxCount = Math.max(...bins, 1)
 
   return (
-    <div className="flex items-end gap-1 h-[48px] px-1">
+    <div className="flex items-end gap-1 h-[64px] pt-4 px-1">
       {bins.map((count, i) => {
         const heightPct = (count / maxCount) * 100
         return (
-          <div
-            key={i}
-            className="flex-1 flex flex-col items-center justify-end h-full"
-            title={`Bin ${i}: ${count} B`}
-          >
+          <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
             <div
-              className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
+              className="relative w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
               style={{ height: `${Math.max(heightPct, 3)}%` }}
-            />
+            >
+              <span className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground whitespace-nowrap">
+                {count}
+              </span>
+            </div>
           </div>
         )
       })}
@@ -584,7 +584,7 @@ export const SourceCombiningDemo: React.FC = () => {
       <div className="flex items-center gap-3">
         <Combine size={24} className="text-primary" />
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Source Combining Pipeline</h2>
+          <h2 className="type-section-title">Source Combining Pipeline</h2>
           <p className="text-sm text-muted-foreground">
             Where health tests, conditioning and a combined construction sit — with two simulated
             raw sources. Hashing, HMAC, CMAC and Hash_df run in{' '}
@@ -645,9 +645,7 @@ export const SourceCombiningDemo: React.FC = () => {
 
       {/* Step 1: Raw samples */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">
-          Step 1: Raw noise-source samples (simulated)
-        </h3>
+        <h3 className="type-block-title">Step 1: Raw noise-source samples (simulated)</h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Each source produces {TOTAL_SAMPLES} raw 8-bit samples: {SP800_90B_STARTUP_SAMPLES} for
           the startup test and {SAMPLES_PER_REQUEST} for this entropy request. A
@@ -725,7 +723,7 @@ export const SourceCombiningDemo: React.FC = () => {
       {/* Step 2: Health tests at the raw boundary */}
       {healthA && healthB && (
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             Step 2: Health tests on the raw samples — before conditioning
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
@@ -764,10 +762,10 @@ export const SourceCombiningDemo: React.FC = () => {
       {/* Step 3: Assembly + entropy accounting */}
       {healthA && healthB && (
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             Step 3: Assemble the request samples ({combineLabel})
           </h3>
-          <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1 text-xs">
+          <div className="space-y-1 text-xs">
             <p className="text-foreground" data-testid="entropy-credited">
               <strong>Entropy credited to the assembled bitstring:</strong> {credited} bits.
             </p>
@@ -865,7 +863,7 @@ export const SourceCombiningDemo: React.FC = () => {
                 onCopy={copyHex}
               />
               {includedInputs.length === 2 && (
-                <div className="rounded-lg border border-border bg-muted/30 p-3">
+                <div className="border-t border-border pt-3">
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     {COMBINATION_DESCRIPTIONS[combinationMode]}
                   </p>
@@ -879,9 +877,7 @@ export const SourceCombiningDemo: React.FC = () => {
       {/* Step 4: Conditioning */}
       {combinedResult && (
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            Step 4: Conditioning ({conditionLabel})
-          </h3>
+          <h3 className="type-block-title">Step 4: Conditioning ({conditionLabel})</h3>
           <FilterDropdown
             items={CONDITIONING_MODES}
             selectedId={conditioningMode}
@@ -918,7 +914,7 @@ export const SourceCombiningDemo: React.FC = () => {
                 value={conditionedResult}
                 onCopy={copyHex}
               />
-              <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
+              <div className="border-t border-border pt-3 space-y-1">
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {CONDITIONING_DESCRIPTIONS[conditioningMode]}
                 </p>
@@ -945,9 +941,7 @@ export const SourceCombiningDemo: React.FC = () => {
       {/* Step 5: Expand (demonstration only) */}
       {conditionedResult && (
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
-            Step 5: Expand with HKDF — demonstration only
-          </h3>
+          <h3 className="type-block-title">Step 5: Expand with HKDF — demonstration only</h3>
           <p className="text-xs text-muted-foreground">
             HKDF-Expand (RFC 5869) stretches the block to 64 B so the diagnostics have something to
             look at. HKDF is not an SP 800-90A DRBG, and this pipeline is not an SP 800-90C RBG
@@ -1001,9 +995,7 @@ export const SourceCombiningDemo: React.FC = () => {
       <div className="glass-panel p-4 space-y-4 border border-border">
         <div className="flex items-center gap-2">
           <Scale size={18} className="text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">
-            Step 6: Is the combined construction justified?
-          </h3>
+          <h3 className="type-block-title">Step 6: Is the combined construction justified?</h3>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Whether combining sources protects you when one fails depends on assumptions, not on how
@@ -1133,7 +1125,7 @@ export const SourceCombiningDemo: React.FC = () => {
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2">
           <BookOpen size={16} className="text-muted-foreground" />
-          <h3 className="text-sm font-semibold text-foreground">Standards Referenced</h3>
+          <h3 className="type-block-title">Standards Referenced</h3>
         </div>
         <ul className="space-y-1.5 text-xs text-muted-foreground">
           <li>

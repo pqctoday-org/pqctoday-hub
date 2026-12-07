@@ -1,26 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { Link } from 'react-router'
 import {
   Cpu,
-  Lock,
   Shield,
   ShieldCheck,
   Server,
   AlertTriangle,
-  ChevronDown,
-  ChevronUp,
   ArrowRight,
   HardDrive,
   Eye,
   Layers,
-  Link2,
   Sigma,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Button } from '@/components/ui/button'
+import { ClosedSection } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { TEE_ARCHITECTURES } from '../data/teeArchitectureData'
 import {
@@ -38,41 +35,22 @@ import {
 // ── Local CollapsibleSection ─────────────────────────────────────────────
 
 interface CollapsibleSectionProps {
+  id: string
   title: string
-  icon: React.ReactNode
   defaultOpen?: boolean
   children: React.ReactNode
 }
 
 const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
+  id,
   title,
-  icon,
   defaultOpen = false,
   children,
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen)
-
-  return (
-    <section className="glass-panel overflow-hidden">
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-6 text-left"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-primary/10">{icon}</div>
-          <h2 className="text-xl font-bold text-gradient">{title}</h2>
-        </div>
-        {isOpen ? (
-          <ChevronUp size={20} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown size={20} className="text-muted-foreground shrink-0" />
-        )}
-      </Button>
-      {isOpen && <div className="px-6 pb-6 space-y-4">{children}</div>}
-    </section>
-  )
-}
+}) => (
+  <ClosedSection id={id} title={title} defaultOpen={defaultOpen}>
+    <div className="space-y-4 px-4 pb-6 pt-2">{children}</div>
+  </ClosedSection>
+)
 
 // ── Introduction Component ───────────────────────────────────────────────
 
@@ -88,8 +66,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 1: TEE Fundamentals & Threat Model ──────────────────── */}
       <div data-section-id="tee-fundamentals" className="scroll-mt-20">
         <CollapsibleSection
+          id="cc-intro-tee-fundamentals-threat-model"
           title="TEE Fundamentals & Threat Model"
-          icon={<Shield size={24} className="text-primary" />}
           defaultOpen={true}
         >
           <div className="space-y-4 text-sm text-foreground/80">
@@ -123,7 +101,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             {/* Threat model: what TEEs protect against */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-                <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+                <h3 className="type-block-title mb-2 flex items-center gap-2">
                   <ShieldCheck size={16} className="text-status-success" />
                   TEEs Protect Against
                 </h3>
@@ -139,7 +117,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </ul>
               </div>
               <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
-                <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+                <h3 className="type-block-title mb-2 flex items-center gap-2">
                   <AlertTriangle size={16} className="text-status-error" />
                   TEEs Do NOT Protect Against
                 </h3>
@@ -160,7 +138,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
             {/* Trusted Computing Base (TCB) */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Layers size={16} className="text-primary" />
                 Trusted Computing Base (TCB)
               </h3>
@@ -178,7 +156,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
 
             {/* Data-in-use vs data-at-rest vs data-in-transit */}
-            <h3 className="text-sm font-bold text-foreground">Data Protection Comparison</h3>
+            <h3 className="type-block-title">Data Protection Comparison</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="bg-muted/50 rounded-lg p-3 border border-border">
                 <div className="text-sm font-bold text-primary mb-1">Data at Rest</div>
@@ -186,7 +164,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   Encrypted on disk via AES-XTS or similar. Protected by volume encryption (LUKS,
                   BitLocker) or database-level TDE.
                 </p>
-                <div className="text-[10px] px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20 text-center font-bold">
+                <div className="type-chip px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20 text-center">
                   WELL-ESTABLISHED
                 </div>
               </div>
@@ -196,7 +174,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   Encrypted over the network via TLS 1.3, IPsec, or WireGuard. Protects against
                   eavesdropping and tampering during transmission.
                 </p>
-                <div className="text-[10px] px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20 text-center font-bold">
+                <div className="type-chip px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/20 text-center">
                   WELL-ESTABLISHED
                 </div>
               </div>
@@ -206,7 +184,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   Encrypted in memory while being processed. TEEs provide hardware-enforced
                   isolation so data remains protected during computation.
                 </p>
-                <div className="text-[10px] px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/20 text-center font-bold">
+                <div className="type-chip px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/20 text-center">
                   EMERGING (TEE-DEPENDENT)
                 </div>
               </div>
@@ -217,10 +195,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       {/* ── Section 2: Vendor Architectures ─────────────────────────────── */}
       <div data-section-id="vendor-architectures" className="scroll-mt-20">
-        <CollapsibleSection
-          title="Vendor Architectures"
-          icon={<Cpu size={24} className="text-primary" />}
-        >
+        <CollapsibleSection id="cc-intro-vendor-architectures" title="Vendor Architectures">
           <div className="space-y-4 text-sm text-foreground/80">
             <p>
               Seven major TEE architectures span the ecosystem, each with distinct isolation scopes,
@@ -233,15 +208,15 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 <div key={arch.id} className="bg-muted/50 rounded-lg p-4 border border-border">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-foreground">{arch.name}</h3>
+                      <h3 className="type-block-title">{arch.name}</h3>
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded border font-medium ${SCOPE_LABELS[arch.scope] ? 'bg-primary/10 text-primary border-primary/30' : ''}`}
+                        className={`type-chip px-1.5 py-0.5 rounded border ${SCOPE_LABELS[arch.scope] ? 'bg-primary/10 text-primary border-primary/30' : ''}`}
                       >
                         {SCOPE_LABELS[arch.scope]}
                       </span>
                     </div>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${MATURITY_COLORS[arch.maturityLevel]}`}
+                      className={`type-chip px-2 py-0.5 rounded border ${MATURITY_COLORS[arch.maturityLevel]}`}
                     >
                       {arch.maturityLevel.toUpperCase()}
                     </span>
@@ -259,9 +234,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     </li>
                   </ul>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-muted-foreground font-medium">PQC:</span>
+                    <span className="type-small text-muted-foreground font-medium">PQC:</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[arch.pqcReadiness]}`}
+                      className={`type-chip px-1.5 py-0.5 rounded border ${PQC_READINESS_COLORS[arch.pqcReadiness]}`}
                     >
                       {arch.pqcReadiness.replace('-', ' ').toUpperCase()}
                     </span>
@@ -271,7 +246,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
 
             {/* Comparison summary table */}
-            <h3 className="text-sm font-bold text-foreground">Architecture Comparison</h3>
+            <h3 className="type-block-title">Architecture Comparison</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -300,7 +275,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       <td className="p-2 text-xs text-muted-foreground">{arch.deploymentModel}</td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${MATURITY_COLORS[arch.maturityLevel]}`}
+                          className={`type-chip px-2 py-0.5 rounded border ${MATURITY_COLORS[arch.maturityLevel]}`}
                         >
                           {arch.maturityLevel.toUpperCase()}
                         </span>
@@ -317,8 +292,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 3: Remote Attestation & Trust Chains ─────────────────── */}
       <div data-section-id="attestation" className="scroll-mt-20">
         <CollapsibleSection
+          id="cc-intro-remote-attestation-trust-chains"
           title="Remote Attestation & Trust Chains"
-          icon={<ShieldCheck size={24} className="text-primary" />}
         >
           <div className="space-y-4 text-sm text-foreground/80">
             <p>
@@ -344,26 +319,26 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
             {/* Attestation flow diagram */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-3">Attestation Trust Chain</h3>
+              <h3 className="type-block-title mb-3">Attestation Trust Chain</h3>
               <div className="flex flex-col sm:flex-row items-center gap-2 text-xs font-mono text-foreground justify-center">
                 <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                   Enclave
-                  <div className="text-[10px] text-muted-foreground font-sans">Generate Report</div>
+                  <div className="type-small text-muted-foreground font-sans">Generate Report</div>
                 </div>
                 <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
                 <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                   Platform
-                  <div className="text-[10px] text-muted-foreground font-sans">Sign evidence</div>
+                  <div className="type-small text-muted-foreground font-sans">Sign evidence</div>
                 </div>
                 <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
                 <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                   Attestation Service
-                  <div className="text-[10px] text-muted-foreground font-sans">Verify Chain</div>
+                  <div className="type-small text-muted-foreground font-sans">Verify Chain</div>
                 </div>
                 <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
                 <div className="bg-status-success/10 border border-status-success/30 rounded px-4 py-2 text-center font-bold">
                   Relying Party
-                  <div className="text-[10px] text-muted-foreground font-sans font-normal">
+                  <div className="type-small text-muted-foreground font-sans font-normal">
                     Trust Decision
                   </div>
                 </div>
@@ -371,7 +346,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </div>
 
             {/* Attestation flows table */}
-            <h3 className="text-sm font-bold text-foreground">Attestation Flow Comparison</h3>
+            <h3 className="type-block-title">Attestation Flow Comparison</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -398,7 +373,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       </td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[flow.pqcMigrationStatus]}`}
+                          className={`type-chip px-2 py-0.5 rounded border ${PQC_READINESS_COLORS[flow.pqcMigrationStatus]}`}
                         >
                           {flow.pqcMigrationStatus.replace('-', ' ').toUpperCase()}
                         </span>
@@ -414,7 +389,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="flex items-start gap-2">
                 <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-bold text-foreground mb-1">
+                  <h3 className="type-block-title mb-1">
                     All Attestation Chains Are Quantum-Vulnerable
                   </h3>
                   <p className="text-xs text-muted-foreground">
@@ -436,8 +411,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 4: Memory Encryption & Data-in-Use Protection ────────── */}
       <div data-section-id="memory-encryption" className="scroll-mt-20">
         <CollapsibleSection
+          id="cc-intro-memory-encryption-data-in-use-protection"
           title="Memory Encryption & Data-in-Use Protection"
-          icon={<Lock size={24} className="text-primary" />}
         >
           <div className="space-y-4 text-sm text-foreground/80">
             <p>
@@ -447,9 +422,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </p>
 
             {/* Engine comparison table */}
-            <h3 className="text-sm font-bold text-foreground">
-              Memory Encryption Engine Comparison
-            </h3>
+            <h3 className="type-block-title">Memory Encryption Engine Comparison</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -478,7 +451,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       <td className="p-2 text-xs text-muted-foreground">{engine.integrityKind}</td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                          className={`type-chip px-2 py-0.5 rounded border ${
                             engine.quantumImpact === 'grover-halved'
                               ? 'bg-status-warning/20 text-status-warning border-status-warning/50'
                               : 'bg-status-success/20 text-status-success border-status-success/50'
@@ -507,7 +480,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
             {/* Sealing key explanation */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <HardDrive size={16} className="text-primary" />
                 Sealing Keys
               </h3>
@@ -540,7 +513,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="flex items-start gap-2">
                 <AlertTriangle size={16} className="text-status-warning shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-bold text-foreground mb-1">
+                  <h3 className="type-block-title mb-1">
                     Grover&apos;s Algorithm and AES-128 Memory Keys
                   </h3>
                   <p className="text-xs text-muted-foreground">
@@ -569,8 +542,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 5: TEE-HSM Trusted Communication ────────────────────── */}
       <div data-section-id="tee-hsm" className="scroll-mt-20">
         <CollapsibleSection
+          id="cc-intro-tee-hsm-trusted-communication"
           title="TEE-HSM Trusted Communication"
-          icon={<Link2 size={24} className="text-primary" />}
         >
           <div className="space-y-4 text-sm text-foreground/80">
             <p>
@@ -584,19 +557,17 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
             {/* Architecture diagram */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-3">
-                TEE-HSM Communication Architecture
-              </h3>
+              <h3 className="type-block-title mb-3">TEE-HSM Communication Architecture</h3>
               <div className="flex flex-col sm:flex-row items-center gap-2 text-xs font-mono text-foreground justify-center">
                 <div className="bg-primary/10 border border-primary/30 rounded px-4 py-2 text-center">
                   TEE / Enclave
-                  <div className="text-[10px] text-muted-foreground font-sans">
+                  <div className="type-small text-muted-foreground font-sans">
                     Attestation Report
                   </div>
                 </div>
                 <div className="flex flex-col items-center gap-0.5">
                   <ArrowRight size={14} className="text-muted-foreground sm:rotate-0 rotate-90" />
-                  <span className="text-[10px] text-primary font-sans font-bold">TLS 1.3</span>
+                  <span className="type-small text-primary font-sans font-bold">TLS 1.3</span>
                   <ArrowRight
                     size={14}
                     className="text-muted-foreground sm:rotate-180 -rotate-90"
@@ -604,7 +575,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </div>
                 <div className="bg-status-success/10 border border-status-success/30 rounded px-4 py-2 text-center font-bold">
                   HSM
-                  <div className="text-[10px] text-muted-foreground font-sans font-normal">
+                  <div className="type-small text-muted-foreground font-sans font-normal">
                     Key Provisioning
                   </div>
                 </div>
@@ -614,7 +585,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             {/* Mutual attestation */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-muted/50 rounded-lg p-4 border border-border">
-                <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+                <h3 className="type-block-title mb-2 flex items-center gap-2">
                   <Eye size={14} className="text-primary" />
                   Mutual Attestation
                 </h3>
@@ -633,7 +604,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </p>
               </div>
               <div className="bg-muted/50 rounded-lg p-4 border border-border">
-                <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+                <h3 className="type-block-title mb-2 flex items-center gap-2">
                   <Server size={14} className="text-primary" />
                   Key Provisioning Flow (as modelled in this workshop)
                 </h3>
@@ -653,9 +624,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <div className="flex items-start gap-2">
                 <Shield size={16} className="text-primary shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-sm font-bold text-foreground mb-1">
-                    Explore PKCS#11 PQC Operations
-                  </h3>
+                  <h3 className="type-block-title mb-1">Explore PKCS#11 PQC Operations</h3>
                   <p className="text-xs text-muted-foreground">
                     The HSM &amp; PQC module includes an interactive PKCS#11 simulator where you can
                     step through ML-KEM encapsulation, ML-DSA signing, and key provisioning
@@ -678,8 +647,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       {/* ── Section 6: Quantum Threats to Confidential Computing ─────────── */}
       <div data-section-id="quantum-threats" className="scroll-mt-20">
         <CollapsibleSection
+          id="cc-intro-quantum-threats-to-confidential-computing"
           title="Quantum Threats to Confidential Computing"
-          icon={<AlertTriangle size={24} className="text-primary" />}
         >
           <div className="space-y-4 text-sm text-foreground/80">
             <p>
@@ -709,7 +678,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       <td className="p-2 text-xs text-muted-foreground">{threat.component}</td>
                       <td className="p-2 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${SEVERITY_COLORS[threat.severity]}`}
+                          className={`type-chip px-2 py-0.5 rounded border ${SEVERITY_COLORS[threat.severity]}`}
                         >
                           {threat.severity.toUpperCase()}
                         </span>
@@ -732,7 +701,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
             {/* Vendor PQC timeline summary */}
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-2 flex items-center gap-2">
+              <h3 className="type-block-title mb-2 flex items-center gap-2">
                 <Cpu size={16} className="text-primary" />
                 Vendor PQC Attestation Timeline (the module's expectation; no vendor has published
                 these dates)
@@ -749,9 +718,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                     className="bg-background/50 rounded-lg p-3 border border-border text-center"
                   >
                     <div className="text-xs font-bold text-foreground mb-1">{v.vendor}</div>
-                    <div className="text-lg font-bold text-primary">{v.year}</div>
+                    <div className="type-stat text-primary">{v.year}</div>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PQC_READINESS_COLORS[v.status]}`}
+                      className={`type-chip px-1.5 py-0.5 rounded border ${PQC_READINESS_COLORS[v.status]}`}
                     >
                       {v.status.toUpperCase()}
                     </span>
@@ -771,7 +740,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <Sigma size={20} className="text-primary" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="font-bold text-foreground">
+              <h3 className="type-block-title">
                 Protect data in use without trusting the hardware
               </h3>
               <p className="text-sm text-muted-foreground">
@@ -795,7 +764,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Ready to explore TEE architectures?</h3>
+            <h3 className="type-block-title">Ready to explore TEE architectures?</h3>
             <p className="text-sm text-muted-foreground">
               Compare vendor security properties, simulate attestation flows, and assess PQC
               migration readiness in the interactive workshop.

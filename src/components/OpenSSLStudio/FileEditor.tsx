@@ -93,7 +93,7 @@ export const FileEditor = () => {
   if (!editingFile) return null
 
   return (
-    <div className="glass-panel flex flex-col overflow-hidden mb-6 animate-fade-in shrink-0 h-64 sm:h-96 border border-primary/30 shadow-glow-sm">
+    <div className="glass-panel flex flex-col overflow-hidden mb-6 shrink-0 h-64 sm:h-96 border border-primary/30 shadow-glow-sm">
       {/* Header */}
       <div className="p-3 border-b border-border bg-muted flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -101,7 +101,7 @@ export const FileEditor = () => {
             <FileText size={16} />
           </div>
           <div>
-            <h3 className="font-bold text-foreground text-sm flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               {editingFile.name}
               <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground uppercase">
                 {editingFile.type}

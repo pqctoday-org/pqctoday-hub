@@ -60,7 +60,7 @@ export const SettlementExposureModeller = () => {
             <Landmark size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Settlement Exposure Modeller</h3>
+            <h3 className="type-section-title">Settlement Exposure Modeller</h3>
             <p className="text-sm text-muted-foreground">
               Harvest-now-decrypt-later exposure for a settlement rail, driven by how long its data
               stays sensitive.
@@ -90,7 +90,7 @@ export const SettlementExposureModeller = () => {
             />
           </div>
           <fieldset className="border-0 p-0 m-0">
-            <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
+            <legend className="type-eyebrow text-muted-foreground mb-1.5">
               Confidentiality lifetime
             </legend>
             <div className="flex flex-wrap gap-1.5">
@@ -159,21 +159,19 @@ export const SettlementExposureModeller = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3">
-        <h4 className="font-semibold">{rail.label}</h4>
+        <h4 className="type-block-title">{rail.label}</h4>
         <p className="text-sm text-muted-foreground">{rail.description}</p>
         <dl className="grid gap-3 sm:grid-cols-3 text-sm">
           <div>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              Protected today by
-            </dt>
+            <dt className="type-eyebrow text-muted-foreground">Protected today by</dt>
             <dd className="mt-0.5">{rail.classical}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Data lifetime</dt>
+            <dt className="type-eyebrow text-muted-foreground">Data lifetime</dt>
             <dd className="mt-0.5">{rail.dataLifetime}</dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">PQC posture</dt>
+            <dt className="type-eyebrow text-muted-foreground">PQC posture</dt>
             <dd className="mt-0.5">{rail.pqcPosture}</dd>
           </div>
         </dl>

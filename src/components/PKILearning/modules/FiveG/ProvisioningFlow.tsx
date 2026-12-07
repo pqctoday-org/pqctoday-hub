@@ -170,7 +170,7 @@ export const ProvisioningFlow: React.FC<ProvisioningFlowProps> = ({ onBack }) =>
           }}
           rows={9}
           spellCheck={false}
-          className="w-full min-w-0 rounded border border-border bg-background p-3 font-mono text-xs break-all"
+          className="w-full min-w-0 rounded border border-border bg-background p-3 font-mono text-xs break-all max-md:min-h-touch"
         />
         <p className="text-xs text-muted-foreground">
           Edit the ciphertext or tag to test rejection, then restore the valid envelope and retry.
@@ -182,7 +182,7 @@ export const ProvisioningFlow: React.FC<ProvisioningFlowProps> = ({ onBack }) =>
 
   return (
     <div className="space-y-4 min-w-0">
-      <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-muted/40 text-xs text-muted-foreground">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <Info size={13} className="shrink-0" />
         <span>
           Use fictional sample keys only. Browser WebCrypto encrypts and authenticates a local
@@ -220,7 +220,7 @@ export const ProvisioningFlow: React.FC<ProvisioningFlowProps> = ({ onBack }) =>
           aria-label="Accepted in-memory sample record"
           className="rounded border border-success/40 p-3 space-y-2"
         >
-          <h3 className="font-semibold">Accepted in-memory sample record</h3>
+          <h3 className="type-block-title">Accepted in-memory sample record</h3>
           <pre className="text-xs whitespace-pre-wrap break-all">
             {JSON.stringify(accepted.record, null, 2)}
           </pre>

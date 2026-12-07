@@ -103,7 +103,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
         aria-label="Fictional records-service assessment"
         className="glass-panel p-4 space-y-4"
       >
-        <h4 className="font-semibold">Fictional records-service assessment</h4>
+        <h4 className="type-block-title">Fictional records-service assessment</h4>
         <p className="text-sm text-muted-foreground">
           Editable case answers establish only this teaching scenario’s results, not legal
           compliance or deployed controls. Jurisdiction selection does not supply answers. Use your
@@ -153,7 +153,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
               aria-label={topic.title}
               className="rounded-lg border border-border p-3 space-y-2 min-w-0"
             >
-              <h5 className="font-semibold">{topic.title}</h5>
+              <h5 className="type-block-title">{topic.title}</h5>
               <p className="text-sm">{topic.question}</p>
               <p className="text-xs text-muted-foreground">Fictional fact: {topic.fact}</p>
               <div className="flex flex-wrap gap-3">
@@ -204,21 +204,21 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
       {/* Summary banner */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="glass-panel p-4 text-center border bg-primary/5 border-primary/20">
-          <div className="text-3xl font-bold text-primary">{selectedJurisdictions.length}</div>
+          <div className="type-stat text-primary">{selectedJurisdictions.length}</div>
           <div className="text-xs text-muted-foreground mt-1">Jurisdictions</div>
         </div>
         <div className="glass-panel p-4 text-center border bg-status-error/5 border-status-error/20">
-          <div className="text-3xl font-bold text-status-error">{consolidatedGaps.length}</div>
+          <div className="type-stat text-status-error">{consolidatedGaps.length}</div>
           <div className="text-xs text-muted-foreground mt-1">Flagged Review Topics</div>
         </div>
         <div className="glass-panel p-4 text-center border bg-status-error/5 border-status-error/20">
-          <div className="text-3xl font-bold text-status-error">
+          <div className="type-stat text-status-error">
             {consolidatedGaps.filter((g) => g.effort === 'High').length}
           </div>
           <div className="text-xs text-muted-foreground mt-1">High Effort</div>
         </div>
         <div className="glass-panel p-4 text-center border bg-muted/30 border-border">
-          <div className="text-3xl font-bold text-foreground">
+          <div className="type-stat text-foreground">
             {coveredJurisdictions.reduce(
               (sum, jf) => sum + jf.requirements.filter((r) => !r.commonGap).length,
               0
@@ -230,7 +230,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
 
       {/* Per-jurisdiction breakdown */}
       <div className="space-y-4">
-        <h4 className="text-sm font-semibold text-foreground">Per-Jurisdiction Review Topics</h4>
+        <h4 className="type-block-title">Per-Jurisdiction Review Topics</h4>
         {coveredJurisdictions.map((jf) => {
           const gaps = jf.requirements.filter((r) => r.commonGap)
           const met = jf.requirements.filter((r) => !r.commonGap)
@@ -238,17 +238,17 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
             <div key={jf.jurisdictionId} className="glass-panel p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h5 className="font-semibold text-foreground">{jf.jurisdictionLabel}</h5>
+                  <h5 className="type-block-title">{jf.jurisdictionLabel}</h5>
                   <p className="text-xs text-muted-foreground">Primary: {jf.primaryFramework}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {gaps.length > 0 && (
-                    <span className="text-xs font-semibold px-2 py-1 rounded-full bg-status-error/10 text-status-error border border-status-error/20">
+                    <span className="type-chip px-2 py-1 rounded-full bg-status-error/10 text-status-error border border-status-error/20">
                       {gaps.length} flagged topic{gaps.length !== 1 ? 's' : ''}
                     </span>
                   )}
                   {met.length > 0 && (
-                    <span className="text-xs font-semibold px-2 py-1 rounded-full bg-status-success/10 text-status-success border border-status-success/20">
+                    <span className="type-chip px-2 py-1 rounded-full bg-status-success/10 text-status-success border border-status-success/20">
                       {met.length} other topics
                     </span>
                   )}
@@ -260,7 +260,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                 {jf.secondaryFrameworks.map((sf) => (
                   <span
                     key={sf}
-                    className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground"
+                    className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground"
                   >
                     {sf}
                   </span>
@@ -287,7 +287,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                       <p className="text-xs text-foreground leading-relaxed">{req.requirement}</p>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className={`text-xs px-1.5 py-0.5 rounded border font-medium ${CATEGORY_COLORS[req.category] ?? 'bg-muted text-muted-foreground border-border'}`}
+                          className={`type-chip px-1.5 py-0.5 rounded border ${CATEGORY_COLORS[req.category] ?? 'bg-muted text-muted-foreground border-border'}`}
                         >
                           {req.category}
                         </span>
@@ -300,7 +300,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                       </div>
                     </div>
                     <span
-                      className={`text-xs font-semibold px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[req.effort] ?? ''}`}
+                      className={`type-chip px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[req.effort] ?? ''}`}
                     >
                       {req.effort}
                     </span>
@@ -328,7 +328,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
       {/* Consolidated action plan */}
       {consolidatedGaps.length > 0 && (
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-foreground">
+          <h4 className="type-block-title">
             Consolidated Planning Topics
             <span className="ml-2 text-xs font-normal text-muted-foreground">
               effort-first review order, not a risk priority
@@ -360,7 +360,7 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                   </p>
                 </div>
                 <span
-                  className={`text-xs font-semibold px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[gap.effort] ?? ''}`}
+                  className={`type-chip px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[gap.effort] ?? ''}`}
                 >
                   {gap.effort}
                 </span>

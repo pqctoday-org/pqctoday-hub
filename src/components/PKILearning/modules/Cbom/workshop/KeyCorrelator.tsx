@@ -83,7 +83,7 @@ export function KeyCorrelator() {
   return (
     <div className="space-y-4">
       <div className="glass-panel p-4">
-        <h3 className="mb-1 font-semibold text-foreground">Collapse findings into logical keys</h3>
+        <h3 className="type-block-title mb-1">Collapse findings into logical keys</h3>
         <p className="text-sm text-muted-foreground">
           {findings.length} raw findings across your tools — each labels the key differently. The
           assigned ids don&apos;t line up; the SPKI fingerprint does.
@@ -133,7 +133,7 @@ export function KeyCorrelator() {
                 {group.map((g, i) => (
                   <span
                     key={i}
-                    className="rounded bg-muted/50 px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                    className="rounded bg-muted/50 px-1.5 py-0.5 type-small text-muted-foreground"
                   >
                     {g.system}
                   </span>

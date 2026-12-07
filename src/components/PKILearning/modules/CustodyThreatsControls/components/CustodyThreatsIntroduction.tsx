@@ -85,7 +85,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           can make a custody system sign, and what stops unauthorized authority.
         </p>
 
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-1.1" chip="Nonce Integrity" />
           <ClaimLine id="DA-1.3a" chip="Smart-Contract Quorum" />
           <ClaimLine id="DA-1.3b" chip="Smart-Contract Quorum" />
@@ -158,7 +158,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           </table>
         </div>
 
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-2.6" chip="Threat Landscape" />
           <ClaimLine id="DA-2.7" chip="Physical Coercion" />
           <ClaimLine id="DA-2.8" chip="No-Key Attack" />
@@ -233,7 +233,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           spend policy sits inside the signing boundary rather than inside the agent&rsquo;s prompt.
         </p>
 
-        <div className="grid grid-cols-1 gap-3">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-8.1" chip="AP2 Guidance" />
           <ClaimLine id="DA-8.6a" chip="Enclave Agent Keys" />
           <ClaimLine id="DA-8.6b" chip="Scoped Grant (Early Deployment)" />
@@ -292,16 +292,14 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         </p>
 
         {/* Case 1: Bybit */}
-        <div className="p-4 rounded-xl border border-border bg-card space-y-3">
+        <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">
-              Case 1 — Bybit (21 February 2025)
-            </h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
+            <h3 className="type-block-title">Case 1 — Bybit (21 February 2025)</h3>
+            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary">
               UI Tampering + Blind Signing + delegatecall
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-2.1a-bybit" chip="Victim Statement (2025-02-26)" />
             <ClaimLine id="DA-2.3" chip="Safe Foundation Statement (2025-02-28)" />
             <ClaimLine id="DA-2.2a" chip="Investigator — Sygnia" />
@@ -321,14 +319,14 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         </div>
 
         {/* Case 2: Drift */}
-        <div className="p-4 rounded-xl border border-border bg-card space-y-3">
+        <div className="space-y-3 border-t border-border pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">Case 2 — Drift (1 April 2026)</h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
+            <h3 className="type-block-title">Case 2 — Drift (1 April 2026)</h3>
+            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary">
               Social Engineering + Durable Nonce Pre-Approvals
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-2.4a" chip="Victim Loss & Recovery Pool (2026-04-16)" />
             <ClaimLine id="DA-2.4b" chip="Relayed Post-Mortem Caveat (2026-04-09)" />
             <ClaimLine id="DA-2.4c" chip="On-Chain Staging vs Relayed Social Engineering" />
@@ -346,12 +344,10 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         </div>
 
         {/* Case 3: Binance — strictly populated dynamically from canonicalBinanceIncident */}
-        <div className="p-4 rounded-xl border border-border bg-card space-y-3">
+        <div className="space-y-3 border-t border-border pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground">
-              Case 3 — {BINANCE_INCIDENT_METADATA.title}
-            </h3>
-            <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">
+            <h3 className="type-block-title">Case 3 — {BINANCE_INCIDENT_METADATA.title}</h3>
+            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary">
               Signing-Service Abuse + EIP-7702 Persistence
             </span>
           </div>
@@ -365,12 +361,9 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             &rdquo;). {BINANCE_INCIDENT_ATTRIBUTION.separationNote}
           </p>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {BINANCE_INCIDENT_STAGES.map((stage) => (
-              <div
-                key={stage.id}
-                className="p-3 rounded-lg bg-muted/40 border border-border text-xs"
-              >
+              <div key={stage.id} className="py-2 first:pt-0 last:pb-0 text-xs">
                 <p className="font-semibold text-foreground">
                   Stage {stage.sequenceOrder} ({stage.dateDisplay}): {stage.title}
                 </p>
@@ -379,7 +372,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             ))}
           </div>
 
-          <div className="p-3 rounded-lg bg-muted/40 border border-border text-xs space-y-1">
+          <div className="border-t border-border pt-3 text-xs space-y-1">
             <p className="font-semibold text-foreground">
               Containment &amp; On-Chain Persistence (
               {BINANCE_INCIDENT_CONTAINMENT.eip7702Exploitation.targetHotWalletLabel})
@@ -391,7 +384,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine
               id="DA-2.5a"
               chip={`Victim Report (${BINANCE_INCIDENT_METADATA.binanceReportPublishedDate})`}
@@ -435,10 +428,8 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           . Here we focus strictly on what each technology does <em>not</em> guarantee on its own.
         </p>
 
-        <h3 className="text-sm font-semibold text-foreground">
-          HSMs: Key Protection Without Transaction Judgment
-        </h3>
-        <div className="grid grid-cols-1 gap-2">
+        <h3 className="type-block-title">HSMs: Key Protection Without Transaction Judgment</h3>
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-3.1" chip="PKCS#11 v3.2" />
           <ClaimLine id="DA-3.1n" chip="Negative Check" />
           <ClaimLine id="DA-3.2a" chip="IETF RATS Draft" />
@@ -453,10 +444,10 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           (IG 2.4.A/C) and <strong>Software/Firmware Loading</strong> rules (IG 10.3.F).
         </p>
 
-        <h3 className="text-sm font-semibold text-foreground pt-2">
+        <h3 className="type-block-title pt-2">
           MPC: Protocol Proofs, Lifecycle &amp; Host Exposure
         </h3>
-        <div className="grid grid-cols-1 gap-2">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-3.10" chip="RFC 9591 FROST" />
           <ClaimLine id="DA-13.2a" chip="BitForge Disclosure" />
           <ClaimLine id="DA-13.2b" chip="GHSA-h24c-6p6p-m3vx" />
@@ -468,10 +459,10 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           and No Small Factor proofs), and independent policy enforcement per party.
         </p>
 
-        <h3 className="text-sm font-semibold text-foreground pt-2">
+        <h3 className="type-block-title pt-2">
           Confidential Computing: Attestation Limits &amp; Physical / CPU Attacks
         </h3>
-        <div className="grid grid-cols-1 gap-2">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-13.3g" chip="NIST IR 8320E (ipd)" />
           <ClaimLine id="DA-13.3f" chip="CCC v1.3 Threat Model" />
           <ClaimLine id="DA-13.3a" chip="Intel SGX — Foreshadow" />
@@ -513,7 +504,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           subsectionId="combinations-claims-in-hsm-policy-ska"
           title="In-HSM Policy (SKA)"
         >
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-3.3" chip="In-HSM Policy (SKA)" />
             <ClaimLine id="DA-3.5" chip="HSM + Trusted Display" />
             <ClaimLine id="DA-3.15" chip="ERC-7730 Clear Signing" />
@@ -525,7 +516,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           subsectionId="combinations-claims-erc-8176-expiry-revocation"
           title="ERC-8176 Expiry & Revocation"
         >
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-13.7" chip="ERC-8176 Expiry & Revocation" />
             <ClaimLine id="DA-3.6" chip="Enclave Policy Engine" />
             <ClaimLine id="DA-3.7a" chip="Pattern (i) KMS + Attestation" />
@@ -537,7 +528,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           subsectionId="combinations-claims-aws-kms-policy-release"
           title="AWS KMS Policy Release"
         >
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-3.8a" chip="AWS KMS Policy Release" />
             <ClaimLine id="DA-3.8b" chip="Pattern (ii) Azure SKR" />
             <ClaimLine id="DA-3.9" chip="MPC + Enclave Co-Signer" />
@@ -549,7 +540,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           subsectionId="combinations-claims-google-cloud-reference-architecture"
           title="Google Cloud Reference Architecture"
         >
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-13.5" chip="Google Cloud Reference Architecture" />
           </div>
         </ReaderSubsection>
@@ -670,7 +661,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           </table>
         </div>
 
-        <div className="grid grid-cols-1 gap-2">
+        <div className="grid grid-cols-1 divide-y divide-border">
           <ClaimLine id="DA-10.1a" chip="Wrapped-Key Alternative to MPC" />
           <ClaimLine id="DA-10.1b" chip="Customer-Owned HSM Anchor" />
           <ClaimLine id="DA-10.1c" chip="KeyLink HSM Key Custody" />

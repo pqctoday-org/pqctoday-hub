@@ -9,6 +9,7 @@
  * already behind on.
  */
 import type { LucideIcon } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { GraduationCap } from 'lucide-react'
 import type { Density } from './lib/density'
 
@@ -48,12 +49,15 @@ export function LearningFrameBanner({
         <span className="text-xs text-foreground/85 leading-relaxed">{description}</span>
       </div>
       {densityLabel && (
-        <span
-          className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"
-          title="Density adapts to your selected persona. Change persona to see more or less detail."
-        >
-          Density: <span className="text-foreground font-bold">{DENSITY_LABEL[densityLabel]}</span>
-        </span>
+        <>
+          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Density:{' '}
+            <span className="text-foreground font-bold">{DENSITY_LABEL[densityLabel]}</span>
+          </span>
+          <Expander compact title="What this means">
+            Density adapts to your selected persona. Change persona to see more or less detail.
+          </Expander>
+        </>
       )}
     </div>
   )

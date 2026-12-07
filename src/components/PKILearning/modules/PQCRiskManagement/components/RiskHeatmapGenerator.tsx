@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import { StatTiles, useToolUrlParamOrLocal } from '@/components/grammar'
+import { Expander, StatTiles, useToolUrlParamOrLocal } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import React, { useMemo, useState, useCallback } from 'react'
 import {
   Grid3X3,
   Info,
-  ChevronDown,
-  ChevronUp,
   ArrowUp,
   ArrowDown,
   Shield,
@@ -189,7 +187,7 @@ function TreatmentSelector({
                   justification: decision?.justification ?? '',
                 })
               }
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${
+              className={`max-md:min-h-touch flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${
                 isSelected
                   ? `${opt.bg} ${opt.color} border-current`
                   : 'border-border text-muted-foreground hover:border-primary/30'
@@ -214,7 +212,7 @@ function TreatmentSelector({
             Justification
           </span>
           <textarea
-            className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[48px] resize-y text-xs"
+            className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[48px] resize-y text-xs max-md:min-h-touch"
             placeholder="Brief rationale for this treatment decision..."
             value={decision.justification}
             onChange={(e) =>
@@ -226,7 +224,7 @@ function TreatmentSelector({
 
       {/* Residual risk overrides for "mitigate" and "transfer" */}
       {(decision?.strategy === 'mitigate' || decision?.strategy === 'transfer') && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-muted/30 rounded-lg border border-border">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <p className="text-xs text-muted-foreground sm:col-span-2">
             Baseline: likelihood {entry.likelihood} × impact {entry.impact}. Choose both ratings
             explicitly to explore an unverified hypothetical case. Missing or invalid values are not
@@ -347,7 +345,7 @@ function PriorityRankingList({
   )
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-border">
       {priorityOrder.map((id, idx) => {
         const entry = entryMap.get(id)
         if (!entry) return null
@@ -357,16 +355,13 @@ function PriorityRankingList({
         const treatment = treatmentDecisions[id]
 
         return (
-          <div
-            key={id}
-            className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border border-border"
-          >
+          <div key={id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
             <div className="flex flex-col gap-1 shrink-0 pt-1">
               <Button
                 variant="ghost"
                 onClick={() => moveUp(idx)}
                 disabled={idx === 0}
-                className="p-0.5 rounded hover:bg-muted disabled:opacity-30 text-muted-foreground"
+                className="p-0.5 rounded hover:bg-muted disabled:opacity-30 text-muted-foreground max-md:min-h-touch max-md:min-w-touch"
                 aria-label="Move up"
               >
                 <ArrowUp size={14} />
@@ -375,7 +370,7 @@ function PriorityRankingList({
                 variant="ghost"
                 onClick={() => moveDown(idx)}
                 disabled={idx === priorityOrder.length - 1}
-                className="p-0.5 rounded hover:bg-muted disabled:opacity-30 text-muted-foreground"
+                className="p-0.5 rounded hover:bg-muted disabled:opacity-30 text-muted-foreground max-md:min-h-touch max-md:min-w-touch"
                 aria-label="Move down"
               >
                 <ArrowDown size={14} />
@@ -411,7 +406,7 @@ function PriorityRankingList({
                 <input
                   type="text"
                   aria-label={`Priority reason for ${entry.assetName || 'Unnamed'}`}
-                  className="mt-2 w-full px-2 py-1.5 rounded border border-input bg-background text-foreground placeholder:text-muted-foreground text-xs"
+                  className="mt-2 w-full px-2 py-1.5 rounded border border-input bg-background text-foreground placeholder:text-muted-foreground text-xs max-md:min-h-touch"
                   placeholder="Why is this prioritized differently? (e.g., compliance deadline)"
                   value={priorityReasons[id] ?? ''}
                   onChange={(e) => onReasonChange(id, e.target.value)}
@@ -484,11 +479,6 @@ function RiskHeatmapGrid({
                           isSelected ? 'ring-2 ring-primary ring-inset' : 'hover:brightness-90'
                         }`}
                         style={{ minWidth: 90, minHeight: 64 }}
-                        title={
-                          cellEntries.length > 0
-                            ? `Score ${score} (${getRiskColor(score)}): ${cellEntries.map((e) => e.assetName || 'Unnamed').join(', ')}`
-                            : `Score ${score} (${getRiskColor(score)})`
-                        }
                       >
                         <Button
                           variant="ghost"
@@ -496,17 +486,17 @@ function RiskHeatmapGrid({
                           onClick={() => onCellClick(rowIdx, colIdx)}
                           aria-pressed={isSelected}
                           aria-label={`Likelihood ${likelihood} (${label}), impact ${impact} (${IMPACT_LABELS[colIdx]}), score ${score} (${getRiskColor(score)}); ${cellEntries.length ? cellEntries.map((e) => e.assetName || 'Unnamed asset').join(', ') : 'no assets'}`}
-                          className="w-full h-full min-h-[64px] rounded-none p-1.5 flex flex-col gap-1 items-stretch justify-start text-left font-normal text-inherit focus-visible:ring-inset"
+                          className="w-full h-full min-h-[64px] rounded-none p-1.5 flex flex-col gap-1 items-stretch justify-start text-left font-normal text-inherit focus-visible:ring-inset max-md:min-h-touch"
                         >
                           {/* Score badge */}
-                          <span className="text-[10px] font-bold opacity-80 self-end">{score}</span>
+                          <span className="type-small font-bold opacity-80 self-end">{score}</span>
                           {/* Entry markers */}
                           {cellEntries.map((entry) => {
                             const idx = entryIndexMap.get(entry.id)
                             return (
                               <div
                                 key={entry.id}
-                                className="bg-background/80 rounded px-1 py-0.5 text-[11px] font-medium text-foreground truncate leading-tight"
+                                className="bg-background/80 rounded px-1 py-0.5 type-small font-medium text-foreground truncate leading-tight"
                               >
                                 #{idx} {entry.assetName || 'Unnamed'}
                               </div>
@@ -846,7 +836,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
             <Button
               variant="ghost"
               onClick={() => setViewMode('inherent')}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
+              className={`max-md:min-h-touch px-4 py-2 text-sm font-medium transition-colors ${
                 viewMode === 'inherent'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-background text-muted-foreground hover:bg-muted'
@@ -858,8 +848,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
               variant="ghost"
               onClick={() => hasTreatments && setViewMode('residual')}
               disabled={!hasTreatments}
-              title={!hasTreatments ? 'Assign at least one treatment strategy first' : undefined}
-              className={`px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+              className={`max-md:min-h-touch px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                 viewMode === 'residual'
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-background text-muted-foreground hover:bg-muted'
@@ -901,7 +890,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <Grid3X3 size={18} className="text-primary" />
-          <h3 className="text-base font-semibold text-foreground">
+          <h3 className="type-block-title">
             {viewMode === 'inherent' ? 'Baseline' : 'Projected Sample'} Risk Heatmap
           </h3>
           <span className="text-xs text-muted-foreground ml-2">
@@ -919,7 +908,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
           {/* Y-axis label */}
           <div className="flex items-center justify-center w-5 shrink-0 self-center">
             <span
-              className="text-[10px] font-bold text-muted-foreground whitespace-nowrap tracking-widest"
+              className="type-small font-bold text-muted-foreground whitespace-nowrap tracking-widest"
               style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
             >
               LIKELIHOOD
@@ -935,7 +924,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
             />
             {/* X-axis label */}
             <div className="text-center">
-              <span className="text-[10px] font-bold text-muted-foreground tracking-widest">
+              <span className="type-small font-bold text-muted-foreground tracking-widest">
                 IMPACT
               </span>
             </div>
@@ -953,8 +942,8 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
 
       {/* 4. Cell Detail Panel with Treatment Selectors */}
       {selectedCell && (
-        <div className="glass-panel p-6 animate-fade-in">
-          <h3 className="text-base font-semibold text-foreground mb-1">
+        <div className="glass-panel p-6">
+          <h3 className="type-block-title mb-1">
             Cell Details &mdash; Likelihood: {5 - selectedCell.row}, Impact: {selectedCell.col + 1}
             {selectedScore !== null && (
               <span
@@ -966,12 +955,9 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
           </h3>
 
           {selectedEntries.length > 0 ? (
-            <div className="space-y-4 mt-4">
+            <div className="divide-y divide-border mt-4">
               {selectedEntries.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="p-4 bg-muted/50 rounded-lg border border-border space-y-3"
-                >
+                <div key={entry.id} className="py-4 first:pt-0 last:pb-0 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-foreground">
                       #{entryIndexMap.get(entry.id)} {entry.assetName || 'Unnamed Asset'}
@@ -1017,7 +1003,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
 
       {/* 5. Treatment Summary Cards */}
       <div className="glass-panel p-6">
-        <h3 className="text-base font-semibold text-foreground mb-1">Treatment Summary</h3>
+        <h3 className="type-block-title mb-1">Treatment Summary</h3>
         <p className="text-xs text-muted-foreground mb-4">
           Planned strategy choices, one per register entry. A choice is a proposal for discussion;
           it does not implement the treatment or change the score.
@@ -1049,10 +1035,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
                 const d = treatmentDecisions[e.id]
                 const opt = TREATMENT_OPTIONS.find((o) => o.value === d.strategy)
                 return (
-                  <li
-                    key={e.id}
-                    className="rounded-lg border border-border bg-muted/30 p-2 text-xs text-muted-foreground"
-                  >
+                  <li key={e.id} className="text-xs text-muted-foreground">
                     <span className="font-medium text-foreground">
                       #{entryIndexMap.get(e.id)} {e.assetName || 'Unnamed Asset'}
                     </span>{' '}
@@ -1081,7 +1064,7 @@ export const RiskHeatmapGenerator: React.FC<RiskHeatmapGeneratorProps> = ({ risk
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-2">
           <ArrowUp size={18} className="text-primary" />
-          <h3 className="text-base font-semibold text-foreground">Migration Priority Order</h3>
+          <h3 className="type-block-title">Migration Priority Order</h3>
         </div>
         <p className="text-xs text-muted-foreground mb-4">
           Reorder to set your migration sequence. Consider compliance deadlines, implementation
@@ -1131,25 +1114,20 @@ export function EducationalGuide({
 }) {
   const isRegister = variant === 'register'
   return (
-    <div className="glass-panel overflow-hidden">
-      <Button
-        variant="ghost"
-        onClick={onToggle}
-        className="w-full flex items-center gap-2 p-4 text-left hover:bg-muted/50 transition-colors"
+    <div className="glass-panel p-4">
+      <Expander
+        open={open}
+        onOpenChange={() => onToggle()}
+        title={
+          <span className="flex items-center gap-2">
+            <BookOpen size={16} className="text-primary shrink-0" />
+            <span>
+              {isRegister ? 'How Likelihood × Impact Scoring Works' : 'How to Read a Risk Heatmap'}
+            </span>
+          </span>
+        }
       >
-        <BookOpen size={16} className="text-primary shrink-0" />
-        <span className="text-sm font-semibold text-foreground flex-1">
-          {isRegister ? 'How Likelihood × Impact Scoring Works' : 'How to Read a Risk Heatmap'}
-        </span>
-        {open ? (
-          <ChevronUp size={16} className="text-muted-foreground" />
-        ) : (
-          <ChevronDown size={16} className="text-muted-foreground" />
-        )}
-      </Button>
-
-      {open && (
-        <div className="px-4 pb-4 space-y-4 animate-fade-in border-t border-border pt-4">
+        <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-3 rounded-lg border border-destructive/20 bg-destructive/10">
               <div className="flex items-center gap-2 mb-1">
@@ -1202,7 +1180,7 @@ export function EducationalGuide({
             </div>
           </div>
 
-          <div className="p-3 bg-muted/50 rounded-lg border border-border">
+          <div>
             <p className="text-xs text-muted-foreground">
               {isRegister ? (
                 <>
@@ -1224,7 +1202,7 @@ export function EducationalGuide({
             </p>
           </div>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

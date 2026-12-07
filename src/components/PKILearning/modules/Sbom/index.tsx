@@ -14,12 +14,28 @@ const PARTS: WorkshopPart[] = [
     title: 'Step 1: SBOM Format Explorer',
     description: 'SPDX vs CycloneDX for a generic component, mapped onto the NTIA elements.',
     icon: FileJson,
+    frame: {
+      shows:
+        'The same sample package written as a CycloneDX component entry and as an SPDX package entry, with the 2026 additions tagged and the document-level elements named.',
+      limits:
+        'These are illustrative excerpts of one sample component, and the schemas let generators omit values when source data is missing, so this is not a CISA conformance check. Neither format describes cryptographic properties; CycloneDX’s CBOM model covers algorithms and key lengths, which is why a crypto inventory uses that extension.',
+      withYourTools:
+        'Generate an SBOM for one of your own builds with your build tool’s SBOM command, then check that its supplier, version, hash and license fields are filled in for your components.',
+    },
   },
   {
     id: 'sbom-generation-picker',
     title: 'Step 2: Generation Tool Picker',
     description: 'Match a build artifact type to a generator and format.',
     icon: Hammer,
+    frame: {
+      shows:
+        'For each build artifact type (container image, npm, Python, Maven), the generators that handle it and the output format the scenario recommends.',
+      limits:
+        'This is a starting point for choosing tools, not a compliance score or a claim that a named generator emits every required field, and generator output changes with version, ecosystem, lock file and configuration. The tool references were last checked on 18 November 2026, so confirm the linked documentation and your installed version before you rely on them.',
+      withYourTools:
+        'Run the generator you picked on one of your own builds, then inspect the output for supplier, version, hash, license and dependency fields, and record any field that is missing.',
+    },
   },
 ]
 

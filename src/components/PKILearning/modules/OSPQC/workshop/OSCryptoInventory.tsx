@@ -223,19 +223,19 @@ export const OSCryptoInventory: React.FC = () => {
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-foreground">{CRYPTO_COMPONENTS.length}</div>
+          <div className="type-stat text-foreground">{CRYPTO_COMPONENTS.length}</div>
           <div className="text-xs text-muted-foreground">Components</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-error">{criticalCount}</div>
+          <div className="type-stat text-status-error">{criticalCount}</div>
           <div className="text-xs text-muted-foreground">Critical Risk</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-warning">{highCount}</div>
+          <div className="type-stat text-status-warning">{highCount}</div>
           <div className="text-xs text-muted-foreground">High Risk</div>
         </div>
         <div className="glass-panel p-3 text-center">
-          <div className="text-2xl font-bold text-status-success">
+          <div className="type-stat text-status-success">
             {CRYPTO_COMPONENTS.filter((c) => c.migrationEffort === 'low').length}
           </div>
           <div className="text-xs text-muted-foreground">Easy Wins</div>
@@ -311,7 +311,7 @@ export const OSCryptoInventory: React.FC = () => {
                   <td className="py-3 px-3">
                     <div className="font-medium text-foreground">{comp.component}</div>
                     <div className="text-muted-foreground mt-0.5">{comp.category}</div>
-                    <p className="text-[10px] text-foreground/60 mt-1 hidden sm:block">
+                    <p className="type-small text-foreground/60 mt-1 hidden sm:block">
                       {comp.notes}
                     </p>
                   </td>
@@ -323,7 +323,7 @@ export const OSCryptoInventory: React.FC = () => {
                   </td>
                   <td className="py-3 px-3 text-center">
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${risk.className}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${risk.className}`}
                     >
                       {risk.label}
                     </span>

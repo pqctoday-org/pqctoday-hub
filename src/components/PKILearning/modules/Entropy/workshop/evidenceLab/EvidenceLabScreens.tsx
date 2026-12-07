@@ -127,10 +127,7 @@ export const DatasetScreen: FC<{
       </Notice>
       {(['device', 'contrast', 'synthetic'] as const).map((g) => (
         <section key={g} aria-labelledby={`evl-group-${g}`} className="space-y-2">
-          <h4
-            id={`evl-group-${g}`}
-            className="flex items-center gap-2 text-sm font-semibold text-foreground"
-          >
+          <h4 id={`evl-group-${g}`} className="type-block-title flex items-center gap-2">
             {groupIcon(g)}
             {GROUP_TITLES[g].title}
           </h4>
@@ -227,7 +224,7 @@ export const ConditionsScreen: FC<{
           your browser. It is not a measurement of any device or noise source.
         </Notice>
         <section aria-label="How this sample was generated" className="text-sm space-y-2">
-          <h4 className="font-semibold">How this sample was generated</h4>
+          <h4 className="type-block-title">How this sample was generated</h4>
           <p>{syntheticCollectionSummary(labCase.id)}</p>
           <p>
             The browser analyses these generated values when you run the test. It does not contact a
@@ -265,7 +262,7 @@ export const ConditionsScreen: FC<{
   return (
     <div className="space-y-4">
       <section aria-label="How this sample was collected" className="text-sm space-y-2">
-        <h4 className="font-semibold">How this sample was collected</h4>
+        <h4 className="type-block-title">How this sample was collected</h4>
         <p>
           {isContrast
             ? `We saved bytes returned by the operating system’s random generator on ${d.deviceDescription}. These are processed output bytes, not the underlying raw noise measurements.`
@@ -638,14 +635,14 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
         aria-label="What these recordings showed"
         className="glass-panel p-4 space-y-3 text-sm"
       >
-        <h4 className="font-semibold">What these recordings showed</h4>
+        <h4 className="type-block-title">What these recordings showed</h4>
         <p>
           These observations compare our saved CPU-timing recordings from the i.MX95, KV260 and Mac.
           They are not new measurements from your current run. Some comparison datasets are not
           shipped in the Hub; their results were calculated previously with the native NIST tool.
         </p>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             1. A recording can look fine until you check what happens after restarting.
           </h5>
           <p>
@@ -662,7 +659,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           </p>
         </div>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             2. Making the machine busier did not consistently improve the results.
           </h5>
           <p>
@@ -680,7 +677,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           </p>
         </div>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             3. The same physical computer gave different results under different software
             environments.
           </h5>
@@ -695,7 +692,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           </p>
         </div>
         <div className="space-y-2">
-          <h5 className="font-semibold">
+          <h5 className="type-block-title">
             4. OS output scored higher, but we have not traced where its entropy came from.
           </h5>
           <p>
@@ -784,7 +781,7 @@ export const RunScreen: FC<{
   return (
     <div className="space-y-5">
       <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-seq-h">
-        <h4 id="evl-seq-h" className="text-sm font-semibold text-foreground">
+        <h4 id="evl-seq-h" className="type-block-title">
           Sequential dataset — {trackLabel} track
         </h4>
         <SequentialTestExplanation track={p.track} />
@@ -870,10 +867,7 @@ export const RunScreen: FC<{
 
       {p.labCase.restart ? (
         <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-restart-h">
-          <h4
-            id="evl-restart-h"
-            className="flex items-center gap-2 text-sm font-semibold text-foreground"
-          >
+          <h4 id="evl-restart-h" className="type-block-title flex items-center gap-2">
             <Shuffle size={16} className="text-primary" aria-hidden="true" /> Restart test (SP
             800-90B §3.1.4) — 1000 restarts × 1000 samples
           </h4>
@@ -960,7 +954,7 @@ export const RunScreen: FC<{
       ) : (
         p.labCase.provenance === 'device-raw-noise' && (
           <section className="glass-panel p-4 space-y-2" data-testid="evl-no-restart">
-            <h4 className="text-sm font-semibold text-foreground">No restart matrix in the lab</h4>
+            <h4 className="type-block-title">No restart matrix in the lab</h4>
             <p className="text-xs text-muted-foreground">
               The restart matrix for this device was recorded but not published here (size budget).
               Without a restart test, the sequential result is an initial estimate only.
@@ -1011,7 +1005,7 @@ export const CutoffsScreen: FC<{
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Repetition Count Test (§4.4.1)</p>
-          <p className="text-2xl font-bold text-foreground font-mono" data-testid="evl-rct">
+          <p className="type-stat text-foreground font-mono" data-testid="evl-rct">
             C = {cutoffs.rct}
           </p>
           <p className="text-sm text-muted-foreground mb-2">
@@ -1025,7 +1019,7 @@ export const CutoffsScreen: FC<{
         </div>
         <div className="glass-panel p-4">
           <p className="text-xs text-muted-foreground">Adaptive Proportion Test (§4.4.2)</p>
-          <p className="text-2xl font-bold text-foreground font-mono" data-testid="evl-apt">
+          <p className="type-stat text-foreground font-mono" data-testid="evl-apt">
             C = {cutoffs.apt}{' '}
             <span className="text-sm font-normal text-muted-foreground">
               in W = {cutoffs.aptWindow}
@@ -1046,7 +1040,7 @@ export const CutoffsScreen: FC<{
         className="glass-panel p-4 space-y-2"
         aria-label="How to interpret health-test results"
       >
-        <h4 className="text-sm font-semibold text-foreground">How to read the results</h4>
+        <h4 className="type-block-title">How to read the results</h4>
         <p className="text-sm text-muted-foreground">
           <strong>Failure signalled:</strong> the count reached the threshold. Investigate the
           source and the assumptions used to set that threshold; this result alone does not identify
@@ -1191,7 +1185,7 @@ export const ConclusionScreen: FC<{
 
 export const EsvReference: FC = () => (
   <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-esv-h" data-testid="evl-esv">
-    <h4 id="evl-esv-h" className="text-sm font-semibold text-foreground">
+    <h4 id="evl-esv-h" className="type-block-title">
       Reference: public CMVP Entropy Validation Certificates for CPU-jitter noise sources
     </h4>
     <p className="text-xs text-muted-foreground">

@@ -1302,12 +1302,14 @@ const StepCard: React.FC<StepCardProps> = ({
               </span>
             )}
             {spec?.stateful && (
-              <span
-                title="Stateful: every signature consumes one of a finite set of one-time keys"
-                className="px-1.5 py-0.5 rounded text-[9.5px] text-status-warning border border-warning/30 font-mono"
-              >
-                stateful · {spec.maxSignatures} sigs
-              </span>
+              <>
+                <span className="px-1.5 py-0.5 rounded text-[9.5px] text-status-warning border border-warning/30 font-mono">
+                  stateful · {spec.maxSignatures} sigs
+                </span>
+                <Expander compact title="What this means">
+                  Stateful: every signature consumes one of a finite set of one-time keys
+                </Expander>
+              </>
             )}
             {statusStyle && (
               <span className={`ml-auto text-[9.5px] font-mono ${statusStyle.cls}`}>

@@ -69,7 +69,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
 
         {ECP_GROUPS.map((g) => (
           <div key={g} className="space-y-2">
-            <h3 className="font-semibold text-foreground text-sm">{g}</h3>
+            <h3 className="type-eyebrow">{g}</h3>
             {ECP_PRACTICES.filter((p) => p.group === g).map((p) => (
               <div key={p.id} className="p-3 rounded-lg bg-muted/50 border border-border">
                 <p className="text-sm font-medium text-foreground">{p.title}</p>
@@ -81,7 +81,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         ))}
 
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-          <h3 className="font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Info size={16} /> What ECP does not say
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -117,7 +117,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         <RungTable scheme="AACS" />
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
-          <h3 className="font-semibold text-foreground">The signatures and the curve</h3>
+          <h3 className="type-block-title">The signatures and the curve</h3>
           <p className="text-sm text-muted-foreground">
             All digital signatures in AACS use the ECDSA digital signature scheme defined in ANSI
             X9.62 and FIPS 186-2. The Media Key Block signature and the drive and host signatures in
@@ -134,7 +134,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         </div>
 
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-          <h3 className="font-semibold text-foreground">Reading the ladder</h3>
+          <h3 className="type-block-title">Reading the ladder</h3>
           <p className="text-sm text-muted-foreground">
             The Device Key tree, the Processing Keys and the Media Key are built from AES-128. The
             public-key operations in this edition are the ECDSA signatures and the Bus Key exchange.
@@ -166,7 +166,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         <RungTable scheme="CI Plus" />
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
-          <h3 className="font-semibold text-foreground">Revocation in CI Plus</h3>
+          <h3 className="type-block-title">Revocation in CI Plus</h3>
           <p className="text-sm text-muted-foreground">
             The specification distinguishes three mechanisms of revocation for host devices whose
             security has been compromised: Host Service Shunning, revocation by the CA system, and
@@ -194,7 +194,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         </div>
 
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-          <h3 className="font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Info size={16} /> Specification support is not a production recommendation
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -250,9 +250,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
         </p>
 
         <div className="space-y-2">
-          <h3 className="font-semibold text-foreground text-sm">
-            What a 2023 paper says about three DRM systems
-          </h3>
+          <h3 className="type-block-title">What a 2023 paper says about three DRM systems</h3>
           <p className="text-sm text-muted-foreground">{SURVEY.mitigation}</p>
           {SURVEY_FINDINGS.map((f) => (
             <div key={f.system} className="p-3 rounded-lg bg-muted/50 border border-border">

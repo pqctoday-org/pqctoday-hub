@@ -155,13 +155,13 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
       </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="space-y-4">
+        <div className="divide-y divide-border">
           {PILLARS.map((p) => {
             const minLevel = Math.min(
               ...ASSET_CLASSES.map((ac) => scores[p.id][ac])
             ) as MaturityLevel
             return (
-              <div key={p.id} className="bg-muted/40 rounded-lg p-4 border border-border">
+              <div key={p.id} className="py-3 first:pt-0 last:pb-0">
                 <div className="mb-2">
                   <div className="font-bold text-foreground">{p.label}</div>
                   <p className="text-xs text-muted-foreground mt-1">{p.question}</p>
@@ -169,7 +169,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
                 <div className="space-y-2 mb-2">
                   {ASSET_CLASSES.map((ac) => (
                     <div key={ac} className="flex items-center gap-2">
-                      <span className="text-[11px] text-muted-foreground w-28 shrink-0">
+                      <span className="type-small text-muted-foreground w-28 shrink-0">
                         {ASSET_CLASS_LABELS[ac]}
                       </span>
                       <div className="flex gap-1 flex-1">
@@ -178,7 +178,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
                             key={lvl}
                             variant={scores[p.id][ac] === lvl ? 'gradient' : 'outline'}
                             onClick={() => setScore(p.id, ac, lvl)}
-                            className="flex-1 py-0.5 text-[11px] font-bold h-7 min-w-0"
+                            className="max-md:min-h-touch flex-1 py-0.5 type-small font-bold h-7 min-w-0"
                           >
                             {lvl}
                           </Button>
@@ -187,14 +187,14 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
                     </div>
                   ))}
                 </div>
-                <p className="text-[11px] text-muted-foreground italic">{p.indicators[minLevel]}</p>
+                <p className="type-small text-muted-foreground italic">{p.indicators[minLevel]}</p>
               </div>
             )
           })}
         </div>
 
         <div className="space-y-4">
-          <div className="bg-muted/40 rounded-lg p-4 border border-border">
+          <div>
             <div className="font-bold text-foreground mb-2">Sample self-rating radar</div>
             <div className="w-full h-[380px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -222,7 +222,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
             <div className="flex justify-between items-center mb-2">
               <div className="font-bold text-foreground">Average self-rating</div>
-              <div className="text-xl font-bold text-primary">{average.toFixed(1)} / 4.0</div>
+              <div className="type-stat text-primary">{average.toFixed(1)} / 4.0</div>
             </div>
             <div className="text-xs text-muted-foreground mb-3">
               Lowest self-rated combination:{' '}
@@ -234,18 +234,18 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
             </div>
             <div className="text-sm font-bold text-accent mb-1">Illustrative next discussion</div>
             <p className="text-xs text-foreground/80">{nextMilestone}</p>
-            <div className="mt-3 p-3 bg-muted/40 rounded-lg border border-border space-y-1">
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
+            <div className="mt-3 border-t border-border pt-3 space-y-1">
+              <span className="type-eyebrow text-muted-foreground">
                 Illustrative tier example — Hub heuristic, not a NIST assessment
               </span>
               <p className="text-sm text-foreground font-medium">{cswp39Tier.label}</p>
               <p className="text-xs text-muted-foreground">{cswp39Tier.description}</p>
             </div>
-            <div className="mt-2 p-3 bg-muted/40 rounded-lg border border-border">
-              <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
+            <div className="mt-3 border-t border-border pt-3">
+              <span className="type-eyebrow text-muted-foreground">
                 Existing illustrative cross-framework labels — not equivalences
               </span>
-              <div className="mt-1.5 grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+              <div className="mt-1.5 grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1 type-small">
                 <div>
                   <span className="text-muted-foreground">Illustrative Meta label: </span>
                   <span className="font-medium text-foreground">
@@ -295,7 +295,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
             <Database size={20} className="text-accent" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-foreground">
+            <h3 className="type-block-title">
               Source reading references — {maturityRequirements.length} entries from {uniqueSources}{' '}
               sources
             </h3>

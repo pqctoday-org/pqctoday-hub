@@ -21,7 +21,6 @@ import { complianceFrameworks } from '../../../data/complianceData'
 import { isSimResumePending } from '../../Simulation/simChrome'
 import { metadata } from '../../../data/industryAssessConfig'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
-import { cn } from '@/lib/utils'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhaseFilter } from '../../../hooks/usePhaseFilter'
 import { FRAMEWORK_PHASES } from '../../../data/frameworkPhases'
@@ -47,7 +46,7 @@ import {
   RENDER_ORDER_QUICK,
   type AssessStepKey,
 } from './assessFlowModel'
-import { formatDataSourceLine, formatDateTime } from '@/lib/format'
+import { formatDateTime } from '@/lib/format'
 import { TRACK_INFO } from './assessFlowModel'
 
 // Legacy-order step labels (the meaning of store.currentStep). Used by the
@@ -385,9 +384,7 @@ export const AssessViewRedesign: React.FC<{
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     setPageActions({
       title: 'PQC Risk Assessment',
-      dataSource: metadata
-        ? formatDataSourceLine(metadata.filename, metadata.lastUpdate)
-        : undefined,
+      dataSource: metadata ? { name: metadata.filename, updated: metadata.lastUpdate } : undefined,
       endorseUrl: buildEndorsementUrl({
         category: 'pqc-tool-endorsement',
         title: 'Endorse: PQC Risk Assessment',
@@ -554,7 +551,7 @@ export const AssessViewRedesign: React.FC<{
   )
 
   return (
-    <div className={cn('animate-fade-in', phoneGutter)}>
+    <div className={phoneGutter}>
       {screen === 'review' ? (
         <AssessReview
           header={header}

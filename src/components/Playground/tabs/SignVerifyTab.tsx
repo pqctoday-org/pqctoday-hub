@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useEffect } from 'react'
 import { FileSignature, CheckCircle, XCircle, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
-import { Verdict } from '@/components/grammar'
+import { Verdict, Expander } from '@/components/grammar'
 import { useSettingsContext } from '../contexts/SettingsContext'
 import { useKeyStoreContext } from '../contexts/KeyStoreContext'
 import { useOperationsContext } from '../contexts/OperationsContext'
@@ -70,7 +70,7 @@ const EditableDataDisplay: React.FC<{
   const incompleteHex = hexDraft !== null && !/^([0-9a-fA-F]{2})*$/.test(hexDraft)
   const displayed = viewMode === 'hex' ? (hexDraft ?? value) : text
   return (
-    <div className="mb-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1 animate-fade-in focus-within:border-primary/50 transition-colors">
+    <div className="mb-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1 focus-within:border-primary/50 transition-colors">
       <div className="flex justify-between items-center mb-2">
         <span className="text-muted-foreground font-bold uppercase tracking-wider">{label}</span>
         <Button
@@ -359,7 +359,7 @@ const HsmSignPanel: React.FC<{ initialAlgo?: string; onAlgoChange?: (algo: strin
     <div className="space-y-4">
       <div className="glass-panel p-4 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="font-semibold text-sm">ML-DSA Sign &amp; Verify (FIPS 204)</h3>
+          <h3 className="type-block-title">ML-DSA Sign &amp; Verify (FIPS 204)</h3>
           <div data-tour="pkcs-op-sign-mldsa-set" className="flex gap-1">
             {([44, 65, 87] as const).map((v) => (
               <Button
@@ -434,13 +434,15 @@ const HsmSignPanel: React.FC<{ initialAlgo?: string; onAlgoChange?: (algo: strin
           </div>
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
-              <label
-                htmlFor="hsm-dsa-context"
-                className="text-muted-foreground"
-                title="FIPS 204 §5.2: 0–255 B. Used to domain-separate signatures across protocols or applications."
-              >
-                Context:
-              </label>
+              <>
+                <label htmlFor="hsm-dsa-context" className="text-muted-foreground">
+                  Context:
+                </label>
+                <Expander compact title="What this means">
+                  FIPS 204 §5.2: 0–255 B. Used to domain-separate signatures across protocols or
+                  applications.
+                </Expander>
+              </>
               <Input
                 id="hsm-dsa-context"
                 value={context}
@@ -1364,9 +1366,9 @@ const SignVerifyTabSoftware: React.FC = () => {
   }
 
   return (
-    <div className="w-full animate-fade-in space-y-8">
+    <div className="w-full space-y-8">
       <div>
-        <h3 className="text-lg font-bold text-foreground flex items-center gap-2 border-b border-border pb-2 mb-6">
+        <h3 className="type-block-title flex items-center gap-2 border-b border-border pb-2 mb-6">
           <FileSignature size={18} className="text-accent" /> Digital Signatures
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">

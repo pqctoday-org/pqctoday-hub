@@ -371,6 +371,7 @@ export function DataTable<T>({
   return (
     <BlockFrame {...frame} status={frame.status ?? (allRows.length === 0 ? 'empty' : 'ready')}>
       <div
+        data-block="table"
         // A read-only table has no focusable row, so its scrolling area takes focus itself.
         {...(onOpen ? {} : { tabIndex: 0, role: 'region', 'aria-label': `${frame.title} table` })}
         className={cn(
@@ -431,7 +432,10 @@ export function DataTable<T>({
           <tbody>{visible.flatMap((r) => tableRows(r, 0, []))}</tbody>
         </table>
       </div>
-      <ul className={cn('flex flex-col gap-2 md:hidden', printAll && 'print:hidden')}>
+      <ul
+        data-block="table"
+        className={cn('flex flex-col gap-2 md:hidden', printAll && 'print:hidden')}
+      >
         {visible.map((r) => {
           const tag = getTag(r)
           if (!onOpen)
@@ -620,11 +624,7 @@ export function StatTiles({
         {tiles.map((t) => {
           const inner = (
             <>
-              <span
-                className="text-[26px] font-bold leading-[1.15] font-display text-heading max-md:text-[19px]"
-                data-tile-value
-                data-testid={t.valueTestId}
-              >
+              <span className="type-stat" data-tile-value data-testid={t.valueTestId}>
                 {t.value}
               </span>
               <span className="text-[12.5px] text-muted-foreground max-md:text-[11.5px] max-md:leading-tight">
@@ -1132,6 +1132,15 @@ export interface AccordionItem {
   content: React.ReactNode
   /** Data attributes on the item (a deep link's marker and a guided cue's target). */
   dataAttrs?: Record<`data-${string}`, string>
+  /**
+   * Controls beside the row, before its button (a "mark complete" toggle). They are drawn outside
+   * the row button, never inside it, so each keeps its own name and focus stop.
+   */
+  actions?: React.ReactNode
+  /** A locked row: its button is disabled, it never opens and its content is not mounted. */
+  disabled?: boolean
+  /** Data attributes on the row button itself (a guided cue that clicks the row to open it). */
+  rowAttrs?: Record<`data-${string}`, string>
 }
 
 export interface AccordionGroupProps extends BlockBase {
@@ -1173,29 +1182,42 @@ export function AccordionGroup({
         className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card"
       >
         {items.map((it, index) => {
-          const open = openId === it.id
+          const open = !it.disabled && openId === it.id
           // The panel's id is by position: an item id may hold spaces, which an id reference cannot.
           const panelId = `${base}-${index}`
+          const row = (
+            <Heading className={it.actions ? 'min-w-0 flex-1' : undefined}>
+              {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={panelId}
+                disabled={it.disabled}
+                {...it.rowAttrs}
+                onClick={() => setOpenId(open ? null : it.id)}
+                className={cn(
+                  'flex min-h-touch w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent',
+                  it.actions && 'pl-1.5',
+                  open && 'bg-highlight'
+                )}
+              >
+                <span className="min-w-0 flex-1">{it.title}</span>
+                <ExpanderIcon open={open} />
+              </button>
+            </Heading>
+          )
           return (
             <div key={it.id} className="border-b border-border last:border-b-0" {...it.dataAttrs}>
-              <Heading>
-                {/* eslint-disable-next-line no-restricted-syntax -- the whole row is the control */}
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  aria-controls={panelId}
-                  onClick={() => setOpenId(open ? null : it.id)}
-                  className={cn(
-                    'flex min-h-touch w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-bold transition-colors hover:bg-muted-strong/60 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
-                    open && 'bg-highlight'
-                  )}
-                >
-                  <span className="min-w-0">{it.title}</span>
-                  <ExpanderIcon open={open} />
-                </button>
-              </Heading>
+              {it.actions ? (
+                <div className={cn('flex items-center', open && 'bg-highlight')}>
+                  <div className="flex shrink-0 items-center pl-2">{it.actions}</div>
+                  {row}
+                </div>
+              ) : (
+                row
+              )}
               <div id={panelId} role="region" hidden={!open} className="px-3.5 pb-3 pt-2.5">
-                {(open || mountClosed) && it.content}
+                {!it.disabled && (open || mountClosed) && it.content}
               </div>
             </div>
           )

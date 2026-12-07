@@ -148,7 +148,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
           <div>
             <h2
               id="threat-economics-heading"
-              className="text-base font-bold flex items-center gap-2 font-display text-heading"
+              className="type-section-title flex items-center gap-2"
             >
               Threat Economics
               <span className="px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">

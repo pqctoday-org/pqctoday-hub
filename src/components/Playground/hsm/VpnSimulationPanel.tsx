@@ -19,7 +19,8 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSyncedToolParam } from '../toolFrame/toolAddress'
-import { RoleButton, verbLabel } from '@/components/grammar'
+import { ClosedSection, Expander, RoleButton, verbLabel } from '@/components/grammar'
+import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { VpnWireVisualization } from './VpnWireVisualization'
@@ -510,8 +511,8 @@ const PayloadCard: React.FC<{
     className={`rounded-lg p-2 border text-xs transition-all duration-300 ${
       highlighted
         ? isFragmented
-          ? 'bg-destructive/10 border-destructive/40 shadow-[0_0_8px_hsl(var(--destructive)/0.15)] animate-pulse'
-          : 'bg-primary/10 border-primary/40 shadow-[0_0_8px_hsl(var(--primary)/0.15)]'
+          ? 'bg-destructive/10 border-destructive/40'
+          : 'bg-primary/10 border-primary/40'
         : 'bg-muted/50 border-border'
     }`}
   >
@@ -761,6 +762,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const [certGenLoading, setCertGenLoading] = useState(false)
   const [savedSessionBanner, setSavedSessionBanner] = useState<string | null>(null)
   const [sessionHistoryOpen, setSessionHistoryOpen] = useState(false)
+  useScrollToWhenOpen(sessionHistoryOpen, 'vpn-session-history')
   const [sessionHistory, setSessionHistory] = useState<
     Array<{
       id: string
@@ -780,6 +782,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     pubBytes: number
   }> | null>(null)
   const [showCertInspector, setShowCertInspector] = useState(false)
+  useScrollToWhenOpen(showCertInspector, 'vpn-cert-inspector')
   const [certInspectorText, setCertInspectorText] = useState<string | null>(null)
 
   const scrollRef = React.useRef<HTMLDivElement>(null)
@@ -3435,14 +3438,14 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {sabError ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-error/10 px-2.5 py-0.5 text-xs font-medium text-status-error">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-error/10 px-2.5 py-0.5 type-chip text-status-error">
             <span className="h-1.5 w-1.5 rounded-full bg-status-error" />
             SharedArrayBuffer unavailable — try Chrome or Firefox
           </span>
         ) : ssState === 'UNINITIALIZED' ? (
           <span
             data-testid="vpn-engine-status"
-            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 type-chip text-muted-foreground"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
             Ready: click Generate Certs or Run IKEv2 exchange
@@ -3450,7 +3453,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         ) : ssState === 'LOADING' ? (
           <span
             data-testid="vpn-engine-status"
-            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 type-chip text-muted-foreground"
           >
             <Loader2 size={10} className="animate-spin" />
             Compiling strongSwan WASM ({loadElapsedSec}s) — can take up to ~2 minutes on first load…
@@ -3459,8 +3462,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <>
             <span
               data-testid="vpn-engine-status"
-              className="inline-flex items-center gap-1.5 rounded-full bg-status-error/10 px-2.5 py-0.5 text-xs font-medium text-status-error"
-              title={ssErrorMsg ?? undefined}
+              className="inline-flex items-center gap-1.5 rounded-full bg-status-error/10 px-2.5 py-0.5 type-chip text-status-error"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-status-error" />
               strongSwan WASM failed to start
@@ -3468,7 +3470,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <Button
               variant="ghost"
               onClick={handleRetry}
-              className="px-2.5 py-0.5 rounded-full border border-status-error/30 text-xs font-medium text-status-error hover:bg-status-error/10"
+              className="max-md:min-h-touch px-2.5 py-0.5 rounded-full border border-status-error/30 text-xs font-medium text-status-error hover:bg-status-error/10"
               data-testid="vpn-engine-retry"
             >
               Retry
@@ -3478,12 +3480,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             )}
           </>
         ) : ssState === 'RUNNING' ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-2.5 py-0.5 text-xs font-medium text-status-success">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-2.5 py-0.5 type-chip text-status-success">
             <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
             Daemon running
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-2.5 py-0.5 text-xs font-medium text-status-success">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-2.5 py-0.5 type-chip text-status-success">
             <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
             strongSwan WASM ready
           </span>
@@ -3530,7 +3532,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <TabsTrigger value="config">Config</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="form" className="animate-fade-in mt-0">
+        <TabsContent value="form" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card border border-border p-4 rounded-xl">
             <div className="space-y-3">
               <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -3543,7 +3545,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     key={mode.id}
                     onClick={() => handleModeChange(mode.id)}
                     aria-pressed={selectedMode === mode.id}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border ${
+                    className={`max-md:min-h-touch px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border ${
                       selectedMode === mode.id
                         ? 'bg-primary/20 border-primary/50 text-primary'
                         : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -3575,7 +3577,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     disabled={selectedMode === 'classical'}
                     onClick={() => handleKemSizeChange(size)}
                     aria-pressed={kemSize === size}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border disabled:opacity-40 disabled:cursor-not-allowed ${
+                    className={`max-md:min-h-touch px-3 py-1.5 rounded-lg text-sm font-medium transition-colors border disabled:opacity-40 disabled:cursor-not-allowed ${
                       kemSize === size && selectedMode !== 'classical'
                         ? 'bg-primary/20 border-primary/50 text-primary'
                         : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'
@@ -3632,7 +3634,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   step="100"
                   value={mtu}
                   onChange={(e) => setMtu(parseInt(e.target.value))}
-                  className="w-full accent-primary"
+                  className="w-full max-md:min-h-touch accent-primary"
                 />
               </div>
 
@@ -3644,7 +3646,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   onChange={(e) => setAllowFragmentation(e.target.checked)}
                   className="w-4 h-4 rounded border-border text-primary focus:ring-primary accent-primary"
                 />
-                <label htmlFor="fragToggle" className="text-sm font-medium">
+                <label htmlFor="fragToggle" className="max-md:min-h-touch text-sm font-medium">
                   Enable IKE Message Fragmentation (RFC 7383)
                 </label>
               </div>
@@ -3659,7 +3661,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
         </TabsContent>
 
-        <TabsContent value="config" className="animate-fade-in mt-0">
+        <TabsContent value="config" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
@@ -3776,7 +3778,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 </Button>
                 <Button
                   variant="ghost"
-                  className="text-xs whitespace-nowrap border border-border"
+                  className="max-md:min-h-touch text-xs whitespace-nowrap border border-border"
                   onClick={async () => {
                     try {
                       const { launchFullFidelityVpn, isSandboxAvailable } =
@@ -3801,7 +3803,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 </Button>
                 <Button
                   variant="ghost"
-                  className="text-xs whitespace-nowrap border border-border"
+                  className="max-md:min-h-touch text-xs whitespace-nowrap border border-border"
                   onClick={async () => {
                     const { listSessions } = await import('./vpn/sessionStore')
                     const all = await listSessions()
@@ -3822,7 +3824,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 </Button>
                 <Button
                   variant="ghost"
-                  className="text-xs whitespace-nowrap border border-border"
+                  className="max-md:min-h-touch text-xs whitespace-nowrap border border-border"
                   onClick={async () => {
                     const { saveSession, newSessionId } = await import('./vpn/sessionStore')
                     const id = newSessionId()
@@ -3896,11 +3898,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         </p>
       )}
       {hasCrashed && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl flex items-center justify-between text-destructive animate-in fade-in slide-in-from-top-4">
+        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl flex items-center justify-between text-destructive">
           <div className="flex items-center gap-3">
             <ShieldAlert size={24} />
             <div>
-              <h2 className="font-bold">Tunnel initialization failed</h2>
+              <h2 className="type-section-title text-destructive">Tunnel initialization failed</h2>
               <p className="text-xs opacity-80">
                 {proposalRejected
                   ? 'The daemon reported NO_PROPOSAL_CHOSEN. The peers did not agree on a proposal.'
@@ -3913,18 +3915,20 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       )}
 
       {sabError && (
-        <div className="p-4 bg-status-error/10 border border-status-error/30 rounded-xl flex items-center justify-between text-status-error animate-in fade-in slide-in-from-top-4 my-4">
+        <div className="p-4 bg-status-error/10 border border-status-error/30 rounded-xl flex items-center justify-between text-status-error my-4">
           <div className="flex items-center gap-3">
             <ShieldAlert size={24} />
             <div>
-              <h2 className="font-bold">Execution Environment Unsupported</h2>
+              <h2 className="type-section-title text-status-error">
+                Execution Environment Unsupported
+              </h2>
               <p className="text-xs opacity-80 max-w-[600px] mt-1 line-clamp-2">{sabError}</p>
             </div>
           </div>
           <Button
             variant="ghost"
             onClick={() => setSabError(null)}
-            className="px-3 py-1.5 bg-status-error/20 rounded hover:bg-status-error/30 text-sm font-bold transition-colors shrink-0"
+            className="max-md:min-h-touch px-3 py-1.5 bg-status-error/20 rounded hover:bg-status-error/30 text-sm font-bold transition-colors shrink-0"
           >
             Dismiss
           </Button>
@@ -4059,7 +4063,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     allowFragmentation &&
                     canFragment(step.label) &&
                     step.message.payloads.reduce((a, p) => a + p.sizeBytes, 0) > mtu && (
-                      <div className="flex gap-1 animate-pulse">
+                      <div className="flex gap-1">
                         <span className="w-1.5 h-1.5 bg-warning rounded-full"></span>
                         <span className="w-1.5 h-1.5 bg-warning rounded-full delay-75"></span>
                         <span className="w-1.5 h-1.5 bg-warning rounded-full delay-150"></span>
@@ -4167,11 +4171,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           variant="ghost"
           onClick={() => setCurrentStep((s) => Math.max(0, s - 1))}
           disabled={currentStep === 0 || hasCrashed}
-          className="px-4 py-2 rounded border border-border hover:bg-muted disabled:opacity-50 text-sm transition-colors"
+          className="max-md:min-h-touch px-4 py-2 rounded border border-border hover:bg-muted disabled:opacity-50 text-sm transition-colors"
         >
           &larr; Previous Phase
         </Button>
-        <div className="text-xs font-semibold text-muted-foreground bg-background px-3 py-1 rounded-full border border-border flex items-center gap-2">
+        <div className="type-chip text-muted-foreground bg-background px-3 py-1 rounded-full border border-border flex items-center gap-2">
           <span>
             Sequence {currentStep + 1} of {steps.length}
           </span>
@@ -4185,7 +4189,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <Button
             variant="ghost"
             onClick={handleReset}
-            className="p-2 border border-border rounded hover:bg-muted"
+            className="max-md:min-h-touch max-md:min-w-touch p-2 border border-border rounded hover:bg-muted"
             title={verbLabel('startOver')}
             aria-label={verbLabel('startOver')}
           >
@@ -4207,25 +4211,32 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   setClientPsk(e.target.value)
                   setServerPsk(e.target.value)
                 }}
-                className="w-40 text-[11px] px-1.5 py-0.5 rounded border border-border bg-background font-mono"
+                className="w-40 max-md:min-h-touch text-[11px] px-1.5 py-0.5 rounded border border-border bg-background font-mono"
                 placeholder="Pre-shared key"
               />
               {pskMismatch && <span className="text-[10px] text-status-warning">mismatch</span>}
             </div>
           )}
           {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') && (
-            <label
-              className="flex items-center gap-1.5 text-[10px] text-muted-foreground cursor-pointer select-none"
-              title="HSM RPC: bridges the charon WASM daemon to the softhsmv3 WASM module running on the main thread via SharedArrayBuffer. When enabled, all PKCS#11 calls (key generation, KEM encap/decap, signing) are dispatched from the daemon worker to the main-thread HSM and logged in the Diagnostic Boundary below. Requires SharedArrayBuffer (Cross-Origin Isolation). Disable to run charon with its built-in software crypto instead."
-            >
-              <input
-                type="checkbox"
-                checked={rpcMode}
-                onChange={(e) => setRpcMode(e.target.checked)}
-                className="accent-primary"
-              />
-              Route crypto through main-thread HSM
-            </label>
+            <div className="flex flex-col gap-0.5">
+              <label className="max-md:min-h-touch flex items-center gap-1.5 text-[10px] text-muted-foreground cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rpcMode}
+                  onChange={(e) => setRpcMode(e.target.checked)}
+                  className="accent-primary"
+                />
+                Route crypto through main-thread HSM
+              </label>
+              <Expander compact title="What this means">
+                HSM RPC: bridges the charon WASM daemon to the softhsmv3 WASM module running on the
+                main thread via SharedArrayBuffer. When enabled, all PKCS#11 calls (key generation,
+                KEM encap/decap, signing) are dispatched from the daemon worker to the main-thread
+                HSM and logged in the Diagnostic Boundary below. Requires SharedArrayBuffer
+                (Cross-Origin Isolation). Disable to run charon with its built-in software crypto
+                instead.
+              </Expander>
+            </div>
           )}
           {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') ? (
             <div className="flex items-center gap-2 flex-wrap">
@@ -4240,7 +4251,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         : generateCerts
                     }
                     disabled={certGenLoading}
-                    className="px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-bold rounded shadow-sm hover:bg-secondary/90 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="max-md:min-h-touch px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-bold rounded shadow-sm hover:bg-secondary/90 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {certGenLoading
                       ? 'Generating…'
@@ -4254,20 +4265,18 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         <Button
                           variant="ghost"
                           onClick={() => inspectCert('initiator')}
-                          className="px-3 py-2 border border-border rounded text-xs font-medium hover:bg-muted transition-colors"
-                          title="Inspect initiator certificate"
+                          className="max-md:min-h-touch px-3 py-2 border border-border rounded text-xs font-medium hover:bg-muted transition-colors"
                         >
-                          Inspect Initiator
+                          Inspect Initiator certificate
                         </Button>
                       )}
                       {certData.respCert && (
                         <Button
                           variant="ghost"
                           onClick={() => inspectCert('responder')}
-                          className="px-3 py-2 border border-border rounded text-xs font-medium hover:bg-muted transition-colors"
-                          title="Inspect responder certificate"
+                          className="max-md:min-h-touch px-3 py-2 border border-border rounded text-xs font-medium hover:bg-muted transition-colors"
                         >
-                          Inspect Responder
+                          Inspect Responder certificate
                         </Button>
                       )}
                     </>
@@ -4498,34 +4507,43 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     : !browserSupport.supported
                 }
                 className="px-4 py-2 font-bold rounded shadow-sm text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                title={
-                  authMode === 'dual' && !certData
-                    ? 'Generate certificates first'
-                    : authMode === 'dual' && (clientAlg === 'ML-DSA' || serverAlg === 'ML-DSA')
-                      ? 'ML-DSA cert auth runs end-to-end: charon uses AUTH_CLASS_PUBKEY, looks up the private key via CKA_ID=cert SKID in the statically-linked softhsmv3, and signs IKE_AUTH with C_Sign (ML-DSA).'
-                      : undefined
-                }
                 data-testid="vpn-start-daemon"
                 ref={startDaemonBtnRef}
               >
                 {verbLabel('run', 'IKEv2 exchange')}
               </Button>
+              {authMode === 'dual' && !certData && (
+                <p className="type-small text-muted-foreground">Generate certificates first.</p>
+              )}
+              {authMode === 'dual' &&
+                certData &&
+                (clientAlg === 'ML-DSA' || serverAlg === 'ML-DSA') && (
+                  <p className="type-small text-muted-foreground">
+                    ML-DSA cert auth runs end-to-end: charon uses AUTH_CLASS_PUBKEY, looks up the
+                    private key via CKA_ID=cert SKID in the statically-linked softhsmv3, and signs
+                    IKE_AUTH with C_Sign (ML-DSA).
+                  </p>
+                )}
             </div>
           ) : (
-            <Button
-              variant="ghost"
-              onClick={() => setCurrentStep((s) => Math.min(steps.length - 1, s + 1))}
-              disabled={true}
-              className="px-4 py-2 bg-primary/50 text-primary-foreground font-bold rounded shadow-sm opacity-50 cursor-not-allowed text-sm transition-colors"
-              title="UI automatically advances based on daemon log output"
-              data-testid="vpn-status-button"
-            >
-              {hasCrashed
-                ? 'Tunnel Failed'
-                : tunnelUp
-                  ? 'Tunnel Established'
-                  : 'Awaiting Negotiation...'}
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                onClick={() => setCurrentStep((s) => Math.min(steps.length - 1, s + 1))}
+                disabled={true}
+                className="max-md:min-h-touch px-4 py-2 bg-primary/50 text-primary-foreground font-bold rounded shadow-sm opacity-50 cursor-not-allowed text-sm transition-colors"
+                data-testid="vpn-status-button"
+              >
+                {hasCrashed
+                  ? 'Tunnel Failed'
+                  : tunnelUp
+                    ? 'Tunnel Established'
+                    : 'Awaiting Negotiation...'}
+              </Button>
+              <p className="type-small text-muted-foreground">
+                The UI advances automatically based on daemon log output.
+              </p>
+            </>
           )}
         </div>
       </div>
@@ -4537,7 +4555,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <span>WASM IKEv2 KEM Daemon</span>
             <Button
               variant="ghost"
-              className={`px-2 py-0.5 rounded text-[10px] border transition-colors ${
+              className={`max-md:min-h-touch px-2 py-0.5 rounded text-[10px] border transition-colors ${
                 logCopied
                   ? 'bg-success/20 border-success text-success'
                   : 'bg-background/50 hover:bg-background border-border/50'
@@ -4588,7 +4606,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       </div>
 
       <div className="pt-4 border-t border-border space-y-3">
-        <h2 className="text-sm font-bold flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <ArrowRight size={16} /> Message sequence
         </h2>
         <p className="text-[10px] text-muted-foreground -mt-2">
@@ -4630,7 +4648,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       <div className="pt-4 border-t border-border">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold flex items-center gap-2">
+          <h2 className="type-section-title flex items-center gap-2">
             <Cpu size={16} /> Tunnel Statistics
           </h2>
           <SaveToOperationsPack
@@ -4732,7 +4750,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       {(kemSecrets.responder || kemSecrets.initiator) && (
         <div className="pt-4 border-t border-border">
-          <h3 className="text-sm font-bold flex items-center gap-2 mb-3">
+          <h3 className="type-block-title flex items-center gap-2 mb-3">
             <ShieldAlert size={16} /> ML-KEM Shared Secret Verification
           </h3>
           {(() => {
@@ -4806,7 +4824,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       {(kemSecrets.responder || kemSecrets.initiator) && selectedMode !== 'classical' && (
         <div className="pt-4 border-t border-border">
-          <h3 className="text-sm font-bold flex items-center gap-2 mb-3">
+          <h3 className="type-block-title flex items-center gap-2 mb-3">
             <KeyRound size={16} /> SKEYSEED Key Derivation
           </h3>
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
@@ -4858,13 +4876,13 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       <div className="pt-6 mt-6 border-t border-border">
         <div className="bg-card border rounded-lg overflow-hidden shadow-sm">
           <div className="bg-muted/30 px-4 py-2 border-b flex items-center justify-between">
-            <h3 className="font-semibold text-sm flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <Cpu size={16} /> PKCS#11 Cryptographic Diagnostic Boundary
             </h3>
             <div className="text-xs text-muted-foreground flex items-center gap-1">
               {rpcMode && ssState !== 'UNINITIALIZED' ? (
                 <>
-                  <span className="w-2 h-2 rounded-full bg-status-success animate-pulse"></span>
+                  <span className="w-2 h-2 rounded-full bg-status-success"></span>
                   Full WASM Proxy Active
                 </>
               ) : (
@@ -4885,7 +4903,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     variant="ghost"
                     onClick={() => setAuthMode('psk')}
                     aria-pressed={authMode === 'psk'}
-                    className={`px-3 py-1 rounded text-xs font-medium border transition-colors ${authMode === 'psk' ? 'bg-primary/20 border-primary/50 text-primary' : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'}`}
+                    className={`max-md:min-h-touch px-3 py-1 rounded text-xs font-medium border transition-colors ${authMode === 'psk' ? 'bg-primary/20 border-primary/50 text-primary' : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'}`}
                   >
                     PSK Only
                   </Button>
@@ -4893,7 +4911,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     variant="ghost"
                     onClick={() => setAuthMode('dual')}
                     aria-pressed={authMode === 'dual'}
-                    className={`px-3 py-1 rounded text-xs font-medium border transition-colors ${authMode === 'dual' ? 'bg-primary/20 border-primary/50 text-primary' : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'}`}
+                    className={`max-md:min-h-touch px-3 py-1 rounded text-xs font-medium border transition-colors ${authMode === 'dual' ? 'bg-primary/20 border-primary/50 text-primary' : 'bg-muted/50 border-border text-muted-foreground hover:bg-muted'}`}
                   >
                     Certificate (pubkey)
                   </Button>
@@ -4933,7 +4951,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     </p>
                   </div>
                 )}
-                <label className="flex items-center gap-2 cursor-pointer pt-1">
+                <label className="max-md:min-h-touch flex items-center gap-2 cursor-pointer pt-1">
                   <input
                     type="checkbox"
                     checked={showQkdNote}
@@ -5005,7 +5023,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         type="text"
                         value={clientPsk}
                         onChange={(e) => setClientPsk(e.target.value)}
-                        className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background font-mono"
+                        className="w-full max-md:min-h-touch text-xs px-2 py-1.5 rounded border border-border bg-background font-mono"
                         placeholder="Pre-shared key"
                       />
                       {pskMismatch && (
@@ -5105,7 +5123,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         type="text"
                         value={serverPsk}
                         onChange={(e) => setServerPsk(e.target.value)}
-                        className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background font-mono"
+                        className="w-full max-md:min-h-touch text-xs px-2 py-1.5 rounded border border-border bg-background font-mono"
                         placeholder="Pre-shared key"
                       />
                       {pskMismatch && (
@@ -5201,7 +5219,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       <VpnComparisonPanel selectedMode={selectedMode} />
 
       <div className="pt-4 border-t border-border">
-        <h2 className="text-sm font-bold flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <BookOpen size={16} /> Related Standards
         </h2>
         <div className="flex flex-wrap gap-2 text-xs">
@@ -5264,196 +5282,144 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         </div>
       </div>
 
-      {/* Certificate Inspection Modal */}
+      {/* Certificate inspection: opens in the page, under the panel */}
       {showCertInspector && (
-        <div
-          role="presentation"
-          className="fixed inset-0 embed-backdrop bg-scrim/60 flex items-center justify-center z-50"
-          onClick={(e) => e.target === e.currentTarget && setShowCertInspector(false)}
-          onKeyDown={(e) => e.key === 'Escape' && setShowCertInspector(false)}
+        <ClosedSection
+          id="vpn-cert-inspector"
+          title="Certificate Inspector — generated sample certificate"
+          open={showCertInspector}
+          onOpenChange={setShowCertInspector}
+          className="mt-4"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Certificate Inspector"
-            className="bg-card border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden mx-4"
-          >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <h3 className="font-semibold text-sm flex items-center gap-2">
-                <ShieldAlert size={16} className="text-status-warning" />
-                Certificate Inspector — generated sample certificate
-              </h3>
-              <Button
-                variant="ghost"
-                onClick={() => setShowCertInspector(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors text-lg font-bold"
-              >
-                ×
-              </Button>
-            </div>
-            <div className="overflow-y-auto flex-1 p-4">
-              {certInspectorText ? (
-                <pre className="text-[10px] font-mono text-foreground whitespace-pre-wrap break-all leading-relaxed">
-                  {certInspectorText}
-                </pre>
-              ) : (
-                <p className="text-muted-foreground text-sm">Loading certificate details…</p>
-              )}
-            </div>
-            <div className="px-4 py-3 border-t border-border flex justify-end">
-              <Button
-                variant="ghost"
-                onClick={() => setShowCertInspector(false)}
-                className="px-3 py-1.5 bg-muted rounded text-sm font-medium hover:bg-muted/80 transition-colors"
-              >
-                Close
-              </Button>
-            </div>
-          </div>
-        </div>
+          {certInspectorText ? (
+            <pre className="text-[10px] font-mono text-foreground whitespace-pre-wrap break-all leading-relaxed">
+              {certInspectorText}
+            </pre>
+          ) : (
+            <p className="text-muted-foreground text-sm">Loading certificate details…</p>
+          )}
+        </ClosedSection>
       )}
 
       {sessionHistoryOpen && (
-        <div
-          role="presentation"
-          className="fixed inset-0 embed-backdrop bg-scrim/60 flex items-center justify-center z-50"
-          onClick={(e) => e.target === e.currentTarget && setSessionHistoryOpen(false)}
-          onKeyDown={(e) => e.key === 'Escape' && setSessionHistoryOpen(false)}
+        <ClosedSection
+          id="vpn-session-history"
+          title="VPN Session History"
+          count={sessionHistory.length}
+          open={sessionHistoryOpen}
+          onOpenChange={setSessionHistoryOpen}
+          className="mt-4"
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="VPN Session History"
-            className="bg-card border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden mx-4"
-          >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <h3 className="font-semibold text-sm">VPN Session History</h3>
-              <Button
-                variant="ghost"
-                onClick={() => setSessionHistoryOpen(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors text-lg font-bold"
+          <div className="space-y-2">
+            {sessionHistory.length === 0 && (
+              <p className="text-xs text-muted-foreground italic">
+                No saved sessions yet. Click &quot;Save session&quot; above to capture the current
+                configuration.
+              </p>
+            )}
+            {sessionHistory.map((row) => (
+              <div
+                key={row.id}
+                className="flex items-center justify-between gap-3 p-2 border border-border rounded-lg bg-muted/30"
               >
-                ×
-              </Button>
-            </div>
-            <div className="overflow-y-auto flex-1 p-4 space-y-2">
-              {sessionHistory.length === 0 && (
-                <p className="text-xs text-muted-foreground italic">
-                  No saved sessions yet. Click &quot;Save session&quot; above to capture the current
-                  configuration.
-                </p>
-              )}
-              {sessionHistory.map((row) => (
-                <div
-                  key={row.id}
-                  className="flex items-center justify-between gap-3 p-2 border border-border rounded-lg bg-muted/30"
-                >
-                  <div className="text-[11px] leading-tight">
-                    <div className="font-bold text-foreground">
-                      {row.mode} · {row.authMode} · {row.clientVariant} / {row.serverVariant}
-                    </div>
-                    <div className="text-muted-foreground">
-                      {formatDateTime(row.createdAt)} · id <code>{row.id.slice(-8)}</code>
-                    </div>
+                <div className="text-[11px] leading-tight">
+                  <div className="font-bold text-foreground">
+                    {row.mode} · {row.authMode} · {row.clientVariant} / {row.serverVariant}
                   </div>
-                  <div className="flex gap-1">
-                    <Button
-                      variant="outline"
-                      className="text-[10px] px-2 py-1 h-auto"
-                      onClick={async () => {
-                        const { listSessions } = await import('./vpn/sessionStore')
-                        const all = await listSessions()
-                        const rec = all.find((s) => s.id === row.id)
-                        if (!rec) return
-                        setSelectedMode(rec.mode)
-                        setAuthMode(rec.authMode)
-                        setKemSize(rec.initiatorKemSize ?? 768)
-                        setResponderKemSize(rec.responderKemSize ?? null)
-                        setMtu(rec.mtu)
-                        setAllowFragmentation(rec.allowFragmentation)
-                        setActiveInitConfig(rec.strongswanConfInit)
-                        setActiveRespConfig(rec.strongswanConfResp)
-                        setActiveInitIpsec(rec.ipsecConfInit)
-                        setActiveRespIpsec(rec.ipsecConfResp)
-                        setClientPsk(rec.clientPsk)
-                        setServerPsk(rec.serverPsk)
-                        if (rec.initiatorCertPem && rec.responderCertPem) {
-                          setCertData({
-                            initCert: rec.initiatorCertPem,
-                            respCert: rec.responderCertPem,
-                            initCkaId: rec.initiatorCkaId,
-                            respCkaId: rec.responderCkaId,
-                          })
-                        }
-                        if (rec.clientVariant.startsWith('ML-DSA-')) {
-                          setClientAlg('ML-DSA')
-                          setClientSize(rec.clientVariant.replace('ML-DSA-', ''))
-                        } else {
-                          setClientAlg('RSA')
-                          setClientClassAlg(rec.clientVariant)
-                        }
-                        if (rec.serverVariant.startsWith('ML-DSA-')) {
-                          setServerAlg('ML-DSA')
-                          setServerSize(rec.serverVariant.replace('ML-DSA-', ''))
-                        } else {
-                          setServerAlg('RSA')
-                          setServerClassAlg(rec.serverVariant)
-                        }
-                        setSessionHistoryOpen(false)
-                        setSavedSessionBanner(`Loaded session ${row.id.slice(-8)}`)
-                        setTimeout(() => setSavedSessionBanner(null), 4000)
-                      }}
-                    >
-                      Load
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="text-[10px] px-2 py-1 h-auto text-status-error"
-                      onClick={async () => {
-                        const { deleteSession, listSessions } = await import('./vpn/sessionStore')
-                        await deleteSession(row.id)
-                        const all = await listSessions()
-                        setSessionHistory(
-                          all.map((r) => ({
-                            id: r.id,
-                            createdAt: r.createdAt,
-                            mode: r.mode,
-                            authMode: r.authMode,
-                            clientVariant: r.clientVariant,
-                            serverVariant: r.serverVariant,
-                          }))
-                        )
-                      }}
-                    >
-                      Delete
-                    </Button>
+                  <div className="text-muted-foreground">
+                    {formatDateTime(row.createdAt)} · id <code>{row.id.slice(-8)}</code>
                   </div>
                 </div>
-              ))}
-            </div>
-            <div className="px-4 py-3 border-t border-border flex justify-between">
-              <Button
-                variant="ghost"
-                onClick={async () => {
-                  if (!confirm('Delete all saved VPN sessions?')) return
-                  const { clearSessions } = await import('./vpn/sessionStore')
-                  await clearSessions()
-                  setSessionHistory([])
-                }}
-                className="px-3 py-1.5 text-xs text-status-error hover:bg-status-error/10 transition-colors"
-              >
-                Clear all
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => setSessionHistoryOpen(false)}
-                className="px-3 py-1.5 bg-muted rounded text-sm font-medium hover:bg-muted/80 transition-colors"
-              >
-                Close
-              </Button>
-            </div>
+                <div className="flex gap-1">
+                  <Button
+                    variant="outline"
+                    className="text-[10px] px-2 py-1 h-auto"
+                    onClick={async () => {
+                      const { listSessions } = await import('./vpn/sessionStore')
+                      const all = await listSessions()
+                      const rec = all.find((s) => s.id === row.id)
+                      if (!rec) return
+                      setSelectedMode(rec.mode)
+                      setAuthMode(rec.authMode)
+                      setKemSize(rec.initiatorKemSize ?? 768)
+                      setResponderKemSize(rec.responderKemSize ?? null)
+                      setMtu(rec.mtu)
+                      setAllowFragmentation(rec.allowFragmentation)
+                      setActiveInitConfig(rec.strongswanConfInit)
+                      setActiveRespConfig(rec.strongswanConfResp)
+                      setActiveInitIpsec(rec.ipsecConfInit)
+                      setActiveRespIpsec(rec.ipsecConfResp)
+                      setClientPsk(rec.clientPsk)
+                      setServerPsk(rec.serverPsk)
+                      if (rec.initiatorCertPem && rec.responderCertPem) {
+                        setCertData({
+                          initCert: rec.initiatorCertPem,
+                          respCert: rec.responderCertPem,
+                          initCkaId: rec.initiatorCkaId,
+                          respCkaId: rec.responderCkaId,
+                        })
+                      }
+                      if (rec.clientVariant.startsWith('ML-DSA-')) {
+                        setClientAlg('ML-DSA')
+                        setClientSize(rec.clientVariant.replace('ML-DSA-', ''))
+                      } else {
+                        setClientAlg('RSA')
+                        setClientClassAlg(rec.clientVariant)
+                      }
+                      if (rec.serverVariant.startsWith('ML-DSA-')) {
+                        setServerAlg('ML-DSA')
+                        setServerSize(rec.serverVariant.replace('ML-DSA-', ''))
+                      } else {
+                        setServerAlg('RSA')
+                        setServerClassAlg(rec.serverVariant)
+                      }
+                      setSessionHistoryOpen(false)
+                      setSavedSessionBanner(`Loaded session ${row.id.slice(-8)}`)
+                      setTimeout(() => setSavedSessionBanner(null), 4000)
+                    }}
+                  >
+                    Load
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="max-md:min-h-touch text-[10px] px-2 py-1 h-auto text-status-error"
+                    onClick={async () => {
+                      const { deleteSession, listSessions } = await import('./vpn/sessionStore')
+                      await deleteSession(row.id)
+                      const all = await listSessions()
+                      setSessionHistory(
+                        all.map((r) => ({
+                          id: r.id,
+                          createdAt: r.createdAt,
+                          mode: r.mode,
+                          authMode: r.authMode,
+                          clientVariant: r.clientVariant,
+                          serverVariant: r.serverVariant,
+                        }))
+                      )
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+          <div className="flex justify-start">
+            <Button
+              variant="ghost"
+              onClick={async () => {
+                if (!confirm('Delete all saved VPN sessions?')) return
+                const { clearSessions } = await import('./vpn/sessionStore')
+                await clearSessions()
+                setSessionHistory([])
+              }}
+              className="max-md:min-h-touch px-3 py-1.5 text-xs text-status-error hover:bg-status-error/10 transition-colors"
+            >
+              Clear all
+            </Button>
+          </div>
+        </ClosedSection>
       )}
     </div>
   )

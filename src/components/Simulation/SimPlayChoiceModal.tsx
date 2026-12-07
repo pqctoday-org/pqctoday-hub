@@ -117,7 +117,7 @@ function PlayCard({
           Recommended for you
         </span>
       )}
-      <h3 className="text-sm font-bold text-foreground">{title}</h3>
+      <h3 className="type-block-title">{title}</h3>
       <p className="text-[12.5px] leading-snug text-muted-foreground">
         {effectiveDeep ? deepScope : scope}
       </p>
@@ -236,7 +236,7 @@ export function SimPlayChoiceModal({
           <div className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
             Choose how to play
           </div>
-          <h2 className="mb-1 text-lg font-bold text-foreground">
+          <h2 className="type-section-title mb-1">
             Choose how to explore the transformation journey
           </h2>
           {sectorLabel && (
@@ -353,7 +353,7 @@ export function SimPlayChoiceModal({
 
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
             <div className="min-w-0">
-              <h3 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
+              <h3 className="type-block-title flex items-center gap-1.5">
                 <Gamepad2 size={14} aria-hidden="true" className="text-primary" />
                 Play it yourself — interactive
               </h3>

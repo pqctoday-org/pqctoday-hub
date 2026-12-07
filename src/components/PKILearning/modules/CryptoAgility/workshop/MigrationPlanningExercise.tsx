@@ -32,7 +32,7 @@ export const MigrationPlanningExercise: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Migration Planning</h3>
+        <h3 className="type-section-title mb-2">Migration Planning</h3>
         <p className="text-sm text-muted-foreground">
           Walk through the 7-phase PQC migration framework. Each phase includes specific tasks,
           framework alignment, and estimated timelines aligned with NIST IR 8547 and NSA CNSA 2.0.
@@ -47,7 +47,7 @@ export const MigrationPlanningExercise: React.FC = () => {
               variant="ghost"
               key={s.id}
               onClick={() => setCurrentStep(idx)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded text-xs font-medium transition-colors ${
+              className={`max-md:min-h-touch flex items-center gap-1.5 px-3 py-2 rounded text-xs font-medium transition-colors ${
                 idx === currentStep
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : completedSteps.has(idx)
@@ -79,21 +79,21 @@ export const MigrationPlanningExercise: React.FC = () => {
           <div className="flex items-start justify-between gap-4 mb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold">
+                <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                   Phase {step.stepNumber}
                 </span>
                 {step.estimatedDuration && (
                   <span className="text-xs text-muted-foreground">{step.estimatedDuration}</span>
                 )}
               </div>
-              <h4 className="text-xl font-bold text-foreground">{step.title}</h4>
+              <h4 className="type-block-title">{step.title}</h4>
               <p className="text-sm text-muted-foreground mt-1">{step.description}</p>
             </div>
           </div>
 
           {/* Tasks */}
           <div className="mb-4">
-            <h5 className="text-sm font-bold text-foreground mb-2">Key Tasks</h5>
+            <h5 className="type-eyebrow mb-2">Key Tasks</h5>
             <div className="space-y-2">
               {step.tasks.map((task, idx) => (
                 <div key={idx} className="flex items-start gap-2 bg-muted/50 rounded-lg p-3">
@@ -110,7 +110,7 @@ export const MigrationPlanningExercise: React.FC = () => {
           {/* Framework alignment */}
           {step.frameworks && step.frameworks.length > 0 && (
             <div className="mb-4">
-              <h5 className="text-sm font-bold text-foreground mb-2">Framework Alignment</h5>
+              <h5 className="type-eyebrow mb-2">Framework Alignment</h5>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {step.frameworks.map((fw, idx) => (
                   <div key={idx} className="text-xs bg-muted/50 p-2 rounded border border-border">
@@ -136,7 +136,7 @@ export const MigrationPlanningExercise: React.FC = () => {
               variant="ghost"
               onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
               disabled={currentStep === 0}
-              className="flex items-center gap-1 px-4 py-2 text-sm rounded border border-border hover:bg-muted disabled:opacity-50 transition-colors"
+              className="flex items-center gap-1 px-4 py-2 text-sm rounded border border-border hover:bg-muted disabled:opacity-50 transition-colors max-md:min-h-touch"
             >
               <ChevronLeft size={14} /> Previous
             </Button>

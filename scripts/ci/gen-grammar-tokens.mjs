@@ -84,6 +84,7 @@ export function buildCss(spec) {
         `font-weight: ${s.weight};`,
         `line-height: ${s.lineHeight};`,
         s.color ? `color: hsl(var(--${s.color}));` : '',
+        s.tabular ? 'font-variant-numeric: tabular-nums;' : '',
         s.caps ? 'text-transform: uppercase;' : '',
         s.tracking ? `letter-spacing: ${s.tracking};` : '',
       ].filter(Boolean)

@@ -357,7 +357,7 @@ const LibRef = ({ id, label }: { id: string; label: string }) => (
     href={`/library?ref=${id}`}
     target="_blank"
     rel="noopener noreferrer"
-    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
+    className="max-md:min-h-touch inline-flex items-center gap-1 px-2 py-0.5 rounded type-code font-mono font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
   >
     <BookOpen size={9} />
     {label}
@@ -1178,7 +1178,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Explanation */}
-          <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-xs space-y-1">
+          <div className="p-3 text-xs space-y-1">
             <p className="font-semibold text-foreground">Why firmware signing matters</p>
             <ul className="text-muted-foreground space-y-0.5 list-disc list-inside">
               <li>
@@ -1197,7 +1197,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Pure mode callout */}
-          <div className="bg-muted/60 rounded-lg p-3 border border-border text-xs space-y-2">
+          <div className="p-3 text-xs space-y-2">
             <div className="flex items-center gap-2">
               <Info size={13} className="text-primary shrink-0" aria-hidden="true" />
               <span className="font-semibold text-foreground">
@@ -1263,10 +1263,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
 
           {/* File upload zone */}
           <div
-            role="button"
-            tabIndex={0}
-            aria-label="Drop firmware binary or click to browse"
-            className={`rounded-lg border-2 border-dashed p-5 flex flex-col items-center gap-3 cursor-pointer transition-colors
+            className={`rounded-lg border-2 border-dashed p-5 flex flex-col items-center gap-3 transition-colors
               ${isDragOver ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50 hover:bg-muted/30'}`}
             onDragOver={(e) => {
               e.preventDefault()
@@ -1274,13 +1271,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             }}
             onDragLeave={() => setIsDragOver(false)}
             onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                fileInputRef.current?.click()
-              }
-            }}
           >
             <input
               ref={fileInputRef}
@@ -1307,17 +1297,33 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     onCopy={(v) => void navigator.clipboard?.writeText(v)}
                   />
                 )}
+                {/* eslint-disable-next-line no-restricted-syntax -- an inline text control, like the Expander compact link */}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="type-small underline underline-offset-2 text-primary-legible max-md:min-h-touch"
+                >
+                  Choose another file
+                </button>
               </div>
             ) : (
-              <>
+              // eslint-disable-next-line no-restricted-syntax -- the whole drop zone is the control; Button's pill shape cannot hold it
+              <button
+                type="button"
+                aria-label="Drop firmware binary or click to browse"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex w-full cursor-pointer flex-col items-center gap-3 max-md:min-h-touch"
+              >
                 <Upload size={24} className="text-muted-foreground" aria-hidden="true" />
-                <div className="text-center">
-                  <p className="text-sm text-foreground font-medium">Drop firmware binary here</p>
-                  <p className="text-xs text-muted-foreground">
+                <span className="block text-center">
+                  <span className="block text-sm text-foreground font-medium">
+                    Drop firmware binary here
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
                     or click to browse — any file format
-                  </p>
-                </div>
-              </>
+                  </span>
+                </span>
+              </button>
             )}
           </div>
 
@@ -1330,7 +1336,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             }
             compact
           >
-            <div className="mt-2 bg-muted/50 rounded-lg p-4 border border-border">
+            <div className="mt-2 p-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs mb-3">
                 <div>
                   <span className="text-muted-foreground">Firmware: </span>
@@ -1439,7 +1445,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Algorithm selection guidance */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs space-y-1">
+          <div className="p-3 text-xs space-y-1">
             <p className="font-semibold text-foreground">Choosing an algorithm</p>
             <ul className="text-muted-foreground space-y-0.5 list-disc list-inside">
               <li>
@@ -1502,7 +1508,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               >
                 {isProcessing ? (
                   <>
-                    <Key size={14} className="animate-pulse mr-1.5" />
+                    <Key size={14} className=" mr-1.5" />
                     Generating…
                   </>
                 ) : (
@@ -1513,7 +1519,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 )}
               </Button>
               {keysGenerated && (
-                <span className="text-[11px] text-status-success font-semibold">
+                <span className="type-small text-status-success font-semibold">
                   ✓ {classicalAlgo} + {pqcAlgo} keys generated via C_GenerateKeyPair
                 </span>
               )}
@@ -1590,7 +1596,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Key size callout */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs">
+          <div className="p-3 text-xs">
             <p className="font-semibold text-foreground mb-1">
               Key size impact on UEFI Secure Boot db
             </p>
@@ -1636,7 +1642,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 >
                   {isProcessing ? (
                     <>
-                      <FileCode size={14} className="animate-pulse mr-1.5" />
+                      <FileCode size={14} className=" mr-1.5" />
                       Signing…
                     </>
                   ) : (
@@ -1644,7 +1650,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   )}
                 </Button>
                 {signaturesReady && (
-                  <span className="text-[11px] text-status-success font-semibold">
+                  <span className="type-small text-status-success font-semibold">
                     ✓ Both signatures produced + CMS envelopes built
                   </span>
                 )}
@@ -1659,7 +1665,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           )}
 
           {/* Data-to-sign: content + PKCS#11 mechanism formatting per standard */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs space-y-2">
+          <div className="p-3 text-xs space-y-2">
             <div className="font-semibold text-foreground flex items-center gap-1.5">
               <Info size={12} className="text-primary shrink-0" aria-hidden="true" />
               Data to sign — PKCS#11 input formatting per standard
@@ -1667,7 +1673,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             <div className="space-y-1">
               <div className="flex gap-2">
                 <span className="text-muted-foreground shrink-0 w-20">Content:</span>
-                <span className="font-mono text-foreground break-all text-[10px]">
+                <span className="font-mono text-foreground break-all type-code">
                   {contentToSign.length > 90 ? `${contentToSign.slice(0, 90)}…` : contentToSign}
                 </span>
               </div>
@@ -1675,36 +1681,36 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-border/50">
               {/* Classical formatting */}
               <div className="space-y-0.5">
-                <div className="text-[10px] font-semibold text-status-error">{classicalAlgo}</div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="type-small font-semibold text-status-error">{classicalAlgo}</div>
+                <div className="type-small text-muted-foreground">
                   Mechanism: <span className="font-mono text-foreground">{classicalMechName}</span>
                 </div>
                 {classicalAlgo.startsWith('RSA') ? (
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     Flow: <span className="font-mono">SHA-{hashAlgo.split('-')[1]}(msg)</span> →{' '}
                     <span className="font-mono">DigestInfo</span> → RSA-sign
-                    <span className="ml-1 text-[9px]">(PKCS#1 v1.5, RFC 8017 §9.2)</span>
+                    <span className="ml-1 type-small">(PKCS#1 v1.5, RFC 8017 §9.2)</span>
                   </div>
                 ) : (
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     Flow: <span className="font-mono">SHA-{hashAlgo.split('-')[1]}(msg)</span> →
                     ECDSA-sign → <span className="font-mono">DER(r, s)</span>
-                    <span className="ml-1 text-[9px]">(ANSI X9.62, FIPS 186-5)</span>
+                    <span className="ml-1 type-small">(ANSI X9.62, FIPS 186-5)</span>
                   </div>
                 )}
               </div>
               {/* PQC formatting */}
               <div className="space-y-0.5">
-                <div className="text-[10px] font-semibold text-primary">{pqcAlgo}</div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="type-small font-semibold text-primary">{pqcAlgo}</div>
+                <div className="type-small text-muted-foreground">
                   Mechanism: <span className="font-mono text-foreground">C_SignMessage (pure)</span>
                 </div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="type-small text-muted-foreground">
                   Flow: raw msg →{' '}
                   <span className="font-mono">
                     {pqcAlgo.startsWith('ML-DSA') ? 'SHAKE-256 / SHAKE-128' : 'SHA-256'} internal
                   </span>
-                  <span className="ml-1 text-[9px]">
+                  <span className="ml-1 type-small">
                     (no pre-hash, {pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'})
                   </span>
                 </div>
@@ -1719,7 +1725,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               <div className="text-xs font-bold text-status-error">
                 {classicalAlgo} — {hashAlgo}
               </div>
-              <div className="text-lg font-bold text-status-error text-center py-1">
+              <div className="type-stat text-status-error text-center py-1">
                 {displayClassicalSig.toLocaleString()} B
               </div>
               {classicalSigHex ? (
@@ -1733,18 +1739,18 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   {isLive ? '— click Sign both to generate —' : '— waiting for simulation —'}
                 </p>
               )}
-              <p className="text-[10px] text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
+              <p className="type-small text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
             </div>
 
             {/* PQC */}
             <div className="bg-primary/5 rounded-lg p-4 border border-primary/20 space-y-2">
               <div className="text-xs font-bold text-primary">
                 {pqcAlgo} — Pure mode
-                <span className="ml-1 text-[9px] font-normal text-muted-foreground">
+                <span className="ml-1 type-small font-normal text-muted-foreground">
                   ({pqcAlgo.startsWith('ML-DSA') ? 'RFC 9882 §3.1' : 'RFC 9814 §1'})
                 </span>
               </div>
-              <div className="text-lg font-bold text-primary text-center py-1">
+              <div className="type-stat text-primary text-center py-1">
                 {displayPqcSig.toLocaleString()} B
               </div>
               {pqcSigHex ? (
@@ -1758,7 +1764,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   {isLive ? '— click Sign both to generate —' : '— waiting for simulation —'}
                 </p>
               )}
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Quantum-safe · {pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'}
               </p>
             </div>
@@ -1785,15 +1791,15 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 </p>
               </div>
               {classicalCmsDer && (
-                <div className="bg-muted/40 rounded p-3 border border-border space-y-2">
+                <div className="p-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold text-status-error">
+                    <span className="type-small font-semibold text-status-error">
                       {classicalAlgo} · {classicalCmsDer.length.toLocaleString()} B DER
                     </span>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 text-[10px] gap-1 px-2"
+                      className="max-md:min-h-touch h-6 type-small gap-1 px-2"
                       onClick={() => downloadBlob(classicalCmsDer, 'classical-signed.p7s')}
                     >
                       <Download size={10} /> classical-signed.p7s
@@ -1807,15 +1813,15 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 </div>
               )}
               {pqcCmsDer && (
-                <div className="bg-primary/5 rounded p-3 border border-primary/20 space-y-2">
+                <div className="p-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-semibold text-primary">
+                    <span className="type-small font-semibold text-primary">
                       {pqcAlgo} · {pqcCmsDer.length.toLocaleString()} B DER
                     </span>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 text-[10px] gap-1 px-2"
+                      className="max-md:min-h-touch h-6 type-small gap-1 px-2"
                       onClick={() => downloadBlob(pqcCmsDer, 'pqc-signed.p7s')}
                     >
                       <Download size={10} /> pqc-signed.p7s
@@ -1828,35 +1834,27 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   />
                 </div>
               )}
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 ContentInfo → SignedData (RFC 5652) · Pure ML-DSA/SLH-DSA mandated by RFC 9882/9814
                 · In production: add X.509 certificate to certificates field
               </p>
             </div>
           )}
 
-          {/* CMS cert placeholder note */}
-          <div className="bg-muted/30 rounded p-3 border border-border text-xs space-y-1">
-            <div className="flex items-center gap-1.5">
-              <Info size={12} className="text-status-warning shrink-0" aria-hidden="true" />
-              <span className="font-semibold text-foreground">
-                Demo cert: IssuerAndSerialNumber is a placeholder
-              </span>
-            </div>
-            <p className="text-muted-foreground pl-5">
-              This demo uses a stub SignerInfo (issuer=&quot;demo&quot;, serial=1) with no
-              certificate chain. In production the CMS{' '}
-              <span className="font-mono">certificates</span> field carries an X.509 cert binding
-              the PQC public key: <span className="font-mono">RFC 9881</span> for ML-DSA (
-              <span className="font-mono">id-ML-DSA</span> AlgorithmIdentifier in
-              SubjectPublicKeyInfo) or <span className="font-mono">RFC 9909</span> for SLH-DSA. The
-              UEFI db stores that cert as an <span className="font-mono">EFI_CERT_X509</span>{' '}
-              signature list entry.
-            </p>
-          </div>
+          {/* CMS certificate note */}
+          <p className="text-xs text-muted-foreground">
+            In this demo the signer is a stub (issuer &quot;demo&quot;, serial 1) with no
+            certificate chain. In production the CMS <span className="font-mono">certificates</span>{' '}
+            field carries an X.509 cert binding the PQC public key:{' '}
+            <span className="font-mono">RFC 9881</span> for ML-DSA (
+            <span className="font-mono">id-ML-DSA</span> AlgorithmIdentifier in
+            SubjectPublicKeyInfo) or <span className="font-mono">RFC 9909</span> for SLH-DSA. The
+            UEFI db stores that cert as an <span className="font-mono">EFI_CERT_X509</span>{' '}
+            signature list entry.
+          </p>
 
           {/* Explanation */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs">
+          <div className="p-3 text-xs">
             <p className="font-semibold text-foreground mb-1">Signature size impacts</p>
             <p className="text-muted-foreground">
               Secure Boot variable storage is platform-specific; firmware reports it through
@@ -1898,7 +1896,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               >
                 {isProcessing ? (
                   <>
-                    <CheckCircle size={14} className="animate-pulse mr-1.5" />
+                    <CheckCircle size={14} className=" mr-1.5" />
                     Verifying…
                   </>
                 ) : (
@@ -1947,7 +1945,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               {isLive && (
                 <TamperTest changed={tamperChanged} result={tamperResult?.classical ?? null} />
               )}
-              <p className="text-[10px] text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
+              <p className="type-small text-muted-foreground">Quantum-vulnerable · FIPS 186-5</p>
             </div>
 
             {/* PQC */}
@@ -1976,15 +1974,17 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                 <Verdict word={pqcVerified ? 'Valid' : 'Invalid'} detail="Signature verification" />
               )}
               {isLive && <TamperTest changed={tamperChanged} result={tamperResult?.pqc ?? null} />}
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Quantum-safe · {pqcAlgo.startsWith('ML-DSA') ? 'FIPS 204' : 'FIPS 205'} · Pure mode
               </p>
             </div>
           </div>
 
           {isLive && (
-            <section aria-label="Sample rollback policy" className="glass-panel p-3 space-y-2">
-              <h4 className="text-sm font-semibold">Sample rollback policy</h4>
+            <section aria-labelledby="sample-rollback-heading" className="space-y-2">
+              <h4 id="sample-rollback-heading" className="type-block-title">
+                Sample rollback check
+              </h4>
               {fileBytes ? (
                 <p className="text-xs text-muted-foreground">
                   The uploaded-file exercise signs a content fingerprint. This sample has no
@@ -1993,10 +1993,9 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               ) : (
                 <>
                   <p className="text-xs text-muted-foreground">
-                    The signed sample has manifest sequence {SAMPLE_MANIFEST_SEQUENCE}. The tamper
-                    test&apos;s Changed copy row modifies that sequence. The minimum below
-                    represents the fictional device’s stored sequence. This example uses the
-                    sequence rule described in{' '}
+                    The signed sample has manifest sequence {SAMPLE_MANIFEST_SEQUENCE}, and the
+                    tamper test&apos;s Changed copy row modifies it. A manifest sequence is
+                    independent of the firmware version; the sequence rule is in{' '}
                     <a
                       href="https://www.rfc-editor.org/rfc/rfc9124.html#section-4.3.1"
                       target="_blank"
@@ -2005,7 +2004,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     >
                       RFC 9124 §4.3.1
                     </a>
-                    . A manifest sequence is independent of the firmware version.
+                    .
                   </p>
                   <label className="flex flex-wrap items-center gap-2 text-xs">
                     Minimum manifest sequence
@@ -2034,7 +2033,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           )}
 
           {/* Full comparison table */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="p-4">
             <div className="flex items-center gap-2 mb-3">
               <Info size={14} className="text-primary" aria-hidden="true" />
               <span className="text-xs font-bold text-foreground">
@@ -2136,7 +2135,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* NSA CNSA 2.0 callout */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs flex gap-2">
+          <div className="p-3 text-xs flex gap-2">
             <Info size={13} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
             <p className="text-muted-foreground">
               <strong className="text-foreground">NSA CNSA 2.0</strong> prefers single-tree LMS/XMSS
@@ -2161,7 +2160,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* Migration impact */}
-          <div className="bg-muted/40 rounded-lg p-3 border border-border text-xs">
+          <div className="p-3 text-xs">
             <p className="font-semibold text-foreground mb-1">Migration pipeline impact</p>
             <ul className="text-muted-foreground space-y-0.5 list-disc list-inside">
               <li>UEFI db entries must store larger X.509 certificates with PQC public keys</li>
@@ -2175,7 +2174,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           </div>
 
           {/* UEFI Secure Boot db enrollment */}
-          <div className="bg-muted/30 rounded-lg p-3 border border-border text-xs space-y-2">
+          <div className="p-3 text-xs space-y-2">
             <p className="font-semibold text-foreground">UEFI Secure Boot db enrollment</p>
 
             <div className="bg-status-warning/10 rounded-lg p-2 border border-status-warning/30 text-muted-foreground">
@@ -2213,7 +2212,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                     &nbsp;&nbsp;-days 3650 -sha256
                   </span>
                   <br />
-                  <span className="text-[10px]">
+                  <span className="type-small">
                     (ML-DSA AlgorithmIdentifier:{' '}
                     <span className="font-mono">
                       {pqcAlgo === 'SLH-DSA-SHA2-128S'
@@ -2238,8 +2237,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
               <p className="text-muted-foreground">
                 The certificate, EFI signature list and authenticated update are different file
                 types. The following efitools example prepares and applies an append update with
-                matching attributes. It is not executed by the Hub and does not establish PQC
-                support in a firmware or tool build.
+                matching attributes.
               </p>
               <ol className="text-muted-foreground list-decimal list-inside space-y-0.5">
                 <li>
@@ -2277,7 +2275,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     <div className="flex flex-col h-full relative">
       {/* Header */}
       <div className="mb-4 space-y-1">
-        <h2 className="text-lg font-bold text-foreground">Firmware Signing Migrator</h2>
+        <h2 className="type-section-title">Firmware Signing Migrator</h2>
         <p className="text-sm text-muted-foreground">
           Sign firmware with both a classical algorithm and a post-quantum algorithm side-by-side.
           Compare keys, signatures, and CMS output. All PKCS#11 operations execute in SoftHSM3 WASM.
@@ -2301,7 +2299,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
           <Button
             onClick={handleReset}
             variant="ghost"
-            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+            className="max-md:min-h-touch flex items-center gap-1.5 text-xs text-muted-foreground"
           >
             <RotateCcw size={13} />
             Reset
@@ -2323,20 +2321,6 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
         error={wizardError || signError || null}
         isStepComplete={isCurrentStepComplete}
       />
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border mt-4">
-        <p className="text-xs text-muted-foreground">
-          <strong>Educational sandbox note:</strong>{' '}
-          {isLive
-            ? 'All cryptographic operations execute in SoftHSM3 WASM (PKCS#11 v3.2) in your browser. Key and signature sizes match FIPS 204/205 exactly, and CMS SignedData uses pure mode per RFC 9882/9814.'
-            : 'Simulation mode active. Algorithm selection, comparison table, and CMS structure are always shown.'}{' '}
-          Browser WASM is an educational sandbox, not a FIPS 140-3 / CMVP-validated production HSM.
-          Passing this exercise does not verify a deployed UEFI firmware verifier or production
-          signing pipeline — validate HSM firmware, certificate chains, and target boot-verifier
-          acceptance in your own hardware environment.
-        </p>
-      </div>
 
       <p className="text-xs text-muted-foreground px-1">
         <span className="font-medium text-foreground">KAT note:</span> These checks do not follow

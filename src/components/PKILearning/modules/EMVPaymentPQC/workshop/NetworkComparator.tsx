@@ -302,7 +302,7 @@ export const NetworkComparator: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="glass-panel p-4 text-center">
           <CreditCard size={20} className="mx-auto text-primary mb-1" />
-          <div className="text-2xl font-bold text-foreground">
+          <div className="type-stat">
             {cardComparison.total === null
               ? 'no compatible total'
               : formatCardTotal(cardComparison.total)}
@@ -311,12 +311,12 @@ export const NetworkComparator: React.FC = () => {
           <div className="text-xs text-muted-foreground">
             At 31 Dec 2025 ({cardComparison.coverageLabel})
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1">
+          <div className="type-small text-muted-foreground mt-1">
             Only exact counts dated the same day are added. Cards and accounts are defined a little
             differently and can overlap, so this is not a count of unique or at-risk cards.
           </div>
           {cardComparison.excluded.length > 0 && (
-            <ul className="text-[11px] text-muted-foreground mt-1 text-left list-disc list-inside">
+            <ul className="type-small text-muted-foreground mt-1 text-left list-disc list-inside">
               {cardComparison.excluded.map((e) => (
                 <li key={e.id}>
                   <span className="font-medium text-foreground">{e.name}</span> is not in the card
@@ -328,12 +328,12 @@ export const NetworkComparator: React.FC = () => {
         </div>
         <div className="glass-panel p-4 text-center">
           <ShieldCheck size={20} className="mx-auto text-status-success mb-1" />
-          <div className="text-2xl font-bold text-foreground">{reviewedProfileCount}</div>
+          <div className="type-stat">{reviewedProfileCount}</div>
           <div className="text-xs text-muted-foreground">Evidence-Reviewed Profiles</div>
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingUp size={20} className="mx-auto text-primary mb-1" />
-          <div className="text-2xl font-bold text-foreground">
+          <div className="type-stat">
             {volumeComparison.totalUsdBn === null
               ? 'no compatible total'
               : formatUsdBillions(volumeComparison.totalUsdBn)}
@@ -341,12 +341,12 @@ export const NetworkComparator: React.FC = () => {
           <div className="text-xs text-muted-foreground">
             Purchase volume, {volumeComparison.periodLabel} ({volumeComparison.coverageLabel})
           </div>
-          <div className="text-[11px] text-muted-foreground mt-1">
+          <div className="type-small text-muted-foreground mt-1">
             Gross purchases of the networks that report them on the same basis, in US dollars. Not
             an all-network market total, unique spend or cryptographic risk.
           </div>
           {volumeComparison.excluded.length > 0 && (
-            <ul className="text-[11px] text-muted-foreground mt-1 text-left list-disc list-inside">
+            <ul className="type-small text-muted-foreground mt-1 text-left list-disc list-inside">
               {volumeComparison.excluded.map((e) => (
                 <li key={e.id}>
                   <span className="font-medium text-foreground">{e.name}</span> is not in the total:{' '}
@@ -383,7 +383,7 @@ export const NetworkComparator: React.FC = () => {
                     <Button
                       variant="ghost"
                       onClick={() => toggleSelected(net.id)}
-                      className="shrink-0"
+                      className="max-md:min-h-touch max-md:min-w-touch shrink-0"
                       aria-label={isChecked ? `Deselect ${net.name}` : `Select ${net.name}`}
                     >
                       {isChecked ? (
@@ -394,14 +394,14 @@ export const NetworkComparator: React.FC = () => {
                     </Button>
                   )}
                   <div>
-                    <h3 className="font-semibold text-foreground">{net.name}</h3>
+                    <h3 className="type-block-title">{net.name}</h3>
                     <span className="text-xs text-muted-foreground">
                       {net.abbreviation} &middot; {net.headquartersRegion}
                     </span>
                   </div>
                 </div>
                 <span
-                  className={`text-xs px-2 py-0.5 rounded-full border whitespace-nowrap ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
+                  className={`type-chip px-2 py-0.5 rounded-full border whitespace-nowrap ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
                 >
                   {PQC_POSTURE_LABELS[net.pqcPosture]}
                 </span>
@@ -421,7 +421,7 @@ export const NetworkComparator: React.FC = () => {
 
               {/* Dated, sourced figures */}
               <div className="text-xs text-muted-foreground space-y-1">
-                <h4 className="font-medium text-secondary">Figures and their scope</h4>
+                <h4 className="type-block-title">Figures and their scope</h4>
                 <p>
                   <span className="font-medium text-foreground">Cards:</span>{' '}
                   {net.figures.cards.scope}
@@ -468,12 +468,12 @@ export const NetworkComparator: React.FC = () => {
 
               {/* Initiatives */}
               <div className="space-y-1">
-                <h4 className="text-xs font-medium text-secondary">Official Stance</h4>
+                <h4 className="type-eyebrow text-secondary">Official Stance</h4>
                 <p className="text-xs text-muted-foreground">{net.pqcStance}</p>
               </div>
 
               <div>
-                <h4 className="text-xs font-medium text-secondary mb-1">Public Evidence</h4>
+                <h4 className="type-eyebrow text-secondary mb-1">Public Evidence</h4>
                 <ul className="text-xs text-muted-foreground space-y-0.5 list-disc list-inside">
                   {net.pqcInitiatives.map((init, i) => (
                     <li key={i}>{init}</li>
@@ -482,9 +482,9 @@ export const NetworkComparator: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <h4 className="text-xs font-medium text-secondary">Public / Tentative Plan</h4>
+                <h4 className="type-eyebrow text-secondary">Public / Tentative Plan</h4>
                 <p className="text-xs text-muted-foreground">{net.pqcTimeline}</p>
-                <p className="text-[11px] text-muted-foreground italic">{net.evidenceBasis}</p>
+                <p className="type-small text-muted-foreground italic">{net.evidenceBasis}</p>
               </div>
 
               <div className="flex flex-wrap gap-x-3 gap-y-1">
@@ -551,7 +551,7 @@ export const NetworkComparator: React.FC = () => {
               </tbody>
             </table>
           </div>
-          <p className="text-[11px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Scores 2 and 4 sit between the anchors on either side.
           </p>
         </Expander>
@@ -561,8 +561,13 @@ export const NetworkComparator: React.FC = () => {
       {compareMode && comparedNetworks.length >= 2 && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground">Side-by-Side Comparison</h3>
-            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+            <h3 className="type-section-title">Side-by-Side Comparison</h3>
+            <Button
+              className="max-md:min-h-touch"
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelected(new Set())}
+            >
               <X size={14} className="mr-1" /> Clear
             </Button>
           </div>
@@ -588,7 +593,7 @@ export const NetworkComparator: React.FC = () => {
                       <td key={net.id} className="p-3 text-foreground">
                         {row === 'PQC Posture' ? (
                           <span
-                            className={`text-xs px-2 py-0.5 rounded-full border ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
+                            className={`type-chip px-2 py-0.5 rounded-full border ${PQC_POSTURE_COLORS[net.pqcPosture]}`}
                           >
                             {compareValue(net, row)}
                           </span>
@@ -637,9 +642,7 @@ export const NetworkComparator: React.FC = () => {
 
           {/* Radar chart overlay */}
           <div className="glass-panel p-4">
-            <h3 className="text-sm font-semibold text-foreground mb-3 text-center">
-              Illustrative Score Overlay
-            </h3>
+            <h3 className="type-block-title mb-3 text-center">Illustrative Score Overlay</h3>
             <p className="text-xs text-muted-foreground mb-3 text-center">{RADAR_SCORES_NOTICE}</p>
             <p className="text-xs text-muted-foreground mb-3 text-center">
               Axes that are not scored are left out of the chart.{' '}

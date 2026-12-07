@@ -20,6 +20,14 @@ import {
 const PARTS: WorkshopPart[] = [
   {
     id: 'fhe-concepts',
+    frame: {
+      shows:
+        'How CKKS levels and TFHE noise are spent, how a CKKS scale rounds a released value, how a program becomes a data-oblivious circuit, and the key-streaming, rotation and shared-decryption results recorded on the lab boards and a Mac.',
+      limits:
+        'The noise, level and rounding cards are arithmetic on toy numbers, not a real FHE library. The streaming, rotation and shared-decryption figures are fixed October 2026 runs with Lattigo v6.2.0, on named lab boards, a Mac container or a single-process Mac prototype, and a device with no fitted model gets no estimate.',
+      withYourTools:
+        'Run one CKKS example from the FHE library you plan to use, decode the result, and compare it with the plaintext answer to see the error your chosen scale and level count leave.',
+    },
     title: 'Step 1: FHE concepts lab',
     description:
       'Build the foundation first: compare noise behavior, encode and round values, and turn ordinary programs into data-oblivious FHE circuits. Advanced-path learners can also inspect streaming, rotation and shared decryption.',
@@ -27,6 +35,14 @@ const PARTS: WorkshopPart[] = [
   },
   {
     id: 'fhe-hsm-flows',
+    frame: {
+      shows:
+        'Where the FHE secret, the evaluation keys and the ciphertexts sit at each step of eight custody and placement scenarios, which steps the pqctoday-hsm engine runs today, and what the signed evidence records cover.',
+      limits:
+        'It is a step-through of authored scenarios with links to recorded results from software tokens and reference library runs, not a live run and not hardware custody. Steps marked as a deployment choice place a library call in an HSM that neither the library nor its paper describes.',
+      withYourTools:
+        'Draw your own design as a table of who holds the secret key, the evaluation keys and the ciphertexts at each step, and mark every row where one party holds more than your threat model allows.',
+    },
     title: 'Step 2: Advanced HSM custody lab',
     description:
       'Follow guided custody scenarios, see where every key and ciphertext resides, and inspect the exact limits of controlled and threshold decryption evidence.',

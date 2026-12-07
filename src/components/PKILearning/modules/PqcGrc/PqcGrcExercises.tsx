@@ -61,7 +61,7 @@ export const PqcGrcExercises: React.FC<PqcGrcExercisesProps> = ({ onNavigateToWo
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">GRC Exercises</h2>
+        <h2 className="type-section-title mb-2">GRC Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these governance scenarios drawn from the GRC function&apos;s real decisions
           — KRI thresholds, the GRC-SOC handoff, and the gap between stated risk appetite and
@@ -75,9 +75,9 @@ export const PqcGrcExercises: React.FC<PqcGrcExercisesProps> = ({ onNavigateToWo
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{exercise.title}</h3>
+                  <h3 className="type-block-title">{exercise.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
                   >
                     {exercise.badge}
                   </span>

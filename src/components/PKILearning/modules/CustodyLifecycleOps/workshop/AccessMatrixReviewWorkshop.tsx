@@ -18,7 +18,7 @@ export const AccessMatrixReviewWorkshop: React.FC = () => {
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <ShieldCheck size={16} className="text-primary" aria-hidden="true" />
             W15: Custody Effective-Permission Matrix Review ({totalConflicts} Planted Conflicts)
           </h3>
@@ -50,7 +50,10 @@ export const AccessMatrixReviewWorkshop: React.FC = () => {
                   onChange={() => toggle(row.id)}
                   className="mt-1 cursor-pointer"
                 />
-                <label htmlFor={inputId} className="flex-1 text-xs space-y-1 cursor-pointer">
+                <label
+                  htmlFor={inputId}
+                  className="flex-1 text-xs space-y-1 cursor-pointer max-md:min-h-touch"
+                >
                   <span className="block font-bold text-foreground">{row.role}</span>
                   <span className="block text-muted-foreground">
                     <strong>Listed:</strong> {row.listedPermission}

@@ -23,7 +23,7 @@ export const SpecVsQuantum = () => {
             <FileSearch size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Spec vs Quantum</h3>
+            <h3 className="type-block-title">Spec vs Quantum</h3>
             <p className="text-sm text-muted-foreground">
               What does each edition specify, and what does its text say about quantum computing?
             </p>
@@ -46,12 +46,12 @@ export const SpecVsQuantum = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-4" aria-live="polite">
-        <h4 className="font-semibold">
+        <h4 className="type-block-title">
           {e.name}: {e.edition}
         </h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               Public-key mechanisms this lesson draws from it
             </p>
             {e.publicKey.length > 0 ? (
@@ -65,7 +65,7 @@ export const SpecVsQuantum = () => {
             )}
           </div>
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow text-muted-foreground">
               Symmetric and hash primitives drawn from it
             </p>
             <ul className="mt-1 list-disc pl-5 text-sm text-foreground space-y-1">

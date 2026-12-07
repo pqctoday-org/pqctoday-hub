@@ -52,7 +52,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
               variant="ghost"
               size="tile"
               onClick={() => setIdx(i)}
-              className={`rounded-md border p-2 text-left transition-colors h-auto block whitespace-normal ${
+              className={`max-md:min-h-touch rounded-md border p-2 text-left transition-colors h-auto block whitespace-normal ${
                 i === idx
                   ? `${m.borderClass} ${m.bgClass}`
                   : 'border-border bg-card/40 hover:bg-card'
@@ -68,14 +68,14 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
 
       <div className={`glass-panel p-5 space-y-4 border ${model.borderClass}`}>
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
-          <h3 className={`text-xl font-bold ${model.colorClass}`}>{model.label}</h3>
+          <h3 className={`type-block-title ${model.colorClass}`}>{model.label}</h3>
           <span className="text-xs text-muted-foreground italic">{model.tagline}</span>
         </div>
 
         <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 space-y-2">
           <div className="flex items-center gap-2">
             <Lightbulb size={16} className="text-warning shrink-0" />
-            <h4 className="text-sm font-bold text-warning">In plain English</h4>
+            <h4 className="type-eyebrow text-warning">In plain English</h4>
           </div>
           <p className="text-sm text-foreground/85 leading-relaxed">{model.layman.analogy}</p>
           <p className="text-sm text-foreground/85 leading-relaxed">
@@ -87,7 +87,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
           </p>
         </div>
 
-        <div className="rounded-lg border border-border bg-card/40 p-4 overflow-hidden">
+        <div className="overflow-hidden">
           <ModelVisual id={model.id} />
         </div>
 
@@ -102,9 +102,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
             const style = FIT_STYLE[model.fit[f.key]]
             return (
               <div key={f.key} className={`rounded-md border p-2 text-center ${style.cls}`}>
-                <div className="text-[10px] uppercase tracking-wider font-bold opacity-80">
-                  {f.label}
-                </div>
+                <div className="type-eyebrow opacity-80">{f.label}</div>
                 <div className="text-sm font-bold">{style.label}</div>
               </div>
             )
@@ -114,10 +112,8 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
         {model.id === 'gpu' && <GpuFitExample />}
         {(model.id === 'npu' || model.id === 'fpga') && <KernelFitExamples />}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="rounded-md border border-border bg-card/40 p-3">
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-              Examples
-            </div>
+          <div className="border-l-2 border-border pl-3">
+            <div className="type-eyebrow text-muted-foreground mb-1">Examples</div>
             <p className="text-xs text-foreground/85 leading-snug">{model.examples}</p>
           </div>
           <div
@@ -125,7 +121,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
               model.ourEvidence ? 'border-primary/30 bg-primary/5' : 'border-border bg-muted/30'
             }`}
           >
-            <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold mb-1">
+            <div className="type-eyebrow flex items-center gap-1.5 mb-1">
               {model.ourEvidence ? (
                 <>
                   <FlaskConical size={12} className="text-primary" />
@@ -155,7 +151,7 @@ export const AccelerationModelExplainer: React.FC<AccelerationModelExplainerProp
           variant="ghost"
           onClick={() => setIdx(Math.max(0, idx - 1))}
           disabled={idx === 0}
-          className="gap-2"
+          className="gap-2 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous model
         </Button>

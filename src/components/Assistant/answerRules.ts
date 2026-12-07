@@ -4,6 +4,7 @@
  * show more than the contract allows. The drawer reads only the fields of the contract: anything
  * else on an answer object (a private field, a code) is never drawn.
  */
+import { groupOf } from '@/services/assistant/buildEngine'
 import {
   ASSISTANT_NOT_HELD_NOTE,
   ASSISTANT_NOT_HELD_TEXT,
@@ -96,6 +97,8 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
 
   if (answer.state === 'direct') {
     direct = validDirect(answer.direct)
+    // a direct answer kept from before 6 Dec 2026 that was read from a revision record is not shown: resources only
+    if (direct && (isRevisionTag(direct.tag) || isRevisionTag(direct.evidence.tag))) direct = null
     downgraded = !direct
     if (downgraded && !note.includes(COPY.noDirect)) note = `${note} ${COPY.noDirect}`.trim()
     source = answer.source ?? null
@@ -106,10 +109,18 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
     if (source && source.label !== 'Closest source') source = { ...source, label: 'Closest source' }
   }
 
-  const nameCard = answer.state === 'name' ? (answer.nameCard ?? null) : null
-  const choices = answer.state === 'choices' ? (answer.choices ?? []) : []
+  // an answer kept from before 6 Dec 2026 may name the Content Revisions page, the changelog or a release note: never shown
+  if (source && isRevisionTag(source.tag)) source = null
+  const card = answer.state === 'name' ? (answer.nameCard ?? null) : null
+  const nameCard = card && !isRevisionTag(card.tag) ? card : null
+  const choices =
+    answer.state === 'choices' ? (answer.choices ?? []).filter((c) => !isRevisionTag(c.tag)) : []
   const held =
-    groups.length === 0 && !direct && !nameCard && choices.length === 0 && answer.state !== 'name'
+    groups.length === 0 &&
+    !direct &&
+    !nameCard &&
+    choices.length === 0 &&
+    (answer.state !== 'name' || Boolean(card && isRevisionTag(card.tag)))
 
   return {
     ...common,
@@ -128,11 +139,44 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
   }
 }
 
-/** Evidence line of a direct answer: the engine's own line, built the same way when it has none. */
+/** The Content Revisions page, the changelog and release notes: an answer kept from before 6 Dec 2026 may name them; never shown. */
+export function isRevisionTag(tag: string | undefined | null): boolean {
+  return !!tag && /^(?:PAGE:revisions$|PAGE:changelog$|CHG:)/.test(tag)
+}
+
+const REGION_LABEL: Record<string, string> = {
+  GLOBAL: 'Global',
+  EU: 'EU',
+  US: 'US',
+  UK: 'UK',
+  APAC: 'APAC',
+  LATAM: 'LATAM',
+  MENA: 'MENA',
+  AFRICA: 'Africa',
+  NORTH_AMERICA: 'North America',
+}
+
+/** Formats card dimension strings so internal region codes (`PQC-REGION-EU`, `PQC-REGION-GLOBAL`) render in plain English. */
+export function formatDims(dims: string | null | undefined): string | null {
+  if (!dims || !dims.trim()) return null
+  return dims.replace(/\bPQC-REGION-([A-Z0-9_-]+)/g, (_, code: string) => {
+    const key = code.toUpperCase().replace(/-/g, '_')
+    return REGION_LABEL[key] ?? code.replace(/[-_]+/g, ' ')
+  })
+}
+
+/** A data file revision or check date an answer kept from before 6 Dec 2026 may carry in its evidence ("Data file x_r3", "Verified 2026-09-08, x_r6"). */
+const OLD_REVISION = /\b(?:Verified \d{4}-\d{2}-\d{2}(?:, [\w-]+)?|Data file [\w-]+)/g
+
+/**
+ * Evidence line of a direct answer: the engine's own line (which keeps a successor answer's quoted proof and source), built the same
+ * way when it has none. No data file, revision or check date is shown, even in an answer kept from before they were removed (owner
+ * decision 6 Dec 2026): such a stored revision reads "Source document checked".
+ */
 export function evidenceLine(d: AssistantDirect): string {
-  if (filled(d.evidence.line)) return d.evidence.line
-  const rev = d.evidence.revision.trim().replace(/\.$/, '')
-  return `Evidence: ${d.evidence.kind}: ${d.evidence.title} (${d.evidence.tag}). ${rev}. Checked against the record.`
+  if (filled(d.evidence.line))
+    return d.evidence.line.replace(OLD_REVISION, 'Source document checked')
+  return `Evidence: ${d.evidence.kind}: ${d.evidence.title} (${d.evidence.tag}). Source document checked. Checked against the record.`
 }
 
 /** Source line text. */
@@ -152,7 +196,7 @@ export function rowTagsOf(answer: RenderableAnswer): string[] {
   for (const group of strongGroups(answer.groups)) for (const row of group.rows) tags.add(row.tag)
   if (answer.state === 'name' && answer.nameCard) tags.add(answer.nameCard.tag)
   if (answer.state === 'choices') for (const c of answer.choices ?? []) tags.add(c.tag)
-  return [...tags]
+  return [...tags].filter((t) => !isRevisionTag(t)) // never saved or counted: see `isRevisionTag`
 }
 
 export function resourceCount(answer: RenderableAnswer): number {
@@ -161,8 +205,9 @@ export function resourceCount(answer: RenderableAnswer): number {
 
 /** The tag of the answer's source, for a saved answer. */
 export function sourceTagOf(answer: RenderableAnswer): string | undefined {
-  if (answer.state === 'direct' || answer.state === 'resources') return answer.source?.tag
-  return undefined
+  const tag =
+    answer.state === 'direct' || answer.state === 'resources' ? answer.source?.tag : undefined
+  return tag && !isRevisionTag(tag) ? tag : undefined
 }
 
 /** A name card as a row, so the one row action and the record viewer can take it. */
@@ -180,7 +225,11 @@ export function nameCardAsRow(card: AssistantNameCard): AssistantRow {
     action: 'Go to page',
     link: card.link,
     goLink: card.goLink,
-    group: 'Data pages',
+    // the record's own group, as the engine files it (a workshop step saved without its type is known by its tag)
+    group: groupOf(
+      card.link,
+      card.type ?? (card.tag.includes('/w:') ? 'step' : '')
+    ) as AssistantRow['group'],
   }
 }
 

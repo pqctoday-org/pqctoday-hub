@@ -57,7 +57,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
     <div className="space-y-6 w-full">
       {/* Section 1 — Rolling process */}
       <section id="rolling-process" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Workflow size={20} /> Standardisation is a rolling process
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -82,9 +82,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span
-                      className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${badge.tone}`}
-                    >
+                    <span className={`type-chip px-2 py-0.5 rounded border ${badge.tone}`}>
                       {badge.label}
                     </span>
                     <span className="text-sm font-semibold text-foreground">{evt.title}</span>
@@ -103,7 +101,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
 
       {/* Section 2 — How candidates are validated */}
       <section id="validation" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <ShieldCheck size={20} /> How candidates are validated
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -169,7 +167,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
 
       {/* Section 3 — Four math families */}
       <section id="families" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Boxes size={20} /> Four math families on the table
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -187,29 +185,23 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               className={`rounded-lg border ${fam.borderClass} ${fam.bgClass} p-4 space-y-2`}
             >
               <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                <h3 className={`text-base font-bold ${fam.colorClass}`}>{fam.label}</h3>
-                <span className="text-[11px] text-muted-foreground font-mono">
+                <h3 className={`type-block-title ${fam.colorClass}`}>{fam.label}</h3>
+                <span className="type-code text-muted-foreground font-mono">
                   {fam.candidateIds.join(' · ').toUpperCase()}
                 </span>
               </div>
               <p className="text-sm text-foreground/85 italic leading-relaxed">{fam.tagline}</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2">
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-                    Hardness
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground mb-1">Hardness</div>
                   <p className="text-xs text-foreground/80 leading-snug">{fam.hardness}</p>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-                    Why kept
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground mb-1">Why kept</div>
                   <p className="text-xs text-foreground/80 leading-snug">{fam.whyKept}</p>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-1">
-                    Open concerns
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground mb-1">Open concerns</div>
                   <p className="text-xs text-foreground/80 leading-snug">{fam.openConcerns}</p>
                 </div>
               </div>
@@ -220,7 +212,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
 
       {/* Section 4 — Worldwide parallel processes */}
       <section id="worldwide" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Globe size={20} /> Worldwide parallel processes
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
@@ -237,18 +229,14 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2"
             >
               <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                <h3 className="text-base font-bold text-primary">{body.name}</h3>
-                <span className="text-[11px] text-muted-foreground font-mono uppercase tracking-wider">
-                  {body.region}
-                </span>
+                <h3 className="type-block-title">{body.name}</h3>
+                <span className="type-eyebrow text-muted-foreground font-mono">{body.region}</span>
               </div>
               <p className="text-sm text-foreground/85 italic">{body.role}</p>
               <p className="text-xs text-foreground/80 leading-relaxed">{body.detail}</p>
               {body.id === 'kpqc' && KPQC_CANDIDATES.length > 0 && (
                 <div className="mt-2 rounded border border-border bg-card/40 p-3">
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
-                    KpqC finalists
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground mb-2">KpqC finalists</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {KPQC_CANDIDATES.map((c) => (
                       <div key={c.id} className="text-xs">
@@ -264,9 +252,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
               )}
               {body.id === 'cacr-china' && CACR_CANDIDATES.length > 0 && (
                 <div className="mt-2 rounded border border-border bg-card/40 p-3">
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
-                    CACR finalists
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground mb-2">CACR finalists</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {CACR_CANDIDATES.map((c) => (
                       <div key={c.id} className="text-xs">
@@ -292,9 +278,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           ))}
         </div>
         <div className="mt-4 rounded-lg border border-border bg-card/40 p-4">
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-3">
-            Other bodies tracking PQC
-          </div>
+          <div className="type-eyebrow text-muted-foreground mb-3">Other bodies tracking PQC</div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {surveys.map((body) => (
               <div key={body.id} className="text-xs">
@@ -309,7 +293,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
 
       {/* Section 5 — What's coming next */}
       <section id="whats-next" className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient flex items-center gap-2 mb-3">
+        <h2 className="type-section-title flex items-center gap-2 mb-3">
           <Compass size={20} /> What's coming next
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">

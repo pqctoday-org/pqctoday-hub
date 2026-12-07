@@ -75,7 +75,7 @@ export function DPoPProofSizeExample() {
       aria-label="Full DPoP proof measurement"
       className="min-w-0 space-y-4 rounded-xl border border-primary/30 bg-primary/5 p-4"
     >
-      <h3 className="font-semibold">Worked full DPoP proof — ML-DSA-65</h3>
+      <h3 className="type-block-title">Worked full DPoP proof — ML-DSA-65</h3>
       <p className="text-sm">
         Generate a real signed proof with the module&apos;s existing RFC 9964 public AKP JWK. Two
         independent sample keys represent the authorization server and the client. The ordinary
@@ -92,7 +92,7 @@ export function DPoPProofSizeExample() {
       <label className="flex min-w-0 flex-col gap-1 text-sm">
         htu sample target (no query or fragment)
         <input
-          className="min-w-0 w-full rounded border border-border bg-background p-2"
+          className="max-md:min-h-touch min-w-0 w-full rounded border border-border bg-background p-2"
           type="text"
           value={target}
           onChange={(event) => {
@@ -221,15 +221,19 @@ export function DPoPProofSizeExample() {
             />
           </div>
           <Expander title="Inspect public artifacts and key placement">
-            <h4 className="mt-3 text-sm">Actual protected-header JSON (then base64url encoded)</h4>
+            <h4 className="type-block-title mt-3">
+              Actual protected-header JSON (then base64url encoded)
+            </h4>
             <CodeBlock
               tabIndex={0}
               code={result.headerJson}
               aria-label="Actual DPoP protected header"
             />
-            <h4 className="text-sm">Actual proof claims JSON</h4>
+            <h4 className="type-block-title">Actual proof claims JSON</h4>
             <CodeBlock tabIndex={0} code={result.payloadJson} aria-label="Actual DPoP claims" />
-            <h4 className="text-sm">Authorization-server public JWKS (outside the token)</h4>
+            <h4 className="type-block-title">
+              Authorization-server public JWKS (outside the token)
+            </h4>
             <CodeBlock tabIndex={0} code={result.asJwksJson} aria-label="Separate sample AS JWKS" />
           </Expander>
           <p className="text-sm">

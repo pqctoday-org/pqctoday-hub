@@ -645,7 +645,7 @@ export const EntropyEvidenceLab: FC = () => {
   return (
     <div className="space-y-5" data-testid="entropy-evidence-lab">
       <header className="space-y-2">
-        <h3 className="flex items-center gap-2 text-lg font-bold text-foreground">
+        <h3 className="type-section-title flex items-center gap-2">
           <Microscope size={20} className="text-primary" aria-hidden="true" />
           Entropy Evidence Lab (SP 800-90B)
         </h3>
@@ -678,7 +678,7 @@ export const EntropyEvidenceLab: FC = () => {
             </p>
             {noteDrafts.map((draft, index) => (
               <article key={index} aria-label={`Conclusion draft ${index + 1}`} className="mt-3">
-                <h4>
+                <h4 className="type-block-title">
                   {draft.title} — {draft.track ?? 'Track not selected'}
                 </h4>
                 <p className="break-all text-xs">
@@ -700,7 +700,7 @@ export const EntropyEvidenceLab: FC = () => {
                 aria-current={i === screen ? 'step' : undefined}
                 disabled={!canGo(i)}
                 onClick={() => setScreen(i)}
-                className={`text-xs ${i === screen ? SELECTED : ''}`}
+                className={`text-xs ${i === screen ? SELECTED : ''} max-md:min-h-touch`}
               >
                 {i + 1}. {sc.title}
               </Button>
@@ -718,7 +718,7 @@ export const EntropyEvidenceLab: FC = () => {
 
       {manifest && (
         <section aria-labelledby="evl-screen-title" className="space-y-4">
-          <h4 id="evl-screen-title" className="text-base font-semibold text-foreground">
+          <h4 id="evl-screen-title" className="type-block-title">
             {screen + 1}. {s.title}
             {labCase && screen > 0 && (
               <span className="block text-xs font-normal text-muted-foreground">

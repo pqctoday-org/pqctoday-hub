@@ -30,7 +30,7 @@ export const HybridSuitePicker = () => {
             <KeyRound size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Hybrid Suite Picker</h3>
+            <h3 className="type-section-title">Hybrid Suite Picker</h3>
             <p className="text-sm text-muted-foreground">
               The hybrid combinations ETSI recommends, and the rule that governs them.
             </p>
@@ -45,9 +45,7 @@ export const HybridSuitePicker = () => {
         </div>
 
         <fieldset className="border-0 p-0 m-0">
-          <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
-            Use case
-          </legend>
+          <legend className="type-eyebrow text-muted-foreground mb-1.5">Use case</legend>
           <div className="flex flex-wrap gap-1.5">
             <Button
               type="button"
@@ -111,7 +109,7 @@ export const HybridSuitePicker = () => {
       </section>
 
       <section className="glass-panel p-6">
-        <h4 className="font-semibold">Two authorities, different defaults</h4>
+        <h4 className="type-block-title">Two authorities, different defaults</h4>
         <p className="mt-2 text-sm text-muted-foreground">{HYBRID_RULE.contrast}</p>
       </section>
     </div>

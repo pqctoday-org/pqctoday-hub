@@ -110,7 +110,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
           <div className="p-2 rounded-lg bg-primary/10">
             <BookOpen size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Guided Practice Exercises</h2>
+          <h2 className="type-section-title">Guided Practice Exercises</h2>
         </div>
         <p className="text-muted-foreground">
           Six exercises map to the six workshop steps. Each exercise gives you a specific task to
@@ -124,11 +124,11 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
         <div key={scenario.id} className="glass-panel p-6 space-y-4">
           <div className="flex items-start gap-3">
             <div
-              className={`text-[10px] px-2 py-1 rounded border font-bold shrink-0 mt-1 ${scenario.badgeColor}`}
+              className={`type-small px-2 py-1 rounded border font-bold shrink-0 mt-1 ${scenario.badgeColor}`}
             >
               {scenario.badge}
             </div>
-            <h3 className="text-base font-bold text-foreground leading-snug">{scenario.title}</h3>
+            <h3 className="type-block-title">{scenario.title}</h3>
           </div>
 
           <p className="text-sm text-muted-foreground">{scenario.description}</p>
@@ -155,7 +155,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
               if (onSetWorkshopConfig) onSetWorkshopConfig(scenario.config)
               onNavigateToWorkshop()
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
           >
             <Play size={14} />
             Open Step {scenario.config.step + 1}

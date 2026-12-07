@@ -66,9 +66,7 @@ function CapabilityWarning({
       <div className="flex items-start gap-3">
         <AlertTriangle size={20} className="text-status-warning shrink-0 mt-0.5" />
         <div className="space-y-2">
-          <h2 className="text-sm font-semibold font-display text-heading">
-            Limited Device Support
-          </h2>
+          <h2 className="type-section-title">Limited Device Support</h2>
           <p className="text-xs text-muted-foreground leading-relaxed">
             The Playground requires SharedArrayBuffer and sufficient memory for WebAssembly crypto
             operations. Your device may not support these features or may experience slow

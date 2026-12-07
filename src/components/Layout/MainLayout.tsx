@@ -2,12 +2,10 @@
 import React, { useEffect, useRef } from 'react'
 import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router'
 import { RoleSwitchNotice } from '@/components/Journey/RoleSwitch'
-import { motion, useReducedMotion } from 'framer-motion'
 import {
   Info,
   MoreHorizontal,
   X,
-  Plane,
   Terminal,
   Clock,
   Search,
@@ -27,17 +25,8 @@ import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { BrandLogo } from '../brand/BrandLogo'
 import { buttonVariants } from '../ui/button-variants'
 import { cn } from '../../lib/utils'
-// Lazy — same reasoning as the mobile shell / RightPanel below, but for data
-// weight rather than component weight: WhatsNewModal pulls in
-// utils/dataFingerprint, which statically imports NINE full datasets
-// (library, migrate, threats, leaders, timeline, compliance, algorithms,
-// authoritative sources, certification xrefs, quiz). A static import here
-// rode all of that into every visitor's eager bundle — found via the
-// precache budget when library growth pushed eager JS past its 15 MB gate.
-const WhatsNewModal = React.lazy(() =>
-  import('../ui/WhatsNewModal').then((m) => ({ default: m.WhatsNewModal }))
-)
 import { DisclaimerModal } from '../ui/DisclaimerModal'
+import { useDisclaimerStore } from '../../store/useDisclaimerStore'
 import { ShareButton } from '../ui/ShareButton'
 import { DrawerToggleButton } from './DrawerToggleButton'
 import { TopBarDensityProvider, useTopBarDensityFor } from './topBarDensity'
@@ -48,14 +37,13 @@ import { PhaseContextBanner } from '../shared/PhaseContextBanner'
 import { ResumeSimBar } from '../shared/ResumeSimBar'
 import { useRightPanelStore } from '../../store/useRightPanelStore'
 import { WorkflowBanner } from '../common/WorkflowBanner'
-import { AirplaneModeBanner } from '../ui/AirplaneModeBanner'
-import { AirplaneModeToast } from '../ui/AirplaneModeToast'
-import { useAirplaneModeStore } from '../../store/useAirplaneModeStore'
+import { revalidateDataCache } from '../../utils/cacheRevalidation'
 import { CommandPalette } from '../Search/CommandPalette'
 import { useCommandPaletteStore } from '../../store/useCommandPaletteStore'
 import { PersonaSwitchModal } from '../Persona/PersonaSwitchModal'
 import { PageActionStrip } from '../common/PageActionStrip'
-import { usePageActionsStore } from '../../store/usePageActionsStore'
+import { pageDataSourceText, usePageActionsStore } from '../../store/usePageActionsStore'
+import { DataSourceLine } from '@/components/grammar'
 import { PreviewBanner } from '../common/PreviewBanner'
 import { ExecutiveGrcSplitNotice } from '../common/ExecutiveGrcSplitNotice'
 import { useWorkshopUrlAutostart } from '../../hooks/useWorkshopUrlAutostart'
@@ -329,21 +317,6 @@ const RailRow: React.FC<RailRowProps> = ({
 export const MainLayout = () => {
   const location = useLocation()
   const navigate = useNavigate()
-  // `<MotionConfig reducedMotion="user">` (AppRoot.tsx) only suppresses
-  // TRANSFORM-based animation — framer-motion's own design deliberately keeps
-  // opacity transitions running under reduced motion (cross-fades aren't
-  // treated as the kind of motion that triggers vestibular discomfort). The
-  // route-content wrapper below animates BOTH `y` and `opacity`, so a user who
-  // has explicitly asked for reduced motion still got a 300ms low-contrast
-  // fade on every single navigation — MotionConfig only silently dropped the
-  // y-slide. Found 2026-08-02 diagnosing a CI-only a11y failure: the E2E spec
-  // has no settle delay between paint and the axe check, so it reliably
-  // sampled mid-fade; local manual reproduction always added a `waitForTimeout`
-  // before injecting axe, which happened to outlast the 300ms fade every time,
-  // masking the defect through dozens of attempts. Real users with reduced
-  // motion see the identical flash on identical timing — this was a genuine
-  // accessibility defect, not just a test artifact.
-  const prefersReducedMotion = useReducedMotion()
   const {
     selectedPersona,
     viewAccess,
@@ -397,7 +370,12 @@ export const MainLayout = () => {
       window.__e2e_toggle_panel = openPanel
     }
   }, [openPanel])
-  const { isEnabled: airplaneMode, setEnabled: setAirplaneMode } = useAirplaneModeStore()
+  // When the connection returns, refresh cached data quietly (no banner or pop-up).
+  useEffect(() => {
+    const onOnline = () => void revalidateDataCache()
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [])
   const { isOpen: paletteOpen, open: openPalette, close: closePalette } = useCommandPaletteStore()
 
   // Global ⌘K / Ctrl+K shortcut
@@ -479,7 +457,7 @@ export const MainLayout = () => {
   // Navigate (force-cluster graph, design_handoff_force_cluster/IMPLEMENTATION-PLAN-2026-08-28.md
   // §2.6). Unlike isCuriousMobileTakeover, this does NOT suppress the rail/top-bar chrome
   // (deliberate product decision: "keep the left and top bar") — it only affects which
-  // content-wrapper branch renders below (bare Outlet vs. the padded/max-w-7xl/motion one),
+  // content-wrapper branch renders below (bare Outlet vs. the padded/max-w-7xl one),
   // so it's used ONLY at that one branch-selection point, never at the header/bottom-nav
   // suppression checks that key off isCuriousMobileTakeover elsewhere in this file.
   const isFullBleedContentRoute = location.pathname === '/navigate'
@@ -520,7 +498,10 @@ export const MainLayout = () => {
   const hasNoRoleYet = !selectedPersona && !hasSkippedPersonalization
   const isMobileFirstRun = hasNoRoleYet && !deepLinkBypass && isHomeRoute
   // Shown only where the page renders: the picker, which replaces the page, never shows with it.
-  const showMobileRolePrompt = isMobileShell && hasNoRoleYet
+  // Also suppressed while the first-visit DisclaimerModal is unacknowledged so a first-time phone
+  // visitor never sees both the Welcome disclaimer box and the role prompt stacked above <h1>.
+  const hasAcknowledgedDisclaimer = useDisclaimerStore((s) => s.hasAcknowledgedCurrentMajor())
+  const showMobileRolePrompt = isMobileShell && hasNoRoleYet && hasAcknowledgedDisclaimer
   // The first-visit notice is one slim strip in flow on every page (DisclaimerModal). It used to be
   // a fixed bottom card on every page but the home page, which covered the lower half of a phone
   // screen, and the lower rows of the role cards on desktop, until it was dismissed. It now renders
@@ -680,7 +661,10 @@ export const MainLayout = () => {
     ].join('|')
   )
   // What this route offers the drawer's Guide and Sources views (they follow the route).
-  const sourcesDataSource = pageActions?.dataSource
+  const sourcesDataSource = pageDataSourceText(pageActions?.dataSource)
+  // The page's Data source line, at the bottom of the main block (the top bar's Info goes to it).
+  const pageDataSource =
+    pageActions?.dataSource && !pageActions.dataSource.inPage ? pageActions.dataSource : null
   useEffect(() => {
     useDrawerPageStore.getState().set({
       guidePageId: pageIdForRoute ?? null,
@@ -723,29 +707,19 @@ export const MainLayout = () => {
       >
         {/* Brand wordmark — desktop copy lives here now; mobile copy stays in the header below */}
         <div className="p-3 border-b border-border/40">
-          <Button
-            variant="ghost"
-            type="button"
-            onClick={() => setAirplaneMode(!airplaneMode)}
-            className="w-full flex flex-col items-start px-2"
-            aria-label={
-              airplaneMode ? 'Airplane Mode on — click to go online' : 'Toggle Airplane Mode'
-            }
-            title={
-              airplaneMode ? 'Click to disable Airplane Mode' : 'Click to enable Airplane Mode'
-            }
+          <Link
+            to="/"
+            className="w-full flex flex-col items-start px-2 py-1 rounded-md hover:bg-muted/50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            aria-label="PQC Today home"
           >
             <span className="flex items-center gap-2">
               <BrandLogo variant="emblem" size={32} decorative />
               <span className="font-display text-lg font-bold text-heading">PQC Today</span>
-              {airplaneMode && (
-                <Plane size={12} className="text-primary animate-pulse" aria-hidden="true" />
-              )}
             </span>
             <span className="text-[10px] text-muted-foreground uppercase tracking-widest truncate">
               {buildTime}
             </span>
-          </Button>
+          </Link>
         </div>
 
         <nav
@@ -1014,26 +988,15 @@ export const MainLayout = () => {
             role="banner"
           >
             <div className="glass-panel glass-panel-row p-2 lg:p-4 flex w-full items-center gap-2 relative">
-              {/* Mobile brand — always a button; toggles Airplane Mode on/off.
-                Desktop copy lives in the rail above. */}
-              <Button
-                variant="ghost"
-                type="button"
-                onClick={() => setAirplaneMode(!airplaneMode)}
-                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch"
-                aria-label={
-                  airplaneMode ? 'Airplane Mode on — tap to go online' : 'Toggle Airplane Mode'
-                }
-                title={
-                  airplaneMode ? 'Tap to disable Airplane Mode' : 'Tap to enable Airplane Mode'
-                }
+              {/* Mobile brand — links home. Desktop copy lives in the rail above. */}
+              <Link
+                to="/"
+                className="lg:hidden flex-shrink-0 flex items-center gap-1.5 min-h-touch min-w-touch rounded-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                aria-label="PQC Today home"
               >
                 <BrandLogo variant="emblem" size={28} decorative />
                 <span className="font-display text-base font-bold text-heading">PQC</span>
-                {airplaneMode && (
-                  <Plane size={12} className="text-primary animate-pulse" aria-hidden="true" />
-                )}
-              </Button>
+              </Link>
 
               {/* Desktop top bar — region/industry pill, WIP chip, action icon
                 cluster, ⌘K search, role switcher. Rail owns nav on desktop, so
@@ -1353,30 +1316,6 @@ export const MainLayout = () => {
               )}
 
               <div className="grid grid-cols-2 gap-2 mt-3">
-                {/* Airplane Mode toggle */}
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => {
-                    setAirplaneMode(!airplaneMode)
-                    setMoreMenuOpen(false)
-                  }}
-                  className="col-span-2 w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors"
-                  aria-pressed={airplaneMode}
-                >
-                  <span className="flex items-center gap-2">
-                    <Plane size={18} aria-hidden="true" />
-                    Airplane Mode
-                  </span>
-                  <span
-                    className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                      airplaneMode ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
-                    }`}
-                  >
-                    {airplaneMode ? 'On' : 'Off'}
-                  </span>
-                </Button>
-
                 {/* Search shortcut — the only touch-reachable entry point to
                     CommandPalette on mobile; desktop already has the "Search…"
                     chip (hidden lg:flex, in the top bar) plus the ⌘K/Ctrl+K shortcut. */}
@@ -1563,7 +1502,6 @@ export const MainLayout = () => {
                 <DisclaimerModal />
 
                 {/* Offline mode info banner */}
-                <AirplaneModeBanner />
 
                 {/* One-time legacy-Executive notice (2026-09-07 split) — see
                     the component's own doc comment for the acknowledgement
@@ -1604,13 +1542,10 @@ export const MainLayout = () => {
                     </div>
                   }
                 >
-                  <motion.div
-                    key={location.pathname}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
-                    className="lg:flex lg:items-start lg:gap-6"
-                  >
+                  {/* No entrance fade or slide (no decorative motion): a page that fades in is
+                      read at low contrast for its first 300 ms, and axe measured it so. The key
+                      still remounts the page on each route. */}
+                  <div key={location.pathname} className="lg:flex lg:items-start lg:gap-6">
                     <div className="min-w-0 lg:flex-1">
                       {/* Breadcrumb removed (2026-08-01 follow-up: "remove also on
                           each page the paths before page title") — redundant with
@@ -1626,8 +1561,15 @@ export const MainLayout = () => {
                       <RoutePageExercise mobile={isMobileShell} />
                       <RouteRelated mobile={isMobileShell} />
                       <RouteNextStep mobile={isMobileShell} />
+                      {pageDataSource && (
+                        <DataSourceLine
+                          name={pageDataSource.name}
+                          updated={pageDataSource.updated}
+                          className="mt-8 rounded-sm max-md:px-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+                        />
+                      )}
                     </div>
-                  </motion.div>
+                  </div>
                 </React.Suspense>
               </main>
 
@@ -1683,12 +1625,8 @@ export const MainLayout = () => {
           )}
 
           {/* Offline connectivity toast + monitor */}
-          <AirplaneModeToast />
 
-          {/* What's New Modal — persona-aware, data-driven */}
-          <React.Suspense fallback={null}>
-            <WhatsNewModal />
-          </React.Suspense>
+          {/* What's New is no pop-up any more: Home's "Updated to …" line links to /changelog. */}
 
           {/* R-Restraint (Q2): pop-up achievement and phase-completion toasts are retired;
               badges and path progress stay in place, and steps report inline via CompletionLine. */}

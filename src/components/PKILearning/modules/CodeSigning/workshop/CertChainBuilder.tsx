@@ -2,6 +2,7 @@
 import React, { useState, useCallback } from 'react'
 import { ShieldCheck, ArrowDown, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { CERT_CHAIN_TEMPLATE, type CertTemplate } from '../constants'
 
 interface GeneratedCert extends CertTemplate {
@@ -109,9 +110,7 @@ export const CertChainBuilder: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          PQC Code Signing Certificate Chain
-        </h3>
+        <h3 className="type-section-title mb-2">PQC Code Signing Certificate Chain</h3>
         <p className="text-sm text-muted-foreground">
           Build a 3-level certificate chain using ML-DSA at each level. In this sample the Root CA
           key is ML-DSA-87, the Intermediate key is ML-DSA-65 and the end-entity Code Signing key is
@@ -144,7 +143,7 @@ export const CertChainBuilder: React.FC = () => {
       {/* Chain Template (before building) */}
       {!certificates && !isBuilding && (
         <div className="space-y-3">
-          <h4 className="text-sm font-bold text-foreground">Chain Structure (click Build above)</h4>
+          <h4 className="type-block-title">Chain Structure (click Build above)</h4>
           {CERT_CHAIN_TEMPLATE.map((template, idx) => {
             const colors = LEVEL_COLORS[template.level] ?? {
               border: 'border-border',
@@ -162,7 +161,7 @@ export const CertChainBuilder: React.FC = () => {
                   <div className="flex items-center gap-2 mb-2">
                     <ShieldCheck size={16} className={colors.text} />
                     <span className={`text-sm font-bold ${colors.text}`}>{template.level}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="type-code font-mono text-muted-foreground">
                       {template.algorithm}
                     </span>
                   </div>
@@ -208,8 +207,8 @@ export const CertChainBuilder: React.FC = () => {
 
       {/* Generated Chain */}
       {certificates && (
-        <div className="space-y-3 animate-fade-in">
-          <h4 className="text-sm font-bold text-foreground">Generated Certificate Chain</h4>
+        <div className="space-y-3">
+          <h4 className="type-block-title">Generated Certificate Chain</h4>
 
           {certificates.map((cert, idx) => {
             const colors = LEVEL_COLORS[cert.level] ?? {
@@ -225,118 +224,122 @@ export const CertChainBuilder: React.FC = () => {
                   <div className="flex justify-center">
                     <div className="flex flex-col items-center">
                       <ArrowDown size={20} className="text-muted-foreground" />
-                      <span className="text-[10px] text-muted-foreground">signs</span>
+                      <span className="type-small text-muted-foreground">signs</span>
                     </div>
                   </div>
                 )}
                 <div className={`rounded-lg border ${colors.border} ${colors.bg} overflow-hidden`}>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setExpandedCert(isExpanded ? null : idx)}
-                    className="w-full p-4 text-left"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck size={16} className={colors.text} />
-                        <span className={`text-sm font-bold ${colors.text}`}>{cert.level}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">
-                          {cert.algorithm}
-                        </span>
-                        {cert.ekuOid && (
-                          <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
-                            Code Signing
+                  <Expander
+                    title={
+                      <span className="block w-full font-normal">
+                        <span className="flex items-center justify-between">
+                          <span className="flex items-center gap-2">
+                            <ShieldCheck size={16} className={colors.text} />
+                            <span className={`text-sm font-bold ${colors.text}`}>{cert.level}</span>
+                            <span className="type-code font-mono text-muted-foreground">
+                              {cert.algorithm}
+                            </span>
+                            {cert.ekuOid && (
+                              <span className="type-chip px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
+                                Code Signing
+                              </span>
+                            )}
                           </span>
-                        )}
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        {isExpanded ? 'Collapse' : 'Expand'}
+                          <span className="text-xs text-muted-foreground">
+                            {isExpanded ? 'Collapse' : 'Expand'}
+                          </span>
+                        </span>
+                        <span className="mt-2 block text-xs text-muted-foreground">
+                          <span className="font-mono">S: {cert.subject}</span>
+                        </span>
                       </span>
-                    </div>
-                    <div className="mt-2 text-xs text-muted-foreground">
-                      <span className="font-mono">S: {cert.subject}</span>
-                    </div>
-                  </Button>
-
-                  {isExpanded && (
-                    <div className="px-4 pb-4 space-y-3 animate-fade-in border-t border-border/50 pt-3">
-                      {/* ASN.1-style Info */}
-                      <div className="bg-background rounded-lg p-3 border border-border font-mono text-[11px] text-foreground space-y-1">
-                        <div>
-                          <span className="text-muted-foreground">Version:</span> v3
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Serial Number:</span>{' '}
-                          {cert.serialNumber}
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Signature Algorithm:</span>{' '}
-                          {cert.signatureAlgorithm} (issuer&apos;s key)
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Issuer:</span> {cert.issuer}
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Validity:</span>
-                        </div>
-                        <div className="ml-4">
-                          <span className="text-muted-foreground">Not Before:</span>{' '}
-                          {cert.notBefore}
-                        </div>
-                        <div className="ml-4">
-                          <span className="text-muted-foreground">Not After:</span> {cert.notAfter}
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Subject:</span> {cert.subject}
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Public Key Algorithm:</span>{' '}
-                          {cert.algorithm}
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">Public Key:</span>{' '}
-                          {cert.keySize.toLocaleString()} B
-                        </div>
-                        <div className="ml-4 text-[10px] text-muted-foreground break-all">
-                          {truncateHex(cert.publicKeyHex, 80)}
-                        </div>
-                        <div className="mt-2 font-bold text-foreground">Extensions:</div>
-                        <div className="ml-4">
-                          <span className="text-muted-foreground">Basic Constraints:</span>{' '}
-                          {cert.level === 'Code Signing' ? 'CA:FALSE' : 'CA:TRUE'}
-                          {cert.level === 'Intermediate CA' ? ', pathlen:0' : ''}
-                        </div>
-                        <div className="ml-4">
-                          <span className="text-muted-foreground">Key Usage:</span>{' '}
-                          {cert.level === 'Code Signing'
-                            ? 'Digital Signature'
-                            : 'Certificate Sign, CRL Sign'}
-                        </div>
-                        {cert.ekuOid && (
-                          <div className="ml-4">
-                            <span className="text-muted-foreground">Extended Key Usage:</span>{' '}
-                            {cert.eku} ({cert.ekuOid})
+                    }
+                    open={isExpanded}
+                    onOpenChange={(next) => setExpandedCert(next ? idx : null)}
+                    className="border-b-0 px-4"
+                  >
+                    {isExpanded && (
+                      <div className="px-4 pb-4 space-y-3 border-t border-border/50 pt-3">
+                        {/* ASN.1-style Info */}
+                        <div className="bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground space-y-1">
+                          <div>
+                            <span className="text-muted-foreground">Version:</span> v3
                           </div>
-                        )}
-                        <div className="ml-4">
-                          <span className="text-muted-foreground">Subject Key Identifier:</span>{' '}
-                          {generateHex(20).match(/.{2}/g)?.join(':')}
-                        </div>
-                        <div className="mt-2">
-                          <span className="text-muted-foreground">Signature:</span>{' '}
-                          {cert.signatureSize.toLocaleString()} B ({cert.signatureAlgorithm})
-                        </div>
-                        <div className="ml-4 text-[10px] text-muted-foreground break-all">
-                          {truncateHex(cert.signatureHex, 80)}
-                        </div>
-                        <div className="mt-1">
-                          <span className="text-muted-foreground">SHA-256 Fingerprint:</span>
-                        </div>
-                        <div className="ml-4 text-[10px] text-muted-foreground">
-                          {cert.fingerprint.match(/.{2}/g)?.join(':')}
+                          <div>
+                            <span className="text-muted-foreground">Serial Number:</span>{' '}
+                            {cert.serialNumber}
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">Signature Algorithm:</span>{' '}
+                            {cert.signatureAlgorithm} (issuer&apos;s key)
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">Issuer:</span> {cert.issuer}
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">Validity:</span>
+                          </div>
+                          <div className="ml-4">
+                            <span className="text-muted-foreground">Not Before:</span>{' '}
+                            {cert.notBefore}
+                          </div>
+                          <div className="ml-4">
+                            <span className="text-muted-foreground">Not After:</span>{' '}
+                            {cert.notAfter}
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">Subject:</span> {cert.subject}
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">Public Key Algorithm:</span>{' '}
+                            {cert.algorithm}
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">Public Key:</span>{' '}
+                            {cert.keySize.toLocaleString()} B
+                          </div>
+                          <div className="ml-4 type-code text-muted-foreground break-all">
+                            {truncateHex(cert.publicKeyHex, 80)}
+                          </div>
+                          <div className="mt-2 font-bold text-foreground">Extensions:</div>
+                          <div className="ml-4">
+                            <span className="text-muted-foreground">Basic Constraints:</span>{' '}
+                            {cert.level === 'Code Signing' ? 'CA:FALSE' : 'CA:TRUE'}
+                            {cert.level === 'Intermediate CA' ? ', pathlen:0' : ''}
+                          </div>
+                          <div className="ml-4">
+                            <span className="text-muted-foreground">Key Usage:</span>{' '}
+                            {cert.level === 'Code Signing'
+                              ? 'Digital Signature'
+                              : 'Certificate Sign, CRL Sign'}
+                          </div>
+                          {cert.ekuOid && (
+                            <div className="ml-4">
+                              <span className="text-muted-foreground">Extended Key Usage:</span>{' '}
+                              {cert.eku} ({cert.ekuOid})
+                            </div>
+                          )}
+                          <div className="ml-4">
+                            <span className="text-muted-foreground">Subject Key Identifier:</span>{' '}
+                            {generateHex(20).match(/.{2}/g)?.join(':')}
+                          </div>
+                          <div className="mt-2">
+                            <span className="text-muted-foreground">Signature:</span>{' '}
+                            {cert.signatureSize.toLocaleString()} B ({cert.signatureAlgorithm})
+                          </div>
+                          <div className="ml-4 type-code text-muted-foreground break-all">
+                            {truncateHex(cert.signatureHex, 80)}
+                          </div>
+                          <div className="mt-1">
+                            <span className="text-muted-foreground">SHA-256 Fingerprint:</span>
+                          </div>
+                          <div className="ml-4 type-code text-muted-foreground">
+                            {cert.fingerprint.match(/.{2}/g)?.join(':')}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </Expander>
                 </div>
               </React.Fragment>
             )
@@ -347,7 +350,7 @@ export const CertChainBuilder: React.FC = () => {
       {/* Chain Summary */}
       {certificates && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Chain Summary</h4>
+          <h4 className="type-block-title mb-3">Chain Summary</h4>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -380,25 +383,13 @@ export const CertChainBuilder: React.FC = () => {
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Total chain overhead: ~
             {certificates.reduce((sum, c) => sum + c.keySize + c.signatureSize, 0).toLocaleString()}{' '}
             B (keys + signatures). A classical RSA-2048 chain would be ~1,536 B total.
           </p>
         </div>
       )}
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> All certificates are simulated with field structures that follow
-          X.509v3 (RFC 5280). The Code Signing Extended Key Usage OID is 1.3.6.1.5.5.7.3.3
-          (id-kp-codeSigning in RFC 5280). Profile, validity and key-protection rules for real
-          certificates come from the issuing CA&apos;s policy; for publicly trusted code signing,
-          the CA/Browser Forum Code Signing Baseline Requirements set requirements a CA must meet.
-          Generated certificates are for educational purposes only.
-        </p>
-      </div>
     </div>
   )
 }

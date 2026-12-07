@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
-import { ChevronDown, ChevronUp, CheckCircle2 } from 'lucide-react'
+import React from 'react'
+import { CheckCircle2 } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 
 interface PQCBusinessCaseExercisesProps {
@@ -81,16 +82,10 @@ const EXERCISES = [
 export const PQCBusinessCaseExercises: React.FC<PQCBusinessCaseExercisesProps> = ({
   onNavigateToWorkshop,
 }) => {
-  const [openRubrics, setOpenRubrics] = useState<Record<string, boolean>>({})
-
-  const toggleRubric = (id: string) => {
-    setOpenRubrics((prev) => ({ ...prev, [id]: !prev[id] }))
-  }
-
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Business Case Exercises</h2>
+        <h2 className="type-section-title mb-2">Business Case Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these fictional scenarios to practice building PQC investment cases. Each
           exercise guides you to the matching workshop step &mdash; use the Decision Checklist to
@@ -100,15 +95,14 @@ export const PQCBusinessCaseExercises: React.FC<PQCBusinessCaseExercisesProps> =
 
       <div className="space-y-4">
         {EXERCISES.map((exercise) => {
-          const isOpen = Boolean(openRubrics[exercise.id])
           return (
             <div key={exercise.id} className="glass-panel p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-lg font-bold text-foreground">{exercise.title}</h3>
+                    <h3 className="type-block-title">{exercise.title}</h3>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
+                      className={`type-small px-2 py-0.5 rounded border font-bold ${exercise.badgeColor}`}
                     >
                       {exercise.badge}
                     </span>
@@ -120,16 +114,6 @@ export const PQCBusinessCaseExercises: React.FC<PQCBusinessCaseExercisesProps> =
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => toggleRubric(exercise.id)}
-                    aria-expanded={isOpen}
-                    className="text-xs gap-1"
-                  >
-                    Decision Checklist
-                    {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                  </Button>
-                  <Button
                     variant="gradient"
                     onClick={() => onNavigateToWorkshop(exercise.step)}
                     className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
@@ -138,7 +122,7 @@ export const PQCBusinessCaseExercises: React.FC<PQCBusinessCaseExercisesProps> =
                   </Button>
                 </div>
               </div>
-              {isOpen && (
+              <Expander compact title="Decision Checklist">
                 <div className="rounded-lg bg-primary/5 border border-primary/20 p-4 space-y-2">
                   <div className="text-xs font-semibold text-foreground">
                     Executive Decision Checklist
@@ -156,7 +140,7 @@ export const PQCBusinessCaseExercises: React.FC<PQCBusinessCaseExercisesProps> =
                     ))}
                   </ul>
                 </div>
-              )}
+              </Expander>
             </div>
           )
         })}

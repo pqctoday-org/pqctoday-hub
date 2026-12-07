@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { GanttDetailPopover } from './GanttDetailPopover'
 import type { TimelineEvent, TimelinePhase } from '@/types/timeline'
 const first: TimelineEvent = {
@@ -41,35 +41,47 @@ const phase: TimelinePhase = {
   status: 'New',
   events: [first, later],
 }
+/** The open record viewer (it replaced the earlier dialog). */
+const viewer = (title: string) => screen.getByRole('complementary', { name: `Record: ${title}` })
+/** The value the viewer's Key facts give for one label (exactly one such fact). */
+const fact = (v: HTMLElement, label: string): string | null =>
+  within(v).getByText(label, { selector: 'dt' }).nextElementSibling?.textContent ?? null
+
 describe('Gantt details preserve source-event scope', () => {
   it('shows the first source event own period, description, link and status instead of aggregate fields', () => {
     render(<GanttDetailPopover isOpen phase={phase} onClose={vi.fn()} />)
     expect(screen.getByRole('heading', { name: first.title })).toBeInTheDocument()
-    // Start and End cells (the row's record list repeats each record's period).
+    // The event's own period (Start and End facts), not the row's 2016–2035 onward.
+    const v = viewer(first.title)
+    expect(fact(v, 'Start')).toBe('2016')
+    expect(fact(v, 'End')).toBe('Same year')
+    expect(within(v).getByText(first.description)).toBeInTheDocument()
+    expect(within(v).getByRole('link', { name: /^Source/ })).toHaveAttribute(
+      'href',
+      first.sourceUrl
+    )
     expect(
-      screen
-        .getAllByText('2016', { exact: true })
-        .filter((el) => !el.closest('[data-testid="gantt-row-events"]'))
-    ).toHaveLength(2)
-    expect(screen.getByText(first.description)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'View' })).toHaveAttribute('href', first.sourceUrl)
-    expect(screen.queryByText('Not stated by source')).not.toBeInTheDocument()
-    expect(screen.queryByText('New', { exact: true })).not.toBeInTheDocument()
-    expect(screen.queryByText('2035', { exact: true })).not.toBeInTheDocument()
+      within(v).queryByText(/Not stated by source|no end date stated/i)
+    ).not.toBeInTheDocument()
+    expect(within(v).queryByText('New', { exact: true })).not.toBeInTheDocument()
+    expect(within(v).queryByText(/2035/)).not.toBeInTheDocument()
+    expect(within(v).queryByText(phase.description)).not.toBeInTheDocument()
   })
   it('keeps a focused later event own fields and status', () => {
     render(<GanttDetailPopover isOpen phase={phase} focusEvent={later} onClose={vi.fn()} />)
     expect(screen.getByRole('heading', { name: later.title })).toBeInTheDocument()
-    // Start and End cells (the row's record list repeats each record's period).
-    expect(
-      screen
-        .getAllByText('2024', { exact: true })
-        .filter((el) => !el.closest('[data-testid="gantt-row-events"]'))
-    ).toHaveLength(2)
-    expect(screen.getByText(later.description)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'View' })).toHaveAttribute('href', later.sourceUrl)
-    expect(screen.getByText('Updated', { exact: true })).toBeInTheDocument()
-    expect(screen.queryByText('New', { exact: true })).not.toBeInTheDocument()
+    const v = viewer(later.title)
+    expect(fact(v, 'Start')).toBe('2024')
+    expect(fact(v, 'End')).toBe('Same year')
+    expect(within(v).getByText(later.description)).toBeInTheDocument()
+    expect(within(v).getByRole('link', { name: /^Source/ })).toHaveAttribute(
+      'href',
+      later.sourceUrl
+    )
+    expect(within(v).getByText('Updated', { exact: true })).toBeInTheDocument()
+    expect(within(v).queryByText('New', { exact: true })).not.toBeInTheDocument()
+    expect(within(v).queryByText(phase.description)).not.toBeInTheDocument()
+    expect(within(v).queryByText(/2035/)).not.toBeInTheDocument()
   })
   it('uses aggregate dates and description only when there is no source event', () => {
     render(
@@ -80,10 +92,10 @@ describe('Gantt details preserve source-event scope', () => {
       />
     )
     expect(screen.getByRole('heading', { name: phase.title })).toBeInTheDocument()
-    expect(screen.getByText(phase.description)).toBeInTheDocument()
-    expect(screen.getByText('2016', { exact: true })).toBeInTheDocument()
-    expect(screen.getByText('2035', { exact: true })).toBeInTheDocument()
-    expect(screen.getByText('New', { exact: true })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'View' })).not.toBeInTheDocument()
+    const v = viewer(phase.title)
+    expect(within(v).getByText(phase.description)).toBeInTheDocument()
+    expect(fact(v, 'Period')).toBe('2016–2035')
+    expect(within(v).getByText('New', { exact: true })).toBeInTheDocument()
+    expect(within(v).queryByRole('link', { name: /^Source/ })).not.toBeInTheDocument()
   })
 })

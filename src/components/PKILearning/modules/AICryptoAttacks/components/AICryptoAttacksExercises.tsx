@@ -90,7 +90,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through four evidence-grounded scenarios across keys in software, KMS/HSM policy
           review, synthetic trace sensitivity, and capability-rubric classification. Every lab uses
@@ -105,10 +105,8 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
                   </span>
                 </div>
@@ -120,7 +118,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="max-md:min-h-touch btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
               >
                 <Play size={14} fill="currentColor" /> Load &amp; Run
               </Button>
@@ -134,7 +132,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary shrink-0" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the AI &amp; Cryptographic Threats quiz to test your understanding of the
                 capability rubric, primary sources, and defensive priorities.
@@ -144,7 +142,7 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
           <Button
             variant="ghost"
             onClick={() => navigate('/learn/quiz?category=ai-crypto-threats')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
+            className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

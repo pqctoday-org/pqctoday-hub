@@ -50,7 +50,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
             <div className="flex items-start gap-3">
               <Shield className="w-6 h-6 text-primary mt-0.5 shrink-0" />
               <div>
-                <h2 className="text-xl font-bold text-foreground mb-2">For the {data.roleLabel}</h2>
+                <h2 className="type-section-title mb-2">For the {data.roleLabel}</h2>
                 <p className="text-foreground/90 text-lg leading-relaxed italic">
                   &ldquo;{data.tagline}&rdquo;
                 </p>
@@ -62,7 +62,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
         {/* Why this matters */}
         <ReaderSubsection subsectionId="why-this-matters">
           <div className="glass-panel p-6">
-            <h3 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
+            <h3 className="type-block-title mb-3 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-status-warning" />
               Why This Matters for You
             </h3>
@@ -89,7 +89,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
         {/* Key threats overview */}
         <ReaderSubsection subsectionId="key-threat-impacts">
           <div className="glass-panel p-6">
-            <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+            <h3 className="type-block-title mb-4 flex items-center gap-2">
               <Clock className="w-5 h-5 text-primary" />
               Key Threat Impacts
             </h3>
@@ -120,14 +120,14 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
 
       {/* What you'll learn */}
       <div data-section-id="what-to-learn" className="glass-panel p-6 scroll-mt-20">
-        <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-primary" />
           Knowledge Domains
         </h3>
         <div className="grid md:grid-cols-2 gap-4">
           {data.knowledgeDomains.map((domain) => (
             <div key={domain.name} className="p-4 rounded-lg border border-border bg-muted/20">
-              <h4 className="font-semibold text-foreground mb-1">{domain.name}</h4>
+              <h4 className="type-block-title mb-1">{domain.name}</h4>
               <p className="text-sm text-muted-foreground mb-3">{domain.description}</p>
               <div className="flex flex-wrap gap-1.5">
                 {domain.modules.map((mod) => (
@@ -149,7 +149,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
       <ReaderSection sectionId="how-to-act" bare>
         <ReaderSubsection subsectionId="how-to-act-workshop">
           <div className="glass-panel p-6">
-            <h3 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+            <h3 className="type-block-title mb-4 flex items-center gap-2">
               <Target className="w-5 h-5 text-primary" />
               {workshopSteps ? `Workshop: ${workshopSteps.length} Steps` : 'Workshop'}
             </h3>
@@ -205,7 +205,7 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
         <ReaderSubsection subsectionId="quick-wins">
           {data.quickWins.length > 0 && (
             <div className="glass-panel p-6">
-              <h3 className="text-lg font-bold text-foreground mb-3">Quick Wins to Start Today</h3>
+              <h3 className="type-block-title mb-3">Quick Wins to Start Today</h3>
               <div className="grid md:grid-cols-3 gap-3">
                 {data.quickWins.map((qw) => (
                   <div

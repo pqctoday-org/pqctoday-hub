@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Clock, AlertTriangle, CheckCircle2, Shield, Info } from 'lucide-react'
+import { Clock, AlertTriangle, CheckCircle2, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FIELD_ASSET_PROFILES } from '../data/energyGridData'
 
@@ -40,19 +40,9 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
-        <Info size={15} className="text-primary shrink-0 mt-0.5" />
-        <span>
-          <strong>Educational Mosca &amp; Field-Lifecycle Planner:</strong> Model 15–25 year utility
-          asset lifespans to decide when hardware replacement cycles are too slow and interim
-          gateway/symmetric-key compensating controls must bridge the gap. CRQC arrival is uncertain
-          — test multiple planning horizons.
-        </span>
-      </div>
-
       {/* Asset Selector */}
       <div className="glass-panel p-5 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">1. Choose Field Asset Class</h3>
+        <h3 className="type-block-title">1. Choose Field Asset Class</h3>
         <div
           role="group"
           aria-label="Choose utility field asset class"
@@ -66,14 +56,14 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
                 variant="ghost"
                 aria-pressed={active}
                 onClick={() => handleSelectAsset(asset.id)}
-                className={`h-auto flex-col items-start text-left rounded-lg border p-3 transition-colors whitespace-normal ${
+                className={`max-md:min-h-touch h-auto flex-col items-start text-left rounded-lg border p-3 transition-colors whitespace-normal ${
                   active
                     ? 'border-primary bg-primary/10 hover:bg-primary/15'
                     : 'border-border bg-muted/20 hover:border-primary/40'
                 }`}
               >
                 <span className="text-xs font-bold text-foreground block">{asset.name}</span>
-                <span className="text-[11px] text-primary font-mono font-normal mt-1 block">
+                <span className="type-code text-primary font-mono font-normal mt-1 block">
                   Typical lifespan: {asset.typicalLifespanYears} yrs
                 </span>
               </Button>
@@ -98,7 +88,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={2028}
             value={deployYear}
             onChange={(e) => setDeployYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
 
@@ -118,7 +108,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={25}
             value={lifespanYears}
             onChange={(e) => setLifespanYears(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
 
@@ -137,7 +127,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={20}
             value={confidentialityYears}
             onChange={(e) => setConfidentialityYears(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
 
@@ -156,7 +146,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={12}
             value={migrationLeadYears}
             onChange={(e) => setMigrationLeadYears(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
 
@@ -177,7 +167,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             max={2042}
             value={crqcHorizonYear}
             onChange={(e) => setCrqcHorizonYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
           />
         </div>
       </div>
@@ -191,7 +181,7 @@ export const SmartMeterLifecyclePlanner: React.FC = () => {
             : 'border-status-success/50 bg-status-success/10 text-status-success'
         }`}
       >
-        <div className="flex items-center gap-2 font-bold text-sm">
+        <div className="flex items-center gap-2 type-block-title">
           {needsInterimMitigation ? (
             <AlertTriangle size={17} className="shrink-0" />
           ) : (

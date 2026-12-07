@@ -39,10 +39,7 @@ export function LeaderRemovalModal({ isOpen, onClose }: LeaderRemovalModalProps)
                 <div className="p-2 rounded-lg bg-status-error/20">
                   <ShieldX size={20} className="text-status-error" />
                 </div>
-                <h2
-                  id="leader-removal-title"
-                  className="text-lg font-bold font-display text-heading"
-                >
+                <h2 id="leader-removal-title" className="type-section-title">
                   Request Removal
                 </h2>
               </div>

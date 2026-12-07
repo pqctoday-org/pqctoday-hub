@@ -126,9 +126,9 @@ describe('section 9: the HSM key set in OpenFHE and the encrypted risk-scoring s
 
   it('the two-round box links to its evidence record and cites the merged run', () => {
     const text = sectionText()
-    // eslint-disable-next-line testing-library/no-node-access -- the cite carries its record id as a title
+    // eslint-disable-next-line testing-library/no-node-access -- the cite carries its record id as a data attribute
     const link = document.querySelector(
-      'a[title="Evidence record ckks-openfhe-iterative-m5max-cc9d7bc"]'
+      'a[data-evidence-record="ckks-openfhe-iterative-m5max-cc9d7bc"]'
     )
     expect(link).toBeTruthy()
     expect(link?.getAttribute('href')).toContain('/ckks-openfhe-iterative-cc9d7bc/')
@@ -143,8 +143,8 @@ describe('section 9: the HSM key set in OpenFHE and the encrypted risk-scoring s
       'ckks-openfhe-set-token-mx95-461f44ae',
       'ckks-openfhe-set-token-mx95pro-461f44ae',
     ]) {
-      // eslint-disable-next-line testing-library/no-node-access -- the cite carries its record id as a title
-      const link = document.querySelector(`a[title="Evidence record ${id}"]`)
+      // eslint-disable-next-line testing-library/no-node-access -- the cite carries its record id as a data attribute
+      const link = document.querySelector(`a[data-evidence-record="${id}"]`)
       expect(link, id).toBeTruthy()
       expect(link?.getAttribute('href')).toContain(`/${id.replace('-token', '')}/`)
     }
@@ -192,8 +192,8 @@ describe('section 9: the HSM key set in OpenFHE and the encrypted risk-scoring s
       ['ckks-scoring-service-x86-vm-m5max-ed7b92e', 'ckks-scoring-service-x86-vm-ed7b92e'],
       ['ckks-scoring-service-mx95pro-m5max-ed7b92e', 'ckks-scoring-service-mx95pro-ed7b92e'],
     ]) {
-      // eslint-disable-next-line testing-library/no-node-access -- the cite carries its record id as a title
-      const link = document.querySelector(`a[title="Evidence record ${id}"]`)
+      // eslint-disable-next-line testing-library/no-node-access -- the cite carries its record id as a data attribute
+      const link = document.querySelector(`a[data-evidence-record="${id}"]`)
       expect(link, id).toBeTruthy()
       expect(link?.getAttribute('href')).toContain(`/${folder}/`)
     }
@@ -243,8 +243,8 @@ describe('section 9: the HSM key set in OpenFHE and the encrypted risk-scoring s
       ],
       ['tfhe-loan-prequal-x86-vm-mx95pro-kmip-354533b', 'tfhe-loan-prequal-x86-vm-kmip-354533b'],
     ]) {
-      // eslint-disable-next-line testing-library/no-node-access -- the cite carries its record id as a title
-      const link = document.querySelector(`a[title="Evidence record ${id}"]`)
+      // eslint-disable-next-line testing-library/no-node-access -- the cite carries its record id as a data attribute
+      const link = document.querySelector(`a[data-evidence-record="${id}"]`)
       expect(link, id).toBeTruthy()
       expect(link?.getAttribute('href')).toContain(`/${folder}/`)
     }

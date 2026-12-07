@@ -43,7 +43,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-warning">
-          <h3 className="font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <AlertTriangle size={16} className="text-status-warning" />
             Harvest Now, Decrypt Later (HNDL)
           </h3>
@@ -55,7 +55,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </p>
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Cryptographic Touchpoints</h3>
+        <h3 className="type-block-title mt-4">Cryptographic Touchpoints</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {[
             {
@@ -119,9 +119,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-error">
-          <h4 className="font-bold text-foreground">
+          <h3 className="type-block-title">
             One Illustrative Collapse Scenario (fictional numbers)
-          </h4>
+          </h3>
           <div className="flex flex-wrap items-center gap-2 mt-2 text-sm text-foreground/70">
             <span className="px-2 py-1 rounded bg-status-success/20 text-status-success">
               Gen 0: 100% Human Data
@@ -137,7 +137,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </div>
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Cryptographic Defenses</h3>
+        <h3 className="type-block-title mt-4">Cryptographic Defenses</h3>
         <ul className="list-disc list-inside space-y-2 text-sm text-foreground/80">
           <li>
             <strong>
@@ -159,7 +159,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </ul>
 
         <div className="glass-panel p-4 border-l-4 border-primary mt-3">
-          <h4 className="font-bold text-foreground flex items-center gap-2">
+          <h4 className="type-block-title flex items-center gap-2">
             <Shield size={16} className="text-primary" />
             PQC Imperative
           </h4>
@@ -189,7 +189,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           protection.
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Three Layers of Protection</h3>
+        <h3 className="type-block-title mt-4">Three Layers of Protection</h3>
         <div className="space-y-3">
           {[
             {
@@ -220,7 +220,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div key={item.layer} className="glass-panel p-4 flex gap-3">
               <div className="p-2 rounded-lg bg-primary/10 self-start">{item.icon}</div>
               <div>
-                <h4 className="font-bold text-foreground">{item.layer}</h4>
+                <h4 className="type-block-title">{item.layer}</h4>
                 <p className="text-sm text-foreground/70 mt-1">{item.description}</p>
                 <div className="flex flex-wrap gap-4 mt-2 text-xs">
                   <span className="text-status-error">Classical: {item.classical}</span>
@@ -231,7 +231,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           ))}
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Model Signing & Attestation</h3>
+        <h3 className="type-block-title mt-4">Model Signing & Attestation</h3>
         <p className="text-sm text-foreground/70">
           Just as{' '}
           <Link to="/learn/code-signing" className="text-primary hover:underline">
@@ -268,9 +268,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           authority securely? How do agents trust each other?
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">
-          Machine Identity vs Human Identity
-        </h3>
+        <h3 className="type-block-title mt-4">Machine Identity vs Human Identity</h3>
         <p className="text-sm text-foreground/70">
           AI agents need cryptographic credentials — certificates, tokens, keys — that are{' '}
           <strong>not tied to a human session</strong>. Unlike a user who logs in once, an agent may
@@ -278,22 +276,22 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           verifiable identity.
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Delegation Chains</h3>
+        <h3 className="type-block-title mt-4">Delegation Chains</h3>
         <div className="glass-panel p-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary font-medium">
+            <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary type-chip">
               Human
             </span>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info font-medium">
+            <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border type-chip">
               Coordinator Agent
             </span>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-warning/20 text-status-warning font-medium">
+            <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border type-chip">
               Task Agent
             </span>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full bg-status-success/20 text-status-success font-medium">
+            <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border type-chip">
               Service
             </span>
           </div>
@@ -305,7 +303,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </p>
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Agentic Commerce</h3>
+        <h3 className="type-block-title mt-4">Agentic Commerce</h3>
         <p className="text-sm text-foreground/70">
           When agents transact on behalf of users — purchasing goods, negotiating contracts,
           managing subscriptions — a signature alone is not enough. One sample architecture, not a
@@ -321,7 +319,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </p>
 
         <div className="glass-panel p-4 border-l-4 border-status-warning mt-3">
-          <h4 className="font-bold text-foreground flex items-center gap-2">
+          <h4 className="type-block-title flex items-center gap-2">
             <AlertTriangle size={16} className="text-status-warning" />
             Quantum Threat to Agent Systems
           </h4>
@@ -361,9 +359,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           than fixed rules.
         </p>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">
-          Privacy-Preserving Machine Learning
-        </h3>
+        <h3 className="type-block-title mt-4">Privacy-Preserving Machine Learning</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {[
             {
@@ -390,7 +386,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div key={item.tech} className="glass-panel p-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-foreground">{item.tech}</p>
-                <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-status-warning/20 text-status-warning border-status-warning/50">
+                <span className="type-chip px-2 py-0.5 rounded border bg-status-warning/20 text-status-warning border-status-warning/50">
                   {item.badge}
                 </span>
               </div>
@@ -399,7 +395,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           ))}
         </div>
 
-        <h3 className="text-lg font-bold text-foreground mt-4">Key Management at Scale</h3>
+        <h3 className="type-block-title mt-4">Key Management at Scale</h3>
         <p className="text-sm text-foreground/70">
           One common design is a hierarchical KMS with envelope encryption: root keys wrap
           intermediate keys, which wrap data encryption keys (DEKs), and{' '}
@@ -464,7 +460,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           </p>
         </div>
 
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           Source: Applied Quantum PQC Migration Framework §5.7 (AI-assisted migration).
         </p>
         <ReadingCompleteButton />
@@ -472,7 +468,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
 
       {/* CTA */}
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20 text-center">
-        <h3 className="text-lg font-bold text-foreground mb-2">Ready for the Workshop?</h3>
+        <h3 className="type-block-title mb-2">Ready for the Workshop?</h3>
         <p className="text-sm text-muted-foreground mb-4">
           Explore 7 interactive tools: audit AI pipelines, verify data authenticity, configure model
           protection, design agent authentication, simulate agentic commerce, build agent-to-agent

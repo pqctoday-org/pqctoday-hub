@@ -186,7 +186,7 @@ export const AcvpFormatPrototypePanel = ({
       className="glass-panel mt-4 space-y-3 p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="acvp-io-heading" className="flex items-center gap-2 text-base font-bold">
+        <h3 id="acvp-io-heading" className="type-block-title flex items-center gap-2">
           <FileJson size={16} className="text-primary" aria-hidden="true" />
           ACVP-format prompt import &amp; response export
         </h3>

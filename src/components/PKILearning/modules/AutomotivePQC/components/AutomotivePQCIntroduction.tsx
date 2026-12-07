@@ -79,31 +79,31 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">Domain Architecture</h3>
+              <h3 className="type-block-title mb-2">Domain Architecture</h3>
               <p className="text-xs text-muted-foreground">
                 ECUs grouped by function: powertrain domain, chassis domain, body domain,
                 infotainment domain. Each domain has a gateway ECU. Crypto is per-domain &mdash;
                 50&ndash;70 independent key stores across the vehicle. PQC migration requires
                 touching every domain controller independently.
               </p>
-              <div className="mt-2 text-[10px] font-medium text-status-warning">
+              <div className="mt-2 type-small font-medium text-status-warning">
                 Legacy (pre-2024 platforms)
               </div>
             </div>
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">Zonal Architecture</h3>
+              <h3 className="type-block-title mb-2">Zonal Architecture</h3>
               <p className="text-xs text-muted-foreground">
                 ECUs grouped by physical location (front-left, front-right, rear). 3&ndash;5 high-
                 performance zone controllers run Automotive Ethernet (100BASE-T1 / 1000BASE-T1).
                 Crypto consolidates to zone controllers &mdash; ideal for{' '}
                 <InlineTooltip term="HSM">HSM</InlineTooltip>-backed PQC.
               </p>
-              <div className="mt-2 text-[10px] font-medium text-status-success">
+              <div className="mt-2 type-small font-medium text-status-success">
                 Modern (2025+ platforms)
               </div>
             </div>
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-2">Comparison</h3>
+              <h3 className="type-block-title mb-2">Comparison</h3>
               <div className="space-y-2 text-xs text-muted-foreground">
                 <div className="flex justify-between">
                   <span>ECU count</span>
@@ -148,7 +148,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
         </div>
         <ReaderSubsection subsectionId="sae-j3016-autonomy-levels">
           <div className="glass-panel p-4 border-l-4 border-primary/50">
-            <h3 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
+            <h3 className="type-block-title mb-2 flex items-center gap-2">
               <AlertTriangle size={14} className="text-primary" />
               SAE J3016 Autonomy Levels (2021)
             </h3>
@@ -175,7 +175,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </span>
               </div>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Higher autonomy levels increase quantum attack surface: more ECDSA-authenticated
               sensor paths, mandatory V2X, and no human fallback if signatures are forged by a CRQC.
             </p>
@@ -306,7 +306,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
+                <h3 className="type-block-title mb-1">
                   HNDL Risk: Autonomous Driving Training Data
                 </h3>
                 <p className="text-xs text-muted-foreground">
@@ -483,31 +483,29 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             exchange) and from forgery (a risk to signature keys).
           </p>
 
-          <h3 className="text-sm font-bold text-foreground">
-            Five HSM Tiers in the Automotive Stack
-          </h3>
+          <h3 className="type-block-title">Five HSM Tiers in the Automotive Stack</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-1 flex items-center gap-2">
+              <h3 className="type-block-title mb-1 flex items-center gap-2">
                 <ShieldCheck size={14} className="text-status-success" /> Factory HSM
               </h3>
-              <p className="text-[10px] font-medium text-status-success mb-2">FIPS 140-3 Level 3</p>
+              <p className="type-small font-medium text-status-success mb-2">FIPS 140-3 Level 3</p>
               <p className="text-xs text-muted-foreground mb-2">
                 Rack-mounted HSMs in production plants. Generate and inject root keys into every
                 vehicle. Sign firmware images and V2X enrollment certificates.
               </p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 <strong>Vendors:</strong> Thales Luna, Utimaco SecurityServer, Entrust nShield
               </p>
-              <p className="text-[10px] text-foreground mt-1 flex items-center gap-1">
+              <p className="type-small text-foreground mt-1 flex items-center gap-1">
                 <CheckCircle size={10} className="text-status-success" /> ML-DSA + ML-KEM available
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-1 flex items-center gap-2">
+              <h3 className="type-block-title mb-1 flex items-center gap-2">
                 <ShieldCheck size={14} className="text-status-warning" /> V2X SCMS HSM
               </h3>
-              <p className="text-[10px] font-medium text-status-warning mb-2">
+              <p className="type-small font-medium text-status-warning mb-2">
                 EU C-ITS Certificate Policy 3.0: Common Criteria, EAL4 or higher (SOG-IS). It does
                 not name FIPS 140
               </p>
@@ -517,19 +515,19 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 vehicle side, the V2X HSM protection profile BSI-CC-PP-0114 (EAL4 augmented with
                 AVA_VAN.4) specifies ECC operations (ECDSA, ECIES) and no post-quantum algorithm.
               </p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 <strong>Vendors:</strong> Qualcomm / Autotalks SCMS, Denso V2X PKI
               </p>
-              <p className="text-[10px] text-foreground mt-1 flex items-center gap-1">
+              <p className="type-small text-foreground mt-1 flex items-center gap-1">
                 <Minus size={10} className="text-status-warning" /> ECC/ECDSA today; no public PQC
                 amendment identified (ETSI TR 103 949 is a migration study)
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-1 flex items-center gap-2">
+              <h3 className="type-block-title mb-1 flex items-center gap-2">
                 <ShieldCheck size={14} className="text-status-warning" /> Vehicle Gateway ECU HSM
               </h3>
-              <p className="text-[10px] font-medium text-status-warning mb-2">
+              <p className="type-small font-medium text-status-warning mb-2">
                 EVITA Full / SHE 2.0
               </p>
               <p className="text-xs text-muted-foreground mb-2">
@@ -537,61 +535,59 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 inter-domain authentication, and diagnostic session security. Typically built on
                 Infineon SLI 97 or NXP SE050.
               </p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 <strong>Vendors:</strong> Infineon AURIX TC4x, NXP S32G, Renesas R-Car S4
               </p>
-              <p className="text-[10px] text-foreground mt-1 flex items-center gap-1">
+              <p className="type-small text-foreground mt-1 flex items-center gap-1">
                 <Minus size={10} className="text-status-warning" /> PQC via firmware update (limited
                 algorithms)
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-1 flex items-center gap-2">
+              <h3 className="type-block-title mb-1 flex items-center gap-2">
                 <ShieldCheck size={14} className="text-status-warning" /> ECU Secure Element
               </h3>
-              <p className="text-[10px] font-medium text-status-warning mb-2">EVITA Medium / SHE</p>
+              <p className="type-small font-medium text-status-warning mb-2">EVITA Medium / SHE</p>
               <p className="text-xs text-muted-foreground mb-2">
                 Lightweight hardware security in individual ECUs (engine, transmission, ADAS).
                 Stores per-ECU symmetric keys for{' '}
                 <InlineTooltip term="Secure Boot">secure boot</InlineTooltip> and authenticated CAN
                 messages (SecOC). Extremely constrained: 16&ndash;32 KB secure storage.
               </p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 <strong>Vendors:</strong> Infineon SLI 37, STMicro STSAFE-A
               </p>
-              <p className="text-[10px] text-foreground mt-1 flex items-center gap-1">
+              <p className="type-small text-foreground mt-1 flex items-center gap-1">
                 <XCircle size={10} className="text-status-error" /> No PQC (symmetric-only; AES-128
                 / CMAC)
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-1 flex items-center gap-2">
+              <h3 className="type-block-title mb-1 flex items-center gap-2">
                 <ShieldCheck size={14} className="text-status-warning" />{' '}
                 <InlineTooltip term="TPM">TPM</InlineTooltip> 2.0
               </h3>
-              <p className="text-[10px] font-medium text-status-warning mb-2">TCG TPM 2.0</p>
+              <p className="type-small font-medium text-status-warning mb-2">TCG TPM 2.0</p>
               <p className="text-xs text-muted-foreground mb-2">
                 Discrete or firmware TPM in the infotainment head unit and telematics control unit
                 (TCU). Provides measured boot, platform attestation, and DRM key protection. Runs
                 RSA-2048 and ECDSA P-256 today. Vendor-stated: Infineon&rsquo;s OPTIGA TPM SLB 9672
                 and SLB 9673 use XMSS for firmware updates.
               </p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 <strong>Vendors:</strong> Infineon SLB 9672, STMicro ST33, Nuvoton NPCT7xx
               </p>
-              <p className="text-[10px] text-foreground mt-1 flex items-center gap-1">
+              <p className="type-small text-foreground mt-1 flex items-center gap-1">
                 <Minus size={10} className="text-status-warning" /> PQC TPM profiles under TCG
                 development
               </p>
             </div>
           </div>
 
-          <h3 className="text-sm font-bold text-foreground">
-            Three Lifecycle Phases &amp; HSM Roles
-          </h3>
+          <h3 className="type-block-title">Three Lifecycle Phases &amp; HSM Roles</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-2">1. Production</h3>
+              <h3 className="type-block-title mb-2">1. Production</h3>
               <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside">
                 <li>Root key generation in Factory HSM (FIPS 140-3 L3)</li>
                 <li>Per-vehicle key pair injection into Gateway ECU HSM</li>
@@ -604,7 +600,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </ul>
             </div>
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-2">2. Road Life</h3>
+              <h3 className="type-block-title mb-2">2. Road Life</h3>
               <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside">
                 <li>Real-time V2X BSM signing (10 signatures/sec, PQC latency-critical)</li>
                 <li>
@@ -617,7 +613,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </ul>
             </div>
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-2">3. End-of-Life</h3>
+              <h3 className="type-block-title mb-2">3. End-of-Life</h3>
               <ul className="text-xs text-muted-foreground space-y-1.5 list-disc list-inside">
                 <li>Cryptographic key zeroization in all HSM tiers</li>
                 <li>V2X certificate revocation via SCMS CRL</li>
@@ -673,16 +669,14 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           </p>
 
           <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-            <h3 className="text-sm font-bold text-foreground mb-3">
-              Crypto Deprecation vs. Vehicle Lifecycle
-            </h3>
+            <h3 className="type-block-title mb-3">Crypto Deprecation vs. Vehicle Lifecycle</h3>
             <div className="space-y-3">
               <div className="flex items-center gap-3">
                 <div className="w-24 shrink-0 text-xs text-muted-foreground text-right">
                   Crypto cycle
                 </div>
                 <div className="flex-1 h-6 rounded bg-status-error/20 border border-status-error/30 flex items-center px-2">
-                  <span className="text-[10px] font-medium text-status-error">
+                  <span className="type-small font-medium text-status-error">
                     3&ndash;5 years per algorithm generation
                   </span>
                 </div>
@@ -692,7 +686,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                   Vehicle life
                 </div>
                 <div className="flex-1 h-6 rounded bg-status-success/20 border border-status-success/30 flex items-center px-2">
-                  <span className="text-[10px] font-medium text-status-success">
+                  <span className="type-small font-medium text-status-success">
                     15&ndash;20 years on the road
                   </span>
                 </div>
@@ -700,7 +694,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               <div className="flex items-center gap-3">
                 <div className="w-24 shrink-0 text-xs text-muted-foreground text-right">Gap</div>
                 <div className="flex-1 h-6 rounded bg-primary/10 border border-primary/30 flex items-center px-2">
-                  <span className="text-[10px] font-medium text-primary">
+                  <span className="type-small font-medium text-primary">
                     Must plan for 3&ndash;4 crypto transitions during ownership
                   </span>
                 </div>
@@ -770,9 +764,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             supposedly erased data.
           </p>
 
-          <h3 className="text-sm font-bold text-foreground">
-            Privacy Risk Matrix: Data Type vs. Quantum Exposure
-          </h3>
+          <h3 className="type-block-title">Privacy Risk Matrix: Data Type vs. Quantum Exposure</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -887,12 +879,10 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             public-key signatures that authenticate payment authorization.
           </p>
 
-          <h3 className="text-sm font-bold text-foreground">
-            ISO 15118 Plug &amp; Charge Authentication Flow
-          </h3>
+          <h3 className="type-block-title">ISO 15118 Plug &amp; Charge Authentication Flow</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">1. Vehicle</h3>
+              <h3 className="type-block-title mb-2">1. Vehicle</h3>
               <p className="text-xs text-muted-foreground">
                 Presents contract certificate + ECDSA signature proving authorization from eMobility
                 Service Provider. Certificate chain: OEM root CA &rarr; provisioning CA &rarr;
@@ -901,7 +891,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </p>
             </div>
             <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">2. Charging Station</h3>
+              <h3 className="type-block-title mb-2">2. Charging Station</h3>
               <p className="text-xs text-muted-foreground">
                 Verifies vehicle certificate against CPO trust store. Establishes TLS session for
                 metering data. Sends signed charging schedule. <strong>PQC upgrade:</strong>{' '}
@@ -909,7 +899,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </p>
             </div>
             <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">3. CPO Backend</h3>
+              <h3 className="type-block-title mb-2">3. CPO Backend</h3>
               <p className="text-xs text-muted-foreground">
                 Validates contract certificate via OCSP/CRL. Authorizes energy delivery. Processes
                 CDR (Charge Detail Record) for billing settlement. <strong>PQC upgrade:</strong>{' '}
@@ -935,9 +925,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-warning shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">
-                  Cross-Industry Coordination Required
-                </h3>
+                <h3 className="type-block-title mb-1">Cross-Industry Coordination Required</h3>
                 <p className="text-xs text-muted-foreground">
                   ISO 15118 Plug &amp; Charge PQC migration requires synchronized upgrades across
                   the entire ecosystem: vehicle OEMs, charging station manufacturers, CPO backend
@@ -967,7 +955,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             vehicle, phone and wearable that implements the standard.
           </p>
 
-          <h3 className="text-sm font-bold text-foreground">Transport Comparison</h3>
+          <h3 className="type-block-title">Transport Comparison</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -1048,11 +1036,11 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             handshake.
           </p>
 
-          <h3 className="text-sm font-bold text-foreground">Owner-to-Friend Key Sharing Flow</h3>
+          <h3 className="type-block-title">Owner-to-Friend Key Sharing Flow</h3>
           <div className="glass-panel p-4">
             <div className="space-y-3 text-xs text-muted-foreground">
               <div className="flex items-start gap-3">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-[10px]">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold type-small">
                   1
                 </span>
                 <p>
@@ -1062,7 +1050,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-[10px]">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold type-small">
                   2
                 </span>
                 <p>
@@ -1073,7 +1061,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-[10px]">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold type-small">
                   3
                 </span>
                 <p>
@@ -1084,7 +1072,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </p>
               </div>
               <div className="flex items-start gap-3">
-                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-[10px]">
+                <span className="shrink-0 w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold type-small">
                   4
                 </span>
                 <p>
@@ -1151,10 +1139,10 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             customer&rsquo;s own requirement, not part of a TISAX label.
           </p>
 
-          <h3 className="text-sm font-bold text-foreground">Supplier PQC Readiness Cascade</h3>
+          <h3 className="type-block-title">Supplier PQC Readiness Cascade</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">OEM (fictional example)</h3>
+              <h3 className="type-block-title mb-2">OEM (fictional example)</h3>
               <p className="text-xs text-muted-foreground mb-2">
                 Defines its own PQC policy and algorithm requirements. In this fictional example the
                 OEM requires hybrid mode on platforms launched after a date it chooses and asks
@@ -1162,43 +1150,41 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 date are invented for teaching; TISAX is a separate assessment of the
                 supplier&rsquo;s information-security management.
               </p>
-              <p className="text-[10px] text-foreground font-medium">
+              <p className="type-small text-foreground font-medium">
                 Responsibility: Architecture, policy, validation
               </p>
             </div>
             <div className="bg-status-warning/10 rounded-lg p-4 border border-status-warning/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">Tier-1 Supplier</h3>
+              <h3 className="type-block-title mb-2">Tier-1 Supplier</h3>
               <p className="text-xs text-muted-foreground mb-2">
                 Implements PQC in ECU firmware and gateway modules. Provides crypto-agile hardware
                 (HSM with PQC firmware update path). Cascades requirements to Tier-2 component
                 vendors.
               </p>
-              <p className="text-[10px] text-foreground font-medium">
+              <p className="type-small text-foreground font-medium">
                 Responsibility: Implementation, integration testing
               </p>
             </div>
             <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">Tier-2 Supplier</h3>
+              <h3 className="type-block-title mb-2">Tier-2 Supplier</h3>
               <p className="text-xs text-muted-foreground mb-2">
                 Delivers chips, secure elements, and firmware libraries. Must ensure hardware
                 supports PQC key sizes and computation. Longest lead time (18&ndash;36 months for
                 silicon respins).
               </p>
-              <p className="text-[10px] text-foreground font-medium">
+              <p className="type-small text-foreground font-medium">
                 Responsibility: Hardware capability, algorithm libraries
               </p>
             </div>
           </div>
 
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             <InlineTooltip term="AUTOSAR">AUTOSAR</InlineTooltip> Classic vs. Adaptive: PQC
             Extensibility
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-status-error/10 rounded-lg p-4 border border-status-error/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">
-                AUTOSAR Classic (SHE-based)
-              </h3>
+              <h3 className="type-block-title mb-2">AUTOSAR Classic (SHE-based)</h3>
               <p className="text-xs text-muted-foreground">
                 Used in most automotive ECUs. The Crypto Stack (Csm + CryIf + Crypto Driver) can map
                 onto SHE hardware: fixed AES-128 + CMAC, no asymmetric crypto on SHE-only ECUs. The
@@ -1207,14 +1193,12 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 post-quantum family. Secure boot on SHE-only ECUs uses AES-CMAC chains, not digital
                 signatures.
               </p>
-              <p className="text-[10px] text-status-error font-medium mt-2">
+              <p className="type-small text-status-error font-medium mt-2">
                 No post-quantum algorithm family in the R23-11 Crypto Driver
               </p>
             </div>
             <div className="bg-status-success/10 rounded-lg p-4 border border-status-success/20">
-              <h3 className="text-sm font-bold text-foreground mb-2">
-                AUTOSAR Adaptive (Cryptography / CryptoAPI)
-              </h3>
+              <h3 className="type-block-title mb-2">AUTOSAR Adaptive (Cryptography / CryptoAPI)</h3>
               <p className="text-xs text-muted-foreground">
                 Used in zone controllers, ADAS, and infotainment. The CryptoAPI (ara::crypto)
                 separates applications from Crypto Providers, each a software- or hardware-based
@@ -1225,7 +1209,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 R23-11 text names no post-quantum algorithm; it has a generic key-encapsulation
                 interface whose naming example is RSA-based (KEM/RSA-2048).
               </p>
-              <p className="text-[10px] text-status-success font-medium mt-2">
+              <p className="type-small text-status-success font-medium mt-2">
                 Pluggable providers; no PQC algorithm named in R23-11
               </p>
             </div>
@@ -1247,7 +1231,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
             <div className="flex items-start gap-2">
               <AlertTriangle size={16} className="text-status-warning shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-foreground mb-1">The Weakest-Link Problem</h3>
+                <h3 className="type-block-title mb-1">The Weakest-Link Problem</h3>
                 <p className="text-xs text-muted-foreground">
                   A single Tier-3 supplier shipping a sensor ECU with non-upgradeable classical
                   crypto creates a permanent vulnerability in every vehicle that ECU is installed
@@ -1277,7 +1261,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
         <div className="space-y-3 text-xs text-muted-foreground">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <h4 className="text-sm font-semibold text-foreground">Safety &amp; Cybersecurity</h4>
+              <h3 className="type-block-title">Safety &amp; Cybersecurity</h3>
               <ul className="space-y-1 list-disc list-inside">
                 <li>ISO 26262:2018 &mdash; Functional Safety for Road Vehicles (ASIL A&ndash;D)</li>
                 <li>ISO/SAE 21434:2021 &mdash; Road Vehicles Cybersecurity Engineering</li>
@@ -1289,7 +1273,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </ul>
             </div>
             <div className="space-y-1.5">
-              <h4 className="text-sm font-semibold text-foreground">Regulations</h4>
+              <h3 className="type-block-title">Regulations</h3>
               <ul className="space-y-1 list-disc list-inside">
                 <li>UNECE WP.29 R155 &mdash; Cybersecurity Management System (CSMS)</li>
                 <li>UNECE WP.29 R156 &mdash; Software Update Management System (SUMS)</li>
@@ -1304,7 +1288,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </ul>
             </div>
             <div className="space-y-1.5">
-              <h4 className="text-sm font-semibold text-foreground">In-Vehicle Networks</h4>
+              <h3 className="type-block-title">In-Vehicle Networks</h3>
               <ul className="space-y-1 list-disc list-inside">
                 <li>ISO 11898-1:2015 / -2:2016 &mdash; CAN &amp; CAN FD</li>
                 <li>ISO 11898-1:2024 &mdash; CAN XL (up to 2,048 B)</li>
@@ -1314,9 +1298,7 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </ul>
             </div>
             <div className="space-y-1.5">
-              <h4 className="text-sm font-semibold text-foreground">
-                PQC Standards &amp; Protocols
-              </h4>
+              <h3 className="type-block-title">PQC Standards &amp; Protocols</h3>
               <ul className="space-y-1 list-disc list-inside">
                 <li>FIPS 203 (ML-KEM) &mdash; Key encapsulation</li>
                 <li>FIPS 204 (ML-DSA) &mdash; Digital signatures</li>

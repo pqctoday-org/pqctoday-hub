@@ -20,7 +20,7 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <ScrollText size={16} className="text-primary" aria-hidden="true" />
             W12: Audit Sample Key-Ceremony Script ({totalDefects} Planted Defects)
           </h3>
@@ -52,7 +52,7 @@ export const CeremonyScriptReviewWorkshop: React.FC = () => {
                   onChange={() => toggleFlag(step.id)}
                   className="mt-1 cursor-pointer"
                 />
-                <label htmlFor={inputId} className="flex-1 cursor-pointer">
+                <label htmlFor={inputId} className="flex-1 cursor-pointer max-md:min-h-touch">
                   <span className="block text-xs font-bold text-foreground">
                     Step {step.stepNumber}: {step.title}
                   </span>

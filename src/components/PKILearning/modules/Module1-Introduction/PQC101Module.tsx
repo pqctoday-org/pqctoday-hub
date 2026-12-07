@@ -20,19 +20,19 @@ const MODULE_ID = 'pqc-101'
 const Step1WhyPQC: React.FC = () => {
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-6 border-l-4 border-l-destructive">
+      <div className="glass-panel-row p-6 border-l-4 border-l-destructive">
         <div className="flex items-start gap-3">
           <AlertTriangle className="text-destructive shrink-0 mt-1" size={24} />
           <div>
-            <h3 className="text-lg font-bold text-foreground mb-2">The Quantum Threat</h3>
+            <h3 className="type-block-title mb-2">The Quantum Threat</h3>
             <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.threat.intro}</p>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="glass-panel p-5">
-          <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+        <div className="glass-panel-row p-5">
+          <h4 className="type-block-title mb-2 flex items-center gap-2">
             <Shield className="text-primary" size={18} />
             What&apos;s at risk?
           </h4>
@@ -48,8 +48,8 @@ const Step1WhyPQC: React.FC = () => {
           </ul>
         </div>
         <div className="flex flex-col gap-4">
-          <div className="glass-panel p-5 border-l-4 border-l-secondary">
-            <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+          <div className="glass-panel-row p-5 border-l-4 border-l-secondary">
+            <h4 className="type-block-title mb-2 flex items-center gap-2">
               <Lightbulb className="text-secondary" size={18} />
               Key concept: HNDL
             </h4>
@@ -73,8 +73,8 @@ const Step1WhyPQC: React.FC = () => {
             </p>
           </div>
 
-          <div className="glass-panel p-5">
-            <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+          <div className="glass-panel-row p-5">
+            <h4 className="type-block-title mb-2 flex items-center gap-2">
               <Lightbulb className="text-secondary" size={18} />
               Key concept: signatures and the quantum threat (HNFL)
             </h4>
@@ -155,8 +155,8 @@ const Step2WhatsChanging: React.FC = () => {
     <div className="space-y-6">
       <p className="text-muted-foreground leading-relaxed">{LESSON_TEXT.algorithms.intro}</p>
 
-      <div className="glass-panel p-5">
-        <h4 className="font-semibold text-foreground mb-4">The Transition at a Glance</h4>
+      <div className="glass-panel-row p-5">
+        <h4 className="type-block-title mb-4">The Transition at a Glance</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -201,11 +201,11 @@ const Step2WhatsChanging: React.FC = () => {
 
       <ChoosePqcOperation />
 
-      <h4 className="font-semibold text-foreground">Three Families of PQC</h4>
+      <h4 className="type-block-title">Three Families of PQC</h4>
       <div className="space-y-3">
         {families.map((f) => (
-          <div key={f.name} className={`glass-panel p-4 border-l-4 ${f.color}`}>
-            <h5 className="font-semibold text-foreground mb-1">{f.name}</h5>
+          <div key={f.name} className={`glass-panel-row p-4 border-l-4 ${f.color}`}>
+            <h5 className="type-block-title mb-1">{f.name}</h5>
             <p className="text-sm text-muted-foreground mb-2">{f.description}</p>
             <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
               <span>
@@ -219,7 +219,7 @@ const Step2WhatsChanging: React.FC = () => {
         ))}
       </div>
 
-      <div className="glass-panel p-5 space-y-3 text-sm text-muted-foreground">
+      <div className="glass-panel-row p-5 space-y-3 text-sm text-muted-foreground">
         <p>{LESSON_TEXT.algorithms.statusNote}</p>
         <p>
           {LESSON_TEXT.algorithms.hybridNote}{' '}
@@ -245,7 +245,7 @@ const Step2WhatsChanging: React.FC = () => {
 const StepWhyNow: React.FC = () => (
   <div className="space-y-6">
     <SourcedSectionBody section={WHY_NOW_SECTION} />
-    <div className="glass-panel p-4 border-l-4 border-l-status-warning">
+    <div className="glass-panel-row p-4 border-l-4 border-l-status-warning">
       <p className="text-sm text-muted-foreground">
         {LESSON_TEXT.whyNow.readingNote}{' '}
         <Link to="/learn/ai-crypto-attacks" className="text-primary hover:underline">
@@ -259,7 +259,7 @@ const StepWhyNow: React.FC = () => (
 const StepFirstActions: React.FC = () => (
   <div className="space-y-6">
     <SourcedSectionBody section={FIRST_ACTIONS_SECTION} />
-    <div className="glass-panel p-4 space-y-2 text-sm text-muted-foreground">
+    <div className="glass-panel-row p-4 space-y-2 text-sm text-muted-foreground">
       <p>{LESSON_TEXT.firstActions.closing}</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1">
         <Link to="/learn/migration-program" className="text-primary hover:underline">
@@ -305,10 +305,10 @@ const Step3Timeline: React.FC = () => {
                 >
                   {done ? '✓' : '!'}
                 </div>
-                <div className="glass-panel p-4 flex-1">
+                <div className="glass-panel-row p-4 flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-sm font-bold text-foreground">{m.year}</span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                    <span className="type-small font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                       {m.phase}
                     </span>
                   </div>
@@ -320,8 +320,8 @@ const Step3Timeline: React.FC = () => {
         </div>
       </div>
 
-      <div className="glass-panel p-5 space-y-3">
-        <h4 className="font-semibold text-foreground">Outside the United States</h4>
+      <div className="glass-panel-row p-5 space-y-3">
+        <h4 className="type-block-title">Outside the United States</h4>
         <p className="text-sm text-muted-foreground">{LESSON_TEXT.timeline.outsideUsIntro}</p>
         <ul className="space-y-2 text-sm text-muted-foreground">
           {LESSON_TEXT.timeline.outsideUs.map((entry) => (
@@ -332,7 +332,7 @@ const Step3Timeline: React.FC = () => {
         </ul>
       </div>
 
-      <div className="glass-panel p-4 border-l-4 border-l-status-warning">
+      <div className="glass-panel-row p-4 border-l-4 border-l-status-warning">
         <p className="text-sm text-muted-foreground">
           <strong className="text-status-warning">Key takeaway:</strong>{' '}
           {LESSON_TEXT.timeline.takeaway}
@@ -407,9 +407,9 @@ const Step4WhoNeedsToAct: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {sectors.map((s) => (
-          <div key={s.name} className="glass-panel p-4">
+          <div key={s.name} className="glass-panel-row p-4">
             <div className="flex items-center justify-between mb-2">
-              <h4 className="font-semibold text-foreground">{s.name}</h4>
+              <h4 className="type-block-title">{s.name}</h4>
               <span className={`text-xs font-bold ${s.color}`}>{s.urgency}</span>
             </div>
             <p className="text-sm text-muted-foreground">{s.reason}</p>
@@ -528,7 +528,7 @@ export const PQC101Module: React.FC = () => {
   return (
     <div className="w-full">
       <section id="introduction" data-reader-kind="prerequisites">
-        <h2 className="text-3xl font-bold text-gradient mb-2">
+        <h2 className="type-section-title mb-2">
           PQC 101 — The Quantum Threat & What To Do About It
         </h2>
         <p className="text-muted-foreground mb-8">
@@ -571,7 +571,7 @@ export const PQC101Module: React.FC = () => {
                   >
                     {read ? '✓' : idx + 1}
                   </div>
-                  <span className="text-[10px] md:text-xs font-medium max-w-[80px] text-center leading-tight">
+                  <span className="type-small md:text-xs font-medium max-w-[80px] text-center leading-tight">
                     {step.title}
                   </span>
                 </Button>
@@ -588,7 +588,7 @@ export const PQC101Module: React.FC = () => {
         data-section-id={steps[currentStep].section}
       >
         {/* eslint-disable-next-line security/detect-object-injection */}
-        <h2 className="text-2xl font-bold text-foreground mb-6">{steps[currentStep].title}</h2>
+        <h2 className="type-section-title mb-6">{steps[currentStep].title}</h2>
         {/* eslint-disable-next-line security/detect-object-injection */}
         {steps[currentStep].component}
         <SectionReadControl moduleId={MODULE_ID} sectionId={steps[currentStep].section} />

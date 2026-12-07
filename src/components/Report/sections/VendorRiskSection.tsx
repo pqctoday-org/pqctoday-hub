@@ -111,9 +111,7 @@ export function VendorRiskSection({
 
         {relevantSoftware.length > 0 ? (
           <div>
-            <h4 className="text-sm font-semibold mb-2 font-display text-heading">
-              Catalog examples to investigate
-            </h4>
+            <h4 className="type-block-title mb-2">Catalog examples to investigate</h4>
             <p className="mb-2 text-xs leading-relaxed text-muted-foreground">
               Matched from the Migrate catalog using your assessment profile. This is not a scan or
               inventory and does not establish that any product is deployed in your estate.

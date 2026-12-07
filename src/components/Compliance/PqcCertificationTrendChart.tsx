@@ -170,9 +170,7 @@ export function PqcCertificationTrendChart({
   return (
     <div className="glass-panel rounded-2xl p-3" data-testid="fips-stage-chart">
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="text-sm font-medium font-display text-heading">
-          PQC progress along the FIPS 140-3 track, by month
-        </h3>
+        <h3 className="type-block-title">PQC progress along the FIPS 140-3 track, by month</h3>
         <div className="flex items-center gap-1" role="group" aria-label="Chart view">
           {(['products', 'listings'] as View[]).map((v) => (
             <Button

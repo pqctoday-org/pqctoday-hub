@@ -76,9 +76,9 @@ export const AwsKmsPolicyLab: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto mb-8">
-        <h2 className="text-2xl font-bold text-foreground">AWS KMS Policy Lab</h2>
+        <h2 className="type-section-title">AWS KMS Policy Lab</h2>
         <p className="text-muted-foreground mt-2">
           Explore the structure of a sample IAM policy fragment for post-quantum signing-key
           creation. AWS KMS offers ML-DSA keys for signing (key specs <code>ML_DSA_44</code>,{' '}
@@ -121,7 +121,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => insertSnippet(SIGNING_SOLUTION)}
-                className="h-6 text-[10px] px-2 shrink-0"
+                className="h-6 type-small px-2 shrink-0 max-md:min-h-touch"
               >
                 Insert Solution Snippet
               </Button>
@@ -129,7 +129,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={() => insertSnippet(ML_KEM_OPTIONAL)}
-                className="h-6 text-[10px] px-2 shrink-0"
+                className="h-6 type-small px-2 shrink-0 max-md:min-h-touch"
               >
                 Insert optional ML-KEM snippet
               </Button>
@@ -140,14 +140,14 @@ export const AwsKmsPolicyLab: React.FC = () => {
             value={policyJson}
             onChange={(e) => setPolicyJson(e.target.value)}
             spellCheck={false}
-            className="w-full h-full p-4 font-mono text-sm bg-transparent border-none outline-none resize-none text-foreground leading-relaxed"
+            className="w-full h-full p-4 font-mono text-sm bg-transparent border-none outline-none resize-none text-foreground leading-relaxed max-md:min-h-touch"
           />
         </div>
 
         {/* Validation Dashboard */}
         <div className="min-w-0 glass-panel p-6 flex flex-col justify-between h-[500px] overflow-y-auto">
           <div>
-            <h3 className="font-bold text-lg mb-6 flex items-center gap-2">
+            <h3 className="type-block-title mb-6 flex items-center gap-2">
               <Cloud size={20} /> Declared sample subset check
             </h3>
 
@@ -185,7 +185,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
               <div className="bg-success/10 border border-success/30 p-4 rounded-lg flex gap-3 text-foreground">
                 <ShieldCheck size={28} className="shrink-0 text-success" />
                 <div>
-                  <h4 className="font-bold text-md mb-1">Sample constraints satisfied</h4>
+                  <h4 className="type-block-title mb-1">Sample constraints satisfied</h4>
                   <p className="text-sm opacity-90">
                     All CreateKey Allow paths in this supported sample fragment require the selected
                     ML-DSA signing-key conditions. This does not establish effective account
@@ -198,7 +198,9 @@ export const AwsKmsPolicyLab: React.FC = () => {
               <div className="bg-destructive/10 border border-destructive/20 p-4 rounded-lg flex gap-3 text-status-error">
                 <ShieldAlert size={28} className="shrink-0" />
                 <div className="w-full">
-                  <h4 className="font-bold text-md mb-1">Incomplete sample check</h4>
+                  <h4 className="type-block-title text-status-error mb-1">
+                    Incomplete sample check
+                  </h4>
                   <p className="text-sm opacity-90">
                     {validation.errorMessage ?? 'The policy does not meet the task yet.'}
                   </p>
@@ -210,7 +212,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
       </div>
 
       <section aria-labelledby={id} className="glass-panel space-y-3 p-4 text-sm">
-        <h3 id={id} className="font-semibold">
+        <h3 id={id} className="type-block-title">
           Try a sample CreateKey request
         </h3>
         <p className="text-muted-foreground">
@@ -225,7 +227,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
           id={`${id}-request`}
           value={requestId}
           onChange={(event) => setRequestId(event.target.value)}
-          className="w-full rounded-md border border-input bg-background p-2 sm:w-auto"
+          className="w-full rounded-md border border-input bg-background p-2 sm:w-auto max-md:min-h-touch"
         >
           {SAMPLE_REQUESTS.map((sample) => (
             <option key={sample.id} value={sample.id}>
@@ -256,7 +258,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
       </section>
 
       <div className="glass-panel p-5 space-y-2 text-sm text-muted-foreground">
-        <h3 className="flex items-center gap-2 font-semibold text-foreground">
+        <h3 className="type-block-title flex items-center gap-2">
           <Info size={16} /> What a policy cannot do: require post-quantum TLS
         </h3>
         <p>
@@ -288,7 +290,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
 
 function ValidationRow({ label, isSuccess }: { label: string; isSuccess: boolean }) {
   return (
-    <div className="flex items-center justify-between p-3 rounded-md bg-muted/30 border border-border/50">
+    <div className="border-t border-border pt-3 first:border-t-0 first:pt-0 flex items-center justify-between">
       <span className="text-sm font-medium">{label}</span>
       <div
         className={`w-5 h-5 rounded-full flex items-center justify-center ${isSuccess ? 'bg-success text-success-foreground' : 'bg-muted text-muted-foreground'}`}

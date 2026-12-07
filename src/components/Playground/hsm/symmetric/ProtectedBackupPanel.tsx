@@ -117,7 +117,7 @@ export function ProtectedBackupPanel() {
   return (
     <section aria-label="Protected PQC backup" className="glass-panel p-4 space-y-3">
       <EducationNotice className="mb-3" />
-      <h3 className="font-semibold text-sm">Protected PQC backup</h3>
+      <h3 className="type-block-title">Protected PQC backup</h3>
       <p className="text-xs text-muted-foreground">
         Supported here: Rust ML-KEM-768 and ML-DSA-65. Other parameter sets and engine modes are
         unavailable in this rollout. Seed and Expanded use the existing authenticated replication

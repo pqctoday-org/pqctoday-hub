@@ -36,7 +36,7 @@ export const DefencePlanner: React.FC = () => {
             <Shield size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Step 5: Layered Defence Planner</h3>
+            <h3 className="type-block-title">Step 5: Layered Defence Planner</h3>
             <p className="text-sm text-muted-foreground">
               Choose one of the three sample systems and select controls across layers to inspect
               which evidenced AI-era risk deltas are mitigated and what residual risk remains.
@@ -78,19 +78,17 @@ export const DefencePlanner: React.FC = () => {
                 variant="ghost"
                 onClick={() => toggleOption(opt.id)}
                 aria-pressed={active}
-                className={`h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3.5 rounded-lg border transition-colors space-y-1.5 ${
+                className={`max-md:min-h-touch h-auto w-full flex-col items-stretch justify-start whitespace-normal text-left p-3.5 rounded-lg border transition-colors space-y-1.5 ${
                   active
                     ? 'bg-primary/10 border-primary/50'
                     : 'bg-card border-border hover:bg-muted/60'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 w-full">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
-                    {opt.layer}
-                  </span>
+                  <span className="type-eyebrow text-primary">{opt.layer}</span>
                   <div className="flex items-center gap-1.5">
                     {recommended ? (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
+                      <span className="type-chip px-1.5 py-0.5 rounded bg-status-info/15 text-status-info border border-status-info/30">
                         Priority for system
                       </span>
                     ) : null}
@@ -98,7 +96,7 @@ export const DefencePlanner: React.FC = () => {
                   </div>
                 </div>
                 <p className="text-xs font-semibold text-foreground">{opt.controlLabel}</p>
-                <p className="text-[11px] text-muted-foreground">{opt.addressesDelta}</p>
+                <p className="type-small text-muted-foreground">{opt.addressesDelta}</p>
               </Button>
             )
           })}
@@ -106,7 +104,7 @@ export const DefencePlanner: React.FC = () => {
 
         <div className="p-4 rounded-lg bg-card border border-border space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold text-foreground">
+            <h4 className="type-eyebrow">
               Residual Risk &amp; Coverage Summary ({coveredRecommended.length}/
               {profile.recommendedOptionIds.length} priority layers selected)
             </h4>

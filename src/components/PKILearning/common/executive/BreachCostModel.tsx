@@ -307,7 +307,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
                     type="button"
                     variant="ghost"
                     onClick={() => setRegion('global')}
-                    className={`h-auto px-2 py-0.5 rounded-full border text-[11px] ${
+                    className={`h-auto px-2 py-0.5 rounded-full border type-small ${
                       region === 'global'
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'border-border hover:text-foreground'
@@ -319,7 +319,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
                     type="button"
                     variant="ghost"
                     onClick={() => setRegion('us')}
-                    className={`h-auto px-2 py-0.5 rounded-full border text-[11px] ${
+                    className={`h-auto px-2 py-0.5 rounded-full border type-small ${
                       region === 'us'
                         ? 'bg-primary text-primary-foreground border-primary'
                         : 'border-border hover:text-foreground'
@@ -402,7 +402,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
                     the organization-tier default; the original value was not recovered.
                   </p>
                 )}
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   Default reflects the selected organization size — Cyentia IRIS 2025 anchors per
                   organization size (Figures 6 and 7 of the report). The tiers sit close together
                   because IRIS 2025's finding is that they have converged: small-firm risk has more
@@ -454,7 +454,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
                   </Button>
                 ))}
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 Shelf life:{' '}
                 <span className="font-mono text-foreground">{shelfLifeYears} years</span> &mdash;
                 how long this data class stays damaging if later decrypted.{' '}
@@ -638,7 +638,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
             ))}
           </ul>
         </ChartPanel>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Present value of the {planningHorizonYears}-year quantum-risk delta at{' '}
           {formatPct(discountRateAnnual * 100)}% discount:{' '}
           <span className="font-mono text-foreground font-semibold">
@@ -651,7 +651,7 @@ export const BreachCostModel: React.FC<BreachCostModelProps> = ({
       <div className="glass-panel p-4 space-y-3 border-l-4 border-l-status-warning">
         <div className="flex items-center gap-2">
           <Clock size={16} className="text-status-warning" />
-          <h2 className="text-sm font-bold text-foreground">
+          <h2 className="type-section-title">
             When does migration need to start? (Mosca&apos;s theorem)
           </h2>
         </div>

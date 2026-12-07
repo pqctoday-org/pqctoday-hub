@@ -62,7 +62,7 @@ export const SourcesContent = ({
 
           return (
             <div key={type}>
-              <h3 className="text-lg font-semibold mb-3 text-primary">{type}</h3>
+              <h3 className="type-block-title mb-3">{type}</h3>
               <div className="grid gap-3">
                 {typeSources.map((source, idx) => (
                   <div

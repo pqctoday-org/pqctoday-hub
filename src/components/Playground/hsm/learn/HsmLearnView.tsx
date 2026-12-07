@@ -8,6 +8,7 @@
 // the KMIP playground's Learn tab shape (glossary rail, per-lesson quiz,
 // "try it in the workbench" backlink) via the shared learnkit.
 import { useRef, useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { Link } from 'react-router'
 import {
   CheckCircle2,
@@ -133,12 +134,14 @@ function StepRow({
             </span>
           )}
           {state.status === 'not-in-engine' && (
-            <span
-              className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground"
-              title="The loaded engine does not advertise the mechanism this step needs"
-            >
-              <MinusCircle size={11} aria-hidden="true" /> Not in this engine yet
-            </span>
+            <>
+              <span className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                <MinusCircle size={11} aria-hidden="true" /> Not in this engine yet
+              </span>
+              <Expander compact title="What this means">
+                The loaded engine does not advertise the mechanism this step needs
+              </Expander>
+            </>
           )}
           {state.status === 'failed' && <XCircle size={15} className="text-destructive" />}
           {done && step.spot && onSpotlight && (
@@ -357,7 +360,7 @@ function LessonRunner({
             <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
               {lesson.tag}
             </span>
-            <h2 className="text-[15px] font-bold text-foreground">{lesson.title}</h2>
+            <h2 className="type-section-title">{lesson.title}</h2>
           </div>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
             {lesson.blurb}

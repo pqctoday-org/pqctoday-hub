@@ -15,6 +15,7 @@ import {
   type TrafficPattern,
 } from '../data/testingConstants'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { formatDuration } from '@/lib/format'
 
 // Retain the module's existing illustrative TCP payload-size assumption.
@@ -122,7 +123,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
               size="tile"
               key={id}
               onClick={() => setNetworkProfile(id)}
-              className={`text-left p-3 rounded-lg border transition-all ${
+              className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all ${
                 networkProfile === id
                   ? 'bg-primary/10 border-primary/40'
                   : 'bg-muted/30 border-border hover:border-border/80'
@@ -144,7 +145,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
               variant="ghost"
               key={m.key}
               onClick={() => setSelectedMetric(m.key)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+              className={`max-md:min-h-touch text-xs px-3 py-1.5 rounded-full border transition-colors ${
                 selectedMetric === m.key
                   ? 'bg-primary text-primary-foreground border-primary font-semibold'
                   : 'bg-background/60 text-muted-foreground border-border hover:border-primary/50'
@@ -159,7 +160,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
 
       {/* Bar chart comparison */}
       <div className="space-y-4">
-        <h3 className="text-sm font-semibold text-foreground">
+        <h3 className="type-block-title">
           {metric.label} — {NETWORK_PROFILE_LABELS[networkProfile].label}
         </h3>
 
@@ -229,47 +230,45 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
       </div>
 
       {/* Key insights panel */}
-      <div className="space-y-2">
-        <Button
-          variant="ghost"
-          onClick={() => setShowInsight(!showInsight)}
-          className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors"
-        >
-          <Info size={14} />
-          {showInsight ? 'Hide' : 'Show'} key insights for this profile
-        </Button>
-
-        {showInsight && (
-          <div className="p-4 rounded-lg bg-muted border border-border space-y-3">
+      <Expander
+        open={showInsight}
+        onOpenChange={setShowInsight}
+        title={
+          <span className="flex items-center gap-2 text-primary">
+            <Info size={14} aria-hidden="true" />
+            {showInsight ? 'Hide' : 'Show'} key insights for this profile
+          </span>
+        }
+      >
+        <div className="space-y-3 pt-2">
+          <Insight
+            label="TCP-to-TLS overhead dominates"
+            text={`A TCP handshake plus a TLS 1.3 handshake takes two round trips (${NETWORK_PROFILE_LABELS[networkProfile].rttMs * 2}ms at ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms network RTT) before application data flows — crypto cost is usually <5% of total (our estimate). PQC's main impact is byte size, not computation.`}
+          />
+          {selectedMetric === 'saSetupMs' && networkProfile === 'wan' && (
             <Insight
-              label="TCP-to-TLS overhead dominates"
-              text={`A TCP handshake plus a TLS 1.3 handshake takes two round trips (${NETWORK_PROFILE_LABELS[networkProfile].rttMs * 2}ms at ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms network RTT) before application data flows — crypto cost is usually <5% of total (our estimate). PQC's main impact is byte size, not computation.`}
+              label="IKEv2 pure-PQC cliff"
+              text={`In this stored model, IKEv2 SA setup rises from 240ms (classical) to 12,626ms (pure PQC) on WAN, about 53×, while hybrid stays at 380ms (1.6×). These are planning assumptions, not a benchmark run: test hybrid and pure-PQC VPN configurations on your own gateways before choosing.`}
             />
-            {selectedMetric === 'saSetupMs' && networkProfile === 'wan' && (
-              <Insight
-                label="IKEv2 pure-PQC cliff"
-                text={`In this stored model, IKEv2 SA setup rises from 240ms (classical) to 12,626ms (pure PQC) on WAN, about 53×, while hybrid stays at 380ms (1.6×). These are planning assumptions, not a benchmark run: test hybrid and pure-PQC VPN configurations on your own gateways before choosing.`}
-              />
-            )}
-            {selectedMetric === 'saSetupMs' && networkProfile === 'satellite' && (
-              <Insight
-                label="Satellite pure-PQC renders VPN unusable"
-                text="Pure PQC SA setup exceeds 95 seconds on satellite links — effectively breaking site-to-site VPN. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec until NIST-standard hybrid IKEv2 is mature."
-              />
-            )}
-            {networkProfile === 'lan' && (
-              <Insight
-                label="LAN overhead is negligible"
-                text="On LAN/datacenter, hybrid PQC adds ≤25% overhead vs classical (our estimate). Pure PQC adds ≤50%. Both are below the perceptible threshold for most workloads — LAN is the safest environment to enable PQC first."
-              />
-            )}
+          )}
+          {selectedMetric === 'saSetupMs' && networkProfile === 'satellite' && (
             <Insight
-              label="Large ClientHellos span several segments"
-              text={`A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. One round trip on the selected network profile is ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms.`}
+              label="Satellite pure-PQC renders VPN unusable"
+              text="Pure PQC SA setup exceeds 95 seconds on satellite links — effectively breaking site-to-site VPN. Hybrid stays at 7.2 seconds (this module's planning assumption, not a measurement). For satellite links, defer pure-PQC IPSec until NIST-standard hybrid IKEv2 is mature."
             />
-          </div>
-        )}
-      </div>
+          )}
+          {networkProfile === 'lan' && (
+            <Insight
+              label="LAN overhead is negligible"
+              text="On LAN/datacenter, hybrid PQC adds ≤25% overhead vs classical (our estimate). Pure PQC adds ≤50%. Both are below the perceptible threshold for most workloads — LAN is the safest environment to enable PQC first."
+            />
+          )}
+          <Insight
+            label="Large ClientHellos span several segments"
+            text={`A ClientHello of about 1,500 B spans two TCP segments at a 1,460 B MSS, which is inside the initial window of up to 10 segments (14,600 B) that RFC 6928 applies in the first round-trip time. A flight larger than that window, such as a 17 KB composite certificate chain, takes more than one round trip. Some middleboxes assume the ClientHello fits in one packet, so measure with your own load balancers. One round trip on the selected network profile is ${NETWORK_PROFILE_LABELS[networkProfile].rttMs}ms.`}
+          />
+        </div>
+      </Expander>
 
       {/* Throughput comparison */}
       <div className="p-3 rounded-lg bg-muted border border-border">
@@ -283,9 +282,9 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
             const info = ALGORITHM_SET_LABELS[alg]
             return (
               <div key={alg}>
-                <div className={`text-xl font-bold tabular-nums ${info.color}`}>{pct}%</div>
+                <div className={`type-stat ${info.color}`}>{pct}%</div>
                 <div className="text-muted-foreground">{info.label}</div>
-                <div className="text-muted-foreground text-[10px]">of classical</div>
+                <div className="text-muted-foreground type-small">of classical</div>
               </div>
             )
           })}
@@ -328,7 +327,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                 variant="ghost"
                 key={id}
                 onClick={() => setEnvScenario(id)}
-                className={`text-left p-3 rounded-lg border transition-all h-auto ${
+                className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all h-auto ${
                   envScenario === id
                     ? 'bg-primary/10 border-primary/40'
                     : 'bg-muted/30 border-border hover:border-border/80'
@@ -365,7 +364,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                 size="tile"
                 key={id}
                 onClick={() => setTrafficPattern(id)}
-                className={`text-left p-3 rounded-lg border transition-all h-auto ${
+                className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all h-auto ${
                   trafficPattern === id
                     ? 'bg-primary/10 border-primary/40'
                     : 'bg-muted/30 border-border hover:border-border/80'
@@ -393,7 +392,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
 
         {/* TLS KPI table */}
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             HTTP + TLS arithmetic illustration — {ENVIRONMENT_SCENARIOS[envScenario].label}
             {trafficPattern !== 'steady-state' && ` × ${TRAFFIC_PATTERNS[trafficPattern].label}`}
           </h3>
@@ -417,11 +416,11 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                 <div key={kpi.label} className="p-2 rounded bg-muted/50">
                   <div className="flex justify-between items-center mb-1.5">
                     <span className="text-xs font-medium text-foreground">{kpi.label}</span>
-                    <span className="text-[10px] text-muted-foreground">{kpi.unit}</span>
+                    <span className="type-small text-muted-foreground">{kpi.unit}</span>
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-status-warning w-14 shrink-0">
+                      <span className="type-small text-status-warning w-14 shrink-0">
                         Classical
                       </span>
                       <div className="flex-1 h-4 bg-background rounded overflow-hidden">
@@ -432,12 +431,12 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                           }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono text-foreground w-20 text-right tabular-nums">
+                      <span className="type-code font-mono text-foreground w-20 text-right tabular-nums">
                         {formatProductionVal(adjustedClassical, kpi.unit)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-status-info w-14 shrink-0">Hybrid</span>
+                      <span className="type-small text-status-info w-14 shrink-0">Hybrid</span>
                       <div className="flex-1 h-4 bg-background rounded overflow-hidden">
                         <div
                           className="h-full bg-status-info transition-all duration-500"
@@ -446,7 +445,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                           }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono text-foreground w-20 text-right tabular-nums">
+                      <span className="type-code font-mono text-foreground w-20 text-right tabular-nums">
                         {formatProductionVal(adjustedHybrid, kpi.unit)}
                       </span>
                     </div>
@@ -466,7 +465,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
 
         {/* VPN KPI table */}
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             IKEv2 IPSec VPN arithmetic illustration — {ENVIRONMENT_SCENARIOS[envScenario].label}
           </h3>
           <div className="space-y-2">
@@ -483,11 +482,11 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                 <div key={kpi.label} className="p-2 rounded bg-muted/50">
                   <div className="flex justify-between items-center mb-1.5">
                     <span className="text-xs font-medium text-foreground">{kpi.label}</span>
-                    <span className="text-[10px] text-muted-foreground">{kpi.unit}</span>
+                    <span className="type-small text-muted-foreground">{kpi.unit}</span>
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-status-warning w-14 shrink-0">
+                      <span className="type-small text-status-warning w-14 shrink-0">
                         Classical
                       </span>
                       <div className="flex-1 h-4 bg-background rounded overflow-hidden">
@@ -498,12 +497,12 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                           }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono text-foreground w-20 text-right tabular-nums">
+                      <span className="type-code font-mono text-foreground w-20 text-right tabular-nums">
                         {formatProductionVal(adjustedClassical, kpi.unit)}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-status-info w-14 shrink-0">Hybrid</span>
+                      <span className="type-small text-status-info w-14 shrink-0">Hybrid</span>
                       <div className="flex-1 h-4 bg-background rounded overflow-hidden">
                         <div
                           className="h-full bg-status-info transition-all duration-500"
@@ -512,7 +511,7 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                           }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono text-foreground w-20 text-right tabular-nums">
+                      <span className="type-code font-mono text-foreground w-20 text-right tabular-nums">
                         {formatProductionVal(adjustedHybrid, kpi.unit)}
                       </span>
                     </div>

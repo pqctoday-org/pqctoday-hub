@@ -95,7 +95,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these real-world scenarios to apply data classification, compliance mapping,
           risk methodology comparison, and sensitivity scoring. Each exercise pre-configures the
@@ -109,15 +109,13 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
             <div className="flex flex-col sm:flex-row items-start sm:items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
-                  >
+                  <h3 className="type-block-title">{scenario.title}</h3>
+                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
                   </span>
                 </div>
                 <p className="text-sm text-foreground/80 mb-3">{scenario.description}</p>
-                <div className="bg-muted/40 rounded-lg p-3 border border-border space-y-1.5">
+                <div className="space-y-1.5">
                   <p className="text-xs text-muted-foreground">
                     <strong className="text-foreground">What to observe:</strong> {scenario.observe}
                   </p>
@@ -130,7 +128,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 self-start"
+                className="max-md:min-h-touch btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 self-start"
               >
                 <Play size={14} fill="currentColor" /> Load &amp; Run
               </Button>
@@ -145,7 +143,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
             <div className="flex items-center gap-3">
               <BookOpen size={24} className="text-primary shrink-0" />
               <div>
-                <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+                <h3 className="type-block-title">Test Your Knowledge</h3>
                 <p className="text-sm text-muted-foreground">
                   Take the PQC quiz to check your understanding of data classification, compliance
                   frameworks, and risk management methodologies.
@@ -155,7 +153,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
             <Button
               variant="ghost"
               onClick={() => navigate('/learn/quiz')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
+              className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
             >
               Take Quiz <ArrowRight size={14} />
             </Button>

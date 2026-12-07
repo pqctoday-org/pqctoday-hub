@@ -20,7 +20,7 @@ export function TLSKeyShareBudget() {
 
   return (
     <section aria-labelledby="tls-share-fit" className="glass-panel mt-4 space-y-3 p-4">
-      <h3 id="tls-share-fit" className="text-sm font-bold">
+      <h3 id="tls-share-fit" className="type-block-title">
         Check the TLS key-share field capacity
       </h3>
       <p className="text-sm text-muted-foreground">
@@ -32,7 +32,7 @@ export function TLSKeyShareBudget() {
         Hybrid group
         {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
         <select
-          className="mt-1 block rounded border border-border bg-background p-2"
+          className="mt-1 block rounded border border-border bg-background p-2 max-md:min-h-touch"
           value={group}
           onChange={(event) => {
             const nextGroup = GROUPS.find((candidate) => candidate === event.target.value)
@@ -48,7 +48,7 @@ export function TLSKeyShareBudget() {
         <label className="block text-sm">
           Client share capacity (bytes)
           <input
-            className="mt-1 block w-full rounded border border-border bg-background p-2"
+            className="mt-1 block w-full rounded border border-border bg-background p-2 max-md:min-h-touch"
             type="number"
             min={0}
             max={65535}
@@ -59,7 +59,7 @@ export function TLSKeyShareBudget() {
         <label className="block text-sm">
           Server share capacity (bytes)
           <input
-            className="mt-1 block w-full rounded border border-border bg-background p-2"
+            className="mt-1 block w-full rounded border border-border bg-background p-2 max-md:min-h-touch"
             type="number"
             min={0}
             max={65535}

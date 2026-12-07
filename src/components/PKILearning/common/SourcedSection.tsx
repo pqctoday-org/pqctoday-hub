@@ -71,7 +71,7 @@ export const SourcedSectionBody: React.FC<{ section: SourcedSectionData }> = ({ 
         subsectionId={`${section.id}--${slugify(block.heading)}`}
         className="space-y-2"
       >
-        <h3 className="font-semibold text-foreground">{block.heading}</h3>
+        <h3 className="type-block-title">{block.heading}</h3>
         {block.bridge ? <p className="text-sm text-foreground/80">{block.bridge}</p> : null}
         <ul className="space-y-2">
           {block.sentences.map((s) => (
@@ -89,7 +89,7 @@ export const SourcedSectionPanel: React.FC<{
   steps?: boolean | 'headings' | 'auto'
 }> = ({ section, steps }) => (
   <ReaderSection sectionId={section.id} steps={steps} bodyClassName="space-y-4">
-    <h2 className="text-xl font-bold text-gradient">{section.title}</h2>
+    <h2 className="type-section-title">{section.title}</h2>
     <SourcedSectionBody section={section} />
   </ReaderSection>
 )

@@ -190,7 +190,9 @@ const ALIGN_BADGE: Record<RefreshAlignment, { label: string; cls: string }> = {
   unknown: { label: 'Timing unknown', cls: 'border-border bg-muted text-muted-foreground' },
 }
 
-export const RefreshCycleAlignment: React.FC = () => {
+export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<SavedRefreshInputs>('refresh-cycle-alignment')
   const cswp39Ref = getCswp39RefForArtifactType('refresh-cycle-alignment')
@@ -302,12 +304,14 @@ export const RefreshCycleAlignment: React.FC = () => {
           },
         ]}
       />
+
       <header className="flex items-start gap-3">
-        <CalendarClock size={24} className="text-primary shrink-0 mt-0.5" />
+        <CalendarClock
+          size={24}
+          className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'}
+        />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
-            Refresh-Cycle Alignment
-          </h2>
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>Refresh-Cycle Alignment</h2>
           <p className="text-sm text-muted-foreground">
             Phase 4 — Roadmap &amp; Governance (Activity 4.3)
             {cswp39Ref && (
@@ -324,10 +328,10 @@ export const RefreshCycleAlignment: React.FC = () => {
             separately.
           </p>
           {/* The strategy had no citation at all, though the standard states it
-              directly. Cycle LENGTHS are deliberately not asserted anywhere in
-              this tool — every refresh year below is user-entered, because we
-              have no citable source for typical cycle lengths and inventing
-              plausible ones would be worse than asking. (Audit 2026-08-10, W5.) */}
+                directly. Cycle LENGTHS are deliberately not asserted anywhere in
+                this tool — every refresh year below is user-entered, because we
+                have no citable source for typical cycle lengths and inventing
+                plausible ones would be worse than asking. (Audit 2026-08-10, W5.) */}
           <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
             NIST CSWP 39-upd1 §5 names this directly, listing among a crypto-agility strategic
             plan&apos;s key activities the &ldquo;time, cost, and ease to migrate and mitigate in
@@ -350,7 +354,7 @@ export const RefreshCycleAlignment: React.FC = () => {
       </header>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">Planning horizon</h3>
+        <h3 className="type-block-title">Planning horizon</h3>
         <div className="block">
           <label htmlFor="refresh-horizon" className="text-xs font-medium text-muted-foreground">
             Planning horizon (years) — end:{' '}
@@ -388,7 +392,7 @@ export const RefreshCycleAlignment: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+        <h3 className="type-block-title">
           Refresh programs · {rowCount} program{rowCount === 1 ? '' : 's'}
         </h3>
         <p className="text-xs text-muted-foreground">

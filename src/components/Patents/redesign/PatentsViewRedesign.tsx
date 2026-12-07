@@ -51,7 +51,7 @@ import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { patentsHeading, patentsNoticeSubject, patentsTabs } from '@/components/cataloguePageCopy'
 import { PATENT_FILTER_PARAMS, resolvePatentTab } from '@/components/Patents/patentDeepLink'
 import { AGILITY_LABELS } from '@/data/patentAgilityLabels'
-import { formatDate, formatDateStamp } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { labelFor } from '@/data/recordTypes'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
@@ -296,6 +296,11 @@ const SORT_CHOICES: { id: string; label: string; key: SortKey; dir: SortDir }[] 
   { id: 'title:asc', label: 'Title A–Z', key: 'title', dir: 'asc' },
   { id: 'title:desc', label: 'Title Z–A', key: 'title', dir: 'desc' },
 ]
+
+/** The patents file, as the Data source line at the bottom of the page (Info goes to it). */
+const PATENTS_DATA_SOURCE = patentsMetadata
+  ? { name: patentsMetadata.filename, updated: patentsMetadata.lastUpdate }
+  : undefined
 
 export function PatentsViewRedesign({
   simEmbed = false,
@@ -600,17 +605,13 @@ export function PatentsViewRedesign({
   const previousPatent = viewerIndex > 0 ? viewerResults.at(viewerIndex - 1) : undefined
   const nextPatent = viewerIndex >= 0 ? viewerResults.at(viewerIndex + 1) : undefined
 
-  const dataSource = patentsMetadata
-    ? `${displayPatents.length} patents · enriched ${formatDateStamp(patentsMetadata.lastUpdate)}`
-    : `${displayPatents.length} patents`
-
   useEffect(() => {
     const { setPageActions, clearPageActions } = usePageActionsStore.getState()
     const details =
       '**Page:** PQC Patents — cryptographic patents relevant to post-quantum migration.'
     setPageActions({
       title: 'PQC Patents',
-      dataSource,
+      dataSource: PATENTS_DATA_SOURCE,
       onExport: handleExport,
       endorseUrl: buildEndorsementUrl({
         category: 'patent-endorsement',
@@ -634,7 +635,7 @@ export function PatentsViewRedesign({
       flagResourceType: 'Patents',
     })
     return () => clearPageActions()
-  }, [dataSource, handleExport])
+  }, [handleExport])
 
   const viewerExtra = useCallback(
     (rec: { id: string }) => {
@@ -1114,7 +1115,7 @@ export function PatentsViewRedesign({
 
   return (
     <ListPage
-      className={cn('animate-fade-in pb-24', phoneGutter)}
+      className={cn('pb-24', phoneGutter)}
       header={header}
       notice={notice}
       learningFrame={

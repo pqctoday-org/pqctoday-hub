@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { ChevronDown, ChevronUp, CheckCircle2 } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface PQCRiskManagementExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -78,7 +79,7 @@ export const PQCRiskManagementExercises: React.FC<PQCRiskManagementExercisesProp
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">Risk Management Exercises</h2>
+        <h2 className="type-section-title mb-2">Risk Management Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these fictional executive scenarios. Use the
           Workshop tab tools to model your answers, then check your reasoning against each
@@ -88,11 +89,14 @@ export const PQCRiskManagementExercises: React.FC<PQCRiskManagementExercisesProp
           {EXERCISES.map((exercise) => {
             const isOpen = Boolean(openRubrics[exercise.id])
             return (
-              <div key={exercise.id} className="glass-panel p-5 space-y-3">
-                <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+              <div
+                key={exercise.id}
+                className="space-y-3 border-t border-border pt-4 first:border-t-0 first:pt-0"
+              >
+                <h3 className="type-block-title">{exercise.title}</h3>
                 <p className="text-sm text-foreground/80">{exercise.prompt}</p>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                  <div className="bg-muted/50 rounded-lg p-3 border border-border flex-1">
+                  <div className="flex-1">
                     <p className="text-xs text-muted-foreground italic">
                       Use <strong className="text-foreground">{exercise.workshopStepLabel}</strong>{' '}
                       in the Workshop tab to model your response.
@@ -100,26 +104,21 @@ export const PQCRiskManagementExercises: React.FC<PQCRiskManagementExercisesProp
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => toggleRubric(exercise.id)}
-                      aria-expanded={isOpen}
-                      className="text-xs gap-1"
-                    >
-                      Decision Checklist
-                      {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                    </Button>
-                    <Button
                       variant="ghost"
                       onClick={() => onNavigateToWorkshop(exercise.workshopStep)}
-                      className="text-xs text-primary hover:underline shrink-0"
+                      className="text-xs text-primary hover:underline shrink-0 max-md:min-h-touch"
                     >
                       Open {exercise.workshopStepLabel.split(' — ')[0]} →
                     </Button>
                   </div>
                 </div>
-                {isOpen && (
-                  <div className="rounded-lg bg-primary/5 border border-primary/20 p-4 space-y-2">
+                <Expander
+                  compact
+                  title="Decision Checklist"
+                  open={isOpen}
+                  onOpenChange={() => toggleRubric(exercise.id)}
+                >
+                  <div className="space-y-2">
                     <div className="text-xs font-semibold text-foreground">
                       Executive Decision Checklist
                     </div>
@@ -136,7 +135,7 @@ export const PQCRiskManagementExercises: React.FC<PQCRiskManagementExercisesProp
                       ))}
                     </ul>
                   </div>
-                )}
+                </Expander>
               </div>
             )
           })}

@@ -77,7 +77,7 @@ export const CombinerComparison: React.FC = () => (
   >
     <div className="flex items-center gap-2">
       <GitCompare size={16} className="text-primary shrink-0" />
-      <h4 className="text-sm font-bold text-foreground">Combiners Compared, and X-Wing</h4>
+      <h4 className="type-block-title">Combiners Compared, and X-Wing</h4>
     </div>
     <p className="text-xs text-muted-foreground">
       Every hybrid KEM merges two shared secrets, but designs differ in what else goes into the
@@ -103,7 +103,7 @@ export const CombinerComparison: React.FC = () => (
               <td className="py-1.5 pr-3 font-semibold text-foreground">{r.design}</td>
               <td className="py-1.5 pr-3">
                 {r.combines.startsWith('SHA3-256(') ? (
-                  <code className="text-[10px] break-words">{r.combines}</code>
+                  <code className="type-small break-words">{r.combines}</code>
                 ) : (
                   r.combines
                 )}
@@ -121,7 +121,7 @@ export const CombinerComparison: React.FC = () => (
       </table>
     </div>
     <div className="space-y-2">
-      <h5 className="text-xs font-bold text-foreground">What makes X-Wing different</h5>
+      <h5 className="type-eyebrow">What makes X-Wing different</h5>
       <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-5">
         <li>
           <strong className="text-foreground">It omits the ML-KEM ciphertext and key.</strong> The

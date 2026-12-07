@@ -162,7 +162,7 @@ export function PolicyScenario({
     <section className="rounded-xl border border-primary/30 bg-primary/[0.03] p-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="font-semibold flex items-center gap-2 text-foreground">
+          <h3 className="type-block-title flex items-center gap-2">
             <FlaskConical size={16} className="text-primary" /> Test scenarios
           </h3>
           <p className="text-xs text-muted-foreground mt-1 max-w-xl">

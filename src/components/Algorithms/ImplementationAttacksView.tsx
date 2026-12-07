@@ -207,9 +207,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
           >
             {/* Header */}
             <div>
-              <h4 className="font-semibold text-base font-display text-heading">
-                {profile.algorithm}
-              </h4>
+              <h4 className="type-block-title">{profile.algorithm}</h4>
               <span className="text-xs text-muted-foreground">{profile.family}</span>
             </div>
 

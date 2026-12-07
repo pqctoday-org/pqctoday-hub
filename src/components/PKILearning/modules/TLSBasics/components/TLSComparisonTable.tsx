@@ -48,14 +48,14 @@ export const TLSComparisonTable: React.FC = () => {
       className="border border-border rounded-lg overflow-hidden"
     >
       <div className="flex items-center justify-between px-4 py-2 bg-muted/30 border-b border-border">
-        <h3 className="font-bold text-sm">Protocol Crypto Overhead</h3>
+        <h3 className="type-block-title">Protocol Crypto Overhead</h3>
         <Button
           variant="ghost"
           onClick={() => {
             clearRunHistory()
             setBaselineId(null)
           }}
-          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors"
+          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors max-md:min-h-touch"
         >
           <Trash2 size={12} />
           Clear

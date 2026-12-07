@@ -53,7 +53,7 @@ export function PqcReadinessVerdict({
 }) {
   return (
     <div className="glass-panel p-4 space-y-2">
-      <h3 className="font-semibold">Educational scenario comparison</h3>
+      <h3 className="type-block-title">Educational scenario comparison</h3>
       <p className="text-sm text-muted-foreground">
         Results depend on the selected fictional rates and recipes across {numLocations} sites. They
         do not establish production readiness or a hardware replacement ratio.
@@ -141,7 +141,7 @@ function ScenarioTable({ scenarios }: { scenarios: ScenarioResult[] }) {
   const base = scenarios[0]
   return (
     <div className="space-y-2">
-      <h3 className="font-semibold">Per-site requirements and actual allocations</h3>
+      <h3 className="type-block-title">Per-site requirements and actual allocations</h3>
       <DeltaTable
         caption="Site allocations compared with requirements"
         rowHeader="Scenario"
@@ -192,7 +192,7 @@ function ProfileControls({
 }) {
   return (
     <div className="space-y-3">
-      <h4 className="font-semibold">{profile.name}</h4>
+      <h4 className="type-block-title">{profile.name}</h4>
       <p className="text-xs text-muted-foreground">{profile.sourceNote}</p>
       {algos.map((a) => (
         <NumberControl
@@ -398,7 +398,7 @@ export function HsmCapacityCalculator() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4 space-y-2">
-        <h2 className="text-lg font-semibold">HSM workload and capacity explorer</h2>
+        <h2 className="type-section-title">HSM workload and capacity explorer</h2>
         <p className="text-sm text-muted-foreground">{HSM_MODEL_ASSUMPTIONS}</p>
         <p className="text-sm">
           PQC TLS example: entirely PQC certificate chain, hybrid classical + ML-KEM exchange. This
@@ -490,7 +490,7 @@ export function HsmCapacityCalculator() {
         </RoleButton>
       </SetupSheet>
       <section className="space-y-3">
-        <h3 className="font-semibold">General-purpose workloads</h3>
+        <h3 className="type-block-title">General-purpose workloads</h3>
         <p className="text-sm">
           {format(scenarios[0].perSiteTps)} transactions/s per site;{' '}
           {format(scenarios[0].aggregateTps)} transactions/s across {sites} equally loaded sites.
@@ -572,7 +572,7 @@ export function HsmCapacityCalculator() {
         </div>
       </Expander>
       <section className="glass-panel p-4 space-y-4">
-        <h3 className="font-semibold">Separate payment-HSM fleet</h3>
+        <h3 className="type-block-title">Separate payment-HSM fleet</h3>
         <p className="text-sm text-muted-foreground">
           {USE_CASES.find((u) => u.id === 'payment')!.description} Spare general-purpose devices
           cannot satisfy payment demand.

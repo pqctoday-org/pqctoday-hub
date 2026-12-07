@@ -126,12 +126,6 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
 
   return (
     <div className="space-y-6">
-      <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/30 text-xs text-muted-foreground">
-        <strong className="text-foreground">Simulation Scope Disclaimer:</strong> Browser SoftHSMv3
-        (WASM) is an educational emulator, not a FIPS 140-3 validated module. Calldata parsing and
-        policy enforcement logic outside PKCS#11 calls run in page JavaScript.
-      </div>
-
       <LiveHSMToggle
         hsm={hsm}
         operations={[
@@ -155,22 +149,20 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
       {/* Step Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-panel p-5 space-y-4">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Eye size={16} className="text-primary" aria-hidden="true" />
             1. What the Compromised Frontend Displays vs Submits
           </h3>
 
-          <div className="p-3 rounded-lg bg-muted/40 border border-border text-xs space-y-1">
-            <p className="text-muted-foreground uppercase tracking-wide font-semibold">
+          <div className="text-xs space-y-1">
+            <p className="type-eyebrow text-muted-foreground">
               Browser Screen Summary (Always Shows Benign Text):
             </p>
             <p className="text-foreground font-medium">{payload.displayedSummary}</p>
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-foreground">
-              Select Actual Submitted Payload:
-            </p>
+            <p className="type-block-title text-foreground">Select Actual Submitted Payload:</p>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant={payloadKind === 'transfer' ? 'default' : 'outline'}
@@ -209,7 +201,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
         </div>
 
         <div className="glass-panel p-5 space-y-4">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Lock size={16} className="text-primary" aria-hidden="true" />
             2. Custody Boundary Mode Before C_Sign(CKM_ECDSA)
           </h3>
@@ -233,7 +225,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
             ).map((opt) => (
               <label
                 key={opt.id}
-                className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground"
+                className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground max-md:min-h-touch"
               >
                 <input
                   type="radio"
@@ -288,7 +280,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
             ) : (
               <CheckCircle2 size={18} className="text-status-success" aria-hidden="true" />
             )}
-            <h4 className="text-sm font-bold text-foreground">
+            <h4 className="type-block-title">
               {!signResult.signed
                 ? 'Malicious Payload Refused Before C_Sign'
                 : payloadKind === 'delegatecall-upgrade'

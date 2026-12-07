@@ -5,6 +5,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { AI_PIPELINE_PROFILES } from '../data/aiPipelineData'
 import { PIPELINE_STAGE_COLORS, PIPELINE_STAGE_LABELS } from '../data/aiSecurityConstants'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 const PIPELINE_ITEMS = AI_PIPELINE_PROFILES.map((p) => ({ id: p.id, label: p.name }))
 
@@ -29,7 +30,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">AI Pipeline Crypto Audit</h3>
+        <h3 className="type-section-title mb-1">AI Pipeline Crypto Audit</h3>
         <p className="text-sm text-muted-foreground">
           Select a pipeline type, then walk through each stage to identify quantum-vulnerable
           cryptographic operations and HNDL exposure.
@@ -51,7 +52,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
           <Button
             variant="ghost"
             onClick={() => setViewMode('classical')}
-            className={`px-3 py-1.5 text-sm rounded-l border transition-colors ${
+            className={`max-md:min-h-touch px-3 py-1.5 text-sm rounded-l border transition-colors ${
               viewMode === 'classical'
                 ? 'bg-status-error/20 text-status-error border-status-error/50'
                 : 'bg-muted text-muted-foreground border-border'
@@ -62,7 +63,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
           <Button
             variant="ghost"
             onClick={() => setViewMode('pqc')}
-            className={`px-3 py-1.5 text-sm rounded-r border-y border-r transition-colors ${
+            className={`max-md:min-h-touch px-3 py-1.5 text-sm rounded-r border-y border-r transition-colors ${
               viewMode === 'pqc'
                 ? 'bg-status-success/20 text-status-success border-status-success/50'
                 : 'bg-muted text-muted-foreground border-border'
@@ -92,76 +93,75 @@ export const DataProtectionAnalyzer: React.FC = () => {
                 isVulnerable ? 'border-l-status-error' : 'border-l-status-success'
               }`}
             >
-              <Button
-                variant="ghost"
-                onClick={() => setExpandedStage(isExpanded ? null : stage.id)}
-                className="w-full p-4 flex items-center justify-between text-left"
-              >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${stageColor}`}
-                  >
-                    {PIPELINE_STAGE_LABELS[stage.stage]}
-                  </span>
-                  <span className="text-sm font-medium text-foreground truncate">
-                    {stage.operation.toUpperCase()}: {stage.description.slice(0, 80)}...
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 ml-2">
-                  {stage.hndlExposure && (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-status-warning/20 text-status-warning border-status-warning/50">
-                      HNDL
+              <Expander
+                open={isExpanded}
+                onOpenChange={(open) => setExpandedStage(open ? stage.id : null)}
+                className="px-4 border-b-0"
+                title={
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className={`type-chip px-2 py-0.5 rounded border shrink-0 ${stageColor}`}>
+                      {PIPELINE_STAGE_LABELS[stage.stage]}
                     </span>
-                  )}
-                  {isVulnerable ? (
-                    <AlertTriangle size={16} className="text-status-error" />
-                  ) : (
-                    <ShieldCheck size={16} className="text-status-success" />
-                  )}
-                </div>
-              </Button>
+                    <span className="text-sm font-medium text-foreground truncate">
+                      {stage.operation.toUpperCase()}: {stage.description.slice(0, 80)}...
+                    </span>
+                    {stage.hndlExposure && (
+                      <span className="type-chip px-2 py-0.5 rounded border shrink-0 bg-status-warning/20 text-status-warning border-status-warning/50">
+                        HNDL
+                      </span>
+                    )}
+                    {isVulnerable ? (
+                      <AlertTriangle size={16} className="text-status-error shrink-0" />
+                    ) : (
+                      <ShieldCheck size={16} className="text-status-success shrink-0" />
+                    )}
+                  </span>
+                }
+              >
+                {isExpanded && (
+                  <div className="border-t border-border pt-4 pb-4 space-y-3">
+                    <p className="text-sm text-foreground/80">{stage.description}</p>
 
-              {isExpanded && (
-                <div className="px-4 pb-4 border-t border-border pt-4 space-y-3">
-                  <p className="text-sm text-foreground/80">{stage.description}</p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="glass-panel p-3">
-                      <p className="text-xs text-muted-foreground mb-1">Classical Algorithm</p>
-                      <p
-                        className={`text-sm font-mono ${stage.quantumVulnerable ? 'text-status-error' : 'text-foreground'}`}
-                      >
-                        {stage.classicalAlgorithm}
-                      </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="rounded-lg border border-border bg-card p-3">
+                        <p className="text-xs text-muted-foreground mb-1">Classical Algorithm</p>
+                        <p
+                          className={`text-sm font-mono ${stage.quantumVulnerable ? 'text-status-error' : 'text-foreground'}`}
+                        >
+                          {stage.classicalAlgorithm}
+                        </p>
+                      </div>
+                      <div className="rounded-lg border border-border bg-card p-3">
+                        <p className="text-xs text-muted-foreground mb-1">PQC Replacement</p>
+                        <p className="text-sm font-mono text-status-success">
+                          {stage.pqcAlgorithm}
+                        </p>
+                      </div>
                     </div>
-                    <div className="glass-panel p-3">
-                      <p className="text-xs text-muted-foreground mb-1">PQC Replacement</p>
-                      <p className="text-sm font-mono text-status-success">{stage.pqcAlgorithm}</p>
+
+                    <div className="flex flex-wrap gap-4 text-xs">
+                      <div>
+                        <span className="text-muted-foreground">Data at Risk: </span>
+                        <span className="text-foreground">{stage.dataAtRisk}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className="text-muted-foreground">Priority: </span>
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star
+                            key={i}
+                            size={12}
+                            className={
+                              i < stage.migrationPriority
+                                ? 'text-status-warning fill-status-warning'
+                                : 'text-border'
+                            }
+                          />
+                        ))}
+                      </div>
                     </div>
                   </div>
-
-                  <div className="flex flex-wrap gap-4 text-xs">
-                    <div>
-                      <span className="text-muted-foreground">Data at Risk: </span>
-                      <span className="text-foreground">{stage.dataAtRisk}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="text-muted-foreground">Priority: </span>
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star
-                          key={i}
-                          size={12}
-                          className={
-                            i < stage.migrationPriority
-                              ? 'text-status-warning fill-status-warning'
-                              : 'text-border'
-                          }
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
+                )}
+              </Expander>
             </div>
           )
         })}
@@ -169,25 +169,25 @@ export const DataProtectionAnalyzer: React.FC = () => {
 
       {/* Scorecard */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Pipeline Security Scorecard
         </h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="text-center">
-            <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+            <p className="type-stat text-foreground">{stats.total}</p>
             <p className="text-xs text-muted-foreground">Total Stages</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-status-error">{stats.vulnerable}</p>
+            <p className="type-stat text-status-error">{stats.vulnerable}</p>
             <p className="text-xs text-muted-foreground">Quantum Vulnerable</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-status-warning">{stats.hndl}</p>
+            <p className="type-stat text-status-warning">{stats.hndl}</p>
             <p className="text-xs text-muted-foreground">HNDL Exposed</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-primary">{stats.avgPriority.toFixed(1)}/5</p>
+            <p className="type-stat text-primary">{stats.avgPriority.toFixed(1)}/5</p>
             <p className="text-xs text-muted-foreground">Avg Priority</p>
           </div>
         </div>

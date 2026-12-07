@@ -213,13 +213,13 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {/* PQC leg */}
             <div className="rounded border border-primary/30 bg-primary/5 p-3">
-              <h4 className="text-sm font-bold text-foreground flex items-center gap-2 mb-2">
+              <h4 className="type-block-title flex items-center gap-2 mb-2">
                 <FileText size={14} className="text-primary" /> ML-DSA-65 subject — sample ML-DSA
                 issuer
               </h4>
               {result.mlDsaCertText ? (
                 <>
-                  <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+                  <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                     {result.mlDsaCertText}
                   </pre>
                   <div className="mt-2 pt-2 border-t border-border text-xs">
@@ -238,11 +238,11 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
 
             {/* Classical leg */}
             <div className="rounded border border-secondary/30 bg-secondary/5 p-3">
-              <h4 className="text-sm font-bold text-foreground flex items-center gap-2 mb-2">
+              <h4 className="type-block-title flex items-center gap-2 mb-2">
                 <FileText size={14} className="text-secondary" /> ECDSA-P256 subject — sample ML-DSA
                 issuer
               </h4>
-              <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                 {result.ecdsaCertText}
               </pre>
               <div className="mt-2 pt-2 border-t border-border text-xs">
@@ -256,18 +256,18 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
 
           <Expander
             title="ECDSA leg: PEM artifacts (key + cert)"
-            className="rounded border border-border bg-muted/30 px-3"
+            className="border-t border-border"
           >
             <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <div className="text-xs font-medium text-muted-foreground mb-1">Private key</div>
-                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                   {result.ecdsaKeyPem}
                 </pre>
               </div>
               <div>
                 <div className="text-xs font-medium text-muted-foreground mb-1">Certificate</div>
-                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] text-muted-foreground">
+                <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono type-code text-muted-foreground">
                   {result.ecdsaCertPem}
                 </pre>
               </div>

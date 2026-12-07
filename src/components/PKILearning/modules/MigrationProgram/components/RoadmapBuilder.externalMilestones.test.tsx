@@ -85,12 +85,13 @@ describe('RoadmapBuilder: external milestones keep their own classification and 
     const target = screen.getByRole('button', { name: /Target: migrate key exchange/ })
     const scoped = screen.getByRole('button', { name: /Regulated sector deadline/ })
     expect(policy).toHaveTextContent('Recommendation / guidance')
-    expect(policy.getAttribute('title')).toMatch(
-      /Agency A · Policy publication · .*example\.test\/policy/
-    )
+    expect(policy).toHaveTextContent('Agency A · Policy publication')
+    expect(
+      screen.getByRole('link', { name: /^source for .*National PQC policy statement/ })
+    ).toHaveAttribute('href', expect.stringMatching(/example\.test\/policy/))
     expect(target).toHaveTextContent('Official target (planning)')
     expect(scoped).toHaveTextContent('Mandatory for its stated scope')
-    expect(scoped.getAttribute('title')).toMatch(/Regulator C · Deadline/)
+    expect(scoped).toHaveTextContent('Regulator C · Deadline')
     fireEvent.click(scoped)
     expect(screen.getByText(/External milestones \(1\/3 selected\)/)).toBeVisible()
   })

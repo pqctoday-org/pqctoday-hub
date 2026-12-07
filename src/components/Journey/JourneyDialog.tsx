@@ -57,7 +57,7 @@ export function JourneyDialog({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-              <h2 id={titleId} className="text-xl font-extrabold text-heading">
+              <h2 id={titleId} className="type-section-title">
                 {title}
               </h2>
             </div>

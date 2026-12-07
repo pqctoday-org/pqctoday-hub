@@ -68,12 +68,12 @@ const next = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: /^Next resource/ }))
 
 describe('direct answer', () => {
-  it('shows the value, the evidence on one line with the whole line as its title, and "From:" for the source', () => {
+  it('shows the value, the evidence on one line with the whole line as its title (no data file, even in a stored answer), and "From:" for the source', () => {
     show(directAnswerCnsa as RenderableAnswer)
     const box = screen.getByRole('group', { name: 'Direct answer' })
     expect(within(box).getByText(/2030 for software and firmware signing/)).toBeInTheDocument()
     const evidence =
-      'Evidence: Compliance framework: CNSA 2.0 (CMP:CNSA-2). Data file compliance_11182026_r3. Checked against the record.'
+      'Evidence: Compliance framework: CNSA 2.0 (CMP:CNSA-2). Source document checked. Checked against the record.'
     expect(within(box).getByText(evidence)).toHaveAttribute('title', evidence)
     const source = screen.getByText('From: Compliance framework: CNSA 2.0 (CMP:CNSA-2)')
     expect(source).toHaveAttribute(
@@ -90,13 +90,14 @@ describe('direct answer', () => {
     expect(screen.queryByText('Here is what the Hub holds on this.')).toBeNull()
   })
 
-  it('does not draw a direct answer whose evidence is missing, and says resources only', () => {
+  it('does not draw a direct answer whose evidence is missing, and says resources only', async () => {
     show(directWithoutEvidence as RenderableAnswer)
     expect(screen.queryByRole('group', { name: 'Direct answer' })).toBeNull()
     expect(screen.queryByText(/Evidence:/)).toBeNull()
     expect(screen.getByText(/No direct answer: resources only\./)).toBeInTheDocument()
     expect(screen.queryByText(/^From:/)).toBeNull()
     expect(screen.getByText(/^Closest: /)).toBeInTheDocument()
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     expect(screen.getByRole('tabpanel')).toHaveTextContent('CNSA 2.0')
   })
 
@@ -109,12 +110,12 @@ describe('direct answer', () => {
 })
 
 describe('resources only', () => {
-  it('uses the note as the answer line, names the closest source and opens on the best-matching category tab', () => {
+  it('uses the note as the answer line, names the closest source and opens on the Learn tab, the fixed group order', () => {
     show(conceptMlKem as RenderableAnswer)
     expect(screen.getByText(/No direct answer: resources only\./)).toBeInTheDocument()
     expect(screen.queryByText('Here is what the Hub holds on this.')).toBeNull()
     expect(screen.getByText('Closest: Glossary term: ML-KEM (GL:ml-kem)')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { selected: true })).toHaveAccessibleName('Glossary, 1 resource')
+    expect(screen.getByRole('tab', { selected: true })).toHaveAccessibleName('Learn, 2 resources')
   })
 
   it('draws the date answer with several matches as resources only, DORA first', () => {
@@ -133,6 +134,7 @@ describe('the resource shown', () => {
   it('draws kind, status, rank, title, dimensions, extract, tag, one named action, Save and Copy link', async () => {
     const user = userEvent.setup()
     const { onAction } = show(directAnswerCnsa as RenderableAnswer)
+    await user.click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     const panel = screen.getByRole('tabpanel')
     expect(within(panel).getByText('Compliance framework')).toBeInTheDocument()
     expect(within(panel).getByText('Active')).toBeInTheDocument()
@@ -150,14 +152,16 @@ describe('the resource shown', () => {
     expect(onAction).toHaveBeenCalledWith(expect.objectContaining({ tag: 'CMP:CNSA-2' }))
   })
 
-  it('carries the tag on the panel, so focus can come back to its action', () => {
+  it('carries the tag on the panel, so focus can come back to its action', async () => {
     show(directAnswerCnsa as RenderableAnswer)
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     expect(screen.getByRole('tabpanel')).toHaveAttribute('data-tag', 'CMP:CNSA-2')
   })
 
   it('copies only the public short address, from the row and from the header', async () => {
     const user = userEvent.setup()
     show(directAnswerCnsa as RenderableAnswer)
+    await user.click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
     await user.click(screen.getByRole('button', { name: 'Copy link: CNSA 2.0' }))
     expect(writeText).toHaveBeenLastCalledWith(`${window.location.origin}/go/CMP:CNSA-2`)
@@ -210,7 +214,7 @@ describe('the resource shown', () => {
 })
 
 describe('name lookup', () => {
-  it('draws the record card in the header and opens on its category tab', () => {
+  it('draws the record card in the header, and its category tab holds it', async () => {
     show(nameCardMlKem as RenderableAnswer)
     expect(screen.getByText('One Hub record matches that name.')).toBeInTheDocument()
     const card = screen.getByRole('group', { name: 'ML-KEM (FIPS 203)' })
@@ -219,6 +223,7 @@ describe('name lookup', () => {
     expect(within(card).getByText(/Try it in TLS simulator/)).toBeInTheDocument()
     expect(screen.getByText(/^Matched by name: one Hub record, shown above\./)).toBeInTheDocument()
     expect(screen.queryByText(/^(From|Closest):/)).toBeNull()
+    await userEvent.setup().click(screen.getByRole('tab', { name: 'Algorithms, 1 resource' }))
     expect(screen.getByRole('tab', { selected: true })).toHaveAccessibleName(
       'Algorithms, 1 resource'
     )
@@ -311,7 +316,7 @@ describe('folded card', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(button).toHaveAttribute('aria-controls')
     expect(button).toHaveTextContent('When is the CNSA 2.0 deadline?')
-    expect(button).toHaveTextContent('3 resources · Compliance, Learn, Library')
+    expect(button).toHaveTextContent('3 resources · Learn, Library, Compliance')
     expect(screen.queryByRole('tablist')).toBeNull()
     await user.click(button)
     expect(onOpen).toHaveBeenCalledOnce()
@@ -472,6 +477,7 @@ describe('Save answer', () => {
       isReferenceSaved: () => false,
     })
     show(directAnswerCnsa as RenderableAnswer)
+    await user.click(screen.getByRole('tab', { name: 'Compliance, 1 resource' }))
     await user.click(screen.getByRole('button', { name: 'Save to My work' }))
     expect(saveReference).toHaveBeenCalledWith(
       expect.objectContaining({ tag: 'CMP:CNSA-2', question: 'When is the CNSA 2.0 deadline?' })

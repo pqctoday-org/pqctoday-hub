@@ -18,7 +18,7 @@ function Field({
   max?: number
 }) {
   return (
-    <label className="flex items-center justify-between gap-3 text-sm">
+    <label className="flex items-center justify-between gap-3 text-sm max-md:min-h-touch">
       <span className="text-foreground">{label}</span>
       <input
         type="number"
@@ -94,7 +94,7 @@ export function CoveragePlanner() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <ClipboardCheck size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">Plan verification coverage</h3>
+          <h3 className="type-block-title">Plan verification coverage</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Verify every Tier-1 system. This planning example spreads each lower tier evenly across
@@ -136,7 +136,7 @@ export function CoveragePlanner() {
         </p>
       ) : (
         <div className="glass-panel border border-primary/30 p-4">
-          <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+          <h4 className="type-block-title mb-2 flex items-center gap-2">
             <Calculator size={15} className="text-primary" /> Verification plan
           </h4>
           <div className="overflow-x-auto">

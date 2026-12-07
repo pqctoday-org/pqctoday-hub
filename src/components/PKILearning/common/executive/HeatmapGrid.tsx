@@ -59,7 +59,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
 }) => {
   return (
     <div className="space-y-4">
-      {title && <h2 className="text-lg font-semibold text-foreground">{title}</h2>}
+      {title && <h2 className="type-section-title">{title}</h2>}
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
@@ -90,7 +90,7 @@ export const HeatmapGrid: React.FC<HeatmapGridProps> = ({
                         {cell.labels.map((l) => (
                           <div
                             key={l}
-                            className="bg-background/80 rounded px-1 py-0.5 text-[11px] font-medium text-foreground truncate leading-tight"
+                            className="bg-background/80 rounded px-1 py-0.5 type-small font-medium text-foreground truncate leading-tight"
                           >
                             {l}
                           </div>

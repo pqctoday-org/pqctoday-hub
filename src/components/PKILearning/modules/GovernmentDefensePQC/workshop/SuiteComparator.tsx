@@ -45,7 +45,7 @@ export const SuiteComparator = () => {
             <ShieldCheck size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">CNSA 1.0 → 2.0 Comparator</h3>
+            <h3 className="type-section-title">CNSA 1.0 → 2.0 Comparator</h3>
             <p className="text-sm text-muted-foreground">
               Compare the listed options in this teaching table. Confirm the applicable profile,
               version and configuration in the official guidance before making a deployment
@@ -56,13 +56,13 @@ export const SuiteComparator = () => {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-status-warning/10 border border-status-warning/30">
-            <p className="text-2xl font-bold text-status-warning">{replaced}</p>
+            <p className="type-stat text-status-warning">{replaced}</p>
             <p className="text-sm text-muted-foreground">
               purposes with replaced options in this comparison
             </p>
           </div>
           <div className="p-4 rounded-lg bg-status-success/10 border border-status-success/30">
-            <p className="text-2xl font-bold text-status-success">{retained}</p>
+            <p className="type-stat text-status-success">{retained}</p>
             <p className="text-sm text-muted-foreground">
               purposes retaining an existing option, including expanded choices
             </p>
@@ -91,10 +91,10 @@ export const SuiteComparator = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-4">
-        <h4 className="font-semibold">{row.purpose}</h4>
+        <h4 className="type-block-title">{row.purpose}</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">CNSA 1.0</p>
+            <p className="type-eyebrow text-muted-foreground">CNSA 1.0</p>
             <p className="mt-1 font-mono text-sm text-foreground">{row.cnsa1}</p>
           </div>
           <div
@@ -104,7 +104,7 @@ export const SuiteComparator = () => {
                 : 'bg-primary/10 border-primary/30'
             }`}
           >
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">CNSA 2.0</p>
+            <p className="type-eyebrow text-muted-foreground">CNSA 2.0</p>
             <p className="mt-1 font-mono text-sm text-foreground">{row.cnsa2}</p>
             <p className="mt-2 inline-flex items-center gap-1 text-xs">
               {selectedChange === 'retained' || selectedChange === 'expanded' ? (

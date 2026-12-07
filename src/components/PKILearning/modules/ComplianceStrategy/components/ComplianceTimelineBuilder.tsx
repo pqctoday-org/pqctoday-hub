@@ -12,8 +12,6 @@ import React, { useId, useMemo, useState, useCallback } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
-  ChevronRight,
   Clock,
   Info,
   Globe,
@@ -23,6 +21,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react'
+import { AccordionGroup, ClosedSection } from '@/components/grammar'
 import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
@@ -201,21 +200,17 @@ function GapDetailPanel({
         {detail.description && <p className="text-sm text-foreground">{detail.description}</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
-            <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
+            <span className="type-eyebrow block text-muted-foreground mb-0.5">
               Enforcement Body
             </span>
             <span className="text-foreground">{detail.enforcementBody || '—'}</span>
           </div>
           <div>
-            <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-              Deadline
-            </span>
+            <span className="type-eyebrow block text-muted-foreground mb-0.5">Deadline</span>
             <span className="text-foreground font-mono">{detail.deadlineText}</span>
           </div>
           <div>
-            <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-              Binding status
-            </span>
+            <span className="type-eyebrow block text-muted-foreground mb-0.5">Binding status</span>
             {detail.bindingStatus ? (
               <BindingForcePill value={detail.bindingStatus} />
             ) : (
@@ -224,7 +219,7 @@ function GapDetailPanel({
           </div>
           {detail.libraryRefs.length > 0 && (
             <div>
-              <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
+              <span className="type-eyebrow block text-muted-foreground mb-0.5">
                 Related Standards
               </span>
               <span className="text-foreground">{detail.libraryRefs.join(', ')}</span>
@@ -262,23 +257,17 @@ function GapDetailPanel({
       )}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
         <div>
-          <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-            Organization
-          </span>
+          <span className="type-eyebrow block text-muted-foreground mb-0.5">Organization</span>
           <span className="text-foreground">{detail.bodyFullName}</span>
         </div>
         <div>
-          <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-            Period
-          </span>
+          <span className="type-eyebrow block text-muted-foreground mb-0.5">Period</span>
           <span className="text-foreground font-mono">
             {detail.startYear}–{detail.endYear}
           </span>
         </div>
         <div>
-          <span className="block text-muted-foreground uppercase tracking-wider font-medium mb-0.5">
-            Phase
-          </span>
+          <span className="type-eyebrow block text-muted-foreground mb-0.5">Phase</span>
           <span className="text-foreground">{detail.phaseTitle}</span>
         </div>
       </div>
@@ -732,7 +721,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     return (
       <div className="glass-panel p-8 text-center">
         <Globe size={36} className="mx-auto text-muted-foreground mb-3" />
-        <h3 className="text-lg font-semibold text-foreground mb-2">No Jurisdictions Selected</h3>
+        <h3 className="type-block-title mb-2">No Jurisdictions Selected</h3>
         <p className="text-sm text-muted-foreground">
           Select your operating jurisdictions above (or in Step 1 of the workshop) to see the
           regulatory timeline and build your sample migration plan.
@@ -780,7 +769,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
 
       {/* Add Milestone Form */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-semibold text-foreground mb-3">Add Migration Milestone</h4>
+        <h4 className="type-block-title mb-3">Add Migration Milestone</h4>
         <label className="block text-sm mb-3">
           Sample scenario as-of year
           <input
@@ -789,7 +778,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
             onChange={(e) =>
               setScenarioAsOfYear(e.target.value === '' ? null : Number(e.target.value))
             }
-            className="ml-2 w-24 rounded border border-input bg-background p-2"
+            className="ml-2 w-24 rounded border border-input bg-background p-2 max-md:min-h-touch"
           />
         </label>
         <p className="text-xs text-muted-foreground mb-3">
@@ -807,7 +796,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
             <input
               id="compliance-milestone"
               type="text"
-              className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm"
+              className="w-full px-3 py-2 rounded-lg border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm max-md:min-h-touch"
               placeholder="e.g., Complete crypto inventory"
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
@@ -851,7 +840,10 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
             </p>
             <div className="max-h-48 overflow-y-auto space-y-1 pr-1">
               {externalDeadlines.map((d) => (
-                <label key={d.key} className="flex items-start gap-2 text-xs break-words">
+                <label
+                  key={d.key}
+                  className="flex items-start gap-2 text-xs break-words max-md:min-h-touch"
+                >
                   <input
                     type="checkbox"
                     checked={newObligationKeys.includes(d.key)}
@@ -894,7 +886,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                     {m.label}
                   </span>
                   {m.category && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                    <span className="type-chip px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                       {m.category}
                     </span>
                   )}
@@ -905,15 +897,10 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                     size="sm"
                     onClick={() => toggleMilestoneDone(m.id)}
                     aria-pressed={m.completed === true}
-                    title={
-                      m.completed === true
-                        ? 'Learner-marked done — obligation satisfaction remains unassessed'
-                        : 'Mark this planning milestone done; obligation satisfaction remains unassessed'
-                    }
                     className={
                       m.completed === true
-                        ? 'text-status-success'
-                        : 'text-muted-foreground hover:text-status-success'
+                        ? 'max-md:min-h-touch text-status-success'
+                        : 'max-md:min-h-touch text-muted-foreground hover:text-status-success'
                     }
                   >
                     <CheckCircle2 size={14} />
@@ -926,12 +913,17 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                     size="sm"
                     onClick={() => removeMilestone(m.id)}
                     aria-label={`Remove ${m.label}`}
-                    className="text-muted-foreground hover:text-status-error"
+                    className="text-muted-foreground hover:text-status-error max-md:min-h-touch max-md:min-w-touch"
                   >
                     <X size={14} />
                   </Button>
                 </div>
               </div>
+              <p className="type-small text-muted-foreground">
+                {m.completed === true
+                  ? 'Learner-marked done — obligation satisfaction remains unassessed'
+                  : 'Mark this planning milestone done; obligation satisfaction remains unassessed'}
+              </p>
               {m.completed === true && (
                 <label className="text-sm">
                   Recorded completion year for {m.label}
@@ -951,7 +943,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                         )
                       )
                     }
-                    className="ml-2 w-24 rounded border border-input bg-background p-2"
+                    className="ml-2 w-24 rounded border border-input bg-background p-2 max-md:min-h-touch"
                   />
                 </label>
               )}
@@ -969,7 +961,10 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                   Explicit reference associations for {m.label}
                 </legend>
                 {externalDeadlines.map((d) => (
-                  <label key={d.key} className="flex items-start gap-2 text-xs break-words">
+                  <label
+                    key={d.key}
+                    className="flex items-start gap-2 text-xs break-words max-md:min-h-touch"
+                  >
                     <input
                       type="checkbox"
                       checked={validObligationKeys(m.obligationKeys).includes(d.key)}
@@ -1023,65 +1018,37 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
 
       {/* Obligation Review */}
       {externalDeadlines.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <Button
-              variant="ghost"
-              onClick={() => setGapExpanded((prev) => !prev)}
-              aria-expanded={gapExpanded}
-              className="flex items-center gap-2"
-            >
-              {gapExpanded ? (
-                <ChevronDown size={16} className="text-primary" />
-              ) : (
-                <ChevronRight size={16} className="text-muted-foreground" />
-              )}
-              <h3 className="text-lg font-semibold text-foreground">Obligation Review</h3>
-              <span className="text-xs text-muted-foreground">
-                ({gapAnalysis.length} deadline{gapAnalysis.length !== 1 ? 's' : ''})
-              </span>
-            </Button>
-            <div className="flex items-center gap-4 text-xs">
-              <span className="flex items-center gap-1 text-muted-foreground">
-                <Info size={12} /> {unknownCount} without an on-time plan result
-              </span>
-            </div>
-          </div>
+        <ClosedSection
+          id={`${gapId}-obligation-review`}
+          title="Obligation Review"
+          count={`${gapAnalysis.length} deadline${gapAnalysis.length !== 1 ? 's' : ''}`}
+          summary={`${unknownCount} without an on-time plan result`}
+          open={gapExpanded}
+          onOpenChange={setGapExpanded}
+        >
+          <div className="space-y-4">
+            <p className="text-xs text-muted-foreground">
+              Obligation satisfaction is not assessed. Explicit links compare fictional activity
+              dates only; Done flags do not record technical results or supporting checks. Review
+              the applicable obligation, planned work and evidence with your production tools; the
+              calendar remains a planning view. Publication/status entries are excluded from this
+              deadline list.
+            </p>
 
-          <p className="text-xs text-muted-foreground -mt-2">
-            Obligation satisfaction is not assessed. Explicit links compare fictional activity dates
-            only; Done flags do not record technical results or supporting checks. Review the
-            applicable obligation, planned work and evidence with your production tools; the
-            calendar remains a planning view. Publication/status entries are excluded from this
-            deadline list.
-          </p>
-
-          {gapExpanded && (
             <>
-              <div className="space-y-2">
-                {gapAnalysis.map((item, idx) => (
-                  <div key={item.key}>
-                    <div
-                      className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 rounded-lg border transition-colors ${
-                        expandedGapKey === item.key ? 'rounded-b-none' : ''
-                      } ${
-                        item.status === 'at-risk'
-                          ? 'border-status-error/30 bg-status-error/5'
-                          : item.status === 'completed'
-                            ? 'border-status-success/30 bg-status-success/5'
-                            : 'border-border bg-muted/30'
-                      }`}
-                    >
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        className="flex h-auto min-h-touch min-w-0 items-center justify-start gap-3 rounded p-0 text-left hover:bg-transparent focus-visible:outline focus-visible:outline-2"
-                        aria-expanded={expandedGapKey === item.key}
-                        aria-controls={`${gapId}-record-${idx}`}
-                        onClick={() =>
-                          setExpandedGapKey(expandedGapKey === item.key ? null : item.key)
-                        }
-                      >
+              <AccordionGroup
+                hideTitle
+                title="Obligation review"
+                className="[&_[data-obligation-status=at-risk]]:bg-destructive/5 [&_[data-obligation-status=completed]]:bg-success/5"
+                mountClosed={false}
+                openId={expandedGapKey}
+                onOpenChange={setExpandedGapKey}
+                items={gapAnalysis.map((item) => ({
+                  id: item.key,
+                  dataAttrs: { 'data-obligation-status': item.status },
+                  title: (
+                    <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3">
+                      <span className="flex min-w-0 items-center gap-3">
                         {item.status === 'unknown' && (
                           <Info size={16} className="text-muted-foreground shrink-0" />
                         )}
@@ -1098,13 +1065,15 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                           <span className="block text-sm font-medium text-foreground">
                             {item.framework}
                           </span>
-                          <span className="block text-xs text-muted-foreground">{item.gap}</span>
+                          <span className="block text-xs font-normal text-muted-foreground">
+                            {item.gap}
+                          </span>
                         </span>
-                      </Button>
-                      <div className="flex flex-wrap items-center gap-3">
+                      </span>
+                      <span className="flex flex-wrap items-center gap-3">
                         <span className="text-sm font-mono text-primary">{item.deadlineYear}</span>
                         <span
-                          className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                          className={`type-chip px-2 py-0.5 rounded ${
                             item.status === 'unknown'
                               ? 'bg-muted text-muted-foreground'
                               : item.status === 'at-risk'
@@ -1116,40 +1085,34 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                         >
                           {item.alignmentLabel}
                         </span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-touch w-touch p-0"
-                          onClick={() => togglePinned(item.key)}
-                          aria-pressed={pinnedDeadlines.has(item.key)}
-                          aria-label={
-                            pinnedDeadlines.has(item.key)
-                              ? `Remove ${item.framework} from timeline`
-                              : `Add ${item.framework} to timeline`
-                          }
-                          title={
-                            pinnedDeadlines.has(item.key)
-                              ? 'Remove from timeline'
-                              : 'Add to timeline'
-                          }
-                        >
-                          {pinnedDeadlines.has(item.key) ? (
-                            <ToggleRight size={16} className="text-primary" />
-                          ) : (
-                            <ToggleLeft size={16} className="text-muted-foreground" />
-                          )}
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div id={`${gapId}-record-${idx}`} hidden={expandedGapKey !== item.key}>
-                      {expandedGapKey === item.key && item.detail && (
-                        <GapDetailPanel detail={item.detail} framework={item.framework} />
+                      </span>
+                    </span>
+                  ),
+                  actions: (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-touch w-touch p-0"
+                      onClick={() => togglePinned(item.key)}
+                      aria-pressed={pinnedDeadlines.has(item.key)}
+                      aria-label={
+                        pinnedDeadlines.has(item.key)
+                          ? `Remove ${item.framework} from timeline`
+                          : `Add ${item.framework} to timeline`
+                      }
+                    >
+                      {pinnedDeadlines.has(item.key) ? (
+                        <ToggleRight size={16} className="text-primary" />
+                      ) : (
+                        <ToggleLeft size={16} className="text-muted-foreground" />
                       )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    </Button>
+                  ),
+                  content: item.detail ? (
+                    <GapDetailPanel detail={item.detail} framework={item.framework} />
+                  ) : null,
+                }))}
+              />
 
               {milestones.length === 0 && (
                 <div className="glass-panel p-4 text-center">
@@ -1160,8 +1123,8 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                 </div>
               )}
             </>
-          )}
-        </div>
+          </div>
+        </ClosedSection>
       )}
 
       {/* Export */}

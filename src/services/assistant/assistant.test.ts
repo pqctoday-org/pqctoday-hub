@@ -17,6 +17,7 @@ import {
   FAMILY_FILE_PREFIX,
   groupOf,
   isOmittedFromAssistant,
+  stripRecordKey,
 } from './buildEngine'
 import { decodeCodes, matchedExtract } from './engine/answerer'
 import {
@@ -126,11 +127,16 @@ describe('the Assistant answers from the Hub knowledge files', () => {
         const x = a()
         if (e.groupOrder) expect(x.groups.map((g) => g.name)).toEqual(e.groupOrder)
         if (e.firstGroup) expect(x.groups[0].name).toBe(e.firstGroup)
+        // Learn always leads (owner decision, 6 Dec 2026); the closest row still leads its own group.
         if (e.firstRow) {
-          expect(x.groups[0].name).toBe(e.firstRow.group)
-          expect(x.groups[0].rows[0].tag).toBe(e.firstRow.tag)
+          const own = x.groups.find((g) => g.name === e.firstRow!.group)
+          expect(own?.rows[0].tag).toBe(e.firstRow.tag)
         }
-        if (e.secondRowTag) expect(x.groups[0].rows[1].tag).toBe(e.secondRowTag)
+        if (e.secondRowTag)
+          expect(
+            x.groups.find((g) => g.name === e.firstRow?.group)?.rows[1].tag ??
+              x.groups[0].rows[1].tag
+          ).toBe(e.secondRowTag)
         if (e.toolsStartWith) {
           const tools = x.groups.find((g) => g.name === 'Tools')!
           expect(tools.rows.map((r) => r.tag).slice(0, e.toolsStartWith.length)).toEqual(
@@ -154,6 +160,9 @@ describe('the Assistant answers from the Hub knowledge files', () => {
             /^Evidence: .+: .+ \(.+\)\. .+\. Checked against the record\.$/
           )
           expect(x.direct.evidence.tag).toBe(e.directTag)
+          // no revision information: no data file, no check date
+          expect(x.direct.evidence.revision).toBe('Source document checked')
+          expect(x.direct.evidence.line).not.toMatch(/Verified|\d{4}-\d{2}-\d{2}|_r\d|Data file/)
         }
         if (e.noDirect) expect(x.state).not.toBe('direct')
         if (e.paidTag) {
@@ -215,6 +224,21 @@ describe('lessons under their own name, plain matches, and questions nothing is 
     forgetAssistant()
   })
   const learnRows = (a: Held) => a.groups.find((g) => g.name === 'Learn')?.rows ?? []
+
+  it('keeps the related records of a name answer: Learn is shown first and never waits, nor does the kind of record a name ranks first', async () => {
+    for (const q of ['CNSA 2.0', 'ML-KEM']) {
+      const a = held(await answer(q))
+      expect(a.state, q).toBe('name')
+      const names = a.groups.map((g) => g.name)
+      expect(names, q).toEqual(
+        (['Learn', 'Tools', 'References', 'Data pages'] as const).filter((g) => names.includes(g))
+      )
+      expect(a.groups.find((g) => g.name === 'Learn')?.late, q).toBeUndefined()
+      const data = a.groups.find((g) => g.name === 'Data pages')
+      expect(data, q).toBeDefined()
+      expect(data?.late, q).toBeUndefined()
+    }
+  })
 
   it('offers a lesson as the lesson, and never a known-answer test in its place', async () => {
     const a = held(await answer('Is there a module on TLS?'))
@@ -286,7 +310,9 @@ describe('lessons under their own name, plain matches, and questions nothing is 
     }
     for (const [q, link] of Object.entries(firstPage)) {
       const a = held(await answer(q))
-      expect(a.groups[0].rows[0], q).toMatchObject({ link, kind: 'Page' })
+      // Learn leads every answer; the page asked for still leads its own group
+      const page = a.groups.find((g) => g.rows[0]?.link === link)
+      expect(page?.rows[0], q).toMatchObject({ link, kind: 'Page' })
     }
     // the same words about something else are not a question about the site
     for (const q of ['What is the latest version of OpenSSL?', 'Is ML-KEM free to use?'])
@@ -302,8 +328,8 @@ describe('lessons under their own name, plain matches, and questions nothing is 
     ]) {
       const a = held(await answer(q))
       expect(a.intent, q).toBe('planning')
-      expect(a.groups[0].name, q).toBe('Tools')
-      expect(a.groups[0].rows[0].link, q).toBe('/assess')
+      expect(a.groups[0].name, q).toBe('Learn')
+      expect(a.groups.find((g) => g.name === 'Tools')?.rows[0].link, q).toBe('/assess')
     }
     // a choice between two algorithms is not a migration decision
     expect(held(await answer('should I use ML-KEM-768 or ML-KEM-1024')).intent).not.toBe('planning')
@@ -327,14 +353,20 @@ describe('lessons under their own name, plain matches, and questions nothing is 
   it('lets another kind of resource take its turn among the first rows only when it is a strong match', async () => {
     const a = held(await answer('Which HSM vendors support ML-DSA?'))
     expect(a.intent).toBe('products')
-    expect(a.groups[0].name).toBe('Data pages')
+    expect(a.groups[0].name).toBe('Learn')
+    // the group holding the closest source is the answer and never waits
+    const leadOf = (x: typeof a) =>
+      x.groups.find((g) => g.rows.some((r) => 'source' in x && r.tag === x.source?.tag))
+    expect(leadOf(a)?.name).toBe('Data pages')
+    expect(leadOf(a)?.late).toBeUndefined()
+    // Learn is always shown first and never waits; any other group whose first row is neither named by the question nor
+    // titled with its words waits
     expect(a.groups[0].late).toBeUndefined()
-    // a group whose first row is neither named by the question nor titled with its words waits
     expect(a.groups.filter((g) => g.late).length).toBeGreaterThan(0)
-    // the same holds for every kind of question, and the first group never waits
+    // the same holds for every kind of question
     const b = held(await answer('What is a lattice?'))
     expect(b.intent).toBe('concept')
-    expect(b.groups[0].late).toBeUndefined()
+    expect(leadOf(b)?.late).toBeUndefined()
     expect(b.groups.every((g) => g.late === undefined || g.late === true)).toBe(true)
   })
 
@@ -466,14 +498,15 @@ describe('a direct answer is never shown without its evidence', () => {
     vi.resetModules()
   })
 
-  it('shows the value with the data file revision when the record has one', async () => {
+  it('shows the value, and never the data file revision, when the record has one', async () => {
     const a = await ask(
       [['src/data/compliance_11182026_r3.csv', 'x']],
       'When is the Testland Act deadline?'
     )
     if (a.state !== 'direct') throw new Error(`expected a direct answer, got ${a.state}`)
     expect(a.direct.value).toBe('2031-01-01')
-    expect(a.direct.evidence.revision).toBe('Data file compliance_11182026_r3')
+    expect(a.direct.evidence.revision).toBe('Source document checked')
+    expect(a.direct.evidence.line).not.toMatch(/compliance_11182026|Data file/)
     expect(a.source.label).toBe('Answer drawn from')
   })
 
@@ -539,15 +572,22 @@ describe('what the file builder reads from the knowledge files', () => {
 
   it('offers only active records as resources, and gives each module its stage', () => {
     const active = new Set(core.records.filter((r) => r.status === 'active').map((r) => r.link))
+    const activeIds = new Set(core.records.filter((r) => r.status === 'active').map((r) => r.id))
     for (const r of built.catalogue.resources) {
-      if (r.record_ids.length) expect(active.has(r.link), r.link).toBe(true)
+      if (r.record_ids.length) {
+        expect(active.has(stripRecordKey(r.link)), r.link).toBe(true)
+        expect(activeIds.has(r.record_ids[0]), r.record_ids[0]).toBe(true)
+      }
     }
     expect(built.catalogue.curriculum?.stages['1']).toBe('Basics')
     expect(built.catalogue.curriculum?.modules['pqc-101'].stage).toBe(1)
   })
 
-  it('names every lesson and page address by the lesson or the page, never by a test that runs in it', () => {
+  it('names every lesson and page address by the lesson or the page, while preserving shared-route records individually', () => {
     const byLink = new Map(built.catalogue.resources.map((r) => [r.link, r]))
+    const byRecordId = new Map(
+      built.catalogue.resources.filter((r) => r.record_ids.length).map((r) => [r.record_ids[0], r])
+    )
     const byId = new Map(core.records.map((r) => [r.id, r]))
     const lessons = core.records.filter(
       (r) => r.type === 'module' && r.status === 'active' && !isOmittedFromAssistant(r)
@@ -566,18 +606,21 @@ describe('what the file builder reads from the knowledge files', () => {
     }
     expect(byLink.has('/changelog')).toBe(false)
     expect(byLink.has('/learn/quiz')).toBe(false)
-    // a known-answer test shares an address; it is kept among the records of that address and never names it
+    // a known-answer test shares an address; the canonical address is still owned by the lesson/page,
+    // while each active KAT keeps its own individual record-keyed resource entry
     const tests = core.records.filter((r) => r.type === 'kat' && r.status === 'active')
     expect(tests.length).toBeGreaterThan(0)
     for (const t of tests) {
-      const res = byLink.get(t.link)
-      expect(res?.record_ids, t.id).toContain(t.id)
-      expect(byId.get(res?.record_ids[0] ?? '')?.type, t.id).not.toBe('kat')
+      const ownerRes = byLink.get(t.link)
+      expect(byId.get(ownerRes?.record_ids[0] ?? '')?.type, t.id).not.toBe('kat')
+      const katRes = byRecordId.get(t.id)
+      expect(katRes?.record_ids, t.id).toEqual([t.id])
+      expect(stripRecordKey(katRes?.link ?? ''), t.id).toBe(t.link)
+      expect(katRes?.link, t.id).not.toBe(t.link)
     }
-    expect(built.catalogue.resources.some((r) => r.type === 'kat')).toBe(false)
   })
 
-  it('names a shared address by its lesson whatever the order of the file, and keeps the order of the file otherwise', () => {
+  it('gives the address owner the canonical route whatever the order of the file, and preserves every sharing record individually', () => {
     const rec = (id: string, type: string, label: string, link: string) => ({
       ...core.records[0],
       id,
@@ -602,9 +645,13 @@ describe('what the file builder reads from the knowledge files', () => {
     } as typeof core
     const res = buildEngineInput(small, { entries: {} } as never).catalogue.resources
     expect(res.map((r) => [r.link, r.title, r.type, r.record_ids])).toEqual([
-      ['/learn/x', 'Lesson X', 'module', ['LM-900', 'KAT:T-1']],
-      ['/y', 'Page Y', 'page', ['PAGE:y', 'CHK:a', 'CHK:b']],
-      ['/z', 'Third item', 'checklistitem', ['CHK:c', 'CHK:d']],
+      ['/learn/x#rec=KAT%3AT-1', 'ML-KEM-768: Builder step_1_keygen', 'kat', ['KAT:T-1']],
+      ['/y#rec=CHK%3Aa', 'First item', 'checklistitem', ['CHK:a']],
+      ['/learn/x', 'Lesson X', 'module', ['LM-900']],
+      ['/y#rec=CHK%3Ab', 'Second item', 'checklistitem', ['CHK:b']],
+      ['/y', 'Page Y', 'page', ['PAGE:y']],
+      ['/z', 'Third item', 'checklistitem', ['CHK:c']],
+      ['/z#rec=CHK%3Ad', 'Fourth item', 'checklistitem', ['CHK:d']],
     ])
   })
 
@@ -680,6 +727,8 @@ describe('what the file builder reads from the knowledge files', () => {
 
   it('groups links as the Hub pages do, and keeps an extract to one short line', () => {
     expect(groupOf('/learn/pqc-101')).toBe('Learn')
+    // a lesson's workshop step is hands-on: Tools, not Learn
+    expect(groupOf('/learn/pqc-101?tab=workshop&step=4', 'step')).toBe('Tools')
     expect(groupOf('/learn?glossary=ML-KEM', 'term')).toBe('References')
     expect(groupOf('/playground?lesson=x')).toBe('Tools')
     expect(groupOf('/library?ref=FIPS%20203')).toBe('References')

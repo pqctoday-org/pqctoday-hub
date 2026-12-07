@@ -60,7 +60,7 @@ export const MandateExplorer = () => {
             <Landmark size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Federal Mandate Explorer</h3>
+            <h3 className="type-section-title">Federal Mandate Explorer</h3>
             <p className="text-sm text-muted-foreground">
               Which instruments bind a system, and whether it has a dated deadline at all.
             </p>
@@ -68,9 +68,7 @@ export const MandateExplorer = () => {
         </div>
 
         <fieldset className="border-0 p-0 m-0">
-          <legend className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
-            System type
-          </legend>
+          <legend className="type-eyebrow text-muted-foreground mb-1.5">System type</legend>
           <div className="flex flex-wrap gap-1.5">
             {KINDS.map((k) => (
               <Button
@@ -94,7 +92,7 @@ export const MandateExplorer = () => {
         {mandates.map((m) => (
           <div key={m.id} className="glass-panel p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h4 className="font-semibold">{m.label}</h4>
+              <h4 className="type-block-title">{m.label}</h4>
               <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {m.instrument}
               </span>
@@ -113,7 +111,7 @@ export const MandateExplorer = () => {
 
       {kind === 'nss' ? (
         <section className="glass-panel p-6">
-          <h4 className="font-semibold inline-flex items-center gap-2">
+          <h4 className="type-block-title inline-flex items-center gap-2">
             <CalendarClock size={16} className="text-primary" /> Your dated milestones
           </h4>
           <ol className="mt-3 space-y-2">
@@ -127,7 +125,7 @@ export const MandateExplorer = () => {
         </section>
       ) : kind === 'civilian' ? (
         <section className="glass-panel p-6 space-y-3">
-          <h4 className="font-semibold inline-flex items-center gap-2">
+          <h4 className="type-block-title inline-flex items-center gap-2">
             <CalendarClock size={16} className="text-primary" /> Your dated milestones (EO 14412
             &amp; OMB M-26-15)
           </h4>

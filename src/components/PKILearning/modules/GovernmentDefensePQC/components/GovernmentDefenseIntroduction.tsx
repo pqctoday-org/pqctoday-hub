@@ -81,9 +81,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         </div>
 
         <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-          <h3 className="font-semibold text-foreground">
-            Same lineage, different names and versions
-          </h3>
+          <h3 className="type-block-title">Same lineage, different names and versions</h3>
           <p className="text-sm text-muted-foreground">
             The 2022 advisory names {CNSA_NAMING_DRIFT.advisory2022.join(' and ')}, the proposals
             submitted to NIST. The October 2026 FAQ (Ver. 2.2) names{' '}
@@ -107,7 +105,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         </div>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
-          <h3 className="font-semibold text-foreground">Hybrids: not required, not forbidden</h3>
+          <h3 className="type-block-title">Hybrids: not required, not forbidden</h3>
           <p className="text-sm text-muted-foreground">{CNSA_HYBRID_POSITION}</p>
           <p className="text-sm text-muted-foreground">
             NSA&rsquo;s stated objections, which are worth knowing because other bodies recommend or
@@ -166,7 +164,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
         </div>
 
         <div className="space-y-2">
-          <h3 className="font-semibold text-foreground">The instruments behind the dates</h3>
+          <h3 className="type-block-title">The instruments behind the dates</h3>
           {FEDERAL_MANDATES.map((m) => (
             <div key={m.id} className="p-3 rounded-lg bg-muted/50 border border-border">
               <div className="flex flex-wrap items-baseline gap-2">

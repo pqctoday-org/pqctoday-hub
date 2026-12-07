@@ -212,7 +212,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
                       <AlertTriangle size={14} className="text-status-warning mx-auto" />
                     )}
                   </td>
-                  <td className="py-2 px-2 text-[10px] text-muted-foreground hidden md:table-cell">
+                  <td className="py-2 px-2 type-small text-muted-foreground hidden md:table-cell">
                     {key.rfcStatus}
                   </td>
                 </tr>
@@ -247,7 +247,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
               <Button
                 variant="ghost"
                 onClick={() => setCurrentStep(idx)}
-                className={`flex items-center justify-center w-8 h-8 rounded-full border-2 text-xs font-bold shrink-0 transition-colors ${
+                className={`max-md:min-h-touch max-md:min-w-touch flex items-center justify-center w-8 h-8 rounded-full border-2 text-xs font-bold shrink-0 transition-colors ${
                   completedSteps.has(s.id)
                     ? 'border-status-success bg-status-success/10 text-status-success'
                     : idx === currentStep
@@ -270,7 +270,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
             <span className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-bold">
               Step {step.id} of {MIGRATION_STEPS.length}
             </span>
-            <h3 className="text-sm font-bold text-foreground">{step.title}</h3>
+            <h3 className="type-block-title">{step.title}</h3>
           </div>
           <p className="text-xs text-muted-foreground mb-3">{step.description}</p>
 
@@ -281,13 +281,13 @@ export const SSHHostKeyMigrator: React.FC = () => {
             </div>
           )}
 
-          <pre className="text-[11px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground mb-2">
+          <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground mb-2">
             {step.command}
           </pre>
 
-          <div className="bg-muted/30 rounded p-3 border border-border mb-4">
-            <div className="text-[10px] font-bold text-muted-foreground mb-1">Expected Output:</div>
-            <pre className="text-[11px] font-mono text-foreground/80 whitespace-pre overflow-x-auto">
+          <div className="mb-4">
+            <div className="type-small font-bold text-muted-foreground mb-1">Expected Output:</div>
+            <pre className="type-code font-mono text-foreground/80 whitespace-pre overflow-x-auto">
               {step.output}
             </pre>
           </div>
@@ -350,14 +350,14 @@ export const SSHHostKeyMigrator: React.FC = () => {
                     <td className="py-2 px-2 text-foreground">{client.client}</td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
+                        className={`type-small px-2 py-0.5 rounded border font-bold ${mlDsaBadge.className}`}
                       >
                         {mlDsaBadge.label}
                       </span>
                     </td>
                     <td className="py-2 px-2 text-center">
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
+                        className={`type-small px-2 py-0.5 rounded border font-bold ${mlKemBadge.className}`}
                       >
                         {mlKemBadge.label}
                       </span>
@@ -368,7 +368,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           <Clock size={10} className="inline mr-1" />
           The SSH ML-DSA host key types named in this lesson come from Internet-Drafts, which are
           not standards. Keeping Ed25519 fallback keys until your clients support the PQC key type

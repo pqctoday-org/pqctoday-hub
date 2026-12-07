@@ -25,7 +25,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-primary/10">
             <Repeat size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">What is Crypto Agility?</h2>
+          <h2 className="type-section-title">What is Crypto Agility?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -83,7 +83,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-secondary/10">
             <Layers size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Architecture Patterns</h2>
+          <h2 className="type-section-title">Architecture Patterns</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -104,7 +104,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
                 Applications link to a crypto library through an abstraction API (like JCA or
                 OpenSSL Providers). The algorithm is selected in config, one application at a time.
               </p>
-              <div className="mt-auto space-y-1 text-[10px] font-mono bg-background p-2 rounded">
+              <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App Code</div>
                 <div className="text-center text-muted-foreground">&darr;</div>
                 <div className="text-secondary text-center">Provider API</div>
@@ -127,7 +127,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
                 Cryptography for data-in-transit (mTLS) is completely offloaded to an infrastructure
                 proxy (Envoy, Istio). The application behind the proxy needs no crypto code changes.
               </p>
-              <div className="mt-auto space-y-1 text-[10px] font-mono bg-background p-2 rounded">
+              <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App (Plaintext)</div>
                 <div className="text-center text-muted-foreground">&harr;</div>
                 <div className="text-success text-center">Sidecar Proxy</div>
@@ -155,7 +155,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
                 adopts new key types, handles larger outputs and is re-tested; upgrading the service
                 is not instant enterprise-wide migration.
               </p>
-              <div className="mt-auto space-y-1 text-[10px] font-mono bg-background p-2 rounded">
+              <div className="mt-auto space-y-1 type-code font-mono bg-background p-2 rounded">
                 <div className="text-primary text-center">App (API Request)</div>
                 <div className="text-center text-muted-foreground">&harr;</div>
                 <div className="text-warning text-center">Cloud KMS API</div>
@@ -175,7 +175,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-primary/10">
             <FileSearch size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">CBOM: Cryptographic Bill of Materials</h2>
+          <h2 className="type-section-title">CBOM: Cryptographic Bill of Materials</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -216,7 +216,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-secondary/10">
             <Route size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">7-Phase Migration Framework</h2>
+          <h2 className="type-section-title">7-Phase Migration Framework</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -256,7 +256,7 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
           <div className="p-2 rounded-lg bg-primary/10">
             <Building2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Industry Case Studies</h2>
+          <h2 className="type-section-title">Industry Case Studies</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div className="bg-muted/50 rounded-lg p-4 border border-border">

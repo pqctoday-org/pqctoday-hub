@@ -37,7 +37,7 @@ export function ExecutiveWalkthrough({ onJumpToZoneMap }: { onJumpToZoneMap: () 
       >
         <X size={14} />
       </Button>
-      <h2 className="text-base font-bold mb-1 font-display text-heading">Board pack in 3 steps</h2>
+      <h2 className="type-section-title mb-1">Board pack in 3 steps</h2>
       <p className="text-sm text-muted-foreground mb-4 max-w-lg">
         The fastest path to a board-ready package — build these in order, or{' '}
         <Button

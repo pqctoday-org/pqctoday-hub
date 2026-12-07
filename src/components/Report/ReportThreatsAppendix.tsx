@@ -74,7 +74,7 @@ export const ReportThreatsAppendix: React.FC<ReportThreatsAppendixProps> = ({
               href={t.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${roleButtonClass('quiet', true)} print:hidden`}
+              className={roleButtonClass('quiet', true, 'print:hidden')}
               aria-label={`Source for ${t.threatId}`}
             >
               {verbLabel('source')}

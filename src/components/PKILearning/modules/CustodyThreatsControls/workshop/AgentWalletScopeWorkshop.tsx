@@ -26,7 +26,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Bot size={16} className="text-primary" aria-hidden="true" />
             Configure Scoped AI Agent Spend Authority
           </h3>
@@ -80,7 +80,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
                   perTxCapUsd: Math.max(50, Number(e.target.value) || 50),
                 }))
               }
-              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground max-md:min-h-touch"
             />
           </div>
 
@@ -101,7 +101,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
                   dailyCapUsd: Math.max(100, Number(e.target.value) || 100),
                 }))
               }
-              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground max-md:min-h-touch"
             />
           </div>
 
@@ -122,7 +122,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
                   humanApprovalAboveUsd: Math.max(50, Number(e.target.value) || 50),
                 }))
               }
-              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground max-md:min-h-touch"
             />
           </div>
 
@@ -143,12 +143,12 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
                   credentialTtlMinutes: Math.max(5, Number(e.target.value) || 5),
                 }))
               }
-              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
+              className="w-full rounded border border-border bg-background px-2.5 py-1.5 text-xs text-foreground max-md:min-h-touch"
             />
           </div>
 
           <div className="flex items-end">
-            <label className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer w-full">
+            <label className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer w-full max-md:min-h-touch">
               <input
                 type="checkbox"
                 checked={config.allowlistEnforcedInSigner}
@@ -221,7 +221,7 @@ export const AgentWalletScopeWorkshop: React.FC = () => {
               ) : (
                 <ShieldAlert size={16} className="text-status-error shrink-0" aria-hidden="true" />
               )}
-              <h4 className="text-xs font-bold text-foreground">{o.title}</h4>
+              <h4 className="type-block-title">{o.title}</h4>
             </div>
             <p className="text-xs text-foreground/80">
               <strong>Simulated Mistake:</strong> {o.attemptedAction}

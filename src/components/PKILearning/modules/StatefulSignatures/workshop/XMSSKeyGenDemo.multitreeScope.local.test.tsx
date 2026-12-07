@@ -71,7 +71,7 @@ describe('XMSS requested context and unsupported multi-tree visualization', () =
     fireEvent.click(screen.getByRole('button', { name: /^XMSS\^MT/ }))
     fireEvent.click(screen.getByRole('button', { name: `${height}/${layers}` }))
     expect(screen.queryByRole('heading', { name: /Single-tree schematic/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: /^vs LMS/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/^vs LMS/)).not.toBeInTheDocument()
     expect(screen.getByText('Total Tree Height')).toBeInTheDocument()
     expect(
       within(screen.getByRole('region', { name: 'Selected parameter context' })).getByText(

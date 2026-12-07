@@ -69,7 +69,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Abstraction Layer Demo</h3>
+        <h3 className="type-section-title mb-2">Abstraction Layer Demo</h3>
         <p className="text-sm text-muted-foreground">
           Toggle between algorithm backends to see how a crypto-agile architecture lets you swap
           algorithms without touching the call sites — and what still changes around them.
@@ -83,7 +83,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
             variant="ghost"
             key={b.id}
             onClick={() => setSelectedBackend(b.id)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               selectedBackend === b.id
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -103,7 +103,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left: Abstraction layers */}
         <div className="space-y-2">
-          <h4 className="text-sm font-bold text-foreground mb-3">Architecture Layers</h4>
+          <h4 className="type-block-title mb-3">Architecture Layers</h4>
           {ABSTRACTION_LAYERS.map((layer, idx) => {
             const isAlgorithmLayer = layer.id === 'algorithm'
             return (
@@ -124,7 +124,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
                   </div>
                   {isAlgorithmLayer && (
                     <span
-                      className={`text-xs px-2 py-0.5 rounded border font-bold ${
+                      className={`type-chip px-2 py-0.5 rounded border ${
                         backend.quantumSafe
                           ? 'bg-success/10 text-success border-success/20'
                           : 'bg-destructive/10 text-status-error border-destructive/20'
@@ -152,17 +152,17 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
         {/* Right: Code + Config */}
         <div className="space-y-4">
           <div>
-            <h4 className="text-sm font-bold text-foreground mb-2">
+            <h4 className="type-block-title mb-2">
               Application Code
               <span className="text-xs text-success ml-2 font-normal">(call sites unchanged)</span>
             </h4>
-            <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto font-mono max-h-64 overflow-y-auto">
+            <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono max-h-64 overflow-y-auto">
               {APP_CODE_SAMPLE}
             </pre>
           </div>
 
           <div>
-            <h4 className="text-sm font-bold text-foreground mb-2">
+            <h4 className="type-block-title mb-2">
               Backend Configuration
               <span
                 className={`text-xs ml-2 font-normal ${
@@ -173,7 +173,7 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
               </span>
             </h4>
             <pre
-              className={`text-[10px] p-3 rounded border overflow-x-auto font-mono ${
+              className={`type-code p-3 rounded border overflow-x-auto font-mono ${
                 backend.quantumSafe
                   ? 'bg-success/5 border-success/20'
                   : 'bg-destructive/5 border-destructive/20'
@@ -224,13 +224,13 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
 
       {/* Anti-patterns */}
       <div>
-        <h4 className="text-sm font-bold text-foreground mb-3">Common Anti-Patterns</h4>
+        <h4 className="type-block-title mb-3">Common Anti-Patterns</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           {ANTI_PATTERNS.map((pattern) => (
             <div key={pattern.id} className="glass-panel p-3 space-y-2">
               <div className="flex items-center gap-2">
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                  className={`type-chip px-2 py-0.5 rounded border ${
                     pattern.severity === 'critical'
                       ? 'bg-destructive/10 text-status-error border-destructive/20'
                       : 'bg-warning/10 text-warning border-warning/20'
@@ -240,8 +240,8 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
                 </span>
                 <span className="text-xs font-bold text-foreground">{pattern.label}</span>
               </div>
-              <p className="text-[10px] text-muted-foreground">{pattern.description}</p>
-              <pre className="text-[10px] bg-background p-2 rounded border border-border font-mono overflow-x-auto">
+              <p className="type-small text-muted-foreground">{pattern.description}</p>
+              <pre className="type-code bg-background p-2 rounded border border-border font-mono overflow-x-auto">
                 {pattern.example}
               </pre>
             </div>

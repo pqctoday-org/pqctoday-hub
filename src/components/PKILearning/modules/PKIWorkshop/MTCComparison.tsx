@@ -29,9 +29,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Traditional Chain vs Merkle Tree Certificates
-        </h3>
+        <h3 className="type-block-title mb-2">Traditional Chain vs Merkle Tree Certificates</h3>
         <p className="text-sm text-muted-foreground">
           Compare the TLS handshake authentication size between a traditional leaf-plus-intermediate
           X.509 chain and a standalone Merkle Tree Certificate (MTC). Both include the server&apos;s
@@ -42,14 +40,14 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
 
       {/* Algorithm selector */}
       <div>
-        <span className="text-sm font-bold text-foreground mb-2 block">Signature Algorithm</span>
+        <span className="type-block-title text-foreground mb-2 block">Signature Algorithm</span>
         <div className="flex flex-wrap gap-2">
           {ALGORITHM_SIZES.map((a) => (
             <Button
               variant="ghost"
               key={a.shortName}
               onClick={() => setSelectedAlgo(a.shortName)}
-              className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+              className={`max-md:min-h-touch px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                 selectedAlgo === a.shortName
                   ? 'bg-primary/20 text-primary border border-primary/50'
                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -65,7 +63,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Traditional chain */}
         <div className="bg-destructive/5 rounded-lg p-4 border border-destructive/20">
-          <h4 className="text-sm font-bold text-destructive mb-3">Traditional X.509 Chain</h4>
+          <h4 className="type-block-title text-destructive mb-3">Traditional X.509 Chain</h4>
           <div className="space-y-2">
             {breakdown.traditional.map((item, i) => (
               <div key={i} className="flex justify-between items-center text-xs">
@@ -84,7 +82,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
 
         {/* MTC approach */}
         <div className="bg-success/5 rounded-lg p-4 border border-success/20">
-          <h4 className="text-sm font-bold text-success mb-3">Merkle Tree Certificate</h4>
+          <h4 className="type-block-title text-success mb-3">Merkle Tree Certificate</h4>
           <div className="space-y-2">
             {breakdown.mtc.map((item, i) => (
               <div key={i} className="flex justify-between items-center text-xs">
@@ -103,8 +101,8 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
       </div>
 
       {/* Visual bar comparison */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h4 className="text-sm font-bold text-foreground mb-3">Handshake Size Comparison</h4>
+      <div className="border-t border-border pt-4">
+        <h4 className="type-block-title mb-3">Handshake Size Comparison</h4>
         <div className="space-y-3">
           <div>
             <div className="flex justify-between text-xs mb-1">
@@ -115,7 +113,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
             </div>
             <div className="bg-muted rounded-full h-4 overflow-hidden">
               <div
-                className="h-full bg-destructive/60 rounded-full transition-all duration-500"
+                className="h-full bg-destructive/60 rounded-full"
                 style={{ width: `${(breakdown.traditionalTotal / maxBytes) * 100}%` }}
               />
             </div>
@@ -127,14 +125,14 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
             </div>
             <div className="bg-muted rounded-full h-4 overflow-hidden">
               <div
-                className="h-full bg-success/60 rounded-full transition-all duration-500"
+                className="h-full bg-success/60 rounded-full"
                 style={{ width: `${(breakdown.mtcTotal / maxBytes) * 100}%` }}
               />
             </div>
           </div>
         </div>
         <div className="mt-3 text-center">
-          <span className="text-lg font-bold text-success">
+          <span className="type-stat text-success">
             {describeSizeChange(breakdown.reductionPercent).text}
           </span>
           <span className="text-sm text-muted-foreground ml-2">with a standalone MTC</span>
@@ -142,7 +140,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
       </div>
 
       {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-3 border border-border">
+      <div className="border-t border-border pt-4">
         <div className="flex items-start gap-2">
           <Info size={16} className="text-primary mt-0.5 shrink-0" />
           <div className="text-xs text-muted-foreground">
@@ -158,8 +156,8 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
       </div>
 
       {/* All-algorithm summary table */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
-        <h4 className="text-sm font-bold text-foreground mb-3">All Algorithms Comparison</h4>
+      <div className="border-t border-border pt-4 overflow-x-auto">
+        <h4 className="type-block-title mb-3">All Algorithms Comparison</h4>
         <table className="w-full text-xs">
           <thead>
             <tr className="text-muted-foreground border-b border-border">

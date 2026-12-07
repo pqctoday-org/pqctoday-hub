@@ -107,12 +107,14 @@ describe('AlgorithmsView', () => {
       )
       expect(screen.getByText(/Post-Quantum Algorithms & Protocols/i)).toBeInTheDocument()
       expect(screen.getAllByText(/Your decision:/i)[0]).toBeInTheDocument()
-      // dataSource moved off PageHeader into usePageActionsStore
-      // (page-action-strip rollout, 2026-08-01) — it now renders in
-      // MainLayout's top bar via PageActionStrip, not in AlgorithmsView's own
-      // tree, so this checks the store registration directly.
+      // Each tab draws its own Data source line under its list, so the page registers inPage:
+      // the layout adds no second line and the top bar's Info goes to the page's own. Both files
+      // still name Info and the Sources drawer.
       await waitFor(() =>
-        expect(usePageActionsStore.getState().current?.dataSource).toMatch(/Data Sources:/i)
+        expect(usePageActionsStore.getState().current?.dataSource).toMatchObject({
+          name: expect.stringMatching(/transitions.*\.csv, .*\.csv/),
+          inPage: true,
+        })
       )
       expect(await screen.findByText('Transition Guide')).toBeInTheDocument()
       expect(await screen.findByText('Detailed Comparison')).toBeInTheDocument()

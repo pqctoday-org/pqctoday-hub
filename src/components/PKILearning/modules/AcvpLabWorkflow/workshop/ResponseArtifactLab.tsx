@@ -207,7 +207,7 @@ export const ResponseArtifactLab: React.FC = () => {
   return (
     <div className="min-w-0 max-w-full space-y-4 overflow-x-hidden">
       <section className="glass-panel space-y-3 p-4 text-sm" aria-labelledby="ral-step-a">
-        <h3 id="ral-step-a" className="font-semibold text-foreground">
+        <h3 id="ral-step-a" className="type-block-title">
           A. Save a public sample prompt
         </h3>
         <p className="text-foreground/80">
@@ -222,6 +222,7 @@ export const ResponseArtifactLab: React.FC = () => {
                 variant={fixtureId === id ? 'secondary' : 'ghost'}
                 aria-pressed={fixtureId === id}
                 onClick={() => chooseFixture(id)}
+                className="max-md:min-h-touch"
               >
                 {PUBLIC_FIXTURES[id].label}
               </Button>
@@ -240,7 +241,7 @@ export const ResponseArtifactLab: React.FC = () => {
 
       <section className="space-y-2" aria-labelledby="ral-step-b">
         <div className="glass-panel p-4 text-sm">
-          <h3 id="ral-step-b" className="font-semibold text-foreground">
+          <h3 id="ral-step-b" className="type-block-title">
             B. Generate the response on a real engine
           </h3>
           <p className="text-foreground/80">
@@ -271,7 +272,7 @@ export const ResponseArtifactLab: React.FC = () => {
       </section>
 
       <section className="glass-panel space-y-3 p-4 text-sm" aria-labelledby="ral-step-c">
-        <h3 id="ral-step-c" className="font-semibold text-foreground">
+        <h3 id="ral-step-c" className="type-block-title">
           C. Check response.json against NIST’s expected results
         </h3>
         <p className="text-foreground/80">
@@ -354,7 +355,7 @@ export const ResponseArtifactLab: React.FC = () => {
       </section>
 
       <section className="glass-panel space-y-3 p-4 text-sm" aria-labelledby="ral-step-d">
-        <h3 id="ral-step-d" className="font-semibold text-foreground">
+        <h3 id="ral-step-d" className="type-block-title">
           D. Read evidence.json like a reviewer
         </h3>
         <p className="text-foreground/80">

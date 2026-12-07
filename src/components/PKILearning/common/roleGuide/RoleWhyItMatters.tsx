@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import React, { useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router'
-import { AlertTriangle, Shield, Clock, ChevronDown, ChevronUp } from 'lucide-react'
+import { AlertTriangle, Shield, Clock } from 'lucide-react'
 import type { RoleGuideData } from './types'
-import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 const SEVERITY_STYLES: Record<string, string> = {
   critical: 'border-status-error/40 bg-status-error/5',
@@ -33,8 +33,6 @@ interface Props {
 }
 
 export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = [] }) => {
-  const [expandedId, setExpandedId] = useState<string | null>(null)
-
   return (
     <div className="space-y-8 w-full">
       {/* Role-specific urgency statement */}
@@ -47,13 +45,12 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
 
       {/* Impact Matrix */}
       <div>
-        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Shield size={18} className="text-primary" />
           Quantum Threat Impact on Your Role
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {data.threatImpacts.map((impact) => {
-            const isExpanded = expandedId === impact.id
             return (
               <div
                 key={impact.id}
@@ -62,9 +59,9 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="text-sm font-semibold text-foreground">{impact.title}</h4>
+                      <h4 className="type-block-title">{impact.title}</h4>
                       <span
-                        className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase ${SEVERITY_BADGE[impact.severity]}`}
+                        className={`type-chip px-2 py-0.5 rounded-full ${SEVERITY_BADGE[impact.severity]}`}
                       >
                         {impact.severity}
                       </span>
@@ -72,27 +69,16 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
                     <p className="text-xs text-muted-foreground">{impact.description}</p>
                     <div className="flex items-center gap-1 mt-1">
                       <Clock size={12} className="text-muted-foreground" />
-                      <span className="text-[11px] text-muted-foreground">{impact.timeframe}</span>
+                      <span className="type-small text-muted-foreground">{impact.timeframe}</span>
                     </div>
                   </div>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setExpandedId(isExpanded ? null : impact.id)}
-                    className="p-1 text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${impact.title} scenario`}
-                    aria-expanded={isExpanded}
-                  >
-                    {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </Button>
                 </div>
-                {isExpanded && (
-                  <div className="mt-3 pt-3 border-t border-border">
-                    <p className="text-xs text-foreground/80 italic">
-                      <strong className="not-italic text-foreground">Scenario:</strong>{' '}
-                      {impact.exampleScenario}
-                    </p>
-                  </div>
-                )}
+                <Expander compact title={`Scenario: ${impact.title}`} className="mt-2">
+                  <p className="text-xs text-foreground/80 italic">
+                    <strong className="not-italic text-foreground">Scenario:</strong>{' '}
+                    {impact.exampleScenario}
+                  </p>
+                </Expander>
               </div>
             )
           })}
@@ -100,7 +86,7 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
       </div>
       {practiceResources.length > 0 && (
         <section aria-label="Put the role guidance into practice" className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">Try the linked sample tools</h3>
+          <h3 className="type-block-title">Try the linked sample tools</h3>
           <p className="text-sm text-muted-foreground">
             Use these separate Hub resources to test the decisions introduced here. Each opens its
             own sample; returning to this guide does not establish a production result.
@@ -108,7 +94,7 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {practiceResources.map((resource) => (
               <article key={resource.href} className="glass-panel space-y-2 p-4">
-                <h4 className="font-semibold">
+                <h4 className="type-block-title">
                   <Link to={resource.href} className="text-primary underline underline-offset-2">
                     {resource.label}
                   </Link>

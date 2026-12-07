@@ -118,7 +118,7 @@ export const JWTInspector: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Interactive JWT Decoder</h3>
+        <h3 className="type-section-title mb-2">Interactive JWT Decoder</h3>
         <p className="text-sm text-muted-foreground">
           Paste a JWT or select a sample token. The decoder splits the three parts and analyzes the
           algorithm for quantum safety.
@@ -132,7 +132,7 @@ export const JWTInspector: React.FC = () => {
             variant="ghost"
             key={key}
             onClick={() => handleSampleChange(key)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               selectedSample === key
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -152,7 +152,7 @@ export const JWTInspector: React.FC = () => {
           <Button
             variant="ghost"
             onClick={handleCopy}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="max-md:min-h-touch flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             {copied ? <Check size={14} /> : <Copy size={14} />}
             {copied ? 'Copied' : 'Copy'}
@@ -175,7 +175,7 @@ export const JWTInspector: React.FC = () => {
       {/* Color-coded Token Display */}
       {parts && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Token Structure</h4>
+          <h4 className="type-block-title mb-3">Token Structure</h4>
           <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
             <code className="text-xs break-all">
               <span className="text-primary">{parts.header}</span>
@@ -185,7 +185,7 @@ export const JWTInspector: React.FC = () => {
               <span className="text-destructive">{parts.signature}</span>
             </code>
           </div>
-          <div className="flex flex-wrap gap-3 mt-2 text-[10px]">
+          <div className="flex flex-wrap gap-3 mt-2 type-small">
             <span className="flex items-center gap-1">
               <span className="w-3 h-3 rounded bg-primary/20 border border-primary/50" />
               <span className="text-muted-foreground">Header ({parts.header.length} chars)</span>
@@ -210,7 +210,7 @@ export const JWTInspector: React.FC = () => {
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <Search size={16} className="text-primary" />
-              <h4 className="text-sm font-bold text-foreground">Decoded Header</h4>
+              <h4 className="type-block-title">Decoded Header</h4>
             </div>
             <pre className="text-xs font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto">
               {JSON.stringify(decoded.header, null, 2)}
@@ -219,7 +219,7 @@ export const JWTInspector: React.FC = () => {
           <div className="glass-panel p-4">
             <div className="flex items-center gap-2 mb-3">
               <Search size={16} className="text-success" />
-              <h4 className="text-sm font-bold text-foreground">Decoded Payload</h4>
+              <h4 className="type-block-title">Decoded Payload</h4>
             </div>
             <pre className="text-xs font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto">
               {JSON.stringify(decoded.payload, null, 2)}
@@ -231,7 +231,7 @@ export const JWTInspector: React.FC = () => {
       {/* Algorithm Analysis */}
       {decoded && (
         <div className="glass-panel p-4">
-          <h4 className="text-sm font-bold text-foreground mb-3">Algorithm Analysis</h4>
+          <h4 className="type-block-title mb-3">Algorithm Analysis</h4>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
@@ -241,23 +241,23 @@ export const JWTInspector: React.FC = () => {
                 </span>
                 {algorithmInfo ? (
                   algorithmInfo.broken ? (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
+                    <span className="type-chip px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
                       <AlertTriangle size={10} />
                       Classical: vulnerable to a future quantum computer
                     </span>
                   ) : (
-                    <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50 flex items-center gap-1">
+                    <span className="type-chip px-2 py-0.5 rounded border bg-success/20 text-success border-success/50 flex items-center gap-1">
                       <ShieldCheck size={10} />
                       Post-quantum algorithm
                     </span>
                   )
                 ) : (
-                  <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border">
+                  <span className="type-chip px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border">
                     Unknown Algorithm
                   </span>
                 )}
               </div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 The <code>alg</code> header is chosen by whoever made the token, so this describes
                 what the token claims, not what protects it. Nothing here is trustworthy until the
                 signature verifies against a key you already trust and whose algorithm you expect.
@@ -330,7 +330,7 @@ export const JWTInspector: React.FC = () => {
                 <Verdict word={katResult.valid ? 'Valid' : 'Invalid'} detail={katResult.alg} />
               )}
               {katError && <span className="text-xs text-destructive">{katError}</span>}
-              <span className="text-[10px] text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 Public key derived from the all-zeros AKP seed in RFC 9964 Appendix A.1
               </span>
             </div>

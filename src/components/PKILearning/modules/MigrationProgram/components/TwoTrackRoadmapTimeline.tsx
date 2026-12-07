@@ -92,7 +92,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
     <div className="space-y-4">
       {/* Year ruler + the external milestones the reader selected */}
       <div className="glass-panel p-3">
-        <div className="flex justify-between text-[10px] text-muted-foreground">
+        <div className="flex justify-between type-small text-muted-foreground">
           {years
             .filter((_, i) => i % 2 === 0)
             .map((y) => (
@@ -101,14 +101,14 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
         </div>
         {deadlines.length > 0 && (
           <div className="mt-2">
-            <p className="text-[10px] font-medium text-muted-foreground">
+            <p className="type-small font-medium text-muted-foreground">
               External milestones you selected
             </p>
             <div className="mt-1 flex flex-wrap gap-1">
               {deadlines.map((d, i) => (
                 <span
                   key={`${d.label}-${d.year}-${i}`}
-                  className="text-[10px] rounded bg-muted/50 text-muted-foreground px-1.5 py-0.5 border border-border"
+                  className="type-small rounded bg-muted/50 text-muted-foreground px-1.5 py-0.5 border border-border"
                 >
                   {d.year} · {d.label}
                 </span>
@@ -125,11 +125,10 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
         return (
           <div key={track} className={`rounded-lg border p-3 ${TRACK_ACCENT[track]}`}>
             <div className="flex items-baseline justify-between gap-2 mb-2">
-              <h2 className="text-sm font-semibold text-foreground" title={meta.rationale}>
-                {meta.label}
-              </h2>
-              <span className="text-[10px] text-muted-foreground">{meta.focus}</span>
+              <h3 className="type-block-title">{meta.label}</h3>
+              <span className="type-small text-muted-foreground">{meta.focus}</span>
             </div>
+            <p className="type-small text-muted-foreground mb-2">{meta.rationale}</p>
             {laneMs.length === 0 ? (
               <p className="text-xs text-muted-foreground italic">
                 No milestones in this lane yet.
@@ -138,9 +137,6 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
               <div className="space-y-1.5">
                 {laneMs.map((m) => {
                   const phase = FRAMEWORK_PHASES[m.phaseId]
-                  const gateTip = phase.gate
-                    ? `${phase.gate.id}: ${phase.gate.criterion} (sign-off: ${phase.gate.authority})`
-                    : phase.name
                   return (
                     <div
                       key={m.id}
@@ -156,7 +152,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
                             milestones.map((item) => (item.id === m.id ? { ...item, year } : item))
                           )
                         }}
-                        className="shrink-0 rounded border border-input bg-background p-1 text-xs font-mono"
+                        className="shrink-0 rounded border border-input bg-background p-1 text-xs font-mono max-md:min-h-touch"
                       >
                         {!years.includes(m.year) && <option value={m.year}>{m.year}</option>}
                         {years.map((year) => (
@@ -167,22 +163,24 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
                       </select>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            className="text-[10px] rounded bg-primary/10 text-primary px-1.5 py-0.5 border border-primary/30"
-                            title={gateTip}
-                          >
+                          <span className="type-small rounded bg-primary/10 text-primary px-1.5 py-0.5 border border-primary/30">
                             {phaseLabel(m.phaseId)}
                             {phase.gate ? ` · ${phase.gate.id}` : ''}
                           </span>
                           <span className="text-sm text-foreground">{m.label}</span>
                         </div>
+                        {phase.gate && (
+                          <p className="type-small text-muted-foreground mt-0.5">
+                            {phase.gate.criterion} (sign-off: {phase.gate.authority})
+                          </p>
+                        )}
                         {m.dependsOn && m.dependsOn.length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-1 items-center">
-                            <span className="text-[10px] text-muted-foreground">depends on:</span>
+                            <span className="type-small text-muted-foreground">depends on:</span>
                             {m.dependsOn.map((dep) => (
                               <span
                                 key={dep}
-                                className="text-[10px] rounded bg-muted px-1 py-0.5 text-muted-foreground"
+                                className="type-small rounded bg-muted px-1 py-0.5 text-muted-foreground"
                               >
                                 {labelById.get(dep) ?? dep}
                               </span>
@@ -196,7 +194,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
                         size="sm"
                         onClick={() => removeMilestone(m.id)}
                         aria-label="Remove milestone"
-                        className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0"
+                        className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0 max-md:min-h-touch max-md:min-w-touch"
                       >
                         ×
                       </Button>
@@ -214,7 +212,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
           role="status"
           className="space-y-2 rounded-md border border-status-warning/40 p-3 text-xs"
         >
-          <h3 className="font-semibold">Milestone dates to review</h3>
+          <h3 className="type-block-title">Milestone dates to review</h3>
           <ul className="list-disc pl-5">
             {dateConflicts.map((conflict) => (
               <li key={conflict}>{conflict}</li>
@@ -236,11 +234,11 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
 
       {/* Add-milestone form */}
       <div className="glass-panel p-3 space-y-2">
-        <h2 className="text-sm font-semibold text-foreground">Add milestone</h2>
+        <h3 className="type-block-title">Add milestone</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <input
             type="text"
-            className="text-sm rounded-md border border-input bg-background p-2"
+            className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
             placeholder="Milestone label"
             value={draftLabel}
             onChange={(e) => setDraftLabel(e.target.value)}
@@ -248,7 +246,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
           />
           <input
             type="number"
-            className="text-sm rounded-md border border-input bg-background p-2"
+            className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
             value={draftYear}
             min={min}
             max={max}
@@ -279,7 +277,7 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
         </div>
         {milestones.length > 0 && (
           <div className="flex flex-wrap gap-1.5 items-center">
-            <span className="text-[10px] text-muted-foreground">depends on:</span>
+            <span className="type-small text-muted-foreground">depends on:</span>
             {milestones.map((m) => {
               const on = draftDeps.includes(m.id)
               return (
@@ -292,11 +290,11 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
                   onClick={() =>
                     setDraftDeps((prev) => (on ? prev.filter((d) => d !== m.id) : [...prev, m.id]))
                   }
-                  className={`h-auto rounded px-1.5 py-0.5 text-[10px] border font-normal ${
+                  className={`h-auto rounded px-1.5 py-0.5 type-small border font-normal ${
                     on
                       ? 'bg-primary/20 border-primary/40 text-primary'
                       : 'bg-background border-border text-muted-foreground'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {m.label}
                 </Button>

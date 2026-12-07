@@ -2,13 +2,14 @@
 import * as React from 'react'
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { cn } from '@/lib/utils'
 
 /**
  * The three button roles of the UX grammar (handoff 2.2). A role is a look and a rule:
  *   - primary:   filled teal, at most one per area
  *   - secondary: outline, the default
  *   - quiet:     text only, for low-emphasis actions
- * Each is a pill with a 2 px ink outline, 44 px high (36 px in dense tables), and its label wraps.
+ * Each is a pill with a 2 px ink outline, 44 px high (36 px in dense tables from 768 px; 44 px on a phone), and its label wraps.
  */
 export type ButtonRole = 'primary' | 'secondary' | 'quiet'
 
@@ -22,7 +23,7 @@ export const ROLE_VARIANT = {
 export interface RoleButtonProps extends Omit<ButtonProps, 'variant' | 'size'> {
   /** Defaults to secondary. */
   emphasis?: ButtonRole
-  /** 36 px instead of 44 px, for dense tables. */
+  /** 36 px instead of 44 px from 768 px, for dense tables; 44 px on a phone. */
   dense?: boolean
 }
 
@@ -40,7 +41,19 @@ export const RoleButton = React.forwardRef<HTMLButtonElement, RoleButtonProps>(
 )
 RoleButton.displayName = 'RoleButton'
 
-/** The class of a role button, for a link that must look like one (a real <a> or router Link). */
-export function roleButtonClass(emphasis: ButtonRole = 'secondary', dense = false): string {
-  return buttonVariants({ variant: ROLE_VARIANT[emphasis], size: dense ? 'dense' : 'role' })
+/**
+ * The class of a role button, for a link that must look like one (a real <a> or router Link).
+ * Merged as <Button> merges it (cn), so the size's whitespace-normal replaces the base
+ * whitespace-nowrap (the label wraps) and the quiet role's 6 px padding replaces the size's.
+ * Extra classes go in `className`, merged the same way.
+ */
+export function roleButtonClass(
+  emphasis: ButtonRole = 'secondary',
+  dense = false,
+  className?: string
+): string {
+  return cn(
+    buttonVariants({ variant: ROLE_VARIANT[emphasis], size: dense ? 'dense' : 'role' }),
+    className
+  )
 }

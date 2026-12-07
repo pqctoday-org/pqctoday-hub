@@ -48,7 +48,7 @@ function renderPqcBadge(support: string) {
   }
   return (
     <span
-      className={`inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full border ${badgeClass}`}
+      className={`inline-flex items-center type-chip px-1.5 py-0.5 rounded-full border ${badgeClass}`}
     >
       {support || 'Unknown'}
     </span>
@@ -87,9 +87,7 @@ export const InfrastructureSelector: React.FC = () => {
         <div className="p-4 rounded-full bg-muted/50 border border-border">
           <Package size={32} className="text-muted-foreground" />
         </div>
-        <h3 className="text-lg font-semibold text-foreground">
-          No infrastructure products selected
-        </h3>
+        <h3 className="type-block-title">No infrastructure products selected</h3>
         <p className="text-sm text-muted-foreground max-w-md">
           Visit the Migrate catalog to select the products that make up your infrastructure. Your
           selections will persist and be used to personalize the Vendor Scorecard and Supply Chain
@@ -118,7 +116,7 @@ export const InfrastructureSelector: React.FC = () => {
             <ExternalLink size={14} className="mr-1.5" />
             Edit in Migrate
           </Button>
-          <Button variant="ghost" size="sm" onClick={handleClearAll}>
+          <Button className="max-md:min-h-touch" variant="ghost" size="sm" onClick={handleClearAll}>
             <Trash2 size={14} className="mr-1.5" />
             Clear All
           </Button>
@@ -138,7 +136,7 @@ export const InfrastructureSelector: React.FC = () => {
                 >
                   <Icon size={18} />
                 </div>
-                <h3 className="font-semibold text-foreground">{layer.label}</h3>
+                <h3 className="type-block-title">{layer.label}</h3>
                 <span className="text-xs text-muted-foreground">
                   {items.length} product{items.length !== 1 ? 's' : ''}
                 </span>
@@ -166,7 +164,7 @@ export const InfrastructureSelector: React.FC = () => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity h-6 px-2 text-xs text-muted-foreground hover:text-destructive"
+                        className="h-6 px-2 text-xs text-muted-foreground hover:text-destructive max-md:min-h-touch"
                         onClick={() => removeSelectedProduct(key)}
                       >
                         Remove

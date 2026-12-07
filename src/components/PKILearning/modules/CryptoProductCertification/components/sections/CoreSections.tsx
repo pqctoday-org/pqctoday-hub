@@ -47,7 +47,7 @@ export const PlainSource = ({ children }: { children: ReactNode }) => (
 
 /** "As of 24 September 2026" marker for a version-sensitive claim (build spec §6.5). */
 export const AsOf = ({ label = AS_OF_LABEL }: { label?: string }) => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 type-small font-medium text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" />
     {label}
   </span>
@@ -121,7 +121,7 @@ export const Callout = ({
 
 /** Small "fictional" badge that must accompany the anchor product's name. */
 export const FictionalBadge = () => (
-  <span className="ml-1 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+  <span className="type-chip ml-1 rounded border border-border bg-muted px-1.5 py-0.5 text-muted-foreground">
     {ANCHOR_SCENARIO.fictionalLabel}
   </span>
 )
@@ -131,7 +131,7 @@ const Prose = ({ children }: { children: ReactNode }) => (
 )
 
 const H3 = ({ children }: { children: ReactNode }) => (
-  <h3 className="pt-2 text-base font-semibold text-foreground">{children}</h3>
+  <h3 className="type-block-title pt-2">{children}</h3>
 )
 
 // ── Term key above the scheme table ────────────────────────────────────────
@@ -157,7 +157,7 @@ const TableTermKey = () => (
           </dt>
           <dd className="mt-1 text-xs text-muted-foreground">
             {t.meaning}
-            <span className="mt-1 block text-[11px]">
+            <span className="mt-1 block type-small">
               {t.sources.map((source, i) => (
                 <span key={i}>
                   {i > 0 ? ' ' : ''}
@@ -444,7 +444,7 @@ export const ScopeBeforeLevel = () => {
             <div key={c.id} className="rounded-lg border border-border bg-muted/30 p-3">
               <p className="text-xs font-semibold text-foreground">{c.label}</p>
               <p className="mt-1 text-xs text-muted-foreground">{d.summary}</p>
-              <p className="mt-2 text-[11px] text-muted-foreground">
+              <p className="mt-2 type-small text-muted-foreground">
                 <strong className="text-foreground/80">Appliance:</strong> {d.appliance} ·{' '}
                 <strong className="text-foreground/80">Cloud:</strong> {d.cloud}
               </p>

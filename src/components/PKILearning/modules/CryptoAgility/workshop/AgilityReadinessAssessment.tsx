@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { CheckCircle2, AlertCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react'
+import { CheckCircle2, AlertCircle, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 interface AssessmentQuestion {
   id: string
@@ -238,7 +239,7 @@ function AnswerButton({
     <Button
       variant="ghost"
       onClick={onSelect}
-      className={`flex items-center gap-1.5 px-3 py-1.5 h-auto rounded-lg border text-xs font-medium transition-colors ${selected ? active : idle}`}
+      className={`flex items-center gap-1.5 px-3 py-1.5 h-auto max-md:min-h-touch rounded-lg border text-xs font-medium transition-colors ${selected ? active : idle}`}
     >
       <Icon size={14} />
       {label}
@@ -297,7 +298,11 @@ export const AgilityReadinessAssessment: React.FC = () => {
           </div>
         </div>
         {answeredCount > 0 && (
-          <Button variant="ghost" onClick={handleReset} className="text-xs text-muted-foreground">
+          <Button
+            variant="ghost"
+            onClick={handleReset}
+            className="text-xs text-muted-foreground max-md:min-h-touch"
+          >
             Reset
           </Button>
         )}
@@ -310,7 +315,7 @@ export const AgilityReadinessAssessment: React.FC = () => {
           <section key={dim.id} className="glass-panel p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-foreground">{dim.label}</h3>
+                <h3 className="type-block-title">{dim.label}</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">{dim.description}</p>
               </div>
               <div className="sm:w-48 shrink-0">
@@ -332,21 +337,22 @@ export const AgilityReadinessAssessment: React.FC = () => {
                         onSelect={() => setAnswer(q.id, v)}
                       />
                     ))}
-                    <Button
-                      variant="ghost"
-                      onClick={() => toggleHint(q.id)}
-                      className="flex items-center gap-1 h-auto px-2 py-1 text-xs text-muted-foreground hover:text-primary transition-colors ml-auto"
-                    >
-                      {expandedHints[q.id] ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                      Guidance
-                    </Button>
                   </div>
 
-                  {expandedHints[q.id] && (
-                    <div className="text-xs text-muted-foreground bg-background/60 rounded p-3 border border-border">
-                      {q.hint}
-                    </div>
-                  )}
+                  <Expander
+                    compact
+                    title="Guidance"
+                    open={!!expandedHints[q.id]}
+                    onOpenChange={() => toggleHint(q.id)}
+                  >
+                    {expandedHints[q.id] && (
+                      <>
+                        <div className="text-xs text-muted-foreground bg-background/60 rounded p-3 border border-border">
+                          {q.hint}
+                        </div>
+                      </>
+                    )}
+                  </Expander>
                 </div>
               ))}
             </div>
@@ -359,7 +365,7 @@ export const AgilityReadinessAssessment: React.FC = () => {
         <section className={`glass-panel p-5 space-y-4 border ${overallMaturity.bg}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-foreground">Overall Readiness</h3>
+              <h3 className="type-block-title">Overall Readiness</h3>
               <div className={`text-sm font-semibold mt-1 ${overallMaturity.color}`}>
                 {overallMaturity.label}
                 {!isComplete && (

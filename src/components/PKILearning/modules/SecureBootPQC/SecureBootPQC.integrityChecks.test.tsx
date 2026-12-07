@@ -93,7 +93,8 @@ describe('SecureBootPQC: two integrity checks beside the signature', () => {
         <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
       </MemoryRouter>
     )
-    expect(screen.queryByText(BOX_HEADING)).not.toBeInTheDocument()
+    // The closed section mounts its content only once opened.
+    expect(screen.queryByRole('heading', { name: BOX_HEADING, hidden: true })).toBeNull()
     fireEvent.click(
       screen.getByRole('button', { name: /ML-DSA-65 for Firmware Signature Migration/ })
     )

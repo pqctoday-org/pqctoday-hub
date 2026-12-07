@@ -14,7 +14,7 @@ function zeroTrustText(): string {
       </MemoryRouter>
     </EmbedProvider>
   )
-  fireEvent.click(screen.getByRole('heading', { name: /Zero Trust Network Access with PQC/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Zero Trust Network Access with PQC/ }))
   return (document.body.textContent ?? '').replace(/\s+/g, ' ')
 }
 

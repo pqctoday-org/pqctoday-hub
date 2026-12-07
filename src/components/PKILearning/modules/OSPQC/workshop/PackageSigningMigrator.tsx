@@ -1,20 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
-import {
-  Package,
-  Shield,
-  AlertTriangle,
-  CheckCircle,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-} from 'lucide-react'
+import { Package, Shield, AlertTriangle, CheckCircle, Clock } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PACKAGE_FORMATS } from '../data/osConstants'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 import { Button } from '@/components/ui/button'
+import { AccordionGroup } from '@/components/grammar'
 
 const OSPQC_KAT_SPECS: KatTestSpec[] = [
   {
@@ -323,7 +316,6 @@ const SIGNING_WORKFLOWS: Record<PackageType, SigningWorkflow> = {
 export const PackageSigningMigrator: React.FC = () => {
   const [pkgType, setPkgType] = useState<PackageType>('rpm')
   const [showPqc, setShowPqc] = useState(false)
-  const [expandedStep, setExpandedStep] = useState<string | null>('s1')
 
   const workflow = SIGNING_WORKFLOWS[pkgType]
   const currentFlow = showPqc ? workflow.pqcFlow : workflow.currentFlow
@@ -352,7 +344,7 @@ export const PackageSigningMigrator: React.FC = () => {
           <Button
             variant="ghost"
             onClick={() => setShowPqc(false)}
-            className={`px-3 py-1.5 text-xs rounded-l-lg border transition-colors ${
+            className={`max-md:min-h-touch px-3 py-1.5 text-xs rounded-l-lg border transition-colors ${
               !showPqc
                 ? 'bg-status-warning/10 border-status-warning/30 text-foreground font-bold'
                 : 'border-border text-muted-foreground hover:bg-muted/30'
@@ -363,7 +355,7 @@ export const PackageSigningMigrator: React.FC = () => {
           <Button
             variant="ghost"
             onClick={() => setShowPqc(true)}
-            className={`px-3 py-1.5 text-xs rounded-r-lg border transition-colors ${
+            className={`max-md:min-h-touch px-3 py-1.5 text-xs rounded-r-lg border transition-colors ${
               showPqc
                 ? 'bg-primary/10 border-primary/30 text-foreground font-bold'
                 : 'border-border text-muted-foreground hover:bg-muted/30'
@@ -405,72 +397,66 @@ export const PackageSigningMigrator: React.FC = () => {
       </div>
 
       {/* Signing workflow steps */}
-      <div className="space-y-2">
-        {steps.map((step) => (
-          <div key={step.id} className="glass-panel overflow-hidden">
-            <Button
-              variant="ghost"
-              onClick={() => setExpandedStep(expandedStep === step.id ? null : step.id)}
-              className="h-auto whitespace-normal flex items-center justify-between w-full p-4 text-left"
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className={`text-xs px-2 py-0.5 rounded border font-bold ${
-                    showPqc
-                      ? 'bg-primary/10 text-primary border-primary/20'
-                      : 'bg-muted text-muted-foreground border-border'
-                  }`}
-                >
-                  {step.step.split('.')[0]}
-                </span>
-                <span className="text-sm font-medium text-foreground">
-                  {step.step.split('. ')[1]}
+      <AccordionGroup
+        title="Migration steps"
+        hideTitle
+        mountClosed={false}
+        defaultOpenId="s1"
+        items={steps.map((step) => ({
+          id: step.id,
+          title: (
+            <span className="flex items-center gap-2">
+              <span
+                className={`text-xs px-2 py-0.5 rounded border font-bold ${
+                  showPqc
+                    ? 'bg-primary/10 text-primary border-primary/20'
+                    : 'bg-muted text-muted-foreground border-border'
+                }`}
+              >
+                {step.step.split('.')[0]}
+              </span>
+              <span className="text-sm font-medium text-foreground">
+                {step.step.split('. ')[1]}
+              </span>
+            </span>
+          ),
+          content: (
+            <div className="space-y-3">
+              <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
+                {step.command}
+              </pre>
+              <div className="flex items-center gap-2 text-xs">
+                <Shield size={12} className="text-muted-foreground" />
+                <span className="text-muted-foreground">
+                  Artifact: <span className="text-foreground">{step.artifact}</span>
                 </span>
               </div>
-              {expandedStep === step.id ? (
-                <ChevronUp size={16} className="text-muted-foreground shrink-0" />
-              ) : (
-                <ChevronDown size={16} className="text-muted-foreground shrink-0" />
-              )}
-            </Button>
-            {expandedStep === step.id && (
-              <div className="px-4 pb-4 space-y-3">
-                <pre className="text-[11px] bg-background p-3 rounded border border-border overflow-x-auto font-mono whitespace-pre text-foreground">
-                  {step.command}
-                </pre>
-                <div className="flex items-center gap-2 text-xs">
-                  <Shield size={12} className="text-muted-foreground" />
-                  <span className="text-muted-foreground">
-                    Artifact: <span className="text-foreground">{step.artifact}</span>
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+            </div>
+          ),
+        }))}
+      />
 
       {/* Trust chain */}
       <div className="glass-panel p-4">
         <div className="text-sm font-bold text-foreground mb-3">Repository Trust Chain</div>
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {workflow.trustChain.map((level, idx) => (
-            <div key={level.level} className="flex items-start gap-3">
+            <div key={level.level} className="flex items-start gap-3 py-2 first:pt-0 last:pb-0">
               <div className="flex flex-col items-center">
-                <div className="w-7 h-7 rounded-full flex items-center justify-center bg-primary/10 border border-primary/20 text-[10px] font-bold text-primary shrink-0">
+                <div className="w-7 h-7 rounded-full flex items-center justify-center bg-primary/10 border border-primary/20 type-small font-bold text-primary shrink-0">
                   {idx + 1}
                 </div>
                 {idx < workflow.trustChain.length - 1 && (
                   <div className="w-0.5 h-3 bg-border mt-1" />
                 )}
               </div>
-              <div className="flex-1 bg-muted/30 rounded-lg p-3 border border-border min-w-0">
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-bold text-foreground">{level.level}</span>
-                  <span className="text-[10px] text-muted-foreground">{level.component}</span>
+                  <span className="type-small text-muted-foreground">{level.component}</span>
                 </div>
-                <div className="text-[10px] font-mono text-primary mb-1">{level.algorithm}</div>
-                <p className="text-[10px] text-muted-foreground">{level.notes}</p>
+                <div className="type-code font-mono text-primary mb-1">{level.algorithm}</div>
+                <p className="type-small text-muted-foreground">{level.notes}</p>
               </div>
             </div>
           ))}
@@ -482,15 +468,12 @@ export const PackageSigningMigrator: React.FC = () => {
         <div className="text-sm font-bold text-foreground mb-3">
           Package Manager PQC Support Status
         </div>
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {workflow.compatibility.map((tool) => (
-            <div
-              key={tool.tool}
-              className="flex items-center gap-3 p-3 bg-muted/30 rounded border border-border"
-            >
+            <div key={tool.tool} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
               <div className="flex-1">
                 <div className="text-xs font-medium text-foreground">{tool.tool}</div>
-                <div className="text-[10px] text-muted-foreground">{tool.pqcStatus}</div>
+                <div className="type-small text-muted-foreground">{tool.pqcStatus}</div>
               </div>
               <div>
                 {tool.pqcStatus.includes('No') || tool.pqcStatus.includes('only') ? (
@@ -507,13 +490,13 @@ export const PackageSigningMigrator: React.FC = () => {
       {/* PACKAGE_FORMATS reference */}
       <div className="glass-panel p-4">
         <div className="text-sm font-bold text-foreground mb-3">Ecosystem Status Summary</div>
-        <div className="space-y-3">
+        <div className="divide-y divide-border">
           {PACKAGE_FORMATS.map((fmt) => (
-            <div key={fmt.id} className="bg-muted/30 rounded-lg p-3 border border-border">
+            <div key={fmt.id} className="py-3 first:pt-0 last:pb-0">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs font-bold text-foreground">{fmt.name}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                     fmt.status === 'production'
                       ? 'text-status-success bg-status-success/10 border-status-success/30'
                       : fmt.status === 'experimental'
@@ -524,10 +507,10 @@ export const PackageSigningMigrator: React.FC = () => {
                   {fmt.status}
                 </span>
               </div>
-              <div className="text-[10px] text-muted-foreground mb-1">
+              <div className="type-small text-muted-foreground mb-1">
                 Current: <span className="text-foreground font-mono">{fmt.currentSigningAlgo}</span>
               </div>
-              <div className="text-[10px] text-primary">PQC path: {fmt.pqcMigrationPath}</div>
+              <div className="type-small text-primary">PQC path: {fmt.pqcMigrationPath}</div>
             </div>
           ))}
         </div>

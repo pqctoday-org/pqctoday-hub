@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
-import { Play, BookOpen, ArrowRight, Eye } from 'lucide-react'
+import React from 'react'
+import { Play, BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { useLearnPathFilter } from '@/components/PKILearning/common/useLearnPath'
 import type { PathScoped } from '@/components/PKILearning/manifest/types'
 
@@ -130,12 +131,11 @@ export const FheExercises: React.FC<ExercisesProps> = ({
 }) => {
   const navigate = useNavigate()
   const scenarios = useLearnPathFilter(SCENARIOS, 'homomorphic-encryption')
-  const [revealed, setRevealed] = useState<Set<string>>(new Set())
 
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Guided Exercises</h2>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Predict the outcome first, try the linked interaction or Learn section, then reveal the
           explanation. The foundations path focuses on noise, scheme choice and assurance claims;
@@ -149,9 +149,9 @@ export const FheExercises: React.FC<ExercisesProps> = ({
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <h3 className="text-lg font-bold text-foreground">{scenario.title}</h3>
+                  <h3 className="type-block-title">{scenario.title}</h3>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
+                    className={`type-small px-2 py-0.5 rounded border font-bold ${scenario.badgeColor}`}
                   >
                     {scenario.badge}
                   </span>
@@ -160,11 +160,11 @@ export const FheExercises: React.FC<ExercisesProps> = ({
                 <p className="text-xs font-semibold text-primary">
                   Predict first: what result do you expect, and why?
                 </p>
-                {revealed.has(scenario.id) && (
-                  <p className="mt-2 text-xs text-muted-foreground" role="status">
-                    <strong className="text-foreground">Explanation:</strong> {scenario.observe}
+                <Expander compact title="Explanation" className="mt-2">
+                  <p className="text-xs text-muted-foreground" role="status">
+                    {scenario.observe}
                   </p>
-                )}
+                </Expander>
               </div>
               <div className="flex w-full shrink-0 flex-wrap gap-2 sm:w-auto sm:justify-end">
                 {scenario.target === 'learn' ? (
@@ -172,7 +172,7 @@ export const FheExercises: React.FC<ExercisesProps> = ({
                     <Button
                       variant="ghost"
                       onClick={onNavigateToLearn}
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 max-md:min-h-touch"
                     >
                       <BookOpen size={14} /> Open Learn
                     </Button>
@@ -181,27 +181,11 @@ export const FheExercises: React.FC<ExercisesProps> = ({
                   <Button
                     variant="ghost"
                     onClick={() => onNavigateToWorkshop(scenario.workshopStep)}
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 max-md:min-h-touch"
                   >
                     <Play size={14} fill="currentColor" /> Open Workshop
                   </Button>
                 )}
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setRevealed((current) => {
-                      const next = new Set(current)
-                      if (next.has(scenario.id)) next.delete(scenario.id)
-                      else next.add(scenario.id)
-                      return next
-                    })
-                  }
-                  aria-expanded={revealed.has(scenario.id)}
-                  className="gap-2"
-                >
-                  <Eye size={14} />{' '}
-                  {revealed.has(scenario.id) ? 'Hide explanation' : 'Reveal explanation'}
-                </Button>
               </div>
             </div>
           </div>
@@ -214,7 +198,7 @@ export const FheExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-center gap-3">
             <BookOpen size={24} className="text-primary" />
             <div>
-              <h3 className="font-bold text-foreground">Test Your Knowledge</h3>
+              <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
                 Take the PQC quiz to test what you&apos;ve learned about homomorphic encryption and
                 HSM key custody.
@@ -224,7 +208,7 @@ export const FheExercises: React.FC<ExercisesProps> = ({
           <Button
             variant="ghost"
             onClick={() => navigate('/learn/quiz')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2"
+            className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

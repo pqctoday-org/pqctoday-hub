@@ -41,7 +41,7 @@ export const TransitionPlanner = () => {
             <Scale size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Transition Planner</h3>
+            <h3 className="type-section-title">Transition Planner</h3>
             <p className="text-sm text-muted-foreground">
               Which choices does a change from {CURRENT_ALGORITHM} involve, and what do the
               documents say about each?
@@ -103,7 +103,7 @@ export const TransitionPlanner = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3" aria-live="polite">
-        <h4 className="font-semibold text-foreground">Raw sizes for this choice</h4>
+        <h4 className="type-block-title">Raw sizes for this choice</h4>
         <p className="text-sm text-muted-foreground">{o.summary}</p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -140,9 +140,7 @@ export const TransitionPlanner = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3">
-        <h4 className="font-semibold text-foreground">
-          What the documents say about these choices
-        </h4>
+        <h4 className="type-block-title">What the documents say about these choices</h4>
         {[...v.claims, ...o.claims, ...a.claims]
           .filter((id, i, all) => all.indexOf(id) === i)
           .map((id) => (
@@ -152,7 +150,7 @@ export const TransitionPlanner = () => {
           <p>
             {verifier === 'rom'
               ? 'In this lesson’s reading, a verifier that cannot change checks only the algorithms it shipped with, so a second signature or a composite signature helps only if that verifier already knows the new algorithm.'
-              : 'In this lesson’s reading, an updatable verifier can be changed to accept a new algorithm; whether and when to do so is a decision this step does not make.'}{' '}
+              : 'In this lesson’s reading, an updatable verifier can be changed to accept a new algorithm.'}{' '}
             For LMS state management, see{' '}
             <Link to="/learn/stateful-signatures" className="text-primary hover:underline">
               Stateful Signatures

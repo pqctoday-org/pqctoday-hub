@@ -17,24 +17,56 @@ const PARTS: WorkshopPart[] = [
     title: 'Step 1: Your Infrastructure',
     description: 'Select the products in your infrastructure from the Migrate catalog.',
     icon: Package,
+    frame: {
+      shows:
+        'Which catalog products you run, grouped by infrastructure layer, and therefore which products the scorecard in Step 2 scores.',
+      limits:
+        'You can only pick products the Hub catalog contains, so a product missing from it cannot be selected. The catalog fields the later steps read are as recorded there, not checked against the versions installed on your systems.',
+      withYourTools:
+        'List the crypto libraries on one host with openssl version and your package manager (for example dpkg -l | grep -i openssl on Debian or Ubuntu), then pick the matching entries in the Migrate catalog linked from this step.',
+    },
   },
   {
     id: 'vendor-scorecard',
     title: 'Step 2: Vendor Scorecard',
     description: 'Score your vendors on PQC readiness dimensions.',
     icon: ClipboardCheck,
+    frame: {
+      shows:
+        'A weighted PQC readiness score for each vendor across six dimensions, where three dimensions read the catalog (PQC algorithm support, FIPS 140-3 validation and structured hybrid mode) and three come from your own entries.',
+      limits:
+        'Catalog fields are taken as recorded, and the FIPS check looks for a 140-3 certificate entry without checking the algorithm scope. Only dimensions with no score drop out of the weighted total, and an untouched manual dimension in product-picking mode counts as zero with its full weight.',
+      withYourTools:
+        'For each vendor, look up the module certificate it cites and enter the dimension scores from that record and from the vendor roadmap document, not from its sales material.',
+    },
   },
   {
     id: 'contract-clauses',
     title: 'Step 3: Contract Clauses',
     description: 'Generate PQC-ready contract clauses for vendor agreements.',
     icon: ScrollText,
+    frame: {
+      shows:
+        'A five-section draft builder for PQC vendor clause language, with a banner that names the low-readiness vendors from Step 2 to prioritize.',
+      limits:
+        'The clauses are drafting aids, not legal advice, and counsel should review any language before it goes into a vendor agreement. They name the requirements to ask for and do not confirm that any vendor meets them.',
+      withYourTools:
+        'Send the generated clause to your procurement or legal team with the vendor module certificate number, and ask them to check that certificate on the CMVP site and the algorithm certificates for each PQC algorithm the clause requires.',
+    },
   },
   {
     id: 'supply-chain-matrix',
     title: 'Step 4: Supply Chain Matrix',
     description: 'Map vendor dependencies across your infrastructure layers.',
     icon: Network,
+    frame: {
+      shows:
+        'With an industry selected, each infrastructure domain with a migration gap and matched threats is plotted by that gap and by the severity-weighted count of industry threats naming it.',
+      limits:
+        'The migration gap is the share of a domain not yet PQC-ready, a progress measure rather than a likelihood, and Impact is a keyword match over the selected industry threat text, not a validated score. Domains with zero gap or zero matched threats are not plotted, CVE counts come from a static snapshot, and product dependencies are substring matches over catalog prose.',
+      withYourTools:
+        'For one domain in your estate, count the products that are not PQC-ready, divide by the total number of products in that domain, and compare the result with the grid.',
+    },
   },
 ]
 
@@ -76,9 +108,7 @@ function ExercisesTab({
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-foreground mb-2">
-          Vendor &amp; Supply Chain Risk Exercises
-        </h2>
+        <h2 className="type-section-title mb-2">Vendor &amp; Supply Chain Risk Exercises</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Apply what you learned in the workshop to these real-world scenarios. Select your
           infrastructure in Step 1, then use the Scorecard (Step 2), Contract Clauses (Step 3), and
@@ -86,10 +116,10 @@ function ExercisesTab({
         </p>
         <div className="space-y-4">
           {exercises.map((exercise, idx) => (
-            <div key={idx} className="glass-panel p-5 space-y-3">
-              <h3 className="text-lg font-semibold text-foreground">{exercise.title}</h3>
+            <div key={idx} className="glass-panel-row p-5 space-y-3">
+              <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-1.5">
+              <div className="p-3 space-y-1.5">
                 <p className="text-xs text-muted-foreground">
                   <strong className="text-foreground">GRC decision &amp; evidence check:</strong>{' '}
                   {exercise.evidenceCheck}

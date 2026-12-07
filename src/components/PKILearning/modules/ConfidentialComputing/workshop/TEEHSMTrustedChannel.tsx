@@ -347,6 +347,8 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
   const [liveResults, setLiveResults] = useState<ProvisioningResult[]>([])
   const [liveRunning, setLiveRunning] = useState(false)
   const [liveError, setLiveError] = useState<string | null>(null)
+  // True only when the run stopped at one of the sample's own checks (SampleProvisioningCheckError).
+  const [liveErrorIsCheck, setLiveErrorIsCheck] = useState(false)
   const [logEntries, setLogEntries] = useState<LogEntry[]>([])
   const [channelFault, setChannelFault] = useState<ChannelFault>('none')
   const signerHintId = useId()
@@ -355,14 +357,18 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
   const clearLiveOutcome = () => {
     setLiveResults([])
     setLiveError(null)
+    setLiveErrorIsCheck(false)
     setLogEntries([])
   }
 
   // A rejection the learner asked for (a fault injected, or a signer other than the expected one)
   // is the expected result; any other failure is an error.
   const rejectionExpected = pqcMode && (channelFault !== 'none' || expectedSigner === 'staging')
+  // Only a check that refused the run counts as the expected rejection; an HSM or other failure
+  // during the same run is an error, not a demonstration of the check.
+  const expectedRejection = liveError !== null && liveErrorIsCheck && rejectionExpected
   const provisioningVerdicts: VerdictRowData[] = liveError
-    ? rejectionExpected
+    ? expectedRejection
       ? [
           {
             id: 'provisioning',
@@ -382,6 +388,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
     setLiveResults([])
     setCompletedSteps(new Set())
     setLiveError(null)
+    setLiveErrorIsCheck(false)
     hsm.clearLog()
     hsm.clearKeys()
 
@@ -874,6 +881,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           ? e.message
           : translateCryptoError(e instanceof Error ? e.message : String(e))
       setLiveError(msg)
+      setLiveErrorIsCheck(e instanceof SampleProvisioningCheckError)
       setLogEntries((prev) => {
         const next = [...prev]
         const idx = next.findIndex((e2) => e2.status === 'pending' && e2.message === overallLabel)
@@ -966,7 +974,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     setSelectedHsmVendor(preset.hsm)
                     setCurrentStep(0)
                   }}
-                  className="text-xs px-3 py-1.5 rounded-full border border-border bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
+                  className="type-chip px-3 py-1.5 rounded-full border border-border bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors max-md:min-h-touch"
                 >
                   {preset.label}
                 </Button>
@@ -1037,7 +1045,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <Cpu size={14} className="text-primary" />
                   <span className="text-xs font-bold text-primary">{teeArch.name}</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground block">
+                <span className="type-small text-muted-foreground block">
                   Scope:{' '}
                   {teeArch.scope === 'vm'
                     ? 'VM-Level'
@@ -1049,7 +1057,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
 
               {/* Channel */}
               <div className="flex flex-col items-center gap-1 min-w-[120px]">
-                <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-1 type-small text-muted-foreground">
                   <ArrowLeftRight size={10} />
                   <span>Mutual Attestation</span>
                 </div>
@@ -1058,8 +1066,8 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <Lock size={12} className="text-primary shrink-0" />
                   <div className="flex-1 border-t-2 border-dashed border-primary/50" />
                 </div>
-                <span className="text-[10px] font-medium text-foreground">TLS 1.3 Channel</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <span className="type-small font-medium text-foreground">TLS 1.3 Channel</span>
+                <span className="type-chip px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {CHANNEL_TYPE_LABELS[integration.channelType] ?? integration.channelType}
                 </span>
               </div>
@@ -1070,7 +1078,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <Server size={14} className="text-secondary" />
                   <span className="text-xs font-bold text-secondary">{integration.hsmVendor}</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground block">
+                <span className="type-small text-muted-foreground block">
                   Channel: {CHANNEL_TYPE_LABELS[integration.channelType] ?? integration.channelType}
                 </span>
               </div>
@@ -1096,7 +1104,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     setCurrentStep(0)
                     setCompletedSteps(new Set())
                   }}
-                  className="rounded-none"
+                  className="rounded-none max-md:min-h-touch"
                 >
                   Classical
                 </Button>
@@ -1110,7 +1118,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     setCurrentStep(0)
                     setCompletedSteps(new Set())
                   }}
-                  className="rounded-none"
+                  className="rounded-none max-md:min-h-touch"
                 >
                   PQC
                 </Button>
@@ -1120,9 +1128,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             {/* Crypto comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="bg-muted/30 rounded-lg p-3 border border-border">
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-                  Signing Algorithm
-                </div>
+                <div className="type-eyebrow text-muted-foreground mb-1">Signing Algorithm</div>
                 <div className="text-sm font-medium text-foreground">
                   {pqcMode
                     ? (integration.pqcSigningAlgo ?? (
@@ -1132,9 +1138,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                 </div>
               </div>
               <div className="bg-muted/30 rounded-lg p-3 border border-border">
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">
-                  Key Encapsulation
-                </div>
+                <div className="type-eyebrow text-muted-foreground mb-1">Key Encapsulation</div>
                 <div className="text-sm font-medium text-foreground">
                   {pqcMode
                     ? (integration.pqcKEM ?? (
@@ -1148,7 +1152,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             {/* Key size comparison */}
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="text-center p-2 bg-muted/20 rounded border border-border">
-                <div className="text-[10px] text-muted-foreground mb-0.5">
+                <div className="type-small text-muted-foreground mb-0.5">
                   {pqcMode ? 'PQC Public Key' : 'Classical Public Key'}
                 </div>
                 <div className="text-sm font-mono font-bold text-foreground">
@@ -1160,7 +1164,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                 </div>
               </div>
               <div className="text-center p-2 bg-muted/20 rounded border border-border">
-                <div className="text-[10px] text-muted-foreground mb-0.5">
+                <div className="type-small text-muted-foreground mb-0.5">
                   {pqcMode ? 'PQC Ciphertext' : 'Classical Ciphertext'}
                 </div>
                 <div className="text-sm font-mono font-bold text-foreground">
@@ -1176,7 +1180,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           <div className="glass-panel p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="text-sm font-bold text-foreground">Key Provisioning Simulation</div>
-              <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+              <div className="flex items-center gap-1 type-small text-muted-foreground">
                 <Key size={12} />
                 <span>
                   Step {currentStep + 1} of {provisioningSteps.length}
@@ -1220,16 +1224,14 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     <div className="text-sm font-bold text-foreground">{activeStep.title}</div>
                     <p className="text-xs text-muted-foreground">{activeStep.description}</p>
                     <div className="rounded bg-primary/5 border border-primary/20 px-3 py-2">
-                      <div className="text-[10px] font-semibold text-primary mb-0.5 uppercase tracking-wide">
-                        Why this step matters
-                      </div>
-                      <p className="text-[10px] text-muted-foreground">{activeStep.whyItMatters}</p>
+                      <div className="type-eyebrow text-primary mb-0.5">Why this step matters</div>
+                      <p className="type-small text-muted-foreground">{activeStep.whyItMatters}</p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div className="flex items-start gap-2">
                         <Shield size={12} className="text-primary shrink-0 mt-0.5" />
                         <div>
-                          <div className="text-[10px] text-muted-foreground">Crypto Used</div>
+                          <div className="type-small text-muted-foreground">Crypto Used</div>
                           <div className="text-xs text-foreground font-medium">
                             {activeStep.crypto}
                           </div>
@@ -1238,7 +1240,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                       <div className="flex items-start gap-2">
                         <ArrowRight size={12} className="text-primary shrink-0 mt-0.5" />
                         <div>
-                          <div className="text-[10px] text-muted-foreground">Data Size</div>
+                          <div className="type-small text-muted-foreground">Data Size</div>
                           <div className="text-xs text-foreground font-medium">
                             {activeStep.dataSize}
                           </div>
@@ -1264,7 +1266,12 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                 <ChevronLeft size={14} className="mr-1" />
                 Previous
               </Button>
-              <Button variant="ghost" size="sm" onClick={handleReset}>
+              <Button
+                className="max-md:min-h-touch"
+                variant="ghost"
+                size="sm"
+                onClick={handleReset}
+              >
                 <RotateCcw size={14} className="mr-1" />
                 Reset
               </Button>
@@ -1285,7 +1292,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             <div className="text-sm font-bold text-foreground mb-1">
               Attestation architecture considerations
             </div>
-            <p className="text-[10px] text-muted-foreground mb-3">
+            <p className="type-small text-muted-foreground mb-3">
               These markers describe the selected architecture example, not checks executed by this
               workshop. Evaluate evidence appraisal, device identity and channel binding in the
               production tools used for the intended deployment.
@@ -1303,7 +1310,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     TEE evidence appraisal (architecture example)
                   </span>
                 </div>
-                <p className="text-[10px] text-muted-foreground pl-5">
+                <p className="type-small text-muted-foreground pl-5">
                   Production verification needs an appropriate trust anchor, reference values,
                   freshness checks and an appraisal policy. This workshop verifies a generated
                   sample message; it does not validate a vendor hardware quote or establish an
@@ -1323,7 +1330,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     HSM identity authentication (architecture example)
                   </span>
                 </div>
-                <p className="text-[10px] text-muted-foreground pl-5">
+                <p className="type-small text-muted-foreground pl-5">
                   Evaluate authentication of the intended HSM and its allowed provisioning role.
                   This workshop does not validate a vendor device certificate chain or establish
                   physical tamper resistance.
@@ -1342,7 +1349,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     TLS channel binding (architecture example)
                   </span>
                 </div>
-                <p className="text-[10px] text-muted-foreground pl-5">
+                <p className="type-small text-muted-foreground pl-5">
                   Evaluate how the chosen protocol binds attestation evidence to the intended peer
                   and session and rejects replay. A nonce alone is a freshness mechanism, not proof
                   of TLS-session binding. This workshop does not execute a TLS channel-binding
@@ -1354,7 +1361,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
               <div className="flex items-center gap-2 text-xs pt-1 border-t border-border">
                 <span className="text-muted-foreground">PQC migration complexity:</span>
                 <span
-                  className={`text-[10px] font-bold rounded px-1.5 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? 'bg-muted text-muted-foreground'}`}
+                  className={`type-chip rounded px-1.5 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? 'bg-muted text-muted-foreground'}`}
                 >
                   {COMPLEXITY_CONFIG[integration.migrationComplexity]?.label ??
                     integration.migrationComplexity}
@@ -1367,7 +1374,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
               softwareName={CAPABILITY_PRODUCT_BY_INTEGRATION[integration.id]}
             />
             {integration.notes && (
-              <p className="text-[10px] text-muted-foreground mt-3 border-t border-border pt-2">
+              <p className="type-small text-muted-foreground mt-3 border-t border-border pt-2">
                 Integration scenario, not deployment evidence: {integration.notes}
               </p>
             )}
@@ -1379,7 +1386,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
         <Expander title="Quantum Threat Analysis" defaultOpen className="border-b-0">
           <div className="mt-4 space-y-6">
             {/* ── Quantum Threat Analysis ──────────────────────────────── */}
-            <div className="glass-panel p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
               <div className="text-sm font-bold text-foreground flex items-center gap-2">
                 <Shield size={14} className="text-status-error" />
                 Quantum Threat Analysis — TEE &amp; HSM Components
@@ -1398,32 +1405,32 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   >
                     <div className="flex items-start gap-2 flex-wrap">
                       <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+                        className={`type-chip px-1.5 py-0.5 rounded border-[1.5px] shrink-0 ${
                           threat.severity === 'critical'
-                            ? 'bg-status-error/20 text-status-error'
+                            ? 'bg-chip-critical-bg text-chip-critical-fg border-chip-critical-border'
                             : threat.severity === 'high'
-                              ? 'bg-status-warning/20 text-status-warning'
-                              : 'bg-status-info/20 text-status-info'
+                              ? 'bg-chip-high-bg text-chip-high-fg border-chip-high-border'
+                              : 'bg-chip-medium-bg text-chip-medium-fg border-chip-medium-border'
                         }`}
                       >
                         {threat.severity.toUpperCase()}
                       </span>
                       {threat.hndlExposure && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
+                        <span className="type-chip px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
                           HNDL
                         </span>
                       )}
                       <span className="text-xs font-semibold text-foreground">{threat.name}</span>
-                      <span className="text-[10px] text-muted-foreground ml-auto">
+                      <span className="type-small text-muted-foreground ml-auto">
                         {threat.component}
                       </span>
                     </div>
-                    <p className="text-[10px] text-muted-foreground">{threat.vulnerability}</p>
-                    <div className="flex items-start gap-1 text-[10px]">
+                    <p className="type-small text-muted-foreground">{threat.vulnerability}</p>
+                    <div className="flex items-start gap-1 type-small">
                       <span className="text-status-success font-medium shrink-0">PQC fix:</span>
                       <span className="text-muted-foreground">{threat.pqcSolution}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground border-t border-border/30 pt-1">
+                    <div className="flex items-center gap-2 type-small text-muted-foreground border-t border-border/30 pt-1">
                       <span>Timeline: {threat.vendorTimeline}</span>
                       <span>· Effort: {threat.migrationEffort}/5</span>
                     </div>
@@ -1433,7 +1440,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             </div>
 
             {/* ── Memory Encryption Quantum Impact ─────────────────────── */}
-            <div className="glass-panel p-4 space-y-3">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
               <div className="text-sm font-bold text-foreground flex items-center gap-2">
                 <Cpu size={14} className="text-status-warning" />
                 Memory Encryption Engines — Quantum Impact
@@ -1452,7 +1459,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-foreground">{eng.name}</span>
                       <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        className={`type-chip px-1.5 py-0.5 rounded ${
                           eng.quantumImpact === 'grover-halved'
                             ? 'bg-status-warning/20 text-status-warning'
                             : eng.quantumImpact === 'none'
@@ -1467,14 +1474,14 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                             : 'Quantum Safe'}
                       </span>
                     </div>
-                    <div className="text-[10px] font-mono text-muted-foreground">
+                    <div className="type-code font-mono text-muted-foreground">
                       {eng.algorithm} ·{' '}
                       {eng.quantumImpact === 'none'
                         ? 'key size not documented'
                         : `${eng.keyWidth}-bit key`}
                     </div>
-                    <p className="text-[10px] text-muted-foreground">{eng.quantumNotes}</p>
-                    <div className="text-[10px] text-muted-foreground border-t border-border/30 pt-1">
+                    <p className="type-small text-muted-foreground">{eng.quantumNotes}</p>
+                    <div className="type-small text-muted-foreground border-t border-border/30 pt-1">
                       <span className="font-medium">Sealing:</span> {eng.sealingKeyDerivation}
                     </div>
                   </div>
@@ -1542,7 +1549,10 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     ['replayed-challenge', 'The challenge was already used once (replay)'],
                   ] as const
                 ).map(([id, label]) => (
-                  <label key={id} className="flex items-center gap-2 text-muted-foreground">
+                  <label
+                    key={id}
+                    className="flex items-center gap-2 text-muted-foreground max-md:min-h-touch"
+                  >
                     <input
                       type="radio"
                       name="channel-fault"
@@ -1575,7 +1585,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             state={
               liveRunning
                 ? 'running'
-                : liveError && !rejectionExpected
+                : liveError && !expectedRejection
                   ? 'error'
                   : liveResults.length > 0 || liveError
                     ? 'done'
@@ -1600,7 +1610,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                       <CheckCircle size={13} className="text-status-success shrink-0" />
                       <span className="text-xs font-semibold text-foreground">{r.title}</span>
                       <span
-                        className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ml-auto ${PURPOSE_LABEL_CLASS[r.purpose]}`}
+                        className={`inline-flex items-center gap-1 type-chip px-1.5 py-0.5 rounded ml-auto ${PURPOSE_LABEL_CLASS[r.purpose]}`}
                       >
                         {PURPOSE_ICON[r.purpose]}
                         {PURPOSE_DISPLAY[r.purpose]}
@@ -1610,23 +1620,20 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     {/* PKCS#11 call */}
                     <div className="bg-muted/50 rounded px-2 py-1.5 border border-border/50">
                       {r.pkcs11Call.split('\n').map((line, i) => (
-                        <p
-                          key={i}
-                          className="text-[11px] font-mono text-muted-foreground break-all"
-                        >
+                        <p key={i} className="type-code font-mono text-muted-foreground break-all">
                           {line}
                         </p>
                       ))}
                     </div>
 
                     {/* Detail + note */}
-                    <p className="text-[10px] font-mono text-muted-foreground">{r.detail}</p>
-                    <p className="text-[10px] text-muted-foreground italic border-t border-border/30 pt-1">
+                    <p className="type-code font-mono text-muted-foreground">{r.detail}</p>
+                    <p className="type-small text-muted-foreground italic border-t border-border/30 pt-1">
                       {r.note}
                     </p>
                   </div>
                 ))}
-                <p className="text-[10px] text-muted-foreground">
+                <p className="type-small text-muted-foreground">
                   Real output from SoftHSM3 WASM · PKCS#11 v3.2 ·{' '}
                   {pqcMode
                     ? 'Live demo uses ML-DSA-65 + ML-KEM-768; select a vendor above to see algorithm differences.'
@@ -1642,7 +1649,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <Server size={12} className="text-primary" />
                   {selectedHsmVendor} + {teeArch?.name ?? selectedTeeVendor} — Integration Notes
                 </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px]">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 type-small">
                   <div>
                     <span className="text-muted-foreground">Channel type: </span>
                     <span className="text-foreground font-medium">
@@ -1676,7 +1683,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <div>
                     <span className="text-muted-foreground">Migration complexity: </span>
                     <span
-                      className={`font-bold rounded px-1 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? ''}`}
+                      className={`type-chip rounded px-1 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? ''}`}
                     >
                       {COMPLEXITY_CONFIG[integration.migrationComplexity]?.label ??
                         integration.migrationComplexity}
@@ -1687,7 +1694,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   softwareName={CAPABILITY_PRODUCT_BY_INTEGRATION[integration.id]}
                 />
                 {integration.notes && (
-                  <p className="text-[10px] text-muted-foreground border-t border-border/30 pt-1">
+                  <p className="type-small text-muted-foreground border-t border-border/30 pt-1">
                     Integration scenario, not deployment evidence: {integration.notes}
                   </p>
                 )}
@@ -1730,10 +1737,10 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             >
               <Shield size={12} className="text-primary shrink-0 mt-0.5" />
               <div>
-                <div className="text-[11px] font-medium text-foreground group-hover:text-primary">
+                <div className="type-small font-medium text-foreground group-hover:text-primary">
                   {label}
                 </div>
-                <div className="text-[10px] text-muted-foreground">{note}</div>
+                <div className="type-small text-muted-foreground">{note}</div>
               </div>
             </Link>
           ))}

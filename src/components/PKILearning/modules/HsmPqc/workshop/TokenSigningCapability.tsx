@@ -56,7 +56,7 @@ export function TokenSigningCapability({ hsm }: { hsm: UseHSMResult }) {
 
   return (
     <section aria-labelledby={id} className="space-y-3 rounded-lg border border-border p-4">
-      <h4 id={id} className="font-semibold">
+      <h4 id={id} className="type-block-title">
         Check which mechanism can sign
       </h4>
       <p className="text-sm text-muted-foreground">
@@ -75,7 +75,7 @@ export function TokenSigningCapability({ hsm }: { hsm: UseHSMResult }) {
             setMechanism(event.target.value as Mechanism)
             setResult('')
           }}
-          className="rounded-md border border-input bg-background p-2 text-sm"
+          className="rounded-md border border-input bg-background p-2 text-sm max-md:min-h-touch"
         >
           {MECHANISMS.map((name) => (
             <option key={name} value={name}>

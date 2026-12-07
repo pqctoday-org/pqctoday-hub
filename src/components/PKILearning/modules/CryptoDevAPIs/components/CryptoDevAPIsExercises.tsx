@@ -93,7 +93,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4">
-        <h3 className="font-bold text-foreground mb-2">Guided Exercises</h3>
+        <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Each exercise guides you through a realistic scenario using the interactive workshop
           steps. Work through them in order for the best learning progression, or jump to the
@@ -106,14 +106,14 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
           <div className="flex items-start gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 flex-wrap mb-3">
-                <h3 className="font-bold text-foreground">{scenario.title}</h3>
+                <h3 className="type-block-title">{scenario.title}</h3>
                 <Chip family="category" word={scenario.badge} />
               </div>
 
               <p className="text-sm text-muted-foreground mb-4">{scenario.description}</p>
 
               <div className="bg-muted/30 rounded-lg p-4 mb-4">
-                <h4 className="font-semibold text-sm text-foreground mb-2">What to Observe</h4>
+                <h4 className="type-eyebrow mb-2">What to Observe</h4>
                 <p className="text-sm text-muted-foreground">{scenario.observe}</p>
               </div>
 
@@ -125,7 +125,7 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
                   }
                   onNavigateToWorkshop()
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
               >
                 <Play size={16} />
                 Open Workshop Step {scenario.config.step + 1}

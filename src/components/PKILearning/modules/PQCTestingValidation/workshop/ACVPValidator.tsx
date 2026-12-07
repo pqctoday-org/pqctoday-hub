@@ -239,7 +239,7 @@ export const ACVPValidator: React.FC = () => {
             <span className="font-semibold text-foreground">Illustrative simulation:</span> the
             console below plays back a scripted animation of a NIST Automated Cryptographic
             Validation Protocol (ACVP) run over the test vector files bundled in{' '}
-            <code className="text-[10px] bg-background px-1 rounded border border-border">
+            <code className="type-small bg-background px-1 rounded border border-border">
               /src/data/acvp/
             </code>
             . No cryptography executes here: every entry is only listed, never passed or failed — it
@@ -279,7 +279,7 @@ export const ACVPValidator: React.FC = () => {
                   setSelectedAlg(key)
                   if (status === 'done') reset()
                 }}
-                className={`text-left p-3 rounded-lg border transition-all ${
+                className={`max-md:min-h-touch text-left p-3 rounded-lg border transition-all ${
                   selectedAlg === key
                     ? 'bg-primary/10 border-primary/40'
                     : 'bg-muted/30 border-border hover:border-border/80'
@@ -288,7 +288,7 @@ export const ACVPValidator: React.FC = () => {
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-bold text-xs text-foreground">{alg.name}</span>
                   <span
-                    className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                    className={`type-small px-1.5 py-0.5 rounded font-bold ${
                       isPQC
                         ? 'bg-status-success/20 text-status-success border border-status-success/30'
                         : 'bg-status-warning/20 text-status-warning border border-status-warning/30'
@@ -297,11 +297,11 @@ export const ACVPValidator: React.FC = () => {
                     {isPQC ? 'PQC' : 'CLASSICAL'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-muted-foreground font-mono">
+                <div className="flex items-center justify-between type-code text-muted-foreground font-mono">
                   <span>{alg.fips}</span>
                   <span>{alg.vectorCount} Vectors</span>
                 </div>
-                <div className="text-[10px] text-muted-foreground">{vectorEvidence(alg).short}</div>
+                <div className="type-small text-muted-foreground">{vectorEvidence(alg).short}</div>
               </Button>
             )
           })}
@@ -312,9 +312,7 @@ export const ACVPValidator: React.FC = () => {
       <div className="p-5 rounded-lg border border-border bg-card shadow-sm space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold text-foreground">
-              Simulated Vector Processing Console
-            </h3>
+            <h3 className="type-block-title">Simulated Vector Processing Console</h3>
             <p className="text-xs text-muted-foreground">
               Illustrative animation only — no{' '}
               <code className="font-mono text-primary">softhsm_wasm32_module.wasm</code> calls are
@@ -341,7 +339,7 @@ export const ACVPValidator: React.FC = () => {
         {/* Console / Status Terminal */}
         <div
           ref={consoleRef}
-          className="bg-card border border-border/50 p-4 rounded-md font-mono text-[10px] sm:text-xs text-status-success/90 h-64 overflow-y-auto space-y-1 relative shadow-inner"
+          className="bg-card border border-border/50 p-4 rounded-md font-mono type-code sm:text-xs text-status-success/90 h-64 overflow-y-auto space-y-1 relative shadow-inner"
         >
           {status === 'idle' && (
             <div className="text-muted-foreground">
@@ -420,29 +418,21 @@ export const ACVPValidator: React.FC = () => {
         {status === 'done' && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-lg bg-status-success/5 border border-status-success/20">
             <div>
-              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-1">
-                Target
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Target</div>
               <div className="text-sm font-semibold">{activeAlg.name}</div>
             </div>
             <div>
-              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-1">
-                Standard
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Standard</div>
               <div className="text-sm font-semibold">{activeAlg.fips}</div>
             </div>
             <div>
-              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-1">
-                Vectors Filtered
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Vectors Filtered</div>
               <div className="text-sm font-semibold text-status-success">
                 {activeAlg.vectorCount}
               </div>
             </div>
             <div>
-              <div className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mb-1">
-                Result
-              </div>
+              <div className="type-eyebrow text-muted-foreground mb-1">Result</div>
               <div className="text-sm font-semibold flex items-center gap-1 text-status-success">
                 <CheckCircle size={14} /> SIMULATED
               </div>
@@ -464,8 +454,8 @@ export const ACVPValidator: React.FC = () => {
           CAVP algorithm validation <Cite s="cavp" />. CAVP testing runs through NIST&apos;s ACVTS:
           the implementation receives JSON test vector sets over the ACVP protocol and returns JSON
           responses the server checks <Cite s="acvpSpec" at="§8, §12.4" />. Those are not the{' '}
-          <code className="text-[10px]">.req</code>/<code className="text-[10px]">.rsp</code> files
-          of the older CAVS tool. The suite below runs selected public NIST ACVP-Server reference
+          <code className="type-small">.req</code>/<code className="type-small">.rsp</code> files of
+          the older CAVS tool. The suite below runs selected public NIST ACVP-Server reference
           samples and other labelled tests locally — no ACVTS session, verdict or certificate is
           involved.
         </p>

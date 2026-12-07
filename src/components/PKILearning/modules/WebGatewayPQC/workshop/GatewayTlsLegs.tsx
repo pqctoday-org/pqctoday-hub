@@ -123,7 +123,7 @@ export function GatewayTlsLegs() {
 
   return (
     <section aria-labelledby="gateway-tls-legs" className="glass-panel space-y-3 p-4">
-      <h3 id="gateway-tls-legs" className="text-lg font-bold">
+      <h3 id="gateway-tls-legs" className="type-block-title">
         Check both TLS legs of a re-encrypting gateway
       </h3>
       <p className="text-sm text-muted-foreground">
@@ -133,7 +133,7 @@ export function GatewayTlsLegs() {
       </p>
       <fieldset className="space-y-2 text-sm" disabled={running}>
         <legend className="mb-2 font-semibold">Origin-leg configuration</legend>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={originHybrid}
@@ -145,7 +145,7 @@ export function GatewayTlsLegs() {
           />
           Origin peer supports X25519MLKEM768
         </label>
-        <label className="flex items-start gap-2">
+        <label className="flex items-start gap-2 max-md:min-h-touch">
           <input
             type="checkbox"
             checked={allowFallback}

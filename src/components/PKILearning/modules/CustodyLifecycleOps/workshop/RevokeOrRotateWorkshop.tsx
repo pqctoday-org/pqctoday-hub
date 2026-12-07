@@ -50,7 +50,7 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <RefreshCw size={16} className="text-primary" aria-hidden="true" />
             W9: Select a Custody Item (12 Scenarios)
           </h3>
@@ -68,7 +68,7 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
               className="h-auto p-2.5 flex flex-col items-start text-left whitespace-normal"
             >
               <span className="text-xs font-bold">{entry.label}</span>
-              <span className="text-[10px] opacity-80">{entry.category}</span>
+              <span className="type-small opacity-80">{entry.category}</span>
             </Button>
           ))}
         </div>
@@ -76,10 +76,10 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
 
       <div className="glass-panel p-5 space-y-4">
         <div>
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30 mb-1">
+          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30 mb-1">
             {item.category}
           </span>
-          <h4 className="text-base font-bold text-foreground">{item.label}</h4>
+          <h4 className="type-block-title">{item.label}</h4>
           <p className="text-sm text-muted-foreground mt-1">{item.scenario}</p>
         </div>
 
@@ -91,7 +91,7 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
             {ALL_ACTIONS.map((action) => (
               <label
                 key={action}
-                className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground"
+                className="flex items-center gap-2 p-2.5 rounded-lg border border-border bg-muted/20 cursor-pointer text-xs text-foreground max-md:min-h-touch"
               >
                 <input
                   type="checkbox"

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { Step } from '../../components/StepWizard'
 import { EthereumFlowDiagram } from '../../components/CryptoFlowDiagram'
-import { InfoTooltip } from '../../components/InfoTooltip'
+import { CryptoTermsNote } from '../../components/CryptoTerm'
 import { useKeyGeneration } from '../../hooks/useKeyGeneration'
 import { useFileRetrieval } from '../../hooks/useFileRetrieval'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
@@ -40,12 +40,12 @@ export function useEthereumKeyGeneration({
       title: '1. Generate Source Keypair (v2-Fixed)',
       description: (
         <>
-          Generate a secp256k1
-          <InfoTooltip term="secp256k1" /> private key for the sender using OpenSSL.Ethereum uses
-          the same elliptic curve as Bitcoin for ECDSA <InfoTooltip term="ecdsa" /> signatures.
+          Generate a secp256k1 private key for the sender using OpenSSL. Ethereum uses the same
+          elliptic curve as Bitcoin for ECDSA signatures.
           <br /> <br />
-          <strong> Why secp256k1 ? </strong> This curve offers a good balance of security (128-bit)
-          and performance. It's battle-tested across Bitcoin and Ethereum ecosystems.
+          <strong>Why secp256k1?</strong> This curve offers a good balance of security (128-bit) and
+          performance. It's battle-tested across Bitcoin and Ethereum ecosystems.
+          <CryptoTermsNote terms={['secp256k1', 'ecdsa']} />
         </>
       ),
       code: `// Illustrative summary of the executed software path
@@ -82,15 +82,15 @@ const publicKeyHex = keyGen.publicKeyHex;
       title: '3. Derive Source Address',
       description: (
         <>
-          Compute the Keccak - 256 <InfoTooltip term="keccak256" /> hash of the public key(excluding
-          the 0x04 prefix) and take the last 20 B.Then apply EIP - 55 <InfoTooltip term="eip55" />{' '}
-          checksum for error detection.
+          Compute the Keccak-256 hash of the public key (excluding the 0x04 prefix) and take the
+          last 20 B. Then apply the EIP-55 checksum for error detection.
           <br /> <br />
-          <strong> Why Keccak - 256 ? </strong> Ethereum uses the original Keccak submission, NOT
-          the final NIST SHA3-256 standard. They differ in padding.
+          <strong>Why Keccak-256?</strong> Ethereum uses the original Keccak submission, NOT the
+          final NIST SHA3-256 standard. They differ in padding.
           <br /> <br />
           <strong> Address Format: </strong> 0x + 40 hex characters (20 B) with mixed case for
           checksum.
+          <CryptoTermsNote terms={['keccak256', 'eip55']} />
         </>
       ),
       code: `// JavaScript Execution\nconst hash = keccak_256(rawPubKey);\nconst addressBytes = hash.slice(-20);\nconst address = toChecksumAddress(bytesToHex(addressBytes));`,
@@ -102,11 +102,11 @@ const publicKeyHex = keyGen.publicKeyHex;
       title: '4. Generate Recipient Keypair',
       description: (
         <>
-          Generate a secp256k1 <InfoTooltip term="secp256k1" /> keypair for the recipient.This
-          follows the same process as step 1.
+          Generate a secp256k1 keypair for the recipient. This follows the same process as step 1.
           <br /> <br />
           <strong> Key Security: </strong> In production, the recipient generates their own keys and
           only shares the address. Never share private keys!
+          <CryptoTermsNote terms={['secp256k1']} />
         </>
       ),
       code: `// Illustrative summary of the executed software path
@@ -122,12 +122,12 @@ await recipientKeyGen.generateKeyPair(
       title: '5. Derive Recipient Address',
       description: (
         <>
-          Derive the recipient's address using Keccak-256 <InfoTooltip term="keccak256" /> and
-          EIP-55 <InfoTooltip term="eip55" /> checksum, same as step 3.
+          Derive the recipient's address using Keccak-256 and EIP-55 checksum, same as step 3.
           <br /> <br />
           <strong> Address Verification: </strong> Always verify the recipient address before
           sending funds. Ethereum addresses are case-sensitive (due to EIP-55) and exactly 42
           characters (0x + 40 hex).
+          <CryptoTermsNote terms={['keccak256', 'eip55']} />
         </>
       ),
       code: `// JavaScript Execution\nconst recipientAddress = deriveAddress(recipientPubKey);`,

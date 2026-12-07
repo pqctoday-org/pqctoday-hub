@@ -20,6 +20,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Analyze the UEFI Secure Boot key hierarchy (PK/KEK/db) and identify quantum-vulnerable signing surfaces.',
     icon: Shield,
+    frame: {
+      shows:
+        'The written analysis of the five UEFI Secure Boot key types (PK, KEK, db, dbx and MOK): the algorithm each uses, its quantum risk rating and the migration effort each one needs.',
+      limits:
+        'The findings and effort ratings are fixed text written for each key type, so the step reads none of your firmware variables and computes nothing from them. The certificate sizes come from minimal self-signed certificates measured with OpenSSL 3.6.3, and real certificates are larger, so a full PQC migration may require BIOS NVRAM reallocation; check your platform’s variable storage before deployment.',
+      withYourTools:
+        'On a Linux machine with Secure Boot enabled, run efi-readvar (from the efitools package) to list your PK, KEK, db and dbx entries, and note which owner signed each one.',
+    },
   },
   {
     id: 'firmware-signing',
@@ -27,6 +35,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Walk through the 4-step ML-DSA-65 firmware signing migration: inventory, keygen, sign, verify.',
     icon: FileCode,
+    frame: {
+      shows:
+        'One firmware image signed with a classical algorithm and with ML-DSA-65 side by side, with the keys, signatures and CMS SignedData that each produces. Live signing runs in browser WASM (SoftHSM3, PKCS#11 v3.2), with key and signature sizes that match FIPS 204 or FIPS 205 and CMS SignedData in pure mode (RFC 9882, RFC 9814).',
+      limits:
+        'Signing runs in a browser WASM sandbox, which is not a FIPS 140-3 validated module, and the CMS blob has a placeholder signer with no certificate chain, so passing this step does not verify a deployed firmware verifier or production signing pipeline, and validating HSM firmware, certificate chains and target boot-verifier acceptance needs your own hardware. If WASM is not ready, the step falls back to a simulation with no live signatures. The rollback check uses a fictional device’s stored minimum sequence, and the efitools steps are not executed by the Hub and do not establish PQC support in any firmware or tool build.',
+      withYourTools:
+        'Sign the same firmware file with ML-DSA-65 in OpenSSL 3.5 or later, then check that the public key is 1,952 B and the signature 3,309 B, the FIPS 204 sizes.',
+    },
   },
   {
     id: 'tpm-hierarchy',
@@ -34,12 +50,28 @@ const PARTS: WorkshopPart[] = [
     description:
       'Explore TPM 2.0 key hierarchies and the hybrid RSA TPM + ML-DSA software key approach for attestation.',
     icon: Key,
+    frame: {
+      shows:
+        'How each TPM 2.0 key type in the hierarchy is affected by the TCG library version that adds ML-DSA and ML-KEM, and the hybrid option for TPMs that predate it.',
+      limits:
+        'The key table, the hybrid option and the timeline are written from the TCG and PTP documents named with their dates. Nothing on this page queries a TPM; the live TPM run is a separate scenario linked above.',
+      withYourTools:
+        'On a host with a TPM, run tpm2_getcap properties-fixed to read the revision the TPM reports and tpm2_getcap algorithms to list its supported algorithms, then compare both with the library version in the table.',
+    },
   },
   {
     id: 'vendor-matrix',
     title: 'Step 4: Vendor Matrix',
     description: 'Compare BIOS/firmware vendor PQC readiness: AMI, Insyde, EDK2, Dell, HPE, Intel.',
     icon: BarChart3,
+    frame: {
+      shows:
+        'What each firmware vendor on the list says in its own pages about post-quantum algorithms in its BIOS and firmware, with the date of each source.',
+      limits:
+        'Each row repeats only what its linked pages stated when they were read. The pages were read between 24 and 31 October 2026. The step does not re-read any page, so a vendor may have changed its position since, and vendors not in the table are not assessed.',
+      withYourTools:
+        'Open your firmware vendor’s security advisory page for your platform, search it for ML-DSA, LMS or post-quantum, and ask the vendor in writing which BIOS version first ships that support.',
+    },
   },
   {
     id: 'attestation-designer',
@@ -47,6 +79,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Design PQC attestation flows for Measured Boot, TPM Quote, DICE, FIDO Device Onboard, and RA-TLS.',
     icon: CheckCircle,
+    frame: {
+      shows:
+        'Which step in each attestation flow (Measured Boot, TPM Quote, DICE, FIDO Device Onboard and RA-TLS) relies on a quantum-vulnerable operation, and the migration path each flow has.',
+      limits:
+        'The flows and the in-service years shown are the module’s own estimates, not measured or sourced device lifetimes. The interim TPM design is illustrative, and by itself it does not make attestation quantum-safe, because the software key has no hardware root of trust.',
+      withYourTools:
+        'On a device you manage, take a TPM quote with tpm2-tools and run tpm2_readpublic on the attestation key to read its key type; that is the signature your verifier has to support after migration.',
+    },
   },
   {
     id: 'boot-verify-latency',
@@ -54,6 +94,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Estimate signature load + verify time on a Cortex-M4-class root of trust for ECDSA, RSA-3072, ML-DSA-44 and LMS.',
     icon: Timer,
+    frame: {
+      shows:
+        'The load-plus-verify delay that ECDSA, RSA-3072, ML-DSA-44 and LMS add to a Cortex-M4-class boot, for the flash speed and clock you set.',
+      limits:
+        'This is a planning model: it leaves out the firmware hash, flash wait states, caches and crypto accelerators, and scaling its cycle counts by clock ignores those too. Hashing the firmware image is the same for every algorithm and is left out. Its cycle counts are Cortex-M4 software figures. The 100 ms budget is an illustrative teaching value, not a standard, and real boot budgets are product-specific.',
+      withYourTools:
+        'On your own microcontroller, time your signature verify call with the DWT cycle counter and compare the cycle count with the model’s figure for the same algorithm.',
+    },
   },
 ]
 
@@ -92,7 +140,7 @@ export const SecureBootPQCModule: FC = () => (
                 </div>
                 <Link
                   to="/playground/sbx-tpm-pqc-migration"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors shrink-0"
+                  className="max-md:min-h-touch inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors shrink-0"
                 >
                   Open scenario <ExternalLink size={14} />
                 </Link>

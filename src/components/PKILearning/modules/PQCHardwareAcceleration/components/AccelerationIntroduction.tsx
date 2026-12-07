@@ -62,7 +62,7 @@ const Ours: React.FC<{ children: React.ReactNode; label?: string }> = ({
   label = 'Measured by PQC Today',
 }) => (
   <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-1">
-    <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold text-primary">
+    <div className="type-eyebrow flex items-center gap-1.5 text-primary">
       <FlaskConical size={12} /> {label}
     </div>
     <div className="text-xs text-foreground/85 leading-relaxed">{children}</div>
@@ -73,13 +73,13 @@ const Cited: React.FC<{ children: React.ReactNode; sources: (keyof typeof SOURCE
   children,
   sources,
 }) => (
-  <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-1">
-    <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-bold text-muted-foreground">
+  <div className="border-l-2 border-border pl-3 space-y-1">
+    <div className="type-eyebrow flex items-center gap-1.5 text-muted-foreground">
       <BookOpen size={12} /> Published, not measured by us
     </div>
     <div className="text-xs text-foreground/85 leading-relaxed">{children}</div>
     {sources.length > 0 && (
-      <div className="text-[10px] text-muted-foreground">
+      <div className="type-small text-muted-foreground">
         Source:{' '}
         {sources.map((s, i) => (
           <React.Fragment key={s}>
@@ -113,7 +113,7 @@ const SectionHeader: React.FC<{
     <div className={`p-2 rounded-lg ${TONES[tone].box}`}>
       <Icon size={24} className={TONES[tone].icon} />
     </div>
-    <h2 className="text-xl font-bold text-gradient">{title}</h2>
+    <h2 className="type-section-title">{title}</h2>
   </div>
 )
 
@@ -161,7 +161,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             the work there costs less than it saves.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="text-sm font-bold text-foreground">
                 <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip> (lattice)
               </div>
@@ -172,7 +172,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 Already fast: milliseconds on a small core.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="text-sm font-bold text-foreground">
                 <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> (hash-based)
               </div>
@@ -182,7 +182,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 for the compact “s” parameter sets.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3">
+            <div className="space-y-1.5">
               <div className="text-sm font-bold text-foreground">RSA / ECC (classical)</div>
               <p className="text-xs text-muted-foreground mt-1">
                 Big-integer multiplication with <strong>Montgomery</strong> reduction. Still in
@@ -273,7 +273,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     <td className="py-2 text-muted-foreground">
                       {r.pqcUse}
                       {r.sources && (
-                        <div className="mt-0.5 text-[10px]">
+                        <div className="mt-0.5 type-small">
                           {r.sources.map((k, i) => (
                             <React.Fragment key={k}>
                               {i > 0 && ' · '}
@@ -368,7 +368,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
               </li>
             </ul>
           </Ours>
-          <div className="rounded-lg border border-border bg-card/40 p-3 space-y-2">
+          <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-bold text-foreground">
               <Laptop size={16} /> Two Apple generations: M4 Pro and M5 Max
             </div>
@@ -462,7 +462,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           {(['AES', 'ML-DSA', 'SLH-DSA', 'AWS-LC (RSA)'] as const).map((area) => (
             <ReaderSubsection key={area} subsectionId={`arm-work-${slugify(area)}`} title={area}>
               <div className="space-y-1.5">
-                <h3 className="text-sm font-bold text-foreground">{area}</h3>
+                <h3 className="type-block-title">{area}</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
@@ -481,7 +481,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                             <div className="text-muted-foreground">{w.mechanism}</div>
                           </td>
                           <td className="py-1.5 pr-2 whitespace-nowrap">
-                            <span className="px-1.5 py-0.5 rounded border border-border bg-muted/40 text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 rounded border border-border bg-muted/40 type-small font-bold">
                               {MODEL_LABEL[w.model]}
                             </span>
                           </td>
@@ -491,11 +491,11 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                           </td>
                           <td className="py-1.5">
                             <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${STATUS_STYLE[w.status].cls}`}
+                              className={`px-1.5 py-0.5 rounded type-small font-bold ${STATUS_STYLE[w.status].cls}`}
                             >
                               {STATUS_STYLE[w.status].label}
                             </span>
-                            <div className="text-[10px] text-muted-foreground mt-0.5">{w.ref}</div>
+                            <div className="type-small text-muted-foreground mt-0.5">{w.ref}</div>
                           </td>
                         </tr>
                       ))}
@@ -511,8 +511,8 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
             title="Current deployments — Ventuno Q and AI X1 Pro"
           >
             <Ours label="Current deployments — Ventuno Q and AI X1 Pro">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 divide-y divide-border lg:divide-y-0 lg:divide-x">
+                <div className="space-y-1.5 pb-3 lg:pb-0 lg:pr-3">
                   <div className="font-bold text-foreground">Ventuno Q ARM64 CPU container</div>
                   <p className="text-muted-foreground">
                     Our CPU PKCS#11 container runs across 4 Cortex-A78C and 4 Cortex-A55 cores.
@@ -522,12 +522,12 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     {commonHybridSignature.wholePlatform.ventunoQ.toLocaleString()}/s and hybrid KEM{' '}
                     {commonHybridKem.wholePlatform.ventunoQ.toLocaleString()}/s whole-platform.
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     This is CPU acceleration through the Arm cores and software implementation; no
                     GPU or NPU acceleration is claimed or measured.
                   </p>
                 </div>
-                <div className="rounded border border-border bg-card/40 p-3 space-y-1.5">
+                <div className="space-y-1.5 pt-3 lg:pt-0 lg:pl-3">
                   <div className="font-bold text-foreground">AI X1 Pro AMD64 release build</div>
                   <p className="text-muted-foreground">
                     Our native release profile disables AWS-LC size mode and runs across 12 exposed
@@ -536,7 +536,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                     {commonHybridSignature.wholePlatform.x1Pro.toLocaleString()}/s ; and hybrid KEM
                     at {commonHybridKem.wholePlatform.x1Pro.toLocaleString()}/s.
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="type-small text-muted-foreground">
                     Its instruction-set evidence is separate: AES-NI/SHA-NI dispatch is verified,
                     RSA uses a measured AVX-512 IFMA path, and the tested VAES variants were
                     rejected because they were slower.
@@ -607,7 +607,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
         <SectionHeader icon={Scale} title="ML-DSA vs SLH-DSA: Different Bottlenecks" />
         <div className="space-y-4 text-sm text-foreground/80">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-border bg-card/40 p-3 space-y-1">
+            <div className="space-y-1">
               <div className="text-sm font-bold text-foreground">ML-DSA — vectorise it</div>
               <p className="text-xs text-muted-foreground">
                 256 coefficients all get the same treatment, which is exactly what SIMD does best,
@@ -615,7 +615,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 and SHAKE sampling all bounce between stages.
               </p>
             </div>
-            <div className="rounded-lg border border-border bg-card/40 p-3 space-y-1">
+            <div className="space-y-1">
               <div className="text-sm font-bold text-foreground">SLH-DSA — accelerate the hash</div>
               <p className="text-xs text-muted-foreground">
                 Millions of small, independent hash calls. Hash instructions help directly (if the
@@ -862,12 +862,16 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   <tr key={a.algorithm} className="border-b border-border/50">
                     <td className="py-1.5 pr-2">
                       <div className="font-medium text-foreground">{a.algorithm}</div>
-                      <div className="text-[10px] text-muted-foreground">{a.note}</div>
+                      <div className="type-small text-muted-foreground">{a.note}</div>
                     </td>
                     {PRIMITIVES.map((pr) => (
                       <td key={pr.id} className="py-1.5 px-1 text-center">
                         {a.hotspot === pr.id ? (
-                          <span className="font-bold text-status-warning" title="dominant cost">
+                          <span
+                            className="font-bold text-status-warning"
+                            role="img"
+                            aria-label="dominant cost"
+                          >
                             ●
                           </span>
                         ) : a.uses.includes(pr.id) ? (
@@ -879,7 +883,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 ))}
               </tbody>
             </table>
-            <p className="text-[10px] text-muted-foreground mt-1">
+            <p className="type-small text-muted-foreground mt-1">
               ● dominant cost · ○ also used. Read down a column: an accelerator for that building
               block helps every algorithm with a mark in it. Keccak is the most shared block in
               post-quantum cryptography. Standards:{' '}
@@ -901,13 +905,10 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {AGILITY_STRATEGIES.map((st) => (
-              <div
-                key={st.title}
-                className="rounded-md border border-border bg-card/40 p-3 space-y-1"
-              >
+              <div key={st.title} className="space-y-1">
                 <div className="text-sm font-bold text-foreground">{st.title}</div>
                 <p className="text-xs text-foreground/85 leading-relaxed">{st.plain}</p>
-                <p className="text-[11px] text-primary leading-relaxed">
+                <p className="type-small text-primary leading-relaxed">
                   <FlaskConical size={10} className="inline mr-1" />
                   {st.ours}
                 </p>
@@ -1173,7 +1174,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                   <li key={t}>{t}</li>
                 ))}
               </ul>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Published, not measured by us. Our own KV260 engines were built for speed and have
                 not yet been evaluated against power or electromagnetic analysis — a planned later
                 phase.
@@ -1224,7 +1225,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                             a.mechanism
                           )}
                           {a.sourceText && (
-                            <div className="text-[10px] font-normal text-muted-foreground">
+                            <div className="type-small font-normal text-muted-foreground">
                               {a.sourceText}
                             </div>
                           )}

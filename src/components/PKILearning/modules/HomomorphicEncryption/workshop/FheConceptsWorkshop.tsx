@@ -1,11 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { CkksAccuracyCheck } from './CkksAccuracyCheck'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { motion, AnimatePresence, MotionConfig } from 'framer-motion'
 import {
-  ChevronDown,
-  ChevronUp,
-  CheckCircle2,
   BatteryMedium,
   Ruler,
   GitBranch,
@@ -18,6 +14,7 @@ import {
 } from 'lucide-react'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { Button } from '@/components/ui/button'
+import { ClosedSection } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { EvidenceCite } from '../components/FheEvidenceCite'
 import {
@@ -48,8 +45,6 @@ interface ConceptSectionProps {
   id: CardId
   title: string
   subtitle: string
-  borderColor: string
-  icon: React.ElementType
   isExpanded: boolean
   onToggle: () => void
   isCompleted: boolean
@@ -60,62 +55,21 @@ const ConceptSection: React.FC<ConceptSectionProps> = ({
   id,
   title,
   subtitle,
-  borderColor,
-  icon: Icon,
   isExpanded,
   onToggle,
   isCompleted,
   children,
-}) => {
-  const reduced = usePrefersReducedMotion()
-  return (
-    <div className={`glass-panel border-l-4 ${borderColor} overflow-hidden`}>
-      <Button
-        variant="ghost"
-        onClick={onToggle}
-        className="w-full h-auto flex items-center justify-between gap-3 p-5 text-left whitespace-normal hover:bg-muted/30 transition-colors"
-        aria-expanded={isExpanded}
-        aria-controls={`fhe-concept-${id}`}
-      >
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="w-10 h-10 shrink-0 rounded-full border-2 border-border flex items-center justify-center bg-background">
-            <Icon size={18} className="text-foreground" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-              {title}
-              {isCompleted && (
-                <motion.span initial={{ scale: reduced ? 1 : 0 }} animate={{ scale: 1 }}>
-                  <CheckCircle2 size={18} className="text-success" aria-label="explored" />
-                </motion.span>
-              )}
-            </h3>
-            <p className="text-sm text-muted-foreground">{subtitle}</p>
-          </div>
-        </div>
-        {isExpanded ? (
-          <ChevronUp size={20} className="shrink-0 text-muted-foreground" />
-        ) : (
-          <ChevronDown size={20} className="shrink-0 text-muted-foreground" />
-        )}
-      </Button>
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            id={`fhe-concept-${id}`}
-            initial={{ height: reduced ? 'auto' : 0, opacity: reduced ? 1 : 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: reduced ? 'auto' : 0, opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="px-4 sm:px-5 pb-5 space-y-4">{children}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
+}) => (
+  <ClosedSection
+    id={`fhe-concept-${id}`}
+    title={title}
+    summary={isCompleted ? `${subtitle} · explored` : subtitle}
+    open={isExpanded}
+    onOpenChange={() => onToggle()}
+  >
+    <div className="space-y-4">{children}</div>
+  </ClosedSection>
+)
 
 const WhatYouSee: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p className="text-sm text-muted-foreground leading-relaxed">
@@ -125,7 +79,7 @@ const WhatYouSee: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 )
 
 const IllustrationLabel: React.FC = () => (
-  <p className="inline-block rounded-full border border-warning/50 bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+  <p className="type-chip inline-block rounded-full border border-warning/50 bg-warning/10 px-2 py-0.5 text-warning">
     Illustration (simplified, not real encryption)
   </p>
 )
@@ -146,7 +100,6 @@ const Bar: React.FC<{ pct: number; tone: 'ok' | 'warn' | 'bad'; label: string }>
   tone,
   label,
 }) => {
-  const reduced = usePrefersReducedMotion()
   const color = tone === 'ok' ? 'bg-success' : tone === 'warn' ? 'bg-warning' : 'bg-destructive'
   return (
     <div
@@ -157,12 +110,7 @@ const Bar: React.FC<{ pct: number; tone: 'ok' | 'warn' | 'bad'; label: string }>
       aria-valuemax={100}
       aria-valuenow={Math.round(pct)}
     >
-      <motion.div
-        className={`h-full ${color}`}
-        initial={false}
-        animate={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
-        transition={{ duration: reduced ? 0 : 0.3 }}
-      />
+      <div className={`h-full ${color}`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
     </div>
   )
 }
@@ -273,7 +221,7 @@ const NoiseBudgetDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) =
         <Button size="sm" onClick={doBootstrap}>
           Bootstrap
         </Button>
-        <Button size="sm" variant="ghost" onClick={doReset}>
+        <Button className="max-md:min-h-touch" size="sm" variant="ghost" onClick={doReset}>
           <RotateCcw size={14} className="mr-1" />
           Reset
         </Button>
@@ -405,7 +353,7 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
               setMsg(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="TFHE 4-bit message"
           />
         </label>
@@ -422,7 +370,7 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
               setErr(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="TFHE noise"
           />
         </label>
@@ -440,7 +388,6 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
             <span
               key={i}
               className={`w-6 h-7 rounded border text-xs font-mono flex items-center justify-center text-foreground ${cls}`}
-              title={r}
             >
               {b}
             </span>
@@ -527,7 +474,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
               setLogDelta(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="Scale Delta exponent"
           />
         </label>
@@ -542,7 +489,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
               setNoiseBits(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="Illustrative noise exponent"
           />
         </label>
@@ -557,7 +504,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
               setPrecision(Number(e.target.value))
               onInteract()
             }}
-            className="w-full accent-primary"
+            className="w-full accent-primary max-md:min-h-touch"
             aria-label="Release precision bits"
           />
         </label>
@@ -963,7 +910,6 @@ export const FheConceptsWorkshop: React.FC<{
   /** Open this card first (a link from the Learn tab); default is the noise card. */
   initialCard?: CardId
 }> = ({ onComplete, initialCard }) => {
-  const reduced = usePrefersReducedMotion()
   const activePath = useActiveLearnPathId('homomorphic-encryption')
   const advanced = activePath === 'hsm-custody'
   const visibleCardIds = advanced ? CARD_IDS : CORE_CARD_IDS
@@ -1053,7 +999,7 @@ export const FheConceptsWorkshop: React.FC<{
   const cards = allCards.filter((card) => visibleCardIds.includes(card.id))
 
   return (
-    <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
+    <>
       <div className="space-y-5">
         <p className="text-muted-foreground leading-relaxed">
           Start with three hands-on views of what makes FHE different from ordinary encryption:
@@ -1073,7 +1019,7 @@ export const FheConceptsWorkshop: React.FC<{
           {cards.map((c) => (
             <span
               key={c.id}
-              className={`px-2 py-0.5 rounded-full border text-xs ${
+              className={`type-chip px-2 py-0.5 rounded-full border ${
                 done.has(c.id)
                   ? 'border-success text-success bg-success/10'
                   : 'border-border text-muted-foreground'
@@ -1090,8 +1036,6 @@ export const FheConceptsWorkshop: React.FC<{
             id={c.id}
             title={c.title}
             subtitle={c.subtitle}
-            borderColor={c.border}
-            icon={c.icon}
             isExpanded={expanded === c.id}
             onToggle={() => toggle(c.id)}
             isCompleted={done.has(c.id)}
@@ -1100,6 +1044,6 @@ export const FheConceptsWorkshop: React.FC<{
           </ConceptSection>
         ))}
       </div>
-    </MotionConfig>
+    </>
   )
 }

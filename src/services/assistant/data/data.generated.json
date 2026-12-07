@@ -589,6 +589,10 @@
     ],
     "journey": true,
     "prior": {
+     "Data pages": {
+      "type:patent": -0.8,
+      "type:vendor": -1.2
+     },
      "Learn": {
       "type:module": 0.3
      },
@@ -677,6 +681,10 @@
     ],
     "journey": true,
     "prior": {
+     "Data pages": {
+      "type:patent": -0.8,
+      "type:vendor": -1.2
+     },
      "Learn": {
       "type:module": 0.8,
       "type:section": 0.3
@@ -820,8 +828,7 @@
     "lead": "best",
     "only": {
      "Data pages": [
-      "type:page",
-      "type:release"
+      "type:page"
      ],
      "Learn": [
       "type:page"
@@ -836,8 +843,8 @@
     "prior": {
      "Data pages": {
       "path:/faq": 2.15,
-      "type:page": 2.0,
-      "type:release": 2.0
+      "path:/sponsor": 0.8,
+      "type:page": 2.0
      },
      "Learn": {
       "type:page": 2.0
@@ -966,28 +973,6 @@
     "toolkit",
     "scorecards",
     "builders"
-   ],
-   "/changelog": [
-    "changelog",
-    "release",
-    "releases",
-    "released",
-    "version",
-    "versions",
-    "new",
-    "news",
-    "whats",
-    "latest",
-    "newest",
-    "recent",
-    "recently",
-    "updated",
-    "update",
-    "updates",
-    "changes",
-    "changed",
-    "added",
-    "notes"
    ],
    "/compliance": [
     "compliance",
@@ -1119,19 +1104,6 @@
    "/report": [
     "report",
     "results"
-   ],
-   "/revisions": [
-    "revisions",
-    "revision",
-    "corrections",
-    "correction",
-    "corrected",
-    "audit",
-    "trail",
-    "log",
-    "reviewed",
-    "errors",
-    "mistakes"
    ],
    "/simulation": [
     "simulation",
@@ -1537,9 +1509,9 @@
   },
   "note": {
    "broad": "Broad match: the Hub has no direct answer to this. These are the closest resources.",
-   "direct": "Grouped for {label}: best first.",
-   "name": "Matched by name: one Hub record, shown above. Related resources follow, best first.",
-   "no_direct": "Grouped for {label}: best first. No direct answer: resources only.",
+   "direct": "Grouped for {label}: lessons first, then tools, references and data pages.",
+   "name": "Matched by name: one Hub record, shown above. Related resources follow: lessons first, then tools, references and data pages.",
+   "no_direct": "Grouped for {label}: lessons first, then tools, references and data pages. No direct answer: resources only.",
    "not_fact": "The Hub does not state this as a fact and gives no personal advice or prediction. These are the closest resources."
   },
   "source_line": {
@@ -2161,11 +2133,11 @@
      "w": 4
     },
     {
-     "rx": "^(?:which|what) (?:\\w+ ){0,3}(?:schemes|algorithms|standards|documents|modules|tools|steps|examples|types|kinds|families|variants|members|options|categories|parameter sets|use cases|sectors|threats|attacks|workshops|lessons|sections|protocols)\\b",
+     "rx": "^(?:which|what) (?:\\w+ ){0,3}(?:schemes|algorithms|standards|documents|patents|modules|tools|steps|examples|types|kinds|families|variants|members|options|categories|parameter sets|use cases|sectors|threats|attacks|workshops|lessons|sections|protocols)\\b",
      "w": 3
     },
     {
-     "rx": "\\b(?:all|every|each) (?:the |of the )?(?:\\w+ ){0,2}(?:schemes|algorithms|standards|documents|modules|tools|steps|examples|types|kinds|families|variants|members|options|categories|use cases|sectors|threats|attacks|protocols)\\b",
+     "rx": "\\b(?:all|every|each) (?:the |of the )?(?:\\w+ ){0,2}(?:schemes|algorithms|standards|documents|patents|modules|tools|steps|examples|types|kinds|families|variants|members|options|categories|use cases|sectors|threats|attacks|protocols)\\b",
      "w": 3
     },
     {
@@ -2425,12 +2397,12 @@
      "w": 3
     },
     {
-     "rx": "\\b(?:what(?:'s| is) new|anything new|new (?:on|in|here)|whats new|changelog|change log|release notes?|latest (?:release|update|changes?|version of the (?:site|hub))|recent (?:changes|updates|additions)|what changed|this (?:site|website|hub|page|app|platform)|the (?:site|website|hub)|pqc today|go to|open the|take me to|navigate|where is the .{1,40}(?:page|section|tab|menu)|(?:site|website|hub) (?:cover|offer|contain|have|include)|dark mode|light mode|my role|switch (?:role|persona|my role)|persona|bookmark\\w*|settings|faq|keyboard shortcuts?|accessib\\w+|sign (?:in|up)|log ?in|account|contact|feedback|about (?:this|the) (?:site|hub|website)|how (?:do|can) i (?:use|navigate|find|switch|change|save|export|share|install))\\b",
+     "rx": "\\b(?:what(?:'s| is) new|anything new|new (?:on|in|here)|whats new|changelog|change log|release notes?|latest (?:release|update|changes?|version of the (?:site|hub))|recent (?:changes|updates|additions)|what changed|this (?:site|website|hub|page|app|platform)|the (?:site|website|hub)|pqc today|go to|open the|take me to|navigate|where is the .{1,40}(?:page|section|tab|menu)|(?:site|website|hub) (?:cover|offer|contain|have|include)|dark mode|light mode|my role|switch (?:role|persona|my role)|persona|bookmark\\w*|settings|faq|keyboard shortcuts?|accessib\\w+|sign (?:in|up)|log ?in|account|contact|feedback|about (?:this|the) (?:site|hub|website)|how (?:do|can) i (?:navigate|find|switch|change|save|export|share|install))\\b",
      "w": 4
     },
     {
-     "rx": "\\bhow (?:do|can) i (?:use|navigate|get around)\\b",
-     "w": 3
+     "rx": "\\bhow (?:do|can) i (?:navigate|get around|use (?:this|the|your) (?:site|hub|website|platform|app|assistant|page|playground|studio|simulator|sandbox|workbench|glossary|library|timeline|compliance|threats|algorithms|patents|navigate|assessment|report|business))\\b",
+     "w": 7
     },
     {
      "rx": "^(?:is|are) (?:this|it|that|the (?:site|website|hub|platform|content|course|training)|all (?:this|of this|of it)|everything|pqc today) (?:really |all |completely |totally )?(?:free|open[- ]source|paid)\\b|\\b(?:how much (?:does|is|do) (?:this|it|the (?:site|hub|platform))|do (?:i|we) (?:have|need) to (?:pay|register|sign up|log ?in|create an account)|is there (?:a|any) (?:fee|cost|charge|subscription|paywall|free (?:tier|version|plan)))\\b",
@@ -2526,7 +2498,7 @@
    "site",
    "concept"
   ],
-  "scope_rx": "\\b(?:quant\\w*|pqc|postquantum|quantum[- ]?proof|crypt\\w*|crytpo\\w*|cipher\\w*|encrypt\\w*|decrypt\\w*|hybrid\\w*|handshake\\w*|rollout\\w*|cutover\\w*|sign(?:ing|ature|atures|ed|s|er)?|keys?|keypair\\w*|keygen\\w*|cert(?:s|ificate|ificates|ification|ified)?|hash(?:es|ing)?|kems?|mlkem\\w*|mldsa\\w*|slhdsa\\w*|dsa|rsa|ecc|ecdh|ecdsa|eddsa|ed25519|x25519\\w*|secp\\w*|aes|chacha\\w*|sha\\d*|shake\\d*|tls|mtls|dtls|ssh|vpn|ipsec|ikev2|wireguard|quic|https|hsm\\w*|pki|kms|pkcs\\w*|kmip|fips\\w*|acvp|cmvp|eucc|nist|ietf|rfc|etsi|iso|iec|anssi|bsi|ncsc|cisa|nsa|enisa|cnsa\\w*|dora|nis2|eidas|hipaa|fedramp|fisma|pci|gdpr|sox|cbom\\w*|sbom\\w*|oscal|kat|kats|lattice\\w*|isogen\\w*|code[- ]based|multivariate|stateless|stateful|shor\\w*|grover\\w*|crqc\\w*|hndl|y2q|migrat\\w*|agilit\\w*|readiness|posture|mandat\\w*|compli\\w*|regulat\\w*|standard\\w*|algorithm\\w*|protocol\\w*|vendor\\w*|supplier\\w*|product\\w*|patent\\w*|threat\\w*|vulnerab\\w*|attack\\w*|breach\\w*|side[- ]channel\\w*|deadlin\\w*|mileston\\w*|timeline\\w*|roadmap\\w*|assess\\w*|playbook\\w*|scorecard\\w*|worksheet\\w*|register|charter|policy|policies|govern\\w*|raci|roi|tco|kpis?|contingenc\\w*|firmware|boot|uefi|tpm|tee|enclave\\w*|smart[- ]?card\\w*|sim|esim|5g|6g|iot|ot|scada|avionics|aerospace|automotive|satellit\\w*|orbit|banking|banks|financial|healthcare|telecom\\w*|openssl|liboqs|boringssl|wolfssl|cloudflare|sphincs\\w*|kyber\\w*|kybr\\w*|dilithium\\w*|dillithium\\w*|falcon\\w*|mceliece|frodokem|hqc|bike|ntru\\w*|saber|mayo|hawk|sqisign|faest|sdith|mqom|gemss|rainbow|xmss\\w*|lms|hss|wots\\w*|ascon|passkey\\w*|webauthn|fido\\w*|jwt|jws|jwe|jose|cose|oauth\\w*|oidc|saml|kerberos|ldap|dnssec|bgpsec|rpki|mls|signal|openpgp|pgp|smime|cms|x\\.?509|crl|ocsp|qkd|qrng|puf|trng|drbg|random\\w*|entropy|noise|tamper\\w*|security|secure|cyber\\w*|hardware|software|token\\w*|custody|rulebook|website|glossary|faq|changelog|revisions?|playground|studio|simulation|simulator|sandbox|workbench|explore|navigate|browse|landed|3d|graph\\w*|sponsor\\w*|editorial|independ\\w*|licen[cs]\\w*|open[- ]source|privacy|terms|role|roles|persona\\w*|module\\w*|lesson\\w*|course\\w*|quiz\\w*|track\\w*|bookmark\\w*|progress|site|hub|page|zxwidget|zebra|zork|testland|acme)\\b",
+  "scope_rx": "\\b(?:quant\\w*|qunatum\\w*|qubit\\w*|pqc|postquantum|quantum[- ]?proof|crypt\\w*|crytpo\\w*|cipher\\w*|encrypt\\w*|decrypt\\w*|hybrid\\w*|handshake\\w*|rollout\\w*|cutover\\w*|sign(?:ing|ature|atures|ed|s|er)?|keys?|keypair\\w*|keygen\\w*|cert(?:s|ificate|ificates|ification|ified)?|hash(?:es|ing)?|kems?|mlkem\\w*|mldsa\\w*|slhdsa\\w*|fndsa\\w*|fn[- ]?dsa|dsa|rsa|ecc|ecdh|ecdsa|eddsa|ed25519|x25519\\w*|secp\\w*|aes|chacha\\w*|sha\\d*|shake\\d*|tls|mtls|dtls|ssh|vpn|ipsec|ikev2|wireguard|quic|https|hsm\\w*|softhsm\\w*|pki|kms|pkcs\\w*|kmip|fips\\w*|acvp|cmvp|eucc|common\\s+criteria|nist|sp\\s*800[- ]?\\d+|ietf|rfc|etsi|iso|iec|anssi|bsi|ncsc|cisa|nsa|enisa|cnsa\\w*|dora|nis2|eidas|hipaa|fedramp|fisma|pci|gdpr|sox|nerc[- ]?cip|executive\\s+order|cbom\\w*|sbom\\w*|oscal|kat|kats|lattice\\w*|isogen\\w*|code[- ]based|multivariate|stateless|stateful|shor\\w*|grover\\w*|mosca\\w*|crqc\\w*|hndl|hnfl|y2q|migrat\\w*|agilit\\w*|readiness|posture|mandat\\w*|compli\\w*|regulat\\w*|standard\\w*|algorithm\\w*|protocol\\w*|vendor\\w*|supplier\\w*|product\\w*|patent\\w*|threat\\w*|vulnerab\\w*|attack\\w*|breach\\w*|side[- ]channel\\w*|deadlin\\w*|mileston\\w*|timeline\\w*|roadmap\\w*|assess\\w*|playbook\\w*|scorecard\\w*|worksheet\\w*|heatmap\\w*|register|charter|policy|policies|govern\\w*|raci|roi|tco|kpis?|contingenc\\w*|firmware|boot|uefi|tpm|tee|enclave\\w*|smart[- ]?card\\w*|sim|esim|5g|6g|iot|ot|scada|avionics|aerospace|automotive|satellit\\w*|orbit|banking|banks|financial|healthcare|telecom\\w*|openssl|liboqs|boringssl|wolfssl|cloudflare|hashicorp|vault|wasm|sphincs\\w*|sphinc\\w*|kyber\\w*|kybr\\w*|kybir\\w*|dilithium\\w*|dillithium\\w*|dilithum\\w*|falcon\\w*|mceliece|frodokem|hqc|bike|ntru\\w*|saber|mayo|hawk|sqisign|faest|sdith|mqom|gemss|rainbow|xmss\\w*|lms|hss|wots\\w*|ascon|passkey\\w*|webauthn|fido\\w*|jwt|jws|jwe|jose|cose|oauth\\w*|oidc|saml|kerberos|ldap|dnssec|bgpsec|rpki|mls|signal|openpgp|pgp|smime|cms|x\\.?509|crl|ocsp|qkd|qrng|puf|trng|drbg|random\\w*|entropy|noise|tamper\\w*|security|secure|cyber\\w*|hardware|software|token\\w*|custody|rulebook|website|glossary|faq|playground|studio|simulation|simulator|sandbox|workbench|explore|navigate|browse|landed|3d|graph\\w*|sponsor\\w*|editorial|independ\\w*|licen[cs]\\w*|open[- ]source|privacy|terms|role|roles|persona\\w*|module\\w*|lesson\\w*|course\\w*|quiz\\w*|track\\w*|bookmark\\w*|progress|site|hub|page|zxwidget|zebra|zork|testland|acme)\\b",
   "second_ratio": 0.8,
   "strip_prefix": [
    "^(?:hi|hello|hey|ok|okay|so)[,!. ]+",

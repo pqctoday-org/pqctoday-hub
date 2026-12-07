@@ -93,9 +93,7 @@ export const WorkshopToolsTab: React.FC = () => {
         if (!tools) return null
         return (
           <div key={category}>
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-              {category}
-            </h4>
+            <h4 className="type-eyebrow text-muted-foreground mb-3">{category}</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {tools.map((tool) => {
                 const Icon = tool.icon

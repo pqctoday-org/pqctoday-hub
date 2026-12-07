@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
 import { isReferenceSaved, saveReference } from '@/services/assistant/drawerSaves'
 import { CopyLinkButton } from './AnswerRowItem'
+import { formatDims } from './answerRules'
 import { COPY } from './copy'
 import { HomeLessonLink } from './HomeLessonLink'
 import {
@@ -141,7 +142,9 @@ export function ResourceStepper({
   const external = row.action === 'Open reference' && isHttpsUrl(row.link)
   const actionLabel = `${row.action}: ${row.title}`
   // One line: where the record comes from, in words, then its dimensions.
-  const meta = [row.source ? `Source: ${row.source}` : null, row.dims].filter(Boolean).join(' · ')
+  const meta = [row.source ? `Source: ${row.source}` : null, formatDims(row.dims)]
+    .filter(Boolean)
+    .join(' · ')
 
   const labelOf = (kind: 'prev' | 'next') => {
     const step = kind === 'prev' ? prev : next
@@ -178,9 +181,7 @@ export function ResourceStepper({
               <span className="text-xs text-muted-foreground">{COPY.rankLine(rank)}</span>
             )}
           </div>
-          <h3 className="line-clamp-3 font-display text-[15px] font-bold leading-snug text-heading">
-            {row.title}
-          </h3>
+          <h3 className="type-block-title line-clamp-3">{row.title}</h3>
           {meta && (
             <p className="truncate text-xs text-muted-foreground" title={meta}>
               {meta}

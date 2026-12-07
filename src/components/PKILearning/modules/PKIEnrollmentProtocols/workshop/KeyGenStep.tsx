@@ -113,24 +113,19 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
               <code className="text-xs">{EE_KEY_PATH}</code>
             </span>
           </div>
-          <Expander title="Inspect PEM" className="rounded border border-border bg-muted/30 px-3">
+          <Expander title="Inspect PEM" className="border-t border-border">
             <div className="mt-2">
               <CopyableOutput
                 value={keyPem}
                 label="Private Key PEM"
                 rows={5}
                 downloadFilename="ee-key.pem"
-                className="text-[10px]"
+                className="type-small"
               />
             </div>
           </Expander>
         </div>
       )}
-
-      <p className="text-xs text-muted-foreground">
-        Educational use only — generated keys never leave the browser and are not certified for
-        production. Real CA enrollment requires a vetted HSM and audited issuance pipeline.
-      </p>
     </div>
   )
 }

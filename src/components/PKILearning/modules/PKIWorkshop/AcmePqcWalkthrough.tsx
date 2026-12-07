@@ -164,7 +164,7 @@ export function AcmePqcWalkthrough() {
           return (
             <div key={step.id} className="flex items-center gap-1 shrink-0">
               <div
-                className={`flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold border transition-colors ${
+                className={`flex items-center justify-center w-6 h-6 rounded-full type-small font-bold border transition-colors ${
                   st === 'done'
                     ? 'bg-primary/20 text-primary border-primary/40'
                     : st === 'active'
@@ -188,8 +188,8 @@ export function AcmePqcWalkthrough() {
         <div className="min-w-0 space-y-4">
           <div className="glass-panel p-5">
             <div className="flex items-start justify-between gap-3 mb-3">
-              <h2 className="text-base font-bold text-foreground">{currentStep.title}</h2>
-              <span className="text-[10px] font-mono text-muted-foreground shrink-0 mt-0.5">
+              <h2 className="type-section-title">{currentStep.title}</h2>
+              <span className="type-code font-mono text-muted-foreground shrink-0 mt-0.5">
                 {currentStep.rfc}
               </span>
             </div>
@@ -202,7 +202,7 @@ export function AcmePqcWalkthrough() {
                 aria-label="Account JWK thumbprint calculation"
                 className="space-y-3 mb-4 min-w-0"
               >
-                <h3 className="text-sm font-bold">Calculated sample key authorization</h3>
+                <h3 className="type-block-title">Calculated sample key authorization</h3>
                 <p className="text-xs text-muted-foreground">
                   This public RFC 9964 Appendix A.1 account test key is distinct from the Step 5
                   certificate-request key. The canonicalization and SHA-256 calculation below run
@@ -224,7 +224,7 @@ export function AcmePqcWalkthrough() {
                   ['HTTP-01 key authorization', ACME_SAMPLE_ACCOUNT_CHALLENGE.keyAuthorization],
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <p className="text-xs font-semibold mb-1">{label}</p>
+                    <p className="type-block-title mb-1">{label}</p>
                     <pre
                       aria-label={label}
                       className="text-xs bg-muted/30 border border-border rounded-lg p-3 overflow-x-auto max-h-32 overflow-y-auto"
@@ -239,7 +239,7 @@ export function AcmePqcWalkthrough() {
             {/* Mock request */}
             {currentStep.mockRequest && (
               <div className="mb-3">
-                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                <p className="type-eyebrow font-mono text-muted-foreground mb-1.5">
                   HTTP Request (simulated)
                 </p>
                 <pre className="text-xs bg-muted/30 border border-border rounded-lg p-3 overflow-x-auto text-muted-foreground leading-relaxed">
@@ -258,7 +258,7 @@ export function AcmePqcWalkthrough() {
             {/* Mock response */}
             {currentStep.mockResponse && (
               <div>
-                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                <p className="type-eyebrow font-mono text-muted-foreground mb-1.5">
                   HTTP Response (simulated)
                 </p>
                 <pre className="text-xs bg-muted/30 border border-border rounded-lg p-3 overflow-x-auto text-muted-foreground leading-relaxed">
@@ -287,7 +287,7 @@ export function AcmePqcWalkthrough() {
                 )}
                 {state.csrPem && (
                   <div>
-                    <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
+                    <p className="type-eyebrow font-mono text-muted-foreground mb-1.5">
                       Sample CSR — self-signature verified; public key matched
                     </p>
                     <pre className="text-xs bg-muted/30 border border-border rounded-lg p-3 overflow-x-auto text-muted-foreground leading-relaxed max-h-32 overflow-y-auto">
@@ -317,7 +317,7 @@ export function AcmePqcWalkthrough() {
                         </Button>
                       )}
                     </div>
-                    <p className="text-[10px] text-muted-foreground mt-2">
+                    <p className="type-small text-muted-foreground mt-2">
                       The CSR signature was checked and its embedded public key matches this run’s
                       exported SPKI. These public sample artifacts do not establish domain control,
                       CA acceptance or a deployed certificate. No private key is downloaded.
@@ -369,7 +369,7 @@ export function AcmePqcWalkthrough() {
         <div className="glass-panel p-4 h-fit">
           <div className="flex items-center gap-2 mb-3">
             <BookOpen size={14} className="text-primary" aria-hidden="true" />
-            <p className="text-xs font-semibold text-foreground">About This Step</p>
+            <p className="type-block-title text-foreground">About This Step</p>
           </div>
           <ul className="space-y-2">
             {currentStep.sidebarLines.map((line, i) => (

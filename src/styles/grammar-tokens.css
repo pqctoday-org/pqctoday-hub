@@ -151,6 +151,32 @@
     font-size: 12px;
   }
 
+  .type-stat {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+    color: hsl(var(--heading));
+    font-variant-numeric: tabular-nums;
+    font-size: 19px;
+  }
+  @media (min-width: 768px) {
+    .type-stat {
+      font-size: 26px;
+    }
+  }
+  .type-hero-stat {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.1;
+    color: hsl(var(--heading));
+    font-variant-numeric: tabular-nums;
+    font-size: 30px;
+  }
+  @media (min-width: 768px) {
+    .type-hero-stat {
+      font-size: 48px;
+    }
+  }
   .type-button {
     font-family: var(--font-sans);
     font-weight: 700;

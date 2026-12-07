@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Expander } from '@/components/grammar'
 import { useLocation, useSearchParams } from 'react-router'
 import { ShieldCheck, Terminal, Cpu } from 'lucide-react'
 import {
@@ -97,7 +98,7 @@ export default function TpmPlayground() {
                   <h1> (the tool name) for every tool. This was the one tool that
                   shipped its own h1, so leaving it would give this page two.
                   Visual styling is unchanged. */}
-              <h2 className="text-3xl font-bold tracking-tight">TPM 2.0 PQC Playground</h2>
+              <h2 className="type-eyebrow">TPM 2.0 PQC Playground</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
                 Execute raw TPM 2.0 commands directly within the browser using the
                 WebAssembly-compiled
@@ -119,12 +120,15 @@ export default function TpmPlayground() {
                   </span>
                 )}
                 {isWasmReady && bridgeStatus === 'unavailable' && (
-                  <span
-                    className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30"
-                    title="registerPqcBridge() failed to load — every PQC command this session returns synthetic placeholder bytes, not real ML-KEM/ML-DSA output."
-                  >
-                    PQC BRIDGE UNAVAILABLE — PLACEHOLDER CRYPTO
-                  </span>
+                  <>
+                    <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30">
+                      PQC BRIDGE UNAVAILABLE — PLACEHOLDER CRYPTO
+                    </span>
+                    <Expander compact title="What this means">
+                      registerPqcBridge() failed to load — every PQC command this session returns
+                      synthetic placeholder bytes, not real ML-KEM/ML-DSA output.
+                    </Expander>
+                  </>
                 )}
                 {initError && (
                   <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30">
@@ -185,7 +189,7 @@ export default function TpmPlayground() {
               {/* Left Column: Command Builder & Compliance */}
               <div className="lg:col-span-4 space-y-8">
                 <div className="glass-panel p-6 border-l-4 border-l-primary">
-                  <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  <h2 className="type-section-title mb-4 flex items-center gap-2">
                     <Terminal className="text-primary h-5 w-5" />
                     Command Builder
                   </h2>
@@ -198,7 +202,7 @@ export default function TpmPlayground() {
                 </div>
 
                 <div className="glass-panel p-6 border-l-4 border-l-secondary">
-                  <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                  <h2 className="type-section-title mb-4 flex items-center gap-2">
                     <ShieldCheck className="text-secondary h-5 w-5" />
                     Compliance Suite
                   </h2>
@@ -209,7 +213,7 @@ export default function TpmPlayground() {
               {/* Center Column: Execution Log */}
               <div className="lg:col-span-5 space-y-8">
                 <div className="glass-panel p-6 h-full flex flex-col">
-                  <h2 className="text-xl font-bold mb-4">Execution Log</h2>
+                  <h2 className="type-section-title mb-4">Execution Log</h2>
                   <ExecutionLog logs={logs} />
                 </div>
               </div>
@@ -217,7 +221,7 @@ export default function TpmPlayground() {
               {/* Right Column: State Inspector */}
               <div className="lg:col-span-3 space-y-8">
                 <div className="glass-panel p-6 h-full flex flex-col">
-                  <h2 className="text-xl font-bold mb-4">TPM State</h2>
+                  <h2 className="type-section-title mb-4">TPM State</h2>
                   <StateInspector objects={objects} isWasmReady={isWasmReady} />
                 </div>
               </div>

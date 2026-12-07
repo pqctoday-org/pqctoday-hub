@@ -503,9 +503,7 @@ export function CommandsView({
       {/* ── Execution log — every run this session, most recent first ────── */}
       <div className="rounded-xl border border-border bg-card p-3 lg:sticky lg:top-2">
         <div className="mb-2 flex items-center gap-2">
-          <h3 className="text-xs font-bold uppercase tracking-wide text-foreground">
-            Execution Log
-          </h3>
+          <h3 className="type-eyebrow">Execution Log</h3>
           <span className="text-[10.5px] text-muted-foreground">({log.length})</span>
           <Button
             variant="ghost"

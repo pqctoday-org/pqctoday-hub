@@ -15,8 +15,6 @@ import {
   Activity,
 } from 'lucide-react'
 import { clsx } from 'clsx'
-import { motion, AnimatePresence } from 'framer-motion'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
@@ -89,10 +87,8 @@ const HexDumpViewer: React.FC<{
   }
 
   return (
-    <div className={clsx('font-mono text-[10px] whitespace-pre p-2 rounded border', s.container)}>
-      {label && (
-        <div className="text-[9px] text-warning font-bold mb-1 uppercase opacity-70">{label}</div>
-      )}
+    <div className={clsx('font-mono type-code whitespace-pre p-2 rounded border', s.container)}>
+      {label && <div className="type-eyebrow text-warning mb-1 opacity-70">{label}</div>}
       {rows}
     </div>
   )
@@ -101,7 +97,6 @@ const HexDumpViewer: React.FC<{
 export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' }) => {
   const [searchTerm, setSearchTerm] = useState('')
   const [copied, setCopied] = useState(false)
-  const reduced = usePrefersReducedMotion()
 
   // Filter events
   const filteredEvents = events.filter((evt) => {
@@ -232,7 +227,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
           {msgType && (
             <div className="mb-1.5">
               <span
-                className={`text-[9px] px-1.5 py-0.5 rounded border inline-block font-bold ${
+                className={`type-chip px-1.5 py-0.5 rounded border inline-block ${
                   msgType.isEncrypted
                     ? 'bg-success/20 border-success/50 text-success'
                     : `bg-muted border-border ${msgType.color}`
@@ -241,13 +236,11 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                 {msgType.type}
               </span>
               {flightNote && (
-                <p className="mt-0.5 text-[10px] text-muted-foreground leading-snug">
-                  {flightNote}
-                </p>
+                <p className="mt-0.5 type-small text-muted-foreground leading-snug">{flightNote}</p>
               )}
             </div>
           )}
-          <pre className="font-mono text-[10px] whitespace-pre-wrap break-all text-muted-foreground bg-muted/50 p-2 rounded">
+          <pre className="font-mono type-code whitespace-pre-wrap break-all text-muted-foreground bg-muted/50 p-2 rounded">
             {details}
           </pre>
         </div>
@@ -256,7 +249,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
 
     // Default Fallback
     return (
-      <pre className="font-mono text-[10px] whitespace-pre-wrap break-all text-muted-foreground">
+      <pre className="font-mono type-code whitespace-pre-wrap break-all text-muted-foreground">
         {details}
       </pre>
     )
@@ -281,95 +274,69 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
   const getEventBadge = (type: string) => {
     if (type === 'wire_data')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-secondary/20 text-secondary font-bold">
-          WIRE
-        </span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-secondary/20 text-secondary">WIRE</span>
       )
     if (type === 'handshake_start')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-primary/20 text-primary font-bold">
-          START
-        </span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-primary/20 text-primary">START</span>
       )
     if (type === 'handshake_done')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-success/20 text-success font-bold">
-          DONE
-        </span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-success/20 text-success">DONE</span>
       )
     if (type === 'handshake_state')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">STATE</span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-primary/10 text-primary">STATE</span>
       )
     if (type === 'message_sent')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-success/20 text-success font-bold">
-          TX
-        </span>
-      )
+      return <span className="type-chip px-1.5 py-0.5 rounded bg-success/20 text-success">TX</span>
     if (type === 'message_received')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary font-bold">
-          RX
-        </span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary">RX</span>
       )
     if (type === 'alert')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-destructive/20 text-destructive font-bold">
+        <span className="type-chip px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
           ALERT
         </span>
       )
     if (type === 'keylog')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-warning/20 text-warning font-bold">
-          SECRET
-        </span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-warning/20 text-warning">SECRET</span>
       )
     if (type.includes('crypto_trace_provider'))
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent font-bold">
+        <span className="type-chip px-1.5 py-0.5 rounded bg-accent/20 text-accent">
           PROVIDER CONF
         </span>
       )
     if (type.includes('crypto_trace_evp'))
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary font-bold">
-          EVP OP
-        </span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary">EVP OP</span>
       )
     if (type.includes('crypto_trace_coder'))
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-warning/20 text-warning font-bold">
-          CODEC
-        </span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-warning/20 text-warning">CODEC</span>
       )
     if (type.includes('crypto_trace_init'))
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-bold">
-          INIT
-        </span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground">INIT</span>
       )
     if (type.includes('crypto_trace'))
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-warning/10 text-warning/70 font-bold">
+        <span className="type-chip px-1.5 py-0.5 rounded bg-warning/10 text-warning/70">
           INTERNAL
         </span>
       )
     if (type === 'pkcs11_call')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-success/20 text-success font-bold">
-          PKCS#11
-        </span>
+        <span className="type-chip px-1.5 py-0.5 rounded bg-success/20 text-success">PKCS#11</span>
       )
     if (type === 'hsm_mode' || type === 'hsm_provider_loaded' || type === 'hsm_cert_minted')
-      return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-accent/20 text-accent font-bold">
-          HSM
-        </span>
-      )
+      return <span className="type-chip px-1.5 py-0.5 rounded bg-accent/20 text-accent">HSM</span>
     if (type === 'hsm_error')
       return (
-        <span className="text-[9px] px-1.5 py-0.5 rounded bg-destructive/20 text-destructive font-bold">
+        <span className="type-chip px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
           HSM ERR
         </span>
       )
@@ -390,9 +357,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
       {title && (
         <div className="shrink-0 p-2 border-b border-border bg-background/50 backdrop-blur sticky top-0 z-20">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-              {title}
-            </h3>
+            <h3 className="type-eyebrow text-muted-foreground whitespace-nowrap">{title}</h3>
 
             {/* Search Input - Integrated in Header */}
             <div className="relative group flex-grow max-w-[200px]">
@@ -405,7 +370,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
               <Input
                 type="text"
                 placeholder="Find (Hex)..."
-                className="block w-full pl-7 pr-2 py-1 text-[10px] font-mono h-6"
+                className="block w-full pl-7 pr-2 py-1 type-code font-mono h-6 max-md:min-h-touch"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -414,8 +379,8 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
             <Button
               variant="ghost"
               onClick={handleCopy}
-              className="p-1.5 hover:bg-muted rounded text-muted-foreground hover:text-foreground transition-colors ml-1"
-              title="Copy Log"
+              className="p-1.5 hover:bg-muted rounded text-muted-foreground hover:text-foreground transition-colors ml-1 max-md:min-h-touch max-md:min-w-touch"
+              aria-label="Copy log"
             >
               {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
             </Button>
@@ -432,23 +397,16 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
           <div className="text-center py-10 text-muted-foreground text-sm">No matches found.</div>
         )}
 
-        <AnimatePresence>
+        <>
           {filteredEvents.map((evt: TraceEvent, idx: number) => (
-            <motion.div
-              initial={{ opacity: reduced ? 1 : 0, x: reduced ? 0 : -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-              transition={{ delay: reduced ? 0 : idx * 0.02 }}
-              key={idx}
-              className="flex gap-3 text-sm group"
-            >
+            <div key={idx} className="flex gap-3 text-sm group">
               <div className="mt-1 flex-shrink-0 opacity-70 group-hover:opacity-100 transition-opacity">
                 {getIcon(evt.event)}
               </div>
               <div className="flex-grow min-w-0">
                 <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs uppercase text-muted-foreground">
+                    <span className="type-eyebrow text-muted-foreground">
                       {evt.event === 'wire_data'
                         ? 'RAW PACKET'
                         : evt.event.replace('crypto_trace_', '').replace(/_/g, ' ')}
@@ -461,7 +419,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                             <>
                               <span
                                 className={clsx(
-                                  'text-[9px] px-1.5 py-0.5 rounded font-bold uppercase',
+                                  'type-chip px-1.5 py-0.5 rounded',
                                   info.isEncrypted
                                     ? 'bg-secondary/20 text-secondary'
                                     : 'bg-primary/20 text-primary'
@@ -469,7 +427,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                               >
                                 {info.badge}
                               </span>
-                              <span className="text-[10px] text-muted-foreground">{info.type}</span>
+                              <span className="type-small text-muted-foreground">{info.type}</span>
                             </>
                           )
                         }
@@ -479,7 +437,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                   </div>
                   <span
                     className={clsx(
-                      'text-[10px] px-1.5 py-0.5 rounded border',
+                      'type-chip px-1.5 py-0.5 rounded border',
                       evt.side === 'client'
                         ? 'border-primary/30 text-primary'
                         : evt.side === 'server'
@@ -494,9 +452,9 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                   {formatDetails(evt.details, evt.event)}
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
-        </AnimatePresence>
+        </>
       </div>
     </div>
   )

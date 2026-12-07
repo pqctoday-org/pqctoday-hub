@@ -52,7 +52,7 @@ export const KeyLadderExplorer = () => {
             <KeyRound size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Key Ladder Explorer</h3>
+            <h3 className="type-block-title">Key Ladder Explorer</h3>
             <p className="text-sm text-muted-foreground">
               Which primitive does each rung of the ladder use, and where does a public-key
               primitive sit?
@@ -78,11 +78,11 @@ export const KeyLadderExplorer = () => {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-muted/50 border border-border">
-            <p className="text-2xl font-bold text-foreground">{rungs.length}</p>
+            <p className="type-stat text-foreground">{rungs.length}</p>
             <p className="text-sm text-muted-foreground">rungs in this ladder</p>
           </div>
           <div className="p-4 rounded-lg bg-status-warning/10 border border-status-warning/30">
-            <p className="text-2xl font-bold text-status-warning">{publicKeyCount}</p>
+            <p className="type-stat text-status-warning">{publicKeyCount}</p>
             <p className="text-sm text-muted-foreground">
               rungs that use a public-key primitive of a kind NIST IR 8547 lists
             </p>
@@ -103,7 +103,7 @@ export const KeyLadderExplorer = () => {
                   selected.id === r.id
                     ? 'bg-primary/10 border-primary/40'
                     : 'bg-muted/30 border-border hover:bg-muted/50'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <span className="mt-0.5 text-muted-foreground">
                   {r.kind === 'public-key' ? <FileSignature size={16} /> : <Lock size={16} />}
@@ -123,23 +123,19 @@ export const KeyLadderExplorer = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3" aria-live="polite">
-        <h4 className="font-semibold">{selected.name}</h4>
+        <h4 className="type-block-title">{selected.name}</h4>
         <p className="text-sm text-muted-foreground">{selected.what}</p>
         <dl className="grid gap-3 sm:grid-cols-3 text-sm">
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Primitive</dt>
+            <dt className="type-eyebrow text-muted-foreground">Primitive</dt>
             <dd className="mt-1 text-foreground">{selected.primitive}</dd>
           </div>
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              Where the specification says it
-            </dt>
+            <dt className="type-eyebrow text-muted-foreground">Where the specification says it</dt>
             <dd className="mt-1 text-foreground">{selected.where}</dd>
           </div>
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              NIST IR 8547 table
-            </dt>
+            <dt className="type-eyebrow text-muted-foreground">NIST IR 8547 table</dt>
             <dd className="mt-1 text-foreground">
               {selected.nistTable ??
                 'Not a signature or key-establishment scheme; not in Table 2 or Table 4'}

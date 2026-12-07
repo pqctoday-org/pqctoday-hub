@@ -116,7 +116,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-4">
           <Gauge size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Fleet</h3>
+          <h3 className="type-block-title">Fleet</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
@@ -142,7 +142,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
               max={FLEET_PRESETS.length - 1}
               value={nearest(FLEET_PRESETS, config.fleetSize)}
               onChange={(e) => update({ fleetSize: FLEET_PRESETS[Number(e.target.value)] })}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
           <label className="block">
@@ -156,7 +156,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
               max={CELL_PRESETS.length - 1}
               value={nearest(CELL_PRESETS, config.devicesPerCell)}
               onChange={(e) => update({ devicesPerCell: CELL_PRESETS[Number(e.target.value)] })}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
           <div>
@@ -167,7 +167,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
               onSelect={(id) => update({ commTechnology: id as CommTechnology })}
               items={COMM_TECHNOLOGIES.map((t) => ({ id: t.id, label: t.name }))}
             />
-            {comm && <p className="text-[10px] text-muted-foreground mt-1">{comm.rateSource}</p>}
+            {comm && <p className="type-small text-muted-foreground mt-1">{comm.rateSource}</p>}
           </div>
           <div>
             <span className="text-xs font-medium text-muted-foreground block mb-1">
@@ -179,7 +179,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
               onSelect={(id) => update({ securitySuite: id as SecuritySuite })}
               items={SECURITY_SUITES.map((s) => ({ id: s.id, label: s.label }))}
             />
-            {suite && <p className="text-[10px] text-muted-foreground mt-1">{suite.description}</p>}
+            {suite && <p className="type-small text-muted-foreground mt-1">{suite.description}</p>}
           </div>
           <div>
             <span className="text-xs font-medium text-muted-foreground block mb-1">PQC KEM</span>
@@ -193,7 +193,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
               }))}
             />
             {kem && (
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 Public key {kem.publicKeyBytes} B, ciphertext {kem.ciphertextBytes} B (FIPS 203)
               </p>
             )}
@@ -219,7 +219,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
               onSelect={(id) => update({ hsmCapacity: id as HSMCapacity })}
               items={HSM_OPTIONS.map((o) => ({ id: o.value, label: o.label }))}
             />
-            <p className="text-[10px] text-muted-foreground mt-1">
+            <p className="type-small text-muted-foreground mt-1">
               Illustrative ratings, {HSM_OPS_PER_DEVICE} operations per device (one encapsulation,
               one signature).
             </p>
@@ -237,7 +237,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
       <div className="glass-panel p-4" data-testid="rotation-results">
         <div className="flex items-center gap-2 mb-3">
           <Clock size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Partial key-update model</h3>
+          <h3 className="type-block-title">Partial key-update model</h3>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <Cell
@@ -285,7 +285,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
             across the fleet (signature excluded): {result.annualFleetGB.toFixed(1)} GB.
           </p>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Model: device sends a fresh KEM public key, the head-end returns the ciphertext, plus{' '}
           {PROTOCOL_OVERHEAD_BYTES} B of framing; links run at {LINK_UTILISATION * 100}% of the
           stated rate. Signature bytes are not included in network time or annual volume. Assess the
@@ -293,7 +293,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
           own tools before drawing conclusions about a complete rotation.
         </p>
         {!result.suiteHasPublicKey && (
-          <p className="text-[10px] text-muted-foreground mt-1">
+          <p className="type-small text-muted-foreground mt-1">
             With symmetric-only key transport there is no public-key exchange for Shor&apos;s
             algorithm to attack. Moving to a KEM is a design choice (fresh keys without a shared
             KEK), not a quantum fix.
@@ -304,7 +304,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-2">
           <Info size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Harvest now, decrypt later</h3>
+          <h3 className="type-block-title">Harvest now, decrypt later</h3>
         </div>
         <p className="text-xs text-muted-foreground">{profile.dataLifetime}</p>
       </div>
@@ -313,7 +313,7 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
         <div className="glass-panel p-4">
           <div className="flex items-center gap-2 mb-3">
             <Key size={16} className="text-primary" />
-            <h3 className="text-sm font-bold text-foreground">DLMS/COSEM keys in a meter</h3>
+            <h3 className="type-block-title">DLMS/COSEM keys in a meter</h3>
           </div>
           <div
             className="overflow-x-auto"
@@ -356,9 +356,9 @@ export const FleetKeyManager: React.FC<{ initial?: Partial<FleetConfig> }> = ({ 
 function Cell({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="bg-muted/30 rounded-lg p-3 border border-border">
-      <div className="text-[10px] text-muted-foreground">{label}</div>
+      <div className="type-small text-muted-foreground">{label}</div>
       <div className="text-sm font-bold font-mono text-foreground">{value}</div>
-      {note && <div className="text-[10px] text-muted-foreground">{note}</div>}
+      {note && <div className="type-small text-muted-foreground">{note}</div>}
     </div>
   )
 }

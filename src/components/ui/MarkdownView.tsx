@@ -42,22 +42,12 @@ function CodeRenderer(props: HTMLAttributes<HTMLElement> & { inline?: boolean })
 }
 
 const MD_COMPONENTS: Components = {
-  h1: ({ children }) => (
-    <h1 className="text-xl font-bold mt-6 mb-3 first:mt-0 font-display text-heading">{children}</h1>
-  ),
+  h1: ({ children }) => <h1 className="type-section-title mt-6 mb-3 first:mt-0">{children}</h1>,
   h2: ({ children }) => (
-    <h2 className="text-lg font-semibold mt-6 mb-2 pb-1 border-b border-border font-display text-heading">
-      {children}
-    </h2>
+    <h2 className="type-section-title mt-6 mb-2 pb-1 border-b border-border">{children}</h2>
   ),
-  h3: ({ children }) => (
-    <h3 className="text-base font-semibold mt-5 mb-2 font-display text-heading">{children}</h3>
-  ),
-  h4: ({ children }) => (
-    <h4 className="text-sm font-semibold mt-4 mb-1.5 uppercase tracking-wide font-display text-heading">
-      {children}
-    </h4>
-  ),
+  h3: ({ children }) => <h3 className="type-block-title mt-5 mb-2">{children}</h3>,
+  h4: ({ children }) => <h4 className="type-eyebrow mt-4 mb-1.5">{children}</h4>,
   p: ({ children }) => (
     <p className="text-sm leading-relaxed text-foreground/90 mb-3">{children}</p>
   ),

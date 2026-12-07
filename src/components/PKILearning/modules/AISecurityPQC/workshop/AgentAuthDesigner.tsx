@@ -40,7 +40,7 @@ export const AgentAuthDesigner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">Agent Auth Designer</h3>
+        <h3 className="type-section-title mb-1">Agent Auth Designer</h3>
         <p className="text-sm text-muted-foreground">
           Design authentication architectures for AI agents. Explore delegation chains and compare
           classical vs PQC credential sizes at each hop.
@@ -49,7 +49,7 @@ export const AgentAuthDesigner: React.FC = () => {
 
       {/* Agent type */}
       <div className="glass-panel p-4 space-y-3">
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <UserCheck size={16} className="text-primary" />
           Agent Type
         </h4>
@@ -63,14 +63,14 @@ export const AgentAuthDesigner: React.FC = () => {
         />
         <div className="flex items-start gap-3">
           <span
-            className={`text-[10px] px-2 py-0.5 rounded border font-bold shrink-0 ${AGENT_TYPE_COLORS[agentProfile.type]}`}
+            className={`type-chip px-2 py-0.5 rounded border shrink-0 ${AGENT_TYPE_COLORS[agentProfile.type]}`}
           >
             {AGENT_TYPE_LABELS[agentProfile.type]}
           </span>
           <p className="text-sm text-foreground/80">{agentProfile.description}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="glass-panel p-3">
+          <div className="rounded-lg border border-border bg-card p-3">
             <p className="text-muted-foreground">Credential Lifetime</p>
             <p className="text-foreground font-medium mt-1">
               {agentProfile.typicalCredentialLifetimeHours >= 24
@@ -78,11 +78,11 @@ export const AgentAuthDesigner: React.FC = () => {
                 : `${agentProfile.typicalCredentialLifetimeHours} hours`}
             </p>
           </div>
-          <div className="glass-panel p-3">
+          <div className="rounded-lg border border-border bg-card p-3">
             <p className="text-muted-foreground">Renewal Strategy</p>
             <p className="text-foreground font-medium mt-1">{agentProfile.renewalStrategy}</p>
           </div>
-          <div className="glass-panel p-3 border-l-4 border-status-warning">
+          <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-status-warning">
             <p className="text-muted-foreground">HNDL Exposure</p>
             <p className="text-foreground font-medium mt-1">{agentProfile.hndlExposureNotes}</p>
           </div>
@@ -91,7 +91,7 @@ export const AgentAuthDesigner: React.FC = () => {
 
       {/* Delegation chain */}
       <div className="glass-panel p-4 space-y-3">
-        <h4 className="text-sm font-bold text-foreground">Delegation Chain</h4>
+        <h4 className="type-block-title">Delegation Chain</h4>
         <FilterDropdown
           items={CHAIN_ITEMS}
           selectedId={selectedChain}
@@ -108,14 +108,14 @@ export const AgentAuthDesigner: React.FC = () => {
         {chain.links.map((link, idx) => (
           <div key={idx} className="glass-panel p-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary text-sm font-medium">
+              <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary type-chip">
                 {link.from}
               </span>
               <ArrowRight size={16} className="text-muted-foreground" />
-              <span className="px-3 py-1.5 rounded-full bg-status-info/20 text-status-info text-sm font-medium">
+              <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border type-chip">
                 {link.to}
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted text-muted-foreground border-border ml-auto">
+              <span className="type-chip px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border ml-auto">
                 {CREDENTIAL_TYPE_LABELS[link.credentialType]}
               </span>
             </div>
@@ -151,32 +151,28 @@ export const AgentAuthDesigner: React.FC = () => {
 
       {/* Chain analysis */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">Chain Analysis</h4>
+        <h4 className="type-block-title mb-3">Chain Analysis</h4>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
           <div>
-            <p className="text-2xl font-bold text-foreground">{chainStats.depth}</p>
+            <p className="type-stat text-foreground">{chainStats.depth}</p>
             <p className="text-xs text-muted-foreground">Chain Depth</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-foreground">
+            <p className="type-stat text-foreground">
               {(chainStats.totalClassical / 1024).toFixed(1)} KiB
             </p>
             <p className="text-xs text-muted-foreground">Classical Size</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-primary">
-              {(chainStats.totalPQC / 1024).toFixed(1)} KiB
-            </p>
+            <p className="type-stat text-primary">{(chainStats.totalPQC / 1024).toFixed(1)} KiB</p>
             <p className="text-xs text-muted-foreground">PQC Size</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-status-warning">
-              +{chainStats.sizeIncrease.toFixed(0)}%
-            </p>
+            <p className="type-stat text-status-warning">+{chainStats.sizeIncrease.toFixed(0)}%</p>
             <p className="text-xs text-muted-foreground">Size Increase</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-status-error">{chainStats.vulnerableCount}</p>
+            <p className="type-stat text-status-error">{chainStats.vulnerableCount}</p>
             <p className="text-xs text-muted-foreground">Vulnerable Links</p>
           </div>
         </div>

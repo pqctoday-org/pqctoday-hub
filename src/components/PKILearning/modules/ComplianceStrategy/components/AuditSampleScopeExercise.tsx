@@ -18,9 +18,9 @@ export function AuditSampleScopeExercise() {
   const gaps = checked ? compareAuditSampleScope(record, reviewDate) : []
   return (
     <section className="glass-panel p-4 space-y-3" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="font-bold">
+      <h3 id={`${id}-title`} className="type-block-title">
         Practice: does the record cover the sample system?
-      </h2>
+      </h3>
       <p className="text-sm">
         You are reviewing the fictional customer portal’s cryptographic module:{' '}
         {AUDIT_SAMPLE_REQUIREMENT.module} {AUDIT_SAMPLE_REQUIREMENT.version},{' '}
@@ -45,7 +45,10 @@ export function AuditSampleScopeExercise() {
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Fictional evidence record</legend>
         {AUDIT_SAMPLE_RECORDS.map((item) => (
-          <label key={item.id} className="flex gap-2 text-sm p-2 border border-border rounded">
+          <label
+            key={item.id}
+            className="flex gap-2 text-sm p-2 border border-border rounded max-md:min-h-touch"
+          >
             <input
               type="radio"
               name={id}

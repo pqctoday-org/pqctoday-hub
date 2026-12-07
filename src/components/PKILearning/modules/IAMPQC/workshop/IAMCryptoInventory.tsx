@@ -89,7 +89,7 @@ export const IAMCryptoInventory: React.FC = () => {
     <Button
       variant="ghost"
       onClick={() => handleSort(col)}
-      className="flex items-center gap-1 text-muted-foreground font-medium hover:text-foreground transition-colors"
+      className="flex items-center gap-1 text-muted-foreground font-medium hover:text-foreground transition-colors max-md:min-h-touch"
     >
       {label}
       <ArrowUpDown
@@ -102,7 +102,7 @@ export const IAMCryptoInventory: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">IAM Crypto Inventory</h3>
+        <h3 className="type-section-title mb-2">IAM Crypto Inventory</h3>
         <p className="text-sm text-muted-foreground">
           Review the cryptographic exposure of each IAM component. Sort by quantum risk or migration
           priority to identify where to focus your PQC migration effort.
@@ -113,7 +113,7 @@ export const IAMCryptoInventory: React.FC = () => {
       <div className="glass-panel p-5">
         <div className="flex items-center gap-2 mb-4">
           <Shield size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">Risk Summary — 8 IAM Components</h4>
+          <h4 className="type-block-title">Risk Summary — 8 IAM Components</h4>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {(['critical', 'high', 'medium', 'low'] as HNDLRisk[]).map((risk) => {
@@ -123,10 +123,8 @@ export const IAMCryptoInventory: React.FC = () => {
                 key={risk}
                 className={`rounded-lg p-3 border text-center ${style.badge.replace('text-', 'border-')} bg-muted/50`}
               >
-                <div className={`text-2xl font-bold ${style.badge.split(' ')[1]}`}>
-                  {summary[risk]}
-                </div>
-                <div className="text-[10px] text-muted-foreground capitalize">{risk} risk</div>
+                <div className={`type-stat ${style.badge.split(' ')[1]}`}>{summary[risk]}</div>
+                <div className="type-small text-muted-foreground capitalize">{risk} risk</div>
               </div>
             )
           })}
@@ -179,20 +177,20 @@ export const IAMCryptoInventory: React.FC = () => {
                             <div className="font-medium text-foreground text-xs sm:text-sm">
                               {component.name}
                             </div>
-                            <div className="text-[10px] text-muted-foreground">
+                            <div className="type-small text-muted-foreground">
                               {component.category}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="py-3 px-4 hidden sm:table-cell">
-                        <code className="text-[10px] text-muted-foreground font-mono">
+                        <code className="type-code text-muted-foreground font-mono">
                           {component.currentAlgorithm}
                         </code>
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span
-                          className={`text-[10px] px-2 py-0.5 rounded border font-bold ${riskStyle.badge}`}
+                          className={`type-small px-2 py-0.5 rounded border font-bold ${riskStyle.badge}`}
                         >
                           {riskStyle.label}
                         </span>
@@ -207,7 +205,7 @@ export const IAMCryptoInventory: React.FC = () => {
                           onClick={() => setSelectedId(isSelected ? null : component.id)}
                           aria-label={`${isSelected ? 'Hide' : 'Show'} details for ${component.name}`}
                           aria-expanded={isSelected}
-                          className="text-xs"
+                          className="text-xs max-md:min-h-touch max-md:min-w-touch"
                         >
                           <Info size={14} aria-hidden="true" />
                         </Button>
@@ -219,7 +217,7 @@ export const IAMCryptoInventory: React.FC = () => {
                           <div className="space-y-3 text-xs">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div className="bg-background rounded-lg p-3 border border-border">
-                                <div className="text-[10px] font-bold text-status-error mb-1">
+                                <div className="type-small font-bold text-status-error mb-1">
                                   Current (Quantum-Vulnerable)
                                 </div>
                                 <code className="text-muted-foreground font-mono">
@@ -227,7 +225,7 @@ export const IAMCryptoInventory: React.FC = () => {
                                 </code>
                               </div>
                               <div className="bg-background rounded-lg p-3 border border-primary/20">
-                                <div className="text-[10px] font-bold text-primary mb-1">
+                                <div className="type-small font-bold text-primary mb-1">
                                   PQC Replacement
                                 </div>
                                 <code className="text-muted-foreground font-mono">
@@ -259,7 +257,7 @@ export const IAMCryptoInventory: React.FC = () => {
       <div className="glass-panel p-5 border-status-error/20">
         <div className="flex items-center gap-2 mb-3">
           <AlertTriangle size={16} className="text-status-error" aria-hidden="true" />
-          <h4 className="text-sm font-bold text-foreground">Immediate Migration Actions</h4>
+          <h4 className="type-block-title">Immediate Migration Actions</h4>
         </div>
         <div className="space-y-2">
           {IAM_COMPONENTS.filter((c) => c.migrationPriority === 'immediate').map((c) => (
@@ -274,7 +272,7 @@ export const IAMCryptoInventory: React.FC = () => {
               />
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-bold text-foreground">{c.name}</div>
-                <p className="text-[10px] text-muted-foreground">{c.notes}</p>
+                <p className="type-small text-muted-foreground">{c.notes}</p>
               </div>
             </div>
           ))}

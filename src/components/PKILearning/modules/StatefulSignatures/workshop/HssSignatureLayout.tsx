@@ -8,14 +8,14 @@ function Field({ name, field }: { name: string; field: EncodedField }) {
       compact
       className="rounded border border-border px-2 py-1"
     >
-      <pre className="mt-1 whitespace-pre-wrap break-all text-[10px]">{field.hex}</pre>
+      <pre className="mt-1 whitespace-pre-wrap break-all type-small">{field.hex}</pre>
     </Expander>
   )
 }
 function Signature({ signature, level }: { signature: DecodedLmsSignature; level: number }) {
   return (
     <section aria-label={`LMS signature level ${level}`} className="space-y-2">
-      <h5 className="font-bold">
+      <h5 className="type-block-title">
         LMS signature level {level} — {signature.bytes.length} B at offset {signature.bytes.offset}
       </h5>
       <p>
@@ -61,7 +61,7 @@ export function HssSignatureLayout({ decoded }: { decoded: DecodedHssSignature }
       aria-label="Decoded HSS signature"
       className="space-y-3 rounded border border-border p-3 text-xs"
     >
-      <h4 className="font-bold">Decoded HSS signature structure</h4>
+      <h4 className="type-block-title">Decoded HSS signature structure</h4>
       <p>
         Nspk (signed child public keys): {decoded.nspk}. Encoded hierarchy levels: {decoded.levels}.
         Parsed {decoded.totalBytes} B with no remainder.
@@ -77,7 +77,7 @@ export function HssSignatureLayout({ decoded }: { decoded: DecodedHssSignature }
         <div key={signature.bytes.offset} className="space-y-3 border-t border-border pt-3">
           <Signature signature={signature} level={i} />
           <section aria-label={`Signed child public key ${i + 1}`} className="space-y-2">
-            <h5 className="font-bold">
+            <h5 className="type-block-title">
               Signed child public key {i + 1} — {publicKey.bytes.length} B at offset{' '}
               {publicKey.bytes.offset}
             </h5>

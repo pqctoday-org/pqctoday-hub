@@ -9,7 +9,7 @@ export function ProvenanceSampleLab() {
   const files = provenanceFilesForCase(kind)
   return (
     <section aria-label="Signed provenance sample" className="glass-panel p-4 space-y-4">
-      <h3 className="font-bold">Verify a signed fictional build statement</h3>
+      <h3 className="type-block-title">Verify a signed fictional build statement</h3>
       <p className="text-sm text-muted-foreground">
         Download all six files into one empty directory, then run the copied Python verifier with
         cosign 3.0.6 and OPA 1.19.1 in your Sandbox terminal. The verifier checks a pinned fictional

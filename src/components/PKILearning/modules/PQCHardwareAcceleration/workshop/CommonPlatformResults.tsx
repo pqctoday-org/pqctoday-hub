@@ -52,7 +52,7 @@ export const CommonPlatformResults: React.FC = () => {
     <div className="glass-panel p-5 space-y-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-section-title flex items-center gap-2">
             <BarChart3 size={18} className="text-primary" /> Step 3A — Current common platform
             benchmark
           </h3>
@@ -62,13 +62,13 @@ export const CommonPlatformResults: React.FC = () => {
             comparison.
           </p>
         </div>
-        <span className="text-[10px] px-2 py-1 rounded border border-primary/30 bg-primary/5 text-primary font-bold">
+        <span className="type-small px-2 py-1 rounded border border-primary/30 bg-primary/5 text-primary font-bold">
           {SCENARIO39_SOURCE.dataset}
         </span>
       </div>
 
       <div className="space-y-2">
-        <div className="text-[11px] font-bold text-muted-foreground">Mechanism family</div>
+        <div className="type-small font-bold text-muted-foreground">Mechanism family</div>
         <div className="flex flex-wrap gap-2">
           {(['all', 'classical', 'pqc', 'hybrid'] as const).map((item) => (
             <Button
@@ -76,7 +76,7 @@ export const CommonPlatformResults: React.FC = () => {
               size="sm"
               variant="ghost"
               onClick={() => selectCategory(item)}
-              className={`border text-xs ${category === item ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border'}`}
+              className={`max-md:min-h-touch border text-xs ${category === item ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border'}`}
             >
               {item === 'all'
                 ? 'All'
@@ -93,7 +93,7 @@ export const CommonPlatformResults: React.FC = () => {
               size="sm"
               variant="ghost"
               onClick={() => setOperationIndex(index)}
-              className={`border text-xs ${operation.id === item.id ? 'border-secondary/50 bg-secondary/10 text-secondary' : 'border-border'}`}
+              className={`max-md:min-h-touch border text-xs ${operation.id === item.id ? 'border-secondary/50 bg-secondary/10 text-secondary' : 'border-border'}`}
             >
               {item.label}
             </Button>
@@ -102,7 +102,7 @@ export const CommonPlatformResults: React.FC = () => {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] font-bold text-muted-foreground mr-1">Measurement</span>
+        <span className="type-small font-bold text-muted-foreground mr-1">Measurement</span>
         {(
           [
             ['wholePlatform', 'Whole platform'],
@@ -115,14 +115,14 @@ export const CommonPlatformResults: React.FC = () => {
             variant="ghost"
             aria-pressed={profile === item}
             onClick={() => setProfile(item)}
-            className={`border text-xs ${profile === item ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border'}`}
+            className={`max-md:min-h-touch border text-xs ${profile === item ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border'}`}
           >
             {label}
           </Button>
         ))}
       </div>
 
-      <div className="rounded-lg border border-border bg-card/40 p-3 space-y-1">
+      <div className="space-y-1">
         <div className="text-sm font-bold text-foreground">{operation.label}</div>
         <div className="text-xs text-muted-foreground">{operation.explanation}</div>
       </div>
@@ -147,25 +147,23 @@ export const CommonPlatformResults: React.FC = () => {
                   <td className="py-2 pr-2 font-mono text-muted-foreground">{index + 1}</td>
                   <td className="py-2 pr-2 font-bold text-foreground">
                     {platform.label}
-                    <div className="mt-0.5 text-[10px] font-normal text-muted-foreground">
+                    <div className="mt-0.5 type-small font-normal text-muted-foreground">
                       {platform.note}
                     </div>
                   </td>
                   <td className="py-2 pr-2 text-muted-foreground">{platform.cpu}</td>
                   <td className="py-2 pr-2 text-right font-mono font-bold">{fmt(tps)}</td>
                   <td className="py-2 pr-2 text-right font-mono">{completionInterval(tps)}</td>
-                  <td
-                    className="py-2 text-right font-mono"
-                    title="Measured whole-platform throughput divided by one-worker throughput"
-                  >
-                    {scale.toFixed(2)}×
-                  </td>
+                  <td className="py-2 text-right font-mono">{scale.toFixed(2)}×</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
       </div>
+      <p className="text-xs text-muted-foreground">
+        Whole ÷ one worker: measured whole-platform throughput divided by one-worker throughput.
+      </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
         <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-1">
@@ -192,7 +190,7 @@ export const CommonPlatformResults: React.FC = () => {
         </div>
       </div>
 
-      <div className="rounded-lg border border-border bg-muted/20 p-3 space-y-2">
+      <div className="space-y-2">
         <div className="text-sm font-bold text-foreground flex items-center gap-2">
           <Activity size={15} className="text-primary" /> AI X1 Pro — AMD64 instruction-set results
         </div>
@@ -212,7 +210,7 @@ export const CommonPlatformResults: React.FC = () => {
                   <td className="py-1.5 pr-2 text-muted-foreground">{item.result}</td>
                   <td className="py-1.5">
                     <span
-                      className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${STATUS_CLASS[item.status]}`}
+                      className={`px-1.5 py-0.5 rounded border type-small font-bold ${STATUS_CLASS[item.status]}`}
                     >
                       {item.status === 'not-applicable' ? 'not applicable' : item.status}
                     </span>
@@ -224,7 +222,7 @@ export const CommonPlatformResults: React.FC = () => {
         </div>
       </div>
 
-      <p className="text-[10px] text-muted-foreground flex items-start gap-1">
+      <p className="type-small text-muted-foreground flex items-start gap-1">
         <FlaskConical size={11} className="mt-0.5 shrink-0" /> {SCENARIO39_SOURCE.note} Evidence:{' '}
         {SCENARIO39_SOURCE.dashboard}; {SCENARIO39_SOURCE.evidence}.
       </p>

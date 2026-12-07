@@ -86,7 +86,7 @@ const ASN1TreeNode: React.FC<{
       <div
         role="button"
         tabIndex={hasChildren ? 0 : -1}
-        className={`flex items-center gap-1 py-1 px-2 rounded text-xs cursor-pointer hover:bg-muted/50 transition-colors ${
+        className={`flex items-center gap-1 py-1 px-2 max-md:min-h-touch rounded text-xs cursor-pointer hover:bg-muted/50 transition-colors ${
           isHighlighted ? 'bg-primary/10 border border-primary/30' : ''
         }`}
         onClick={handleToggle}
@@ -144,7 +144,7 @@ const PipelineStep: React.FC<PipelineStepProps> = ({ isActive, className, onClic
     <div
       role="button"
       tabIndex={0}
-      className={`flex-1 text-center p-3 rounded-lg border transition-colors cursor-pointer ${className}`}
+      className={`flex-1 text-center p-3 max-md:min-h-touch rounded-lg border transition-colors cursor-pointer ${className}`}
       onClick={onClick}
       onKeyDown={handleKeyDown}
       aria-pressed={isActive}
@@ -163,7 +163,7 @@ export const CMSEncryptionDemo: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">CMS Encryption Workflow</h3>
+        <h3 className="type-section-title mb-2">CMS Encryption Workflow</h3>
         <p className="text-sm text-muted-foreground">
           Compare classical RSA key transport with KEM-based encryption (RFC 9629). Toggle between
           modes to see how the CMS AuthEnvelopedData structure changes.
@@ -175,7 +175,7 @@ export const CMSEncryptionDemo: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setEncryptionMode('classical')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             encryptionMode === 'classical'
               ? 'bg-warning/20 text-warning border border-warning/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-warning/30'
@@ -187,7 +187,7 @@ export const CMSEncryptionDemo: React.FC = () => {
         <Button
           variant="ghost"
           onClick={() => setEncryptionMode('kem')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`max-md:min-h-touch flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             encryptionMode === 'kem'
               ? 'bg-success/20 text-success border border-success/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-success/30'
@@ -205,7 +205,7 @@ export const CMSEncryptionDemo: React.FC = () => {
             variant="ghost"
             key={step.id}
             onClick={() => setActiveStep(step.id)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`max-md:min-h-touch px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               activeStep === step.id
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
@@ -229,7 +229,7 @@ export const CMSEncryptionDemo: React.FC = () => {
 
       {/* Visual Pipeline */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
+        <h4 className="type-block-title mb-3">
           {encryptionMode === 'classical' ? 'RSA Key Transport' : 'KEM + Key Wrap'} Pipeline
         </h4>
         {encryptionMode === 'classical' ? (
@@ -257,7 +257,7 @@ export const CMSEncryptionDemo: React.FC = () => {
                 onClick={() => setActiveStep('cek')}
               >
                 <div className="text-xs font-bold text-foreground">AES-256 CEK</div>
-                <div className="text-[10px] text-muted-foreground">random 256-bit key</div>
+                <div className="type-small text-muted-foreground">random 256-bit key</div>
               </PipelineStep>
               <span className="text-muted-foreground mx-1 hidden sm:block">&rarr;</span>
               <PipelineStep
@@ -270,7 +270,7 @@ export const CMSEncryptionDemo: React.FC = () => {
                 onClick={() => setActiveStep('encap')}
               >
                 <div className="text-xs font-bold text-warning">RSA-OAEP Encrypt</div>
-                <div className="text-[10px] text-muted-foreground">encrypt CEK directly</div>
+                <div className="type-small text-muted-foreground">encrypt CEK directly</div>
               </PipelineStep>
               <span className="text-muted-foreground mx-1 hidden sm:block">&rarr;</span>
               <PipelineStep
@@ -283,7 +283,7 @@ export const CMSEncryptionDemo: React.FC = () => {
                 onClick={() => setActiveStep('wrap')}
               >
                 <div className="text-xs font-bold text-foreground">AuthEnvelopedData</div>
-                <div className="text-[10px] text-muted-foreground">RFC 5083 (AEAD)</div>
+                <div className="type-small text-muted-foreground">RFC 5083 (AEAD)</div>
               </PipelineStep>
             </div>
           </div>
@@ -312,7 +312,7 @@ export const CMSEncryptionDemo: React.FC = () => {
                 onClick={() => setActiveStep('cek')}
               >
                 <div className="text-xs font-bold text-foreground">AES-256 CEK</div>
-                <div className="text-[10px] text-muted-foreground">random 256-bit key</div>
+                <div className="type-small text-muted-foreground">random 256-bit key</div>
               </PipelineStep>
               <span className="text-muted-foreground mx-1 hidden sm:block">&rarr;</span>
               <PipelineStep
@@ -325,7 +325,7 @@ export const CMSEncryptionDemo: React.FC = () => {
                 onClick={() => setActiveStep('encap')}
               >
                 <div className="text-xs font-bold text-success">ML-KEM Encap</div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="type-small text-muted-foreground">
                   shared secret + KDF + AES-WRAP
                 </div>
               </PipelineStep>
@@ -340,7 +340,7 @@ export const CMSEncryptionDemo: React.FC = () => {
                 onClick={() => setActiveStep('wrap')}
               >
                 <div className="text-xs font-bold text-foreground">AuthEnvelopedData</div>
-                <div className="text-[10px] text-muted-foreground">RFC 5083 (AEAD)</div>
+                <div className="type-small text-muted-foreground">RFC 5083 (AEAD)</div>
               </PipelineStep>
             </div>
 
@@ -350,22 +350,22 @@ export const CMSEncryptionDemo: React.FC = () => {
                 <div className="text-xs font-bold text-success mb-2">
                   KEM Encapsulation Detail (RFC 9629)
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div className="bg-muted/50 rounded p-2 border border-border text-center">
-                    <div className="text-[10px] font-bold text-foreground">Encapsulate</div>
-                    <div className="text-[10px] text-muted-foreground">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
+                  <div className="text-center">
+                    <div className="type-small font-bold text-foreground">Encapsulate</div>
+                    <div className="type-small text-muted-foreground">
                       ML-KEM-768(pk) &rarr; (ss, ct)
                     </div>
                   </div>
-                  <div className="bg-muted/50 rounded p-2 border border-border text-center">
-                    <div className="text-[10px] font-bold text-foreground">Key Derivation</div>
-                    <div className="text-[10px] text-muted-foreground">
+                  <div className="pt-2 sm:pt-0 sm:pl-2 text-center">
+                    <div className="type-small font-bold text-foreground">Key Derivation</div>
+                    <div className="type-small text-muted-foreground">
                       HKDF-SHA256(ss) &rarr; wrap_key
                     </div>
                   </div>
-                  <div className="bg-muted/50 rounded p-2 border border-border text-center">
-                    <div className="text-[10px] font-bold text-foreground">Key Wrap</div>
-                    <div className="text-[10px] text-muted-foreground">
+                  <div className="pt-2 sm:pt-0 sm:pl-2 text-center">
+                    <div className="type-small font-bold text-foreground">Key Wrap</div>
+                    <div className="type-small text-muted-foreground">
                       AES-WRAP(wrap_key, CEK) &rarr; wrapped_cek
                     </div>
                   </div>
@@ -378,13 +378,11 @@ export const CMSEncryptionDemo: React.FC = () => {
 
       {/* ASN.1 Tree View */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
-          CMS AuthEnvelopedData ASN.1 Structure
-        </h4>
+        <h4 className="type-block-title mb-3">CMS AuthEnvelopedData ASN.1 Structure</h4>
         <div className="bg-background rounded-lg p-3 border border-border max-h-80 overflow-y-auto">
           <ASN1TreeNode node={CMS_AUTH_ENVELOPED_DATA_STRUCTURE} activeStep={activeStep} />
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           Click to expand/collapse nodes. Highlighted fields correspond to the active step.
         </p>
       </div>
@@ -393,7 +391,7 @@ export const CMSEncryptionDemo: React.FC = () => {
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-3">
           <Shuffle size={16} className="text-primary" />
-          <h4 className="text-sm font-bold text-foreground">RecipientInfo: Key Transport vs KEM</h4>
+          <h4 className="type-block-title">RecipientInfo: Key Transport vs KEM</h4>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -421,22 +419,6 @@ export const CMSEncryptionDemo: React.FC = () => {
             </tbody>
           </table>
         </div>
-      </div>
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Key insight:</strong> RFC 9629 introduces{' '}
-          <code className="text-foreground/70">KEMRecipientInfo</code> as a new CHOICE in the CMS
-          RecipientInfo structure. This is a non-breaking extension &mdash; existing CMS
-          implementations simply skip recipient infos they don&apos;t understand. Modern S/MIME uses{' '}
-          <code className="text-foreground/70">AuthEnvelopedData</code> (RFC 5083) with AEAD ciphers
-          like AES-GCM, rather than plain <code className="text-foreground/70">EnvelopedData</code>{' '}
-          which only provides confidentiality. Senders can include both{' '}
-          <code className="text-foreground/70">KeyTransRecipientInfo</code> (RSA) and{' '}
-          <code className="text-foreground/70">KEMRecipientInfo</code> (ML-KEM) for the same
-          recipient during the transition period.
-        </p>
       </div>
     </div>
   )

@@ -71,7 +71,7 @@ export const PQCSupportMatrix: React.FC = () => {
               variant="ghost"
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${activeTab === tab ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`max-md:min-h-touch px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${activeTab === tab ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
             >
               {TAB_LABELS[tab]}
             </Button>
@@ -101,7 +101,7 @@ export const PQCSupportMatrix: React.FC = () => {
           <div className="flex flex-wrap gap-2">
             {(Object.entries(SUPPORT_STATUS_COLORS) as [MatrixStatus, string][]).map(
               ([status, cls]) => (
-                <div key={status} className={`text-xs px-2 py-1 rounded border ${cls}`}>
+                <div key={status} className={`type-chip px-2 py-1 rounded border ${cls}`}>
                   {SUPPORT_STATUS_LABELS[status]}
                 </div>
               )
@@ -148,7 +148,7 @@ export const PQCSupportMatrix: React.FC = () => {
                           <Button
                             variant="ghost"
                             onClick={() => setSelectedCell({ apiId: api.id, algorithmId: algo.id })}
-                            className={`text-xs px-2 py-1 rounded border transition-all hover:opacity-80 cursor-pointer ${SUPPORT_STATUS_COLORS[status]}`}
+                            className={`max-md:min-h-touch text-xs px-2 py-1 rounded border transition-all hover:opacity-80 cursor-pointer ${SUPPORT_STATUS_COLORS[status]}`}
                           >
                             {SUPPORT_STATUS_LABELS[status]}
                           </Button>
@@ -166,12 +166,12 @@ export const PQCSupportMatrix: React.FC = () => {
             <div className="glass-panel p-4 border-l-4 border-primary">
               <div className="flex items-start justify-between">
                 <div>
-                  <h4 className="font-bold text-foreground">
+                  <h4 className="type-block-title">
                     {CRYPTO_APIS.find((a) => a.id === selectedCell.apiId)?.name} ×{' '}
                     {PQC_ALGORITHMS.find((a) => a.id === selectedCell.algorithmId)?.label}
                   </h4>
                   <div
-                    className={`inline-block text-xs px-2 py-0.5 rounded border mt-1 ${SUPPORT_STATUS_COLORS[selectedDetail.status]}`}
+                    className={`inline-block type-chip px-2 py-0.5 rounded border mt-1 ${SUPPORT_STATUS_COLORS[selectedDetail.status]}`}
                   >
                     {SUPPORT_STATUS_LABELS[selectedDetail.status]}
                   </div>
@@ -179,7 +179,8 @@ export const PQCSupportMatrix: React.FC = () => {
                 <Button
                   variant="ghost"
                   onClick={() => setSelectedCell(null)}
-                  className="text-muted-foreground hover:text-foreground"
+                  aria-label="Close cell detail"
+                  className="text-muted-foreground hover:text-foreground max-md:min-h-touch max-md:min-w-touch"
                 >
                   <X size={18} />
                 </Button>
@@ -305,7 +306,7 @@ export const PQCSupportMatrix: React.FC = () => {
                     <td className="p-2 whitespace-nowrap text-foreground">{row.algorithm}</td>
                     <td className="p-2">
                       <span
-                        className={`text-xs px-2 py-0.5 rounded border whitespace-nowrap ${SUPPORT_STATUS_COLORS[row.status]}`}
+                        className={`type-chip px-2 py-0.5 rounded border whitespace-nowrap ${SUPPORT_STATUS_COLORS[row.status]}`}
                       >
                         {SUPPORT_STATUS_LABELS[row.status]}
                       </span>
@@ -390,7 +391,7 @@ export const PQCSupportMatrix: React.FC = () => {
                         {event.algorithms.map((a) => (
                           <span
                             key={a}
-                            className="text-xs px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
+                            className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30"
                           >
                             {a}
                           </span>

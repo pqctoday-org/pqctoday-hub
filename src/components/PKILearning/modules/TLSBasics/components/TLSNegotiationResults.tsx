@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useEffect } from 'react'
 import { clsx } from 'clsx'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Lock, FileText, Check, Copy, Activity } from 'lucide-react'
 import { AsnConvert } from '@peculiar/asn1-schema'
 import { Certificate } from '@peculiar/asn1-x509'
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { type SimulationResult, useTLSStore } from '@/store/tls-learning.store'
 import { CryptoLogDisplay } from './CryptoLogDisplay'
 import type { TraceEvent } from './CryptoLogDisplay'
@@ -277,12 +275,9 @@ export const TLSNegotiationResults: React.FC = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div
-              className={clsx(
-                'w-3 h-3 rounded-full animate-pulse',
-                isSuccess ? 'bg-success' : 'bg-destructive'
-              )}
+              className={clsx('w-3 h-3 rounded-full', isSuccess ? 'bg-success' : 'bg-destructive')}
             />
-            <span className="font-bold text-lg">
+            <span className="type-block-title">
               {isSuccess ? 'Negotiation Successful' : 'Negotiation Failed'}
             </span>
           </div>
@@ -373,19 +368,19 @@ export const TLSNegotiationResults: React.FC = () => {
           <div className="flex gap-4 text-sm pt-2 border-t border-current/20">
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">Total Data:</span>
-              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 text-xs font-bold">
+              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 type-chip">
                 {(overhead.totalBytes / 1024).toFixed(2)} KiB
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">Handshake:</span>
-              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 text-xs">
+              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 type-chip">
                 {(overhead.handshakeBytes / 1024).toFixed(2)} KiB
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">App Data:</span>
-              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 text-xs">
+              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 type-chip">
                 {overhead.appDataBytes} B
               </span>
             </div>
@@ -452,7 +447,6 @@ const LogColumn = ({
   theme: 'blue' | 'purple'
 }) => {
   const [view, setView] = useState<'protocol' | 'wire' | 'crypto'>('protocol')
-  const reduced = usePrefersReducedMotion()
 
   // Filter events for this side (include shared connection/system events)
   const myEvents = events.filter(
@@ -514,7 +508,7 @@ const LogColumn = ({
           variant="ghost"
           onClick={() => setView('protocol')}
           className={clsx(
-            'flex-1 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-r flex items-center justify-center gap-2',
+            'type-eyebrow flex-1 px-4 py-3 max-md:min-h-touch transition-colors border-r flex items-center justify-center gap-2',
             borderColor,
             view === 'protocol'
               ? bgColor + ' text-foreground'
@@ -527,7 +521,7 @@ const LogColumn = ({
           variant="ghost"
           onClick={() => setView('wire')}
           className={clsx(
-            'flex-1 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors border-r flex items-center justify-center gap-2',
+            'type-eyebrow flex-1 px-4 py-3 max-md:min-h-touch transition-colors border-r flex items-center justify-center gap-2',
             borderColor,
             view === 'wire'
               ? bgColor + ' text-foreground'
@@ -540,7 +534,7 @@ const LogColumn = ({
           variant="ghost"
           onClick={() => setView('crypto')}
           className={clsx(
-            'flex-1 px-4 py-3 text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2',
+            'type-eyebrow flex-1 px-4 py-3 max-md:min-h-touch transition-colors flex items-center justify-center gap-2',
             view === 'crypto'
               ? bgColor + ' text-foreground'
               : 'text-muted-foreground hover:text-foreground'
@@ -555,15 +549,15 @@ const LogColumn = ({
             e.stopPropagation()
             handleCopy()
           }}
-          className="px-3 py-3 hover:bg-muted/50 border-l transition-colors text-muted-foreground hover:text-foreground flex items-center justify-center"
-          title="Copy Log"
+          className="px-3 py-3 hover:bg-muted/50 border-l transition-colors text-muted-foreground hover:text-foreground flex items-center justify-center max-md:min-h-touch max-md:min-w-touch"
+          aria-label="Copy log"
         >
           {copied ? <Check size={14} className="text-success" /> : <Copy size={14} />}
         </Button>
       </div>
 
       {/* C7: Tab description bar */}
-      <div className="px-3 py-1 border-b bg-muted/20 text-[10px] text-muted-foreground italic">
+      <div className="px-3 py-1 border-b bg-muted/20 type-small text-muted-foreground italic">
         {view === 'protocol' && 'High-level handshake messages exchanged between client and server'}
         {view === 'wire' && 'Raw encrypted bytes as they appear on the network wire'}
         {view === 'crypto' &&
@@ -578,21 +572,15 @@ const LogColumn = ({
                 No protocol events.
               </div>
             )}
-            <AnimatePresence>
+            <>
               {protocolEvents.map((e, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: reduced ? 0 : i * 0.05 }}
-                  className="text-xs font-mono"
-                >
+                <div key={i} className="text-xs font-mono">
                   <span className="text-muted-foreground opacity-50 mr-2">
                     {e.timestamp || '00:00:00'}
                   </span>
                   <span
                     className={clsx(
-                      'uppercase font-bold mr-2',
+                      'type-eyebrow mr-2',
                       e.event === 'error'
                         ? 'text-destructive'
                         : e.event === 'handshake_done'
@@ -603,9 +591,9 @@ const LogColumn = ({
                     [{e.event}]
                   </span>
                   <span className="text-foreground/80 break-words">{e.details}</span>
-                </motion.div>
+                </div>
               ))}
-            </AnimatePresence>
+            </>
           </div>
         ) : view === 'wire' ? (
           <CryptoLogDisplay events={wireEvents} title="Raw Wire Data" />
@@ -615,8 +603,8 @@ const LogColumn = ({
       </div>
 
       {/* See also: deployment-context modules */}
-      <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-        <span className="font-semibold uppercase tracking-wider">See also:</span>
+      <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap items-center gap-x-4 gap-y-1 type-small text-muted-foreground">
+        <span className="type-eyebrow">See also:</span>
         <a href="/learn/web-gateway-pqc" className="text-primary hover:underline">
           Web Gateway PQC →
         </a>

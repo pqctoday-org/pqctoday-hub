@@ -9,8 +9,6 @@ import {
   Server,
   Clock,
   Radio,
-  ChevronDown,
-  ChevronRight,
   Info,
   Cpu,
   MapPin,
@@ -32,6 +30,7 @@ import type {
   AutomotiveComplianceMilestone,
 } from '../data/lifecycleComplianceData'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -88,7 +87,7 @@ const ConfigPanel: React.FC<{
   setCrqcArrivalYear,
 }) => (
   <div className="glass-panel p-4 space-y-5">
-    <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+    <h4 className="type-block-title flex items-center gap-2">
       <Target size={16} className="text-primary" />
       Scenario Configuration
     </h4>
@@ -105,7 +104,7 @@ const ConfigPanel: React.FC<{
         max={2032}
         value={modelYear}
         onChange={(e) => setModelYear(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="w-full max-md:min-h-touch accent-primary"
       />
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>2024</span>
@@ -125,7 +124,7 @@ const ConfigPanel: React.FC<{
         max={25}
         value={roadLifeYears}
         onChange={(e) => setRoadLifeYears(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="w-full max-md:min-h-touch accent-primary"
       />
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>10 yr</span>
@@ -142,7 +141,7 @@ const ConfigPanel: React.FC<{
         <Button
           variant="ghost"
           onClick={() => setSelectedRegion('all')}
-          className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
+          className={`max-md:min-h-touch px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
             selectedRegion === 'all'
               ? 'border-primary bg-primary/10 text-primary'
               : 'border-border bg-card text-muted-foreground hover:border-primary/50'
@@ -155,7 +154,7 @@ const ConfigPanel: React.FC<{
             variant="ghost"
             key={r}
             onClick={() => setSelectedRegion(r)}
-            className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
+            className={`max-md:min-h-touch px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
               selectedRegion === r
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border bg-card text-muted-foreground hover:border-primary/50'
@@ -179,7 +178,7 @@ const ConfigPanel: React.FC<{
         max={2045}
         value={crqcArrivalYear}
         onChange={(e) => setCrqcArrivalYear(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="w-full max-md:min-h-touch accent-primary"
       />
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>2030</span>
@@ -212,7 +211,7 @@ const TimelineVisualization: React.FC<{
 
   return (
     <div className="glass-panel p-4 space-y-4">
-      <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+      <h4 className="type-block-title flex items-center gap-2">
         <Calendar size={16} className="text-primary" />
         Vehicle Lifecycle Timeline
       </h4>
@@ -243,7 +242,6 @@ const TimelineVisualization: React.FC<{
             key={`ota-${year}`}
             className="absolute top-0 h-full border-l-2 border-dashed border-primary/40"
             style={{ left: `${yearToPercent(year)}%` }}
-            title={`OTA Upgrade Window: ${year}`}
           >
             <div className="absolute -top-0.5 -left-1.5 w-3 h-3 rounded-full bg-primary/40" />
           </div>
@@ -254,9 +252,8 @@ const TimelineVisualization: React.FC<{
           <div
             className="absolute top-0 h-full border-l-2 border-status-error z-10"
             style={{ left: `${yearToPercent(crqcArrivalYear)}%` }}
-            title={`CRQC Arrival: ${crqcArrivalYear}`}
           >
-            <div className="absolute -top-1 -left-2 px-1 py-0.5 text-[10px] font-bold text-status-error bg-background rounded border border-status-error/50 whitespace-nowrap">
+            <div className="absolute -top-1 -left-2 px-1 py-0.5 type-small font-bold text-status-error bg-background rounded border border-status-error/50 whitespace-nowrap">
               CRQC {crqcArrivalYear}
             </div>
           </div>
@@ -268,7 +265,7 @@ const TimelineVisualization: React.FC<{
         {yearMarkers.map((year) => (
           <div
             key={year}
-            className="absolute text-[10px] text-muted-foreground -translate-x-1/2"
+            className="absolute type-small text-muted-foreground -translate-x-1/2"
             style={{ left: `${yearToPercent(year)}%` }}
           >
             {year}
@@ -303,6 +300,11 @@ const TimelineVisualization: React.FC<{
           CRQC Arrival
         </span>
       </div>
+      {otaYears.length > 0 && (
+        <p className="type-small text-primary">
+          OTA Upgrade Window{otaYears.length > 1 ? 's' : ''}: {otaYears.join(', ')}
+        </p>
+      )}
     </div>
   )
 }
@@ -319,7 +321,7 @@ const VulnerabilitySummary: React.FC<{
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div className="glass-panel p-3 text-center">
         <Clock size={18} className="mx-auto text-primary mb-1" />
-        <div className="text-xl font-bold text-foreground">{result.vehicleEndYear}</div>
+        <div className="type-stat">{result.vehicleEndYear}</div>
         <div className="text-xs text-muted-foreground">Vehicle End Year</div>
       </div>
 
@@ -330,7 +332,7 @@ const VulnerabilitySummary: React.FC<{
           <ShieldCheck size={18} className="mx-auto text-status-success mb-1" />
         )}
         <div
-          className={`text-xl font-bold ${result.isVulnerable ? 'text-status-error' : 'text-status-success'}`}
+          className={`type-stat ${result.isVulnerable ? 'text-status-error' : 'text-status-success'}`}
         >
           {result.isVulnerable ? `${result.vulnerableYears} yr` : 'None'}
         </div>
@@ -339,7 +341,7 @@ const VulnerabilitySummary: React.FC<{
 
       <div className="glass-panel p-3 text-center">
         <Radio size={18} className="mx-auto text-primary mb-1" />
-        <div className="text-xl font-bold text-foreground">{result.otaUpgradeWindows}</div>
+        <div className="type-stat">{result.otaUpgradeWindows}</div>
         <div className="text-xs text-muted-foreground">Pre-CRQC OTA Opportunities</div>
       </div>
 
@@ -350,7 +352,7 @@ const VulnerabilitySummary: React.FC<{
           <Info size={18} className="mx-auto text-status-info mb-1" />
         )}
         <div
-          className={`text-xl font-bold ${needsPqcFromFactory ? 'text-status-warning' : 'text-status-info'}`}
+          className={`type-stat ${needsPqcFromFactory ? 'text-status-warning' : 'text-status-info'}`}
         >
           {needsPqcFromFactory ? 'Yes' : 'No'}
         </div>
@@ -377,7 +379,7 @@ const RegulatoryTimeline: React.FC<{
 
   return (
     <div className="glass-panel p-4 space-y-4">
-      <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+      <h4 className="type-block-title flex items-center gap-2">
         <Award size={16} className="text-primary" />
         Regulatory Milestones
       </h4>
@@ -406,30 +408,28 @@ const RegulatoryTimeline: React.FC<{
                   <span className="text-xs font-mono font-bold text-primary">
                     {m.year} {m.quarter}
                   </span>
-                  <span
-                    className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${style.classes}`}
-                  >
+                  <span className={`type-chip px-1.5 py-0.5 rounded ${style.classes}`}>
                     {style.label}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">{m.authority}</span>
+                  <span className="type-small text-muted-foreground">{m.authority}</span>
                   {m.confidence === 'projected' && (
-                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-status-warning/20 text-status-warning">
+                    <span className="type-chip px-1.5 py-0.5 rounded bg-status-warning/20 text-status-warning">
                       Projected
                     </span>
                   )}
                   {m.confidence === 'in-development' && (
-                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-status-info/20 text-status-info">
+                    <span className="type-chip px-1.5 py-0.5 rounded bg-status-info/20 text-status-info">
                       In Development
                     </span>
                   )}
                 </div>
-                <h5 className="text-sm font-semibold text-foreground">{m.name}</h5>
+                <h5 className="type-block-title">{m.name}</h5>
                 <p className="text-xs text-muted-foreground mt-1">{m.description}</p>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {m.affectedSystems.map((sys, i) => (
                     <span
                       key={i}
-                      className="text-[10px] px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
+                      className="type-chip px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
                     >
                       {sys}
                     </span>
@@ -450,7 +450,7 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
     <div className="flex items-start gap-2">
       <Server size={16} className="text-primary shrink-0 mt-0.5" />
       <div>
-        <h5 className="text-sm font-bold text-foreground">{tier.name}</h5>
+        <h5 className="type-block-title">{tier.name}</h5>
         <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
           <MapPin size={10} /> {tier.location}
         </p>
@@ -480,7 +480,7 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
         {tier.typicalVendors.map((v, i) => (
           <span
             key={i}
-            className="text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20"
+            className="type-chip px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20"
           >
             {v}
           </span>
@@ -492,10 +492,7 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
       <span className="text-xs text-muted-foreground">Key Types</span>
       <div className="flex flex-wrap gap-1 mt-1">
         {tier.keyTypes.map((k, i) => (
-          <span
-            key={i}
-            className="text-[10px] px-1.5 py-0.5 bg-muted rounded text-muted-foreground"
-          >
+          <span key={i} className="type-chip px-1.5 py-0.5 bg-muted rounded text-muted-foreground">
             {k}
           </span>
         ))}
@@ -516,92 +513,87 @@ const LifecyclePhaseDetail: React.FC<{
   onToggle: () => void
 }> = ({ phase, isExpanded, onToggle }) => (
   <div className="glass-panel overflow-hidden">
-    <Button
-      variant="ghost"
-      onClick={onToggle}
-      className="w-full h-auto whitespace-normal flex items-center justify-between p-4 text-left hover:bg-muted/30 transition-colors"
+    <Expander
+      title={
+        <span className="flex items-center gap-3">
+          <span className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
+            {phase.id === 'production' ? (
+              <Cpu size={14} className="text-primary" />
+            ) : phase.id === 'road-life' ? (
+              <Calendar size={14} className="text-primary" />
+            ) : (
+              <Clock size={14} className="text-primary" />
+            )}
+          </span>
+          <span className="block">
+            <span className="type-block-title">{LIFECYCLE_PHASE_LABELS[phase.id]}</span>
+            <span className="block text-xs text-muted-foreground">
+              ~{phase.typicalYears} year{phase.typicalYears !== 1 ? 's' : ''}
+            </span>
+          </span>
+        </span>
+      }
+      open={isExpanded}
+      onOpenChange={() => onToggle()}
     >
-      <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
-          {phase.id === 'production' ? (
-            <Cpu size={14} className="text-primary" />
-          ) : phase.id === 'road-life' ? (
-            <Calendar size={14} className="text-primary" />
-          ) : (
-            <Clock size={14} className="text-primary" />
-          )}
-        </div>
-        <div>
-          <h5 className="text-sm font-semibold text-foreground">
-            {LIFECYCLE_PHASE_LABELS[phase.id]}
-          </h5>
-          <p className="text-xs text-muted-foreground">
-            ~{phase.typicalYears} year{phase.typicalYears !== 1 ? 's' : ''}
-          </p>
-        </div>
-      </div>
-      {isExpanded ? (
-        <ChevronDown size={16} className="text-muted-foreground shrink-0" />
-      ) : (
-        <ChevronRight size={16} className="text-muted-foreground shrink-0" />
+      {isExpanded && (
+        <>
+          <div className="px-4 pb-4 space-y-4 border-t border-border pt-4">
+            <p className="text-xs text-muted-foreground">{phase.description}</p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Crypto Actions */}
+              <div>
+                <h5 className="type-eyebrow mb-2 flex items-center gap-1">
+                  <ShieldCheck size={12} className="text-primary" />
+                  Crypto Actions
+                </h5>
+                <ul className="space-y-1.5">
+                  {phase.cryptoActions.map((action, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-primary/60" />
+                      {action}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* HSM Role */}
+              <div>
+                <h5 className="type-eyebrow mb-2 flex items-center gap-1">
+                  <Server size={12} className="text-status-info" />
+                  HSM Role
+                </h5>
+                <ul className="space-y-1.5">
+                  {phase.hsmRole.map((role, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-status-info/60" />
+                      {role}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* PQC Requirements */}
+              <div>
+                <h5 className="type-eyebrow mb-2 flex items-center gap-1">
+                  <AlertTriangle size={12} className="text-status-warning" />
+                  PQC Requirements
+                </h5>
+                <ul className="space-y-1.5">
+                  {phase.pqcRequirements.map((req, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-status-warning/60" />
+                      {req}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </>
       )}
-    </Button>
-
-    {isExpanded && (
-      <div className="px-4 pb-4 space-y-4 border-t border-border pt-4 animate-fade-in">
-        <p className="text-xs text-muted-foreground">{phase.description}</p>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Crypto Actions */}
-          <div>
-            <h6 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1">
-              <ShieldCheck size={12} className="text-primary" />
-              Crypto Actions
-            </h6>
-            <ul className="space-y-1.5">
-              {phase.cryptoActions.map((action, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                  <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-primary/60" />
-                  {action}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* HSM Role */}
-          <div>
-            <h6 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1">
-              <Server size={12} className="text-status-info" />
-              HSM Role
-            </h6>
-            <ul className="space-y-1.5">
-              {phase.hsmRole.map((role, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                  <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-status-info/60" />
-                  {role}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* PQC Requirements */}
-          <div>
-            <h6 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-1">
-              <AlertTriangle size={12} className="text-status-warning" />
-              PQC Requirements
-            </h6>
-            <ul className="space-y-1.5">
-              {phase.pqcRequirements.map((req, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                  <span className="shrink-0 mt-1 w-1.5 h-1.5 rounded-full bg-status-warning/60" />
-                  {req}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    )}
+    </Expander>
   </div>
 )
 
@@ -648,9 +640,7 @@ export const LifecycleMigrationRoadmap: React.FC = () => {
     <div className="space-y-6">
       {/* Introduction */}
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Vehicle-Lifecycle PQC Migration Planner
-        </h3>
+        <h3 className="type-section-title mb-2">Vehicle-Lifecycle PQC Migration Planner</h3>
         <p className="text-sm text-muted-foreground">
           Configure a fictional vehicle scenario against an assumed CRQC arrival year, identify
           vulnerability windows, and map regulatory milestones to HSM migration actions. This is the
@@ -724,7 +714,7 @@ export const LifecycleMigrationRoadmap: React.FC = () => {
 
       {/* HSM Tier Overview */}
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <Server size={16} className="text-primary" />
           Automotive HSM Tiers
         </h4>
@@ -737,7 +727,7 @@ export const LifecycleMigrationRoadmap: React.FC = () => {
 
       {/* Lifecycle Phase Detail */}
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <Calendar size={16} className="text-primary" />
           Lifecycle Phase Details
         </h4>
@@ -751,18 +741,6 @@ export const LifecycleMigrationRoadmap: React.FC = () => {
             />
           ))}
         </div>
-      </div>
-
-      {/* Educational note */}
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <p className="text-xs text-muted-foreground">
-          <strong>Note:</strong> CRQC arrival estimates are speculative and based on current quantum
-          computing progress. Industry consensus ranges from 2030 (aggressive) to 2045+
-          (conservative). The vulnerability window calculation assumes no OTA crypto upgrade has
-          been deployed. In practice, OEMs with crypto-agile architectures can push PQC firmware
-          updates during any OTA window, reducing actual exposure. HSM tier details reflect current
-          (2026) vendor capabilities and may evolve as PQC standards mature.
-        </p>
       </div>
     </div>
   )

@@ -135,15 +135,15 @@ describe('the suggestions the drawer offers, from the learner state', () => {
     expect(suggestions('/').map((s) => s.rule)).toEqual([5, 6, 6, 6])
   })
 
-  it('offers a question about a lesson of the objective that changed since the objective was made', () => {
+  it('never offers a question about what changed in a lesson of the objective', () => {
     setLearner({
       persona: 'architect',
       objective: makeObjective({ builtOn: OBJECTIVE_BUILT_ON }),
       completions: { 'LM-001': 1 },
     })
     const rules = suggestions('/').map((s) => s.rule)
-    expect(rules).toContain(4)
-    expect(suggestions('/').find((s) => s.rule === 4)?.question).toBe('What changed in TLS Basics?')
+    expect(rules).not.toContain(4)
+    expect(suggestions('/').some((s) => /what changed/i.test(s.question))).toBe(false)
   })
 
   it('leaves out a question already asked', () => {
@@ -178,6 +178,19 @@ describe('the suggestions the drawer offers, from the learner state', () => {
       title: 'CNSA 2.0',
       kind: 'record',
     })
+  })
+
+  it('never offers the Content Revisions or changelog page the Assistant leaves out of its answers', () => {
+    const pages = [
+      { id: 'PAGE:revisions', type: 'page', label: 'Content Revisions', link: '/revisions' },
+      { id: 'PAGE:changelog', type: 'page', label: 'Changelog', link: '/changelog' },
+    ]
+    const reader = {
+      get: (tag: string) => pages.find((p) => p.id === tag) as never,
+      recordAt: (address: string) => pages.find((p) => p.link === address) as never,
+    }
+    expect(viewingFor('/revisions', '', reader)).toBeNull()
+    expect(viewingFor('/changelog', '', reader)).toBeNull()
   })
 })
 

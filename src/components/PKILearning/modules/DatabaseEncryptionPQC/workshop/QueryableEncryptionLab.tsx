@@ -112,10 +112,7 @@ const SUPPORTED_STATES: CellState[] = ['yes', 'conditional']
 const MatrixCell: React.FC<{ entry?: MatrixEntry }> = ({ entry }) => {
   if (!entry || entry.state === 'unknown')
     return (
-      <span
-        className="text-muted-foreground text-xs font-bold mx-auto block text-center"
-        title={entry?.note}
-      >
+      <span className="text-muted-foreground text-xs font-bold mx-auto block text-center">
         Unknown
       </span>
     )
@@ -130,10 +127,7 @@ const MatrixCell: React.FC<{ entry?: MatrixEntry }> = ({ entry }) => {
     )
   if (entry.state === 'conditional')
     return (
-      <span
-        className="text-status-warning text-xs font-bold mx-auto block text-center"
-        title={entry.note}
-      >
+      <span className="text-status-warning text-xs font-bold mx-auto block text-center">
         {entry.label}
       </span>
     )
@@ -161,7 +155,7 @@ export const QueryableEncryptionLab: React.FC = () => {
             variant="ghost"
             key={s.id}
             onClick={() => setActiveTab(s.id)}
-            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
+            className={`max-md:min-h-touch px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
               activeTab === s.id
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 hover:text-foreground'
@@ -181,12 +175,12 @@ export const QueryableEncryptionLab: React.FC = () => {
             <div className="glass-panel p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Search size={18} className="text-primary" />
-                <h3 className="text-base font-bold text-foreground">{scheme.name}</h3>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border font-bold">
+                <h3 className="type-block-title">{scheme.name}</h3>
+                <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {scheme.vendor}
                 </span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                  className={`type-chip px-1.5 py-0.5 rounded border ${
                     scheme.pqcCompatible
                       ? 'bg-status-success/10 text-status-success border-status-success/30'
                       : 'bg-status-error/10 text-status-error border-status-error/30'
@@ -204,7 +198,7 @@ export const QueryableEncryptionLab: React.FC = () => {
                   return (
                     <span
                       key={qt.id}
-                      className={`text-[10px] px-2 py-0.5 rounded border font-medium ${
+                      className={`type-chip px-2 py-0.5 rounded border ${
                         supported
                           ? 'bg-primary/10 text-primary border-primary/30'
                           : 'bg-muted text-muted-foreground border-border'
@@ -375,7 +369,7 @@ export const QueryableEncryptionLab: React.FC = () => {
               ))}
             </tbody>
           </table>
-          <p className="text-[10px] text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             Cells with a label (&ldquo;Enclave&rdquo;, &ldquo;8.0+&rdquo;, &ldquo;GA 9.0&rdquo;,
             &ldquo;Cond.&rdquo;) are supported only under the version, key-type or enclave condition
             in the notes below. &ldquo;Unknown&rdquo; means not verified here, not unsupported;
@@ -386,12 +380,12 @@ export const QueryableEncryptionLab: React.FC = () => {
           </p>
           {scheme && (
             <div className="mt-3">
-              <div className="text-[10px] font-bold text-foreground mb-1">
+              <div className="type-small font-bold text-foreground mb-1">
                 {scheme.name}: conditions per operation
               </div>
               <ul className="space-y-1">
                 {QUERY_TYPES.map((qt) => (
-                  <li key={qt.id} className="text-[10px] text-muted-foreground">
+                  <li key={qt.id} className="type-small text-muted-foreground">
                     <span className="font-medium text-foreground">{qt.label}:</span>{' '}
                     {MATRIX[scheme.id]?.[qt.id]?.note ?? 'Not verified here.'}
                   </li>

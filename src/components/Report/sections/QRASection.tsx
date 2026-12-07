@@ -456,10 +456,7 @@ export function QRASection({
       >
         <div className="space-y-6">
           <section aria-labelledby="qra-exec">
-            <h3
-              id="qra-exec"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-exec" className="type-block-title mb-2 inline-flex items-center gap-2">
               <ClipboardList size={16} className="text-primary" aria-hidden="true" />
               Executive Summary
             </h3>
@@ -467,10 +464,7 @@ export function QRASection({
           </section>
 
           <section aria-labelledby="qra-heatmap">
-            <h3
-              id="qra-heatmap"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-heatmap" className="type-block-title mb-2 inline-flex items-center gap-2">
               <Grid3x3 size={16} className="text-primary" aria-hidden="true" />
               Answer-derived attention map
             </h3>
@@ -478,10 +472,7 @@ export function QRASection({
           </section>
 
           <section aria-labelledby="qra-ownership">
-            <h3
-              id="qra-ownership"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-ownership" className="type-block-title mb-2 inline-flex items-center gap-2">
               <Users size={16} className="text-primary" aria-hidden="true" />
               Program Ownership
             </h3>
@@ -489,10 +480,7 @@ export function QRASection({
           </section>
 
           <section aria-labelledby="qra-backlog">
-            <h3
-              id="qra-backlog"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-backlog" className="type-block-title mb-2 inline-flex items-center gap-2">
               <ListChecks size={16} className="text-primary" aria-hidden="true" />
               Prioritised Backlog
             </h3>
@@ -504,10 +492,7 @@ export function QRASection({
           </section>
 
           <section aria-labelledby="qra-reggaps">
-            <h3
-              id="qra-reggaps"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
-            >
+            <h3 id="qra-reggaps" className="type-block-title mb-2 inline-flex items-center gap-2">
               <Scale size={16} className="text-primary" aria-hidden="true" />
               Requirements to verify
             </h3>
@@ -517,7 +502,7 @@ export function QRASection({
           <section aria-labelledby="qra-compliance">
             <h3
               id="qra-compliance"
-              className="text-sm font-semibold mb-2 inline-flex items-center gap-2 font-display text-heading"
+              className="type-block-title mb-2 inline-flex items-center gap-2"
             >
               <FileCheck2 size={16} className="text-primary" aria-hidden="true" />
               Selected source mapping

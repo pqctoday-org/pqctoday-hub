@@ -420,7 +420,7 @@ export const ManagementToolsAudit: React.FC = () => {
       </p>
 
       {/* Tool coverage cards */}
-      <div className="space-y-4">
+      <div className="divide-y divide-border">
         {TOOLS.map((tool) => {
           const lvl = levels[tool.id]
           const counts = inventoryCounts[tool.id] ?? EMPTY_COUNTS
@@ -431,7 +431,7 @@ export const ManagementToolsAudit: React.FC = () => {
               key={tool.id}
               role="group"
               aria-label={tool.name}
-              className="bg-muted/40 rounded-lg p-4 border border-border"
+              className="py-3 first:pt-0 last:pb-0"
             >
               <div className="flex flex-col sm:flex-row sm:items-start gap-3">
                 <div className="flex-1">
@@ -442,7 +442,7 @@ export const ManagementToolsAudit: React.FC = () => {
                     <EvidenceChip word={lvl === 0 ? 'Unknown' : 'Recorded'} />
                   </div>
                   <p className="text-xs text-muted-foreground mb-1">{tool.description}</p>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-small text-muted-foreground">
                     CPM: <span className="text-primary font-medium">{tool.cpmPillar}</span>
                     &ensp;·&ensp;{tool.cswpRef}
                   </div>
@@ -451,7 +451,7 @@ export const ManagementToolsAudit: React.FC = () => {
                 <div className="shrink-0 space-y-3 sm:w-56">
                   {/* Level selector */}
                   <div>
-                    <div className="text-[10px] text-muted-foreground mb-1 font-medium">
+                    <div className="type-small text-muted-foreground mb-1 font-medium">
                       Selected category rating
                     </div>
                     <div
@@ -465,7 +465,7 @@ export const ManagementToolsAudit: React.FC = () => {
                           variant={lvl === l ? 'gradient' : 'outline'}
                           aria-pressed={lvl === l}
                           onClick={() => setLevel(tool.id, l)}
-                          className="flex-1 py-0.5 text-[10px] font-bold h-7 min-w-0"
+                          className="max-md:min-h-touch flex-1 py-0.5 type-small font-bold h-7 min-w-0"
                         >
                           {LEVEL_LABELS[l]}
                         </Button>
@@ -528,7 +528,7 @@ export const ManagementToolsAudit: React.FC = () => {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="mt-2 min-h-touch max-w-full whitespace-normal text-left"
+                      className="max-md:min-h-touch mt-2 min-h-touch max-w-full whitespace-normal text-left"
                       onClick={() => updateCounts(tool.id, { active: !counts.active })}
                     >
                       {counts.active ? 'Use estimate slider' : 'Enter inventory counts'}
@@ -541,9 +541,7 @@ export const ManagementToolsAudit: React.FC = () => {
               {(lvl < 3 || (!invalid && sysPct[tool.id] < LOW_COVERAGE_PCT)) && (
                 <div className="mt-3 flex items-start gap-2 bg-muted/30 rounded p-2">
                   <Info size={13} className="text-status-info mt-0.5 shrink-0" />
-                  <p className="text-[11px] text-muted-foreground">
-                    {gapRecommendation(tool, lvl)}
-                  </p>
+                  <p className="type-small text-muted-foreground">{gapRecommendation(tool, lvl)}</p>
                 </div>
               )}
             </div>
@@ -600,7 +598,7 @@ export const ManagementToolsAudit: React.FC = () => {
         {/* The headline is importance-weighted as of 2026-08-10; before that a
             missing crypto scanner and a missing data-classification tool moved
             it identically. Say so, rather than leaving a bare percentage. */}
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
+        <p className="type-small text-muted-foreground leading-relaxed">
           <strong className="text-foreground/80">How this is scored:</strong> each tool&apos;s
           selected category rating (None 0 → Automated 3) is multiplied by its importance to a PQC
           migration, summed, and divided by the maximum possible weighted total. It is a weighted
@@ -617,16 +615,14 @@ export const ManagementToolsAudit: React.FC = () => {
 
         {/* Selected category rating heatmap */}
         <div>
-          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">
-            Coverage heatmap
-          </div>
+          <div className="type-eyebrow text-muted-foreground mb-2">Coverage heatmap</div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {TOOLS.map((t) => {
               const lvl = levels[t.id]
               return (
                 <div
                   key={t.id}
-                  className={`rounded p-2 border text-[10px] font-medium ${LEVEL_COLORS[lvl]}`}
+                  className={`rounded p-2 border type-small font-medium ${LEVEL_COLORS[lvl]}`}
                 >
                   <div className="font-bold truncate">{t.name.split(' (')[0]}</div>
                   <div>
@@ -644,7 +640,7 @@ export const ManagementToolsAudit: React.FC = () => {
         {/* Gaps list */}
         {gaps.length > 0 ? (
           <div>
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">
+            <div className="type-eyebrow text-muted-foreground mb-2">
               Gaps: rating below Partial or under {LOW_COVERAGE_PCT}% of systems covered (
               {gaps.length})
             </div>

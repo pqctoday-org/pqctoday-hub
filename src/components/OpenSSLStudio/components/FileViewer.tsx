@@ -297,7 +297,7 @@ export const FileViewer: React.FC = () => {
   return (
     <div
       ref={viewerRef}
-      className="glass-panel flex flex-col overflow-hidden mb-6 animate-fade-in shrink-0 h-64 sm:h-96 border border-primary/30 shadow-[0_0_15px_rgba(var(--primary-rgb),0.1)]"
+      className="glass-panel flex flex-col overflow-hidden mb-6 shrink-0 h-64 sm:h-96 border border-primary/30 shadow-[0_0_15px_rgba(var(--primary-rgb),0.1)]"
     >
       {/* Header */}
       <div className="p-3 border-b border-border bg-muted flex items-center justify-between">
@@ -306,7 +306,7 @@ export const FileViewer: React.FC = () => {
             <FileText size={16} />
           </div>
           <div>
-            <h3 className="font-bold text-foreground text-sm flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               {viewingFile.name}
               <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground uppercase">
                 {viewingFile.type}

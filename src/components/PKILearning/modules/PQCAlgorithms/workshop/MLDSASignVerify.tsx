@@ -139,17 +139,13 @@ export const MLDSASignVerify = () => {
             <PenLine size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">ML-DSA sign and verify</h3>
+            <h3 className="type-block-title">ML-DSA sign and verify</h3>
             <p className="text-sm text-muted-foreground">
               Generate a key pair, sign a message, then verify it with the same or a changed message
               or context string.
             </p>
           </div>
         </div>
-
-        <p className="text-xs text-muted-foreground">
-          Educational use only. Do not use keys generated here for any real purpose.
-        </p>
 
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Parameter set</p>
@@ -178,7 +174,7 @@ export const MLDSASignVerify = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gradient">Sign</h3>
+        <h3 className="type-block-title">Sign</h3>
 
         <div className="space-y-1">
           <label htmlFor="pqca-message" className="text-xs text-muted-foreground">
@@ -249,7 +245,7 @@ export const MLDSASignVerify = () => {
 
         <div aria-live="polite" className="space-y-2">
           {signed ? (
-            <div className="p-3 rounded-lg bg-muted/50 border border-border space-y-1 text-sm">
+            <div className="space-y-1 text-sm">
               <p className="text-xs text-muted-foreground">Signing returned</p>
               <p className="text-foreground">
                 Signature: {signed.signature.length} B (
@@ -274,7 +270,7 @@ export const MLDSASignVerify = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gradient">Verify</h3>
+        <h3 className="type-block-title">Verify</h3>
         <p className="text-sm text-muted-foreground">
           Change one character of the message, or change the context string, and verify again.
         </p>

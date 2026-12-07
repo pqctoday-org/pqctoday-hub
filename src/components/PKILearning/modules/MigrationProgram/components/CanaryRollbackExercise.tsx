@@ -18,7 +18,7 @@ export function CanaryRollbackExercise({ hideHeading }: { hideHeading?: boolean 
       aria-labelledby={id}
       className={hideHeading ? 'space-y-3' : 'space-y-3 rounded-lg border border-border p-4'}
     >
-      <h3 id={id} className={hideHeading ? 'sr-only' : 'font-semibold'}>
+      <h3 id={id} className={hideHeading ? 'sr-only' : 'type-block-title'}>
         Decide whether to roll back the canary
       </h3>
       <p className="text-sm text-muted-foreground">
@@ -39,7 +39,7 @@ export function CanaryRollbackExercise({ hideHeading }: { hideHeading?: boolean 
             setFailures(Number(event.target.value))
             setStage('ready')
           }}
-          className="w-full rounded-md border border-input bg-background p-2 text-sm sm:w-auto"
+          className="w-full rounded-md border border-input bg-background p-2 text-sm sm:w-auto max-md:min-h-touch"
         >
           <option value={3}>3 of 20 failed</option>
           <option value={1}>1 of 20 failed</option>

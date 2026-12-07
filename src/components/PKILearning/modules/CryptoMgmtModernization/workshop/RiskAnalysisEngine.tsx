@@ -253,7 +253,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {(['critical', 'high', 'medium', 'low'] as RiskLevel[]).map((lvl) => (
           <div key={lvl} className={`rounded-lg p-3 border text-center ${RISK_STYLES[lvl].badge}`}>
-            <div className="text-2xl font-bold">{counts[lvl]}</div>
+            <div className="type-stat text-current">{counts[lvl]}</div>
             <div className="text-xs font-bold mt-0.5">{RISK_STYLES[lvl].label}</div>
           </div>
         ))}
@@ -276,25 +276,25 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
       </div>
 
       {/* Ranked asset table */}
-      <div className="space-y-3">
+      <div className="divide-y divide-border">
         {visible.length === 0 && (
-          <div className="flex items-center gap-2 text-status-success text-sm p-4 bg-muted/30 rounded-lg border border-border">
+          <div className="flex items-center gap-2 text-status-success text-sm">
             <CheckCircle2 size={16} />
             No assets in this risk category.
           </div>
         )}
         {visible.map((asset, i) => (
-          <div key={i} className="bg-muted/40 rounded-lg p-4 border border-border space-y-2">
+          <div key={i} className="space-y-2 py-3 first:pt-0 last:pb-0">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-foreground text-sm">{asset.name}</span>
                 <span className="text-xs text-muted-foreground font-mono">{asset.version}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold uppercase ${RISK_STYLES[asset.riskLevel].badge}`}
+                  className={`type-chip px-1.5 py-0.5 rounded border ${RISK_STYLES[asset.riskLevel].badge}`}
                 >
                   {RISK_STYLES[asset.riskLevel].label} · score {asset.riskScore}
                 </span>
-                <span className="text-[10px] text-muted-foreground border border-border rounded px-1.5 py-0.5">
+                <span className="type-small text-muted-foreground border border-border rounded px-1.5 py-0.5">
                   {asset.type}
                 </span>
               </div>
@@ -305,7 +305,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
               {asset.factors.map((f) => (
                 <span
                   key={f}
-                  className="text-[10px] bg-muted/60 text-muted-foreground border border-border rounded px-1.5 py-0.5"
+                  className="type-small bg-muted/60 text-muted-foreground border border-border rounded px-1.5 py-0.5"
                 >
                   {f}
                 </span>
@@ -321,7 +321,7 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
         ))}
       </div>
 
-      <div className="text-xs text-muted-foreground bg-muted/30 rounded p-3 border border-border">
+      <div className="text-xs text-muted-foreground">
         <strong className="text-foreground">Next:</strong> For Critical and High assets, proceed to
         Step 8 (Mitigate or Migrate) to run the CSWP.39 §4.6 crypto-agility decision wizard and
         determine whether a crypto gateway or full algorithm migration is appropriate.

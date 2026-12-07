@@ -826,9 +826,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          PQC Protocol Matrix — JOSE row audit
-        </h3>
+        <h3 className="type-section-title mb-2">PQC Protocol Matrix — JOSE row audit</h3>
         <p className="text-sm text-muted-foreground">
           Read the current JOSE entry, run an in-browser ML-DSA-65 sign/verify roundtrip, diff
           against the latest IETF draft + library snapshots, and download a JSON patch in the shape
@@ -838,7 +836,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
 
       {/* Current state */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-bold text-foreground mb-3">
+        <h4 className="type-block-title mb-3">
           Current JOSE row in <code className="text-foreground/80">pqcProtocolMatrix.ts</code>
         </h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -846,19 +844,16 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             const d = joseRow.dimensions[dim]
             return (
               <div key={dim} className="bg-muted/50 rounded-lg p-3 border border-border">
-                <div className="text-[10px] font-bold text-muted-foreground uppercase mb-1">
-                  {dim}
-                </div>
+                <div className="type-eyebrow text-muted-foreground mb-1">{dim}</div>
                 <div className="text-sm font-bold text-foreground capitalize">{d.value}</div>
-                <div className="text-[10px] text-muted-foreground mt-1">
+                <div className="type-small text-muted-foreground mt-1">
                   {(d.refs ?? []).map((r) => (
                     <a
                       key={r.id}
                       href={r.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title={r.id}
-                      className="text-primary underline block truncate"
+                      className="text-primary underline block break-words"
                     >
                       {r.id}
                     </a>
@@ -868,7 +863,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             )
           })}
         </div>
-        <div className="mt-3 text-[11px] text-muted-foreground">
+        <div className="mt-3 type-small text-muted-foreground">
           {joseRow.latestDraft.length} active drafts · {joseRow.ossLibraries.length} OSS libraries ·{' '}
           {joseRow.commercialLibraries.length} commercial · {joseRow.liveDeployments?.length ?? 0}{' '}
           live deployments
@@ -914,7 +909,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
         <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
           <div className="flex items-center gap-2">
             <ShieldCheck size={16} className="text-primary" />
-            <h4 className="text-sm font-bold text-foreground">Standards Compliance Suite</h4>
+            <h4 className="type-block-title">Standards Compliance Suite</h4>
           </div>
           <Button
             variant="outline"
@@ -987,7 +982,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
         <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
           <div className="flex items-center gap-2">
             <FileCheck2 size={16} className="text-primary" />
-            <h4 className="text-sm font-bold text-foreground">JOSE KAT Suite</h4>
+            <h4 className="type-block-title">JOSE KAT Suite</h4>
           </div>
           <Button
             variant="outline"
@@ -1066,7 +1061,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
       {report && (
         <>
           <div className="glass-panel p-4">
-            <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+            <h4 className="type-block-title mb-3 flex items-center gap-2">
               <Verdict word={report.signSelfTest.valid ? 'Valid' : 'Invalid'} />
               Self-test: ML-DSA-65 sign/verify roundtrip
             </h4>
@@ -1078,7 +1073,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
           </div>
 
           <div className="glass-panel p-4">
-            <h4 className="text-sm font-bold text-foreground mb-3">Draft freshness</h4>
+            <h4 className="type-block-title mb-3">Draft freshness</h4>
             <p
               className={`text-xs mb-3 ${report.snapshotExpired ? 'text-status-error font-bold' : 'text-muted-foreground'}`}
             >
@@ -1133,7 +1128,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
           </div>
 
           <div className="glass-panel p-4">
-            <h4 className="text-sm font-bold text-foreground mb-3">Library PQC support</h4>
+            <h4 className="type-block-title mb-3">Library PQC support</h4>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
@@ -1149,7 +1144,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
                       <td className="p-2 font-medium text-foreground">{l.rowName}</td>
                       <td className="p-2">
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                          className={`type-chip px-1.5 py-0.5 rounded border ${
                             l.pqcSupport === 'full'
                               ? 'bg-success/20 text-success border-success/50'
                               : l.pqcSupport === 'partial'
@@ -1181,15 +1176,15 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
           </div>
 
           <div className="glass-panel p-4">
-            <h4 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+            <h4 className="type-block-title mb-3 flex items-center gap-2">
               <FileJson size={14} className="text-primary" /> Proposed patch (
               {report.proposedPatch.deltas.length} dimension{' '}
               {report.proposedPatch.deltas.length === 1 ? 'delta' : 'deltas'})
             </h4>
-            <pre className="text-[11px] font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto max-h-72">
+            <pre className="type-code font-mono text-foreground/80 bg-background rounded p-3 border border-border overflow-x-auto max-h-72">
               {JSON.stringify(report.proposedPatch, null, 2)}
             </pre>
-            <p className="text-[11px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Covers <code className="text-foreground/80">pureSig</code> (via RFC 9964) and{' '}
               <code className="text-foreground/80">hybridSig</code> (via
               draft-ietf-jose-pq-composite-sigs). The maintainers apply this patch with their

@@ -180,7 +180,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Inclusion Proof Generator</h3>
+        <h3 className="type-block-title mb-2">Inclusion Proof Generator</h3>
         <p className="text-sm text-muted-foreground">
           {sharedLevels
             ? 'Your tree from Step 1 is loaded — click any leaf to generate its inclusion proof.'
@@ -199,7 +199,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
       {!levels ? (
         <div className="space-y-3">
           {sharedLevels == null && sharedCerts == null && (
-            <div className="bg-muted/50 rounded-lg p-3 border border-border text-[10px] text-muted-foreground">
+            <div className="bg-muted/50 rounded-lg p-3 border border-border type-small text-muted-foreground">
               <strong className="text-foreground">Tip:</strong> Build your own tree in Step 1 first
               — it will automatically load here so you can prove your own certificates.
             </div>
@@ -237,7 +237,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
 
           {/* Legend */}
           {proof && (
-            <div className="flex flex-wrap gap-3 text-[10px]">
+            <div className="flex flex-wrap gap-3 type-small">
               <span className="flex items-center gap-1">
                 <span className="w-3 h-3 rounded bg-primary/30 border-2 border-primary inline-block" />
                 Selected leaf
@@ -266,7 +266,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                 const isLeaf = levelIdx === 0
                 return (
                   <div key={levelIdx}>
-                    <div className="text-[10px] text-muted-foreground mb-1">
+                    <div className="type-small text-muted-foreground mb-1">
                       {isRoot ? 'Root' : isLeaf ? 'Leaves (click to select)' : `Level ${levelIdx}`}
                     </div>
                     <div className="flex justify-center gap-1 flex-wrap">
@@ -315,13 +315,13 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                             key={`${levelIdx}-${node.index}`}
                             onClick={() => isLeaf && handleSelectLeaf(node.index)}
                             variant="ghost"
-                            className={`relative px-2 py-1.5 h-auto rounded text-[10px] font-mono border transition-all ${borderClass}`}
+                            className={`relative px-2 py-1.5 h-auto rounded type-code font-mono border transition-all ${borderClass} max-md:min-h-touch`}
                             disabled={!isLeaf}
                           >
                             {/* Annotation badge */}
                             {annotation && (
                               <span
-                                className={`absolute -top-2 -right-2 w-4 h-4 rounded-full text-[8px] font-bold flex items-center justify-center ${
+                                className={`absolute -top-2 -right-2 w-4 h-4 rounded-full type-code font-bold flex items-center justify-center ${
                                   annotation.type === 'selected'
                                     ? 'bg-primary text-primary-foreground'
                                     : annotation.type === 'provided'
@@ -330,26 +330,25 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                                         ? 'bg-accent text-accent-foreground'
                                         : 'bg-success text-success-foreground'
                                 }`}
-                                title={annotation.label}
                               >
                                 {annotation.order < circledNumbers.length
                                   ? circledNumbers[annotation.order]
                                   : annotation.order}
                               </span>
                             )}
-                            <div className="text-[9px] text-muted-foreground mb-0.5">
+                            <div className="type-code text-muted-foreground mb-0.5">
                               {node.carried ? `${node.label} ↑` : node.label}
                             </div>
                             <div>{truncateHash(node.hash, 6)}</div>
                             {isLeaf && node.index < certs.length && (
-                              <div className="text-[8px] mt-0.5 text-muted-foreground">
+                              <div className="type-code mt-0.5 text-muted-foreground">
                                 {certs[node.index].subject}
                               </div>
                             )}
                             {/* Type label for annotated nodes */}
                             {annotation && annotation.type !== 'selected' && (
                               <div
-                                className={`text-[8px] mt-0.5 font-bold ${
+                                className={`type-code mt-0.5 font-bold ${
                                   annotation.type === 'provided'
                                     ? 'text-warning'
                                     : annotation.type === 'root'
@@ -374,13 +373,13 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
           {proof && (
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center justify-between mb-3">
-                <h4 className="text-sm font-bold text-foreground">
+                <h4 className="type-block-title">
                   Inclusion Proof for Cert {selectedLeaf! + 1} ({certs[selectedLeaf!]?.subject})
                 </h4>
                 <Button
                   onClick={handleCopyProof}
                   variant="link"
-                  className="flex items-center gap-1 text-xs h-auto p-0"
+                  className="flex items-center gap-1 text-xs h-auto p-0 max-md:min-h-touch"
                 >
                   {copied ? <Check size={12} /> : <Copy size={12} />}
                   {copied ? 'Copied' : 'Copy JSON'}
@@ -389,15 +388,15 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
 
               {/* Leaf hash */}
               <div className="mb-3">
-                <div className="text-[10px] text-muted-foreground mb-1">Leaf Hash</div>
-                <div className="font-mono text-[10px] text-foreground bg-background rounded p-2 border border-border break-all">
+                <div className="type-small text-muted-foreground mb-1">Leaf Hash</div>
+                <div className="font-mono type-code text-foreground bg-background rounded p-2 border border-border break-all">
                   {proof.leafHash}
                 </div>
               </div>
 
               {/* Sibling hashes (auth path) */}
               <div className="mb-3">
-                <div className="text-[10px] text-muted-foreground mb-1">
+                <div className="type-small text-muted-foreground mb-1">
                   Authentication Path ({proof.siblings.length} siblings)
                 </div>
                 <div className="space-y-1">
@@ -406,11 +405,11 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                       key={i}
                       className="flex items-center gap-2 bg-background rounded p-2 border border-warning/30"
                     >
-                      <span className="text-[10px] font-bold text-warning w-4 shrink-0">
+                      <span className="type-small font-bold text-warning w-4 shrink-0">
                         {circledNumbers[i + 1] ?? i + 1}
                       </span>
                       <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        className={`type-small font-bold px-1.5 py-0.5 rounded ${
                           s.position === 'left'
                             ? 'bg-primary/20 text-primary'
                             : 'bg-warning/20 text-warning'
@@ -418,7 +417,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
                       >
                         {s.position === 'left' ? 'L' : 'R'}
                       </span>
-                      <span className="font-mono text-[10px] text-foreground break-all">
+                      <span className="font-mono type-code text-foreground break-all">
                         {s.hash}
                       </span>
                     </div>
@@ -428,8 +427,8 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
 
               {/* Root hash */}
               <div className="mb-3">
-                <div className="text-[10px] text-muted-foreground mb-1">Expected Root</div>
-                <div className="font-mono text-[10px] text-accent bg-background rounded p-2 border border-accent/30 break-all">
+                <div className="type-small text-muted-foreground mb-1">Expected Root</div>
+                <div className="font-mono type-code text-accent bg-background rounded p-2 border border-accent/30 break-all">
                   {proof.root}
                 </div>
               </div>
@@ -437,14 +436,12 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
               {/* Size comparison */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="bg-success/10 rounded-lg p-3 border border-success/20 text-center">
-                  <div className="text-lg font-bold text-success">
-                    {formatBytes(proof.proofSizeBytes)}
-                  </div>
-                  <div className="text-[10px] text-muted-foreground">MTC inclusion proof</div>
+                  <div className="type-stat text-success">{formatBytes(proof.proofSizeBytes)}</div>
+                  <div className="type-small text-muted-foreground">MTC inclusion proof</div>
                 </div>
                 <div className="bg-destructive/10 rounded-lg p-3 border border-destructive/20 text-center">
-                  <div className="text-lg font-bold text-destructive">{formatBytes(2420 * 2)}</div>
-                  <div className="text-[10px] text-muted-foreground">
+                  <div className="type-stat text-destructive">{formatBytes(2420 * 2)}</div>
+                  <div className="type-small text-muted-foreground">
                     2&times; ML-DSA-44 certificate sigs it replaces (leaf + intermediate;
                     CertificateVerify is still sent)
                   </div>

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { AlertTriangle, Cpu, Info, Layers, ShieldAlert } from 'lucide-react'
+import { AlertTriangle, Cpu, Layers, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   FAULT_DEFENSE_PROFILES,
@@ -73,20 +73,10 @@ export const MaskingCostExplorer: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-status-warning/40 bg-status-warning/10 p-3.5 text-xs text-foreground/85 flex items-start gap-2.5">
-        <Info size={15} className="text-status-warning shrink-0 mt-0.5" />
-        <span>
-          <strong>Illustrative Educational Profiles — Not Vendor Benchmarks:</strong> Cycle, RAM,
-          and randomness multipliers below reflect typical order-of-magnitude engineering trade-offs
-          from published masked PQC literature to guide architecture budgeting. Actual figures vary
-          widely by CPU/FPGA/ASIC hardware acceleration (e.g., masked Keccak or NTT coprocessors).
-        </span>
-      </div>
-
       {/* Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-panel p-4 space-y-2.5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             1. Masking Order (Passive Power / EM Defense)
           </span>
           <div role="group" aria-label="Masking order selector" className="flex flex-wrap gap-2">
@@ -112,7 +102,7 @@ export const MaskingCostExplorer: React.FC = () => {
         </div>
 
         <div className="glass-panel p-4 space-y-2.5">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             2. Fault-Injection Countermeasure (Active Glitch / Laser)
           </span>
           <div
@@ -142,7 +132,7 @@ export const MaskingCostExplorer: React.FC = () => {
 
       {/* Target Primitive Selector */}
       <div className="space-y-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="type-eyebrow text-muted-foreground">
           3. Inspect Primitive / Layer Cost Profile
         </span>
         <div
@@ -159,7 +149,7 @@ export const MaskingCostExplorer: React.FC = () => {
               className="h-auto py-2.5 px-3 text-left flex-col items-start gap-0.5 whitespace-normal"
             >
               <span className="text-xs font-bold">{profile.label}</span>
-              <span className="text-[11px] opacity-80">{profile.standard}</span>
+              <span className="type-small opacity-80">{profile.standard}</span>
             </Button>
           ))}
         </div>
@@ -170,7 +160,7 @@ export const MaskingCostExplorer: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Cpu size={18} className="text-primary shrink-0" />
-            <h3 className="text-base font-bold text-foreground">
+            <h3 className="type-block-title">
               {targetProfile.label} — {orderMeta.label}
             </h3>
           </div>
@@ -180,39 +170,29 @@ export const MaskingCostExplorer: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1">
-            <span className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold">
-              Illustrative Cycle Cost
-            </span>
-            <p className="text-base font-bold text-foreground">
-              {pickByOrder(targetProfile.cycleMultiplier, maskingOrder)}
-            </p>
-            <p className="text-[11px] text-muted-foreground">
+          <div className="space-y-1">
+            <span className="type-eyebrow text-muted-foreground">Illustrative Cycle Cost</span>
+            <p className="type-stat">{pickByOrder(targetProfile.cycleMultiplier, maskingOrder)}</p>
+            <p className="type-small text-muted-foreground">
               Fault defense add-on: {faultMeta.cycleOverhead}
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1">
-            <span className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold">
-              Illustrative RAM / Stack
-            </span>
-            <p className="text-base font-bold text-foreground">
-              {pickByOrder(targetProfile.ramMultiplier, maskingOrder)}
-            </p>
-            <p className="text-[11px] text-muted-foreground">
+          <div className="space-y-1">
+            <span className="type-eyebrow text-muted-foreground">Illustrative RAM / Stack</span>
+            <p className="type-stat">{pickByOrder(targetProfile.ramMultiplier, maskingOrder)}</p>
+            <p className="type-small text-muted-foreground">
               Scales with share storage &amp; masked state buffers
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1">
-            <span className="text-[11px] uppercase tracking-wide text-muted-foreground font-semibold">
-              Fresh Randomness (DRBG)
-            </span>
+          <div className="space-y-1">
+            <span className="type-eyebrow text-muted-foreground">Fresh Randomness (DRBG)</span>
             <p className="text-xs font-semibold text-foreground leading-snug pt-0.5">
               {pickByOrder(targetProfile.prngDemand, maskingOrder)}
             </p>
           </div>
         </div>
 
-        <div className="rounded-lg border border-border bg-muted/20 p-3.5 text-xs space-y-1.5">
+        <div className="text-xs space-y-1.5">
           <p className="text-foreground">
             <strong>Primary Bottleneck: </strong>
             <span className="text-muted-foreground">{targetProfile.bottleneck}</span>
@@ -222,8 +202,8 @@ export const MaskingCostExplorer: React.FC = () => {
 
         {/* Security Coverage vs. Residual Risk */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
-            <h4 className="font-semibold text-foreground flex items-center gap-1.5">
+          <div className="space-y-1.5">
+            <h4 className="type-block-title flex items-center gap-1.5">
               <Layers size={14} className="text-primary shrink-0" />
               Masking Protection &amp; Physical Caveat
             </h4>
@@ -234,8 +214,8 @@ export const MaskingCostExplorer: React.FC = () => {
               <strong className="text-foreground">Caveat:</strong> {orderMeta.caveat}
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-3.5 space-y-1.5">
-            <h4 className="font-semibold text-foreground flex items-center gap-1.5">
+          <div className="space-y-1.5">
+            <h4 className="type-block-title flex items-center gap-1.5">
               {faultDefense === 'none' ? (
                 <ShieldAlert size={14} className="text-status-error shrink-0" />
               ) : (

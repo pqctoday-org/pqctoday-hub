@@ -307,9 +307,7 @@ export function Section({
     <div className="glass-panel p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading font-display">
-            {title}
-          </h3>
+          <h3 className="type-eyebrow">{title}</h3>
           {hint && <p className="text-[10px] text-muted-foreground mt-0.5">{hint}</p>}
         </div>
         {action}

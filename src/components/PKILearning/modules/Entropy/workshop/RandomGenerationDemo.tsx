@@ -112,19 +112,19 @@ const FrequencyHistogram: React.FC<{
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium text-foreground">{label}</p>
-      <div className="flex items-end gap-1 h-[72px] px-1">
+      <div className="flex items-end gap-1 h-[88px] pt-4 px-1">
         {bins.map((count, i) => {
           const heightPct = (count / sharedMaxCount) * 100
           return (
-            <div
-              key={i}
-              className="flex-1 flex flex-col items-center justify-end h-full"
-              title={`${binLabel(i)}: ${count} B`}
-            >
+            <div key={i} className="flex-1 flex flex-col items-center justify-end h-full">
               <div
-                className="w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
+                className="relative w-full rounded-t bg-primary/60 transition-all duration-300 min-h-[2px]"
                 style={{ height: `${Math.max(heightPct, 3)}%` }}
-              />
+              >
+                <span className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground whitespace-nowrap">
+                  {count}
+                </span>
+              </div>
               <div className="bg-muted/30 w-full h-[1px]" />
             </div>
           )
@@ -134,7 +134,7 @@ const FrequencyHistogram: React.FC<{
         {bins.map((_, i) => (
           <div
             key={i}
-            className="flex-1 text-center text-[9px] text-muted-foreground leading-tight"
+            className="flex-1 text-center type-small text-muted-foreground leading-tight"
           >
             {i % 4 === 0 ? binLabel(i).split('-')[0] : ''}
           </div>
@@ -163,17 +163,13 @@ const TestComparisonTable: React.FC<{
   const groups = groupResults(results[enabledSources[0]] ?? [])
   return (
     <div className="glass-panel p-4 space-y-4">
-      <h3 className="text-sm font-semibold text-foreground">
-        4 · Check Outputs — read each group on its own
-      </h3>
+      <h3 className="type-block-title">4 · Check Outputs — read each group on its own</h3>
       {groups.map((g) => (
         <div key={g.group} className="space-y-2">
           <div>
-            <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              {g.label}
-            </h4>
+            <h4 className="type-eyebrow text-muted-foreground">{g.label}</h4>
             {GROUP_NOTES[g.group] && (
-              <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">
+              <p className="type-small text-muted-foreground leading-relaxed mt-1">
                 {GROUP_NOTES[g.group]}
               </p>
             )}
@@ -214,9 +210,9 @@ const TestComparisonTable: React.FC<{
                         ? TEST_GROUP_STATUS[test.group].ok
                         : TEST_GROUP_STATUS[test.group].bad
                       return (
-                        <td key={id} className="text-center py-1.5 px-2" title={label}>
+                        <td key={id} className="text-center py-1.5 px-2">
                           <Verdict word={test.passed ? 'Pass' : 'Fail'} />
-                          <span className="sr-only">{label}</span>
+                          <span className="block type-small text-muted-foreground">{label}</span>
                         </td>
                       )
                     })}
@@ -249,7 +245,7 @@ const SourceCard: React.FC<{
         ) : (
           <ShieldAlert size={14} className="text-warning shrink-0" />
         )}
-        <h3 className="text-sm font-semibold text-foreground truncate">{source.label}</h3>
+        <h3 className="type-block-title truncate">{source.label}</h3>
       </div>
     </div>
 
@@ -287,7 +283,7 @@ const SourceCard: React.FC<{
               <Clock size={11} /> Generation timing
             </span>
           }
-          className="text-[10px] text-muted-foreground"
+          className="type-small text-muted-foreground"
         >
           <p className="mt-1">
             Observed in this browser: {formatTiming(result.timeMs)}. Speed does not establish
@@ -317,7 +313,6 @@ export const RandomGenerationDemo: React.FC = () => {
     return ids.length > 0 ? ids : ['webcrypto', 'lcg']
   }, [sourcesParam])
   const runOperation = useToolOperation()
-  const [showAdditionalSources, setShowAdditionalSources] = useState(false)
   const [appearancePrediction, setAppearancePrediction] = useState<
     'webcrypto' | 'lcg' | 'cannot-tell' | null
   >(null)
@@ -526,7 +521,7 @@ export const RandomGenerationDemo: React.FC = () => {
       <div className="flex items-center gap-3">
         <Dice5 size={24} className="text-primary" />
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Random Byte Generation</h2>
+          <h2 className="type-section-title">Random Byte Generation</h2>
           <p className="text-sm text-muted-foreground">
             Compare cryptographically secure and insecure random sources side by side, and see why
             output that looks random can still be fully predictable.
@@ -540,10 +535,8 @@ export const RandomGenerationDemo: React.FC = () => {
         className="space-y-6"
       >
         <div className="glass-panel p-4 space-y-3" data-testid="appearance-prediction">
-          <div className="text-xs font-bold text-primary uppercase tracking-wider">1 · Predict</div>
-          <h3 className="text-sm font-semibold text-foreground">
-            Which 128 B sample will look less random?
-          </h3>
+          <div className="type-eyebrow text-primary">1 · Predict</div>
+          <h3 className="type-block-title">Which 128 B sample will look less random?</h3>
           <p className="text-xs text-muted-foreground">
             Commit to a prediction before generating. You will test whether appearance reveals
             predictability.
@@ -571,9 +564,7 @@ export const RandomGenerationDemo: React.FC = () => {
 
         {/* Source toggles */}
         <div className="glass-panel p-4">
-          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-            2 · Observe — sources
-          </div>
+          <div className="type-eyebrow text-muted-foreground mb-3">2 · Observe — sources</div>
           <div className="flex flex-wrap gap-2">
             {SOURCES.filter((src) => src.id === 'webcrypto' || src.id === 'lcg').map((src) => (
               <Button
@@ -588,7 +579,7 @@ export const RandomGenerationDemo: React.FC = () => {
                 aria-label={`Toggle source: ${src.label}`}
                 className={`gap-1.5 ${
                   enabledSources.includes(src.id) && !src.secure ? 'border-warning/50' : ''
-                }`}
+                } max-md:min-h-touch`}
               >
                 {src.secure ? (
                   <ShieldCheck size={12} />
@@ -598,18 +589,10 @@ export const RandomGenerationDemo: React.FC = () => {
                 {src.label}
               </Button>
             ))}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowAdditionalSources((shown) => !shown)}
-              aria-expanded={showAdditionalSources}
-            >
-              {showAdditionalSources ? 'Hide optional sources' : 'Explore more sources'}
-            </Button>
           </div>
-          {showAdditionalSources && (
-            <div className="mt-3 border-t border-border/50 pt-3 space-y-2">
-              <p className="text-[10px] text-muted-foreground">
+          <Expander compact title="Explore more sources" className="mt-3">
+            <div className="border-t border-border/50 pt-3 space-y-2">
+              <p className="type-small text-muted-foreground">
                 Optional extensions; the guided comparison uses Web Crypto and the timestamp LCG.
               </p>
               <div className="flex flex-wrap gap-2">
@@ -623,9 +606,9 @@ export const RandomGenerationDemo: React.FC = () => {
                       disabled={loading}
                       aria-pressed={enabledSources.includes(src.id)}
                       aria-label={`Toggle source: ${src.label}`}
-                      className={
+                      className={`max-md:min-h-touch ${
                         enabledSources.includes(src.id) && !src.secure ? 'border-warning/50' : ''
-                      }
+                      }`}
                     >
                       {src.secure ? (
                         <ShieldCheck size={12} />
@@ -638,9 +621,9 @@ export const RandomGenerationDemo: React.FC = () => {
                 )}
               </div>
             </div>
-          )}
+          </Expander>
           {hasInsecure && (
-            <p className="text-[10px] text-warning mt-2 flex items-center gap-1">
+            <p className="type-small text-warning mt-2 flex items-center gap-1">
               <AlertTriangle size={10} />
               Insecure sources included for educational comparison only
             </p>
@@ -727,9 +710,7 @@ export const RandomGenerationDemo: React.FC = () => {
             className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-2"
             data-testid="visual-similarity-callout"
           >
-            <h3 className="text-sm font-semibold text-foreground">
-              The pictures may look alike. That is the result.
-            </h3>
+            <h3 className="type-block-title">The pictures may look alike. That is the result.</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               A {byteCount} B snapshot is too small—and visual inspection is the wrong tool—to
               establish unpredictability. The timestamp LCG can resemble Web Crypto here even though
@@ -754,11 +735,11 @@ export const RandomGenerationDemo: React.FC = () => {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <Eye size={16} className="text-warning" />
-                <h3 className="text-sm font-semibold text-foreground">
+                <h3 className="type-block-title">
                   3 · Prove Predictability — Recover and Continue the LCG
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
+              <span className="type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
                 Not NIST SP 800-90A Approved
               </span>
             </div>
@@ -771,7 +752,7 @@ export const RandomGenerationDemo: React.FC = () => {
             <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 space-y-3">
               <div>
                 <p className="text-xs font-semibold text-foreground">Bound the timestamp window</p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="type-small text-muted-foreground">
                   This browser demonstration searches around the known generation time; a real
                   attacker estimates that time from surrounding events.
                 </p>
@@ -810,33 +791,29 @@ export const RandomGenerationDemo: React.FC = () => {
               <Expander compact title="Inspect LCG parameters and exposed state">
                 <div className="mt-3 space-y-2">
                   <div className="flex items-baseline justify-between flex-wrap gap-2">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                    <p className="type-eyebrow text-muted-foreground">
                       Recurrence: state = (a × state + c) mod m
                     </p>
-                    <span className="text-[10px] text-muted-foreground italic">
+                    <span className="type-small text-muted-foreground italic">
                       Numerical Recipes parameters (Knuth, The Art of Computer Programming, Volume 2
                       — Seminumerical Algorithms, 3rd ed., 1997)
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono">
                     <div className="space-y-0.5">
-                      <div className="text-[10px] text-muted-foreground uppercase">
-                        a (multiplier)
-                      </div>
+                      <div className="type-eyebrow text-muted-foreground">a (multiplier)</div>
                       <div className="text-foreground">{lcgState.a.toLocaleString()}</div>
                     </div>
                     <div className="space-y-0.5">
-                      <div className="text-[10px] text-muted-foreground uppercase">
-                        c (increment)
-                      </div>
+                      <div className="type-eyebrow text-muted-foreground">c (increment)</div>
                       <div className="text-foreground">{lcgState.c.toLocaleString()}</div>
                     </div>
                     <div className="space-y-0.5">
-                      <div className="text-[10px] text-muted-foreground uppercase">m (modulus)</div>
+                      <div className="type-eyebrow text-muted-foreground">m (modulus)</div>
                       <div className="text-foreground">2³²</div>
                     </div>
                   </div>
-                  <p className="text-[10px] text-muted-foreground leading-snug border-t border-border/40 pt-2">
+                  <p className="type-small text-muted-foreground leading-snug border-t border-border/40 pt-2">
                     NIST SP 800-90A Rev. 1 §10 specifies three DRBG mechanisms:{' '}
                     <strong className="text-foreground">Hash_DRBG</strong>,{' '}
                     <strong className="text-foreground">HMAC_DRBG</strong> and{' '}
@@ -846,23 +823,21 @@ export const RandomGenerationDemo: React.FC = () => {
                   </p>
                   <div className="border-t border-border/50 pt-2 space-y-1.5">
                     <div className="flex items-baseline gap-2 text-xs font-mono flex-wrap">
-                      <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
-                        Seed
-                      </span>
+                      <span className="type-eyebrow text-muted-foreground w-16 shrink-0">Seed</span>
                       <span className="text-warning">
                         0x{lcgState.seed.toString(16).padStart(8, '0')}
                       </span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="type-code text-muted-foreground">
                         = Date.now() &amp; 0xFFFFFFFF
                       </span>
                     </div>
-                    <p className="text-[10px] text-warning leading-snug">
+                    <p className="type-small text-warning leading-snug">
                       Date.now() has ~1ms resolution — an attacker who knows the approximate
                       generation time can enumerate ≤ 86,400,000 candidates per day, making
                       brute-force trivial on any modern CPU.
                     </p>
                     <div className="flex items-baseline gap-2 text-xs font-mono">
-                      <span className="text-[10px] text-muted-foreground uppercase w-16 shrink-0">
+                      <span className="type-eyebrow text-muted-foreground w-16 shrink-0">
                         State
                       </span>
                       <span className="text-foreground">
@@ -897,7 +872,7 @@ export const RandomGenerationDemo: React.FC = () => {
                     Exact match: continuing from the same exposed state produced these four bytes.
                   </p>
                 )}
-                <p className="text-[10px] text-muted-foreground">
+                <p className="type-small text-muted-foreground">
                   An LCG is deterministic: knowing its state determines every later output. Generate
                   starts a new timestamp-seeded run; verification above continues this run instead.
                   LCGs must never be used for cryptographic key generation.
@@ -910,7 +885,7 @@ export const RandomGenerationDemo: React.FC = () => {
         {/* Byte Frequency Histograms */}
         {hasResults && (
           <div className="glass-panel p-4 space-y-4">
-            <h3 className="text-sm font-semibold text-foreground">Byte Frequency Distribution</h3>
+            <h3 className="type-block-title">Byte Frequency Distribution</h3>
             <p className="text-xs text-muted-foreground">
               Each bar counts bytes in a 16-value range. Every chart uses the same vertical scale;
               this small sample can describe output, but cannot establish entropy or security.
@@ -936,7 +911,7 @@ export const RandomGenerationDemo: React.FC = () => {
         {/* Lag Plots */}
         {hasResults && (
           <div className="glass-panel p-4 space-y-4">
-            <h3 className="text-sm font-semibold text-foreground">Autocorrelation (Lag Plot)</h3>
+            <h3 className="type-block-title">Autocorrelation (Lag Plot)</h3>
             <p className="text-xs text-muted-foreground">
               Plots (byte[i], byte[i+k]) pairs. Random data fills the square uniformly; patterns
               create lines, clusters, or voids that reveal sequential correlations.
@@ -968,12 +943,8 @@ export const RandomGenerationDemo: React.FC = () => {
 
         {hasResults && (
           <div className="glass-panel p-4 space-y-3">
-            <div className="text-xs font-bold text-primary uppercase tracking-wider">
-              5 · Conclude
-            </div>
-            <h3 className="text-sm font-semibold text-foreground">
-              What can this experiment establish?
-            </h3>
+            <div className="type-eyebrow text-primary">5 · Conclude</div>
+            <h3 className="type-block-title">What can this experiment establish?</h3>
             <div className="flex flex-col items-start gap-2">
               {(
                 [
@@ -1010,7 +981,7 @@ export const RandomGenerationDemo: React.FC = () => {
 
       {/* Production entropy products */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">Production Entropy Sources</h3>
+        <h3 className="type-block-title">Production Entropy Sources</h3>
         <p className="text-xs text-muted-foreground">
           Products marketed as entropy sources for DRBGs and HSMs. Where a CMVP Entropy Validation
           Certificate exists it is named (checked 2026-09-24); a certificate covers the listed
@@ -1045,7 +1016,7 @@ export const RandomGenerationDemo: React.FC = () => {
               className="flex flex-col gap-0.5 px-3 py-2 rounded-lg border border-border bg-muted/20 hover:bg-muted/40 transition-colors"
             >
               <span className="text-xs font-medium text-foreground">{name}</span>
-              <span className="text-[10px] text-muted-foreground">{desc}</span>
+              <span className="type-small text-muted-foreground">{desc}</span>
             </a>
           ))}
         </div>
@@ -1078,7 +1049,7 @@ export const RandomGenerationDemo: React.FC = () => {
               href={`/library?ref=${id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded type-code font-mono font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
             >
               <BookOpen size={9} />
               {label}

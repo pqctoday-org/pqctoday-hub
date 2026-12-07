@@ -34,7 +34,7 @@ function SensitivityBadge({ tier }: { tier: SensitivityTier }) {
   if (!config) return null
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded border font-bold ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
+      className={`inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded border ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
     >
       {tier === 'critical' && <ShieldAlert size={10} />}
       {tier === 'high' && <Shield size={10} />}
@@ -51,11 +51,6 @@ function HndlIndicator({ riskYear }: { riskYear: number | null }) {
   return (
     <span
       className={`text-xs font-mono ${isAtRisk ? 'text-status-error font-bold' : 'text-muted-foreground'}`}
-      title={
-        isAtRisk
-          ? 'Threshold year already reached: data captured now that must stay confidential for this long would still be sensitive when a CRQC arrives'
-          : 'Threshold year: data captured from this year on, and kept confidential for this long, would still be sensitive when a CRQC arrives'
-      }
     >
       {isAtRisk ? (
         <span className="flex items-center gap-1">
@@ -148,7 +143,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => onCrqcYearChange(ESTIMATED_CRQC_YEAR)}
-                className="text-xs text-muted-foreground hover:text-foreground underline"
+                className="max-md:min-h-touch text-xs text-muted-foreground hover:text-foreground underline"
               >
                 Reset to {ESTIMATED_CRQC_YEAR}
               </Button>
@@ -161,15 +156,15 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
             step={1}
             value={crqcYear}
             onChange={(e) => onCrqcYearChange(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
             aria-label="Assumed CRQC arrival year"
           />
-          <div className="flex justify-between text-[10px] text-muted-foreground">
+          <div className="flex justify-between type-small text-muted-foreground">
             <span>2028 (earlier)</span>
             <span>2034 (module default)</span>
             <span>2042 (later)</span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Drag to explore how CRQC timing moves each asset&apos;s HNDL threshold year. The HNDL
             Risk Year column updates live for each asset.
           </p>
@@ -178,7 +173,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
 
       {/* Add Asset Form */}
       <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-base font-semibold text-foreground">Add Data Asset</h3>
+        <h3 className="type-block-title">Add Data Asset</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
@@ -298,7 +293,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
             <legend className="text-xs text-muted-foreground mb-1">
               Applicable laws and standards
             </legend>
-            <p id="asset-flags-help" className="text-[10px] text-muted-foreground mb-2">
+            <p id="asset-flags-help" className="type-small text-muted-foreground mb-2">
               Tick the laws and standards you have confirmed apply to this asset. An asset with none
               ticked is scored without a legal mandate.
             </p>
@@ -331,10 +326,12 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
       {/* Asset Table */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-semibold text-foreground">
-            Asset Inventory ({assets.length})
-          </h3>
-          <Button onClick={handleReset} variant="ghost" className="text-xs text-muted-foreground">
+          <h3 className="type-block-title">Asset Inventory ({assets.length})</h3>
+          <Button
+            onClick={handleReset}
+            variant="ghost"
+            className="max-md:min-h-touch text-xs text-muted-foreground"
+          >
             Reset to examples
           </Button>
         </div>
@@ -408,7 +405,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
                         <Button
                           variant="ghost"
                           onClick={() => handleRemove(asset.id)}
-                          className="p-1 h-auto text-muted-foreground hover:text-status-error"
+                          className="max-md:min-h-touch max-md:min-w-touch p-1 h-auto text-muted-foreground hover:text-status-error"
                           aria-label={`Remove ${asset.name}`}
                         >
                           <Trash2 size={14} />
@@ -423,7 +420,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
         )}
 
         {assets.length > 0 && (
-          <div className="bg-muted/30 rounded-lg p-3 border border-border text-xs text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             <strong className="text-foreground">HNDL Risk Year</strong> is the threshold year for
             newly captured data: assumed CRQC year (
             <span className="font-mono text-primary">{crqcYear}</span>) − required confidentiality

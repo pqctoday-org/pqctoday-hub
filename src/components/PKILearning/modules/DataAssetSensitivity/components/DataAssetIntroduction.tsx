@@ -100,7 +100,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
             },
           ].map(({ title, desc }) => (
             <div key={title} className="bg-muted/30 rounded-lg p-4 border border-border">
-              <h3 className="text-sm font-bold text-foreground mb-1">{title}</h3>
+              <h3 className="type-block-title mb-1">{title}</h3>
               <p className="text-xs text-muted-foreground">{desc}</p>
             </div>
           ))}
@@ -249,7 +249,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                     </td>
                     <td className="py-2">
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                        className={`type-chip px-2 py-0.5 rounded border ${
                           atRisk
                             ? 'text-status-error bg-status-error/10 border-status-error/30'
                             : 'text-status-success bg-status-success/10 border-status-success/30'
@@ -378,11 +378,11 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   <td className="py-2 pr-3 font-bold text-foreground">{name}</td>
                   <td className="py-2 pr-3 text-muted-foreground">{region}</td>
                   <td className="py-2 pr-3 text-muted-foreground">{scope}</td>
-                  <td className="py-2 pr-3 text-muted-foreground text-[10px]">{req}</td>
+                  <td className="py-2 pr-3 text-muted-foreground type-small">{req}</td>
                   <td className="py-2">
                     {deadline ? (
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                        className={`type-chip px-2 py-0.5 rounded border ${
                           Number(deadline) <= 2025
                             ? 'text-status-error bg-status-error/10 border-status-error/30'
                             : 'text-status-warning bg-status-warning/10 border-status-warning/30'
@@ -579,7 +579,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
           <Button
             variant="ghost"
             onClick={onNavigateToWorkshop}
-            className="flex items-center gap-2"
+            className="max-md:min-h-touch flex items-center gap-2"
           >
             Start Workshop <ArrowRight size={16} />
           </Button>

@@ -4,7 +4,7 @@
  * expander and data-source line. Each has one form; a page never writes its own.
  */
 import * as React from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { formatDataSourceLine, formatDate, type DateInput } from '@/lib/format'
@@ -85,9 +85,66 @@ export interface NoticeLineProps {
   expanded?: boolean
   /** R-Header: compact one-line text notice without the thick pill banner. */
   compact?: boolean
+  /** Whether the reader can dismiss the notice to reclaim vertical space (default true). Remembered per page; a notice with no key (JSX text without `dismissKey` or `notA`) is not dismissible. */
+  dismissible?: boolean
+  /** Explicit persistence key in localStorage (defaults to a deterministic key derived from notA / text). */
+  dismissKey?: string
+  /** Called after the reader dismisses the notice (a notice that also records what was read). */
+  onDismiss?: () => void
   className?: string
   /** More controls after the line (for example two quiet buttons). */
   actions?: React.ReactNode
+}
+
+const DISMISSED_NOTICES_STORAGE_KEY = 'pqc-dismissed-notices'
+
+function readDismissedNotices(): Set<string> {
+  if (typeof window === 'undefined') return new Set()
+  try {
+    const raw = window.localStorage.getItem(DISMISSED_NOTICES_STORAGE_KEY)
+    if (!raw) return new Set()
+    const parsed: unknown = JSON.parse(raw)
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((v): v is string => typeof v === 'string'))
+    }
+  } catch {
+    // localStorage unavailable or corrupted
+  }
+  return new Set()
+}
+
+function persistDismissedNotice(key: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    const current = readDismissedNotices()
+    current.add(key)
+    window.localStorage.setItem(DISMISSED_NOTICES_STORAGE_KEY, JSON.stringify([...current]))
+  } catch {
+    // localStorage unavailable or quota exceeded
+  }
+}
+
+/** Reset persisted notice dismissals (for tests and troubleshooting). */
+export function clearDismissedNotices(): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.removeItem(DISMISSED_NOTICES_STORAGE_KEY)
+  } catch {
+    // localStorage unavailable
+  }
+}
+
+function resolveNoticeDismissKey(
+  dismissKey: string | undefined,
+  notA: string | undefined,
+  about: string | undefined,
+  text: React.ReactNode
+): string | null {
+  const page = typeof window === 'undefined' ? '' : window.location.pathname
+  if (dismissKey) return `${page}|${dismissKey}`
+  if (typeof text === 'string' && text.trim()) return `${page}|text:${text.trim()}`
+  if (notA) return `${page}|notA:${about ? `${about}:` : ''}${notA}`
+  return null
 }
 
 function NoticeActionLink({
@@ -136,15 +193,49 @@ export function NoticeLine({
   actions,
   expanded,
   compact = false,
+  dismissible = true,
+  dismissKey,
+  onDismiss,
 }: NoticeLineProps) {
   const [open, setOpen] = React.useState(defaultOpen)
+  const resolvedDismissKey = resolveNoticeDismissKey(dismissKey, notA, about, text)
+  const [dismissed, setDismissed] = React.useState(
+    () =>
+      dismissible && resolvedDismissKey !== null && readDismissedNotices().has(resolvedDismissKey)
+  )
+  React.useEffect(() => {
+    if (!dismissible) {
+      setDismissed(false)
+      return
+    }
+    setDismissed(resolvedDismissKey !== null && readDismissedNotices().has(resolvedDismissKey))
+  }, [dismissible, resolvedDismissKey])
+
   const foldId = React.useId()
   const label = moreLabel ?? 'More ›'
+
+  const canDismiss = dismissible && resolvedDismissKey !== null
+  if (canDismiss && dismissed) return null
+
+  const handleDismiss = () => {
+    if (resolvedDismissKey !== null) {
+      persistDismissedNotice(resolvedDismissKey)
+    }
+    // The focused button is about to unmount: hand focus to the main content, not to <body>.
+    const main = typeof document === 'undefined' ? null : document.getElementById('main-content')
+    if (main) {
+      if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1')
+      main.focus({ preventScroll: true })
+    }
+    setDismissed(true)
+    onDismiss?.()
+  }
+
   return (
     <div data-fixed-line="notice" className={cn('flex flex-col gap-2', className)}>
       <div
         className={cn(
-          'flex items-center gap-2',
+          'flex items-center gap-2 max-md:flex-wrap',
           compact
             ? 'min-h-[24px] py-0.5'
             : 'min-h-[32px] rounded-[22px] border-2 border-ink bg-muted px-3.5 py-1 max-md:min-h-[44px]'
@@ -153,7 +244,7 @@ export function NoticeLine({
         <span aria-hidden="true" className="shrink-0 text-[13px] font-bold text-warning-legible">
           ⓘ
         </span>
-        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2">
+        <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-fg2 max-md:min-w-[12rem]">
           {text ?? (
             <>
               About this content: educational — {about ? `${about}, ` : ''}not {notA}.
@@ -191,6 +282,17 @@ export function NoticeLine({
             </button>
           ))}
         {actions}
+        {canDismiss && (
+          // eslint-disable-next-line no-restricted-syntax -- a slim band holds an inline dismiss icon button, which Button's 36 px pill cannot be
+          <button
+            type="button"
+            aria-label="Dismiss notice"
+            onClick={handleDismiss}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-background/60 hover:text-foreground max-md:min-h-touch max-md:min-w-touch md:h-6 md:w-6 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        )}
       </div>
       {more && (
         <div
@@ -261,6 +363,8 @@ export interface ExpanderProps {
    * text opens under it. Still 44 px to touch on a phone.
    */
   compact?: boolean
+  /** Printed open: the closed text is in the page already (hidden on screen) and shows on paper. */
+  printOpen?: boolean
   className?: string
 }
 
@@ -272,6 +376,7 @@ export function Expander({
   open,
   onOpenChange,
   compact,
+  printOpen,
   className,
 }: ExpanderProps) {
   const [inner, setInner] = React.useState(defaultOpen)
@@ -304,7 +409,12 @@ export function Expander({
             ▸
           </span>
         </button>
-        <div id={id} hidden={!isOpen} className="type-small text-fg2">
+        <div
+          id={id}
+          hidden={!isOpen}
+          data-print-open={printOpen ? '' : undefined}
+          className="type-small text-fg2"
+        >
           {children}
         </div>
       </div>
@@ -329,7 +439,7 @@ export function Expander({
           )}
         />
       </button>
-      <div id={id} hidden={!isOpen} className="pb-3">
+      <div id={id} hidden={!isOpen} data-print-open={printOpen ? '' : undefined} className="pb-3">
         {children}
       </div>
     </div>

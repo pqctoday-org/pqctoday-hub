@@ -10,13 +10,13 @@ import type { AnswerSuggestion } from './Suggestions'
  * setter and imports no journey or objective code (a test reads this file's imports to keep it so). The same state always gives
  * the same questions.
  *
- * Five rules, in order. Each adds its questions; the first question of the first rule that applies is the main one.
+ * Five rules (1, 2, 3, 5 and the starting questions, 6; rule 4 was removed on 6 Dec 2026), in order. Each adds its questions; the first question of the first rule that applies is the main one.
  *   1. what the learner just read, finished or is viewing: the rows of the last answer, then a lesson finished a moment ago,
  *      then the page the learner is on
  *   2. the next step of the focused objective (with no objective in focus and several active ones: the most recently used
  *      objective first, then the others, each with its next step)
  *   3. a lesson to take first for that step, not yet finished (a prerequisite)
- *   4. an update to a lesson in the objective
+ *   4. (removed 6 Dec 2026: the Assistant gives no revision information)
  *   5. exploring the learner's role
  * The starting questions of the copy deck follow, so there is always something to ask. A question already asked is left out:
  * one asked in this conversation, and one asked earlier while the objective and the progress were as they are now. Ties inside
@@ -26,12 +26,12 @@ import type { AnswerSuggestion } from './Suggestions'
  * answer engine can answer it (tests ask every lesson, section, tool and role of the catalog).
  */
 
-export type SuggestionRule = 1 | 2 | 3 | 4 | 5 | 6
+export type SuggestionRule = 1 | 2 | 3 | 5 | 6
 
 export interface RankedSuggestion extends AnswerSuggestion {
   /** The plain-language reason, shown under "Why this question?": it starts with what the question is based on. */
   why: string
-  /** The rule that produced it; 6 is the starting questions that follow the five rules. */
+  /** The rule that produced it; 6 is the starting questions that follow the other rules. */
   rule: SuggestionRule
   /** What it is based on, as a short phrase: "next step in your objective, TLS Basics". */
   basedOn: string
@@ -59,11 +59,6 @@ export interface ViewingRef {
   lessonTitle?: string
 }
 
-export interface ChangedLesson extends LessonRef {
-  /** "New section", "Tool updated": the plain name of the kind of change. */
-  kindLabel: string
-}
-
 export interface ObjectiveRef {
   /** The learner's own title for the objective. */
   title: string
@@ -71,8 +66,6 @@ export interface ObjectiveRef {
   next: StepRef | null
   /** Lessons to take first for the next step (for a tool: its own lesson) that are not finished. */
   prerequisites: readonly LessonRef[]
-  /** Lessons of the objective that changed since it was built. */
-  updates: readonly ChangedLesson[]
 }
 
 /** One active objective when none is in focus. */
@@ -155,7 +148,6 @@ const ask = {
     publishes: 'which documents it published; the Hub links each document to its publisher',
   } satisfies Record<RecordRelation, string>,
   read: (title: string) => `Where can I read about ${title}?`,
-  changed: (title: string) => `What changed in ${title}?`,
   whatIs: (title: string) => `What is ${title}?`,
   role: (label: string) => `Which lessons are for the ${label} role?`,
 }
@@ -289,16 +281,7 @@ function candidates(state: SuggestionState): RankedSuggestion[] {
         why: `${pre.title} is listed as a lesson to take first${of ? ` for ${of.title}` : ''}, and it is not finished. This asks what it covers.`,
       })
     }
-    // 4. an update that touches the objective
-    for (const up of [...objective.updates].sort(byOrder)) {
-      out.push({
-        rule: 4,
-        question: ask.changed(up.title),
-        label: 'Update',
-        basedOn: `an update to a lesson in your objective, ${up.title}`,
-        why: `${up.title} changed since you made your objective "${objective.title}" (${up.kindLabel.toLowerCase()}). This asks what changed.`,
-      })
-    }
+    // 4. (removed, owner decision 6 Dec 2026) no suggestion asks what changed: the Assistant gives no revision information
   } else if (state.choices.length >= 2) {
     // 2, with no objective in focus: resume the one used most recently, and name the others (most recent first, then by title)
     const sorted = [...state.choices].sort(

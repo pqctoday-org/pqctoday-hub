@@ -4,7 +4,15 @@
 // on the ground, card, muted and highlight fills. The ratios are computed from
 // the values in src/styles/index.css, so a token edit that breaks a pair fails here.
 import { describe, expect, it } from 'vitest'
-import { loadTokens, tokenRatio, tokenRgb, toHex, type Mode } from './tokenContrast'
+import {
+  loadTokens,
+  ratio,
+  tokenRatio,
+  tokenRgb,
+  toHex,
+  type Mode,
+  type Rgb,
+} from './tokenContrast'
 
 const MODES: Mode[] = ['light', 'dark']
 const FILLS = ['background', 'card', 'muted', 'highlight'] as const
@@ -207,4 +215,30 @@ describe('Storybook Blue contrast: data palettes on the new grounds (addendum se
       expect(failures).toEqual([])
     })
   }
+})
+
+describe('status text on its own faded tint (bg-status-*/N with text-status-*)', () => {
+  // The faded status tints (bg-status-info/20 and the like) render since 4.232, and the site pairs
+  // them with the matching text-status-* class, which uses the -legible token. Every pair the site
+  // uses, from /5 to /30, has to stay 4.5:1 on the ground and on a card.
+  const STATUS: [string, string][] = [
+    ['destructive', 'destructive-legible'],
+    ['warning', 'warning-legible'],
+    ['success', 'success-legible'],
+    ['info', 'info-legible'],
+  ]
+  const over = (base: Rgb, tone: Rgb, alpha: number): Rgb =>
+    [0, 1, 2].map((i) => base[i] * (1 - alpha) + tone[i] * alpha) as Rgb
+  for (const mode of MODES)
+    for (const [tone, text] of STATUS)
+      it(`${mode}: --${text} on --${tone} at 5-30% over the ground and a card`, () => {
+        for (const ground of ['background', 'card'])
+          for (const pct of [5, 10, 15, 20, 30]) {
+            const fill = over(tokenRgb(mode, ground), tokenRgb(mode, tone), pct / 100)
+            expect(
+              ratio(tokenRgb(mode, text), fill),
+              `${text} on ${tone}/${pct} over ${ground}`
+            ).toBeGreaterThanOrEqual(4.5)
+          }
+      })
 })

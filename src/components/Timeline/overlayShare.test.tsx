@@ -41,24 +41,20 @@ const phase: TimelinePhase = {
   events: [first, second],
 }
 
-async function copyFrom(shareName: RegExp, expectedPath: string, onClose: () => void) {
-  const dialog = screen.getByRole('dialog')
-  fireEvent.click(within(dialog).getByRole('button', { name: shareName }))
-  const menu = screen.getByRole('menu')
-  const copy = within(menu).getByRole('button', { name: /Copy link/ })
-  fireEvent.pointerDown(copy)
-  fireEvent.mouseDown(copy)
-  fireEvent.click(copy)
+/** The record viewer's Copy link copies the shown record's Timeline address, without closing. */
+async function copyFrom(recordName: string, expectedPath: string, onClose: () => void) {
+  const viewer = screen.getByRole('complementary', { name: `Record: ${recordName}` })
+  fireEvent.click(within(viewer).getByRole('button', { name: 'Copy link' }))
   await vi.waitFor(() =>
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
       `${window.location.origin}${expectedPath}`
     )
   )
   expect(onClose).not.toHaveBeenCalled()
-  expect(dialog).toBeInTheDocument()
+  expect(viewer).toBeInTheDocument()
 }
 
-describe('Timeline pop-ups — Share + Close', () => {
+describe('Timeline records in the record viewer — Copy link + Close', () => {
   beforeEach(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: vi.fn().mockResolvedValue(undefined) },
@@ -73,7 +69,7 @@ describe('Timeline pop-ups — Share + Close', () => {
         <GanttDetailPopover isOpen onClose={onClose} phase={phase} focusEvent={second} />
       </MemoryRouter>
     )
-    await copyFrom(/^Share Second event/, '/timeline?event=TL%20002', onClose)
+    await copyFrom('Second event', '/timeline?country=Testland&event=TL%20002', onClose)
   })
 
   it('GanttDetailPopover shares the row’s first event when nothing is focused', async () => {
@@ -83,19 +79,21 @@ describe('Timeline pop-ups — Share + Close', () => {
         <GanttDetailPopover isOpen onClose={onClose} phase={phase} />
       </MemoryRouter>
     )
-    await copyFrom(/^Share First event/, '/timeline?event=TL-001', onClose)
+    await copyFrom('First event', '/timeline?country=Testland&event=TL-001', onClose)
   })
 
-  it('GanttDetailPopover has an accessible Close button (bug: it had none)', () => {
+  it('GanttDetailPopover has an accessible Close button (bug: it had none)', async () => {
     const onClose = vi.fn()
     render(
       <MemoryRouter>
         <GanttDetailPopover isOpen onClose={onClose} phase={phase} />
       </MemoryRouter>
     )
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
+    const viewer = screen.getByRole('complementary', { name: /^Record:/ })
+    fireEvent.click(within(viewer).getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledTimes(1)
     // Escape still closes too.
+    await vi.waitFor(() => expect(viewer).toHaveFocus())
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(2)
   })
@@ -117,13 +115,13 @@ describe('Timeline pop-ups — Share + Close', () => {
         <TimelineDocumentDetailPopover isOpen onClose={onClose} row={{ ...row, eventId: 'TL-9' }} />
       </MemoryRouter>
     )
-    await copyFrom(/^Share Doc title/, '/timeline?event=TL-9', onClose)
+    await copyFrom('Doc title', '/timeline?country=Testland&event=TL-9', onClose)
     unmount()
     render(
       <MemoryRouter>
         <TimelineDocumentDetailPopover isOpen onClose={onClose} row={row} />
       </MemoryRouter>
     )
-    await copyFrom(/^Share Doc title/, '/timeline?event=Doc%20title', onClose)
+    await copyFrom('Doc title', '/timeline?country=Testland&event=Doc%20title', onClose)
   })
 })

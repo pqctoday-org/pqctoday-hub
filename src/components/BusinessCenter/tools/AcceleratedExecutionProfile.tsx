@@ -175,7 +175,9 @@ function sampleProfile(base: ProfileState): ProfileState {
   }
 }
 
-export const AcceleratedExecutionProfile: React.FC = () => {
+export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const savedInputs = useSavedArtifactInputs<ProfileState>('accelerated-execution-profile')
   const [state, setState] = useState<ProfileState>(() => {
@@ -210,13 +212,14 @@ export const AcceleratedExecutionProfile: React.FC = () => {
   return (
     <div className="space-y-4">
       <ToolStartBar loadSample={() => setState(sampleProfile(blankProfile()))} />
+
       <header className="flex items-start gap-3">
-        <Zap size={24} className="text-primary shrink-0 mt-0.5" />
+        <Zap size={24} className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'} />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>
             Accelerated Execution Profile
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className={hideHeader ? 'hidden' : 'text-sm text-muted-foreground'}>
             Phase 4 — Activity 4.7. A pre-drafted contingency package activated if the quantum
             timeline accelerates: triggers, a compressed sequence, pre-approved risk acceptances, an
             emergency resource ask, and the activation authority.
@@ -227,8 +230,8 @@ export const AcceleratedExecutionProfile: React.FC = () => {
             timeline compresses.
           </p>
           {/* The framework names three trigger conditions; two of the five
-              offered here are this app's additions. A reader would otherwise
-              take all five as framework-sourced. (Audit 2026-08-10, W5.) */}
+                offered here are this app's additions. A reader would otherwise
+                take all five as framework-sourced. (Audit 2026-08-10, W5.) */}
           <p className="text-xs text-muted-foreground mt-1">
             Activity 4.7 names three trigger conditions — a credible reassessment of CRQC timelines,
             regulatory deadline compression, and a cryptanalytic event against a deployed algorithm.
@@ -242,9 +245,7 @@ export const AcceleratedExecutionProfile: React.FC = () => {
       </header>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
-          1. Trigger conditions · {triggerCount} selected
-        </h3>
+        <h3 className="type-block-title">1. Trigger conditions · {triggerCount} selected</h3>
         <p className="text-xs text-muted-foreground">
           Pick the conditions that would activate the accelerated profile, or add your own.
         </p>
@@ -285,7 +286,7 @@ export const AcceleratedExecutionProfile: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">2. Compressed sequence</h3>
+        <h3 className="type-block-title">2. Compressed sequence</h3>
         <div className="block">
           <label
             htmlFor="aep-compressed-sequence"
@@ -305,7 +306,7 @@ export const AcceleratedExecutionProfile: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3" aria-labelledby="aep-schedule-check">
-        <h3 id="aep-schedule-check" className="text-sm font-semibold font-display text-heading">
+        <h3 id="aep-schedule-check" className="type-block-title">
           Check the shortened schedule
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -342,9 +343,7 @@ export const AcceleratedExecutionProfile: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
-          3. Pre-approved risk acceptances
-        </h3>
+        <h3 className="type-block-title">3. Pre-approved risk acceptances</h3>
         <div className="block">
           <label
             htmlFor="aep-risk-acceptances"
@@ -364,9 +363,7 @@ export const AcceleratedExecutionProfile: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
-          4. Emergency resource request
-        </h3>
+        <h3 className="type-block-title">4. Emergency resource request</h3>
         <div className="block">
           <label
             htmlFor="aep-resource-request"
@@ -386,7 +383,7 @@ export const AcceleratedExecutionProfile: React.FC = () => {
       </section>
 
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">5. Activation authority</h3>
+        <h3 className="type-block-title">5. Activation authority</h3>
         <div className="block">
           <label
             htmlFor="aep-activation-authority"

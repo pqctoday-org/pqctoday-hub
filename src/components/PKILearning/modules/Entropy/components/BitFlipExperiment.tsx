@@ -121,7 +121,7 @@ export const BitFlipExperiment: React.FC = () => {
       <div className="flex items-center gap-3">
         <ToggleLeft size={20} className="text-primary" />
         <div>
-          <h3 className="text-base font-semibold text-foreground">Bit Flipping Experiment</h3>
+          <h3 className="type-section-title">Bit Flipping Experiment</h3>
           <p className="text-xs text-muted-foreground">
             Click individual bits to toggle them and watch each group of checks react. Which kind of
             corruption do they notice, and which do they miss?
@@ -157,11 +157,21 @@ export const BitFlipExperiment: React.FC = () => {
           <Zap size={12} />
           All Zeros
         </Button>
-        <Button variant="ghost" size="sm" onClick={handleReset} className="gap-1.5">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleReset}
+          className="gap-1.5 max-md:min-h-touch"
+        >
           <RotateCcw size={12} />
           Reset
         </Button>
-        <Button variant="ghost" size="sm" onClick={handleNewSample} className="gap-1.5 ml-auto">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleNewSample}
+          className="gap-1.5 ml-auto max-md:min-h-touch"
+        >
           New Sample
         </Button>
       </div>
@@ -181,7 +191,7 @@ export const BitFlipExperiment: React.FC = () => {
           >
             {flipCount} / {totalBits}
           </span>
-          <span className="text-[10px] text-muted-foreground">({flipPct}%)</span>
+          <span className="type-small text-muted-foreground">({flipPct}%)</span>
         </div>
         {/* Progress bar */}
         <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden max-w-48">
@@ -214,9 +224,7 @@ export const BitFlipExperiment: React.FC = () => {
         <div className="glass-panel p-4 space-y-4">
           {groups.map((g) => (
             <div key={g.group} className="space-y-2">
-              <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                {g.label}
-              </h4>
+              <h4 className="type-eyebrow text-muted-foreground">{g.label}</h4>
               <div className="space-y-2">
                 {g.results.map((result) => (
                   <TestResultRow key={result.name} result={result} />
@@ -224,7 +232,7 @@ export const BitFlipExperiment: React.FC = () => {
               </div>
             </div>
           ))}
-          <p className="text-[10px] text-muted-foreground leading-relaxed">
+          <p className="type-small text-muted-foreground leading-relaxed">
             Visual checks describe these 64 B only and give no security verdict. The health tests
             treat each byte as a raw noise-source sample at an assumed H = 8 bits/sample; on browser
             output they are a demonstration only.
@@ -272,11 +280,11 @@ const TestResultRow: React.FC<{ result: TestResult }> = ({ result }) => (
     )}
     <div className="flex-1 min-w-0">
       <span className="text-xs font-medium text-foreground">{result.name}</span>
-      <span className="text-[10px] text-muted-foreground ml-2">
+      <span className="type-small text-muted-foreground ml-2">
         {result.passed ? TEST_GROUP_STATUS[result.group].ok : TEST_GROUP_STATUS[result.group].bad}
       </span>
     </div>
-    <div className="text-[10px] font-mono text-muted-foreground shrink-0">
+    <div className="type-code font-mono text-muted-foreground shrink-0">
       {result.value.toFixed(3)}
       <span className="text-muted-foreground"> / {result.threshold.toFixed(3)}</span>
     </div>

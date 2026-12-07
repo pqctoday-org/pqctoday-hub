@@ -87,7 +87,7 @@ export function SignedMembershipCheck({
       aria-labelledby={`${selectId}-heading`}
       className="space-y-3 rounded-lg border border-border p-4"
     >
-      <h4 id={`${selectId}-heading`} className="text-sm font-bold text-foreground">
+      <h4 id={`${selectId}-heading`} className="type-block-title">
         Verify a certificate against its signed subtree
       </h4>
       <p className="text-xs text-muted-foreground">
@@ -106,7 +106,7 @@ export function SignedMembershipCheck({
         id={selectId}
         value={selectedIndex}
         disabled={checking}
-        className="w-full rounded-md border border-input bg-background p-2 text-sm"
+        className="w-full rounded-md border border-input bg-background p-2 text-sm max-md:min-h-touch"
         onChange={(event) => {
           setSelectedIndex(Number(event.target.value))
           setResult(null)
@@ -120,7 +120,7 @@ export function SignedMembershipCheck({
           </option>
         ))}
       </select>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
         <input
           type="checkbox"
           checked={changed}

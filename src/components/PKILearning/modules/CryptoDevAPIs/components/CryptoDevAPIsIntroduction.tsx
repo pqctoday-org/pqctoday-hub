@@ -310,7 +310,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               <div key={strategy.title} className="border border-border rounded-lg p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="font-bold text-foreground">{strategy.title}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded border ${strategy.badgeColor}`}>
+                  <span className={`type-chip px-2 py-0.5 rounded border ${strategy.badgeColor}`}>
                     {strategy.badge}
                   </span>
                 </div>
@@ -566,7 +566,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                   key={item.api}
                   className="flex items-start gap-3 p-3 border border-border rounded-lg"
                 >
-                  <span className={`text-xs px-2 py-0.5 rounded border shrink-0 ${colors}`}>
+                  <span className={`type-chip px-2 py-0.5 rounded border shrink-0 ${colors}`}>
                     {item.status}
                   </span>
                   <div>
@@ -579,7 +579,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
           </div>
 
           <div className="bg-primary/10 border border-primary/30 rounded-lg p-4 mt-2">
-            <h4 className="font-bold text-foreground mb-2">Cross-Module References</h4>
+            <h4 className="type-block-title mb-2">Cross-Module References</h4>
             <ul className="space-y-1 text-sm text-muted-foreground">
               <li>
                 •{' '}

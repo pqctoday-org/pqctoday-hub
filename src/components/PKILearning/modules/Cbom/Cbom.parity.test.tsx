@@ -35,3 +35,20 @@ describe('CBOM module render', () => {
     }
   })
 })
+
+describe('CBOM workshop learning frame (R-Frame)', () => {
+  it('draws the shared frame under the open workshop step', async () => {
+    window.history.pushState({}, '', '/learn/cbom?tab=workshop')
+    render(
+      <EmbedProvider>
+        <MemoryRouter initialEntries={['/learn/cbom?tab=workshop']}>
+          <CbomModule />
+        </MemoryRouter>
+      </EmbedProvider>
+    )
+    const frame = await screen.findByLabelText('What this shows and its limits')
+    expect(frame).toHaveTextContent(/fictional sample estate/)
+    expect(frame).toHaveTextContent(/export each one.s findings/)
+    window.history.pushState({}, '', '/')
+  })
+})

@@ -132,6 +132,10 @@ describe('every active record of the Hub has a tab', () => {
   })
 })
 
+const GROUP_INDEX = (tab: { rows: AssistantRow[] }) =>
+  Math.min(...tab.rows.map((r) => ['Learn', 'Tools', 'References', 'Data pages'].indexOf(r.group)))
+// real answers carry each row's own group; the built fixtures below list rows under their group
+
 describe('real answers', () => {
   const log = stubKnowledgeFetch()
   afterAll(() => {
@@ -141,7 +145,7 @@ describe('real answers', () => {
   const questions = ['When is the CNSA 2.0 deadline?', 'What is ML-KEM?', 'ML-KEM']
 
   it.each(questions)(
-    '"%s" puts the best-matching category first, remaining tabs in menu order, and duplicates nothing',
+    '"%s" lists the tabs in the fixed group order (Learn, Tools, References, Data pages), menu order within a group, and duplicates nothing',
     async (q) => {
       const a = (await answer(q)) as AssistantAnswer
       expect(a.state).not.toBe('data-not-loaded')
@@ -150,8 +154,9 @@ describe('real answers', () => {
       expect(built.total).toBeGreaterThan(1)
       const keys = built.tabs.map((t) => t.key)
       expect(keys).not.toContain('top')
-      const restOrder = keys.slice(1).map((k) => TAB_ORDER.indexOf(k))
-      expect(restOrder).toEqual([...restOrder].sort((x, y) => x - y))
+      const order = built.tabs.map((t) => GROUP_INDEX(t) * 100 + TAB_ORDER.indexOf(t.key))
+      expect(order).toEqual([...order].sort((x, y) => x - y))
+      if (keys.includes('learn')) expect(keys[0]).toBe('learn')
       for (const tab of built.tabs) {
         if (tab.key !== 'more') continue
         for (const r of tab.rows) expect(isAllowedMore(r.tag), r.tag).toBe(true)
@@ -207,24 +212,23 @@ describe('buildResourceTabs', () => {
     { name: 'Tools', rows: [row('TOOL:assess', 'Assessment')] },
   ])
 
-  it('lists the best-matching category first, then the remaining strong tabs in menu order, omitting overflow more rows', () => {
+  it('lists the tabs in the fixed group order, Learn first, menu order within a group, omitting overflow more rows', () => {
     const { tabs, total } = buildResourceTabs(cnsa)
     expect(tabs.map((t) => t.key)).toEqual([
-      'compliance',
       'learn',
-      'timeline',
       'tools',
       'library',
       'glossary',
+      'timeline',
+      'compliance',
     ])
-    expect(tabs.map((t) => t.rows.length)).toEqual([1, 3, 2, 1, 2, 1])
+    expect(tabs.map((t) => t.rows.length)).toEqual([3, 1, 2, 1, 2, 1])
     expect(total).toBe(10)
   })
 
   it('shows the first group together, then the best row of every other strong group, and each tab keeps rank order', () => {
     const { tabs, rankOf } = buildResourceTabs(cnsa)
-    expect(tabs[0].key).toBe('compliance')
-    expect(tabs[0].rows[0].tag).toBe('CMP:CNSA-2')
+    expect(tabs[0].key).toBe('learn')
     expect(rankOf['CMP:CNSA-2']).toBe(1)
     expect(rankOf['LM-001']).toBeLessThan(rankOf['TOOL:assess'])
     // the other groups' second rows follow by turns
@@ -252,7 +256,7 @@ describe('buildResourceTabs', () => {
       ),
     } as RenderableAnswer
     const { tabs, rankOf, total } = buildResourceTabs(waiting)
-    expect(tabs.map((t) => t.key)).toEqual(['compliance', 'timeline', 'library', 'glossary'])
+    expect(tabs.map((t) => t.key)).toEqual(['library', 'glossary', 'timeline', 'compliance'])
     expect(rankOf['LM-001']).toBeUndefined()
     expect(rankOf['TOOL:assess']).toBeUndefined()
     expect(total).toBe(6)
@@ -264,11 +268,11 @@ describe('buildResourceTabs', () => {
       groups: cnsa.groups.map((g, i) => (i === 0 ? { ...g, rows: [] } : g)),
     } as RenderableAnswer
     const built = buildResourceTabs(emptyFirst)
-    expect(built.tabs[0].key).toBe('library')
-    expect(built.tabs[0].rows.map((r) => r.tag)).toEqual(['LIB:a', 'LIB:b'])
+    expect(built.tabs.map((t) => t.key)).toEqual(['learn', 'tools', 'library', 'glossary'])
+    expect(built.tabs[2].rows.map((r) => r.tag)).toEqual(['LIB:a', 'LIB:b'])
   })
 
-  it('builds the concept shape with the leading category first and no Top 5 tab', () => {
+  it('builds the concept shape in the fixed group order, Learn first, and no Top 5 tab', () => {
     const concept = answerWith([
       {
         name: 'References',
@@ -286,13 +290,13 @@ describe('buildResourceTabs', () => {
       { name: 'Tools', rows: [row('PT-033', 'Playground tool')] },
     ])
     expect(buildResourceTabs(concept).tabs.map((t) => t.key)).toEqual([
-      'glossary',
       'learn',
+      'tools',
+      'library',
+      'glossary',
       'algorithms',
       'products',
       'certifications',
-      'tools',
-      'library',
     ])
   })
 
@@ -333,20 +337,23 @@ describe('buildResourceTabs', () => {
       },
     ])
     const { tabs, total } = buildResourceTabs(answer)
-    expect(tabs.find((t) => t.key === 'learn')!.rows.map((r) => r.tag)).toEqual(['LM-069/w:suite'])
+    // a workshop step is hands-on: the Tools tab
+    expect(tabs.find((t) => t.key === 'tools')!.rows.map((r) => r.tag)).toEqual(['LM-069/w:suite'])
     expect(tabs.find((t) => t.key === 'more')!.rows.map((r) => r.tag)).toEqual(['KAT:KAT-2'])
     expect(total).toBe(2)
-    const stripped = tabs.find((t) => t.key === 'learn')!.rows[0]
+    const stripped = tabs.find((t) => t.key === 'tools')!.rows[0]
     expect(stripped.extract).toBe('Compare the listed options.')
   })
 
-  it('omits release notes, the changelog page, standalone quizzes and generic curriculum overview cards from built tabs', () => {
+  it('omits release notes, the changelog and Content Revisions pages, standalone quizzes and generic curriculum overview cards from built tabs', () => {
     const answer = answerWith([
       {
         name: 'Data pages',
         rows: [
           row('CHG:4.25.0', 'Changelog release', { link: '/changelog#v4.25.0' }),
           row('PAGE:changelog', 'Page', { link: '/changelog' }),
+          row('PAGE:revisions', 'Page', { link: '/revisions' }),
+          row('PAGE:x', 'Page', { link: '/revisions?view=all' }),
           row('CMP:CNSA-2', 'Compliance framework', { link: '/compliance?framework=CNSA-2' }),
         ],
       },
@@ -364,14 +371,36 @@ describe('buildResourceTabs', () => {
     ])
     const { tabs, total } = buildResourceTabs(answer)
     expect(total).toBe(2)
-    expect(tabs.flatMap((t) => t.rows.map((r) => r.tag))).toEqual(['CMP:CNSA-2', 'LM-008'])
+    expect(tabs.flatMap((t) => t.rows.map((r) => r.tag))).toEqual(['LM-008', 'CMP:CNSA-2'])
   })
 
-  it("puts a name answer's record first in its own category tab", () => {
+  it("puts a name answer's record first in its own category tab, without moving that tab ahead of Learn", () => {
     const { tabs, rankOf } = buildResourceTabs(nameCardMlKem as RenderableAnswer)
     expect(rankOf['ALG:ML-KEM']).toBe(1)
-    expect(tabs[0].key).toBe('algorithms')
-    expect(tabs[0].rows[0].tag).toBe('ALG:ML-KEM')
+    const alg = tabs.find((t) => t.key === 'algorithms')!
+    expect(alg.rows[0].tag).toBe('ALG:ML-KEM')
+    const order = tabs.map((t) => GROUP_INDEX(t) * 100 + TAB_ORDER.indexOf(t.key))
+    expect(order).toEqual([...order].sort((x, y) => x - y))
+  })
+
+  it('ranks relevance from the group holding the closest source, while Learn stays the first tab', () => {
+    const answer = {
+      ...answerWith([
+        { name: 'Learn', rows: [row('LM-001', 'Module')] },
+        { name: 'Data pages', rows: [row('CMP:CNSA-2', 'Compliance framework')] },
+      ]),
+      state: 'resources',
+      source: {
+        label: 'Closest source',
+        kind: 'Compliance framework',
+        title: 'CNSA 2.0',
+        tag: 'CMP:CNSA-2',
+      },
+    } as RenderableAnswer
+    const { tabs, rankOf } = buildResourceTabs(answer)
+    expect(tabs.map((t) => t.key)).toEqual(['learn', 'compliance'])
+    expect(rankOf['CMP:CNSA-2']).toBe(1)
+    expect(rankOf['LM-001']).toBe(2)
   })
 
   it('shows no tabs for a choices answer without groups, and none for a not-held answer', () => {

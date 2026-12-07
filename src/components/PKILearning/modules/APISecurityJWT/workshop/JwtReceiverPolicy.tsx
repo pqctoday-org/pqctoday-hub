@@ -54,7 +54,7 @@ export function JwtReceiverPolicy({ token, signerAlgorithm, publicKey }: JwtRece
       aria-labelledby={id}
       className="mt-4 space-y-3 rounded-lg border border-border p-3 text-sm"
     >
-      <h4 id={id} className="font-semibold">
+      <h4 id={id} className="type-block-title">
         Check the receiver’s signature policy
       </h4>
       <p className="text-muted-foreground">
@@ -70,7 +70,7 @@ export function JwtReceiverPolicy({ token, signerAlgorithm, publicKey }: JwtRece
           id={`${id}-algorithm`}
           value={allowed}
           disabled={pending}
-          className="rounded-md border border-input bg-background p-2"
+          className="max-md:min-h-touch rounded-md border border-input bg-background p-2"
           onChange={(event) => {
             setAllowed(event.target.value)
             setResult('')

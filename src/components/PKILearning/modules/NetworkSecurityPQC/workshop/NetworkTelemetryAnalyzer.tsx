@@ -30,9 +30,9 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
   )
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       <div className="text-center max-w-2xl mx-auto mb-8">
-        <h2 className="text-2xl font-bold text-foreground">TCP Telemetry & Congestion Analyzer</h2>
+        <h2 className="type-section-title">TCP Telemetry & Congestion Analyzer</h2>
         <p className="text-muted-foreground mt-2">
           Visualize how massive Post-Quantum TLS handshakes interact with the TCP Initial Congestion
           Window (`initcwnd`) and cause fragmentation latency.
@@ -43,7 +43,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
         {/* Profile Selector */}
         <div className="glass-panel p-6 md:col-span-1 space-y-6">
           <div>
-            <h3 className="font-bold text-sm mb-3">TLS Handshake Profile</h3>
+            <h3 className="type-block-title mb-3">TLS Handshake Profile</h3>
             <div className="space-y-2">
               {PROFILES.map((p) => (
                 <Button
@@ -54,14 +54,14 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
                 >
                   <div className="flex flex-col items-start text-left">
                     <span className="font-bold">{p.name}</span>
-                    <span className="text-[10px] opacity-80">
+                    <span className="type-small opacity-80">
                       Payload: {p.payloadBytes.toLocaleString()} B
                     </span>
                   </div>
                 </Button>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Payload is the bytes the server sends in the Hub&apos;s measured sample capture
               (handshake messages from the server: all but the ClientHello and the client&apos;s
               Finished; whole capture totals {formatBytes(FACTS.classical.totalBytes)} /{' '}
@@ -71,9 +71,9 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-muted/30 p-4 rounded-lg border border-border">
-            <h4 className="font-bold text-xs mb-2">Network Constants</h4>
-            <ul className="text-[10px] text-muted-foreground space-y-1 font-mono">
+          <div>
+            <h4 className="type-eyebrow mb-2">Network Constants</h4>
+            <ul className="type-code text-muted-foreground space-y-1 font-mono">
               <li>TCP MTU: {MTU_BYTES} Bytes</li>
               <li>initcwnd: {INIT_CWND} Segments</li>
               <li>Max initial burst: {(MTU_BYTES * INIT_CWND).toLocaleString()} Bytes</li>
@@ -114,7 +114,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
           <div className="space-y-6">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h4 className="font-bold text-sm">Flight 1 (Initial Burst)</h4>
+                <h3 className="type-block-title">Flight 1 (Initial Burst)</h3>
                 <span className="text-xs text-muted-foreground font-mono">
                   Max {INIT_CWND} packets
                 </span>
@@ -125,14 +125,11 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
                   .map((p) => (
                     <div
                       key={p.id}
-                      className="w-8 h-10 rounded bg-primary flex items-center justify-center border border-primary-foreground/20 shadow-sm relative group"
+                      className="w-8 h-10 rounded bg-primary flex items-center justify-center border border-primary-foreground/20 shadow-sm"
                     >
-                      <span className="text-[10px] text-primary-foreground font-bold">
+                      <span className="type-small text-primary-foreground font-bold">
                         {p.id + 1}
                       </span>
-                      <div className="absolute -top-8 hidden group-hover:block bg-background border p-1 text-[10px] rounded shadow z-10 whitespace-nowrap">
-                        Segment {p.id + 1} ({MTU_BYTES} B)
-                      </div>
                     </div>
                   ))}
               </div>
@@ -149,7 +146,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
 
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-bold text-sm">Flight 2 (Post-ACK)</h4>
+                    <h3 className="type-block-title">Flight 2 (Post-ACK)</h3>
                     <span className="text-xs text-muted-foreground font-mono">
                       Remaining {packets.filter((p) => p.flight > 1).length} packets
                     </span>
@@ -160,14 +157,11 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
                       .map((p) => (
                         <div
                           key={p.id}
-                          className="w-8 h-10 rounded bg-secondary flex items-center justify-center border border-secondary-foreground/20 shadow-sm relative group"
+                          className="w-8 h-10 rounded bg-secondary flex items-center justify-center border border-secondary-foreground/20 shadow-sm"
                         >
-                          <span className="text-[10px] text-secondary-foreground font-bold">
+                          <span className="type-small text-secondary-foreground font-bold">
                             {p.id + 1}
                           </span>
-                          <div className="absolute -top-8 hidden group-hover:block bg-background border p-1 text-[10px] rounded shadow z-10 whitespace-nowrap">
-                            Segment {p.id + 1} ({MTU_BYTES} B)
-                          </div>
                         </div>
                       ))}
                   </div>
@@ -189,20 +183,20 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
 
           {/* Analysis Summary */}
           <div className="mt-8 pt-6 border-t border-border">
-            <h4 className="font-bold text-sm flex items-center gap-2 mb-3">
+            <h3 className="type-block-title flex items-center gap-2 mb-3">
               <Activity size={16} className="text-primary" />
               Telemetry Impact Analysis
-            </h4>
+            </h3>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div className="bg-muted/20 p-3 rounded border">
                 <span className="text-xs text-muted-foreground block mb-1">Total TCP Segments</span>
-                <span className="font-bold font-mono text-lg">{requiredSegments}</span>
+                <span className="type-stat">{requiredSegments}</span>
               </div>
               <div
                 className={`p-3 rounded border ${requiresExtraRTT ? 'bg-warning/10 border-warning/30 text-foreground' : 'bg-success/10 border-success/30 text-success-legible'}`}
               >
                 <span className="text-xs block mb-1">Added Latency Penalty</span>
-                <span className="font-bold font-mono text-lg">
+                <span className="type-stat text-current">
                   {requiresExtraRTT ? '+1 RTT' : '0 RTT'}
                 </span>
               </div>

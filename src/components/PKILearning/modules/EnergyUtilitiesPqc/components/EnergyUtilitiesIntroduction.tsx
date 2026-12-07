@@ -54,7 +54,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <ShieldAlert size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             1. Grid Threat Model: Services vs. Protected Assets
           </h2>
         </div>
@@ -69,9 +69,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           replaced overnight.
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 divide-y md:divide-y-0 md:divide-x divide-border">
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-2">
+            <h3 className="type-block-title">
               Distinguish Operational Services from Protected Assets
             </h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -84,10 +84,8 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
               service’s physical safety impact.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              What to Evaluate in Production OT/IT Tooling
-            </h3>
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-2">
+            <h3 className="type-block-title">What to Evaluate in Production OT/IT Tooling</h3>
             <ul className="text-xs text-muted-foreground space-y-1.5 list-disc pl-4">
               <li>
                 <strong>Passive OT network discovery:</strong> Can your sensor inspect TLS, IKEv2,
@@ -116,7 +114,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <Radio size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             2. Substation &amp; SCADA Protocols: Real-Time Loops vs. Control Planes
           </h2>
         </div>
@@ -131,11 +129,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           signatures unusable inside the protection loop.
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">
-              IEC 62351-6 &amp; GDOI (RFC 8052)
-            </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 divide-y md:divide-y-0 md:divide-x divide-border">
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
+            <h3 className="type-block-title">IEC 62351-6 &amp; GDOI (RFC 8052)</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Keep symmetric <strong>HMAC-SHA-256</strong> (32 B MAC) or{' '}
               <strong>AES-256-GCM</strong> on the &lt;4 ms GOOSE/SV data plane. Migrate out-of-band
@@ -143,8 +139,8 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
               <InlineTooltip term="ML-KEM">ML-KEM-768</InlineTooltip>.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">DNP3-SA (IEEE 1815)</h3>
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
+            <h3 className="type-block-title">DNP3-SA (IEEE 1815)</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               DNP3 Secure Authentication authenticates telecontrol messages with symmetric
               HMAC-SHA-256 session keys. Protect update-key distribution and wrap WAN transport in
@@ -152,10 +148,8 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
               IKEv2 (RFC 9370).
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">
-              SCADA WAN &amp; Failover Links
-            </h3>
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
+            <h3 className="type-block-title">SCADA WAN &amp; Failover Links</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Inter-control-center (ICCP/TASE.2) and substation WAN gateways should deploy hybrid
               ML-KEM-768 via RFC 10024 (<code className="text-xs">X25519MLKEM768</code>) and IKEv2
@@ -174,7 +168,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <Clock size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             3. AMI Smart Meters, DER Edge &amp; 15–25 Year Field Lifecycles
           </h2>
         </div>
@@ -188,11 +182,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           mitigations are required long before physical truck rolls finish.
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              Interim Compensating Controls (Today–2030)
-            </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 divide-y md:divide-y-0 md:divide-x divide-border">
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-2">
+            <h3 className="type-block-title">Interim Compensating Controls (Today–2030)</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Terminate hybrid ML-KEM-768 VPN/TLS tunnels at ruggedized substation routers, AMI
               collectors, and DER site gateways. On constrained RF-mesh meters (127 B MAC frames),
@@ -200,10 +192,8 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
               pushing multi-kilobyte PQC certificate chains over narrowband radio.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              Next-Generation Procurement &amp; Firmware Roots
-            </h3>
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-2">
+            <h3 className="type-block-title">Next-Generation Procurement &amp; Firmware Roots</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Every new IED, RTU, smart-meter, and inverter RFP issued now should require
               crypto-agile bootloaders supporting hash-based firmware verification (
@@ -224,7 +214,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <Scale size={20} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             4. Regulatory Scope &amp; Verifiable Vendor Evidence
           </h2>
         </div>
@@ -234,9 +224,9 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
           regulation to a utility board or regulator undermines credibility and funding:
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">NERC CIP (North America)</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 divide-y md:divide-y-0 md:divide-x divide-border">
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
+            <h3 className="type-block-title">NERC CIP (North America)</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               NERC CIP (CIP-005, CIP-007, CIP-010, CIP-011, CIP-012, CIP-013) mandates Bulk Electric
               System (BES) cyber security, control-center link protection, and supply-chain risk
@@ -244,10 +234,8 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
               deadline.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">
-              NIS2 &amp; EU PQC Roadmap v1.1
-            </h3>
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
+            <h3 className="type-block-title">NIS2 &amp; EU PQC Roadmap v1.1</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               The EU NIS2 Directive establishes cybersecurity risk-management duties for critical
               energy entities and does <strong>not</strong> set a fixed PQC deadline. The 2030
@@ -255,8 +243,8 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
               Cooperation Group PQC Roadmap v1.1.
             </p>
           </div>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-1.5">
-            <h3 className="text-sm font-semibold text-foreground">NIST IR 8547 &amp; EO 14412</h3>
+          <div className="pt-4 first:pt-0 md:pt-0 md:pl-4 md:first:pl-0 space-y-1.5">
+            <h3 className="type-block-title">NIST IR 8547 &amp; EO 14412</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
               <InlineTooltip term="NIST IR 8547">NIST IR 8547</InlineTooltip> (final October 2026)
               sets 2030 classical deprecation and 2035 disallowance targets. EO 14412 and OMB
@@ -267,7 +255,7 @@ export const EnergyUtilitiesIntroduction: React.FC<EnergyUtilitiesIntroductionPr
         </div>
 
         <div className="rounded-lg border border-status-warning/40 bg-status-warning/10 p-4 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <div className="flex items-center gap-2 type-block-title text-foreground">
             <AlertTriangle size={16} className="text-status-warning shrink-0" />
             <span>Core Governance Rule: Unknown Never Means Low Exposure</span>
           </div>

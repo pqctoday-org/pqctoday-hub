@@ -150,14 +150,26 @@ export function animateClassFindings(file: string): Finding[] {
   return out
 }
 
-/** Long explanatory `title="..."` tooltips outside glossary components (Q10: tooltips hold glossary definitions only). */
+/** Long explanatory `title="..."` tooltips on HTML elements outside glossary components (Q10: tooltips hold glossary definitions only). */
 export function nonGlossaryTooltipFindings(file: string): Finding[] {
   if (!file.endsWith('.tsx') || /Glossary|InlineTooltip/.test(file)) return []
   const text = fs.readFileSync(file, 'utf8')
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const out: Finding[] = []
   const visit = (node: ts.Node) => {
-    if (ts.isJsxAttribute(node) && node.name.getText(sf) === 'title' && node.initializer) {
+    // Only a lowercase HTML element's `title` is a tooltip; the `title` prop of a component
+    // (ReadingNote, Callout, Expander ...) is a visible heading.
+    const owner = ts.isJsxAttribute(node) ? node.parent.parent : null
+    const isHtmlElement =
+      !!owner &&
+      (ts.isJsxOpeningElement(owner) || ts.isJsxSelfClosingElement(owner)) &&
+      /^[a-z]/.test(owner.tagName.getText(sf))
+    if (
+      isHtmlElement &&
+      ts.isJsxAttribute(node) &&
+      node.name.getText(sf) === 'title' &&
+      node.initializer
+    ) {
       if (ts.isStringLiteral(node.initializer) && node.initializer.text.trim().length > 60) {
         const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
         out.push({
@@ -189,6 +201,433 @@ export function contentDialogFindings(file: string): Finding[] {
     ) {
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
       out.push({ file: rel(file), line: line + 1, text: 'role="dialog"' })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+// --- (a2) report-only ratchets added for 4.232: how a heading, panel or disclosure is made ----
+
+function parseTsx(file: string) {
+  if (!file.endsWith('.tsx')) return null
+  const text = fs.readFileSync(file, 'utf8')
+  return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+}
+
+/** The element's tag name and its string-valued className (class names in a plain string, a
+ *  template or a helper call such as cn('a', 'b') all count; anything dynamic is read as text). */
+function jsxTagAndClass(node: ts.Node, sf: ts.SourceFile): { tag: string; cls: string } | null {
+  const opening = ts.isJsxElement(node)
+    ? node.openingElement
+    : ts.isJsxSelfClosingElement(node)
+      ? node
+      : null
+  if (!opening) return null
+  let cls = ''
+  for (const attr of opening.attributes.properties)
+    if (ts.isJsxAttribute(attr) && attr.name.getText(sf) === 'className')
+      cls = attr.initializer?.getText(sf) ?? ''
+  return { tag: opening.tagName.getText(sf), cls }
+}
+
+const GLASS_PANEL = /(?<![\w-])glass-panel(?![\w-])/
+
+/** A heading (h1 to h6, CardTitle) painted with `text-gradient`: the gradient belongs to the page title part only. */
+export function textGradientHeadingFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    const el = jsxTagAndClass(node, sf)
+    if (
+      el &&
+      (/^h[1-6]$/.test(el.tag) || el.tag === 'CardTitle') &&
+      /\btext-gradient\b/.test(el.cls)
+    ) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: rel(file), line: line + 1, text: `<${el.tag} text-gradient>` })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+/** A `glass-panel` element inside another `glass-panel` element of the same file (a card in a card). */
+export function nestedGlassPanelFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node, inside: boolean) => {
+    const el = jsxTagAndClass(node, sf)
+    const here = !!el && GLASS_PANEL.test(el.cls)
+    if (here && inside) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({
+        file: rel(file),
+        line: line + 1,
+        text: `<${el!.tag} glass-panel> inside glass-panel`,
+      })
+    }
+    ts.forEachChild(node, (child) => visit(child, inside || here))
+  }
+  visit(sf, false)
+  return out
+}
+
+/** A hand-made disclosure: an element with `aria-expanded` that draws a Chevron icon (use Expander or ClosedSection). */
+export function handMadeDisclosureFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const hasChevron = (root: ts.Node): boolean => {
+    let found = false
+    const walk = (n: ts.Node) => {
+      if (found) return
+      if (
+        (ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) &&
+        /^Chevron/.test(n.tagName.getText(sf))
+      )
+        found = true
+      else ts.forEachChild(n, walk)
+    }
+    walk(root)
+    return found
+  }
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxElement(node)) {
+      const open = node.openingElement
+      const expanded = open.attributes.properties.some(
+        (a) => ts.isJsxAttribute(a) && a.name.getText(sf) === 'aria-expanded'
+      )
+      if (expanded && hasChevron(node)) {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+        out.push({
+          file: rel(file),
+          line: line + 1,
+          text: `<${open.tagName.getText(sf)} aria-expanded + chevron>`,
+        })
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+/** Class-string fragments in a file with the JSX tag they sit on (null outside an element). */
+function classFragments(sf: ts.SourceFile): { node: ts.Node; text: string; tag: string | null }[] {
+  const out: { node: ts.Node; text: string; tag: string | null }[] = []
+  const tagOf = (n: ts.Node): string | null => {
+    for (let p: ts.Node | undefined = n.parent; p; p = p.parent) {
+      if (ts.isJsxOpeningElement(p) || ts.isJsxSelfClosingElement(p)) return p.tagName.getText(sf)
+      if (ts.isJsxElement(p)) return p.openingElement.tagName.getText(sf)
+    }
+    return null
+  }
+  const visit = (n: ts.Node) => {
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))
+      out.push({ node: n, text: n.text, tag: tagOf(n) })
+    else if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n))
+      out.push({ node: n, text: n.text, tag: tagOf(n) })
+    ts.forEachChild(n, visit)
+  }
+  visit(sf)
+  return out
+}
+
+const PX_SIZE = /(?:^|\s)(?:[a-z0-9-]+:)*text-\[\d+(?:\.\d+)?(?:px|rem)\](?=\s|$)/
+const SVG_FILL = /(?:^|\s)(?:[a-z0-9-]+:)*fill-/
+
+/** A fixed pixel text size (text-[10px]) on page text: use a type style. SVG drawing labels are exempt. */
+export function pixelTextSizeFindings(file: string): Finding[] {
+  const sf = readSource(file)
+  if (!sf) return []
+  return classFragments(sf)
+    .filter(
+      (f) => PX_SIZE.test(f.text) && !SVG_FILL.test(f.text) && f.tag !== 'text' && f.tag !== 'tspan'
+    )
+    .map((f) => ({
+      file: rel(file),
+      line: sf.getLineAndCharacterOfPosition(f.node.getStart(sf)).line + 1,
+      text: (f.text.match(PX_SIZE) ?? [''])[0].trim(),
+    }))
+}
+
+/** A hand-made eyebrow label (uppercase + letter-spacing): use type-eyebrow (or type-chip on a pill). */
+export function handEyebrowFindings(file: string): Finding[] {
+  const sf = readSource(file)
+  if (!sf) return []
+  return classFragments(sf)
+    .filter(
+      (f) =>
+        /(?:^|\s)(?:[a-z0-9-]+:)*uppercase(?=\s|$)/.test(f.text) &&
+        // tracked, or set small: either way it is a hand-made label
+        /(?:^|\s)(?:[a-z0-9-]+:)*(?:tracking-|text-xs(?=\s|$)|text-\[|type-small\b|type-code\b)/.test(
+          f.text
+        ) &&
+        !/\btype-(eyebrow|chip)\b/.test(f.text) &&
+        f.tag !== 'text' &&
+        f.tag !== 'tspan'
+    )
+    .map((f) => ({
+      file: rel(file),
+      line: sf.getLineAndCharacterOfPosition(f.node.getStart(sf)).line + 1,
+      text: 'small or tracked uppercase label without type-eyebrow',
+    }))
+}
+
+/** One workshop step's frame as written in the source (strings only; anything dynamic reads as ''). */
+export interface WorkshopFrameEntry {
+  file: string
+  line: number
+  id: string
+  title: string
+  description: string
+  frame: { shows: string; limits: string; withYourTools: string } | null
+}
+
+const STEP_LIST_TYPE = /\b(WorkshopPart|WorkshopStep)\b/
+
+function readSource(file: string): ts.SourceFile | null {
+  if (!/\.tsx?$/.test(file)) return null
+  return ts.createSourceFile(
+    file,
+    fs.readFileSync(file, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  )
+}
+
+function unwrap(e: ts.Expression): ts.Expression {
+  let x = e
+  while (
+    ts.isAsExpression(x) ||
+    ts.isSatisfiesExpression(x) ||
+    ts.isParenthesizedExpression(x) ||
+    ts.isTypeAssertionExpression(x)
+  )
+    x = x.expression
+  return x
+}
+
+function stringOf(e: ts.Expression | undefined): string {
+  if (!e) return ''
+  const x = unwrap(e)
+  // Only plain literals count: an interpolated or computed row reads as empty (write the text out).
+  if (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) return x.text
+  return ''
+}
+
+function prop(o: ts.ObjectLiteralExpression, name: string, sf: ts.SourceFile) {
+  const p = o.properties.find((q) => q.name && q.name.getText(sf) === name)
+  return p && ts.isPropertyAssignment(p) ? p.initializer : undefined
+}
+
+function frameOf(e: ts.Expression | undefined, sf: ts.SourceFile): WorkshopFrameEntry['frame'] {
+  if (!e) return null
+  const x = unwrap(e)
+  if (!ts.isObjectLiteralExpression(x)) return null
+  return {
+    shows: stringOf(prop(x, 'shows', sf)),
+    limits: stringOf(prop(x, 'limits', sf)),
+    withYourTools: stringOf(prop(x, 'withYourTools', sf)),
+  }
+}
+
+/** The workshop step ids a lesson's manifest lists (manifest.ts beside the file or one folder up). */
+function manifestStepIds(file: string): string[] | null {
+  for (const dir of [path.dirname(file), path.dirname(path.dirname(file))]) {
+    const m = path.join(dir, 'manifest.ts')
+    if (!fs.existsSync(m)) continue
+    const text = fs.readFileSync(m, 'utf8')
+    const i = text.indexOf('workshopSteps')
+    if (i < 0) return []
+    const block = text.slice(
+      i,
+      text.indexOf('\n  ],', i) >= 0 ? text.indexOf('\n  ],', i) : undefined
+    )
+    return [...block.matchAll(/\bid:\s*['"]([^'"]+)['"]/g)].map((r) => r[1])
+  }
+  return null
+}
+
+/**
+ * Every Learn workshop step a file defines, with its frame (R-Frame). Reads: typed, asserted or
+ * satisfies-checked `WorkshopPart` / `WorkshopStep` lists; untyped lists passed to
+ * `workshopParts={…}`; and `workshopPartsFromManifest(manifest, icons, fallback, frames)`, whose
+ * frames record is matched against the manifest's step ids.
+ */
+export function workshopFrameEntries(file: string): WorkshopFrameEntry[] {
+  const sf = readSource(file)
+  if (!sf) return []
+  const out: WorkshopFrameEntry[] = []
+  const decls = new Map<string, ts.VariableDeclaration>()
+  const collect = (n: ts.Node) => {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) decls.set(n.name.text, n)
+    ts.forEachChild(n, collect)
+  }
+  collect(sf)
+  const seen = new Set<ts.Node>()
+  const lineOf = (n: ts.Node) => sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1
+  const readList = (arr: ts.ArrayLiteralExpression) => {
+    if (seen.has(arr)) return
+    seen.add(arr)
+    for (const el of arr.elements) {
+      const x = ts.isSpreadElement(el) ? null : unwrap(el)
+      if (!x || !ts.isObjectLiteralExpression(x)) {
+        out.push({
+          file: rel(file),
+          line: lineOf(el),
+          id: '?',
+          title: '',
+          description: '',
+          frame: null,
+        })
+        continue
+      }
+      out.push({
+        file: rel(file),
+        line: lineOf(x),
+        id: stringOf(prop(x, 'id', sf)) || '?',
+        title: stringOf(prop(x, 'title', sf)),
+        description: stringOf(prop(x, 'description', sf)),
+        frame: frameOf(prop(x, 'frame', sf), sf),
+      })
+    }
+  }
+  const listFromExpr = (e: ts.Expression | undefined) => {
+    if (!e) return
+    const x = unwrap(e)
+    if (ts.isArrayLiteralExpression(x)) readList(x)
+    else if (ts.isIdentifier(x)) {
+      const d = decls.get(x.text)
+      if (d?.initializer) listFromExpr(d.initializer)
+    }
+  }
+  const visit = (node: ts.Node) => {
+    if (ts.isVariableDeclaration(node) && node.initializer) {
+      const typed =
+        (node.type && STEP_LIST_TYPE.test(node.type.getText(sf))) ||
+        ((ts.isAsExpression(node.initializer) || ts.isSatisfiesExpression(node.initializer)) &&
+          STEP_LIST_TYPE.test(node.initializer.type.getText(sf)))
+      if (typed && ts.isArrayLiteralExpression(unwrap(node.initializer)))
+        listFromExpr(node.initializer)
+    }
+    if (ts.isJsxAttribute(node) && node.name.getText(sf) === 'workshopParts' && node.initializer) {
+      if (ts.isJsxExpression(node.initializer)) listFromExpr(node.initializer.expression)
+    }
+    if (ts.isCallExpression(node) && node.expression.getText(sf) === 'workshopPartsFromManifest') {
+      const ids = manifestStepIds(file) ?? []
+      let rec: ts.Expression | undefined = node.arguments[3]
+      if (rec && ts.isIdentifier(unwrap(rec)))
+        rec = decls.get((unwrap(rec) as ts.Identifier).text)?.initializer
+      const obj = rec ? unwrap(rec) : undefined
+      for (const id of ids.length ? ids : ['?']) {
+        let frame: WorkshopFrameEntry['frame'] = null
+        if (obj && ts.isObjectLiteralExpression(obj)) {
+          const p = obj.properties.find((q) => q.name && stringOrIdent(q.name, sf) === id)
+          if (p && ts.isPropertyAssignment(p)) frame = frameOf(p.initializer, sf)
+        }
+        out.push({ file: rel(file), line: lineOf(node), id, title: '', description: '', frame })
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+function stringOrIdent(n: ts.PropertyName, sf: ts.SourceFile): string {
+  if (ts.isStringLiteral(n) || ts.isIdentifier(n)) return n.text
+  return n.getText(sf)
+}
+
+/** A Learn workshop step without a complete learning frame (R-Frame): no frame, or an empty row. */
+export function workshopStepWithoutFrameFindings(file: string): Finding[] {
+  return workshopFrameEntries(file)
+    .filter(
+      (e) =>
+        !e.frame || !e.frame.shows.trim() || !e.frame.limits.trim() || !e.frame.withYourTools.trim()
+    )
+    .map((e) => ({
+      file: e.file,
+      line: e.line,
+      text: `workshop step '${e.id}' has ${e.frame ? 'an incomplete' : 'no'} frame`,
+    }))
+}
+
+/** Bold, heading-sized text on a span, div or p: a heading in disguise (use a heading element with a type style). */
+export function boldHeadingTextFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    const el = jsxTagAndClass(node, sf)
+    if (
+      el &&
+      /^(span|div|p)$/.test(el.tag) &&
+      /\bfont-(?:bold|semibold|extrabold)\b/.test(el.cls) &&
+      /\btext-(?:lg|xl|[2-9]xl)\b/.test(el.cls)
+    ) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: rel(file), line: line + 1, text: `<${el.tag} bold heading-size text>` })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+/**
+ * An h2 to h6 with no `type-*` class: every visible heading takes its size from a grammar type
+ * style. h1 is excluded (page titles use page-title or type-hero); a screen-reader-only heading
+ * (`sr-only`) has no size to set; a className the scanner cannot read (a constant, a spread) is
+ * not reported; a heading sized by a `style` fontSize is already counted by headingSizeFindings. CardTitle is a component that draws its own style, so it is not read here.
+ */
+export function headingWithoutTypeStyleFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    const opening = ts.isJsxElement(node)
+      ? node.openingElement
+      : ts.isJsxSelfClosingElement(node)
+        ? node
+        : null
+    if (opening && /^h[2-6]$/.test(opening.tagName.getText(sf))) {
+      let cls = ''
+      let skip = false
+      for (const attr of opening.attributes.properties) {
+        if (ts.isJsxSpreadAttribute(attr)) skip = true
+        else if (ts.isJsxAttribute(attr)) {
+          const name = attr.name.getText(sf)
+          const init = attr.initializer
+          if (name === 'style' && /fontSize/.test(init?.getText(sf) ?? '')) skip = true
+          if (name === 'className') {
+            const readable =
+              !init ||
+              ts.isStringLiteral(init) ||
+              (ts.isJsxExpression(init) &&
+                !!init.expression &&
+                !ts.isIdentifier(init.expression) &&
+                !ts.isPropertyAccessExpression(init.expression))
+            if (readable) cls = init?.getText(sf) ?? ''
+            else skip = true
+          }
+        }
+      }
+      if (!skip && !/\bsr-only\b/.test(cls) && !/(?<![\w-])type-[a-z]/.test(cls)) {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+        out.push({
+          file: rel(file),
+          line: line + 1,
+          text: `<${opening.tagName.getText(sf)}> without a type-* class`,
+        })
+      }
     }
     ts.forEachChild(node, visit)
   }

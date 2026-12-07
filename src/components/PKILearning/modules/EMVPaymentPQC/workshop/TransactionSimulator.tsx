@@ -99,7 +99,7 @@ function AuthorizationEvidencePractice() {
       aria-label="Separate card authentication from issuer authorization"
       className="glass-panel space-y-3 p-4"
     >
-      <h3 className="font-semibold">Separate card authentication from issuer authorization</h3>
+      <h3 className="type-block-title">Separate card authentication from issuer authorization</h3>
       <p className="text-sm text-muted-foreground">
         Change one observation in this fictional payment. Local card authentication is checked by
         the terminal. The issuer verifies the symmetric request cryptogram and makes a separate
@@ -110,7 +110,7 @@ function AuthorizationEvidencePractice() {
           Local card authentication
           {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
           <select
-            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
+            className="max-md:min-h-touch mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
             value={card}
             onChange={(event) => setCard(event.target.value)}
           >
@@ -123,7 +123,7 @@ function AuthorizationEvidencePractice() {
           Issuer response
           {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
           <select
-            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
+            className="max-md:min-h-touch mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
             value={issuer}
             onChange={(event) => setIssuer(event.target.value)}
           >
@@ -257,7 +257,7 @@ export const TransactionSimulator: React.FC = () => {
 
       {/* Flow description */}
       <div className="glass-panel p-4">
-        <h3 className="font-semibold text-foreground mb-1">{flow.name}</h3>
+        <h3 className="type-block-title mb-1">{flow.name}</h3>
         <p className="text-sm text-muted-foreground">{flow.description}</p>
       </div>
 
@@ -267,17 +267,17 @@ export const TransactionSimulator: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="glass-panel p-3 text-center">
           <Zap size={18} className="mx-auto text-primary mb-1" />
-          <div className="text-xl font-bold text-foreground">{flow.steps.length}</div>
+          <div className="type-stat">{flow.steps.length}</div>
           <div className="text-xs text-muted-foreground">Total Steps</div>
         </div>
         <div className="glass-panel p-3 text-center">
           <ShieldAlert size={18} className="mx-auto text-status-error mb-1" />
-          <div className="text-xl font-bold text-status-error">{vulnerableCount}</div>
+          <div className="type-stat text-status-error">{vulnerableCount}</div>
           <div className="text-xs text-muted-foreground">Steps flagged for PQC review</div>
         </div>
         <div className="glass-panel p-3 text-center">
           <Clock size={18} className="mx-auto text-primary mb-1" />
-          <div className="text-xl font-bold text-foreground">{totalLatency} ms</div>
+          <div className="type-stat">{totalLatency} ms</div>
           <div className="text-xs text-muted-foreground">Illustrative total latency</div>
         </div>
       </div>
@@ -293,7 +293,7 @@ export const TransactionSimulator: React.FC = () => {
             <Play size={14} className="mr-1" /> Play
           </Button>
         )}
-        <Button variant="ghost" size="sm" onClick={handleReset}>
+        <Button className="max-md:min-h-touch" variant="ghost" size="sm" onClick={handleReset}>
           <RotateCcw size={14} className="mr-1" /> Reset
         </Button>
 
@@ -305,7 +305,7 @@ export const TransactionSimulator: React.FC = () => {
               key={opt.label}
               variant={speedIndex === i ? 'secondary' : 'ghost'}
               size="sm"
-              className="px-2 py-1 text-xs"
+              className="px-2 py-1 text-xs max-md:min-h-touch"
               onClick={() => setSpeedIndex(i)}
             >
               {opt.label}
@@ -322,7 +322,7 @@ export const TransactionSimulator: React.FC = () => {
             aria-checked={quantumExposure}
             aria-label="Quantum exposure"
             onClick={() => setQuantumExposure((p) => !p)}
-            className={`relative w-10 h-5 rounded-full transition-colors ${
+            className={`max-md:min-h-touch max-md:min-w-touch relative w-10 h-5 rounded-full transition-colors ${
               quantumExposure ? 'bg-status-error' : 'bg-muted'
             }`}
           >
@@ -356,8 +356,8 @@ export const TransactionSimulator: React.FC = () => {
                 tabIndex={0}
                 aria-label={`Step ${step.order}: ${step.label}`}
                 aria-current={isActive ? 'step' : undefined}
-                className={`glass-panel p-4 transition-all duration-300 cursor-pointer ${
-                  isActive ? 'ring-2 ring-primary shadow-glow' : ''
+                className={`glass-panel p-4 max-md:min-h-touch transition-all duration-300 cursor-pointer ${
+                  isActive ? 'ring-2 ring-primary' : ''
                 } ${isPast ? 'opacity-60' : ''} ${dimmed ? 'opacity-30' : ''} ${
                   quantumExposure && step.quantumVulnerable
                     ? 'border-l-4 border-l-status-error'
@@ -382,7 +382,7 @@ export const TransactionSimulator: React.FC = () => {
                   <div className="flex-1 space-y-2 min-w-0">
                     {/* Label row */}
                     <div className="flex items-center flex-wrap gap-2">
-                      <h4 className="font-semibold text-foreground text-sm">{step.label}</h4>
+                      <h4 className="type-block-title">{step.label}</h4>
                       {step.quantumVulnerable ? (
                         <span className="flex items-center gap-1 text-xs text-status-error">
                           <ShieldAlert size={13} /> PQC review
@@ -442,7 +442,7 @@ export const TransactionSimulator: React.FC = () => {
 
       {/* Latency bar */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <AlertTriangle size={14} className="text-status-warning" />
           Latency Contribution
         </h3>

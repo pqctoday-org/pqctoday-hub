@@ -122,7 +122,7 @@ const Chip: React.FC<{ label: string; state?: ChipState; note?: string }> = ({
   note,
 }) => (
   <span
-    className={`inline-flex flex-wrap items-center gap-x-1.5 rounded border px-2 py-1 text-[11px] ${
+    className={`inline-flex flex-wrap items-center gap-x-1.5 rounded border px-2 py-1 type-small ${
       state === 'on'
         ? 'border-primary/50 bg-primary/10 text-foreground'
         : state === 'gone'
@@ -131,7 +131,7 @@ const Chip: React.FC<{ label: string; state?: ChipState; note?: string }> = ({
     }`}
   >
     <span className={`font-mono ${state === 'gone' ? 'line-through' : ''}`}>{label}</span>
-    {note && <span className="text-[10px]">{note}</span>}
+    {note && <span className="type-small">{note}</span>}
   </span>
 )
 
@@ -168,7 +168,7 @@ const RotationIllustration: React.FC<{ viz: RotationViz }> = ({ viz }) => (
       {viz.manifest && <Chip label="rotation manifest" note="signed" />}
       {viz.retirement && <Chip label="retirement record" note="signed, public" />}
     </Party>
-    <div className="flex items-center justify-center text-[11px] text-muted-foreground text-center sm:w-36">
+    <div className="flex items-center justify-center type-small text-muted-foreground text-center sm:w-36">
       {viz.arrow ? <span>→ {viz.arrow} →</span> : <span>&nbsp;</span>}
     </div>
     <Party title="FHE server" sub="no secret">
@@ -218,7 +218,7 @@ const SharedIllustration: React.FC<{ viz: SharedViz }> = ({ viz }) => (
       </Party>
     </div>
     {viz.arrows.length > 0 && (
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 type-small text-muted-foreground">
         {viz.arrows.map((a) => (
           <li key={`${a.from}${a.to}${a.label}`}>
             <span className="font-mono text-foreground">
@@ -312,7 +312,7 @@ export const RotationView: React.FC<{ onInteract: () => void }> = ({ onInteract 
       <div className="glass-panel p-3 space-y-3" data-testid="rotation-step">
         <RotationIllustration viz={step.viz} />
         <p className="text-xs font-mono text-muted-foreground">{step.actor}</p>
-        <h4 className="text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title">{step.title}</h4>
         <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
         {step.numbers && (
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
@@ -460,7 +460,7 @@ export const SharedDecryptView: React.FC<{ onInteract: () => void }> = ({ onInte
       <div className="glass-panel p-3 space-y-3" data-testid="shared-step">
         <SharedIllustration viz={step.viz} />
         <p className="text-xs font-mono text-muted-foreground">{step.actor}</p>
-        <h4 className="text-sm font-bold text-foreground">{step.title}</h4>
+        <h4 className="type-block-title">{step.title}</h4>
         <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
         {step.numbers && (
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">

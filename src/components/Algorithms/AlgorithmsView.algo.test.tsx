@@ -5,7 +5,7 @@
  * param is set, and the phone routes for `?section=coverage` / `?algo`.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import '@testing-library/jest-dom'
 import { AlgorithmsView } from './AlgorithmsView'
@@ -197,7 +197,11 @@ describe('AlgorithmsView — ?algo detail drawer', () => {
     renderAt('/algorithms?algo=falcon-512')
     expect(await screen.findByTestId('deeplink-notice-not-found')).toHaveTextContent('falcon-512')
     expect(screen.queryByRole('complementary', { name: /^Record:/ })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /dismiss notice/i }))
+    fireEvent.click(
+      within(screen.getByTestId('deeplink-notice-not-found')).getByRole('button', {
+        name: /dismiss notice/i,
+      })
+    )
     await waitFor(() => expect(urlSearch()).not.toContain('algo='))
   })
 

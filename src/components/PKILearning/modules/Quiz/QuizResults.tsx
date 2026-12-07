@@ -98,9 +98,7 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
           <Trophy className="text-primary" size={32} />
         </div>
         <h1 className="page-title mb-2">Quiz Complete</h1>
-        <div className={clsx('text-3xl md:text-5xl lg:text-6xl font-bold my-4', scoreColor)}>
-          {summary.overall.percentage}%
-        </div>
+        <div className={clsx('type-hero-stat my-4', scoreColor)}>{summary.overall.percentage}%</div>
 
         {/* Pass / Fail badge — CHECKPOINT_PASS_THRESHOLD% passing grade */}
         {summary.overall.percentage >= CHECKPOINT_PASS_THRESHOLD ? (
@@ -114,7 +112,7 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
             <span className="text-sm font-bold text-status-error">NOT PASSED</span>
           </div>
         )}
-        <p className="text-[11px] text-muted-foreground mb-3">
+        <p className="type-small text-muted-foreground mb-3">
           Passing grade: {CHECKPOINT_PASS_THRESHOLD}%
         </p>
 

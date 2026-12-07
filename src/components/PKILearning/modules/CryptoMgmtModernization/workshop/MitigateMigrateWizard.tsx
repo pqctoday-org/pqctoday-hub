@@ -152,7 +152,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
       {/* Phase 1: Asset selection */}
       {phase === 'select' && (
         <div className="space-y-4">
-          <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-3">
+          <div className="space-y-3">
             <div className="font-bold text-foreground text-sm">Select an asset to assess</div>
             {!usingLive && (
               <p className="text-xs text-muted-foreground">
@@ -175,7 +175,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
                   className="whitespace-normal w-full h-auto p-3 text-left flex-col items-start text-xs"
                 >
                   <div className="font-bold">{opt.name}</div>
-                  <div className="text-[11px] font-normal mt-0.5 opacity-80">{opt.description}</div>
+                  <div className="type-small font-normal mt-0.5 opacity-80">{opt.description}</div>
                 </Button>
               ))}
             </div>
@@ -201,9 +201,9 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             Assessing: <span className="text-primary">{selectedAsset}</span>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-border">
             {QUESTIONS.map((q, i) => (
-              <div key={i} className="bg-muted/40 rounded-lg p-4 border border-border space-y-2">
+              <div key={i} className="space-y-2 py-3 first:pt-0 last:pb-0">
                 <div className="text-sm font-medium text-foreground">
                   Q{i + 1}. {q.text}
                 </div>
@@ -283,7 +283,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             <div className="bg-status-success/10 rounded-lg p-5 border border-status-success/30 space-y-4">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={20} className="text-status-success" />
-                <span className="text-lg font-bold text-status-success">
+                <span className="type-block-title text-status-success">
                   PLANNING SUGGESTION: EXPLORE MIGRATION
                 </span>
               </div>
@@ -341,7 +341,7 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             <div className="bg-status-warning/10 rounded-lg p-5 border border-status-warning/30 space-y-4">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={20} className="text-status-warning" />
-                <span className="text-lg font-bold text-status-warning">
+                <span className="type-block-title text-status-warning">
                   PLANNING SUGGESTION: EXPLORE MITIGATION
                 </span>
               </div>

@@ -285,7 +285,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
       >
         {/* Header */}
         <div>
-          <h2 className="text-lg font-bold text-foreground mb-2">Entropy Testing Dashboard</h2>
+          <h2 className="type-section-title mb-2">Entropy Testing Dashboard</h2>
           <p className="text-sm text-muted-foreground">
             Load a data sample and run the checks. Results appear in four separate groups: visual
             checks, SP 800-90B health tests, SP 800-90B entropy estimators (not run here) and
@@ -297,9 +297,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
         <SetupSheet count={2} current={sampleLabel || 'No sample'}>
           {/* Data source selector */}
           <div className="glass-panel p-4">
-            <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">
-              Data Source
-            </div>
+            <div className="type-eyebrow text-muted-foreground mb-3">Data Source</div>
             <div className="flex flex-wrap gap-2">
               <Button variant="gradient" size="sm" onClick={() => loadSample('good')}>
                 Generate Random
@@ -327,7 +325,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                 Paste Hex
               </Button>
             </div>
-            <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">
+            <p className="mt-2 type-small text-muted-foreground leading-relaxed">
               Samples are 64 B, except Repeating Pattern: it is 1,024 B, so the Adaptive Proportion
               test runs on full 512-sample windows as SP 800-90B &sect;4.4.2 specifies and the
               1,024-sample startup minimum (&sect;4.3 item 4) is met.
@@ -435,11 +433,9 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                   Byte Frequency Distribution (16 bins)
                 </span>
               </div>
-              <div className="flex items-end gap-1 h-32">
+              <div className="flex items-end gap-1 h-32 pt-4">
                 {bins.map((count, i) => {
                   const height = maxBinCount > 0 ? (count / maxBinCount) * 100 : 0
-                  const rangeStart = i * 16
-                  const rangeEnd = rangeStart + 15
                   return (
                     <div
                       key={i}
@@ -449,10 +445,9 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                       <div
                         className="w-full rounded-t bg-primary/70 group-hover:bg-primary transition-colors relative"
                         style={{ height: `${Math.max(height, 2)}%` }}
-                        title={`Bin ${i} (0x${rangeStart.toString(16).padStart(2, '0')}-0x${rangeEnd.toString(16).padStart(2, '0')}): ${count}`}
                       >
-                        {/* Count label on hover */}
-                        <div className="absolute -top-4 left-1/2 -translate-x-1/2 text-[8px] text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                        {/* Count label */}
+                        <div className="absolute -top-4 left-1/2 -translate-x-1/2 type-small text-muted-foreground whitespace-nowrap">
                           {count}
                         </div>
                       </div>
@@ -465,13 +460,13 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                 {bins.map((_, i) => (
                   <div
                     key={i}
-                    className="flex-1 text-center text-[7px] text-muted-foreground font-mono"
+                    className="flex-1 text-center type-code text-muted-foreground font-mono"
                   >
                     {(i * 16).toString(16).padStart(2, '0')}
                   </div>
                 ))}
               </div>
-              <div className="text-[10px] text-muted-foreground mt-2 text-center">
+              <div className="type-small text-muted-foreground mt-2 text-center">
                 Byte value range (hex) — a flat histogram is consistent with uniform output; it does
                 not show the source is unpredictable
               </div>
@@ -519,7 +514,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                 badLabel="Failure signalled"
               />
               <div className="glass-panel p-4 space-y-2">
-                <h3 className="text-sm font-bold text-foreground">
+                <h3 className="type-block-title">
                   3. {TEST_GROUP_LABELS.estimator} — not run here
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -533,7 +528,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                 </p>
               </div>
               <div className="glass-panel p-4 space-y-1">
-                <h3 className="text-sm font-bold text-foreground">4. {TEST_GROUP_LABELS.kat}</h3>
+                <h3 className="type-block-title">4. {TEST_GROUP_LABELS.kat}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   The primitive self-checks for SHA-256 and HMAC are below; the HMAC_DRBG
                   known-answer check is in the DRBG State Machine step. They show an algorithm is
@@ -581,9 +576,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
 
         {/* Related products note */}
         <div className="glass-panel p-4">
-          <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-            Related Products
-          </div>
+          <div className="type-eyebrow text-muted-foreground mb-2">Related Products</div>
           <p className="text-xs text-muted-foreground leading-relaxed">
             Hardware entropy sources and HSMs that provide NIST-validated entropy for production use
             are tracked in the{' '}
@@ -640,7 +633,7 @@ const ResultGroup: React.FC<{
 }> = ({ title, note, results, okLabel, badLabel }) => (
   <div className="glass-panel p-4 space-y-3">
     <div>
-      <h3 className="text-sm font-bold text-foreground">{title}</h3>
+      <h3 className="type-block-title">{title}</h3>
       <p className="text-xs text-muted-foreground leading-relaxed mt-1">{note}</p>
     </div>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -681,11 +674,11 @@ const ResultGroup: React.FC<{
               </div>
             </div>
           )}
-          <p className="text-[11px] text-muted-foreground mb-1">{result.description}</p>
+          <p className="type-small text-muted-foreground mb-1">{result.description}</p>
           {!result.insufficientData && (
-            <p className="text-[10px] text-muted-foreground/80 font-mono mb-2">{result.detail}</p>
+            <p className="type-code text-muted-foreground/80 font-mono mb-2">{result.detail}</p>
           )}
-          <p className="text-[10px] text-muted-foreground border-t border-border pt-1.5">
+          <p className="type-small text-muted-foreground border-t border-border pt-1.5">
             <strong>Limit:</strong> {result.sampleLimit}
           </p>
         </div>

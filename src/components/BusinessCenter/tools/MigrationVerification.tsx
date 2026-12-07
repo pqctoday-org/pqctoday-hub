@@ -306,7 +306,9 @@ function isVerifyState(x: unknown): x is VerifyState {
   return Array.isArray(s.records) && Array.isArray(s.decommissions) && !!s.closure
 }
 
-export const MigrationVerification: React.FC = () => {
+export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
   const executiveDocuments = useModuleStore((s) => s.artifacts.executiveDocuments)
   const { myProducts } = useExecutiveModuleData()
@@ -464,10 +466,14 @@ export const MigrationVerification: React.FC = () => {
           }))
         }
       />
+
       <header className="flex items-start gap-3">
-        <ClipboardCheck size={24} className="text-primary shrink-0 mt-0.5" />
+        <ClipboardCheck
+          size={24}
+          className={hideHeader ? 'hidden' : 'text-primary shrink-0 mt-0.5'}
+        />
         <div>
-          <h2 className="text-lg font-semibold font-display text-heading">
+          <h2 className={hideHeader ? 'sr-only' : 'type-section-title'}>
             Migration Verification &amp; Program Closure
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -479,7 +485,7 @@ export const MigrationVerification: React.FC = () => {
 
       {/* 1 — Verification recorder */}
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
+        <h3 className="type-block-title">
           Verification records · {verifiedTotal}/{state.records.length} evidence complete
         </h3>
         <p className="text-xs text-muted-foreground">
@@ -633,9 +639,7 @@ export const MigrationVerification: React.FC = () => {
 
       {/* 2 — Decommissioning log */}
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
-          Decommissioning log (classical material)
-        </h3>
+        <h3 className="type-block-title">Decommissioning log (classical material)</h3>
         <p className="text-xs text-muted-foreground">
           Destroying a retired signing private key does not prevent quantum forgery while verifiers
           still trust its vulnerable public key. Plan withdrawal of that trust and handle
@@ -744,9 +748,7 @@ export const MigrationVerification: React.FC = () => {
 
       {/* 3 — Closure & BAU handover */}
       <section className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-semibold font-display text-heading">
-          Closure &amp; BAU handover
-        </h3>
+        <h3 className="type-block-title">Closure &amp; BAU handover</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div className="sm:col-span-3">
             <label

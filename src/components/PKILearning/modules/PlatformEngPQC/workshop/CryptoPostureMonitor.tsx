@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useMemo, useCallback } from 'react'
-import { ChevronDown, ChevronUp, Activity, BarChart3, Clock, RefreshCw } from 'lucide-react'
+import React, { useState, useMemo } from 'react'
+import { AccordionGroup } from '@/components/grammar'
+import { Activity, BarChart3, Clock, RefreshCw } from 'lucide-react'
 import {
   MONITORING_TOOLS,
   SIEM_QUERIES,
@@ -40,7 +41,6 @@ const PLATFORM_COLORS: Record<string, string> = {
 
 const MetricsTab: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>('certmanager-metrics')
-  const toggle = useCallback((id: string) => setExpandedId((prev) => (prev === id ? null : id)), [])
 
   return (
     <div className="space-y-4">
@@ -52,36 +52,34 @@ const MetricsTab: React.FC = () => {
 
       <TlsObservationLab />
 
-      {MONITORING_TOOLS.map((tool) => {
-        const isExpanded = expandedId === tool.id
-        const isConceptual = tool.exampleKind === 'capability-requirements'
-        return (
-          <div key={tool.id} className="glass-panel overflow-hidden">
-            <Button
-              variant="ghost"
-              onClick={() => toggle(tool.id)}
-              className="w-full h-auto whitespace-normal text-left p-4 flex items-start gap-3"
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-sm font-bold text-foreground">{tool.name}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
-                    {tool.source}
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground truncate">{tool.pqcSignal}</p>
-              </div>
-              <span className="shrink-0">
-                {isExpanded ? (
-                  <ChevronUp size={16} className="text-muted-foreground" />
-                ) : (
-                  <ChevronDown size={16} className="text-muted-foreground" />
-                )}
-              </span>
-            </Button>
+      <AccordionGroup
+        title="Monitoring examples"
+        mountClosed={false}
+        openId={expandedId}
+        onOpenChange={setExpandedId}
+        items={MONITORING_TOOLS.map((tool) => {
+          const isConceptual = tool.exampleKind === 'capability-requirements'
 
-            {isExpanded && (
-              <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+          return {
+            id: tool.id,
+            title: (
+              <span className="flex flex-1 items-start gap-3 text-left">
+                {' '}
+                <span className="block min-w-0 flex-1">
+                  <span className="mb-1 flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-bold text-foreground">{tool.name}</span>
+                    <span className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-bold">
+                      {tool.source}
+                    </span>
+                  </span>
+                  <span className="block truncate text-xs font-normal text-muted-foreground">
+                    {tool.pqcSignal}
+                  </span>
+                </span>
+              </span>
+            ),
+            content: (
+              <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                 {isConceptual && (
                   <p className="text-sm font-semibold text-foreground border border-primary/30 rounded p-3">
                     Capability requirements — not runnable alert rules
@@ -101,7 +99,7 @@ const MetricsTab: React.FC = () => {
                         className={
                           isConceptual
                             ? 'text-xs text-foreground bg-muted rounded px-2 py-1 border border-border whitespace-normal break-words'
-                            : 'font-mono text-[10px] text-foreground bg-muted rounded px-2 py-1 border border-border truncate'
+                            : 'font-mono type-code text-foreground bg-muted rounded px-2 py-1 border border-border truncate'
                         }
                       >
                         {m}
@@ -127,7 +125,7 @@ const MetricsTab: React.FC = () => {
                       >
                         <div className="flex items-center gap-2 mb-1">
                           <span
-                            className={`text-[10px] px-1 py-0.5 rounded font-bold ${
+                            className={`type-small px-1 py-0.5 rounded font-bold ${
                               alert.severity === 'critical'
                                 ? 'bg-status-error/20 text-status-error'
                                 : 'bg-status-warning/20 text-status-warning'
@@ -143,11 +141,11 @@ const MetricsTab: React.FC = () => {
                             {alert.expression}
                           </p>
                         ) : (
-                          <pre className="font-mono text-[10px] text-muted-foreground whitespace-pre-wrap break-all">
+                          <pre className="font-mono type-code text-muted-foreground whitespace-pre-wrap break-all">
                             {alert.expression}
                           </pre>
                         )}
-                        <p className="text-[10px] text-muted-foreground mt-1 italic">
+                        <p className="type-small text-muted-foreground mt-1 italic">
                           {isConceptual ? 'Interpretation: ' : 'Fires when: '}
                           {alert.threshold}
                         </p>
@@ -166,17 +164,17 @@ const MetricsTab: React.FC = () => {
                   {tool.integrations.map((i) => (
                     <span
                       key={i}
-                      className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground"
+                      className="type-small px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground"
                     >
                       {i}
                     </span>
                   ))}
                 </div>
               </div>
-            )}
-          </div>
-        )
-      })}
+            ),
+          }
+        })}
+      />
     </div>
   )
 }
@@ -185,7 +183,6 @@ const MetricsTab: React.FC = () => {
 
 const SIEMTab: React.FC = () => {
   const [expandedId, setExpandedId] = useState<string | null>('splunk-ecdsa-signing')
-  const toggle = useCallback((id: string) => setExpandedId((prev) => (prev === id ? null : id)), [])
 
   return (
     <div className="space-y-4">
@@ -195,45 +192,42 @@ const SIEMTab: React.FC = () => {
         Missing observations remain Unknown; these examples do not detect incidents.
       </p>
 
-      {SIEM_QUERIES.map((query) => {
-        const isExpanded = expandedId === query.id
-        return (
-          <div key={query.id} className="glass-panel overflow-hidden">
-            <Button
-              variant="ghost"
-              onClick={() => toggle(query.id)}
-              className="w-full h-auto whitespace-normal text-left p-4 flex items-start gap-3"
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-sm font-bold text-foreground">{query.name}</span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${PLATFORM_COLORS[query.platform] ?? 'bg-muted border-border text-muted-foreground'}`}
-                  >
-                    {query.platform}
+      <AccordionGroup
+        title="SIEM queries"
+        mountClosed={false}
+        openId={expandedId}
+        onOpenChange={setExpandedId}
+        items={SIEM_QUERIES.map((query) => {
+          return {
+            id: query.id,
+            title: (
+              <span className="flex flex-1 items-start gap-3 text-left">
+                {' '}
+                <span className="block min-w-0 flex-1">
+                  <span className="mb-1 flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-bold text-foreground">{query.name}</span>
+                    <span
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${PLATFORM_COLORS[query.platform] ?? 'bg-muted border-border text-muted-foreground'}`}
+                    >
+                      {query.platform}
+                    </span>
+                    <span
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${SIEM_SEVERITY_COLORS[query.severity]}`}
+                    >
+                      Illustrative priority: {query.severity.toUpperCase()}
+                    </span>
                   </span>
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${SIEM_SEVERITY_COLORS[query.severity]}`}
-                  >
-                    Illustrative priority: {query.severity.toUpperCase()}
+                  <span className="block truncate text-xs font-normal text-muted-foreground">
+                    {query.description}
                   </span>
-                </div>
-                <p className="text-xs text-muted-foreground truncate">{query.description}</p>
-              </div>
-              <span className="shrink-0">
-                {isExpanded ? (
-                  <ChevronUp size={16} className="text-muted-foreground" />
-                ) : (
-                  <ChevronDown size={16} className="text-muted-foreground" />
-                )}
+                </span>
               </span>
-            </Button>
-
-            {isExpanded && (
-              <div className="px-4 pb-4 border-t border-border pt-4 space-y-4 animate-fade-in">
+            ),
+            content: (
+              <div className="px-4 pb-4 border-t border-border pt-4 space-y-4">
                 <p className="text-xs text-muted-foreground">{query.description}</p>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-muted-foreground bg-muted px-2 py-1 rounded border border-border">
+                  <span className="type-code font-mono text-muted-foreground bg-muted px-2 py-1 rounded border border-border">
                     Discussion context: {query.mitreTactic}
                   </span>
                 </div>
@@ -246,10 +240,10 @@ const SIEMTab: React.FC = () => {
                   </p>
                 </div>
               </div>
-            )}
-          </div>
-        )
-      })}
+            ),
+          }
+        })}
+      />
 
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <p className="text-xs text-muted-foreground">
@@ -292,9 +286,7 @@ const CapacityTab: React.FC = () => {
       {/* Size Comparison Table */}
       <div className="glass-panel overflow-hidden">
         <div className="p-4 border-b border-border">
-          <h4 className="text-sm font-bold text-foreground">
-            Cryptographic Object Size Comparison
-          </h4>
+          <h4 className="type-block-title">Cryptographic Object Size Comparison</h4>
         </div>
         <div
           className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
@@ -322,7 +314,7 @@ const CapacityTab: React.FC = () => {
                   <tr key={s.id} className="border-b border-border last:border-0">
                     <td className="p-3">
                       <div className="font-medium text-foreground">{s.component}</div>
-                      <div className="text-[10px] text-muted-foreground">
+                      <div className="type-small text-muted-foreground">
                         {s.classicalAlgo} → {s.pqcAlgo}
                       </div>
                     </td>
@@ -352,7 +344,7 @@ const CapacityTab: React.FC = () => {
 
       {/* Interactive Calculator */}
       <div className="glass-panel p-4 space-y-4">
-        <h4 className="text-sm font-bold text-foreground">Infrastructure Impact Calculator</h4>
+        <h4 className="type-block-title">Infrastructure Impact Calculator</h4>
         <p className="text-xs text-muted-foreground">
           Adjust the sample counts to estimate stored key/certificate material and daily handshake
           traffic volume. Traffic uses the sample bytes per handshake, not the latency in
@@ -372,10 +364,10 @@ const CapacityTab: React.FC = () => {
               step={10}
               value={certCount}
               onChange={(e) => setCertCount(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div className="bg-muted/50 rounded p-2 border border-border">
+              <div>
                 <div className="text-muted-foreground">etcd (Classical)</div>
                 <div className="font-bold text-foreground">
                   {etcdClassical === null ? 'Not assessed' : `${etcdClassical.toFixed(2)} MiB`}
@@ -402,10 +394,10 @@ const CapacityTab: React.FC = () => {
               step={100}
               value={signsPerDay}
               onChange={(e) => setSignsPerDay(Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div className="bg-muted/50 rounded p-2 border border-border">
+              <div>
                 <div className="text-muted-foreground">Sample Traffic Volume (Classical)</div>
                 <div className="font-bold text-foreground">
                   {trafficClassicalKiB === null
@@ -436,14 +428,14 @@ const CapacityTab: React.FC = () => {
               const classicalWidth = pairMax > 0 ? (m.baselinePerUnit / pairMax) * 100 : 0
               const pqcWidth = pairMax > 0 ? (m.pqcPerUnit / pairMax) * 100 : 0
               return (
-                <div key={m.id} className="bg-muted/30 rounded-lg p-3 border border-border">
+                <div key={m.id} className="pb-2 border-b border-border last:border-b-0">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-medium text-foreground">{m.label}</span>
                     <span className="text-xs font-bold text-status-warning">
                       {pct === null ? 'Percentage not assessed' : `${pct >= 0 ? '+' : ''}${pct}%`}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground mb-2">
+                  <div className="flex items-center gap-2 type-small text-muted-foreground mb-2">
                     <span>
                       Classical: {m.baselinePerUnit.toLocaleString()} {m.unit}
                     </span>
@@ -455,7 +447,7 @@ const CapacityTab: React.FC = () => {
                   {/* Each pair shares its own maximum, preserving the displayed unit. */}
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <div className="text-[9px] text-muted-foreground w-16 text-right shrink-0">
+                      <div className="type-small text-muted-foreground w-16 text-right shrink-0">
                         Classical
                       </div>
                       <div className="flex-1 bg-muted rounded-full h-2">
@@ -468,7 +460,7 @@ const CapacityTab: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="text-[9px] text-muted-foreground w-16 text-right shrink-0">
+                      <div className="type-small text-muted-foreground w-16 text-right shrink-0">
                         PQC
                       </div>
                       <div className="flex-1 bg-muted rounded-full h-2">
@@ -481,7 +473,7 @@ const CapacityTab: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <p className="text-[10px] text-muted-foreground mt-2">{m.description}</p>
+                  <p className="type-small text-muted-foreground mt-2">{m.description}</p>
                 </div>
               )
             })}
@@ -518,24 +510,24 @@ const ACMETab: React.FC = () => {
               variant="ghost"
               key={step.id}
               onClick={() => setSelectedStep((prev) => (prev === step.id ? null : step.id))}
-              className={`flex h-auto min-h-[88px] min-w-[140px] max-w-[180px] whitespace-normal flex-col items-center gap-1 px-3 py-2 rounded-lg border transition-colors text-center ${
+              className={`max-md:min-h-touch flex h-auto min-h-[88px] min-w-[140px] max-w-[180px] whitespace-normal flex-col items-center gap-1 px-3 py-2 rounded-lg border transition-colors text-center ${
                 selectedStep === step.id
                   ? 'border-primary bg-primary/10'
                   : 'border-border bg-muted/30 hover:border-primary/50'
               }`}
             >
-              <div
+              <span
                 className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
                   ACME_STATUS_COLORS[step.status]
                 }`}
               >
                 {step.step}
-              </div>
-              <span className="text-[10px] font-medium text-foreground w-16 leading-tight">
+              </span>
+              <span className="type-small font-medium text-foreground w-16 leading-tight">
                 {step.title}
               </span>
               <span
-                className={`text-[9px] px-1 py-0.5 rounded border font-bold ${ACME_STATUS_COLORS[step.status]}`}
+                className={`type-small px-1 py-0.5 rounded border font-bold ${ACME_STATUS_COLORS[step.status]}`}
               >
                 {ACME_STATUS_LABELS[step.status]}
               </span>
@@ -546,7 +538,7 @@ const ACMETab: React.FC = () => {
 
       {/* Selected step detail */}
       {activeStep && (
-        <div className="glass-panel p-4 space-y-3 animate-fade-in">
+        <div className="glass-panel p-4 space-y-3">
           <div className="flex items-center gap-2">
             <div
               className={`w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center shrink-0 ${ACME_STATUS_COLORS[activeStep.status]}`}
@@ -554,9 +546,9 @@ const ACMETab: React.FC = () => {
               {activeStep.step}
             </div>
             <div>
-              <h4 className="text-sm font-bold text-foreground">{activeStep.title}</h4>
+              <h4 className="type-block-title">{activeStep.title}</h4>
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${ACME_STATUS_COLORS[activeStep.status]}`}
+                className={`type-small px-1.5 py-0.5 rounded border font-bold ${ACME_STATUS_COLORS[activeStep.status]}`}
               >
                 {ACME_STATUS_LABELS[activeStep.status]}
               </span>
@@ -584,19 +576,19 @@ const ACMETab: React.FC = () => {
 
       {/* Summary legend */}
       <div className="glass-panel p-4">
-        <h4 className="text-xs font-bold text-foreground mb-3">Learning Topic Legend</h4>
+        <h4 className="type-eyebrow mb-3">Learning Topic Legend</h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {(Object.keys(ACME_STATUS_LABELS) as ACMEStep['status'][]).map((status) => (
             <div key={status} className="flex items-center gap-2">
               <span
-                className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${ACME_STATUS_COLORS[status]}`}
+                className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ${ACME_STATUS_COLORS[status]}`}
               >
                 {ACME_STATUS_LABELS[status]}
               </span>
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-3">
+        <p className="type-small text-muted-foreground mt-3">
           Evaluate the exact issuer, client version and profile with sample keys, CSRs, certificates
           and chain-validation results. A product name, roadmap or successful challenge alone does
           not establish PQC issuance or relying-party interoperability.
@@ -617,7 +609,7 @@ export const CryptoPostureMonitor: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Crypto Posture Monitor</h3>
+        <h3 className="type-section-title mb-2">Crypto Posture Monitor</h3>
         <p className="text-sm text-muted-foreground">
           Test captured TLS observations with copyable Prometheus rules, then explore monitoring and
           SIEM capability checklists, illustrative capacity planning, and an educational ACME
@@ -633,7 +625,7 @@ export const CryptoPostureMonitor: React.FC = () => {
             variant="ghost"
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
+            className={`max-md:min-h-touch flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
               activeTab === tab.id
                 ? 'bg-primary/10 text-primary border-primary/30'
                 : 'bg-muted border-border text-muted-foreground hover:text-foreground hover:border-primary/30'

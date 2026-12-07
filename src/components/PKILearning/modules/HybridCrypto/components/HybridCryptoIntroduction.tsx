@@ -43,7 +43,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why Hybrid Cryptography?</h2>
+          <h2 className="type-section-title">Why Hybrid Cryptography?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -84,7 +84,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             from the primitives up: hybrid KEMs, hybrid signatures, and finally the certificates
             that carry them.
           </p>
-          <p className="text-[10px] text-muted-foreground italic">
+          <p className="type-small text-muted-foreground italic">
             <strong>RFC 9794</strong> standardizes terminology for hybrid schemes &mdash;
             distinguishing &ldquo;composite&rdquo; (single OID, both-must-verify) from
             &ldquo;non-composite&rdquo; (parallel independent algorithms) and establishing naming
@@ -103,7 +103,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           <div className="p-2 rounded-lg bg-primary/10">
             <Lock size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Hybrid KEMs</h2>
+          <h2 className="type-section-title">Hybrid KEMs</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -173,7 +173,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             Regions and does not support it on AWS GovCloud (US) FIPS endpoints.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-3">How X25519MLKEM768 Works</h3>
+            <h3 className="type-block-title mb-3">How X25519MLKEM768 Works</h3>
             <div className="space-y-2 font-mono text-xs">
               <div className="flex items-start gap-2">
                 <span className="text-primary font-bold shrink-0">1.</span>
@@ -211,9 +211,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             Even if X25519 is broken by a quantum computer, ML-KEM-768 provides quantum resistance.
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-            <h4 className="text-xs font-bold text-foreground">
-              Choosing a KEM Parameter Set (NIST SP 800-227)
-            </h4>
+            <h4 className="type-block-title">Choosing a KEM Parameter Set (NIST SP 800-227)</h4>
             <p className="text-xs text-muted-foreground">
               FIPS 203 (§8) approves three ML-KEM parameter sets, each mapped to a NIST security
               category matching the strength of a given AES key size. Pick the set by threat model,
@@ -257,7 +255,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 </tbody>
               </table>
             </div>
-            <p className="text-[10px] text-muted-foreground italic">
+            <p className="type-small text-muted-foreground italic">
               This module&apos;s advice: HNDL risk + data-retention window should drive the choice.
               If harvested ciphertext must remain secret past ~2035, prefer Cat 3 or Cat 5 over Cat
               1.
@@ -265,7 +263,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           </div>
 
           <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">Other Hybrid KEM Variants</h4>
+            <h4 className="type-block-title">Other Hybrid KEM Variants</h4>
             <p className="text-xs text-muted-foreground">
               <strong>SecP256r1MLKEM768</strong> &mdash; P-256 + ML-KEM-768. Important for
               organizations requiring FIPS-approved classical curves (X25519 is not FIPS-approved).
@@ -277,9 +275,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           </div>
 
           <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
-            <h4 className="text-xs font-bold text-foreground">
-              Combiner Construction (SP 800-227 + SP 800-56C)
-            </h4>
+            <h4 className="type-block-title">Combiner Construction (SP 800-227 + SP 800-56C)</h4>
             <p className="text-xs text-muted-foreground">
               The high-level &ldquo;KDF(both shared secrets)&rdquo; above hides three real
               requirements that SP 800-227 defers to <strong>SP 800-56C-Rev2</strong>:
@@ -317,7 +313,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 key combiner, KDF).
               </li>
             </ul>
-            <p className="text-[10px] text-muted-foreground italic">
+            <p className="type-small text-muted-foreground italic">
               X-Wing and composite ML-KEM build the combiner into the KEM itself; TLS 1.3 relies on
               its own <InlineTooltip term="HKDF">HKDF</InlineTooltip> key schedule. The comparison
               below shows how they differ.
@@ -330,7 +326,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             <Button
               variant="link"
               onClick={onNavigateToWorkshop}
-              className="h-auto p-0 text-primary underline font-medium text-xs align-baseline"
+              className="h-auto p-0 text-primary underline font-medium text-xs align-baseline max-md:min-h-touch"
             >
               Try it in the Step 2 workshop
             </Button>{' '}
@@ -346,7 +342,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           <div className="p-2 rounded-lg bg-primary/10">
             <Globe size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Hybrid KEMs in TLS 1.3</h2>
+          <h2 className="type-section-title">Hybrid KEMs in TLS 1.3</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -356,7 +352,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             &mdash; but with larger payloads:
           </p>
           <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <div className="font-mono text-[10px] space-y-1.5">
+            <div className="font-mono type-code space-y-1.5">
               <div className="flex items-start gap-3">
                 <span className="text-primary font-bold shrink-0 w-20">Client</span>
                 <span className="text-muted-foreground">&rarr;</span>
@@ -413,7 +409,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               </p>
             </div>
           </div>
-          <p className="text-[10px] text-muted-foreground italic">
+          <p className="type-small text-muted-foreground italic">
             For a full interactive TLS 1.3 handshake simulation with hybrid KEM negotiation, see the{' '}
             <Link to="/learn/tls-basics" className="text-primary hover:underline">
               TLS Basics
@@ -429,7 +425,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             Implementation and Validation (SP 800-227, FIPS 140-3)
           </h2>
         </div>
@@ -445,9 +441,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="bg-muted/50 rounded-lg p-4 border border-border md:col-span-2">
-              <h3 className="type-small mb-1 font-bold text-foreground">
-                ML-KEM Decapsulation and Implicit Rejection
-              </h3>
+              <h3 className="type-block-title mb-1">ML-KEM Decapsulation and Implicit Rejection</h3>
               <div className="space-y-3 text-sm text-muted-foreground">
                 <p>
                   ML-KEM is the key-encapsulation algorithm defined in FIPS 203. Alice uses
@@ -512,9 +506,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="type-small mb-1 font-bold text-foreground">
-                Constant-Time Decapsulation
-              </h3>
+              <h3 className="type-block-title mb-1">Constant-Time Decapsulation</h3>
               <p className="text-xs text-muted-foreground">
                 Correct results alone do not show that an implementation protects its secrets.
                 Attackers may learn information by measuring execution time or observing memory
@@ -523,24 +515,22 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 NIST recommends appropriate protections against these attacks. Their effectiveness
                 depends on the implementation and the device running it.
               </p>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 Sources: SP 800-227 §3.3; RFC 7748 §5.1 for the X25519 component.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="type-small mb-1 font-bold text-foreground">Randomness Requirements</h3>
+              <h3 className="type-block-title mb-1">Randomness Requirements</h3>
               <p className="text-xs text-muted-foreground">
                 ML-KEM encapsulation requires fresh, unpredictable random input (the 32 B{' '}
-                <code className="text-[11px]">m</code>). If an attacker knows that input, they can
+                <code className="type-small">m</code>). If an attacker knows that input, they can
                 reproduce the encapsulation using the recipient&rsquo;s public key and recover the
                 same shared secret. FIPS 203 specifies the randomness requirements (§3.3), including
                 use of an approved <InlineTooltip term="DRBG">DRBG</InlineTooltip>.
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-4 border border-border">
-              <h3 className="type-small mb-1 font-bold text-foreground">
-                Side-Channel &amp; Fault Resistance
-              </h3>
+              <h3 className="type-block-title mb-1">Side-Channel &amp; Fault Resistance</h3>
               <p className="text-xs text-muted-foreground">
                 Consider X25519 and ML-KEM combined to derive a session key. If a leak exposes only
                 the X25519 shared secret, a suitable combiner can still protect the session key
@@ -563,9 +553,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           >
             <div className="flex items-center gap-2">
               <ShieldCheck size={16} className="text-primary shrink-0" />
-              <h4 className="text-sm font-bold text-foreground">
-                Hybrid in a validated module (IG D.S)
-              </h4>
+              <h4 className="type-block-title">Hybrid in a validated module (IG D.S)</h4>
             </div>
             <p className="text-xs text-muted-foreground">
               Everything above is about how a hybrid KEM works. Whether a FIPS 140-3 validated
@@ -669,7 +657,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 </p>
               </div>
             </Expander>
-            <p className="text-[10px] text-muted-foreground italic">
+            <p className="type-small text-muted-foreground italic">
               Not to be confused with IG 1.B, &ldquo;Hybrid Modules&rdquo; (new 19 August 2026):
               that is about a module whose boundary combines a software or firmware component with a
               disjoint hardware component. It has nothing to do with hybrid key exchange.
@@ -687,7 +675,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </div>
           </div>
 
-          <p className="text-[10px] text-muted-foreground italic">
+          <p className="type-small text-muted-foreground italic">
             In short: SP 800-227 sets out certain requirements and recommendations for KEM
             implementation and use in FIPS 140-validated modules, and gives guidance to vendors that
             choose to combine keying material securely.
@@ -701,7 +689,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           <div className="p-2 rounded-lg bg-primary/10">
             <LockKeyhole size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             HPKE —{' '}
             <InlineTooltip term="Hybrid Public Key Encryption">
               Hybrid Public Key Encryption
@@ -714,8 +702,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           </h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2">Definition</h3>
+          <div>
+            <h3 className="type-block-title mb-2">Definition</h3>
             <p>
               HPKE is a public-key encryption scheme built from three swappable components — a{' '}
               <InlineTooltip term="Key Encapsulation Mechanism">KEM</InlineTooltip>, a KDF, and an
@@ -728,8 +716,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </p>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h3 className="text-sm font-bold text-foreground mb-2">Use cases</h3>
+          <div className="border-t border-border pt-3">
+            <h3 className="type-block-title mb-2">Use cases</h3>
             <p className="mb-2">
               A KEM&rsquo;s Encaps takes the recipient&rsquo;s public key (plus a parameter set) and
               returns both a shared secret and the ciphertext; the sender does not hand it a key of
@@ -784,8 +772,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </ul>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-3">
-            <h3 className="text-sm font-bold text-foreground mb-1">Variants</h3>
+          <div className="border-t border-border pt-3 space-y-3">
+            <h3 className="type-block-title mb-1">Variants</h3>
             <p className="text-xs text-muted-foreground">
               RFC 9180 itself registers only classical KEMs. The PQC angle comes from{' '}
               <Link to="/library?ref=draft-ietf-hpke-pq" className="text-primary underline">
@@ -825,26 +813,26 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 <tbody className="text-muted-foreground">
                   <tr className="border-b border-border/50">
                     <td className="py-1.5 pr-3 font-semibold text-foreground">KEM</td>
-                    <td className="py-1.5 pr-3 font-mono text-[11px]">
+                    <td className="py-1.5 pr-3 font-mono type-code">
                       DHKEM(P-256/P-384/P-521/X25519/X448)
                     </td>
-                    <td className="py-1.5 font-mono text-[11px]">
+                    <td className="py-1.5 font-mono type-code">
                       ML-KEM-512/768/1024; MLKEM768-X25519, MLKEM768-P256, MLKEM1024-P384
                     </td>
                   </tr>
                   <tr className="border-b border-border/50">
                     <td className="py-1.5 pr-3 font-semibold text-foreground">KDF</td>
-                    <td className="py-1.5 pr-3 font-mono text-[11px]">HKDF-SHA256/384/512</td>
-                    <td className="py-1.5 font-mono text-[11px]">
+                    <td className="py-1.5 pr-3 font-mono type-code">HKDF-SHA256/384/512</td>
+                    <td className="py-1.5 font-mono type-code">
                       + SHAKE128/256, TurboSHAKE128/256
                     </td>
                   </tr>
                   <tr>
                     <td className="py-1.5 pr-3 font-semibold text-foreground">AEAD</td>
-                    <td className="py-1.5 pr-3 font-mono text-[11px]">
+                    <td className="py-1.5 pr-3 font-mono type-code">
                       AES-128/256-GCM, ChaCha20-Poly1305, Export-only
                     </td>
-                    <td className="py-1.5 font-mono text-[11px]">unchanged</td>
+                    <td className="py-1.5 font-mono type-code">unchanged</td>
                   </tr>
                 </tbody>
               </table>
@@ -864,7 +852,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               that RFC describes. The workshop below still offers all four modes so you can compare
               them, and labels the two RFC 9180-only modes.
             </p>
-            <p className="text-[10px] text-muted-foreground italic">
+            <p className="type-small text-muted-foreground italic">
               The MLKEM768-X25519/P256 and MLKEM1024-P384 hybrid KEMs are not defined by
               draft-ietf-hpke-pq itself — it delegates to the CFRG&apos;s generic hybrid-KEM
               combiner (
@@ -890,7 +878,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             </p>
           </div>
 
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div className="border-t border-border pt-3">
             <p className="text-xs text-muted-foreground">
               <strong className="text-foreground">PKCS#11 v3.2 has no CKM_HPKE mechanism</strong> —
               checked against the canonical v3.2 header, no HPKE entry exists at all, and the v3.3
@@ -903,7 +891,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               <Button
                 variant="link"
                 onClick={onNavigateToWorkshop}
-                className="h-auto p-0 text-primary underline font-medium text-xs align-baseline"
+                className="h-auto p-0 text-primary underline font-medium text-xs align-baseline max-md:min-h-touch"
               >
                 Try it in the Step 3 workshop
               </Button>{' '}
@@ -919,7 +907,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
         <div className="flex items-center gap-3">
           <Fingerprint className="text-primary shrink-0" size={22} />
           <div>
-            <h2 className="text-xl font-bold text-gradient">Hybrid Signatures</h2>
+            <h2 className="type-section-title">Hybrid Signatures</h2>
             <p className="text-sm text-muted-foreground mt-1">
               Signing with both a classical and a PQC algorithm at the same time. The key design
               question: can either component be stripped and verified alone?
@@ -1011,8 +999,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
         </div>
 
         {/* Non-separability spectrum */}
-        <div className="glass-panel p-4 space-y-3">
-          <h3 className="font-semibold text-foreground text-sm">Non-Separability Spectrum</h3>
+        <div className="glass-panel-row p-4 space-y-3">
+          <h3 className="type-block-title">Non-Separability Spectrum</h3>
           <div className="flex items-center gap-0 text-xs">
             <div className="flex-1 text-center py-2 bg-status-error/10 border border-status-error/20 rounded-l-lg">
               <div className="font-semibold text-status-error">None</div>
@@ -1034,13 +1022,11 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
         </div>
 
         {/* Silithium */}
-        <div className="glass-panel p-5 space-y-4">
+        <div className="glass-panel-row p-5 space-y-4">
           <div className="flex items-start gap-3">
             <Fingerprint className="text-primary shrink-0 mt-0.5" size={18} />
             <div>
-              <h3 className="font-semibold text-foreground">
-                Silithium — Compact Fused Hybrid Signature
-              </h3>
+              <h3 className="type-block-title">Silithium — Compact Fused Hybrid Signature</h3>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Devevey, Guerreau, Roméas · ePrint 2025/2059 · November 2025
               </p>
@@ -1066,7 +1052,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
 
           {/* Protocol steps */}
           <div className="space-y-2 text-sm">
-            <div className="font-medium text-foreground text-xs uppercase tracking-wide text-muted-foreground">
+            <div className="type-eyebrow text-foreground text-muted-foreground">
               Protocol (Sign)
             </div>
             {[
@@ -1139,7 +1125,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
 
         {/* Attack model */}
         <div className="space-y-3">
-          <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <Shield size={16} className="text-primary" />
             Attack Model: What Non-Separability Prevents
           </h3>
@@ -1161,7 +1147,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                   'A valid signature in one hybrid scheme is replayed in another. Prevented by including both pk_ec and pk_ml in the challenge, tying the sig to both key pairs.',
               },
             ].map(({ name, description }) => (
-              <div key={name} className="glass-panel p-3 space-y-1">
+              <div key={name} className="glass-panel-row p-3 space-y-1">
                 <div className="font-semibold text-foreground">{name}</div>
                 <div className="text-muted-foreground">{description}</div>
               </div>
@@ -1182,12 +1168,12 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
       </section>
 
       {/* Hybrid certificates */}
-      <section data-section-id="cert-formats" className="glass-panel p-6 scroll-mt-20">
+      <ReaderSection sectionId="cert-formats" steps="auto">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-secondary/10">
             <Layers size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Certificate Format Approaches</h2>
+          <h2 className="type-section-title">Certificate Format Approaches</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -1200,19 +1186,19 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
 
           {/* Row 1: No backward compatibility */}
           <div>
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+            <h3 className="type-eyebrow text-muted-foreground mb-2">
               PQC-only &mdash; no legacy fallback
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Pure PQC (ML-DSA) */}
               <div className="bg-muted/50 rounded-lg p-4 border border-success/20">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-success">Pure PQC (ML-DSA)</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
+                  <h4 className="type-block-title">Pure PQC (ML-DSA)</h4>
+                  <span className="type-small px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
                     Published
                   </span>
                 </div>
-                <div className="font-mono text-[10px] bg-background p-3 rounded mb-3 border border-border">
+                <div className="font-mono type-code bg-background p-3 rounded mb-3 border border-border">
                   <div className="text-muted-foreground">{`Certificate {`}</div>
                   <div className="text-success pl-3">{`algorithm: id-ml-dsa-65`}</div>
                   <div className="text-success pl-3">{`  OID: 2.16.840.1.101.3.4.3.18`}</div>
@@ -1229,12 +1215,12 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               {/* Pure PQC (SLH-DSA) */}
               <div className="bg-muted/50 rounded-lg p-4 border border-success/20">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-success">Pure PQC (SLH-DSA)</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
+                  <h4 className="type-block-title">Pure PQC (SLH-DSA)</h4>
+                  <span className="type-small px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
                     Published
                   </span>
                 </div>
-                <div className="font-mono text-[10px] bg-background p-3 rounded mb-3 border border-border">
+                <div className="font-mono type-code bg-background p-3 rounded mb-3 border border-border">
                   <div className="text-muted-foreground">{`Certificate {`}</div>
                   <div className="text-success pl-3">{`algorithm: id-slh-dsa-sha2-128s`}</div>
                   <div className="text-success pl-3">{`  OID: 2.16.840.1.101.3.4.3.20`}</div>
@@ -1254,12 +1240,12 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               {/* Composite */}
               <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-primary">Composite (Dual-Algorithm)</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
+                  <h4 className="type-block-title">Composite (Dual-Algorithm)</h4>
+                  <span className="type-small px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
                     RFC 10073
                   </span>
                 </div>
-                <div className="font-mono text-[10px] bg-background p-3 rounded mb-3 border border-border">
+                <div className="font-mono type-code bg-background p-3 rounded mb-3 border border-border">
                   <div className="text-muted-foreground">{`Certificate {`}</div>
                   <div className="text-primary pl-3">{`algorithm: id-MLDSA65-ECDSA-P256-SHA512`}</div>
                   <div className="text-primary pl-3">{`  OID: 1.3.6.1.5.5.7.6.45`}</div>
@@ -1281,19 +1267,17 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
 
           {/* Row 2: Backward compatible */}
           <div>
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-              Hybrid with legacy fallback
-            </h3>
+            <h3 className="type-eyebrow text-muted-foreground mb-2">Hybrid with legacy fallback</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Alt-Sig / Catalyst */}
               <div className="bg-muted/50 rounded-lg p-4 border border-secondary/20">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-secondary">Alt-Sig / Catalyst</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
+                  <h4 className="type-block-title">Alt-Sig / Catalyst</h4>
+                  <span className="type-small px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
                     ITU-T X.509
                   </span>
                 </div>
-                <div className="font-mono text-[10px] bg-background p-3 rounded mb-3 border border-border">
+                <div className="font-mono type-code bg-background p-3 rounded mb-3 border border-border">
                   <div className="text-muted-foreground">{`Certificate {`}</div>
                   <div className="text-secondary pl-3">{`algorithm: ecdsa-with-SHA256`}</div>
                   <div className="text-foreground pl-3">{`extensions {`}</div>
@@ -1313,12 +1297,12 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               {/* Related Certificates (RFC 9763) */}
               <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-primary">Related Certs (RFC 9763)</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
+                  <h4 className="type-block-title">Related Certs (RFC 9763)</h4>
+                  <span className="type-small px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
                     Published
                   </span>
                 </div>
-                <div className="font-mono text-[10px] bg-background p-3 rounded mb-3 border border-border">
+                <div className="font-mono type-code bg-background p-3 rounded mb-3 border border-border">
                   <div className="text-warning">{`Existing Cert A (Classical) {`}</div>
                   <div className="text-foreground pl-3">{`algorithm: ecdsa-with-SHA256`}</div>
                   <div className="text-muted-foreground pl-3">{`(unchanged)`}</div>
@@ -1331,7 +1315,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 </div>
                 <p className="text-xs text-muted-foreground">
                   A <em>new</em> certificate carries a{' '}
-                  <code className="text-[10px]">RelatedCertificate</code> extension holding the hash
+                  <code className="type-small">RelatedCertificate</code> extension holding the hash
                   of an <em>existing</em> one. The link is one-way: Cert A is never modified. The CA
                   issues Cert B only after the requester proves it holds Cert A&apos;s key. Legacy
                   systems use the classical cert; a protocol may ask for either certificate or both
@@ -1343,10 +1327,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
 
           {/* Row 3: KEM certificates */}
           <div>
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
+            <h3 className="type-eyebrow text-muted-foreground mb-2">
               KEM certificates &mdash; the subject key encrypts, the issuer signs
             </h3>
-            <div className="font-mono text-[10px] bg-background p-3 rounded mb-3 border border-border">
+            <div className="font-mono type-code bg-background p-3 rounded mb-3 border border-border">
               <div className="text-success">{`ML-KEM subject key  ── performs encapsulation / decapsulation`}</div>
               <div className="text-primary">{`ML-DSA issuer key   ── signs the X.509 certificate`}</div>
             </div>
@@ -1354,8 +1338,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               {/* Pure ML-KEM */}
               <div className="bg-muted/50 rounded-lg p-4 border border-success/20">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-success">Pure PQC KEM (ML-KEM)</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
+                  <h4 className="type-block-title">Pure PQC KEM (ML-KEM)</h4>
+                  <span className="type-small px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
                     Published
                   </span>
                 </div>
@@ -1372,8 +1356,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               {/* Composite ML-KEM */}
               <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-primary">Composite KEM</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
+                  <h4 className="type-block-title">Composite KEM</h4>
+                  <span className="type-small px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
                     RFC Editor queue
                   </span>
                 </div>
@@ -1389,37 +1373,35 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
 
           {/* Advanced examples */}
           <div>
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-              Advanced examples
-            </h3>
+            <h3 className="type-eyebrow text-muted-foreground mb-2">Advanced examples</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-muted/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-foreground">Certificate Discovery</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
+                  <h4 className="type-block-title">Certificate Discovery</h4>
+                  <span className="type-small px-1.5 py-0.5 rounded bg-warning/10 text-warning border border-warning/20 font-bold">
                     Active draft
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   <strong>draft-ietf-lamps-certdiscovery-06</strong> lets a certificate tell
                   PQC-capable relying parties where to fetch a related certificate, through a{' '}
-                  <code className="text-[10px]">subjectInfoAccess</code> entry that can also name
-                  the related certificate&apos;s algorithms and carry its hash. It does not say why
-                  the two are related (earlier drafts had an &ldquo;intent&rdquo; field; -06 removed
+                  <code className="type-small">subjectInfoAccess</code> entry that can also name the
+                  related certificate&apos;s algorithms and carry its hash. It does not say why the
+                  two are related (earlier drafts had an &ldquo;intent&rdquo; field; -06 removed
                   it). A fetched certificate must still pass full path validation. The OIDs are not
                   assigned yet, so the workshop&apos;s encoding is illustrative.
                 </p>
               </div>
               <div className="bg-muted/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-foreground">Unsigned certificate</h3>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
+                  <h4 className="type-block-title">Unsigned certificate</h4>
+                  <span className="type-small px-1.5 py-0.5 rounded bg-success/10 text-success border border-success/20 font-bold">
                     Published
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   <strong>RFC 9925</strong> defines{' '}
-                  <code className="text-[10px]">id-alg-unsigned</code> for a certificate with no
+                  <code className="type-small">id-alg-unsigned</code> for a certificate with no
                   signature at all — a container for a key that is trusted by other means, such as a
                   trust anchor. It is never valid in a certification path.
                 </p>
@@ -1429,19 +1411,17 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
 
           {/* Historical designs */}
           <div>
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-              Historical design
-            </h3>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <h3 className="type-eyebrow text-muted-foreground mb-2">Historical design</h3>
+            <div>
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-bold text-muted-foreground">Chameleon</h3>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted/10 text-muted-foreground border border-border font-bold">
+                <h4 className="type-block-title">Chameleon</h4>
+                <span className="type-small px-1.5 py-0.5 rounded bg-muted/10 text-muted-foreground border border-border font-bold">
                   Expired draft
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
                 One certificate with a{' '}
-                <code className="text-[10px]">DeltaCertificateDescriptor</code> extension encoding
+                <code className="type-small">DeltaCertificateDescriptor</code> extension encoding
                 the differences needed to rebuild a paired certificate. The proposal,{' '}
                 <strong>draft-bonnell-lamps-chameleon-certs-07</strong>, is an expired individual
                 draft that the LAMPS working group never adopted. It is shown for study only and is
@@ -1460,7 +1440,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
             TBD; composite KEM will enable hybrid key encapsulation in S/MIME once published.
           </p>
         </div>
-      </section>
+      </ReaderSection>
 
       <HybridInCryptoApis />
 

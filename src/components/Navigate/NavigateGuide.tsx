@@ -67,7 +67,7 @@ export function NavigateGuide({ persona, onTour, onList, onDismiss }: NavigateGu
     >
       <div className="flex items-center gap-2">
         <BookOpen className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-        <h2 id="navigate-guide-title" className="text-sm font-semibold text-foreground">
+        <h2 id="navigate-guide-title" className="type-section-title">
           Explore how the hub connects
         </h2>
         <RoleButton emphasis="quiet" dense className="ml-auto shrink-0" onClick={onDismiss}>

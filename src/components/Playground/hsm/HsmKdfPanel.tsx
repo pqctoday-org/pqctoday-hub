@@ -992,7 +992,7 @@ export const HsmKdfPanel = ({
         {/* Header */}
         <div className="flex items-center gap-2">
           <Filter size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">Key Derivation Functions</h3>
+          <h3 className="type-block-title">Key Derivation Functions</h3>
           <div className="ml-auto flex items-center gap-1">
             <span className="text-xs text-muted-foreground">{currentMode.spec}</span>
           </div>

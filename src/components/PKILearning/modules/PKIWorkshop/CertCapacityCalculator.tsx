@@ -74,7 +74,7 @@ export function CertCapacityCalculator() {
   return (
     <div className="space-y-6">
       <div className="glass-panel p-4 space-y-2">
-        <h2 className="text-lg font-semibold">Certificate size and storage explorer</h2>
+        <h2 className="type-section-title">Certificate size and storage explorer</h2>
         <p className="text-sm text-muted-foreground">
           Educational estimates for entirely classical or entirely PQC chains. Each example uses one
           algorithm and parameter set throughout.
@@ -157,7 +157,7 @@ export function CertCapacityCalculator() {
         }
       />
       <div className="glass-panel p-4 space-y-2 text-sm">
-        <h3 className="font-semibold">How to read these estimates</h3>
+        <h3 className="type-block-title">How to read these estimates</h3>
         <p>
           Certificate = raw public key + public-key encoding allowance + issuer signature + template
           overhead.

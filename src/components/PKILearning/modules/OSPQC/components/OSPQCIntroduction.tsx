@@ -50,7 +50,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               {
                 label: 'System TLS Library (OpenSSL / GnuTLS / NSS)',
                 level: 'tls',
-                color: 'bg-secondary/10 text-secondary',
+                color: 'bg-secondary/10 text-tertiary-legible',
               },
               {
                 label: 'OS Crypto Framework (CNG / Security.framework / OpenSSL)',
@@ -78,7 +78,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-3">
+          <p className="type-small text-muted-foreground mt-3">
             PQC migration touches every layer. OpenSSL applies its system defaults when applications
             create a TLS context, and applications can override those settings. SSH host key
             migration requires new key types. Package signing requires coordinated infrastructure
@@ -164,11 +164,11 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
             <div key={entry.os} className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <span className="text-xs font-bold text-foreground">{entry.os}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <span className="type-small px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {entry.mechanism}
                 </span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                     entry.status === 'default'
                       ? 'text-status-success bg-status-success/10 border-status-success/30'
                       : entry.status === 'available'
@@ -181,7 +181,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                   {entry.status}
                 </span>
               </div>
-              <pre className="text-[10px] font-mono bg-background p-2 rounded border border-border overflow-x-auto text-foreground mb-2">
+              <pre className="type-code font-mono bg-background p-2 rounded border border-border overflow-x-auto text-foreground mb-2">
                 {entry.command}
               </pre>
               <p className="text-xs text-muted-foreground">{entry.effect}</p>
@@ -269,7 +269,7 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                 </span>
                 <span className="font-mono text-xs text-foreground">{entry.keyType}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ml-auto ${
+                  className={`type-small px-1.5 py-0.5 rounded border font-bold shrink-0 ml-auto ${
                     entry.status === 'pqc'
                       ? 'text-status-success bg-status-success/10 border-status-success/30'
                       : entry.status === 'current-best'
@@ -293,9 +293,9 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
               <div className="text-xs font-bold text-primary mb-1">1. Key Exchange (KEX)</div>
               <p className="text-xs text-muted-foreground">
                 Protects session encryption. OpenSSH 8.5+ supports{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">sntrup761x25519-sha512</code>{' '}
+                <code className="type-small bg-muted px-1 rounded">sntrup761x25519-sha512</code>{' '}
                 hybrid KEX (the default from 9.0). OpenSSH 9.9 adds{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">mlkem768x25519-sha256</code>,
+                <code className="type-small bg-muted px-1 rounded">mlkem768x25519-sha256</code>,
                 enabled by default, and OpenSSH 10.0 makes it the default KEX. This is the control
                 for HNDL against session contents; it works only if both client and server offer it.
               </p>
@@ -308,12 +308,12 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                 after a capable quantum computer exists, so the aim is to retire classical host keys
                 ahead of that point. ML-DSA host key types are described in the Internet-Draft
                 draft-sfluhrer-ssh-mldsa (revision 08 when checked), which writes the names as{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa-44</code>,{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa-65</code> and{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa-87</code>; this lesson
-                uses <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa65</code> as
+                <code className="type-small bg-muted px-1 rounded">ssh-mldsa-44</code>,{' '}
+                <code className="type-small bg-muted px-1 rounded">ssh-mldsa-65</code> and{' '}
+                <code className="type-small bg-muted px-1 rounded">ssh-mldsa-87</code>; this lesson
+                uses <code className="type-small bg-muted px-1 rounded">ssh-mldsa65</code> as
                 shorthand. An Internet-Draft is a work in progress, not a standard. The composite{' '}
-                <code className="text-[10px] bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
+                <code className="type-small bg-muted px-1 rounded">ssh-mldsa44-ed25519</code>{' '}
                 algorithm is specified in the SSHM working group draft
                 draft-ietf-sshm-composite-sigs-00, and OpenSSH 10.6 enables it.
               </p>
@@ -410,20 +410,20 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
                       <span className="text-xs font-bold text-foreground">{vendor.vendor}</span>
-                      <span className="text-[10px] text-muted-foreground">{vendor.platform}</span>
+                      <span className="type-small text-muted-foreground">{vendor.platform}</span>
                     </div>
-                    <div className="text-[10px] text-muted-foreground">
+                    <div className="type-small text-muted-foreground">
                       {vendor.notes.substring(0, 120)}...
                     </div>
                   </div>
                   <div className="flex flex-col gap-1 shrink-0">
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold text-center ${pqcLabel.className}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold text-center ${pqcLabel.className}`}
                     >
                       {pqcLabel.label}
                     </span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold text-center ${fipsLabel.className}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold text-center ${fipsLabel.className}`}
                     >
                       {fipsLabel.label}
                     </span>
@@ -442,14 +442,14 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="bg-background rounded p-3 border border-border">
-              <div className="text-[10px] font-bold text-foreground mb-1">FIPS Workloads</div>
+              <div className="type-small font-bold text-foreground mb-1">FIPS Workloads</div>
               <p className="text-xs text-muted-foreground">
                 Existing regulated services continue using the FIPS 140-3 module (classical crypto
                 only). No disruption to compliance posture.
               </p>
             </div>
             <div className="bg-background rounded p-3 border border-border">
-              <div className="text-[10px] font-bold text-foreground mb-1">New PQC Services</div>
+              <div className="type-small font-bold text-foreground mb-1">New PQC Services</div>
               <p className="text-xs text-muted-foreground">
                 Where your assessor accepts PQC services outside the validated boundary, new
                 services can use a non-validated PQC provider: the default OpenSSL provider on

@@ -33,7 +33,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <FileCode2 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">JWT/JWS/JWE Fundamentals</h2>
+          <h2 className="type-section-title">JWT/JWS/JWE Fundamentals</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -64,7 +64,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 </span>
               </div>
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               The header specifies the algorithm (<code className="text-foreground/70">alg</code>)
               and token type (<code className="text-foreground/70">typ</code>). The payload carries
               claims. The signature covers both header and payload.
@@ -109,9 +109,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-destructive/10">
             <AlertTriangle size={24} className="text-destructive" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            Current JWT Algorithms &amp; Quantum Vulnerability
-          </h2>
+          <h2 className="type-section-title">Current JWT Algorithms &amp; Quantum Vulnerability</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -155,11 +153,11 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                     <td className="p-2 text-xs text-muted-foreground">{row.attack}</td>
                     <td className="p-2">
                       {row.broken ? (
-                        <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-destructive/20 text-destructive border-destructive/50">
+                        <span className="type-chip px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50">
                           Vulnerable to a CRQC
                         </span>
                       ) : (
-                        <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-success/20 text-success border-success/50">
+                        <span className="type-chip px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
                           Post-quantum
                         </span>
                       )}
@@ -203,7 +201,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-success/10">
             <ShieldCheck size={24} className="text-success" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC JWT Signing with ML-DSA</h2>
+          <h2 className="type-section-title">PQC JWT Signing with ML-DSA</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -273,7 +271,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <KeyRound size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">PQC JWT Key Agreement with ML-KEM</h2>
+          <h2 className="type-section-title">PQC JWT Key Agreement with ML-KEM</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -317,7 +315,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                   Concat KDF &rarr; Content Encryption Key (CEK)
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 ECDH falls to Shor&apos;s algorithm on a CRQC (discrete log on elliptic curves).
               </p>
             </div>
@@ -330,7 +328,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <div className="text-muted-foreground">&darr;</div>
                 <div className="p-2 rounded bg-success/10 text-success text-xs font-bold">
                   HPKE key schedule(shared_secret) &rarr; AEAD key + nonce
-                  <div className="text-[10px] font-normal">
+                  <div className="type-small font-normal">
                     the suite&apos;s KDF (SHAKE256 in the ML-KEM suites)
                   </div>
                 </div>
@@ -339,7 +337,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                   AES-256-GCM-Encrypt(key, payload, AAD = header) &rarr; ciphertext
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2">
+              <p className="type-small text-muted-foreground mt-2">
                 ML-KEM is a lattice-based KEM with no known quantum attack at its standardized
                 parameters.
               </p>
@@ -354,7 +352,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-secondary/10">
             <FileCode2 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">JOSE Header Changes</h2>
+          <h2 className="type-section-title">JOSE Header Changes</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -453,7 +451,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-warning/10">
             <AlertTriangle size={24} className="text-warning" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Token Size Implications</h2>
+          <h2 className="type-section-title">Token Size Implications</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -535,7 +533,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Globe size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">OAuth 2.0 / OIDC with PQC</h2>
+          <h2 className="type-section-title">OAuth 2.0 / OIDC with PQC</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -573,7 +571,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-sm font-bold text-foreground">{item.component}</div>
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded border font-bold ${
+                    className={`type-chip px-2 py-0.5 rounded border ${
                       item.priority === 'high'
                         ? 'bg-destructive/20 text-destructive border-destructive/50'
                         : item.priority === 'medium'
@@ -598,9 +596,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            JWT Validation Basics That PQC Does Not Change
-          </h2>
+          <h2 className="type-section-title">JWT Validation Basics That PQC Does Not Change</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

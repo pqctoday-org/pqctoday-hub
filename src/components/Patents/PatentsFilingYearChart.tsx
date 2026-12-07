@@ -72,7 +72,7 @@ export function PatentsFilingYearChart({
   return (
     <div className="glass-panel glass-panel-row p-3">
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3">
-        <h3 className="text-sm font-medium font-display text-heading">Patents by filing year</h3>
+        <h3 className="type-block-title">Patents by filing year</h3>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           {hasClassical && (
             <span className="flex items-center gap-3">

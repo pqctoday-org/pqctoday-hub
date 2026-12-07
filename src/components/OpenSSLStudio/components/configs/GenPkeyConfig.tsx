@@ -38,7 +38,7 @@ export const GenPkeyConfig: React.FC<GenPkeyConfigProps> = ({
   const pqcRef = Object.entries(PQC_ALGO_REFS).find(([prefix]) => keyAlgo.startsWith(prefix))?.[1]
 
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className="space-y-4">
       <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
         2. Configuration
       </span>

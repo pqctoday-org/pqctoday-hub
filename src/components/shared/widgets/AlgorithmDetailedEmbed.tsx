@@ -14,7 +14,7 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { getAlgorithmDefaults } from '@/data/personaConfig'
 import { useAlgorithmExplorer, MAX_COMPARE } from '@/components/Algorithms/useAlgorithmExplorer'
 import { AlgorithmDetailedComparison } from '@/components/Algorithms/AlgorithmDetailedComparison'
-import { AlgorithmInfoModal } from '@/components/Algorithms/AlgorithmInfoModal'
+import { AlgorithmInfoSection } from '@/components/Algorithms/AlgorithmInfoSection'
 import { CompleteStepAction } from '../../PKILearning/common/CompleteStepAction'
 
 interface AlgorithmDetailedEmbedProps {
@@ -64,7 +64,7 @@ export function AlgorithmDetailedEmbed({ onConfirm, confirmed }: AlgorithmDetail
         baselineAlgo={x.baselineAlgo}
       />
 
-      <AlgorithmInfoModal isOpen={infoOpen} onClose={() => setInfoOpen(false)} />
+      <AlgorithmInfoSection open={infoOpen} onOpenChange={setInfoOpen} />
     </div>
   )
 }

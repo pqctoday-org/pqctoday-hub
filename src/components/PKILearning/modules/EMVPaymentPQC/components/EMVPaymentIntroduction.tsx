@@ -93,7 +93,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Major Payment Networks</h3>
+          <h3 className="type-block-title mb-3">Major Payment Networks</h3>
           <p className="text-xs text-muted-foreground mb-3">
             Five of EMVCo&rsquo;s six owners are profiled below. JCB, the sixth, is not — its
             published PQC position and card-fleet figures are not sourced to the standard the other
@@ -134,7 +134,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </div>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Four-Party Payment Model</h3>
+          <h3 className="type-block-title mb-3">Four-Party Payment Model</h3>
           <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-muted-foreground">
             <span className="px-3 py-1.5 rounded border border-primary/30 bg-primary/10 text-primary font-medium">
               Cardholder
@@ -251,7 +251,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Crypto at Each Hop</h3>
+          <h3 className="type-block-title">Crypto at Each Hop</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-start gap-3">
               <span className="shrink-0 w-28 font-medium text-foreground">Card → Terminal</span>
@@ -310,12 +310,12 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Mobile Wallets</h3>
-          <div className="grid gap-3">
+          <h3 className="type-block-title mb-3">Mobile Wallets</h3>
+          <div className="divide-y divide-border">
             {MOBILE_WALLETS.map((w) => (
               <div
                 key={w.id}
-                className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-lg bg-muted/50 border border-border/50"
+                className="flex flex-col sm:flex-row sm:items-center gap-2 py-3 first:pt-0 last:pb-0"
               >
                 <div className="flex-1">
                   <span className="font-medium text-foreground text-sm">{w.name}</span>
@@ -359,7 +359,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4 space-y-2">
-          <h3 className="text-sm font-semibold text-foreground">Quantum Attack Surface</h3>
+          <h3 className="type-block-title">Quantum Attack Surface</h3>
           <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
             <li>
               <strong className="text-foreground">TLS key exchange:</strong> (EC)DHE, and RSA key
@@ -410,13 +410,10 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">Terminal Types</h3>
+          <h3 className="type-block-title mb-3">Terminal Types</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {POS_TERMINAL_PROFILES.map((t) => (
-              <div
-                key={t.id}
-                className="p-2 rounded bg-muted/50 border border-border/50 text-center"
-              >
+              <div key={t.id} className="p-2 text-center">
                 <span className="text-sm font-medium text-foreground">{t.name}</span>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {t.ramKB >= 1024 ? `${(t.ramKB / 1024).toFixed(0)} MB` : `${t.ramKB} KB`} RAM
@@ -479,25 +476,19 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <div className="space-y-3">
           {SETTLEMENT_RAILS.map((rail) => (
             <div key={rail.id} className="p-4 rounded-lg bg-muted/50 border border-border">
-              <h4 className="font-semibold text-foreground">{rail.label}</h4>
+              <h4 className="type-block-title">{rail.label}</h4>
               <p className="mt-1 text-sm text-muted-foreground">{rail.description}</p>
               <dl className="mt-3 grid gap-2 sm:grid-cols-3 text-sm">
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    Protected today by
-                  </dt>
+                  <dt className="type-eyebrow text-muted-foreground">Protected today by</dt>
                   <dd className="mt-0.5 text-foreground">{rail.classical}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    Data lifetime
-                  </dt>
+                  <dt className="type-eyebrow text-muted-foreground">Data lifetime</dt>
                   <dd className="mt-0.5 text-foreground">{rail.dataLifetime}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-                    PQC posture
-                  </dt>
+                  <dt className="type-eyebrow text-muted-foreground">PQC posture</dt>
                   <dd className="mt-0.5 text-foreground">{rail.pqcPosture}</dd>
                 </div>
               </dl>
@@ -527,9 +518,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <p className="text-muted-foreground">{KEY_BLOCK_FACTS.controlVector}</p>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border">
-          <h4 className="font-semibold text-foreground">
-            Cite the current standard, not the famous one
-          </h4>
+          <h4 className="type-block-title">Cite the current standard, not the famous one</h4>
           <p className="mt-1 text-sm text-muted-foreground">
             The key-block specification most people name is{' '}
             <strong className="text-foreground">{KEY_BLOCK_FACTS.supersededStandard}</strong>. The
@@ -551,7 +540,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         <p className="text-muted-foreground">{KEY_BLOCK_FACTS.pciMandate}</p>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
-          <h4 className="font-semibold text-foreground">
+          <h4 className="type-block-title">
             Where payments cryptography stands, in the sector&rsquo;s own words
           </h4>
           <p className="text-sm text-muted-foreground">{EPC_PQC_POSITION.standardised}</p>
@@ -671,7 +660,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
           check the current consolidated text.
         </p>
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
-          <h4 className="font-semibold text-foreground">
+          <h4 className="type-block-title">
             The RTS on SCA (Commission Delegated Regulation (EU) 2018/389)
           </h4>
           <p className="text-sm text-muted-foreground">
@@ -767,17 +756,12 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4">
-          <h3 className="text-sm font-semibold text-foreground mb-3">
-            Payment Component Risk Summary
-          </h3>
-          <div className="space-y-2">
+          <h3 className="type-block-title mb-3">Payment Component Risk Summary</h3>
+          <div className="divide-y divide-border">
             {MIGRATION_VECTORS.filter((v) => v.severity === 'critical' || v.severity === 'high')
               .slice(0, 6)
               .map((v) => (
-                <div
-                  key={v.id}
-                  className="flex items-center gap-3 p-2 rounded bg-muted/50 border border-border/50"
-                >
+                <div key={v.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                   <span
                     className={`shrink-0 px-2 py-0.5 rounded text-xs font-medium border ${SEVERITY_COLORS[v.severity]}`}
                   >
@@ -797,17 +781,17 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="glass-panel p-3 text-center">
-            <div className="text-2xl font-bold text-status-error">{criticalVectors}</div>
+            <div className="type-stat text-status-error">{criticalVectors}</div>
             <div className="text-xs text-muted-foreground">Critical Vectors</div>
           </div>
           <div className="glass-panel p-3 text-center">
-            <div className="text-2xl font-bold text-status-warning">
+            <div className="type-stat text-status-warning">
               {MIGRATION_VECTORS.filter((v) => v.hndlExposure).length}
             </div>
             <div className="text-xs text-muted-foreground">HNDL Exposed</div>
           </div>
           <div className="glass-panel p-3 text-center">
-            <div className="text-2xl font-bold text-primary">
+            <div className="type-stat text-primary">
               {reviewedNetworks}/{PAYMENT_NETWORKS.length}
             </div>
             <div className="text-xs text-muted-foreground">Network Profiles Reviewed</div>
@@ -841,7 +825,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </p>
 
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">Key Migration Factors</h3>
+          <h3 className="type-block-title">Key Migration Factors</h3>
           <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1.5">
             <li>
               <strong className="text-foreground">FN-DSA (Falcon, FIPS 206 in development):</strong>{' '}
@@ -868,7 +852,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               post-quantum algorithm (
               <Link
                 to="/library?ref=PCI-SSC-Blog-Publishes-PTS-HSM-v5-0"
-                className="text-primary hover:underline"
+                className="text-primary underline"
               >
                 PCI SSC announcement
               </Link>
@@ -877,7 +861,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               April 2033 (
               <Link
                 to="/library?ref=PCI-PTS-Listing-Field-Definitions"
-                className="text-primary hover:underline"
+                className="text-primary underline"
               >
                 PTS listing definitions
               </Link>
@@ -887,15 +871,12 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
               <strong className="text-foreground">PCI P2PE and PKCS#11:</strong> The public P2PE
               pages (the program page and the P2PE v3.2 announcement) do not mention post-quantum
               cryptography, so this module states no P2PE algorithm requirement or deadline (
-              <Link
-                to="/library?ref=PCI-SSC-P2PE-Program-Page"
-                className="text-primary hover:underline"
-              >
+              <Link to="/library?ref=PCI-SSC-P2PE-Program-Page" className="text-primary underline">
                 P2PE program page
               </Link>
               ). On the interface side, PKCS#11 v3.2 (OASIS Standard, 3 June 2026) now defines
               ML-KEM key-encapsulation mechanisms (
-              <Link to="/library?ref=PKCS11-V32-OS-OASIS" className="text-primary hover:underline">
+              <Link to="/library?ref=PKCS11-V32-OS-OASIS" className="text-primary underline">
                 PKCS#11 v3.2
               </Link>
               )

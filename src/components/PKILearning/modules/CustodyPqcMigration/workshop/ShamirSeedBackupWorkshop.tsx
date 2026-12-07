@@ -44,9 +44,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
       <div className="glass-panel p-6 space-y-2">
         <div className="flex items-center gap-2">
           <KeyRound className="text-primary" size={20} aria-hidden="true" />
-          <h2 className="text-xl font-bold text-gradient">
-            W8: Shamir Seed &amp; Hybrid KEM-DEM Envelope Demo
-          </h2>
+          <h2 className="type-section-title">W8: Shamir Seed &amp; Hybrid KEM-DEM Envelope Demo</h2>
         </div>
         <p className="text-sm text-muted-foreground">
           Interactive GF(256) 2-of-3 secret-sharing lab using a fictional 128-bit sample master
@@ -57,9 +55,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
 
       {/* Panel 1: Ideal Shamir vs SLIP-39 t-1 behavior */}
       <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-base font-bold text-foreground">
-          Panel 1: Ideal Shamir (t−1 Shares) vs SLIP-39 Encoding
-        </h3>
+        <h3 className="type-block-title">Panel 1: Ideal Shamir (t−1 Shares) vs SLIP-39 Encoding</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
           <div className="p-3 rounded-lg bg-muted/40 border border-border">
             <p className="text-muted-foreground font-sans font-semibold mb-1">Share #1 (x = 1)</p>
@@ -77,7 +73,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-lg bg-status-success/10 border border-status-success/30 space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wide text-status-success">
+            <p className="type-eyebrow text-status-success">
               Ideal Shamir over GF(256) with only t−1 = 1 share
             </p>
             <label className="block text-xs text-foreground space-y-1">
@@ -91,7 +87,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
                 max={255}
                 value={candidateGuessByte}
                 onChange={(e) => setCandidateGuessByte(Number(e.target.value))}
-                className="w-full"
+                className="w-full max-md:min-h-touch"
               />
             </label>
             <p className="text-xs text-muted-foreground">
@@ -105,7 +101,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">
+            <p className="type-eyebrow text-primary">
               SLIP-39 Concrete Encoding (Interpolated 4-Byte Digest)
             </p>
             <p className="text-xs text-muted-foreground">
@@ -122,7 +118,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
                 {guessedDigest === trueDigest ? 'MATCH' : 'REJECTED'})
               </p>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               No Shor attack applies to PBKDF2/HMAC, but Grover gives a quadratic search speedup, so
               weak passphrases or low-entropy secrets stay vulnerable.
             </p>
@@ -130,7 +126,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
         </div>
 
         {/* Reconstruct with any 2 shares */}
-        <div className="p-4 rounded-lg bg-muted/40 border border-border space-y-2">
+        <div className="border-t border-border pt-4 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-semibold text-foreground">
               Reconstruct with t = 2 shares (Lagrange interpolation at x = 0):
@@ -145,7 +141,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
                     selectedPair === pair
                       ? 'bg-primary/15 text-primary border-primary/50'
                       : 'bg-background/60 text-foreground border-border'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   Shares {pair}
                 </Button>
@@ -158,7 +154,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
               ({reconstructionMatches ? 'Exact match to sample secret' : 'Mismatch'})
             </span>
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Operational limit (not quantum): recovery rebuilds the full seed in one place, and
             SLIP-39’s RS1024 checksum detects typos — it does not authenticate share holders.
           </p>
@@ -174,7 +170,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Lock size={18} className="text-primary" aria-hidden="true" />
-          <h3 className="text-base font-bold text-foreground">
+          <h3 className="type-block-title">
             Panel 2: Share Envelope (RSA / ECDH vs Hybrid KEM-DEM)
           </h3>
         </div>
@@ -187,7 +183,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
               envelopeMode === 'rsa-ecdh'
                 ? 'bg-status-error/15 text-status-error border-status-error/50 font-semibold'
                 : 'bg-muted/40 text-foreground border-border'
-            }`}
+            } max-md:min-h-touch`}
           >
             Classical RSA-OAEP / ECIES Envelope
           </Button>
@@ -198,7 +194,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
               envelopeMode === 'hybrid-kem-dem'
                 ? 'bg-status-success/15 text-status-success border-status-success/50 font-semibold'
                 : 'bg-muted/40 text-foreground border-border'
-            }`}
+            } max-md:min-h-touch`}
           >
             Hybrid KEM-DEM Envelope (ML-KEM + X25519 + HKDF + AEAD)
           </Button>
@@ -229,7 +225,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
           </div>
         )}
 
-        <label className="flex items-start gap-2 p-3 rounded-lg bg-muted/40 border border-border cursor-pointer">
+        <label className="flex items-start gap-2 p-3 rounded-lg bg-muted/40 border border-border cursor-pointer max-md:min-h-touch">
           <input
             type="checkbox"
             checked={bindCeremonyMetadata}

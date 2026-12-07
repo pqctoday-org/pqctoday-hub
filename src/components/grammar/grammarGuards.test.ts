@@ -11,14 +11,22 @@ import {
   GRAMMAR_DIR,
   SRC_ROOT,
   animateClassFindings,
+  boldHeadingTextFindings,
   colourFindings,
   contentDialogFindings,
   duplicateWindows,
+  handMadeDisclosureFindings,
   headingSizeFindings,
+  headingWithoutTypeStyleFindings,
+  nestedGlassPanelFindings,
   nonGlossaryTooltipFindings,
   rawDetailsFindings,
   recordViewerExports,
   sourceFiles,
+  textGradientHeadingFindings,
+  workshopStepWithoutFrameFindings,
+  pixelTextSizeFindings,
+  handEyebrowFindings,
 } from './grammarGuards'
 
 const BASELINE = path.join(GRAMMAR_DIR, 'grammarGuards.baseline.json')
@@ -29,6 +37,14 @@ type Baseline = {
   animateClasses?: Record<string, number>
   nonGlossaryTooltips?: Record<string, number>
   contentDialogs?: Record<string, number>
+  textGradientHeadings?: Record<string, number>
+  nestedGlassPanels?: Record<string, number>
+  handMadeDisclosures?: Record<string, number>
+  boldHeadingText?: Record<string, number>
+  headingsWithoutTypeStyle?: Record<string, number>
+  workshopStepsWithoutFrame?: Record<string, number>
+  pixelTextSizes?: Record<string, number>
+  handEyebrows?: Record<string, number>
 }
 
 const grammarFiles = sourceFiles(GRAMMAR_DIR)
@@ -38,6 +54,10 @@ const outsideFiles = sourceFiles(path.join(SRC_ROOT, 'components')).filter(
 const fmt = (fs: { file: string; line: number; text: string }[]) =>
   fs.map((f) => `${f.file}:${f.line}  ${f.text}`)
 
+// The ratchet scans every component file with 14 finders: 15 s alone on a laptop, 72 s on a
+// shared CI runner (4.232 PR check), so it gets more than the 30 s default.
+const RATCHET_SCAN_TIMEOUT_MS = 180_000
+
 describe('(a) no hard-coded colours or heading sizes', () => {
   it('the grammar has none: every colour is a token, every heading a type style', () => {
     const colours = grammarFiles.flatMap(colourFindings)
@@ -46,82 +66,178 @@ describe('(a) no hard-coded colours or heading sizes', () => {
     expect(fmt(headings)).toEqual([])
   })
 
-  it('the rest of the components add none (a ratchet: a file may not exceed its baseline)', () => {
-    const colours: Record<string, number> = {}
-    const headings: Record<string, number> = {}
-    const rawDetails: Record<string, number> = {}
-    const animateClasses: Record<string, number> = {}
-    const nonGlossaryTooltips: Record<string, number> = {}
-    const contentDialogs: Record<string, number> = {}
-    for (const f of outsideFiles) {
-      const c = colourFindings(f)
-      const h = headingSizeFindings(f)
-      const d = rawDetailsFindings(f)
-      const a = animateClassFindings(f)
-      const t = nonGlossaryTooltipFindings(f)
-      const dlg = contentDialogFindings(f)
-      if (c.length) colours[c[0].file] = c.length
-      if (h.length) headings[h[0].file] = h.length
-      if (d.length) rawDetails[d[0].file] = d.length
-      if (a.length) animateClasses[a[0].file] = a.length
-      if (t.length) nonGlossaryTooltips[t[0].file] = t.length
-      if (dlg.length) contentDialogs[dlg[0].file] = dlg.length
-    }
-    if (process.env.UPDATE_GRAMMAR_BASELINE) {
-      fs.writeFileSync(
-        BASELINE,
-        JSON.stringify(
-          {
-            colours,
-            headings,
-            rawDetails,
-            animateClasses,
-            nonGlossaryTooltips,
-            contentDialogs,
-          },
-          null,
-          2
-        ) + '\n'
-      )
-    }
-    const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')) as Baseline
-    const over = (now: Record<string, number>, was: Record<string, number>) =>
-      Object.entries(now)
-        .filter(([file, n]) => n > (was[file] ?? 0))
-        .map(([file, n]) => `${file}: ${n} found, baseline ${was[file] ?? 0}`)
-    expect(
-      over(colours, base.colours),
-      'hard-coded colours added: use a token (src/styles/index.css, grammarTokens.json)'
-    ).toEqual([])
-    expect(
-      over(headings, base.headings),
-      'heading size set by hand: use a type-* class from the grammar'
-    ).toEqual([])
-    if (base.rawDetails) {
+  it(
+    'the rest of the components add none (a ratchet: a file may not exceed its baseline)',
+    () => {
+      const colours: Record<string, number> = {}
+      const headings: Record<string, number> = {}
+      const rawDetails: Record<string, number> = {}
+      const animateClasses: Record<string, number> = {}
+      const nonGlossaryTooltips: Record<string, number> = {}
+      const contentDialogs: Record<string, number> = {}
+      const textGradientHeadings: Record<string, number> = {}
+      const nestedGlassPanels: Record<string, number> = {}
+      const handMadeDisclosures: Record<string, number> = {}
+      const boldHeadingText: Record<string, number> = {}
+      const headingsWithoutTypeStyle: Record<string, number> = {}
+      const workshopStepsWithoutFrame: Record<string, number> = {}
+      const pixelTextSizes: Record<string, number> = {}
+      const handEyebrows: Record<string, number> = {}
+      for (const f of outsideFiles) {
+        const c = colourFindings(f)
+        const h = headingSizeFindings(f)
+        const d = rawDetailsFindings(f)
+        const a = animateClassFindings(f)
+        const t = nonGlossaryTooltipFindings(f)
+        const dlg = contentDialogFindings(f)
+        const g = textGradientHeadingFindings(f)
+        const n = nestedGlassPanelFindings(f)
+        const m = handMadeDisclosureFindings(f)
+        const b = boldHeadingTextFindings(f)
+        const w = headingWithoutTypeStyleFindings(f)
+        const fr = workshopStepWithoutFrameFindings(f)
+        const px = pixelTextSizeFindings(f)
+        const eb = handEyebrowFindings(f)
+        if (c.length) colours[c[0].file] = c.length
+        if (h.length) headings[h[0].file] = h.length
+        if (d.length) rawDetails[d[0].file] = d.length
+        if (a.length) animateClasses[a[0].file] = a.length
+        if (t.length) nonGlossaryTooltips[t[0].file] = t.length
+        if (dlg.length) contentDialogs[dlg[0].file] = dlg.length
+        if (g.length) textGradientHeadings[g[0].file] = g.length
+        if (n.length) nestedGlassPanels[n[0].file] = n.length
+        if (m.length) handMadeDisclosures[m[0].file] = m.length
+        if (b.length) boldHeadingText[b[0].file] = b.length
+        if (w.length) headingsWithoutTypeStyle[w[0].file] = w.length
+        if (fr.length) workshopStepsWithoutFrame[fr[0].file] = fr.length
+        if (px.length) pixelTextSizes[px[0].file] = px.length
+        if (eb.length) handEyebrows[eb[0].file] = eb.length
+      }
+      if (process.env.UPDATE_GRAMMAR_BASELINE) {
+        fs.writeFileSync(
+          BASELINE,
+          JSON.stringify(
+            {
+              colours,
+              headings,
+              rawDetails,
+              animateClasses,
+              nonGlossaryTooltips,
+              contentDialogs,
+              textGradientHeadings,
+              nestedGlassPanels,
+              handMadeDisclosures,
+              boldHeadingText,
+              headingsWithoutTypeStyle,
+              workshopStepsWithoutFrame,
+              pixelTextSizes,
+              handEyebrows,
+            },
+            null,
+            2
+          ) + '\n'
+        )
+      }
+      const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8')) as Baseline
+      // The grammar's own files hold to the same rule with no baseline at all.
       expect(
-        over(rawDetails, base.rawDetails),
-        'raw <details> added outside the grammar: use Expander or ClosedSection (R-Depth)'
+        grammarFiles.flatMap(headingWithoutTypeStyleFindings).map((f) => `${f.file}:${f.line}`),
+        'a heading in the grammar has no type-* class'
       ).toEqual([])
-    }
-    if (base.animateClasses) {
+      const over = (now: Record<string, number>, was: Record<string, number>) =>
+        Object.entries(now)
+          .filter(([file, n]) => n > (was[file] ?? 0))
+          .map(([file, n]) => `${file}: ${n} found, baseline ${was[file] ?? 0}`)
       expect(
-        over(animateClasses, base.animateClasses),
-        'decorative animate-* class added outside allowlist (R-Restraint)'
+        over(colours, base.colours),
+        'hard-coded colours added: use a token (src/styles/index.css, grammarTokens.json)'
       ).toEqual([])
-    }
-    if (base.nonGlossaryTooltips) {
       expect(
-        over(nonGlossaryTooltips, base.nonGlossaryTooltips),
-        'long explanatory title tooltip added outside glossary (Q10: use Expander instead)'
+        over(headings, base.headings),
+        'heading size set by hand: use a type-* class from the grammar'
       ).toEqual([])
-    }
-    if (base.contentDialogs) {
+      if (base.rawDetails) {
+        expect(
+          over(rawDetails, base.rawDetails),
+          'raw <details> added outside the grammar: use Expander or ClosedSection (R-Depth)'
+        ).toEqual([])
+      }
+      if (base.animateClasses) {
+        expect(
+          over(animateClasses, base.animateClasses),
+          'decorative animate-* class added outside allowlist (R-Restraint)'
+        ).toEqual([])
+      }
+      if (base.nonGlossaryTooltips) {
+        expect(
+          over(nonGlossaryTooltips, base.nonGlossaryTooltips),
+          'long explanatory title tooltip added outside glossary (Q10: use Expander instead)'
+        ).toEqual([])
+      }
+      if (base.contentDialogs) {
+        expect(
+          over(contentDialogs, base.contentDialogs),
+          'role="dialog" added outside the grammar (G3: dialogs confirm actions only)'
+        ).toEqual([])
+      }
+      if (base.textGradientHeadings) {
+        expect(
+          over(textGradientHeadings, base.textGradientHeadings),
+          'text-gradient on a heading added outside the grammar: the gradient is for the page title part'
+        ).toEqual([])
+      }
+      if (base.nestedGlassPanels) {
+        expect(
+          over(nestedGlassPanels, base.nestedGlassPanels),
+          'glass-panel inside glass-panel added: one card level only (R-Density)'
+        ).toEqual([])
+      }
+      if (base.handMadeDisclosures) {
+        expect(
+          over(handMadeDisclosures, base.handMadeDisclosures),
+          'hand-made disclosure (aria-expanded + chevron) added: use Expander or ClosedSection (R-Depth)'
+        ).toEqual([])
+      }
+      if (base.boldHeadingText) {
+        expect(
+          over(boldHeadingText, base.boldHeadingText),
+          'bold heading-size text on a span, div or p added: use a heading element with a type style'
+        ).toEqual([])
+      }
+      if (base.headingsWithoutTypeStyle) {
+        expect(
+          over(headingsWithoutTypeStyle, base.headingsWithoutTypeStyle),
+          'h2 to h6 without a type-* class: give the heading a grammar type style (h1 is excluded)'
+        ).toEqual([])
+      }
       expect(
-        over(contentDialogs, base.contentDialogs),
-        'role="dialog" added outside the grammar (G3: dialogs confirm actions only)'
-      ).toEqual([])
-    }
-  })
+        base.workshopStepsWithoutFrame,
+        'the workshop-frame ratchet must stay in the baseline (use {} once every step is framed)'
+      ).toBeDefined()
+      if (base.workshopStepsWithoutFrame) {
+        expect(
+          over(workshopStepsWithoutFrame, base.workshopStepsWithoutFrame),
+          'a Learn workshop step without its learning frame added: give the WorkshopPart a frame (R-Frame)'
+        ).toEqual([])
+      }
+      for (const [key, now, why] of [
+        [
+          'pixelTextSizes',
+          pixelTextSizes,
+          'a fixed pixel text size added: use a type style (SVG drawing labels are exempt)',
+        ],
+        [
+          'handEyebrows',
+          handEyebrows,
+          'a hand-made eyebrow (uppercase + tracking) added: use type-eyebrow or type-chip',
+        ],
+      ] as const) {
+        expect(base[key], `the ${key} ratchet must stay in the baseline`).toBeDefined()
+        expect(over(now, base[key] ?? {}), why).toEqual([])
+      }
+    },
+    RATCHET_SCAN_TIMEOUT_MS
+  )
 
   it('catches what it should', () => {
     const tmp = path.join(GRAMMAR_DIR, '__guard_probe__.tsx')
@@ -136,6 +252,96 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       expect(animateClassFindings(tmp)).toHaveLength(1)
       expect(nonGlossaryTooltipFindings(tmp)).toHaveLength(1)
       expect(contentDialogFindings(tmp)).toHaveLength(1)
+    } finally {
+      fs.unlinkSync(tmp)
+    }
+  })
+
+  it('finds a Learn workshop step without its learning frame (R-Frame)', () => {
+    const tmp = path.join(GRAMMAR_DIR, '__guard_probe_frame__.tsx')
+    fs.writeFileSync(
+      tmp,
+      `const PARTS: WorkshopPart[] = [\n  { id: 'no-frame', title: 'Step 1', description: 'd', icon: X },\n  { id: 'framed', title: 'Step 2', description: 'd', icon: X, frame: { shows: 's', limits: 'l', withYourTools: 'w' } },\n]\nconst other = [{ id: 'not-a-step' }]\n`
+    )
+    try {
+      const found = workshopStepWithoutFrameFindings(tmp)
+      expect(found).toHaveLength(1)
+      expect(found[0].text).toContain("'no-frame'")
+    } finally {
+      fs.unlinkSync(tmp)
+    }
+  })
+
+  it('finds the step shapes that used to escape: untyped, asserted, empty rows, a partial frames record', () => {
+    const dir = path.join(GRAMMAR_DIR, '__guard_probe_frames__')
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(
+      path.join(dir, 'manifest.ts'),
+      `export default { workshopSteps: [\n    { id: 'a', label: 'A' },\n    { id: 'b', label: 'B' },\n  ],\n}\n`
+    )
+    const tmp = path.join(dir, 'index.tsx')
+    fs.writeFileSync(
+      tmp,
+      `const UNTYPED = [{ id: 'u1', title: 't' }]\nconst ASSERTED = [{ id: 'as1', title: 't' }] as WorkshopPart[]\nconst EMPTY: WorkshopStep[] = [{ id: 'e1', frame: { shows: '', limits: 'l', withYourTools: 'w' } }]\nconst FR = { a: { shows: 's', limits: 'l', withYourTools: 'w' } }\nconst M = workshopPartsFromManifest(manifest, {}, X, FR)\nexport const C = () => <ModuleShell workshopParts={UNTYPED} />\n`
+    )
+    try {
+      const ids = workshopStepWithoutFrameFindings(tmp).map((f) => f.text)
+      expect(ids).toEqual(
+        expect.arrayContaining([
+          expect.stringContaining("'u1'"),
+          expect.stringContaining("'as1'"),
+          expect.stringContaining("'e1'"),
+          expect.stringContaining("'b'"),
+        ])
+      )
+      expect(ids.some((t) => t.includes("'a'"))).toBe(false)
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it("reads title only on HTML elements: a component's title prop is a visible heading", () => {
+    const tmp = path.join(GRAMMAR_DIR, '__guard_probe3__.tsx')
+    const long = 'This is a very long explanatory text that goes well past sixty characters'
+    fs.writeFileSync(
+      tmp,
+      `export const A = () => (<div><Callout title="${long}" /><Expander title="${long}" /><span title="${long}">x</span></div>)\n`
+    )
+    try {
+      expect(nonGlossaryTooltipFindings(tmp)).toHaveLength(1)
+    } finally {
+      fs.unlinkSync(tmp)
+    }
+  })
+
+  it('catches the 4.232 guards: gradient headings, nested panels, hand-made disclosures, bold heading text', () => {
+    const tmp = path.join(GRAMMAR_DIR, '__guard_probe2__.tsx')
+    fs.writeFileSync(
+      tmp,
+      `export const A = () => (
+  <div className="glass-panel">
+    <h1>page title is not read</h1>
+    <h2 className="text-gradient">x</h2>
+    <h3 className="type-block-title">typed heading is fine</h3>
+    <h4 className="sr-only">hidden heading is fine</h4>
+    <h5 style={{ fontSize: 12 }} className="mb-2">sized by style: counted elsewhere</h5>
+    <h5 {...props} className="mb-2">spread: unreadable</h5>
+    <h6 style={{ color: 'x' }} className="mb-2">colour-only style still needs a type style</h6>
+    <div className="glass-panel p-2"><span className="text-lg font-bold">fake heading</span></div>
+    <button aria-expanded={open}><ChevronDown /></button>
+    <button aria-expanded={open}>no chevron here</button>
+    <p className="glass-panel-flat">ok</p>
+    <span className="text-sm font-bold">small bold is fine</span>
+  </div>
+)
+`
+    )
+    try {
+      expect(textGradientHeadingFindings(tmp)).toHaveLength(1)
+      expect(nestedGlassPanelFindings(tmp)).toHaveLength(1)
+      expect(handMadeDisclosureFindings(tmp)).toHaveLength(1)
+      expect(boldHeadingTextFindings(tmp)).toHaveLength(1)
+      expect(headingWithoutTypeStyleFindings(tmp)).toHaveLength(2)
     } finally {
       fs.unlinkSync(tmp)
     }

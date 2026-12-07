@@ -554,9 +554,7 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
 
       {/* Section header */}
       <div className="px-6 mb-4">
-        <h2 className="text-lg font-semibold text-gradient">
-          Hybrid Key Establishment (X25519 + ML-KEM-768)
-        </h2>
+        <h2 className="type-section-title">Hybrid Key Establishment (X25519 + ML-KEM-768)</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Live PKCS#11 demo: X25519 ECDH + ML-KEM-768 encapsulation + HKDF-SHA-256 over the
           concatenated secrets (ML-KEM first, as RFC 10024 §4.3 orders X25519MLKEM768). Both secrets
@@ -689,11 +687,9 @@ const HybridKemDemo: React.FC<{ initialStep?: number }> = ({ initialStep }) => {
             The TLS simulator negotiates the X25519MLKEM768 group with real OpenSSL.
           </p>
           <p className="text-xs text-muted-foreground mt-2">
-            Note: softhsmv3 WASM is an in-browser educational PKCS#11 v3.2 sandbox (not a FIPS 140-3
-            CMVP-validated production HSM). It uses X25519 (Montgomery) for the classical leg via{' '}
-            <code>CKM_EC_MONTGOMERY_KEY_PAIR_GEN</code> + <code>CKM_ECDH1_DERIVE</code>. Keys
-            generated here are for learning only — in production, verify your HSM&apos;s active FIPS
-            140-3 CMVP certificate, Security Policy, and supported hybrid combiner profile.
+            The classical leg uses X25519 (Montgomery) through{' '}
+            <code>CKM_EC_MONTGOMERY_KEY_PAIR_GEN</code> + <code>CKM_ECDH1_DERIVE</code>. On a
+            production HSM, check its Security Policy for the hybrid combiner profile it supports.
           </p>
         </div>
       </div>

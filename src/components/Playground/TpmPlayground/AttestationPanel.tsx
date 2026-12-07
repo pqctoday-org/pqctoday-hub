@@ -419,7 +419,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
         <div className="flex items-start gap-3 mb-3">
           <Shield className="text-primary h-6 w-6 shrink-0 mt-1" />
           <div>
-            <h2 className="text-xl font-bold mb-1">
+            <h2 className="type-section-title mb-1">
               ML-DSA Attestation — Quote / Certify with in-browser verify
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">

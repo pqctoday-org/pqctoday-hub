@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { CopyButton } from '@/components/ui/CopyButton'
+import { Expander } from '@/components/grammar'
 import {
   detectCryptoType,
   getCryptoColorClass,
@@ -41,22 +42,16 @@ const ensurePkcs11Glossary = async () => {
   _pkcs11Loaded = true
 }
 
-/** Wrap known glossary tokens in hover chips. Whitespace is preserved exactly. */
-const renderWithGlossary = (text: string): React.ReactNode => {
-  if (!text || !_pkcs11Loaded) return text
-  const parts = text.split(GLOSSARY_REGEX)
-  if (parts.length === 1) return text
-  return parts.map((part, i) => {
-    const def = Object.prototype.hasOwnProperty.call(GLOSSARY_LOOKUP, part)
-      ? GLOSSARY_LOOKUP[part]
-      : undefined
-    if (!def) return <React.Fragment key={i}>{part}</React.Fragment>
-    return (
-      <span key={i} title={def} className="border-b border-dotted border-primary/50 cursor-help">
-        {part}
-      </span>
-    )
-  })
+/** The glossary terms that appear in the log text, in order of first appearance. */
+const glossaryTermsIn = (text: string): string[] => {
+  if (!text || !_pkcs11Loaded) return []
+  const found: string[] = []
+  for (const part of text.split(GLOSSARY_REGEX)) {
+    if (Object.prototype.hasOwnProperty.call(GLOSSARY_LOOKUP, part) && !found.includes(part)) {
+      found.push(part)
+    }
+  }
+  return found
 }
 
 export const OutputFormatter: React.FC<OutputFormatterProps> = ({ output, className = '' }) => {
@@ -151,7 +146,7 @@ export const OutputFormatter: React.FC<OutputFormatterProps> = ({ output, classN
       return (
         <div key={index} className="mb-1">
           <span className="text-muted-foreground">{label}:</span>{' '}
-          <span className="text-foreground">{renderWithGlossary(trimmedValue)}</span>
+          <span className="text-foreground">{trimmedValue}</span>
         </div>
       )
     }
@@ -200,14 +195,29 @@ export const OutputFormatter: React.FC<OutputFormatterProps> = ({ output, classN
     // Regular text line
     return (
       <div key={index} className="text-foreground mb-1">
-        {renderWithGlossary(line)}
+        {line}
       </div>
     )
   }
 
+  const terms = glossaryTermsIn(output)
+
   return (
     <div className={`space-y-1 ${className}`}>
       {lines.map((line, index) => formatLine(line, index))}
+      {terms.length > 0 && (
+        <Expander title="PKCS#11 terms in this log" className="mt-3 font-sans">
+          <dl className="space-y-2 type-small text-muted-foreground">
+            {terms.map((t) => (
+              <div key={t}>
+                <dt className="font-mono text-foreground">{t}</dt>
+                {/* eslint-disable-next-line security/detect-object-injection */}
+                <dd>{GLOSSARY_LOOKUP[t]}</dd>
+              </div>
+            ))}
+          </dl>
+        </Expander>
+      )}
     </div>
   )
 }

@@ -54,26 +54,26 @@ function CompareCell({
 }) {
   const matches = live !== null && live === spec
   return (
-    <div className="rounded border border-border/60 bg-muted/20 p-2.5 space-y-0.5">
-      <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</p>
+    <div className="rounded bg-muted/20 p-2.5 space-y-0.5">
+      <p className="type-eyebrow text-muted-foreground">{label}</p>
       {spec !== undefined && (
         <p className="text-sm font-mono text-foreground">
           {spec.toLocaleString()} {unit}
-          <span className="text-[10px] text-muted-foreground"> spec</span>
+          <span className="type-code text-muted-foreground"> spec</span>
         </p>
       )}
       {live !== null &&
         (spec === undefined ? (
           <p className="text-sm font-mono text-foreground">
             {live.toLocaleString()} {unit}
-            <span className="text-[10px] text-muted-foreground"> sample</span>
+            <span className="type-code text-muted-foreground"> sample</span>
           </p>
         ) : (
           <p
             className={`text-xs font-mono ${matches ? 'text-status-success' : 'text-status-warning'}`}
           >
             {matches ? '✓' : '≠'} {live.toLocaleString()} {unit}
-            <span className="text-[10px]"> sample</span>
+            <span className="type-code"> sample</span>
           </p>
         ))}
     </div>
@@ -145,7 +145,7 @@ function RunnerInner({ algorithm }: Props) {
       <div className="rounded-lg border border-border/40 bg-muted/30 p-4 space-y-2">
         <div className="flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-muted-foreground" />
-          <h3 className="text-sm font-semibold text-foreground">Live execution unavailable</h3>
+          <h3 className="type-block-title">Live execution unavailable</h3>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
           The byte sizes shown above come from{' '}
@@ -182,8 +182,8 @@ function RunnerInner({ algorithm }: Props) {
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-primary" />
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Modeled SSH operation sample</h3>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <h3 className="type-block-title">Modeled SSH operation sample</h3>
+            <p className="type-small text-muted-foreground mt-0.5">
               Same softhsmv3-driven engine the{' '}
               <Link
                 to="/playground/pqc-ssh-sim"
@@ -209,6 +209,7 @@ function RunnerInner({ algorithm }: Props) {
             <Play className="w-3 h-3 mr-1" /> {runLabel}
           </Button>
           <Button
+            className="max-md:min-w-touch"
             size="sm"
             variant="outline"
             onClick={handleReset}
@@ -247,23 +248,23 @@ function RunnerInner({ algorithm }: Props) {
 
       <SshOperationChecks checks={result?.operation_checks} />
       {result && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] text-muted-foreground">
-          <div className="rounded border border-border/40 bg-muted/30 p-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 type-small text-muted-foreground">
+          <div className="rounded bg-muted/30 p-2">
             <p>keygen: {result.keygen_ms.toFixed(1)} ms</p>
           </div>
-          <div className="rounded border border-border/40 bg-muted/30 p-2">
+          <div className="rounded bg-muted/30 p-2">
             <p>kex: {result.kex_ms.toFixed(1)} ms</p>
           </div>
-          <div className="rounded border border-border/40 bg-muted/30 p-2">
+          <div className="rounded bg-muted/30 p-2">
             <p>host sig: {result.host_sig_ms.toFixed(1)} ms</p>
           </div>
-          <div className="rounded border border-border/40 bg-muted/30 p-2">
+          <div className="rounded bg-muted/30 p-2">
             <p>client sig: {result.client_sig_ms.toFixed(1)} ms</p>
           </div>
         </div>
       )}
 
-      <p className="text-[10px] text-muted-foreground italic">
+      <p className="type-small text-muted-foreground italic">
         Spec sizes from{' '}
         <span className="font-mono text-foreground break-all">
           src/components/PKILearning/modules/VPNSSHModule/data/sshConstants.ts

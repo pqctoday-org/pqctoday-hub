@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { FileJson, Check, X } from 'lucide-react'
+import { FileJson, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   SAMPLE_COMPONENTS,
@@ -75,9 +75,7 @@ export function SbomFormatExplorer() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <FileJson size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">
-            SPDX vs CycloneDX for a generic component
-          </h3>
+          <h3 className="type-block-title">SPDX vs CycloneDX for a generic component</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Same package, both formats. Neither expresses cryptographic properties — that&apos;s the
@@ -104,22 +102,20 @@ export function SbomFormatExplorer() {
           <div className="mb-2 text-xs font-semibold text-status-success">
             CycloneDX component entry
           </div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(cycloneDX(component), null, 2)}
           </pre>
         </div>
         <div className="glass-panel p-3">
           <div className="mb-2 text-xs font-semibold text-status-info">SPDX package entry</div>
-          <pre className="overflow-x-auto whitespace-pre-wrap break-words text-[11px] leading-snug text-foreground/90">
+          <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(spdx(component), null, 2)}
           </pre>
         </div>
       </div>
 
       <div className="glass-panel p-4">
-        <h4 className="mb-2 text-sm font-semibold text-foreground">
-          Example mappings for nine minimum elements
-        </h4>
+        <h3 className="type-block-title mb-2">Example mappings for nine minimum elements</h3>
         <div className="space-y-1">
           {ELEMENT_MAP.map((m) => (
             <div
@@ -129,7 +125,7 @@ export function SbomFormatExplorer() {
               <span className="text-foreground w-40 shrink-0 flex items-center gap-1.5">
                 {m.element}
                 {m.addedIn2026 && (
-                  <span className="rounded bg-status-info/15 px-1 py-0.5 text-[9px] font-semibold text-status-info">
+                  <span className="rounded bg-status-info/15 px-1 py-0.5 type-small font-semibold text-status-info">
                     2026
                   </span>
                 )}
@@ -151,13 +147,7 @@ export function SbomFormatExplorer() {
             {SBOM_DOCUMENT_META.createdBy}, {SBOM_DOCUMENT_META.created}
           </code>
           . The two <span className="text-status-info">2026</span>-tagged rows show fields the 2026
-          update newly requires. The schemas provide these fields, but generators can omit values
-          when the source data is unavailable; this example does not certify complete CISA
-          conformance. The general SBOM fields shown here do not describe cryptographic assets such
-          as algorithms, key sizes or quantum-vulnerability status; CycloneDX covers cryptographic
-          assets such as algorithms and key lengths through its cryptographic-asset model (CBOM),
-          which is why a crypto inventory uses that extension.{' '}
-          <X size={12} className="inline text-status-error" />
+          update newly requires.
         </p>
       </div>
     </div>

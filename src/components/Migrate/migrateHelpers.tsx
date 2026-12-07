@@ -23,7 +23,7 @@ export const EvidenceWarnings: React.FC<{ flags?: string[] }> = ({ flags }) => {
   if (!flags || flags.length === 0) return null
   return (
     <div className="mt-3 rounded-lg border border-status-warning/30 bg-status-warning/5 px-3 py-2">
-      <h3 className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-status-warning">
+      <h3 className="type-block-title mb-1 flex items-center gap-1.5 text-status-warning">
         <AlertTriangle size={12} /> Evidence Notices ({flags.length})
       </h3>
       <ul className="space-y-0.5 text-xs text-muted-foreground">

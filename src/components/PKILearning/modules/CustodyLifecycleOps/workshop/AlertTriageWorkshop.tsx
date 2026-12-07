@@ -35,7 +35,7 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
     <div className="space-y-6">
       <div className="glass-panel p-5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <BellRing size={16} className="text-primary" aria-hidden="true" />
             W14: Replayed Custody Event Stream (12 Events)
           </h3>
@@ -52,7 +52,7 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
               onClick={() => setSelectedId(item.id)}
               className="h-auto p-2.5 flex flex-col items-start text-left whitespace-normal"
             >
-              <span className="text-[10px] opacity-75">
+              <span className="type-small opacity-75">
                 {item.timestamp} · {item.sourceCategory}
               </span>
               <span className="text-xs font-semibold line-clamp-2">{item.signal}</span>
@@ -64,19 +64,19 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
       <div className="glass-panel p-5 space-y-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+            <span className="type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
               {ev.sourceCategory}
             </span>
-            <span className="text-[10px] px-2 py-0.5 rounded border font-bold bg-muted text-foreground border-border">
+            <span className="type-chip px-2 py-0.5 rounded border bg-muted text-foreground border-border">
               Stage: {ev.stage}
             </span>
             <span className="text-xs text-muted-foreground">{ev.timestamp}</span>
           </div>
-          <h4 className="text-base font-bold text-foreground">{ev.signal}</h4>
+          <h4 className="type-block-title">{ev.signal}</h4>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">Assign Severity</span>
             <div className="flex gap-2">
               {(['low', 'high', 'critical'] as const).map((sev) => (
@@ -92,7 +92,7 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
             </div>
           </div>
 
-          <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-2">
+          <div className="border-t border-border pt-3 space-y-2">
             <span className="font-semibold text-foreground block">Assign Response</span>
             <div className="flex gap-2">
               {(['log', 'page', 'auto-pause'] as const).map((resp) => (

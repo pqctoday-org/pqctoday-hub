@@ -146,8 +146,9 @@ describe('Certification engineering exercises tab', () => {
       })
     ).toBeInTheDocument()
 
-    const showButtons = screen.getAllByRole('button', { name: /Show decision checklist/ })
+    const showButtons = screen.getAllByRole('button', { name: /Decision checklist/ })
     expect(showButtons).toHaveLength(3)
+    expect(showButtons[0]).toHaveAttribute('aria-expanded', 'false')
 
     fireEvent.click(showButtons[0])
     expect(
@@ -155,6 +156,6 @@ describe('Certification engineering exercises tab', () => {
         /the ACVP validation record proves only that the ML-KEM-768 implementation passed automated test vectors/
       )
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Hide decision checklist/ })).toBeInTheDocument()
+    expect(showButtons[0]).toHaveAttribute('aria-expanded', 'true')
   })
 })

@@ -22,7 +22,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">What DNSSEC Protects</h2>
+          <h2 className="type-section-title">What DNSSEC Protects</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -37,7 +37,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             <strong>DNSKEY</strong>/<strong>RRSIG</strong> pair that signs the actual answer.
           </p>
           <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-            <h4 className="font-bold text-primary mb-1">
+            <h4 className="type-block-title text-primary mb-1">
               Why this is a forgery problem, not a privacy problem
             </h4>
             <p className="text-xs text-muted-foreground">
@@ -63,7 +63,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-secondary/10">
             <Ruler size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>-44 & IANA Algorithm 18
           </h2>
         </div>
@@ -106,7 +106,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             defines the registry guidance fields; their values should not be read as blanket
             deployment approval.
           </p>
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
               <div>
                 <div className="text-xs text-muted-foreground">Public key</div>
@@ -145,7 +145,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           <div className="bg-warning/5 rounded-lg p-4 border border-warning/20">
             <div className="flex items-center gap-2 mb-1">
               <AlertTriangle size={16} className="text-warning" />
-              <h4 className="font-bold text-warning text-sm">Downgrade risk</h4>
+              <h3 className="type-eyebrow text-warning">Downgrade risk</h3>
             </div>
             <p className="text-xs text-muted-foreground">
               RFC 6840 recommends lenient validators accept any single valid signature path. If a
@@ -165,7 +165,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-primary/10">
             <Globe size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Cloudflare&apos;s Real Pilot</h2>
+          <h2 className="type-section-title">Cloudflare&apos;s Real Pilot</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -212,7 +212,7 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           <div className="p-2 rounded-lg bg-secondary/10">
             <ListChecks size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">What&apos;s Still Missing</h2>
+          <h2 className="type-section-title">What&apos;s Still Missing</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

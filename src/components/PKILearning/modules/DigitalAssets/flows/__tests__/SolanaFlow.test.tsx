@@ -38,7 +38,10 @@ vi.mock('../../components/StepWizard', () => ({
     </div>
   ),
 }))
-vi.mock('../../components/InfoTooltip', () => ({ InfoTooltip: () => null }))
+vi.mock('../../components/CryptoTerm', () => ({
+  CryptoTerm: () => null,
+  CryptoTermsNote: () => null,
+}))
 vi.mock('../../components/CryptoFlowDiagram', () => ({ SolanaFlowDiagram: () => null }))
 
 // Mock OpenSSL Service

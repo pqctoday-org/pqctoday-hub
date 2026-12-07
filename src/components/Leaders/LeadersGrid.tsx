@@ -45,7 +45,7 @@ import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { leaderForwardedMessage, matchesLeaderSearch, planLeaderDeepLink } from './leaderDeepLink'
 import { compareLeaderCountries, compareLeaderNames, leaderMatchesIndustries } from './leadersSort'
 import { canonicalLeaderCountry } from '@/data/leaderCountry'
-import { formatDataSourceLine } from '@/lib/format'
+
 import {
   ChartPanel,
   CardGrid,
@@ -651,7 +651,7 @@ export const LeadersGrid = ({
     setPageActions({
       title: 'Community',
       dataSource: leadersMetadata
-        ? formatDataSourceLine(leadersMetadata.filename, leadersMetadata.lastUpdate)
+        ? { name: leadersMetadata.filename, updated: leadersMetadata.lastUpdate }
         : undefined,
       onExport: handleExportCsv,
       endorseUrl: buildEndorsementUrl({
@@ -1031,6 +1031,7 @@ export const LeadersGrid = ({
       title="At a glance"
       hideTitle={false}
       aside="people in the directory"
+      phoneLayout="two-column-actions"
       tiles={tiles}
     />
   )

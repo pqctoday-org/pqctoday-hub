@@ -49,7 +49,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldAlert size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why PQC Risk Management?</h2>
+          <h2 className="type-section-title">Why PQC Risk Management?</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -75,21 +75,21 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Identify</div>
               <p className="text-xs text-muted-foreground">
                 Discover every cryptographic asset in your organization and map quantum
                 vulnerability exposure.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Quantify</div>
               <p className="text-xs text-muted-foreground">
                 Assign likelihood and impact scores to each risk, calculate composite risk levels,
                 and estimate exposure windows.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+            <div>
               <div className="text-xs font-bold text-primary mb-1">Prioritize</div>
               <p className="text-xs text-muted-foreground">
                 Rank risks by severity, align with compliance deadlines, and allocate migration
@@ -106,7 +106,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <AlertTriangle size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Key Concepts</h2>
+          <h2 className="type-section-title">Key Concepts</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -114,7 +114,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             Understanding these is essential for building an effective risk register.
           </p>
           <div className="space-y-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2">
                 <Clock size={16} className="text-primary" />
                 <div className="text-sm font-bold text-foreground">CRQC Timeline</div>
@@ -135,7 +135,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 about.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2">
                 <Target size={16} className="text-status-warning" />
                 <div className="text-sm font-bold text-foreground">
@@ -152,7 +152,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 decrypted.
               </p>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="flex items-center gap-2 mb-2">
                 <BarChart3 size={16} className="text-status-error" />
                 <div className="text-sm font-bold text-foreground">Risk Quantification</div>
@@ -179,7 +179,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-status-error/10">
             <AlertTriangle size={24} className="text-status-error" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             Weight by Quantum Vulnerability, Not Classical Strength
           </h2>
         </div>
@@ -268,7 +268,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-primary/10">
             <ClipboardList size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The Risk Management Process</h2>
+          <h2 className="type-section-title">The Risk Management Process</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -326,7 +326,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           <div className="p-2 rounded-lg bg-secondary/10">
             <BarChart3 size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Executive Perspective</h2>
+          <h2 className="type-section-title">Executive Perspective</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -337,7 +337,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             today.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="text-xs font-bold text-foreground mb-2">Regulatory Pressure</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>
@@ -365,7 +365,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 </li>
               </ul>
             </div>
-            <div className="bg-muted/50 rounded-lg p-4 border border-border">
+            <div>
               <div className="text-xs font-bold text-foreground mb-2">Business Impact</div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>

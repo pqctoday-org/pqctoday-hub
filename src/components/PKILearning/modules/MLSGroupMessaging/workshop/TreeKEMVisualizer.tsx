@@ -144,7 +144,7 @@ export const TreeKEMVisualizer: React.FC = () => {
       <div className="glass-panel p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <div>
-            <h3 className="text-lg font-semibold">TreeKEM ratchet tree</h3>
+            <h2 className="type-section-title">TreeKEM ratchet tree</h2>
             <p className="text-sm text-muted-foreground mt-1">
               Watch which nodes get re-keyed on every Commit. Highlighted nodes are the
               committer&apos;s direct path — the only nodes touched by an O(log N) update.
@@ -165,7 +165,7 @@ export const TreeKEMVisualizer: React.FC = () => {
             <Button variant="outline" size="sm" onClick={updateMember}>
               <RefreshCw size={14} className="mr-1" /> Update
             </Button>
-            <Button variant="ghost" size="sm" onClick={reset}>
+            <Button variant="ghost" size="sm" onClick={reset} className="max-md:min-h-touch">
               <RotateCcw size={14} className="mr-1" /> Reset
             </Button>
           </div>

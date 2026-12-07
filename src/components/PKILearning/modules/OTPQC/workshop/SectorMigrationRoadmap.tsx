@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
 import { Map, Calendar, Building2, AlertTriangle, Scale } from 'lucide-react'
+import { AccordionGroup } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { CompleteStepAction } from '../../../common/CompleteStepAction'
 import {
@@ -86,7 +87,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
       </p>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Building2 size={16} className="text-primary" /> Organisation
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -141,9 +142,9 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
               max={5000}
               value={inputs.siteCount}
               onChange={(e) => set('siteCount', Math.max(1, Number(e.target.value) || 1))}
-              className="rounded-lg bg-muted border border-border text-foreground px-3 py-2 text-sm w-full"
+              className="rounded-lg bg-muted border border-border text-foreground px-3 py-2 text-sm w-full max-md:min-h-touch"
             />
-            <p className="text-[10px] text-muted-foreground mt-1">
+            <p className="type-small text-muted-foreground mt-1">
               Site rollout: {siteRolloutMonths(inputs)} months
             </p>
           </div>
@@ -160,9 +161,9 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
               step={1}
               value={inputs.planningYear}
               onChange={(e) => set('planningYear', Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               An assumption you choose, not a prediction.
             </p>
           </div>
@@ -170,92 +171,83 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
       </div>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-4 flex items-center gap-2">
+        <h3 className="type-block-title mb-4 flex items-center gap-2">
           <Map size={16} className="text-primary" /> Roadmap ({ROADMAP_START_YEAR} start)
         </h3>
-        <div className="space-y-2">
-          {summary.phases.map((p) => {
-            const open = pinned === p.id
-            return (
-              <div key={p.id}>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  aria-expanded={open}
-                  onClick={() => setPinned(open ? null : p.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setPinned(open ? null : p.id)
-                    }
-                  }}
-                  className="flex items-center gap-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <div className="w-[120px] sm:w-[190px] shrink-0 text-right pr-2">
-                    <p className="text-xs font-bold text-foreground truncate">{p.name}</p>
-                    <p className="text-[10px] text-muted-foreground">
-                      {p.durationMonths} mo · ends {p.finishYear}
-                    </p>
-                  </div>
-                  <div className="flex-1 relative h-7 bg-muted/30 rounded overflow-hidden">
-                    <div
-                      className="absolute top-0 bottom-0 w-px bg-status-error"
-                      style={{ left: `${Math.min(100, (planningMonth / maxMonth) * 100)}%` }}
-                      aria-hidden="true"
-                    />
-                    <div
-                      className={`absolute top-0 h-full rounded ${DRIVER_BAR[p.driver]} ${
-                        p.afterPlanningYear ? 'ring-2 ring-status-error' : ''
-                      }`}
-                      style={{
-                        left: `${(p.startMonth / maxMonth) * 100}%`,
-                        width: `${(p.durationMonths / maxMonth) * 100}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-                {open && (
-                  <div className="ml-[128px] sm:ml-[198px] mt-1 text-xs text-muted-foreground bg-muted/40 rounded p-2 border border-border">
-                    <p>{p.description}</p>
-                    <p className="mt-1">
-                      <span className="text-foreground">Assets:</span> {p.assets}
-                    </p>
-                    {p.afterPlanningYear && (
-                      <p className="mt-1 text-status-error">
-                        Ends after your CRQC planning year ({inputs.planningYear}).
-                      </p>
-                    )}
-                  </div>
+        <AccordionGroup
+          title="Migration phases"
+          hideTitle
+          mountClosed={false}
+          openId={pinned}
+          onOpenChange={setPinned}
+          items={summary.phases.map((p) => ({
+            id: p.id,
+            title: (
+              <span className="flex items-center gap-2">
+                <span className="block w-[120px] sm:w-[190px] shrink-0 text-right pr-2">
+                  <span className="block text-xs font-bold text-foreground truncate">{p.name}</span>
+                  <span className="block type-small font-normal text-muted-foreground">
+                    {p.durationMonths} mo · ends {p.finishYear}
+                  </span>
+                </span>
+                <span className="block flex-1 relative h-7 bg-muted/30 rounded overflow-hidden">
+                  <span
+                    className="absolute top-0 bottom-0 w-px bg-status-error"
+                    style={{ left: `${Math.min(100, (planningMonth / maxMonth) * 100)}%` }}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`absolute top-0 block h-full rounded ${DRIVER_BAR[p.driver]} ${
+                      p.afterPlanningYear ? 'ring-2 ring-status-error' : ''
+                    }`}
+                    style={{
+                      left: `${(p.startMonth / maxMonth) * 100}%`,
+                      width: `${(p.durationMonths / maxMonth) * 100}%`,
+                    }}
+                  />
+                </span>
+              </span>
+            ),
+            content: (
+              <div className="space-y-1 text-xs text-muted-foreground">
+                <p>{p.description}</p>
+                <p>
+                  <span className="text-foreground">Assets:</span> {p.assets}
+                </p>
+                {p.afterPlanningYear && (
+                  <p className="text-status-error">
+                    Ends after your CRQC planning year ({inputs.planningYear}).
+                  </p>
                 )}
               </div>
-            )
-          })}
-        </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+            ),
+          }))}
+        />
+        <p className="type-small text-muted-foreground mt-2">
           Red line = end of your CRQC planning year. Tap a phase for details.
         </p>
       </div>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Calendar size={16} className="text-primary" /> Summary
         </h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Total duration</p>
-            <p className="text-lg font-bold">{summary.totalMonths} months</p>
+          <div>
+            <p className="type-small text-muted-foreground">Total duration</p>
+            <p className="type-stat">{summary.totalMonths} months</p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Programme ends</p>
-            <p className="text-lg font-bold">{summary.finishYear}</p>
+          <div>
+            <p className="type-small text-muted-foreground">Programme ends</p>
+            <p className="type-stat">{summary.finishYear}</p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Signing roots done</p>
-            <p className="text-lg font-bold">{summary.signingRootsFinish}</p>
+          <div>
+            <p className="type-small text-muted-foreground">Signing roots done</p>
+            <p className="type-stat">{summary.signingRootsFinish}</p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Phases after planning year</p>
-            <p className={`text-lg font-bold ${summary.lateCount ? 'text-status-error' : ''}`}>
+          <div>
+            <p className="type-small text-muted-foreground">Phases after planning year</p>
+            <p className={`type-stat ${summary.lateCount ? 'text-status-error' : ''}`}>
               {summary.lateCount}
             </p>
           </div>
@@ -263,7 +255,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
       </div>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Scale size={16} className="text-primary" /> Regulatory milestones for this sector and
           jurisdiction
         </h3>
@@ -287,7 +279,7 @@ export const SectorMigrationRoadmap: React.FC<SectorMigrationRoadmapProps> = ({
 
       {(topZone || worst) && (
         <div className="glass-panel p-4 text-sm space-y-2">
-          <h3 className="text-sm font-bold text-foreground">From earlier steps</h3>
+          <h3 className="type-block-title">From earlier steps</h3>
           {topZone && (
             <p className="flex items-start gap-2 text-foreground/80">
               <AlertTriangle size={14} className="text-status-warning shrink-0 mt-0.5" />

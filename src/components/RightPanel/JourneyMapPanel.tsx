@@ -129,7 +129,7 @@ function NoPersonaPrompt() {
         <Map size={32} className="text-muted-foreground" />
       </div>
       <div>
-        <h3 className="text-sm font-semibold text-foreground mb-1">No journey map yet</h3>
+        <h3 className="type-block-title mb-1">No journey map yet</h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Select a persona on the home page to get a personalized learning journey tailored to your
           role.
@@ -163,9 +163,7 @@ function RecentActivity() {
 
   return (
     <div>
-      <h4 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
-        Recent Activity
-      </h4>
+      <h4 className="type-eyebrow font-mono text-muted-foreground mb-1.5">Recent Activity</h4>
       <div className="space-y-0.5">
         {recentEvents.map((event) => (
           <HistoryEventRow key={event.id} event={event} />
@@ -185,9 +183,7 @@ function OffPathSection() {
 
   return (
     <div>
-      <h4 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
-        Off the Beaten Path
-      </h4>
+      <h4 className="type-eyebrow font-mono text-muted-foreground mb-1.5">Off the Beaten Path</h4>
       <div className="space-y-0.5">
         {outsidePath.map((item) => (
           <Link

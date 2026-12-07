@@ -29,7 +29,7 @@ export function CurveLookup() {
       <div className="glass-panel p-4">
         <div className="mb-1 flex items-center gap-2">
           <Waypoints size={18} className="text-primary" />
-          <h3 className="font-semibold text-foreground">Resolve a curve name or OID</h3>
+          <h3 className="type-block-title">Resolve a curve name or OID</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           Enter a curve as reported by a certificate, library, or protocol — or pick one below.
@@ -40,20 +40,21 @@ export function CurveLookup() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="e.g. secp256r1 or 1.2.840.10045.3.1.7"
-          className="mt-3 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+          className="mt-3 w-full rounded-md border border-border bg-background px-3 py-2 max-md:min-h-touch text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
         />
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2">
           {PRESETS.map((p) => (
-            <Button
-              key={p.input}
-              variant="outline"
-              size="sm"
-              onClick={() => setQuery(p.input)}
-              className={query === p.input ? 'border-primary bg-primary/15 text-primary' : ''}
-              title={p.source}
-            >
-              {p.input}
-            </Button>
+            <div key={p.input} className="flex flex-col items-start gap-0.5">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setQuery(p.input)}
+                className={query === p.input ? 'border-primary bg-primary/15 text-primary' : ''}
+              >
+                {p.input}
+              </Button>
+              <span className="type-small text-muted-foreground">{p.source}</span>
+            </div>
           ))}
         </div>
       </div>
@@ -66,20 +67,18 @@ export function CurveLookup() {
                 <CheckCircle2 size={16} /> Resolved to a canonical curve
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-lg font-bold text-foreground">{match.curve.name}</span>
-                <span className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {match.category.name}
-                </span>
+                <span className="type-block-title">{match.curve.name}</span>
+                <span className="type-eyebrow text-muted-foreground">{match.category.name}</span>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div className="bg-muted/50 rounded-lg p-2.5 border border-border">
-                  <div className="text-[11px] font-bold text-primary mb-0.5">OID</div>
+                <div>
+                  <div className="type-eyebrow text-primary mb-0.5">OID</div>
                   <p className="font-mono text-xs text-muted-foreground">
                     {match.curve.oid ?? 'Not assigned'}
                   </p>
                 </div>
-                <div className="bg-muted/50 rounded-lg p-2.5 border border-border">
-                  <div className="text-[11px] font-bold text-primary mb-0.5">Form</div>
+                <div>
+                  <div className="type-eyebrow text-primary mb-0.5">Form</div>
                   <p className="text-xs text-muted-foreground">{match.curve.form ?? 'Unknown'}</p>
                 </div>
               </div>

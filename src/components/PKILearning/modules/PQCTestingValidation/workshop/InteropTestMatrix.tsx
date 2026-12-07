@@ -110,8 +110,8 @@ export const InteropTestMatrix: React.FC = () => {
           const cfg = STATUS_CONFIG[s]
           return (
             <div key={s} className={`p-2.5 rounded-lg border text-center ${cfg.cls}`}>
-              <div className="text-xl font-bold tabular-nums">{countStatus(s)}</div>
-              <div className="text-[10px] font-medium">{cfg.label}</div>
+              <div className="type-stat tabular-nums">{countStatus(s)}</div>
+              <div className="type-small font-medium">{cfg.label}</div>
             </div>
           )
         })}
@@ -168,7 +168,7 @@ export const InteropTestMatrix: React.FC = () => {
                         type="button"
                         aria-label={`${c.label} to ${s.label}: ${cfg.label}. Select details.`}
                         aria-pressed={isSelected}
-                        className="flex h-auto w-full items-center justify-center rounded-sm p-2 hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                        className="flex h-auto w-full items-center justify-center rounded-sm p-2 hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset max-md:min-h-touch"
                         onClick={() => {
                           if (selectedClient === c.id && selectedServer === s.id) {
                             setSelectedClient(null)

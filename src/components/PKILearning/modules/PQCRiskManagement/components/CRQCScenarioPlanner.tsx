@@ -479,27 +479,28 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
           <div className="text-xs font-semibold text-foreground mb-1.5">
             Tracked threats from /threats ({myTrackedThreats.length})
           </div>
-          <p className="text-[11px] text-muted-foreground mb-2">
+          <p className="type-small text-muted-foreground mb-2">
             These threats are part of your scenario. Adjust the slider below to model when CRQC
             arrives and re-evaluate exposure.
           </p>
-          <div className="flex flex-wrap gap-1.5">
+          <ul className="space-y-1.5">
             {myTrackedThreats.slice(0, 6).map((t) => (
-              <Link
-                key={t.threatId}
-                to={`/threats?id=${encodeURIComponent(t.threatId)}`}
-                className="text-[10px] px-2 py-0.5 rounded bg-muted text-foreground border border-border hover:border-primary/40 transition-colors"
-                title={t.description}
-              >
-                {t.threatId}
-              </Link>
+              <li key={t.threatId} className="type-small text-muted-foreground">
+                <Link
+                  to={`/threats?id=${encodeURIComponent(t.threatId)}`}
+                  className="font-bold text-primary-legible underline underline-offset-2 max-md:inline-flex max-md:min-h-touch max-md:items-center"
+                >
+                  {t.threatId}
+                </Link>
+                {t.description ? <span>: {t.description}</span> : null}
+              </li>
             ))}
             {myTrackedThreats.length > 6 && (
-              <span className="text-[10px] text-muted-foreground">
+              <li className="type-small text-muted-foreground">
                 +{myTrackedThreats.length - 6} more
-              </span>
+              </li>
             )}
-          </div>
+          </ul>
         </div>
       )}
 
@@ -507,7 +508,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
       <div className="glass-panel p-6">
         <div className="flex items-center gap-3 mb-4">
           <Clock size={20} className="text-primary" />
-          <h2 className="text-lg font-semibold text-foreground">
+          <h2 className="type-section-title">
             <InlineTooltip term="CRQC">CRQC</InlineTooltip> Planning Year (Scenario)
           </h2>
         </div>
@@ -545,7 +546,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">2028</span>
-            <span className={`text-3xl font-bold ${urgencyColor}`}>{crqcYear}</span>
+            <span className={`type-stat ${urgencyColor}`}>{crqcYear}</span>
             <span className="text-sm text-muted-foreground">2045</span>
           </div>
           <SetupSheet count={1} current={String(crqcYear)}>
@@ -572,7 +573,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
 
         {/* Context from assessment */}
         {(industry || country || migrationDeadlineYear) && (
-          <div className="mt-4 p-3 bg-muted/50 rounded-lg border border-border">
+          <div className="mt-4 border-t border-border pt-3">
             <p className="text-xs font-medium text-muted-foreground mb-1">From your assessment:</p>
             <div className="flex flex-wrap gap-2 text-xs">
               {industry && (
@@ -656,9 +657,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         <div className="glass-panel p-6">
           <div className="flex items-center gap-2 mb-4">
             <ShieldAlert size={18} className="text-status-error" />
-            <h2 className="text-base font-semibold text-foreground">
-              Algorithms modeled as vulnerable for {crqcYear}
-            </h2>
+            <h2 className="type-section-title">Algorithms modeled as vulnerable for {crqcYear}</h2>
           </div>
           <div
             className="space-y-2 max-h-[300px] overflow-y-auto"
@@ -691,9 +690,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         <div className="glass-panel p-6">
           <div className="flex items-center gap-2 mb-4">
             <Calendar size={18} className="text-status-warning" />
-            <h2 className="text-base font-semibold text-foreground">
-              Policy and guidance reference dates
-            </h2>
+            <h2 className="type-section-title">Policy and guidance reference dates</h2>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
             Each date applies only to systems in its own scope, and each is shown with its source
@@ -730,7 +727,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor={checkboxId}
-                      className="flex items-start gap-2 text-sm font-medium text-foreground cursor-pointer"
+                      className="flex items-start gap-2 text-sm font-medium text-foreground cursor-pointer max-md:min-h-touch"
                     >
                       <input
                         id={checkboxId}
@@ -776,9 +773,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
       <div className="glass-panel p-6">
         <div className="flex items-center gap-2 mb-4">
           <ShieldAlert size={18} className="text-primary" />
-          <h2 className="text-base font-semibold text-foreground">
-            HNDL retention/date-overlap illustration
-          </h2>
+          <h2 className="type-section-title">HNDL retention/date-overlap illustration</h2>
         </div>
         <p className="text-sm text-muted-foreground mb-4">
           This table compares a retention horizon with an assumed CRQC year. It is only a

@@ -19,7 +19,7 @@ export const AttributeTable: React.FC<AttributeTableProps> = ({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[48rem] text-left border-collapse">
         <thead>
-          <tr className="border-b border-border text-muted-foreground text-xs uppercase tracking-wider">
+          <tr className="type-eyebrow border-b border-border text-muted-foreground">
             <th className="p-3 w-10 text-center">Use</th>
             {showSource && <th className="p-3">Source</th>}
             <th className="p-3">Type</th>
@@ -47,17 +47,17 @@ export const AttributeTable: React.FC<AttributeTableProps> = ({
               {showSource && (
                 <td className="p-3">
                   {attr.source === 'CSR' && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-status-info text-status-info border-status-info/50">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded type-small font-medium bg-status-info text-status-info border-status-info/50">
                       CSR
                     </span>
                   )}
                   {attr.source === 'CA' && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-secondary/10 text-secondary border-secondary/20">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded type-small font-medium bg-secondary/10 text-secondary border-secondary/20">
                       CA
                     </span>
                   )}
                   {(!attr.source || attr.source === 'Manual') && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground border-border">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded type-small font-medium bg-muted text-muted-foreground border-border">
                       Manual
                     </span>
                   )}

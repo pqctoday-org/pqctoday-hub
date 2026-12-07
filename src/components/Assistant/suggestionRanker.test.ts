@@ -42,7 +42,6 @@ const FULL: SuggestionState = {
     title: 'Review our TLS migration design',
     next: TLS,
     prerequisites: [PKI],
-    updates: [{ ...HYB, kindLabel: 'New section' }],
   },
   role: { id: 'architect', label: 'Security Architect' },
 }
@@ -115,7 +114,6 @@ describe('rule 2: the next step of the focused objective', () => {
     title: 'Review our TLS migration design',
     next: TLS,
     prerequisites: [],
-    updates: [],
     ...over,
   })
   it('offers a question about the next step, with the objective as its basis', () => {
@@ -142,7 +140,6 @@ describe('rule 3: a prerequisite for the next step', () => {
         title: 'Goal',
         next: null,
         prerequisites: [HYB, PKI, second],
-        updates: [],
       },
     }
     const got = rankSuggestions(state).filter((x) => x.rule === 3)
@@ -156,34 +153,18 @@ describe('rule 3: a prerequisite for the next step', () => {
   it('names the step it is a prerequisite for', () => {
     const [pre] = rankSuggestions({
       ...EMPTY,
-      objective: { title: 'Goal', next: TLS, prerequisites: [PKI], updates: [] },
+      objective: { title: 'Goal', next: TLS, prerequisites: [PKI] },
     }).filter((x) => x.rule === 3)
     expect(pre.basedOn).toBe('a lesson to take first for TLS Basics')
     expect(pre.why).toContain('not finished')
   })
 })
 
-describe('rule 4: an update that touches the objective', () => {
-  it('offers a question about each changed lesson, in curriculum order then tag', () => {
-    const state = {
-      ...EMPTY,
-      objective: {
-        title: 'Goal',
-        next: null,
-        prerequisites: [],
-        updates: [
-          { ...HYB, kindLabel: 'New section' },
-          { ...PKI, kindLabel: 'Tool updated' },
-        ],
-      },
-    }
-    const got = rankSuggestions(state).filter((x) => x.rule === 4)
-    expect(got.map((x) => x.question)).toEqual([
-      'What changed in PKI Basics?',
-      'What changed in Hybrid Certificates?',
-    ])
-    expect(got[0]).toMatchObject({ label: 'Update' })
-    expect(got[0].why).toContain('tool updated')
+describe('rule 4 is gone: no suggestion asks what changed', () => {
+  it('offers no rule 4 and no question about what changed, for any state', () => {
+    const got = rankSuggestions(FULL)
+    expect(got.filter((x) => (x.rule as number) === 4)).toEqual([])
+    expect(got.some((x) => /what changed/i.test(x.question))).toBe(false)
   })
 })
 
@@ -202,12 +183,12 @@ describe('rule 5: role exploration', () => {
 })
 
 describe('the order between the rules', () => {
-  it('lists the rules in order: 1, 2, 3, 4, 5, then the starting questions', () => {
+  it('lists the rules in order: 1, 2, 3, 5, then the starting questions', () => {
     const rules = ruleOf(FULL)
     expect(rules).toEqual([...rules].sort())
-    expect([...new Set(rules)]).toEqual([1, 2, 3, 4, 5, 6])
+    expect([...new Set(rules)]).toEqual([1, 2, 3, 5, 6])
   })
-  for (const k of [1, 2, 3, 4, 5] as const) {
+  for (const k of [1, 2, 3, 5] as const) {
     it(`makes rule ${k} the main question when no earlier rule applies`, () => {
       const state: SuggestionState = {
         ...FULL,
@@ -217,7 +198,6 @@ describe('the order between the rules', () => {
           ...FULL.objective,
           next: k <= 2 ? TLS : null,
           prerequisites: k <= 3 ? FULL.objective.prerequisites : [],
-          updates: k <= 4 ? FULL.objective.updates : [],
         },
         role: k <= 5 ? FULL.role : null,
       }
@@ -230,16 +210,12 @@ describe('the order between the rules', () => {
   it('keeps the same questions in the same order for the same state', () => {
     expect(rankSuggestions(FULL)).toEqual(rankSuggestions(structuredClone(FULL)))
   })
-  it('does not depend on the order the updates and prerequisites arrive in', () => {
-    const a = { ...PKI, kindLabel: 'x' }
-    const b = { ...HYB, kindLabel: 'y' }
-    const make = (updates: (typeof a)[], pre: LessonRef[]) => ({
+  it('does not depend on the order the prerequisites arrive in', () => {
+    const make = (pre: LessonRef[]) => ({
       ...EMPTY,
-      objective: { title: 'G', next: null, prerequisites: pre, updates },
+      objective: { title: 'G', next: null, prerequisites: pre },
     })
-    expect(rankSuggestions(make([a, b], [PKI, HYB]))).toEqual(
-      rankSuggestions(make([b, a], [HYB, PKI]))
-    )
+    expect(rankSuggestions(make([PKI, HYB]))).toEqual(rankSuggestions(make([HYB, PKI])))
   })
 })
 
@@ -255,10 +231,9 @@ describe('what is left out and what is kept', () => {
       ...FULL,
       objective: {
         ...FULL.objective!,
-        updates: Array.from({ length: 12 }, (_, i) => ({
-          ...lesson(`LM-${100 + i}`, `Lesson ${i}`, 100 + i),
-          kindLabel: 'New tool',
-        })),
+        prerequisites: Array.from({ length: 12 }, (_, i) =>
+          lesson(`LM-${100 + i}`, `Lesson ${i}`, 100 + i)
+        ),
       },
     }
     const q = questionsOf(many)
@@ -417,7 +392,7 @@ describe('rule 2 with no objective in focus and several active (requirement S08)
       ruleOf({
         ...EMPTY,
         choices: [review, board],
-        objective: { title: 'G', next: null, prerequisites: [], updates: [] },
+        objective: { title: 'G', next: null, prerequisites: [] },
       })
     ).toEqual([6, 6, 6])
   })
@@ -441,7 +416,7 @@ describe('rules 2 and 3 for a step that is a tool', () => {
   it('asks what the tool does, and offers the lesson the tool belongs to as the prerequisite', () => {
     const got = rankSuggestions({
       ...EMPTY,
-      objective: { title: 'Goal', next: tool, prerequisites: [PKI], updates: [] },
+      objective: { title: 'Goal', next: tool, prerequisites: [PKI] },
     })
     expect(got[0]).toMatchObject({
       rule: 2,
@@ -508,7 +483,6 @@ describe('the lesson question reads as a title for every lesson title', () => {
         title: 'G',
         next: null,
         prerequisites: [{ tag: 'LM-2', title, order: 1 }],
-        updates: [],
       },
     })
     expect(got[0].question).toBe(`What is the lesson “${title}” about?`)

@@ -136,7 +136,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       <div className="glass-panel p-6 space-y-2">
         <div className="flex items-center gap-2">
           <Route className="text-primary" size={20} aria-hidden="true" />
-          <h2 className="text-xl font-bold text-gradient">
+          <h2 className="type-section-title">
             W7: Custody Migration Planner &amp; Account-Type Audit
           </h2>
         </div>
@@ -151,35 +151,33 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       {/* Part 1: 15-Component Classification Table */}
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-foreground">
-            Part 1: Classify 15 Custody Components
-          </h3>
+          <h3 className="type-block-title">Part 1: Classify 15 Custody Components</h3>
           <div className="flex flex-wrap gap-2">
             <Button
               variant="ghost"
               onClick={() => setChecked(true)}
-              className="btn btn-primary px-3 py-1.5 text-xs"
+              className="btn btn-primary px-3 py-1.5 text-xs max-md:min-h-touch"
             >
               Validate Plan
             </Button>
             <Button
               variant="ghost"
               onClick={applyRecommended}
-              className="btn btn-secondary px-3 py-1.5 text-xs"
+              className="btn btn-secondary px-3 py-1.5 text-xs max-md:min-h-touch"
             >
               Load Reference Mapping
             </Button>
             <Button
               variant="ghost"
               onClick={() => generateExport('csv')}
-              className="px-3 py-1.5 text-xs rounded border border-border bg-muted/40 hover:bg-muted/70 flex items-center gap-1"
+              className="px-3 py-1.5 text-xs rounded border border-border bg-muted/40 hover:bg-muted/70 flex items-center gap-1 max-md:min-h-touch"
             >
               <Download size={12} aria-hidden="true" /> CSV
             </Button>
             <Button
               variant="ghost"
               onClick={() => generateExport('md')}
-              className="px-3 py-1.5 text-xs rounded border border-border bg-muted/40 hover:bg-muted/70 flex items-center gap-1"
+              className="px-3 py-1.5 text-xs rounded border border-border bg-muted/40 hover:bg-muted/70 flex items-center gap-1 max-md:min-h-touch"
             >
               <Download size={12} aria-hidden="true" /> Markdown
             </Button>
@@ -209,7 +207,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
                     <td className="py-2.5 pr-3">
                       <p className="font-medium text-foreground">{comp.name}</p>
                       {checked && !ok ? (
-                        <p className="text-[11px] text-muted-foreground mt-0.5">{comp.why}</p>
+                        <p className="type-small text-muted-foreground mt-0.5">{comp.why}</p>
                       ) : null}
                     </td>
                     <td className="py-2.5 pr-3">
@@ -223,11 +221,11 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
                             key={plane}
                             variant="ghost"
                             onClick={() => updateRow(comp.id, { plane })}
-                            className={`h-auto px-2 py-0.5 text-[11px] rounded border ${
+                            className={`h-auto px-2 py-0.5 type-chip rounded border ${
                               row.plane === plane
-                                ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
+                                ? 'bg-primary/15 text-primary border-primary/50'
                                 : 'bg-background text-muted-foreground border-border'
-                            }`}
+                            } max-md:min-h-touch`}
                           >
                             {plane}
                           </Button>
@@ -245,11 +243,11 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
                             key={phase}
                             variant="ghost"
                             onClick={() => updateRow(comp.id, { phase })}
-                            className={`h-auto px-1.5 py-0.5 text-[11px] rounded border ${
+                            className={`h-auto px-1.5 py-0.5 type-chip rounded border ${
                               row.phase === phase
-                                ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
+                                ? 'bg-primary/15 text-primary border-primary/50'
                                 : 'bg-background text-muted-foreground border-border'
-                            }`}
+                            } max-md:min-h-touch`}
                           >
                             {phase}
                           </Button>
@@ -257,7 +255,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
                       </div>
                     </td>
                     <td className="py-2.5 pr-3">
-                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer max-md:min-h-touch">
                         <input
                           type="checkbox"
                           checked={row.hndl}
@@ -319,12 +317,12 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
               <Button
                 variant="ghost"
                 onClick={() => setExportPreview('')}
-                className="text-xs text-muted-foreground hover:text-foreground"
+                className="text-xs text-muted-foreground hover:text-foreground max-md:min-h-touch"
               >
                 Clear
               </Button>
             </div>
-            <pre className="p-3 rounded-lg bg-muted/60 border border-border text-[11px] overflow-x-auto text-foreground">
+            <pre className="p-3 rounded-lg bg-muted/60 border border-border type-small overflow-x-auto text-foreground">
               {exportPreview}
             </pre>
           </div>
@@ -333,7 +331,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
 
       {/* Part 2: Account-Type Residual Classical Dependencies */}
       <div className="glass-panel p-5 space-y-4">
-        <h3 className="text-base font-bold text-foreground">
+        <h3 className="type-block-title">
           Part 2: Account-Type Selector &amp; Residual Classical Dependencies
         </h3>
         <div className="flex flex-wrap gap-2">
@@ -346,7 +344,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
                 accountType === acct.id
                   ? 'bg-primary/15 text-primary border-primary/50 font-semibold'
                   : 'bg-muted/40 text-foreground border-border hover:bg-muted/70'
-              }`}
+              } max-md:min-h-touch`}
             >
               {acct.label}
             </Button>
@@ -355,7 +353,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-lg bg-status-error/10 border border-status-error/30 space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wide text-status-error">
+            <p className="type-eyebrow text-status-error">
               Residual Authorization Dependencies (Can Move Funds)
             </p>
             <ul className="list-disc pl-4 text-xs text-foreground space-y-1.5">
@@ -366,7 +364,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
           </div>
 
           <div className="p-4 rounded-lg bg-status-warning/10 border border-status-warning/30 space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wide text-status-warning">
+            <p className="type-eyebrow text-status-warning">
               Residual Liveness / Censorship / Fee Dependencies Only
             </p>
             <ul className="list-disc pl-4 text-xs text-foreground space-y-1.5">
@@ -394,7 +392,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       <div className="glass-panel p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Clock size={18} className="text-primary" aria-hidden="true" />
-          <h3 className="text-base font-bold text-foreground">
+          <h3 className="type-block-title">
             Part 3: Recovery &amp; Inheritance Material Horizon Check
           </h3>
         </div>
@@ -414,7 +412,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
               max={20}
               value={assumedCrqcYears}
               onChange={(e) => setAssumedCrqcYears(Number(e.target.value))}
-              className="w-full"
+              className="w-full max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs">
@@ -427,7 +425,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
               max={25}
               value={recoveryWindowYears}
               onChange={(e) => setRecoveryWindowYears(Number(e.target.value))}
-              className="w-full"
+              className="w-full max-md:min-h-touch"
             />
           </label>
         </div>

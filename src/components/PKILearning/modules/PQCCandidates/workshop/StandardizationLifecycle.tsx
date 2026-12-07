@@ -91,8 +91,8 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
         {candidate && family && (
           <div className={`rounded-md border ${family.borderClass} ${family.bgClass} p-3`}>
             <div className="flex items-baseline justify-between gap-3 flex-wrap">
-              <h3 className={`text-base font-bold ${family.colorClass}`}>{candidate.name}</h3>
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">
+              <h3 className={`type-block-title ${family.colorClass}`}>{candidate.name}</h3>
+              <span className="type-eyebrow text-muted-foreground font-mono">
                 {family.label} · {candidate.hardness}
               </span>
             </div>
@@ -104,7 +104,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       {/* Round timeline */}
       <div className="glass-panel p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-base font-bold text-foreground">Standardisation rounds</h3>
+          <h3 className="type-block-title">Standardisation rounds</h3>
           <span className="text-xs text-muted-foreground">
             Round {roundIdx + 1} of {ROUNDS.length}
           </span>
@@ -115,7 +115,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
               key={r.id}
               variant="ghost"
               onClick={() => setRoundIdx(idx)}
-              className={`rounded-md border p-2 text-left transition-colors h-auto block ${
+              className={`max-md:min-h-touch rounded-md border p-2 text-left transition-colors h-auto block ${
                 idx === roundIdx
                   ? 'border-primary bg-primary/10'
                   : idx < roundIdx
@@ -124,7 +124,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
               }`}
             >
               <div
-                className={`text-[10px] uppercase tracking-wider font-bold ${
+                className={`type-eyebrow ${
                   idx === roundIdx
                     ? 'text-primary'
                     : idx < roundIdx
@@ -146,7 +146,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       {round && (
         <div className="glass-panel p-4 space-y-4">
           <div>
-            <h3 className="text-lg font-bold text-foreground">{round.label}</h3>
+            <h3 className="type-block-title">{round.label}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed mt-1">
               {round.description}
             </p>
@@ -162,12 +162,9 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
                   </div>
                   <div className="space-y-2 mt-2">
                     {affectingEvents.map((evt) => (
-                      <div
-                        key={evt.id}
-                        className="rounded border border-status-error/30 bg-card/50 p-2"
-                      >
+                      <div key={evt.id} className="rounded border border-status-error/30 p-2">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[10px] font-mono text-muted-foreground">
+                          <span className="type-code font-mono text-muted-foreground">
                             {evt.date}
                           </span>
                           <span className="text-xs font-semibold text-status-error">
@@ -187,7 +184,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
 
           {eventsInRound.length > 0 && (
             <div>
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold mb-2">
+              <div className="type-eyebrow text-muted-foreground mb-2">
                 All events in this round
               </div>
               <div className="space-y-2">
@@ -215,7 +212,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
           )}
 
           {eventsInRound.length === 0 && (
-            <div className="rounded-lg border border-border bg-card/40 p-3 flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <Info size={16} className="text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
                 No public events catalogued in this round window yet.
@@ -236,7 +233,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
           variant="ghost"
           onClick={() => setRoundIdx(Math.max(0, roundIdx - 1))}
           disabled={roundIdx === 0}
-          className="gap-2"
+          className="gap-2 max-md:min-h-touch"
         >
           <ChevronLeft size={14} /> Previous round
         </Button>

@@ -30,10 +30,11 @@ for (const width of [1280, 390]) {
     await expect(editor).toBeVisible({ timeout: 30_000 })
     const run = page.getByRole('button', { name: 'Run', exact: true })
     const receipt = page.getByRole('region', { name: 'Recorded sample attempt' })
-    const details = receipt.locator('details')
+    const details = receipt.locator('[data-fixed-line="expander"]')
+    const attemptToggle = details.getByRole('button', { name: /^Attempt code and original inputs/ })
     const showAttemptOutput = async () => {
-      if ((await details.getAttribute('open')) === null) {
-        await details.locator('summary').click()
+      if ((await attemptToggle.getAttribute('aria-expanded')) !== 'true') {
+        await attemptToggle.click()
       }
       return details.locator('pre').last()
     }

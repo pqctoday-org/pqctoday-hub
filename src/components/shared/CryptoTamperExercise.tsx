@@ -39,7 +39,7 @@ export function CryptoTamperExercise({
 
   return (
     <section className="border border-border rounded p-3 space-y-2">
-      <h4 className="font-semibold">Predict a one-byte change</h4>
+      <h4 className="type-block-title">Predict a one-byte change</h4>
       {scenario ? (
         <div className="text-sm space-y-1.5">
           <p className="font-medium text-foreground">

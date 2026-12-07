@@ -65,7 +65,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               max="20"
               value={spiSpeedMBps}
               onChange={(e) => setSpiSpeedMBps(Number(e.target.value))}
-              className="w-full"
+              className="w-full max-md:min-h-touch"
             />
           </div>
 
@@ -79,11 +79,11 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               step="12"
               value={mcuClockMHz}
               onChange={(e) => setMcuClockMHz(Number(e.target.value))}
-              className="w-full"
+              className="w-full max-md:min-h-touch"
             />
           </div>
 
-          <div className="text-[11px] text-muted-foreground space-y-1 border-t border-border pt-3">
+          <div className="type-small text-muted-foreground space-y-1 border-t border-border pt-3">
             <div>
               <span className="font-semibold text-foreground">Sizes:</span>{' '}
               {selectedAlgo.sizeSource}
@@ -101,15 +101,13 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               size={40}
               className={exceedsBudget ? 'text-warning mx-auto' : 'text-success mx-auto'}
             />
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              Model estimate
-            </div>
-            <h3 className="font-bold text-lg">Signature load + verify</h3>
-            <div className="text-4xl font-mono text-primary font-bold">
+            <div className="type-eyebrow text-muted-foreground">Model estimate</div>
+            <h3 className="type-block-title">Signature load + verify</h3>
+            <div className="type-stat font-mono text-primary ">
               {totalBootDelayMs.toFixed(2)} ms
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mt-4 text-sm text-left bg-muted/20 p-3 rounded-lg">
+            <div className="grid grid-cols-2 gap-3 mt-4 text-sm text-left p-3">
               <div>
                 <span className="text-muted-foreground block text-xs">Load (SPI → SRAM)</span>
                 <span className="font-mono">{loadTimeMs.toFixed(2)} ms</span>
@@ -196,13 +194,6 @@ export const BootVerifyLatencySimulator: React.FC = () => {
               dominates — ML-DSA-44 (~1.4 M cycles) and LMS (~2.7 M) stay within a few times ECDSA
               P-256 (~1 M), while RSA-3072 verify in software is roughly 25 M cycles and is by far
               the slowest of the four.
-            </p>
-            <p>
-              <span className="font-bold">Model limits:</span> the {ILLUSTRATIVE_BOOT_BUDGET_MS} ms
-              budget is illustrative, not a standard — real boot budgets are product-specific. Cycle
-              counts are Cortex-M4 software figures; scaling them by clock ignores flash wait
-              states, caches and crypto accelerators. Hashing the firmware image is the same for
-              every algorithm and is left out.
             </p>
           </div>
         </div>

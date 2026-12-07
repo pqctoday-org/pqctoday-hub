@@ -22,7 +22,7 @@ export function XwingEvidence() {
   }
   return (
     <div className="glass-panel p-4 space-y-3">
-      <h4 className="text-sm font-bold">X-Wing reference checks</h4>
+      <h4 className="type-block-title">X-Wing reference checks</h4>
       <p className="text-xs text-muted-foreground">
         These checks always run the browser noble implementation, independently of the JWE backend
         picker. They compare public reference inputs with external expected bytes: 3 X-Wing author

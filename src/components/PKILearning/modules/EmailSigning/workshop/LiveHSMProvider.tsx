@@ -121,7 +121,7 @@ export function LiveHSMProvider() {
   return (
     <div className="space-y-4">
       <header className="space-y-1">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+        <h2 className="type-section-title flex items-center gap-2">
           <FlaskConical size={18} className="text-primary" />
           Live HSM Provider — bundle smoke test
         </h2>
@@ -141,7 +141,7 @@ export function LiveHSMProvider() {
             size="sm"
             onClick={startInit}
             disabled={status.kind === 'loading'}
-            className="gap-1.5"
+            className="max-md:min-h-touch gap-1.5"
           >
             <RefreshCw size={14} className={status.kind === 'loading' ? 'animate-spin' : ''} />
             Re-run init
@@ -195,7 +195,7 @@ export function LiveHSMProvider() {
         aria-label="ML-DSA-65 HSM command recipe"
         className="glass-panel min-w-0 space-y-3 p-4 text-sm"
       >
-        <h3 className="font-semibold">Worked ML-DSA-65 HSM recipe</h3>
+        <h3 className="type-block-title">Worked ML-DSA-65 HSM recipe</h3>
         <p>
           When the signing sample below is available (it needs the provider check above to finish
           without an error), select <strong>ML-DSA-65</strong>, keep <strong>Use HSM key</strong>{' '}
@@ -223,7 +223,7 @@ export function LiveHSMProvider() {
         {HSM_CMS_RECIPE.map(({ title, command }) => (
           <div key={title} className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-medium">{title}</h4>
+              <h4 className="type-block-title">{title}</h4>
               <CopyButton
                 text={command}
                 label={`Copy: ${title}`}

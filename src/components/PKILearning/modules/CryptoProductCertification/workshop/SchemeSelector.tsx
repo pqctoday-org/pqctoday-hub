@@ -83,27 +83,18 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
   return (
     <div className="space-y-6">
       <div className="glass-panel space-y-2 p-5">
-        <h3 className="text-lg font-semibold text-foreground">
-          Which scheme answers the question?
-        </h3>
+        <h3 className="type-section-title">Which scheme answers the question?</h3>
         <p className="text-sm text-muted-foreground">
           The {ANCHOR_SCENARIO.name}
           <FictionalBadge /> is sold to four customers. Each one asks a different question. Part A
           shows which schemes can answer a customer’s question; Part B asks you to match real
           procurement claims to the right record.
         </p>
-        <Callout tone="info">
-          <p>
-            This selector never recommends “the highest level”. A level is chosen for a defined
-            boundary from the threat and the environment; the useful output is the question each
-            scheme answers and what is still missing.
-          </p>
-        </Callout>
       </div>
 
       {/* Part A */}
       <section className="glass-panel space-y-4 p-5" aria-labelledby="selector-part-a">
-        <h4 id="selector-part-a" className="font-semibold text-foreground">
+        <h4 id="selector-part-a" className="type-block-title">
           Part A — Customer applicability
         </h4>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -134,12 +125,12 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
           <strong>{customerLabel(customer)} asks:</strong> “{profile.asks}”
         </p>
 
-        <ul className="space-y-2" aria-label="Scheme applicability">
+        <ul className="divide-y divide-border" aria-label="Scheme applicability">
           {applicability.rows.map((row) => {
             const s = STATUS.get(row.status)
             const Icon = s?.icon ?? CircleHelp
             return (
-              <li key={row.scheme} className="rounded-lg border border-border p-3">
+              <li key={row.scheme} className="py-3 first:pt-0 last:pb-0">
                 <p
                   className={`flex items-center gap-2 text-sm font-semibold ${s?.className ?? ''}`}
                 >
@@ -173,7 +164,7 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
       {/* Part B */}
       <section className="glass-panel space-y-4 p-5" aria-labelledby="selector-part-b">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h4 id="selector-part-b" className="font-semibold text-foreground">
+          <h4 id="selector-part-b" className="type-block-title">
             Part B — Match each claim to the record that can answer it
           </h4>
           <div className="flex flex-wrap gap-2">
@@ -201,14 +192,14 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
           </p>
         ) : null}
 
-        <ol className="space-y-4">
+        <ol className="divide-y divide-border">
           {claims.map((c, i) => {
             const chosen = answers[c.id]
             const done = chosen !== undefined
             const right = chosen === c.answer
             return (
-              <li key={c.id} className="rounded-lg border border-border p-4">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              <li key={c.id} className="py-3 first:pt-0 last:pb-0">
+                <p className="type-eyebrow text-muted-foreground">
                   Claim {i + 1} · {customerLabel(c.customer)}
                 </p>
                 <p className="mt-1 text-sm text-foreground">“{c.claim}”</p>

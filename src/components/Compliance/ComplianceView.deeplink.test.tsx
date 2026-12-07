@@ -3,7 +3,7 @@
 // Deep-link PR 1 (2026-09-28): `?cert=` widening + not-found, `?framework=`
 // not-found, and the drawer following the URL.
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import '@testing-library/jest-dom'
 import { ComplianceView } from './ComplianceView'
@@ -120,14 +120,22 @@ describe('ComplianceView deep links', () => {
   it('shows not-found for an unknown cert, and dismissing clears the param', () => {
     renderAt('/compliance?cert=NOPE')
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent(/NOPE/)
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    fireEvent.click(
+      within(screen.getByTestId('deeplink-notice-not-found')).getByRole('button', {
+        name: 'Dismiss notice',
+      })
+    )
     expect(urlParams().get('cert')).toBeNull()
   }, 15000)
 
   it('shows not-found for an unknown framework id', () => {
     renderAt('/compliance?framework=NOT-A-FRAMEWORK')
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent(/NOT-A-FRAMEWORK/)
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    fireEvent.click(
+      within(screen.getByTestId('deeplink-notice-not-found')).getByRole('button', {
+        name: 'Dismiss notice',
+      })
+    )
     expect(urlParams().get('framework')).toBeNull()
   }, 15000)
 
@@ -167,7 +175,11 @@ describe('ComplianceView deep links', () => {
   it('?open=CERT: with no such record says so, like an unknown ?cert=', () => {
     renderAt('/compliance?open=CERT:ACVP-NOPE')
     expect(screen.getByTestId('deeplink-notice-not-found')).toHaveTextContent(/ACVP-NOPE/)
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notice' }))
+    fireEvent.click(
+      within(screen.getByTestId('deeplink-notice-not-found')).getByRole('button', {
+        name: 'Dismiss notice',
+      })
+    )
     expect(urlParams().get('cert')).toBeNull()
     expect(urlParams().get('open')).toBeNull()
   }, 15000)

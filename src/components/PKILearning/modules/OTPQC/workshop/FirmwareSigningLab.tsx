@@ -76,7 +76,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
       <div className="glass-panel p-4">
         <div className="flex items-center gap-2 mb-4">
           <FileSignature size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">Signing plan</h3>
+          <h3 className="type-block-title">Signing plan</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -108,7 +108,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
               step={10}
               value={inputs.signaturesPerYear}
               onChange={(e) => set('signaturesPerYear', Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
           <label className="block">
@@ -122,7 +122,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
               step={1}
               value={inputs.statePartitions}
               onChange={(e) => set('statePartitions', Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
           <label className="block sm:col-span-2">
@@ -136,7 +136,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
               step={1}
               value={inputs.serviceYears}
               onChange={(e) => set('serviceYears', Number(e.target.value))}
-              className="w-full accent-primary"
+              className="w-full accent-primary max-md:min-h-touch"
             />
           </label>
         </div>
@@ -144,8 +144,8 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
 
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="text-sm font-bold text-foreground">{result.scheme.label}</h3>
-          <span className="text-[10px] rounded px-1.5 py-0.5 border bg-muted text-muted-foreground border-border">
+          <h3 className="type-block-title">{result.scheme.label}</h3>
+          <span className="type-small rounded px-1.5 py-0.5 border bg-muted text-muted-foreground border-border">
             {result.scheme.validation === 'acvp-kat'
               ? 'ML-DSA reference signature checks available below'
               : result.scheme.validation === 'rfc8554-kat'
@@ -153,7 +153,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
                 : 'Size/capacity model only — no XMSS signature check is available'}
           </span>
           {result.scheme.cnsa2 !== 'not-cnsa' && (
-            <span className="text-[10px] rounded px-1.5 py-0.5 bg-primary/10 text-primary">
+            <span className="type-small rounded px-1.5 py-0.5 bg-primary/10 text-primary">
               {result.scheme.cnsa2 === 'firmware-signing'
                 ? 'CNSA 2.0 software/firmware signing (SP 800-208)'
                 : 'CNSA 2.0 signature parameter set'}
@@ -162,33 +162,29 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
         </div>
         <p className="text-xs text-muted-foreground">{result.scheme.note}</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Signature</p>
-            <p className="text-lg font-mono font-bold">
-              {result.scheme.signatureBytes.toLocaleString()} B
-            </p>
-            <p className="text-[10px] text-muted-foreground">
+          <div>
+            <p className="type-small text-muted-foreground">Signature</p>
+            <p className="type-stat">{result.scheme.signatureBytes.toLocaleString()} B</p>
+            <p className="type-small text-muted-foreground">
               +{result.extraBytesVsEcdsa.toLocaleString()} B vs ECDSA P-256
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Public key in bootloader</p>
-            <p className="text-lg font-mono font-bold">
-              {result.scheme.publicKeyBytes.toLocaleString()} B
-            </p>
+          <div>
+            <p className="type-small text-muted-foreground">Public key in bootloader</p>
+            <p className="type-stat">{result.scheme.publicKeyBytes.toLocaleString()} B</p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Signatures per HSM</p>
-            <p className="text-lg font-mono font-bold">
+          <div>
+            <p className="type-small text-muted-foreground">Signatures per HSM</p>
+            <p className="type-stat">
               {Number.isFinite(result.perPartitionCapacity)
                 ? result.perPartitionCapacity.toLocaleString()
                 : 'unlimited'}
             </p>
           </div>
-          <div className="bg-muted/50 rounded-lg p-3 border border-border">
-            <p className="text-[10px] text-muted-foreground">Key lasts</p>
+          <div>
+            <p className="type-small text-muted-foreground">Key lasts</p>
             <p
-              className={`text-lg font-mono font-bold ${
+              className={`type-stat ${
                 result.coversServiceLife ? 'text-status-success' : 'text-status-error'
               }`}
             >
@@ -214,7 +210,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
       </div>
 
       <div className="glass-panel p-4">
-        <h3 className="text-sm font-bold text-foreground mb-2">All schemes at a glance</h3>
+        <h3 className="type-block-title mb-2">All schemes at a glance</h3>
         <div
           className="overflow-x-auto"
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; axe's documented fix for `scrollable-region-focusable` (same pattern as VpnSimulationPanel.tsx).
@@ -247,7 +243,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
+        <p className="type-small text-muted-foreground mt-2">
           LMS/HSS sizes computed from RFC 8554 (n = 32, W8); ML-DSA from FIPS 204; XMSS from RFC
           8391.
         </p>
@@ -256,9 +252,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
       <div className="glass-panel p-4 space-y-2">
         <div className="flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">
-            What runs, and what is only modelled
-          </h3>
+          <h3 className="type-block-title">What runs, and what is only modelled</h3>
         </div>
         <p className="text-xs text-muted-foreground">
           Run the checks below to verify fixed ML-DSA reference signatures and the RFC 8554 Appendix

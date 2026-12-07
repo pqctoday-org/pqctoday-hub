@@ -610,7 +610,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               step={10000}
               value={migrationCostUSD}
               onChange={(e) => setMigrationCostOverrideUSD(Math.max(0, Number(e.target.value)))}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
             <p className="text-xs text-muted-foreground">
               {migrationCostOverrideUSD === null
@@ -654,7 +654,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setVerifiedEffectiveYear(Number(e.target.value))
                 setConfirmedConsequenceScope(null)
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs text-muted-foreground">
@@ -669,7 +669,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setVerifiedAnnualConsequenceUSD(Math.max(0, Number(e.target.value)))
                 setConfirmedConsequenceScope(null)
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs text-muted-foreground">
@@ -684,7 +684,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setVerifiedOneTimeConsequenceUSD(Math.max(0, Number(e.target.value)))
                 setConfirmedConsequenceScope(null)
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
           <label className="space-y-1 text-xs text-muted-foreground">
@@ -698,7 +698,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                 setConfirmedConsequenceScope(null)
               }}
               placeholder="e.g. Legal memo, 2026-10-01"
-              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm max-md:min-h-touch"
             />
           </label>
         </div>
@@ -745,7 +745,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
         className="rounded-lg border border-primary/25 bg-primary/5 p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-foreground">Scenario assumptions</h2>
+          <h2 className="type-block-title">Scenario assumptions</h2>
           <Button
             type="button"
             variant="outline"
@@ -840,7 +840,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           aria-label="Executive decision brief"
           className="rounded-lg border border-primary/30 bg-muted/20 p-4"
         >
-          <h2 className="text-base font-semibold text-foreground">Executive decision brief</h2>
+          <h2 className="type-block-title">Executive decision brief</h2>
           <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
             <div>
               <dt className="font-semibold text-foreground">Decision being tested</dt>
@@ -927,7 +927,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
       />
 
       <div className="rounded-lg border border-border bg-muted/20 p-4 text-sm">
-        <h2 className="font-semibold text-foreground">CRQC scenario range</h2>
+        <h2 className="type-block-title">CRQC scenario range</h2>
         <p className="mt-1 text-muted-foreground">
           Across the GRI expert-survey slow and fast bands, the incremental NPV ranges from{' '}
           <strong className="text-foreground">{fmt(scenarioLow)}</strong> to{' '}
@@ -1073,7 +1073,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
           computation the panels above render, so the sentence cannot disagree
           with the numbers it is summarising. */}
       <div className="glass-panel border-l-4 border-l-primary p-4">
-        <h2 className="mb-1 text-sm font-semibold text-foreground">What this is telling you</h2>
+        <h2 className="type-block-title mb-1">What this is telling you</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {nearZero ? (
             <>
@@ -1103,7 +1103,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
 
       {/* Cost breakdown for delayed scenario */}
       <div className="glass-panel p-4 border-l-4 border-l-status-warning space-y-3">
-        <h2 className="text-sm font-semibold text-foreground">
+        <h2 className="type-block-title">
           Delay {formatDuration(delayYears, 'yr')} — Cost Breakdown (
           {formatDuration(inputs.horizonYears, 'yr', { prose: true })} NPV)
         </h2>

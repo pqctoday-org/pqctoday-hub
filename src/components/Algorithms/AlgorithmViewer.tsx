@@ -209,13 +209,16 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
             </ul>
           </Expander>
         ) : (
-          <p
-            className="type-small inline-flex items-center gap-1 text-muted-foreground"
-            title="No implementation is recorded for this algorithm in the libraries PQC Today has reviewed. That is not evidence that none exists."
-          >
-            <SearchX size={12} aria-hidden="true" />
-            <Chip family="category" word="No reviewed implementation evidence" />
-          </p>
+          <>
+            <p className="type-small inline-flex items-center gap-1 text-muted-foreground">
+              <SearchX size={12} aria-hidden="true" />
+              <Chip family="category" word="No reviewed implementation evidence" />
+            </p>
+            <Expander compact title="What this means">
+              No implementation is recorded for this algorithm in the libraries PQC Today has
+              reviewed. That is not evidence that none exists.
+            </Expander>
+          </>
         )}
         <AlgoCtaStrip algoName={algo.name} trailing={<AlgorithmCheckButton algorithm={algo} />} />
       </div>

@@ -75,7 +75,7 @@ export const CuriousModuleView: React.FC<CuriousModuleViewProps> = ({ moduleId }
   if (!moduleMeta) return null
 
   return (
-    <div className={cn('space-y-6 animate-fade-in w-full pb-12 mt-4', isMobileShell && 'px-4')}>
+    <div className={cn('space-y-6 w-full pb-12 mt-4', isMobileShell && 'px-4')}>
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div className="w-full">
           {/* Back link (2026-08-02): PKILearningView's utility row above every
@@ -170,7 +170,7 @@ export const CuriousModuleView: React.FC<CuriousModuleViewProps> = ({ moduleId }
 
       {PERSONAS.curious.recommendedPath.includes(moduleId) && (
         <div className="mt-8 p-6 glass-panel border border-primary/20 bg-primary/5 rounded-xl text-center">
-          <h3 className="text-xl font-semibold mb-2">Want to learn more?</h3>
+          <h3 className="type-block-title mb-2">Want to learn more?</h3>
           <p className="text-muted-foreground mb-4">
             Dive deeper into the details with an interactive beginner workshop for this module.
           </p>

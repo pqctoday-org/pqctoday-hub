@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
+import { Expander } from '@/components/grammar'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   X,
@@ -238,12 +239,12 @@ export const ComplianceRow = ({
             this field can also carry (services.ts) has different, unverified
             semantics and isn't touched here. */}
         {!isPqcApplicable(record.type) ? (
-          <span
-            className="text-xs text-muted-foreground"
-            title="Entropy source validations certify a noise source; PQC coverage does not apply."
-          >
-            N/A
-          </span>
+          <>
+            <span className="text-xs text-muted-foreground">N/A</span>
+            <Expander compact title="What this means">
+              Entropy source validations certify a noise source; PQC coverage does not apply.
+            </Expander>
+          </>
         ) : pqcState === 'not-read' ? (
           <span
             className="text-xs text-muted-foreground italic"
@@ -798,7 +799,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
     <div className="space-y-6">
       {!isEsvTab && (
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold font-display text-heading">PQC Support</h3>
+          <h3 className="type-block-title">PQC Support</h3>
           <div className="flex flex-wrap gap-2">
             {PQC_ALGOS.map((algo) => (
               <Button
@@ -819,7 +820,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
       )}
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold font-display text-heading">Source</h3>
+        <h3 className="type-block-title">Source</h3>
         <div className="flex flex-wrap gap-2">
           {uniqueSources.map((src) => (
             <Button
@@ -839,7 +840,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold font-display text-heading">Categories</h3>
+        <h3 className="type-block-title">Categories</h3>
         <div className="flex flex-wrap gap-2">
           {uniqueCategories.map((cat) => (
             <Button
@@ -860,9 +861,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
 
       {!isEsvTab && (
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold font-display text-heading">
-            Migrate Category (CSC)
-          </h3>
+          <h3 className="type-block-title">Migrate Category (CSC)</h3>
           <div className="flex flex-wrap gap-2">
             {uniqueMigrateCategories.map((mc) => (
               <Button
@@ -931,18 +930,20 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
           <span>{SNAPSHOT_NOTICE}</span>
         </p>
         {(retrieval.length > 0 || newestRecordDate) && (
-          <p
-            className="flex items-start gap-1.5"
-            data-testid="records-retrieval"
-            title="When each source list was retrieved for this snapshot, and the date of the most recent certificate in it (not the retrieval date)."
-          >
-            <Calendar size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <span>
-              {retrieval.length > 0 && retrievalSummary(retrieval)}
-              {retrieval.length > 0 && newestRecordDate && ' · '}
-              {newestRecordDate && `Newest record date: ${newestRecordDate}`}
-            </span>
-          </p>
+          <>
+            <p className="flex items-start gap-1.5" data-testid="records-retrieval">
+              <Calendar size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>
+                {retrieval.length > 0 && retrievalSummary(retrieval)}
+                {retrieval.length > 0 && newestRecordDate && ' · '}
+                {newestRecordDate && `Newest record date: ${newestRecordDate}`}
+              </span>
+            </p>
+            <Expander compact title="What this means">
+              When each source list was retrieved for this snapshot, and the date of the most recent
+              certificate in it (not the retrieval date).
+            </Expander>
+          </>
         )}
       </div>
 

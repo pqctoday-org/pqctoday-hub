@@ -77,11 +77,11 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
             {/* Side panel */}
             <div
               ref={panelRef}
-              className="relative ml-auto w-full max-w-sm bg-card border-l-2 border-ink animate-in slide-in-from-right duration-300 flex flex-col h-full"
+              className="relative ml-auto w-full max-w-sm bg-card border-l-2 border-ink flex flex-col h-full"
             >
               {/* Header */}
               <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0">
-                <h2 className="text-lg font-bold flex items-center gap-2 font-display text-heading">
+                <h2 className="type-section-title flex items-center gap-2">
                   <Filter size={18} className="text-primary" />
                   Refine Results
                 </h2>
@@ -97,7 +97,9 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
               </div>
 
               {/* Scrollable content */}
-              <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-6">{filterContent}</div>
+              <div className="p-6 overflow-y-auto flex-1">
+                <div className="flex flex-col gap-6 pb-2">{filterContent}</div>
+              </div>
 
               {/* Footer */}
               <div className="p-6 border-t border-border bg-muted/20 flex gap-3 shrink-0">

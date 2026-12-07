@@ -181,7 +181,7 @@ export const HsmMigrationPlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">HSM Firmware Migration Planner</h3>
+        <h3 className="type-section-title mb-2">HSM Firmware Migration Planner</h3>
         <p className="text-sm text-muted-foreground">
           Plan your HSM firmware migration from classical to PQC in 4 phases. Select your vendor and
           fleet size to see example upgrade paths, timelines, and validation-planning topics.
@@ -204,7 +204,7 @@ export const HsmMigrationPlanner: React.FC = () => {
                     : idx < currentPhase
                       ? 'bg-success/10 text-success border border-success/20'
                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                }`}
+                } max-md:min-h-touch`}
               >
                 <Icon size={14} />
                 {phase.label}
@@ -215,8 +215,8 @@ export const HsmMigrationPlanner: React.FC = () => {
         <div className="mt-3 flex items-center justify-between">
           <p className="text-xs text-muted-foreground">{PHASES[currentPhase].description}</p>
           <div className="flex items-center gap-1 shrink-0 ml-4">
-            <span className="text-[10px] text-muted-foreground">Risk:</span>
-            <span className={`text-[10px] font-bold ${getRiskColor(currentPhase)}`}>
+            <span className="type-small text-muted-foreground">Risk:</span>
+            <span className={`type-small font-bold ${getRiskColor(currentPhase)}`}>
               {getRiskLabel(currentPhase)}
             </span>
           </div>
@@ -225,8 +225,8 @@ export const HsmMigrationPlanner: React.FC = () => {
 
       {/* Phase 1: Assessment */}
       {currentPhase === 0 && (
-        <div className="glass-panel p-6 space-y-4 animate-fade-in">
-          <h4 className="text-base font-bold text-foreground">Phase 1: Assessment</h4>
+        <div className="glass-panel p-6 space-y-4">
+          <h4 className="type-block-title">Phase 1: Assessment</h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -262,12 +262,12 @@ export const HsmMigrationPlanner: React.FC = () => {
                   const count = Math.max(1, parseInt(e.target.value, 10) || 1)
                   updateDraft((current) => ({ ...current, hsmCount: count }))
                 }}
-                className="w-full rounded-lg bg-muted/50 border border-border p-2 text-sm text-foreground font-mono focus:outline-none focus:border-primary/50"
+                className="w-full rounded-lg bg-muted/50 border border-border p-2 text-sm text-foreground font-mono focus:outline-none focus:border-primary/50 max-md:min-h-touch"
               />
             </div>
           </div>
 
-          <div className="space-y-3 rounded-lg border border-border p-4">
+          <div className="border-t border-border pt-3 space-y-3">
             <FilterDropdown
               noContainer
               label="Fictional migration case"
@@ -279,7 +279,7 @@ export const HsmMigrationPlanner: React.FC = () => {
               ]}
               onSelect={(nextCase) => updateDraft((current) => ({ ...current, caseId: nextCase }))}
             />
-            <label className="flex items-start gap-2 text-sm">
+            <label className="flex items-start gap-2 text-sm max-md:min-h-touch">
               <input
                 type="checkbox"
                 checked={emRequested}
@@ -300,8 +300,8 @@ export const HsmMigrationPlanner: React.FC = () => {
           </div>
 
           {/* Current Capabilities */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="text-sm font-bold text-foreground mb-2">Current Configuration</h5>
+          <div className="border-t border-border pt-3">
+            <h5 className="type-block-title mb-2">Current Configuration</h5>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div>
                 <span className="text-muted-foreground">Vendor:</span>{' '}
@@ -330,13 +330,11 @@ export const HsmMigrationPlanner: React.FC = () => {
 
       {/* Phase 2: Firmware Planning */}
       {currentPhase === 1 && (
-        <div className="glass-panel p-6 space-y-4 animate-fade-in">
-          <h4 className="text-base font-bold text-foreground">Phase 2: Firmware Planning</h4>
+        <div className="glass-panel p-6 space-y-4">
+          <h4 className="type-block-title">Phase 2: Firmware Planning</h4>
 
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="text-sm font-bold text-foreground mb-3">
-              Upgrade Path: {selectedPath.vendorName}
-            </h5>
+          <div>
+            <h5 className="type-block-title mb-3">Upgrade Path: {selectedPath.vendorName}</h5>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-muted-foreground">Current Firmware:</span>{' '}
@@ -368,7 +366,7 @@ export const HsmMigrationPlanner: React.FC = () => {
                 {selectedPath.pqcAlgorithmsAdded.map((alg) => (
                   <span
                     key={alg}
-                    className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                    className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
                   >
                     {alg}
                   </span>
@@ -381,10 +379,8 @@ export const HsmMigrationPlanner: React.FC = () => {
 
           {/* Estimated Total Time */}
           <div className="bg-primary/10 rounded-lg p-4 border border-primary/20">
-            <h5 className="text-sm font-bold text-foreground mb-1">
-              Illustrative Upgrade Timing ({hsmCount} HSMs)
-            </h5>
-            <p className="text-lg font-bold text-primary">{estimateTotalTime}</p>
+            <h5 className="type-block-title mb-1">Illustrative Upgrade Timing ({hsmCount} HSMs)</h5>
+            <p className="type-stat">{estimateTotalTime}</p>
             <p className="text-xs text-muted-foreground mt-1">
               This arithmetic assumes one-at-a-time upgrades; it does not establish that other
               devices can carry the workload or that a one-device fleet remains available. Check
@@ -405,12 +401,12 @@ export const HsmMigrationPlanner: React.FC = () => {
 
       {/* Phase 3: Key Migration */}
       {currentPhase === 2 && (
-        <div className="glass-panel p-6 space-y-4 animate-fade-in">
-          <h4 className="text-base font-bold text-foreground">Phase 3: Key Migration</h4>
+        <div className="glass-panel p-6 space-y-4">
+          <h4 className="type-block-title">Phase 3: Key Migration</h4>
 
           {/* Backup Size Calculation */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="text-sm font-bold text-foreground mb-2">Backup Size Estimate</h5>
+          <div>
+            <h5 className="type-block-title mb-2">Backup Size Estimate</h5>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="text-muted-foreground">HSMs:</span>{' '}
@@ -430,10 +426,8 @@ export const HsmMigrationPlanner: React.FC = () => {
           </div>
 
           {/* Dual-Partition Strategy */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="text-sm font-bold text-foreground mb-2">
-              Illustrative parallel-service scenario
-            </h5>
+          <div className="border-t border-border pt-3">
+            <h5 className="type-block-title mb-2">Illustrative parallel-service scenario</h5>
             <p className="text-xs text-muted-foreground mb-3">
               The diagram illustrates parallel workloads; two logical partitions alone do not
               establish independent firmware or restart isolation. This sample does not test
@@ -445,31 +439,29 @@ export const HsmMigrationPlanner: React.FC = () => {
             {/* Visual Timeline */}
             <div className="space-y-3">
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-mono text-muted-foreground w-20 shrink-0">
+                <span className="type-code font-mono text-muted-foreground w-20 shrink-0">
                   Classical
                 </span>
                 <div className="flex-1 h-6 rounded bg-success/20 border border-success/30 flex items-center px-2">
-                  <span className="text-[10px] text-success font-medium">
+                  <span className="type-small text-success font-medium">
                     Illustrated RSA, ECDSA, AES workload (continuity not tested)
                   </span>
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-mono text-muted-foreground w-20 shrink-0">
-                  PQC
-                </span>
+                <span className="type-code font-mono text-muted-foreground w-20 shrink-0">PQC</span>
                 <div className="flex-1 h-6 rounded flex items-stretch">
                   <div className="w-1/4 bg-warning/20 border border-warning/30 rounded-l flex items-center px-1">
-                    <span className="text-[10px] text-warning truncate">Setup</span>
+                    <span className="type-small text-warning truncate">Setup</span>
                   </div>
                   <div className="w-1/4 bg-primary/20 border-y border-primary/30 flex items-center px-1">
-                    <span className="text-[10px] text-primary truncate">Test</span>
+                    <span className="type-small text-primary truncate">Test</span>
                   </div>
                   <div className="w-1/4 bg-primary/20 border-y border-primary/30 flex items-center px-1">
-                    <span className="text-[10px] text-primary truncate">Validate</span>
+                    <span className="type-small text-primary truncate">Validate</span>
                   </div>
                   <div className="w-1/4 bg-success/20 border border-success/30 rounded-r flex items-center px-1">
-                    <span className="text-[10px] text-success truncate">Live</span>
+                    <span className="type-small text-success truncate">Live</span>
                   </div>
                 </div>
               </div>
@@ -477,10 +469,8 @@ export const HsmMigrationPlanner: React.FC = () => {
           </div>
 
           {/* Migration Duration Estimate */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="text-sm font-bold text-foreground mb-2">
-              Illustrative Migration Duration
-            </h5>
+          <div className="border-t border-border pt-3">
+            <h5 className="type-block-title mb-2">Illustrative Migration Duration</h5>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <span className="text-muted-foreground">Firmware Upgrade:</span>{' '}
@@ -528,8 +518,8 @@ export const HsmMigrationPlanner: React.FC = () => {
 
       {/* Phase 4: Validation */}
       {currentPhase === 3 && (
-        <div className="glass-panel p-6 space-y-4 animate-fade-in">
-          <h4 className="text-base font-bold text-foreground">Phase 4: Validation Planning</h4>
+        <div className="glass-panel p-6 space-y-4">
+          <h4 className="type-block-title">Phase 4: Validation Planning</h4>
           <p className="text-sm text-muted-foreground">
             Select the topics you have reviewed in this sample plan. These acknowledgments do not
             perform algorithm tests, verify a module configuration or update a validation
@@ -566,7 +556,7 @@ export const HsmMigrationPlanner: React.FC = () => {
                     isChecked
                       ? 'bg-success/5 border-success/20'
                       : 'bg-muted/50 border-border hover:border-primary/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {isChecked ? (
                     <CheckCircle size={16} className="text-success shrink-0" />
@@ -577,7 +567,7 @@ export const HsmMigrationPlanner: React.FC = () => {
                     Review topic: {item.label}
                   </span>
                   {item.required && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20 font-bold shrink-0">
+                    <span className="type-small px-1.5 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20 font-bold shrink-0">
                       CORE TOPIC
                     </span>
                   )}
@@ -618,10 +608,8 @@ export const HsmMigrationPlanner: React.FC = () => {
           </div>
 
           {/* CAVP Algorithm Testing */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
-            <h5 className="text-sm font-bold text-foreground mb-2">
-              Algorithm Test-Planning Topics
-            </h5>
+          <div className="border-t border-border pt-3">
+            <h5 className="type-block-title mb-2">Algorithm Test-Planning Topics</h5>
             <p className="text-xs text-muted-foreground mb-2">
               The catalogue algorithm entries below are reference notes, not the selected case
               requirements. Investigate the applicable testing and certificate scope for the
@@ -634,8 +622,8 @@ export const HsmMigrationPlanner: React.FC = () => {
                   key={alg}
                   className="text-center p-2 rounded bg-primary/10 border border-primary/20"
                 >
-                  <span className="text-[10px] font-mono text-primary block">{alg}</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="type-code font-mono text-primary block">{alg}</span>
+                  <span className="type-small text-muted-foreground">
                     Review applicable testing
                   </span>
                 </div>

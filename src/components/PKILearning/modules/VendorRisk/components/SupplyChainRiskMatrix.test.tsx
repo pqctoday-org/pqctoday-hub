@@ -384,8 +384,8 @@ describe('SupplyChainRiskMatrix', () => {
     // atrest and kms both have a 1/2 Critical-priority ratio, but atrest
     // matches 1 threat and kms matches 3 — Impact must differ.
     expect(kmsImpact).toBeGreaterThan(atrestImpact)
-    const dbBadge = screen.getByTitle(new RegExp(`Migration Gap 3/5 × Impact ${atrestImpact}/5`))
-    const kmsBadge = screen.getByTitle(new RegExp(`Migration Gap 3/5 × Impact ${kmsImpact}/5`))
+    const dbBadge = screen.getByText(new RegExp(`Migration Gap 3/5 × Impact ${atrestImpact}/5`))
+    const kmsBadge = screen.getByText(new RegExp(`Migration Gap 3/5 × Impact ${kmsImpact}/5`))
     expect(dbBadge).toBeInTheDocument()
     expect(kmsBadge).toBeInTheDocument()
   })
@@ -393,9 +393,9 @@ describe('SupplyChainRiskMatrix', () => {
   it('keeps a zero model score without presenting it as absence of production risk', () => {
     render(<SupplyChainRiskMatrix variant="flat" />)
     const platformCard = screen.getByTestId('layer-card-platform')
-    expect(within(platformCard).getByTitle(/Migration Gap 0\/5 × Impact 0\/5/)).toHaveTextContent(
-      'No scored gap / matched threat'
-    )
+    // The score line is visible text under the domain name (it was a hover-only title).
+    expect(within(platformCard).getByText(/Migration Gap 0\/5 × Impact 0\/5/)).toBeInTheDocument()
+    expect(within(platformCard).getByText('No scored gap / matched threat')).toBeInTheDocument()
     // Named as its own chip in the "not plotted" strip, not silently dropped.
     const noRiskStrip = screen.getByTestId('no-risk-strip')
     expect(within(noRiskStrip).getByText(/not plotted above/i)).toBeInTheDocument()
@@ -403,7 +403,7 @@ describe('SupplyChainRiskMatrix', () => {
     expect(
       within(noRiskStrip).getByText(/does not establish absence of production risk/)
     ).toBeInTheDocument()
-    expect(within(platformCard).getByTitle(/Migration Gap 0\/5 × Impact 0\/5/)).not.toHaveClass(
+    expect(within(platformCard).getByText('No scored gap / matched threat')).not.toHaveClass(
       'text-status-success'
     )
   })

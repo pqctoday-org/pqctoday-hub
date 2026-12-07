@@ -25,7 +25,7 @@ export const ScenarioViewSwitcher: React.FC<ScenarioViewSwitcherProps> = ({
       onClick={() => onViewChange('operator')}
       aria-pressed={view === 'operator'}
       className={clsx(
-        'h-7 px-2 text-xs gap-1.5 rounded-md',
+        'max-md:min-h-touch h-7 px-2 text-xs gap-1.5 rounded-md',
         view === 'operator'
           ? 'bg-primary/15 text-primary'
           : 'text-muted-foreground hover:text-foreground'
@@ -39,7 +39,7 @@ export const ScenarioViewSwitcher: React.FC<ScenarioViewSwitcherProps> = ({
       onClick={() => onViewChange('attacker')}
       aria-pressed={view === 'attacker'}
       className={clsx(
-        'h-7 px-2 text-xs gap-1.5 rounded-md',
+        'max-md:min-h-touch h-7 px-2 text-xs gap-1.5 rounded-md',
         view === 'attacker'
           ? 'bg-destructive/15 text-destructive'
           : 'text-muted-foreground hover:text-foreground'
@@ -71,7 +71,7 @@ export const ScenarioIntroStrip: React.FC<ScenarioIntroStripProps> = ({
   onPlainEnglishChange,
 }) => {
   return (
-    <div className="glass-panel border border-border rounded-xl p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+    <div className="glass-panel-row border border-border rounded-xl p-4 flex flex-col lg:flex-row lg:items-center gap-3">
       <div className="flex-1 flex items-start gap-3">
         <Shield size={20} className="text-primary shrink-0 mt-0.5" />
         <p className="text-sm text-foreground/90 leading-snug">
@@ -92,7 +92,7 @@ export const ScenarioIntroStrip: React.FC<ScenarioIntroStripProps> = ({
             onClick={() => onViewChange('operator')}
             aria-pressed={view === 'operator'}
             className={clsx(
-              'h-7 px-2 text-xs gap-1.5 rounded-md',
+              'max-md:min-h-touch h-7 px-2 text-xs gap-1.5 rounded-md',
               view === 'operator'
                 ? 'bg-primary/15 text-primary'
                 : 'text-muted-foreground hover:text-foreground'
@@ -106,7 +106,7 @@ export const ScenarioIntroStrip: React.FC<ScenarioIntroStripProps> = ({
             onClick={() => onViewChange('attacker')}
             aria-pressed={view === 'attacker'}
             className={clsx(
-              'h-7 px-2 text-xs gap-1.5 rounded-md',
+              'max-md:min-h-touch h-7 px-2 text-xs gap-1.5 rounded-md',
               view === 'attacker'
                 ? 'bg-destructive/15 text-destructive'
                 : 'text-muted-foreground hover:text-foreground'
@@ -118,7 +118,7 @@ export const ScenarioIntroStrip: React.FC<ScenarioIntroStripProps> = ({
         </div>
 
         {/* Plain-English toggle */}
-        <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
+        <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none max-md:min-h-touch">
           <input
             type="checkbox"
             checked={plainEnglish}

@@ -191,7 +191,7 @@ export const AmdSnpReportVerifier: React.FC = () => {
   return (
     <div className="glass-panel p-4 space-y-4" data-testid="amd-snp-verifier">
       <div>
-        <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h4 className="type-block-title flex items-center gap-2">
           <ShieldCheck size={16} className="text-primary" aria-hidden />
           Verify a real AMD SEV-SNP attestation report
         </h4>
@@ -258,7 +258,7 @@ export const AmdSnpReportVerifier: React.FC = () => {
           Reset verifier
         </Button>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         The verifier holds one outstanding challenge and accepts it once. Press &quot;Appraise
         recorded report&quot; twice to see the second presentation rejected as a replay; &quot;Reset
         verifier&quot; issues the recorded challenge again. The three negative buttons each start
@@ -287,7 +287,7 @@ export const AmdSnpReportVerifier: React.FC = () => {
                   .join(', ')} failed.`}
           </div>
           {r && (
-            <div className="text-[11px] text-muted-foreground font-mono break-all">
+            <div className="type-code text-muted-foreground font-mono break-all">
               measurement {bytesToHex(r.measurement).slice(0, 32)}... · policy 0x
               {r.policy.toString(16)} (debug allowed: {(r.policy >> 19n) & 1n ? 'yes' : 'no'}) ·
               VMPL {r.vmpl} · TCB bootloader {r.reportedTcb.bl}, TEE {r.reportedTcb.tee}, SNP{' '}
@@ -298,7 +298,7 @@ export const AmdSnpReportVerifier: React.FC = () => {
       )}
 
       <div className="border-t border-border pt-4 space-y-3" data-testid="amd-binding-section">
-        <h5 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h5 className="type-block-title flex items-center gap-2">
           <FlaskConical size={14} className="text-status-warning" aria-hidden />
           Channel binding to a post-quantum key (SIMULATED)
         </h5>

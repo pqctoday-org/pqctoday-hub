@@ -23,7 +23,7 @@ export function MobileUnderstandingCheckCard({
     >
       <div className="flex items-center gap-2">
         <GraduationCap size={15} className="shrink-0 text-primary" aria-hidden="true" />
-        <h2 className="text-[13px] font-semibold text-foreground">Check your understanding</h2>
+        <h2 className="type-section-title">Check your understanding</h2>
       </div>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
         {cat.questionCount} {cat.questionCount === 1 ? 'question' : 'questions'} on {moduleTitle},

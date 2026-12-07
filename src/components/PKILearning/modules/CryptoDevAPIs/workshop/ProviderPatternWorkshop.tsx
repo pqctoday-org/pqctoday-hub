@@ -170,7 +170,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
 
       {/* Provider Pattern Explainer */}
       <div className="glass-panel p-4">
-        <h3 className="font-bold text-foreground mb-3 flex items-center gap-2">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Code2 size={18} className="text-primary" />
           Provider Registration Patterns
         </h3>
@@ -196,7 +196,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
 
       {/* Live HSM Demo — shown when PKCS#11 API is selected */}
       {(apiFilter === 'All' || apiFilter === 'pkcs11') && hsm.isReady && (
-        <div className="glass-panel p-4 space-y-3 animate-fade-in">
+        <div className="glass-panel p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold">Run PKCS#11 Session Lifecycle Demo</p>
             <Button
@@ -234,7 +234,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
                   {line}
                 </p>
               ))}
-              <p className="text-[10px] text-muted-foreground pt-1 border-t border-border/30">
+              <p className="type-small text-muted-foreground pt-1 border-t border-border/30">
                 Real output from SoftHSM3 WASM · PKCS#11 v3.2
               </p>
             </div>
@@ -244,7 +244,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
 
       {/* Code Examples */}
       <div className="space-y-4">
-        <h3 className="font-bold text-foreground">
+        <h3 className="type-block-title">
           {OPERATION_LABELS[operation]} — Code Examples
           <span className="ml-2 text-sm font-normal text-muted-foreground">
             ({examples.length} APIs)
@@ -265,7 +265,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
             >
               <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-muted/30">
                 <span className="font-semibold text-foreground">{api?.name ?? ex.apiId}</span>
-                <span className="text-xs px-2 py-0.5 rounded border border-border text-muted-foreground">
+                <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
                   {ex.language}
                 </span>
                 <span className="text-xs text-primary ml-auto font-mono">{ex.algorithm}</span>
@@ -286,7 +286,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
 
       {/* Key Insight */}
       <div className="glass-panel p-4 border-l-4 border-primary">
-        <h4 className="font-semibold text-primary mb-2">
+        <h4 className="type-block-title mb-2">
           Key Insight: Separate Business Intent from Algorithm Details
         </h4>
         <p className="text-sm text-muted-foreground">

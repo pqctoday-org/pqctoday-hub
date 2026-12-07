@@ -40,7 +40,7 @@ export function CertManagerSampleLab() {
   }
   return (
     <section aria-label="Pinned cert-manager ML-DSA sample" className="glass-panel p-4 space-y-4">
-      <h3 className="font-bold">Issue and renew an ML-DSA certificate</h3>
+      <h3 className="type-block-title">Issue and renew an ML-DSA certificate</h3>
       <p className="text-sm font-semibold">{CERT_MANAGER_SAMPLE.stage}</p>
       <p className="text-sm text-muted-foreground">
         {CERT_MANAGER_SAMPLE.stableBoundary} The copied request targets source commit{' '}

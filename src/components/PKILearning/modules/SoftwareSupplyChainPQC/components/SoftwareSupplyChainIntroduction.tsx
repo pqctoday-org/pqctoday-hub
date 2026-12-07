@@ -117,11 +117,11 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
 
         {STATUS_GROUPS.map((g) => (
           <div key={g.id} className="space-y-3">
-            <h3 className="font-semibold text-foreground">{g.title}</h3>
+            <h3 className="type-block-title">{g.title}</h3>
             <p className="text-sm text-muted-foreground">{g.intro}</p>
             {g.rows.map((r) => (
               <div key={r.id} className="space-y-2">
-                <h4 className="text-sm font-semibold text-foreground">{r.ecosystem}</h4>
+                <h4 className="type-eyebrow">{r.ecosystem}</h4>
                 {r.entries.map((e) => (
                   <ClaimLine key={e.claim} id={e.claim} chip={STATUS_LABELS[e.label].text} />
                 ))}
@@ -150,7 +150,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
           This section reads them from their specifications.
         </p>
 
-        <h3 className="font-semibold text-foreground">TUF: roles and thresholds</h3>
+        <h3 className="type-block-title">TUF: roles and thresholds</h3>
         <ClaimLine id="SC-3.3" />
         <ClaimLine id="SC-3.6" />
         <ClaimLine id="SC-3.7" />
@@ -166,18 +166,16 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
           </p>
         </ReadingNote>
 
-        <h3 className="font-semibold text-foreground">TUF: when keys are lost</h3>
+        <h3 className="type-block-title">TUF: when keys are lost</h3>
         <ClaimLine id="SC-3.8" />
         <ClaimLine id="SC-3.9" />
 
-        <h3 className="font-semibold text-foreground">
-          Uptane: two repositories and a cross-check
-        </h3>
+        <h3 className="type-block-title">Uptane: two repositories and a cross-check</h3>
         <ClaimLine id="SC-3.1" />
         <ClaimLine id="SC-3.10" />
         <ClaimLine id="SC-3.2" />
 
-        <h3 className="font-semibold text-foreground">Firmware-specific guidance</h3>
+        <h3 className="type-block-title">Firmware-specific guidance</h3>
         <p className="text-muted-foreground">
           Two further documents describe the signature elements of firmware updates. For SUIT and
           device constraints, see{' '}
@@ -211,7 +209,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
         <ClaimLine id="SC-4.4" />
         <ClaimLine id="SC-4.5" />
 
-        <h3 className="font-semibold text-foreground">What these pages do not name</h3>
+        <h3 className="type-block-title">What these pages do not name</h3>
         <ClaimLine id="SC-4.6n" chip={STATUS_LABELS.silent.text} />
         <ClaimLine id="SC-4.7n" chip={STATUS_LABELS.silent.text} />
         <ClaimLine id="SC-4.8n" chip={STATUS_LABELS.silent.text} />
@@ -240,17 +238,17 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
           a change, and about combining algorithms.
         </p>
 
-        <h3 className="font-semibold text-foreground">A verifier that cannot change</h3>
+        <h3 className="type-block-title">A verifier that cannot change</h3>
         <ClaimLine id="SC-5.1" />
 
-        <h3 className="font-semibold text-foreground">Two signatures during a change</h3>
+        <h3 className="type-block-title">Two signatures during a change</h3>
         <ClaimLine id="SC-2.5" />
 
-        <h3 className="font-semibold text-foreground">Combining algorithms</h3>
+        <h3 className="type-block-title">Combining algorithms</h3>
         <ClaimLine id="SC-5.2a" chip={STATUS_LABELS.draft.text} />
         <ClaimLine id="SC-5.2b" />
 
-        <h3 className="font-semibold text-foreground">What government and standards bodies name</h3>
+        <h3 className="type-block-title">What government and standards bodies name</h3>
         <ClaimLine id="SC-5.3" />
         <ClaimLine id="SC-2.11" chip={STATUS_LABELS.recommended.text} />
         <p className="text-sm text-muted-foreground">

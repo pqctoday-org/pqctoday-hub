@@ -37,7 +37,7 @@ export function OperationsWorkedChecks() {
         store.
       </p>
       <article className="glass-panel p-5 space-y-3" aria-labelledby="rewrap-worked-title">
-        <h2 id="rewrap-worked-title" className="text-lg font-semibold">
+        <h2 id="rewrap-worked-title" className="type-section-title">
           Count completed rewraps, not request latency
         </h2>
         <p className="text-sm">
@@ -97,7 +97,7 @@ export function OperationsWorkedChecks() {
         </Link>
       </article>
       <article className="glass-panel p-5 space-y-3" aria-labelledby="custody-worked-title">
-        <h2 id="custody-worked-title" className="text-lg font-semibold">
+        <h2 id="custody-worked-title" className="type-section-title">
           Keep an HSM-required request pending until its requirement is met
         </h2>
         <p className="text-sm">

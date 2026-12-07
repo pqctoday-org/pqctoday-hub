@@ -141,7 +141,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
   return (
     <div className="space-y-6 w-full">
       <div className="glass-panel p-6">
-        <h2 className="text-xl font-bold text-gradient mb-2">Practice Scenarios</h2>
+        <h2 className="type-section-title mb-2">Practice Scenarios</h2>
         <p className="text-sm text-muted-foreground">
           {COUNT_WORDS[scenarios.length] ?? scenarios.length} real-world PQC testing{' '}
           {scenarios.length === 1 ? 'scenario — designed' : 'scenarios — each designed'} to reveal a
@@ -154,7 +154,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
         {scenarios.map((scenario, index) => (
           <div key={scenario.id} className="glass-panel p-6 space-y-3">
             <div className="flex items-start justify-between gap-4">
-              <h3 className="font-bold text-foreground">
+              <h3 className="type-block-title">
                 {index + 1}. {scenario.title}
               </h3>
               <span
@@ -184,7 +184,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
             <Button
               variant="ghost"
               onClick={() => handleTryIt(scenario)}
-              className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium"
+              className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
             >
               <Play size={14} />
               Try It

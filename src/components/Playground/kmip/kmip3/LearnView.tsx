@@ -485,9 +485,7 @@ export function LessonPanel({
         <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
           {lesson.sideHeaders?.[0] ?? 'Classical'}
         </p>
-        <h3 className="mt-0.5 font-mono text-[14px] font-semibold text-foreground">
-          {lesson.classical.algoLabel}
-        </h3>
+        <h3 className="type-block-title mt-0.5 font-mono">{lesson.classical.algoLabel}</h3>
         <AlgoFactsLine algorithm={lesson.classical.algorithm} />
         {lesson.classical.steps.length > 0 && (
           <>
@@ -567,9 +565,7 @@ export function LessonPanel({
           <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
             {lesson.sideHeaders?.[1] ?? 'Post-quantum'}
           </p>
-          <h3 className="mt-0.5 font-mono text-[14px] font-semibold text-foreground">
-            {lesson.modernize.algoLabel}
-          </h3>
+          <h3 className="type-block-title mt-0.5 font-mono">{lesson.modernize.algoLabel}</h3>
           <AlgoFactsLine algorithm={lesson.modernize.algorithm} />
           {lesson.modernize.steps.length > 0 ? (
             <div className="mt-3">

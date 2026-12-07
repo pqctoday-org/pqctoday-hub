@@ -34,9 +34,7 @@ export function CloudKmsRadioGroup<T extends string>({
   const name = useId()
   return (
     <fieldset className="min-w-0" disabled={disabled}>
-      <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {legend}
-      </legend>
+      <legend className="type-eyebrow mb-1.5 text-muted-foreground">{legend}</legend>
       <div className="flex flex-wrap gap-1.5">
         {options.map((o) => {
           const checked = o.value === value
@@ -69,7 +67,7 @@ export function CloudKmsRadioGroup<T extends string>({
               <span className="min-w-0 break-words">
                 {o.label}
                 {o.hint && (
-                  <span className="block break-all font-mono text-[11px] font-normal text-muted-foreground">
+                  <span className="block break-all font-mono type-code font-normal text-muted-foreground">
                     {o.hint}
                   </span>
                 )}

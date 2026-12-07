@@ -31,7 +31,7 @@ interface PositionGroup {
 }
 
 const SourceLinks: React.FC<{ sources: SourceRef[] }> = ({ sources }) => (
-  <span className="text-[10px] text-muted-foreground">
+  <span className="type-small text-muted-foreground">
     {sources.map((s, i) => (
       <React.Fragment key={s.refId}>
         {i > 0 && ' · '}
@@ -338,7 +338,7 @@ export const HybridRisks: React.FC = () => (
       <div className="p-2 rounded-lg bg-primary/10">
         <ShieldAlert size={24} className="text-primary" />
       </div>
-      <h2 className="text-xl font-bold text-gradient">Hybrid or Pure PQC: The Risks</h2>
+      <h2 className="type-section-title">Hybrid or Pure PQC: The Risks</h2>
     </div>
     <div className="space-y-4 text-sm text-foreground/80">
       <p>
@@ -346,8 +346,8 @@ export const HybridRisks: React.FC = () => (
         cryptanalysis and on new implementations. Hybrid adds a second algorithm and the machinery
         to combine the two. Each item below names the document that states it.
       </p>
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+      <div className="border-t border-border pt-3">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
           What pure PQC alone is exposed to
         </h3>
@@ -355,22 +355,22 @@ export const HybridRisks: React.FC = () => (
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <Lock size={16} className="text-primary" />
             Risks of hybrid KEMs
           </h3>
           <RiskList items={KEM_RISKS} />
         </div>
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
-          <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <Fingerprint size={16} className="text-primary" />
             Risks of hybrid signatures
           </h3>
           <RiskList items={SIGNATURE_RISKS} />
         </div>
       </div>
-      <div className="bg-muted/50 rounded-lg p-4 border border-border">
-        <h3 className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
+      <div className="border-t border-border pt-3">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Layers size={16} className="text-primary" />
           Risks common to both
         </h3>
@@ -386,7 +386,7 @@ export const HybridPositions: React.FC = () => (
       <div className="p-2 rounded-lg bg-primary/10">
         <Landmark size={24} className="text-primary" />
       </div>
-      <h2 className="text-xl font-bold text-gradient">Who Recommends Hybrid, and Who Does Not</h2>
+      <h2 className="type-section-title">Who Recommends Hybrid, and Who Does Not</h2>
     </div>
     <div className="space-y-4 text-sm text-foreground/80">
       <p>
@@ -415,7 +415,7 @@ export const HybridPositions: React.FC = () => (
                 <th
                   colSpan={4}
                   scope="colgroup"
-                  className="text-left text-[10px] font-bold uppercase tracking-wider text-foreground pt-3 pb-1"
+                  className="type-eyebrow text-left text-foreground pt-3 pb-1"
                 >
                   {group.heading}
                 </th>

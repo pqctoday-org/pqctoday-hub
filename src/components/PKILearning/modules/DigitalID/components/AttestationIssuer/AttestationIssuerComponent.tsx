@@ -307,7 +307,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
 
               {/* Actions */}
               {step === 'START' && (
-                <Button variant="ghost" onClick={handleStart} className="w-full">
+                <Button variant="ghost" onClick={handleStart} className="w-full max-md:min-h-touch">
                   Login to Student Portal
                 </Button>
               )}
@@ -315,7 +315,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
               {step === 'PID_CHECK' &&
                 (!pidCredential ? (
                   <div className="bg-warning/5 p-4 rounded border border-warning/30 text-warning">
-                    <h4 className="font-bold flex items-center gap-2">
+                    <h4 className="type-block-title text-warning flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4" /> Identity Required
                     </h4>
                     <p className="text-sm mt-1">
@@ -336,7 +336,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                       variant="ghost"
                       onClick={handlePresentation}
                       disabled={loading}
-                      className="w-full"
+                      className="w-full max-md:min-h-touch"
                     >
                       {loading && <Loader2 className="animate-spin mr-2" />} Share PID Data
                     </Button>
@@ -380,7 +380,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                     variant="ghost"
                     onClick={handleIssuance}
                     disabled={loading || !proofIsCurrent}
-                    className="w-full"
+                    className="w-full max-md:min-h-touch"
                   >
                     {loading && <Loader2 className="animate-spin mr-2" />} Issue Diploma
                   </Button>
@@ -390,7 +390,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
               {step === 'COMPLETE' && (
                 <div className="bg-success/5 p-4 rounded border border-success/30 text-center">
                   <CheckCircle className="w-12 h-12 text-success mx-auto mb-2" />
-                  <h3 className="font-bold text-success">Diploma Added!</h3>
+                  <h3 className="type-block-title text-success">Diploma Added!</h3>
                   <p className="text-sm text-success mb-4">
                     You can now use your degree to prove your qualifications.
                   </p>
@@ -411,7 +411,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                     activeLogTab === 'protocol'
                       ? 'text-secondary bg-muted/50 border-b-2 border-secondary'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   Protocol log
                 </Button>
@@ -422,7 +422,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                     activeLogTab === 'openssl'
                       ? 'text-success bg-muted/50 border-b-2 border-success'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   OpenSSL log
                 </Button>

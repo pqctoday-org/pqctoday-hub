@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useId, useMemo, useState } from 'react'
-import { ChevronDown, ExternalLink, Database, RotateCcw } from 'lucide-react'
+import { ExternalLink, Database, RotateCcw } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type { CbomExportItem } from '../data/workshopTypes'
 import { roiCashflows } from './roiCashflows'
 
@@ -38,42 +39,30 @@ const MathModel: React.FC<{
   defaultOpen?: boolean
 }> = ({ formula, explanation, source, children, defaultOpen = false }) => {
   const [open, setOpen] = useState(defaultOpen)
-  const contentId = useId()
   return (
     <div className="mt-2">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-controls={contentId}
-        className="h-auto p-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground"
-      >
-        <ChevronDown
-          size={12}
-          className={clsx('transition-transform duration-200', open && 'rotate-180')}
-        />
-        {open ? 'Hide math' : 'Show math'}
-      </Button>
-      {open && (
-        <div id={contentId} className="mt-2 space-y-3">
-          <div className="bg-background/60 rounded p-2 border border-border font-mono text-[11px] text-foreground whitespace-pre-wrap">
-            {formula}
+      <Expander compact title={open ? 'Hide math' : 'Show math'} open={open} onOpenChange={setOpen}>
+        {open && (
+          <div className="mt-2 space-y-3">
+            <div className="bg-background/60 rounded p-2 border border-border font-mono type-code text-foreground whitespace-pre-wrap">
+              {formula}
+            </div>
+            <div className="space-y-2">{children}</div>
+            <p className="type-small text-muted-foreground leading-relaxed">{explanation}</p>
+            {source && (
+              <a
+                href={source.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 type-small font-bold text-primary hover:underline"
+              >
+                <ExternalLink size={11} />
+                {source.label}
+              </a>
+            )}
           </div>
-          <div className="space-y-2">{children}</div>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">{explanation}</p>
-          {source && (
-            <a
-              href={source.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline"
-            >
-              <ExternalLink size={11} />
-              {source.label}
-            </a>
-          )}
-        </div>
-      )}
+        )}
+      </Expander>
     </div>
   )
 }
@@ -96,10 +85,10 @@ const ParamSlider: React.FC<{
   return (
     <div>
       <div className="flex justify-between items-baseline gap-2">
-        <label htmlFor={id} className="text-[11px] font-medium text-foreground">
+        <label htmlFor={id} className="type-small font-medium text-foreground">
           {label}
         </label>
-        <span className="text-[11px] font-bold text-foreground tabular-nums">{formatted}</span>
+        <span className="type-small font-bold text-foreground tabular-nums">{formatted}</span>
       </div>
       <input
         id={id}
@@ -109,14 +98,14 @@ const ParamSlider: React.FC<{
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-primary"
+        className="max-md:min-h-touch w-full accent-primary"
       />
-      {hint && <p className="text-[10px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="type-small text-muted-foreground">{hint}</p>}
       {resetTo !== undefined && value !== resetTo && (
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 px-1 text-[10px] underline"
+          className="max-md:min-h-touch h-6 px-1 type-small underline"
           onClick={() => onChange(resetTo)}
         >
           Use the study value (${resetTo.toLocaleString('en-US')})
@@ -377,7 +366,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
           <Button
             variant="ghost"
             onClick={handleResetAll}
-            className="text-xs flex items-center gap-1"
+            className="max-md:min-h-touch text-xs flex items-center gap-1"
           >
             <RotateCcw size={12} />
             Reset all
@@ -386,7 +375,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
       </div>
 
       {/* ── Global controls ──────────────────────────────────────────────────── */}
-      <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-4">
+      <div className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <ParamSlider
             label="Horizon"
@@ -422,12 +411,12 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
       </div>
 
       {/* ── Annual program cost ──────────────────────────────────────────────── */}
-      <div className="bg-muted/40 rounded-lg p-4 border border-border">
+      <div className="border-t border-border pt-6">
         <div className="flex justify-between items-center mb-1">
           <span className="text-xs font-bold text-foreground">Annual CPM program cost</span>
           <span className="text-sm font-bold text-primary">{fmt$(annualProgramCost)}/yr</span>
         </div>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           Headcount + tooling + CA contracts + HSM lifecycle + audit.
         </p>
         <MathModel
@@ -501,7 +490,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               {fmt$(outage)}/yr
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Average outage cost × annual incidence × fraction CLM automation can prevent.
           </p>
           <MathModel
@@ -547,7 +536,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               {fmt$(clm)}/yr
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Year 1 renewal-labour benchmark, scaled using your sample assumption.
           </p>
           <MathModel
@@ -591,7 +580,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               {fmt$(fips)}/yr
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Expected emergency re-procurement / re-validation cost across HSMs and libraries.
           </p>
           <MathModel
@@ -663,7 +652,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               {fmt$(cve)}/yr
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Reclaimed engineering time + reduced exposure-window breach risk.
           </p>
           <MathModel
@@ -719,7 +708,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               {fmt$(ma)}/yr
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Avoided PQC-transition cost from establishing a CryptoCOE before 2028.
           </p>
           <MathModel
@@ -776,11 +765,11 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               {fmt$(qDep)} once
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             One fixed stock of future records protected before collection, weighted by P(CRQC within
             horizon).
           </p>
-          <p className="text-[10px] text-status-warning font-bold mt-1">
+          <p className="type-small text-status-warning font-bold mt-1">
             Quantum-dependent: applies only in Scenario B.
           </p>
           <MathModel
@@ -810,7 +799,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               format={(v) => fmtPct(v, 0)}
               hint="Assumed share of this future stock that would be collected without migration; excludes copies already stolen."
             />
-            <p className="text-[10px] text-muted-foreground italic">
+            <p className="type-small text-muted-foreground italic">
               P(CRQC within horizon) is set in the global controls above (currently{' '}
               {fmtPct(pCrqc, 0)}).
             </p>
@@ -819,14 +808,14 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
       </div>
 
       {/* ── Sensitivity strip ────────────────────────────────────────────────── */}
-      <div className="bg-muted/40 rounded-lg p-4 border border-border">
+      <div className="border-t border-border pt-6">
         <div className="text-xs font-bold text-foreground mb-2">
           Which stream dominates? (share of total horizon benefit, Scenario B)
         </div>
         <div className="space-y-1">
           {sensitivity.map((s) => (
             <div key={s.id} className="flex items-center gap-2">
-              <span className="text-[11px] text-muted-foreground w-32 shrink-0">{s.label}</span>
+              <span className="type-small text-muted-foreground w-32 shrink-0">{s.label}</span>
               <div className="flex-1 h-3 bg-background rounded overflow-hidden border border-border">
                 <div
                   className={clsx(
@@ -836,13 +825,13 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
                   style={{ width: `${Math.max(0, Math.min(100, s.share * 100))}%` }}
                 />
               </div>
-              <span className="text-[11px] font-bold text-foreground w-12 text-right tabular-nums">
+              <span className="type-small font-bold text-foreground w-12 text-right tabular-nums">
                 {fmtPct(s.share, 0)}
               </span>
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-muted-foreground italic mt-2">
+        <p className="type-small text-muted-foreground italic mt-2">
           The dominant stream is where you should focus calibration effort first.
         </p>
       </div>
@@ -891,7 +880,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               </span>
               <span
                 className={clsx(
-                  'font-bold text-lg',
+                  'type-stat',
                   roiA != null && roiA < 0 ? 'text-status-error' : 'text-foreground'
                 )}
               >
@@ -899,7 +888,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               </span>
             </div>
           </div>
-          <p className="text-[10px] text-muted-foreground italic mt-2">
+          <p className="type-small text-muted-foreground italic mt-2">
             Compare operational benefits against program costs first; a positive result depends on
             the selected assumptions.
           </p>
@@ -940,7 +929,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               <span className="font-bold text-status-info">{horizonYears}-year ROI</span>
               <span
                 className={clsx(
-                  'font-bold text-lg',
+                  'type-stat',
                   roiB != null && roiB < 0 ? 'text-status-error' : 'text-foreground'
                 )}
               >
@@ -948,7 +937,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
               </span>
             </div>
           </div>
-          <p className="text-[10px] text-muted-foreground italic mt-2">
+          <p className="type-small text-muted-foreground italic mt-2">
             Compare this expected-value scenario with Scenario A. The fixed-stock contribution is
             counted once; it may change whether the case breaks even.
           </p>
@@ -993,7 +982,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
       </div>
 
       {/* ── Output math explanation ──────────────────────────────────────────── */}
-      <div className="bg-muted/40 rounded-lg p-4 border border-border space-y-3">
+      <div className="border-t border-border pt-6 space-y-3">
         <div className="text-xs font-bold text-foreground">
           How ROI, payback, and NPV are computed
         </div>
@@ -1002,7 +991,7 @@ export const NoRegretROIBuilder: React.FC<NoRegretROIBuilderProps> = ({ cbomAsse
           formula={`ROI = (total_benefit − total_cost) / total_cost × 100\nPayback = first year t where Σ (annual_benefit − annual_cost) ≥ 0\nNPV = Σ (annual_net_cashflow_t / (1 + r)^t)  for t = 1..horizon`}
           explanation="ROI uses undiscounted horizon totals and cannot be calculated when total cost is zero. Payback is the first year with nonnegative cumulative net cashflow; no crossover is reported if none occurs within the horizon. NPV discounts each year’s net cashflow, including the one-time stock benefit only at the horizon end."
         >
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Model limitations: recurring streams use constant annual inputs; the fixed M&A saving
             ends after its realization period and the stock benefit occurs once at horizon end.
             Streams must represent distinct costs to avoid overlap. There is no Monte Carlo analysis

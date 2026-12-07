@@ -798,7 +798,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-base font-semibold text-foreground">Exceptions</h3>
+            <h3 className="type-block-title">Exceptions</h3>
             <p className="text-xs text-muted-foreground mt-1">
               Document approved deviations from policy with their compensating controls and sunset
               date. These rows export with the checklist.
@@ -816,7 +816,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
               <div key={idx} className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-start">
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Scope (asset / system)"
                   aria-label={`Exception ${idx + 1} scope`}
                   value={row.scope}
@@ -824,7 +824,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
                 />
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Compensating control"
                   aria-label={`Exception ${idx + 1} compensating control`}
                   value={row.compensatingControl}
@@ -832,7 +832,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
                 />
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Owner"
                   aria-label={`Exception ${idx + 1} owner`}
                   value={row.owner}
@@ -841,7 +841,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
                 <div className="flex gap-1">
                   <input
                     type="text"
-                    className="text-sm rounded-md border border-input bg-background p-2 flex-1"
+                    className="text-sm rounded-md border border-input bg-background p-2 flex-1 max-md:min-h-touch"
                     placeholder="Sunset (YYYY-MM-DD)"
                     aria-label={`Exception ${idx + 1} sunset date`}
                     value={row.sunset}
@@ -853,7 +853,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
                     size="sm"
                     onClick={() => removeException(idx)}
                     aria-label="Remove exception"
-                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive"
+                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive max-md:min-h-touch max-md:min-w-touch"
                   >
                     ×
                   </Button>
@@ -868,7 +868,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-base font-semibold text-foreground">
+            <h3 className="type-block-title">
               Fictional reference examples — CMVP / ACVP / ESV / CVE-scan
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
@@ -889,7 +889,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
               <div key={idx} className="grid grid-cols-1 sm:grid-cols-5 gap-2 items-start">
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="Product / asset"
                   aria-label={`Evidence ${idx + 1} product or asset`}
                   value={row.productOrAsset}
@@ -897,7 +897,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
                 />
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="CMVP cert #"
                   aria-label={`Evidence ${idx + 1} CMVP cert number`}
                   value={row.cmvpCertNumber}
@@ -905,7 +905,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
                 />
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="ACVP run ID"
                   aria-label={`Evidence ${idx + 1} ACVP run ID`}
                   value={row.acvpRunId}
@@ -913,7 +913,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
                 />
                 <input
                   type="text"
-                  className="text-sm rounded-md border border-input bg-background p-2"
+                  className="text-sm rounded-md border border-input bg-background p-2 max-md:min-h-touch"
                   placeholder="ESV status (SP 800-90B)"
                   aria-label={`Evidence ${idx + 1} ESV status`}
                   value={row.esvStatus}
@@ -922,7 +922,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
                 <div className="flex gap-1">
                   <input
                     type="text"
-                    className="text-sm rounded-md border border-input bg-background p-2 flex-1"
+                    className="text-sm rounded-md border border-input bg-background p-2 flex-1 max-md:min-h-touch"
                     placeholder="CVE-scan date"
                     aria-label={`Evidence ${idx + 1} CVE-scan date`}
                     value={row.cveScanDate}
@@ -934,7 +934,7 @@ export const AuditReadinessChecklist: React.FC<AuditReadinessChecklistProps> = (
                     size="sm"
                     onClick={() => removeEvidence(idx)}
                     aria-label="Remove evidence row"
-                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive"
+                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive max-md:min-h-touch max-md:min-w-touch"
                   >
                     ×
                   </Button>

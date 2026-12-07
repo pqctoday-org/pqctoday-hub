@@ -75,7 +75,7 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
       className="min-w-0 space-y-4 rounded-2xl border border-primary/30 bg-primary/5 p-4"
       aria-labelledby="measured-chain-heading"
     >
-      <h3 id="measured-chain-heading" className="font-semibold">
+      <h3 id="measured-chain-heading" className="type-block-title">
         Measured certificate-chain example
       </h3>
       <p className="text-sm text-muted-foreground">
@@ -180,11 +180,8 @@ export function MeasuredChainExample({ disabled = false, onBusyChange, onInspect
             </table>
           </div>
           {results.map((result) => (
-            <div
-              key={result.algorithm}
-              className="min-w-0 space-y-2 rounded-lg border border-border p-3"
-            >
-              <h4 className="font-medium">{result.algorithm} public sample artifacts</h4>
+            <div key={result.algorithm} className="min-w-0 space-y-2 border-t border-border pt-4">
+              <h4 className="type-block-title">{result.algorithm} public sample artifacts</h4>
               <p className="text-xs break-words">
                 {result.verification}. This configured sample check is not production trust or
                 deployment evidence. Measurements below remain a snapshot of these exact artifacts

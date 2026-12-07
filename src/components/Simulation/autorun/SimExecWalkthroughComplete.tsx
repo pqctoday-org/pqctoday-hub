@@ -59,10 +59,7 @@ export function SimExecWalkthroughComplete({
             <CheckCircle2 className="text-primary" size={24} aria-hidden="true" />
           </div>
           <div>
-            <h2
-              id="sim-exec-walkthrough-complete-heading"
-              className="text-lg font-semibold text-foreground"
-            >
+            <h2 id="sim-exec-walkthrough-complete-heading" className="type-section-title">
               {intro
                 ? 'Short introduction complete'
                 : brief

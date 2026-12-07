@@ -59,10 +59,7 @@ export function SimPhaseRunComplete({
             <CheckCircle2 className="text-primary" size={24} aria-hidden="true" />
           </div>
           <div>
-            <h2
-              id="sim-phase-run-complete-heading"
-              className="text-lg font-semibold text-foreground"
-            >
+            <h2 id="sim-phase-run-complete-heading" className="type-section-title">
               {phaseFocus?.name ?? 'Phase'} tour complete
             </h2>
             <p className="text-xs text-muted-foreground">

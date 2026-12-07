@@ -22,10 +22,7 @@ const EVIDENCE_CLASSES = [
 export function EvidenceClassLegend({ compact = false }: { compact?: boolean }) {
   return (
     <aside className="glass-panel p-3" aria-labelledby="evidence-class-legend-heading">
-      <h3
-        id="evidence-class-legend-heading"
-        className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground"
-      >
+      <h3 id="evidence-class-legend-heading" className="type-eyebrow text-muted-foreground">
         What the evidence proves
       </h3>
       <div

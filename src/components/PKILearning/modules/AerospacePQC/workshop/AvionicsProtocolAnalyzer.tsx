@@ -75,7 +75,7 @@ export const AvionicsProtocolAnalyzer: React.FC = () => {
       {/* Protocol Details */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-bold text-foreground">{protocol.name}</h3>
+          <h3 className="type-block-title">{protocol.name}</h3>
           <p className="text-xs text-muted-foreground">{protocol.description}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div>
@@ -106,10 +106,10 @@ export const AvionicsProtocolAnalyzer: React.FC = () => {
 
         {/* Feasibility Verdict */}
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-bold text-foreground">PQC Feasibility</h3>
+          <h3 className="type-block-title">PQC Feasibility</h3>
           <div className="flex items-center gap-2">
             <span
-              className={`px-3 py-1 rounded-full text-xs font-bold border ${FEASIBILITY_COLORS[protocol.pqcOverhead.feasibility]}`}
+              className={`px-3 py-1 rounded-full type-chip border ${FEASIBILITY_COLORS[protocol.pqcOverhead.feasibility]}`}
             >
               {FEASIBILITY_LABELS[protocol.pqcOverhead.feasibility]}
             </span>
@@ -129,7 +129,7 @@ export const AvionicsProtocolAnalyzer: React.FC = () => {
 
       {/* Algorithm Size Comparison Chart */}
       <div className="glass-panel p-4 space-y-4">
-        <h3 className="text-sm font-bold text-foreground">Algorithm Size vs. Protocol Capacity</h3>
+        <h3 className="type-block-title">Algorithm Size vs. Protocol Capacity</h3>
         <div className="space-y-3">
           {algorithms.map((algo) => {
             const pct = (algo.size / maxAlgoSize) * 100
@@ -167,7 +167,6 @@ export const AvionicsProtocolAnalyzer: React.FC = () => {
                       style={{
                         left: `${(protocol.maxPayloadBytes / maxAlgoSize) * 100}%`,
                       }}
-                      title={`Protocol max: ${protocol.maxPayloadBytes} B`}
                     />
                   )}
                 </div>

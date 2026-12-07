@@ -56,13 +56,13 @@ export const VerificationClosureExercises: FC<Props> = ({ onNavigateToWorkshop }
     {EXERCISES.map((ex, i) => (
       <div key={i} className="glass-panel p-5 space-y-3">
         <div className="flex items-center gap-2">
-          <h3 className="text-base font-semibold text-foreground">{ex.title}</h3>
-          <span className="text-[10px] px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary font-semibold">
+          <h3 className="type-block-title">{ex.title}</h3>
+          <span className="type-small px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary font-semibold">
             {ex.badge}
           </span>
         </div>
         <p className="text-sm text-foreground/90">{ex.prompt}</p>
-        <div className="bg-muted/40 rounded-lg p-3 border border-border">
+        <div className="p-3">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">GRC decision &amp; evidence check:</strong>{' '}
             {ex.evidenceCheck}

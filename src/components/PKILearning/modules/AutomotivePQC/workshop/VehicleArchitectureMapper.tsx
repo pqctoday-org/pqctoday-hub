@@ -110,9 +110,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
     <div className="space-y-6">
       {/* Introduction */}
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">
-          Vehicle E/E Architecture Explorer
-        </h3>
+        <h3 className="type-section-title mb-2">Vehicle E/E Architecture Explorer</h3>
         <p className="text-sm text-muted-foreground">
           Select a vehicle type and architecture style, then click any ECU zone to explore its
           cryptographic requirements, quantum vulnerabilities, and PQC migration recommendations.
@@ -123,24 +121,24 @@ export const VehicleArchitectureMapper: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="glass-panel p-3 text-center">
           <Cpu size={20} className="mx-auto text-primary mb-1" />
-          <div className="text-2xl font-bold text-foreground">{stats.totalECUs}</div>
+          <div className="type-stat">{stats.totalECUs}</div>
           <div className="text-xs text-muted-foreground">Total ECUs</div>
         </div>
         <div className="glass-panel p-3 text-center">
           <ShieldAlert size={20} className="mx-auto text-status-error mb-1" />
-          <div className="text-2xl font-bold text-foreground">{stats.highRiskZones}</div>
+          <div className="type-stat">{stats.highRiskZones}</div>
           <div className="text-xs text-muted-foreground">High Quantum Risk Zones</div>
         </div>
         <div className="glass-panel p-3 text-center">
           <ShieldCheck size={20} className="mx-auto text-status-success mb-1" />
-          <div className="text-2xl font-bold text-foreground">{stats.pqcFeasibleBusZones}</div>
+          <div className="type-stat">{stats.pqcFeasibleBusZones}</div>
           <div className="text-xs text-muted-foreground">PQC-Feasible Bus Zones</div>
         </div>
       </div>
 
       {/* Vehicle Type Selector */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Car size={16} className="text-primary" />
           Vehicle Type
         </h4>
@@ -150,9 +148,9 @@ export const VehicleArchitectureMapper: React.FC = () => {
               variant="ghost"
               key={vt.id}
               onClick={() => handleVehicleChange(vt.id)}
-              className={`h-auto whitespace-normal flex-col items-start p-3 rounded-lg border text-left transition-all ${
+              className={`max-md:min-h-touch h-auto whitespace-normal flex-col items-start p-3 rounded-lg border text-left transition-all ${
                 selectedVehicle === vt.id
-                  ? 'border-primary bg-primary/10 shadow-[0_0_12px_hsl(var(--primary)/0.2)]'
+                  ? 'border-primary bg-primary/10'
                   : 'border-border bg-card hover:border-primary/50 hover:bg-primary/5'
               }`}
             >
@@ -168,7 +166,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
       {/* Architecture Style Toggle */}
       <div className="glass-panel p-4">
-        <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+        <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Zap size={16} className="text-primary" />
           Architecture Style
         </h4>
@@ -178,7 +176,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
               variant="ghost"
               key={style}
               onClick={() => setSelectedArchitecture(style)}
-              className={`flex-1 h-auto whitespace-normal flex-col items-start p-3 rounded-lg border text-left transition-all ${
+              className={`max-md:min-h-touch flex-1 h-auto whitespace-normal flex-col items-start p-3 rounded-lg border text-left transition-all ${
                 selectedArchitecture === style
                   ? 'border-primary bg-primary/10'
                   : 'border-border bg-card hover:border-primary/50'
@@ -204,7 +202,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
       {/* Zone Grid */}
       <div>
-        <h4 className="text-sm font-semibold text-foreground mb-3">
+        <h4 className="type-block-title mb-3">
           ECU Zones &mdash; {VEHICLE_TYPE_LABELS[selectedVehicle]}
         </h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -220,7 +218,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
                 variant="ghost"
                 key={zone.id}
                 onClick={() => handleZoneClick(zone.id)}
-                className={`h-auto whitespace-normal flex-col items-start p-4 rounded-lg border text-left transition-all ${
+                className={`max-md:min-h-touch h-auto whitespace-normal flex-col items-start p-4 rounded-lg border text-left transition-all ${
                   isSelected
                     ? 'ring-2 ring-primary border-primary bg-primary/5'
                     : 'border-border bg-card hover:border-primary/50'
@@ -228,9 +226,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
               >
                 {/* Zone name with color accent */}
                 <div className="flex w-full items-center justify-between mb-2">
-                  <span
-                    className={`text-xs font-bold px-2 py-0.5 rounded border ${ZONE_COLORS[zone.id]}`}
-                  >
+                  <span className={`type-chip px-2 py-0.5 rounded border ${ZONE_COLORS[zone.id]}`}>
                     {ZONE_LABELS[zone.id]}
                   </span>
                   <ChevronRight
@@ -253,7 +249,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
                 {/* Quantum risk badge */}
                 <div
-                  className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded ${riskStyle.classes}`}
+                  className={`inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded ${riskStyle.classes}`}
                 >
                   <RiskIcon size={10} />
                   {riskStyle.label} Risk
@@ -266,13 +262,13 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
       {/* Zone Detail Panel */}
       {selectedZoneConfig && (
-        <div className="glass-panel p-5 space-y-5 animate-fade-in">
+        <div className="glass-panel p-5 space-y-5">
           {/* Header */}
           <div className="flex items-start justify-between">
             <div>
-              <h4 className="text-lg font-bold text-foreground flex items-center gap-2">
+              <h4 className="type-block-title flex items-center gap-2">
                 <span
-                  className={`text-xs px-2 py-0.5 rounded border ${ZONE_COLORS[selectedZoneConfig.id]}`}
+                  className={`type-chip px-2 py-0.5 rounded border ${ZONE_COLORS[selectedZoneConfig.id]}`}
                 >
                   {ZONE_LABELS[selectedZoneConfig.id]}
                 </span>
@@ -283,7 +279,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
             <Button
               variant="ghost"
               onClick={() => setSelectedZone(null)}
-              className="shrink-0 p-1 rounded hover:bg-muted transition-colors"
+              className="max-md:min-h-touch max-md:min-w-touch shrink-0 p-1 rounded hover:bg-muted transition-colors"
               aria-label="Close zone detail"
             >
               <X size={18} className="text-muted-foreground" />
@@ -293,7 +289,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Current Crypto Stack */}
             <div>
-              <h5 className="text-sm font-semibold text-foreground mb-2">Current Crypto Stack</h5>
+              <h5 className="type-eyebrow mb-2">Current Crypto Stack</h5>
               <ul className="space-y-1.5">
                 {selectedZoneConfig.currentCrypto.map((crypto, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
@@ -306,7 +302,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
             {/* Quantum-Vulnerable Points */}
             <div>
-              <h5 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1">
+              <h5 className="type-eyebrow mb-2 flex items-center gap-1">
                 <AlertTriangle size={14} className="text-status-warning" />
                 Quantum-Vulnerable Points
               </h5>
@@ -322,7 +318,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
             {/* PQC Recommendation */}
             <div className="md:col-span-2">
-              <h5 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1">
+              <h5 className="type-eyebrow mb-2 flex items-center gap-1">
                 <ShieldCheck size={14} className="text-status-success" />
                 PQC Recommendation
               </h5>
@@ -349,7 +345,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
             {/* Timing & Bandwidth */}
             <div>
-              <h5 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1">
+              <h5 className="type-eyebrow mb-2 flex items-center gap-1">
                 <Clock size={14} className="text-primary" />
                 Performance Budget
               </h5>
@@ -374,7 +370,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
             {/* Bus Protocol Details */}
             {selectedBusProfile && (
               <div>
-                <h5 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-1">
+                <h5 className="type-eyebrow mb-2 flex items-center gap-1">
                   <Radio size={14} className="text-primary" />
                   Primary Bus: {selectedBusProfile.name}
                 </h5>

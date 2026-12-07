@@ -93,11 +93,11 @@ const PatternFlow: React.FC<{
       {/* Summary Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-foreground">{formatBytes(overhead)}</div>
+          <div className="type-stat">{formatBytes(overhead)}</div>
           <div className="text-xs text-muted-foreground">Handshake bytes</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-foreground">{pattern.certsRequired}</div>
+          <div className="type-stat">{pattern.certsRequired}</div>
           <div className="text-xs text-muted-foreground">Certs</div>
         </div>
         <div className="bg-muted/50 rounded-lg p-3 text-center">
@@ -169,7 +169,7 @@ export const TLSTerminationPatterns: React.FC = () => {
             onClick={() =>
               setCryptoMode((prev) => (prev === 'classical' ? 'pqc-hybrid' : 'classical'))
             }
-            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm max-md:min-h-touch"
           >
             {cryptoMode === 'classical' ? (
               <ToggleLeft size={18} className="text-status-warning" />
@@ -188,7 +188,7 @@ export const TLSTerminationPatterns: React.FC = () => {
           <Button
             variant="ghost"
             onClick={() => setCompareMode((prev) => !prev)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors text-sm ${
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors text-sm max-md:min-h-touch ${
               compareMode
                 ? 'border-primary bg-primary/10 text-primary'
                 : 'border-border bg-background text-foreground hover:bg-muted'
@@ -213,7 +213,7 @@ export const TLSTerminationPatterns: React.FC = () => {
               />
             </div>
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-1">{selectedPattern.name}</h3>
+              <h3 className="type-block-title mb-1">{selectedPattern.name}</h3>
               <p className="text-xs text-muted-foreground mb-3">{selectedPattern.description}</p>
               <PatternFlow pattern={selectedPattern} cryptoMode={cryptoMode} />
             </div>
@@ -229,7 +229,7 @@ export const TLSTerminationPatterns: React.FC = () => {
               />
             </div>
             <div className="glass-panel p-4">
-              <h3 className="text-sm font-bold text-foreground mb-1">{comparePattern.name}</h3>
+              <h3 className="type-block-title mb-1">{comparePattern.name}</h3>
               <p className="text-xs text-muted-foreground mb-3">{comparePattern.description}</p>
               <PatternFlow pattern={comparePattern} cryptoMode={cryptoMode} />
             </div>
@@ -238,7 +238,7 @@ export const TLSTerminationPatterns: React.FC = () => {
       ) : (
         <div>
           <div className="glass-panel p-4">
-            <h3 className="text-lg font-bold text-foreground mb-1">{selectedPattern.name}</h3>
+            <h3 className="type-block-title mb-1">{selectedPattern.name}</h3>
             <p className="text-sm text-muted-foreground mb-4">{selectedPattern.description}</p>
             <PatternFlow pattern={selectedPattern} cryptoMode={cryptoMode} />
           </div>

@@ -80,13 +80,11 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         <p className="text-muted-foreground">{TIMESTAMP_FACTS.whyItMatters}</p>
         <dl className="space-y-2 text-sm">
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Protocol</dt>
+            <dt className="type-eyebrow text-muted-foreground">Protocol</dt>
             <dd className="mt-0.5 text-foreground">{TIMESTAMP_FACTS.protocol}</dd>
           </div>
           <div className="p-3 rounded-lg bg-muted/50 border border-border">
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">
-              European profile
-            </dt>
+            <dt className="type-eyebrow text-muted-foreground">European profile</dt>
             <dd className="mt-0.5 text-foreground">{TIMESTAMP_FACTS.profile}</dd>
           </div>
         </dl>
@@ -178,16 +176,16 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         </p>
         {SUPERSESSION_PAIRS.map((p) => (
           <div key={p.family} className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-            <h4 className="font-semibold text-foreground">{p.family}</h4>
+            <h4 className="type-block-title">{p.family}</h4>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="p-3 rounded-lg bg-background border border-border">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              <div className="p-3">
+                <p className="type-eyebrow text-muted-foreground">
                   {p.older.label} · {p.older.date}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">{p.older.algorithms}</p>
               </div>
-              <div className="p-3 rounded-lg bg-primary/10 border border-primary/30">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              <div className="p-3">
+                <p className="type-eyebrow text-muted-foreground">
                   {p.newer.label} · {p.newer.date}
                 </p>
                 <p className="mt-1 text-sm text-foreground">{p.newer.algorithms}</p>
@@ -206,7 +204,7 @@ export const TrustServicesIntroduction: React.FC<Props> = ({ onNavigateToWorksho
         ))}
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
-          <h4 className="font-semibold text-foreground">Hybrid signatures, the European rule</h4>
+          <h4 className="type-block-title">Hybrid signatures, the European rule</h4>
           <p className="text-sm text-muted-foreground">{HYBRID_RULE.requirement}</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

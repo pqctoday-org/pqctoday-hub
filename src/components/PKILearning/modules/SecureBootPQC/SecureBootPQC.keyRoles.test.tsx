@@ -114,7 +114,7 @@ describe('Secure Boot introduction: interim hybrid attestation sketch', () => {
       </EmbedProvider>
     )
     fireEvent.click(
-      screen.getByRole('heading', { name: /TPM 2\.0 and the Path to Post-Quantum Attestation/ })
+      screen.getByRole('button', { name: /TPM 2\.0 and the Path to Post-Quantum Attestation/ })
     )
     const text = flat(document.body.textContent)
     expect(text).toMatch(/Interim Hybrid Sketch for TPMs Built to Earlier Versions/)

@@ -104,7 +104,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
 
       {/* Section A: Competency Gaps */}
       <div>
-        <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 font-display text-heading">
+        <h3 className="type-block-title mb-3 flex items-center gap-2">
           <GraduationCap size={16} className="text-primary shrink-0" />
           Competency Areas to Develop
         </h3>
@@ -170,7 +170,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
       {/* Section B: Work Roles */}
       {report.workRoleRecommendations.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 font-display text-heading">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <Briefcase size={16} className="text-primary shrink-0" />
             Work Roles to Hire or Upskill
           </h3>
@@ -210,7 +210,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
       {/* Section C: Learning Sequence */}
       {report.learningSequence.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 font-display text-heading">
+          <h3 className="type-block-title mb-3 flex items-center gap-2">
             <ArrowRight size={16} className="text-primary shrink-0" />
             Recommended Learning Sequence
           </h3>

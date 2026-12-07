@@ -104,7 +104,7 @@ export const VpnScorecard: React.FC<VpnScorecardProps> = ({
           className="inline-block h-2.5 w-2.5 rounded-full bg-muted-foreground"
           aria-hidden="true"
         />
-        <h3 className="text-lg font-semibold text-gradient">Capture and current requests</h3>
+        <h3 className="type-block-title">Capture and current requests</h3>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -123,7 +123,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
 
         <ClaimLine id="AI-1.1" chip="Quantum vs PQC Standards Baseline" />
 
-        <h3 className="font-semibold text-foreground">How fast the capability moves</h3>
+        <h3 className="type-block-title">How fast the capability moves</h3>
         <p className="text-sm text-muted-foreground">
           Government evaluators now measure whole intrusions, not single tasks. Frontier models
           complete multi-step attack ranges end to end, and leading open-weight models follow within
@@ -174,7 +174,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           algorithm; both steal the secrets that keys depend on.
         </p>
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           Headline vs Incident Detail: Cloud Threat Horizons H1 2026
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -183,7 +183,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         </p>
         <ClaimLine id="AI-2.5" chip="Headline vs Detail" />
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           Binance 29 October 2026 Incident: Three Separate Branches (Shared Canonical Record)
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -216,7 +216,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-2.4b" />
         <ClaimLine id="AI-2.4c" />
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           Infostealers, Threat-Intel Telemetry &amp; Social-Engineering Fraud
         </h3>
         <ClaimLine id="AI-2.1" chip="Infostealer Baseline (Non-AI)" />
@@ -225,7 +225,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-2.2c" chip="Landing Page Only" />
         <ClaimLine id="AI-2.3" />
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           Malware That Prompts a Model &amp; AI-Run Credential Harvesting
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -235,7 +235,7 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
         <ClaimLine id="AI-2.7" chip="PROMPTSTEAL (Open-Weight LLM in Live Malware)" />
         <ClaimLine id="AI-2.8" chip="AI-Run Espionage (80–90%)" />
 
-        <h3 className="font-semibold text-foreground">
+        <h3 className="type-block-title">
           AI-Written Insecure Cryptographic Code (Primary-Source Attribution)
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -410,42 +410,60 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
       {/* ── 7. defences ────────────────────────────────────────────────────── */}
       <LearnSection
         sectionId="defences"
+        steps
         title="7. Defences, Verification Boundaries & PQC Migration Hygiene"
         icon={<ShieldCheck size={20} className="text-primary" />}
       >
-        <p className="text-muted-foreground">
-          Because the near-term AI delta falls on leaked software secrets, high-volume
-          implementation-bug discovery, and physical side-channel evaluation—while the late-2026
-          mathematical disclosures reinforce rather than overturn NIST&rsquo;s post-quantum
-          standards—defences combine high-assurance engineering with firmer PQC migration
-          discipline. Keep migrating to FIPS 203–205, choose the highest security level each
-          application can support, evaluate hybrids built on different mathematical foundations, and
-          maintain a Cryptographic Bill of Materials via{' '}
-          <Link to="/learn/cbom" className="text-primary hover:underline">
-            CBOM (LM-060)
-          </Link>{' '}
-          so libraries and algorithms can be swapped quickly. Plan for attackers gaining
-          frontier-level tools sooner, since open-weight models trail the frontier by months.
-        </p>
-        <p className="text-muted-foreground">
-          Pair human-in-the-loop review and realistic patch capacity with clear verification
-          boundaries. Machine-checked Lean 4 proofs remove proof-step errors for formalised
-          mathematics, but whether the formal statements match the papers&rsquo; claims is left for
-          the reader to judge; non-AI formal verification (libcrux) proves functional correctness
-          for a Rust subset, yet compiled-binary side-channel resistance and memory zeroization
-          still need separate verification. Keep high-value signing and wrapping keys non-exportable
-          inside HSM/KMS boundaries (noting that cloud KMS decrypts plaintext data keys for callers
-          and enclave keys exist in executing memory). AI-agent wallet scoping is taught only in
-          Module A1 (LM-083) &sect;2c / W6 (optional further reading).
-        </p>
-
-        <ClaimLine id="AI-7.2" chip="Push Protection & OIDC" />
-        <ClaimLine id="AI-7.3" chip="LLM Code-Review Limits" />
-        <ClaimLine id="AI-7.4" chip="DevSecOps Propagation Risk" />
-        <ClaimLine id="AI-7.5" chip="Formal Verification Scope (libcrux)" />
-        <ClaimLine id="AI-7.8" chip="AI-Written Machine-Checked Proofs (Lean 4)" />
-        <ClaimLine id="AI-7.7" chip="Highest Supportable Level + Hybrids" />
-        <ClaimLine id="AI-7.9" chip="Open-Weight Parity (Hypothesised)" />
+        <ReaderSubsection
+          subsectionId="defences-pqc-migration-discipline"
+          title="PQC Migration Discipline"
+          className="space-y-4"
+        >
+          <p className="text-muted-foreground">
+            Because the near-term AI delta falls on leaked software secrets, high-volume
+            implementation-bug discovery, and physical side-channel evaluation—while the late-2026
+            mathematical disclosures reinforce rather than overturn NIST&rsquo;s post-quantum
+            standards—defences combine high-assurance engineering with firmer PQC migration
+            discipline. Keep migrating to FIPS 203–205, choose the highest security level each
+            application can support, evaluate hybrids built on different mathematical foundations,
+            and maintain a Cryptographic Bill of Materials via{' '}
+            <Link to="/learn/cbom" className="text-primary hover:underline">
+              CBOM (LM-060)
+            </Link>{' '}
+            so libraries and algorithms can be swapped quickly. Plan for attackers gaining
+            frontier-level tools sooner, since open-weight models trail the frontier by months.
+          </p>
+          <ClaimLine id="AI-7.7" chip="Highest Supportable Level + Hybrids" />
+          <ClaimLine id="AI-7.9" chip="Open-Weight Parity (Hypothesised)" />
+        </ReaderSubsection>
+        <ReaderSubsection
+          subsectionId="defences-verification-boundaries"
+          title="Verification Boundaries"
+          className="space-y-4"
+        >
+          <p className="text-muted-foreground">
+            Pair human-in-the-loop review and realistic patch capacity with clear verification
+            boundaries. Machine-checked Lean 4 proofs remove proof-step errors for formalised
+            mathematics, but whether the formal statements match the papers&rsquo; claims is left
+            for the reader to judge; non-AI formal verification (libcrux) proves functional
+            correctness for a Rust subset, yet compiled-binary side-channel resistance and memory
+            zeroization still need separate verification. Keep high-value signing and wrapping keys
+            non-exportable inside HSM/KMS boundaries (noting that cloud KMS decrypts plaintext data
+            keys for callers and enclave keys exist in executing memory). AI-agent wallet scoping is
+            taught only in Module A1 (LM-083) &sect;2c / W6 (optional further reading).
+          </p>
+          <ClaimLine id="AI-7.5" chip="Formal Verification Scope (libcrux)" />
+          <ClaimLine id="AI-7.8" chip="AI-Written Machine-Checked Proofs (Lean 4)" />
+        </ReaderSubsection>
+        <ReaderSubsection
+          subsectionId="defences-pipeline-and-review-controls"
+          title="Pipeline & Review Controls"
+          className="space-y-4"
+        >
+          <ClaimLine id="AI-7.2" chip="Push Protection & OIDC" />
+          <ClaimLine id="AI-7.3" chip="LLM Code-Review Limits" />
+          <ClaimLine id="AI-7.4" chip="DevSecOps Propagation Risk" />
+        </ReaderSubsection>
       </LearnSection>
 
       {/* ── 8. takeaways ───────────────────────────────────────────────────── */}

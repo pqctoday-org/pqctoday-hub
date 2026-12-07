@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { serializeProfileExtensions, ProfileSemanticsError } from '../../common/profileSemantics'
 import React, { useState, useEffect } from 'react'
-import { PenTool, Loader2, Info, X, Check } from 'lucide-react'
+import { PenTool, Loader2, Info, Check } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
+import { Expander } from '@/components/grammar'
 import remarkGfm from 'remark-gfm'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import { useCertProfile } from '@/hooks/useCertProfile'
-import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { ProfileSemanticsNotice } from '../../common/AttributeSemantics'
 import { AttributeTable } from '../../common/AttributeTable'
 import type { X509Attribute } from '../../common/types'
@@ -90,7 +90,6 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
   const [signedCert, setSignedCert] = useState<string | null>(null)
   const [csrVerified, setCsrVerified] = useState(false)
   const [showProfileInfo, setShowProfileInfo] = useState(false)
-  const profileModalRef = useFocusTrap(showProfileInfo, () => setShowProfileInfo(false))
   const [profileDocContent, setProfileDocContent] = useState<string>('')
 
   const {
@@ -542,10 +541,10 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       {/* Row 1: Step 1 & Step 2 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Step 1: CSR Selection */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5">
+        <div className="border-b border-border pb-6 md:border-b-0 md:border-r md:pb-0 md:pr-6">
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">01</span>
+            <h3 className="type-block-title flex items-center gap-3">
+              <span className="text-primary font-mono type-stat">01</span>
               <span className="text-muted-foreground">|</span>
               Receive & validate
             </h3>
@@ -580,10 +579,10 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
         </div>
 
         {/* Step 2: Profile Selection */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5">
+        <div>
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-3">
-              <span className="text-primary font-mono text-xl">02</span>
+            <h3 className="type-block-title flex items-center gap-3">
+              <span className="text-primary font-mono type-stat">02</span>
               <span className="text-muted-foreground">|</span>
               Select profile
             </h3>
@@ -601,14 +600,20 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
                     variant="ghost"
                     type="button"
                     onClick={handleShowProfileInfo}
-                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
-                    title="View profile documentation"
+                    className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors max-md:min-h-touch"
                   >
                     <Info size={16} />
                     Info
                   </Button>
                 )}
               </div>
+              {showProfileInfo && (
+                <Expander title="Profile Documentation" open onOpenChange={setShowProfileInfo}>
+                  <div className="text-sm max-w-none">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>{profileDocContent}</ReactMarkdown>
+                  </div>
+                </Expander>
+              )}
               <FilterDropdown
                 items={availableProfiles.map((profile) => ({
                   id: profile,
@@ -626,7 +631,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
             </div>
 
             {profileMetadata && (
-              <div className="text-xs space-y-2 p-3 bg-muted/30 rounded border border-border/30">
+              <div className="text-xs space-y-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Industry:</span>
                   <span className="text-foreground">{profileMetadata.industry}</span>
@@ -642,9 +647,9 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       </div>
 
       {/* Row 2: Step 3 (Attributes) */}
-      <div className="bg-card/80 border border-border rounded-2xl p-5">
+      <div className="border-t border-border pt-6">
         <div className="mb-4 border-b border-border pb-3">
-          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <h3 className="type-block-title flex items-center gap-2">
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
               3
             </span>
@@ -677,11 +682,11 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       )}
 
       {/* Row 3: Step 4 & Output */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-border pt-6">
         {/* Step 4: Signing */}
-        <div className="bg-card/80 border border-border rounded-2xl p-5 h-fit">
+        <div>
           <div className="mb-4 border-b border-border pb-3">
-            <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+            <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/20 text-primary text-xs font-bold">
                 4
               </span>
@@ -743,7 +748,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
 
         {/* Output Section */}
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold text-foreground">Console Output</h3>
+          <h3 className="type-block-title">Console Output</h3>
           <div className="bg-muted rounded-lg p-4 font-mono text-xs h-[300px] overflow-y-auto custom-scrollbar border border-border">
             <pre className="text-foreground whitespace-pre-wrap break-all break-words max-w-full">
               {output}
@@ -759,47 +764,6 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
           </div>
         </div>
       </div>
-
-      {/* Profile Info Modal */}
-      {showProfileInfo && (
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="profile-doc-title"
-          className="fixed inset-0 embed-backdrop bg-background/80 flex items-start justify-center z-50 pt-8"
-          onClick={() => setShowProfileInfo(false)}
-          onKeyDown={(e) => e.key === 'Escape' && setShowProfileInfo(false)}
-        >
-          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-          <div
-            ref={profileModalRef}
-            role="document"
-            tabIndex={-1}
-            className="glass-panel p-4 max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.key === 'Escape' && setShowProfileInfo(false)}
-          >
-            <div className="flex items-center justify-between mb-3 flex-shrink-0">
-              <h3 id="profile-doc-title" className="text-lg font-bold flex items-center gap-2">
-                <Info className="text-primary" size={20} />
-                Profile Documentation
-              </h3>
-              <Button
-                variant="ghost"
-                onClick={() => setShowProfileInfo(false)}
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                title="Close"
-              >
-                <X size={20} />
-              </Button>
-            </div>
-            <div className="text-sm max-w-none flex-1 overflow-y-auto">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>{profileDocContent}</ReactMarkdown>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

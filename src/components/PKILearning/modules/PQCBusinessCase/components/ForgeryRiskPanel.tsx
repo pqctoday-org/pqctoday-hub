@@ -34,9 +34,7 @@ export const ForgeryRiskPanel: React.FC = () => {
     <div className="glass-panel p-6 space-y-4">
       <div className="flex items-center gap-2">
         <FileSignature size={20} className="text-primary" />
-        <h3 className="text-lg font-bold text-foreground">
-          The Other Quantum Risk: Forged Signatures
-        </h3>
+        <h3 className="type-block-title">The Other Quantum Risk: Forged Signatures</h3>
       </div>
       <p className="text-sm text-muted-foreground">
         Everything above models <strong className="text-foreground">confidentiality</strong> risk —
@@ -51,7 +49,7 @@ export const ForgeryRiskPanel: React.FC = () => {
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {FORGERY_TARGETS.map((t) => (
-          <div key={t.label} className="bg-muted/50 rounded-lg p-3 border border-border">
+          <div key={t.label} className="space-y-1.5">
             <div className="flex items-center gap-2 mb-1">
               <ShieldOff size={14} className="text-status-error shrink-0" />
               <p className="text-sm font-medium text-foreground">{t.label}</p>
@@ -60,7 +58,7 @@ export const ForgeryRiskPanel: React.FC = () => {
           </div>
         ))}
       </div>
-      <div className="bg-muted/30 rounded-lg p-4 border border-border">
+      <div className="space-y-1.5">
         <p className="text-xs font-medium text-foreground mb-2">
           Why this splits your migration priority in two:
         </p>

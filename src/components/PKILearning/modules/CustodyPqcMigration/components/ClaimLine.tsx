@@ -13,11 +13,11 @@ import {
 const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }> = {
   standard: {
     label: 'Standard',
-    className: 'bg-status-success/15 text-status-success border-status-success/40',
+    className: 'bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border',
   },
   draft: {
     label: 'Draft',
-    className: 'bg-status-warning/15 text-status-warning border-status-warning/40',
+    className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
   },
   research: {
     label: 'Research',
@@ -25,40 +25,42 @@ const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }
   },
   'vendor-shipped': {
     label: 'Vendor shipped',
-    className: 'bg-status-info/15 text-status-info border-status-info/40',
+    className: 'bg-chip-info-bg text-chip-info-fg border-chip-info-border',
   },
   'vendor-announced': {
     label: 'Vendor announced',
-    className: 'bg-status-warning/15 text-status-warning border-status-warning/40',
+    className: 'bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border',
   },
   prototype: {
     label: 'Prototype',
-    className: 'bg-status-error/15 text-status-error border-status-error/40',
+    className: 'bg-chip-critical-bg text-chip-critical-fg border-chip-critical-border',
   },
 }
 
 /** A claim anchored to one Library document, with maturity label, edition, and locator. */
-export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, chip }) => {
+export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boolean }> = ({
+  id,
+  chip,
+  ruled = true,
+}) => {
   // eslint-disable-next-line security/detect-object-injection
   const claim: SourceClaim = SOURCE_CLAIMS[id]
   const std = getStandard(claim.sourceId)
   const maturity = MATURITY_BADGE[claim.maturity]
 
   return (
-    <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
+    <div className={ruled ? 'border-t border-border pt-3' : undefined} data-claim={id}>
       <div className="flex flex-wrap items-center gap-1.5 mb-1">
         {chip ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border font-bold bg-primary/10 text-primary border-primary/30">
+          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
             {chip}
           </span>
         ) : null}
-        <span
-          className={`inline-block text-[10px] px-2 py-0.5 rounded border font-semibold ${maturity.className}`}
-        >
+        <span className={`inline-block type-chip px-2 py-0.5 rounded border ${maturity.className}`}>
           {maturity.label}
         </span>
         {claim.asOfDate ? (
-          <span className="inline-block text-[10px] px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
+          <span className="inline-block type-chip px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
             As of {claim.asOfDate}
           </span>
         ) : null}
@@ -81,7 +83,7 @@ export const ReadingNote: React.FC<{ title?: string; children: React.ReactNode }
   children,
 }) => (
   <div className="p-4 rounded-lg bg-status-info/10 border border-status-info/30 space-y-2">
-    <h3 className="font-semibold text-foreground flex items-center gap-2">
+    <h3 className="type-block-title flex items-center gap-2">
       <Info size={16} aria-hidden="true" /> {title}
     </h3>
     <div className="text-sm text-muted-foreground space-y-2">{children}</div>

@@ -96,7 +96,7 @@ const Card: React.FC<{ title: string; tone?: string; children: React.ReactNode }
   children,
 }) => (
   <div className={`rounded-lg p-4 border ${tone}`}>
-    <h3 className="text-sm font-bold text-foreground mb-1">{title}</h3>
+    <h3 className="type-block-title mb-1">{title}</h3>
     <div className="text-xs text-muted-foreground space-y-1">{children}</div>
   </div>
 )
@@ -326,7 +326,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
                         {r.paths.map((x) => (
                           <span
                             key={x.path + x.role}
-                            className={`text-[10px] rounded px-1.5 py-0.5 whitespace-nowrap ${PATH_TONE[x.path]}`}
+                            className={`type-small rounded px-1.5 py-0.5 whitespace-nowrap ${PATH_TONE[x.path]}`}
                           >
                             {x.path} · {x.role}
                           </span>
@@ -485,7 +485,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               </p>
             </Card>
           </div>
-          <h3 className="text-sm font-bold text-foreground">IEC 62351 parts at a glance</h3>
+          <h3 className="type-block-title">IEC 62351 parts at a glance</h3>
           <div
             className="overflow-x-auto"
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; axe's documented fix for `scrollable-region-focusable` (same pattern as VpnSimulationPanel.tsx).
@@ -854,7 +854,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               content is encrypted while in transit. In force 3 May 2026 to 2 May 2027.
             </li>
           </ul>
-          <h3 className="text-sm font-bold text-foreground">NERC CIP (North American grid)</h3>
+          <h3 className="type-block-title">NERC CIP (North American grid)</h3>
           <div
             className="overflow-x-auto"
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; axe's documented fix for `scrollable-region-focusable` (same pattern as VpnSimulationPanel.tsx).
@@ -884,7 +884,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               </tbody>
             </table>
           </div>
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="type-block-title">
             CNSA 2.0 — per-category dates (NSA&apos;s 2022 category guidance; superseded for
             planning by the dates in NSA&apos;s CNSA 2.0 FAQ, version 2.2)
           </h3>
@@ -928,7 +928,7 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
       <ReaderSection sectionId="end-of-module" kind="end" className="border-primary/20">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-foreground">Try it on your own plant</h3>
+            <h3 className="type-block-title">Try it on your own plant</h3>
             <p className="text-sm text-muted-foreground">
               Six steps: tag protocol layers, rank zones by forgery and HNDL, plan a substation,
               score consequences, build a sector roadmap and size a firmware-signing scheme.

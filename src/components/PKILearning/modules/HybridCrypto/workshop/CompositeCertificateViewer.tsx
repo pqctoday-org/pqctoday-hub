@@ -196,7 +196,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-2">Certificate Format Comparison</h3>
+        <h2 className="type-section-title mb-2">Certificate Format Comparison</h2>
         <p className="text-sm text-muted-foreground">
           Generate and inspect the X.509 certificate format approaches for PQC deployment. Compare
           structure, OIDs, sizes, and standardization status.
@@ -212,7 +212,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
             selectedAlgorithm === 'all'
               ? 'bg-primary/20 text-primary border border-primary/50'
               : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-          }`}
+          } max-md:min-h-touch`}
         >
           Generate All
         </Button>
@@ -225,7 +225,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
               selectedAlgorithm === algo.opensslAlg
                 ? 'bg-primary/20 text-primary border border-primary/50'
                 : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-            }`}
+            } max-md:min-h-touch`}
           >
             {algo.label}
           </Button>
@@ -268,7 +268,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <FileText size={18} className="text-primary" />
-                      <h4 className="font-bold text-foreground text-sm">{result.algorithmLabel}</h4>
+                      <h3 className="type-block-title">{result.algorithmLabel}</h3>
                     </div>
                     <span
                       className={`text-xs px-2 py-0.5 rounded border font-bold ${formatBadgeClass(result.formatType)}`}
@@ -292,7 +292,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                           <ExternalLink size={10} />
                         </a>
                       </div>
-                      <div className="font-mono text-[10px] text-muted-foreground">
+                      <div className="font-mono type-code text-muted-foreground">
                         OID: {config.oid}
                       </div>
                     </div>
@@ -305,16 +305,12 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                       {/* Timing */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="text-center bg-muted/50 rounded-lg p-3">
-                          <div className="text-lg font-bold text-foreground">
-                            {result.keyGenMs.toFixed(0)}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">Key Gen (ms)</div>
+                          <div className="type-stat">{result.keyGenMs.toFixed(0)}</div>
+                          <div className="type-small text-muted-foreground">Key Gen (ms)</div>
                         </div>
                         <div className="text-center bg-muted/50 rounded-lg p-3">
-                          <div className="text-lg font-bold text-primary">
-                            {result.timingMs.toFixed(0)}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">Cert Gen (ms)</div>
+                          <div className="type-stat">{result.timingMs.toFixed(0)}</div>
+                          <div className="type-small text-muted-foreground">Cert Gen (ms)</div>
                         </div>
                       </div>
 
@@ -326,16 +322,13 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                             both would be packaged under a single OID ({config?.oid}).
                           </p>
                           {result.components.map((comp) => (
-                            <div
-                              key={comp.label}
-                              className="border border-border rounded-lg p-3 space-y-2"
-                            >
+                            <div key={comp.label} className="border-t border-border pt-3 space-y-2">
                               <div className="flex items-center justify-between">
                                 <span className="text-xs font-medium text-foreground">
                                   {comp.label}
                                 </span>
                                 <span
-                                  className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${
+                                  className={`type-small px-1.5 py-0.5 rounded border font-bold ${
                                     comp.type === 'pqc'
                                       ? 'bg-success/10 text-success border-success/20'
                                       : 'bg-warning/10 text-warning border-warning/20'
@@ -344,7 +337,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                   {comp.type === 'pqc' ? 'PQC' : 'Classical'}
                                 </span>
                               </div>
-                              <div className="text-[10px] text-muted-foreground font-mono">
+                              <div className="type-code text-muted-foreground font-mono">
                                 PEM size: {comp.pem.length} chars
                               </div>
                               <div className="flex gap-2">
@@ -356,12 +349,12 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                       'parsed'
                                     )
                                   }
-                                  className={`text-[10px] px-2 py-1 rounded transition-colors ${
+                                  className={`type-small px-2 py-1 rounded transition-colors ${
                                     expandedView[`${result.algorithmLabel}-${comp.type}-parsed`] ===
                                     'parsed'
                                       ? 'bg-primary/20 text-primary border border-primary/50'
                                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                                  }`}
+                                  } max-md:min-h-touch`}
                                 >
                                   Parsed
                                 </Button>
@@ -373,18 +366,18 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                       'pem'
                                     )
                                   }
-                                  className={`text-[10px] px-2 py-1 rounded transition-colors ${
+                                  className={`type-small px-2 py-1 rounded transition-colors ${
                                     expandedView[`${result.algorithmLabel}-${comp.type}-parsed`] ===
                                     'pem'
                                       ? 'bg-primary/20 text-primary border border-primary/50'
                                       : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                                  }`}
+                                  } max-md:min-h-touch`}
                                 >
                                   PEM
                                 </Button>
                               </div>
                               {expandedView[`${result.algorithmLabel}-${comp.type}-parsed`] && (
-                                <pre className="text-[10px] bg-background p-2 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap">
+                                <pre className="type-code bg-background p-2 rounded border border-border overflow-x-auto max-h-48 overflow-y-auto font-mono whitespace-pre-wrap">
                                   {expandedView[`${result.algorithmLabel}-${comp.type}-parsed`] ===
                                   'parsed'
                                     ? comp.parsed.trim()
@@ -413,7 +406,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                 currentView === 'parsed'
                                   ? 'bg-primary/20 text-primary border border-primary/50'
                                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                              }`}
+                              } max-md:min-h-touch`}
                             >
                               Parsed Fields
                             </Button>
@@ -424,7 +417,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                                 currentView === 'pem'
                                   ? 'bg-primary/20 text-primary border border-primary/50'
                                   : 'bg-muted/50 text-muted-foreground border border-border hover:border-primary/30'
-                              }`}
+                              } max-md:min-h-touch`}
                             >
                               PEM Output
                             </Button>
@@ -432,7 +425,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
 
                           {/* Content */}
                           {currentView && (
-                            <pre className="text-[10px] bg-background p-3 rounded border border-border overflow-x-auto max-h-80 overflow-y-auto font-mono whitespace-pre-wrap">
+                            <pre className="type-code bg-background p-3 rounded border border-border overflow-x-auto max-h-80 overflow-y-auto font-mono whitespace-pre-wrap">
                               {currentView === 'parsed' ? result.parsed.trim() : result.pem.trim()}
                             </pre>
                           )}
@@ -448,7 +441,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
           {/* Comparison table */}
           {results.length > 1 && results.every((r) => !r.error) && (
             <div className="glass-panel p-4">
-              <h4 className="text-sm font-bold text-foreground mb-3">Format Comparison</h4>
+              <h3 className="type-block-title mb-3">Format Comparison</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
@@ -472,7 +465,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                         return (
                           <td
                             key={r.algorithmLabel}
-                            className="p-2 text-center font-mono text-[10px]"
+                            className="p-2 text-center font-mono type-code"
                           >
                             {cfg?.standard || '—'}
                           </td>
@@ -549,7 +542,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                     </tr>
                   </tbody>
                 </table>
-                <p className="text-[10px] text-muted-foreground mt-2">
+                <p className="type-small text-muted-foreground mt-2">
                   * Composite size shows combined component cert sizes. True composite cert (single
                   OID) would produce one certificate of similar combined size.
                 </p>

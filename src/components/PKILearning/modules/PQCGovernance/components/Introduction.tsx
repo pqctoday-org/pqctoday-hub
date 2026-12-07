@@ -37,7 +37,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Shield size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Why PQC Governance Matters</h2>
+          <h2 className="type-section-title">Why PQC Governance Matters</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -97,7 +97,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Users size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">RACI: Roles &amp; Responsibilities</h2>
+          <h2 className="type-section-title">RACI: Roles &amp; Responsibilities</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -108,24 +108,24 @@ const Step1WhyRaciPolicy: React.FC = () => (
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-primary mb-1">R</div>
+              <div className="type-block-title text-primary mb-1">R</div>
               <div className="text-xs font-bold text-foreground">Responsible</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Does the work</p>
+              <p className="type-small text-muted-foreground mt-1">Does the work</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-accent mb-1">A</div>
+              <div className="type-block-title text-accent mb-1">A</div>
               <div className="text-xs font-bold text-foreground">Accountable</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Owns the decision</p>
+              <p className="type-small text-muted-foreground mt-1">Owns the decision</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-status-warning mb-1">C</div>
+              <div className="type-block-title text-status-warning mb-1">C</div>
               <div className="text-xs font-bold text-foreground">Consulted</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Provides input</p>
+              <p className="type-small text-muted-foreground mt-1">Provides input</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-              <div className="text-lg font-bold text-muted-foreground mb-1">I</div>
+              <div className="type-block-title text-muted-foreground mb-1">I</div>
               <div className="text-xs font-bold text-foreground">Informed</div>
-              <p className="text-[10px] text-muted-foreground mt-1">Kept in the loop</p>
+              <p className="type-small text-muted-foreground mt-1">Kept in the loop</p>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -144,7 +144,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <FileText size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Policy Hierarchy</h2>
+          <h2 className="type-section-title">Policy Hierarchy</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -181,7 +181,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
                 <div className="flex-1">
                   <div className="text-sm font-medium text-foreground">{policy.level}</div>
                   <p className="text-xs text-muted-foreground">{policy.desc}</p>
-                  <p className="text-[10px] text-muted-foreground mt-1">{policy.scope}</p>
+                  <p className="type-small text-muted-foreground mt-1">{policy.scope}</p>
                 </div>
               </div>
             ))}
@@ -197,7 +197,7 @@ const Step1WhyRaciPolicy: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <ScrollText size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">The PQC Migration Charter</h2>
+          <h2 className="type-section-title">The PQC Migration Charter</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -245,13 +245,13 @@ const Step1WhyRaciPolicy: React.FC = () => (
             ].map((el, i) => (
               <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border space-y-1.5">
                 <div className="text-xs font-bold text-primary">{el.n}</div>
-                <p className="text-[11px] text-muted-foreground">{el.d}</p>
+                <p className="type-small text-muted-foreground">{el.d}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                   <div className="rounded p-2 bg-muted border border-border/80">
-                    <p className="text-[10px] text-muted-foreground">{el.warn}</p>
+                    <p className="type-small text-muted-foreground">{el.warn}</p>
                   </div>
                   <div className="rounded p-2 bg-primary/5 border border-primary/20">
-                    <p className="text-[10px] text-foreground/80">{el.good}</p>
+                    <p className="type-small text-foreground/80">{el.good}</p>
                   </div>
                 </div>
               </div>
@@ -282,7 +282,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Network size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Governance Models</h2>
+          <h2 className="type-section-title">Governance Models</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <div className="bg-muted/50 rounded-lg p-4 border border-border flex flex-col">
@@ -297,7 +297,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               migration. Best for smaller organizations or those with a strong central security
               function.
             </p>
-            <div className="text-[10px] text-muted-foreground border-t border-border pt-2">
+            <div className="type-small text-muted-foreground border-t border-border pt-2">
               <strong>Pros:</strong> Consistent standards, faster decisions
               <br />
               <strong>Cons:</strong> May not account for BU-specific needs
@@ -316,7 +316,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               Governance board sets boundaries but delegates execution. Common in regulated
               multi-nationals.
             </p>
-            <div className="text-[10px] text-muted-foreground border-t border-border pt-2">
+            <div className="type-small text-muted-foreground border-t border-border pt-2">
               <strong>Pros:</strong> Local autonomy, compliance flexibility
               <br />
               <strong>Cons:</strong> Risk of inconsistency, slower alignment
@@ -335,7 +335,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               migration execution and testing. Most common model for large enterprises migrating to{' '}
               <InlineTooltip term="Post-Quantum Cryptography">PQC</InlineTooltip>.
             </p>
-            <div className="text-[10px] text-muted-foreground border-t border-border pt-2">
+            <div className="type-small text-muted-foreground border-t border-border pt-2">
               <strong>Pros:</strong> Balance of control and agility
               <br />
               <strong>Cons:</strong> Requires clear decision-rights mapping
@@ -352,9 +352,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Layers size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">
-            Roles, Workstreams &amp; Lines of Defense
-          </h2>
+          <h2 className="type-section-title">Roles, Workstreams &amp; Lines of Defense</h2>
         </div>
         <div className="space-y-5 text-sm text-foreground/80">
           <div>
@@ -380,11 +378,11 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               ].map((x, i) => (
                 <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
                   <div className="text-xs font-bold text-primary mb-0.5">{x.r}</div>
-                  <p className="text-[11px] text-muted-foreground">{x.d}</p>
+                  <p className="type-small text-muted-foreground">{x.d}</p>
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-muted-foreground/80 mt-2">
+            <p className="type-small text-muted-foreground/80 mt-2">
               <strong>Decision cadence:</strong> weekly PMO &middot; monthly SteerCo &middot;
               quarterly Board / Risk Committee. We recommend the CISO leads in most organizations —
               PQC migration is a security risk response, not a technology refresh. (OMB M-26-15 sets
@@ -409,10 +407,10 @@ const Step2ModelsEscalationKpis: React.FC = () => (
                   key={i}
                   className="flex items-start gap-2 bg-muted/50 rounded-lg p-2 border border-border"
                 >
-                  <span className="text-[11px] font-bold text-primary shrink-0 w-4 text-center">
+                  <span className="type-small font-bold text-primary shrink-0 w-4 text-center">
                     {i + 1}
                   </span>
-                  <span className="text-[11px] text-muted-foreground">{w}</span>
+                  <span className="type-small text-muted-foreground">{w}</span>
                 </div>
               ))}
             </div>
@@ -440,11 +438,11 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               ].map((x, i) => (
                 <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
                   <div className="text-xs font-bold text-foreground mb-0.5">{x.l}</div>
-                  <p className="text-[11px] text-muted-foreground">{x.d}</p>
+                  <p className="type-small text-muted-foreground">{x.d}</p>
                 </div>
               ))}
             </div>
-            <p className="text-[11px] text-muted-foreground/80 mt-2">
+            <p className="type-small text-muted-foreground/80 mt-2">
               The critical SOC/GRC handoff is the cryptographic inventory — a shared,
               machine-readable, SIEM-integrated asset that both the SOC (threat detection) and GRC
               (evidence, KRIs) depend on.
@@ -461,7 +459,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <ArrowUpRight size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Escalation &amp; Conflict Resolution</h2>
+          <h2 className="type-section-title">Escalation &amp; Conflict Resolution</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -510,7 +508,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <BarChart3 size={24} className="text-primary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Measuring Progress: KPIs</h2>
+          <h2 className="type-section-title">Measuring Progress: KPIs</h2>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -557,7 +555,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <Landmark size={24} className="text-secondary" />
           </div>
-          <h2 className="text-xl font-bold text-gradient">Board Oversight &amp; Risk Appetite</h2>
+          <h2 className="type-section-title">Board Oversight &amp; Risk Appetite</h2>
         </div>
         <div className="space-y-5 text-sm text-foreground/80">
           <div>
@@ -585,7 +583,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
               ].map((x, i) => (
                 <div key={i} className="bg-muted/50 rounded-lg p-3 border border-border">
                   <div className="text-xs font-bold text-primary mb-0.5">{x.t}</div>
-                  <p className="text-[11px] text-muted-foreground">{x.d}</p>
+                  <p className="type-small text-muted-foreground">{x.d}</p>
                 </div>
               ))}
             </div>
@@ -621,12 +619,12 @@ const Step2ModelsEscalationKpis: React.FC = () => (
                   key={i}
                   className="flex items-start gap-3 bg-muted/50 rounded-lg p-3 border border-border"
                 >
-                  <span className="text-[11px] font-bold text-primary shrink-0 w-20">{x.k}</span>
-                  <span className="text-[11px] text-muted-foreground">{x.v}</span>
+                  <span className="type-small font-bold text-primary shrink-0 w-20">{x.k}</span>
+                  <span className="type-small text-muted-foreground">{x.v}</span>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-2">
+            <p className="type-small text-muted-foreground mt-2">
               Illustrative figures — calibrate to your sector, jurisdiction, and confidentiality
               horizons. The GRC function owns the risk-appetite statement and the KRI framework.
             </p>

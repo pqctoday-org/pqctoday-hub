@@ -59,7 +59,7 @@ import { PILOT_TIMELINE } from '@/data/pilotGrammarCopy'
 import { cn } from '@/lib/utils'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { TIMELINE_REGION_LABELS as REGION_LABELS } from './timelineRegions'
-import { formatDataSourceLine, formatDate } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { Button } from '@/components/ui/button'
@@ -549,7 +549,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
     setPageActions({
       title: 'Global Migration Timeline',
       dataSource: timelineMetadata
-        ? formatDataSourceLine(timelineMetadata.filename, timelineMetadata.lastUpdate)
+        ? { name: timelineMetadata.filename, updated: timelineMetadata.lastUpdate }
         : undefined,
       dataSourceLoading: !timelineMetadata,
       onExport: () => handleExportCsv(),
@@ -1193,6 +1193,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       title="At a glance"
       hideTitle={false}
       aside={`from ${fmt(ALL_EVENTS.length)} event records`}
+      phoneLayout="two-column-actions"
       status={localStatus?.glance}
       onRetry={() => setLocalStatus(undefined)}
       tiles={glanceTiles}
@@ -1414,7 +1415,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
 
   return (
     <ListPage
-      className={cn('animate-fade-in pb-24', phoneGutter)}
+      className={cn('pb-24', phoneGutter)}
       header={header}
       notice={notices}
       learningFrame={

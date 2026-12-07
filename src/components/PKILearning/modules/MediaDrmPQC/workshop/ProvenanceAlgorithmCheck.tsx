@@ -23,7 +23,7 @@ export const ProvenanceAlgorithmCheck = () => {
             <Stamp size={20} className="text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gradient">Provenance Algorithm Check</h3>
+            <h3 className="type-block-title">Provenance Algorithm Check</h3>
             <p className="text-sm text-muted-foreground">
               Is this algorithm allowed for new claim signatures in {C2PA_EDITION}?
             </p>
@@ -69,7 +69,7 @@ export const ProvenanceAlgorithmCheck = () => {
       </section>
 
       <section className="glass-panel p-6 space-y-3">
-        <h4 className="font-semibold">What a post-quantum signature would also touch</h4>
+        <h4 className="type-block-title">What a post-quantum signature would also touch</h4>
         <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
           <li>{C2PA_FACTS.cose}</li>
           <li>{COSE_PQ_DOCUMENTS.mlDsa}</li>

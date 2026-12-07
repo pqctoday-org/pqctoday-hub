@@ -74,7 +74,7 @@ const ExtLink = ({ href, children }: { href: string; children: ReactNode }) => (
 )
 
 const AsOf = ({ cert }: { cert: RecordModuleId }) => (
-  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+  <span className="type-chip inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" /> records as of{' '}
     {ALGORITHM_RECORDS_AS_OF_LABEL[cert]}
   </span>
@@ -86,7 +86,7 @@ const QuoteList = ({ quotes }: { quotes: readonly RecordQuote[] }) =>
     <ul className="space-y-1">
       {quotes.map((q) => (
         <li key={`${q.source}|${q.text}`} className="text-xs text-foreground/90">
-          <q className="font-mono text-[11px]">{q.text}</q>{' '}
+          <q className="font-mono type-code">{q.text}</q>{' '}
           <span className="whitespace-nowrap text-muted-foreground">
             (<ExtLink href={q.url}>{q.source}</ExtLink>)
           </span>
@@ -117,7 +117,10 @@ const MarkField = ({
     </legend>
     <div className="flex flex-wrap gap-x-4 gap-y-1">
       {(['listed', 'not-listed'] as const).map((answer) => (
-        <label key={answer} className="flex cursor-pointer items-center gap-2 text-sm">
+        <label
+          key={answer}
+          className="flex cursor-pointer items-center gap-2 text-sm max-md:min-h-touch"
+        >
           <input
             type="radio"
             name={`${MARK_NAME_PREFIX}-${itemId}-${markId}`}
@@ -136,7 +139,7 @@ const MarkField = ({
 const ModulePanel = ({ module }: { module: RecordModule }) => (
   <div className="glass-panel space-y-3 p-5" data-testid={`fips-records-module-${module.cert}`}>
     <div className="flex flex-wrap items-center gap-2">
-      <h3 className="text-base font-bold text-foreground">{module.heading}</h3>
+      <h3 className="type-block-title">{module.heading}</h3>
       <AsOf cert={module.cert} />
     </div>
     <p className="text-xs text-muted-foreground">{module.source}</p>
@@ -175,10 +178,10 @@ const ModulePanel = ({ module }: { module: RecordModule }) => (
         title="Security Policy file pin"
         className="mt-1 text-xs text-muted-foreground"
       >
-        <p className="mt-1 break-all font-mono text-[11px]">SHA-256 {module.policySha256}</p>
+        <p className="mt-1 break-all font-mono type-code">SHA-256 {module.policySha256}</p>
       </Expander>
       {module.cert === '5450' ? (
-        <p className="mt-1 text-[11px] text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
+        <p className="mt-1 type-small text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
       ) : null}
     </div>
   </div>
@@ -245,7 +248,7 @@ const CompareResult = ({
         </div>
       ) : null}
       {item.module === '5450' && hasPolicyQuote(allQuotes) ? (
-        <p className="text-[11px] text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
+        <p className="type-small text-muted-foreground">{LUNA_POLICY_CREDIT}</p>
       ) : null}
       <p className="text-xs text-muted-foreground">{item.explanation}</p>
       {item.id === 'ml-dsa-65-deterministic' ? (
@@ -419,7 +422,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
       <div className="glass-panel space-y-3 p-5">
         <div className="mb-1 flex items-center gap-2">
           <ScrollText size={20} className="text-primary" aria-hidden="true" />
-          <h2 className="text-lg font-bold text-foreground">
+          <h2 className="type-section-title">
             The algorithm validation and the Security Policy, side by side
           </h2>
         </div>
@@ -447,7 +450,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
         </p>
 
         <div>
-          <h3 className="text-sm font-bold text-foreground">How to work through it</h3>
+          <h3 className="type-block-title">How to work through it</h3>
           <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm text-foreground/90">
             <li>Open the records for the module in new tabs, from the list above its items.</li>
             <li>
@@ -472,7 +475,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
 
         <div>
-          <h3 className="text-sm font-bold text-foreground">Terms used in the items</h3>
+          <h3 className="type-block-title">Terms used in the items</h3>
           <dl className="mt-1 space-y-1 text-sm text-foreground/90">
             <div>
               <dt className="inline font-semibold">Operation</dt>
@@ -531,7 +534,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
               aria-labelledby={itemHeadingId(item.id)}
               className={`rounded-lg border p-4 ${highlight ? 'border-primary bg-primary/5' : 'border-border'}`}
             >
-              <h3 id={itemHeadingId(item.id)} className="text-sm font-bold text-foreground">
+              <h3 id={itemHeadingId(item.id)} className="type-block-title">
                 {index + 1}. {item.title}
               </h3>
               <p className="mt-1 text-sm text-foreground/90">{item.prompt}</p>
@@ -565,7 +568,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
                     {item.choices.map((c) => (
                       <label
                         key={c.id}
-                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm"
+                        className="flex cursor-pointer items-start gap-2 rounded-lg border border-border bg-muted/20 p-3 text-sm max-md:min-h-touch"
                       >
                         <input
                           type="radio"
@@ -619,7 +622,7 @@ export const FipsAlgorithmRecords: FC<CertWorkshopStepProps> = ({ config }) => {
 
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-foreground">Your reading note</h3>
+          <h3 className="type-block-title">Your reading note</h3>
           <CopyButton text={noteText} label="Copy reading note" />
         </div>
         <CodeBlock

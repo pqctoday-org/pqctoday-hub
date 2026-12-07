@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { Scale, ShieldAlert, CheckCircle2, AlertTriangle, Info, Building2 } from 'lucide-react'
+import { Scale, ShieldAlert, CheckCircle2, AlertTriangle, Building2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getStandard } from '@/data/standardsRegistry'
 import { SOURCE_CLAIMS } from '../data/sourceClaims'
@@ -75,20 +75,18 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       <div className="glass-panel p-5 space-y-3">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <h2 className="type-section-title flex items-center gap-2">
               <Scale size={18} className="text-primary" aria-hidden="true" />
               W11 · Regulation &amp; Assurance Control Mapper
             </h2>
             <p className="text-xs text-muted-foreground">
-              Educational decision mapper — <strong>not legal advice</strong> and{' '}
-              <strong>no compliance verdict</strong>. Selected jurisdictions are compared{' '}
-              <strong>side by side</strong>, never stacked as cumulative obligations. Where a design
-              preset has no matching control, the tool reports{' '}
-              <code>no mapped control found (reviewer analysis)</code> — never
+              Selected jurisdictions are compared <strong>side by side</strong>, never stacked as
+              cumulative obligations. Where a design preset has no matching control, the tool
+              reports <code>no mapped control found (reviewer analysis)</code> — never
               &ldquo;non-compliant&rdquo;.
             </p>
           </div>
-          <span className="text-[11px] px-2.5 py-1 rounded border bg-status-info/10 text-status-info border-status-info/30 font-medium">
+          <span className="type-chip px-2.5 py-1 rounded border bg-status-info/10 text-status-info border-status-info/30">
             As of 2026-11-21 · Standalone presets
           </span>
         </div>
@@ -97,7 +95,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       {/* Step 1: Custody Design Preset & Jurisdiction Selector */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             1. Choose a Built-in Custody Design Preset (Standalone from Module A1 W4)
           </h3>
           <div className="space-y-2">
@@ -113,29 +111,29 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                     active
                       ? 'bg-primary/10 border-primary text-foreground'
                       : 'bg-muted/30 border-border text-muted-foreground hover:bg-muted/60'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-foreground">{preset.name}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-muted border border-border text-foreground shrink-0">
+                    <span className="type-chip px-2 py-0.5 rounded bg-muted border border-border text-foreground shrink-0">
                       {preset.implementedControls.length}/{CONTROL_ROWS.length} controls
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1 font-normal">
+                  <p className="type-small text-muted-foreground mt-1 font-normal">
                     {preset.summary}
                   </p>
                 </Button>
               )
             })}
           </div>
-          <p className="text-xs text-muted-foreground bg-muted/40 p-2.5 rounded border border-border">
+          <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Design note:</strong>{' '}
             {activePreset.architectureNotes}
           </p>
         </div>
 
         <div className="glass-panel p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             2. Select Jurisdictions / Baselines to Compare Side by Side
           </h3>
           <p className="text-xs text-muted-foreground">
@@ -155,7 +153,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                     selected
                       ? 'bg-primary/15 border-primary text-primary font-semibold'
                       : 'bg-muted/40 border-border text-muted-foreground hover:text-foreground'
-                  }`}
+                  } max-md:min-h-touch`}
                 >
                   {j.shortName}
                 </Button>
@@ -164,7 +162,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
           </div>
 
           <div className="pt-2 border-t border-border space-y-2">
-            <h4 className="text-xs font-semibold text-foreground">Display &amp; Gate Filters</h4>
+            <h4 className="type-eyebrow">Display &amp; Gate Filters</h4>
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
@@ -174,7 +172,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                   showMarketPractice
                     ? 'bg-status-info/15 border-status-info/40 text-status-info'
                     : 'bg-muted/40 border-border text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {showMarketPractice ? 'Hide' : 'Show'} Insurer &amp; Auditor Columns (Market
                 Practice)
@@ -187,7 +185,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                   showUsContextBand
                     ? 'bg-status-warning/15 border-status-warning/40 text-status-warning'
                     : 'bg-muted/40 border-border text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {showUsContextBand ? 'Hide' : 'Show'} US Federal Context Band (SAB 121/122 &amp;
                 OCC)
@@ -200,7 +198,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                   onlyUnmappedControls
                     ? 'bg-status-warning/15 border-status-warning/40 text-status-warning'
                     : 'bg-muted/40 border-border text-muted-foreground'
-                }`}
+                } max-md:min-h-touch`}
               >
                 {onlyUnmappedControls
                   ? `Showing ${unmappedCount} unmapped controls only`
@@ -215,19 +213,16 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Building2 size={16} className="text-primary" aria-hidden="true" />
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="type-block-title">
             3. Applicability Gates (Evaluate Before Reading Any Control Cell)
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
           {selectedProfiles.map((profile) => (
-            <div
-              key={profile.id}
-              className="p-3 rounded-lg bg-muted/40 border border-border space-y-1.5 text-xs"
-            >
+            <div key={profile.id} className="border-t border-border pt-3 space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-foreground">{profile.shortName}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
+                <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
                   {profile.band}
                 </span>
               </div>
@@ -258,9 +253,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       {/* Step 3: Side-by-side Control Matrix */}
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h3 className="text-sm font-semibold text-foreground">
-            4. Side-by-Side Control Map ({activePreset.name})
-          </h3>
+          <h3 className="type-block-title">4. Side-by-Side Control Map ({activePreset.name})</h3>
           <span className="text-xs text-muted-foreground">
             {visibleControls.length} controls shown · Side-by-side comparison (not cumulative)
           </span>
@@ -274,7 +267,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                 {selectedProfiles.map((profile) => (
                   <th key={profile.id} className="p-2.5 font-semibold min-w-[210px]">
                     <div>{profile.shortName}</div>
-                    <div className="text-[10px] font-normal text-muted-foreground">
+                    <div className="type-small font-normal text-muted-foreground">
                       {profile.band}
                     </div>
                   </th>
@@ -283,13 +276,13 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                   <>
                     <th className="p-2.5 font-semibold min-w-[200px] bg-status-info/10">
                       <div>Insurer Asks</div>
-                      <div className="text-[10px] font-normal text-status-info">
+                      <div className="type-small font-normal text-status-info">
                         Market practice — not a mandate
                       </div>
                     </th>
                     <th className="p-2.5 font-semibold min-w-[200px] bg-status-info/10">
                       <div>Auditor Tests</div>
-                      <div className="text-[10px] font-normal text-status-info">
+                      <div className="type-small font-normal text-status-info">
                         Market practice — not a mandate
                       </div>
                     </th>
@@ -316,13 +309,13 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                     <tr key={ctrl.id} className="align-top">
                       <td className="p-2.5 space-y-1">
                         <div className="font-semibold text-foreground">{ctrl.label}</div>
-                        <div className="text-[11px] text-muted-foreground">{ctrl.moduleLink}</div>
+                        <div className="type-small text-muted-foreground">{ctrl.moduleLink}</div>
                         {hasControl ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30 font-medium">
+                          <span className="inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30">
                             <CheckCircle2 size={11} aria-hidden="true" /> Mapped in preset
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30 font-medium">
+                          <span className="inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30">
                             <ShieldAlert size={11} aria-hidden="true" /> no mapped control found
                             (reviewer analysis)
                           </span>
@@ -341,18 +334,18 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                             ) : (
                               <>
                                 <div className="flex flex-wrap items-center gap-1">
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded border bg-muted text-foreground border-border font-medium">
+                                  <span className="type-chip px-1.5 py-0.5 rounded border bg-muted text-foreground border-border">
                                     {cell.bindingVerb}
                                   </span>
                                   {std && cell.citation ? (
                                     <Link
                                       to={std.deepLink}
-                                      className="text-[11px] font-medium text-primary hover:underline"
+                                      className="type-small font-medium text-primary hover:underline"
                                     >
                                       {cell.citation}
                                     </Link>
                                   ) : (
-                                    <span className="text-[11px] font-medium text-foreground">
+                                    <span className="type-small font-medium text-foreground">
                                       {cell.citation}
                                     </span>
                                   )}
@@ -367,7 +360,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                       {showMarketPractice ? (
                         <>
                           <td className="p-2.5 space-y-1 bg-status-info/5 text-muted-foreground">
-                            <div className="text-[10px] font-semibold text-status-info">
+                            <div className="type-small font-semibold text-status-info">
                               {mp.insurerAsks.sourceLabel}
                             </div>
                             <p className={mp.insurerAsks.notStatedInSource ? 'italic' : ''}>
@@ -375,7 +368,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                             </p>
                           </td>
                           <td className="p-2.5 space-y-1 bg-status-info/5 text-muted-foreground">
-                            <div className="text-[10px] font-semibold text-status-info">
+                            <div className="type-small font-semibold text-status-info">
                               {mp.auditorTests.sourceLabel}
                             </div>
                             <p>{mp.auditorTests.text}</p>
@@ -396,7 +389,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
         <div className="glass-panel p-4 border-status-warning/40 bg-status-warning/5 space-y-3">
           <div className="flex items-center gap-2">
             <AlertTriangle size={16} className="text-status-warning" aria-hidden="true" />
-            <h3 className="text-sm font-semibold text-foreground">
+            <h3 className="type-block-title">
               Context Band Only (Excluded from Control Cells by Instrument-Type Gate): US Federal
               Accounting &amp; Permissibility Texts
             </h3>
@@ -411,20 +404,17 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
               const claim = SOURCE_CLAIMS[item.claimId]
               const std = getStandard(claim.sourceId)
               return (
-                <div
-                  key={item.id}
-                  className="p-3 rounded-lg bg-background/60 border border-border text-xs space-y-1"
-                >
+                <div key={item.id} className="border-t border-border pt-3 text-xs space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <Link to={std.deepLink} className="font-semibold text-primary hover:underline">
                       {item.title}
                     </Link>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
+                    <span className="type-chip px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                       {item.instrumentType}
                     </span>
                   </div>
                   <p className="text-muted-foreground">{claim.text}</p>
-                  <p className="text-[11px] text-foreground">
+                  <p className="type-small text-foreground">
                     <strong>Gate reason:</strong> {item.whyExcludedFromControlCells} (
                     {item.asOfVersion})
                   </p>
@@ -434,15 +424,6 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
           </div>
         </div>
       ) : null}
-
-      <div className="p-3 rounded-lg bg-muted/40 border border-border text-xs text-muted-foreground flex items-start gap-2">
-        <Info size={14} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
-        <span>
-          <strong>Reminder:</strong> Mapping a control in W11 does not certify compliance or prove
-          Rule G1 authority separation. Pair this map with Q1–Q6 in Section 6 and verify assurance
-          report scope boundaries before relying on any vendor attestation.
-        </span>
-      </div>
     </div>
   )
 }

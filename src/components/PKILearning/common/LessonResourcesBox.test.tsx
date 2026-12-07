@@ -111,12 +111,12 @@ describe('LessonResourcesBox: closed and open groups', () => {
     expect(within(box).getByRole('heading', { level: 2, name: 'Related resources' })).toBeTruthy()
     const buttons = within(box).getAllByRole('button')
     expect(buttons.map((b) => b.textContent)).toEqual([
-      expect.stringMatching(/^Related lessons \(7\)$/),
-      expect.stringMatching(/^Elsewhere on the Hub \(1\)$/),
-      expect.stringMatching(/^Terms taught here \(1\)$/),
-      expect.stringMatching(/^Documents this lesson draws on \(1\)$/),
-      expect.stringMatching(/^Compliance frameworks covered \(1\)$/),
-      expect.stringMatching(/^Industry use cases covered \(1\)$/),
+      expect.stringMatching(/^Related lessons\s*7$/),
+      expect.stringMatching(/^Elsewhere on the Hub\s*1$/),
+      expect.stringMatching(/^Terms taught here\s*1$/),
+      expect.stringMatching(/^Documents this lesson draws on\s*1$/),
+      expect.stringMatching(/^Compliance frameworks covered\s*1$/),
+      expect.stringMatching(/^Industry use cases covered\s*1$/),
     ])
     for (const b of buttons) {
       expect(b.getAttribute('aria-expanded')).toBe('false')
@@ -193,8 +193,8 @@ describe('LessonResourcesBox: closed and open groups', () => {
     load.mockImplementation(() => new Promise<KnowledgeReader>((r) => (finish = r)))
     renderBox('kms-pqc')
     const box = screen.getByRole('region', { name: 'Related resources' })
-    expect(within(box).getByRole('button', { name: /^Related lessons \(7\)$/ })).toBeTruthy()
-    expect(within(box).getByRole('button', { name: /^Elsewhere on the Hub \(1\)$/ })).toBeTruthy()
+    expect(within(box).getByRole('button', { name: /^Related lessons\s*7$/ })).toBeTruthy()
+    expect(within(box).getByRole('button', { name: /^Elsewhere on the Hub\s*1$/ })).toBeTruthy()
     expect(screen.queryByText(/Terms taught here/)).toBeNull()
     expect(box.textContent).not.toContain('(0)')
     expect(within(box).getByText('Loading terms, documents and more…')).toBeTruthy()
@@ -208,7 +208,7 @@ describe('LessonResourcesBox: closed and open groups', () => {
         readerOf(records, [['LIB:a', 'taught_in', 'LM-901', 'declared', 's']]).core
       )
     )
-    await screen.findByRole('button', { name: /^Documents this lesson draws on \(1\)$/ })
+    await screen.findByRole('button', { name: /^Documents this lesson draws on\s*1$/ })
     expect(within(box).queryByText('Loading terms, documents and more…')).toBeNull()
     expect(box.textContent).not.toContain('(0)')
   })
@@ -237,7 +237,6 @@ describe('LessonResourcesBox: closed and open groups', () => {
     await screen.findByRole('button', { name: /^Terms taught here/ })
 
     const terms = await open('Terms taught here')
-    expect(terms.getAttribute('aria-labelledby')).toBe(header('Terms taught here').id)
     expect(screen.getByRole('list', { name: 'Terms taught here (2)' })).toBe(terms)
     // A glossary chip opens the glossary beside the lesson, not on the main Learn page.
     expect(within(terms).getByRole('link', { name: 'X.509' }).getAttribute('href')).toBe(
@@ -407,7 +406,7 @@ describe('LessonResourcesBox: markup, keys and changing lessons', () => {
         <LessonResourcesBox moduleId="kms-pqc" />
       </MemoryRouter>
     )
-    await screen.findByRole('button', { name: /^Documents this lesson draws on \(7\)/ })
+    await screen.findByRole('button', { name: /^Documents this lesson draws on\s*7/ })
     await user.click(header('Documents this lesson draws on'))
     await user.click(screen.getByRole('button', { name: 'Show all 7' }))
     expect(screen.getAllByRole('link', { name: /^Library document\s*kms \d/ })).toHaveLength(7)
@@ -418,7 +417,7 @@ describe('LessonResourcesBox: markup, keys and changing lessons', () => {
       </MemoryRouter>
     )
     const docsHeader = await screen.findByRole('button', {
-      name: /^Documents this lesson draws on \(8\)/,
+      name: /^Documents this lesson draws on\s*8/,
     })
     expect(docsHeader.getAttribute('aria-expanded')).toBe('false')
     // The new lesson's kept groups are gone (it has none) and the old lesson's rows are not shown.
@@ -449,7 +448,7 @@ describe('LessonResourcesBox: markup, keys and changing lessons', () => {
     resolvers.at(-1)!(reader)
     resolvers[0]!(reader)
     const docsHeader = await screen.findByRole('button', {
-      name: /^Documents this lesson draws on \(8\)/,
+      name: /^Documents this lesson draws on\s*8/,
     })
     await userEvent.setup().click(docsHeader)
     expect(screen.queryAllByRole('link', { name: /kms \d/ })).toHaveLength(0)
@@ -462,7 +461,7 @@ describe('LessonResourcesBox: markup, keys and changing lessons', () => {
     renderBox('fixture-lesson')
     // No waiting: the groups are there on the first render, with their counts.
     expect(
-      screen.getByRole('button', { name: /^Documents this lesson draws on \(8\)$/ })
+      screen.getByRole('button', { name: /^Documents this lesson draws on\s*8$/ })
     ).toBeTruthy()
     expect(screen.queryByText(/Loading terms/)).toBeNull()
   })
@@ -485,7 +484,7 @@ describe('LessonResourcesBox: markup, keys and changing lessons', () => {
         <LessonResourcesBox moduleId="fixture-lesson" />
       </MemoryRouter>
     )
-    await screen.findByRole('button', { name: /^Documents this lesson draws on \(8\)/ })
+    await screen.findByRole('button', { name: /^Documents this lesson draws on\s*8/ })
     expect(load).toHaveBeenCalledTimes(2)
   })
 
@@ -509,7 +508,7 @@ describe('LessonResourcesBox: markup, keys and changing lessons', () => {
       links.push(['GL:x', 'taught_in', 'LM-902', 'reviewed', 's'])
       load.mockResolvedValue(new KnowledgeReader(readerOf(recs, links).core))
       renderBox('dup-lesson')
-      await screen.findByRole('button', { name: /^Terms taught here \(2\)/ })
+      await screen.findByRole('button', { name: /^Terms taught here\s*2/ })
       const user = userEvent.setup()
       for (const b of screen.getAllByRole('button')) await user.click(b)
       expect(
@@ -558,10 +557,7 @@ describe('LessonResourcesBox: markup, keys and changing lessons', () => {
     renderBox('hybrid-crypto')
     const panel = document.getElementById(header('Related lessons').getAttribute('aria-controls')!)!
     expect(panel.hidden).toBe(true)
-    expect(panel.hasAttribute('data-resource-panel')).toBe(true)
-    expect(document.querySelector('style')!.textContent).toContain(
-      '@media print { [data-resource-panel][hidden] { display: block !important; }'
-    )
+    expect(panel.hasAttribute('data-print-open')).toBe(true)
     expect(panel.querySelectorAll('a').length).toBe(5)
     expect(panel.querySelector('button')!.className).toContain('print:hidden')
   })

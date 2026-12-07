@@ -174,11 +174,6 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
   return (
     <div className="space-y-6">
       <UnresolvedEstimatesNotice detail="workshopExample" />
-      <p className="text-xs text-muted-foreground">
-        This illustrative timing model compares mission operation with an assumed CRQC year; it does
-        not assess deployed cryptography. The sample algorithm decision window starts three years
-        before launch or delivery and is not a prescribed deadline.
-      </p>
       {/* Configuration */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
@@ -209,7 +204,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             max={2040}
             value={launchYear}
             onChange={(e) => setLaunchYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
           <span className="text-xs font-bold text-foreground">{launchYear}</span>
         </div>
@@ -227,7 +222,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             max={60}
             value={serviceLife}
             onChange={(e) => setServiceLife(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
           <span className="text-xs font-bold text-foreground">{serviceLife} years</span>
         </div>
@@ -249,7 +244,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
             max={2045}
             value={crqcYear}
             onChange={(e) => setCrqcYear(Number(e.target.value))}
-            className="w-full accent-primary"
+            className="max-md:min-h-touch w-full accent-primary"
           />
           <span className="text-xs font-bold text-foreground">{crqcYear}</span>
         </div>
@@ -259,7 +254,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
       <div className="glass-panel p-4 space-y-2">
         <div className="flex items-center gap-2">
           <Rocket size={16} className="text-primary" />
-          <h3 className="text-sm font-bold text-foreground">{platform.label}</h3>
+          <h3 className="type-block-title">{platform.label}</h3>
         </div>
         <p className="text-xs text-muted-foreground">{platform.description}</p>
         {segmentCadence && (
@@ -271,7 +266,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
 
       {/* Lifecycle Timeline */}
       <div className="glass-panel p-4 space-y-4">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <Clock size={16} className="text-primary" /> Crypto Lifecycle Timeline
         </h3>
 
@@ -280,7 +275,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
           <div
             role="list"
             aria-label="Illustrative lifecycle year axis"
-            className="flex justify-between text-[10px] text-muted-foreground mb-1"
+            className="flex justify-between type-small text-muted-foreground mb-1"
           >
             {Array.from({ length: tickCount }, (_, i) => {
               const year =
@@ -307,7 +302,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
                       width: `${Math.min(100 - leftPct, widthPct)}%`,
                     }}
                   >
-                    <span className="text-[10px] font-bold text-foreground whitespace-nowrap truncate">
+                    <span className="type-small font-bold text-foreground whitespace-nowrap truncate">
                       {phase.name} ({phase.start}&ndash;{phase.end})
                     </span>
                   </div>
@@ -323,7 +318,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
               left: `${((crqcYear - timelineStart) / timelineSpan) * 100}%`,
             }}
           >
-            <div className="absolute -top-5 -left-8 text-[10px] font-bold text-status-error whitespace-nowrap">
+            <div className="absolute -top-5 -left-8 type-small font-bold text-status-error whitespace-nowrap">
               Assumed CRQC {crqcYear}
             </div>
           </div>
@@ -332,13 +327,13 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
 
       {/* Phase Details */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground">Phase Details</h3>
+        <h3 className="type-block-title">Phase Details</h3>
         <div className="space-y-3">
           {phases.map((phase) => (
             <div key={phase.name} className={`rounded-lg p-3 border ${phase.color}`}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-bold text-foreground">{phase.name}</span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   {phase.start}&ndash;{phase.end} ({phase.end - phase.start} yr)
                 </span>
               </div>
@@ -350,7 +345,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
 
       {/* Readiness Assessment */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+        <h3 className="type-block-title flex items-center gap-2">
           <ShieldCheck size={16} className="text-primary" /> Illustrative Mission Timing
         </h3>
 
@@ -360,21 +355,21 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
               <Key size={14} className="text-primary" />
             </div>
             <div
-              className={`text-lg font-bold ${crqcIntersects ? 'text-status-error' : 'text-status-success'}`}
+              className={`type-stat ${crqcIntersects ? 'text-status-error' : 'text-status-success'}`}
             >
               {crqcIntersects ? `${yearsExposed} yr modeled overlap` : 'No operational overlap'}
             </div>
             <div className="text-muted-foreground">Operational Scenario Overlap</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
-            <div className="text-lg font-bold text-foreground">
+            <div className="type-stat">
               {designPhaseStart}&ndash;{designPhaseStart + 1}
             </div>
             <div className="text-muted-foreground">Sample Algorithm Decision Window</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-3 text-center">
             <div
-              className={`text-lg font-bold ${designPhaseStart <= CURRENT_YEAR ? 'text-status-error' : 'text-status-warning'}`}
+              className={`type-stat ${designPhaseStart <= CURRENT_YEAR ? 'text-status-error' : 'text-status-warning'}`}
             >
               {designPhaseStart <= CURRENT_YEAR ? 'NOW' : `${designPhaseStart - CURRENT_YEAR} yr`}
             </div>

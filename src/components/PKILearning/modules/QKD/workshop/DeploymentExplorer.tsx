@@ -2,6 +2,7 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useMemo } from 'react'
 import { Globe, ChevronDown, ChevronUp, ExternalLink, Filter, MapPin } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   QKD_DEPLOYMENTS,
@@ -85,12 +86,12 @@ export const DeploymentExplorer: React.FC = () => {
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-          <div className="text-2xl font-bold text-primary">{stats.total}</div>
+          <div className="type-stat">{stats.total}</div>
           <div className="text-xs text-muted-foreground">Total Deployments</div>
         </div>
         {QKD_REGIONS.map((region) => (
           <div key={region} className="bg-muted/50 rounded-lg p-3 border border-border text-center">
-            <div className="text-2xl font-bold text-foreground">{stats.byRegion[region] || 0}</div>
+            <div className="type-stat">{stats.byRegion[region] || 0}</div>
             <div className="text-xs text-muted-foreground">{region}</div>
           </div>
         ))}
@@ -222,13 +223,18 @@ function SortableHeader({
 }) {
   return (
     <th
-      className="text-left p-2 text-muted-foreground font-medium cursor-pointer hover:text-foreground transition-colors select-none"
-      onClick={() => onClick(field)}
+      className="text-left p-2 text-muted-foreground font-medium"
+      aria-sort={current === field ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}
     >
-      <div className="flex items-center gap-1">
+      <Button
+        variant="ghost"
+        type="button"
+        onClick={() => onClick(field)}
+        className="h-auto p-0 gap-1 font-medium text-muted-foreground hover:text-foreground max-md:min-h-touch"
+      >
         {children}
         {current === field && <span className="text-primary">{dir === 'asc' ? '↑' : '↓'}</span>}
-      </div>
+      </Button>
     </th>
   )
 }
@@ -244,11 +250,18 @@ function DeploymentRow({
 }) {
   return (
     <>
-      <tr
-        className="border-b border-border/50 hover:bg-muted/30 cursor-pointer transition-colors"
-        onClick={onToggle}
-      >
-        <td className="p-2 font-medium text-foreground">{deployment.name}</td>
+      <tr className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+        <td className="p-2 font-medium text-foreground">
+          <Button
+            variant="ghost"
+            type="button"
+            aria-expanded={expanded}
+            onClick={onToggle}
+            className="h-auto p-0 text-left font-medium text-foreground max-md:min-h-touch whitespace-normal"
+          >
+            {deployment.name}
+          </Button>
+        </td>
         <td className="p-2 text-foreground/80">
           <div className="flex items-center gap-1">
             <MapPin size={12} className="text-muted-foreground" />
