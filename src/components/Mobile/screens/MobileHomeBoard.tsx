@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { ResearcherFieldWatchCard } from '@/components/PersonaJourney/ResearcherFieldWatchCard'
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
+const ResearcherFieldWatchCard = lazy(() =>
+  import('@/components/PersonaJourney/ResearcherFieldWatchCard').then((m) => ({
+    default: m.ResearcherFieldWatchCard,
+  }))
+)
 import type { PersonaId } from '@/data/learningPersonas'
 import { PERSONAS } from '@/data/learningPersonas'
 import { RESEARCHER_FIELD_WATCH_VARIANT_ID, resolveRoleBoardVariant } from '@/data/personaConfig'
@@ -64,7 +68,13 @@ export function MobileHomeBoard({
         personaId={persona}
         variantId={variantId}
         onSelectVariant={onSelectVariant}
-        customSideCard={showFieldWatch ? <ResearcherFieldWatchCard /> : undefined}
+        customSideCard={
+          showFieldWatch ? (
+            <Suspense fallback={null}>
+              <ResearcherFieldWatchCard />
+            </Suspense>
+          ) : undefined
+        }
         notice={notice}
         extraSections={extraSections}
       />

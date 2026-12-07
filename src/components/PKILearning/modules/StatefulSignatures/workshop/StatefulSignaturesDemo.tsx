@@ -519,33 +519,38 @@ export function StatefulSignaturesDemo() {
             onChange={(slug) => setTabParam(slug)}
           />
 
-          <div className="p-6 space-y-6">
+          <div className="p-4 space-y-3">
             {activeTab === 'hss' && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 border border-status-info/30 rounded-md bg-status-info/10 text-status-info">
-                    <h3 className="type-block-title text-status-info flex items-center gap-2 mb-1">
-                      <Info className="h-4 w-4" /> Strict PKCS#11 v3.2 Compliance
-                    </h3>
-                    <p className="text-xs">
-                      Under PKCS#11 v3.2, <strong>LMS</strong> does not have a standalone
-                      capability. It is mapped as an <strong>HSS</strong> tree with exactly 1 level
-                      (<i>L=1</i>).
-                    </p>
+              <div className="space-y-3">
+                <details className="rounded-md border border-border bg-card px-3.5 py-2">
+                  <summary className="cursor-pointer list-none text-xs font-semibold text-primary-legible hover:underline [&::-webkit-details-marker]:hidden">
+                    PKCS#11 v3.2 compliance &amp; state exhaustion notes <span aria-hidden="true">▸</span>
+                  </summary>
+                  <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 border border-status-info/30 rounded-md bg-status-info/10 text-status-info">
+                      <h3 className="type-block-title text-status-info flex items-center gap-2 mb-1">
+                        <Info className="h-4 w-4" /> Strict PKCS#11 v3.2 Compliance
+                      </h3>
+                      <p className="text-xs">
+                        Under PKCS#11 v3.2, <strong>LMS</strong> does not have a standalone
+                        capability. It is mapped as an <strong>HSS</strong> tree with exactly 1 level
+                        (<i>L=1</i>).
+                      </p>
+                    </div>
+                    <div className="p-4 border border-status-error/30 rounded-md bg-status-error/10 text-status-error">
+                      <h3 className="type-block-title text-status-error flex items-center gap-2 mb-1">
+                        <Info className="h-4 w-4" /> State Exhaustion Handling
+                      </h3>
+                      <p className="text-xs">
+                        State exhaustion is managed by the WASM boundary natively returning{' '}
+                        <code>CKR_KEY_EXHAUSTED</code> when the Final Node is consumed. Note: this
+                        browser WASM engine is an educational sandbox with volatile memory, not a
+                        CMVP-validated production HSM with non-volatile monotonic state storage (SP
+                        800-208 §6.2).
+                      </p>
+                    </div>
                   </div>
-                  <div className="p-4 border border-status-error/30 rounded-md bg-status-error/10 text-status-error">
-                    <h3 className="type-block-title text-status-error flex items-center gap-2 mb-1">
-                      <Info className="h-4 w-4" /> State Exhaustion Handling
-                    </h3>
-                    <p className="text-xs">
-                      State exhaustion is managed by the WASM boundary natively returning{' '}
-                      <code>CKR_KEY_EXHAUSTED</code> when the Final Node is consumed. Note: this
-                      browser WASM engine is an educational sandbox with volatile memory, not a
-                      CMVP-validated production HSM with non-volatile monotonic state storage (SP
-                      800-208 §6.2).
-                    </p>
-                  </div>
-                </div>
+                </details>
 
                 <div className="pt-2 border-t border-border">
                   <StateManagementVisualizer hsm={hsm} />

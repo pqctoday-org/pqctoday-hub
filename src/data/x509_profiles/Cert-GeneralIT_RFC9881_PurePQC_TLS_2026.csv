@@ -1,0 +1,9 @@
+Scope,Industry,Standard,StandardDate,ElementType,Name,OID,X509Location,Critical,AllowedValuesOrUsage,ExampleValue,ValidationRules,PQCRelevance
+Cert,GeneralIT,RFC 9881 + CA/B Forum TLS BR,2026,Extension,basicConstraints,2.5.29.19,extensions,TRUE,cA=FALSE,CA:FALSE,Critical for Pure-PQC EE certs; no pathLenConstraint,PQCOnly
+Cert,GeneralIT,RFC 9881 + CA/B Forum TLS BR,2026,Extension,keyUsage,2.5.29.15,extensions,TRUE,digitalSignature,digitalSignature,RFC 9881 §4: digitalSignature only (no keyEncipherment for ML-DSA),PQCOnly
+Cert,GeneralIT,RFC 9881 + CA/B Forum TLS BR,2026,Extension,extendedKeyUsage,2.5.29.37,extensions,FALSE,serverAuth,serverAuth,id-kp-serverAuth (1.3.6.1.5.5.7.3.1) for TLS server auth,PQCOnly
+Cert,GeneralIT,RFC 9881 + CA/B Forum TLS BR,2026,Extension,subjectAltName,2.5.29.17,extensions,FALSE,dNSName,DNS:example.com,At least one dNSName required for TLS subscriber certs,Neutral
+Cert,GeneralIT,RFC 9881 + CA/B Forum TLS BR,2026,Extension,subjectKeyIdentifier,2.5.29.14,extensions,FALSE,hash,hash,Unique identifier derived from SPKI,Neutral
+Cert,GeneralIT,RFC 9881 + CA/B Forum TLS BR,2026,Extension,authorityKeyIdentifier,2.5.29.35,extensions,FALSE,keyid:always,keyid:always,Links leaf certificate to issuing ML-DSA CA,Neutral
+Cert,GeneralIT,RFC 9881 + FIPS 204,2026,Algorithm,id-ml-dsa-87,2.16.840.1.101.3.4.3.19,subjectPublicKeyInfo.algorithm,,ML-DSA-87 CNSA 2.0 Level 5 key,ML-DSA-87,AlgorithmIdentifier parameters MUST be absent per RFC 9881 §2,PQCOnly
+Cert,GeneralIT,RFC 9881 + FIPS 204,2026,Algorithm,id-ml-dsa-87,2.16.840.1.101.3.4.3.19,signatureAlgorithm,,ML-DSA-87 signature,ML-DSA-87,AlgorithmIdentifier parameters MUST be absent per RFC 9881 §2,PQCOnly

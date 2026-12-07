@@ -122,7 +122,7 @@ export function ToolFrame({ archetype, slots, className }: ToolFrameProps) {
   return (
     <div
       data-tool-frame={archetype}
-      className={cn('flex flex-col gap-4', workbench && '@container', className)}
+      className={cn('flex flex-col gap-2.5', workbench && '@container', className)}
     >
       {(['T1', 'B', 'S', 'T2', 'T3', 'T4'] as const).map((id) => slot(id, slots[id]))}
       <div

@@ -3,7 +3,6 @@ import { useMemo } from 'react'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { REPLACE_ASSETS } from '@/data/migrationAssets'
-import { softwareData } from '@/data/migrateData'
 
 export type MigrateViewMode = 'stack' | 'cisaStack' | 'cards' | 'table'
 
@@ -97,15 +96,16 @@ interface MigrateSelectionState {
 }
 
 /** softwareName → productId, for resolving workbench `choice` (which stores
- *  product names) back to the productId slugs the rest of the app keys on. */
-// Includes former names, so a selection saved under a since-corrected name
-// still resolves (former_names column, migrate remediation r2 W-B1).
-const PRODUCT_ID_BY_NAME = new Map<string, string>(
-  softwareData.flatMap((s) => [
-    [s.softwareName, s.productId] as [string, string],
-    ...(s.formerNames ?? []).map((n) => [n, s.productId] as [string, string]),
-  ])
-)
+ *  product names) back to the productId slugs the rest of the app keys on.
+ *  Populated lazily by `migrateData.ts` on load so importing this store does
+ *  not pull 5+ MB of catalog CSVs into the synchronous entry bundle. */
+const PRODUCT_ID_BY_NAME = new Map<string, string>()
+
+export function registerProductIdMap(entries: readonly [string, string][]): void {
+  for (const [name, id] of entries) {
+    PRODUCT_ID_BY_NAME.set(name, id)
+  }
+}
 
 /** Effective selected productIds = legacy `myProducts` (productId slugs) ∪ the
  *  workbench `choice` selections (stored as product names, resolved here). The

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState, useEffect, useMemo } from 'react'
+import { lazy, Suspense, useState, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import toast from 'react-hot-toast'
 import {
@@ -13,7 +13,6 @@ import {
 } from '@/components/grammar'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import type { PersonaId } from '@/data/learningPersonas'
-import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
 import {
   ALGORITHM_COUNT_ESTIMATE,
   TIMELINE_EVENT_COUNT_ESTIMATE,
@@ -26,7 +25,7 @@ import { UnifiedStorageService } from '@/services/storage/UnifiedStorageService'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { useModuleStore } from '@/store/useModuleStore'
 import { LEARN_MODULE_COUNT } from '@/components/PKILearning/moduleData'
-import { ScoreCard } from './ScoreCard'
+const ScoreCard = lazy(() => import('./ScoreCard').then((m) => ({ default: m.ScoreCard })))
 import { OnboardingCTAs } from './OnboardingCTAs'
 import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { TransparencyBanner } from './TransparencyBanner'
@@ -38,10 +37,18 @@ import { logEvent, personaLabel } from '@/utils/analytics'
 import { RoleHomeView } from '@/components/RoleHome/RoleHomeView'
 import { PersonaBoardView } from '@/components/PersonaJourney/PersonaBoardView'
 import { CuriousMobileBoard } from '@/components/PersonaJourney/CuriousMobileBoard'
-import { ResearcherFieldWatchCard } from '@/components/PersonaJourney/ResearcherFieldWatchCard'
+const ResearcherFieldWatchCard = lazy(() =>
+  import('@/components/PersonaJourney/ResearcherFieldWatchCard').then((m) => ({
+    default: m.ResearcherFieldWatchCard,
+  }))
+)
 import { useIsBelowLgViewport } from '@/hooks/useIsBelowLgViewport'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { MobileHomeBoard } from '@/components/Mobile/screens/MobileHomeBoard'
+const MobileHomeBoard = lazy(() =>
+  import('@/components/Mobile/screens/MobileHomeBoard').then((m) => ({
+    default: m.MobileHomeBoard,
+  }))
+)
 import { MobileRoleSelection } from '@/components/Mobile/shell/MobileRoleSelection'
 
 const PERSONA_HERO_CTA: Record<
@@ -195,7 +202,11 @@ function homeExtras(persona: PersonaId | null, region: Region | null) {
       id: 'journey',
       title: 'Learning journey',
       summary: 'Your belt, your score and how scoring works',
-      content: <ScoreCard />,
+      content: (
+        <Suspense fallback={null}>
+          <ScoreCard />
+        </Suspense>
+      ),
     },
     {
       id: 'backup',
@@ -279,24 +290,12 @@ export const LandingView = () => {
     return base
   }, [selectedPersona, hasLearningProgress, assessmentStatus])
 
-  // Seeded from build-time estimates (src/data/landingCounts.generated.ts) so
-  // the hero counters render a real number on first paint instead of '...' —
-  // the async loads below still run and self-correct the count if it's ever
-  // off; they're kept because they also derive nssDeadline/latestRfc below,
-  // which genuinely do need the full datasets, not just a count.
-  const [algorithmCount, setAlgorithmCount] = useState<number | null>(ALGORITHM_COUNT_ESTIMATE)
-  const [timelineEventCount, setTimelineEventCount] = useState<number | null>(
-    TIMELINE_EVENT_COUNT_ESTIMATE
-  )
-  const [libraryCount, setLibraryCount] = useState<number | null>(LIBRARY_COUNT_ESTIMATE)
-
-  useEffect(() => {
-    loadPQCAlgorithmsData().then((data) => setAlgorithmCount(data.length))
-    import('@/data/timelineData').then(({ timelineData }) => {
-      setTimelineEventCount(timelineData.flatMap((c) => c.bodies.flatMap((b) => b.events)).length)
-    })
-    import('@/data/libraryData').then(({ libraryData }) => setLibraryCount(libraryData.length))
-  }, [])
+  // Seeded from build-time counts (src/data/landingCounts.generated.ts) so the
+  // hero counters render exact numbers on first paint without downloading 5+ MB
+  // of library/timeline CSV chunks on the landing route.
+  const algorithmCount = ALGORITHM_COUNT_ESTIMATE
+  const timelineEventCount = TIMELINE_EVENT_COUNT_ESTIMATE
+  const libraryCount = LIBRARY_COUNT_ESTIMATE
 
   // The reader's role board: one list page at every width (the phone adds its role row on top).
   // A reader who has not picked a role and has not skipped the choice sees the role chooser.
@@ -305,14 +304,16 @@ export const LandingView = () => {
   if (isMobileShell && selectedPersona) {
     return (
       <>
-        <MobileHomeBoard
-          persona={selectedPersona}
-          variantId={activeVariantId}
-          onSelectVariant={handleSelectVariant}
-          onOpenRoleSwitch={() => setHomeRoleSwitchOpen(true)}
-          notice={notice}
-          extraSections={extraSections}
-        />
+        <Suspense fallback={null}>
+          <MobileHomeBoard
+            persona={selectedPersona}
+            variantId={activeVariantId}
+            onSelectVariant={handleSelectVariant}
+            onOpenRoleSwitch={() => setHomeRoleSwitchOpen(true)}
+            notice={notice}
+            extraSections={extraSections}
+          />
+        </Suspense>
         <MobileRoleSelection
           variant="switch"
           open={homeRoleSwitchOpen}
@@ -347,7 +348,9 @@ export const LandingView = () => {
             selectedPersona === 'researcher' &&
             resolveRoleBoardVariant(selectedPersona, activeVariantId).id ===
               RESEARCHER_FIELD_WATCH_VARIANT_ID ? (
-              <ResearcherFieldWatchCard />
+              <Suspense fallback={null}>
+                <ResearcherFieldWatchCard />
+              </Suspense>
             ) : undefined
           }
         />

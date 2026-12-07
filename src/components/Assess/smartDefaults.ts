@@ -18,7 +18,7 @@ import type { AssessmentInput } from '../../hooks/assessmentTypes'
 import { REGION_JURISDICTION_NAMES, EU_MEMBER_NAMES } from '../../data/jurisdictionsData'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import type { ExperienceLevel, Region } from '../../store/usePersonaStore'
-import { coversEverySector } from '../../utils/applicabilityEngine'
+import { coversEverySector } from '../../utils/sectorCoverage'
 
 // ── Output type ──────────────────────────────────────────────────────────
 

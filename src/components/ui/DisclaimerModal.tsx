@@ -38,24 +38,35 @@ export function DisclaimerModal() {
 
   return (
     <div
-      className="mx-auto w-full max-w-5xl px-4 pb-3 pt-2 print:hidden"
+      className="mx-auto w-full max-w-5xl px-4 pb-2 pt-1.5 print:hidden"
       role="alert"
       aria-labelledby="disclaimer-title"
     >
-      <div className="glass-panel rounded-2xl bg-card grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 md:gap-x-5">
-        <h2 id="disclaimer-title" className="type-section-title flex min-w-0 items-center gap-2">
-          <Construction size={16} className="shrink-0 text-primary" aria-hidden="true" />
-          Welcome to PQC Today
-        </h2>
+      <div className="glass-panel rounded-xl bg-card flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 id="disclaimer-title" className="text-xs font-semibold flex items-center gap-1.5 text-foreground">
+            <Construction size={14} className="shrink-0 text-primary" aria-hidden="true" />
+            Welcome to PQC Today
+          </h2>
+          <span className="text-xs text-muted-foreground">
+            Community-driven educational platform · public sources.
+          </span>
+          <DisclaimerLinks className="inline-flex" />
+          <details className="text-xs text-muted-foreground">
+            <summary className="cursor-pointer list-none font-medium text-primary-legible hover:underline [&::-webkit-details-marker]:hidden">
+              Details <span aria-hidden="true">▸</span>
+            </summary>
+            <DisclaimerText className="pt-1.5 max-w-3xl text-xs" />
+          </details>
+        </div>
         <Button
           variant="gradient"
-          className="col-start-2 row-start-1 shrink-0 md:row-span-3 md:w-40"
+          size="sm"
+          className="h-8 shrink-0 px-3.5 text-xs"
           onClick={handleDismiss}
         >
           I Understand
         </Button>
-        <DisclaimerText className="col-span-2 text-xs md:col-span-1" />
-        <DisclaimerLinks className="col-span-2 md:col-span-1" />
       </div>
     </div>
   )

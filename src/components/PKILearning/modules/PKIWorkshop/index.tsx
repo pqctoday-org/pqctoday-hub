@@ -304,13 +304,13 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
     }
 
     return (
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-3">
         <WorkshopStartOver onClick={handleReset} />
 
         {/* Content Area */}
         <div
           key={workshopRevision}
-          className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]"
+          className="glass-panel p-4 sm:p-5 min-h-[400px] md:min-h-[600px]"
         >
           <WorkshopStepHeader
             moduleId={MODULE_ID}

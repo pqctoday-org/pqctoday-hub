@@ -527,13 +527,24 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
   return (
     <div className="space-y-6">
       {!hsmProp && <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />}
-      <div>
-        <h3 className="type-section-title mb-2">State Management Simulator</h3>
-        <p className="text-sm text-muted-foreground">
-          Select an SP 800-208 parameter set, then sign messages to watch the one-time key counter
-          advance. See what happens at exhaustion, and how the HSM answers an attempt to roll the
-          state back.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="type-section-title mb-1">State Management Simulator</h3>
+          <p className="text-sm text-muted-foreground">
+            Select an SP 800-208 parameter set, then sign messages to watch the one-time key counter
+            advance.
+          </p>
+        </div>
+        <Button
+          variant="gradient"
+          size="sm"
+          onClick={() => void runKeyOperation(handleSign)}
+          disabled={signingDisabled}
+          className="shrink-0 flex items-center gap-1.5"
+        >
+          <PenLine size={14} aria-hidden="true" />
+          Quick sign
+        </Button>
       </div>
 
       {/* SP 800-208 cascading parameter selector */}
