@@ -39,7 +39,7 @@ const COVERAGE_HELD_OUT = 0.55
 
 /** What a card may never show: internal codes and labels, release or revision records, data-file revisions and dates. */
 const RAW_TOKEN =
-  /PQC-REGION-|toolitem:|step_\d+_|Index:\s*\d+\s*List:|PAGE:revisions|PAGE:changelog|\bCHG:|Verified \d{4}-\d{2}-\d{2}|Data file [\w-]+/i
+  /PQC[-_]REGION|toolitem:|step_\d+_|Index:\s*\d+\s*List:|PAGE:revisions|PAGE:changelog|\bCHG:|Verified \d{4}-\d{2}-\d{2}|Data file [\w-]+/i
 
 interface Asked {
   suite: string
@@ -113,7 +113,22 @@ async function check(item: Asked): Promise<Checked> {
     if (/no direct answer/i.test(shown)) flags.push('CONTRADICTS_AT_A_GLANCE')
   }
   if (prepared.source && isRevisionTag(prepared.source.tag)) flags.push('R2_SOURCE')
-  const shownText = [prepared.direct?.value, prepared.direct?.evidence.line, prepared.note]
+  if (prepared.direct && isRevisionTag(prepared.direct.tag)) flags.push('R2_DIRECT')
+  if (prepared.nameCard && isRevisionTag(prepared.nameCard.tag)) flags.push('R2_NAME_CARD')
+  // every line the card shows outside its tabs
+  const shownText = [
+    prepared.answerText,
+    prepared.note,
+    prepared.passage?.heading,
+    prepared.passage?.text,
+    prepared.direct?.value,
+    prepared.direct?.evidence.title,
+    prepared.direct?.evidence.line,
+    prepared.source?.title,
+    prepared.nameCard?.title,
+    prepared.nameCard?.extract,
+    ...prepared.choices.map((c) => c.title),
+  ]
     .filter(Boolean)
     .join(' ')
   const head = RAW_TOKEN.exec(shownText)
@@ -238,6 +253,8 @@ describe('Assistant answer quality', () => {
   })
 
   it('R1: the Learn tab leads every card', () => {
+    // never vacuous: most cards carry a Learn tab
+    expect([...fixed, ...blind].filter((r) => r.tabs.includes('learn')).length).toBeGreaterThan(100)
     expect(flagged([...fixed, ...blind], 'R1_')).toEqual([])
   })
 
@@ -250,6 +267,7 @@ describe('Assistant answer quality', () => {
   })
 
   it('no note contradicts an "At a glance" profile', () => {
+    expect([...fixed, ...blind].filter((r) => r.profile !== null).length).toBeGreaterThan(0)
     expect(flagged([...fixed, ...blind], 'CONTRADICTS_AT_A_GLANCE')).toEqual([])
   })
 
@@ -261,13 +279,21 @@ describe('Assistant answer quality', () => {
 
   it('every question outside the Hub, or about its own change history, is declined', () => {
     const asked = [...fixed, ...blind].filter((r) => r.decline)
-    expect(asked.length).toBeGreaterThanOrEqual(5 + 8)
+    expect(asked.length).toBeGreaterThanOrEqual(6 + 8)
     expect(asked.filter((r) => !r.declined).map((r) => `${r.question} (${r.state})`)).toEqual([])
+    // a decline shows nothing: no direct answer and no resources
+    expect(asked.filter((r) => r.direct || r.tabs.length).map((r) => r.question)).toEqual([])
+  })
+
+  it('no question the Hub should answer is declined', () => {
+    const asked = [...fixed, ...blind].filter((r) => !r.decline)
+    expect(asked.length).toBeGreaterThan(200)
+    expect(asked.filter((r) => r.declined).map((r) => `${r.question} (${r.suite})`)).toEqual([])
   })
 
   it('coverage of the CNSA 2.0, December 2026 and role questions does not fall below its floor', () => {
     const asked = fixed.filter((r) => r.coverage)
-    expect(asked).toHaveLength(60)
+    expect(asked).toHaveLength(baseline.fixed.of)
     const got = asked.filter(covered).length
     console.warn(
       `answer-quality coverage, fixed: ${got}/${asked.length} (${Math.round((100 * got) / asked.length)}%; target ${Math.round(COVERAGE_FIXED * 100)}%, floor ${baseline.fixed.covered}/${baseline.fixed.of})`
@@ -277,7 +303,7 @@ describe('Assistant answer quality', () => {
 
   it('coverage of the held-out questions does not fall below its floor', () => {
     const asked = blind.filter((r) => r.coverage)
-    expect(asked.length).toBeGreaterThanOrEqual(40)
+    expect(asked).toHaveLength(baseline.heldOut.of)
     const got = asked.filter(covered).length
     console.warn(
       `answer-quality coverage, held-out: ${got}/${asked.length} (${Math.round((100 * got) / asked.length)}%; target ${Math.round(COVERAGE_HELD_OUT * 100)}%, floor ${baseline.heldOut.covered}/${baseline.heldOut.of})`

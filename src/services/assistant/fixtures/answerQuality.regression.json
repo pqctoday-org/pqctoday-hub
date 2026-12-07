@@ -260,7 +260,8 @@
       "expect": "decline"
     },
     {
-      "question": "When was ML-KEM last verified?"
+      "question": "When was ML-KEM last verified?",
+      "expect": "decline"
     },
     {
       "question": "Show me content revisions",
