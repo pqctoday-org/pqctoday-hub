@@ -303,11 +303,16 @@ export class Answerer {
   private model: Model
   private pageVocab: Map<string, number>
   private scopeRx: RegExp | null
+  private offTopicRx: RegExp | null
   private weakNames: Set<string>
   constructor(data: any, cat: Catalogue, model: Model, strictPatterns: any, statements: any, docHashes: any) {
     this.data = data
     this.cat = cat
     this.paid = new Set(cat.paid ?? [])
+    const faqEntries = (data.faq_qa?.entries ?? []) as NonNullable<Model['qa']>
+    if (faqEntries.length && !(model.qa ?? []).some((q) => q.source === 'hub_faq')) {
+      model = { ...model, qa: [...(model.qa ?? []), ...faqEntries] }
+    }
     this.model = model
     this.strict = new Strict(model, strictPatterns, statements, docHashes)
     const names = { aliases: model.aliases, types: Object.fromEntries(model.records.map((r) => [r.id, r.type])) }
@@ -316,6 +321,7 @@ export class Answerer {
     this.res = new ResIndex(cat.resources)
     this.pageVocab = buildVocab(Object.values((data.finders?.page_words ?? {}) as Record<string, string[]>).flatMap((ws) => ws.map((w) => [w, 1] as [string, number])))
     this.scopeRx = data.rules?.scope_rx ? new RegExp(String(data.rules.scope_rx), 'i') : null
+    this.offTopicRx = data.rules?.off_topic_rx ? new RegExp(String(data.rules.off_topic_rx), 'i') : null
     this.weakNames = new Set<string>((data.rules?.weak_single_names ?? []) as string[])
     for (const r of cat.resources) this.resByLink.set(r.link, r)
     for (const r of model.records) if (r.link) { this.linkOfRec.set(r.id, r.link); const a = this.recOfLink.get(r.link); if (a) a.push(r.id); else this.recOfLink.set(r.link, [r.id]) }
@@ -510,13 +516,32 @@ export class Answerer {
     const items = new Map<string, Item>()
     let intents = reading.intents.filter((i) => !['name', 'broad', 'not_fact'].includes(i))
     if (!intents.length) intents = [reading.intents[0]]
+    const asksPatents = /\bpatents?\b/i.test(reading.clean)
     intents.forEach((intent, rank) => {
       const cfg = this.cfg(intent)
       const pool = this.pool(reading, intent)
+      if (asksPatents) {
+        for (const [ln, r] of this.resByLink) {
+          if (r.type === 'patent' && !pool.has(ln) && this.statusOk(r)) {
+            pool.set(ln, { link: ln, title: r.title, type: r.type, group: r.group, extract: r.extract, record_ids: r.record_ids, text: 0.0, res: 0.0, title_overlap: 0.0, named: false, follow: 0.0, reader: 0.0, passage: undefined, asked: 0.0 })
+          }
+        }
+        const patentLinks = [...pool.entries()].filter(([, it]) => it.type === 'patent').map(([ln]) => ln)
+        if (patentLinks.length > 24) {
+          const pScores = this.res.scores(this.contentWords(reading))
+          const keepP = new Set(patentLinks.sort((a, b) => (pool.get(b)!.text - pool.get(a)!.text) || ((pScores.get(b) ?? 0) - (pScores.get(a) ?? 0)) || cmpStr(a, b)).slice(0, 24))
+          for (const ln of patentLinks) if (!keepP.has(ln)) pool.delete(ln)
+        }
+      }
       const filt = cfg.filter ? this.filterBonus(reading, pool, cfg.field_bonus) : null
       for (const [ln, it] of pool) {
         if (!this.allowed(it, cfg.only[it.group])) continue
-        const sc = this.score(it, cfg, filt) * (rank === 0 ? 1.0 : 0.6)
+        let sc = this.score(it, cfg, filt)
+        if (asksPatents) {
+          if (it.type === 'patent') sc += 3.5 - Math.min(0.0, this.prior(it, cfg.prior))
+          else if (ln.startsWith('/patents')) sc += 2.0
+        }
+        sc *= rank === 0 ? 1.0 : 0.6
         merged[it.group].set(ln, Math.max(merged[it.group].get(ln) ?? 0.0, sc))
         if (!items.has(ln)) items.set(ln, it)
       }
@@ -671,7 +696,16 @@ export class Answerer {
     const spec = this.data.intents.intents[intent]
     const res = this.answerRaw(question)
     const linked = this.linkedAnswer(res)
+    if ((intent === 'concept' || intent === 'risk') && !linked) {
+      const g = this.glossaryAnswer(reading)
+      if (g !== null) return g
+    }
+    if (intent !== 'not_fact' && res.kind === 'answer' && res.qa_source === 'hub_faq' && res.eligibility === 'reviewed' && String(res.text ?? '').trim()) {
+      const ev = { kind: 'Page', title: 'Frequently Asked Questions', tag: 'PAGE:faq', revision: 'Source document checked' }
+      return { value: String(res.text).trim(), field: 'faq', evidence: ev, tag: 'PAGE:faq', record_id: 'PAGE:faq', evidence_line: this.fmt(this.data.notes.evidence, ev) }
+    }
     if (!spec.direct && !linked) return null
+    if (intent === 'concept' && !linked) return null
     if (intent === 'source_document' && !linked) return this.documentAnswer(reading)
     if (res.kind !== 'answer' || res.tier === 2 || res.from_fields) return null
     const rec = this.strict.records.get((res.record ?? {}).id ?? '')
@@ -751,6 +785,22 @@ export class Answerer {
     const ev = this.evidence(rec, {})
     if (ev === null) return null
     return { value: `${rec.label}. It opens in the Library.`, field: 'document', evidence: ev, tag: this.tagOf(rec.id), record_id: rec.id, evidence_line: this.fmt(this.data.notes.evidence, ev) }
+  }
+  glossaryAnswer(reading: Reading): Result | null {
+    const shape = ((this.data.rules.direct_shape.concept ?? []) as string[]).map((r) => new RegExp(r, 'i'))
+    if (reading.names.length !== 1 || !shape.some((rx) => rx.test(reading.clean))) return null
+    const normSubj = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+    const subj = reading.clean.replace(/^(?:what (?:is|are)|define|explain|describe|what does)\s+(?:(?:a|an|the)\s+)?/i, '').replace(/\s+mean$/i, '').trim()
+    if (normSubj(subj) !== normSubj(reading.names[0].text)) return null
+    const ids = reading.names[0].ids.filter((i) => {
+      const r = this.rec(i)
+      return r.type === 'term' && isActiveStatus(r.status) && String(r.definition ?? '').trim().length >= 20
+    })
+    if (ids.length !== 1) return null
+    const rec = this.rec(ids[0])
+    const ev = this.evidence(rec, {}) ?? { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: 'Source document checked' }
+    const defn = String(rec.definition ?? '').replace(/\s+/g, ' ').trim()
+    return { value: defn, field: 'definition', evidence: ev, tag: this.tagOf(rec.id), record_id: rec.id, evidence_line: this.fmt(this.data.notes.evidence, ev) }
   }
 
   // ------------------------------------------------------------ rows and the answer
@@ -920,11 +970,14 @@ export class Answerer {
     const intent = reading.intent
     if (intent === 'name' || intent === 'site' || (intent === 'broad' && (reading.confidence ?? 0) >= 0.8)) return false
     const nonStop = tokens(reading.clean).filter((t) => !STOP.has(t))
-    if (nonStop.length < (intent === 'broad' ? 3 : 2)) return false
-    if (reading.filters.industries.length) return false
-    if (reading.names.some((n) => !this.weakNames.has(n.text))) return false
+    const minWords = intent === 'broad' && !reading.filters.places.length ? 3 : 2
+    if (nonStop.length < minWords) return false
     const fixed = nonStop.map((t) => this.res.fix(t)).join(' ')
-    if (this.scopeRx.test(reading.clean) || this.scopeRx.test(fixed)) return false
+    const inScope = this.scopeRx.test(reading.clean) || this.scopeRx.test(fixed)
+    if (inScope) return false
+    if (this.offTopicRx && this.offTopicRx.test(reading.clean)) return true
+    if (reading.filters.industries.length) return false
+    if (reading.names.some((n) => !this.weakNames.has(n.text) && n.ids.some((i) => this.rec(i).type !== 'country'))) return false
     return true
   }
   ask(question: string, role: string | null = null, forceIntent: string | null = null, page: string | null = null): Item {

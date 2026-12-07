@@ -22,16 +22,17 @@
       "id": "golden-2-what-is-ml-kem",
       "question": "What is ML-KEM?",
       "expect": {
-        "state": "resources",
+        "state": "direct",
         "intent": "concept",
-        "sourceLabel": "Closest source",
+        "directTag": "GL:ml-kem",
+        "directField": "definition",
+        "sourceLabel": "Answer drawn from",
         "sourceTag": "GL:ml-kem",
         "groupOrder": ["Learn", "Tools", "References", "Data pages"],
         "firstRow": {
           "group": "References",
           "tag": "GL:ml-kem"
-        },
-        "noteEndsWith": "No direct answer: resources only."
+        }
       }
     },
     {

@@ -157,12 +157,52 @@
      "field": "public_key_bytes"
     },
     {
+     "src": "^how big is (?:the |a |an )?(?<name>.+?) (?:signature|ciphertext)$",
+     "field": "signature_ciphertext_bytes"
+    },
+    {
+     "src": "^what is the (?:signature|ciphertext) size of (?<name>.+)$",
+     "field": "signature_ciphertext_bytes"
+    },
+    {
+     "src": "^how big is (?:the |a |an )?(?<name>.+?) (?:private|secret) key$",
+     "field": "private_key_bytes"
+    },
+    {
+     "src": "^what is the (?:private|secret) key size of (?<name>.+)$",
+     "field": "private_key_bytes"
+    },
+    {
      "src": "^what nist security level is (?<name>.+)$",
      "field": "nist_security_level"
     },
     {
      "src": "^which security category does (?<name>.+?) meet$",
      "field": "nist_security_level"
+    },
+    {
+     "src": "^what (?:cryptographic |math(?:ematical)? )?family is (?<name>.+?)(?: in| based on)?$",
+     "field": "cryptographic_family"
+    },
+    {
+     "src": "^what is the status of (?:the )?(?<name>.+)$",
+     "field": "document_status"
+    },
+    {
+     "src": "^what is the (?:pqc |post-quantum )?(?:replacement|mitigation) for (?<name>.+)$",
+     "field": "pqc_replacement"
+    },
+    {
+     "src": "^what is the (?:criticality|severity) of (?<name>.+)$",
+     "field": "criticality"
+    },
+    {
+     "src": "^what (?:is the )?licen[cs]e (?:does |for |of )(?<name>.+?)(?: use| have)?$",
+     "field": "license_type"
+    },
+    {
+     "src": "^where is (?<name>.+?) (?:headquartered|based)$",
+     "field": "hq_country"
     },
     {
      "src": "^what does (?<name>.+?) do$",
