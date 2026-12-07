@@ -26,6 +26,16 @@ import {
 } from '../components/PKILearning/manifest/learnPathScope'
 
 const MODULE_STORE_VERSION = 20
+
+/**
+ * A section the page has just marked read on its own (the reader dwelt on it) can be ticked a moment
+ * before the screen shows it, most of all on a slow device. A reader who clicks the still-empty box in
+ * that moment means "read", so a click within this window keeps the tick instead of taking it back.
+ * Kept in memory only: it is about the last second on screen, not about saved progress.
+ */
+export const UNTICK_GRACE_MS = 1000
+const recentAutoReads = new Map<string, number>()
+const readKey = (moduleId: string, sectionId: string) => `${moduleId}\u0000${sectionId}`
 const KPI_HISTORY_CAP = 30
 
 // Ephemeral session tracker — NOT in Zustand state, intentionally non-persisted.
@@ -307,6 +317,15 @@ export const useModuleStore = create<ModuleState>()(
           }
 
           const currentChecks = module.learnSectionChecks ?? {}
+          const readAt = recentAutoReads.get(readKey(moduleId, sectionId))
+          if (
+            currentChecks[sectionId] &&
+            readAt !== undefined &&
+            Date.now() - readAt < UNTICK_GRACE_MS
+          ) {
+            return state
+          }
+          recentAutoReads.delete(readKey(moduleId, sectionId))
           const nowChecked = !currentChecks[sectionId]
           const updatedChecks = { ...currentChecks, [sectionId]: nowChecked }
 
@@ -355,6 +374,7 @@ export const useModuleStore = create<ModuleState>()(
             logModuleStart(moduleId)
           }
           const updatedChecks = { ...currentChecks, [sectionId]: true }
+          recentAutoReads.set(readKey(moduleId, sectionId), Date.now())
           const required = requiredSectionIds(moduleId, module.activeLearnPath)
           const allChecked = required.length > 0 && required.every((id) => updatedChecks[id])
           let newStatus = module.status
@@ -577,7 +597,10 @@ export const useModuleStore = create<ModuleState>()(
           }
         }),
 
-      resetProgress: () => set(INITIAL_STATE),
+      resetProgress: () => {
+        recentAutoReads.clear()
+        set(INITIAL_STATE)
+      },
 
       resetModuleProgress: (moduleId) =>
         set((state) => {
