@@ -68,6 +68,11 @@ async function setTheme(page: Page, theme: 'light' | 'dark') {
 }
 
 async function scan(page: Page) {
+  // A theme switch starts colour transitions on the whole page; axe reads the blended colours of
+  // one in flight as a contrast failure. Wait until no finite animation or transition is running.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.effect?.getComputedTiming().iterations === Infinity)
+  )
   await injectAxe(page)
   await checkA11y(page, undefined, A11Y)
 }
