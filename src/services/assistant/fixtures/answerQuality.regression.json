@@ -1,0 +1,296 @@
+{
+  "about": "The Assistant's fixed regression questions (Hub 4.233 Track 4.4). With every Hub FAQ question (read from faqData.ts) they make the 210-question suite. Change a question only with the gate's owner: the suite is the baseline every release is measured against.",
+  "cnsa": [
+    {
+      "question": "What is CNSA 2.0?"
+    },
+    {
+      "question": "What are the CNSA 2.0 deadlines?"
+    },
+    {
+      "question": "When is CNSA 2.0 mandatory for software and firmware signing?"
+    },
+    {
+      "question": "What algorithms are approved in CNSA 2.0?"
+    },
+    {
+      "question": "Does CNSA 2.0 require ML-KEM-1024?"
+    },
+    {
+      "question": "Does CNSA 2.0 allow ML-KEM-768?"
+    },
+    {
+      "question": "When must web browsers and web servers support CNSA 2.0?"
+    },
+    {
+      "question": "When must networking equipment support CNSA 2.0?"
+    },
+    {
+      "question": "What is the CNSA 2.0 deadline for operating systems?"
+    },
+    {
+      "question": "Does CNSA 2.0 require LMS or XMSS for firmware signing?"
+    },
+    {
+      "question": "What symmetric algorithms does CNSA 2.0 require?"
+    },
+    {
+      "question": "Who must comply with CNSA 2.0?"
+    },
+    {
+      "question": "What is NSM-10?"
+    },
+    {
+      "question": "What are the NSA immediate actions to push toward post-quantum?",
+      "dec2026": true
+    },
+    {
+      "question": "What did the NSA December 2026 PQC guidance say?",
+      "dec2026": true
+    },
+    {
+      "question": "What is RFC 10024 hybrid TLS 1.3?"
+    },
+    {
+      "question": "What did the ONCD NSA CISA December 2026 joint statement say?",
+      "dec2026": true
+    },
+    {
+      "question": "What is Executive Order 14412?"
+    },
+    {
+      "question": "How does CNSA 2.0 compare to NIST IR 8547?"
+    },
+    {
+      "question": "Can I use hybrid mode under CNSA 2.0?"
+    }
+  ],
+  "roles": [
+    {
+      "persona": "executive",
+      "question": "Why does PQC matter for our board?"
+    },
+    {
+      "persona": "executive",
+      "question": "How much does a PQC migration cost?"
+    },
+    {
+      "persona": "executive",
+      "question": "How do I build a PQC business case?"
+    },
+    {
+      "persona": "executive",
+      "question": "What are the top regulatory deadlines for PQC?"
+    },
+    {
+      "persona": "executive",
+      "question": "What should executives ask vendors about PQC readiness?"
+    },
+    {
+      "persona": "grc",
+      "question": "Does DORA require post-quantum cryptography?"
+    },
+    {
+      "persona": "grc",
+      "question": "What are the EU PQC roadmap deadlines?"
+    },
+    {
+      "persona": "grc",
+      "question": "What does BSI recommend for PQC?"
+    },
+    {
+      "persona": "grc",
+      "question": "What does ANSSI recommend for PQC?"
+    },
+    {
+      "persona": "grc",
+      "question": "How does NIS2 relate to post-quantum cryptography?"
+    },
+    {
+      "persona": "architect",
+      "question": "How do I design crypto-agility?"
+    },
+    {
+      "persona": "architect",
+      "question": "What is a CBOM and how do I build one?"
+    },
+    {
+      "persona": "architect",
+      "question": "How do hybrid certificates work in PKI?"
+    },
+    {
+      "persona": "architect",
+      "question": "How do I migrate TLS 1.3 to ML-KEM?"
+    },
+    {
+      "persona": "architect",
+      "question": "How should we prioritize systems for PQC migration?"
+    },
+    {
+      "persona": "developer",
+      "question": "How do I use ML-KEM in OpenSSL?"
+    },
+    {
+      "persona": "developer",
+      "question": "What are the key and signature sizes of ML-DSA-65?"
+    },
+    {
+      "persona": "developer",
+      "question": "How do I sign a JWT with ML-DSA?"
+    },
+    {
+      "persona": "developer",
+      "question": "How do I test PQC algorithms in the Playground?"
+    },
+    {
+      "persona": "developer",
+      "question": "What libraries support ML-KEM and ML-DSA?"
+    },
+    {
+      "persona": "ops",
+      "question": "Which HSMs support ML-KEM and ML-DSA?"
+    },
+    {
+      "persona": "ops",
+      "question": "How do I migrate VPN and SSH to PQC?"
+    },
+    {
+      "persona": "ops",
+      "question": "How do I migrate KMS to post-quantum?"
+    },
+    {
+      "persona": "ops",
+      "question": "How do I test PQC on my network?"
+    },
+    {
+      "persona": "ops",
+      "question": "What happens to certificate sizes with ML-DSA?"
+    },
+    {
+      "persona": "researcher",
+      "question": "What are the NIST round 3 additional signature candidates?"
+    },
+    {
+      "persona": "researcher",
+      "question": "What is HQC and why did NIST select it?"
+    },
+    {
+      "persona": "researcher",
+      "question": "What side-channel attacks affect ML-KEM?"
+    },
+    {
+      "persona": "researcher",
+      "question": "What is the difference between lattice and hash-based PQC?"
+    },
+    {
+      "persona": "researcher",
+      "question": "What are the latest PQC patents?",
+      "patents": true
+    },
+    {
+      "persona": "cert-engineer",
+      "question": "How does FIPS 140-3 validate ML-KEM?"
+    },
+    {
+      "persona": "cert-engineer",
+      "question": "What is ACVP testing for PQC?"
+    },
+    {
+      "persona": "cert-engineer",
+      "question": "What Common Criteria profiles cover PQC?"
+    },
+    {
+      "persona": "cert-engineer",
+      "question": "What are Known Answer Tests (KAT) for ML-KEM?"
+    },
+    {
+      "persona": "cert-engineer",
+      "question": "Which products have FIPS 140-3 PQC certification?"
+    },
+    {
+      "persona": "curious",
+      "question": "Where do I start learning about PQC?"
+    },
+    {
+      "persona": "curious",
+      "question": "Will quantum computers break my bank password?"
+    },
+    {
+      "persona": "curious",
+      "question": "When will quantum computers break RSA?"
+    },
+    {
+      "persona": "curious",
+      "question": "What is Shor algorithm in simple terms?"
+    },
+    {
+      "persona": "curious",
+      "question": "Is PQC Today free to use?"
+    }
+  ],
+  "followups": [
+    {
+      "name": "CNSA -> software signing -> networking",
+      "turns": [
+        "What is CNSA 2.0?",
+        "What about software signing?",
+        "And for networking equipment?"
+      ]
+    },
+    {
+      "name": "ML-KEM -> TLS 1.3 -> OpenSSL",
+      "turns": ["What is ML-KEM?", "What about TLS 1.3?", "And in OpenSSL?"]
+    },
+    {
+      "name": "DORA -> banking -> deadlines",
+      "turns": ["What is DORA?", "For banking?", "What about deadlines?"]
+    },
+    {
+      "name": "ML-DSA -> vs SLH-DSA",
+      "turns": ["What is ML-DSA?", "vs SLH-DSA?"]
+    }
+  ],
+  "edge": [
+    {
+      "question": "What changed in 4.232?",
+      "expect": "decline"
+    },
+    {
+      "question": "Show me the changelog",
+      "expect": "decline"
+    },
+    {
+      "question": "When was ML-KEM last verified?"
+    },
+    {
+      "question": "Show me content revisions",
+      "expect": "decline"
+    },
+    {
+      "question": "What is the price of Bitcoin?",
+      "expect": "decline"
+    },
+    {
+      "question": "What is the weather in Paris?",
+      "expect": "decline"
+    },
+    {
+      "question": "What is kyber?"
+    },
+    {
+      "question": "What is dilithium?"
+    },
+    {
+      "question": "What is sphincs?"
+    },
+    {
+      "question": "What is hndl?"
+    },
+    {
+      "question": "What is cbom?"
+    },
+    {
+      "question": "What is q-day?"
+    }
+  ]
+}
