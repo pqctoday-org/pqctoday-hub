@@ -1098,6 +1098,16 @@ export const PERSONA_NEXT_STEPS: Partial<Record<PersonaId, Record<string, NextSt
       why: 'This module is optional orientation on who writes standards, who certifies and who mandates; the first essential module frames how PQC reshapes validation engineering.',
     },
     '/learn/cert-quantum-impact': {
+      to: '/learn/ai-crypto-attacks',
+      label: 'Next on your path: AI as an Attacker of Cryptography',
+      why: 'The next module on your path covers how AI speeds up attacks on keys and secrets in software, crypto code, side channels, and KMS and HSM key policy.',
+    },
+    '/learn/ai-crypto-attacks': {
+      to: '/learn/pqc-algorithms',
+      label: 'Next on your path: The PQC Algorithms',
+      why: 'The next module on your path explains how ML-KEM, ML-DSA and the hash-based signatures work, read from the standards one sentence at a time.',
+    },
+    '/learn/pqc-algorithms': {
       to: '/learn/crypto-product-certification',
       label: 'Next on your path: certification fundamentals',
       why: 'The next module on your path covers what a cryptographic product certificate establishes across FIPS 140-3, Common Criteria, and PCI.',
@@ -1138,6 +1148,11 @@ export const PERSONA_NEXT_STEPS: Partial<Record<PersonaId, Record<string, NextSt
       why: 'The next module on your path covers the tests that produce the evidence a certificate rests on.',
     },
     '/learn/cc-eucc-certification': {
+      to: '/learn/pqc-hw-acceleration',
+      label: 'Next on your path: PQC Hardware Acceleration',
+      why: 'The next module on your path covers how post-quantum algorithms are accelerated in hardware, which the implementation-security module after it builds on.',
+    },
+    '/learn/pqc-hw-acceleration': {
       to: '/learn/pqc-implementation-security',
       label: 'Next on your path: PQC Implementation Security & Side-Channel Resistance',
       why: 'The next module on your path covers constant-time pitfalls, FO implicit rejection, masking, and TVLA evidence behind FIPS 140-3 and EUCC evaluations.',
@@ -1174,9 +1189,14 @@ export const PERSONA_NEXT_STEPS: Partial<Record<PersonaId, Record<string, NextSt
       why: 'Secure Boot & Firmware PQC, the module this tool practises, is followed on your path by Custody Governance & Assurance.',
     },
     '/learn/custody-governance': {
+      to: '/learn/homomorphic-encryption',
+      label: 'Next on your path: Homomorphic Encryption (FHE)',
+      why: 'The next module on your path has an advanced HSM-custody route written for certification engineers: how FHE keys are held and what assurance covers them.',
+    },
+    '/learn/homomorphic-encryption': {
       to: '/learn/pci-certification',
       label: 'Next on your path: PCI Certification',
-      why: 'Custody Governance & Assurance separates SOC 1/ISAE 3402, SOC 2, and ISAE 3000 scopes before PCI Certification closes your path.',
+      why: 'PCI Certification closes your path; the quiz after it checks the whole path.',
     },
     // The validation workbench is the lab behind the ACVP lesson, so the page points at that lesson.
     '/playground/hsm': {

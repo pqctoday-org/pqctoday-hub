@@ -386,7 +386,7 @@ describe('module relations — a learner on a persona path sees the path neighbo
     expect(entries).toHaveLength(RELATED_MODULES_CAP)
     expect(entries.slice(0, 2).map((e) => e.id)).toEqual([
       'cert-quantum-impact',
-      'crypto-product-certification',
+      'ai-crypto-attacks',
     ])
     expect(new Set(entries.map((e) => e.id)).size).toBe(entries.length)
   })

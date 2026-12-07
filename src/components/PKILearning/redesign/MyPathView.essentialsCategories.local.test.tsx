@@ -14,8 +14,9 @@ import { QUIZ_QUESTIONS } from '@/data/quizData'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useLearnStore } from '@/store/useLearnStore'
 
-// Pinned expected topics: the current Essentials curricula (the 4.217.0 eight-persona
-// curriculum), with shared foundations deduplicated. pqc-candidates counts toward
+// Pinned expected topics: the current Essentials curricula (the eight-persona curriculum,
+// with the AI crypto-attacks lesson in every role's essentials), with shared foundations
+// deduplicated. pqc-candidates counts toward
 // pqc-fundamentals, and cert-quantum-impact has no quiz category of its own.
 // This table is independent of the module-to-category mapping under test.
 const EXPECTED = new Map<PersonaId, readonly string[]>([
@@ -24,6 +25,7 @@ const EXPECTED = new Map<PersonaId, readonly string[]>([
     [
       'pqc-fundamentals',
       'exec-quantum-impact',
+      'ai-crypto-threats',
       'pqc-risk-management',
       'pqc-business-case',
       'pqc-governance',
@@ -34,6 +36,7 @@ const EXPECTED = new Map<PersonaId, readonly string[]>([
     'grc',
     [
       'pqc-fundamentals',
+      'ai-crypto-threats',
       'pqc-risk-management',
       'data-asset-sensitivity',
       'pqc-grc',
@@ -49,6 +52,7 @@ const EXPECTED = new Map<PersonaId, readonly string[]>([
     [
       'pqc-fundamentals',
       'dev-quantum-impact',
+      'ai-crypto-threats',
       'tls-basics',
       'hybrid-crypto',
       'crypto-agility',
@@ -62,6 +66,7 @@ const EXPECTED = new Map<PersonaId, readonly string[]>([
     [
       'pqc-fundamentals',
       'arch-quantum-impact',
+      'ai-crypto-threats',
       'crypto-agility',
       'crypto-mgmt-modernization',
       'hybrid-crypto',
@@ -76,6 +81,7 @@ const EXPECTED = new Map<PersonaId, readonly string[]>([
       'pqc-fundamentals',
       'research-quantum-impact',
       'quantum-threats',
+      'ai-crypto-threats',
       'entropy-randomness',
       'slh-dsa',
       'hybrid-crypto',
@@ -86,6 +92,7 @@ const EXPECTED = new Map<PersonaId, readonly string[]>([
   [
     'cert-engineer',
     [
+      'ai-crypto-threats',
       'crypto-product-certification',
       'fips-140-3-certification',
       'acvp-lab-workflow',
@@ -98,6 +105,7 @@ const EXPECTED = new Map<PersonaId, readonly string[]>([
     [
       'pqc-fundamentals',
       'ops-quantum-impact',
+      'ai-crypto-threats',
       'tls-basics',
       'vpn-ssh-pqc',
       'os-pqc',
@@ -107,7 +115,7 @@ const EXPECTED = new Map<PersonaId, readonly string[]>([
       'hsm-pqc',
     ],
   ],
-  ['curious', ['pqc-fundamentals', 'quantum-threats', 'talking-about-pqc']],
+  ['curious', ['pqc-fundamentals', 'quantum-threats', 'ai-crypto-threats', 'talking-about-pqc']],
 ])
 
 function markRead(ids: readonly string[]) {

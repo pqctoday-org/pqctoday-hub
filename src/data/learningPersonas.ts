@@ -2,6 +2,8 @@
 // @reviewed 2026-09-01 by eram2207usa — full read; hand-verified every
 // module id, estimatedMinutes sum (all 6 personas), and quiz-category
 // against live code; fixed one stale explanatory comment (researcher path)
+// (Review record kept as written: there were 6 personas on that date; GRC and
+// cert-engineer were added later. The minute sums are guarded by learningPersonas.test.ts.)
 import type { QuizCategory } from '@/components/PKILearning/modules/Quiz/types'
 import { PERSONA_IDS, isPersonaId } from './personaIds'
 import type { PersonaId } from './personaIds'
@@ -57,7 +59,7 @@ export interface LearningPersona {
  * `[idx +/- 1]`), and `computeNextIncompleteModuleId` (PersonaPathView, driving
  * the "Continue where you left off" card) walks `pathItems` in order. So a module
  * appended just before `'quiz'` only ever surfaces as "next" once a learner has
- * finished the entire 19-52 item path. Every WS8 insertion is therefore placed
+ * finished the entire path. Every WS8 insertion is therefore placed
  * INSIDE an existing topical cluster of the target persona's own path, never at
  * the tail. The `pathItems` twin must move with it — the lockstep guard in
  * `learningPersonas.test.ts` enforces exact order equality.
@@ -68,12 +70,11 @@ export interface LearningPersona {
  * `grep -rn 'NextModuleCTA' src` finds only the file itself and comments.)
  *
  * Deliberate non-additions, recorded so a future pass does not "fix" them by rote:
- * - `mls-group-messaging` stays at 3/6 personas (developer, architect,
- *   researcher). It is protocol-implementation content for one messaging spec
+ * - `mls-group-messaging` stays on developer, architect and researcher only. It is protocol-implementation content for one messaging spec
  *   (RFC 9420); developer/architect/researcher IS its natural audience. Pushing
  *   it into executive/ops/curious would be the blanket rule WS8 explicitly
  *   rejects. Narrow reach here is correct scoping, not a gap.
- * - `qkd` stays at 2/6 personas (architect, researcher), added 2026-08-29.
+ * - `qkd` stays on architect and researcher only, added 2026-08-29.
  *   Advanced-difficulty Hardware Infrastructure content (BB84 protocol
  *   internals, HSM key derivation) that needs dedicated QKD hardware most
  *   orgs will never deploy — architect (designs the infra) and researcher
@@ -81,8 +82,8 @@ export interface LearningPersona {
  *   implement against it (no software integration path exists); ops has no
  *   fleet to operate; executive/curious is too deep for either's framing.
  *   Same reasoning as mls-group-messaging above, not re-litigated per pass.
- * - `pqc-candidates` (4/6), `database-encryption-pqc` (5/6) and `os-pqc` (4/6)
- *   are NOT narrow on the persona axis at all. Their real gap is a different
+ * - `pqc-candidates`, `database-encryption-pqc` and `os-pqc` are on several
+ *   paths each and are NOT narrow on the persona axis at all. Their real gap is a different
  *   axis entirely — see the follow-up note below.
  *
  * FOLLOW-UP, NOT CLOSED HERE — industry-landscape cross-links. Ten modules have
@@ -97,6 +98,25 @@ export interface LearningPersona {
  * it, which was a parser artifact. For reference, the three reinstated modules
  * are not at zero either (`5g-security` 6, `trust-services-pqc` 4,
  * `government-defense-pqc` 4) — their gap was persona reach, which is now closed.
+ *
+ * 4.233 curriculum pass (2026-12-06), lessons added since 2026-09-01. Each change
+ * rests on the lesson's own data, not on taste:
+ * - `ai-crypto-attacks` is on every path in the first six stops and in every
+ *   persona's essentials (owner, 4.233: AI as an attacker of cryptography is
+ *   critical now; "Must-do for all 8").
+ * - `pqc-algorithms` is on the technical paths only (developer, architect,
+ *   researcher, cert-engineer, ops), right after its `take_first` lessons and never
+ *   an essential (owner, 4.233: "pqc algorithm is technical track"). cert-engineer
+ *   has neither prerequisite, so it follows `ai-crypto-attacks` there.
+ * - `talking-about-pqc` joins executive and GRC: it names `executive-leader` and
+ *   `policy-planner`, their roles.
+ * - `pqc-hw-acceleration` joins cert-engineer (prerequisite of
+ *   `pqc-implementation-security`, names `validation-engineer`) and ops (names
+ *   `system-administrator`).
+ * - `homomorphic-encryption` joins cert-engineer: its HSM-custody learn path names
+ *   certification engineers (guarded in learningPersonas.test.ts).
+ * `security-architect` is named on most lessons, so it is not read as a reason to
+ * add a lesson to the architect path.
  */
 export const PERSONAS: Record<PersonaId, LearningPersona> = {
   executive: {
@@ -111,6 +131,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'exec-quantum-impact',
       'quantum-threats',
       'ai-crypto-attacks',
+      'talking-about-pqc',
       'pqc-risk-management',
       'ai-security-pqc',
       'homomorphic-encryption',
@@ -143,6 +164,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'exec-quantum-impact' },
       { type: 'module', moduleId: 'quantum-threats' },
       { type: 'module', moduleId: 'ai-crypto-attacks' },
+      { type: 'module', moduleId: 'talking-about-pqc' },
       {
         type: 'checkpoint',
         id: 'exec-cp-1',
@@ -235,26 +257,28 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     // (CNSA 2.0 / OMB / statute mandate stack), and `digital-assets` beside
     // `vendor-risk` (custody risk sits on the same board risk register).
     // `ai-security-pqc` was one of the modules trimmed in the earlier pass; it is
-    // back deliberately, and the ~10h concern that motivated that trim is now
-    // carried by `essentials` (200 min) rather than by the full path, since the
+    // back deliberately, and the length concern that motivated that trim is now
+    // carried by `essentials` (`essentialsMinutes`) rather than by the full path, since the
     // capstone unlocks on essentials, not on the whole recommendedPath.
-    estimatedMinutes: 1300,
-    // 2026-09-07 Executive/GRC split: Essentials narrowed to the five modules a
-    // busy sponsor needs to fund and govern a program (§4 of the split plan).
+    estimatedMinutes: 1330,
+    // 2026-09-07 Executive/GRC split: Essentials narrowed to the modules a busy
+    // sponsor needs to fund and govern a program (§4 of the split plan);
+    // 4.233 added `ai-crypto-attacks` (its takeaways end in an executive verdict).
     // `quantum-threats` and `compliance-strategy` stay in the full path as
     // optional depth; the obligations/compliance deep dive is now GRC's
     // Essentials territory (see the `grc` persona below).
     essentials: [
       'pqc-101',
       'exec-quantum-impact',
+      'ai-crypto-attacks',
       'pqc-risk-management',
       'pqc-business-case',
       'pqc-governance',
       'vendor-risk',
     ],
-    essentialsMinutes: 170,
+    essentialsMinutes: 220,
     quizDescription:
-      'Test your knowledge on quantum threats, risk management, data asset classification, business cases, governance, compliance strategy, cryptographic management modernization, migration planning, vendor risk, and identity & access management.',
+      'Test your knowledge on quantum threats, AI attacks on cryptography, talking about PQC accurately, risk management, data asset classification, business cases, governance, compliance strategy, cryptographic management modernization, migration planning, vendor risk, and identity & access management.',
     quizCategories: [
       'pqc-fundamentals',
       'exec-quantum-impact',
@@ -277,14 +301,13 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'vendor-risk',
       'iam-pqc',
       'verification-closure',
+      'talking-about-pqc',
     ],
   },
   // 2026-09-07 Executive/GRC split (executive-grc-split-plan.md §4). GRC is a
-  // new, distinct persona — not an alias of executive. Its full path totals
-  // 560 min (550 modules + 10 quiz) and Essentials totals 250 min, both
-  // hand-verified against each module's manifest `duration` field at this
-  // revision; re-check both sums in `learningPersonas.test.ts` if a module
-  // duration changes.
+  // new, distinct persona — not an alias of executive. `estimatedMinutes` and
+  // `essentialsMinutes` are the sums of each module's manifest `duration`;
+  // `learningPersonas.test.ts` fails when either drifts.
   grc: {
     id: 'grc',
     label: 'GRC / Risk & Compliance',
@@ -296,6 +319,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'pqc-101',
       'quantum-threats',
       'ai-crypto-attacks',
+      'talking-about-pqc',
       'pqc-risk-management',
       'data-asset-sensitivity',
       'homomorphic-encryption',
@@ -328,6 +352,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'pqc-101' },
       { type: 'module', moduleId: 'quantum-threats' },
       { type: 'module', moduleId: 'ai-crypto-attacks' },
+      { type: 'module', moduleId: 'talking-about-pqc' },
       { type: 'module', moduleId: 'pqc-risk-management' },
       { type: 'module', moduleId: 'data-asset-sensitivity' },
       { type: 'module', moduleId: 'homomorphic-encryption' },
@@ -399,9 +424,10 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       },
       { type: 'module', moduleId: 'quiz' },
     ],
-    estimatedMinutes: 1416,
+    estimatedMinutes: 1446,
     essentials: [
       'pqc-101',
+      'ai-crypto-attacks',
       'pqc-risk-management',
       'data-asset-sensitivity',
       'pqc-grc',
@@ -411,9 +437,9 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'vendor-risk',
       'verification-closure',
     ],
-    essentialsMinutes: 340,
+    essentialsMinutes: 390,
     quizDescription:
-      'Test your knowledge on quantum risk fundamentals, risk management, data asset classification, GRC program design, compliance strategy, standards bodies, governance, team structure, cryptographic inventory (registry, SBOM, CBOM), vendor risk and assurance, cryptographic product certification, crypto agility, migration programs, and verification & closure.',
+      'Test your knowledge on quantum risk fundamentals, AI attacks on cryptography, talking about PQC accurately, risk management, data asset classification, GRC program design, compliance strategy, standards bodies, governance, team structure, cryptographic inventory (registry, SBOM, CBOM), vendor risk and assurance, cryptographic product certification, crypto agility, migration programs, and verification & closure.',
     quizCategories: [
       'pqc-fundamentals',
       'quantum-threats',
@@ -437,6 +463,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'crypto-agility',
       'migration-program',
       'verification-closure',
+      'talking-about-pqc',
     ],
   },
   developer: {
@@ -450,9 +477,9 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'pqc-101',
       'dev-quantum-impact',
       'quantum-threats',
+      'pqc-algorithms',
       'ai-crypto-attacks',
       'entropy-randomness',
-      'pqc-algorithms',
       'pqc-candidates',
       'tls-basics',
       'vpn-ssh-pqc',
@@ -497,9 +524,9 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'pqc-101' },
       { type: 'module', moduleId: 'dev-quantum-impact' },
       { type: 'module', moduleId: 'quantum-threats' },
+      { type: 'module', moduleId: 'pqc-algorithms' },
       { type: 'module', moduleId: 'ai-crypto-attacks' },
       { type: 'module', moduleId: 'entropy-randomness' },
-      { type: 'module', moduleId: 'pqc-algorithms' },
       { type: 'module', moduleId: 'pqc-candidates' },
       {
         type: 'checkpoint',
@@ -617,6 +644,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     essentials: [
       'pqc-101',
       'dev-quantum-impact',
+      'ai-crypto-attacks',
       'tls-basics',
       'hybrid-crypto',
       'crypto-agility',
@@ -624,7 +652,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'crypto-dev-apis',
       'code-signing',
     ],
-    essentialsMinutes: 369,
+    essentialsMinutes: 419,
     quizDescription:
       'Test your knowledge on quantum threats, TLS, VPN/SSH, DNSSEC, MLS group messaging, PKI enrollment, cryptographic APIs, hybrid cryptography, crypto agility, PQC testing & validation, protocol integration, cryptographic management modernization, SLH-DSA, and stateful hash signatures.',
     quizCategories: [
@@ -677,9 +705,9 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'pqc-101',
       'arch-quantum-impact',
       'quantum-threats',
+      'pqc-algorithms',
       'ai-crypto-attacks',
       'entropy-randomness',
-      'pqc-algorithms',
       'pqc-candidates',
       'crypto-agility',
       'crypto-mgmt-modernization',
@@ -735,9 +763,9 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'pqc-101' },
       { type: 'module', moduleId: 'arch-quantum-impact' },
       { type: 'module', moduleId: 'quantum-threats' },
+      { type: 'module', moduleId: 'pqc-algorithms' },
       { type: 'module', moduleId: 'ai-crypto-attacks' },
       { type: 'module', moduleId: 'entropy-randomness' },
-      { type: 'module', moduleId: 'pqc-algorithms' },
       { type: 'module', moduleId: 'pqc-candidates' },
       {
         type: 'checkpoint',
@@ -875,6 +903,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     essentials: [
       'pqc-101',
       'arch-quantum-impact',
+      'ai-crypto-attacks',
       'pqc-candidates',
       'crypto-agility',
       'crypto-mgmt-modernization',
@@ -883,7 +912,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'hsm-pqc',
       'pki-workshop',
     ],
-    essentialsMinutes: 431,
+    essentialsMinutes: 481,
     quizDescription:
       'Test your knowledge on cryptographic foundations, architecture strategy (crypto agility, crypto management modernization, hybrid crypto, QKD), infrastructure protocols (TLS, network security, DNSSEC, MLS group messaging, KMS, HSMs, stateful signatures, SLH-DSA, PKI, Merkle tree certs), PQC testing & validation, identity and credentials, API security, code signing, and IoT/OT security.',
     quizCategories: [
@@ -943,6 +972,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'pqc-101',
       'research-quantum-impact',
       'quantum-threats',
+      'pqc-algorithms',
       'ai-crypto-attacks',
       'entropy-randomness',
       'pqc-candidates',
@@ -1008,6 +1038,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'pqc-101' },
       { type: 'module', moduleId: 'research-quantum-impact' },
       { type: 'module', moduleId: 'quantum-threats' },
+      { type: 'module', moduleId: 'pqc-algorithms' },
       { type: 'module', moduleId: 'ai-crypto-attacks' },
       { type: 'module', moduleId: 'entropy-randomness' },
       { type: 'module', moduleId: 'pqc-candidates' },
@@ -1178,16 +1209,15 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       },
       { type: 'module', moduleId: 'quiz' },
     ],
-    // Corrected 2026-09-01: this is the sum of researcher's OWN recommendedPath
-    // (52 modules + quiz below; +acvp-lab-workflow 2026-09-24), not a whole-catalogue sum — the previous
-    // comment's claim was wrong (the persona test only sums a persona's own
-    // path). The true current whole-catalogue sum is ~3285 min (excl. quiz);
-    // researcher's path omits 13 real modules not part of its curriculum.
-    estimatedMinutes: 3759,
+    // The sum of researcher's OWN recommendedPath (guarded by
+    // learningPersonas.test.ts), not a whole-catalogue sum: researcher's path
+    // leaves out some modules that are not part of its curriculum.
+    estimatedMinutes: 3799,
     essentials: [
       'pqc-101',
       'research-quantum-impact',
       'quantum-threats',
+      'ai-crypto-attacks',
       'pqc-candidates',
       'entropy-randomness',
       'slh-dsa',
@@ -1195,7 +1225,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'crypto-agility',
       'standards-bodies',
     ],
-    essentialsMinutes: 438,
+    essentialsMinutes: 488,
     quizDescription:
       'Full assessment across all PQC categories — algorithms, protocols, standards, compliance, industries, and applications.',
     quizCategories: [], // empty = all categories shown (full coverage for researcher)
@@ -1219,6 +1249,8 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     recommendedPath: [
       'standards-bodies',
       'cert-quantum-impact',
+      'ai-crypto-attacks',
+      'pqc-algorithms',
       'crypto-product-certification',
       'fips-140-3-certification',
       'acvp-lab-workflow',
@@ -1227,18 +1259,22 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'hsm-pqc',
       'pqc-testing-validation',
       'cc-eucc-certification',
+      'pqc-hw-acceleration',
       'pqc-implementation-security',
       'stateful-signatures',
       'slh-dsa',
       'hybrid-crypto',
       'secure-boot-pqc',
       'custody-governance',
+      'homomorphic-encryption',
       'pci-certification',
       'quiz',
     ],
     pathItems: [
       { type: 'module', moduleId: 'standards-bodies' },
       { type: 'module', moduleId: 'cert-quantum-impact' },
+      { type: 'module', moduleId: 'ai-crypto-attacks' },
+      { type: 'module', moduleId: 'pqc-algorithms' },
       { type: 'module', moduleId: 'crypto-product-certification' },
       { type: 'module', moduleId: 'fips-140-3-certification' },
       { type: 'module', moduleId: 'acvp-lab-workflow' },
@@ -1258,6 +1294,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'hsm-pqc' },
       { type: 'module', moduleId: 'pqc-testing-validation' },
       { type: 'module', moduleId: 'cc-eucc-certification' },
+      { type: 'module', moduleId: 'pqc-hw-acceleration' },
       { type: 'module', moduleId: 'pqc-implementation-security' },
       {
         type: 'checkpoint',
@@ -1270,6 +1307,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'hybrid-crypto' },
       { type: 'module', moduleId: 'secure-boot-pqc' },
       { type: 'module', moduleId: 'custody-governance' },
+      { type: 'module', moduleId: 'homomorphic-encryption' },
       { type: 'module', moduleId: 'pci-certification' },
       {
         type: 'checkpoint',
@@ -1285,21 +1323,22 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       },
       { type: 'module', moduleId: 'quiz' },
     ],
-    estimatedMinutes: 1134,
+    estimatedMinutes: 1389,
     // pqc-testing-validation is on the full path but not an essential: it is network and
     // operations testing, and only its TVLA and FIPS 140-3 / ACVP parts serve this role
     // (its own certification-engineer learn path carries just those).
     essentials: [
       'cert-quantum-impact',
+      'ai-crypto-attacks',
       'crypto-product-certification',
       'fips-140-3-certification',
       'acvp-lab-workflow',
       'entropy-randomness',
       'cc-eucc-certification',
     ],
-    essentialsMinutes: 486,
+    essentialsMinutes: 536,
     quizDescription:
-      'Test your knowledge on product certification, FIPS 140-3, ACVP lab workflow, entropy sources, HSMs, PQC testing and validation, Common Criteria/EUCC, stateful and hash-based signatures, hybrid cryptography, secure boot, PCI certification, and standards bodies.',
+      'Test your knowledge on AI attacks on cryptography, product certification, FIPS 140-3, ACVP lab workflow, entropy sources, HSMs, PQC testing and validation, Common Criteria/EUCC, stateful and hash-based signatures, hybrid cryptography, secure boot, PCI certification, and standards bodies.',
     quizCategories: [
       'crypto-product-certification',
       'fips-140-3-certification',
@@ -1314,6 +1353,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'secure-boot-pqc',
       'pci-certification',
       'standards-bodies',
+      'ai-crypto-threats',
     ],
   },
   ops: {
@@ -1327,6 +1367,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'pqc-101',
       'ops-quantum-impact',
       'quantum-threats',
+      'pqc-algorithms',
       'ai-crypto-attacks',
       'tls-basics',
       'vpn-ssh-pqc',
@@ -1342,6 +1383,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'kms-pqc',
       'cloud-pqc',
       'hsm-pqc',
+      'pqc-hw-acceleration',
       'custody-lifecycle-ops',
       'os-pqc',
       'crypto-agility',
@@ -1377,6 +1419,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'pqc-101' },
       { type: 'module', moduleId: 'ops-quantum-impact' },
       { type: 'module', moduleId: 'quantum-threats' },
+      { type: 'module', moduleId: 'pqc-algorithms' },
       { type: 'module', moduleId: 'ai-crypto-attacks' },
       {
         type: 'checkpoint',
@@ -1420,6 +1463,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       { type: 'module', moduleId: 'kms-pqc' },
       { type: 'module', moduleId: 'cloud-pqc' },
       { type: 'module', moduleId: 'hsm-pqc' },
+      { type: 'module', moduleId: 'pqc-hw-acceleration' },
       { type: 'module', moduleId: 'custody-lifecycle-ops' },
       { type: 'module', moduleId: 'os-pqc' },
       { type: 'module', moduleId: 'crypto-agility' },
@@ -1491,10 +1535,11 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       },
       { type: 'module', moduleId: 'quiz' },
     ],
-    estimatedMinutes: 2651,
+    estimatedMinutes: 2751,
     essentials: [
       'pqc-101',
       'ops-quantum-impact',
+      'ai-crypto-attacks',
       'tls-basics',
       'vpn-ssh-pqc',
       'os-pqc',
@@ -1503,7 +1548,7 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
       'kms-pqc',
       'hsm-pqc',
     ],
-    essentialsMinutes: 403,
+    essentialsMinutes: 453,
     quizDescription:
       'Test your knowledge on TLS operations, VPN/SSH, hybrid cryptography, web gateways, PQC testing & validation, PKI certificate management, KMS and HSM operations, stateful hash signatures, crypto management modernization, standards bodies, DNSSEC, code signing, and infrastructure migration planning.',
     quizCategories: [
@@ -1656,11 +1701,12 @@ export const PERSONAS: Record<PersonaId, LearningPersona> = {
     ],
     estimatedMinutes: 1143,
     // Curious journey review (owner decision C2, 16 Oct 2026): a beginner's
-    // must-do set is the idea, the threat and one real handshake — about 1½
-    // hours. Candidates, risk and compliance stay on the full path as the
+    // must-do set is the idea and the threat. Since 4.233 it also holds AI
+    // attacks on crypto (owner: must-do for all personas) and how to talk
+    // about PQC. Candidates, risk and compliance stay on the full path as the
     // optional "at work" modules.
-    essentials: ['pqc-101', 'quantum-threats', 'talking-about-pqc'],
-    essentialsMinutes: 85,
+    essentials: ['pqc-101', 'quantum-threats', 'ai-crypto-attacks', 'talking-about-pqc'],
+    essentialsMinutes: 135,
     quizDescription:
       'Test your understanding of quantum threats, PQC algorithm families, risk basics, compliance timelines, migration concepts, practical security foundations, and real-world digital identity applications.',
     quizCategories: [
@@ -1814,6 +1860,7 @@ const ESSENTIALS_MODULE_QUIZ_CATEGORY: Record<string, string> = {
   'slh-dsa': 'slh-dsa',
   'os-pqc': 'os-pqc',
   'talking-about-pqc': 'talking-about-pqc',
+  'ai-crypto-attacks': 'ai-crypto-threats',
 }
 
 /**

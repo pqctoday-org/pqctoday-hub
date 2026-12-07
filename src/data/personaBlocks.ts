@@ -586,6 +586,8 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
       'Use the foundations path to choose the scheme and parameter envelope; the advanced path then maps secrets, public evaluation keys, ciphertexts and controlled decryption across trust zones.',
     researcher:
       'Compare the four ISO/IEC 28033 draft scheme families and the measured implementation evidence, then use the advanced path for decryption-oracle, flooding and threshold limitations.',
+    'cert-engineer':
+      "Start with the standards and compliance section and the 'check a compliance claim' exercise: FHE itself is not FIPS-validated or FIPS-approved, and only the conventional cryptography around it (TLS, AES, key wrapping, signatures, random number generation) can be validated in a FIPS 140-3 module, so ask for the CMVP certificate and check which algorithms it lists. The HSM custody path, the default for certification engineers, then shows which FHE steps the lab's HSM runs (secret-key generation, decryption, streamed evaluation-key generation) and which it does not (homomorphic evaluation and bootstrapping).",
     ops: 'Start with the operational cost and failure boundary, then use the advanced path for controlled decryption, audit, rate limits, rotation, backup and recovery.',
     curious:
       'Follow the foundations path for the central idea: a server can calculate on encrypted data, but it pays a large performance cost and still reveals some metadata. The HSM custody material is intentionally left out of this path.',

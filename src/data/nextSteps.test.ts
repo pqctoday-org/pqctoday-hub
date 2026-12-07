@@ -246,7 +246,7 @@ describe('certification engineer next steps follow the role path', () => {
   it('names the missing exits: HSM, Common Criteria and the SLH-DSA tool', () => {
     expect(nextStepFor('/learn/hsm-pqc', 'cert-engineer')?.to).toBe('/learn/pqc-testing-validation')
     expect(nextStepFor('/learn/cc-eucc-certification', 'cert-engineer')?.to).toBe(
-      '/learn/pqc-implementation-security'
+      '/learn/pqc-hw-acceleration'
     )
     expect(nextStepFor('/learn/pqc-implementation-security', 'cert-engineer')?.to).toBe(
       '/learn/stateful-signatures'
