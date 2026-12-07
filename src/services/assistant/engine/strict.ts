@@ -65,7 +65,8 @@ const qaStem = (w: string): string => {
 
 const NOT_A_TYPE = new Set('we they he she us them people someone anyone everyone'.split(' '))
 
-const PREP = new Set('for of in on with from about into by at to without under over'.split(' '))
+// Words that start a phrase of a question's own in front of its subject ("libraries for HSMs", "libraries and HSMs").
+const PREP = new Set('for of in on with from about into by at to without under over and or'.split(' '))
 // What comes before the longest run of words the two share (their common predicate), on each side; the earliest such
 // run on ties. With no shared word, all of each.
 function beforeSharedRun(a: string[], b: string[]): [string[], string[]] {
@@ -352,7 +353,7 @@ export class Strict {
   // the first word the other question also has, and that shared word (null when there is none). null when the question
   // names no subject ("What is ...", "How ...", "Do we ...").
   subject(text: string, other: Set<string>): [string[], string | null] | null {
-    const m = /^\s*(?:what|which|do|does|did|is|are|was|were|can|could|will|would|should|has|have)\s+(.*)$/.exec(text.toLowerCase())
+    const m = /^\s*(?:what|which|do|does|did|is|are|was|were|can|could|will|would|should|has|have)\s+(.*)$/.exec(text.trim().toLowerCase())
     if (!m) return null
     const toks = (m[1].match(/[a-z0-9][a-z0-9-]*/g) ?? []).filter((t) => t !== 'the' && t !== 'a' && t !== 'an')
     if (!toks.length || this.stop.has(toks[0]) || this.filler.has(toks[0]) || NOT_A_TYPE.has(toks[0])) return null
@@ -367,9 +368,9 @@ export class Strict {
 
   // The words after the question's lead, articles dropped, each singular; null when it has no lead.
   afterLead(text: string): string[] | null {
-    const m = /^\s*(?:what|which|do|does|did|is|are|was|were|can|could|will|would|should|has|have)\s+(.*)$/.exec(text.toLowerCase())
+    const m = /^\s*(?:what|which|do|does|did|is|are|was|were|can|could|will|would|should|has|have)\s+(.*)$/.exec(text.trim().toLowerCase())
     if (!m) return null
-    return (m[1].match(/[a-z0-9][a-z0-9-]*/g) ?? []).filter((t) => t !== 'the' && t !== 'a' && t !== 'an').map(stem)
+    return (m[1].match(/[a-z0-9][a-z0-9-]*/g) ?? []).filter((t) => t !== 'the' && t !== 'a' && t !== 'an').map((t) => (this.stop.has(t) || this.filler.has(t) ? t : stem(t)))
   }
 
   // A stored answer fits a question about the same thing or a narrower one, never a different or broader one ("What
@@ -385,7 +386,7 @@ export class Strict {
     if (sq !== null && se !== null) {
       const [pq, pe] = beforeSharedRun(this.afterLead(qText) ?? [], this.afterLead(eText) ?? [])
       if (pe.some((t) => !this.stop.has(t) && !this.filler.has(t) && !pq.includes(t))) return false
-      return !pq.some((t) => PREP.has(t))
+      return !pq.some((t) => PREP.has(t) && !pe.includes(t))
     }
     if (se !== null) return !se[0].length
     if (sq !== null && sq[0].length) return ![...es].some((w) => !qs.has(w))
