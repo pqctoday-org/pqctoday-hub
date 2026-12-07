@@ -43,6 +43,8 @@ export const AssistantInput = forwardRef<HTMLTextAreaElement, AssistantInputProp
         <div className="flex items-end gap-2">
           <StoryTextarea
             ref={ref}
+            id="assistant-question-input"
+            name="assistant-question"
             value={value}
             rows={2}
             aria-label="Your question"

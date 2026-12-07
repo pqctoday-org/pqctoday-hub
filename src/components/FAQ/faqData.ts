@@ -742,7 +742,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'How many learning modules does PQC Today offer?',
         answer:
-          'PQC Today offers 79 interactive learning modules (plus a 1,178-question adaptive quiz) organized across nine tracks: Foundations, Protocols, Applications, Hardware Infrastructure, Software Infrastructure, Strategy, Industries, Governance & Risk, and Role Guides. Each module includes an introduction with glossary-linked terms, a Storybook Blue visual summary, interactive workshop exercises, role capability checklists, decision scenarios, and Reference Library backlinks. Completing sample exercises builds decision readiness for your role; it does not verify a deployed production system.',
+          'PQC Today offers 85 interactive learning modules (plus a 1,178-question adaptive quiz) organized across nine tracks: Foundations, Protocols, Applications, Hardware Infrastructure, Software Infrastructure, Strategy, Industries, Governance & Risk, and Role Guides. Each module includes an introduction with glossary-linked terms, a Storybook Blue visual summary, interactive workshop exercises, role capability checklists, decision scenarios, and Reference Library backlinks. Completing sample exercises builds decision readiness for your role; it does not verify a deployed production system.',
         deepLink: '/learn',
       },
       {

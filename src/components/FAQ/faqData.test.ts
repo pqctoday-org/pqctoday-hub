@@ -368,7 +368,7 @@ describe('library and protocol-stack answers', () => {
     // The answer spells the count out; a tenth track means the answer needs rewording.
     expect(MODULE_TRACKS).toHaveLength(9)
     expect(answer).toContain('nine tracks')
-    expect(answer).toContain('79 interactive learning modules')
+    expect(answer).toContain('85 interactive learning modules')
   })
 
   it('reflects expanded Hub platform counts and links all four v4.217.0 Learn modules', () => {

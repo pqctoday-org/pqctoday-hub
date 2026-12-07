@@ -116,7 +116,11 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
   const choices =
     answer.state === 'choices' ? (answer.choices ?? []).filter((c) => !isRevisionTag(c.tag)) : []
   const held =
-    groups.length === 0 && !direct && !nameCard && choices.length === 0 && answer.state !== 'name'
+    groups.length === 0 &&
+    !direct &&
+    !nameCard &&
+    choices.length === 0 &&
+    (answer.state !== 'name' || Boolean(card && isRevisionTag(card.tag)))
 
   return {
     ...common,
@@ -138,6 +142,27 @@ export function prepareAnswer(answer: RenderableAnswer): PreparedAnswer {
 /** The Content Revisions page, the changelog and release notes: an answer kept from before 6 Dec 2026 may name them; never shown. */
 export function isRevisionTag(tag: string | undefined | null): boolean {
   return !!tag && /^(?:PAGE:revisions$|PAGE:changelog$|CHG:)/.test(tag)
+}
+
+const REGION_LABEL: Record<string, string> = {
+  GLOBAL: 'Global',
+  EU: 'EU',
+  US: 'US',
+  UK: 'UK',
+  APAC: 'APAC',
+  LATAM: 'LATAM',
+  MENA: 'MENA',
+  AFRICA: 'Africa',
+  NORTH_AMERICA: 'North America',
+}
+
+/** Formats card dimension strings so internal region codes (`PQC-REGION-EU`, `PQC-REGION-GLOBAL`) render in plain English. */
+export function formatDims(dims: string | null | undefined): string | null {
+  if (!dims || !dims.trim()) return null
+  return dims.replace(/\bPQC-REGION-([A-Z0-9_-]+)/g, (_, code: string) => {
+    const key = code.toUpperCase().replace(/-/g, '_')
+    return REGION_LABEL[key] ?? code.replace(/[-_]+/g, ' ')
+  })
 }
 
 /** A data file revision or check date an answer kept from before 6 Dec 2026 may carry in its evidence ("Data file x_r3", "Verified 2026-09-08, x_r6"). */
