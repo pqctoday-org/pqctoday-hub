@@ -89,8 +89,12 @@ for (const [name, viewport] of [
       await page.goto('/learn')
       const drawer = await openDrawer(page)
 
+      // ML-KEM has a sourced profile: its "At a glance" card shows, and the note says the summary and
+      // resources follow instead of "No direct answer: resources only."
       const concept = await ask(page, drawer, CONCEPT)
-      await expect(concept.getByText('No direct answer: resources only.')).toBeVisible()
+      await expect(concept.getByRole('region', { name: 'At a glance: ML-KEM' })).toBeVisible()
+      await expect(concept.getByText(/Summary and Hub resources below\./)).toBeVisible()
+      await expect(concept.getByText(/No direct answer/)).toHaveCount(0)
       await expect(concept.getByText(/^Closest: /)).toBeVisible()
 
       const card = await ask(page, drawer, NAME)
