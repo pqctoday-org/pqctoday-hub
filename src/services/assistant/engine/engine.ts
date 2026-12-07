@@ -293,7 +293,7 @@ export class Engine {
 
   // ------------------------------------------------------------------ answer shell
   /**
-   * One order for every answer (owner decision, 6 Dec 2026): lessons first, then the hands-on tools, then references,
+   * One order for every answer: lessons first, then the hands-on tools, then references,
    * then the catalogue pages. Neither the question's intent nor the reader's role reorders it.
    */
   groupOrder(_intent: string, _role: string | null): string[] {

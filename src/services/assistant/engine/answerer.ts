@@ -770,7 +770,7 @@ export class Answerer {
   private fmt(t: string, ev: Item) { return t.replace('{kind}', ev.kind).replace('{title}', ev.title).replace('{tag}', ev.tag).replace('{revision}', ev.revision) }
   kindChip(rec: Rec): string { return this.data.rows.kind_chip[rec.type] ?? titleCase(rec.type) }
   evidence(rec: Rec, res: Result): Item | null {
-    // The evidence line never names a data file or its revision (owner decision, 6 Dec 2026): it says what the answer
+    // The evidence line never names a data file or its revision: it says what the answer
     // was checked against ("Source document checked"), with no date.
     const file = this.revisionOf(rec.family)
     const lv = rec.family === 'library' ? rec.last_verified : ''
