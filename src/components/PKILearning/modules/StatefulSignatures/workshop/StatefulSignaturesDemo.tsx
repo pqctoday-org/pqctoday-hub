@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import {
+  Expander,
   KnownAnswerTable,
   OperationBar,
   PageTabBar,
@@ -522,11 +523,7 @@ export function StatefulSignaturesDemo() {
           <div className="p-4 space-y-3">
             {activeTab === 'hss' && (
               <div className="space-y-3">
-                <details className="rounded-md border border-border bg-card px-3.5 py-2">
-                  <summary className="cursor-pointer list-none text-xs font-semibold text-primary-legible hover:underline [&::-webkit-details-marker]:hidden">
-                    PKCS#11 v3.2 compliance &amp; state exhaustion notes{' '}
-                    <span aria-hidden="true">▸</span>
-                  </summary>
+                <Expander title="PKCS#11 v3.2 compliance & state exhaustion notes" compact>
                   <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="p-4 border border-status-info/30 rounded-md bg-status-info/10 text-status-info">
                       <h3 className="type-block-title text-status-info flex items-center gap-2 mb-1">
@@ -551,7 +548,7 @@ export function StatefulSignaturesDemo() {
                       </p>
                     </div>
                   </div>
-                </details>
+                </Expander>
 
                 <div className="pt-2 border-t border-border">
                   <StateManagementVisualizer hsm={hsm} />

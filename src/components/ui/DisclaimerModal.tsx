@@ -46,21 +46,13 @@ export function DisclaimerModal() {
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <h2
             id="disclaimer-title"
-            className="text-xs font-semibold flex items-center gap-1.5 text-foreground"
+            className="type-small font-semibold flex items-center gap-1.5 text-foreground"
           >
             <Construction size={14} className="shrink-0 text-primary" aria-hidden="true" />
             Welcome to PQC Today
           </h2>
-          <span className="text-xs text-muted-foreground">
-            Community-driven educational platform · public sources.
-          </span>
+          <DisclaimerText className="text-xs" />
           <DisclaimerLinks className="inline-flex" />
-          <details className="text-xs text-muted-foreground">
-            <summary className="cursor-pointer list-none font-medium text-primary-legible hover:underline [&::-webkit-details-marker]:hidden">
-              Details <span aria-hidden="true">▸</span>
-            </summary>
-            <DisclaimerText className="pt-1.5 max-w-3xl text-xs" />
-          </details>
         </div>
         <Button
           variant="gradient"

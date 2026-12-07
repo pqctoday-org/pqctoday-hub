@@ -35,6 +35,7 @@ import {
 } from '../constants'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
 import {
+  Expander,
   OperationBar,
   RoleButton,
   SetupSheet,
@@ -953,15 +954,11 @@ export const HybridCertFormats: React.FC = () => {
           }
         />
 
-        <details className="rounded-xl border border-border bg-card px-4 py-2.5">
-          <summary className="cursor-pointer list-none text-sm font-semibold text-primary-legible hover:underline [&::-webkit-details-marker]:hidden">
-            Certificate-to-TLS exercise (compare RSA vs ML-DSA over RFC 10024 hybrid groups){' '}
-            <span aria-hidden="true">▸</span>
-          </summary>
+        <Expander title="Certificate-to-TLS exercise (compare RSA vs ML-DSA over RFC 10024 hybrid groups)">
           <div className="pt-3">
             <CertificateTlsExercise />
           </div>
-        </details>
+        </Expander>
 
         <WhyThisMatters
           title="Why Hybrid Certificates? Migration Without Breaking Relying Parties"

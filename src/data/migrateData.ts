@@ -2,7 +2,7 @@
 import type { SoftwareItem } from '../types/MigrateTypes'
 import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV } from './csvUtils'
-import { registerProductIdMap } from '@/store/useMigrateSelectionStore'
+import * as migrateSelectionStore from '@/store/useMigrateSelectionStore'
 import { vendorMap } from './vendorData'
 import { parseHybridKemSupport, parseHybridSigSupport } from './hybridSupport'
 import { parseFipsStatus } from './fipsStatus'
@@ -379,7 +379,7 @@ export { vendorMap }
 
 // Populate the lazy productName -> productId lookup map in useMigrateSelectionStore
 // (including formerNames) without pulling migrateData into the main entry chunk.
-registerProductIdMap(
+migrateSelectionStore.registerProductIdMap?.(
   softwareData.flatMap((s) => [
     [s.softwareName, s.productId] as [string, string],
     ...(s.formerNames ?? []).map((n) => [n, s.productId] as [string, string]),
