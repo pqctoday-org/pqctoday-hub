@@ -29,6 +29,36 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.234.0] - 2026-12-07
+
+Faster page loads across the site, cleaner Home role paths without confusing phase codes, AI Crypto Attacks and all recent Learn modules wired into the 8 Home role boards, and hands-on PKI and workshop improvements.
+
+### Added
+
+- **ML-DSA-87 (FIPS 204) in PKI Workshop Step 1 and pure PQC X.509 profile** [view:/learn] [view:/playground] [persona:developer] [persona:architect] [persona:ops] [persona:cert-engineer]: You can now generate ML-DSA-87 certificate signing requests directly in Step 1 of the PKI Workshop and inspect a pure post-quantum RFC 9881 TLS X.509 certificate profile.
+- **One-click quick actions in PKI and Stateful Signatures workshops** [view:/learn] [persona:developer] [persona:ops] [persona:architect]: Quick generate CSR and quick sign actions sit above the fold so you can run a real signing or CSR step without scrolling past background notes.
+
+### Changed
+
+- **Home role paths drop confusing `P#` codes and show migration phases in plain English** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Path chips under "Your path as \<Role\>" now show clean step labels connected by arrows instead of gapped `P0`–`P7` suffixes, with the migration phase written out clearly inside the active step description.
+- **AI Crypto Attacks and 9 recent Learn modules wired into all 8 Home role boards** [view:/] [view:/learn] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Home role boards now surface AI Crypto Attacks across all 7 applicable roles alongside PQC Algorithms, Cloud PQC, PQC Implementation Security, Cert Engineer Quantum Impact, Energy & Utilities PQC, and the four Digital Custody modules.
+- **Much smaller initial download and faster cold loads** [view:/] [view:/learn] [view:/migrate] [view:/playground] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: Entry JavaScript dropped by 86% by decoupling catalogue and applicability data from the initial shell and lazy-loading secondary home cards, cutting cold Home page transfer size sharply.
+- **Slimmer educational notice banner and tighter above-the-fold workshop layout** [view:/] [view:/learn] [view:/playground] [persona:executive] [persona:developer] [persona:ops] [persona:curious]: The educational notice bar takes less vertical space and worked examples and PKCS#11 notes collapse cleanly so interactive controls stay above the fold.
+
+### Fixed
+
+- **No failed localhost sandbox probe in production** [view:/] [view:/playground] [persona:developer] [persona:ops]: Production builds no longer probe `localhost:4000` when no sandbox endpoint is configured, eliminating console and network 503 errors across all routes.
+- **Q-CORE Q-Scanner trusted source link** [view:/migrate] [persona:grc] [persona:ops] [persona:architect]: Linked Q-CORE Q-Scanner to its registered vendor website source (`q-core-systems-s-r-o`) instead of `nist-csrc`.
+
+## [4.233.0] - 2026-12-06
+
+Stronger Assistant grounding and 574 sourced "At a glance" entity profiles, expanded December 2026 CNSA 2.0 and source-organization coverage, and refreshed knowledge and search indexes.
+
+### Changed
+
+- **574 sourced "At a glance" entity profiles and sharper Assistant grounding** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: The Assistant now serves 574 tightened, sourced "At a glance" profiles with stronger CNSA 2.0, December 2026 announcement, and multi-turn follow-up answers across all 8 roles.
+- **Source organizations and catalog updates** [view:/library] [view:/migrate] [persona:researcher] [persona:grc] [persona:ops]: Recognized UK DSIT and KVK Kurumu as source organizations, registered Q-CORE Systems s.r.o. as a catalog vendor, and rebuilt the knowledge map, search index, and README facts.
+
 ## [4.232.0] - 2026-12-06
 
 Lessons and pages read more calmly: headings follow one style in every Learn lesson and across the site, numbers and fold-outs share one look, explanations and reading content open in the page instead of in hover notes and pop-ups, notices on phones can be dismissed page by page, Airplane Mode is gone and the logo takes you home, and the Assistant starts every answer with Learn lessons, keeps track of your follow-up questions and shows a short "At a glance" card for the record you ask about.
