@@ -395,16 +395,17 @@ export class Strict {
     return true
   }
 
-  // The question has the same subject, word for word, and puts a generic verb where the stored question has its own
-  // ("Do HSMs implement ..." against "Do HSMs support ..."): the answer is about the same kind of thing. Only the last word
-  // before the shared predicate may differ, and the question's word must be a generic one from the filler list, so a
-  // different noun ("Rust HSMs" against "Rust libraries") still splits them.
+  // The question ends its subject with the stored subject, word for word, then puts a generic verb where the stored
+  // question has its own ("Do HSMs implement ..." or "Which Rust HSMs implement ..." against "... HSMs support ..."): the
+  // answer is about the same kind of thing. Only the last word before the shared predicate may differ, and the question's
+  // word must be a generic one from the filler list, so a different noun ("Rust HSMs" against "Rust libraries") still
+  // splits them.
   genericVerbFor(pq: string[], pe: string[], missing: string[]): boolean {
-    const last = pq.length - 1
+    const n = pe.length, off = pq.length - n
     return (
-      missing.length === 1 && missing[0] === pe[pe.length - 1] && pq.length === pe.length && pq.length >= 2 &&
-      pq.slice(0, last).every((t, i) => t === pe[i]) && this.filler.has(pq[last]) && !PREP.has(pq[last]) &&
-      pq.slice(0, last).some((t) => !this.stop.has(t) && !this.filler.has(t) && !PREP.has(t))
+      missing.length === 1 && missing[0] === pe[n - 1] && n >= 2 && off >= 0 &&
+      pe.slice(0, n - 1).every((t, i) => t === pq[off + i]) && this.filler.has(pq[pq.length - 1]) && !PREP.has(pq[pq.length - 1]) &&
+      pe.slice(0, n - 1).some((t) => !this.stop.has(t) && !this.filler.has(t) && !PREP.has(t))
     )
   }
 

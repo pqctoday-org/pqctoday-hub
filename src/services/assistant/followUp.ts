@@ -69,16 +69,25 @@ const DUMMY_IT = new RegExp(
     `|\\b(?:does|did|will|would|doesn't|didn't|won't|wouldn't) it matter${END}`,
   'gi'
 )
-/** A word that starts a noun phrase after "to": a determiner or object pronoun, a capitalised name, or a plural. */
+/**
+ * A word that starts a noun phrase after "to": a determiner or object pronoun, a capitalised name, or a plural
+ * (not "-ss"/"-us"/"-is"/"-as" words such as "access", "focus", "alias", nor the adverbs "always"/"sometimes").
+ */
 const NOUN_PHRASE_START =
-  /^(?:(?:the|a|an|this|that|these|those|my|our|your|their|his|her|its|every|each|all|most|some|any|me|us|you|him|them)$|[A-Z]|[a-z]+[^\Wsui]s$)/
+  /^(?:(?:the|a|an|this|that|these|those|my|our|your|their|his|her|its|every|each|all|most|some|any|me|us|you|him|them)$|[A-Z]|(?!(?:always|sometimes)$)[a-z]+[^\Wsuia]s$)/
 
-/** True when "it" points at nothing: some dummy pattern matches and its "to" (if any) is followed by a verb. */
+/**
+ * True when "it" points at nothing: some dummy pattern matches and a "to" it ends on is followed by a verb. When that
+ * "to" is followed by a noun phrase, a later "to <verb>" still counts ("for agencies reporting to NIST to migrate").
+ */
 function hasDummyIt(text: string): boolean {
   for (const m of text.matchAll(DUMMY_IT)) {
     if (!/\bto$/i.test(m[0])) return true
-    const next = text.slice((m.index ?? 0) + m[0].length).match(/^\s+([\w-]+)/)
+    const rest = text.slice((m.index ?? 0) + m[0].length)
+    const next = rest.match(/^\s+([\w-]+)/)
     if (!next || !NOUN_PHRASE_START.test(next[1])) return true
+    for (const later of rest.matchAll(/\bto\s+([\w-]+)/gi))
+      if (!NOUN_PHRASE_START.test(later[1])) return true
   }
   return false
 }

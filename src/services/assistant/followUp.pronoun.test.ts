@@ -119,6 +119,12 @@ describe('pronoun follow-ups', () => {
     'Is it important to focus on key exchange first?',
     'Is it necessary to access the HSM directly?',
     'Is it important to know the deadlines?',
+    // an adverb or an -as verb after "to" is not a plural noun
+    'Is it necessary to always upgrade?',
+    'Is it possible to alias keys?',
+    // a "to <noun>" inside the "for" phrase does not hide the "to <verb>" after it
+    'Is it mandatory for agencies reporting to NIST to migrate?',
+    'Is it safe for links to the EU to fail?',
   ])('"%s" has a dummy "it" and is asked as typed', (q) => {
     const r = resolveFollowUp(q, after('CNSA 2.0'))
     expect(r.effectiveQuestion).toBe(q)
