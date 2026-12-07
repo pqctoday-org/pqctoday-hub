@@ -74,6 +74,19 @@ describe('pronoun follow-ups', () => {
     ['CNSA 2.0', 'Is it important to the EU?', 'Is CNSA 2.0 important to the EU'],
     ['CNSA 2.0', 'Is it important to us?', 'Is CNSA 2.0 important to us'],
     ['CNSA 2.0', 'Is it important to NIST?', 'Is CNSA 2.0 important to NIST'],
+    // a name followed by an ordinary preposition, a possessive or a comma is still a name
+    ['CNSA 2.0', 'Is it important to NIST in 2026?', 'Is CNSA 2.0 important to NIST in 2026'],
+    [
+      'CNSA 2.0',
+      'Is it important to OpenSSL with TLS 1.3?',
+      'Is CNSA 2.0 important to OpenSSL with TLS 1.3',
+    ],
+    ['CNSA 2.0', "Is it important to NIST's roadmap?", "Is CNSA 2.0 important to NIST's roadmap"],
+    [
+      'CNSA 2.0',
+      'Is it important to NIST, for example?',
+      'Is CNSA 2.0 important to NIST, for example',
+    ],
     [
       'CNSA 2.0',
       'Is it mandatory for federal systems connected to NSS?',

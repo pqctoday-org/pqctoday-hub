@@ -408,7 +408,8 @@ export class Strict {
   // answer is about the same kind of thing. Only the last word before the shared predicate may differ, and the question's
   // word must be a generic one from the filler list. A word typed as a plural is a noun, not a verb, on either side, so a
   // different noun ("Rust HSMs" or "Rust keys" against "Rust libraries") still splits them. `typed` holds the two last
-  // words as typed.
+  // words as typed. Known limit: with no word classes, a singular generic noun still passes ("What Rust key supports ..."
+  // against "What Rust library supports ..."), and a verb with "-s" ("implements") is refused, which only loses a reuse.
   genericVerbFor(pq: string[], pe: string[], missing: string[], typed: (string | null)[]): boolean {
     const n = pe.length, off = pq.length - n
     return (

@@ -76,18 +76,19 @@ const DUMMY_IT = new RegExp(
 const NOUN_PHRASE_START =
   /^(?:(?:the|a|an|this|that|these|those|my|our|your|their|his|her|its|every|each|all|most|some|any|me|us|you|him|them)$|[A-Z]|(?!(?:always|sometimes)$)[a-z]+[^\Wsuia]s$)/
 
-/** A capitalised word is a name unless a preposition or particle follows it, which makes it a verb ("to SSH into"). */
-const PARTICLE = /^(?:into|onto|in|on|off|out|up|down|over|through|with|from|at|for|to|back|via)$/i
+/**
+ * A capitalised word is a name unless a verb particle follows it directly, which makes it a verb ("to SSH into the
+ * server"). Ordinary prepositions ("to NIST in 2026", "to OpenSSL with TLS"), a possessive or a comma keep it a name.
+ */
+const PARTICLE = /^(?:into|onto|out|up|off|down|back)$/i
 
 /** True when the words after a "to" start a noun phrase rather than a verb. */
 function nounPhraseAfter(rest: string): boolean {
-  if (!/^\s/.test(rest)) return false
-  const [first, second] = rest
-    .trim()
-    .split(/\s+/)
-    .map((w) => w.replace(/[^\w-]+$/, ''))
-  if (!first || !/^[\w-]+$/.test(first) || !NOUN_PHRASE_START.test(first)) return false
-  return !(/^[A-Z]/.test(first) && second !== undefined && PARTICLE.test(second))
+  const first = rest.match(/^\s+([\w-]+)/)
+  if (!first || !NOUN_PHRASE_START.test(first[1])) return false
+  if (!/^[A-Z]/.test(first[1])) return true
+  const second = rest.slice(first[0].length).match(/^\s+([\w-]+)/)
+  return !(second && PARTICLE.test(second[1]))
 }
 
 /**
