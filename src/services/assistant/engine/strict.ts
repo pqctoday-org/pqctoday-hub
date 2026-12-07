@@ -51,6 +51,11 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const has = (text: string, cue: string): boolean => (cue.trim() ? new RegExp('(?<![a-z0-9])' + esc(cue.trim()) + '(?![a-z0-9])').test(text) : false)
 const setLeq = (a: Iterable<string>, b: Iterable<string>) => { const B = new Set(b); for (const x of a) if (!B.has(x)) return false; return true }
 const uniqSorted = (a: Iterable<string>) => [...new Set(a)].sort()
+const qaStem = (w: string): string => {
+  if (w.length < 5 || /\d/.test(w)) return w
+  const s = w.replace(/(?:ized|ised|ing|ed|es|s)$/, '')
+  return s.length >= 3 ? s : w
+}
 
 export class Strict {
   records = new Map<string, Rec>()
@@ -86,7 +91,10 @@ export class Strict {
     this.stop = new Set(patterns.words.stop)
     this.filler = new Set(patterns.words.filler)
     this.qa = (model.qa ?? []).map((q) => ({ entry: q, words: this.words(q.question) }))
-    this.qa.forEach((q, i) => { for (const w of q.words) push2(this.qaByWord, w, i) })
+    this.qa.forEach((q, i) => {
+      const keys = new Set<string>([...q.words, ...[...q.words].map((w) => qaStem(w))])
+      for (const w of keys) push2(this.qaByWord, w, i)
+    })
     this.typewords = new Map(Object.entries(patterns.typewords).map(([k, v]) => [k, new Set(v)]))
     this.cues = patterns.cues
     this.pats = patterns.patterns.map((p) => ({ id: p.id, query: p.query, rx: p.rx.map((x) => ({ re: new RegExp('^(?:' + x.src + ')', 'i'), field: x.field })) }))
@@ -320,19 +328,34 @@ export class Strict {
   closestQa(question: string): Result | null {
     const qw = this.words(question)
     if (qw.size < (this.model.qa_match?.min_words ?? 4)) return null
+    const qws = new Set([...qw].map((w) => qaStem(w)))
     const cand = new Set<number>()
-    for (const w of qw) for (const i of this.qaByWord.get(w) ?? []) cand.add(i)
+    for (const w of new Set([...qw, ...qws])) for (const i of this.qaByWord.get(w) ?? []) cand.add(i)
+    const floor = this.model.qa_match?.min_overlap ?? 0.75
     let best: any = null
     let bestScore = 0
     for (const i of [...cand].sort((a, b) => a - b)) {
       const { entry, words: ew } = this.qa[i]
       if (!ew.size) continue
-      let inter = 0
-      for (const w of qw) if (ew.has(w)) inter++
-      const score = Math.min(inter / ew.size, inter / qw.size)
+      let score = 0
+      if (entry.source === 'hub_faq' && entry.eligibility === 'reviewed') {
+        const ews = new Set([...ew].map((w) => qaStem(w)))
+        let inter = 0
+        for (const w of qws) if (ews.has(w)) inter++
+        if (inter < 3) continue
+        const f1 = (2 * inter) / (ews.size + qws.size)
+        const recall = Math.max(inter / ews.size, inter / qws.size)
+        if (f1 < 0.62 || recall < 0.65) continue
+        score = f1
+      } else {
+        let inter = 0
+        for (const w of qw) if (ew.has(w)) inter++
+        score = Math.min(inter / ew.size, inter / qw.size)
+        if (score < floor) continue
+      }
       if (score > bestScore) { best = entry; bestScore = score }
     }
-    if (best === null || bestScore < (this.model.qa_match?.min_overlap ?? 0.75)) return null
+    if (best === null) return null
     return { ...best, score: Math.round(bestScore * 1000) / 1000 }
   }
 
@@ -369,12 +392,17 @@ export class Strict {
     if (second !== null && 'kind' in second) final = first.kind === 'no_pattern' ? second : first
     else if (second !== null) {
       const res = this.answerOf(question, second)
-      if (res.kind === 'answer' || res.kind === 'clarify') { res.reader = 'name-first'; return res }
+      if (res.kind === 'answer') { res.reader = 'name-first'; return res }
+      if (res.kind === 'clarify') {
+        if (exact && exact.source === 'hub_faq' && exact.eligibility === 'reviewed') return qaAnswer(exact)
+        res.reader = 'name-first'
+        return res
+      }
       if (first.kind === 'no_pattern') final = res
     }
     const reasons = [first, second, final].map((r) => String((r && r.reason) || '')).join(' ')
     const hit = this.closestQa(question)
-    if (hit && (!reasons.includes('outside what the Hub states') || hit.score >= 0.9)) return qaAnswer(hit)
+    if (hit && (!reasons.includes('outside what the Hub states') || hit.score >= 0.9 || (hit.source === 'hub_faq' && hit.eligibility === 'reviewed' && hit.score >= 0.68))) return qaAnswer(hit)
     return final
   }
 

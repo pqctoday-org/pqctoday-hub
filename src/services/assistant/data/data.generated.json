@@ -2641,7 +2641,7 @@
   "intents": {
    "business_tool": [
     {
-     "rx": "\\b(?:estimate|estimator|calculator|calculate|calculation|cost|costs|tco|total cost|roi|return on investment|business case|budget|risk register|template|templates|worksheet|scorecard|dashboard|governance|policy|policies|inventory|prioriti[sz]\\w*|maturity|stakeholder|board|board deck|exec(?:utive)? summary|executive|vendor risk|vendor questionnaire|roadmap|migration plan|compliance (?:tracker|checklist|report)|assess(?:ment)?|report|reporting|checklist|audit|kpi|metrics|business impact|financial|procurement|rfp|cbom|crypto(?:graphic)? bill of materials|inventory of (?:crypto|cryptographic))\\b",
+     "rx": "\\b(?:estimate|estimator|calculator|calculate|calculation|cost|costs|tco|total cost|roi|return on investment|business case|budget|risk register|template|templates|worksheet|scorecard|dashboard|governance|policy|policies|inventory|prioriti[sz]\\w*|maturity|stakeholder|board|board deck|exec(?:utive)? summary|executive(?!\\s+order)|vendor risk|vendor questionnaire|roadmap|migration plan|compliance (?:tracker|checklist|report)|assess(?:ment)?|report|reporting|checklist|audit|kpi|metrics|business impact|financial|procurement|rfp|cbom|crypto(?:graphic)? bill of materials|inventory of (?:crypto|cryptographic))\\b",
      "w": 2
     },
     {
@@ -2657,7 +2657,7 @@
      "w": 3
     },
     {
-     "rx": "\\b(?:business|executive|management|board|cfo|ciso|compliance|governance|enterprise|organi[sz]ation)\\b",
+     "rx": "\\b(?:business|executive(?!\\s+order)|management|board|cfo|ciso|compliance|governance|enterprise|organi[sz]ation)\\b",
      "w": 1
     },
     {
@@ -2793,7 +2793,7 @@
      "w": 3
     },
     {
-     "rx": "^(?:what|which) (?:is|are|was) the (?:\\w+ ){0,3}(?:size|length|status|version|level|category|date|year|owner|publisher|author|country|region|license|licence|type|number|count|number of|cost|price|price of|key size|signature size|public key|ciphertext|enforcement body|enforcer|regulator|deadline|currency|maturity|rating|acronym|abbreviation)\\b",
+     "rx": "^(?:what|which) (?:is|are|was) the (?:[\\w-]+ ){0,3}(?:size|length|status|version|level|category|date|year|owner|publisher|author|country|region|license|licence|type|number|count|number of|cost|price|price of|key size|signature size|public key|ciphertext|enforcement body|enforcer|regulator|deadline|currency|maturity|rating|acronym|abbreviation)\\b",
      "w": 3
     },
     {

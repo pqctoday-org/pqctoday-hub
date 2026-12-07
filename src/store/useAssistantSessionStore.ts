@@ -96,12 +96,28 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
       useAchievementStore.getState().recordAssistantQuestion()
     }
     const prevTurns = get().turns
-    let prior: { question: string; rootSubject?: string; state?: string } | null = null
+    let prior: { question: string; rootSubject?: string; entity?: string; state?: string } | null =
+      null
     if (!options?.standalone) {
       for (let i = prevTurns.length - 1; i >= 0; i--) {
         const t = prevTurns[i]
         if (t.status === 'done') {
-          prior = { question: t.question, rootSubject: t.rootSubject, state: t.answer.state }
+          const entity =
+            t.answer.state === 'name'
+              ? t.answer.nameCard.title
+              : t.answer.state === 'direct' && t.answer.direct.tag !== 'PAGE:faq'
+                ? t.answer.direct.evidence.title
+                : 'source' in t.answer &&
+                    t.answer.source &&
+                    !t.answer.source.tag.startsWith('PAGE:')
+                  ? t.answer.source.title
+                  : undefined
+          prior = {
+            question: t.question,
+            rootSubject: t.rootSubject,
+            entity,
+            state: t.answer.state,
+          }
           break
         }
       }

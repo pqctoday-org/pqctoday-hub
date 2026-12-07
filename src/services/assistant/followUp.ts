@@ -12,6 +12,8 @@ export interface PriorTurnContext {
   question: string
   /** The base subject carried forward when chaining 2+ follow-ups. */
   rootSubject?: string
+  /** The named Hub entity from the prior answer (used to resolve pronoun follow-ups like "Who enforces it?"). */
+  entity?: string
   state?: string
 }
 
@@ -40,6 +42,43 @@ const STRIP_LEAD_FOR_CHECK =
 const INTERROGATIVE_AFTER_PREP = /^(?:what|which|who|when|where|why|how)\b/i
 
 const MAX_FOLLOWUP_WORDS = 7
+const MAX_PRONOUN_WORDS = 10
+const DUMMY_IT =
+  /\b(?:is it (?:worth|safe|free|possible|mandatory|required|necessary|true|legal|hard|easy|too|time)|does it matter|will it)\b/i
+const PRONOUN_RX = /\b(?:its|it)\b/i
+const DEFINE_SUBJECT_RX =
+  /^(?:what (?:is|are)|define|explain|describe|tell me about|who is)\s+(?:(?:a|an|the)\s+)?(.+)$/i
+
+function extractEntity(prior: PriorTurnContext): string | null {
+  if (prior.entity?.trim()) return cleanTrail(prior.entity)
+  const base = cleanTrail(prior.rootSubject?.trim() || prior.question)
+  const m = DEFINE_SUBJECT_RX.exec(base)
+  if (m && m[1] && m[1].trim().split(/\s+/).length <= 5) return cleanTrail(m[1])
+  return null
+}
+
+function resolvePronounFollowUp(
+  question: string,
+  prior: PriorTurnContext
+): FollowUpResolution | null {
+  const cleaned = cleanTrail(question)
+  const words = cleaned.split(/\s+/).filter(Boolean)
+  if (words.length < 2 || words.length > MAX_PRONOUN_WORDS) return null
+  if (!PRONOUN_RX.test(cleaned) || DUMMY_IT.test(cleaned)) return null
+  const entity = extractEntity(prior)
+  if (!entity) return null
+  const replaced = cleaned
+    .replace(/\bits\b/gi, `the ${entity}`)
+    .replace(/\bit\b/gi, entity)
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (replaced === cleaned) return null
+  return {
+    effectiveQuestion: replaced,
+    carriedSubject: entity,
+    rootSubject: prior.rootSubject?.trim() || prior.question.trim(),
+  }
+}
 
 function cleanTrail(text: string): string {
   return text
@@ -73,9 +112,14 @@ export function resolveFollowUp(
     !prior ||
     !prior.question.trim() ||
     prior.state === 'not-held' ||
-    prior.state === 'data-not-loaded' ||
-    !isEllipticalFollowUp(question)
+    prior.state === 'data-not-loaded'
   ) {
+    return { effectiveQuestion: question, carriedSubject: null, rootSubject: baseRoot }
+  }
+
+  if (!isEllipticalFollowUp(question)) {
+    const pronoun = resolvePronounFollowUp(question, prior)
+    if (pronoun) return pronoun
     return { effectiveQuestion: question, carriedSubject: null, rootSubject: baseRoot }
   }
 
