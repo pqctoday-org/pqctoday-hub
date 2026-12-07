@@ -250,9 +250,7 @@ export function PersonaBoardView({
     <div data-filter-part className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <h2 className="type-block-title">Your path as {persona.label}</h2>
-        <span className="type-small hidden text-muted-foreground md:inline">
-          Recommended path
-        </span>
+        <span className="type-small hidden text-muted-foreground md:inline">Recommended path</span>
       </div>
       {/* On a phone the steps are one row that scrolls sideways, so they never push the next step
           off the first screen; the chosen step is scrolled into view. */}

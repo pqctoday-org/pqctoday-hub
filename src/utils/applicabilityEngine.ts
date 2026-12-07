@@ -16,11 +16,7 @@
  * and the command center, replacing inline filter logic that previously lived
  * in each consumer.
  */
-import {
-  isIndustryUniversal,
-  reviewedAllSectorAnswer,
-  coversEverySector,
-} from './sectorCoverage'
+import { isIndustryUniversal, reviewedAllSectorAnswer, coversEverySector } from './sectorCoverage'
 export { reviewedAllSectorAnswer, coversEverySector }
 import type { BodyType, ComplianceFramework } from '../data/complianceData'
 import { complianceFrameworks } from '../data/complianceData'

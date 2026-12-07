@@ -587,7 +587,11 @@ distinguished_name = dn
               disabled={isGenerating || loadingProfile || Boolean(loadingError)}
               className="shrink-0 flex items-center gap-1.5"
             >
-              {isGenerating ? <Loader2 size={14} className="animate-spin" /> : <FileSignature size={14} />}
+              {isGenerating ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <FileSignature size={14} />
+              )}
               Quick generate CSR
             </Button>
           </div>

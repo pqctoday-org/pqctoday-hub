@@ -524,7 +524,8 @@ export function StatefulSignaturesDemo() {
               <div className="space-y-3">
                 <details className="rounded-md border border-border bg-card px-3.5 py-2">
                   <summary className="cursor-pointer list-none text-xs font-semibold text-primary-legible hover:underline [&::-webkit-details-marker]:hidden">
-                    PKCS#11 v3.2 compliance &amp; state exhaustion notes <span aria-hidden="true">▸</span>
+                    PKCS#11 v3.2 compliance &amp; state exhaustion notes{' '}
+                    <span aria-hidden="true">▸</span>
                   </summary>
                   <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="p-4 border border-status-info/30 rounded-md bg-status-info/10 text-status-info">
@@ -533,8 +534,8 @@ export function StatefulSignaturesDemo() {
                       </h3>
                       <p className="text-xs">
                         Under PKCS#11 v3.2, <strong>LMS</strong> does not have a standalone
-                        capability. It is mapped as an <strong>HSS</strong> tree with exactly 1 level
-                        (<i>L=1</i>).
+                        capability. It is mapped as an <strong>HSS</strong> tree with exactly 1
+                        level (<i>L=1</i>).
                       </p>
                     </div>
                     <div className="p-4 border border-status-error/30 rounded-md bg-status-error/10 text-status-error">

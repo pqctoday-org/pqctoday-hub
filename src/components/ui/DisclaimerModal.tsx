@@ -44,7 +44,10 @@ export function DisclaimerModal() {
     >
       <div className="glass-panel rounded-xl bg-card flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id="disclaimer-title" className="text-xs font-semibold flex items-center gap-1.5 text-foreground">
+          <h2
+            id="disclaimer-title"
+            className="text-xs font-semibold flex items-center gap-1.5 text-foreground"
+          >
             <Construction size={14} className="shrink-0 text-primary" aria-hidden="true" />
             Welcome to PQC Today
           </h2>
