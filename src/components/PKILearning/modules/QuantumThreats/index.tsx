@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { FC } from 'react'
-import { BarChart3, Grid3X3, GitCompare, Clock, PenLine, TrendingUp } from 'lucide-react'
+import {
+  BarChart3,
+  Grid3X3,
+  GitCompare,
+  Clock,
+  PenLine,
+  TrendingUp,
+  ScatterChart,
+} from 'lucide-react'
 import { CrqcTrajectoryChart } from '@/components/Threats/CrqcTrajectoryChart'
 import { QuantumThreatsIntroduction } from './components/QuantumThreatsIntroduction'
 import { QuantumThreatsExercises } from './components/QuantumThreatsExercises'
@@ -9,6 +17,7 @@ import { AlgorithmVulnerabilityMatrix } from './workshop/AlgorithmVulnerabilityM
 import { KeySizeAnalyzer } from './workshop/KeySizeAnalyzer'
 import { HNDLTimeline } from './workshop/HNDLTimeline'
 import { HNFLTimeline } from './workshop/HNFLTimeline'
+import { Rsa2048ResourceEstimates } from './workshop/Rsa2048ResourceEstimates'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
 
@@ -100,6 +109,21 @@ export const PARTS: WorkshopPart[] = [
         'Open the paper behind one demonstration row, note its code distance and error rate, and check whether a second row matches them before you compare the two counts.',
     },
   },
+  {
+    id: 'rsa2048-estimates',
+    title: 'Step 7: RSA-2048 Qubits vs Time',
+    description:
+      'Compare published physical-qubit and runtime estimates for breaking one RSA-2048 key.',
+    icon: ScatterChart,
+    frame: {
+      shows:
+        'Published estimates for factoring one RSA-2048 integer, each placed by its physical-qubit count and expected runtime and coloured by hardware type, with dashed lines joining the variants of one study and a second view of how the qubit cost fell since 2010.',
+      limits:
+        'Every point is a paper design under its own error rate and cycle time, so points compare only when those match. No point is a forecast of when such a machine will exist, and work that counts other resources, such as photonic resource-state generators, is listed rather than plotted.',
+      withYourTools:
+        'Open the paper behind the point closest to your own risk assumption, note its error rate and cycle time, and record that estimate, with its assumptions, beside the RSA-2048 keys in your inventory.',
+    },
+  },
 ]
 
 export const QuantumThreatsModule: FC = () => (
@@ -141,6 +165,8 @@ export const QuantumThreatsModule: FC = () => (
           return <HNFLTimeline />
         case 5:
           return <CrqcTrajectoryChart />
+        case 6:
+          return <Rsa2048ResourceEstimates />
         default:
           return null
       }
