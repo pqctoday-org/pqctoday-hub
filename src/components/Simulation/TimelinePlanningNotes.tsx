@@ -75,9 +75,10 @@ export const TimelinePlanningNotes: React.FC = () => {
         onOpenChange={setExpanded}
         title={expanded ? 'Hide' : 'Show context'}
         className="mt-2"
+        panelProps={{ id: 'planning-notes-body' }}
       >
         {expanded && (
-          <div id="planning-notes-body" className="mt-2 space-y-5">
+          <div className="mt-2 space-y-5">
             {/* #5 — phase → regulation "what satisfies it" */}
             <div data-testid="satisfies-it-section">
               <h3 className="type-block-title mb-2">What output satisfies each mandate?</h3>

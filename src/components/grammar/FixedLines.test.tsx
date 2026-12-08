@@ -162,4 +162,25 @@ describe('fixed lines', () => {
     render(<DataSourceLine name="quiz" updated="2026-11-22" />)
     expect(screen.getByText('Data source: quiz · updated 22 Nov 2026')).toBeInTheDocument()
   })
+
+  it('expander panel takes the id, role and name the toggle controls', () => {
+    for (const compact of [false, true]) {
+      const { unmount } = render(
+        <Expander
+          title="Show log"
+          compact={compact}
+          defaultOpen
+          panelProps={{ id: 'log-panel', role: 'region', 'aria-label': 'Playground log' }}
+        >
+          <p>entries</p>
+        </Expander>
+      )
+      const toggle = screen.getByRole('button', { name: 'Show log' })
+      const region = screen.getByRole('region', { name: 'Playground log' })
+      expect(region).toHaveAttribute('id', 'log-panel')
+      expect(toggle).toHaveAttribute('aria-controls', 'log-panel')
+      expect(region).toHaveTextContent('entries')
+      unmount()
+    }
+  })
 })

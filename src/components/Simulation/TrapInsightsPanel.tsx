@@ -63,9 +63,10 @@ export function TrapInsightsPanel() {
         onOpenChange={setExpanded}
         title={expanded ? 'Hide' : `Show${total ? ` (${tally.length})` : ''}`}
         className="mt-2"
+        panelProps={{ id: 'trap-insights-body' }}
       >
         {expanded && (
-          <div id="trap-insights-body" className="mt-2">
+          <div className="mt-2">
             {total === 0 ? (
               <p className="text-xs text-muted-foreground">
                 No misconceptions recorded yet — a wrong &ldquo;next move&rdquo; pick lands here so

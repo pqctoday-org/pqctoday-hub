@@ -57,9 +57,10 @@ export const MilestoneGateColumn: React.FC = () => {
         onOpenChange={setExpanded}
         title={expanded ? 'Hide' : 'Show gates'}
         className="mt-2"
+        panelProps={{ id: 'milestone-gate-body' }}
       >
         {expanded && (
-          <div id="milestone-gate-body" className="mt-2">
+          <div className="mt-2">
             <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-xs">
                 <thead>

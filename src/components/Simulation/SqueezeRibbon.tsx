@@ -76,9 +76,10 @@ export const SqueezeRibbon: React.FC = () => {
         onOpenChange={setExpanded}
         title={expanded ? 'Hide' : 'Show squeeze'}
         className="mt-2"
+        panelProps={{ id: 'squeeze-ribbon-body' }}
       >
         {expanded && (
-          <div id="squeeze-ribbon-body" className="mt-2 space-y-4">
+          <div className="mt-2 space-y-4">
             {/* CA/Browser Forum certificate-lifetime track */}
             <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
               <h3 className="type-block-title mb-2">

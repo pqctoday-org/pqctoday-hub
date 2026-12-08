@@ -101,9 +101,10 @@ export function NiceCoveragePanel({
             {roleSummary ? <> · roles: {roleSummary}</> : null}
           </span>
         }
+        panelProps={{ id: bodyId }}
       >
         {open ? (
-          <div id={bodyId} className="space-y-4 border-t border-border pt-3">
+          <div className="space-y-4 border-t border-border pt-3">
             <StatementList heading="Teaches" ids={taught} text={text} />
             <StatementList heading="Practise (in the Workshop)" ids={practised} text={text} />
             {areas.length > 0 ? (

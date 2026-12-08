@@ -848,12 +848,10 @@ function OpenGapCard({
           onOpenChange={() => onToggleDetails()}
           title={detailsOpen ? 'Hide technical evidence' : 'Show technical evidence'}
           className="mt-2"
+          panelProps={{ id: evidenceId }}
         >
           {detailsOpen && (
-            <div
-              id={evidenceId}
-              className="mt-1 max-w-5xl rounded-2xl border border-border bg-muted/20 p-3"
-            >
+            <div className="mt-1 max-w-5xl rounded-2xl border border-border bg-muted/20 p-3">
               <p className="type-eyebrow font-semibold text-muted-foreground">
                 Technical evidence and investigation history
               </p>
