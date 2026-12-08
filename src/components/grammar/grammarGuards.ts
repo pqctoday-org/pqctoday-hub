@@ -133,10 +133,15 @@ export function rawDetailsFindings(file: string): Finding[] {
 }
 
 const ALLOWED_ANIMATE = new Set(['animate-spin'])
+const ALLOWED_SKELETON_FILES = new Set([
+  'components/Library/redesign/LibraryViewSkeleton.tsx',
+  'components/ui/skeleton.tsx',
+])
 const ANIMATE_CLASS_RE = /\banimate-[a-z0-9-]+\b/g
 
-/** Decorative `animate-*` classes outside the allowed loading-spinner list (R-Restraint). */
+/** Decorative `animate-*` classes outside the allowed loading-spinner/skeleton list (R-Restraint). */
 export function animateClassFindings(file: string): Finding[] {
+  if (ALLOWED_SKELETON_FILES.has(rel(file))) return []
   const lines = fs.readFileSync(file, 'utf8').split('\n')
   const out: Finding[] = []
   lines.forEach((raw, i) => {
@@ -185,9 +190,22 @@ export function nonGlossaryTooltipFindings(file: string): Finding[] {
   return out
 }
 
-/** `role="dialog"` usages outside the grammar (G3 / R-Depth: dialogs confirm actions only). */
+/** Intentional UI overlays, drawers, command palettes, and confirmation/consent dialogs (owner decision D4, 7 Dec 2026). */
+const ALLOWED_OVERLAY_DIALOG_FILES = new Set([
+  'components/common/FilterDrawer.tsx',
+  'components/Mobile/primitives/Sheet.tsx',
+  'components/Search/CommandPalette.tsx',
+  'components/Playground/CommandPalette.tsx',
+  'components/Leaders/LeaderConsentModal.tsx',
+  'components/Leaders/LeaderRemovalModal.tsx',
+  'components/Persona/PersonaSwitchModal.tsx',
+  'components/Playground/kmip/ScopeConflictModal.tsx',
+  'components/ui/InlineTooltip.tsx',
+])
+
+/** `role="dialog"` usages outside the grammar and allow-listed UI overlays (G3 / R-Depth: dialogs confirm actions only). */
 export function contentDialogFindings(file: string): Finding[] {
-  if (!file.endsWith('.tsx')) return []
+  if (!file.endsWith('.tsx') || ALLOWED_OVERLAY_DIALOG_FILES.has(rel(file))) return []
   const text = fs.readFileSync(file, 'utf8')
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const out: Finding[] = []
@@ -632,6 +650,24 @@ export function headingWithoutTypeStyleFindings(file: string): Finding[] {
     ts.forEachChild(node, visit)
   }
   visit(sf)
+  return out
+}
+
+// --- (a3) layout-level guards added for 4.236: prevent Learn layout bypasses ----------------
+
+/** Learn modules must use ModuleShell's standard `learn` slot (with LearnReader + ContentsRail), never `learnRaw` or legacy `InPageToc`. */
+export function learnRawInModulesFindings(file: string): Finding[] {
+  const r = rel(file)
+  if (!r.startsWith('components/PKILearning/modules/') || !file.endsWith('.tsx')) return []
+  const lines = fs.readFileSync(file, 'utf8').split('\n')
+  const out: Finding[] = []
+  lines.forEach((raw, i) => {
+    const trimmed = raw.trim()
+    if (trimmed.startsWith('//') || trimmed.startsWith('*')) return
+    if (/\blearnRaw\s*=/.test(raw) || /<InPageToc\b/.test(raw)) {
+      out.push({ file: r, line: i + 1, text: trimmed.slice(0, 80) })
+    }
+  })
   return out
 }
 

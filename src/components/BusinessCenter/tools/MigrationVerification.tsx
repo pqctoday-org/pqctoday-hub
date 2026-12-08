@@ -532,7 +532,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                 key={r.id}
                 role="group"
                 aria-label={r.system.trim() || 'Unnamed system'}
-                className="glass-panel glass-panel-row p-3 space-y-2"
+                className="rounded-lg border border-border bg-card/50 p-3 space-y-2"
               >
                 <div className="flex items-center gap-2">
                   <Input

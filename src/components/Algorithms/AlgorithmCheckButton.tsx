@@ -73,7 +73,7 @@ function ExactAlgorithmCheck({ algorithm }: AlgorithmCheckButtonProps) {
         }
         className={clsx(
           'shrink-0 p-1 rounded transition-colors',
-          state === 'running' && 'animate-pulse text-primary',
+          state === 'running' && 'text-primary',
           state === 'done' && 'text-status-success',
           state === 'error' && 'text-status-error',
           state === 'idle' && 'text-muted-foreground hover:text-primary hover:bg-primary/10'

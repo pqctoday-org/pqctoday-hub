@@ -5,36 +5,17 @@
   "headings": {
     "components/Report/BoardBriefSection.tsx": 7
   },
-  "rawDetails": {
-    "components/Playground/toolFrame/PlaygroundToolFrame.tsx": 1
-  },
-  "animateClasses": {
-    "components/Algorithms/AlgorithmCheckButton.tsx": 1,
-    "components/Compliance/ComplianceTable.tsx": 1,
-    "components/Layout/MainLayout.tsx": 1,
-    "components/Library/redesign/LibraryViewSkeleton.tsx": 3,
-    "components/Playground/PlaygroundWorkshop.tsx": 1,
-    "components/Playground/TpmPlayground/ComplianceRunner.tsx": 1,
-    "components/Playground/dev/pipeline/suites/AcvpSuiteWorkbench.tsx": 2,
-    "components/common/SemanticSearchHint.tsx": 1,
-    "components/ui/skeleton.tsx": 1
-  },
+  "rawDetails": {},
+  "animateClasses": {},
   "nonGlossaryTooltips": {},
   "contentDialogs": {
     "components/Journey/JourneyDialog.tsx": 1,
     "components/Layout/MainLayout.tsx": 1,
-    "components/Leaders/LeaderConsentModal.tsx": 1,
-    "components/Leaders/LeaderRemovalModal.tsx": 1,
     "components/Library/redesign/LibraryCitationExport.tsx": 1,
-    "components/Mobile/primitives/Sheet.tsx": 1,
-    "components/Persona/PersonaSwitchModal.tsx": 1,
     "components/PersonaJourney/CuriousMobileBoard.tsx": 1,
-    "components/Playground/CommandPalette.tsx": 1,
     "components/Playground/PlaygroundWorkshop.tsx": 1,
     "components/Playground/SandboxStatusToggle.tsx": 1,
     "components/Playground/TryToolModalHost.tsx": 1,
-    "components/Playground/kmip/ScopeConflictModal.tsx": 1,
-    "components/Search/CommandPalette.tsx": 1,
     "components/Simulation/QuizGateModal.tsx": 1,
     "components/Simulation/SimPlayChoiceModal.tsx": 1,
     "components/Simulation/SimRunComplete.tsx": 1,
@@ -47,18 +28,11 @@
     "components/Simulation/autorun/SimPhaseRunComplete.tsx": 1,
     "components/Simulation/autorun/SimScenarioIntroCard.tsx": 1,
     "components/Simulation/sections.tsx": 1,
-    "components/common/FilterDrawer.tsx": 1,
     "components/common/Glossary.tsx": 1,
-    "components/ui/InlineTooltip.tsx": 1,
     "components/ui/LinkToUsButton.tsx": 1
   },
   "textGradientHeadings": {},
-  "nestedGlassPanels": {
-    "components/BusinessCenter/ExecutiveWalkthrough.tsx": 1,
-    "components/BusinessCenter/tools/DataAtRestStrategy.tsx": 1,
-    "components/BusinessCenter/tools/MigrationVerification.tsx": 1,
-    "components/Timeline/DocumentTable.tsx": 1
-  },
+  "nestedGlassPanels": {},
   "handMadeDisclosures": {
     "components/About/sections/CommunitySection.tsx": 1,
     "components/About/sections/CryptoBuffSection.tsx": 2,

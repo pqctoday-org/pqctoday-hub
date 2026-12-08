@@ -190,7 +190,7 @@ export const DocumentTable = ({
 
       {/* Table view */}
       {viewMode === 'table' && (
-        <div className="glass-panel glass-panel-row overflow-hidden">
+        <div className="rounded-lg border border-border bg-card/50 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <caption className="sr-only">

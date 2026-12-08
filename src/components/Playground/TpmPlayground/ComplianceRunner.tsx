@@ -1538,7 +1538,7 @@ export function ComplianceRunner() {
         variant="outline"
         className="w-full border-secondary/50 text-secondary hover:bg-secondary/10"
       >
-        <Shield className={`mr-2 h-4 w-4 ${isRunning ? 'animate-pulse' : ''}`} />
+        <Shield className="mr-2 h-4 w-4" />
         {isRunning ? 'Running RC4 Snapshot Checks...' : 'Run RC4 Snapshot Checks'}
       </Button>
 

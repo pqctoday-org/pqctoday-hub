@@ -27,6 +27,7 @@ import {
   workshopStepWithoutFrameFindings,
   pixelTextSizeFindings,
   handEyebrowFindings,
+  learnRawInModulesFindings,
 } from './grammarGuards'
 
 const BASELINE = path.join(GRAMMAR_DIR, 'grammarGuards.baseline.json')
@@ -220,6 +221,10 @@ describe('(a) no hard-coded colours or heading sizes', () => {
           'a Learn workshop step without its learning frame added: give the WorkshopPart a frame (R-Frame)'
         ).toEqual([])
       }
+      expect(
+        outsideFiles.flatMap(learnRawInModulesFindings).map((f) => `${f.file}:${f.line}: ${f.text}`),
+        'a Learn module used learnRaw or InPageToc: use ModuleShell learn={...} so LearnReader + ContentsRail render consistently'
+      ).toEqual([])
       for (const [key, now, why] of [
         [
           'pixelTextSizes',

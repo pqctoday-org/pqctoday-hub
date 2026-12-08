@@ -1443,7 +1443,7 @@ export const MainLayout = () => {
                         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
                         {/* The spinner ring keeps `animate-spin` — purely decorative
                           motion, doesn't affect legibility. "Loading..." lost its
-                          `animate-pulse` (2026-08-02): pulsing a word's OPACITY
+                          opacity-pulse animation (2026-08-02): pulsing a word's OPACITY
                           means it is, by construction, below full contrast for
                           part of every cycle — axe caught it on the CI runner at
                           ratios as low as 2.26:1, and a sighted low-vision reader

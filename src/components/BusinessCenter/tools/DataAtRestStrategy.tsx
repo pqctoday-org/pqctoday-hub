@@ -368,7 +368,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
               aria-label={row.name || 'New data store'}
               data-register-row={row.id}
               aria-current={open === row.id ? 'true' : undefined}
-              className={`glass-panel glass-panel-row p-3 space-y-3 ${open === row.id ? 'ring-2 ring-highlight-border' : ''}`}
+              className={`rounded-lg border border-border bg-card/50 p-3 space-y-3 ${open === row.id ? 'ring-2 ring-highlight-border' : ''}`}
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="block">

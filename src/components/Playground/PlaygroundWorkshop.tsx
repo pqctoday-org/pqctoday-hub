@@ -258,7 +258,7 @@ const SandboxRuntimeToggle: React.FC = () => {
             className={cn(
               'absolute top-0.5 h-3.5 w-3.5 rounded-full bg-foreground transition-all',
               runtimeOn ? 'right-0.5' : 'left-0.5',
-              status === 'checking' && 'animate-pulse'
+              status === 'checking' && 'text-primary'
             )}
           />
         </span>

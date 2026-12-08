@@ -266,7 +266,7 @@ export const ComplianceRow = ({
               className={clsx(
                 'cursor-help p-1 rounded-full transition-colors',
                 pqcState === 'pending'
-                  ? 'bg-warning/10 text-warning animate-pulse'
+                  ? 'bg-warning/10 text-warning'
                   : pqcFromSt || pqcState === 'heuristic'
                     ? 'bg-muted text-muted-foreground hover:bg-muted/80'
                     : 'bg-tertiary/10 text-tertiary hover:bg-tertiary/20'

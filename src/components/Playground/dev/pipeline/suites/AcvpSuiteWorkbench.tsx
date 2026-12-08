@@ -488,7 +488,7 @@ export const AcvpSuiteWorkbench = () => {
                 className={clsx(
                   'h-full w-full rounded-full',
                   loading
-                    ? 'animate-pulse bg-primary'
+                    ? 'bg-primary'
                     : failed > 0
                       ? 'bg-destructive'
                       : skipped > 0
@@ -760,7 +760,7 @@ export const AcvpSuiteWorkbench = () => {
               className={clsx(
                 'h-full rounded-full transition-all w-full',
                 loading
-                  ? 'animate-pulse bg-primary'
+                  ? 'bg-primary'
                   : failed > 0
                     ? 'bg-destructive'
                     : skipped > 0
