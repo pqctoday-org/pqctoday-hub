@@ -18,7 +18,7 @@ The Quantum Threats module provides an in-depth technical explanation of how qua
 
 ## Workshop / Interactive Activities
 
-The workshop has 6 interactive steps:
+The workshop has 7 interactive steps:
 
 1. **Security Level Degradation** — visualize how quantum attacks reduce the effective security level of classical algorithms, with configurable algorithm selection
 2. **Algorithm Vulnerability Matrix** — comprehensive comparison grid of all algorithms versus quantum attack types
@@ -26,6 +26,7 @@ The workshop has 6 interactive steps:
 4. **HNDL Timeline Calculator** — input your data sensitivity period, migration time, and CRQC estimate to calculate your migration deadline using Mosca's Theorem
 5. **HNFL Risk Calculator** — calculate when signing credentials must be rotated to PQC based on credential validity periods and CRQC projections
 6. **Trajectory to Q-Day** — compare logical-qubit trajectories against published, model-specific RSA and elliptic-curve resource estimates
+7. **RSA-2048 Qubits vs Time** — place published RSA-2048 estimates by physical-qubit count and runtime, by hardware type (superconducting, cat qubits, neutral atoms, trapped ions), and see how the qubit cost fell from about a billion (2012) to tens of thousands (2026)
 
 ## Related Standards
 

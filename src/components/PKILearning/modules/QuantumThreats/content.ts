@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'quantum-threats',
   version: '1.0.6',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-08',
 
   standards: [
     // Resource-estimate papers first — every qubit figure in this module comes
@@ -44,6 +44,17 @@ export const content: ModuleContent = {
     getStandard('GRI-Quantum-Threat-Timeline-2025'), // m-quantum-threats: wave 4c
     // IBM gross code "12 logical in 288 physical" (quantumConstants): Bravyi et al., Nature 2024
     getStandard('ref-bravyi-quantum-memory'),
+    // Step 7 (RSA-2048 qubits vs time): every plotted point comes from one of these papers.
+    getStandard('ref-webster-pinnacle'),
+    getStandard('arXiv-2603-28627'),
+    getStandard('Shor-s-algorithm-compiled-on-cat-qubits-22-593-qubits-for-RS'),
+    getStandard('LDPC-cat-codes-for-low-overhead-quantum-computing-in-2D'),
+    getStandard('Performance-analysis-of-a-repetition-cat-code-architecture-c'),
+    getStandard('Active-volume-An-architecture-for-efficient-fault-tolerant-q'),
+    getStandard('Benchmarking-the-quantum-cryptanalysis-of-symmetric-public-k'),
+    getStandard('Quantum-computation-with-realistic-magic-state-factories'),
+    getStandard('Surface-codes-Towards-practical-large-scale-quantum-computat'),
+    getStandard('Layered-architecture-for-quantum-computing'),
   ],
 
   algorithms: [
@@ -89,7 +100,7 @@ export const content: ModuleContent = {
     keyConcepts:
       "Qubits and superposition — quantum bits exist in a combination of 0 and 1 simultaneously; entanglement correlates them, so an N-qubit register holds a superposition over 2^N basis states at once. That is not 2^N computations run in parallel: a measurement returns one outcome, so an algorithm only wins when interference concentrates amplitude onto the answer — which is precisely what Shor's does. Shor's Algorithm — solves integer factorization and discrete logarithms in polynomial time. Concrete gate, depth, and qubit counts depend on the circuit and hardware model. Gidney's 2025 RSA-2048 estimate reports 1,537 logical qubits for its particular circuit; the Google Quantum AI / Ethereum Foundation 2026 estimate is specific to secp256k1 and must not be generalized to every 256-bit curve.",
     workshopSummary:
-      'The workshop has 6 interactive steps: Step 1 (Security Level Degradation) — visualize how quantum attacks reduce the effective security level of classical algorithms, with configurable algorithm selection; Step 2 (Algorithm Vulnerability Matrix) — comprehensive comparison grid of all algorithms versus quantum attack types; Step 3 (Key Size Analyzer) — side-by-side comparison of two algorithms showing key sizes, ciphertext sizes, and security parameters; Step 4 (HNDL Timeline) — model confidentiality migration deadlines using Mosca’s Theorem; Step 5 (HNFL Risk Calculator) — model signing-credential rotation windows before CRQC recovery; Step 6 (Trajectory to Q-Day) — compare logical-qubit roadmaps against published, model-specific RSA and elliptic-curve resource estimates.',
+      'The workshop has 7 interactive steps: Step 1 (Security Level Degradation) — visualize how quantum attacks reduce the effective security level of classical algorithms, with configurable algorithm selection; Step 2 (Algorithm Vulnerability Matrix) — comprehensive comparison grid of all algorithms versus quantum attack types; Step 3 (Key Size Analyzer) — side-by-side comparison of two algorithms showing key sizes, ciphertext sizes, and security parameters; Step 4 (HNDL Timeline) — model confidentiality migration deadlines using Mosca’s Theorem; Step 5 (HNFL Risk Calculator) — model signing-credential rotation windows before CRQC recovery; Step 6 (Trajectory to Q-Day) — compare logical-qubit roadmaps against published, model-specific RSA and elliptic-curve resource estimates; Step 7 (RSA-2048 Qubits vs Time) — place published RSA-2048 estimates by physical-qubit count and runtime, by hardware type, and see how the qubit cost fell since 2010.',
     relatedStandards:
       'NIST IR 8547 (final, October 2026 — Transition to Post-Quantum Cryptography Standards). NSA CNSA 2.0 (FAQ v2.2). BSI Technical Recommendations (Germany). ANSSI Guidance on Post-Quantum Cryptography (France). Global Risk Institute Quantum Threat Timeline.',
   },
