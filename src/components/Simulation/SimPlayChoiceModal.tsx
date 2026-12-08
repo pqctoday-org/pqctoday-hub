@@ -113,21 +113,21 @@ function PlayCard({
       }`}
     >
       {recommended && (
-        <span className="w-fit rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-primary">
+        <span className="type-chip w-fit rounded-full bg-primary/15 px-2 py-0.5 font-mono font-bold text-primary">
           Recommended for you
         </span>
       )}
       <h3 className="type-block-title">{title}</h3>
-      <p className="text-[12.5px] leading-snug text-muted-foreground">
+      <p className="type-small leading-snug text-muted-foreground">
         {effectiveDeep ? deepScope : scope}
       </p>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         <span className="font-semibold text-foreground/80">Audience: </span>
         {audience}
       </p>
       {extra}
       {hasDeepContent ? (
-        <label className="flex items-center gap-2 text-[12px] text-foreground">
+        <label className="flex items-center gap-2 type-small text-foreground">
           <input
             type="checkbox"
             checked={deep}
@@ -137,12 +137,12 @@ function PlayCard({
           Include deep-dive content (+{deepDeltaMin} min)
         </label>
       ) : (
-        <p className="text-[12px] italic text-muted-foreground">
+        <p className="type-small italic text-muted-foreground">
           No deep-dive content available for this yet
         </p>
       )}
       <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] text-muted-foreground">
+        <span className="font-mono type-code text-muted-foreground">
           {fmtMin(effectiveDeep && deepMin !== undefined ? deepMin : standardMin)}{' '}
           <span className="italic">(approximate)</span>
         </span>
@@ -233,14 +233,14 @@ export function SimPlayChoiceModal({
           // cramping their body copy to 3-4 words a line at that width.
           className="glass-panel relative max-h-[88vh] w-full max-w-[46rem] overflow-y-auto rounded-2xl border-2 border-primary/30 p-6 shadow-xl"
         >
-          <div className="mb-1 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+          <div className="type-eyebrow mb-1 font-mono font-bold text-primary">
             Choose how to play
           </div>
           <h2 className="type-section-title mb-1">
             Choose how to explore the transformation journey
           </h2>
           {sectorLabel && (
-            <p className="mb-4 text-[12px] text-muted-foreground">
+            <p className="mb-4 type-small text-muted-foreground">
               {inputSource === 'assessment'
                 ? 'Using your assessment inputs'
                 : inputSource === 'sample'
@@ -357,7 +357,7 @@ export function SimPlayChoiceModal({
                 <Gamepad2 size={14} aria-hidden="true" className="text-primary" />
                 Play it yourself — interactive
               </h3>
-              <p className="text-[12.5px] leading-snug text-muted-foreground">
+              <p className="type-small leading-snug text-muted-foreground">
                 No narration: you make every call on the board — pick moves, spend quarters, clear
                 gates, and live with the traps you hit. The narrated options above show the journey;
                 this one is the game.

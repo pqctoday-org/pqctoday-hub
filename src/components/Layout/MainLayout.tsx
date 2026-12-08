@@ -216,7 +216,7 @@ const RailAbsenceNotice: React.FC<{
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         title={`${label} — not offered for your role. ${reason}`}
-        className="w-full justify-start gap-2 min-h-[36px] rounded-md pl-2 pr-2 text-[11px] text-muted-foreground hover:text-foreground"
+        className="w-full justify-start gap-2 min-h-[36px] rounded-md pl-2 pr-2 type-small text-muted-foreground hover:text-foreground"
       >
         {/* createElement rather than <Icon />, matching RailRow above: a
             capitalised local binding reads as a component declared during
@@ -231,10 +231,10 @@ const RailAbsenceNotice: React.FC<{
       </Button>
       {open && (
         <div className="mb-1 ml-2 mr-2 border-l border-border pl-2">
-          <p className="text-[10px] leading-snug text-muted-foreground">{reason}</p>
+          <p className="type-small leading-snug text-muted-foreground">{reason}</p>
           <NavLink
             to={insteadPath}
-            className="mt-1 inline-flex items-center gap-0.5 text-[10px] font-medium text-primary hover:underline"
+            className="mt-1 inline-flex items-center gap-0.5 type-small font-medium text-primary hover:underline"
           >
             {insteadLabel}
             <ChevronRight size={10} aria-hidden="true" />
@@ -300,7 +300,7 @@ const RailRow: React.FC<RailRowProps> = ({
       className={cn(
         buttonVariants({ variant: 'ghost', size: 'sm' }),
         'w-full justify-start gap-2 min-h-[36px] rounded-md',
-        isMore ? 'pl-3 pr-2 text-[11px]' : 'pl-2 pr-2 text-[11px]',
+        isMore ? 'pl-3 pr-2 type-small' : 'pl-2 pr-2 type-small',
         treatmentClass
       )}
     >
@@ -714,11 +714,9 @@ export const MainLayout = () => {
           >
             <span className="flex items-center gap-2">
               <BrandLogo variant="emblem" size={32} decorative />
-              <span className="font-display text-lg font-bold text-heading">PQC Today</span>
+              <span className="font-display type-block-title text-heading">PQC Today</span>
             </span>
-            <span className="text-[10px] text-muted-foreground uppercase tracking-widest truncate">
-              {buildTime}
-            </span>
+            <span className="type-eyebrow text-muted-foreground truncate">{buildTime}</span>
           </Link>
         </div>
 
@@ -752,7 +750,7 @@ export const MainLayout = () => {
           />
           {forYou.length === 0 && (
             <>
-              <span className="px-2 pb-2 text-[11px] italic text-muted-foreground">
+              <span className="px-2 pb-2 type-small italic text-muted-foreground">
                 Everything, unfiltered
               </span>
               {/* No persona (or researcher, whose PERSONA_NAV_PATHS is null)
@@ -801,7 +799,7 @@ export const MainLayout = () => {
                   page for no-persona and researcher visitors, so it failed
                   everywhere at once. */}
               {more.length > 0 && (
-                <span className="px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="type-eyebrow px-2 pt-2 pb-1 font-semibold text-muted-foreground">
                   More
                 </span>
               )}
@@ -849,7 +847,7 @@ export const MainLayout = () => {
                     // as sub-text below when the group is open, so the rail
                     // explains itself in place rather than needing decoding.
                     title={`${FOR_YOU_GROUP_BLURBS[group.id]} — click to ${groupExpanded ? 'hide' : 'show'}`}
-                    className="w-full h-auto justify-between gap-1 px-2 pt-2 pb-0.5 rounded-md text-sm font-bold uppercase tracking-wide text-muted-foreground hover:text-foreground hover:bg-transparent"
+                    className="type-eyebrow w-full h-auto justify-between gap-1 px-2 pt-2 pb-0.5 rounded-md text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-transparent"
                   >
                     <span>{group.label}</span>
                     <ChevronDown
@@ -1083,7 +1081,7 @@ export const MainLayout = () => {
                       {topBarDensity < 2 && (
                         <>
                           <span>Search</span>
-                          <kbd className="text-[9px] font-mono px-1 py-0.5 rounded border border-border/60 bg-muted/40">
+                          <kbd className="type-code font-mono px-1 py-0.5 rounded border border-border/60 bg-muted/40">
                             ⌘K
                           </kbd>
                         </>
@@ -1139,7 +1137,7 @@ export const MainLayout = () => {
                         }
                       >
                         <Icon size={18} aria-hidden="true" />
-                        <span className="text-[11px] leading-tight mt-1 truncate max-w-[72px] text-center">
+                        <span className="type-small leading-tight mt-1 truncate max-w-[72px] text-center">
                           {label === 'Command Center' ? 'Command' : label}
                         </span>
                       </NavLink>
@@ -1168,12 +1166,12 @@ export const MainLayout = () => {
                           <MoreHorizontal size={18} aria-hidden="true" />
                           <span
                             aria-hidden="true"
-                            className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-primary/20 text-primary text-[9px] font-semibold leading-[14px] text-center"
+                            className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-primary/20 text-primary type-small font-semibold leading-[14px] text-center"
                           >
                             {mobileSheetAllPaths.length}
                           </span>
                         </span>
-                        <span className="text-[11px] leading-tight mt-0.5">More</span>
+                        <span className="type-small leading-tight mt-0.5">More</span>
                       </Button>
                     </div>
                   )}
@@ -1245,7 +1243,7 @@ export const MainLayout = () => {
 
               {mobileSheetForYou.length > 0 && (
                 <>
-                  <span className="block px-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="type-eyebrow block px-1 pb-1 font-semibold text-muted-foreground">
                     For You
                   </span>
                   <div className="grid grid-cols-2 gap-2 mb-3">
@@ -1281,7 +1279,7 @@ export const MainLayout = () => {
 
               {mobileSheetMore.length > 0 && (
                 <>
-                  <span className="block px-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="type-eyebrow block px-1 pb-1 font-semibold text-muted-foreground">
                     More
                   </span>
                   <div className="grid grid-cols-2 gap-2">
@@ -1443,7 +1441,7 @@ export const MainLayout = () => {
                         <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
                         {/* The spinner ring keeps `animate-spin` — purely decorative
                           motion, doesn't affect legibility. "Loading..." lost its
-                          `animate-pulse` (2026-08-02): pulsing a word's OPACITY
+                          opacity-pulse animation (2026-08-02): pulsing a word's OPACITY
                           means it is, by construction, below full contrast for
                           part of every cycle — axe caught it on the CI runner at
                           ratios as low as 2.26:1, and a sighted low-vision reader

@@ -26,14 +26,12 @@ export function TransformationStatusPanel({ status }: { status: TransformationSt
       <div className="flex items-center gap-2.5">
         <Ring level={Math.round(status.maturity)} sz={46} />
         <div className="leading-tight">
-          <div className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
-            Transformation
-          </div>
-          <div className="font-mono text-[12px] font-bold text-foreground">
+          <div className="type-eyebrow font-mono font-bold text-primary">Transformation</div>
+          <div className="font-mono type-code font-bold text-foreground">
             Maturity {status.maturity.toFixed(1)} / 4
           </div>
           <div
-            className={`font-mono text-[10px] ${exposurePct == null ? 'text-muted-foreground' : exposurePct > 50 ? 'text-destructive' : exposurePct > 10 ? 'text-warning' : 'text-success'}`}
+            className={`font-mono type-code ${exposurePct == null ? 'text-muted-foreground' : exposurePct > 50 ? 'text-destructive' : exposurePct > 10 ? 'text-warning' : 'text-success'}`}
           >
             {exposurePct == null
               ? 'Sample HNDL exposure unavailable'
@@ -46,7 +44,7 @@ export function TransformationStatusPanel({ status }: { status: TransformationSt
         {status.objectives.map((o) => {
           const c = chip(o.onTime)
           return (
-            <div key={o.id} className="flex items-center gap-1.5 font-mono text-[11px]">
+            <div key={o.id} className="flex items-center gap-1.5 font-mono type-code">
               <span className={`font-bold ${c.cls}`}>{c.icon}</span>
               <span className="text-foreground">{o.label}</span>
               <span className="text-muted-foreground">
@@ -64,7 +62,7 @@ export function TransformationStatusPanel({ status }: { status: TransformationSt
 
       <div className="flex flex-1 min-w-0 md:min-w-[190px] flex-col justify-center gap-1">
         {status.tracks.map((t) => (
-          <div key={t.id} className="font-mono text-[10px]">
+          <div key={t.id} className="font-mono type-code">
             <div className="flex justify-between text-muted-foreground">
               {/* 2026-08-02 — carries the plain-English HNDL/TNFL definitions that
                 used to live on the (now de-duplicated) Vital signs risk chips. */}

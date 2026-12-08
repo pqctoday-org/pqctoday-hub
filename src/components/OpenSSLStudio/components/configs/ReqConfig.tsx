@@ -32,7 +32,7 @@ export const ReqConfig: React.FC<ReqConfigProps> = ({
 
   return (
     <div className="space-y-4">
-      <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
+      <span className="type-eyebrow text-sm font-bold text-muted-foreground block">
         2. Configuration
       </span>
 

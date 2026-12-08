@@ -62,7 +62,7 @@ const LogsTabSoftware: React.FC = () => {
         <div className="overflow-y-auto flex-1 custom-scrollbar">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm table-fixed">
-              <thead className="bg-muted text-muted-foreground uppercase text-xs sticky top-0 backdrop-blur-md select-none">
+              <thead className="type-eyebrow bg-muted text-muted-foreground sticky top-0 backdrop-blur-md select-none">
                 <tr>
                   <th
                     className="p-4 font-bold cursor-pointer hover:bg-muted transition-colors relative group"

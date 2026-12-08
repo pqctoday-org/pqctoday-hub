@@ -17,11 +17,13 @@ import {
   type AssistantSource,
 } from './contract'
 import { ensureKnowledgeShard, loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
+import type { KnowledgeCore } from '@/services/knowledge/knowledgeTypes'
 import { loadKnowledgeText } from '@/services/knowledge/knowledgeText'
 import { buildEngineInput, stripRecordKey } from './buildEngine'
 import patternFile from './data/answer.generated.json'
 import dataFile from './data/data.generated.json'
 import { Answerer } from './engine/answerer'
+import { buildOverview } from './overviewBuilder'
 import { pageTagFor } from './pageTag'
 import { homeLessonOf, recordLinkOf } from './recordLinks'
 import type { Reading } from './engine/engine'
@@ -35,6 +37,7 @@ import type { Reading } from './engine/engine'
 
 interface Loaded {
   answerer: Answerer
+  core: KnowledgeCore
   roles: Set<string>
   intents: Record<string, { label: string; direct: boolean }>
   /** The kind chip of a row: the engine's chip for the record's type, or the record's own kind when the engine has none. */
@@ -109,6 +112,7 @@ async function load(): Promise<Loaded> {
       : stripRecordKey(engineLink)
   return {
     answerer,
+    core: reader.core,
     roles: new Set(Object.keys(spec.roles.roles)),
     intents: spec.intents.intents,
     chip,
@@ -240,6 +244,24 @@ function related(list: Raw[] | undefined) {
   }))
 }
 
+const REVISION_TAG_RE = /^(?:PAGE:revisions$|PAGE:changelog$|CHG:)/
+
+function namedTagRank(tag: string): number {
+  if (tag === 'GL:post-quantum-cryptography') return 5
+  if (tag.startsWith('CMP:')) return 0
+  if (tag.startsWith('ALG:')) return 1
+  if (tag.startsWith('LIB:')) return 2
+  if (tag.startsWith('GL:')) return 3
+  return 4
+}
+
+function namedTagsFor(loaded: Loaded, question: string): string[] {
+  const reading = loaded.answerer.engine.read(question)
+  return [...new Set(reading.named_ids)]
+    .filter((tag) => !REVISION_TAG_RE.test(tag))
+    .sort((a, b) => namedTagRank(a) - namedTagRank(b) || a.localeCompare(b))
+}
+
 /** Answers one question on this thread. Rejects when the knowledge files do not load. */
 export async function answerOnThisThread(
   question: string,
@@ -260,6 +282,7 @@ export async function answerOnThisThread(
     intent === 'name' && raw.nameCard?.link
       ? new Set<string>([stripRecordKey(String(raw.nameCard.link))])
       : undefined
+  const namedTags = namedTagsFor(loaded, question)
   const base = {
     question,
     intent,
@@ -268,6 +291,7 @@ export async function answerOnThisThread(
     answerText: String(raw.answerText),
     note: String(raw.note),
     groups: toGroups(raw.groups ?? [], loaded, excludeLinks),
+    ...(namedTags.length ? { namedTags } : {}),
   }
 
   if (intent === 'name') {
@@ -356,5 +380,12 @@ export async function answerOnThisThread(
     loaded.intents[intent]?.direct === true &&
     strict.kind === 'unanswered' &&
     NOT_HELD_REASON.test(String(strict.reason ?? ''))
-  return { ...base, state: 'resources', source: source(raw.source), notHeld }
+  const overview = notHeld ? undefined : buildOverview(question, intent, base.groups, loaded.core)
+  return {
+    ...base,
+    state: 'resources',
+    source: source(raw.source),
+    notHeld,
+    ...(overview ? { overview } : {}),
+  }
 }

@@ -112,7 +112,7 @@ export function ResearcherFieldWatchCard() {
       className="glass-panel flex h-full flex-col gap-3 bg-primary/5 p-5"
       data-testid="field-watch-card"
     >
-      <span className="inline-flex w-fit items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide bg-chip text-chip-foreground">
+      <span className="type-chip inline-flex w-fit items-center rounded-full px-2 py-0.5 font-bold bg-chip text-chip-foreground">
         Illustrative — this user&rsquo;s inputs
       </span>
 

@@ -210,7 +210,7 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
                   <span className="text-sm font-medium text-foreground leading-tight">
                     {persona.label}
                   </span>
-                  <span className="text-[11px] text-muted-foreground leading-tight line-clamp-2">
+                  <span className="type-small text-muted-foreground leading-tight line-clamp-2">
                     {persona.subtitle}
                   </span>
                 </Button>
@@ -238,7 +238,7 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
                 {personaTradeSentence(shownId)}
               </p>
               {shownAdaptation.reportOpenLabels.length > 0 && (
-                <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 type-small leading-relaxed text-muted-foreground">
                   Your report opens on {shownAdaptation.reportOpenLabels.slice(0, 3).join(', ')}
                   {shownAdaptation.reportOpenLabels.length > 3
                     ? ` and ${shownAdaptation.reportOpenLabels.length - 3} more`
@@ -250,7 +250,7 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
                   into preview access with no announcement at all. Say it, and
                   say what completes it. */}
               {shownId === 'curious' && (
-                <p className="mt-2 rounded-md border border-primary/30 bg-primary/5 px-2 py-1.5 text-[11px] leading-relaxed text-foreground">
+                <p className="mt-2 rounded-md border border-primary/30 bg-primary/5 px-2 py-1.5 type-small leading-relaxed text-foreground">
                   This role starts in <strong>preview</strong>: the deep technical views open in a
                   simplified form until you finish the assessment, which is what unlocks the full
                   bench. Nothing is hidden from you — it is labelled where it applies.
@@ -261,9 +261,7 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
 
           <div className="mt-5 pt-4 border-t border-border grid grid-cols-2 gap-3">
             <div data-workshop-target="persona-region-select">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Region
-              </p>
+              <p className="type-eyebrow mb-1 font-semibold text-muted-foreground">Region</p>
               <FilterDropdown
                 items={REGION_ITEMS}
                 selectedId={effectiveRegion}
@@ -275,9 +273,7 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
               />
             </div>
             <div data-workshop-target="persona-industry-select">
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Industry
-              </p>
+              <p className="type-eyebrow mb-1 font-semibold text-muted-foreground">Industry</p>
               <FilterDropdown
                 items={INDUSTRY_ITEMS}
                 selectedId={effectiveIndustries[0] ?? 'All'}

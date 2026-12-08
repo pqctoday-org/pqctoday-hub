@@ -4,6 +4,7 @@ import { X, FileText } from 'lucide-react'
 import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
 import type { VirtualFile } from '@/components/OpenSSLStudio/store'
 import { Input } from '@/components/ui/input'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { Button } from '@/components/ui/button'
 
 interface Props {
@@ -45,11 +46,19 @@ export const FileSelectionModal: React.FC<Props> = ({
     onClose()
   }
 
+  const dialogRef = useFocusTrap(isOpen, onClose)
+
   if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-sm">
-      <div className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md flex flex-col max-h-[80vh]">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="bg-card border border-border rounded-xl shadow-2xl w-full max-w-md flex flex-col max-h-[80vh]"
+      >
         <div className="flex items-center justify-between p-4 border-b border-border">
           <h3 className="type-block-title">{title}</h3>
           <Button

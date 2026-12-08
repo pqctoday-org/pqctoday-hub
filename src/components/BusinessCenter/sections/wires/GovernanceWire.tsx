@@ -56,7 +56,7 @@ function FrameworksBlock({ metrics }: { metrics: BusinessMetrics }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Calendar size={14} className="text-muted-foreground" />
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+          <span className="type-eyebrow font-semibold text-muted-foreground">
             Standards &amp; Regulations · {visible.length} tracked
           </span>
         </div>
@@ -169,7 +169,7 @@ function ThreatsBlock({ metrics }: { metrics: BusinessMetrics }) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShieldAlert size={14} className="text-muted-foreground" />
-              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+              <span className="type-eyebrow font-semibold text-muted-foreground">
                 Threats · {industry} · top {own.length}
               </span>
             </div>
@@ -191,7 +191,7 @@ function ThreatsBlock({ metrics }: { metrics: BusinessMetrics }) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShieldAlert size={14} className="text-muted-foreground" />
-              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+              <span className="type-eyebrow font-semibold text-muted-foreground">
                 Applies to every sector
               </span>
             </div>
@@ -234,7 +234,7 @@ function ContextChipsBlock({ metrics }: { metrics: BusinessMetrics }) {
   return (
     <div className="flex items-center gap-2 flex-wrap">
       <Briefcase size={14} className="text-muted-foreground" />
-      <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+      <span className="type-eyebrow font-semibold text-muted-foreground">
         Business Requirements
       </span>
       {metrics.industry && <Chip family="category" word={metrics.industry} />}

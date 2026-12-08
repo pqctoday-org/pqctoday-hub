@@ -170,13 +170,13 @@ export function RequestSimulator({
     <div className="space-y-3 p-3.5">
       <div className="flex items-center gap-2">
         <FlaskConical size={15} className="text-primary" />
-        <span className="text-[12.5px] font-semibold text-foreground">Simulate a request</span>
+        <span className="type-small font-semibold text-foreground">Simulate a request</span>
         {example && (
           <Button
             variant="ghost"
             size="sm"
             onClick={onLoadExample}
-            className="ml-auto h-6 gap-1 px-2 text-[10.5px] text-primary hover:text-primary"
+            className="ml-auto h-6 gap-1 px-2 type-small text-primary hover:text-primary"
           >
             <Sparkles size={11} /> Load this policy's example
           </Button>
@@ -221,7 +221,7 @@ export function RequestSimulator({
           value={req.keyName}
           onChange={(e) => patch('keyName', e.target.value)}
           placeholder="e.g. payments-db-cipher (leave empty for unnamed)"
-          className="w-full rounded-lg border border-input bg-background/40 px-2 py-1.5 font-mono text-[12px] text-foreground outline-none focus:border-primary"
+          className="w-full rounded-lg border border-input bg-background/40 px-2 py-1.5 font-mono type-code text-foreground outline-none focus:border-primary"
         />
       </div>
 
@@ -232,7 +232,7 @@ export function RequestSimulator({
             type="date"
             value={/^\d{4}-\d{2}-\d{2}$/.test(req.date) ? req.date : ''}
             onChange={(e) => patch('date', e.target.value)}
-            className="w-full rounded-lg border border-input bg-background/40 px-2 py-1.5 font-mono text-[12px] text-foreground outline-none focus:border-primary"
+            className="w-full rounded-lg border border-input bg-background/40 px-2 py-1.5 font-mono type-code text-foreground outline-none focus:border-primary"
           />
         </div>
         <div>
@@ -242,7 +242,7 @@ export function RequestSimulator({
             value={req.bits}
             onChange={(e) => patch('bits', e.target.value)}
             placeholder="e.g. 2048"
-            className="w-full rounded-lg border border-input bg-background/40 px-2 py-1.5 font-mono text-[12px] text-foreground outline-none focus:border-primary"
+            className="w-full rounded-lg border border-input bg-background/40 px-2 py-1.5 font-mono type-code text-foreground outline-none focus:border-primary"
           />
         </div>
       </div>
@@ -322,7 +322,7 @@ export function RequestSimulator({
               type="date"
               value={/^\d{4}-\d{2}-\d{2}$/.test(req.keyActivatedOn) ? req.keyActivatedOn : ''}
               onChange={(e) => patch('keyActivatedOn', e.target.value)}
-              className="w-full rounded-lg border border-input bg-background/40 px-2 py-1.5 font-mono text-[12px] text-foreground outline-none focus:border-primary"
+              className="w-full rounded-lg border border-input bg-background/40 px-2 py-1.5 font-mono type-code text-foreground outline-none focus:border-primary"
             />
           </div>
         </>
@@ -384,22 +384,17 @@ export function RequestSimulator({
             ) : (
               <Ban size={15} className="text-destructive" />
             )}
-            <span
-              className={cn(
-                'text-[13px] font-bold uppercase tracking-wide',
-                kindColor(engineVerdict.kind)
-              )}
-            >
+            <span className={cn('type-eyebrow font-bold', kindColor(engineVerdict.kind))}>
               {engineVerdict.kind}
             </span>
-            <span className="ml-auto text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="type-eyebrow ml-auto font-semibold text-muted-foreground">
               {contextOnly ? 'recorded engine-context result' : 'engine verdict'}
             </span>
           </div>
-          <div className="mt-1.5 font-mono text-[12px] text-foreground">
+          <div className="mt-1.5 font-mono type-code text-foreground">
             {engineVerdict.kind === 'Allow' && <>resolved → {engineVerdict.algorithm ?? '—'}</>}
             {engineVerdict.kind === 'Allow' && cpOverrideSummary(engineVerdict.cpOverride) && (
-              <div className="mt-1 font-sans text-[11px] text-muted-foreground">
+              <div className="mt-1 font-sans type-small text-muted-foreground">
                 <span className="font-semibold text-foreground">Parameters forced:</span>{' '}
                 {cpOverrideSummary(engineVerdict.cpOverride)}
               </div>
@@ -415,7 +410,7 @@ export function RequestSimulator({
             )}
           </div>
           {remedy && (
-            <div className="mt-2 flex items-start gap-1.5 border-t border-destructive/20 pt-2 text-[11px] text-foreground">
+            <div className="mt-2 flex items-start gap-1.5 border-t border-destructive/20 pt-2 type-small text-foreground">
               <Wrench size={12} className="mt-0.5 shrink-0 text-muted-foreground" />
               <span>
                 <span className="font-semibold">To allow this · </span>
@@ -431,7 +426,7 @@ export function RequestSimulator({
         <div className="space-y-2">
           <div
             data-tour="precedence-explainer"
-            className="flex items-start gap-1.5 rounded-lg border border-border bg-muted/20 p-2.5 text-[10.5px] leading-relaxed text-muted-foreground"
+            className="flex items-start gap-1.5 rounded-lg border border-border bg-muted/20 p-2.5 type-small leading-relaxed text-muted-foreground"
           >
             <Waypoints size={13} className="mt-0.5 shrink-0 text-primary" />
             <p>
@@ -454,7 +449,7 @@ export function RequestSimulator({
             if (steps.length === 0) return null
             return (
               <div key={pass}>
-                <p className="text-[9.5px] font-bold uppercase tracking-wide text-muted-foreground">
+                <p className="type-eyebrow font-bold text-muted-foreground">
                   Pass {pass === 'resolve' ? '1' : '2'} · {pass === 'resolve' ? 'Resolve' : 'Gate'}
                 </p>
                 <div className="mt-1 space-y-1">
@@ -466,7 +461,7 @@ export function RequestSimulator({
                       <div
                         key={s.index}
                         className={cn(
-                          'flex items-start gap-1.5 rounded-md border px-1.5 py-1 text-[10.5px]',
+                          'flex items-start gap-1.5 rounded-md border px-1.5 py-1 type-small',
                           decided
                             ? 'border-primary/30 bg-primary/5'
                             : warned
@@ -486,7 +481,7 @@ export function RequestSimulator({
                             : s.note || EFFECT_FALLBACK[s.effect] || s.effect}
                         </span>
                         {decided && (
-                          <span className="ml-auto shrink-0 text-[9px] font-bold uppercase tracking-wide text-primary">
+                          <span className="type-eyebrow ml-auto shrink-0 font-bold text-primary">
                             decided here
                           </span>
                         )}
@@ -501,7 +496,7 @@ export function RequestSimulator({
       )}
 
       {approximated && (
-        <div className="flex items-start gap-1.5 rounded-lg border border-status-info/40 bg-status-info/5 p-2 text-[11px] text-muted-foreground">
+        <div className="flex items-start gap-1.5 rounded-lg border border-status-info/40 bg-status-info/5 p-2 type-small text-muted-foreground">
           <Info size={12} className="mt-0.5 shrink-0 text-status-info" />
           <span>
             The highlighted path on the graph is an illustrative approximation that disagrees with

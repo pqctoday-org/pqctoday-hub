@@ -136,7 +136,9 @@ test.describe('CKKS accuracy check', () => {
       })
       const result = check.getByRole('status', { name: 'CKKS accuracy decision' })
       const run = check.getByRole('button', { name: 'Check recorded result' })
-      const reference = check.getByRole('combobox', { name: 'Plaintext reference' })
+      // The site's dropdown: a button named "Plaintext reference" opening a listbox (it replaced the
+      // native <select>, so selectOption no longer applies).
+      const reference = check.getByRole('button', { name: 'Plaintext reference' })
       const tolerance = check.getByRole('textbox', { name: 'Maximum absolute error allowed' })
       await expect(tolerance).toHaveValue('0.001')
       const reportPath = '/data/fhe-evidence/ckks-scoring-service-x86-vm-kmip-5f0ff3d/check.json'
@@ -152,7 +154,8 @@ test.describe('CKKS accuracy check', () => {
       await expect(result).toContainText('Within the sample error limit.')
       await expect(result).toContainText('4.767e-7 across 6,000 held-out rows')
 
-      await reference.selectOption('sigmoid')
+      await reference.click()
+      await page.getByRole('option', { name: 'Exact sigmoid from the original model' }).click()
       await expect(result).toBeEmpty()
       await run.click()
       await expect(result).toContainText('Exceeds the sample error limit.')

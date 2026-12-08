@@ -91,6 +91,14 @@ export const ALGORITHM_EXPLANATIONS: Record<string, AlgorithmExplanation> = {
     glossaryTerm: 'X25519',
     diagram: kex('X25519'),
   },
+  X448: {
+    plain:
+      'X448 is the larger sibling of X25519: an elliptic-curve Diffie-Hellman key exchange on Curve448, named by OpenPGP and by the ISO 15118-20 standard for electric-vehicle charging.',
+    whyItMattersForPqc:
+      'A quantum computer breaks it exactly as it breaks X25519, so it is paired with or replaced by ML-KEM.',
+    glossaryTerm: 'X448',
+    diagram: kex('X448'),
+  },
   EdDSA: {
     plain:
       'EdDSA (most often Ed25519) is a modern elliptic-curve signature scheme, used by SSH keys and by several blockchains for transaction signatures.',
@@ -105,6 +113,17 @@ export const ALGORITHM_EXPLANATIONS: Record<string, AlgorithmExplanation> = {
     whyItMattersForPqc:
       'They are pairing-based and broken by a quantum computer, and we found no standardised post-quantum scheme that aggregates the same way (checked 13 Nov 2026).',
     diagram: sign('BLS'),
+  },
+  KZG: {
+    plain:
+      'A KZG commitment is a short value that locks in a whole polynomial, so a prover can later show what the polynomial gives at any point without revealing the rest. Ethereum uses KZG commitments over the BLS12-381 curve to vouch for the data blobs that rollups post.',
+    whyItMattersForPqc:
+      'KZG relies on elliptic-curve pairings, which a quantum computer breaks, and no standardised post-quantum polynomial commitment exists yet; hash-based commitments are the research direction.',
+    diagram: {
+      inputs: ['polynomial (the data)', 'public setup parameters'],
+      combiner: 'KZG commitment',
+      outputs: ['commitment', 'proofs of single values'],
+    },
   },
   Schnorr: {
     plain:
@@ -174,6 +193,14 @@ export const ALGORITHM_EXPLANATIONS: Record<string, AlgorithmExplanation> = {
     glossaryTerm: 'HQC',
     diagram: kem('HQC'),
   },
+  'NTRU-Prime': {
+    plain:
+      'Streamlined NTRU Prime (sntrup761) is a lattice-based key encapsulation mechanism. NIST did not take it forward, but OpenSSH uses it in its default hybrid key exchange with X25519.',
+    whyItMattersForPqc:
+      'It is a post-quantum KEM in wide real-world use through SSH, alongside the standardised ML-KEM.',
+    diagram: kem('NTRU Prime'),
+  },
+
   FrodoKEM: {
     plain:
       'FrodoKEM is a conservative lattice-based KEM built on the plain learning-with-errors problem, with larger keys than ML-KEM.',

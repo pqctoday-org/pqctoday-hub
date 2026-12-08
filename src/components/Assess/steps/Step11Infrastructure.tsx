@@ -305,7 +305,7 @@ const Step11Infrastructure = ({
                 <span className="font-semibold text-xs">{layer.label}</span>
               </span>
               {isInferred && importProductSelection && !isDisabled && (
-                <span className="text-[9px] text-primary/60 font-normal leading-tight">
+                <span className="type-small text-primary/60 font-normal leading-tight">
                   from Migrate
                 </span>
               )}
@@ -330,7 +330,7 @@ const Step11Infrastructure = ({
             return (
               <div key={layerId} className="glass-panel rounded-2xl p-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+                  <p className="type-eyebrow font-extrabold text-heading">
                     {layer.label} — sub-categories
                     {syncedMode ? (
                       <span className="normal-case font-normal ml-1 text-primary/60">
@@ -345,7 +345,7 @@ const Step11Infrastructure = ({
                   {syncedMode && (
                     <Link
                       to="/migrate"
-                      className="text-[10px] text-primary hover:underline shrink-0"
+                      className="type-small text-primary hover:underline shrink-0"
                     >
                       Manage in Migrate
                     </Link>
@@ -384,7 +384,7 @@ const Step11Infrastructure = ({
                             {cat}
                           </Button>
                           {productsForCat.length > 0 && (
-                            <span className="text-[10px] text-muted-foreground truncate">
+                            <span className="type-small text-muted-foreground truncate">
                               {productsForCat.map((p) => p.name).join(' · ')}
                             </span>
                           )}
@@ -439,9 +439,7 @@ const Step11Infrastructure = ({
         </div>
 
         <div>
-          <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Crypto libraries
-          </p>
+          <p className="type-eyebrow mb-2 font-extrabold text-heading">Crypto libraries</p>
           <div className="flex flex-wrap gap-1.5">
             {CRYPTO_LIBRARY_OPTIONS.map((lib) => {
               const isActive = cryptoLibraries.includes(lib)
@@ -467,9 +465,7 @@ const Step11Infrastructure = ({
         </div>
 
         <div>
-          <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Crypto / cert automation
-          </p>
+          <p className="type-eyebrow mb-2 font-extrabold text-heading">Crypto / cert automation</p>
           <div className="flex flex-wrap gap-1.5">
             {INFRA_AUTOMATION_OPTIONS.map((tool) => {
               const isActive = infraAutomation.includes(tool)
@@ -550,7 +546,7 @@ const Step11Infrastructure = ({
               <span className="font-bold text-sm flex items-center gap-2">
                 {opt.label}
                 {inferredVendorDependency === opt.value && importProductSelection && (
-                  <span className="text-[9px] font-normal text-primary/60 flex items-center gap-0.5">
+                  <span className="type-small font-normal text-primary/60 flex items-center gap-0.5">
                     <Import size={9} />
                     suggested
                   </span>

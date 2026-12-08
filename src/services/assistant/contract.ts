@@ -203,6 +203,24 @@ export interface AssistantChoice {
   goLink: string
 }
 
+/** One grounded bullet inside a dynamic overview card (date-cohort, deadlines, or intent summary). */
+export interface AssistantOverviewItem {
+  tag: string
+  title: string
+  detail: string
+  meta?: string
+  link: string
+  goLink: string
+}
+
+/** Dynamic grounded overview synthesized from active Hub records when no single entity profile applies. */
+export interface AssistantOverview {
+  kind: 'date-cohort' | 'deadlines' | 'intent-summary'
+  heading: string
+  subtitle: string
+  items: AssistantOverviewItem[]
+}
+
 /** Fields every answer carries. */
 interface AssistantAnswerBase {
   /** The question as asked. */
@@ -219,6 +237,10 @@ interface AssistantAnswerBase {
   note: string
   /** The four groups in their fixed order: Learn, Tools, References, Data pages. Empty groups are left out. */
   groups: AssistantGroup[]
+  /** Entity tags explicitly named in the question, ordered most-specific first, for Entity Profile matching. */
+  namedTags?: string[]
+  /** Dynamic grounded overview for broad or date-scoped queries when no single-entity profile applies. */
+  overview?: AssistantOverview
 }
 
 /**
@@ -276,6 +298,9 @@ export interface AssistantNotHeldAnswer {
   answerText: string
   note: string
   groups: []
+  /** Never set on this state; declared so code reading any answer's named tags or overview type-checks. */
+  namedTags?: undefined
+  overview?: undefined
 }
 
 /**
@@ -289,6 +314,9 @@ export interface AssistantDataNotLoaded {
   message: string
   /** "Your question is kept in the box below. Nothing was lost. Try again, or keep browsing the Hub." */
   kept: string
+  /** Never set on this state; declared so code reading any answer's named tags or overview type-checks. */
+  namedTags?: undefined
+  overview?: undefined
 }
 
 /** What `answer()` resolves to. It never rejects. */

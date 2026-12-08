@@ -47,7 +47,7 @@ export const MigrationWire: React.FC<MigrationWireProps> = ({ metrics }) => {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <Route size={14} className="text-muted-foreground" />
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+          <span className="type-eyebrow font-semibold text-muted-foreground">
             Migration workflow · {done}/{total} phases complete
           </span>
         </div>

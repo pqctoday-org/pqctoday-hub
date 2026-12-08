@@ -78,9 +78,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
 
         {/* Four Risk Categories */}
         <div className="space-y-3 mb-6">
-          <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Four Risk Categories
-          </p>
+          <p className="type-eyebrow font-extrabold text-heading">Four Risk Categories</p>
           {CATEGORIES.map((cat) => (
             <div key={cat.label} className="flex items-start gap-3">
               <cat.icon size={16} className="text-primary mt-0.5 shrink-0" />
@@ -94,7 +92,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
 
         {/* HNDL & HNFL */}
         <div className="mb-6">
-          <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-3 font-extrabold text-heading">
             HNDL &amp; HNFL Risk Windows
           </p>
           <div className="flex items-start gap-3">
@@ -122,7 +120,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
 
         {/* I Don't Know Responses */}
         <div className="mb-6">
-          <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-3 font-extrabold text-heading">
             &ldquo;I Don&apos;t Know&rdquo; Responses
           </p>
           <div className="flex items-start gap-3">
@@ -188,9 +186,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
 
         {/* Persona-Aware Reports */}
         <div className="mb-6">
-          <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Persona-Aware Reports
-          </p>
+          <p className="type-eyebrow mb-3 font-extrabold text-heading">Persona-Aware Reports</p>
           <div className="flex items-start gap-3">
             <HelpCircle size={16} className="text-primary mt-0.5 shrink-0" />
             <div>
@@ -232,7 +228,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
 
         {/* How Actions Are Prioritized */}
         <div className="mb-6">
-          <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-3 font-extrabold text-heading">
             How Actions Are Prioritized
           </p>
           <div className="flex items-start gap-3">
@@ -252,9 +248,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
         </div>
 
         <div className="mb-6 rounded-lg border border-warning/30 bg-warning/5 px-4 py-3">
-          <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Limits of this report
-          </p>
+          <p className="type-eyebrow mb-2 font-extrabold text-heading">Limits of this report</p>
           <ul className="ml-4 list-disc space-y-1 text-xs leading-relaxed text-muted-foreground">
             <li>Answers are self-reported; no systems, products or controls are scanned.</li>
             <li>
@@ -274,9 +268,7 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
 
         {/* Cross-Module References */}
         <div className="mb-4">
-          <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Cross-Module References
-          </p>
+          <p className="type-eyebrow mb-3 font-extrabold text-heading">Cross-Module References</p>
           <div className="flex items-start gap-3">
             <ArrowRight size={16} className="text-primary mt-0.5 shrink-0" />
             <div>

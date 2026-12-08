@@ -40,7 +40,7 @@ export function RelatedContentPanel({ id, entries, className }: RelatedContentPa
               <ArrowRight size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
               <span className="min-w-0">
                 <span className="block font-medium text-foreground">{entry.title}</span>
-                <span className="block text-[11px] text-muted-foreground">{entry.reason}</span>
+                <span className="block type-small text-muted-foreground">{entry.reason}</span>
               </span>
             </Link>
           </li>

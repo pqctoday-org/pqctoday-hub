@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { ChevronDown, AlertTriangle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { AlertTriangle } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import {
   SQUEEZE_2026_2030,
   CAB_FORUM_CERT_LIFETIME,
@@ -51,96 +51,88 @@ export const SqueezeRibbon: React.FC = () => {
       aria-labelledby="squeeze-ribbon-heading"
       data-testid="squeeze-ribbon"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <AlertTriangle size={20} className="text-warning mt-0.5 shrink-0" aria-hidden="true" />
-          <div>
-            <h2
-              id="squeeze-ribbon-heading"
-              className="type-section-title flex items-center gap-2 flex-wrap"
-            >
-              The 2026–2030 Squeeze
-              <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-warning/30 bg-warning/10 text-warning uppercase tracking-wide">
-                Phase 4 · Converging deadlines
-              </span>
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {SQUEEZE_2026_2030.length} regulatory deadlines compress into a ~48-month window —
-              including the CA/Browser Forum certificate-lifetime track.
-            </p>
-          </div>
+      <div className="flex items-start gap-3">
+        <AlertTriangle size={20} className="text-warning mt-0.5 shrink-0" aria-hidden="true" />
+        <div>
+          <h2
+            id="squeeze-ribbon-heading"
+            className="type-section-title flex items-center gap-2 flex-wrap"
+          >
+            The 2026–2030 Squeeze
+            <span className="type-eyebrow text-sim-chip font-medium px-1.5 py-0.5 rounded border border-warning/30 bg-warning/10 text-warning">
+              Phase 4 · Converging deadlines
+            </span>
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {SQUEEZE_2026_2030.length} regulatory deadlines compress into a ~48-month window —
+            including the CA/Browser Forum certificate-lifetime track.
+          </p>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-controls="squeeze-ribbon-body"
-          className="shrink-0 text-xs gap-1"
-        >
-          {expanded ? 'Hide' : 'Show squeeze'}
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={`transition-transform ${expanded ? 'rotate-180' : ''}`}
-          />
-        </Button>
       </div>
 
-      {expanded && (
-        <div id="squeeze-ribbon-body" className="mt-4 space-y-4">
-          {/* CA/Browser Forum certificate-lifetime track */}
-          <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
-            <h3 className="type-block-title mb-2">
-              CA/Browser Forum SC-081v3 — TLS certificate lifetime
-            </h3>
-            <ol className="flex items-center gap-2 flex-wrap" data-testid="cab-forum-track">
-              {CAB_FORUM_CERT_LIFETIME.map((step, i) => (
-                <li key={step.date} className="flex items-center gap-2">
-                  <span className="flex flex-col items-center">
-                    <span className="text-sm font-bold text-warning">{step.maxDays}d</span>
-                    <span className="text-sim-micro text-muted-foreground">
-                      {formatDate(step.date)}
+      <Expander
+        compact
+        open={expanded}
+        onOpenChange={setExpanded}
+        title={expanded ? 'Hide' : 'Show squeeze'}
+        className="mt-2"
+        panelProps={{ id: 'squeeze-ribbon-body' }}
+      >
+        {expanded && (
+          <div className="mt-2 space-y-4">
+            {/* CA/Browser Forum certificate-lifetime track */}
+            <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
+              <h3 className="type-block-title mb-2">
+                CA/Browser Forum SC-081v3 — TLS certificate lifetime
+              </h3>
+              <ol className="flex items-center gap-2 flex-wrap" data-testid="cab-forum-track">
+                {CAB_FORUM_CERT_LIFETIME.map((step, i) => (
+                  <li key={step.date} className="flex items-center gap-2">
+                    <span className="flex flex-col items-center">
+                      <span className="text-sm font-bold text-warning">{step.maxDays}d</span>
+                      <span className="text-sim-micro text-muted-foreground">
+                        {formatDate(step.date)}
+                      </span>
                     </span>
+                    {i < CAB_FORUM_CERT_LIFETIME.length - 1 && (
+                      <span aria-hidden="true" className="text-muted-foreground">
+                        →
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* Converging-deadline sequence */}
+            <ol className="space-y-1.5" data-testid="squeeze-sequence">
+              {SQUEEZE_2026_2030.map((ev) => (
+                <li
+                  key={`${ev.date}-${ev.label}`}
+                  className="flex items-start gap-2 rounded-md border border-border bg-muted/20 px-2.5 py-1.5"
+                >
+                  <span className="type-code font-mono text-muted-foreground w-16 shrink-0 pt-0.5">
+                    {formatDate(ev.date)}
                   </span>
-                  {i < CAB_FORUM_CERT_LIFETIME.length - 1 && (
-                    <span aria-hidden="true" className="text-muted-foreground">
-                      →
-                    </span>
-                  )}
+                  <span
+                    className={`text-sim-micro font-medium px-1.5 py-0.5 rounded border shrink-0 ${TRACK_COLORS[ev.track]}`}
+                  >
+                    {TRACK_LABELS[ev.track]}
+                  </span>
+                  <span className="text-xs text-foreground">
+                    <span className="font-semibold">{ev.label}</span>
+                    <span className="text-muted-foreground"> — {ev.detail}</span>
+                  </span>
                 </li>
               ))}
             </ol>
+            <p className="text-sim-micro text-muted-foreground">
+              Source: Applied Quantum Reg &amp; Standards Alignment Map / &ldquo;2026–2030
+              Squeeze&rdquo; (p.157).
+            </p>
           </div>
-
-          {/* Converging-deadline sequence */}
-          <ol className="space-y-1.5" data-testid="squeeze-sequence">
-            {SQUEEZE_2026_2030.map((ev) => (
-              <li
-                key={`${ev.date}-${ev.label}`}
-                className="flex items-start gap-2 rounded-md border border-border bg-muted/20 px-2.5 py-1.5"
-              >
-                <span className="text-[11px] font-mono text-muted-foreground w-16 shrink-0 pt-0.5">
-                  {formatDate(ev.date)}
-                </span>
-                <span
-                  className={`text-sim-micro font-medium px-1.5 py-0.5 rounded border shrink-0 ${TRACK_COLORS[ev.track]}`}
-                >
-                  {TRACK_LABELS[ev.track]}
-                </span>
-                <span className="text-xs text-foreground">
-                  <span className="font-semibold">{ev.label}</span>
-                  <span className="text-muted-foreground"> — {ev.detail}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="text-sim-micro text-muted-foreground">
-            Source: Applied Quantum Reg &amp; Standards Alignment Map / &ldquo;2026–2030
-            Squeeze&rdquo; (p.157).
-          </p>
-        </div>
-      )}
+        )}
+      </Expander>
     </section>
   )
 }

@@ -42,7 +42,7 @@ const Indicator: React.FC<{ on: boolean; label: string; subtitle?: string }> = (
     )}
     <span className="flex flex-col">
       <span className={on ? 'text-foreground' : 'text-muted-foreground'}>{label}</span>
-      {subtitle && <span className="text-[10px] text-muted-foreground">{subtitle}</span>}
+      {subtitle && <span className="type-small text-muted-foreground">{subtitle}</span>}
     </span>
   </div>
 )
@@ -114,7 +114,7 @@ export const VpnScorecard: React.FC<VpnScorecardProps> = ({
             {stats.totalBytes.toLocaleString()}
           </span>
           <span
-            className={`text-[10px] ${overheadPct >= 0 ? 'text-status-warning' : 'text-status-success'}`}
+            className={`type-small ${overheadPct >= 0 ? 'text-status-warning' : 'text-status-success'}`}
           >
             {packets.length > 0 ? (
               <>
@@ -130,7 +130,7 @@ export const VpnScorecard: React.FC<VpnScorecardProps> = ({
         <div className="flex flex-col">
           <span className="text-xs text-muted-foreground">Distinct captured exchange IDs</span>
           <span className="font-mono text-base text-foreground">{stats.roundTrips}</span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="type-small text-muted-foreground">
             Classical example assumes {CLASSICAL_BASELINE_ROUND_TRIPS} round trips; this header-ID
             count does not measure round trips.
           </span>

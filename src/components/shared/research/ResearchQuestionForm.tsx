@@ -99,7 +99,7 @@ export const ResearchQuestionForm: FC = () => {
               >
                 {doc.title}
               </Button>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 {questionTypeLabel(q.type)} · {doc.approvalStatus ?? 'draft'}
               </span>
               <Button
@@ -131,7 +131,7 @@ export const ResearchQuestionForm: FC = () => {
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-[11px]"
+              className="h-7 px-2 type-small"
               onClick={() => {
                 setModuleId(null)
                 setDraft(emptyQuestion())
@@ -152,7 +152,7 @@ export const ResearchQuestionForm: FC = () => {
           data-testid="research-question-text"
         />
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] text-muted-foreground">Type:</span>
+          <span className="type-small text-muted-foreground">Type:</span>
           <FilterDropdown
             items={TYPE_ITEMS}
             selectedId={draft.type}
@@ -163,13 +163,13 @@ export const ResearchQuestionForm: FC = () => {
             noContainer
             hideDefaultOption
           />
-          {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
+          {hint && <span className="type-small text-muted-foreground">{hint}</span>}
         </div>
         {FIELDS.map((f) => (
           <div key={f.key} className="space-y-1">
             <label
               htmlFor={`research-question-${f.key}`}
-              className="text-[11px] text-muted-foreground"
+              className="type-small text-muted-foreground"
             >
               {f.label}
             </label>
@@ -194,7 +194,7 @@ export const ResearchQuestionForm: FC = () => {
             Save question
           </Button>
           {note && (
-            <span className="text-[11px] text-muted-foreground" role="status">
+            <span className="type-small text-muted-foreground" role="status">
               {note}
             </span>
           )}

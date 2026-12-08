@@ -12,9 +12,7 @@ import { cn } from '@/lib/utils'
 
 export function FieldLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-      {children}
-    </span>
+    <span className="type-eyebrow mb-1 block font-semibold text-muted-foreground">{children}</span>
   )
 }
 
@@ -44,7 +42,7 @@ export function TagEditor({
         {value.map((v) => (
           <span
             key={v}
-            className="inline-flex items-center gap-1 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground"
+            className="inline-flex items-center gap-1 rounded border border-border bg-muted px-1.5 py-0.5 font-mono type-code text-foreground"
           >
             {v}
             <Button
@@ -71,7 +69,7 @@ export function TagEditor({
             }
           }}
           placeholder={placeholder}
-          className="min-w-0 flex-1 bg-transparent px-1 py-0.5 font-mono text-[11px] text-foreground outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent px-1 py-0.5 font-mono type-code text-foreground outline-none placeholder:text-muted-foreground"
         />
         <datalist id={listId}>
           {suggestions.map((s) => (
@@ -119,7 +117,7 @@ export function ChipToggleGroup({
             disabled={disabled}
             onClick={() => toggle(o)}
             className={cn(
-              'h-auto rounded border px-1.5 py-0.5 font-mono text-[10.5px] font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+              'h-auto rounded border px-1.5 py-0.5 font-mono type-code font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-50',
               on
                 ? 'border-primary bg-primary/15 text-primary'
                 : 'border-border bg-background/40 text-muted-foreground hover:border-primary/40'
@@ -187,7 +185,7 @@ export function TextField({
       aria-label={ariaLabel}
       placeholder={placeholder}
       disabled={disabled}
-      className={cn('h-8 bg-background/40 text-[12px]', mono && 'font-mono')}
+      className={cn('h-8 bg-background/40 type-small', mono && 'font-mono')}
     />
   )
 }
@@ -207,7 +205,7 @@ export function NumberField({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="h-8 bg-background/40 font-mono text-[12px]"
+      className="h-8 bg-background/40 font-mono type-code"
     />
   )
 }
@@ -240,7 +238,7 @@ export function TimeBoundField({
         disabled={disabled}
         onClick={() => onChange(isUnset ? '2030-01-01' : unsetValue)}
         className={cn(
-          'h-auto rounded border px-2 py-1 text-[11px] font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+          'h-auto rounded border px-2 py-1 type-small font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-50',
           isUnset
             ? 'border-primary bg-primary/15 text-primary'
             : 'border-border bg-background/40 text-muted-foreground hover:border-primary/40'
@@ -254,7 +252,7 @@ export function TimeBoundField({
           disabled={disabled}
           value={/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : ''}
           onChange={(e) => onChange(e.target.value || unsetValue)}
-          className="rounded-lg border border-input bg-background/40 px-2 py-1 font-mono text-[12px] text-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg border border-input bg-background/40 px-2 py-1 font-mono type-code text-foreground outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-50"
         />
       )}
     </div>
@@ -284,7 +282,7 @@ export function BoolField({
           aria-pressed={value === o.v}
           onClick={() => onChange(o.v)}
           className={cn(
-            'h-auto rounded border px-2 py-1 text-[11px] font-normal transition-colors',
+            'h-auto rounded border px-2 py-1 type-small font-normal transition-colors',
             value === o.v
               ? 'border-primary bg-primary/15 text-primary'
               : 'border-border bg-background/40 text-muted-foreground hover:border-primary/40'
@@ -309,19 +307,19 @@ export function AttrPairField({
 }) {
   return (
     <div className="flex items-center gap-1">
-      <span className="font-mono text-[11px] text-muted-foreground">x-</span>
+      <span className="font-mono type-code text-muted-foreground">x-</span>
       <Input
         value={name}
         onChange={(e) => onChange({ name: e.target.value, value })}
         placeholder="attribute"
-        className="h-8 flex-1 bg-background/40 font-mono text-[11px]"
+        className="h-8 flex-1 bg-background/40 font-mono type-code"
       />
       <span className="text-muted-foreground">=</span>
       <Input
         value={value}
         onChange={(e) => onChange({ name, value: e.target.value })}
         placeholder="value"
-        className="h-8 flex-1 bg-background/40 font-mono text-[11px]"
+        className="h-8 flex-1 bg-background/40 font-mono type-code"
       />
     </div>
   )

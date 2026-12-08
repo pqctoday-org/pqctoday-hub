@@ -32,6 +32,7 @@ import { Button } from '../../../ui/button'
 import { Card } from '../../../ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../../ui/tabs'
 import { Expander } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useHsmContext, type EngineMode } from '../../hsm/HsmContext'
 import { ensureDevSlot, ensureDevSlotSession, DEV_SLOT_LABEL } from './devSlot'
 import { discoverHsmObjectsOnSession } from '../../keystore/discoverHsmObjects'
@@ -814,18 +815,14 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
             data-tour="pkcs-dev-palette"
           >
             <div>
-              <div className="text-xs font-semibold uppercase text-muted-foreground mb-1">
-                Palette
-              </div>
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-1">Palette</div>
               <div className="text-xs text-muted-foreground">Drag primitives onto the canvas →</div>
             </div>
             {FAMILIES.map((fam) => (
               <div key={fam}>
                 <div className="flex items-center justify-between px-1 pb-1.5">
-                  <span className="text-[10.5px] font-semibold uppercase text-muted-foreground">
-                    {fam}
-                  </span>
-                  <span className="font-mono text-[10px] text-muted-foreground">
+                  <span className="type-eyebrow font-semibold text-muted-foreground">{fam}</span>
+                  <span className="font-mono type-code text-muted-foreground">
                     {palette[fam].length}
                   </span>
                 </div>
@@ -837,7 +834,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
               </div>
             ))}
             <div className="mt-auto pt-3 border-t" data-tour="pkcs-dev-templates">
-              <div className="text-xs font-semibold uppercase text-muted-foreground mb-1.5">
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
                 Start from
               </div>
               <div className="flex flex-col gap-1">
@@ -855,7 +852,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
               </div>
               {Object.keys(store).length > 0 && (
                 <>
-                  <div className="text-xs font-semibold uppercase text-muted-foreground mt-3 mb-1.5">
+                  <div className="type-eyebrow font-semibold text-muted-foreground mt-3 mb-1.5">
                     Saved
                   </div>
                   <div className="flex flex-col gap-1">
@@ -903,7 +900,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
             >
               <div className="max-w-3xl mx-auto flex flex-col items-center">
                 <div className="px-4 py-3 bg-muted/40 border border-dashed rounded text-center min-w-[340px]">
-                  <div className="text-xs font-semibold uppercase text-muted-foreground">
+                  <div className="type-eyebrow font-semibold text-muted-foreground">
                     Pipeline input
                   </div>
                   <input
@@ -912,7 +909,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
                     aria-label="Pipeline input bytes"
                     className="mt-1.5 w-full font-mono text-xs bg-background border rounded px-2 py-1 outline-none"
                   />
-                  <div className="font-mono text-[10.5px] text-muted-foreground mt-1">
+                  <div className="font-mono type-code text-muted-foreground mt-1">
                     pipeline_input · {inputBytes} B
                   </div>
                 </div>
@@ -971,7 +968,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
                   className="px-4 py-3 bg-status-success/5 border border-dashed border-success/40 rounded text-center min-w-[280px]"
                   data-tour="pkcs-dev-output"
                 >
-                  <div className="text-xs font-semibold uppercase text-status-success">
+                  <div className="type-eyebrow font-semibold text-status-success">
                     Planned output
                   </div>
                   <div className="font-mono text-xs mt-1">
@@ -979,7 +976,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
                       ? `${lastSpec?.label ?? lastStep?.primId} · ${lastStep?.op}`
                       : 'empty pipeline'}
                   </div>
-                  <div className="font-mono text-[11px] text-muted-foreground mt-0.5">
+                  <div className="font-mono type-code text-muted-foreground mt-0.5">
                     {pipeline.length} step{pipeline.length === 1 ? '' : 's'}
                   </div>
                 </div>
@@ -990,7 +987,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
           {/* RIGHT RAIL — run panel: summary + validation only, the editor lives in Code now */}
           <aside className="border-l p-4 flex flex-col gap-3 overflow-auto">
             <Card className="p-3.5">
-              <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-2">
                 Pipeline summary
               </div>
               <div className="flex flex-col gap-1.5 text-xs">
@@ -1039,7 +1036,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
             </Card>
 
             <Card className="p-3.5">
-              <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-2">
                 Validation
               </div>
               <div className="flex flex-col gap-1.5 text-xs">
@@ -1107,7 +1104,7 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
             </div>
             {applyMsg && (
               <div
-                className={`font-mono text-[11px] ${applyMsg.kind === 'ok' ? 'text-status-success' : 'text-status-error'}`}
+                className={`font-mono type-code ${applyMsg.kind === 'ok' ? 'text-status-success' : 'text-status-error'}`}
               >
                 {applyMsg.kind === 'ok' ? '✓ ' : '✗ '}
                 {applyMsg.text}
@@ -1165,11 +1162,11 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
  *  from inside the Code tab's own larger banner. */
 const SyncStatusChip: React.FC<{ detached: boolean }> = ({ detached }) =>
   detached ? (
-    <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-status-warning/5 px-2 py-0.5 font-mono text-[10.5px] text-status-warning">
+    <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-status-warning/5 px-2 py-0.5 font-mono type-code text-status-warning">
       ● custom script
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono type-code text-muted-foreground">
       ✓ synced
     </span>
   )
@@ -1218,10 +1215,10 @@ const PaletteRow: React.FC<{ p: PaletteEntry; onDragStart: React.DragEventHandle
       title={ops.length ? `Supports: ${ops.join(', ')}` : 'Not available in the pipeline builder'}
       className="flex items-center gap-2 px-2.5 py-1.5 border rounded bg-card cursor-grab"
     >
-      <span className="text-muted-foreground text-[11px]">⋮⋮</span>
+      <span className="text-muted-foreground type-small">⋮⋮</span>
       <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
       <span className="font-mono text-xs">{p.name}</span>
-      <span className="font-mono text-[9.5px] text-muted-foreground ml-auto">{p.hex}</span>
+      <span className="font-mono type-code text-muted-foreground ml-auto">{p.hex}</span>
     </div>
   )
 }
@@ -1277,33 +1274,27 @@ const StepCard: React.FC<StepCardProps> = ({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-            <span className="font-mono text-[13px] font-semibold">
-              {spec?.label ?? step.primId}
-            </span>
-            {/* eslint-disable-next-line no-restricted-syntax -- FilterDropdown is a
-                page-level filter control (portal-rendered menu); this is a dense,
-                repeating inline chip inside a step card where a native select's
-                compact footprint and inline caret are the point. */}
-            <select
-              value={step.op}
-              onChange={(e) => onOpChange(e.target.value as Op)}
-              aria-label={`Operation for step ${index + 1}`}
-              className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide bg-muted border cursor-pointer"
-            >
-              {opsFor(step.primId).map((op) => (
-                <option key={op} value={op}>
-                  {OP_LABEL[op] ?? op}
-                </option>
-              ))}
-            </select>
+            <span className="font-mono type-code font-semibold">{spec?.label ?? step.primId}</span>
+            <FilterDropdown
+              noContainer
+              hideDefaultOption
+              size="sm"
+              selectedId={step.op}
+              onSelect={(val) => onOpChange(val as Op)}
+              ariaLabel={`Operation for step ${index + 1}`}
+              items={opsFor(step.primId).map((op) => ({
+                id: op,
+                label: OP_LABEL[op] ?? op,
+              }))}
+            />
             {isPq && (
-              <span className="px-1.5 py-0.5 rounded text-[9.5px] bg-accent/15 text-accent font-mono">
+              <span className="px-1.5 py-0.5 rounded type-code bg-accent/15 text-accent font-mono">
                 PQ
               </span>
             )}
             {spec?.stateful && (
               <>
-                <span className="px-1.5 py-0.5 rounded text-[9.5px] text-status-warning border border-warning/30 font-mono">
+                <span className="px-1.5 py-0.5 rounded type-code text-status-warning border border-warning/30 font-mono">
                   stateful · {spec.maxSignatures} sigs
                 </span>
                 <Expander compact title="What this means">
@@ -1312,7 +1303,7 @@ const StepCard: React.FC<StepCardProps> = ({
               </>
             )}
             {statusStyle && (
-              <span className={`ml-auto text-[9.5px] font-mono ${statusStyle.cls}`}>
+              <span className={`ml-auto type-code font-mono ${statusStyle.cls}`}>
                 {statusStyle.label}
               </span>
             )}
@@ -1351,28 +1342,28 @@ const StepCard: React.FC<StepCardProps> = ({
               const known =
                 hexLabel !== null || opts.some((o) => JSON.stringify(o.value) === currentKey)
               const select = (
-                // eslint-disable-next-line no-restricted-syntax -- FilterDropdown's onSelect(id: string) can't carry this option's value, a full ParamValue object (a step reference/key-part pair, not a simple string id) — the option's real identity IS that object, encoded here as its JSON string only so the native select can compare it.
-                <select
-                  className={`flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono ${known ? '' : 'text-status-error'}`}
-                  aria-label={`${name} for step ${index + 1}`}
-                  value={known ? currentKey : ''}
-                  onChange={(e) =>
-                    onParam(
-                      name,
-                      e.target.value ? (JSON.parse(e.target.value) as ParamValue) : undefined
-                    )
+                <FilterDropdown
+                  noContainer
+                  hideDefaultOption
+                  size="sm"
+                  className={`flex-1 min-w-0 font-mono ${known ? '' : 'text-status-error'}`}
+                  ariaLabel={`${name} for step ${index + 1}`}
+                  selectedId={known ? currentKey : ''}
+                  items={[
+                    {
+                      id: '',
+                      label: opts.length ? '— choose a source —' : '— nothing compatible earlier —',
+                    },
+                    ...(hexLabel !== null ? [{ id: currentKey, label: hexLabel }] : []),
+                    ...opts.map((o) => ({
+                      id: JSON.stringify(o.value),
+                      label: o.label,
+                    })),
+                  ]}
+                  onSelect={(val) =>
+                    onParam(name, val ? (JSON.parse(val) as ParamValue) : undefined)
                   }
-                >
-                  <option value="">
-                    {opts.length ? '— choose a source —' : '— nothing compatible earlier —'}
-                  </option>
-                  {hexLabel !== null && <option value={currentKey}>{hexLabel}</option>}
-                  {opts.map((o) => (
-                    <option key={o.label} value={JSON.stringify(o.value)}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                />
               )
 
               // 'bytes' params (sign/verify/digest/encrypt's message data) can
@@ -1392,7 +1383,7 @@ const StepCard: React.FC<StepCardProps> = ({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className={`h-auto rounded-none px-1.5 py-0.5 text-[9.5px] ${mode === m ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}
+                            className={`h-auto rounded-none px-1.5 py-0.5 type-small ${mode === m ? 'bg-primary/20 text-primary' : 'text-muted-foreground'}`}
                             onClick={() =>
                               onParam(
                                 name,
@@ -1439,14 +1430,14 @@ const StepCard: React.FC<StepCardProps> = ({
             })}
           </div>
           {findings.map((f, i) => (
-            <div key={i} className="font-mono text-[10.5px] text-status-error mt-1.5">
+            <div key={i} className="font-mono type-code text-status-error mt-1.5">
               ✗ {f.text}
             </div>
           ))}
           {step.output && (
             <>
               <pre
-                className="mt-2.5 p-2 bg-muted rounded text-[10.5px] font-mono whitespace-pre-wrap max-h-40 overflow-auto"
+                className="mt-2.5 p-2 bg-muted rounded type-code font-mono whitespace-pre-wrap max-h-40 overflow-auto"
                 style={{ color: step.output.status === 'error' ? undefined : undefined }}
               >
                 <span className={step.output.status === 'error' ? 'text-status-error' : ''}>
@@ -1458,7 +1449,7 @@ const StepCard: React.FC<StepCardProps> = ({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="mt-1 h-auto p-0 text-[10.5px] text-muted-foreground hover:text-foreground hover:underline hover:bg-transparent"
+                  className="mt-1 h-auto p-0 type-small text-muted-foreground hover:text-foreground hover:underline hover:bg-transparent"
                   onClick={() => setInspectOpen(!inspectOpen)}
                 >
                   {inspectOpen ? '▼ Hide inspect' : '▶ Inspect'}
@@ -1486,7 +1477,7 @@ const StepCard: React.FC<StepCardProps> = ({
 
 const ParamRow: React.FC<{ name: string; children: React.ReactNode }> = ({ name, children }) => (
   <div className="flex items-center gap-2">
-    <span className="font-mono text-[10.5px] text-muted-foreground w-[78px] flex-shrink-0 text-right">
+    <span className="font-mono type-code text-muted-foreground w-[78px] flex-shrink-0 text-right">
       {name}
     </span>
     {children}
@@ -1497,12 +1488,12 @@ const FlowArrow: React.FC<{ label?: string | null }> = ({ label }) => (
   <div className="flex flex-col items-center py-1 text-muted-foreground">
     <div className="w-px h-3.5 bg-border" />
     {label && (
-      <span className="font-mono text-[10px] text-status-info px-2 py-0.5 bg-muted rounded-full border my-0.5 max-w-[320px] truncate">
+      <span className="font-mono type-code text-status-info px-2 py-0.5 bg-muted rounded-full border my-0.5 max-w-[320px] truncate">
         {label}
       </span>
     )}
     <div className="w-px h-3.5 bg-border" />
-    <span className="text-status-info text-[10px] -mt-1">▼</span>
+    <span className="text-status-info type-small -mt-1">▼</span>
   </div>
 )
 
@@ -1516,7 +1507,7 @@ const SummaryRow: React.FC<{ k: string; v: string; c?: string }> = ({ k, v, c = 
 const ValRow: React.FC<{ ok?: boolean; text: string }> = ({ ok, text }) => (
   <div className="flex gap-2 items-start">
     <span
-      className={`w-3.5 h-3.5 rounded-full grid place-items-center text-[9px] flex-shrink-0 mt-0.5 ${ok ? 'bg-status-success/15 text-status-success' : 'bg-status-error/15 text-status-error'}`}
+      className={`w-3.5 h-3.5 rounded-full grid place-items-center type-small flex-shrink-0 mt-0.5 ${ok ? 'bg-status-success/15 text-status-success' : 'bg-status-error/15 text-status-error'}`}
     >
       {ok ? '✓' : '!'}
     </span>

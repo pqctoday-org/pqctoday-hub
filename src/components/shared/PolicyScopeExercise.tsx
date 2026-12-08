@@ -130,21 +130,24 @@ export function PolicyScopeExercise({
         />
       </label>
       {sample ? (
-        <label className="block text-sm">
-          System or artifact to evaluate
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserves <label> association, combobox role, and selectOption() form/test semantics */}
-          <select
-            className="mt-1 block max-w-full rounded border bg-background p-2"
-            value={applies ? 'covered' : 'outside'}
-            onChange={(event) => {
-              setApplies(event.target.value === 'covered')
+        <div className="block space-y-1 text-sm">
+          <span className="block">System or artifact to evaluate</span>
+          <FilterDropdown
+            noContainer
+            hideDefaultOption
+            ariaLabel="System or artifact to evaluate"
+            className="max-w-full"
+            selectedId={applies ? 'covered' : 'outside'}
+            items={[
+              { id: 'covered', label: sample.covered },
+              { id: 'outside', label: sample.outside },
+            ]}
+            onSelect={(value) => {
+              setApplies(value === 'covered')
               clear()
             }}
-          >
-            <option value="covered">{sample.covered}</option>
-            <option value="outside">{sample.outside}</option>
-          </select>
-        </label>
+          />
+        </div>
       ) : (
         <label className="flex gap-2 text-sm">
           <input

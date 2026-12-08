@@ -207,6 +207,32 @@ export class Engine {
         }
       }
     }
+    // If a multi-word library document title swallowed a parenthetical acronym "(ACRONYM)" that is
+    // itself a glossary term or algorithm alias, recover that term so it is not shadowed.
+    const seenIds = new Set(found.flatMap((item) => item.ids))
+    for (const m of question.matchAll(/\(([A-Za-z0-9][A-Za-z0-9-]{1,15})\)/g)) {
+      const tok = m[1].toLowerCase()
+      const entries = this.names.aliases[tok] ?? []
+      const conceptIds = [
+        ...new Set(
+          entries
+            .map((e) => e.id)
+            .filter((id) => (id.startsWith('GL:') || id.startsWith('ALG:')) && !seenIds.has(id))
+        ),
+      ].sort()
+      if (
+        conceptIds.length &&
+        found.some(
+          (item) =>
+            item.ids.length > 0 &&
+            item.ids.every((id) => id.startsWith('LIB:')) &&
+            item.text.split(' ').includes(tok)
+        )
+      ) {
+        found.push({ text: tok, ids: conceptIds })
+        for (const id of conceptIds) seenIds.add(id)
+      }
+    }
     return found
   }
 

@@ -24,8 +24,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { useDeepLinkTarget } from './useDeepLinkTarget'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
-import { ChevronDown, ChevronUp } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { useModuleStore } from '@/store/useModuleStore'
 import { MANIFEST_BY_ID } from '../manifest/registry'
 import {
@@ -332,42 +331,41 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
       aria-labelledby={headingId}
       className={`border-b border-border pb-5 ${READER_SCROLL_MARGIN_CLASS}`}
     >
-      <Button
-        variant="ghost"
-        onClick={() => setUserToggled(!isOpen)}
-        className="flex h-auto min-h-touch w-full items-center justify-between gap-3 px-0 py-2 text-left"
-        aria-expanded={isOpen}
+      <Expander
+        open={isOpen}
+        onOpenChange={(next) => setUserToggled(next)}
+        className="border-b-0"
+        title={
+          /* The section's title is the page's section heading (teal, Fredoka). The labels sit after it
+             and wrap under it on a phone; the title wraps instead of overflowing. The lesson's own icon
+             is not drawn: the page mockup's sections are headings with text. */
+          <span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
+            <h2
+              id={headingId}
+              className="type-section-title min-w-0 whitespace-normal text-heading"
+            >
+              {title}
+            </h2>
+            {optional || offPath ? (
+              <span className="flex flex-wrap gap-1.5">
+                {optional ? <OptionalReferenceBadge /> : null}
+                {offPath ? (
+                  <OffPathBadge pathLabel={resolveLearnPath(manifest, activePathId)?.label ?? ''} />
+                ) : null}
+              </span>
+            ) : null}
+          </span>
+        }
       >
-        {/* The section's title is the page's section heading (teal, Fredoka). The labels sit after it
-            and wrap under it on a phone; the title wraps instead of overflowing. The lesson's own icon
-            is not drawn: the page mockup's sections are headings with text. */}
-        <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
-          <h2 id={headingId} className="type-section-title min-w-0 whitespace-normal text-heading">
-            {title}
-          </h2>
-          {optional || offPath ? (
-            <span className="flex flex-wrap gap-1.5">
-              {optional ? <OptionalReferenceBadge /> : null}
-              {offPath ? (
-                <OffPathBadge pathLabel={resolveLearnPath(manifest, activePathId)?.label ?? ''} />
-              ) : null}
-            </span>
-          ) : null}
-        </div>
-        {isOpen ? (
-          <ChevronUp size={20} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronDown size={20} className="text-muted-foreground shrink-0" />
+        {isOpen && (
+          <div className={`space-y-4 pt-1${bodyClassName ? ` ${bodyClassName}` : ''}`}>
+            <SubsectionSteps steps={steps} className="space-y-4">
+              {children}
+            </SubsectionSteps>
+            {moduleId ? <SectionReadControl moduleId={moduleId} sectionId={sectionId} /> : null}
+          </div>
         )}
-      </Button>
-      {isOpen && (
-        <div className={`space-y-4 pt-1${bodyClassName ? ` ${bodyClassName}` : ''}`}>
-          <SubsectionSteps steps={steps} className="space-y-4">
-            {children}
-          </SubsectionSteps>
-          {moduleId ? <SectionReadControl moduleId={moduleId} sectionId={sectionId} /> : null}
-        </div>
-      )}
+      </Expander>
     </section>
   )
 }

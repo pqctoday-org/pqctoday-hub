@@ -167,7 +167,7 @@ export const LibraryCitationExport: FC<LibraryCitationExportProps> = ({
           >
             {row('filtered', filteredCount, 'Documents shown by the current filter')}
             {row('bookmarked', bookmarkCount, 'Your bookmarked documents')}
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="type-small text-muted-foreground leading-relaxed">
               Each entry carries the Library record id, URL, status, lifecycle label and the date
               the record was last verified.
             </p>

@@ -308,7 +308,7 @@ export const FileViewer: React.FC = () => {
           <div>
             <h3 className="type-block-title flex items-center gap-2">
               {viewingFile.name}
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground uppercase">
+              <span className="type-eyebrow px-1.5 py-0.5 rounded font-medium bg-muted text-muted-foreground">
                 {viewingFile.type}
               </span>
             </h3>

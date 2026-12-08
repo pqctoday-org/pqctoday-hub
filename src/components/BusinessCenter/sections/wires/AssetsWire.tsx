@@ -101,7 +101,7 @@ export const AssetsWire: React.FC<AssetsWireProps> = ({ metrics }) => {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+        <div className="type-eyebrow font-semibold text-muted-foreground">
           Your infrastructure ({products.length} component{products.length !== 1 ? 's' : ''})
         </div>
         <RoleButton emphasis="quiet" dense onClick={() => navigate('/migrate')}>
@@ -112,7 +112,7 @@ export const AssetsWire: React.FC<AssetsWireProps> = ({ metrics }) => {
       <div className="space-y-3">
         {groups.map(({ layer, items }) => (
           <div key={layer}>
-            <div className="text-[10px] font-semibold text-muted-foreground/80 uppercase tracking-wide mb-1">
+            <div className="type-eyebrow font-semibold text-muted-foreground/80 mb-1">
               {layer} · {items.length}
             </div>
             <div className="space-y-1.5">

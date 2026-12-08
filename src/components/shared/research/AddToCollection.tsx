@@ -89,7 +89,7 @@ export const AddToCollection: FC<{ record: RecordStateSource }> = ({ record }) =
   return (
     <div className="space-y-2" data-testid="add-to-collection">
       {memberOf.length > 0 && (
-        <p className="text-[12px] text-muted-foreground" data-testid="add-to-collection-member">
+        <p className="type-small text-muted-foreground" data-testid="add-to-collection-member">
           In your collection{memberOf.length === 1 ? '' : 's'}:{' '}
           {memberOf.map((c) => c.collection.name).join(', ')}.{' '}
           <Link to={RESEARCH_WORKSPACE_PATH} className="text-primary hover:underline">
@@ -111,7 +111,7 @@ export const AddToCollection: FC<{ record: RecordStateSource }> = ({ record }) =
         </Button>
       ) : (
         <div className="space-y-2 rounded-2xl border border-border bg-muted/30 p-3">
-          <p className="text-[12px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             The collection keeps this record&apos;s revision, lifecycle, successor and last-verified
             date as they are today, so you can see later what changed. It stays in your browser.
           </p>
@@ -159,7 +159,7 @@ export const AddToCollection: FC<{ record: RecordStateSource }> = ({ record }) =
               Done
             </Button>
             {note && (
-              <span className="inline-flex items-center gap-1 text-[12px] text-status-success">
+              <span className="inline-flex items-center gap-1 type-small text-status-success">
                 <Check size={12} aria-hidden="true" />
                 {note}
               </span>

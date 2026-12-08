@@ -47,7 +47,7 @@ export const MitigationWire: React.FC<MitigationWireProps> = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Wrench size={14} className="text-muted-foreground" />
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+          <span className="type-eyebrow font-semibold text-muted-foreground">
             Bookmarked playground tools ({myPlaygroundTools.length}) — prototypes
           </span>
         </div>
@@ -55,7 +55,7 @@ export const MitigationWire: React.FC<MitigationWireProps> = () => {
           Open Playground <ArrowRight size={12} className="ml-0.5" />
         </RoleButton>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         This is a general list of the playground tools you bookmarked, not a list of mitigation
         products. Each is a browser demonstration of a primitive or protocol; a bookmark does not
         make a tool a gateway. NIST CSWP 39-upd1 §4.6 describes a crypto gateway as an option for
@@ -72,7 +72,7 @@ export const MitigationWire: React.FC<MitigationWireProps> = () => {
           </RoleButton>
         ))}
         {myPlaygroundTools.length > 12 && (
-          <span className="text-[10px] text-muted-foreground self-center">
+          <span className="type-small text-muted-foreground self-center">
             +{myPlaygroundTools.length - 12} more
           </span>
         )}

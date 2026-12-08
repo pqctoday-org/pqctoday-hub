@@ -66,7 +66,7 @@ export const SymmetricTab: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
         {/* Encrypt */}
         <div className="p-6 bg-muted/20 rounded-xl border border-border hover:border-primary/30 transition-colors">
-          <div className="text-sm text-primary mb-4 font-bold uppercase tracking-wider flex items-center gap-2">
+          <div className="type-eyebrow text-sm text-primary mb-4 font-bold flex items-center gap-2">
             <Lock size={16} /> Encrypt Data
           </div>
           <DataInput
@@ -90,7 +90,7 @@ export const SymmetricTab: React.FC = () => {
 
         {/* Decrypt */}
         <div className="p-6 bg-muted/20 rounded-xl border border-border hover:border-accent/30 transition-colors">
-          <div className="text-sm text-accent mb-4 font-bold uppercase tracking-wider flex items-center gap-2">
+          <div className="type-eyebrow text-sm text-accent mb-4 font-bold flex items-center gap-2">
             <Lock size={16} /> Decrypt Result
           </div>
           <DataInput

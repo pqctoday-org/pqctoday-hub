@@ -21,10 +21,8 @@ export function MobilePersonaBlock({ route, className }: { route: string; classN
       data-testid="persona-block"
       className={cn('glass-panel rounded-2xl p-3', className)}
     >
-      <p className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-heading">
-        For your role
-      </p>
-      <p className="mt-1 text-[12.5px] leading-[1.55] text-foreground/90">
+      <p className="type-eyebrow font-extrabold text-heading">For your role</p>
+      <p className="mt-1 type-small leading-[1.55] text-foreground/90">
         <LinkedText>{text}</LinkedText>
       </p>
     </section>

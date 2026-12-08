@@ -44,7 +44,7 @@ export function OpsScopeEditor() {
           <div key={f.key} className="space-y-1">
             <label
               htmlFor={`ops-scope-${f.key}`}
-              className="text-[11px] font-medium text-muted-foreground"
+              className="type-small font-medium text-muted-foreground"
             >
               {f.label}
             </label>
@@ -63,7 +63,7 @@ export function OpsScopeEditor() {
         <Button size="sm" variant="outline" onClick={onSave} data-testid="ops-scope-save">
           Save scope
         </Button>
-        {note && <span className="text-[11px] text-status-success">{note}</span>}
+        {note && <span className="type-small text-status-success">{note}</span>}
       </div>
     </div>
   )

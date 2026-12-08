@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { ChevronDown, Lock, Trophy, CheckSquare } from 'lucide-react'
-import { PageTabBar, RecordRow, RoleButton } from '@/components/grammar'
+import { Lock, Trophy, CheckSquare } from 'lucide-react'
+import { Expander, PageTabBar, RecordRow, RoleButton } from '@/components/grammar'
 import { StatusChip } from '@/components/storybook'
 import {
   PERSONAS,
@@ -194,89 +194,81 @@ export function MobileMyPathView({ persona }: MobileMyPathViewProps) {
             const allModulesRead = totalCount > 0 && completedCount === totalCount
             const isLocked = !isPassed && !allModulesRead
             return (
-              <div key={phaseKey} className="rounded-xl border border-border bg-card">
-                {/* eslint-disable-next-line no-restricted-syntax -- the whole phase row is the control, as in the Expander */}
-                <button
-                  type="button"
-                  onClick={() => setPhaseExpanded(phaseKey, !expanded)}
-                  aria-expanded={expanded}
-                  className="flex min-h-touch w-full items-center justify-between gap-2 rounded-xl px-3.5 py-3 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+              <div key={phaseKey} className="rounded-xl border border-border bg-card px-3.5">
+                <Expander
+                  open={expanded}
+                  onOpenChange={(next) => setPhaseExpanded(phaseKey, next)}
+                  className="border-b-0"
+                  title={
+                    <span className="flex min-w-0 items-center justify-between gap-2">
+                      <span className="type-body truncate font-semibold">{phase.title}</span>
+                      <span className="type-small shrink-0 tabular-nums font-normal text-muted-foreground">
+                        {completedCount} of {totalCount} complete
+                      </span>
+                    </span>
+                  }
                 >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <ChevronDown
-                      size={15}
-                      className={cn(
-                        'shrink-0 text-muted-foreground transition-transform',
-                        expanded && 'rotate-180'
-                      )}
-                      aria-hidden="true"
-                    />
-                    <span className="type-body truncate font-semibold">{phase.title}</span>
-                  </span>
-                  <span className="type-small shrink-0 tabular-nums text-muted-foreground">
-                    {completedCount} of {totalCount} complete
-                  </span>
-                </button>
-                {expanded && (
-                  <div className="flex flex-col gap-1.5 px-3.5 pb-3.5">
-                    <ul className="flex flex-col gap-1.5">
-                      {phase.moduleIds.map((id) => (
-                        <ModuleRow
-                          key={id}
-                          id={id}
-                          done={statusById[id] === 'completed'}
-                          onOpen={() => navigate(`/learn/${id}`)}
-                        />
-                      ))}
-                    </ul>
-                    {phase.categories.length > 0 && (
-                      <div
-                        className={cn(
-                          'mt-1 flex items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5',
-                          isPassed
-                            ? 'border-success/30 bg-success/5'
-                            : isLocked
-                              ? 'border-border bg-muted/30'
-                              : 'border-accent/30 bg-accent/5'
-                        )}
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          {isLocked ? (
-                            <Lock
-                              size={14}
-                              className="shrink-0 text-muted-foreground"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <CheckSquare
-                              size={14}
-                              className={cn(
-                                'shrink-0',
-                                isPassed ? 'text-success-legible' : 'text-accent'
-                              )}
-                              aria-hidden="true"
-                            />
+                  {expanded && (
+                    <div className="flex flex-col gap-1.5 pt-1">
+                      <ul className="flex flex-col gap-1.5">
+                        {phase.moduleIds.map((id) => (
+                          <ModuleRow
+                            key={id}
+                            id={id}
+                            done={statusById[id] === 'completed'}
+                            onOpen={() => navigate(`/learn/${id}`)}
+                          />
+                        ))}
+                      </ul>
+                      {phase.categories.length > 0 && (
+                        <div
+                          className={cn(
+                            'mt-1 flex items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5',
+                            isPassed
+                              ? 'border-success/30 bg-success/5'
+                              : isLocked
+                                ? 'border-border bg-muted/30'
+                                : 'border-accent/30 bg-accent/5'
                           )}
-                          <span className="type-body min-w-0 font-semibold">
-                            Checkpoint quiz — {phase.title}
-                          </span>
-                        </span>
-                        <RoleButton
-                          emphasis={isPassed ? 'secondary' : 'primary'}
-                          disabled={isLocked}
-                          onClick={() =>
-                            navigate(`/learn/quiz?category=${phase.categories.join(',')}`, {
-                              state: { checkpointLabel: `Checkpoint quiz — ${phase.title}` },
-                            })
-                          }
-                          className="shrink-0"
                         >
-                          {isPassed ? 'Review quiz' : isLocked ? 'Locked' : 'Take quiz'}
-                        </RoleButton>
-                      </div>
-                    )}
-                  </div>
-                )}
+                          <span className="flex min-w-0 items-center gap-2">
+                            {isLocked ? (
+                              <Lock
+                                size={14}
+                                className="shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <CheckSquare
+                                size={14}
+                                className={cn(
+                                  'shrink-0',
+                                  isPassed ? 'text-success-legible' : 'text-accent'
+                                )}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="type-body min-w-0 font-semibold">
+                              Checkpoint quiz — {phase.title}
+                            </span>
+                          </span>
+                          <RoleButton
+                            emphasis={isPassed ? 'secondary' : 'primary'}
+                            disabled={isLocked}
+                            onClick={() =>
+                              navigate(`/learn/quiz?category=${phase.categories.join(',')}`, {
+                                state: { checkpointLabel: `Checkpoint quiz — ${phase.title}` },
+                              })
+                            }
+                            className="shrink-0"
+                          >
+                            {isPassed ? 'Review quiz' : isLocked ? 'Locked' : 'Take quiz'}
+                          </RoleButton>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </Expander>
               </div>
             )
           })}

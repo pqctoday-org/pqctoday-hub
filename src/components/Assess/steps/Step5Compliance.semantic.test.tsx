@@ -55,8 +55,8 @@ describe('Step5Compliance — Phase 3 free-text business-context rescue', () => 
         <Step5Compliance />
       </MemoryRouter>
     )
-    // No textarea rendered before expansion.
-    expect(screen.queryByPlaceholderText(/Brazilian fintech/i)).not.toBeInTheDocument()
+    // The Expander keeps its content in the DOM but hidden until opened.
+    expect(screen.getByPlaceholderText(/Brazilian fintech/i)).not.toBeVisible()
   })
 
   it('expanding the disclosure reveals the textarea', () => {

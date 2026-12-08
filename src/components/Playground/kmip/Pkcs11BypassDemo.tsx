@@ -60,7 +60,7 @@ export function Pkcs11BypassDemo({ engine }: { engine: KmipEngine }) {
         <ShieldAlert size={14} className="text-status-warning" /> Beyond policy: the engine enforces
         this on its own
       </h4>
-      <p className="mt-1.5 text-[11px] text-muted-foreground">
+      <p className="mt-1.5 type-small text-muted-foreground">
         Everything above goes through KMIP and the active policy. This doesn't — it creates a
         Sign/Verify-only RSA key pair via KMIP, then calls the engine's raw PKCS#11 layer directly,
         asking it to <span className="font-mono">Encrypt</span> with that key. No KMIP dispatcher,
@@ -74,7 +74,7 @@ export function Pkcs11BypassDemo({ engine }: { engine: KmipEngine }) {
       </Button>
 
       {step !== 'idle' && (
-        <div className="mt-3 space-y-2 text-[11.5px]">
+        <div className="mt-3 space-y-2 type-small">
           {publicKeyUid && (
             <p className="text-muted-foreground">
               ✓ KMIP created an RSA key pair for Sign/Verify only — public key{' '}
@@ -100,7 +100,7 @@ export function Pkcs11BypassDemo({ engine }: { engine: KmipEngine }) {
               </p>
               <p className="mt-1 text-muted-foreground">{probe.message}</p>
               {probe.rv && (
-                <p className="mt-1 font-mono text-[10px] text-muted-foreground">rv={probe.rv}</p>
+                <p className="mt-1 font-mono type-code text-muted-foreground">rv={probe.rv}</p>
               )}
             </div>
           )}

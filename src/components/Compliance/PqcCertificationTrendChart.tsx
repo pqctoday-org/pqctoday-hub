@@ -202,7 +202,7 @@ export function PqcCertificationTrendChart({
         ))}
       </div>
 
-      <p className="mb-2 text-[10.5px] text-muted-foreground">
+      <p className="mb-2 type-small text-muted-foreground">
         {view === 'products' ? (
           <>
             Catalogue evidence scope: catalogue products, their certification cross-references and
@@ -274,7 +274,7 @@ export function PqcCertificationTrendChart({
         </ResponsiveContainer>
       )}
 
-      <p className="mt-1.5 text-[11px] text-muted-foreground" data-testid="fips-stage-note">
+      <p className="mt-1.5 type-small text-muted-foreground" data-testid="fips-stage-note">
         {view === 'products' ? (
           <>
             How many of the {productTimeline?.universe.toLocaleString() ?? '…'} catalogue products

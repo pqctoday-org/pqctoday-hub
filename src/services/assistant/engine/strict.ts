@@ -422,7 +422,8 @@ export class Strict {
 
   closestQa(question: string): Result | null {
     const qw = this.words(question)
-    if (qw.size < (this.model.qa_match?.min_words ?? 4)) return null
+    const minWords = this.model.qa_match?.min_words ?? 4
+    if (qw.size < Math.min(3, minWords)) return null
     const qws = new Set([...qw].map((w) => qaStem(w)))
     const cand = new Set<number>()
     for (const w of new Set([...qw, ...qws])) for (const i of this.qaByWord.get(w) ?? []) cand.add(i)
@@ -443,6 +444,7 @@ export class Strict {
         if (f1 < 0.62 || recall < 0.65) continue
         score = f1
       } else {
+        if (qw.size < minWords) continue
         let inter = 0
         for (const w of qw) if (ew.has(w)) inter++
         score = Math.min(inter / ew.size, inter / qw.size)

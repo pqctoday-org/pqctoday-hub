@@ -19,6 +19,7 @@ import {
   ARCHETYPE_SLOTS,
   CheckYourself,
   EmptyState,
+  Expander,
   ForYouLine,
   LearningFrame,
   NextAction,
@@ -103,17 +104,13 @@ function ToolForYou({ route }: { route: string }) {
   if (!blocks) return null
   if (!persona) {
     return (
-      <details className="type-small" data-for-you>
-        <summary className="min-h-[24px] cursor-pointer list-none text-muted-foreground [&::-webkit-details-marker]:hidden">
-          For you:{' '}
-          <b className="text-primary">
-            what this means <span aria-hidden="true">▸</span>
-          </b>
-        </summary>
-        <div className="pt-2">
-          <PersonaBlock route={route} bare />
-        </div>
-      </details>
+      <div className="type-small" data-for-you>
+        <Expander compact title="For you: what this means">
+          <div className="pt-2">
+            <PersonaBlock route={route} bare />
+          </div>
+        </Expander>
+      </div>
     )
   }
   // eslint-disable-next-line security/detect-object-injection -- PersonaId from the typed union

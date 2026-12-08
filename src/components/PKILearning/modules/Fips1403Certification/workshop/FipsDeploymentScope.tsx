@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 
 const scope = {
   version: '2.4.1',
@@ -51,22 +52,19 @@ export function FipsDeploymentScope() {
             <label htmlFor={`${id}-${field.id}`} className="block text-xs font-medium">
               {field.label}
             </label>
-            {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright selectOption tests */}
-            <select
-              id={`${id}-${field.id}`}
-              value={deployment[field.id]}
-              onChange={(event) => {
-                setDeployment({ ...deployment, [field.id]: event.target.value })
+            <FilterDropdown
+              noContainer
+              hideDefaultOption
+              triggerId={`${id}-${field.id}`}
+              ariaLabel={field.label}
+              className="mt-1 w-full"
+              selectedId={deployment[field.id]}
+              items={field.options.map((option) => ({ id: option, label: option }))}
+              onSelect={(value) => {
+                setDeployment({ ...deployment, [field.id]: value })
                 setAssessed(false)
               }}
-              className="mt-1 w-full rounded-md border border-input bg-background p-2 text-sm max-md:min-h-touch"
-            >
-              {field.options.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         ))}
       </fieldset>

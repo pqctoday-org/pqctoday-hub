@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { ChevronDown, Info, RefreshCw, ShieldCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Info, RefreshCw, ShieldCheck } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import {
   PHASE_REGULATION_SATISFIES,
   CNSA_2_0_BY_CLASS,
@@ -50,123 +50,115 @@ export const TimelinePlanningNotes: React.FC = () => {
       aria-labelledby="planning-notes-heading"
       data-testid="timeline-planning-notes"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <Info size={20} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
-          <div>
-            <h2
-              id="planning-notes-heading"
-              className="type-section-title flex items-center gap-2 flex-wrap"
-            >
-              Planning Context
-              <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary uppercase tracking-wide">
-                Phase 4 · Foundations
-              </span>
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              What each deadline satisfies, how to piggyback refresh cycles, and the CNSA 2.0
-              per-class deadlines.
-            </p>
-          </div>
+      <div className="flex items-start gap-3">
+        <Info size={20} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
+        <div>
+          <h2
+            id="planning-notes-heading"
+            className="type-section-title flex items-center gap-2 flex-wrap"
+          >
+            Planning Context
+            <span className="type-eyebrow text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
+              Phase 4 · Foundations
+            </span>
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            What each deadline satisfies, how to piggyback refresh cycles, and the CNSA 2.0
+            per-class deadlines.
+          </p>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-controls="planning-notes-body"
-          className="shrink-0 text-xs gap-1"
-        >
-          {expanded ? 'Hide' : 'Show context'}
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={`transition-transform ${expanded ? 'rotate-180' : ''}`}
-          />
-        </Button>
       </div>
 
-      {expanded && (
-        <div id="planning-notes-body" className="mt-4 space-y-5">
-          {/* #5 — phase → regulation "what satisfies it" */}
-          <div data-testid="satisfies-it-section">
-            <h3 className="type-block-title mb-2">What output satisfies each mandate?</h3>
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="bg-muted/40 text-muted-foreground">
-                    <th className="text-left font-semibold px-3 py-2">Regulation</th>
-                    <th className="text-left font-semibold px-3 py-2">Satisfied by</th>
-                    <th className="text-left font-semibold px-3 py-2">Phase</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {PHASE_REGULATION_SATISFIES.map((entry) => (
-                    <SatisfiesRow key={entry.regulation} entry={entry} />
-                  ))}
-                </tbody>
-              </table>
+      <Expander
+        compact
+        open={expanded}
+        onOpenChange={setExpanded}
+        title={expanded ? 'Hide' : 'Show context'}
+        className="mt-2"
+        panelProps={{ id: 'planning-notes-body' }}
+      >
+        {expanded && (
+          <div className="mt-2 space-y-5">
+            {/* #5 — phase → regulation "what satisfies it" */}
+            <div data-testid="satisfies-it-section">
+              <h3 className="type-block-title mb-2">What output satisfies each mandate?</h3>
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-muted/40 text-muted-foreground">
+                      <th className="text-left font-semibold px-3 py-2">Regulation</th>
+                      <th className="text-left font-semibold px-3 py-2">Satisfied by</th>
+                      <th className="text-left font-semibold px-3 py-2">Phase</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {PHASE_REGULATION_SATISFIES.map((entry) => (
+                      <SatisfiesRow key={entry.regulation} entry={entry} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-sim-micro text-muted-foreground mt-1">
+                Source: Reg &amp; Standards Alignment Map (p.156–157).
+              </p>
             </div>
-            <p className="text-sim-micro text-muted-foreground mt-1">
-              Source: Reg &amp; Standards Alignment Map (p.156–157).
-            </p>
-          </div>
 
-          {/* #7 — CNSA 2.0 per-class reconcile */}
-          <div data-testid="cnsa-by-class-section">
-            <h3 className="type-block-title mb-2 flex items-center gap-1.5">
-              <ShieldCheck size={13} className="text-destructive" aria-hidden="true" />
-              CNSA 2.0 deadlines by equipment class
-            </h3>
-            <ul className="space-y-1">
-              {CNSA_2_0_BY_CLASS.map((c) => (
-                <li
-                  key={c.class}
-                  className="flex items-start gap-2 text-xs"
-                  data-testid={`cnsa-class-${c.year}`}
-                >
-                  <span className="font-mono font-bold text-destructive w-12 shrink-0">
-                    {c.year}
-                  </span>
-                  <span className="text-foreground font-medium">{c.class}</span>
-                  <span className="text-muted-foreground">— {c.requirement}</span>
+            {/* #7 — CNSA 2.0 per-class reconcile */}
+            <div data-testid="cnsa-by-class-section">
+              <h3 className="type-block-title mb-2 flex items-center gap-1.5">
+                <ShieldCheck size={13} className="text-destructive" aria-hidden="true" />
+                CNSA 2.0 deadlines by equipment class
+              </h3>
+              <ul className="space-y-1">
+                {CNSA_2_0_BY_CLASS.map((c) => (
+                  <li
+                    key={c.class}
+                    className="flex items-start gap-2 text-xs"
+                    data-testid={`cnsa-class-${c.year}`}
+                  >
+                    <span className="font-mono font-bold text-destructive w-12 shrink-0">
+                      {c.year}
+                    </span>
+                    <span className="text-foreground font-medium">{c.class}</span>
+                    <span className="text-muted-foreground">— {c.requirement}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-sim-micro text-muted-foreground mt-1">
+                Current FAQ version 2.2: new NSS acquisitions from 2027; unsupported equipment and
+                services phased out by 2030; algorithms mandated by 2031 unless otherwise noted. The
+                separate 2035 date is the broader NSM-10 objective.
+              </p>
+            </div>
+
+            {/* #6 — infra-refresh + accelerated-profile note */}
+            <div
+              className="rounded-lg border border-primary/30 bg-primary/5 p-3"
+              data-testid="infra-refresh-note"
+            >
+              <h3 className="type-block-title mb-1.5 flex items-center gap-1.5">
+                <RefreshCw size={13} className="text-primary" aria-hidden="true" />
+                These dates are movable planning assumptions
+              </h3>
+              <ul className="space-y-1.5 type-small text-muted-foreground">
+                <li>
+                  <span className="font-semibold text-foreground">Piggyback refresh cycles.</span>{' '}
+                  Align PQC upgrades with scheduled hardware/software refreshes to fold migration
+                  cost into planned spend (Phase 4 §4.3, p.84–85).
                 </li>
-              ))}
-            </ul>
-            <p className="text-sim-micro text-muted-foreground mt-1">
-              Current FAQ version 2.2: new NSS acquisitions from 2027; unsupported equipment and
-              services phased out by 2030; algorithms mandated by 2031 unless otherwise noted. The
-              separate 2035 date is the broader NSM-10 objective.
-            </p>
+                <li>
+                  <span className="font-semibold text-foreground">
+                    Accelerated-Execution Profile.
+                  </span>{' '}
+                  If CRQC estimates shorten, a regulatory deadline compresses, or a cryptanalytic
+                  event lands, shift to the pre-drafted accelerated track (Phase 4 §4.5 / §4.7,
+                  p.87–89).
+                </li>
+              </ul>
+            </div>
           </div>
-
-          {/* #6 — infra-refresh + accelerated-profile note */}
-          <div
-            className="rounded-lg border border-primary/30 bg-primary/5 p-3"
-            data-testid="infra-refresh-note"
-          >
-            <h3 className="type-block-title mb-1.5 flex items-center gap-1.5">
-              <RefreshCw size={13} className="text-primary" aria-hidden="true" />
-              These dates are movable planning assumptions
-            </h3>
-            <ul className="space-y-1.5 text-[11px] text-muted-foreground">
-              <li>
-                <span className="font-semibold text-foreground">Piggyback refresh cycles.</span>{' '}
-                Align PQC upgrades with scheduled hardware/software refreshes to fold migration cost
-                into planned spend (Phase 4 §4.3, p.84–85).
-              </li>
-              <li>
-                <span className="font-semibold text-foreground">
-                  Accelerated-Execution Profile.
-                </span>{' '}
-                If CRQC estimates shorten, a regulatory deadline compresses, or a cryptanalytic
-                event lands, shift to the pre-drafted accelerated track (Phase 4 §4.5 / §4.7,
-                p.87–89).
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
+        )}
+      </Expander>
     </section>
   )
 }

@@ -81,7 +81,7 @@ export function TimelineEvidenceBadge({
     return (
       <span className="inline-flex items-center gap-1.5 flex-wrap">
         <span
-          className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-medium ${tier.cls}`}
+          className={`inline-flex items-center px-1.5 py-0.5 rounded border type-small font-medium ${tier.cls}`}
         >
           {tier.text}
         </span>
@@ -89,7 +89,7 @@ export function TimelineEvidenceBadge({
           <>
             <span
               data-testid="timeline-secondary-source"
-              className="inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-medium bg-status-warning/10 text-status-warning border-status-warning/30"
+              className="inline-flex items-center px-1.5 py-0.5 rounded border type-small font-medium bg-status-warning/10 text-status-warning border-status-warning/30"
             >
               Secondary source
             </span>
@@ -101,13 +101,13 @@ export function TimelineEvidenceBadge({
         {published && (
           <span
             data-testid="timeline-published-date"
-            className="inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-medium bg-muted text-muted-foreground border-border"
+            className="inline-flex items-center px-1.5 py-0.5 rounded border type-small font-medium bg-muted text-muted-foreground border-border"
           >
             Published {published}
           </span>
         )}
         {confidenceScore !== undefined && (
-          <span className={`text-[10px] font-mono tabular-nums ${scoreColor(confidenceScore)}`}>
+          <span className={`type-code font-mono tabular-nums ${scoreColor(confidenceScore)}`}>
             {confidenceScore}/100
           </span>
         )}
@@ -116,7 +116,7 @@ export function TimelineEvidenceBadge({
             href={docHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center text-[10px] text-primary hover:underline"
+            className="inline-flex items-center type-small text-primary hover:underline"
             title="View source"
             onClick={(e) => e.stopPropagation()}
           >

@@ -117,7 +117,7 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
           </h3>
           <SpecifiedOrNot value={threat.pqcReplacement} />
           {threat.pqcReplacement.trim() && (
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 type-small text-muted-foreground">
               {candidateResponseMaturityText(threat)} Validate applicability against the linked
               authority and your system context.
             </p>
@@ -177,7 +177,7 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
           <p className="text-xs text-muted-foreground mt-2">
             {SHOR_TIER_DEFS[getShorTier(threat)].blurb}
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1 type-small leading-relaxed text-muted-foreground">
             The priority label is an editorial aid based on consequence, exposure horizon and
             migration difficulty. It is not a likelihood score or an assessment of your estate.
           </p>
@@ -302,13 +302,13 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
               {getSocUseCases(threat).map((uc) => (
                 <li key={uc.id} className="bg-muted/30 rounded-lg border border-border/50 p-3">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                    <span className="type-small font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                       {uc.code}
                     </span>
                     <span className="text-xs font-semibold text-foreground">{uc.title}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{uc.summary}</p>
-                  <p className="text-[11px] text-muted-foreground mt-1">
+                  <p className="type-small text-muted-foreground mt-1">
                     Source: {formatSocCite(uc.source)}
                     {uc.sourceHeading !== uc.title && (
                       <> (titled &ldquo;{uc.sourceHeading}&rdquo; in v3.0)</>
@@ -317,7 +317,7 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] text-muted-foreground mt-3">
+            <p className="type-small text-muted-foreground mt-3">
               Tracking progress toward a CRQC is threat intelligence, not a detection use case (
               {SOC_CTI_SECTION.title}, {formatSocCite(SOC_CTI_SECTION.source)}) — see the{' '}
               <a
@@ -352,7 +352,7 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
                     <span className="font-semibold text-foreground/80">Trigger:</span> {pb.trigger}
                   </p>
                   <p className="text-xs text-muted-foreground">{pb.summary}</p>
-                  <p className="text-[11px] text-muted-foreground mt-1">
+                  <p className="type-small text-muted-foreground mt-1">
                     Source: {formatSocCite(pb.source)}
                   </p>
                 </li>

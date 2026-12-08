@@ -2,6 +2,7 @@
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 
 const reportPath = '/data/fhe-evidence/ckks-scoring-service-x86-vm-kmip-5f0ff3d/check.json'
 
@@ -79,23 +80,29 @@ export function CkksAccuracyCheck({ onComplete }: { onComplete: () => void }) {
         model. This exercise reads the archived run without sending inputs or starting a new run.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-xs space-y-1">
-          <span className="block">Plaintext reference</span>
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-          <select
-            value={reference}
+        <div className="text-xs space-y-1">
+          <label htmlFor={`${id}-reference`} className="block">
+            Plaintext reference
+          </label>
+          <FilterDropdown
+            noContainer
+            hideDefaultOption
+            triggerId={`${id}-reference`}
+            ariaLabel="Plaintext reference"
+            className="w-full"
+            selectedId={reference}
             disabled={running}
-            onChange={(event) => {
-              setReference(event.target.value === 'sigmoid' ? 'sigmoid' : 'cubic')
+            items={[
+              { id: 'cubic', label: 'Same cubic evaluated by CKKS' },
+              { id: 'sigmoid', label: 'Exact sigmoid from the original model' },
+            ]}
+            onSelect={(value) => {
+              setReference(value === 'sigmoid' ? 'sigmoid' : 'cubic')
               setResult(null)
               setError('')
             }}
-            className="w-full min-h-touch rounded-md border border-border bg-background px-2 text-sm"
-          >
-            <option value="cubic">Same cubic evaluated by CKKS</option>
-            <option value="sigmoid">Exact sigmoid from the original model</option>
-          </select>
-        </label>
+          />
+        </div>
         <label htmlFor={`${id}-tolerance`} className="text-xs space-y-1">
           <span className="block">Maximum absolute error allowed</span>
           <Input

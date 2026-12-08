@@ -307,6 +307,21 @@ describe('construction layer driftguards', () => {
 
   // A PQC-side construction is a claim about the row's post-quantum path, so a row
   // whose sources describe none (claim basis 'none') names no PQC construction.
+  it('K16: a Standalone PQC side has PQC algorithms, a PQC path and no wrapper construction', () => {
+    // NK-03 (2026-12-07): "Standalone" separates "PQC algorithms used directly" from an
+    // empty cell that was never assessed, so it must not sit beside a construction.
+    const bad = useCases
+      .filter((uc) => uc.pqcStandalone)
+      .filter(
+        (uc) =>
+          uc.pqcMechanisms.length === 0 ||
+          uc.pqcClaimBasis === 'none' ||
+          uc.pqcConstructions.length > 0
+      )
+      .map((uc) => uc.useCaseId)
+    expect(bad).toEqual([])
+  })
+
   it('K14: a row that claims no PQC path names no PQC construction', () => {
     const bad = useCases
       .filter((uc) => uc.pqcClaimBasis === 'none' && uc.pqcConstructions.length > 0)
@@ -323,6 +338,8 @@ describe('construction layer driftguards', () => {
   const STANDARD_PROOF_NOT_CITED: Record<string, string> = {
     'draft-ietf-mls-pq-ciphersuites:MLS-PQ-Combiner':
       'draft-ietf-mls-pq-ciphersuites-07 supports the ML-KEM cipher-suite half of the combiner instantiation. The combiner itself is specified in draft-ietf-mls-combiner, which has its own standards row.',
+    'NIST-SP-800-227:ECDH-KA':
+      'NIST SP 800-227 is the proof for ECDH-KA’s successor (key encapsulation, used in hybrids); it specifies KEMs, not elliptic-curve key agreement, so its standards row is right to list only the KEM-side constructions.',
   }
 
   // A standards row whose Library document is one of a construction's proofs

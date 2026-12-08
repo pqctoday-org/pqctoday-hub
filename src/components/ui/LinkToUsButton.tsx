@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState, useRef, useEffect } from 'react'
-import { Code2, Check, Copy } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Copy } from 'lucide-react'
+import { ClosedSection, Expander } from '@/components/grammar'
 import { Button } from './button'
 
 const SITE_URL = 'https://www.pqctoday.com'
@@ -30,69 +31,30 @@ interface LinkToUsButtonProps {
 }
 
 export function LinkToUsButton({ variant = 'inline' }: LinkToUsButtonProps) {
-  const [isOpen, setIsOpen] = useState(false)
-
   if (variant === 'card') {
     return (
-      <>
-        <Button
-          variant="ghost"
-          type="button"
-          onClick={() => setIsOpen(true)}
-          className="glass-panel rounded-2xl p-3 flex items-center gap-3 hover:border-accent/50 transition-colors text-left w-full"
-        >
-          <div className="p-2 shrink-0 rounded-full bg-chip text-chip-foreground">
-            <Code2 size={18} aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <h4 className="type-block-title">Link to Us</h4>
-            <p className="text-xs text-muted-foreground leading-snug">
-              Get an embed code to link to PQC Today from your website, blog, or README.
-            </p>
-          </div>
-        </Button>
-        {isOpen && <LinkToUsModal onClose={() => setIsOpen(false)} />}
-      </>
+      <ClosedSection
+        id="link-to-us"
+        title="Link to Us"
+        summary="Get an embed code to link to PQC Today from your website, blog, or README."
+      >
+        <LinkToUsSnippets />
+      </ClosedSection>
     )
   }
 
   // inline variant (for About page links list)
   return (
-    <>
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 text-primary hover:underline hover:text-primary/80 transition-colors"
-      >
-        <Code2 size={16} />
-        Link to Us — Get Embed Code
-      </Button>
-      {isOpen && <LinkToUsModal onClose={() => setIsOpen(false)} />}
-    </>
+    <Expander compact title="Link to Us — Get Embed Code">
+      <div className="mt-2 rounded-2xl border border-border bg-card p-4">
+        <LinkToUsSnippets />
+      </div>
+    </Expander>
   )
 }
 
-function LinkToUsModal({ onClose }: { onClose: () => void }) {
+function LinkToUsSnippets() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-        onClose()
-      }
-    }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [onClose])
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handler)
-    return () => document.removeEventListener('keydown', handler)
-  }, [onClose])
 
   const copySnippet = async (code: string, index: number) => {
     try {
@@ -105,109 +67,92 @@ function LinkToUsModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center bg-scrim/60 p-4">
-      <div
-        ref={panelRef}
-        className="glass-panel p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto"
-        role="dialog"
-        aria-label="Link to Us — embed code"
-      >
-        <div className="flex items-center gap-3 mb-4">
-          <Code2 className="text-accent" size={24} />
-          <h2 className="type-section-title">Link to Us</h2>
-        </div>
-        <p className="text-sm text-muted-foreground mb-4">
-          Copy any snippet below to link to PQC Today from your website, blog, or README.
-        </p>
+    <div className="space-y-4">
+      <p className="type-small text-muted-foreground">
+        Copy any snippet below to link to PQC Today from your website, blog, or README.
+      </p>
 
-        <div className="space-y-4">
-          {EMBED_SNIPPETS.map((snippet, i) => (
-            <div key={snippet.label}>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-semibold text-foreground">{snippet.label}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => copySnippet(snippet.code, i)}
-                  className="h-7 px-2 text-xs gap-1"
-                >
-                  {copiedIndex === i ? (
-                    <>
-                      <Check size={12} className="text-status-success" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={12} />
-                      Copy
-                    </>
-                  )}
-                </Button>
-              </div>
-              <pre className="text-xs bg-muted/30 border border-border rounded-2xl p-3 overflow-x-auto whitespace-pre-wrap break-all text-muted-foreground font-mono">
-                {snippet.code}
-              </pre>
-              {snippet.label === 'Badge (dark)' && (
-                <div className="mt-2 flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">Preview:</span>
-                  <a
-                    href={SITE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '8px 16px',
-                      background: 'darkslategray',
-                      color: 'lightcyan',
-                      borderRadius: 8,
-                      fontFamily: 'system-ui, sans-serif',
-                      fontSize: 14,
-                      fontWeight: 600,
-                      textDecoration: 'none',
-                      border: '1px solid teal',
-                    }}
-                  >
-                    🔐 {SITE_NAME}
-                  </a>
-                </div>
-              )}
-              {snippet.label === 'Badge (light)' && (
-                <div className="mt-2 flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">Preview:</span>
-                  <a
-                    href={SITE_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      padding: '8px 16px',
-                      background: 'aliceblue',
-                      color: 'darkslategray',
-                      borderRadius: 8,
-                      fontFamily: 'system-ui, sans-serif',
-                      fontSize: 14,
-                      fontWeight: 600,
-                      textDecoration: 'none',
-                      border: '1px solid lightblue',
-                    }}
-                  >
-                    🔐 {SITE_NAME}
-                  </a>
-                </div>
-              )}
+      <div className="space-y-4">
+        {EMBED_SNIPPETS.map((snippet, i) => (
+          <div key={snippet.label}>
+            <div className="mb-1 flex items-center justify-between">
+              <span className="type-small font-semibold text-foreground">{snippet.label}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => copySnippet(snippet.code, i)}
+                className="h-7 gap-1 px-2 text-xs"
+              >
+                {copiedIndex === i ? (
+                  <>
+                    <Check size={12} className="text-status-success" aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy size={12} aria-hidden="true" />
+                    Copy
+                  </>
+                )}
+              </Button>
             </div>
-          ))}
-        </div>
-
-        <div className="mt-6 flex justify-end">
-          <Button variant="outline" size="sm" onClick={onClose}>
-            Close
-          </Button>
-        </div>
+            <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-2xl border border-border bg-muted/30 p-3 font-mono text-xs text-muted-foreground">
+              {snippet.code}
+            </pre>
+            {snippet.label === 'Badge (dark)' && (
+              <div className="mt-2 flex items-center gap-2">
+                <span className="type-small text-muted-foreground">Preview:</span>
+                <a
+                  href={SITE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '8px 16px',
+                    background: 'darkslategray',
+                    color: 'lightcyan',
+                    borderRadius: 8,
+                    fontFamily: 'system-ui, sans-serif',
+                    fontSize: 14,
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    border: '1px solid teal',
+                  }}
+                >
+                  🔐 {SITE_NAME}
+                </a>
+              </div>
+            )}
+            {snippet.label === 'Badge (light)' && (
+              <div className="mt-2 flex items-center gap-2">
+                <span className="type-small text-muted-foreground">Preview:</span>
+                <a
+                  href={SITE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '8px 16px',
+                    background: 'aliceblue',
+                    color: 'darkslategray',
+                    borderRadius: 8,
+                    fontFamily: 'system-ui, sans-serif',
+                    fontSize: 14,
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                    border: '1px solid lightblue',
+                  }}
+                >
+                  🔐 {SITE_NAME}
+                </a>
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   )

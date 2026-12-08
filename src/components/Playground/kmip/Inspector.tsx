@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import { Boxes, Server, Database, Download, ScanSearch, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import type {
   KmipObject,
   AuditEvent,
@@ -136,14 +137,14 @@ export function Inspector({
             </Button>
           )
         })}
-        <span className="ml-auto shrink-0 pr-1 text-[10px] text-muted-foreground">{metaCount}</span>
+        <span className="ml-auto shrink-0 pr-1 type-small text-muted-foreground">{metaCount}</span>
         <Button
           variant="ghost"
           size="sm"
           disabled={objects.length === 0 && audit.length === 0}
           onClick={() => downloadSession(policy, policyYaml, objects, audit)}
           title="Download the active policy, keystore, and audit trail as JSON"
-          className="h-7 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+          className="h-7 gap-1 px-2 type-small text-muted-foreground hover:text-foreground"
         >
           <Download size={12} /> session
         </Button>
@@ -152,7 +153,7 @@ export function Inspector({
             variant="ghost"
             size="sm"
             onClick={onClearAudit}
-            className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+            className="h-7 px-2 type-small text-muted-foreground hover:text-foreground"
           >
             clear
           </Button>
@@ -225,7 +226,7 @@ export function KeystoreTable({
               <td className="py-1 pr-2 font-medium text-foreground">
                 {o.algorithm}
                 {o.quantumSafe && (
-                  <span className="ml-1 text-[9px] px-1 rounded bg-status-success/15 text-status-success align-middle">
+                  <span className="ml-1 type-small px-1 rounded bg-status-success/15 text-status-success align-middle">
                     PQC
                   </span>
                 )}
@@ -239,7 +240,7 @@ export function KeystoreTable({
                     rows with no hint that one replaced the other. */}
                 {o.supersedes && (
                   <span
-                    className="ml-1 text-[9px] px-1 rounded bg-primary/15 text-primary align-middle"
+                    className="ml-1 type-small px-1 rounded bg-primary/15 text-primary align-middle"
                     title={`Superseded by ${o.supersedes}`}
                   >
                     → {o.supersedes.slice(0, 8)}…
@@ -247,7 +248,7 @@ export function KeystoreTable({
                 )}
               </td>
               {expert && (
-                <td className="py-1 pr-2 font-mono text-[10px] text-muted-foreground truncate max-w-[140px]">
+                <td className="py-1 pr-2 font-mono type-code text-muted-foreground truncate max-w-[140px]">
                   {o.uid}
                 </td>
               )}
@@ -318,6 +319,8 @@ function EngineKeyAttrModal({
       ? (CKK_TABLE[attrs.ckKeyType]?.name ?? `0x${attrs.ckKeyType.toString(16)}`)
       : '(unknown)'
 
+  const dialogRef = useFocusTrap(true, onClose)
+
   return createPortal(
     <div
       role="presentation"
@@ -325,11 +328,17 @@ function EngineKeyAttrModal({
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
-      <div className="glass-panel w-full max-w-md max-h-[85vh] overflow-y-auto p-5 space-y-3 shadow-xl z-[101] bg-background border border-border">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Real engine attributes"
+        className="glass-panel w-full max-w-md max-h-[85vh] overflow-y-auto p-5 space-y-3 shadow-xl z-[101] bg-background border border-border"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="type-block-title">Real engine attributes</h3>
-            <p className="text-[10px] text-muted-foreground font-mono mt-0.5 truncate">{uid}</p>
+            <p className="type-code text-muted-foreground font-mono mt-0.5 truncate">{uid}</p>
           </div>
           <Button variant="ghost" size="sm" className="h-7 w-7 p-0 shrink-0" onClick={onClose}>
             <X size={14} />
@@ -340,11 +349,11 @@ function EngineKeyAttrModal({
           <p className="text-xs text-status-error">{attrs.error}</p>
         ) : (
           <>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="type-small text-muted-foreground leading-relaxed">
               Read back from the token itself (not the KMIP store record) — this is what a raw
               PKCS#11 caller would see for the same object.
             </p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-[10.5px]">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono type-code">
               {attrRow('CKA_ID', attrs.ckaId ?? '(none)')}
               {attrRow('CKA_UNIQUE_ID', attrs.ckUniqueId ?? '(none)')}
               {attrRow('CKA_CLASS', ckClassName)}
@@ -362,7 +371,7 @@ function EngineKeyAttrModal({
               {attrRow('CKA_NEVER_EXTRACTABLE', boolLabel(attrs.ckNeverExtractable))}
             </dl>
             {(attrs.ckSensitive || attrs.ckExtractable === false) && (
-              <p className="text-[10.5px] text-muted-foreground italic">
+              <p className="type-small text-muted-foreground italic">
                 CKA_VALUE isn't shown above — this key is sensitive and/or non-extractable, so a
                 real PKCS#11 caller can't read it back either (§4.9/§4.10). That refusal is the
                 honest answer, not a gap in this inspector.
@@ -402,7 +411,7 @@ function WirePanel({ result, lastSpec }: { result: OpResult | null; lastSpec: Op
           className="mt-2"
           title={`Raw bytes (hex) — the ${result.responseWireLen} B exactly as they came off the wire`}
         >
-          <pre className="mt-1 max-h-40 overflow-auto rounded-md border border-border bg-muted/20 p-2 text-[10px] font-mono break-all whitespace-pre-wrap text-foreground">
+          <pre className="mt-1 max-h-40 overflow-auto rounded-md border border-border bg-muted/20 p-2 type-code font-mono break-all whitespace-pre-wrap text-foreground">
             {result.responseWireHex}
           </pre>
         </Expander>

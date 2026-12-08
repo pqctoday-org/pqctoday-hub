@@ -65,11 +65,11 @@ export const CrqcTrajectoryChart: React.FC = () => {
                 <span className="text-xs font-semibold text-foreground">
                   {machine.vendor} {machine.name}
                 </span>
-                <span className="shrink-0 text-[10px] font-medium text-primary">
+                <span className="shrink-0 type-small font-medium text-primary">
                   {machine.year} · {machine.estimatedLogicalQubits} recorded LQ
                 </span>
               </div>
-              <p className="mt-1 text-[10px] leading-snug text-muted-foreground">{machine.notes}</p>
+              <p className="mt-1 type-small leading-snug text-muted-foreground">{machine.notes}</p>
             </li>
           ))}
         </ul>
@@ -87,18 +87,18 @@ export const CrqcTrajectoryChart: React.FC = () => {
             >
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs font-semibold text-foreground">{track.technology}</span>
-                <span className="shrink-0 text-[10px] font-medium text-primary">
+                <span className="shrink-0 type-small font-medium text-primary">
                   {track.bestLogical > 0
                     ? `${track.bestLogical} recorded LQ`
                     : 'No logical demonstration listed'}
                 </span>
               </div>
-              <div className="text-[10px] text-muted-foreground">{track.vendors}</div>
-              <p className="mt-1.5 text-[10px] leading-snug text-muted-foreground">
+              <div className="type-small text-muted-foreground">{track.vendors}</div>
+              <p className="mt-1.5 type-small leading-snug text-muted-foreground">
                 <span className="font-semibold text-success-legible">Recent progress: </span>
                 {track.recentProgress}
               </p>
-              <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
+              <p className="mt-1 type-small leading-snug text-muted-foreground">
                 <span className="font-semibold text-warning">Challenge to scale: </span>
                 {track.scaleChallenge}
               </p>
@@ -115,7 +115,7 @@ export const CrqcTrajectoryChart: React.FC = () => {
           {AXES.map((axis) => (
             <div key={axis} className="rounded-md border border-border bg-background/40 p-2.5">
               <span className="text-xs font-semibold text-foreground">{axis}</span>
-              <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
+              <p className="mt-1 type-small leading-snug text-muted-foreground">
                 {descriptions.get(axis)}
               </p>
               <div className="mt-1.5 flex flex-wrap gap-1">
@@ -123,7 +123,7 @@ export const CrqcTrajectoryChart: React.FC = () => {
                   <span
                     key={`${axis}-${item.year}-${item.short}`}
                     title={item.label}
-                    className="rounded border border-border px-1.5 py-0.5 text-[9px] text-muted-foreground"
+                    className="rounded border border-border px-1.5 py-0.5 type-small text-muted-foreground"
                   >
                     <span className="font-medium text-foreground">{item.year}</span> {item.short} ·{' '}
                     {item.forecast ? 'roadmap' : 'demonstrated'}

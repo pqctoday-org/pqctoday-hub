@@ -24,11 +24,9 @@ function Chip({ name, swatch, def }: ChipProps) {
           className="inline-block w-2 h-2 rounded-full"
           style={{ background: swatch }}
         />
-        <span className="text-[11px] font-bold uppercase tracking-[0.05em] text-foreground">
-          {name}
-        </span>
+        <span className="type-eyebrow font-bold text-foreground">{name}</span>
       </div>
-      <p className="text-[11px] text-muted-foreground mt-1 leading-snug">{def}</p>
+      <p className="type-small text-muted-foreground mt-1 leading-snug">{def}</p>
     </div>
   )
 }
@@ -74,7 +72,7 @@ export function GlossaryStrip() {
           def="A legal or contractual mandate. CNSA 2.0, eIDAS 2.0, CCCS Canada."
         />
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         For full term definitions (CMVP, ACVP, EAL, CNSA 2.0, NIS2, CSWP 39 …) open the glossary
         from the page header.
       </p>

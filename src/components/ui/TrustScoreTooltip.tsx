@@ -41,7 +41,7 @@ export const TrustScoreTooltip: React.FC<TrustScoreTooltipProps> = ({ score, sty
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-bold text-foreground">{score.compositeScore}</span>
+          <span className="type-stat text-foreground">{score.compositeScore}</span>
           <span className="text-xs text-muted-foreground">/ 100</span>
         </div>
         <span className={clsx('text-sm font-semibold', tierColor(score.tier))}>{score.tier}</span>
@@ -64,9 +64,7 @@ export const TrustScoreTooltip: React.FC<TrustScoreTooltipProps> = ({ score, sty
                 style={{ width: `${dim.rawScore}%` }}
               />
             </div>
-            <p className="text-[10px] text-muted-foreground mt-0.5 leading-tight">
-              {dim.rationale}
-            </p>
+            <p className="type-small text-muted-foreground mt-0.5 leading-tight">{dim.rationale}</p>
           </div>
         ))}
       </div>

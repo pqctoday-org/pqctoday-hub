@@ -44,7 +44,7 @@ export const EncConfig: React.FC<EncConfigProps> = ({
 
   return (
     <div className="space-y-4">
-      <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
+      <span className="type-eyebrow text-sm font-bold text-muted-foreground block">
         2. Configuration
       </span>
 
@@ -191,7 +191,7 @@ export const EncConfig: React.FC<EncConfigProps> = ({
           placeholder="e.g. 0102030405060708..."
         />
         {encCustomIV.length > 0 && encCustomIV.length !== 32 && (
-          <p className="text-[10px] text-status-warning">
+          <p className="type-small text-status-warning">
             Warning: AES (128/192/256) requires a 16 B IV (32 hex characters). Current length:{' '}
             {encCustomIV.length} chars.
           </p>

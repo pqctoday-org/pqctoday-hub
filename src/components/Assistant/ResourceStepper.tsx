@@ -192,14 +192,14 @@ export function ResourceStepper({
             <p className="text-xs text-muted-foreground">{COPY.paidReference}</p>
           ) : (
             filled(row.extract) && (
-              <p className="line-clamp-6 text-[13px] leading-snug text-foreground/90">
+              <p className="line-clamp-6 type-body leading-snug text-foreground/90">
                 {row.extract}
               </p>
             )
           )}
           <Eyebrow
             as="p"
-            className="break-all font-mono text-[10px] normal-case tracking-normal text-muted-foreground"
+            className="break-all font-mono type-code normal-case tracking-normal text-muted-foreground"
           >
             {row.tag}
           </Eyebrow>

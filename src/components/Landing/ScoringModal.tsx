@@ -60,9 +60,7 @@ export function ScoringModal({ isOpen, onClose, totalSteps, totalQuestions }: Sc
       <div className="p-4">
         {/* Dimensions */}
         <div className="space-y-3 mb-6">
-          <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
-            Four Dimensions
-          </p>
+          <p className="type-eyebrow font-extrabold text-heading">Four Dimensions</p>
           {dimensions.map((dim) => (
             <div key={dim.label} className="flex items-start gap-3">
               <dim.icon size={16} className="text-primary mt-0.5 shrink-0" />
@@ -79,7 +77,7 @@ export function ScoringModal({ isOpen, onClose, totalSteps, totalQuestions }: Sc
 
         {/* Belt Ranks with threshold requirements */}
         <div className="mb-6">
-          <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-3 font-extrabold text-heading">
             Belt Ranks &amp; Requirements
           </p>
           <div className="space-y-3">
@@ -125,7 +123,7 @@ export function ScoringModal({ isOpen, onClose, totalSteps, totalQuestions }: Sc
                       {gates.map((g) => (
                         <span
                           key={g}
-                          className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-border bg-muted/20 text-muted-foreground"
+                          className="type-code font-mono px-1.5 py-0.5 rounded border border-border bg-muted/20 text-muted-foreground"
                         >
                           {g}
                         </span>
@@ -133,7 +131,7 @@ export function ScoringModal({ isOpen, onClose, totalSteps, totalQuestions }: Sc
                     </div>
                   )}
                   {gates.length === 0 && (
-                    <p className="ml-10 mt-0.5 text-[10px] text-muted-foreground italic">
+                    <p className="ml-10 mt-0.5 type-small text-muted-foreground italic">
                       No gates — start learning
                     </p>
                   )}

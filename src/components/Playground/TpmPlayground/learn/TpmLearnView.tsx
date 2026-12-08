@@ -81,7 +81,7 @@ function WireExchange({ entry }: { entry: TpmWireLogEntry }) {
         onClick={() => setExpanded((v) => !v)}
         className="h-auto w-full items-center justify-between gap-2 px-2 py-1.5 text-left font-normal hover:bg-muted/30"
       >
-        <span className="truncate font-mono text-[10.5px] text-muted-foreground">
+        <span className="truncate font-mono type-code text-muted-foreground">
           <span className="text-foreground">{reqName}</span>
           {' · '}
           {TAG_NAMES[reqTag] ?? `tag 0x${reqTag.toString(16)}`}
@@ -89,13 +89,13 @@ function WireExchange({ entry }: { entry: TpmWireLogEntry }) {
           {entry.request.length} B → {entry.response ? `${entry.response.length} B` : '—'}
         </span>
         {entry.error ? (
-          <span className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-destructive">
+          <span className="flex shrink-0 items-center gap-1 type-small font-semibold text-destructive">
             <XCircle size={11} /> Error
           </span>
         ) : rcInfo ? (
           <span
             className={cn(
-              'flex shrink-0 items-center gap-1 font-mono text-[10px] font-semibold',
+              'flex shrink-0 items-center gap-1 font-mono type-code font-semibold',
               isSuccess ? 'text-status-success' : 'text-status-error'
             )}
           >
@@ -111,12 +111,12 @@ function WireExchange({ entry }: { entry: TpmWireLogEntry }) {
             onCopy={() => handleCopy(entry.request)}
           />
           {entry.error && (
-            <p className="rounded border border-destructive/20 bg-destructive/5 p-2 font-mono text-[10.5px] text-destructive">
+            <p className="rounded border border-destructive/20 bg-destructive/5 p-2 font-mono type-code text-destructive">
               {entry.error}
             </p>
           )}
           {rcInfo && !isSuccess && !entry.error && (
-            <p className="rounded border border-border bg-muted/20 p-2 text-[10.5px] leading-snug text-muted-foreground">
+            <p className="rounded border border-border bg-muted/20 p-2 type-small leading-snug text-muted-foreground">
               <span className="font-mono font-bold text-status-error">
                 RC = 0x{(rc ?? 0).toString(16).padStart(8, '0')} — {rcInfo.name}
               </span>
@@ -156,8 +156,8 @@ function StepRow({
     <li className="rounded-lg border border-border bg-background/40 p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-mono text-muted-foreground">{step.op}</p>
-          <p className="text-[13px] font-medium text-foreground">
+          <p className="type-code font-mono text-muted-foreground">{step.op}</p>
+          <p className="type-body font-medium text-foreground">
             {index + 1}. {step.label}
           </p>
         </div>
@@ -168,7 +168,7 @@ function StepRow({
               variant="ghost"
               onClick={onRun}
               disabled={disabled}
-              className="h-7 gap-1 px-2 text-[11px]"
+              className="h-7 gap-1 px-2 type-small"
             >
               <PlayCircle size={13} /> {state.status === 'failed' ? 'Retry' : 'Run'}
             </Button>
@@ -178,7 +178,7 @@ function StepRow({
           )}
           {state.status === 'ok' && <CheckCircle2 size={15} className="text-status-success" />}
           {state.status === 'refused-ok' && (
-            <span className="rounded bg-status-success/15 px-1.5 py-0.5 text-[10px] font-semibold text-status-success">
+            <span className="rounded bg-status-success/15 px-1.5 py-0.5 type-small font-semibold text-status-success">
               Refused, as expected
             </span>
           )}
@@ -188,7 +188,7 @@ function StepRow({
       {state.detail && (
         <p
           className={cn(
-            'mt-2 border-l-2 py-1.5 pl-2.5 text-[11.5px] leading-snug',
+            'mt-2 border-l-2 py-1.5 pl-2.5 type-small leading-snug',
             state.status === 'failed'
               ? 'border-destructive/60 bg-destructive/5 text-destructive'
               : 'border-primary/60 bg-muted/30 text-muted-foreground'
@@ -391,13 +391,13 @@ export function TpmLearnView({
                 onClick={() => selectLesson(i)}
                 disabled={runBusy || tpmBusy}
                 className={cn(
-                  'flex h-auto w-full items-start justify-start gap-1.5 whitespace-normal break-words rounded-md px-2 py-1.5 text-left text-[12px] font-normal',
+                  'flex h-auto w-full items-start justify-start gap-1.5 whitespace-normal break-words rounded-md px-2 py-1.5 text-left type-small font-normal',
                   i === lessonIdx
                     ? 'bg-primary/15 font-semibold text-primary'
                     : 'text-muted-foreground hover:bg-muted/50'
                 )}
               >
-                <span className="mt-0.5 shrink-0 font-mono text-[10px]">T{l.n}</span>
+                <span className="mt-0.5 shrink-0 font-mono type-code">T{l.n}</span>
                 <span>{l.title}</span>
               </Button>
             ))}
@@ -406,40 +406,38 @@ export function TpmLearnView({
           <div className="min-w-0 flex-1 space-y-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                <span className="type-eyebrow rounded bg-primary/15 px-1.5 py-0.5 font-bold text-primary">
                   {lesson.tag}
                 </span>
                 <h3 className="type-block-title">{lesson.title}</h3>
               </div>
-              <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 type-small leading-relaxed text-muted-foreground">
                 {lesson.blurb}
               </p>
-              <p className="mt-2 rounded-lg border border-border bg-muted/20 p-2.5 text-[12px] leading-relaxed text-foreground">
+              <p className="mt-2 rounded-lg border border-border bg-muted/20 p-2.5 type-small leading-relaxed text-foreground">
                 {lesson.setup}
               </p>
             </div>
 
             {!isWasmReady && (
-              <p className="rounded-lg border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[12px] text-status-warning">
+              <p className="rounded-lg border border-status-warning/30 bg-status-warning/10 px-3 py-2 type-small text-status-warning">
                 Waiting for the WASM TPM to initialize — steps enable once the engine is ready.
               </p>
             )}
 
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-                Steps
-              </p>
+              <p className="type-eyebrow font-bold text-muted-foreground">Steps</p>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={runAll}
                 disabled={allDone || !isWasmReady || tpmBusy || runBusy}
-                className="h-7 text-[11px]"
+                className="h-7 type-small"
               >
                 Run all
               </Button>
             </div>
-            <p className="text-[11.5px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Run all restarts this sample lesson and stops at the first failed check. Only the
               declared command and response code count as an expected refusal; other errors remain
               incomplete. Retry a failed step after resolving its error.
@@ -467,10 +465,8 @@ export function TpmLearnView({
 
             {allDone && lesson.compare && lesson.compareHeaders && (
               <div className="overflow-x-auto rounded-xl border border-border bg-card p-4">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-foreground">
-                  Compare
-                </p>
-                <table className="w-full text-[12px]">
+                <p className="type-eyebrow mb-2 font-bold text-foreground">Compare</p>
+                <table className="w-full type-small">
                   <thead>
                     <tr className="text-left text-muted-foreground">
                       {lesson.compareHeaders.map((h, i) => (
@@ -509,15 +505,13 @@ export function TpmLearnView({
 
             {allDone && (
               <div className="rounded-xl border border-border bg-card p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-foreground">
-                  Notes
-                </p>
-                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[12px] leading-relaxed text-muted-foreground">
+                <p className="type-eyebrow font-bold text-foreground">Notes</p>
+                <ul className="mt-2 list-disc space-y-1.5 pl-4 type-small leading-relaxed text-muted-foreground">
                   {lesson.notes.map((n, i) => (
                     <li key={i}>{n}</li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[12.5px] leading-relaxed text-foreground">
+                <p className="mt-3 type-small leading-relaxed text-foreground">
                   <span className="font-semibold">Why it matters · </span>
                   {lesson.whyItMatters}
                 </p>
@@ -536,7 +530,7 @@ export function TpmLearnView({
 
             {allDone && lesson.tryRef.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   Try it yourself in the workbench:
                 </span>
                 {lesson.tryRef.map((tab) => (
@@ -545,7 +539,7 @@ export function TpmLearnView({
                     size="sm"
                     variant="outline"
                     onClick={() => onTryInWorkbench(tab)}
-                    className="h-6 gap-1 px-2 text-[10.5px]"
+                    className="h-6 gap-1 px-2 type-small"
                   >
                     {tab} <ChevronRight size={11} />
                   </Button>
@@ -556,7 +550,7 @@ export function TpmLearnView({
             {allDone && lesson.crossPlaygroundLink && (
               <Link
                 to={lesson.crossPlaygroundLink.to}
-                className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+                className="inline-flex items-center gap-1 type-small text-primary hover:underline"
               >
                 {lesson.crossPlaygroundLink.label} <ExternalLink size={11} aria-hidden="true" />
               </Link>

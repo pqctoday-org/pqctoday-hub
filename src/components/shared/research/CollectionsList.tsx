@@ -50,7 +50,7 @@ export const CollectionsList: FC = () => {
             title={
               <span className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-semibold text-foreground">{collection.name}</span>
-                <span className="text-[11px] font-normal text-muted-foreground">
+                <span className="type-small font-normal text-muted-foreground">
                   {collection.entries.length} record{collection.entries.length === 1 ? '' : 's'} ·{' '}
                   {doc.approvalStatus ?? 'draft'}
                 </span>
@@ -72,7 +72,7 @@ export const CollectionsList: FC = () => {
                           {e.referenceId}
                         </Link>{' '}
                         <span className="text-foreground">{e.saved.title}</span>
-                        <div className="text-[11px] text-muted-foreground">
+                        <div className="type-small text-muted-foreground">
                           Saved: {e.saved.revision} · {e.saved.lifecycle || 'no lifecycle'} ·{' '}
                           {e.saved.lastVerified
                             ? `verified ${e.saved.lastVerified}`
@@ -135,7 +135,7 @@ export const CollectionsList: FC = () => {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-7 gap-1 px-2 text-[11px] text-muted-foreground"
+                  className="h-7 gap-1 px-2 type-small text-muted-foreground"
                   onClick={() => setConfirmId(doc.id)}
                 >
                   <Trash2 size={12} aria-hidden="true" /> Delete collection

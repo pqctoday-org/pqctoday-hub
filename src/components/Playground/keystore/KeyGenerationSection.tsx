@@ -1,15 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
-import {
-  Key as KeyIcon,
-  RefreshCw,
-  Layers,
-  Lock,
-  Code,
-  ChevronDown,
-  Copy,
-  Check,
-} from 'lucide-react'
+import { Key as KeyIcon, RefreshCw, Layers, Lock, Code, Copy, Check } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown, type FilterDropdownItem } from '../../common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { withEducationNoticeComment } from '@/data/educationNotice'
@@ -107,70 +99,68 @@ function CodeSnippetPanel({ algorithm, keySize }: { algorithm: string; keySize: 
   if (snippets.length === 0) return null
 
   return (
-    <div className="bg-muted/20 border border-border rounded-xl overflow-hidden">
-      <Button
-        variant="ghost"
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between px-4 py-3 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
-        aria-expanded={open}
+    <div className="bg-muted/20 border border-border rounded-xl overflow-hidden px-4">
+      <Expander
+        open={open}
+        onOpenChange={setOpen}
+        className="border-b-0"
+        title={
+          <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+            <Code size={14} aria-hidden="true" />
+            Code Reference
+          </span>
+        }
       >
-        <span className="flex items-center gap-2">
-          <Code size={14} />
-          Code Reference
-        </span>
-        <ChevronDown size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
-      </Button>
-
-      {open && (
-        <div className="border-t border-border">
-          {/* Tab bar */}
-          <div className="flex flex-wrap border-b border-border bg-muted/10">
-            {snippets.map((s, i) => (
+        {open && (
+          <div className="-mx-4 border-t border-border">
+            {/* Tab bar */}
+            <div className="flex flex-wrap border-b border-border bg-muted/10">
+              {snippets.map((s, i) => (
+                <Button
+                  variant="ghost"
+                  key={s.label}
+                  type="button"
+                  onClick={() => setActiveTab(i)}
+                  className={`px-3 py-2 text-xs font-medium transition-colors ${
+                    i === activeTab
+                      ? 'text-primary border-b-2 border-primary bg-primary/5'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {s.label}
+                </Button>
+              ))}
               <Button
                 variant="ghost"
-                key={s.label}
                 type="button"
-                onClick={() => setActiveTab(i)}
-                className={`px-3 py-2 text-xs font-medium transition-colors ${
-                  i === activeTab
-                    ? 'text-primary border-b-2 border-primary bg-primary/5'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                onClick={handleCopy}
+                className="ml-auto px-3 py-2 text-xs text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors"
+                aria-label="Copy code snippet"
               >
-                {s.label}
+                {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
+                {copied ? 'Copied' : 'Copy'}
               </Button>
-            ))}
-            <Button
-              variant="ghost"
-              type="button"
-              onClick={handleCopy}
-              className="ml-auto px-3 py-2 text-xs text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors"
-              aria-label="Copy code snippet"
-            >
-              {copied ? <Check size={13} className="text-success" /> : <Copy size={13} />}
-              {copied ? 'Copied' : 'Copy'}
-            </Button>
-          </div>
+            </div>
 
-          {active?.lang === 'go' && (
-            <p className="px-4 pt-3 text-xs text-muted-foreground">
-              Pinned local reference: liboqs-go v0.16.0 / liboqs 0.16.0. Setup travels with Copy.
-              Use a fresh sample directory with Go, CMake, Make, a C compiler and pkg-config. The
-              exact selected algorithm must be enabled by that build; initialization fails rather
-              than substituting another scheme. This functional example is not a conformance or
-              cross-engine interoperability result.
-            </p>
-          )}
-          {/* Code block */}
-          <pre
-            aria-label="Code reference source"
-            className="p-4 text-xs font-mono text-foreground/90 overflow-x-auto leading-relaxed whitespace-pre bg-background/50"
-          >
-            {active?.code}
-          </pre>
-        </div>
-      )}
+            {active?.lang === 'go' && (
+              <p className="px-4 pt-3 text-xs text-muted-foreground">
+                Pinned local reference: liboqs-go v0.16.0 / liboqs 0.16.0. Setup travels with Copy.
+                Use a fresh sample directory with Go, CMake, Make, a C compiler and pkg-config. The
+                exact selected algorithm must be enabled by that build; initialization fails rather
+                than substituting another scheme. This functional example is not a conformance or
+                cross-engine interoperability result.
+              </p>
+            )}
+            {/* Code block */}
+            <pre
+              aria-label="Code reference source"
+              className="p-4 text-xs font-mono text-foreground/90 overflow-x-auto leading-relaxed whitespace-pre bg-background/50"
+            >
+              {active?.code}
+            </pre>
+          </div>
+        )}
+      </Expander>
     </div>
   )
 }

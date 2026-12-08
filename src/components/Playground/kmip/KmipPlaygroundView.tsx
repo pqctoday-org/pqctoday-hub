@@ -1177,7 +1177,7 @@ export function KmipPlaygroundView() {
             variant="ghost"
             size="sm"
             onClick={() => setStaleNotice(false)}
-            className="ml-auto h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+            className="ml-auto h-6 px-2 type-small text-muted-foreground hover:text-foreground"
           >
             dismiss
           </Button>
@@ -1194,7 +1194,7 @@ export function KmipPlaygroundView() {
             variant="ghost"
             onClick={openGuide}
             data-testid="cacp-spec-status-chip"
-            className="ml-1 h-auto rounded-full border border-status-warning/40 bg-status-warning/10 px-2 py-0.5 text-[10.5px] font-semibold text-status-warning hover:bg-status-warning/20"
+            className="ml-1 h-auto rounded-full border border-status-warning/40 bg-status-warning/10 px-2 py-0.5 type-small font-semibold text-status-warning hover:bg-status-warning/20"
             title="KMIP 3.0 is an OASIS committee draft (CSD02, May 2026), not yet a ratified Standard — what that means"
           >
             <Flag size={10} className="mr-1" /> CSD02
@@ -1219,7 +1219,7 @@ export function KmipPlaygroundView() {
             >
               <Route size={13} /> Guided Tour
             </Button>
-            <span className="hidden sm:inline text-[10px] uppercase tracking-wide text-muted-foreground font-semibold">
+            <span className="type-eyebrow hidden sm:inline text-muted-foreground font-semibold">
               View
             </span>
             <div
@@ -1259,8 +1259,8 @@ export function KmipPlaygroundView() {
             {/* In-scope chip (A-grade review item #8) — this sandbox proves the
                 control-plane decision + key-management-at-rest path; it does not
                 stand in for a TLS handshake or persistent storage. */}
-            <p className="mb-1 text-[11px] text-muted-foreground">
-              <span className="mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-foreground">
+            <p className="mb-1 type-small text-muted-foreground">
+              <span className="type-eyebrow mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-bold text-foreground">
                 In scope
               </span>
               control plane + key management{' '}
@@ -1276,8 +1276,8 @@ export function KmipPlaygroundView() {
                 complete set to update on ratification: here, the Commands
                 op-count claim, and the corpus palette's disclosure banner
                 (KmipCorpusPalette.tsx's KmipCorpusDisclosure). */}
-            <p className="mb-3 text-[11px] text-muted-foreground">
-              <span className="mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-foreground">
+            <p className="mb-3 type-small text-muted-foreground">
+              <span className="type-eyebrow mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-bold text-foreground">
                 Spec status
               </span>
               KMIP 3.0 is an{' '}
@@ -1287,7 +1287,7 @@ export function KmipPlaygroundView() {
                 variant="link"
                 onClick={openGuide}
                 data-testid="cacp-spec-status-link"
-                className="h-auto p-0 align-baseline text-[11px] font-normal text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                className="h-auto p-0 align-baseline type-small font-normal text-muted-foreground underline underline-offset-2 hover:text-foreground"
               >
                 what that means
               </Button>
@@ -1316,7 +1316,7 @@ export function KmipPlaygroundView() {
                   variant="ghost"
                   size="sm"
                   onClick={dismissWhy}
-                  className="h-6 shrink-0 px-2 text-[10px] text-muted-foreground hover:text-foreground"
+                  className="h-6 shrink-0 px-2 type-small text-muted-foreground hover:text-foreground"
                 >
                   Got it
                 </Button>
@@ -1443,7 +1443,7 @@ export function KmipPlaygroundView() {
                     {operateMode === 'single' && (
                       <>
                         <div className="mb-3 flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                          <span className="type-eyebrow font-bold text-muted-foreground">
                             Guided lifecycle
                           </span>
                           <span className="text-xs text-muted-foreground">
@@ -1455,7 +1455,7 @@ export function KmipPlaygroundView() {
                             size="sm"
                             disabled={busy}
                             onClick={onReset}
-                            className="ml-auto h-7 gap-1.5 px-2.5 text-[11px] text-muted-foreground hover:text-foreground"
+                            className="ml-auto h-7 gap-1.5 px-2.5 type-small text-muted-foreground hover:text-foreground"
                           >
                             <RotateCcw size={13} /> Reset
                           </Button>
@@ -1523,7 +1523,7 @@ export function KmipPlaygroundView() {
                                             : 'text-destructive'
                                       return (
                                         <span
-                                          className={`text-[10px] px-1.5 rounded bg-muted font-semibold ${tone}`}
+                                          className={`type-small px-1.5 rounded bg-muted font-semibold ${tone}`}
                                         >
                                           policy: {d.kind}
                                           {d.algorithm ? ` → ${d.algorithm}` : ''}
@@ -1639,7 +1639,7 @@ export function KmipPlaygroundView() {
         tabListTourId="kmip-tabs"
       />
 
-      <p className="text-[11px] text-muted-foreground mt-4">
+      <p className="type-small text-muted-foreground mt-4">
         Want the full-fidelity version with TLS transport and the REST control plane? Run the real{' '}
         <code className="text-foreground">pqctoday-kmip</code> server from the{' '}
         <a className="text-primary hover:underline" href="/playground/docker">

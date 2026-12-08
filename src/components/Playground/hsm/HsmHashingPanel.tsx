@@ -121,9 +121,7 @@ export const HsmHashingPanel = ({
         {/* Algorithm selector + multi-part toggle */}
         <div className="glass-panel p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-              Algorithm
-            </p>
+            <p className="type-eyebrow text-muted-foreground font-medium">Algorithm</p>
             <Button
               variant="ghost"
               type="button"
@@ -172,7 +170,7 @@ export const HsmHashingPanel = ({
 
         {/* Input — single or multi-part */}
         <div className="glass-panel p-4 space-y-3">
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+          <p className="type-eyebrow text-muted-foreground font-medium">
             {multiPart ? 'Chunks' : 'Input'}
           </p>
           {multiPart ? (
@@ -246,9 +244,7 @@ export const HsmHashingPanel = ({
         {/* Result */}
         {digest && (
           <div className="glass-panel p-4 space-y-3">
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-              Digest Result
-            </p>
+            <p className="type-eyebrow text-muted-foreground font-medium">Digest Result</p>
             <HsmResultRow label="Algorithm" value={selectedAlgo.label} mono={false} />
             <HsmResultRow label="Hex digest" value={hexSnippet(digest, 32)} />
             <HsmResultRow

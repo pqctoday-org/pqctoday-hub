@@ -37,7 +37,7 @@ describe('SLH-DSA reference samples — a no-op length mutation fails loudly', (
           expect(r!.details).toMatch(
             /vector integrity: upstream reason "invalid signature - too small"/
           )
-          expect(r!.details).toMatch(/not shorter than the 7856B FIPS 205 length/)
+          expect(r!.details).toMatch(/not shorter than the 7856 B FIPS 205 length/)
           expect(r!.details).toMatch(/cannot test what it claims/)
         }
         // Nothing else turned red — only the sabotaged case, on both engines.

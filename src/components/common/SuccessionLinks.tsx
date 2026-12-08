@@ -31,8 +31,8 @@ function DocLink({
   const className = 'h-auto p-0 text-left font-normal text-primary hover:underline'
   const label = (
     <>
-      <span className="text-[12.5px]">{doc.documentTitle}</span>
-      <span className="ml-1.5 font-mono text-[11px] text-muted-foreground">{doc.referenceId}</span>
+      <span className="type-small">{doc.documentTitle}</span>
+      <span className="ml-1.5 font-mono type-code text-muted-foreground">{doc.referenceId}</span>
     </>
   )
   const title = `Open ${doc.referenceId} — ${doc.documentTitle}`
@@ -58,7 +58,7 @@ function DocLink({
         </Link>
       )}
       <span
-        className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${lifecyclePillClass(
+        className={`type-eyebrow rounded px-1.5 py-0.5 font-bold ${lifecyclePillClass(
           doc.lifecycleLabel
         )}`}
       >
@@ -82,7 +82,7 @@ function Group({
   return (
     <section aria-label={heading}>
       <h3 className="type-eyebrow mb-1 text-muted-foreground">{heading}</h3>
-      <p className="mb-1.5 text-[12px] text-muted-foreground">{intro}</p>
+      <p className="mb-1.5 type-small text-muted-foreground">{intro}</p>
       <ul className="space-y-1.5">
         {docs.map((doc) => (
           <DocLink key={doc.referenceId} doc={doc} onOpenRef={onOpenRef} />

@@ -71,7 +71,7 @@ export const TerminalOutput = () => {
               onChange={(e) => setShowStdout(e.target.checked)}
               className="w-3 h-3 rounded border-border bg-muted/50 text-status-success focus:ring-0 focus:ring-offset-0"
             />
-            <span className="text-[10px] font-bold uppercase tracking-wider">Stdout</span>
+            <span className="type-eyebrow font-bold">Stdout</span>
           </label>
 
           <label
@@ -88,7 +88,7 @@ export const TerminalOutput = () => {
               onChange={(e) => setShowStderr(e.target.checked)}
               className="w-3 h-3 rounded border-border bg-muted/50 text-status-error focus:ring-0 focus:ring-offset-0"
             />
-            <span className="text-[10px] font-bold uppercase tracking-wider">Stderr</span>
+            <span className="type-eyebrow font-bold">Stderr</span>
           </label>
 
           <label
@@ -105,7 +105,7 @@ export const TerminalOutput = () => {
               onChange={(e) => setShowDebug(e.target.checked)}
               className="w-3 h-3 rounded border-border bg-muted/50 text-status-info focus:ring-0 focus:ring-offset-0"
             />
-            <span className="text-[10px] font-bold uppercase tracking-wider">Debug</span>
+            <span className="type-eyebrow font-bold">Debug</span>
           </label>
         </div>
 
@@ -147,7 +147,7 @@ export const TerminalOutput = () => {
             </div>
             {logs.length === 0 && (
               <div className="flex flex-col items-center gap-2 mt-4 w-full max-w-sm px-4">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mb-1">
+                <p className="type-eyebrow text-muted-foreground font-bold mb-1">
                   Example Starters
                 </p>
                 <Button
@@ -157,7 +157,7 @@ export const TerminalOutput = () => {
                       'req -x509 -newkey ml-dsa-65 -keyout mldsa.key -out mldsa.crt -nodes -subj "/CN=Test" -days 365'
                     )
                   }
-                  className="w-full justify-start px-3 py-2 text-[10px] font-mono text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded transition-colors truncate h-auto"
+                  className="w-full justify-start px-3 py-2 type-code font-mono text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded transition-colors truncate h-auto"
                   title='req -x509 -newkey ml-dsa-65 -keyout mldsa.key -out mldsa.crt -nodes -subj "/CN=Test" -days 365'
                 >
                   $ req -x509 -newkey ml-dsa-65 ...
@@ -165,14 +165,14 @@ export const TerminalOutput = () => {
                 <Button
                   variant="ghost"
                   onClick={() => setCommand('genpkey -algorithm ML-KEM-768 -out mlkem.key')}
-                  className="w-full justify-start px-3 py-2 text-[10px] font-mono text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded transition-colors truncate h-auto"
+                  className="w-full justify-start px-3 py-2 type-code font-mono text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded transition-colors truncate h-auto"
                 >
                   $ genpkey -algorithm ML-KEM-768 ...
                 </Button>
                 <Button
                   variant="ghost"
                   onClick={() => setCommand('speed ml-dsa-44 ml-dsa-65')}
-                  className="w-full justify-start px-3 py-2 text-[10px] font-mono text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded transition-colors truncate h-auto"
+                  className="w-full justify-start px-3 py-2 type-code font-mono text-primary bg-primary/5 hover:bg-primary/10 border border-primary/20 rounded transition-colors truncate h-auto"
                 >
                   $ speed ml-dsa-44 ml-dsa-65
                 </Button>
@@ -190,12 +190,12 @@ export const TerminalOutput = () => {
               <tbody className="divide-y divide-border" data-testid="terminal-logs">
                 {filteredLogs.map((log) => (
                   <tr key={log.id} className="group hover:bg-muted/30 transition-colors">
-                    <td className="px-1.5 sm:px-3 py-1 text-foreground/30 align-top whitespace-nowrap font-mono text-[9px] sm:text-[10px] select-none border-r border-border">
+                    <td className="px-1.5 sm:px-3 py-1 text-foreground/30 align-top whitespace-nowrap font-mono type-code sm:type-code select-none border-r border-border">
                       [{log.timestamp}]
                     </td>
                     <td
                       className={clsx(
-                        'px-1.5 sm:px-3 py-1 align-top font-mono leading-tight break-all whitespace-pre-wrap text-[11px]',
+                        'px-1.5 sm:px-3 py-1 align-top font-mono leading-tight break-all whitespace-pre-wrap type-code',
                         log.type === 'error'
                           ? 'text-status-error'
                           : log.type === 'info'

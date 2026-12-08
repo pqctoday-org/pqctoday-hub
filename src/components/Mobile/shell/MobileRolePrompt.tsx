@@ -21,13 +21,11 @@ export function MobileRolePrompt({ onPick }: { onPick: () => void }) {
       data-testid="mobile-role-prompt"
       className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2"
     >
-      <p className="min-w-0 flex-1 text-[12.5px] text-foreground">
-        Pick a role to tune what you see.
-      </p>
+      <p className="min-w-0 flex-1 type-small text-foreground">Pick a role to tune what you see.</p>
       <Button
         type="button"
         onClick={onPick}
-        className="h-8 shrink-0 rounded-lg bg-primary px-3 text-[12px] font-bold text-primary-foreground"
+        className="h-8 shrink-0 rounded-lg bg-primary px-3 type-small font-bold text-primary-foreground"
       >
         Pick your role
       </Button>

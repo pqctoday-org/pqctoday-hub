@@ -90,16 +90,16 @@ export function ApprovalStatusControl({
 
   return (
     <div className="inline-flex items-center gap-1.5 flex-wrap" title={PRACTICE_STATE_TIP}>
-      <span className="text-[10px] text-muted-foreground">Practice state</span>
+      <span className="type-small text-muted-foreground">Practice state</span>
       <span
-        className={`inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border ${STATUS_STYLE[status]}`}
+        className={`type-eyebrow inline-flex items-center gap-1 font-semibold px-1.5 py-0.5 rounded border ${STATUS_STYLE[status]}`}
         title={title}
       >
         <Icon size={11} />
         {STATUS_LABEL[status]}
       </span>
       {shownRole && (
-        <span className="text-[10px] text-muted-foreground" title={title}>
+        <span className="type-small text-muted-foreground" title={title}>
           · {shownRole}
         </span>
       )}
@@ -107,7 +107,7 @@ export function ApprovalStatusControl({
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 px-1.5 text-[10px]"
+          className="h-6 px-1.5 type-small"
           onClick={() => {
             if (next === 'in-review' || next === 'approved') {
               setEditing(true)
@@ -131,13 +131,13 @@ export function ApprovalStatusControl({
             noContainer
             className="w-44"
           />
-          <Button variant="outline" size="sm" className="h-6 px-2 text-[10px]" onClick={advance}>
+          <Button variant="outline" size="sm" className="h-6 px-2 type-small" onClick={advance}>
             Confirm
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 px-2 text-[10px]"
+            className="h-6 px-2 type-small"
             onClick={() => setEditing(false)}
           >
             Cancel
@@ -148,7 +148,7 @@ export function ApprovalStatusControl({
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 px-1.5 text-[10px] text-muted-foreground"
+          className="h-6 px-1.5 type-small text-muted-foreground"
           onClick={onReset}
           title="Reset to draft"
         >

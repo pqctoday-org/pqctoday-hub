@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { eventLinkKey, timelineData, timelineEventPageUrl } from '@/data/timelineData'
 import { periodLabel } from '@/utils/timelinePeriod'
 import { BindingForcePill } from './TimelineRecordFacts'
@@ -27,6 +28,12 @@ const milestonesByKey = new Map(
     records.map((milestone) => [milestone.key, milestone] as const)
   )
 )
+const milestoneItems = milestonesByCountry.flatMap(({ countryName, records }) =>
+  records.map(({ key: recordKey, event: { title }, issuer }) => ({
+    id: recordKey,
+    label: `${countryName} · ${issuer} — ${title}`,
+  }))
+)
 const fields = [
   { key: 'milestoneA', label: 'First milestone' },
   { key: 'milestoneB', label: 'Second milestone' },
@@ -40,7 +47,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
   const [params, setParams] = useSearchParams()
   const hasSelection = fields.some(({ key }) => params.has(key))
   const [open, setOpen] = useState(hasSelection)
-  const firstSelect = useRef<HTMLSelectElement>(null)
+  const firstTriggerId = useId()
 
   // The router hands a write the address of the last render. On a heavy page the second choice can
   // come before the first has rendered, and would then put the first choice back: each write starts
@@ -78,30 +85,31 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
               const event = selected?.event
               return (
                 <div key={key} className="min-w-0 space-y-3">
-                  <label className="block min-w-0 space-y-1 text-sm font-medium">
-                    <span>{label}</span>
-                    {/* eslint-disable-next-line no-restricted-syntax -- Native <select> is required for country <optgroup> grouping, focus ref, and combobox/selectOption semantics */}
-                    <select
-                      ref={key === 'milestoneA' ? firstSelect : undefined}
-                      className="block min-h-touch w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm"
-                      value={selectedKey}
-                      onChange={(change) => setMilestone(key, change.target.value)}
+                  <div className="block min-w-0 space-y-1 text-sm font-medium">
+                    <label
+                      htmlFor={key === 'milestoneA' ? firstTriggerId : `${firstTriggerId}-${key}`}
+                      className="block"
                     >
-                      <option value="">Choose a record</option>
-                      {!selected && selectedKey && (
-                        <option value={selectedKey}>Record unavailable</option>
-                      )}
-                      {milestonesByCountry.map(({ countryName, records }) => (
-                        <optgroup key={countryName} label={countryName}>
-                          {records.map(({ key: recordKey, event: { title }, issuer }) => (
-                            <option key={recordKey} value={recordKey}>
-                              {issuer} — {title}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                  </label>
+                      {label}
+                    </label>
+                    <FilterDropdown
+                      noContainer
+                      hideDefaultOption
+                      searchable
+                      triggerId={key === 'milestoneA' ? firstTriggerId : `${firstTriggerId}-${key}`}
+                      ariaLabel={label}
+                      className="w-full"
+                      selectedId={selectedKey}
+                      items={[
+                        { id: '', label: 'Choose a record' },
+                        ...(!selected && selectedKey
+                          ? [{ id: selectedKey, label: 'Record unavailable' }]
+                          : []),
+                        ...milestoneItems,
+                      ]}
+                      onSelect={(value) => setMilestone(key, value)}
+                    />
+                  </div>
                   {selected && event ? (
                     <article
                       aria-label={`${label} details`}
@@ -160,7 +168,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
               className="mt-3 min-h-touch"
               onClick={() => {
                 writeParams((next) => fields.forEach(({ key }) => next.delete(key)))
-                firstSelect.current?.focus()
+                document.getElementById(firstTriggerId)?.focus()
               }}
             >
               Clear comparison

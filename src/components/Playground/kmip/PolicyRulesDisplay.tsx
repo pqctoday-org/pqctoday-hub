@@ -107,7 +107,7 @@ const TONE: Record<
 
 function Chip({ label, value }: { label: string; value: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded border border-border bg-background/60 px-1.5 py-0.5 text-[10.5px]">
+    <span className="inline-flex items-center gap-1 rounded border border-border bg-background/60 px-1.5 py-0.5 type-small">
       {label && <span className="text-muted-foreground">{label}</span>}
       <span className="font-mono text-foreground">{value}</span>
     </span>
@@ -122,7 +122,7 @@ function RuleCard({ rule }: { rule: ParsedRule }) {
         <span className={t.text}>{t.icon}</span>
         <span className={`text-xs font-bold ${t.text}`}>{rule.title}</span>
         {rule.ops.length > 0 && (
-          <span className="text-[10px] font-mono text-muted-foreground">{rule.ops.join(', ')}</span>
+          <span className="type-code font-mono text-muted-foreground">{rule.ops.join(', ')}</span>
         )}
         {rule.chips.map((c, i) => (
           <Chip key={i} label={c.label} value={c.value} />
@@ -133,14 +133,14 @@ function RuleCard({ rule }: { rule: ParsedRule }) {
           {rule.algorithms.map((a, i) => (
             <span
               key={i}
-              className="rounded bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground"
+              className="rounded bg-muted/60 px-1.5 py-0.5 font-mono type-code text-foreground"
             >
               {a}
             </span>
           ))}
         </div>
       )}
-      {rule.reason && <p className="mt-1.5 text-[11px] text-muted-foreground">{rule.reason}</p>}
+      {rule.reason && <p className="mt-1.5 type-small text-muted-foreground">{rule.reason}</p>}
     </div>
   )
 }
@@ -175,7 +175,7 @@ export function PolicyRulesLegend({ rules }: { rules: ParsedRule[] }) {
         return (
           <span
             key={tone}
-            className="inline-flex items-center gap-1 text-[10px] text-muted-foreground"
+            className="inline-flex items-center gap-1 type-small text-muted-foreground"
           >
             <span className={t.text}>{t.icon}</span>
             <span className="capitalize">{tone}</span>

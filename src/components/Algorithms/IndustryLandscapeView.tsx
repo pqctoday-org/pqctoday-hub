@@ -94,6 +94,14 @@ import {
   TransitionMap,
   usageTotal,
 } from './ConstructionLens'
+import {
+  ParameterChip,
+  ParameterHeader,
+  ParameterPairing,
+  ParameterPicker,
+  landscapeUseCasesForParameter,
+} from './ParameterLens'
+import { ALGORITHM_REGISTRY } from '../../data/algorithmProperties'
 import { PROTOCOL_MATRIX } from '../../data/pqcProtocolMatrix'
 import { INDUSTRY_ICONS, USE_CASE_ICONS } from './landscapeIcons'
 import { Button } from '../ui/button'
@@ -224,9 +232,10 @@ function MechanismChip({
 const GROUP_LABEL: Record<MechanismGroup, string> = {
   'key-exchange': 'Key exchange',
   signature: 'Signatures',
+  commitment: 'Commitments',
   symmetric: 'Symmetric',
 }
-const GROUP_ORDER: MechanismGroup[] = ['key-exchange', 'signature', 'symmetric']
+const GROUP_ORDER: MechanismGroup[] = ['key-exchange', 'signature', 'commitment', 'symmetric']
 
 function MechanismPairing({
   classical,
@@ -256,7 +265,7 @@ function MechanismPairing({
             className="flex flex-wrap items-center gap-1.5"
             data-testid={`mechanism-pairing-${r.group}`}
           >
-            <span className="w-24 shrink-0 text-[11px] uppercase tracking-wide text-muted-foreground">
+            <span className="type-eyebrow w-24 shrink-0 text-muted-foreground">
               {GROUP_LABEL[r.group]}
             </span>
             {r.classical.map((m) => (
@@ -344,7 +353,7 @@ function ClaimBasisBadge({ basis }: { basis: PqcClaimBasis }) {
   if (!d || !d.label) return null
   return (
     <span
-      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${d.tone}`}
+      className={`type-eyebrow rounded border px-1.5 py-0.5 font-semibold ${d.tone}`}
       title={d.help}
     >
       {d.label}
@@ -378,7 +387,7 @@ function CertBadge({
   const mandated = verdict === 'mandated'
   return (
     <span
-      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+      className={`type-eyebrow rounded border px-1.5 py-0.5 font-semibold ${
         mandated
           ? 'border-status-warning/40 bg-status-warning/10 text-status-warning'
           : 'border-border bg-muted text-muted-foreground'
@@ -434,9 +443,7 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
       <>
-        <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-          HSM certification
-        </span>
+        <span className="type-eyebrow text-muted-foreground">HSM certification</span>
         <Expander compact title="What this means">
           Certification the cited standard names for the hardware protecting these keys — context
           from that source, not a compliance determination.
@@ -445,7 +452,7 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
       {badges.map((b, i) => (
         <span key={b.key} className="flex items-center gap-1.5">
           {i > 0 && (
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground">
+            <span className="type-eyebrow font-semibold text-muted-foreground">
               {anyOf ? 'or' : 'and'}
             </span>
           )}
@@ -454,7 +461,7 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
       ))}
       {anyOf && (
         <>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="type-small text-muted-foreground">
             (alternatives in the cited standard)
           </span>
           <Expander compact title="What this means">
@@ -480,10 +487,10 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
 function FutureCertificationNote({ uc }: { uc: IndustryUseCase }) {
   if (!uc.certificationFuture) return null
   return (
-    <div className="mt-2 flex items-start gap-1.5 rounded border border-dashed border-border px-2 py-1.5 text-[11px] text-muted-foreground">
+    <div className="mt-2 flex items-start gap-1.5 rounded border border-dashed border-border px-2 py-1.5 type-small text-muted-foreground">
       <Clock size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span>
-        <span className="font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="type-eyebrow font-semibold text-muted-foreground">
           Future{uc.certificationFutureDate ? ` (${uc.certificationFutureDate})` : ''}:
         </span>{' '}
         {uc.certificationFuture}
@@ -508,12 +515,12 @@ function StandardChip({ std }: { std: IndustryStandard }) {
       <BookMarked size={11} className="opacity-60" />
       {std.standardLabel}
       {evidence && (
-        <span className="rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
+        <span className="rounded bg-muted px-1 type-small font-semibold text-muted-foreground">
           {evidence}
         </span>
       )}
       {std.pqcReadiness === 'published' && (
-        <span className="rounded bg-status-success/15 px-1 text-[10px] font-semibold text-status-success">
+        <span className="rounded bg-status-success/15 px-1 type-small font-semibold text-status-success">
           PQC
         </span>
       )}
@@ -534,7 +541,7 @@ function ToolChip({ tool, title }: { tool: WorkshopTool; title?: string }) {
       {tool.name}
       {tool.sandbox && (
         <span
-          className="inline-flex items-center gap-0.5 rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground"
+          className="inline-flex items-center gap-0.5 rounded bg-muted px-1 type-small font-semibold text-muted-foreground"
           title="Runs in the access-gated Docker sandbox, not in your browser"
         >
           <Container size={9} />
@@ -559,7 +566,7 @@ function RollupRow({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5 border-t border-border py-2 first:border-t-0 max-md:min-w-0">
-      <span className="flex w-24 shrink-0 items-center gap-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+      <span className="type-eyebrow flex w-24 shrink-0 items-center gap-1 text-muted-foreground">
         <Icon size={12} className="opacity-70" />
         {label}
         {count !== undefined && count > 0 && <span>({count})</span>}
@@ -609,6 +616,7 @@ function UseCaseCard({
   standards,
   onPickMechanism,
   onPickConstruction,
+  onPickParameter,
   showIndustry,
   industryDefaultModuleId,
 }: {
@@ -617,6 +625,8 @@ function UseCaseCard({
   onPickMechanism: (f: string) => void
   /** Opens the construction lens (2026-11-13). */
   onPickConstruction?: (id: string) => void
+  /** Opens the parameter-set lens. */
+  onPickParameter?: (key: string) => void
   showIndustry?: boolean
   /** The industry's most common module; a row naming a different one gets
    *  its own Learn chip (per-row mapping, 2026-09-17). */
@@ -657,7 +667,7 @@ function UseCaseCard({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
+            className={`shrink-0 rounded-full px-2 py-0.5 type-small font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
           >
             {STATUS_LABEL[uc.migrationStatus]}
           </span>
@@ -679,6 +689,7 @@ function UseCaseCard({
         onPickMechanism={onPickMechanism}
       />
       <ConstructionPairing uc={uc} onPick={onPickConstruction} />
+      <ParameterPairing uc={uc} onPick={onPickParameter} />
       {uc.pqcMechanisms.length > 0 && (
         <div className="mt-1.5 flex items-center gap-1.5">
           {/* WS10: says whether the PQC claim above is deployed, merely
@@ -692,18 +703,14 @@ function UseCaseCard({
           merging the two columns hid exactly that on two rows. */}
       {uc.protocolsCurrent.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-            Runs today
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Runs today</span>
           {uc.protocolsCurrent.map((p) => (
             <ProtocolChip key={p} id={p} />
           ))}
           {migrates && (
             <>
               <ArrowRight size={12} className="text-muted-foreground" aria-hidden />
-              <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                Migrates to
-              </span>
+              <span className="type-eyebrow text-muted-foreground">Migrates to</span>
               {uc.protocolsTarget.map((p) => (
                 <ProtocolChip key={p} id={p} target />
               ))}
@@ -713,17 +720,14 @@ function UseCaseCard({
       )}
 
       {uc.protocolsCurrent.length === 0 && uc.noProtocolReason && (
-        <div className="mt-2 text-[11px] leading-snug text-muted-foreground">
-          <span className="uppercase tracking-wide">No standardised protocol</span> —{' '}
-          {uc.noProtocolReason}
+        <div className="mt-2 type-small leading-snug text-muted-foreground">
+          <span className="type-eyebrow">No standardised protocol</span> — {uc.noProtocolReason}
         </div>
       )}
 
       {relevantStandards.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-            Standards
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Standards</span>
           {relevantStandards.map((s) => (
             <StandardChip key={s.standardId} std={s} />
           ))}
@@ -740,9 +744,7 @@ function UseCaseCard({
           undifferentiated "Try it" row. */}
       {workshopTools.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-            Workshop tools
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Workshop tools</span>
           {workshopTools.map((t) => (
             <ToolChip key={t.id} tool={t} />
           ))}
@@ -751,9 +753,7 @@ function UseCaseCard({
 
       {sandboxTools.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-            Sandbox scenarios
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Sandbox scenarios</span>
           {sandboxTools.map((t) => (
             <ToolChip key={t.id} tool={t} />
           ))}
@@ -762,7 +762,7 @@ function UseCaseCard({
 
       {rowModule && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-learn-module">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Learn</span>
+          <span className="type-eyebrow text-muted-foreground">Learn</span>
           <Link
             to={learnHref(rowModule.id, uc.industry)}
             className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground hover:border-primary/50"
@@ -810,7 +810,7 @@ function UseCaseCard({
               citation read as if it were the technical spec. */}
           {uc.sourceCitationType === 'driver' && (
             <>
-              <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
+              <span className="shrink-0 rounded bg-muted px-1 type-small font-semibold text-muted-foreground">
                 driver, not spec
               </span>
               <Expander compact title="What this means">
@@ -906,7 +906,7 @@ function IndustryCrossRefs({
           <>
             {stdGroups.map((g) => (
               <span key={g.body} className="inline-flex flex-wrap items-center gap-1">
-                <span className="text-[11px] text-muted-foreground">{g.body}</span>
+                <span className="type-small text-muted-foreground">{g.body}</span>
                 {g.standards.map((s) => (
                   <AddressableStandardChip key={s.standardId} std={s} />
                 ))}
@@ -918,7 +918,7 @@ function IndustryCrossRefs({
                 the mark only and makes no claim about unmarked rows. */}
             <p
               data-testid="standards-pqc-legend"
-              className="basis-full text-[11px] text-muted-foreground"
+              className="basis-full type-small text-muted-foreground"
             >
               PQC mark: the document names a post-quantum mechanism. No mark does not mean no
               quantum content: the document may discuss the threat, say a mechanism is planned, or
@@ -1117,8 +1117,19 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   const rawConstruction = searchParams.get('construction')
   const selectedConstruction = rawConstruction ? rawConstruction : null
   const constructionDef = selectedConstruction ? findConstruction(selectedConstruction) : undefined
-  const mode: 'industry' | 'mechanism' | 'construction' =
-    rawConstruction !== null ? 'construction' : selectedMechanism ? 'mechanism' : 'industry'
+  // ?param=<ALGORITHM_REGISTRY key>: the parameter-set lens. An empty or
+  // unknown value opens the picker rather than failing.
+  const rawParam = searchParams.get('param')
+  const selectedParam = rawParam ? rawParam : null
+  const paramKnown = selectedParam !== null && selectedParam in ALGORITHM_REGISTRY
+  const mode: 'industry' | 'mechanism' | 'construction' | 'parameter' =
+    rawConstruction !== null
+      ? 'construction'
+      : rawParam !== null
+        ? 'parameter'
+        : selectedMechanism
+          ? 'mechanism'
+          : 'industry'
 
   const marketByIndustry = useMemo(
     () => new Map(marketSizes.map((m) => [m.industry, m])),
@@ -1180,7 +1191,14 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     pendingFocus.current = industry
       ? { kind: 'industry' }
       : { kind: 'grid', from: selectedIndustry }
-    update({ industry, mechanism: null, construction: null, usecase: null, standard: null })
+    update({
+      industry,
+      mechanism: null,
+      construction: null,
+      param: null,
+      usecase: null,
+      standard: null,
+    })
   }
   useEffect(() => {
     const target = pendingFocus.current
@@ -1200,10 +1218,27 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     ;(from ?? tiles[0]).focus()
   }, [selectedIndustry])
   const pickMechanism = (mechanism: string | null) =>
-    update({ mechanism, construction: null, industry: null, usecase: null, standard: null })
+    update({
+      mechanism,
+      construction: null,
+      param: null,
+      industry: null,
+      usecase: null,
+      standard: null,
+    })
   const pickConstruction = (construction: string | null) =>
     update({
       construction: construction ?? '',
+      mechanism: null,
+      param: null,
+      industry: null,
+      usecase: null,
+      standard: null,
+    })
+  const pickParameter = (param: string | null) =>
+    update({
+      param: param ?? '',
+      construction: null,
       mechanism: null,
       industry: null,
       usecase: null,
@@ -1226,7 +1261,10 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       : mode === 'construction'
         ? linkedUseCase.classicalConstructions.includes(constructionDef?.id ?? '') ||
           linkedUseCase.pqcConstructions.includes(constructionDef?.id ?? '')
-        : selectedIndustry === linkedUseCase.industry)
+        : mode === 'parameter'
+          ? linkedUseCase.classicalParameters.includes(selectedParam ?? '') ||
+            linkedUseCase.pqcParameters.includes(selectedParam ?? '')
+          : selectedIndustry === linkedUseCase.industry)
   useEffect(() => {
     if (!linkedUseCase || linkedUseCaseShown) return
     setSearchParams(
@@ -1235,6 +1273,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         next.set('industry', linkedUseCase.industry)
         next.delete('mechanism')
         next.delete('construction')
+        next.delete('param')
         return next
       },
       { replace: true }
@@ -1259,7 +1298,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       ? linkedStandard.mechanismsReferenced.includes(selectedMechanism ?? '')
       : mode === 'construction'
         ? linkedStandard.constructionsReferenced.includes(constructionDef?.id ?? '')
-        : selectedIndustry === linkedStandard.industry)
+        : mode !== 'parameter' && selectedIndustry === linkedStandard.industry)
   useEffect(() => {
     if (!linkedStandard || linkedStandardShown || linkedUseCase) return
     setSearchParams(
@@ -1268,6 +1307,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         next.set('industry', linkedStandard.industry)
         next.delete('mechanism')
         next.delete('construction')
+        next.delete('param')
         return next
       },
       { replace: true }
@@ -1302,13 +1342,22 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         { value: 'industry', label: 'Industry' },
         { value: 'mechanism', label: 'Mechanism' },
         { value: 'construction', label: 'Construction' },
+        { value: 'parameter', label: 'Parameter set' },
       ]}
       value={mode}
       onChange={(m) => {
         if (m === 'industry')
-          update({ mechanism: null, construction: null, usecase: null, standard: null })
+          update({
+            mechanism: null,
+            construction: null,
+            param: null,
+            usecase: null,
+            standard: null,
+          })
         else if (m === 'mechanism') {
           if (mode !== 'mechanism') pickMechanism('RSA')
+        } else if (m === 'parameter') {
+          if (mode !== 'parameter') pickParameter(null)
         } else if (mode !== 'construction' || selectedConstruction) pickConstruction(null)
       }}
     />
@@ -1401,8 +1450,12 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
             {facetColumn}
           </>
         }
-        activeFilterCount={selectedIndustry || mechanismDef || constructionDef ? 1 : 0}
-        onClearAll={() => update({ industry: null, mechanism: null, construction: null })}
+        activeFilterCount={
+          selectedIndustry || mechanismDef || constructionDef || paramKnown ? 1 : 0
+        }
+        onClearAll={() =>
+          update({ industry: null, mechanism: null, construction: null, param: null })
+        }
       />
     </div>
   ) : (
@@ -1427,6 +1480,15 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
             kind="not-found"
             message={`No industry standard matches "${standardParam}" — it may have been renamed or retired.`}
             onDismiss={() => update({ standard: null })}
+          />
+        </div>
+      )}
+      {selectedParam && !paramKnown && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={`No parameter set matches "${selectedParam}" — it may have been renamed or retired.`}
+            onDismiss={() => update({ param: '' })}
           />
         </div>
       )}
@@ -1560,7 +1622,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                       className="mt-1.5 flex flex-wrap items-center gap-1.5"
                       data-testid="lens-replacement"
                     >
-                      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <span className="type-eyebrow text-muted-foreground">
                         {mechanismDef.classical ? 'Candidate migration path' : 'May replace'}
                       </span>
                       {list.map((f) => (
@@ -1574,9 +1636,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     className="mt-1.5 flex flex-wrap items-center gap-1.5"
                     data-testid="lens-used-inside"
                   >
-                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                      Used inside
-                    </span>
+                    <span className="type-eyebrow text-muted-foreground">Used inside</span>
                     {constructionsUsingAlgorithm(mechanismDef.family).map((c) => (
                       <ConstructionChip key={c.id} id={c.id} onSelect={pickConstruction} />
                     ))}
@@ -1591,9 +1651,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 </p>
                 {standardsForMechanism.length > 0 && (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                      Referenced by
-                    </span>
+                    <span className="type-eyebrow text-muted-foreground">Referenced by</span>
                     {standardsForMechanism.map((s) => (
                       <AddressableStandardChip key={`${s.industry}-${s.standardId}`} std={s} />
                     ))}
@@ -1632,6 +1690,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                             standards={standards}
                             onPickMechanism={pickMechanism}
                             onPickConstruction={pickConstruction}
+                            onPickParameter={pickParameter}
                             industryDefaultModuleId={defaultLearnModuleForIndustry(ind, useCases)}
                           />
                         ))}
@@ -1640,6 +1699,102 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                   )
                 })}
             </div>
+          </>
+        </BlockFrame>
+        {dataLine}
+      </>
+    )
+  } else if (mode === 'parameter') {
+    const paramHits = paramKnown ? landscapeUseCasesForParameter(useCases, selectedParam) : []
+    tiles = tilesBlock(
+      'At a glance',
+      paramKnown ? `where ${selectedParam} is named` : 'parameter sets',
+      paramKnown
+        ? [
+            plainTile(
+              'use-cases',
+              paramHits.length === 1 ? 'use case' : 'use cases',
+              paramHits.length
+            ),
+            plainTile('industries', 'industries', new Set(paramHits.map((u) => u.industry)).size),
+          ]
+        : [
+            plainTile(
+              'parameter-sets',
+              'parameter sets in the registry',
+              Object.keys(ALGORITHM_REGISTRY).length
+            ),
+          ]
+    )
+    main = (
+      <>
+        <BlockFrame
+          title={paramKnown ? selectedParam : 'Parameter sets'}
+          aside={modeSwitch}
+          info="Parameter sets are the named sizes of an algorithm, such as ECDSA P-256 or ML-KEM-768. A use case lists one only when a source names it. Pick a parameter set to see those use cases."
+          dataAttrs={{ 'data-landscape-main': '' }}
+        >
+          <>
+            {!paramKnown && <ParameterPicker useCases={useCases} onPick={pickParameter} />}
+            {paramKnown && (
+              <>
+                <ParameterHeader
+                  paramKey={selectedParam}
+                  useCaseCount={paramHits.length}
+                  industryCount={new Set(paramHits.map((u) => u.industry)).size}
+                />
+                <div className="mb-3 flex items-center gap-1.5">
+                  <ParameterChip id={selectedParam} active onSelect={() => pickParameter(null)} />
+                  <span className="text-xs text-muted-foreground">Select again to clear.</span>
+                </div>
+                {paramHits.length === 0 && (
+                  <p className="text-sm text-muted-foreground" data-testid="parameter-empty">
+                    No use case names {selectedParam} yet.
+                  </p>
+                )}
+                <div className="space-y-6">
+                  {industries
+                    .filter((ind) => paramHits.some((u) => u.industry === ind))
+                    .map((ind) => {
+                      const IndIcon = INDUSTRY_ICONS[ind] ?? Globe
+                      return (
+                        <div key={ind}>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => pickIndustry(ind)}
+                            className="mb-2 flex h-auto min-w-0 flex-wrap items-center gap-2 whitespace-normal p-0 text-left hover:bg-transparent"
+                            title={`Open ${ind} in industry view`}
+                          >
+                            <IndIcon size={18} className="text-primary" />
+                            <span className="font-medium text-foreground hover:text-primary">
+                              {ind}
+                            </span>
+                          </Button>
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {paramHits
+                              .filter((u) => u.industry === ind)
+                              .map((uc) => (
+                                <UseCaseCard
+                                  key={uc.useCaseId}
+                                  uc={uc}
+                                  standards={standards}
+                                  onPickMechanism={pickMechanism}
+                                  onPickConstruction={pickConstruction}
+                                  onPickParameter={pickParameter}
+                                  industryDefaultModuleId={defaultLearnModuleForIndustry(
+                                    ind,
+                                    useCases
+                                  )}
+                                />
+                              ))}
+                          </div>
+                        </div>
+                      )
+                    })}
+                </div>
+              </>
+            )}
           </>
         </BlockFrame>
         {dataLine}
@@ -1692,9 +1847,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     className="mb-4 flex flex-wrap items-center gap-1.5"
                     data-testid="construction-standards"
                   >
-                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                      Cited by standards
-                    </span>
+                    <span className="type-eyebrow text-muted-foreground">Cited by standards</span>
                     {usage.get(constructionDef.id)!.standards.map((st) => (
                       <AddressableStandardChip key={`${st.industry}-${st.standardId}`} std={st} />
                     ))}
@@ -1706,7 +1859,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                       className="mb-4 rounded-2xl border border-border bg-muted/30 p-3 text-xs"
                       data-testid="construction-standard-links"
                     >
-                      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <p className="type-eyebrow text-muted-foreground">
                         Use cases linked from the citing standards
                       </p>
                       <p className="mt-1 text-muted-foreground">
@@ -1773,7 +1926,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                             {hits.map(({ useCase: uc, side }) => (
                               <div key={uc.useCaseId}>
-                                <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                                <p className="type-eyebrow mb-1 text-muted-foreground">
                                   {side === 'today'
                                     ? 'Used today'
                                     : side === 'target'
@@ -1785,6 +1938,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                                   standards={standards}
                                   onPickMechanism={pickMechanism}
                                   onPickConstruction={pickConstruction}
+                                  onPickParameter={pickParameter}
                                   industryDefaultModuleId={defaultLearnModuleForIndustry(
                                     ind,
                                     useCases
@@ -1798,7 +1952,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     })}
                   {(usage.get(constructionDef.id)?.inside.length ?? 0) > 0 && (
                     <div data-testid="construction-inside">
-                      <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <p className="type-eyebrow mb-1 text-muted-foreground">
                         Used inside another construction
                       </p>
                       <ul className="space-y-1 text-xs">
@@ -1946,7 +2100,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 className="flex flex-wrap items-center gap-1.5"
                 data-testid="industry-constructions"
               >
-                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                <span className="type-eyebrow text-muted-foreground">
                   Constructions in this industry
                 </span>
                 {inIndustry.map(({ id, count }) => (
@@ -1959,7 +2113,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 className="flex flex-wrap items-center gap-1.5"
                 data-testid="industry-standard-constructions"
               >
-                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                <span className="type-eyebrow text-muted-foreground">
                   In this industry&apos;s standards
                 </span>
                 {cited.map(({ id, count }) => (
@@ -2018,6 +2172,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 standards={standards}
                 onPickMechanism={pickMechanism}
                 onPickConstruction={pickConstruction}
+                onPickParameter={pickParameter}
                 industryDefaultModuleId={defaultLearnModuleForIndustry(selectedIndustry, useCases)}
               />
             ))}

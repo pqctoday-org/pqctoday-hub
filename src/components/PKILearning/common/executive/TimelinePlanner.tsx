@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
-import { Plus, X, ChevronDown } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { ExportableArtifact } from './ExportableArtifact'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -148,37 +149,30 @@ export const TimelinePlanner: React.FC<TimelinePlannerProps> = ({
 
       {/* Deadline picker */}
       {deadlines.length > 0 && (
-        <div className="glass-panel p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-foreground">Regulatory Deadlines</span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                {selectedKeys.size} / {deadlines.length} selected
+        <div className="glass-panel px-4 py-2">
+          <Expander
+            open={pickerOpen}
+            onOpenChange={setPickerOpen}
+            className="border-b-0"
+            title={
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+                <span>Regulatory Deadlines</span>
+                <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                  {selectedKeys.size} / {deadlines.length} selected
+                </span>
               </span>
-            </div>
-            <div className="flex items-center gap-1">
+            }
+            panelProps={{ id: 'deadline-picker' }}
+          >
+            <div className="mb-2 flex items-center gap-1">
               <Button variant="ghost" size="sm" onClick={selectAllDeadlines}>
                 All
               </Button>
               <Button variant="ghost" size="sm" onClick={clearAllDeadlines}>
                 None
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setPickerOpen((p) => !p)}
-                aria-expanded={pickerOpen}
-                aria-controls="deadline-picker"
-              >
-                <ChevronDown
-                  size={14}
-                  className={`transition-transform ${pickerOpen ? 'rotate-180' : ''}`}
-                />
-              </Button>
             </div>
-          </div>
-          {pickerOpen && (
-            <div id="deadline-picker" className="mt-3 max-h-56 overflow-y-auto space-y-3 pr-1">
+            <div className="max-h-56 overflow-y-auto space-y-3 pr-1">
               {Array.from(deadlinesBySource.entries()).map(([source, items]) => (
                 <div key={source}>
                   <div className="type-eyebrow text-muted-foreground mb-1">{source}</div>
@@ -206,7 +200,7 @@ export const TimelinePlanner: React.FC<TimelinePlannerProps> = ({
                 </div>
               ))}
             </div>
-          )}
+          </Expander>
         </div>
       )}
 

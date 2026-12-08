@@ -19,7 +19,10 @@
 import { ALGORITHM_REGISTRY } from './algorithmProperties'
 import type { Freshness } from './contentFreshness'
 
-export type MechanismKind = 'kem' | 'signature' | 'key-exchange' | 'encryption' | 'hash'
+// 'commitment' added 2026-12-08: a pairing-based polynomial commitment (KZG) binds a prover to
+// a polynomial; it is neither a signature nor a hash, and labelling it either would misfile it.
+export type MechanismKind =
+  'kem' | 'signature' | 'key-exchange' | 'encryption' | 'hash' | 'commitment'
 
 export interface CryptoMechanismFamily {
   /** Family label used verbatim in the industry-landscape CSVs. */
@@ -139,7 +142,9 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     family: 'RSA-sig',
     classical: true,
     kinds: ['signature'],
-    registryMembers: ['RSA-2048', 'RSA-3072', 'RSA-4096'],
+    // RSA-1024 and RSA-1984 added 2026-12-07: legacy and EMV payment-card moduli the landscape
+    // rows name (NIST SP 800-131A Rev. 2 disallows 1024-bit signature generation).
+    registryMembers: ['RSA-1024', 'RSA-1984', 'RSA-2048', 'RSA-3072', 'RSA-4096'],
     cycloneDxFamilies: ['RSASSA-PKCS1', 'RSASSA-PSS'],
     oids: [],
   },
@@ -149,7 +154,7 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     family: 'RSA-kex',
     classical: true,
     kinds: ['key-exchange', 'encryption'],
-    registryMembers: ['RSA-2048', 'RSA-3072', 'RSA-4096'],
+    registryMembers: ['RSA-1024', 'RSA-1984', 'RSA-2048', 'RSA-3072', 'RSA-4096'],
     cycloneDxFamilies: ['RSAES-PKCS1', 'RSAES-OAEP'],
     oids: [],
   },
@@ -157,18 +162,52 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     family: 'ECDSA',
     classical: true,
     kinds: ['signature'],
-    registryMembers: ['ECDSA P-256', 'ECDSA P-384', 'ECDSA P-521'],
+    // secp256k1, the Brainpool curves and the AACS 1.0 curve added 2026-12-07 (landscape
+    // parameter columns): blockchain accounts, European eID/tachograph/V2X, Blu-ray.
+    registryMembers: [
+      'ECDSA P-256',
+      'ECDSA P-384',
+      'ECDSA P-521',
+      'ECDSA secp256k1',
+      'ECDSA brainpoolP256r1',
+      'ECDSA brainpoolP384r1',
+      'ECDSA brainpoolP512r1',
+      'ECDSA AACS-160',
+    ],
     cycloneDxFamilies: ['ECDSA'],
-    // Curve OIDs from the registry's ellipticCurvesEnum (nist/P-256|384|521).
-    oids: ['1.2.840.10045.3.1.7', '1.3.132.0.34', '1.3.132.0.35'],
+    // Curve OIDs from the registry's ellipticCurvesEnum (nist/P-256|384|521, secg/secp256k1,
+    // brainpool/brainpoolP256r1|384r1|512r1). The AACS curve has no registry entry or OID.
+    oids: [
+      '1.2.840.10045.3.1.7',
+      '1.3.132.0.34',
+      '1.3.132.0.35',
+      '1.3.132.0.10',
+      '1.3.36.3.3.2.8.1.1.7',
+      '1.3.36.3.3.2.8.1.1.11',
+      '1.3.36.3.3.2.8.1.1.13',
+    ],
   },
   {
     family: 'ECDH',
     classical: true,
     kinds: ['key-exchange'],
-    registryMembers: ['ECDH P-256', 'ECDH P-384', 'ECDH P-521'],
+    registryMembers: [
+      'ECDH P-256',
+      'ECDH P-384',
+      'ECDH P-521',
+      'ECDH brainpoolP256r1',
+      'ECDH brainpoolP384r1',
+      'ECDH brainpoolP512r1',
+    ],
     cycloneDxFamilies: ['ECDH'],
-    oids: ['1.2.840.10045.3.1.7', '1.3.132.0.34', '1.3.132.0.35'],
+    oids: [
+      '1.2.840.10045.3.1.7',
+      '1.3.132.0.34',
+      '1.3.132.0.35',
+      '1.3.36.3.3.2.8.1.1.7',
+      '1.3.36.3.3.2.8.1.1.11',
+      '1.3.36.3.3.2.8.1.1.13',
+    ],
   },
   {
     // Added 2026-10-29. Finite-field (prime-field group) Diffie-Hellman, for example the MODP
@@ -194,6 +233,18 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     oids: [],
   },
   {
+    // Added 2026-12-07. X448 key agreement (RFC 7748), named by ISO 15118-20 EV charging and
+    // OpenPGP v6 (RFC 9580). Its own family for the same reason X25519 has one: landscape rows
+    // name the curve, and a bare ECDH would hide which one.
+    family: 'X448',
+    classical: true,
+    kinds: ['key-exchange'],
+    registryMembers: ['X448'],
+    // Like X25519: CycloneDX files it under ECDH, curve entry other/Curve448 (no OID).
+    cycloneDxFamilies: ['ECDH'],
+    oids: [],
+  },
+  {
     // Added 2026-08-16 — the actual signing scheme Solana, Cardano, and most
     // Ed25519-based chains use for account/transaction signatures. Absent
     // until now: any chain row citing "EdDSA" or "Ed25519" as its signing
@@ -211,10 +262,11 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     family: 'EdDSA',
     classical: true,
     kinds: ['signature'],
-    registryMembers: ['Ed25519'],
+    // Ed448 added 2026-12-07 (landscape parameter columns).
+    registryMembers: ['Ed25519', 'Ed448'],
     cycloneDxFamilies: ['EdDSA'],
-    // RFC 8410 §3, verified against the RFC text directly, not recalled.
-    oids: ['1.3.101.112'],
+    // RFC 8410 §3: id-Ed25519 1.3.101.112, id-Ed448 1.3.101.113.
+    oids: ['1.3.101.112', '1.3.101.113'],
   },
   {
     // Added 2026-08-16 — Ethereum's consensus-layer validator signature
@@ -236,6 +288,22 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
       'No standardised PQC successor for pairing-based aggregate signatures; chains using BLS are researching lattice aggregation, none is on a standards track.',
   },
   {
+    // Added 2026-12-08 for KZG (Kate-Zaverucha-Goldberg) polynomial commitments, the pairing-based
+    // scheme EIP-4844 uses for blob data availability. Before this the landscape could only say
+    // SHA for zero-knowledge and data-availability rows, because BLS is the signature scheme.
+    // Commitments only: pairing-based zkSNARK verification (Groth16 on BN254) is not a family yet.
+    family: 'KZG', // KZG polynomial commitments
+    classical: true,
+    kinds: ['commitment'],
+    registryMembers: ['BLS12-381'],
+    // The CycloneDX registry has no commitment entry. Its 'BLS' family is the curve family behind
+    // BLS signatures; linking it here would place KZG beside BLS signatures, so it stays empty.
+    cycloneDxFamilies: [],
+    oids: [],
+    noReplacementReason:
+      'No standardised PQC successor for pairing-based polynomial commitments; hash-based commitments (as in FRI and STARK proofs) are the research direction, and none is on a standards track.',
+  },
+  {
     // Added 2026-08-16 — Polkadot/Substrate's default account-signing scheme
     // (sr25519 / Schnorrkel: Schnorr signatures over Ristretto-compressed
     // Curve25519), also used for BABE consensus. A genuinely distinct
@@ -254,7 +322,8 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     // pqc_complete_algorithm_reference_08162026.csv) — byte sizes verified
     // against w3f/schnorrkel's own PUBLIC_KEY_LENGTH/SIGNATURE_LENGTH
     // constants, not assumed.
-    registryMembers: ['sr25519'],
+    // Schnorr BIP-340 (Bitcoin Taproot) added 2026-12-07.
+    registryMembers: ['sr25519', 'Schnorr BIP-340'],
     // No 'Schnorr' entry in the CycloneDX 1.7 cryptography registry.
     cycloneDxFamilies: [],
     // No established OID — Schnorrkel is a Web3 Foundation implementation,
@@ -322,7 +391,7 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     registryMembers: ['ML-KEM-512', 'ML-KEM-768', 'ML-KEM-1024'],
     cycloneDxFamilies: ['ML-KEM'],
     oids: ['2.16.840.1.101.3.4.4.1', '2.16.840.1.101.3.4.4.2', '2.16.840.1.101.3.4.4.3'],
-    replaces: ['ECDH', 'X25519', 'FFDH', 'RSA-kex'],
+    replaces: ['ECDH', 'X25519', 'X448', 'FFDH', 'RSA-kex'],
   },
   {
     family: 'ML-DSA',
@@ -385,7 +454,7 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     registryMembers: ['HQC-128', 'HQC-192', 'HQC-256'],
     cycloneDxFamilies: [], // absent from the 1.7 registry
     oids: [],
-    replaces: ['ECDH', 'X25519', 'RSA-kex'],
+    replaces: ['ECDH', 'X25519', 'X448', 'RSA-kex'],
   },
   {
     family: 'FrodoKEM',
@@ -394,7 +463,7 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     registryMembers: ['FrodoKEM-640', 'FrodoKEM-976', 'FrodoKEM-1344'],
     cycloneDxFamilies: [], // absent from the 1.7 registry
     oids: [],
-    replaces: ['ECDH', 'X25519', 'RSA-kex'],
+    replaces: ['ECDH', 'X25519', 'X448', 'RSA-kex'],
   },
   {
     family: 'Classic-McEliece',
@@ -407,7 +476,19 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     ],
     cycloneDxFamilies: [], // absent from the 1.7 registry
     oids: [],
-    replaces: ['ECDH', 'X25519', 'RSA-kex'],
+    replaces: ['ECDH', 'X25519', 'X448', 'RSA-kex'],
+  },
+  {
+    // Added 2026-12-07. Streamlined NTRU Prime (sntrup761): a NIST Round 3 alternate that was not
+    // advanced, yet deployed in OpenSSH's default hybrid sntrup761x25519-sha512 (RFC 9941). The
+    // landscape SSH rows name it, so it needs a family of its own rather than borrowing ML-KEM.
+    family: 'NTRU-Prime',
+    classical: false,
+    kinds: ['kem'],
+    registryMembers: ['sntrup761'],
+    cycloneDxFamilies: [], // absent from the 1.7 registry
+    oids: [],
+    replaces: ['ECDH', 'X25519'],
   },
   {
     family: 'LMS',
@@ -520,11 +601,12 @@ export function pqcReplacementsFor(classicalFamily: string): CryptoMechanismFami
  * key-exchange families share one row because a KEM is what replaces a key
  * exchange; everything else groups by its first declared kind.
  */
-export type MechanismGroup = 'key-exchange' | 'signature' | 'symmetric'
+export type MechanismGroup = 'key-exchange' | 'signature' | 'commitment' | 'symmetric'
 export function mechanismGroup(family: string): MechanismGroup {
   const def = byFamily.get(family)
   if (!def) return 'symmetric'
   if (def.kinds.includes('signature')) return 'signature'
   if (def.kinds.includes('kem') || def.kinds.includes('key-exchange')) return 'key-exchange'
+  if (def.kinds.includes('commitment')) return 'commitment'
   return 'symmetric'
 }

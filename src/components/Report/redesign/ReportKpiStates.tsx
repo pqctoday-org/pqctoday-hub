@@ -14,10 +14,10 @@ export function KpiEmptyState() {
         <TrendingUp size={16} aria-hidden="true" />
       </span>
       <div>
-        <p className="text-[13.5px] font-semibold text-foreground">
+        <p className="type-body font-semibold text-foreground">
           Progress over time starts after your next assessment
         </p>
-        <p className="mt-0.5 text-[12px] text-muted-foreground">
+        <p className="mt-0.5 type-small text-muted-foreground">
           We&apos;ve saved this assessment. Re-run it later (e.g. each quarter) and this section
           charts how the educational priority index and crypto-agility model change over time.
         </p>

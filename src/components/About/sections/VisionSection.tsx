@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import clsx from 'clsx'
-import { Info, Sparkles, ChevronDown } from 'lucide-react'
+import { Info, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { getCurrentVersion } from '@/store/useVersionStore'
 import { buildMissionTags, PRINCIPLES, NOT_ITEMS } from '../aboutData'
 import { CareerJourneySection } from '../CareerJourneySection'
@@ -46,9 +46,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
 
       {/* Preliminary section — always visible */}
       <div>
-        <p className="text-[11px] tracking-widest uppercase text-muted-foreground mb-3">
-          PQCToday &mdash; Public Vision
-        </p>
+        <p className="type-eyebrow text-muted-foreground mb-3">PQCToday &mdash; Public Vision</p>
         <h3 className="type-block-title text-heading">
           Preparing the world for the quantum cryptographic transition
         </h3>
@@ -70,180 +68,160 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
         </p>
       </div>
 
-      {/* Expand / collapse */}
-      <Button
-        variant="ghost"
-        onClick={() => setIsMissionOpen(!isMissionOpen)}
-        aria-expanded={isMissionOpen}
-        className="mt-4 text-xs text-muted-foreground hover:text-primary"
+      {/* Expand / collapse + full vision */}
+      <Expander
+        compact
+        open={isMissionOpen}
+        onOpenChange={setIsMissionOpen}
+        title={isMissionOpen ? 'Collapse vision' : 'Read full vision'}
+        className="mt-4"
       >
-        {isMissionOpen ? 'Collapse vision' : 'Read full vision'}
-        <ChevronDown
-          size={14}
-          className={clsx('ml-1 transition-transform duration-200', isMissionOpen && 'rotate-180')}
-        />
-      </Button>
+        <div className="mt-4 space-y-5">
+          <hr className="border-border" />
 
-      {/* Full vision — collapsible (CSS grid trick avoids height:auto flicker) */}
-      <div
-        className={clsx(
-          'grid transition-all duration-300 ease-in-out',
-          isMissionOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-        )}
-      >
-        <div className="overflow-hidden">
-          <div className="mt-5 space-y-5">
-            <hr className="border-border" />
-
-            {/* What we are building */}
-            <div>
-              <h3 className="type-block-title mb-2 text-heading">What we are building</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                PQCToday is a neutral, community-governed platform providing independent education,
-                hands-on simulation, and migration guidance for the global post-quantum cryptography
-                transition.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                We run real cryptographic reference implementations &mdash; including SoftHSMv3, an
-                experimental open source PKCS#11 v3.2 HSM with NIST PQC algorithm support &mdash;
-                directly in your browser. No installation. No cloud account. No data leaving your
-                device.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                We cover every domain the transition touches: TLS, SSH, email, PKI, HSM key
-                management, 5G authentication, digital identity, blockchain, IoT, and the regulatory
-                frameworks &mdash; NIST, ETSI, DORA, NIS2, NSM-10, ANSSI &mdash; that are setting
-                the deadlines.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-                Our Command Center provides {TOOL_COUNT} interactive planning tools for executives
-                and compliance teams &mdash; ROI calculators, RACI builders, vendor scorecards,
-                policy generators, deployment playbooks, and audit checklists &mdash; all adapting
-                to your industry, geography, and regulatory context.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {MISSION_TAGS.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 rounded-lg bg-muted/40 border border-border text-xs text-muted-foreground"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <hr className="border-border" />
-
-            {/* Founding principles */}
-            <div>
-              <h3 className="type-block-title mb-3 text-heading">Our founding principles</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-xl overflow-hidden">
-                {PRINCIPLES.map(({ label, text }) => (
-                  <div key={label} className="bg-card p-3">
-                    <p className="sm:text-xs uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-                      {label}
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <hr className="border-border" />
-
-            {/* What we are not */}
-            <div>
-              <h3 className="type-block-title mb-3 text-heading">What we are not</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {NOT_ITEMS.map(({ label, text }) => (
-                  <div key={label} className="bg-muted/30 rounded-lg p-3">
-                    <p className="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-status-error mb-1">
-                      {label}
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <hr className="border-border" />
-
-            {/* Quote */}
-            <div className="bg-muted/20 border border-primary/20 rounded-xl p-5">
-              <p className="text-sm text-primary leading-relaxed italic">
-                &ldquo;We seek the endorsement and support of existing standards bodies and PQC
-                experts. We aim to empower these bodies rather than replace them &mdash; and to
-                enable them to simplify and improve the deployment of quantum-safe best practices
-                worldwide.&rdquo;
-              </p>
-            </div>
-
-            <hr className="border-border" />
-
-            {/* Who this is for */}
-            <div>
-              <h3 className="type-block-title mb-2 text-heading">Who this is for</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                Every organisation that processes sensitive data has a quantum exposure problem
-                &mdash; whether they know it yet or not. Governments. Banks. Hospitals. Telecoms.
-                Manufacturers. The practitioner who needs to understand ML-KEM before their next
-                architecture review. The CISO who needs to explain quantum risk to their board. The
-                engineer who needs to practice PKCS#11 v3.2 operations before touching production.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                PQCToday is built for all of them. The platform adapts to your role, your industry,
-                your regulatory environment, and your proficiency level &mdash; and it does so
-                without asking you to register, share data, or trust us with anything except your
-                time.
-              </p>
-            </div>
-
-            <hr className="border-border" />
-
-            {/* Open source foundation */}
-            <div>
-              <h3 className="type-block-title mb-2 text-heading">The open source foundation</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                PQCToday is built on open source. Our platform code, our cryptographic simulators,
-                and our community corpus are all publicly available. SoftHSMv3 &mdash; an
-                experimental PKCS#11 v3.2 HSM implementation at the heart of our simulator &mdash;
-                is a standalone open source project available on GitHub and npm, free for anyone to
-                use in their own applications.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                We believe the infrastructure for PQC migration training should be open, auditable,
-                and independent of any single organisation&apos;s interests. That belief is not a
-                marketing position. It is the architecture.
-              </p>
-            </div>
-
-            <hr className="border-border" />
-
-            {/* The timeline is not optional */}
-            <div>
-              <h3 className="type-block-title mb-2 text-heading">The timeline is not optional</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                NIST published its first post-quantum cryptographic standards in 2024. US federal
-                agencies are under NSM-10 migration mandates. European financial institutions face
-                DORA Article 9 cryptographic control requirements. The window for &ldquo;we will
-                think about it later&rdquo; has closed.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                The organisations that begin their cryptographic inventory, upskill their teams, and
-                start their migration planning now will complete the transition on their terms.
-                Those that wait will complete it under regulatory pressure, in crisis mode, with
-                less time and more risk.
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                PQCToday exists to make sure the knowledge and tools needed for that transition are
-                available to everyone &mdash; for free, without conditions, without a sales
-                conversation, and without compromising the privacy of the people who need them.
-              </p>
+          {/* What we are building */}
+          <div>
+            <h3 className="type-block-title mb-2 text-heading">What we are building</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+              PQCToday is a neutral, community-governed platform providing independent education,
+              hands-on simulation, and migration guidance for the global post-quantum cryptography
+              transition.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+              We run real cryptographic reference implementations &mdash; including SoftHSMv3, an
+              experimental open source PKCS#11 v3.2 HSM with NIST PQC algorithm support &mdash;
+              directly in your browser. No installation. No cloud account. No data leaving your
+              device.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+              We cover every domain the transition touches: TLS, SSH, email, PKI, HSM key
+              management, 5G authentication, digital identity, blockchain, IoT, and the regulatory
+              frameworks &mdash; NIST, ETSI, DORA, NIS2, NSM-10, ANSSI &mdash; that are setting the
+              deadlines.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+              Our Command Center provides {TOOL_COUNT} interactive planning tools for executives and
+              compliance teams &mdash; ROI calculators, RACI builders, vendor scorecards, policy
+              generators, deployment playbooks, and audit checklists &mdash; all adapting to your
+              industry, geography, and regulatory context.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {MISSION_TAGS.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-2.5 py-1 rounded-lg bg-muted/40 border border-border text-xs text-muted-foreground"
+                >
+                  {tag}
+                </span>
+              ))}
             </div>
           </div>
+
+          <hr className="border-border" />
+
+          {/* Founding principles */}
+          <div>
+            <h3 className="type-block-title mb-3 text-heading">Our founding principles</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-xl overflow-hidden">
+              {PRINCIPLES.map(({ label, text }) => (
+                <div key={label} className="bg-card p-3">
+                  <p className="type-eyebrow mb-1 font-extrabold text-heading">{label}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <hr className="border-border" />
+
+          {/* What we are not */}
+          <div>
+            <h3 className="type-block-title mb-3 text-heading">What we are not</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {NOT_ITEMS.map(({ label, text }) => (
+                <div key={label} className="bg-muted/30 rounded-lg p-3">
+                  <p className="type-eyebrow font-medium text-status-error mb-1">{label}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <hr className="border-border" />
+
+          {/* Quote */}
+          <div className="bg-muted/20 border border-primary/20 rounded-xl p-5">
+            <p className="text-sm text-primary leading-relaxed italic">
+              &ldquo;We seek the endorsement and support of existing standards bodies and PQC
+              experts. We aim to empower these bodies rather than replace them &mdash; and to enable
+              them to simplify and improve the deployment of quantum-safe best practices
+              worldwide.&rdquo;
+            </p>
+          </div>
+
+          <hr className="border-border" />
+
+          {/* Who this is for */}
+          <div>
+            <h3 className="type-block-title mb-2 text-heading">Who this is for</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+              Every organisation that processes sensitive data has a quantum exposure problem
+              &mdash; whether they know it yet or not. Governments. Banks. Hospitals. Telecoms.
+              Manufacturers. The practitioner who needs to understand ML-KEM before their next
+              architecture review. The CISO who needs to explain quantum risk to their board. The
+              engineer who needs to practice PKCS#11 v3.2 operations before touching production.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              PQCToday is built for all of them. The platform adapts to your role, your industry,
+              your regulatory environment, and your proficiency level &mdash; and it does so without
+              asking you to register, share data, or trust us with anything except your time.
+            </p>
+          </div>
+
+          <hr className="border-border" />
+
+          {/* Open source foundation */}
+          <div>
+            <h3 className="type-block-title mb-2 text-heading">The open source foundation</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+              PQCToday is built on open source. Our platform code, our cryptographic simulators, and
+              our community corpus are all publicly available. SoftHSMv3 &mdash; an experimental
+              PKCS#11 v3.2 HSM implementation at the heart of our simulator &mdash; is a standalone
+              open source project available on GitHub and npm, free for anyone to use in their own
+              applications.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              We believe the infrastructure for PQC migration training should be open, auditable,
+              and independent of any single organisation&apos;s interests. That belief is not a
+              marketing position. It is the architecture.
+            </p>
+          </div>
+
+          <hr className="border-border" />
+
+          {/* The timeline is not optional */}
+          <div>
+            <h3 className="type-block-title mb-2 text-heading">The timeline is not optional</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+              NIST published its first post-quantum cryptographic standards in 2024. US federal
+              agencies are under NSM-10 migration mandates. European financial institutions face
+              DORA Article 9 cryptographic control requirements. The window for &ldquo;we will think
+              about it later&rdquo; has closed.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+              The organisations that begin their cryptographic inventory, upskill their teams, and
+              start their migration planning now will complete the transition on their terms. Those
+              that wait will complete it under regulatory pressure, in crisis mode, with less time
+              and more risk.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              PQCToday exists to make sure the knowledge and tools needed for that transition are
+              available to everyone &mdash; for free, without conditions, without a sales
+              conversation, and without compromising the privacy of the people who need them.
+            </p>
+          </div>
         </div>
-      </div>
+      </Expander>
 
       {/* Personal links — always visible */}
       <hr className="border-border mt-5" />

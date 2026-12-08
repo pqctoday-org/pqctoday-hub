@@ -522,9 +522,9 @@ const PayloadCard: React.FC<{
       </span>
       <span className="text-muted-foreground">{payload.sizeBytes} B</span>
     </div>
-    <p className="text-muted-foreground text-[10px]">{payload.description}</p>
+    <p className="text-muted-foreground type-small">{payload.description}</p>
     {isFragmented && (
-      <div className="text-destructive text-[10px] mt-1 font-bold flex items-center gap-1">
+      <div className="text-destructive type-small mt-1 font-bold flex items-center gap-1">
         <ShieldAlert size={10} /> Packet dropped (Exceeds MTU)
       </div>
     )}
@@ -3356,44 +3356,44 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 text-muted-foreground">
           <div>
-            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               REAL
             </span>
             PKCS#11 v3.2 on <strong>softhsmv3 WASM</strong>: key generation, C_Sign,
             C_EncapsulateKey, C_DecapsulateKey.
           </div>
           <div>
-            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               REAL
             </span>
             RSA-3072 + ML-DSA-{'{44,65,87}'} keygen &amp; self-signed X.509 on the HSM; SKID/CKA_ID
             wired for PKCS#11 lookup.
           </div>
           <div>
-            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               REAL
             </span>
             Charon library: proposal parser (ML-KEM transforms 35/36/37), cert loader (RFC 9881
             ML-DSA OIDs) — proven by every real negotiation this panel runs below.
           </div>
           <div>
-            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               REAL
             </span>
             Cross-worker ML-KEM-768 round-trip (Alice/Bob workers share a real 32 B secret). OpenSSL{' '}
             <code>x509 -text</code> cert inspector.
           </div>
           <div>
-            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               REAL
             </span>
             IKE wire protocol: charon serializes real IKE_SA_INIT / IKE_INTERMEDIATE / IKE_AUTH
             messages and exchanges them between the two workers over a SharedArrayBuffer wire —
             inspect the bytes in Message sequence. (The step diagram&apos;s payload sizes are a
-            teaching model from <code className="text-[10px] mx-0.5">ikev2Constants.ts</code>.)
+            teaching model from <code className="type-small mx-0.5">ikev2Constants.ts</code>.)
           </div>
           <div>
-            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               Capture limit
             </span>
             Fragmentation settings request RFC 7383 behavior. A retained SKF header alone does not
@@ -3401,25 +3401,25 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             those capabilities with packet and peer outcome checks in your production tools.
           </div>
           <div>
-            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
               REAL
             </span>
             CHILD_SA: negotiated in IKE_AUTH with real ESP key derivation (SPIs come from a stub
             kernel). No ESP data plane yet — no user traffic actually crosses the tunnel.
           </div>
           <div>
-            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
               Simulated
             </span>
             Step auto-advance: driven by log-string heuristics, not by charon bus events.
           </div>
           <div>
             {authMode === 'dual' ? (
-              <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+              <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
                 REAL
               </span>
             ) : (
-              <span className="inline-block px-1.5 py-0.5 rounded text-[10px] bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
+              <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
                 Simulated
               </span>
             )}
@@ -3427,7 +3427,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               ? 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY + ML-DSA cert; C_SignInit/C_Sign run in-process via statically-linked softhsmv3.'
               : 'IKE_AUTH uses the pre-shared key in this mode; choose PSK + Certificate to sign with ML-DSA on the soft token.'}
           </div>
-          <div className="md:col-span-2 mt-1 pt-1 border-t border-border text-[11px]">
+          <div className="md:col-span-2 mt-1 pt-1 border-t border-border type-small">
             <strong className="text-foreground">Roadmap:</strong> remaining work is the ESP data
             plane (userspace libipsec port) so payload traffic actually crosses the CHILD_SA. For a
             kernel-backed deployment today, use the &ldquo;Launch full-fidelity sandbox&rdquo;
@@ -3535,9 +3535,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         <TabsContent value="form" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card border border-border p-4 rounded-xl">
             <div className="space-y-3">
-              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                Key Exchange Mode
-              </div>
+              <div className="type-eyebrow font-bold text-muted-foreground">Key Exchange Mode</div>
               <div className="flex flex-wrap gap-2">
                 {IKE_V2_MODES.map((mode) => (
                   <Button
@@ -3556,11 +3554,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 ))}
               </div>
               {modeConfig && (
-                <p className="text-[11px] text-muted-foreground">{modeConfig.description}</p>
+                <p className="type-small text-muted-foreground">{modeConfig.description}</p>
               )}
 
               <div
-                className={`text-xs font-bold uppercase tracking-wider pt-2 ${selectedMode === 'classical' ? 'text-muted-foreground/80' : 'text-muted-foreground'}`}
+                className={`type-eyebrow font-bold pt-2 ${selectedMode === 'classical' ? 'text-muted-foreground/80' : 'text-muted-foreground'}`}
               >
                 ML-KEM Size
               </div>
@@ -3588,28 +3586,30 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 ))}
               </div>
               {canCompareProposals && (
-                <label className="block text-sm space-y-1">
+                <div className="block text-sm space-y-1">
                   <span className="block font-semibold">Responder ML-KEM requirement</span>
-                  {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserves <label> association, combobox role, and selectOption() test semantics */}
-                  <select
-                    value={responderKemSize ?? 'match'}
-                    className="min-h-touch max-w-full rounded-md border border-border bg-background px-2"
-                    onChange={(event) => {
-                      const value = Number(event.target.value)
+                  <FilterDropdown
+                    noContainer
+                    hideDefaultOption
+                    ariaLabel="Responder ML-KEM requirement"
+                    selectedId={String(responderKemSize ?? 'match')}
+                    items={[
+                      { id: 'match', label: 'Match the initiator' },
+                      { id: '512', label: 'Require ML-KEM-512' },
+                      { id: '768', label: 'Require ML-KEM-768' },
+                      { id: '1024', label: 'Require ML-KEM-1024' },
+                    ]}
+                    onSelect={(val) => {
+                      const value = Number(val)
                       handleReset()
                       setResponderKemSize(
                         value === 512 || value === 768 || value === 1024 ? value : null
                       )
                     }}
-                  >
-                    <option value="match">Match the initiator</option>
-                    <option value="512">Require ML-KEM-512</option>
-                    <option value="768">Require ML-KEM-768</option>
-                    <option value="1024">Require ML-KEM-1024</option>
-                  </select>
-                </label>
+                  />
+                </div>
               )}
-              <p className="text-[11px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 {selectedMode === 'classical'
                   ? 'Classical mode uses ECDH/MODP key exchange, not ML-KEM — this selector has no effect.'
                   : `NIST ${KEM_NIST_LEVEL[kemSize]} · encapsulation key ${KEM_PUBKEY_BYTES[kemSize].toLocaleString()} B · ciphertext ${KEM_CIPHERTEXT_BYTES[kemSize].toLocaleString()} B (FIPS 203). These are the initiator proposal sizes. The daemon log shows whether the peers agree.`}
@@ -3617,7 +3617,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             </div>
 
             <div className="space-y-4">
-              <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="type-eyebrow font-bold text-muted-foreground">
                 Network Constraints
               </div>
 
@@ -3650,7 +3650,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   Enable IKE Message Fragmentation (RFC 7383)
                 </label>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="type-small text-muted-foreground mt-1">
                 PQC key exchange payloads are 3–24× larger than classical DH (ML-KEM-{kemSize}
                 encapsulation key: {KEM_PUBKEY_BYTES[kemSize].toLocaleString()} B vs. ECP-256: 64
                 B), often exceeding UDP MTU. RFC 7383 splits oversized SK-carrying IKE messages into
@@ -3664,50 +3664,50 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         <TabsContent value="config" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="type-eyebrow flex justify-between font-bold text-muted-foreground">
                 <span>strongswan.conf (Initiator)</span>
               </div>
               <textarea
                 aria-label="strongswan.conf (Initiator)"
                 value={activeInitConfig}
                 onChange={(e) => setActiveInitConfig(e.target.value)}
-                className="w-full h-24 bg-transparent border border-border rounded-lg text-[10px] font-mono p-3 text-muted-foreground focus:outline-none focus:border-primary"
+                className="w-full h-24 bg-transparent border border-border rounded-lg type-code font-mono p-3 text-muted-foreground focus:outline-none focus:border-primary"
                 spellCheck={false}
               />
-              <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider mt-2">
+              <div className="type-eyebrow flex justify-between font-bold text-muted-foreground mt-2">
                 <span>strongswan.conf (Responder)</span>
               </div>
               <textarea
                 aria-label="strongswan.conf (Responder)"
                 value={activeRespConfig}
                 onChange={(e) => setActiveRespConfig(e.target.value)}
-                className="w-full h-24 bg-transparent border border-border rounded-lg text-[10px] font-mono p-3 text-muted-foreground focus:outline-none focus:border-primary"
+                className="w-full h-24 bg-transparent border border-border rounded-lg type-code font-mono p-3 text-muted-foreground focus:outline-none focus:border-primary"
                 spellCheck={false}
               />
             </div>
             <div className="space-y-2">
-              <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              <div className="type-eyebrow flex justify-between font-bold text-muted-foreground">
                 <span>ipsec.conf (Initiator)</span>
               </div>
               <textarea
                 aria-label="ipsec.conf (Initiator)"
                 value={activeInitIpsec}
                 onChange={(e) => setActiveInitIpsec(e.target.value)}
-                className="w-full h-24 bg-transparent border border-border rounded-lg text-[10px] font-mono p-3 text-muted-foreground focus:outline-none focus:border-primary"
+                className="w-full h-24 bg-transparent border border-border rounded-lg type-code font-mono p-3 text-muted-foreground focus:outline-none focus:border-primary"
                 spellCheck={false}
               />
-              <div className="flex justify-between text-xs font-bold text-muted-foreground uppercase tracking-wider mt-2">
+              <div className="type-eyebrow flex justify-between font-bold text-muted-foreground mt-2">
                 <span>ipsec.conf (Responder)</span>
               </div>
               <textarea
                 aria-label="ipsec.conf (Responder)"
                 value={activeRespIpsec}
                 onChange={(e) => setActiveRespIpsec(e.target.value)}
-                className="w-full h-24 bg-transparent border border-border rounded-lg text-[10px] font-mono p-3 text-muted-foreground focus:outline-none focus:border-primary"
+                className="w-full h-24 bg-transparent border border-border rounded-lg type-code font-mono p-3 text-muted-foreground focus:outline-none focus:border-primary"
                 spellCheck={false}
               />
               {selectedMode !== 'classical' && (
-                <p className="text-[10px] text-muted-foreground italic mt-1">
+                <p className="type-small text-muted-foreground italic mt-1">
                   ML-KEM proposal strings (e.g. <code>aes256-mlkem768-sha384!</code>) parse
                   successfully against charon&apos;s proposal engine in the WASM binary (ML-KEM
                   transform IDs 35/36/37 per draft-ietf-ipsecme-ikev2-mlkem are recognized). The
@@ -3760,7 +3760,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               <div className="text-xs text-muted-foreground">
                 Benchmark keygen + self-sign across RSA-3072 and ML-DSA-{'{44,65,87}'} on the live
                 softhsmv3 session. Mirrors the sandbox
-                <code className="text-[10px] mx-1">/api/run/vpn/matrix</code> endpoint at the
+                <code className="type-small mx-1">/api/run/vpn/matrix</code> endpoint at the
                 cert-path level.
               </div>
               <GateReason when={!browserSupport.supported} className="mt-0">
@@ -3859,11 +3859,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               </div>
             </div>
             {savedSessionBanner && (
-              <div className="text-[11px] text-status-success mb-2">{savedSessionBanner}</div>
+              <div className="type-small text-status-success mb-2">{savedSessionBanner}</div>
             )}
             {benchmarkResults && benchmarkResults.length > 0 && (
               <div className="overflow-x-auto">
-                <table className="w-full text-[11px]">
+                <table className="w-full type-small">
                   <thead>
                     <tr className="text-left text-muted-foreground">
                       <th className="py-1 pr-3 font-bold">Algorithm</th>
@@ -3936,7 +3936,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       )}
 
       <GlossaryAutoWrap>
-        <p className="mb-1 text-[11px] font-medium text-muted-foreground sm:hidden">
+        <p className="mb-1 type-small font-medium text-muted-foreground sm:hidden">
           Scroll sideways to follow the full handshake →
         </p>
         {/* a11y (WS14, 2026-08-21): the inner grid is `min-w-[480px]`, so this
@@ -3974,7 +3974,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         {idx === currentStep &&
                           allowFragmentation &&
                           step.message.payloads.reduce((a, p) => a + p.sizeBytes, 0) > mtu && (
-                            <span className="px-1.5 py-0.5 bg-status-warning/20 text-status-warning text-[9px] rounded uppercase font-bold border border-status-warning/30">
+                            <span className="type-eyebrow px-1.5 py-0.5 bg-status-warning/20 text-status-warning rounded font-bold border border-status-warning/30">
                               {canFragment(step.label) ? 'Fragmented' : 'Over MTU'}
                             </span>
                           )}
@@ -4022,7 +4022,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                             return (
                               <React.Fragment key={`${step.label}-no-frag`}>
                                 {cards}
-                                <div className="p-2 rounded border border-status-warning/40 bg-status-warning/10 text-[10px] text-status-warning leading-relaxed">
+                                <div className="p-2 rounded border border-status-warning/40 bg-status-warning/10 type-small text-status-warning leading-relaxed">
                                   {totalSize.toLocaleString()} B exceeds the {mtu} B MTU, but RFC
                                   7383 cannot help here: SKF fragmentation only applies to messages
                                   carrying an SK payload, and IKE_SA_INIT runs before any keys
@@ -4093,7 +4093,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         {idx === currentStep &&
                           allowFragmentation &&
                           step.message.payloads.reduce((a, p) => a + p.sizeBytes, 0) > mtu && (
-                            <span className="px-1.5 py-0.5 bg-status-warning/20 text-status-warning text-[9px] rounded uppercase font-bold border border-status-warning/30">
+                            <span className="type-eyebrow px-1.5 py-0.5 bg-status-warning/20 text-status-warning rounded font-bold border border-status-warning/30">
                               {canFragment(step.label) ? 'Assembled' : 'Over MTU'}
                             </span>
                           )}
@@ -4141,7 +4141,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                             return (
                               <React.Fragment key={`${step.label}-no-frag`}>
                                 {cards}
-                                <div className="p-2 rounded border border-status-warning/40 bg-status-warning/10 text-[10px] text-status-warning leading-relaxed">
+                                <div className="p-2 rounded border border-status-warning/40 bg-status-warning/10 type-small text-status-warning leading-relaxed">
                                   {totalSize.toLocaleString()} B exceeds the {mtu} B MTU, but RFC
                                   7383 cannot help here: SKF fragmentation only applies to messages
                                   carrying an SK payload, and IKE_SA_INIT runs before any keys
@@ -4180,7 +4180,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             Sequence {currentStep + 1} of {steps.length}
           </span>
           <span
-            className={`px-2 py-0.5 rounded text-[10px] uppercase ${ssState === 'RUNNING' ? 'bg-success/20 text-foreground' : 'bg-muted text-muted-foreground'}`}
+            className={`type-eyebrow px-2 py-0.5 rounded ${ssState === 'RUNNING' ? 'bg-success/20 text-foreground' : 'bg-muted text-muted-foreground'}`}
           >
             Daemon: {ssState}
           </span>
@@ -4199,7 +4199,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <div className="flex gap-2 items-center">
               <label
                 htmlFor="vpn-psk"
-                className="text-[10px] text-muted-foreground whitespace-nowrap"
+                className="type-small text-muted-foreground whitespace-nowrap"
               >
                 PSK:
               </label>
@@ -4211,15 +4211,15 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   setClientPsk(e.target.value)
                   setServerPsk(e.target.value)
                 }}
-                className="w-40 max-md:min-h-touch text-[11px] px-1.5 py-0.5 rounded border border-border bg-background font-mono"
+                className="w-40 max-md:min-h-touch type-code px-1.5 py-0.5 rounded border border-border bg-background font-mono"
                 placeholder="Pre-shared key"
               />
-              {pskMismatch && <span className="text-[10px] text-status-warning">mismatch</span>}
+              {pskMismatch && <span className="type-small text-status-warning">mismatch</span>}
             </div>
           )}
           {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') && (
             <div className="flex flex-col gap-0.5">
-              <label className="max-md:min-h-touch flex items-center gap-1.5 text-[10px] text-muted-foreground cursor-pointer select-none">
+              <label className="max-md:min-h-touch flex items-center gap-1.5 type-small text-muted-foreground cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={rpcMode}
@@ -4555,7 +4555,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <span>WASM IKEv2 KEM Daemon</span>
             <Button
               variant="ghost"
-              className={`max-md:min-h-touch px-2 py-0.5 rounded text-[10px] border transition-colors ${
+              className={`max-md:min-h-touch px-2 py-0.5 rounded type-small border transition-colors ${
                 logCopied
                   ? 'bg-success/20 border-success text-success'
                   : 'bg-background/50 hover:bg-background border-border/50'
@@ -4575,7 +4575,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         </div>
         <div
           ref={scrollRef}
-          className="p-3 h-[180px] overflow-y-auto font-mono text-[11px] leading-relaxed"
+          className="p-3 h-[180px] overflow-y-auto font-mono type-code leading-relaxed"
         >
           {ssLogs.length === 0 ? (
             <div className="text-muted-foreground/80 italic">Awaiting daemon initialization...</div>
@@ -4592,7 +4592,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   </span>
                   {phase && (
                     <span
-                      className={`text-[9px] px-1 py-0.5 rounded mr-1.5 font-bold ${IKE_PHASE_CLASS[phase]}`}
+                      className={`type-small px-1 py-0.5 rounded mr-1.5 font-bold ${IKE_PHASE_CLASS[phase]}`}
                     >
                       {phase}
                     </span>
@@ -4609,7 +4609,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         <h2 className="type-section-title flex items-center gap-2 mb-3">
           <ArrowRight size={16} /> Message sequence
         </h2>
-        <p className="text-[10px] text-muted-foreground -mt-2">
+        <p className="type-small text-muted-foreground -mt-2">
           Real IKE messages routed between the two charon WASM workers. Click a packet to inspect
           its ISAKMP header and hex dump.
         </p>
@@ -4674,7 +4674,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <div
             className={`p-3 rounded-xl border flex flex-col justify-center items-center ${tunnelUp ? 'bg-success/10 border-success/30' : 'bg-card border-border'}`}
           >
-            <span className={`text-2xl font-bold ${tunnelUp ? 'text-success' : ''}`}>
+            <span className={`type-stat ${tunnelUp ? 'text-success' : ''}`}>
               {hasCrashed ? (
                 '--'
               ) : tunnelUp ? (
@@ -4683,27 +4683,21 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 '...'
               )}
             </span>
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
-              Status
-            </span>
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">Status</span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-center">
-            <span className="text-xl font-bold">{wireTotals.total.toLocaleString()}</span>
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
-              Total Bytes
-            </span>
+            <span className="type-stat">{wireTotals.total.toLocaleString()}</span>
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">Total Bytes</span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-center">
-            <span className="text-xl font-bold">{wireTotals.initiator.toLocaleString()}</span>
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
+            <span className="type-stat">{wireTotals.initiator.toLocaleString()}</span>
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">
               Initiator Bytes
             </span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-center">
-            <span className="text-xl font-bold">{exchange.roundTrips}</span>
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
-              Round Trips
-            </span>
+            <span className="type-stat">{exchange.roundTrips}</span>
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">Round Trips</span>
           </div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
@@ -4711,25 +4705,25 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <span className="text-sm font-bold font-mono">
               {selectedMode === 'classical' ? 'N/A' : KEM_NIST_LEVEL[kemSize]}
             </span>
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">
               NIST Sec. Level
             </span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-start overflow-hidden">
-            <span className="text-[11px] font-bold font-mono break-words w-full">
+            <span className="type-code font-bold font-mono break-words w-full">
               {keAlgorithmLabel}
             </span>
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">
               Requested KE Proposal
             </span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-start overflow-hidden">
-            <span className="text-[11px] font-bold font-mono truncate w-full">
+            <span className="type-code font-bold font-mono truncate w-full">
               {initiatorAuthAlg === responderAuthAlg
                 ? initiatorAuthAlg
                 : `${initiatorAuthAlg} / ${responderAuthAlg}`}
             </span>
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">
               Auth Algorithm
             </span>
           </div>
@@ -4741,9 +4735,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             >
               {selectedMode === 'classical' ? 'No' : 'KEX ✓'}
             </span>
-            <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
-              Quantum-Safe
-            </span>
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">Quantum-Safe</span>
           </div>
         </div>
       </div>
@@ -4771,15 +4763,15 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         key={side}
                         className="rounded-xl border border-border bg-card p-3 space-y-1"
                       >
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <div className="type-eyebrow font-bold text-muted-foreground">
                           {side === 'responder' ? 'Server (Encapsulated)' : 'Client (Decapsulated)'}
                         </div>
                         {hex ? (
                           <>
-                            <div className="font-mono text-[10px] break-all leading-relaxed text-foreground bg-muted/40 rounded p-2">
+                            <div className="font-mono type-code break-all leading-relaxed text-foreground bg-muted/40 rounded p-2">
                               {hex}
                             </div>
-                            <div className="flex items-center gap-2 text-[10px]">
+                            <div className="flex items-center gap-2 type-small">
                               <span className="text-muted-foreground font-bold">FP:</span>
                               <span className="font-mono font-bold text-primary">
                                 0x{kcv || '—'}
@@ -4787,7 +4779,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                             </div>
                           </>
                         ) : (
-                          <div className="text-[10px] text-muted-foreground italic">
+                          <div className="type-small text-muted-foreground italic">
                             Awaiting KEM…
                           </div>
                         )}
@@ -4797,7 +4789,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 </div>
                 {bothReady && (
                   <div
-                    className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-bold border ${
+                    className={`flex items-center gap-2 rounded-lg px-3 py-2 type-small font-bold border ${
                       hexMatch
                         ? 'bg-status-success/10 border-status-success/30 text-status-success'
                         : 'bg-status-error/10 border-status-error/30 text-status-error'
@@ -4828,7 +4820,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <KeyRound size={16} /> SKEYSEED Key Derivation
           </h3>
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <pre className="text-[11px] font-mono bg-muted/40 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
+            <pre className="type-code font-mono bg-muted/40 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
               {vpnDerivationExample(
                 selectedMode,
                 kemSize,
@@ -4836,12 +4828,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 vpnKemProposalOverride
               )}
             </pre>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Teaching example for the normal selector proposal, not an independent check of key
               derivation. Custom proposal overrides require inspection of their actual negotiation
               trace.
             </p>
-            <div className="text-[11px] text-muted-foreground space-y-1">
+            <div className="type-small text-muted-foreground space-y-1">
               {vpnKemProposalOverride ? (
                 <p>The normal selector explanation below does not describe a custom override.</p>
               ) : selectedMode === 'pure-pqc' ? (
@@ -4918,7 +4910,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 </div>
                 {authMode === 'dual' && (
                   <div className="space-y-1.5 pt-1">
-                    <div className="flex items-start gap-2 p-2 rounded border border-status-warning/40 bg-status-warning/10 text-[10px] text-foreground">
+                    <div className="flex items-start gap-2 p-2 rounded border border-status-warning/40 bg-status-warning/10 type-small text-foreground">
                       <ShieldAlert size={12} className="text-status-warning mt-0.5 shrink-0" />
                       <span>
                         {clientAlg === 'ML-DSA' || serverAlg === 'ML-DSA' ? (
@@ -4944,7 +4936,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         )}
                       </span>
                     </div>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="type-small text-muted-foreground">
                       Certificate (pubkey) auth — the PSK is not used in this mode. True RFC 4739
                       multiple-auth (PSK and certificate in one exchange) is not executed by this
                       build. In production, use CA-signed certificates from a trusted PKI.
@@ -4960,11 +4952,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   />
                   <span className="text-xs text-muted-foreground">
                     PSK distribution via QKD / quantum-safe methods
-                    <span className="ml-1 text-[10px]">(informational — not simulated)</span>
+                    <span className="ml-1 type-small">(informational — not simulated)</span>
                   </span>
                 </label>
                 {showQkdNote && (
-                  <div className="text-[10px] text-muted-foreground space-y-1 p-2 bg-muted/20 rounded border border-border">
+                  <div className="type-small text-muted-foreground space-y-1 p-2 bg-muted/20 rounded border border-border">
                     <p className="font-semibold text-foreground">Quantum-Safe PSK Distribution</p>
                     <p>
                       <span className="font-medium">QKD (Quantum Key Distribution)</span> — uses
@@ -5027,11 +5019,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         placeholder="Pre-shared key"
                       />
                       {pskMismatch && (
-                        <p className="text-[10px] text-status-warning mt-1">
+                        <p className="type-small text-status-warning mt-1">
                           PSK does not match server — IKE AUTH will fail
                         </p>
                       )}
-                      <p className="text-[10px] text-muted-foreground mt-1">
+                      <p className="type-small text-muted-foreground mt-1">
                         PSK can be distributed via QKD for quantum-safe key establishment.
                       </p>
                     </div>
@@ -5075,14 +5067,14 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                             size="sm"
                           />
                         )}
-                        <span className="text-[10px] text-muted-foreground mr-4">
+                        <span className="type-small text-muted-foreground mr-4">
                           Keys generated in worker HSM
                         </span>
                       </div>
                       {clientAlg === 'ML-DSA' && (
                         <div className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]">
                           <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
-                          <div className="text-[10px] text-status-warning font-medium leading-tight">
+                          <div className="type-small text-status-warning font-medium leading-tight">
                             ML-DSA requires an IANA AUTH assignment not yet standardized. This
                             simulation relies on preliminary draft constructs matching{' '}
                             <em>draft-sfluhrer-ipsecme-ikev2-mldsa</em>.
@@ -5097,7 +5089,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
                   <div className="text-xs font-mono mb-2 flex items-center justify-between text-foreground">
                     <span className="font-semibold">Client Identity Parameter Mapping</span>
-                    <span className="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded">
+                    <span className="type-small bg-primary/20 text-primary px-2 py-0.5 rounded">
                       {authMode === 'psk' ? 'leftauth=psk' : 'leftauth=pubkey'}
                     </span>
                   </div>
@@ -5127,11 +5119,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         placeholder="Pre-shared key"
                       />
                       {pskMismatch && (
-                        <p className="text-[10px] text-status-warning mt-1">
+                        <p className="type-small text-status-warning mt-1">
                           PSK does not match client — IKE AUTH will fail
                         </p>
                       )}
-                      <p className="text-[10px] text-muted-foreground mt-1">
+                      <p className="type-small text-muted-foreground mt-1">
                         PSK can be distributed via QKD for quantum-safe key establishment.
                       </p>
                     </div>
@@ -5175,14 +5167,14 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                             size="sm"
                           />
                         )}
-                        <span className="text-[10px] text-muted-foreground mr-4">
+                        <span className="type-small text-muted-foreground mr-4">
                           Keys generated in worker HSM
                         </span>
                       </div>
                       {serverAlg === 'ML-DSA' && (
                         <div className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]">
                           <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
-                          <div className="text-[10px] text-status-warning font-medium leading-tight">
+                          <div className="type-small text-status-warning font-medium leading-tight">
                             ML-DSA requires an IANA AUTH assignment not yet standardized. This
                             simulation relies on preliminary draft constructs matching{' '}
                             <em>draft-sfluhrer-ipsecme-ikev2-mldsa</em>.
@@ -5197,7 +5189,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   <div className="absolute left-0 top-0 bottom-0 w-1 bg-secondary"></div>
                   <div className="text-xs font-mono mb-2 flex items-center justify-between text-foreground">
                     <span className="font-semibold">Server Identity Parameter Mapping</span>
-                    <span className="text-[10px] bg-secondary/20 text-secondary px-2 py-0.5 rounded">
+                    <span className="type-small bg-secondary/20 text-secondary px-2 py-0.5 rounded">
                       {authMode === 'psk' ? 'rightauth=psk' : 'rightauth=pubkey'}
                     </span>
                   </div>
@@ -5292,7 +5284,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           className="mt-4"
         >
           {certInspectorText ? (
-            <pre className="text-[10px] font-mono text-foreground whitespace-pre-wrap break-all leading-relaxed">
+            <pre className="type-code font-mono text-foreground whitespace-pre-wrap break-all leading-relaxed">
               {certInspectorText}
             </pre>
           ) : (
@@ -5322,7 +5314,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 key={row.id}
                 className="flex items-center justify-between gap-3 p-2 border border-border rounded-lg bg-muted/30"
               >
-                <div className="text-[11px] leading-tight">
+                <div className="type-small leading-tight">
                   <div className="font-bold text-foreground">
                     {row.mode} · {row.authMode} · {row.clientVariant} / {row.serverVariant}
                   </div>
@@ -5333,7 +5325,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 <div className="flex gap-1">
                   <Button
                     variant="outline"
-                    className="text-[10px] px-2 py-1 h-auto"
+                    className="type-small px-2 py-1 h-auto"
                     onClick={async () => {
                       const { listSessions } = await import('./vpn/sessionStore')
                       const all = await listSessions()
@@ -5382,7 +5374,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   </Button>
                   <Button
                     variant="ghost"
-                    className="max-md:min-h-touch text-[10px] px-2 py-1 h-auto text-status-error"
+                    className="max-md:min-h-touch type-small px-2 py-1 h-auto text-status-error"
                     onClick={async () => {
                       const { deleteSession, listSessions } = await import('./vpn/sessionStore')
                       await deleteSession(row.id)

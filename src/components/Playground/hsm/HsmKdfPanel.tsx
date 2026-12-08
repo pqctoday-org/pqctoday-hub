@@ -236,7 +236,7 @@ const Pbkdf2Panel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void }
             </Button>
           </div>
           <p
-            className={`text-[10px] font-mono ${
+            className={`type-code font-mono ${
               !isValidHex(salt)
                 ? 'text-status-error'
                 : saltByteLen < 16
@@ -261,7 +261,7 @@ const Pbkdf2Panel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void }
               className="w-full text-xs rounded-lg px-3 py-1.5 bg-muted border border-border text-foreground"
             />
             {iterations < 100_000 && (
-              <p className="text-[10px] text-status-warning">
+              <p className="type-small text-status-warning">
                 Below this panel&apos;s 100,000-iteration floor (SP 800-132 §5.2 recommends at least
                 1,000; use more where performance allows)
               </p>
@@ -522,12 +522,12 @@ const HkdfPanel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void } =
             ))}
           </div>
           {bExtract && !bExpand && (
-            <span className="text-[10px] text-muted-foreground">
+            <span className="type-small text-muted-foreground">
               Extract-only: outputs PRK; Info/context is ignored
             </span>
           )}
           {!bExtract && bExpand && (
-            <span className="text-[10px] text-muted-foreground">
+            <span className="type-small text-muted-foreground">
               Expand-only: salt is ignored; IKM is treated as PRK directly
             </span>
           )}
@@ -549,7 +549,7 @@ const HkdfPanel = ({ onAlgoChange }: { onAlgoChange?: (algo: string) => void } =
           </div>
           {salt && (
             <p
-              className={`text-[10px] font-mono ${!isValidHex(salt) ? 'text-status-error' : 'text-muted-foreground'}`}
+              className={`type-code font-mono ${!isValidHex(salt) ? 'text-status-error' : 'text-muted-foreground'}`}
             >
               {isValidHex(salt) ? `${hexByteLen(salt)} B` : 'invalid hex'}
             </p>
@@ -841,7 +841,7 @@ const KbkdfPanel = ({
             </Button>
           </div>
           <p
-            className={`text-[10px] font-mono ${!isValidHex(context) ? 'text-status-error' : 'text-muted-foreground'}`}
+            className={`type-code font-mono ${!isValidHex(context) ? 'text-status-error' : 'text-muted-foreground'}`}
           >
             {isValidHex(context) ? `${hexByteLen(context)} B` : 'invalid hex'}
           </p>
@@ -868,7 +868,7 @@ const KbkdfPanel = ({
             </div>
             {iv && (
               <p
-                className={`text-[10px] font-mono ${hexByteLen(iv) !== (prfSeedBytes()[prf] ?? 32) ? 'text-status-error' : 'text-muted-foreground'}`}
+                className={`type-code font-mono ${hexByteLen(iv) !== (prfSeedBytes()[prf] ?? 32) ? 'text-status-error' : 'text-muted-foreground'}`}
               >
                 {hexByteLen(iv)}/{prfSeedBytes()[prf] ?? 32} B — IV must equal PRF output size
                 (OpenSSL PROV_R_INVALID_SEED_LENGTH)
@@ -1032,7 +1032,7 @@ export const HsmKdfPanel = ({
         {/* Use-case + PQC note */}
         <div className="bg-muted/50 rounded-lg px-3 py-2 space-y-0.5">
           <p className="text-xs text-foreground">{currentMode.useCase}</p>
-          <p className="text-[10px] text-primary">{currentMode.pqcNote}</p>
+          <p className="type-small text-primary">{currentMode.pqcNote}</p>
         </div>
 
         {/* Sub-panels */}

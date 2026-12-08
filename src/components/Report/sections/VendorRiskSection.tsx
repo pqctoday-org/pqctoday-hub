@@ -94,7 +94,7 @@ export function VendorRiskSection({
       <div className="space-y-4">
         {modelCopy ? (
           <div>
-            <span className="inline-flex px-2 py-0.5 rounded-full bg-primary/10 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <span className="type-chip inline-flex px-2 py-0.5 rounded-full bg-primary/10 font-extrabold text-heading">
               {modelCopy.label}
             </span>
             <p className="text-sm text-muted-foreground mt-2 leading-relaxed">

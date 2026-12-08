@@ -126,9 +126,9 @@ describe('KPIDashboardBuilder', () => {
     fireEvent.change(within(hndl).getByLabelText(/Evidence reference/i), {
       target: { value: 'risk-register-42' },
     })
-    fireEvent.change(within(hndl).getByLabelText(/Verification state/i), {
-      target: { value: 'owner-reviewed' },
-    })
+    // The review label is the site's dropdown, not a native select: open it and pick the option.
+    fireEvent.click(within(hndl).getByLabelText(/Verification state/i))
+    fireEvent.click(screen.getByRole('option', { name: 'Sample: reviewed by owner' }))
     fireEvent.click(screen.getByRole('button', { name: /^Save$/i }))
 
     expect(addExecutiveDocument).toHaveBeenCalledWith(

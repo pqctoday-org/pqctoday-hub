@@ -74,7 +74,7 @@ export const LeftNavTOC: React.FC<LeftNavTOCProps> = ({
             <div key={group.id} className="space-y-1">
               {hasGroupLabels && (
                 <div
-                  className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80 px-2"
+                  className="type-eyebrow font-semibold text-muted-foreground/80 px-2"
                   data-workshop-target={`${targetPrefix}-group-${group.id}`}
                 >
                   {group.label}
@@ -107,7 +107,7 @@ export const LeftNavTOC: React.FC<LeftNavTOCProps> = ({
                           <span className="min-w-0 flex-1">
                             <span className="block text-xs leading-tight">{item.label}</span>
                             {item.hint && (
-                              <span className="block text-[10px] text-muted-foreground/80 mt-0.5">
+                              <span className="block type-small text-muted-foreground/80 mt-0.5">
                                 {item.hint}
                               </span>
                             )}

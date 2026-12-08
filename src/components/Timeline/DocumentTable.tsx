@@ -190,7 +190,7 @@ export const DocumentTable = ({
 
       {/* Table view */}
       {viewMode === 'table' && (
-        <div className="glass-panel glass-panel-row overflow-hidden">
+        <div className="rounded-lg border border-border bg-card/50 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <caption className="sr-only">
@@ -262,7 +262,7 @@ export const DocumentTable = ({
                       {/* Phase */}
                       <td className="p-4">
                         <span
-                          className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-primary-foreground whitespace-nowrap"
+                          className="type-eyebrow inline-flex items-center px-2 py-0.5 rounded font-bold text-primary-foreground whitespace-nowrap"
                           style={{ backgroundColor: colors.start }}
                         >
                           {row.phase}

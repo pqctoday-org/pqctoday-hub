@@ -73,7 +73,7 @@ export function LeadersExecutivePanel({
         <ol className="space-y-1.5">
           {topOrgs.map(([org, count], i) => (
             <li key={org} className="flex items-center gap-2 text-sm">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted type-small font-semibold text-muted-foreground">
                 {i + 1}
               </span>
               {onSelectOrganization ? (

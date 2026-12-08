@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronDown, ExternalLink, X } from 'lucide-react'
+import { ArrowUpRight, ExternalLink, X } from 'lucide-react'
 import { Link } from 'react-router'
-import { Chip, RoleButton, verbLabel } from '@/components/grammar'
+import { Chip, Expander, RoleButton, verbLabel } from '@/components/grammar'
 import {
   isSymmetricRel,
   relHeading,
@@ -209,49 +209,43 @@ export function NavigateDetailPanel({
 
         const TOP_LINKS_KEY = '__top-links__'
         const expanded = expandedGroups.has(TOP_LINKS_KEY)
-        const visibleLinks =
-          expanded || topLinks.length <= CONNECTIONS_PER_GROUP_CAP
-            ? topLinks
-            : topLinks.slice(0, CONNECTIONS_PER_GROUP_CAP)
-        const hiddenCount = topLinks.length - visibleLinks.length
+        const initialLinks = topLinks.slice(0, CONNECTIONS_PER_GROUP_CAP)
+        const extraLinks = topLinks.slice(CONNECTIONS_PER_GROUP_CAP)
+        const renderTopLink = (link: (typeof topLinks)[number]) =>
+          link.external ? (
+            <a
+              key={link.key}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              {link.label} <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          ) : (
+            <Link
+              key={link.key}
+              to={link.href}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+            >
+              {link.label} <ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
+          )
 
         return (
           <div className="mt-3 flex flex-col items-start gap-1.5">
-            {visibleLinks.map((link) =>
-              link.external ? (
-                <a
-                  key={link.key}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-                >
-                  {link.label} <ExternalLink size={13} aria-hidden="true" />
-                </a>
-              ) : (
-                <Link
-                  key={link.key}
-                  to={link.href}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-                >
-                  {link.label} <ArrowUpRight size={13} aria-hidden="true" />
-                </Link>
-              )
-            )}
-            {topLinks.length > CONNECTIONS_PER_GROUP_CAP && (
-              <RoleButton
-                emphasis="quiet"
-                dense
-                onClick={() => toggleGroup(TOP_LINKS_KEY)}
-                aria-expanded={expanded}
+            {initialLinks.map(renderTopLink)}
+            {extraLinks.length > 0 && (
+              <Expander
+                compact
+                open={expanded}
+                onOpenChange={() => toggleGroup(TOP_LINKS_KEY)}
+                title={expanded ? 'Show less' : `Show ${extraLinks.length} more`}
               >
-                <ChevronDown
-                  size={12}
-                  aria-hidden="true"
-                  className={expanded ? 'rotate-180' : undefined}
-                />
-                {expanded ? 'Show less' : `Show ${hiddenCount} more`}
-              </RoleButton>
+                <div className="flex flex-col items-start gap-1.5 pt-1">
+                  {extraLinks.map(renderTopLink)}
+                </div>
+              </Expander>
             )}
           </div>
         )
@@ -261,13 +255,30 @@ export function NavigateDetailPanel({
         {Array.from(grouped.entries()).map(([key, items]) => {
           const [direction, rel] = key.split(':')
           const expanded = expandedGroups.has(key)
-          const visibleItems =
-            expanded || items.length <= CONNECTIONS_PER_GROUP_CAP
-              ? items
-              : items.slice(0, CONNECTIONS_PER_GROUP_CAP)
-          const hiddenCount = items.length - visibleItems.length
+          const initialItems = items.slice(0, CONNECTIONS_PER_GROUP_CAP)
+          const extraItems = items.slice(CONNECTIONS_PER_GROUP_CAP)
           const bases = Array.from(
             new Set(items.map((c) => c.edge.basis).filter((b): b is ForceClusterEdgeBasis => !!b))
+          )
+          const renderItem = (c: Connection) => (
+            <li key={`${c.edge.from}-${c.edge.to}-${c.edge.rel}`}>
+              <RoleButton
+                emphasis="quiet"
+                dense
+                onClick={() => onSelectNode(c.node.id)}
+                className="w-full justify-start gap-2 text-left no-underline"
+              >
+                <TypeDot type={c.node.type} />
+                <span className="truncate">{c.node.label}</span>
+                {c.edge.basis && (
+                  <Chip
+                    family="category"
+                    word={BASIS_BADGE[c.edge.basis].label}
+                    className="ml-auto shrink-0"
+                  />
+                )}
+              </RoleButton>
+            </li>
           )
           return (
             <div key={key}>
@@ -286,42 +297,17 @@ export function NavigateDetailPanel({
                   {BASIS_BADGE[basis].note}
                 </p>
               ))}
-              <ul className="mt-1 space-y-1">
-                {visibleItems.map((c) => (
-                  <li key={`${c.edge.from}-${c.edge.to}-${c.edge.rel}`}>
-                    <RoleButton
-                      emphasis="quiet"
-                      dense
-                      onClick={() => onSelectNode(c.node.id)}
-                      className="w-full justify-start gap-2 text-left no-underline"
-                    >
-                      <TypeDot type={c.node.type} />
-                      <span className="truncate">{c.node.label}</span>
-                      {c.edge.basis && (
-                        <Chip
-                          family="category"
-                          word={BASIS_BADGE[c.edge.basis].label}
-                          className="ml-auto shrink-0"
-                        />
-                      )}
-                    </RoleButton>
-                  </li>
-                ))}
-              </ul>
-              {items.length > CONNECTIONS_PER_GROUP_CAP && (
-                <RoleButton
-                  emphasis="quiet"
-                  dense
-                  onClick={() => toggleGroup(key)}
-                  aria-expanded={expanded}
+              <ul className="mt-1 space-y-1">{initialItems.map(renderItem)}</ul>
+              {extraItems.length > 0 && (
+                <Expander
+                  compact
+                  open={expanded}
+                  onOpenChange={() => toggleGroup(key)}
+                  title={expanded ? 'Show less' : `Show ${extraItems.length} more`}
+                  className="mt-1"
                 >
-                  <ChevronDown
-                    size={12}
-                    aria-hidden="true"
-                    className={expanded ? 'rotate-180' : undefined}
-                  />
-                  {expanded ? 'Show less' : `Show ${hiddenCount} more`}
-                </RoleButton>
+                  <ul className="space-y-1">{extraItems.map(renderItem)}</ul>
+                </Expander>
               )}
             </div>
           )

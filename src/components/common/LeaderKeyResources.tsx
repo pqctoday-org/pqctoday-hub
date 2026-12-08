@@ -51,14 +51,14 @@ export function LeaderKeyResources({
     size === 'xs' ? 'text-xs' : 'text-sm'
   )
   const headingClass = clsx(
-    'text-muted-foreground uppercase tracking-wider font-bold mb-1.5',
-    size === 'xs' ? 'text-[10px]' : 'text-xs'
+    'type-eyebrow text-muted-foreground font-bold mb-1.5',
+    size === 'xs' ? 'type-small' : 'text-xs'
   )
   const iconSize = size === 'xs' ? 11 : 12
   const shown = <T,>(items: T[]) => (limit ? items.slice(0, limit) : items)
   const more = (n: number) =>
     limit && n > limit ? (
-      <span className="text-[10px] text-muted-foreground italic mt-0.5">…and {n - limit} more</span>
+      <span className="type-small text-muted-foreground italic mt-0.5">…and {n - limit} more</span>
     ) : null
 
   return (

@@ -93,8 +93,8 @@ export function MobileWorkshopDock() {
         style={{ bottom: 'var(--mobile-nav-height)' }}
         role="alert"
       >
-        <p className="text-[12px] font-bold text-primary-foreground">Workshop paused</p>
-        <p className="mt-0.5 text-[10.5px] text-primary-foreground/80">
+        <p className="type-small font-bold text-primary-foreground">Workshop paused</p>
+        <p className="mt-0.5 type-small text-primary-foreground/80">
           Your context changed, so this step no longer applies.
         </p>
         <div className="mt-2.5 flex items-center justify-center gap-2">
@@ -104,7 +104,7 @@ export function MobileWorkshopDock() {
               variant="outline"
               size="sm"
               onClick={() => setStep(steps[0].id)}
-              className="h-9 border-primary-foreground/30 text-[11.5px] font-bold text-primary-foreground"
+              className="h-9 border-primary-foreground/30 type-small font-bold text-primary-foreground"
             >
               Resume from start
             </Button>
@@ -114,7 +114,7 @@ export function MobileWorkshopDock() {
             variant="ghost"
             size="sm"
             onClick={exit}
-            className="h-9 text-[11.5px] font-bold text-primary-foreground/80"
+            className="h-9 type-small font-bold text-primary-foreground/80"
           >
             Leave
           </Button>
@@ -168,13 +168,13 @@ export function MobileWorkshopDock() {
             className="h-auto min-w-0 flex-1 justify-start px-0 py-0 text-left font-normal hover:bg-transparent"
           >
             <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-extrabold uppercase tracking-wide text-primary-foreground/70">
+              <span className="type-eyebrow block font-extrabold text-primary-foreground/70">
                 Workshop · Step {currentIndex + 1} of {steps.length}
               </span>
-              <span className="block truncate text-[13px] font-bold text-primary-foreground">
+              <span className="block truncate type-body font-bold text-primary-foreground">
                 {currentStep.title}
               </span>
-              <span className="block text-[10.5px] text-primary-foreground/80">
+              <span className="block type-small text-primary-foreground/80">
                 {currentStep.tasks.length > 0 && `${currentStep.tasks.length} suggested tasks · `}
                 {isPassed ? 'Activity marked complete · ' : 'Not marked · '}tap to open
               </span>
@@ -185,7 +185,7 @@ export function MobileWorkshopDock() {
               type="button"
               variant="ghost"
               onClick={() => goToStep(nextStep)}
-              className="h-auto shrink-0 rounded-[8px] bg-card px-3 py-2 text-[11.5px] font-bold text-primary hover:bg-card/90"
+              className="h-auto shrink-0 rounded-[8px] bg-card px-3 py-2 type-small font-bold text-primary hover:bg-card/90"
             >
               Next
             </Button>
@@ -208,22 +208,18 @@ export function MobileWorkshopDock() {
 
         <div className="mt-3">
           <h2 className="type-section-title">{currentStep.title}</h2>
-          <p className="mt-0.5 text-[10.5px] text-muted-foreground">
-            ~{currentStep.estMinutes} min
-          </p>
+          <p className="mt-0.5 type-small text-muted-foreground">~{currentStep.estMinutes} min</p>
         </div>
 
         <div className="mt-3 rounded-xl border border-primary/25 bg-primary/5 p-3">
-          <p className="text-[10.5px] font-bold uppercase tracking-wide text-primary">
-            Why it matters
-          </p>
-          <p className="mt-1 text-[12.5px] leading-[1.55] text-foreground/90">
+          <p className="type-eyebrow font-bold text-primary">Why it matters</p>
+          <p className="mt-1 type-small leading-[1.55] text-foreground/90">
             {currentStep.whyItMatters}
           </p>
         </div>
 
         {onDestination && (
-          <p className="mt-3 flex items-center gap-1.5 text-[11.5px] font-semibold text-success">
+          <p className="mt-3 flex items-center gap-1.5 type-small font-semibold text-success">
             <CheckCircle2 size={14} aria-hidden="true" />
             You&apos;re on this step&apos;s page — work through it below.
           </p>
@@ -231,7 +227,7 @@ export function MobileWorkshopDock() {
 
         {currentStep.tasks.length > 0 && (
           <div className="mt-3">
-            <p className="mb-1.5 text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow mb-1.5 font-bold text-muted-foreground">
               Do this on {currentStep.page.route}
             </p>
             <ul className="flex flex-col gap-1.5">
@@ -243,7 +239,7 @@ export function MobileWorkshopDock() {
                   <span className="shrink-0 text-muted-foreground" aria-hidden="true">
                     •
                   </span>
-                  <span className="text-[12.5px] text-foreground">{task}</span>
+                  <span className="type-small text-foreground">{task}</span>
                 </li>
               ))}
             </ul>
@@ -251,22 +247,20 @@ export function MobileWorkshopDock() {
         )}
 
         <div className="mt-3 rounded-xl border border-border bg-muted/20 p-3">
-          <p className="text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
-            Activity guide
-          </p>
-          <p className="mt-1 text-[12px] leading-[1.55] text-foreground/90">
+          <p className="type-eyebrow font-bold text-muted-foreground">Activity guide</p>
+          <p className="mt-1 type-small leading-[1.55] text-foreground/90">
             {currentStep.expectedOutput}
           </p>
           {isPassed && (
-            <p className="mt-1 text-[10.5px] text-muted-foreground">
+            <p className="mt-1 type-small text-muted-foreground">
               Activity marked complete. Its completion origin is not recorded.
             </p>
           )}
-          <p className="mt-1 text-[10.5px] text-muted-foreground">
+          <p className="mt-1 type-small text-muted-foreground">
             Task lists are guides; participation credit does not verify each task.
           </p>
           {signalCopy && (
-            <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">{signalCopy}</p>
+            <p className="mt-1 type-small leading-relaxed text-muted-foreground">{signalCopy}</p>
           )}
         </div>
 
@@ -275,7 +269,7 @@ export function MobileWorkshopDock() {
             type="button"
             variant="outline"
             onClick={() => markStepComplete(currentStep.id)}
-            className="mt-3 h-10 w-full rounded-[10px] border-border text-[12px] font-bold text-foreground"
+            className="mt-3 h-10 w-full rounded-[10px] border-border type-small font-bold text-foreground"
           >
             Mark activity complete
           </Button>
@@ -287,14 +281,14 @@ export function MobileWorkshopDock() {
             variant="outline"
             disabled={!prevStep}
             onClick={() => prevStep && goToStep(prevStep)}
-            className="h-touch shrink-0 rounded-[10px] border-border px-3 text-[12.5px] font-bold text-foreground"
+            className="h-touch shrink-0 rounded-[10px] border-border px-3 type-small font-bold text-foreground"
           >
             Back
           </Button>
           <Button
             type="button"
             onClick={handleTakeMeThere}
-            className="h-touch flex-1 items-center justify-center gap-1 rounded-[10px] bg-primary text-[12.5px] font-bold text-primary-foreground"
+            className="h-touch flex-1 items-center justify-center gap-1 rounded-[10px] bg-primary type-small font-bold text-primary-foreground"
           >
             Take me there
             <ChevronRight size={14} aria-hidden="true" />
@@ -303,7 +297,7 @@ export function MobileWorkshopDock() {
             type="button"
             disabled={!nextStep}
             onClick={() => nextStep && goToStep(nextStep)}
-            className="h-touch shrink-0 rounded-[10px] bg-primary text-[12.5px] font-bold text-primary-foreground"
+            className="h-touch shrink-0 rounded-[10px] bg-primary type-small font-bold text-primary-foreground"
           >
             Next
           </Button>
@@ -313,7 +307,7 @@ export function MobileWorkshopDock() {
           type="button"
           variant="ghost"
           onClick={handleLeave}
-          className="mt-2 h-auto w-full items-center justify-center gap-1.5 p-1 text-[11px] font-semibold text-muted-foreground"
+          className="mt-2 h-auto w-full items-center justify-center gap-1.5 p-1 type-small font-semibold text-muted-foreground"
         >
           <X size={12} aria-hidden="true" />
           Leave the workshop — your place is kept

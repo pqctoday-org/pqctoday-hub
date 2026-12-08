@@ -532,7 +532,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                 key={r.id}
                 role="group"
                 aria-label={r.system.trim() || 'Unnamed system'}
-                className="glass-panel glass-panel-row p-3 space-y-2"
+                className="rounded-lg border border-border bg-card/50 p-3 space-y-2"
               >
                 <div className="flex items-center gap-2">
                   <Input
@@ -544,7 +544,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                   />
                   <span
                     role="status"
-                    className={`min-w-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                    className={`min-w-0 rounded-full border px-2 py-0.5 type-small font-semibold ${
                       done
                         ? 'border-status-success/40 bg-status-success/10 text-status-success'
                         : 'border-status-warning/40 bg-status-warning/10 text-status-warning'
@@ -600,7 +600,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                     <div key={f.key}>
                       <label
                         htmlFor={`${r.id}-${f.key}`}
-                        className="text-[11px] font-medium text-muted-foreground"
+                        className="type-small font-medium text-muted-foreground"
                         title={f.hint}
                       >
                         {f.label}
@@ -615,7 +615,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                       />
                       <p
                         id={`${r.id}-${f.key}-hint`}
-                        className="mt-1 text-[11px] text-muted-foreground"
+                        className="mt-1 type-small text-muted-foreground"
                       >
                         {f.hint}
                       </p>
@@ -631,7 +631,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           variant="ghost"
           size="sm"
           onClick={addRecord}
-          className="h-7 px-3 rounded-full border border-border text-[11px] font-semibold text-muted-foreground hover:bg-muted/50"
+          className="h-7 px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
         >
           + Add system
         </Button>
@@ -740,7 +740,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           variant="ghost"
           size="sm"
           onClick={addDecommission}
-          className="h-7 px-3 rounded-full border border-border text-[11px] font-semibold text-muted-foreground hover:bg-muted/50"
+          className="h-7 px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
         >
           + Add material
         </Button>
@@ -753,7 +753,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           <div className="sm:col-span-3">
             <label
               htmlFor="mv-closure-decision"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="type-small font-medium text-muted-foreground"
             >
               Closure decision / scope
             </label>
@@ -768,7 +768,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           <div className="sm:col-span-2">
             <label
               htmlFor="mv-sign-off-by"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="type-small font-medium text-muted-foreground"
             >
               Signed off by
             </label>
@@ -783,7 +783,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           <div>
             <label
               htmlFor="mv-sign-off-date"
-              className="text-[11px] font-medium text-muted-foreground"
+              className="type-small font-medium text-muted-foreground"
             >
               Sign-off date
             </label>

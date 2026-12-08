@@ -42,7 +42,7 @@ export const CaseEvidenceBadge = ({
             data-evidence={c}
             title={`${EVIDENCE_CLASSES[c].label} — permitted claim: ${EVIDENCE_CLASSES[c].permittedClaim}`}
             className={clsx(
-              'inline-block w-fit whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-medium',
+              'inline-block w-fit whitespace-nowrap rounded border px-1.5 py-0.5 type-small font-medium',
               c === 'nist-acvp-reference-sample'
                 ? 'border-primary/30 bg-primary/10 text-primary'
                 : 'border-border bg-muted/40 text-muted-foreground'
@@ -52,7 +52,7 @@ export const CaseEvidenceBadge = ({
           </span>
         ))}
       </div>
-      <div data-testid="case-evidence-details" className="text-[10.5px]">
+      <div data-testid="case-evidence-details" className="type-small">
         <Expander compact title="case, source & limits">
           <div className="mt-1 space-y-2 rounded border border-border bg-muted/20 p-2 text-muted-foreground">
             {records.map((r) => (

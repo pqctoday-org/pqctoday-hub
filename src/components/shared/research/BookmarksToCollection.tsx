@@ -72,7 +72,7 @@ export const BookmarksToCollection: FC<{ testId?: string }> = ({
         Save {bookmarkIds.length} bookmark{bookmarkIds.length === 1 ? '' : 's'} as a collection
       </Button>
       {note && (
-        <span className="text-[12px] text-muted-foreground" role="status">
+        <span className="type-small text-muted-foreground" role="status">
           {note}
         </span>
       )}

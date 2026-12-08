@@ -272,11 +272,11 @@ function EkCard({ r }: { r: ReadResult }) {
           </div>
         </div>
         {allOk ? (
-          <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-status-success/10 text-status-success border-status-success/30">
+          <span className="type-eyebrow font-mono px-2 py-0.5 rounded border bg-status-success/10 text-status-success border-status-success/30">
             selected checks match
           </span>
         ) : (
-          <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-status-warning/10 text-status-warning border-status-warning/30">
+          <span className="type-eyebrow font-mono px-2 py-0.5 rounded border bg-status-warning/10 text-status-warning border-status-warning/30">
             selected-check mismatch
           </span>
         )}

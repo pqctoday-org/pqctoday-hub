@@ -126,7 +126,7 @@ export function Cnsa20Panel({ bare = false }: { bare?: boolean } = {}) {
             constructions as transition mechanisms.
           </li>
         </ul>
-        <p className="mt-2 text-[11px] text-muted-foreground italic">
+        <p className="mt-2 type-small text-muted-foreground italic">
           Open the Transition Guide tab to see each region&apos;s stance tagged on the matching
           hybrid row.
         </p>

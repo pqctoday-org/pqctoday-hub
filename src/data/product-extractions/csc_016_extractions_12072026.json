@@ -1,0 +1,51 @@
+[
+  {
+    "platform_name": "frodokem-edu",
+    "category": "Post-Quantum Cryptography Libraries",
+    "product_name": "frodokem-edu",
+    "product_brief": "Minimal Rust implementation of FrodoKEM, for educational purposes only.",
+    "pqc_support": "Yes — FrodoKEM implementation (educational, no security guarantees)",
+    "pqc_capability_description": "A very small but complete Rust implementation of FrodoKEM, with KAT tests runnable via cargo test. Educational only; the document states it provides no security guarantees.",
+    "pqc_migration_priority": "Low",
+    "crypto_primitives": "FrodoKEM",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Security Stack",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Unknown",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "KAT tests, run via \"cargo test\"",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "evidence": {
+      "PQC Support": "Minimal Rust implementation of FrodoKEM A very small but complete implementation of FrodoKEM.",
+      "PQC Capability Description": "Run KAT tests: cargo test Security None. This implementation is for educational purposes only and provides no security guarantees.",
+      "Crypto Primitives": "Minimal Rust implementation of FrodoKEM"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-07"
+    }
+  }
+]

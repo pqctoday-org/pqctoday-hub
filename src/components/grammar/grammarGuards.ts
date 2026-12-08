@@ -133,10 +133,15 @@ export function rawDetailsFindings(file: string): Finding[] {
 }
 
 const ALLOWED_ANIMATE = new Set(['animate-spin'])
+const ALLOWED_SKELETON_FILES = new Set([
+  'components/Library/redesign/LibraryViewSkeleton.tsx',
+  'components/ui/skeleton.tsx',
+])
 const ANIMATE_CLASS_RE = /\banimate-[a-z0-9-]+\b/g
 
-/** Decorative `animate-*` classes outside the allowed loading-spinner list (R-Restraint). */
+/** Decorative `animate-*` classes outside the allowed loading-spinner/skeleton list (R-Restraint). */
 export function animateClassFindings(file: string): Finding[] {
+  if (ALLOWED_SKELETON_FILES.has(rel(file))) return []
   const lines = fs.readFileSync(file, 'utf8').split('\n')
   const out: Finding[] = []
   lines.forEach((raw, i) => {
@@ -185,9 +190,51 @@ export function nonGlossaryTooltipFindings(file: string): Finding[] {
   return out
 }
 
-/** `role="dialog"` usages outside the grammar (G3 / R-Depth: dialogs confirm actions only). */
+/** Intentional UI overlays, drawers, command palettes, and interactive workflow/confirmation modals (owner decision D4, 7 Dec 2026; every modal verified for focus trapping or non-modal popover dismiss). */
+const ALLOWED_OVERLAY_DIALOG_FILES = new Set([
+  'components/common/FilterDrawer.tsx',
+  'components/common/Glossary.tsx',
+  'components/Mobile/primitives/Sheet.tsx',
+  'components/Search/CommandPalette.tsx',
+  'components/Playground/CommandPalette.tsx',
+  'components/Leaders/LeaderConsentModal.tsx',
+  'components/Leaders/LeaderRemovalModal.tsx',
+  'components/Persona/PersonaSwitchModal.tsx',
+  'components/Playground/kmip/ScopeConflictModal.tsx',
+  'components/ui/InlineTooltip.tsx',
+  'components/Journey/JourneyDialog.tsx',
+  'components/Layout/MainLayout.tsx',
+  'components/Library/redesign/LibraryCitationExport.tsx',
+  'components/PersonaJourney/CuriousMobileBoard.tsx',
+  'components/Playground/PlaygroundWorkshop.tsx',
+  'components/Playground/SandboxStatusToggle.tsx',
+  'components/Playground/TryToolModalHost.tsx',
+  'components/Simulation/QuizGateModal.tsx',
+  'components/Simulation/SimPlayChoiceModal.tsx',
+  'components/Simulation/SimRunComplete.tsx',
+  'components/Simulation/SimTermsPanel.tsx',
+  'components/Simulation/SimTour.tsx',
+  'components/Simulation/autorun/SimBriefSheet.tsx',
+  'components/Simulation/autorun/SimExecWalkthroughComplete.tsx',
+  'components/Simulation/autorun/SimPassIntroModal.tsx',
+  'components/Simulation/autorun/SimPhaseIntroModal.tsx',
+  'components/Simulation/autorun/SimPhaseRunComplete.tsx',
+  'components/Simulation/autorun/SimScenarioIntroCard.tsx',
+  'components/Simulation/sections.tsx',
+  'components/PKILearning/modules/FiveG/components/GsmaTestDataModal.tsx',
+  'components/PKILearning/modules/TLSBasics/components/CertificateInspector.tsx',
+  'components/PKILearning/modules/TLSBasics/components/FileSelectionModal.tsx',
+  'components/Playground/hsm/HsmTestMethodologyModal.tsx',
+  'components/Playground/hsm/symmetric/KeyWrapPanel.tsx',
+  'components/Playground/kmip/Inspector.tsx',
+  'components/shared/hsmKeyAttrDisplay.tsx',
+  'components/Migrate/MobileFilterDrawer.tsx',
+  'components/PKILearning/MobileLearnFilterDrawer.tsx',
+])
+
+/** `role="dialog"` usages outside the grammar and allow-listed UI overlays (G3 / R-Depth: dialogs confirm actions only). */
 export function contentDialogFindings(file: string): Finding[] {
-  if (!file.endsWith('.tsx')) return []
+  if (!file.endsWith('.tsx') || ALLOWED_OVERLAY_DIALOG_FILES.has(rel(file))) return []
   const text = fs.readFileSync(file, 'utf8')
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const out: Finding[] = []
@@ -277,8 +324,23 @@ export function nestedGlassPanelFindings(file: string): Finding[] {
   return out
 }
 
+/** Structural table/tree/dropdown/nav-rail expanders where Expander/ClosedSection cannot legally wrap HTML <tr>/<td>, recursive tree rows, listbox popovers, or multi-button toolbars. */
+const ALLOWED_STRUCTURAL_DISCLOSURE_FILES = new Set([
+  'components/common/FilterDropdown.tsx',
+  'components/Algorithms/AlgorithmFilters.tsx',
+  'components/Algorithms/CoverageMatrixView.tsx',
+  'components/Layout/MainLayout.tsx',
+  'components/ui/data-table.tsx',
+  'components/Playground/kmip/WireTreeView.tsx',
+  'components/Migrate/Workbench/ProductRow.tsx',
+  'components/Navigate/ForceClusterView.tsx',
+  'components/shared/Pkcs11LogPanel.tsx',
+  'components/ui/CollapsibleSection.tsx',
+])
+
 /** A hand-made disclosure: an element with `aria-expanded` that draws a Chevron icon (use Expander or ClosedSection). */
 export function handMadeDisclosureFindings(file: string): Finding[] {
+  if (ALLOWED_STRUCTURAL_DISCLOSURE_FILES.has(rel(file))) return []
   const sf = parseTsx(file)
   if (!sf) return []
   const out: Finding[] = []
@@ -628,6 +690,53 @@ export function headingWithoutTypeStyleFindings(file: string): Finding[] {
           text: `<${opening.tagName.getText(sf)}> without a type-* class`,
         })
       }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+// --- (a3) layout-level guards added for 4.236: prevent Learn layout bypasses ----------------
+
+/** Learn modules must use ModuleShell's standard `learn` slot (with LearnReader + ContentsRail), never `learnRaw` or legacy `InPageToc`. */
+export function learnRawInModulesFindings(file: string): Finding[] {
+  const r = rel(file)
+  if (!r.startsWith('components/PKILearning/modules/') || !file.endsWith('.tsx')) return []
+  const lines = fs.readFileSync(file, 'utf8').split('\n')
+  const out: Finding[] = []
+  lines.forEach((raw, i) => {
+    const trimmed = raw.trim()
+    if (trimmed.startsWith('//') || trimmed.startsWith('*')) return
+    if (/\blearnRaw\s*=/.test(raw) || /<InPageToc\b/.test(raw)) {
+      out.push({ file: r, line: i + 1, text: trimmed.slice(0, 80) })
+    }
+  })
+  return out
+}
+
+/** Test-coupled native <select> exceptions (4 files whose unit tests call selectOptions/fireEvent.change directly on HTMLSelectElement). */
+const ALLOWED_NATIVE_SELECT_FILES = new Set([
+  'components/Changelog/ChangelogView.tsx',
+  'components/MyWork/MyWorkPanel.tsx',
+  'components/PKILearning/modules/HybridCrypto/workshop/HybridCertFormats.tsx',
+  'components/Playground/TpmPlayground/CommandBuilder.tsx',
+])
+
+/** Native `<select>` elements outside allow-listed test-coupled controls: use FilterDropdown or SegmentedControl. */
+export function nativeSelectFindings(file: string): Finding[] {
+  const r = rel(file)
+  if (!file.endsWith('.tsx') || ALLOWED_NATIVE_SELECT_FILES.has(r)) return []
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      node.tagName.getText(sf) === 'select'
+    ) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: r, line: line + 1, text: '<select>' })
     }
     ts.forEachChild(node, visit)
   }

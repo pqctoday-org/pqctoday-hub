@@ -33,7 +33,7 @@ export function LibraryViewSkeleton() {
       </header>
 
       <div className="mt-1 flex items-center gap-1.5 md:hidden" aria-hidden="true">
-        <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3.5 text-[12.5px] font-bold">
+        <span className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-ink bg-card px-3.5 type-small font-bold">
           <span>⚙</span>
           <span>Filters</span>
         </span>
@@ -44,7 +44,7 @@ export function LibraryViewSkeleton() {
         {LENS_WORDS.map((w) => (
           <span
             key={w}
-            className="inline-flex min-h-[32px] items-center rounded-full border-2 border-ink bg-card px-3.5 text-[12.5px] font-bold"
+            className="inline-flex min-h-[32px] items-center rounded-full border-2 border-ink bg-card px-3.5 type-small font-bold"
           >
             {w} ▾
           </span>
@@ -52,7 +52,7 @@ export function LibraryViewSkeleton() {
       </div>
       <div className="flex flex-wrap items-center gap-1.5 max-md:hidden" aria-hidden="true">
         <span className="type-eyebrow mr-1 text-muted-foreground">Type</span>
-        <span className="inline-flex min-h-[32px] items-center rounded-full border-2 border-highlight-border bg-highlight px-3.5 text-[12.5px] font-bold">
+        <span className="inline-flex min-h-[32px] items-center rounded-full border-2 border-highlight-border bg-highlight px-3.5 type-small font-bold">
           All
         </span>
         {[96, 112, 72, 132, 168].map((w) => (

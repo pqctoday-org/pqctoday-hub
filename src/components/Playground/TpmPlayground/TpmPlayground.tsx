@@ -110,18 +110,18 @@ export default function TpmPlayground() {
               </p>
               <div className="flex gap-4">
                 <span
-                  className={`text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border ${isWasmReady ? 'bg-success/10 text-success border-success/30' : 'bg-warning/10 text-warning border-warning/30'}`}
+                  className={`type-eyebrow font-mono px-2 py-0.5 rounded border ${isWasmReady ? 'bg-success/10 text-success border-success/30' : 'bg-warning/10 text-warning border-warning/30'}`}
                 >
                   {isWasmReady ? 'WASM TPM initialized' : 'Initializing WASM…'}
                 </span>
                 {isWasmReady && bridgeStatus === 'active' && (
-                  <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-success/10 text-success border-success/30">
+                  <span className="type-eyebrow font-mono px-2 py-0.5 rounded border bg-success/10 text-success border-success/30">
                     PQC BRIDGE ACTIVE — REAL ML-KEM/ML-DSA
                   </span>
                 )}
                 {isWasmReady && bridgeStatus === 'unavailable' && (
                   <>
-                    <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30">
+                    <span className="type-eyebrow font-mono px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30">
                       PQC BRIDGE UNAVAILABLE — PLACEHOLDER CRYPTO
                     </span>
                     <Expander compact title="What this means">
@@ -131,7 +131,7 @@ export default function TpmPlayground() {
                   </>
                 )}
                 {initError && (
-                  <span className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30">
+                  <span className="type-eyebrow font-mono px-2 py-0.5 rounded border bg-destructive/10 text-destructive border-destructive/30">
                     {initError}
                   </span>
                 )}

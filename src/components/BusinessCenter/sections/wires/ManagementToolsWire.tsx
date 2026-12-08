@@ -87,7 +87,7 @@ export const ManagementToolsWire: React.FC<ManagementToolsWireProps> = ({ metric
         }))}
       />
 
-      <p className="text-[11px] text-muted-foreground italic">
+      <p className="type-small text-muted-foreground italic">
         Per NIST CSWP.39 §4.3 + §5.2, the management-tools layer automates discovery and enforcement
         so the Information Repository stays current. The signals above are the user-side of that
         loop — bookmark products, playground prototypes, and infrastructure layers to keep them

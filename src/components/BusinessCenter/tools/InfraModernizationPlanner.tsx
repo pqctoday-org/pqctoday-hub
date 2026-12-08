@@ -398,7 +398,7 @@ export const InfraModernizationPlanner: React.FC<{
             title: 'PKI Modernization',
             content: (
               <div className="space-y-3 pt-2">
-                <p className="text-[11px] text-muted-foreground rounded-md border border-border bg-muted/30 p-2">
+                <p className="type-small text-muted-foreground rounded-md border border-border bg-muted/30 p-2">
                   <span className="font-semibold text-foreground">Why these defaults:</span> the
                   framework&apos;s PKI modernization guidance (activity 6.1) recommends shortening
                   root CA lifetimes from 20+ years to 10 years, intermediate CAs to 5 years, and
@@ -491,7 +491,7 @@ export const InfraModernizationPlanner: React.FC<{
                     onChange={(e) => set('hsmInventory', e.target.value)}
                     placeholder="Fictional example: Northstar HSM-10, fw 3.2, signing evidence pending"
                   />
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 type-small text-muted-foreground">
                     Record the installed model, firmware, intended signing operation and the
                     compatibility evidence that must be complete before the CA uses the HSM.
                   </p>
@@ -572,7 +572,7 @@ export const InfraModernizationPlanner: React.FC<{
             title: 'Capacity Plan',
             content: (
               <div className="space-y-3 pt-2">
-                <p className="text-[11px] text-muted-foreground rounded-md border border-border bg-muted/30 p-2">
+                <p className="type-small text-muted-foreground rounded-md border border-border bg-muted/30 p-2">
                   The worksheet flags a stated CPU impact of at least 20% and a storage multiplier
                   of at least 2× for further review. Use a value or an ascending range per field.
                   Measure capacity limits for the target workload and equipment.
@@ -630,7 +630,7 @@ export const InfraModernizationPlanner: React.FC<{
                     <p className="text-xs font-semibold text-status-warning">Capacity readiness</p>
                     <ul className="list-disc pl-4 space-y-0.5">
                       {capacityNotes.map((f) => (
-                        <li key={f} className="text-[11px] text-muted-foreground">
+                        <li key={f} className="type-small text-muted-foreground">
                           {f}
                         </li>
                       ))}

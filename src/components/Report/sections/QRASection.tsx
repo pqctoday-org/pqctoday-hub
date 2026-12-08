@@ -149,7 +149,7 @@ function Heatmap({ cells }: { cells: QRAHeatmapCell[] }) {
           </div>
         )
       })}
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Bars show attention needed (higher = more urgent). Organizational readiness is inverted —
         low readiness reads as high attention.
       </p>
@@ -200,7 +200,7 @@ function ProgramOwnership() {
         <div key={f.id}>
           <label
             htmlFor={f.id}
-            className="block text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1"
+            className="type-eyebrow block text-muted-foreground font-medium mb-1"
           >
             {f.label}
           </label>

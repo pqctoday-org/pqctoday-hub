@@ -9,13 +9,12 @@ import {
   Key,
   FileSignature,
   FlaskConical,
-  ChevronUp,
-  ChevronDown,
   Monitor,
   FileText,
   Lock,
   Hash,
 } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { PlaygroundProvider } from './PlaygroundProvider'
 import { KemOpsTab } from './tabs/KemOpsTab'
 import { SignVerifyTab } from './tabs/SignVerifyTab'
@@ -237,62 +236,54 @@ function MobileOpsContent() {
       </div>
 
       {/* Collapsible log panel */}
-      <div className="border-t border-border shrink-0">
-        <Button
-          variant="ghost"
-          type="button"
-          onClick={() => setLogOpen((o) => !o)}
-          aria-expanded={logOpen}
-          aria-controls={logPanelId}
-          className="w-full flex items-center justify-center gap-1.5 py-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
+      <div className="border-t border-border shrink-0 px-3">
+        <Expander
+          open={logOpen}
+          onOpenChange={setLogOpen}
+          title={`${logOpen ? 'Hide' : 'Show'} ${logTitle.toLowerCase()}`}
+          className="border-b-0"
+          panelProps={{ id: logPanelId, role: 'region', 'aria-label': logTitle }}
         >
-          {logOpen ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-          {logOpen ? 'Hide' : 'Show'} {logTitle.toLowerCase()}
-        </Button>
-        {logOpen && (
-          <div
-            id={logPanelId}
-            role="region"
-            aria-label={logTitle}
-            className="max-h-[30vh] overflow-auto border-t border-border/50 px-3 pb-3"
-          >
-            <div role="group" aria-label="Log source" className="flex flex-wrap gap-2 py-2">
-              <Button
-                variant="ghost"
-                type="button"
-                aria-pressed={logSource === 'software'}
-                onClick={() => setLogSource('software')}
-                className="text-xs"
-              >
-                Software
-              </Button>
-              <Button
-                variant="ghost"
-                type="button"
-                aria-pressed={logSource === 'pkcs11'}
-                onClick={() => setLogSource('pkcs11')}
-                className="text-xs"
-              >
-                Shared PKCS#11
-              </Button>
+          {logOpen && (
+            <div className="-mx-3 max-h-[30vh] overflow-auto border-t border-border/50 px-3 pb-3">
+              <div role="group" aria-label="Log source" className="flex flex-wrap gap-2 py-2">
+                <Button
+                  variant="ghost"
+                  type="button"
+                  aria-pressed={logSource === 'software'}
+                  onClick={() => setLogSource('software')}
+                  className="text-xs"
+                >
+                  Software
+                </Button>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  aria-pressed={logSource === 'pkcs11'}
+                  onClick={() => setLogSource('pkcs11')}
+                  className="text-xs"
+                >
+                  Shared PKCS#11
+                </Button>
+              </div>
+              <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+                {logSource === 'software'
+                  ? 'Software-provider records, including initialization. Changing the selected mode does not reclassify earlier entries.'
+                  : 'A separate shared PKCS#11 trace. Clearing it leaves the software log and keys unchanged. Some workshop tools keep their own logs.'}
+              </p>
+              {logSource === 'software' ? (
+                <LogsTab />
+              ) : (
+                <Pkcs11LogPanel
+                  log={hsmLog}
+                  onClear={clearHsmLog}
+                  title="Shared PKCS#11 trace"
+                  defaultOpen
+                />
+              )}
             </div>
-            <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
-              {logSource === 'software'
-                ? 'Software-provider records, including initialization. Changing the selected mode does not reclassify earlier entries.'
-                : 'A separate shared PKCS#11 trace. Clearing it leaves the software log and keys unchanged. Some workshop tools keep their own logs.'}
-            </p>
-            {logSource === 'software' ? (
-              <LogsTab />
-            ) : (
-              <Pkcs11LogPanel
-                log={hsmLog}
-                onClear={clearHsmLog}
-                title="Shared PKCS#11 trace"
-                defaultOpen
-              />
-            )}
-          </div>
-        )}
+          )}
+        </Expander>
       </div>
     </div>
   )

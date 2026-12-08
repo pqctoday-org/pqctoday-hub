@@ -52,7 +52,7 @@ const EDITOR_FOR_TYPE: Partial<Record<ExecutiveDocument['type'], Editor>> = {
 }
 
 const chipCls =
-  'inline-flex rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground hover:border-primary/60 hover:text-foreground'
+  'inline-flex rounded-full border border-border px-2.5 py-0.5 type-small text-muted-foreground hover:border-primary/60 hover:text-foreground'
 
 const isTopic = (v: string | null): v is DecisionTopic =>
   !!v && DECISION_TEMPLATES.some((t) => t.topic === v)
@@ -170,7 +170,7 @@ export function ArchitecturePackPanel({ hideHeading }: { hideHeading?: boolean }
                   {m.label}
                 </Link>
               ) : (
-                <span className="inline-flex rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground">
+                <span className="inline-flex rounded-full border border-border px-2.5 py-0.5 type-small text-muted-foreground">
                   {m.label}
                 </span>
               )}
@@ -204,7 +204,7 @@ export function ArchitecturePackPanel({ hideHeading }: { hideHeading?: boolean }
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-2 md:max-w-sm">
-        <div className="space-y-1 text-[11px] text-muted-foreground">
+        <div className="space-y-1 type-small text-muted-foreground">
           <label htmlFor="architecture-pack-author">Author (optional)</label>
           <Input
             id="architecture-pack-author"
@@ -241,7 +241,7 @@ export function ArchitecturePackPanel({ hideHeading }: { hideHeading?: boolean }
           Download PDF
         </Button>
       </div>
-      {error && <p className="mt-2 text-[11px] text-status-error">{error}</p>}
+      {error && <p className="mt-2 type-small text-status-error">{error}</p>}
     </section>
   )
 }

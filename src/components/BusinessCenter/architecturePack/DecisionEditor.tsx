@@ -108,7 +108,7 @@ export function DecisionEditor({ initialTopic }: { initialTopic?: DecisionTopic 
               >
                 {d.title}
               </Button>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 {d.approvalStatus ?? 'draft'}
               </span>
               <Button
@@ -129,7 +129,7 @@ export function DecisionEditor({ initialTopic }: { initialTopic?: DecisionTopic 
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] text-muted-foreground">New decision from:</span>
+        <span className="type-small text-muted-foreground">New decision from:</span>
         <FilterDropdown
           items={TOPIC_ITEMS}
           selectedId={draft && draft.moduleId === null ? draft.inputs.topic : ''}
@@ -147,7 +147,7 @@ export function DecisionEditor({ initialTopic }: { initialTopic?: DecisionTopic 
           <Button
             size="sm"
             variant="outline"
-            className="h-7 gap-1 text-[11px]"
+            className="h-7 gap-1 type-small"
             onClick={() => setDraft(draftFor('other'))}
           >
             <Plus size={12} /> Blank decision
@@ -158,7 +158,7 @@ export function DecisionEditor({ initialTopic }: { initialTopic?: DecisionTopic 
       {draft && (
         <div className="space-y-2 rounded-2xl border border-border p-3">
           <div className="space-y-1">
-            <label htmlFor="adr-title" className="text-[11px] font-medium text-muted-foreground">
+            <label htmlFor="adr-title" className="type-small font-medium text-muted-foreground">
               Title
             </label>
             <Input
@@ -170,7 +170,7 @@ export function DecisionEditor({ initialTopic }: { initialTopic?: DecisionTopic 
             />
           </div>
           {template?.modulePath && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Background:{' '}
               <Link to={template.modulePath} className="text-primary hover:underline">
                 {template.label} in Learn
@@ -181,7 +181,7 @@ export function DecisionEditor({ initialTopic }: { initialTopic?: DecisionTopic 
             <div key={f.key} className="space-y-1">
               <label
                 htmlFor={`adr-${f.key}`}
-                className="text-[11px] font-medium text-muted-foreground"
+                className="type-small font-medium text-muted-foreground"
               >
                 {f.label}
               </label>
@@ -196,7 +196,7 @@ export function DecisionEditor({ initialTopic }: { initialTopic?: DecisionTopic 
             </div>
           ))}
           <div className="space-y-1">
-            <label htmlFor="adr-evidence" className="text-[11px] font-medium text-muted-foreground">
+            <label htmlFor="adr-evidence" className="type-small font-medium text-muted-foreground">
               Evidence: Library reference ids, one per line (for example FIPS 203 or RFC-9763)
             </label>
             <Textarea
@@ -209,7 +209,7 @@ export function DecisionEditor({ initialTopic }: { initialTopic?: DecisionTopic 
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] text-muted-foreground">Claim status:</span>
+            <span className="type-small text-muted-foreground">Claim status:</span>
             <FilterDropdown
               items={CLAIM_ITEMS}
               selectedId={draft.inputs.claimStatus}
@@ -227,7 +227,7 @@ export function DecisionEditor({ initialTopic }: { initialTopic?: DecisionTopic 
             <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
               Close
             </Button>
-            {note && <span className="text-[11px] text-status-success">{note}</span>}
+            {note && <span className="type-small text-status-success">{note}</span>}
           </div>
         </div>
       )}

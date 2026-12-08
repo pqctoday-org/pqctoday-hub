@@ -69,7 +69,7 @@ export function BindingForcePill({ value }: { value?: TimelineEvent['bindingForc
     <span
       title={text.title}
       data-testid="binding-force"
-      className="inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+      className="inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 type-small font-medium text-muted-foreground"
     >
       {text.label}
     </span>
@@ -107,7 +107,7 @@ export function MandatePill({ value }: { value?: TimelineEvent['mandateType'] })
     <span
       title={text.title}
       data-testid="mandate-type"
-      className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium ${text.cls}`}
+      className={`inline-flex items-center rounded border px-1.5 py-0.5 type-small font-medium ${text.cls}`}
     >
       {text.label}
     </span>
@@ -142,9 +142,7 @@ export function TimelineRecordFacts({ event }: { event: FactsEvent }) {
 
       {library.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-muted-foreground uppercase tracking-wider font-medium">
-            In the Library
-          </span>
+          <span className="type-eyebrow text-muted-foreground font-medium">In the Library</span>
           {library.map((ref) => (
             <Link
               key={ref.referenceId}
@@ -162,7 +160,7 @@ export function TimelineRecordFacts({ event }: { event: FactsEvent }) {
       {compliance.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <>
-            <span className="text-muted-foreground uppercase tracking-wider font-medium">
+            <span className="type-eyebrow text-muted-foreground font-medium">
               Cited by frameworks
             </span>
             <Expander compact title="What this means">

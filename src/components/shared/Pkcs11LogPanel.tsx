@@ -43,7 +43,7 @@ const LogEntryRow = ({
 
   if (entry.isStepHeader) {
     return (
-      <div className="py-1 px-1 mt-1 text-[11px] font-mono font-semibold text-primary border-t border-border/50 bg-muted/20 -mx-1 rounded-sm">
+      <div className="py-1 px-1 mt-1 type-code font-mono font-semibold text-primary border-t border-border/50 bg-muted/20 -mx-1 rounded-sm">
         {entry.fn}
       </div>
     )
@@ -120,7 +120,7 @@ const LogEntryRow = ({
       {/* Inspect drawer — reuses the same InspectPanel as the HSM Playground */}
       {expanded && entry.inspect && <InspectPanel inspect={entry.inspect} />}
       {expanded && !entry.inspect && entry.inspectNote && (
-        <p className="mt-1 mb-1 ml-4 pl-3 border-l-2 border-border text-[11px] text-muted-foreground">
+        <p className="mt-1 mb-1 ml-4 pl-3 border-l-2 border-border type-small text-muted-foreground">
           {entry.inspectNote}
         </p>
       )}
@@ -130,7 +130,7 @@ const LogEntryRow = ({
         (() => {
           const ckr = lookupCkr(parseInt(entry.rvHex, 16) || 0)
           return (
-            <div className="ml-4 mb-0.5 text-[10px] leading-relaxed">
+            <div className="ml-4 mb-0.5 type-small leading-relaxed">
               <span className="text-status-error">{ckr.description}</span>
               {ckr.hint && <span className="text-muted-foreground ml-1.5">— {ckr.hint}</span>}
             </div>
@@ -305,53 +305,43 @@ const SupportGroupRow = ({
   const probeMisses = entries.filter((e) => !e.ok).length
   return (
     <div data-testid="pkcs11-log-support-group">
-      <div
-        role="button"
-        tabIndex={0}
-        aria-expanded={expanded}
-        className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground py-0.5 px-1 border-b border-border/10 rounded cursor-pointer hover:bg-muted/30"
-        onClick={onToggle}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onToggle()
-          }
-        }}
-        title={expanded ? 'Collapse supporting calls' : `Show ${entries.length} supporting calls`}
-      >
-        {expanded ? (
-          <ChevronDown size={10} className="shrink-0" />
-        ) : (
-          <ChevronRight size={10} className="shrink-0" />
-        )}
-        <span className="shrink-0 italic font-sans">{entries.length} supporting calls</span>
-        {probeMisses > 0 && (
-          <span className="shrink-0 font-sans text-status-warning">
-            {probeMisses} attribute{probeMisses === 1 ? '' : 's'} not available
+      <Expander
+        open={expanded}
+        onOpenChange={() => onToggle()}
+        className="border-b border-border/10"
+        title={
+          <span className="flex items-center gap-2 type-code font-mono font-normal text-muted-foreground">
+            <span className="shrink-0 italic font-sans">{entries.length} supporting calls</span>
+            {probeMisses > 0 && (
+              <span className="shrink-0 font-sans text-status-warning">
+                {probeMisses} attribute{probeMisses === 1 ? '' : 's'} not available
+              </span>
+            )}
+            <span className="truncate opacity-70" title={summary}>
+              {summary}
+            </span>
           </span>
+        }
+      >
+        {expanded && (
+          <div className="ml-1.5 pl-1 border-l border-border/40">
+            {entries.map((e) => (
+              <LogEntryRow
+                key={e.id}
+                entry={e}
+                inspectMode={inspectMode}
+                beginnerMode={beginnerMode}
+              />
+            ))}
+          </div>
         )}
-        <span className="truncate opacity-70" title={summary}>
-          {summary}
-        </span>
-      </div>
+      </Expander>
       {/* Outside the row: the row is a button, and a toggle inside it would also open the row. */}
       {probeMisses > 0 && (
         <Expander compact title="What this means" className="px-1">
           Attributes the object doesn't have or won't reveal (CKR_ATTRIBUTE_TYPE_INVALID /
           CKR_ATTRIBUTE_SENSITIVE) — expected answers to an attribute probe
         </Expander>
-      )}
-      {expanded && (
-        <div className="ml-1.5 pl-1 border-l border-border/40">
-          {entries.map((e) => (
-            <LogEntryRow
-              key={e.id}
-              entry={e}
-              inspectMode={inspectMode}
-              beginnerMode={beginnerMode}
-            />
-          ))}
-        </div>
       )}
     </div>
   )
@@ -665,18 +655,25 @@ const Pkcs11LogPanelBody = ({
           ) : (
             <>
               {inspectableCount > 0 && (
-                <p className="text-[10px] text-muted-foreground mb-1.5">
+                <p className="type-small text-muted-foreground mb-1.5">
                   Click any <ChevronRight size={9} className="inline" /> row to expand decoded
                   PKCS#11 parameters &amp; attributes
                 </p>
               )}
-              <div className="space-y-0 max-h-[500px] overflow-x-auto overflow-y-auto pr-2 custom-scrollbar relative">
+              {/* The log scrolls on its own; a keyboard user must be able to reach it (axe scrollable-region-focusable). */}
+              <div
+                role="region"
+                aria-label={title}
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region with no focusable rows must take focus to be scrolled by keyboard (axe scrollable-region-focusable); same pattern as ui/ScrollFadeContainer.tsx
+                tabIndex={0}
+                className="space-y-0 max-h-[500px] overflow-x-auto overflow-y-auto pr-2 custom-scrollbar relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
                 <div
                   className={`grid ${
                     beginnerMode
                       ? 'grid-cols-[1rem_minmax(0,7rem)_minmax(0,12rem)_minmax(0,1fr)_minmax(0,6rem)_minmax(0,4rem)_minmax(0,12rem)]'
                       : 'grid-cols-[1rem_minmax(0,7rem)_minmax(0,12rem)_minmax(0,1fr)_minmax(0,6rem)_minmax(0,4rem)]'
-                  } gap-x-2 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider py-1 mb-1 border-b border-border/30 px-1 sticky top-0 bg-background/95 backdrop-blur z-10`}
+                  } type-eyebrow gap-x-2 font-semibold text-muted-foreground py-1 mb-1 border-b border-border/30 px-1 sticky top-0 bg-background/95 backdrop-blur z-10`}
                 >
                   <span className="w-2.5" />
                   <span>Time</span>

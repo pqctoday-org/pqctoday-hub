@@ -23,16 +23,10 @@
  * was before that field existed.
  */
 import { useState } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { createPortal } from 'react-dom'
-import {
-  AppWindow,
-  ChevronDown,
-  ChevronRight,
-  Globe,
-  Key as KeyIcon,
-  ShieldCheck,
-  X,
-} from 'lucide-react'
+import { AppWindow, Globe, Key as KeyIcon, ShieldCheck, X } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import type { HsmKey, HsmKeyPurpose } from '@/components/Playground/hsm/HsmContext'
 import { CKK_NAMES, CKO_NAMES } from '@/components/Playground/keystore/discoverHsmObjects'
@@ -269,7 +263,7 @@ export const PurposeBadge = ({ purpose }: { purpose?: HsmKeyPurpose }) => {
   const cfg = PURPOSE_CONFIG[purpose]
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${cfg.className}`}
+      className={`inline-flex items-center gap-1 type-small font-medium px-1.5 py-0.5 rounded ${cfg.className}`}
     >
       {cfg.icon}
       {cfg.label}
@@ -415,13 +409,13 @@ const BytesRow = ({
         <Button
           variant="ghost"
           onClick={() => setShowHex((s) => !s)}
-          className="h-auto p-0 text-[10px] text-primary hover:underline shrink-0"
+          className="h-auto p-0 type-small text-primary hover:underline shrink-0"
         >
           {showHex ? 'hide hex' : 'hex'}
         </Button>
       </div>
       {showHex && (
-        <div className="mt-1 text-[10px] text-muted-foreground break-all">{bytesToHex(bytes)}</div>
+        <div className="mt-1 type-small text-muted-foreground break-all">{bytesToHex(bytes)}</div>
       )}
     </Row>
   )
@@ -481,20 +475,14 @@ const CollapsibleSection = ({
   defaultOpen?: boolean
   children: React.ReactNode
 }) => {
-  const [open, setOpen] = useState(defaultOpen)
   return (
-    <div className="space-y-1">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        className="h-auto p-0 flex items-center gap-1.5 w-full justify-start text-left uppercase hover:text-foreground transition-colors text-[11px] font-extrabold tracking-[0.14em] text-heading"
-        aria-expanded={open}
-      >
-        {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-        {title}
-      </Button>
-      {open && <div className="overflow-x-auto">{children}</div>}
-    </div>
+    <Expander
+      defaultOpen={defaultOpen}
+      className="border-b-0"
+      title={<span className="type-eyebrow font-extrabold text-heading">{title}</span>}
+    >
+      <div className="overflow-x-auto">{children}</div>
+    </Expander>
   )
 }
 
@@ -593,6 +581,7 @@ export const KeyAttrModal = ({
     attrs.ckKeyType === CKK_EC_MONTGOMERY
   const isRsa = attrs.ckKeyType === CKK_RSA
   const hasKeyMaterial = isEcFamily || isRsa || attrs.ckPublicKeyInfo !== null
+  const dialogRef = useFocusTrap(true, onClose)
 
   return createPortal(
     <div
@@ -601,7 +590,13 @@ export const KeyAttrModal = ({
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
-      <div className="glass-panel w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 space-y-4 z-[101] bg-background">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Key attributes: ${hsmKey.label}`}
+        className="glass-panel w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 space-y-4 z-[101] bg-background"
+      >
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div>

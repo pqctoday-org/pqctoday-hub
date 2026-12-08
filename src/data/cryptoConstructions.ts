@@ -181,8 +181,52 @@ export interface CryptoConstruction {
   explain: Explanation
 }
 
+/**
+ * The value a row writes in `pqc_constructions` when its PQC side uses its algorithms
+ * directly, with no wrapper construction (for example ML-DSA signatures under CNSA 2.0).
+ * It is a statement about the row, not a recipe, so it is not a CRYPTO_CONSTRUCTIONS
+ * entry: the loader turns it into `pqcStandalone` and an empty cell keeps meaning
+ * "not assessed yet" (added 2026-12-07).
+ */
+export const STANDALONE_CONSTRUCTION = 'Standalone'
+
 export const CRYPTO_CONSTRUCTIONS: CryptoConstruction[] = [
   // ── Public-key encryption ─────────────────────────────────────────────
+  {
+    // Added 2026-12-07. Plain elliptic-curve key agreement followed by key derivation:
+    // ephemeral or static ECDH (SEC 1 §3.3, ECKA in BSI TR-03111). Without it, Bluetooth
+    // LE pairing, eSIM (SGP.22), tachograph and mobile driving licence sessions had to be
+    // forced into ECIES or left empty.
+    id: 'ECDH-KA',
+    label: 'Elliptic-curve key agreement (ephemeral or static ECDH + key derivation)',
+    outlook: 'replaced',
+    classical: [{ algorithms: ['ECDH'], status: 'published', proofRefs: ['SEC 1'] }],
+    successions: [
+      {
+        to: 'Hybrid-KEM',
+        relation: 'replaced-by',
+        stated: false,
+        context: 'interactive key establishment',
+        status: 'published',
+        proofRefs: ['NIST SP 800-227'],
+      },
+    ],
+    cycloneDxPrimitive: 'key-agree',
+    proofRefs: ['SEC 1'],
+    explain: {
+      plain:
+        'Two devices each combine their own elliptic-curve private key with the other’s public key and arrive at the same shared secret, which a key derivation function turns into session keys. Bluetooth pairing, eSIM provisioning and mobile driving licences work this way.',
+      analogy:
+        'Two people mixing their own secret paint into a shared base and ending up with the same colour.',
+      whyItMattersForPqc:
+        'The elliptic-curve step is broken by a quantum computer. Key encapsulation (ML-KEM), usually in a hybrid with the classical exchange, takes over the job.',
+      diagram: {
+        inputs: ['own private key', 'peer public key'],
+        combiner: 'ECDH + key derivation',
+        outputs: ['shared session keys'],
+      },
+    },
+  },
   {
     id: 'ECIES',
     label: 'ECIES (elliptic-curve integrated encryption)',

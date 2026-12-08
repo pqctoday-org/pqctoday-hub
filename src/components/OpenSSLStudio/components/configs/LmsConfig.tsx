@@ -384,7 +384,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
 
   return (
     <div className="space-y-4">
-      <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
+      <span className="type-eyebrow text-sm font-bold text-muted-foreground block">
         2. Configuration
       </span>
 
@@ -481,7 +481,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
           </Button>
           <Link
             to="/library?ref=NIST%20SP%20800-208"
-            className="text-[10px] text-primary hover:underline font-medium"
+            className="type-small text-primary hover:underline font-medium"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -494,9 +494,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
       {mode === 'generate' && (
         <div className="space-y-3 pb-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-accent uppercase tracking-wider">
-              Generator
-            </span>
+            <span className="type-eyebrow font-bold text-accent">Generator</span>
           </div>
 
           {/* Custom Parameters */}
@@ -527,7 +525,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
             </div>
           </div>
 
-          <div className="text-[10px] text-muted-foreground">
+          <div className="type-small text-muted-foreground">
             Naming convention:{' '}
             <code className="bg-muted px-1 rounded">
               lms_&lt;height&gt;_&lt;ots&gt;_&lt;timestamp&gt;.key
@@ -584,7 +582,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
                 )
               }
             }}
-            className="w-full py-2 bg-accent/10 hover:bg-accent/20 text-accent text-xs font-bold rounded border border-accent/30 transition-colors uppercase tracking-wider"
+            className="type-eyebrow w-full py-2 bg-accent/10 hover:bg-accent/20 text-accent font-bold rounded border border-accent/30 transition-colors"
           >
             Generate New LMS Keypair
           </Button>
@@ -595,7 +593,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
       {mode === 'sign' && (
         <div className="space-y-3 pb-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-primary uppercase tracking-wider">Signer</span>
+            <span className="type-eyebrow font-bold text-primary">Signer</span>
           </div>
 
           {/* Private Key Selection */}
@@ -615,7 +613,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
               noContainer
             />
             {!lmsKeyFile && (
-              <div className="text-[10px] text-status-warning">
+              <div className="type-small text-status-warning">
                 Please generate or select a private key.
               </div>
             )}
@@ -625,7 +623,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
             variant="ghost"
             disabled={isSigning || !lmsDataFile || !lmsKeyFile}
             onClick={handleSign}
-            className={`w-full py-2 text-xs font-bold rounded border transition-colors uppercase tracking-wider ${
+            className={`type-eyebrow w-full py-2 font-bold rounded border transition-colors ${
               lmsDataFile && lmsKeyFile
                 ? 'bg-primary/10 hover:bg-primary/20 text-primary border-primary/30'
                 : 'bg-muted text-muted-foreground border-border cursor-not-allowed'
@@ -645,12 +643,12 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
               </p>
             </div>
           )}
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Signing is serialized in this form. Updating a browser-session file does not establish
             durable, rollback-safe storage of a stateful signing key.
           </p>
           {!lmsDataFile && (
-            <p className="text-[10px] text-status-warning text-center">
+            <p className="type-small text-status-warning text-center">
               Select a Data File below to sign.
             </p>
           )}
@@ -661,9 +659,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
       {mode === 'verify' && (
         <div className="space-y-3 pb-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-secondary uppercase tracking-wider">
-              Verifier
-            </span>
+            <span className="type-eyebrow font-bold text-secondary">Verifier</span>
           </div>
           <Button
             variant="ghost"
@@ -706,7 +702,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
                 )
               }
             }}
-            className={`w-full py-2 text-xs font-bold rounded border transition-colors uppercase tracking-wider ${
+            className={`type-eyebrow w-full py-2 font-bold rounded border transition-colors ${
               lmsKeyFile && lmsSigFile && lmsDataFile
                 ? 'bg-secondary/20 hover:bg-secondary/30 text-secondary border-secondary/30'
                 : 'bg-muted text-muted-foreground border-border cursor-not-allowed'
@@ -715,7 +711,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
             Verify (WASM)
           </Button>
           {(!lmsKeyFile || !lmsSigFile || !lmsDataFile) && (
-            <p className="text-[10px] text-status-warning text-center">
+            <p className="type-small text-status-warning text-center">
               Select Key, Signature, and Data below.
             </p>
           )}
@@ -742,7 +738,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
             noContainer
           />
           {files.length === 0 && (
-            <div className="text-[10px] text-status-warning">
+            <div className="type-small text-status-warning">
               No files available. Use "Files" tab to import or create files.
             </div>
           )}

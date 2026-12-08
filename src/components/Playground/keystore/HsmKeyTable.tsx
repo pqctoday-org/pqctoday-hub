@@ -225,7 +225,7 @@ export const HsmKeyTable = () => {
             <Button
               variant="ghost"
               onClick={() => clearHsmKeys({ slotId: slotRef.current })}
-              className="text-[10px] px-2 py-0.5 rounded border border-border hover:bg-muted text-muted-foreground transition-colors"
+              className="type-small px-2 py-0.5 rounded border border-border hover:bg-muted text-muted-foreground transition-colors"
               title="Clear all key objects from this slot's registry"
             >
               Clear Keys
@@ -288,7 +288,7 @@ export const HsmKeyTable = () => {
                             variant="ghost"
                             type="button"
                             onClick={() => destroyKey(k)}
-                            className="text-status-error text-[10px] font-sans font-medium hover:underline"
+                            className="text-status-error type-small font-sans font-medium hover:underline"
                             aria-label={`Confirm destroy key ${k.handle}`}
                           >
                             destroy?
@@ -297,7 +297,7 @@ export const HsmKeyTable = () => {
                             variant="ghost"
                             type="button"
                             onClick={() => setConfirmHandle(null)}
-                            className="text-muted-foreground text-[10px] font-sans hover:underline"
+                            className="text-muted-foreground type-small font-sans hover:underline"
                           >
                             cancel
                           </Button>

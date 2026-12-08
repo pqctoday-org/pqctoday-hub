@@ -199,7 +199,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
           <div className="flex justify-between items-center">
             <label
               htmlFor="raw-value-input"
-              className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2"
+              className="type-eyebrow font-bold text-muted-foreground flex items-center gap-2"
             >
               <FileText size={14} /> Raw Value
             </label>
@@ -212,7 +212,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
                     setRawOverride(null)
                   }}
                   className={clsx(
-                    'px-2 py-1 text-[10px] font-bold rounded-md transition-colors',
+                    'px-2 py-1 type-small font-bold rounded-md transition-colors',
                     rawValueMode === 'hex'
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -227,7 +227,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
                     setRawOverride(null)
                   }}
                   className={clsx(
-                    'px-2 py-1 text-[10px] font-bold rounded-md transition-colors',
+                    'px-2 py-1 type-small font-bold rounded-md transition-colors',
                     rawValueMode === 'ascii'
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -256,7 +256,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
                 readOnly
                 rows={1}
                 value={ruler}
-                className="w-full bg-muted/30 border-x border-t border-border rounded-t-lg p-3 text-[11px] text-muted-foreground/50 resize-none focus:outline-none overflow-hidden whitespace-pre select-none block font-mono leading-relaxed"
+                className="w-full bg-muted/30 border-x border-t border-border rounded-t-lg p-3 type-code text-muted-foreground/50 resize-none focus:outline-none overflow-hidden whitespace-pre select-none block font-mono leading-relaxed"
               />
             </div>
             <div className="w-full">
@@ -265,7 +265,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
                 rows={8}
                 value={displayRaw}
                 onChange={(e) => setRawOverride(edit(rawValueMode, e.target.value))}
-                className="w-full bg-muted/20 border border-border rounded-b-lg p-3 text-[11px] text-muted-foreground resize-none focus:outline-none focus:border-primary/50 break-all -mt-[1px] block font-mono leading-relaxed"
+                className="w-full bg-muted/20 border border-border rounded-b-lg p-3 type-code text-muted-foreground resize-none focus:outline-none focus:border-primary/50 break-all -mt-[1px] block font-mono leading-relaxed"
               />
             </div>
           </div>
@@ -276,7 +276,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
           <div className="flex justify-between items-center">
             <label
               htmlFor="stored-bytes-preview-input"
-              className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2"
+              className="type-eyebrow font-bold text-muted-foreground flex items-center gap-2"
             >
               <Code size={14} /> Stored-byte representation
             </label>
@@ -289,7 +289,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
                     setPreviewOverride(null)
                   }}
                   className={clsx(
-                    'px-2 py-1 text-[10px] font-bold rounded-md transition-colors',
+                    'px-2 py-1 type-small font-bold rounded-md transition-colors',
                     previewValueMode === 'hex'
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -304,7 +304,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
                     setPreviewOverride(null)
                   }}
                   className={clsx(
-                    'px-2 py-1 text-[10px] font-bold rounded-md transition-colors',
+                    'px-2 py-1 type-small font-bold rounded-md transition-colors',
                     previewValueMode === 'base64'
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -334,7 +334,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
                 readOnly
                 rows={1}
                 value={ruler}
-                className="w-full bg-muted/30 border-x border-t border-border rounded-t-lg p-3 text-[11px] text-muted-foreground/50 resize-none focus:outline-none overflow-hidden whitespace-pre select-none block font-mono leading-relaxed"
+                className="w-full bg-muted/30 border-x border-t border-border rounded-t-lg p-3 type-code text-muted-foreground/50 resize-none focus:outline-none overflow-hidden whitespace-pre select-none block font-mono leading-relaxed"
               />
             </div>
             <div className="w-full">
@@ -343,7 +343,7 @@ export const KeyDetails: React.FC<KeyDetailsProps> = ({ selectedKey }) => {
                 rows={8}
                 value={displayPreview}
                 onChange={(e) => setPreviewOverride(edit(previewValueMode, e.target.value))}
-                className="w-full bg-muted/20 border border-border rounded-b-lg p-3 text-[11px] text-muted-foreground resize-none focus:outline-none focus:border-primary/50 break-all -mt-[1px] block font-mono leading-relaxed"
+                className="w-full bg-muted/20 border border-border rounded-b-lg p-3 type-code text-muted-foreground resize-none focus:outline-none focus:border-primary/50 break-all -mt-[1px] block font-mono leading-relaxed"
               />
             </div>
           </div>

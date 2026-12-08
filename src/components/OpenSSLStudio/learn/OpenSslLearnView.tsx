@@ -135,7 +135,7 @@ function StepRow({
             <CheckCircle2 size={15} className="text-status-success" aria-label="Done" />
           )}
           {state.status === 'refused-ok' && (
-            <span className="rounded bg-status-success/15 px-1.5 py-0.5 text-[10px] font-semibold text-status-success">
+            <span className="rounded bg-status-success/15 px-1.5 py-0.5 type-small font-semibold text-status-success">
               Refused, as expected
             </span>
           )}
@@ -384,7 +384,7 @@ export function OpenSslLearnView({
         main={
           <FramePanel label="Command" className="gap-3">
             {loadError ? (
-              <p className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-[12px] text-destructive">
+              <p className="flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 type-small text-destructive">
                 <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
                   The OpenSSL WASM engine failed to load, so steps can&apos;t run in this session.
@@ -392,7 +392,7 @@ export function OpenSslLearnView({
                     variant="ghost"
                     type="button"
                     onClick={retryLoad}
-                    className="mt-1 h-auto inline-flex items-center gap-1 p-0 text-[12px] font-bold text-destructive underline underline-offset-2 hover:bg-transparent hover:no-underline"
+                    className="mt-1 h-auto inline-flex items-center gap-1 p-0 type-small font-bold text-destructive underline underline-offset-2 hover:bg-transparent hover:no-underline"
                   >
                     <RotateCcw size={11} />
                     Retry
@@ -402,7 +402,7 @@ export function OpenSslLearnView({
               </p>
             ) : (
               !isReady && (
-                <p className="rounded-lg border border-status-warning/30 bg-status-warning/10 px-3 py-2 text-[12px] text-status-warning">
+                <p className="rounded-lg border border-status-warning/30 bg-status-warning/10 px-3 py-2 type-small text-status-warning">
                   Waiting for the OpenSSL WASM engine to initialize — steps enable once it&apos;s
                   ready.
                 </p>
@@ -411,7 +411,7 @@ export function OpenSslLearnView({
 
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+                <span className="type-eyebrow rounded bg-primary/15 px-1.5 py-0.5 font-bold text-primary">
                   {lesson.tag}
                 </span>
                 <Heading className="type-block-title text-heading">{lesson.title}</Heading>
@@ -477,10 +477,10 @@ export function OpenSslLearnView({
             {allDone && comparison && (
               <div className="overflow-x-auto rounded-xl border border-border bg-card p-4">
                 <table
-                  className="w-full text-[12px]"
+                  className="w-full type-small"
                   aria-describedby={comparison.summary ? comparisonSummaryId : undefined}
                 >
-                  <caption className="mb-2 text-left text-[11px] font-bold uppercase tracking-wide text-foreground">
+                  <caption className="type-eyebrow mb-2 text-left font-bold text-foreground">
                     Compare
                   </caption>
                   <thead>
@@ -524,7 +524,7 @@ export function OpenSslLearnView({
                   </tbody>
                 </table>
                 {comparison.summary && (
-                  <p id={comparisonSummaryId} className="mt-2 text-[12px] text-muted-foreground">
+                  <p id={comparisonSummaryId} className="mt-2 type-small text-muted-foreground">
                     {comparison.summary}
                   </p>
                 )}
@@ -533,15 +533,13 @@ export function OpenSslLearnView({
 
             {allDone && (
               <div className="rounded-xl border border-border bg-card p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-foreground">
-                  Notes
-                </p>
-                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[12px] leading-relaxed text-muted-foreground">
+                <p className="type-eyebrow font-bold text-foreground">Notes</p>
+                <ul className="mt-2 list-disc space-y-1.5 pl-4 type-small leading-relaxed text-muted-foreground">
                   {lesson.notes.map((n, i) => (
                     <li key={i}>{n}</li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[12.5px] leading-relaxed text-foreground">
+                <p className="mt-3 type-small leading-relaxed text-foreground">
                   <span className="font-semibold">Why it matters · </span>
                   {lesson.whyItMatters}
                 </p>
@@ -560,7 +558,7 @@ export function OpenSslLearnView({
 
             {allDone && lesson.tryRef.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   Try it yourself in the Workbench:
                 </span>
                 {lesson.tryRef.map((cat) => (
@@ -569,7 +567,7 @@ export function OpenSslLearnView({
                     size="sm"
                     variant="outline"
                     onClick={() => onTryInWorkbench(cat as OpenSSLCategory)}
-                    className="h-6 gap-1 px-2 text-[10.5px]"
+                    className="h-6 gap-1 px-2 type-small"
                   >
                     {cat} <ChevronRight size={11} />
                   </Button>
@@ -580,7 +578,7 @@ export function OpenSslLearnView({
             {allDone && lesson.crossPlaygroundLink && (
               <Link
                 to={lesson.crossPlaygroundLink.to}
-                className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+                className="inline-flex items-center gap-1 type-small text-primary hover:underline"
               >
                 {lesson.crossPlaygroundLink.label} <ExternalLink size={11} aria-hidden="true" />
               </Link>

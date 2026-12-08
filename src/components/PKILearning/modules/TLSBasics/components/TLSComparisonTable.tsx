@@ -4,6 +4,7 @@ import { useTLSStore } from '@/store/tls-learning.store'
 import type { TLSRunRecord } from '@/store/tls-learning.store'
 import { Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 
 const ALGO_DISPLAY: Record<string, string> = {
   mldsa44: 'ML-DSA-44',
@@ -64,21 +65,21 @@ export const TLSComparisonTable: React.FC = () => {
 
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-2 text-sm">
         {baseline ? (
-          <label className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span>Completed comparison baseline</span>
-            {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-            <select
-              className="min-h-touch rounded-md border border-border bg-background px-2"
-              value={baseline.id}
-              onChange={(event) => setBaselineId(Number(event.target.value))}
-            >
-              {completed.map((run) => (
-                <option key={run.id} value={run.id}>
-                  Run {run.id} · {fmt(run.keyExchange)}
-                </option>
-              ))}
-            </select>
-          </label>
+            <FilterDropdown
+              noContainer
+              hideDefaultOption
+              size="sm"
+              ariaLabel="Completed comparison baseline"
+              selectedId={String(baseline.id)}
+              items={completed.map((run) => ({
+                id: String(run.id),
+                label: `Run ${run.id} · ${fmt(run.keyExchange)}`,
+              }))}
+              onSelect={(value) => setBaselineId(Number(value))}
+            />
+          </div>
         ) : (
           <p>No completed run with handshake measurements yet.</p>
         )}

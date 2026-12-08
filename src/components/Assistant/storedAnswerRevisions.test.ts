@@ -11,6 +11,7 @@ import {
   isRevisionTag,
   nameCardAsRow,
   prepareAnswer,
+  profileCandidateTags,
   rowTagsOf,
   sourceTagOf,
   type RenderableAnswer,
@@ -191,5 +192,104 @@ describe('workshop steps in a stored answer', () => {
       tryIn: [],
     })
     expect(r.group).toBe('Tools')
+  })
+})
+
+describe('profileCandidateTags', () => {
+  it('prioritizes specific question-named entities over incidental group rows, resolves assessment variants to parent family, and excludes revision tags', () => {
+    const answer = {
+      state: 'resources',
+      question: 'How does FIPS 140-3 apply to AES-256 and PQC?',
+      intent: 'rules',
+      intentLabel: 'a fact, a date or a rule',
+      persona: null,
+      answerText: 'Here is what the Hub holds on this.',
+      note: '',
+      source: {
+        label: 'Closest source',
+        kind: 'Module',
+        title: 'Standards',
+        tag: 'LM-001',
+        goLink: '/go/LM-001',
+      },
+      groups: [
+        {
+          name: 'Learn',
+          rows: [
+            {
+              kind: 'Glossary term',
+              tag: 'GL:certificate-bloat',
+              title: 'Certificate Bloat',
+              source: null,
+              status: null,
+              dims: null,
+              extract: '',
+              paidReferenceOnly: false,
+              action: 'Read here',
+              link: '/glossary?term=certificate-bloat',
+              goLink: '/go/GL:certificate-bloat',
+              group: 'Learn',
+            },
+          ],
+          more: [],
+        },
+      ],
+      namedTags: [
+        'CMP:FIPS-140-3',
+        'assessment:aes-256',
+        'CHG:4.234.0',
+        'GL:post-quantum-cryptography',
+      ],
+    } as unknown as RenderableAnswer
+    const prepared = prepareAnswer(answer)
+    expect(profileCandidateTags(answer, prepared)).toEqual([
+      'CMP:FIPS-140-3',
+      'assessment:aes-256',
+      'GL:aes',
+    ])
+  })
+
+  it('returns no off-topic profile candidates for broad resource answers with no specific named entity', () => {
+    const answer = {
+      state: 'resources',
+      question: 'How much does a PQC migration cost?',
+      intent: 'fact',
+      intentLabel: 'a fact, a date or a rule',
+      persona: 'executive',
+      answerText: 'Here is what the Hub holds on this.',
+      note: '',
+      source: {
+        label: 'Closest source',
+        kind: 'Compliance framework',
+        title: 'Malaysia NACSA PQC',
+        tag: 'CMP:MALAYSIA-NACSA-PQC',
+        goLink: '/go/CMP:MALAYSIA-NACSA-PQC',
+      },
+      groups: [
+        {
+          name: 'References',
+          rows: [
+            {
+              kind: 'Compliance framework',
+              tag: 'CMP:MALAYSIA-NACSA-PQC',
+              title: 'Malaysia NACSA PQC',
+              source: null,
+              status: null,
+              dims: null,
+              extract: '',
+              paidReferenceOnly: false,
+              action: 'Open reference',
+              link: '/compliance',
+              goLink: '/go/CMP:MALAYSIA-NACSA-PQC',
+              group: 'References',
+            },
+          ],
+          more: [],
+        },
+      ],
+      namedTags: ['GL:post-quantum-cryptography'],
+    } as unknown as RenderableAnswer
+    const prepared = prepareAnswer(answer)
+    expect(profileCandidateTags(answer, prepared)).toEqual([])
   })
 })

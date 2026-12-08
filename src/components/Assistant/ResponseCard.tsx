@@ -22,11 +22,12 @@ import {
 import {
   isRevisionTag,
   prepareAnswer,
-  type PreparedAnswer,
+  profileCandidateTags,
   type RenderableAnswer,
 } from './answerRules'
 import { COPY } from './copy'
 import { EntityProfileCard } from './EntityProfileCard'
+import { OverviewCard } from './OverviewCard'
 import { ResourceStepper } from './ResourceStepper'
 import { ResourceTabBar } from './ResourceTabBar'
 import { recipeHeaderFor } from './recipes/RecipeHeader'
@@ -50,21 +51,6 @@ export interface ResponseCardProps {
   onArchive?: () => boolean
   /** Re-ask this turn's question as a standalone query without prior-turn carryover. */
   onAskStandalone?: () => void
-}
-
-/** Ordered unique candidate tags for matching a loaded entity profile. */
-function profileCandidateTags(answer: RenderableAnswer, prepared: PreparedAnswer): string[] {
-  const tags: string[] = []
-  const push = (tag: string | undefined | null) => {
-    if (tag && !tags.includes(tag)) tags.push(tag)
-  }
-  if (answer.state === 'name' && answer.nameCard) push(answer.nameCard.tag)
-  if (answer.state === 'direct') push(answer.direct.tag)
-  if (prepared.source) push(prepared.source.tag)
-  for (const group of prepared.groups) {
-    if (group.rows[0]) push(group.rows[0].tag)
-  }
-  return tags
 }
 
 /** The short link of the record the answer was drawn from, when the answer has one. */
@@ -290,6 +276,9 @@ export function ResponseCard({
   // The recipe header of the answer's intent, behind a switch that is off by default; an answer it cannot fill keeps the header below.
   const recipe = shown && assistantRecipesOn() ? recipeHeaderFor(answer, p, sheet, onAction) : null
 
+  const overviewCard = !entityProfile && answer.overview?.items.length ? answer.overview : null
+  const hasSummaryCard = Boolean(entityProfile || overviewCard)
+
   // The answer line: the direct answer, else the engine's own note (fixes a note that contradicts the fixed "Here is what ..." line).
   const header = recipe ? (
     recipe
@@ -312,10 +301,10 @@ export function ResponseCard({
         <AnswerTextBlock
           text={
             p.note.trim()
-              ? entityProfile
+              ? hasSummaryCard
                 ? p.note.replace(COPY.noDirect, COPY.atAGlanceIntro)
                 : p.note
-              : entityProfile
+              : hasSummaryCard
                 ? COPY.atAGlanceIntro
                 : COPY.noDirect
           }
@@ -352,6 +341,7 @@ export function ResponseCard({
           </div>
         )}
         {shown && entityProfile && <EntityProfileCard profile={entityProfile} />}
+        {shown && !entityProfile && overviewCard && <OverviewCard overview={overviewCard} />}
         {shown && resources.tabs.length > 0 && (
           <>
             <ResourceTabBar

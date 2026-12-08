@@ -868,13 +868,13 @@ export function PolicyGraphView({
         {/* Center: the decision-pipeline canvas */}
         <main className="relative min-h-0">
           {modified && (
-            <span className="absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded border border-status-warning/40 bg-status-warning/10 px-1.5 py-0.5 text-[10px] font-semibold text-status-warning">
+            <span className="absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded border border-status-warning/40 bg-status-warning/10 px-1.5 py-0.5 type-small font-semibold text-status-warning">
               modified
               <Button
                 variant="ghost"
                 onClick={reset}
                 title="Reset to preset"
-                className="inline-flex h-auto items-center gap-0.5 p-0 text-[10px] font-semibold text-status-warning hover:bg-transparent hover:underline"
+                className="inline-flex h-auto items-center gap-0.5 p-0 type-small font-semibold text-status-warning hover:bg-transparent hover:underline"
               >
                 <RotateCcw size={10} /> reset
               </Button>
@@ -906,7 +906,7 @@ export function PolicyGraphView({
                   variant="ghost"
                   onClick={() => setRightTab(rt.id)}
                   className={cn(
-                    '-mb-px inline-flex h-auto items-center gap-1.5 rounded-none border-b-2 px-2.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-transparent',
+                    '-mb-px inline-flex h-auto items-center gap-1.5 rounded-none border-b-2 px-2.5 py-1.5 type-small font-medium transition-colors hover:bg-transparent',
                     rightTab === rt.id
                       ? 'border-primary font-semibold text-foreground'
                       : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -915,7 +915,7 @@ export function PolicyGraphView({
                   <Icon size={13} />
                   {rt.label}
                   {rt.badge ? (
-                    <span className="rounded-full bg-destructive px-1.5 text-[9px] font-bold text-destructive-foreground">
+                    <span className="rounded-full bg-destructive px-1.5 type-small font-bold text-destructive-foreground">
                       {rt.badge}
                     </span>
                   ) : null}
@@ -991,8 +991,8 @@ export function PolicyGraphView({
           className="flex h-auto w-full items-center justify-start gap-2 rounded-none px-4 py-2 text-left font-normal hover:bg-muted/20"
         >
           <FileText size={14} className="text-primary" />
-          <span className="text-[12px] font-semibold text-foreground">policy metadata</span>
-          <span className="text-[10.5px] text-muted-foreground">
+          <span className="type-small font-semibold text-foreground">policy metadata</span>
+          <span className="type-small text-muted-foreground">
             · name, authority, validity window, scopes
           </span>
           <ChevronRight
@@ -1006,12 +1006,12 @@ export function PolicyGraphView({
         {metaOpen && (
           <div className="grid gap-3 border-t border-border bg-muted/40 px-4 py-3 sm:grid-cols-2">
             {readOnly && (
-              <p className="col-span-full text-[10.5px] text-status-warning">
+              <p className="col-span-full type-small text-status-warning">
                 Multi-module preset — metadata is per-module; editing here is disabled.
               </p>
             )}
             <div className="flex flex-col gap-1">
-              <span className="text-[10.5px] font-medium text-muted-foreground">name</span>
+              <span className="type-small font-medium text-muted-foreground">name</span>
               <TextField
                 value={policy.metadata.name}
                 onChange={(v) => patchMetadata('name', v)}
@@ -1020,7 +1020,7 @@ export function PolicyGraphView({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-[10.5px] font-medium text-muted-foreground">authority</span>
+              <span className="type-small font-medium text-muted-foreground">authority</span>
               <TextField
                 value={policy.metadata.authority}
                 onChange={(v) => patchMetadata('authority', v)}
@@ -1029,18 +1029,18 @@ export function PolicyGraphView({
               />
             </div>
             <label className="col-span-full flex flex-col gap-1">
-              <span className="text-[10.5px] font-medium text-muted-foreground">description</span>
+              <span className="type-small font-medium text-muted-foreground">description</span>
               <textarea
                 value={policy.metadata.description}
                 onChange={(e) => patchMetadata('description', e.target.value)}
                 disabled={readOnly}
                 aria-label="Policy description"
                 rows={2}
-                className="w-full resize-y rounded-lg border border-input bg-background/40 px-2 py-1.5 text-[12px] text-foreground outline-none focus:border-primary disabled:opacity-50"
+                className="w-full resize-y rounded-lg border border-input bg-background/40 px-2 py-1.5 type-small text-foreground outline-none focus:border-primary disabled:opacity-50"
               />
             </label>
             <div className="flex flex-col gap-1">
-              <span className="text-[10.5px] font-medium text-muted-foreground">effective</span>
+              <span className="type-small font-medium text-muted-foreground">effective</span>
               <TimeBoundField
                 value={policy.metadata.effective}
                 onChange={(v) => patchMetadata('effective', v)}
@@ -1048,7 +1048,7 @@ export function PolicyGraphView({
               />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-[10.5px] font-medium text-muted-foreground">expires</span>
+              <span className="type-small font-medium text-muted-foreground">expires</span>
               <TimeBoundField
                 value={policy.metadata.expires}
                 onChange={(v) => patchMetadata('expires', v)}
@@ -1058,7 +1058,7 @@ export function PolicyGraphView({
               />
             </div>
             <div className="col-span-full flex flex-col gap-1">
-              <span className="text-[10.5px] font-medium text-muted-foreground">scopes</span>
+              <span className="type-small font-medium text-muted-foreground">scopes</span>
               <ChipToggleGroup
                 value={policy.metadata.scopes}
                 options={SCOPES.map((s) => s.id)}
@@ -1078,8 +1078,8 @@ export function PolicyGraphView({
           className="flex h-auto w-full items-center justify-start gap-2 rounded-none px-4 py-2 text-left font-normal hover:bg-muted/20"
         >
           <Code2 size={14} className="text-primary" />
-          <span className="text-[12px] font-semibold text-foreground">policy source (YAML)</span>
-          <span className="text-[10.5px] text-muted-foreground">
+          <span className="type-small font-semibold text-foreground">policy source (YAML)</span>
+          <span className="type-small text-muted-foreground">
             {readOnly
               ? '· displayed module sources; editing disabled'
               : '· edit, or paste a whole policy to import it'}
@@ -1087,7 +1087,7 @@ export function PolicyGraphView({
           {yamlDirty && yamlParsedCount && (
             <span
               className={cn(
-                'rounded px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide',
+                'type-eyebrow rounded px-1.5 py-0.5 font-semibold',
                 yamlParsedCount.parsed < yamlParsedCount.raw
                   ? 'bg-status-warning/15 text-status-warning'
                   : 'bg-status-success/15 text-status-success'
@@ -1118,7 +1118,7 @@ export function PolicyGraphView({
               }}
               spellCheck={false}
               aria-label="Policy YAML source"
-              className="max-h-56 min-h-[10rem] w-full resize-y overflow-auto whitespace-pre rounded border border-transparent bg-transparent font-mono text-[10.5px] leading-relaxed text-foreground outline-none focus:border-primary/40"
+              className="max-h-56 min-h-[10rem] w-full resize-y overflow-auto whitespace-pre rounded border border-transparent bg-transparent font-mono type-code leading-relaxed text-foreground outline-none focus:border-primary/40"
             />
             {yamlDirty && (
               <div className="mt-2 flex items-center gap-2">
@@ -1126,7 +1126,7 @@ export function PolicyGraphView({
                   variant="gradient"
                   size="sm"
                   onClick={applyYamlDraft}
-                  className="h-7 gap-1.5 px-2.5 text-[11px]"
+                  className="h-7 gap-1.5 px-2.5 type-small"
                 >
                   Apply to graph
                 </Button>
@@ -1134,12 +1134,12 @@ export function PolicyGraphView({
                   variant="ghost"
                   size="sm"
                   onClick={discardYamlDraft}
-                  className="h-7 px-2.5 text-[11px] text-muted-foreground hover:text-foreground"
+                  className="h-7 px-2.5 type-small text-muted-foreground hover:text-foreground"
                 >
                   Discard
                 </Button>
                 {yamlParsedCount && yamlParsedCount.parsed < yamlParsedCount.raw && (
-                  <span className="text-[10.5px] text-status-warning">
+                  <span className="type-small text-status-warning">
                     {yamlParsedCount.raw - yamlParsedCount.parsed} rule(s) in this text won't
                     survive the round trip — check the grammar against the shipped fixtures.
                   </span>

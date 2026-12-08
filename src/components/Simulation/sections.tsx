@@ -130,7 +130,7 @@ export function ResCol({ title, items }: { title: string; items: ResItem[] }) {
                 ✓
               </span>
               <span className="min-w-0 flex-1 text-left">
-                <span className="block text-[11.5px] font-semibold text-foreground">{r.label}</span>
+                <span className="block type-small font-semibold text-foreground">{r.label}</span>
                 <span className="block font-mono text-sim-micro text-muted-foreground">
                   {r.onOpen
                     ? 'opens in simulation'
@@ -311,7 +311,7 @@ export function DecisionSection({
     return (
       <div className="mb-4 rounded-lg border border-success bg-success/10 p-3">
         <div className="font-mono text-sim-micro font-extrabold text-success">✓ PHASE CLEARED</div>
-        <div className="mt-0.5 text-[12.5px] font-bold text-foreground">
+        <div className="mt-0.5 type-small font-bold text-foreground">
           Scenario progress complete{gate ? ` — sample Gate ${gate.id}` : ''}.
         </div>
       </div>
@@ -401,7 +401,7 @@ export function DecisionSection({
         // WS-06: target no longer resolves — show a notice, never a dead link.
         <>
           <div className="flex items-center gap-2.5 rounded-md border border-warning/40 bg-warning/5 px-3 py-2">
-            <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-foreground">
+            <span className="min-w-0 flex-1 truncate type-small font-semibold text-foreground">
               {step.label}
             </span>
             <span className="shrink-0 font-mono text-sim-micro text-warning">resource moved</span>
@@ -492,9 +492,9 @@ export function DecisionSection({
         <div className="mb-0.5 font-mono text-sim-micro font-extrabold text-destructive">
           ✕ Common failure
         </div>
-        <div className="text-[11px] leading-snug text-muted-foreground">{chosenCard.detail}</div>
+        <div className="type-small leading-snug text-muted-foreground">{chosenCard.detail}</div>
         {wrongPickCostQuarters != null && (
-          <div className="mt-1 text-[10.5px] font-semibold leading-snug text-destructive">
+          <div className="mt-1 type-small font-semibold leading-snug text-destructive">
             {allowRetry ? (
               'Easy mode: retry without a score penalty or clock setback.'
             ) : (
@@ -508,7 +508,7 @@ export function DecisionSection({
         {/* W3 #13: ground the consequence in THIS run's live Mosca state when the
             player is already over the line — felt, not a flashcard. */}
         {ctx.over > 0 && (
-          <div className="mt-1 text-[10.5px] font-semibold leading-snug text-destructive">
+          <div className="mt-1 type-small font-semibold leading-snug text-destructive">
             In your scenario: you&apos;re already {ctx.over}y over the Mosca line — a misstep here
             keeps {ctx.sector.label.toLowerCase()} data exposed past Q-Day.
           </div>
@@ -517,7 +517,7 @@ export function DecisionSection({
             pick teaches WHY mine ≠ the right one — not just trial-and-error. */}
         <div className="mt-2 rounded-md border border-success/30 bg-success/5 px-2.5 py-1.5">
           <span className="font-mono text-sim-micro font-bold text-success">SOUND MOVE</span>
-          <div className="text-[11px] font-semibold leading-snug text-foreground">
+          <div className="type-small font-semibold leading-snug text-foreground">
             {correctCard.label}
           </div>
           <div className="text-sim-micro leading-snug text-muted-foreground">
@@ -576,7 +576,7 @@ export function DecisionSection({
               <span className="grid h-5 min-w-[26px] place-items-center rounded bg-primary px-1 font-mono text-sim-chip font-extrabold text-primary-foreground">
                 L{nextMove.band.level}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[10.5px] text-muted-foreground">
+              <span className="min-w-0 flex-1 truncate type-small text-muted-foreground">
                 Toward {MATURITY_LEVEL_NAMES[nextMove.band.level]} · {nextMove.act.id}{' '}
                 {nextMove.act.title}
               </span>
@@ -594,10 +594,10 @@ export function DecisionSection({
                 surfaced here so every player sees it, not just those who trigger the
                 scripted walkthrough. */}
             {nextMove.act.do && (
-              <p className="text-[11px] leading-snug text-muted-foreground">{nextMove.act.do}</p>
+              <p className="type-small leading-snug text-muted-foreground">{nextMove.act.do}</p>
             )}
             {note && (
-              <div className="rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 text-[11px] leading-snug text-foreground">
+              <div className="rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 type-small leading-snug text-foreground">
                 {note}
               </div>
             )}
@@ -667,10 +667,10 @@ export function QuarterReport({
         className="relative z-10 max-h-[88vh] w-[560px] max-w-[92vw] overflow-auto rounded-2xl border border-border bg-card"
       >
         <div className="rounded-t-2xl bg-foreground px-5 py-4 text-background">
-          <div className="font-mono text-sim-micro font-bold uppercase tracking-[0.16em] text-background">
+          <div className="type-eyebrow font-mono text-sim-micro font-bold text-background">
             Quarter Report
           </div>
-          <div className="mt-0.5 text-[19px] font-extrabold">
+          <div className="mt-0.5 type-stat font-extrabold">
             {report.from} → {report.to}
           </div>
         </div>
@@ -678,19 +678,17 @@ export function QuarterReport({
           <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-xl border border-border bg-card p-3">
               <Eyebrow>Q-Day horizon</Eyebrow>
-              <div className="mt-0.5 text-xl font-extrabold text-destructive">
-                {report.clockTo}y left
-              </div>
-              <div className="text-[10.5px] text-muted-foreground">
+              <div className="mt-0.5 type-stat text-destructive">{report.clockTo}y left</div>
+              <div className="type-small text-muted-foreground">
                 −{drift}y this quarter · over by {report.over}y
               </div>
             </div>
             <div className="rounded-xl border border-border bg-card p-3">
               <Eyebrow>Phases cleared</Eyebrow>
-              <div className="mt-0.5 text-xl font-extrabold text-success">
+              <div className="mt-0.5 type-stat text-success">
                 {report.clearedTo}/{report.totalPhases}
               </div>
-              <div className="text-[10.5px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 {report.clearedTo > report.clearedFrom
                   ? `+${report.clearedTo - report.clearedFrom} this quarter`
                   : 'no change'}
@@ -704,7 +702,7 @@ export function QuarterReport({
               {report.aiProgress.map((t, i) => (
                 <div
                   key={i}
-                  className="mb-1 flex items-center gap-2 text-[12px] text-muted-foreground"
+                  className="mb-1 flex items-center gap-2 type-small text-muted-foreground"
                 >
                   <span className="text-primary">▸</span>
                   {t}
@@ -726,7 +724,7 @@ export function QuarterReport({
                   >
                     {sev.icon}
                   </span>
-                  <span className="text-[12px] leading-snug text-muted-foreground">
+                  <span className="type-small leading-snug text-muted-foreground">
                     <span className="sr-only">{sev.label}: </span>
                     {e.txt}
                   </span>
@@ -740,7 +738,7 @@ export function QuarterReport({
               <Eyebrow className="mb-1 flex items-center gap-1.5 text-warning">
                 Consequences <PlanningBadge />
               </Eyebrow>
-              <div className="text-[12.5px] leading-snug text-foreground">
+              <div className="type-small leading-snug text-foreground">
                 {report.effects.setbackQuarters && (
                   <div>
                     ⏱ {report.effects.setbackQuarters} quarter
@@ -759,13 +757,13 @@ export function QuarterReport({
 
           <div className="mb-4 rounded-xl border border-primary bg-primary/10 p-3">
             <Eyebrow className="mb-1 block text-primary">Recommended next move</Eyebrow>
-            <div className="text-[12.5px] leading-snug text-foreground">{report.recommend}</div>
+            <div className="type-small leading-snug text-foreground">{report.recommend}</div>
           </div>
 
           <Button
             type="button"
             onClick={onClose}
-            className="h-auto w-full rounded-lg bg-primary py-2.5 text-[13px] font-extrabold text-background"
+            className="h-auto w-full rounded-lg bg-primary py-2.5 type-body font-extrabold text-background"
           >
             Continue →
           </Button>

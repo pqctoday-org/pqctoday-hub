@@ -104,17 +104,17 @@ export function SimTour({ onClose }: { onClose: () => void }) {
       aria-label="Simulation guide"
     >
       <div className="w-[460px] max-w-[92vw] rounded-2xl border border-border bg-card p-5">
-        <div className="font-mono text-sim-micro font-bold uppercase tracking-[0.16em] text-primary">
+        <div className="type-eyebrow font-mono text-sim-micro font-bold text-primary">
           Guide · {idx + 1}/{steps.length}
         </div>
         <h2 className="type-section-title mt-1">{step.title}</h2>
-        <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">{step.body}</p>
+        <p className="mt-2 type-body leading-relaxed text-muted-foreground">{step.body}</p>
         <div className="mt-5 flex items-center justify-between">
           <Button
             type="button"
             variant="ghost"
             onClick={onClose}
-            className="h-auto px-3 py-1.5 text-[11px] font-bold text-muted-foreground"
+            className="h-auto px-3 py-1.5 type-small font-bold text-muted-foreground"
           >
             Skip
           </Button>
@@ -124,7 +124,7 @@ export function SimTour({ onClose }: { onClose: () => void }) {
                 type="button"
                 variant="ghost"
                 onClick={() => setI(idx - 1)}
-                className="h-auto px-3 py-1.5 text-[11px] font-bold text-muted-foreground"
+                className="h-auto px-3 py-1.5 type-small font-bold text-muted-foreground"
               >
                 ← Back
               </Button>
@@ -132,7 +132,7 @@ export function SimTour({ onClose }: { onClose: () => void }) {
             <Button
               type="button"
               onClick={() => (last ? onClose() : setI(idx + 1))}
-              className="h-auto rounded-lg bg-primary px-4 py-2 text-[12px] font-extrabold text-background"
+              className="h-auto rounded-lg bg-primary px-4 py-2 type-small font-extrabold text-background"
             >
               {last ? 'Start playing' : 'Next →'}
             </Button>

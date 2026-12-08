@@ -295,9 +295,7 @@ export function BatchView({
         </p>
 
         {/* Recipes */}
-        <p className="mt-3 mb-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-          Recipes
-        </p>
+        <p className="type-eyebrow mt-3 mb-1 font-bold text-muted-foreground">Recipes</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {RECIPES.map((r) => (
             <Button
@@ -312,10 +310,8 @@ export function BatchView({
                   : 'border-border bg-background/40 hover:border-primary/40'
               )}
             >
-              <span className="text-[12.5px] font-semibold text-foreground">{r.label}</span>
-              <p className="text-[10.5px] font-normal leading-snug text-muted-foreground">
-                {r.desc}
-              </p>
+              <span className="type-small font-semibold text-foreground">{r.label}</span>
+              <p className="type-small font-normal leading-snug text-muted-foreground">{r.desc}</p>
             </Button>
           ))}
         </div>
@@ -328,7 +324,7 @@ export function BatchView({
             Sequence <span className="font-mono text-muted-foreground">({items.length})</span>
           </h4>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] text-muted-foreground">add</span>
+            <span className="type-small text-muted-foreground">add</span>
             <FilterDropdown
               items={ADDABLE}
               selectedId=""
@@ -351,13 +347,13 @@ export function BatchView({
               key={i}
               className="flex items-center gap-2 rounded-md border border-border bg-background/40 px-2 py-1.5"
             >
-              <span className="font-mono text-[10px] text-muted-foreground w-4 text-right">
+              <span className="font-mono type-code text-muted-foreground w-4 text-right">
                 {i + 1}
               </span>
               <span className="text-xs font-medium text-foreground">{itemLabel(spec)}</span>
               {spec.uid !== undefined && spec.uid === ID_PLACEHOLDER && (
                 <span
-                  className="inline-flex items-center gap-0.5 rounded bg-status-warning/15 px-1.5 py-0.5 text-[9px] font-semibold text-status-warning"
+                  className="inline-flex items-center gap-0.5 rounded bg-status-warning/15 px-1.5 py-0.5 type-small font-semibold text-status-warning"
                   title={
                     placeholderProducer(items, i)?.op === 'Locate'
                       ? '§6.1.34: the placeholder only resolves if Locate matched EXACTLY one object — 0 or >1 matches empties it, and this item fails.'
@@ -375,7 +371,7 @@ export function BatchView({
                   disabled={busy}
                   placeholder="paste or pick a UID"
                   list={keystoreUids.length ? `batch-uids-${i}` : undefined}
-                  className="h-6 w-32 font-mono text-[10px]"
+                  className="h-6 w-32 font-mono type-code"
                   aria-label={`Item ${i + 1} UID`}
                 />
               )}
@@ -438,7 +434,7 @@ export function BatchView({
             </li>
           ))}
           {items.length === 0 && (
-            <li className="rounded-md border border-dashed border-border px-2 py-3 text-center text-[11px] text-muted-foreground">
+            <li className="rounded-md border border-dashed border-border px-2 py-3 text-center type-small text-muted-foreground">
               Empty — load a recipe or add an op.
             </li>
           )}
@@ -447,9 +443,7 @@ export function BatchView({
         {/* Error-continuation + run */}
         <div className="mt-3 flex items-center gap-3 flex-wrap">
           <div>
-            <p className="text-[9.5px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
-              On failure
-            </p>
+            <p className="type-eyebrow font-semibold text-muted-foreground mb-1">On failure</p>
             <div className="flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
               {(['Continue', 'Stop', 'Undo'] as const).map((c) => (
                 <Button
@@ -471,9 +465,9 @@ export function BatchView({
               ))}
             </div>
           </div>
-          <p className="text-[11px] text-muted-foreground max-w-xs">{CONT_INFO[cont]}</p>
+          <p className="type-small text-muted-foreground max-w-xs">{CONT_INFO[cont]}</p>
           <div>
-            <p className="text-[9.5px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
+            <p className="type-eyebrow font-semibold text-muted-foreground mb-1">
               §8.1.2 Asynchronous
             </p>
             <Button
@@ -493,7 +487,7 @@ export function BatchView({
             </Button>
           </div>
           {asyncMandatory && (
-            <p className="text-[11px] text-muted-foreground max-w-xs">
+            <p className="type-small text-muted-foreground max-w-xs">
               One header setting for the whole batch — every eligible item queues as a background
               job (OperationPending + a correlation value) instead of running inline. Poll/Cancel/
               Process/Query and the negotiation ops aren't eligible and fail instead. A queued item
@@ -508,7 +502,7 @@ export function BatchView({
           </Button>
         </div>
         {error && (
-          <p className="mt-2 rounded border border-destructive/40 bg-destructive/5 px-2 py-1 text-[11px] text-destructive">
+          <p className="mt-2 rounded border border-destructive/40 bg-destructive/5 px-2 py-1 type-small text-destructive">
             {error}
           </p>
         )}
@@ -521,7 +515,7 @@ export function BatchView({
             <h4 className="type-block-title">Batch result</h4>
             <span
               className={cn(
-                'rounded px-1.5 py-0.5 text-[10px] font-semibold',
+                'rounded px-1.5 py-0.5 type-small font-semibold',
                 result.ok
                   ? 'bg-status-success/15 text-status-success'
                   : 'bg-destructive/15 text-destructive'
@@ -531,20 +525,20 @@ export function BatchView({
                 ? 'all succeeded'
                 : `${failed} failed${undone ? `, ${undone} undone` : ''}`}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="type-small text-muted-foreground">
               {result.returned}/{result.requested} items returned · on-failure{' '}
               {result.errorContinuation} · {result.responseWireLen} B on the wire
             </span>
           </div>
 
           {result.returned < result.requested && (
-            <p className="mt-2 text-[11px] text-status-warning">
+            <p className="mt-2 type-small text-status-warning">
               {result.requested - result.returned} item(s) after the failure were not processed (
               {result.errorContinuation}).
             </p>
           )}
           {undone > 0 && (
-            <p className="mt-1 text-[11px] text-status-warning">
+            <p className="mt-1 type-small text-status-warning">
               Undo rolled back {undone} earlier success(es) — the batch is atomic.
             </p>
           )}
@@ -555,7 +549,7 @@ export function BatchView({
                 key={i}
                 className="flex items-start gap-2 rounded-md border border-border bg-background/40 px-2 py-1.5"
               >
-                <span className="font-mono text-[10px] text-muted-foreground w-4 text-right mt-0.5">
+                <span className="font-mono type-code text-muted-foreground w-4 text-right mt-0.5">
                   {i + 1}
                 </span>
                 {statusIcon(it.status)}
@@ -564,7 +558,7 @@ export function BatchView({
                     <span className="text-xs font-medium text-foreground">{it.operation}</span>
                     <span
                       className={cn(
-                        'text-[10px]',
+                        'type-small',
                         it.ok
                           ? 'text-status-success'
                           : it.status === 'OperationUndone'
@@ -578,15 +572,15 @@ export function BatchView({
                     </span>
                   </div>
                   {it.message && (
-                    <p className="text-[10.5px] text-muted-foreground break-all">{it.message}</p>
+                    <p className="type-small text-muted-foreground break-all">{it.message}</p>
                   )}
                   {it.ok && summarize(it.summary) && (
-                    <p className="text-[10.5px] text-muted-foreground break-all">
+                    <p className="type-small text-muted-foreground break-all">
                       {summarize(it.summary)}
                     </p>
                   )}
                   {it.status === 'OperationPending' && it.asynchronousCorrelationValueHex && (
-                    <p className="text-[10.5px] text-muted-foreground break-all">
+                    <p className="type-small text-muted-foreground break-all">
                       Correlation value:{' '}
                       <span className="font-mono text-foreground">
                         {it.asynchronousCorrelationValueHex}
@@ -605,7 +599,7 @@ export function BatchView({
               className="mt-3"
               title={`shared Request Message — ${result.requestWireLen} B (hex) — every item above, ONE round trip`}
             >
-              <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded border border-border bg-muted/40 p-2 font-mono text-[9.5px] text-muted-foreground">
+              <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded border border-border bg-muted/40 p-2 font-mono type-code text-muted-foreground">
                 {result.requestWireHex}
               </pre>
             </Expander>

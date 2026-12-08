@@ -41,7 +41,7 @@ export function ComplianceImpactList({
             <span className="font-semibold text-foreground">{c.framework}</span>
             <span
               className={clsx(
-                'text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full shrink-0',
+                'type-chip font-bold px-1.5 py-0.5 rounded-full shrink-0',
                 c.requiresPQC === true
                   ? 'bg-warning/10 text-warning'
                   : c.requiresPQC === null
@@ -59,11 +59,11 @@ export function ComplianceImpactList({
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Deadline:</strong> {c.deadline}
           </p>
-          {c.notes && <p className="text-[11px] text-muted-foreground/80 mt-1">{c.notes}</p>}
+          {c.notes && <p className="type-small text-muted-foreground/80 mt-1">{c.notes}</p>}
         </div>
       ))}
       {maxItems && impacts.length > maxItems && (
-        <p className="text-[11px] text-muted-foreground italic">
+        <p className="type-small text-muted-foreground italic">
           +{impacts.length - maxItems} more — see Report for full list.
         </p>
       )}
