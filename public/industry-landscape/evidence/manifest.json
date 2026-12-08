@@ -2989,7 +2989,13 @@
       "filename": "telecom-stir-shaken.html",
       "sizeBytes": 48751,
       "contentType": "text/html",
-      "sha256": "389fc4ad87bfc8da8f7f7a74b68869e4895d5065123bdd889697259bfcf2d2bd"
+      "sha256": "389fc4ad87bfc8da8f7f7a74b68869e4895d5065123bdd889697259bfcf2d2bd",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "stampedAt": "2026-12-08T03:26:46.215147+00:00",
+      "admittedBy": "evidence admission (existing copy)",
+      "identity": "UNCONFIRMED",
+      "admittedAt": "2026-12-08T03:20:23.704685+00:00"
     },
     {
       "refId": "auto-digital-key",
@@ -2999,7 +3005,13 @@
       "filename": "auto-digital-key.pdf",
       "sizeBytes": 1929574,
       "contentType": "application/pdf",
-      "sha256": "2921a849540e2ee68615726f57d4ebc7473e1fe527af094e9e5b18c8ea937534"
+      "sha256": "2921a849540e2ee68615726f57d4ebc7473e1fe527af094e9e5b18c8ea937534",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "stampedAt": "2026-12-08T03:26:47.835160+00:00",
+      "admittedBy": "evidence admission (existing copy)",
+      "identity": "UNCONFIRMED",
+      "admittedAt": "2026-12-08T03:20:29.661978+00:00"
     },
     {
       "refId": "media-dci-cinema-kdm",
@@ -3009,7 +3021,13 @@
       "filename": "media-dci-cinema-kdm.pdf",
       "sizeBytes": 2147018,
       "contentType": "application/pdf",
-      "sha256": "7f43c43bd8c0ec2e769f652c770083dbc64ad2639d0c3f3edd64a71742eda7d6"
+      "sha256": "7f43c43bd8c0ec2e769f652c770083dbc64ad2639d0c3f3edd64a71742eda7d6",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "stampedAt": "2026-12-08T03:26:49.791650+00:00",
+      "admittedBy": "evidence admission (existing copy)",
+      "identity": "UNCONFIRMED",
+      "admittedAt": "2026-12-08T03:20:36.182783+00:00"
     },
     {
       "refId": "transit-fare-cards-desfire-calypso",
@@ -3019,7 +3037,13 @@
       "filename": "transit-fare-cards-desfire-calypso.pdf",
       "sizeBytes": 502351,
       "contentType": "application/pdf",
-      "sha256": "9f72e03972e66bfdd66bddf163aba3494353dfbd3f6198db571e916e7d8c3cc7"
+      "sha256": "9f72e03972e66bfdd66bddf163aba3494353dfbd3f6198db571e916e7d8c3cc7",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "stampedAt": "2026-12-08T03:26:50.766744+00:00",
+      "admittedBy": "evidence admission (existing copy)",
+      "identity": "UNCONFIRMED",
+      "admittedAt": "2026-12-08T03:20:44.101546+00:00"
     },
     {
       "refId": "hlth-us-epcs-prescribing",
@@ -3029,7 +3053,13 @@
       "filename": "hlth-us-epcs-prescribing.html",
       "sizeBytes": 265447,
       "contentType": "text/html",
-      "sha256": "71c89adf31d02e0ae71fe9e491a865582e241c302255bfe5adc91db0304e83bf"
+      "sha256": "71c89adf31d02e0ae71fe9e491a865582e241c302255bfe5adc91db0304e83bf",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "stampedAt": "2026-12-08T03:26:50.867347+00:00",
+      "admittedBy": "evidence admission (existing copy)",
+      "identity": "UNCONFIRMED",
+      "admittedAt": "2026-12-08T03:20:52.077031+00:00"
     },
     {
       "refId": "aero-galileo-osnma",
@@ -3039,7 +3069,13 @@
       "filename": "aero-galileo-osnma.pdf",
       "sizeBytes": 3019523,
       "contentType": "application/pdf",
-      "sha256": "0f8e385af744924cd64cea476684d399f63af0d65384d368b0765ea94d6176c3"
+      "sha256": "0f8e385af744924cd64cea476684d399f63af0d65384d368b0765ea94d6176c3",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "stampedAt": "2026-12-08T03:26:52.071383+00:00",
+      "admittedBy": "evidence admission (existing copy)",
+      "identity": "MATCH",
+      "admittedAt": "2026-12-08T03:21:14.274252+00:00"
     }
   ],
   "archivedEntries": [
