@@ -24,8 +24,16 @@ function renderAt(search: string) {
 }
 
 describe('landscape tile — per-kind pairing', () => {
-  it('a TLS row shows ML-KEM under Key exchange and an explicit gap under Signatures', () => {
-    const uc = useCases.find((u) => u.useCaseId === 'cross-web-tls')!
+  it('a row with classical signatures but only ML-KEM shows an explicit gap under Signatures', () => {
+    // Picked from the live data rather than pinned to one row: rows split into
+    // key-exchange and authentication rows (like gov-nss) stop having this shape.
+    const uc = useCases.find(
+      (u) =>
+        u.pqcMechanisms.length === 1 &&
+        u.pqcMechanisms[0] === 'ML-KEM' &&
+        ['ECDSA', 'RSA-sig', 'ECDH'].every((m) => u.classicalMechanisms.includes(m))
+    )!
+    expect(uc).toBeDefined()
     expect(uc.pqcMechanisms).toEqual(['ML-KEM'])
     renderAt(`&industry=${encodeURIComponent(uc.industry)}`)
     // Tiles carry data-use-case, not a role/label; the label text alone is
