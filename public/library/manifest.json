@@ -31049,6 +31049,36 @@
       "unified": "converted",
       "admittedAt": "2026-12-08T14:07:45.944515+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "OpenTitan-Secure-Boot-Spec",
+      "title": "OpenTitan Secure Boot Specification",
+      "url": "https://opentitan.org/book/doc/security/specs/secure_boot/",
+      "status": "downloaded",
+      "filename": "OpenTitan-Secure-Boot-Spec.html",
+      "sizeBytes": 34742,
+      "contentType": "text/html",
+      "sha256": "38d2629f2f71f9a9b78836e9d9256ff8f76adacb458faba903353eb0acf7af4e",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T14:10:05.497476+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "OpenTitan-ROM-Root-Keys",
+      "title": "OpenTitan ROM Secure Boot Root Keys",
+      "url": "https://opentitan.org/book/sw/device/silicon_creator/rom/doc/root_keys.html",
+      "status": "downloaded",
+      "filename": "OpenTitan-ROM-Root-Keys.html",
+      "sizeBytes": 22456,
+      "contentType": "text/html",
+      "sha256": "134f6044fa04e5f1fdb19e9bf6d6bcae7096b343e99d2b0e4e2326b876ab68b2",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T14:10:12.914782+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
