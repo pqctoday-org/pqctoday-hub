@@ -74,11 +74,14 @@ for (const [name, viewport] of [
       const answer = await ask(page, drawer, 'FIPS 203')
 
       // It answers from the Hub's records: the records that carry that name, as buttons into the Hub.
+      // The choice list is named so the record buttons are told apart from the "At a glance"
+      // card's fold toggle, which carries the same record name.
       await expect(
         answer.getByText('Several Hub records match that name. Choose one.')
       ).toBeVisible()
-      await expect(answer.getByRole('button', { name: /FIPS 203 \(ML-KEM\)/ })).toBeVisible()
-      expect(await answer.getByRole('listitem').count()).toBeGreaterThan(0)
+      const choices = answer.getByRole('list', { name: 'Records with this name' })
+      await expect(choices.getByRole('button', { name: /FIPS 203 \(ML-KEM\)/ })).toBeVisible()
+      expect(await choices.getByRole('listitem').count()).toBeGreaterThan(0)
 
       // No old chat: no message box, no set-up, no download banner, no key or model wording.
       await expect(page.getByRole('textbox', { name: 'Message input' })).toHaveCount(0)
