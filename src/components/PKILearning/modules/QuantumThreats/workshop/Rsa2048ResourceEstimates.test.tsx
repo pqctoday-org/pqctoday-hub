@@ -79,6 +79,7 @@ describe('Rsa2048ResourceEstimates', () => {
   it('formats counts and runtimes', () => {
     expect(formatQubits(897_864)).toBe('897.9k')
     expect(formatQubits(20_000_000)).toBe('20M')
+    expect(formatQubits(1_000_000_000)).toBe('1bn')
     expect(formatDays(8 / 24)).toBe('8 h')
     expect(formatDays(43_000)).toBe('117.8 years')
   })

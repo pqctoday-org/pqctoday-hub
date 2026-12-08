@@ -502,7 +502,8 @@ export const RSA2048_NOT_PLOTTED: { label: string; url: string; reason: string }
 ]
 
 export function formatQubits(n: number): string {
-  if (n >= 1e9) return `${+(n / 1e9).toFixed(2)}B`
+  // billions as "bn": a bare "B" after a number reads as bytes
+  if (n >= 1e9) return `${+(n / 1e9).toFixed(2)}bn`
   if (n >= 1e6) return `${+(n / 1e6).toFixed(2)}M`
   if (n >= 1e3) return `${+(n / 1e3).toFixed(1)}k`
   return String(n)
