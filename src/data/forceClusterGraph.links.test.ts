@@ -112,6 +112,15 @@ describe('Explore graph: links come from the fields that name them', () => {
     expect(neighbours(id).some((e) => e.rel === 'cites' && e.to === 'std-fips-204')).toBe(true)
   })
 
+  it('resolves a series name to its newest edition when several are in the Library', () => {
+    // ECDSA P-256's fips_standard says "FIPS 186"; the Library holds FIPS 186-3 and FIPS 186-5.
+    const to = graph.edges
+      .filter((e) => e.rel === 'specifies' && e.from === 'mech-ecdsa-p-256')
+      .map((e) => e.to)
+    expect(to).toContain('std-fips-186-5')
+    expect(to).not.toContain('std-fips-186-3')
+  })
+
   it('links stateful hash and classical mechanisms to the standard their own row names', () => {
     const specified = (mechId: string) =>
       graph.edges.some((e) => e.rel === 'specifies' && e.from === mechId)

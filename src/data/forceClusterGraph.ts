@@ -607,6 +607,11 @@ function libraryNodeIdForStandardName(
     const prefix = `std-${slug(candidate)}-`
     const matches = Array.from(nodes.keys()).filter((id) => id.startsWith(prefix))
     if (matches.length === 1) return matches[0]
+    // "FIPS 186" names the series. When several editions are in the Library
+    // (FIPS 186-3 and FIPS 186-5), the newest edition is the one meant.
+    const editions = matches.map((id) => ({ id, n: Number(id.slice(prefix.length)) }))
+    if (editions.length > 1 && editions.every((e) => Number.isInteger(e.n)))
+      return editions.reduce((a, b) => (b.n > a.n ? b : a)).id
   }
   return null
 }
