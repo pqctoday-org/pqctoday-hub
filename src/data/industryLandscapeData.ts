@@ -107,6 +107,13 @@ export interface IndustryUseCase {
    */
   classicalConstructions: string[]
   pqcConstructions: string[]
+  /**
+   * ALGORITHM_REGISTRY keys (e.g. `ECDSA P-256`, `ML-KEM-768`): the parameter
+   * sets the sources name for this use case's classical side and PQC side.
+   * Empty when no source names one; nothing is guessed.
+   */
+  classicalParameters: string[]
+  pqcParameters: string[]
   migrationStatus: 'none' | 'draft' | 'pilot' | 'production'
   summary: string
   /** standard_ids in the standards CSV. */
@@ -366,6 +373,9 @@ interface RawLandscapeRow {
   /** Absent in generations before 2026-11-13; read as empty. */
   classical_constructions?: string
   pqc_constructions?: string
+  /** Absent in generations before parameter sets were recorded; read as empty. */
+  classical_parameters?: string
+  pqc_parameters?: string
   migration_status: string
   summary: string
   related_standards: string
@@ -478,6 +488,8 @@ function loadLandscape(): IndustryUseCase[] {
             pqcMechanisms: splitSemicolon(r.pqc_mechanisms),
             classicalConstructions: splitSemicolon(r.classical_constructions ?? ''),
             pqcConstructions: splitSemicolon(r.pqc_constructions ?? ''),
+            classicalParameters: splitSemicolon(r.classical_parameters ?? ''),
+            pqcParameters: splitSemicolon(r.pqc_parameters ?? ''),
             migrationStatus: r.migration_status as IndustryUseCase['migrationStatus'],
             summary: r.summary,
             relatedStandards: splitSemicolon(r.related_standards),
