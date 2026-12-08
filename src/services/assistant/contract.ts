@@ -298,6 +298,9 @@ export interface AssistantNotHeldAnswer {
   answerText: string
   note: string
   groups: []
+  /** Never set on this state; declared so code reading any answer's named tags or overview type-checks. */
+  namedTags?: undefined
+  overview?: undefined
 }
 
 /**
@@ -311,6 +314,9 @@ export interface AssistantDataNotLoaded {
   message: string
   /** "Your question is kept in the box below. Nothing was lost. Try again, or keep browsing the Hub." */
   kept: string
+  /** Never set on this state; declared so code reading any answer's named tags or overview type-checks. */
+  namedTags?: undefined
+  overview?: undefined
 }
 
 /** What `answer()` resolves to. It never rejects. */

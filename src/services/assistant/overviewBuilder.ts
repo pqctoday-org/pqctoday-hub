@@ -223,7 +223,8 @@ function detectGeoHint(question: string): { code: string; label: string } | null
 }
 
 function recordMatchesGeo(rec: KnowledgeRecord, geoCode: string): boolean {
-  const geo = rec.d?.geo ?? []
+  const raw = rec.d?.geo ?? []
+  const geo = Array.isArray(raw) ? raw : [raw]
   return geo.some((g) => {
     const norm = g.replace(/^PQC-REGION-/i, '').toUpperCase()
     return norm === geoCode.toUpperCase()
