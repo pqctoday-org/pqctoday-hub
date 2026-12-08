@@ -27,6 +27,7 @@ import {
 } from './answerRules'
 import { COPY } from './copy'
 import { EntityProfileCard } from './EntityProfileCard'
+import { OverviewCard } from './OverviewCard'
 import { ResourceStepper } from './ResourceStepper'
 import { ResourceTabBar } from './ResourceTabBar'
 import { recipeHeaderFor } from './recipes/RecipeHeader'
@@ -275,6 +276,9 @@ export function ResponseCard({
   // The recipe header of the answer's intent, behind a switch that is off by default; an answer it cannot fill keeps the header below.
   const recipe = shown && assistantRecipesOn() ? recipeHeaderFor(answer, p, sheet, onAction) : null
 
+  const overviewCard = !entityProfile && answer.overview?.items.length ? answer.overview : null
+  const hasSummaryCard = Boolean(entityProfile || overviewCard)
+
   // The answer line: the direct answer, else the engine's own note (fixes a note that contradicts the fixed "Here is what ..." line).
   const header = recipe ? (
     recipe
@@ -297,10 +301,10 @@ export function ResponseCard({
         <AnswerTextBlock
           text={
             p.note.trim()
-              ? entityProfile
+              ? hasSummaryCard
                 ? p.note.replace(COPY.noDirect, COPY.atAGlanceIntro)
                 : p.note
-              : entityProfile
+              : hasSummaryCard
                 ? COPY.atAGlanceIntro
                 : COPY.noDirect
           }
@@ -337,6 +341,7 @@ export function ResponseCard({
           </div>
         )}
         {shown && entityProfile && <EntityProfileCard profile={entityProfile} />}
+        {shown && !entityProfile && overviewCard && <OverviewCard overview={overviewCard} />}
         {shown && resources.tabs.length > 0 && (
           <>
             <ResourceTabBar

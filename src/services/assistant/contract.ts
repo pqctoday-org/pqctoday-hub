@@ -203,6 +203,24 @@ export interface AssistantChoice {
   goLink: string
 }
 
+/** One grounded bullet inside a dynamic overview card (date-cohort, deadlines, or intent summary). */
+export interface AssistantOverviewItem {
+  tag: string
+  title: string
+  detail: string
+  meta?: string
+  link: string
+  goLink: string
+}
+
+/** Dynamic grounded overview synthesized from active Hub records when no single entity profile applies. */
+export interface AssistantOverview {
+  kind: 'date-cohort' | 'deadlines' | 'intent-summary'
+  heading: string
+  subtitle: string
+  items: AssistantOverviewItem[]
+}
+
 /** Fields every answer carries. */
 interface AssistantAnswerBase {
   /** The question as asked. */
@@ -221,6 +239,8 @@ interface AssistantAnswerBase {
   groups: AssistantGroup[]
   /** Entity tags explicitly named in the question, ordered most-specific first, for Entity Profile matching. */
   namedTags?: string[]
+  /** Dynamic grounded overview for broad or date-scoped queries when no single-entity profile applies. */
+  overview?: AssistantOverview
 }
 
 /**

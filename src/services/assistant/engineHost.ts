@@ -17,11 +17,13 @@ import {
   type AssistantSource,
 } from './contract'
 import { ensureKnowledgeShard, loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
+import type { KnowledgeCore } from '@/services/knowledge/knowledgeTypes'
 import { loadKnowledgeText } from '@/services/knowledge/knowledgeText'
 import { buildEngineInput, stripRecordKey } from './buildEngine'
 import patternFile from './data/answer.generated.json'
 import dataFile from './data/data.generated.json'
 import { Answerer } from './engine/answerer'
+import { buildOverview } from './overviewBuilder'
 import { pageTagFor } from './pageTag'
 import { homeLessonOf, recordLinkOf } from './recordLinks'
 import type { Reading } from './engine/engine'
@@ -35,6 +37,7 @@ import type { Reading } from './engine/engine'
 
 interface Loaded {
   answerer: Answerer
+  core: KnowledgeCore
   roles: Set<string>
   intents: Record<string, { label: string; direct: boolean }>
   /** The kind chip of a row: the engine's chip for the record's type, or the record's own kind when the engine has none. */
@@ -109,6 +112,7 @@ async function load(): Promise<Loaded> {
       : stripRecordKey(engineLink)
   return {
     answerer,
+    core: reader.core,
     roles: new Set(Object.keys(spec.roles.roles)),
     intents: spec.intents.intents,
     chip,
@@ -376,5 +380,12 @@ export async function answerOnThisThread(
     loaded.intents[intent]?.direct === true &&
     strict.kind === 'unanswered' &&
     NOT_HELD_REASON.test(String(strict.reason ?? ''))
-  return { ...base, state: 'resources', source: source(raw.source), notHeld }
+  const overview = notHeld ? undefined : buildOverview(question, intent, base.groups, loaded.core)
+  return {
+    ...base,
+    state: 'resources',
+    source: source(raw.source),
+    notHeld,
+    ...(overview ? { overview } : {}),
+  }
 }

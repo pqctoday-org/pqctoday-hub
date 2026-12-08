@@ -70,6 +70,7 @@ interface Checked extends Asked {
   declined: boolean
   direct: boolean
   profile: string | null
+  overviewKind: string | null
   /** The profile is of the question's own subject: a record the engine's reading names. */
   subject: boolean
   /** The records the engine's reading names (written to the results file, for review). */
@@ -122,6 +123,7 @@ async function check(item: Asked): Promise<Checked> {
       declined: false,
       direct: false,
       profile: null,
+      overviewKind: null,
       subject: false,
       named: [],
       intents: [],
@@ -135,13 +137,24 @@ async function check(item: Asked): Promise<Checked> {
   const { tabs } = buildResourceTabs(answer)
   const declined = prepared.state === 'not-held' || prepared.held
   const profile = declined ? null : profileOf(answer, prepared)
+  const overview =
+    !declined && !prepared.direct && !profile && answer.overview?.items.length
+      ? answer.overview
+      : null
   const flags: string[] = []
-  if (profile && !prepared.direct) {
-    // the card drops "No direct answer: resources only." beside a profile; any other such note contradicts it
+  if ((profile || overview) && !prepared.direct) {
+    // the card drops "No direct answer: resources only." beside a profile or overview; any other such note contradicts it
     const shown = (prepared.note || '')
       .replace(/\s*No direct answer:\s*resources only\.?/gi, '')
       .trim()
     if (/no direct answer/i.test(shown)) flags.push('CONTRADICTS_AT_A_GLANCE')
+  }
+  if (overview) {
+    for (const ov of overview.items) {
+      if (isRevisionTag(ov.tag)) flags.push(`R2_OVERVIEW:${ov.tag}`)
+      const om = RAW_TOKEN.exec(`${ov.title} ${ov.meta ?? ''} ${ov.detail}`)
+      if (om) flags.push(`RAW_TOKEN:${om[0]}`)
+    }
   }
   if (prepared.source && isRevisionTag(prepared.source.tag)) flags.push('R2_SOURCE')
   if (prepared.direct && isRevisionTag(prepared.direct.tag)) flags.push('R2_DIRECT')
@@ -185,6 +198,7 @@ async function check(item: Asked): Promise<Checked> {
     declined,
     direct: Boolean(prepared.direct),
     profile,
+    overviewKind: overview?.kind ?? null,
     subject: profile !== null && named.has(profile),
     named: [...named].sort(),
     intents,
