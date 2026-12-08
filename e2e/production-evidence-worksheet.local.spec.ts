@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 const cohorts = [
   [
@@ -77,6 +78,10 @@ for (const [moduleId, firstRequirement, testedScope, evidenceIds] of cohorts) {
       await page.goto(`/learn/${moduleId}${workshop}`)
 
       if (moduleId === 'hybrid-crypto') {
+        // The exercise sits in a fold-out, closed by default since 4.234: open it first.
+        const fold = page.getByRole('button', { name: /^Certificate-to-TLS exercise \(compare/ })
+        await fold.click()
+        await expect(fold).toHaveAttribute('aria-expanded', 'true')
         const exercise = page.getByRole('region', { name: 'Certificate-to-TLS exercise' })
         await exercise.getByRole('button', { name: 'Run certificate-to-TLS exercise' }).click()
         await expect(exercise.getByRole('row', { name: /Classical baseline/ })).toContainText(
@@ -102,18 +107,18 @@ for (const [moduleId, firstRequirement, testedScope, evidenceIds] of cohorts) {
       }
       const result = worksheet.getByRole('status')
       const scope = worksheet.getByRole('textbox', { name: 'Environment and build' })
-      const observations = worksheet.getByRole('combobox', { name: 'Observation' })
+      const observations = worksheet.getByRole('button', { name: 'Observation' })
       const references = worksheet.getByRole('textbox', { name: 'Evidence reference' })
       const first = worksheet.getByRole('group', { name: firstRequirement })
-      await expect(first.getByRole('combobox')).toBeDisabled()
+      await expect(first.getByTestId('filter-dropdown')).toBeDisabled()
       await scope.fill(testedScope)
-      await first.getByRole('combobox').selectOption('fail')
+      await chooseSiteOption(first.getByTestId('filter-dropdown'), 'fail')
       await expect(result).toHaveText(/^Evidence missing/)
       await first.getByRole('textbox').fill('SAMPLE-REJECTION-RETEST-REQUIRED')
       await expect(result).toHaveText(/^A requirement failed/)
 
       for (const [index, evidence] of evidenceIds.entries()) {
-        await observations.nth(index).selectOption('pass')
+        await chooseSiteOption(observations.nth(index), 'pass')
         await expect(references.nth(index)).toHaveValue('')
         await references.nth(index).fill(evidence)
       }
@@ -141,7 +146,7 @@ for (const [moduleId, firstRequirement, testedScope, evidenceIds] of cohorts) {
 
       await scope.fill(`${testedScope} changed`)
       await expect(result).toHaveText(/^Evidence missing\. 0 of 3/)
-      await expect(first.getByRole('combobox')).toHaveValue('')
+      await expect(first.getByTestId('filter-dropdown')).toHaveAttribute('data-selected-id', '')
       await expect(first.getByText(/Prior observation applies to/)).toBeVisible()
       const changed = await download()
       expect(changed).toContain('Review status: Evidence missing')

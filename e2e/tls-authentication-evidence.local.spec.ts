@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 const entries = ['/playground/hybrid-certs', '/learn/hybrid-crypto?tab=workshop&step=5&sv=2']
 
@@ -22,9 +23,13 @@ for (const width of [1280, 390]) {
         localStorage.setItem('pqc-tour-completed', 'true')
       })
       await page.goto(entry)
+      // The exercise sits in a fold-out, closed by default since 4.234: open it first.
+      const fold = page.getByRole('button', { name: /^Certificate-to-TLS exercise \(compare/ })
+      await fold.click()
+      await expect(fold).toHaveAttribute('aria-expanded', 'true')
       const exercise = page.getByRole('region', { name: 'Certificate-to-TLS exercise' })
       const decision = exercise.getByRole('status', { name: 'TLS authentication evidence' })
-      const policy = exercise.getByRole('combobox', {
+      const policy = exercise.getByRole('button', {
         name: 'Required authentication with X25519MLKEM768',
       })
       const run = exercise.getByRole('button', { name: 'Run certificate-to-TLS exercise' })
@@ -38,11 +43,11 @@ for (const width of [1280, 390]) {
         'Matching observed handshake: Hybrid exchange + classical authentication.',
         { timeout: 45_000 }
       )
-      await policy.selectOption('single-pq')
+      await chooseSiteOption(policy, 'single-pq')
       await expect(decision).toHaveText(
         'Matching observed handshake: Hybrid exchange + PQ authentication.'
       )
-      await policy.selectOption('mixed-issuer')
+      await chooseSiteOption(policy, 'mixed-issuer')
       await expect(decision).toContainText('ML-DSA-65 issuer signature')
       await expect(decision).toContainText('CertificateVerify was RSA-PSS')
       const mixed = exercise.getByRole('row', {
@@ -53,12 +58,12 @@ for (const width of [1280, 390]) {
       await expect(mixed.getByRole('cell').nth(1)).toContainText('ML-DSA-65')
       await expect(mixed.getByRole('cell').nth(2)).toContainText('rsa_pss_rsae_sha256')
       await expect(mixed.getByRole('cell').last()).toHaveText('Passed')
-      await policy.selectOption('composite')
+      await chooseSiteOption(policy, 'composite')
       await expect(decision).toContainText(
         'Composite authentication is unverified in this exercise.'
       )
       await expect(decision).not.toContainText('Matching observed handshake')
-      await policy.selectOption('kem-leaf')
+      await chooseSiteOption(policy, 'kem-leaf')
       await expect(decision).toContainText('certificate passed the CA path and DNS checks')
       await expect(decision).toContainText('key could not sign')
       await expect(decision).toContainText('attempted TLS authentication failed')
@@ -67,12 +72,12 @@ for (const width of [1280, 390]) {
       )
       await kemRejection.click()
       await expect(kemRejection.locator('..')).toContainText(/operation not supported/i)
-      await policy.selectOption('rsa')
+      await chooseSiteOption(policy, 'rsa')
       await expect(decision).toContainText('Hybrid exchange + classical authentication')
 
-      const group = exercise.getByRole('combobox', { name: 'Required key exchange group' })
+      const group = exercise.getByRole('button', { name: 'Required key exchange group' })
       for (const hybrid of ['SecP256r1MLKEM768', 'SecP384r1MLKEM1024']) {
-        await group.selectOption(hybrid)
+        await chooseSiteOption(group, hybrid)
         await expect(decision).toHaveText(
           `Matching observed handshake: ${hybrid} + the same RSA certificate.`
         )
@@ -82,12 +87,12 @@ for (const width of [1280, 390]) {
         await expect(measured.getByRole('cell').nth(2)).toContainText('rsa_pss_rsae_sha256')
         await expect(measured.getByRole('cell').last()).toHaveText('Passed')
       }
-      const p384Auth = exercise.getByRole('combobox', {
+      const p384Auth = exercise.getByRole('button', {
         name: 'Required authentication with SecP384r1MLKEM1024',
       })
-      await p384Auth.selectOption('single-pq')
+      await chooseSiteOption(p384Auth, 'single-pq')
       await expect(decision).toHaveText('No completed handshake matches this requirement.')
-      await group.selectOption('X25519MLKEM768')
+      await chooseSiteOption(group, 'X25519MLKEM768')
       await expect(decision).toContainText('Hybrid exchange + PQ authentication')
       const wrongPeer = exercise.getByText(/Passed — Peer limited to X25519MLKEM768 rejected/)
       await wrongPeer.click()

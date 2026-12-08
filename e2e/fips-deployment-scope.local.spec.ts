@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 for (const width of [1280, 390]) {
   test(`CMVP sample coverage depends on the listed deployment at ${width}px`, async ({ page }) => {
@@ -20,8 +21,8 @@ for (const width of [1280, 390]) {
     await compare.click()
     await expect(status).toContainText('matches the tested configuration')
 
-    const environment = exercise.getByLabel('Operational environment')
-    await environment.selectOption('Debian 12 on ARM64')
+    const environment = exercise.getByRole('button', { name: 'Operational environment' })
+    await chooseSiteOption(environment, 'Debian 12 on ARM64')
     await expect(status).toBeEmpty()
     await compare.click()
     await expect(status).toContainText('The record does not establish coverage')
@@ -29,16 +30,22 @@ for (const width of [1280, 390]) {
     await expect(status).toContainText('check the security policy')
     await expect(exercise.getByRole('link', { name: 'CMVP management manual' })).toBeVisible()
 
-    await environment.selectOption('Debian 12 on x86-64')
-    await exercise.getByLabel('Mode of operation').selectOption('General-purpose mode')
+    await chooseSiteOption(environment, 'Debian 12 on x86-64')
+    await chooseSiteOption(
+      exercise.getByRole('button', { name: 'Mode of operation' }),
+      'General-purpose mode'
+    )
     await compare.click()
     await expect(status).toContainText('Mode of operation differs.')
     await expect(status).not.toContainText('Operational environment differs.')
-    await exercise.getByLabel('Mode of operation').selectOption('Approved mode')
-    await exercise.getByLabel('Module version').selectOption('2.5.0')
+    await chooseSiteOption(
+      exercise.getByRole('button', { name: 'Mode of operation' }),
+      'Approved mode'
+    )
+    await chooseSiteOption(exercise.getByRole('button', { name: 'Module version' }), '2.5.0')
     await compare.click()
     await expect(status).toContainText('Module version differs.')
-    await exercise.getByLabel('Module version').selectOption('2.4.1')
+    await chooseSiteOption(exercise.getByRole('button', { name: 'Module version' }), '2.4.1')
     await compare.click()
     await expect(status).toContainText('matches the tested configuration')
   })
