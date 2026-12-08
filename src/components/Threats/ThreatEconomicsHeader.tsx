@@ -324,11 +324,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                     // looks like an upcoming date. Say explicitly it already closed,
                     // right on the headline — the computed year still renders in full.
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span
-                        className={`type-eyebrow font-bold ${urgency.color}`}
-                      >
-                        Closed in
-                      </span>
+                      <span className={`type-eyebrow font-bold ${urgency.color}`}>Closed in</span>
                       <span className={`type-stat ${urgency.color}`}>{row.deadline}</span>
                     </div>
                   ) : (

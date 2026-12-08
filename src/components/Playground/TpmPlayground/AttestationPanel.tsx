@@ -441,9 +441,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
       <div className="glass-panel p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <div className="type-eyebrow text-muted-foreground font-mono">
-              Attestation Key
-            </div>
+            <div className="type-eyebrow text-muted-foreground font-mono">Attestation Key</div>
             <div className="flex gap-2 mt-2">
               {MLDSA_AK_SPECS.map((spec) => (
                 <Button
@@ -463,9 +461,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
           </div>
 
           <div>
-            <div className="type-eyebrow text-muted-foreground font-mono">
-              Operation
-            </div>
+            <div className="type-eyebrow text-muted-foreground font-mono">Operation</div>
             <div className="flex gap-2 mt-2">
               <Button
                 variant={operation === 'quote' ? 'gradient' : 'outline'}

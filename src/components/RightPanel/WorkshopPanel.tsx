@@ -406,9 +406,7 @@ export const WorkshopPanel: React.FC = () => {
         <div className="rounded-md border border-border bg-card p-2 space-y-2">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="type-eyebrow font-medium text-muted-foreground">
-                Mode
-              </span>
+              <span className="type-eyebrow font-medium text-muted-foreground">Mode</span>
               <span className="type-small text-muted-foreground">
                 {playbackMode === 'preview'
                   ? 'Fast URL tour · captions only'
@@ -438,9 +436,7 @@ export const WorkshopPanel: React.FC = () => {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="type-eyebrow font-medium text-muted-foreground">
-                Speed
-              </span>
+              <span className="type-eyebrow font-medium text-muted-foreground">Speed</span>
               <span className="type-small text-muted-foreground tabular-nums">
                 {playbackMode === 'preview'
                   ? playbackSpeed === 'slow'
@@ -482,9 +478,7 @@ export const WorkshopPanel: React.FC = () => {
               pulsing voice icon in the same primary color as the halo. */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="type-eyebrow font-medium text-muted-foreground">
-                Voice
-              </span>
+              <span className="type-eyebrow font-medium text-muted-foreground">Voice</span>
               <span className="type-small text-muted-foreground tabular-nums">
                 {!ttsAvailable
                   ? 'Not supported in this browser'

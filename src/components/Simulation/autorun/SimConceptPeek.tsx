@@ -81,9 +81,7 @@ export function SimConceptPeek({
       >
         <div className="mb-1 flex items-center gap-1.5">
           <Lightbulb size={13} className="shrink-0 text-primary" aria-hidden="true" />
-          <span className="type-eyebrow min-w-0 flex-1 font-bold text-primary">
-            {c.title}
-          </span>
+          <span className="type-eyebrow min-w-0 flex-1 font-bold text-primary">{c.title}</span>
           {onDismiss && (
             <Button
               type="button"

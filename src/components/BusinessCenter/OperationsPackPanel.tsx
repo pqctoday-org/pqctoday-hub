@@ -167,7 +167,10 @@ export function OperationsPackPanel() {
                 onOpenChange={(next) => setOpen(next ? ed.id : null)}
                 className="border-b-0"
                 title={
-                  <span data-testid={`operations-pack-open-${ed.id}`} className="text-sm font-medium">
+                  <span
+                    data-testid={`operations-pack-open-${ed.id}`}
+                    className="text-sm font-medium"
+                  >
                     {ed.label}
                   </span>
                 }

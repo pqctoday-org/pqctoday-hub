@@ -153,9 +153,7 @@ export const WorkbenchPresets: React.FC<WorkbenchPresetsProps> = ({ setCategory 
         <div className="mt-2 space-y-3">
           {PRESET_GROUPS.map((g) => (
             <div key={g.group}>
-              <p className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
-                {g.group}
-              </p>
+              <p className="type-eyebrow font-semibold text-muted-foreground mb-1.5">{g.group}</p>
               <div className="space-y-1">
                 {g.presets.map((p) => (
                   <Button

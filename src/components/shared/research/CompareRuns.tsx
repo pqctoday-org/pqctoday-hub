@@ -211,10 +211,7 @@ export const CompareRuns: FC = () => {
             )}
             <p className="type-small text-muted-foreground">{REPRODUCTION_LIMITATION}</p>
 
-            <label
-              htmlFor="compare-runs-second"
-              className="block type-small text-muted-foreground"
-            >
+            <label htmlFor="compare-runs-second" className="block type-small text-muted-foreground">
               Second implementation&apos;s result (optional)
             </label>
             <Textarea

@@ -330,9 +330,7 @@ export function HNDLHNFLSection({
     >
       {/* Key milestones */}
       <div className="mb-6">
-        <p className="type-eyebrow font-semibold text-muted-foreground mb-3">
-          Key Milestones
-        </p>
+        <p className="type-eyebrow font-semibold text-muted-foreground mb-3">Key Milestones</p>
         <div className="space-y-2">
           {milestones.map((m, i) => {
             const styles = milestoneStyles[m.type]

@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import { Boxes, Server, Database, Download, ScanSearch, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import type {
   KmipObject,
   AuditEvent,
@@ -318,6 +319,8 @@ function EngineKeyAttrModal({
       ? (CKK_TABLE[attrs.ckKeyType]?.name ?? `0x${attrs.ckKeyType.toString(16)}`)
       : '(unknown)'
 
+  const dialogRef = useFocusTrap(true, onClose)
+
   return createPortal(
     <div
       role="presentation"
@@ -325,7 +328,13 @@ function EngineKeyAttrModal({
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
-      <div className="glass-panel w-full max-w-md max-h-[85vh] overflow-y-auto p-5 space-y-3 shadow-xl z-[101] bg-background border border-border">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Real engine attributes"
+        className="glass-panel w-full max-w-md max-h-[85vh] overflow-y-auto p-5 space-y-3 shadow-xl z-[101] bg-background border border-border"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="type-block-title">Real engine attributes</h3>

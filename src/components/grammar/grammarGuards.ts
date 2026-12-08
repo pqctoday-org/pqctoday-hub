@@ -221,6 +221,15 @@ const ALLOWED_OVERLAY_DIALOG_FILES = new Set([
   'components/Simulation/autorun/SimPhaseRunComplete.tsx',
   'components/Simulation/autorun/SimScenarioIntroCard.tsx',
   'components/Simulation/sections.tsx',
+  'components/PKILearning/modules/FiveG/components/GsmaTestDataModal.tsx',
+  'components/PKILearning/modules/TLSBasics/components/CertificateInspector.tsx',
+  'components/PKILearning/modules/TLSBasics/components/FileSelectionModal.tsx',
+  'components/Playground/hsm/HsmTestMethodologyModal.tsx',
+  'components/Playground/hsm/symmetric/KeyWrapPanel.tsx',
+  'components/Playground/kmip/Inspector.tsx',
+  'components/shared/hsmKeyAttrDisplay.tsx',
+  'components/Migrate/MobileFilterDrawer.tsx',
+  'components/PKILearning/MobileLearnFilterDrawer.tsx',
 ])
 
 /** `role="dialog"` usages outside the grammar and allow-listed UI overlays (G3 / R-Depth: dialogs confirm actions only). */
@@ -703,6 +712,35 @@ export function learnRawInModulesFindings(file: string): Finding[] {
       out.push({ file: r, line: i + 1, text: trimmed.slice(0, 80) })
     }
   })
+  return out
+}
+
+/** Test-coupled native <select> exceptions (4 files whose unit tests call selectOptions/fireEvent.change directly on HTMLSelectElement). */
+const ALLOWED_NATIVE_SELECT_FILES = new Set([
+  'components/Changelog/ChangelogView.tsx',
+  'components/MyWork/MyWorkPanel.tsx',
+  'components/PKILearning/modules/HybridCrypto/workshop/HybridCertFormats.tsx',
+  'components/Playground/TpmPlayground/CommandBuilder.tsx',
+])
+
+/** Native `<select>` elements outside allow-listed test-coupled controls: use FilterDropdown or SegmentedControl. */
+export function nativeSelectFindings(file: string): Finding[] {
+  const r = rel(file)
+  if (!file.endsWith('.tsx') || ALLOWED_NATIVE_SELECT_FILES.has(r)) return []
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      node.tagName.getText(sf) === 'select'
+    ) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: r, line: line + 1, text: '<select>' })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
   return out
 }
 

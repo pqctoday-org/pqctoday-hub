@@ -162,9 +162,7 @@ function AcvpResultFilters({
       </div>
       {classIds.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="type-eyebrow font-semibold text-muted-foreground">
-            Evidence
-          </span>
+          <span className="type-eyebrow font-semibold text-muted-foreground">Evidence</span>
           {classIds.map((c) => (
             <FilterChip
               key={c}
@@ -402,9 +400,7 @@ export const AcvpSuiteWorkbench = () => {
 
         <div className="rounded-lg border border-border bg-muted/20 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="type-eyebrow font-bold text-muted-foreground">
-              Test families
-            </p>
+            <p className="type-eyebrow font-bold text-muted-foreground">Test families</p>
             <span className="type-small text-muted-foreground">
               {selectedCategories.size}/{CATEGORIES.length} selected
             </span>

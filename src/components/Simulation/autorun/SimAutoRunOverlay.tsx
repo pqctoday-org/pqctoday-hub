@@ -163,9 +163,7 @@ export function SimAutoRunOverlay({
               aria-expanded={expanded}
               className="type-eyebrow flex h-auto w-full items-center justify-start gap-2 p-0 text-left font-mono font-bold text-primary hover:bg-transparent hover:text-primary/80"
             >
-              <span className="shrink-0 type-small text-background/50">
-                {expanded ? '▾' : '▸'}
-              </span>
+              <span className="shrink-0 type-small text-background/50">{expanded ? '▾' : '▸'}</span>
               <span className="truncate">{focus.name}</span>
               <span className="ml-auto shrink-0 font-mono type-code normal-case tracking-normal text-background/55">
                 {player.phaseLabel} · {player.index}/{player.total}

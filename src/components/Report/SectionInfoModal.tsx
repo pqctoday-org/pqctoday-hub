@@ -36,9 +36,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Sliders size={14} className="text-primary shrink-0" />
-              <p className="type-eyebrow font-extrabold text-heading">
-                Wizard Inputs
-              </p>
+              <p className="type-eyebrow font-extrabold text-heading">Wizard Inputs</p>
             </div>
             <div className="space-y-3">
               {info.wizardInputs.map((input) => (
@@ -59,9 +57,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Brain size={14} className="text-primary shrink-0" />
-              <p className="type-eyebrow font-extrabold text-heading">
-                Scoring Principles
-              </p>
+              <p className="type-eyebrow font-extrabold text-heading">Scoring Principles</p>
             </div>
             <ul className="space-y-2 pl-1">
               {info.scoringPrinciples.map((principle, i) => (
@@ -79,9 +75,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Users size={14} className="text-primary shrink-0" />
-              <p className="type-eyebrow font-extrabold text-heading">
-                Persona Effects
-              </p>
+              <p className="type-eyebrow font-extrabold text-heading">Persona Effects</p>
             </div>
             <div className="space-y-2 pl-1">
               {info.personaEffects.map((pe) => (
@@ -102,9 +96,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
           <div className="mb-4">
             <div className="flex items-center gap-2 mb-3">
               <Database size={14} className="text-primary shrink-0" />
-              <p className="type-eyebrow font-extrabold text-heading">
-                Data Sources
-              </p>
+              <p className="type-eyebrow font-extrabold text-heading">Data Sources</p>
             </div>
             <ul className="space-y-2 pl-1">
               {info.dataSources.map((source, i) => (

@@ -225,10 +225,7 @@ export function PolicyScenario({
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-medium text-foreground">{s.title}</span>
                       <span
-                        className={cn(
-                          'type-eyebrow rounded px-1.5 font-bold',
-                          expectTone.badge
-                        )}
+                        className={cn('type-eyebrow rounded px-1.5 font-bold', expectTone.badge)}
                         title="expected verdict"
                       >
                         expect {s.expect}

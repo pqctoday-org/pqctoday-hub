@@ -171,9 +171,7 @@ export function AuditTrailPanel({
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p
-                    className={`type-eyebrow font-bold ${PLANE_INFO[e.plane]?.tone ?? ''}`}
-                  >
+                  <p className={`type-eyebrow font-bold ${PLANE_INFO[e.plane]?.tone ?? ''}`}>
                     {PLANE_INFO[e.plane]?.label ?? e.plane}
                   </p>
                   <p className="mt-0.5 break-words font-mono type-code leading-relaxed text-muted-foreground">

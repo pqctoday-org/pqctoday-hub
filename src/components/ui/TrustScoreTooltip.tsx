@@ -64,9 +64,7 @@ export const TrustScoreTooltip: React.FC<TrustScoreTooltipProps> = ({ score, sty
                 style={{ width: `${dim.rawScore}%` }}
               />
             </div>
-            <p className="type-small text-muted-foreground mt-0.5 leading-tight">
-              {dim.rationale}
-            </p>
+            <p className="type-small text-muted-foreground mt-0.5 leading-tight">{dim.rationale}</p>
           </div>
         ))}
       </div>

@@ -12,9 +12,7 @@ import { cn } from '@/lib/utils'
 
 export function FieldLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="type-eyebrow mb-1 block font-semibold text-muted-foreground">
-      {children}
-    </span>
+    <span className="type-eyebrow mb-1 block font-semibold text-muted-foreground">{children}</span>
   )
 }
 

@@ -60,9 +60,7 @@ export function ScoringModal({ isOpen, onClose, totalSteps, totalQuestions }: Sc
       <div className="p-4">
         {/* Dimensions */}
         <div className="space-y-3 mb-6">
-          <p className="type-eyebrow font-extrabold text-heading">
-            Four Dimensions
-          </p>
+          <p className="type-eyebrow font-extrabold text-heading">Four Dimensions</p>
           {dimensions.map((dim) => (
             <div key={dim.label} className="flex items-start gap-3">
               <dim.icon size={16} className="text-primary mt-0.5 shrink-0" />

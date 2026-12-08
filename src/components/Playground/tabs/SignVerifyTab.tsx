@@ -1260,9 +1260,7 @@ export const HsmSignCombinedPanel: React.FC<{
     <HsmReadyGuard isReady={isReady}>
       <div className="space-y-4">
         <div className="space-y-1">
-          <div className="type-eyebrow font-bold text-muted-foreground">
-            Algorithm family
-          </div>
+          <div className="type-eyebrow font-bold text-muted-foreground">Algorithm family</div>
           <div
             className="flex gap-1 flex-wrap"
             role="group"

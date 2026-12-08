@@ -774,58 +774,58 @@ export const ChangelogView = () => {
                       }
                     >
                       <ul className="flex flex-col gap-2.5 border-t border-border/60 pt-2.5">
-                          {section.entries.map((entry, ei) => {
-                            const roleLabels =
-                              entry.meta.personas.length > 0
-                                ? new Set(entry.meta.personas).size >=
-                                  Object.keys(PERSONA_CONFIG).length
-                                  ? ['All roles']
-                                  : entry.meta.personas
-                                      .map((p) =>
-                                        Object.hasOwn(PERSONA_CONFIG, p)
-                                          ? PERSONA_CONFIG[p].label
-                                          : undefined
-                                      )
-                                      .filter((l): l is string => Boolean(l))
-                                : []
-                            return (
-                              <li key={ei} className="min-w-0 break-words">
-                                <span className="type-body font-semibold">
-                                  {cleanTitle(entry.title)}
-                                </span>
-                                {/* Quiet inline metadata instead of a row of pill chips (R-Density) */}
-                                {(roleLabels.length > 0 || entry.meta.views.length > 0) && (
-                                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 type-small text-muted-foreground">
-                                    {roleLabels.length > 0 && <span>{roleLabels.join(', ')}</span>}
-                                    {roleLabels.length > 0 && entry.meta.views.length > 0 && (
-                                      <span aria-hidden="true">·</span>
-                                    )}
-                                    {entry.meta.views.map((viewPath, vi) => (
-                                      <span
-                                        key={viewPath}
-                                        className="inline-flex items-center gap-1.5"
+                        {section.entries.map((entry, ei) => {
+                          const roleLabels =
+                            entry.meta.personas.length > 0
+                              ? new Set(entry.meta.personas).size >=
+                                Object.keys(PERSONA_CONFIG).length
+                                ? ['All roles']
+                                : entry.meta.personas
+                                    .map((p) =>
+                                      Object.hasOwn(PERSONA_CONFIG, p)
+                                        ? PERSONA_CONFIG[p].label
+                                        : undefined
+                                    )
+                                    .filter((l): l is string => Boolean(l))
+                              : []
+                          return (
+                            <li key={ei} className="min-w-0 break-words">
+                              <span className="type-body font-semibold">
+                                {cleanTitle(entry.title)}
+                              </span>
+                              {/* Quiet inline metadata instead of a row of pill chips (R-Density) */}
+                              {(roleLabels.length > 0 || entry.meta.views.length > 0) && (
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 type-small text-muted-foreground">
+                                  {roleLabels.length > 0 && <span>{roleLabels.join(', ')}</span>}
+                                  {roleLabels.length > 0 && entry.meta.views.length > 0 && (
+                                    <span aria-hidden="true">·</span>
+                                  )}
+                                  {entry.meta.views.map((viewPath, vi) => (
+                                    <span
+                                      key={viewPath}
+                                      className="inline-flex items-center gap-1.5"
+                                    >
+                                      {vi > 0 && <span aria-hidden="true">·</span>}
+                                      <Link
+                                        to={viewPath}
+                                        className="text-primary underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                                       >
-                                        {vi > 0 && <span aria-hidden="true">·</span>}
-                                        <Link
-                                          to={viewPath}
-                                          className="text-primary underline-offset-2 hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-                                        >
-                                          {pageWords(viewPath)}
-                                        </Link>
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                                {showDetails && entry.body && (
-                                  <div className="prose prose-sm dark:prose-invert mt-1.5 max-w-none prose-p:my-0.5 prose-p:text-muted-foreground prose-li:text-muted-foreground prose-code:rounded prose-code:bg-muted/50 prose-code:px-1 prose-code:py-0.5 prose-code:text-primary prose-a:text-primary">
-                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                      {entry.body.replace(/^:\s*/, '')}
-                                    </ReactMarkdown>
-                                  </div>
-                                )}
-                              </li>
-                            )
-                          })}
+                                        {pageWords(viewPath)}
+                                      </Link>
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                              {showDetails && entry.body && (
+                                <div className="prose prose-sm dark:prose-invert mt-1.5 max-w-none prose-p:my-0.5 prose-p:text-muted-foreground prose-li:text-muted-foreground prose-code:rounded prose-code:bg-muted/50 prose-code:px-1 prose-code:py-0.5 prose-code:text-primary prose-a:text-primary">
+                                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                    {entry.body.replace(/^:\s*/, '')}
+                                  </ReactMarkdown>
+                                </div>
+                              )}
+                            </li>
+                          )
+                        })}
                       </ul>
                     </Expander>
                   </div>

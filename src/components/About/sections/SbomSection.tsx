@@ -85,79 +85,72 @@ export function SbomSection({ openFromLink = false }: { openFromLink?: boolean }
       onOpenChange={setIsSbomOpen}
     >
       <div className="flex flex-wrap items-end gap-2 px-1 md:px-2">
-              <label className="block min-w-0 flex-1 text-sm font-medium">
-                Search SBOM components
-                <input
-                  ref={searchInput}
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-3 text-sm"
-                />
-              </label>
-              {query && (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setQuery('')
-                    searchInput.current?.focus()
-                  }}
-                >
-                  Clear search
-                </Button>
+        <label className="block min-w-0 flex-1 text-sm font-medium">
+          Search SBOM components
+          <input
+            ref={searchInput}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            className="mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-3 text-sm"
+          />
+        </label>
+        {query && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setQuery('')
+              searchInput.current?.focus()
+            }}
+          >
+            Clear search
+          </Button>
+        )}
+      </div>
+      {groups.length === 0 && (
+        <p role="status" className="mt-3 px-3 text-sm text-muted-foreground md:px-6">
+          No components match that search.
+        </p>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-3 md:p-6 items-start">
+        {groups.map((group) => (
+          <div key={group.category} className="break-inside-avoid">
+            <h3 className="type-block-title mb-3 text-heading">
+              {group.category}
+              {group.note && (
+                <>
+                  {' '}
+                  <span className="text-xs font-normal text-muted-foreground">{group.note}</span>
+                </>
               )}
-            </div>
-            {groups.length === 0 && (
-              <p role="status" className="mt-3 px-3 text-sm text-muted-foreground md:px-6">
-                No components match that search.
-              </p>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-3 md:p-6 items-start">
-              {groups.map((group) => (
-                <div key={group.category} className="break-inside-avoid">
-                  <h3 className="type-block-title mb-3 text-heading">
-                    {group.category}
-                    {group.note && (
-                      <>
-                        {' '}
-                        <span className="text-xs font-normal text-muted-foreground">
-                          {group.note}
-                        </span>
-                      </>
-                    )}
-                  </h3>
-                  <ul className="space-y-2">
-                    {group.components.map((component) => (
-                      <SbomRow key={component.name} component={component} />
-                    ))}
-                  </ul>
-                </div>
+            </h3>
+            <ul className="space-y-2">
+              {group.components.map((component) => (
+                <SbomRow key={component.name} component={component} />
               ))}
-            </div>
-            <div className="px-3 md:px-6 pb-3 space-y-2 text-sm">
-              <p>
-                <span className="font-semibold">
-                  {SBOM_BUNDLED_TRANSITIVE.count} more npm packages
-                </span>{' '}
-                are bundled into the site because the packages above depend on them. By license:{' '}
-                {SBOM_BUNDLED_TRANSITIVE.licenses
-                  .map(([license, n]) => `${license} ${n}`)
-                  .join(' · ')}
-                .
-              </p>
-              <a
-                href="/data/pqctoday-sbom.cdx.json"
-                download
-                className="inline-flex items-center gap-1.5 text-primary hover:underline"
-              >
-                <Download size={14} aria-hidden="true" />
-                Download the complete SBOM (CycloneDX JSON, every package and component)
-              </a>
-            </div>
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="px-3 md:px-6 pb-3 space-y-2 text-sm">
+        <p>
+          <span className="font-semibold">{SBOM_BUNDLED_TRANSITIVE.count} more npm packages</span>{' '}
+          are bundled into the site because the packages above depend on them. By license:{' '}
+          {SBOM_BUNDLED_TRANSITIVE.licenses.map(([license, n]) => `${license} ${n}`).join(' · ')}.
+        </p>
+        <a
+          href="/data/pqctoday-sbom.cdx.json"
+          download
+          className="inline-flex items-center gap-1.5 text-primary hover:underline"
+        >
+          <Download size={14} aria-hidden="true" />
+          Download the complete SBOM (CycloneDX JSON, every package and component)
+        </a>
+      </div>
       <p className="px-1 md:px-2 pb-1 text-xs text-muted-foreground">
-        Versions are read from package.json and from the WASM binaries this site serves; where
-        a binary embeds no release number the entry shows the source commit it was built from
-        (or says the commit is not recorded) instead of a release.
+        Versions are read from package.json and from the WASM binaries this site serves; where a
+        binary embeds no release number the entry shows the source commit it was built from (or says
+        the commit is not recorded) instead of a release.
       </p>
     </ClosedSection>
   )

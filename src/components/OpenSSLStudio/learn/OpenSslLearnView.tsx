@@ -533,9 +533,7 @@ export function OpenSslLearnView({
 
             {allDone && (
               <div className="rounded-xl border border-border bg-card p-4">
-                <p className="type-eyebrow font-bold text-foreground">
-                  Notes
-                </p>
+                <p className="type-eyebrow font-bold text-foreground">Notes</p>
                 <ul className="mt-2 list-disc space-y-1.5 pl-4 type-small leading-relaxed text-muted-foreground">
                   {lesson.notes.map((n, i) => (
                     <li key={i}>{n}</li>

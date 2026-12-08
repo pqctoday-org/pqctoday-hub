@@ -644,9 +644,7 @@ export function CommandBuilder({
     <div className="space-y-5">
       {/* ── Lifecycle stepper ── */}
       <div>
-        <p className="type-eyebrow font-bold text-muted-foreground mb-2">
-          TPM Lifecycle
-        </p>
+        <p className="type-eyebrow font-bold text-muted-foreground mb-2">TPM Lifecycle</p>
         <div className="flex items-center gap-1">
           {PHASES.map((phase, i) => {
             const isDone = completedPhases.has(phase.key)
@@ -816,9 +814,7 @@ export function CommandBuilder({
       {/* ── Parameter table ── */}
       {cmdDef && (
         <div>
-          <p className="type-eyebrow font-bold text-muted-foreground mb-1.5">
-            Parameters
-          </p>
+          <p className="type-eyebrow font-bold text-muted-foreground mb-1.5">Parameters</p>
           <div className="border border-border rounded-lg overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
@@ -861,9 +857,7 @@ export function CommandBuilder({
 
       {/* ── Hex preview ── */}
       <div>
-        <p className="type-eyebrow font-bold text-muted-foreground mb-1.5">
-          Command Stream (Hex)
-        </p>
+        <p className="type-eyebrow font-bold text-muted-foreground mb-1.5">Command Stream (Hex)</p>
         <div className="bg-muted/30 border border-border p-2.5 rounded font-mono type-code text-muted-foreground break-all max-h-20 overflow-y-auto">
           {toHex(serializedBytes)}
         </div>

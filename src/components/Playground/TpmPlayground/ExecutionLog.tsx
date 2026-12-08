@@ -247,9 +247,7 @@ export function ExecutionLog({ logs }: ExecutionLogProps) {
         <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ArrowLeft className="h-3.5 w-3.5 text-secondary" />
-            <span className="type-eyebrow font-bold text-muted-foreground">
-              Response
-            </span>
+            <span className="type-eyebrow font-bold text-muted-foreground">Response</span>
           </div>
           {resp && !informational && (
             <div
@@ -297,9 +295,7 @@ export function ExecutionLog({ logs }: ExecutionLogProps) {
 
           {isSuccess && respRows.length > 0 && (
             <div>
-              <p className="type-eyebrow font-bold text-muted-foreground mb-1.5">
-                Decoded Fields
-              </p>
+              <p className="type-eyebrow font-bold text-muted-foreground mb-1.5">Decoded Fields</p>
               <div className="border border-border rounded-lg overflow-hidden">
                 <FieldTable rows={respRows} />
               </div>

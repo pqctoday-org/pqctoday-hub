@@ -145,9 +145,7 @@ function ModePanel({ mode }: { mode: IKEv2Mode }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
       <div className="rounded-lg border border-border/40 bg-muted/20 p-3 space-y-1.5">
-        <p className="type-eyebrow font-semibold text-muted-foreground">
-          Key exchange
-        </p>
+        <p className="type-eyebrow font-semibold text-muted-foreground">Key exchange</p>
         <p className="text-sm font-mono text-foreground">{config.dhGroup}</p>
         <p className="text-xs font-mono text-muted-foreground">
           {config.encAlgorithm} · {config.integrityAlgorithm} · {config.prfAlgorithm}
@@ -176,9 +174,7 @@ function ModePanel({ mode }: { mode: IKEv2Mode }) {
       </div>
 
       <div className="md:col-span-2 rounded-lg border border-border/40 bg-muted/20 p-2.5">
-        <p className="type-eyebrow font-semibold text-muted-foreground mb-1">
-          How it runs
-        </p>
+        <p className="type-eyebrow font-semibold text-muted-foreground mb-1">How it runs</p>
         <p className="text-xs text-muted-foreground leading-relaxed">{config.description}</p>
       </div>
     </div>
@@ -218,9 +214,7 @@ export function VpnLearnSection() {
               <div key={p.label} className="flex items-center gap-1">
                 <div
                   className={`rounded border px-2 py-1 text-center min-w-[110px] max-w-[170px] ${
-                    p.hybridOnly
-                      ? 'border-primary/40 bg-primary/5'
-                      : 'border-border/60 bg-muted/30'
+                    p.hybridOnly ? 'border-primary/40 bg-primary/5' : 'border-border/60 bg-muted/30'
                   }`}
                 >
                   <p className="text-xs font-semibold text-foreground font-mono">{p.label}</p>

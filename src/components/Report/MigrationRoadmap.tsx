@@ -212,162 +212,160 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
         >
           <div className="mt-3">
             {info.panel}
-        {milestoneGroups.length > 0 && (
-          <div
-            className="mb-4 rounded-2xl border border-border bg-muted/20 p-3"
-            data-testid="scoped-milestones"
-          >
-            <p className="mb-2 text-xs font-semibold text-foreground">
-              Upcoming milestones in {countryName}, by the body that set them
-            </p>
-            <ul className="space-y-1.5 text-xs">
-              {milestoneGroups.map((g) => (
-                <li key={g.body}>
-                  <span className="font-medium text-foreground">{g.body}:</span>{' '}
-                  {g.milestones.map((m, i) => (
-                    <span key={`${m.year}-${m.title}`} className="text-muted-foreground">
-                      {i > 0 && ' · '}
-                      {m.year} {m.title}{' '}
-                      <span
-                        className={clsx(
-                          'rounded px-1 py-px type-small font-medium',
-                          m.binding
-                            ? 'bg-destructive/10 text-destructive'
-                            : 'bg-muted text-muted-foreground'
-                        )}
-                      >
-                        {m.binding ? 'binding' : 'guidance'}
-                      </span>
-                    </span>
-                  ))}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 type-small text-muted-foreground">
-              Each date applies only to the systems or organisations its issuing body covers.
-            </p>
-          </div>
-        )}
-        <div className="space-y-4">
-          {lanes.map((lane) => {
-            const laneStyle = LANE_CONFIG[lane.category] ?? LANE_CONFIG['long-term']
-            return (
+            {milestoneGroups.length > 0 && (
               <div
-                key={lane.label}
-                className={clsx('rounded-lg border overflow-hidden', laneStyle.accent)}
+                className="mb-4 rounded-2xl border border-border bg-muted/20 p-3"
+                data-testid="scoped-milestones"
               >
-                {/* Lane header */}
-                <div
-                  className={clsx(
-                    'flex items-center justify-between px-4 py-2',
-                    laneStyle.headerBg
-                  )}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-foreground">{lane.label}</span>
-                    <span
-                      className={clsx(
-                        'type-eyebrow font-bold px-1.5 py-0.5 rounded',
-                        laneStyle.badge
-                      )}
-                    >
-                      {lane.range}
-                    </span>
-                  </div>
-                  <span className="type-code text-muted-foreground font-mono">
-                    {lane.items.length} action{lane.items.length !== 1 ? 's' : ''}
-                  </span>
-                </div>
-
-                {/* Action items */}
-                <div className="divide-y divide-border/30">
-                  {lane.items.length === 0 ? (
-                    <div className="px-4 py-3">
-                      <span className="text-xs text-muted-foreground/50 italic">
-                        No actions in this phase
-                      </span>
-                    </div>
-                  ) : (
-                    lane.items.map((action) => {
-                      const effort = action.effort ?? 'medium'
-                      // eslint-disable-next-line security/detect-object-injection
-                      const effortStyle = EFFORT_CONFIG[effort] ?? EFFORT_CONFIG.medium
-                      return (
-                        <div
-                          key={action.priority}
-                          className={clsx(
-                            'flex items-start gap-3 px-4 py-2.5 border-l-2',
-                            effortStyle.border
-                          )}
-                        >
-                          <span className="text-xs font-bold text-muted-foreground shrink-0 mt-0.5 w-5 text-right">
-                            #{action.priority}
-                          </span>
-                          <p className="text-xs text-foreground flex-1 leading-relaxed">
-                            {action.action}
-                          </p>
-                          {action.cswp39Step && (
-                            <span
-                              className="type-eyebrow font-semibold px-1.5 py-0.5 rounded shrink-0 bg-muted text-muted-foreground"
-                              title="CSWP.39 step"
-                            >
-                              {action.cswp39Step.replace('-', ' ')}
-                            </span>
-                          )}
+                <p className="mb-2 text-xs font-semibold text-foreground">
+                  Upcoming milestones in {countryName}, by the body that set them
+                </p>
+                <ul className="space-y-1.5 text-xs">
+                  {milestoneGroups.map((g) => (
+                    <li key={g.body}>
+                      <span className="font-medium text-foreground">{g.body}:</span>{' '}
+                      {g.milestones.map((m, i) => (
+                        <span key={`${m.year}-${m.title}`} className="text-muted-foreground">
+                          {i > 0 && ' · '}
+                          {m.year} {m.title}{' '}
                           <span
                             className={clsx(
-                              'type-eyebrow font-bold px-1.5 py-0.5 rounded shrink-0',
-                              effortStyle.bg,
-                              effortStyle.color
+                              'rounded px-1 py-px type-small font-medium',
+                              m.binding
+                                ? 'bg-destructive/10 text-destructive'
+                                : 'bg-muted text-muted-foreground'
                             )}
                           >
-                            {effortStyle.label}
+                            {m.binding ? 'binding' : 'guidance'}
+                          </span>
+                        </span>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 type-small text-muted-foreground">
+                  Each date applies only to the systems or organisations its issuing body covers.
+                </p>
+              </div>
+            )}
+            <div className="space-y-4">
+              {lanes.map((lane) => {
+                const laneStyle = LANE_CONFIG[lane.category] ?? LANE_CONFIG['long-term']
+                return (
+                  <div
+                    key={lane.label}
+                    className={clsx('rounded-lg border overflow-hidden', laneStyle.accent)}
+                  >
+                    {/* Lane header */}
+                    <div
+                      className={clsx(
+                        'flex items-center justify-between px-4 py-2',
+                        laneStyle.headerBg
+                      )}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-foreground">{lane.label}</span>
+                        <span
+                          className={clsx(
+                            'type-eyebrow font-bold px-1.5 py-0.5 rounded',
+                            laneStyle.badge
+                          )}
+                        >
+                          {lane.range}
+                        </span>
+                      </div>
+                      <span className="type-code text-muted-foreground font-mono">
+                        {lane.items.length} action{lane.items.length !== 1 ? 's' : ''}
+                      </span>
+                    </div>
+
+                    {/* Action items */}
+                    <div className="divide-y divide-border/30">
+                      {lane.items.length === 0 ? (
+                        <div className="px-4 py-3">
+                          <span className="text-xs text-muted-foreground/50 italic">
+                            No actions in this phase
                           </span>
                         </div>
-                      )
-                    })
-                  )}
-                </div>
-              </div>
-            )
-          })}
+                      ) : (
+                        lane.items.map((action) => {
+                          const effort = action.effort ?? 'medium'
+                          // eslint-disable-next-line security/detect-object-injection
+                          const effortStyle = EFFORT_CONFIG[effort] ?? EFFORT_CONFIG.medium
+                          return (
+                            <div
+                              key={action.priority}
+                              className={clsx(
+                                'flex items-start gap-3 px-4 py-2.5 border-l-2',
+                                effortStyle.border
+                              )}
+                            >
+                              <span className="text-xs font-bold text-muted-foreground shrink-0 mt-0.5 w-5 text-right">
+                                #{action.priority}
+                              </span>
+                              <p className="text-xs text-foreground flex-1 leading-relaxed">
+                                {action.action}
+                              </p>
+                              {action.cswp39Step && (
+                                <span
+                                  className="type-eyebrow font-semibold px-1.5 py-0.5 rounded shrink-0 bg-muted text-muted-foreground"
+                                  title="CSWP.39 step"
+                                >
+                                  {action.cswp39Step.replace('-', ' ')}
+                                </span>
+                              )}
+                              <span
+                                className={clsx(
+                                  'type-eyebrow font-bold px-1.5 py-0.5 rounded shrink-0',
+                                  effortStyle.bg,
+                                  effortStyle.color
+                                )}
+                              >
+                                {effortStyle.label}
+                              </span>
+                            </div>
+                          )
+                        })
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
 
-          {/* Legend */}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-3 border-t border-border">
-            <span className="type-eyebrow text-muted-foreground font-semibold">
-              Effort:
-            </span>
-            {(['low', 'medium', 'high'] as const).map((effort) => {
-              // eslint-disable-next-line security/detect-object-injection
-              const style = EFFORT_CONFIG[effort]
-              return (
-                <span
-                  key={effort}
-                  className="flex items-center gap-1.5 text-xs text-muted-foreground"
-                >
-                  <span
-                    className={clsx(
-                      'inline-block w-3 h-3 rounded-sm border-l-2',
-                      style.border,
-                      style.bg
-                    )}
-                  />
-                  {style.label}
-                </span>
-              )
-            })}
-            {deadlineYear && (
-              <>
-                <span className="text-muted-foreground/30">|</span>
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="inline-block w-3 h-3 rounded-sm border border-destructive/30 bg-destructive/10" />
-                  {isSoft ? 'Guidance target' : 'Regulatory deadline'} (
-                  {currentYear + ' \u2192 ' + deadlineYear})
-                </span>
-              </>
-            )}
-          </div>
-          </div>
+              {/* Legend */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-3 border-t border-border">
+                <span className="type-eyebrow text-muted-foreground font-semibold">Effort:</span>
+                {(['low', 'medium', 'high'] as const).map((effort) => {
+                  // eslint-disable-next-line security/detect-object-injection
+                  const style = EFFORT_CONFIG[effort]
+                  return (
+                    <span
+                      key={effort}
+                      className="flex items-center gap-1.5 text-xs text-muted-foreground"
+                    >
+                      <span
+                        className={clsx(
+                          'inline-block w-3 h-3 rounded-sm border-l-2',
+                          style.border,
+                          style.bg
+                        )}
+                      />
+                      {style.label}
+                    </span>
+                  )
+                })}
+                {deadlineYear && (
+                  <>
+                    <span className="text-muted-foreground/30">|</span>
+                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <span className="inline-block w-3 h-3 rounded-sm border border-destructive/30 bg-destructive/10" />
+                      {isSoft ? 'Guidance target' : 'Regulatory deadline'} (
+                      {currentYear + ' \u2192 ' + deadlineYear})
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
         </Expander>
         <div className="shrink-0 pt-2 print:hidden">{info.tip}</div>

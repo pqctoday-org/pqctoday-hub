@@ -172,9 +172,7 @@ function GridCard({
 }) {
   return (
     <div className={`glass-panel rounded-2xl p-2.5 space-y-1.5 ${full ? 'sm:col-span-2' : ''}`}>
-      <div className="type-eyebrow font-semibold text-muted-foreground">
-        {title}
-      </div>
+      <div className="type-eyebrow font-semibold text-muted-foreground">{title}</div>
       {children}
     </div>
   )
@@ -580,9 +578,7 @@ export function PatentDetail({
         {/* Summary */}
         {patent.summary && (
           <div className="space-y-1">
-            <div className="type-eyebrow font-extrabold text-heading">
-              Summary
-            </div>
+            <div className="type-eyebrow font-extrabold text-heading">Summary</div>
             <p className="text-sm text-foreground leading-relaxed">{patent.summary}</p>
           </div>
         )}
@@ -605,9 +601,7 @@ export function PatentDetail({
             `pqcAlgorithms` has no way to say so. */}
         {patent.quantumSafeBasis && patent.quantumSafeBasis !== 'pqc_algorithm' && (
           <div className="space-y-1">
-            <div className="type-eyebrow font-extrabold text-heading">
-              Quantum-safe basis
-            </div>
+            <div className="type-eyebrow font-extrabold text-heading">Quantum-safe basis</div>
             <p className="text-sm text-foreground leading-relaxed">
               {QUANTUM_SAFE_BASIS_LABEL[patent.quantumSafeBasis]}
             </p>
@@ -617,9 +611,7 @@ export function PatentDetail({
         {/* Quantum notes */}
         {patent.quantumNotes && patent.quantumNotes !== 'none' && (
           <div className="space-y-1">
-            <div className="type-eyebrow font-extrabold text-heading">
-              Quantum Notes
-            </div>
+            <div className="type-eyebrow font-extrabold text-heading">Quantum Notes</div>
             <p className="text-sm text-muted-foreground leading-relaxed">{patent.quantumNotes}</p>
           </div>
         )}

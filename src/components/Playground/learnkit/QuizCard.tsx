@@ -145,9 +145,7 @@ export function QuizCard({
     <section className="rounded-xl border border-border bg-card p-4" data-testid="learn-quiz">
       <div className="flex items-center gap-2">
         <Award size={15} className={done ? 'text-status-success' : 'text-primary'} />
-        <p className="type-eyebrow font-bold text-foreground">
-          Check your understanding
-        </p>
+        <p className="type-eyebrow font-bold text-foreground">Check your understanding</p>
         {done && (
           <span className="rounded bg-status-success/15 px-1.5 py-0.5 type-small font-semibold text-status-success">
             Passed

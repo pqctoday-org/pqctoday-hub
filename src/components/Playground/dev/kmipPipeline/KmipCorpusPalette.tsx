@@ -70,9 +70,7 @@ export const KmipCorpusPaletteList: React.FC<{ corpus: UseKmipCorpus }> = ({ cor
               className="flex h-auto w-full items-center gap-1.5 rounded px-1.5 py-1 text-left"
             >
               {isCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
-              <span className="type-eyebrow font-semibold text-foreground">
-                {cat}
-              </span>
+              <span className="type-eyebrow font-semibold text-foreground">{cat}</span>
               <span className="type-small text-muted-foreground">({entries.length})</span>
             </Button>
             {!isCollapsed && (
@@ -201,9 +199,7 @@ export const KmipCorpusSummaryCard: React.FC<{ corpus: UseKmipCorpus }> = ({ cor
   const skipped = Object.values(corpus.results).filter((r) => r.status.startsWith('SKIP_')).length
   return (
     <Card className="p-3.5">
-      <div className="type-eyebrow font-semibold text-muted-foreground mb-2">
-        Corpus summary
-      </div>
+      <div className="type-eyebrow font-semibold text-muted-foreground mb-2">Corpus summary</div>
       <div className="flex flex-col gap-1.5 text-xs">
         <div className="flex justify-between">
           <span className="text-muted-foreground">OASIS tests</span>

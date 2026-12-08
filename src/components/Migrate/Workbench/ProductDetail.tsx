@@ -165,9 +165,7 @@ export function ProductDetail({
   return (
     <div className="flex flex-col gap-3 border-t border-border bg-muted/20 px-3 py-3 text-xs">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="type-eyebrow font-extrabold text-heading">
-          Verification status
-        </span>
+        <span className="type-eyebrow font-extrabold text-heading">Verification status</span>
         <Chip family="evidence" word={verification.word} title={verification.title} />
         {product.lastVerifiedDate && (
           <span className="type-small text-muted-foreground">
@@ -199,9 +197,7 @@ export function ProductDetail({
       </div>
 
       <div>
-        <p className="type-eyebrow mb-1 font-extrabold text-heading">
-          PQC capabilities
-        </p>
+        <p className="type-eyebrow mb-1 font-extrabold text-heading">PQC capabilities</p>
         {supportDetail && <p className="font-medium text-foreground">{supportDetail}</p>}
         {product.pqcCapabilityDescription && (
           <p className="mt-0.5 leading-relaxed text-foreground/80">
@@ -223,9 +219,7 @@ export function ProductDetail({
 
       {(product.latestVersion || product.releaseDate || familyMembers.length > 0) && (
         <div>
-          <p className="type-eyebrow mb-1 font-extrabold text-heading">
-            Release
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">Release</p>
           {(product.latestVersion || product.releaseDate) && (
             <p className="text-foreground/80">
               {product.latestVersion && <>Latest version recorded: {product.latestVersion}</>}
@@ -246,9 +240,7 @@ export function ProductDetail({
 
       {product.license && (
         <div>
-          <p className="type-eyebrow mb-1 font-extrabold text-heading">
-            License and distribution
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">License and distribution</p>
           <p className="leading-relaxed text-foreground/80">{product.license}</p>
         </div>
       )}
@@ -259,9 +251,7 @@ export function ProductDetail({
         hasStageNote ||
         product.fipsValidated) && (
         <div>
-          <p className="type-eyebrow mb-1 font-extrabold text-heading">
-            Certifications
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">Certifications</p>
           {certs.length > 0 && <CertBadges certs={certs} />}
           {product.fipsValidated && (
             <div className="mt-2">
@@ -363,9 +353,7 @@ export function ProductDetail({
 
       {(hasCpe || hasPurl) && (
         <div>
-          <p className="type-eyebrow mb-1 font-extrabold text-heading">
-            Identifiers
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">Identifiers</p>
           <div className="flex flex-wrap items-center gap-3">
             {hasCpe && (
               <a
@@ -430,9 +418,7 @@ export function ProductDetail({
 
       {learningModuleIds.length > 0 && (
         <div>
-          <p className="type-eyebrow mb-1 font-extrabold text-heading">
-            Learn this
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">Learn this</p>
           <ul className="flex flex-wrap gap-1.5">
             {learningModuleIds.map((id) => (
               <li key={id}>

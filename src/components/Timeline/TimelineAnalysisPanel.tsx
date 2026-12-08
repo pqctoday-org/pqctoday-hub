@@ -84,9 +84,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
       {/* Phase Classification Rationale */}
       {phaseClassification && (
         <div>
-          <p className="type-eyebrow mb-1 font-extrabold text-heading">
-            Phase Rationale
-          </p>
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">Phase Rationale</p>
           <p className="text-sm text-foreground leading-relaxed italic border-l-2 border-primary/30 pl-3">
             {phaseClassification}
           </p>

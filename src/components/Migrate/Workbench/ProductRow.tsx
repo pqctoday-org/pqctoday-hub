@@ -97,9 +97,7 @@ export function ProductRow({
             />
             <span className="text-sm font-semibold text-foreground">{product.softwareName}</span>
             {product.vendorId && (
-              <span className="font-mono type-code text-muted-foreground">
-                {product.vendorId}
-              </span>
+              <span className="font-mono type-code text-muted-foreground">{product.vendorId}</span>
             )}
             <Chip family="support" word={productSupportWord(product)} />
             <HybridSupportBadges product={product} />

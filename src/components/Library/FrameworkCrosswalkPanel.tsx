@@ -189,9 +189,7 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
                       </dd>
                     </div>
                     <div>
-                      <dt className="type-eyebrow font-semibold text-muted-foreground">
-                        PQCC
-                      </dt>
+                      <dt className="type-eyebrow font-semibold text-muted-foreground">PQCC</dt>
                       <dd className="type-small text-foreground mt-0.5">{phase.crosswalk.pqcc}</dd>
                     </div>
                     <div>

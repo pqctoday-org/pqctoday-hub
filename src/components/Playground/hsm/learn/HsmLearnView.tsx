@@ -362,18 +362,14 @@ function LessonRunner({
             </span>
             <h2 className="type-section-title">{lesson.title}</h2>
           </div>
-          <p className="mt-1.5 type-small leading-relaxed text-muted-foreground">
-            {lesson.blurb}
-          </p>
+          <p className="mt-1.5 type-small leading-relaxed text-muted-foreground">{lesson.blurb}</p>
           <p className="mt-2 rounded-lg border border-border bg-muted/20 p-2.5 type-small leading-relaxed text-foreground">
             {lesson.setup}
           </p>
         </div>
 
         <div className="flex items-center justify-between">
-          <p className="type-eyebrow font-bold text-muted-foreground">
-            Steps
-          </p>
+          <p className="type-eyebrow font-bold text-muted-foreground">Steps</p>
           <Button
             size="sm"
             variant="outline"
@@ -412,9 +408,7 @@ function LessonRunner({
 
         {allDone && lesson.compare && lesson.compareHeaders && (
           <div className="overflow-x-auto rounded-xl border border-border bg-card p-4">
-            <p className="type-eyebrow mb-2 font-bold text-foreground">
-              Compare
-            </p>
+            <p className="type-eyebrow mb-2 font-bold text-foreground">Compare</p>
             <table className="w-full type-small">
               <thead>
                 <tr className="text-left text-muted-foreground">

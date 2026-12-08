@@ -204,9 +204,7 @@ function ComputationBreakdown({
         <div className="glass-panel mt-3 p-4 space-y-4">
           {/* Migration Cost Derivation */}
           <div>
-            <p className="type-eyebrow mb-2 font-extrabold text-heading">
-              Migration Cost
-            </p>
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">Migration Cost</p>
             <div className="divide-y divide-border/50">
               <BreakdownRow
                 label="Algorithm base"
@@ -260,9 +258,7 @@ function ComputationBreakdown({
 
           {/* Breach Probability */}
           <div>
-            <p className="type-eyebrow mb-2 font-extrabold text-heading">
-              Breach Probability
-            </p>
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">Breach Probability</p>
             <div className="divide-y divide-border/50">
               <BreakdownRow
                 label="Risk score"
@@ -283,9 +279,7 @@ function ComputationBreakdown({
 
           {/* Compliance Penalty */}
           <div>
-            <p className="type-eyebrow mb-2 font-extrabold text-heading">
-              Compliance Penalty
-            </p>
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">Compliance Penalty</p>
             <div className="divide-y divide-border/50">
               <BreakdownRow
                 label="PQC-mandating frameworks"
@@ -611,9 +605,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
         <div className="glass-panel p-4 text-center">
           <TrendingDown size={16} className="text-status-warning mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Cost of Inaction</p>
-          <p className="type-stat text-status-warning">
-            {formatUSD(computed.costOfInaction ?? 0)}
-          </p>
+          <p className="type-stat text-status-warning">{formatUSD(computed.costOfInaction ?? 0)}</p>
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingUp size={16} className="mx-auto mb-1" style={{ color: roiColor }} />

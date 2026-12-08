@@ -154,9 +154,7 @@ function PhaseNode({ phase, status, owned, collapsed, locationState, onNavigate 
             >
               {label}
             </span>
-            <span className="block truncate type-small text-muted-foreground">
-              {phase.tagline}
-            </span>
+            <span className="block truncate type-small text-muted-foreground">{phase.tagline}</span>
             {locationState === 'here' && (
               <span className="type-eyebrow mt-0.5 block font-semibold text-primary">
                 ◂ you are here
@@ -291,9 +289,7 @@ export function PhaseRail() {
         )}
       >
         {!collapsed && (
-          <span className="type-eyebrow font-semibold text-foreground">
-            Migration Program
-          </span>
+          <span className="type-eyebrow font-semibold text-foreground">Migration Program</span>
         )}
         <Button
           type="button"
@@ -364,9 +360,7 @@ export function PhaseRail() {
         )}
 
         {!collapsed && (
-          <p className="px-1 pt-1 type-small text-muted-foreground">
-            ✓ done · ● current · ○ to-do
-          </p>
+          <p className="px-1 pt-1 type-small text-muted-foreground">✓ done · ● current · ○ to-do</p>
         )}
       </div>
     </aside>

@@ -47,9 +47,7 @@ export function SimTermsPanel({ onClose }: { onClose: () => void }) {
         aria-label="Simulation terms"
         className="glass-panel relative z-10 max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border p-5 shadow-xl"
       >
-        <div className="type-eyebrow mb-1 font-mono font-bold text-primary">
-          Terms
-        </div>
+        <div className="type-eyebrow mb-1 font-mono font-bold text-primary">Terms</div>
         <h2 className="type-section-title mb-3">Plain-English sim vocabulary</h2>
         <dl className="space-y-3">
           {GUIDED_DEFS.map((d) => (

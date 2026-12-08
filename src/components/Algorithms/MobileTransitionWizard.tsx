@@ -180,9 +180,7 @@ export function MobileTransitionWizard({
             const hiddenCount = items.length - visible.length
             return (
               <div key={group}>
-                <p className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
-                  {group}
-                </p>
+                <p className="type-eyebrow font-semibold text-muted-foreground mb-1.5">{group}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {visible.map(({ classical, fn }) => (
                     <Button

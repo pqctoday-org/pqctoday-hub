@@ -261,9 +261,7 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
 
           <div className="mt-5 pt-4 border-t border-border grid grid-cols-2 gap-3">
             <div data-workshop-target="persona-region-select">
-              <p className="type-eyebrow mb-1 font-semibold text-muted-foreground">
-                Region
-              </p>
+              <p className="type-eyebrow mb-1 font-semibold text-muted-foreground">Region</p>
               <FilterDropdown
                 items={REGION_ITEMS}
                 selectedId={effectiveRegion}
@@ -275,9 +273,7 @@ export const PersonaSwitchModal: React.FC<Props> = ({ onClose }) => {
               />
             </div>
             <div data-workshop-target="persona-industry-select">
-              <p className="type-eyebrow mb-1 font-semibold text-muted-foreground">
-                Industry
-              </p>
+              <p className="type-eyebrow mb-1 font-semibold text-muted-foreground">Industry</p>
               <FilterDropdown
                 items={INDUSTRY_ITEMS}
                 selectedId={effectiveIndustries[0] ?? 'All'}

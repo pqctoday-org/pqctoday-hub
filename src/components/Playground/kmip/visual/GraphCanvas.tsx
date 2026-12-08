@@ -527,10 +527,7 @@ export function GraphCanvas({
         </span>
         <span className="h-3.5 w-px bg-border" />
         {FAMILY_ORDER.map((f) => (
-          <span
-            key={f}
-            className="inline-flex items-center gap-1 type-small text-muted-foreground"
-          >
+          <span key={f} className="inline-flex items-center gap-1 type-small text-muted-foreground">
             <span className="h-2 w-2 rounded-sm" style={{ background: familyColor(f) }} />
             {FAMILY_META[f].label}
           </span>
@@ -578,9 +575,7 @@ function RequestNode({
     >
       <div className="flex items-center gap-1.5">
         <Send size={14} />
-        <span className="type-eyebrow font-extrabold opacity-85">
-          Request
-        </span>
+        <span className="type-eyebrow font-extrabold opacity-85">Request</span>
       </div>
       <div className="font-mono type-body font-bold">{request.op || 'Sign'}</div>
       <div className="truncate font-mono type-code opacity-90">{request.algorithm || '—'}</div>

@@ -23,6 +23,7 @@
  * was before that field existed.
  */
 import { useState } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { createPortal } from 'react-dom'
 import { AppWindow, Globe, Key as KeyIcon, ShieldCheck, X } from 'lucide-react'
 import { Expander } from '@/components/grammar'
@@ -580,6 +581,7 @@ export const KeyAttrModal = ({
     attrs.ckKeyType === CKK_EC_MONTGOMERY
   const isRsa = attrs.ckKeyType === CKK_RSA
   const hasKeyMaterial = isEcFamily || isRsa || attrs.ckPublicKeyInfo !== null
+  const dialogRef = useFocusTrap(true, onClose)
 
   return createPortal(
     <div
@@ -588,7 +590,13 @@ export const KeyAttrModal = ({
       onClick={(e) => e.target === e.currentTarget && onClose()}
       onKeyDown={(e) => e.key === 'Escape' && onClose()}
     >
-      <div className="glass-panel w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 space-y-4 z-[101] bg-background">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Key attributes: ${hsmKey.label}`}
+        className="glass-panel w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 space-y-4 z-[101] bg-background"
+      >
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div>

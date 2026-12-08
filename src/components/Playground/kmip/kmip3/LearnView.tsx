@@ -157,9 +157,7 @@ function StepList({
                 </Button>
                 {run.showWire && (
                   <div className="mt-1.5">
-                    <p className="type-eyebrow mb-1 font-bold text-muted-foreground">
-                      Response
-                    </p>
+                    <p className="type-eyebrow mb-1 font-bold text-muted-foreground">Response</p>
                     <WireTreeView root={run.result.responseTree} annotated />
                   </div>
                 )}
@@ -592,9 +590,7 @@ export function LessonPanel({
       {/* Compare */}
       {(lesson.compare || lesson.compare3) && (
         <section className="rounded-xl border border-border bg-card p-4">
-          <p className="type-eyebrow mb-2 font-bold text-muted-foreground">
-            Compare
-          </p>
+          <p className="type-eyebrow mb-2 font-bold text-muted-foreground">Compare</p>
           <CompareTable lesson={lesson} />
         </section>
       )}
@@ -612,9 +608,7 @@ export function LessonPanel({
 
       {/* Why it matters */}
       <div className="why rounded-lg border border-status-info/30 bg-status-info/5 p-3">
-        <p className="type-eyebrow font-bold text-status-info">
-          Why it matters
-        </p>
+        <p className="type-eyebrow font-bold text-status-info">Why it matters</p>
         <p className="mt-1 type-small leading-relaxed text-foreground">{lesson.whyItMatters}</p>
       </div>
 
@@ -703,12 +697,7 @@ export function LearnView({
                 <span className="type-small font-semibold text-foreground">{lesson.title}</span>
               </div>
               <p className="pl-5.5 type-small text-muted-foreground">{lesson.blurb}</p>
-              <span
-                className={cn(
-                  'type-eyebrow pl-5.5 font-bold',
-                  TONE_TEXT[lesson.tone]
-                )}
-              >
+              <span className={cn('type-eyebrow pl-5.5 font-bold', TONE_TEXT[lesson.tone])}>
                 {lesson.tag}
               </span>
             </Button>

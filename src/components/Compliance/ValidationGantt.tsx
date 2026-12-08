@@ -112,9 +112,7 @@ export const ValidationGantt: React.FC<Props> = ({
           <div className="relative min-w-[480px]">
             {/* Year axis */}
             <div className="grid max-md:grid-cols-[92px_1fr] grid-cols-[160px_1fr] gap-3 items-center">
-              <div className="type-eyebrow text-muted-foreground">
-                Framework
-              </div>
+              <div className="type-eyebrow text-muted-foreground">Framework</div>
               <div className="relative h-5 border-b border-border/60">
                 {Array.from({ length: span + 1 }, (_, i) => {
                   const year = yearMin + i

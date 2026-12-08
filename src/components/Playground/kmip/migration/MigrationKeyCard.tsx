@@ -350,9 +350,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
             aria-label="Key label"
             data-testid={`migration-label-${config.id}`}
           />
-          <p className="type-eyebrow font-medium text-muted-foreground">
-            {config.operation}
-          </p>
+          <p className="type-eyebrow font-medium text-muted-foreground">{config.operation}</p>
           <p className="type-small text-muted-foreground">{config.blurb}</p>
         </div>
         {quantumSafe !== null &&

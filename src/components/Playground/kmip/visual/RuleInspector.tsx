@@ -240,9 +240,7 @@ export function RuleInspector({
             </span>
           )}
         </div>
-        {spec && (
-          <p className="mt-2 type-small leading-snug text-muted-foreground">{spec.blurb}</p>
-        )}
+        {spec && <p className="mt-2 type-small leading-snug text-muted-foreground">{spec.blurb}</p>}
       </div>
 
       <div className="flex-1 min-h-0 space-y-3.5 overflow-y-auto p-3.5">

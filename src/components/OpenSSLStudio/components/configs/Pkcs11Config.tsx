@@ -237,9 +237,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
       {/* Key Generation */}
       <div className="space-y-3 pb-4 border-b border-border">
         <div className="flex items-center gap-2">
-          <span className="type-eyebrow font-bold text-accent">
-            Generate Key in Token
-          </span>
+          <span className="type-eyebrow font-bold text-accent">Generate Key in Token</span>
         </div>
 
         <div>
@@ -344,9 +342,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
       {hsmListObjects && (
         <div className="space-y-2 pb-4 border-b border-border">
           <div className="flex items-center justify-between gap-2">
-            <span className="type-eyebrow font-bold text-muted-foreground">
-              Token Inventory
-            </span>
+            <span className="type-eyebrow font-bold text-muted-foreground">Token Inventory</span>
             <Button
               variant="ghost"
               onClick={handleListObjects}

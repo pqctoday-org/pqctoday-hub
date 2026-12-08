@@ -47,9 +47,7 @@ const Card = ({ children, className = '' }: { children: React.ReactNode; classNa
 )
 
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-  <span className="type-eyebrow font-bold text-muted-foreground">
-    {children}
-  </span>
+  <span className="type-eyebrow font-bold text-muted-foreground">{children}</span>
 )
 
 export const SectorExposureHero = ({
@@ -155,20 +153,12 @@ export const SectorExposureHero = ({
             <>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="rounded-lg border border-status-error/30 bg-status-error/5 px-3 py-2">
-                  <div className="type-stat text-status-error tabular-nums">
-                    {critical}
-                  </div>
-                  <div className="type-eyebrow text-muted-foreground">
-                    Critical
-                  </div>
+                  <div className="type-stat text-status-error tabular-nums">{critical}</div>
+                  <div className="type-eyebrow text-muted-foreground">Critical</div>
                 </div>
                 <div className="rounded-lg border border-status-warning/30 bg-status-warning/5 px-3 py-2">
-                  <div className="type-stat text-status-warning tabular-nums">
-                    {high}
-                  </div>
-                  <div className="type-eyebrow text-muted-foreground">
-                    High
-                  </div>
+                  <div className="type-stat text-status-warning tabular-nums">{high}</div>
+                  <div className="type-eyebrow text-muted-foreground">High</div>
                 </div>
               </div>
               <div className="mt-3 flex items-center gap-4 border-t border-border pt-2 type-small text-muted-foreground">
@@ -206,9 +196,7 @@ export const SectorExposureHero = ({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg border border-border bg-muted/30 px-3 py-2">
-              <div className="type-stat text-status-warning tabular-nums">
-                {forecast.headline}
-              </div>
+              <div className="type-stat text-status-warning tabular-nums">{forecast.headline}</div>
               <div className="type-small text-muted-foreground">{forecast.label}</div>
             </div>
             <div className="rounded-lg border border-border bg-muted/30 px-3 py-2">
@@ -257,9 +245,7 @@ export const SectorExposureHero = ({
               <span className="rounded-full bg-muted px-1.5 py-0.5 type-small font-medium text-muted-foreground">
                 Example values
               </span>
-              <span
-                className={`type-eyebrow flex items-center gap-1 font-bold ${urgencyTone}`}
-              >
+              <span className={`type-eyebrow flex items-center gap-1 font-bold ${urgencyTone}`}>
                 <Clock size={12} aria-hidden="true" />
                 {urgency}
               </span>
@@ -274,12 +260,8 @@ export const SectorExposureHero = ({
             // clamped — it still renders in full, at full size.
             <>
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className={`type-eyebrow font-bold ${urgencyTone}`}>
-                  Closed in
-                </span>
-                <span className={`type-hero-stat tabular-nums ${urgencyTone}`}>
-                  {deadline}
-                </span>
+                <span className={`type-eyebrow font-bold ${urgencyTone}`}>Closed in</span>
+                <span className={`type-hero-stat tabular-nums ${urgencyTone}`}>{deadline}</span>
               </div>
               <div className={`mt-0.5 text-xs font-semibold ${urgencyTone}`}>
                 {Math.abs(rem)} year{Math.abs(rem) === 1 ? '' : 's'} past the safe-start line for{' '}
@@ -288,9 +270,7 @@ export const SectorExposureHero = ({
             </>
           ) : (
             <div className="flex items-baseline gap-2">
-              <span className={`type-hero-stat tabular-nums ${urgencyTone}`}>
-                {deadline}
-              </span>
+              <span className={`type-hero-stat tabular-nums ${urgencyTone}`}>{deadline}</span>
               <span className="text-xs text-muted-foreground">
                 latest safe start for{' '}
                 <span className="font-semibold text-foreground">{sectorLabel}</span>

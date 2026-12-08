@@ -245,9 +245,7 @@ export const InlineTooltip: React.FC<InlineTooltipProps> & { displayName?: strin
             <div className="flex items-center gap-2 mb-1.5">
               <span className="font-semibold text-sm text-foreground">{entry.term}</span>
               {entry.acronym && (
-                <span className="type-code font-mono text-muted-foreground">
-                  ({entry.acronym})
-                </span>
+                <span className="type-code font-mono text-muted-foreground">({entry.acronym})</span>
               )}
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">{entry.definition}</p>

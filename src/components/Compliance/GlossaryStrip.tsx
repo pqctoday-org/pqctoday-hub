@@ -24,9 +24,7 @@ function Chip({ name, swatch, def }: ChipProps) {
           className="inline-block w-2 h-2 rounded-full"
           style={{ background: swatch }}
         />
-        <span className="type-eyebrow font-bold text-foreground">
-          {name}
-        </span>
+        <span className="type-eyebrow font-bold text-foreground">{name}</span>
       </div>
       <p className="type-small text-muted-foreground mt-1 leading-snug">{def}</p>
     </div>

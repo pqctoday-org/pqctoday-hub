@@ -20,9 +20,7 @@ export function ReportVerdictBlock({ persona, result }: ReportVerdictBlockProps)
   return (
     <div className="glass-panel p-4 print:border-0 print:p-0">
       <div className="mb-1.5 flex items-center gap-2">
-        <span className="type-eyebrow font-mono font-extrabold text-heading">
-          Verdict
-        </span>
+        <span className="type-eyebrow font-mono font-extrabold text-heading">Verdict</span>
         <span className="inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 type-small font-semibold text-secondary print:hidden">
           <Sparkles size={11} aria-hidden="true" />
           {verdict.tag}

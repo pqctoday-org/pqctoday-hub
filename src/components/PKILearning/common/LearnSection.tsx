@@ -340,7 +340,10 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
              and wrap under it on a phone; the title wraps instead of overflowing. The lesson's own icon
              is not drawn: the page mockup's sections are headings with text. */
           <span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
-            <h2 id={headingId} className="type-section-title min-w-0 whitespace-normal text-heading">
+            <h2
+              id={headingId}
+              className="type-section-title min-w-0 whitespace-normal text-heading"
+            >
               {title}
             </h2>
             {optional || offPath ? (

@@ -815,17 +815,13 @@ export const PkcsDevWorkbench: React.FC<PkcsDevWorkbenchProps> = ({
             data-tour="pkcs-dev-palette"
           >
             <div>
-              <div className="type-eyebrow font-semibold text-muted-foreground mb-1">
-                Palette
-              </div>
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-1">Palette</div>
               <div className="text-xs text-muted-foreground">Drag primitives onto the canvas →</div>
             </div>
             {FAMILIES.map((fam) => (
               <div key={fam}>
                 <div className="flex items-center justify-between px-1 pb-1.5">
-                  <span className="type-eyebrow font-semibold text-muted-foreground">
-                    {fam}
-                  </span>
+                  <span className="type-eyebrow font-semibold text-muted-foreground">{fam}</span>
                   <span className="font-mono type-code text-muted-foreground">
                     {palette[fam].length}
                   </span>
@@ -1278,9 +1274,7 @@ const StepCard: React.FC<StepCardProps> = ({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-            <span className="font-mono type-code font-semibold">
-              {spec?.label ?? step.primId}
-            </span>
+            <span className="font-mono type-code font-semibold">{spec?.label ?? step.primId}</span>
             <FilterDropdown
               noContainer
               hideDefaultOption
@@ -1366,7 +1360,9 @@ const StepCard: React.FC<StepCardProps> = ({
                       label: o.label,
                     })),
                   ]}
-                  onSelect={(val) => onParam(name, val ? (JSON.parse(val) as ParamValue) : undefined)}
+                  onSelect={(val) =>
+                    onParam(name, val ? (JSON.parse(val) as ParamValue) : undefined)
+                  }
                 />
               )
 

@@ -434,9 +434,7 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
       <>
-        <span className="type-eyebrow text-muted-foreground">
-          HSM certification
-        </span>
+        <span className="type-eyebrow text-muted-foreground">HSM certification</span>
         <Expander compact title="What this means">
           Certification the cited standard names for the hardware protecting these keys — context
           from that source, not a compliance determination.
@@ -692,18 +690,14 @@ function UseCaseCard({
           merging the two columns hid exactly that on two rows. */}
       {uc.protocolsCurrent.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="type-eyebrow text-muted-foreground">
-            Runs today
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Runs today</span>
           {uc.protocolsCurrent.map((p) => (
             <ProtocolChip key={p} id={p} />
           ))}
           {migrates && (
             <>
               <ArrowRight size={12} className="text-muted-foreground" aria-hidden />
-              <span className="type-eyebrow text-muted-foreground">
-                Migrates to
-              </span>
+              <span className="type-eyebrow text-muted-foreground">Migrates to</span>
               {uc.protocolsTarget.map((p) => (
                 <ProtocolChip key={p} id={p} target />
               ))}
@@ -714,16 +708,13 @@ function UseCaseCard({
 
       {uc.protocolsCurrent.length === 0 && uc.noProtocolReason && (
         <div className="mt-2 type-small leading-snug text-muted-foreground">
-          <span className="type-eyebrow">No standardised protocol</span> —{' '}
-          {uc.noProtocolReason}
+          <span className="type-eyebrow">No standardised protocol</span> — {uc.noProtocolReason}
         </div>
       )}
 
       {relevantStandards.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="type-eyebrow text-muted-foreground">
-            Standards
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Standards</span>
           {relevantStandards.map((s) => (
             <StandardChip key={s.standardId} std={s} />
           ))}
@@ -740,9 +731,7 @@ function UseCaseCard({
           undifferentiated "Try it" row. */}
       {workshopTools.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="type-eyebrow text-muted-foreground">
-            Workshop tools
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Workshop tools</span>
           {workshopTools.map((t) => (
             <ToolChip key={t.id} tool={t} />
           ))}
@@ -751,9 +740,7 @@ function UseCaseCard({
 
       {sandboxTools.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="type-eyebrow text-muted-foreground">
-            Sandbox scenarios
-          </span>
+          <span className="type-eyebrow text-muted-foreground">Sandbox scenarios</span>
           {sandboxTools.map((t) => (
             <ToolChip key={t.id} tool={t} />
           ))}
@@ -1574,9 +1561,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     className="mt-1.5 flex flex-wrap items-center gap-1.5"
                     data-testid="lens-used-inside"
                   >
-                    <span className="type-eyebrow text-muted-foreground">
-                      Used inside
-                    </span>
+                    <span className="type-eyebrow text-muted-foreground">Used inside</span>
                     {constructionsUsingAlgorithm(mechanismDef.family).map((c) => (
                       <ConstructionChip key={c.id} id={c.id} onSelect={pickConstruction} />
                     ))}
@@ -1591,9 +1576,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 </p>
                 {standardsForMechanism.length > 0 && (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="type-eyebrow text-muted-foreground">
-                      Referenced by
-                    </span>
+                    <span className="type-eyebrow text-muted-foreground">Referenced by</span>
                     {standardsForMechanism.map((s) => (
                       <AddressableStandardChip key={`${s.industry}-${s.standardId}`} std={s} />
                     ))}
@@ -1692,9 +1675,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     className="mb-4 flex flex-wrap items-center gap-1.5"
                     data-testid="construction-standards"
                   >
-                    <span className="type-eyebrow text-muted-foreground">
-                      Cited by standards
-                    </span>
+                    <span className="type-eyebrow text-muted-foreground">Cited by standards</span>
                     {usage.get(constructionDef.id)!.standards.map((st) => (
                       <AddressableStandardChip key={`${st.industry}-${st.standardId}`} std={st} />
                     ))}

@@ -494,9 +494,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
       {mode === 'generate' && (
         <div className="space-y-3 pb-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <span className="type-eyebrow font-bold text-accent">
-              Generator
-            </span>
+            <span className="type-eyebrow font-bold text-accent">Generator</span>
           </div>
 
           {/* Custom Parameters */}
@@ -661,9 +659,7 @@ export const LmsConfig: React.FC<LmsConfigProps> = ({
       {mode === 'verify' && (
         <div className="space-y-3 pb-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <span className="type-eyebrow font-bold text-secondary">
-              Verifier
-            </span>
+            <span className="type-eyebrow font-bold text-secondary">Verifier</span>
           </div>
           <Button
             variant="ghost"

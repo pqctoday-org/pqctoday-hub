@@ -258,9 +258,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
             <div key={tier}>
               <div className="flex items-center gap-2 mb-2">
                 <span className={clsx('w-2 h-2 rounded-full shrink-0', styles.dot)} />
-                <span className="type-eyebrow font-semibold text-foreground">
-                  {styles.label}
-                </span>
+                <span className="type-eyebrow font-semibold text-foreground">{styles.label}</span>
                 <span className="text-xs text-muted-foreground">({results.length})</span>
               </div>
 

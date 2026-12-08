@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useRef, useEffect } from 'react'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import {
   Lock,
   Unlock,
@@ -243,156 +244,166 @@ const SupportBadge = ({ supported, note }: { supported: boolean; note: string })
   </div>
 )
 
-const WrapInfoModal = ({ onClose }: { onClose: () => void }) => (
-  <div className="fixed inset-0 embed-backdrop z-50 flex items-start justify-center p-4 overflow-y-auto">
-    <div
-      className="fixed inset-0 embed-backdrop bg-scrim/60"
-      onClick={onClose}
-      aria-hidden="true"
-    />
-    <div className="relative z-10 w-full max-w-3xl bg-card border border-border rounded-lg shadow-xl my-4 sm:my-8">
-      <div className="flex items-center justify-between p-4 border-b border-border">
-        <div>
-          <h2 className="type-section-title">
-            Key Wrapping — NIST References &amp; Cloud HSM Compatibility
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            FIPS 140-3 Level 3 approved mechanisms · AWS CloudHSM · Google Cloud HSM · Azure
-            Dedicated HSM
-          </p>
+const WrapInfoModal = ({ onClose }: { onClose: () => void }) => {
+  const dialogRef = useFocusTrap(true, onClose)
+  return (
+    <div className="fixed inset-0 embed-backdrop z-50 flex items-start justify-center p-4 overflow-y-auto">
+      <div
+        className="fixed inset-0 embed-backdrop bg-scrim/60"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Key Wrapping — NIST References & Cloud HSM Compatibility"
+        className="relative z-10 w-full max-w-3xl bg-card border border-border rounded-lg shadow-xl my-4 sm:my-8"
+      >
+        <div className="flex items-center justify-between p-4 border-b border-border">
+          <div>
+            <h2 className="type-section-title">
+              Key Wrapping — NIST References &amp; Cloud HSM Compatibility
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              FIPS 140-3 Level 3 approved mechanisms · AWS CloudHSM · Google Cloud HSM · Azure
+              Dedicated HSM
+            </p>
+          </div>
+          <Button variant="ghost" size="sm" onClick={onClose} className="h-7 w-7 p-0">
+            <XIcon size={14} />
+          </Button>
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose} className="h-7 w-7 p-0">
-          <XIcon size={14} />
-        </Button>
-      </div>
 
-      <div className="p-4 space-y-6 max-h-[70vh] overflow-y-auto">
-        {MECH_INFO.map((m) => (
-          <div key={m.name} className="space-y-3">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 className="type-block-title">{m.name}</h3>
-                <div className="flex flex-wrap gap-2 mt-1">
-                  <code className="type-code bg-muted px-1.5 py-0.5 rounded text-primary font-mono">
-                    {m.pkcs11Constant}
-                  </code>
-                  <code className="type-code bg-muted px-1.5 py-0.5 rounded text-muted-foreground font-mono">
-                    {m.constantHex}
-                  </code>
-                  <span className="type-small bg-primary/10 text-primary px-1.5 py-0.5 rounded">
-                    {m.fips140Level}
-                  </span>
+        <div className="p-4 space-y-6 max-h-[70vh] overflow-y-auto">
+          {MECH_INFO.map((m) => (
+            <div key={m.name} className="space-y-3">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="type-block-title">{m.name}</h3>
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    <code className="type-code bg-muted px-1.5 py-0.5 rounded text-primary font-mono">
+                      {m.pkcs11Constant}
+                    </code>
+                    <code className="type-code bg-muted px-1.5 py-0.5 rounded text-muted-foreground font-mono">
+                      {m.constantHex}
+                    </code>
+                    <span className="type-small bg-primary/10 text-primary px-1.5 py-0.5 rounded">
+                      {m.fips140Level}
+                    </span>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="type-small text-muted-foreground">{m.nistRef}</p>
+                  {m.rfcRef && <p className="type-small text-muted-foreground">{m.rfcRef}</p>}
                 </div>
               </div>
-              <div className="text-right shrink-0">
-                <p className="type-small text-muted-foreground">{m.nistRef}</p>
-                {m.rfcRef && <p className="type-small text-muted-foreground">{m.rfcRef}</p>}
+
+              <p className="text-xs text-muted-foreground leading-relaxed">{m.description}</p>
+
+              <div className="text-xs text-muted-foreground">
+                <span className="font-medium text-foreground/60">Constraints: </span>
+                {m.keyConstraints}
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <p className="type-small font-semibold text-foreground/70">AWS CloudHSM</p>
+                  <SupportBadge supported={m.aws.supported} note={m.aws.note} />
+                </div>
+                <div className="space-y-1">
+                  <p className="type-small font-semibold text-foreground/70">Google Cloud HSM</p>
+                  <SupportBadge supported={m.gcp.supported} note={m.gcp.note} />
+                </div>
+                <div className="space-y-1">
+                  <p className="type-small font-semibold text-foreground/70">Azure Dedicated HSM</p>
+                  <SupportBadge supported={m.azure.supported} note={m.azure.note} />
+                </div>
+              </div>
+
+              <div className="border-b border-border" />
             </div>
+          ))}
 
-            <p className="text-xs text-muted-foreground leading-relaxed">{m.description}</p>
-
-            <div className="text-xs text-muted-foreground">
-              <span className="font-medium text-foreground/60">Constraints: </span>
-              {m.keyConstraints}
+          <div className="glass-panel p-3 space-y-2">
+            <p className="text-xs font-semibold text-foreground/70">
+              KEM vs Key Wrapping — Why the Extra Steps?
+            </p>
+            <div className="type-small text-muted-foreground leading-relaxed space-y-1.5">
+              <p>
+                <span className="font-semibold text-foreground/70">Key Encapsulation (KEM)</span> is
+                a key <em>agreement</em> primitive.{' '}
+                <code className="bg-muted px-1 rounded">C_EncapsulateKey</code> produces a{' '}
+                <em>random</em> shared secret — neither party chooses the value. It is designed to
+                establish transient session keys (TLS, VPN, IKEv2).
+              </p>
+              <p>
+                <span className="font-semibold text-foreground/70">Key Wrapping</span> is a key{' '}
+                <em>transport</em> primitive.{' '}
+                <code className="bg-muted px-1 rounded">C_WrapKey</code> encrypts a{' '}
+                <em>specific, pre-existing</em> key so it can be moved between HSMs or imported via
+                BYOK.
+              </p>
+              <p>
+                Because KEM cannot directly wrap a chosen key, our PQC Hybrid mode bridges the gap:
+              </p>
+              <ol className="list-decimal list-inside space-y-0.5 ml-1">
+                <li>
+                  <strong>KEM</strong> — ECDH + ML-KEM each produce a random shared secret (key
+                  agreement)
+                </li>
+                <li>
+                  <strong>Combine</strong> — Concatenate classical_ss || pqc_ss (64 B)
+                </li>
+                <li>
+                  <strong>Derive</strong> — HKDF-SHA-256 derives an AES-256 KEK from the combined
+                  secret
+                </li>
+                <li>
+                  <strong>Wrap</strong> — AES Key Wrap (RFC 3394) wraps the target key with that KEK
+                  (key transport)
+                </li>
+              </ol>
+              <p>
+                This is why AWS KMS offers ML-KEM for TLS sessions and as KMS keys, yet it and Azure
+                Key Vault still use RSA wrapping for BYOK imports — RSA-OAEP is a key transport
+                mechanism that can directly encrypt a chosen key. Google Cloud KMS has a Preview
+                quantum-safe import built on HPKE, which follows the same KEM-then-symmetric idea.
+                The KEM→HKDF→AES-KW pattern demonstrated here composes that idea from separate
+                PKCS#11 calls; it is a teaching sketch, not any provider&apos;s import format.
+              </p>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1">
-                <p className="type-small font-semibold text-foreground/70">AWS CloudHSM</p>
-                <SupportBadge supported={m.aws.supported} note={m.aws.note} />
-              </div>
-              <div className="space-y-1">
-                <p className="type-small font-semibold text-foreground/70">Google Cloud HSM</p>
-                <SupportBadge supported={m.gcp.supported} note={m.gcp.note} />
-              </div>
-              <div className="space-y-1">
-                <p className="type-small font-semibold text-foreground/70">Azure Dedicated HSM</p>
-                <SupportBadge supported={m.azure.supported} note={m.azure.note} />
-              </div>
-            </div>
-
-            <div className="border-b border-border" />
           </div>
-        ))}
 
-        <div className="glass-panel p-3 space-y-2">
-          <p className="text-xs font-semibold text-foreground/70">
-            KEM vs Key Wrapping — Why the Extra Steps?
-          </p>
-          <div className="type-small text-muted-foreground leading-relaxed space-y-1.5">
-            <p>
-              <span className="font-semibold text-foreground/70">Key Encapsulation (KEM)</span> is a
-              key <em>agreement</em> primitive.{' '}
-              <code className="bg-muted px-1 rounded">C_EncapsulateKey</code> produces a{' '}
-              <em>random</em> shared secret — neither party chooses the value. It is designed to
-              establish transient session keys (TLS, VPN, IKEv2).
-            </p>
-            <p>
-              <span className="font-semibold text-foreground/70">Key Wrapping</span> is a key{' '}
-              <em>transport</em> primitive. <code className="bg-muted px-1 rounded">C_WrapKey</code>{' '}
-              encrypts a <em>specific, pre-existing</em> key so it can be moved between HSMs or
-              imported via BYOK.
-            </p>
-            <p>
-              Because KEM cannot directly wrap a chosen key, our PQC Hybrid mode bridges the gap:
-            </p>
-            <ol className="list-decimal list-inside space-y-0.5 ml-1">
+          <div className="glass-panel p-3 space-y-1">
+            <p className="text-xs font-semibold text-foreground/70">Standards Quick Reference</p>
+            <ul className="type-small text-muted-foreground space-y-0.5 list-disc list-inside">
               <li>
-                <strong>KEM</strong> — ECDH + ML-KEM each produce a random shared secret (key
-                agreement)
+                NIST SP 800-38F — Recommendation for Block Cipher Modes of Operation: Methods for
+                Key Wrapping
               </li>
               <li>
-                <strong>Combine</strong> — Concatenate classical_ss || pqc_ss (64 B)
+                NIST SP 800-56B Rev 2 — Recommendation for Pair-Wise Key-Establishment Using Integer
+                Factorization Cryptography
               </li>
               <li>
-                <strong>Derive</strong> — HKDF-SHA-256 derives an AES-256 KEK from the combined
-                secret
+                NIST SP 800-38D — Recommendation for Block Cipher Modes of Operation: GCM and GMAC
               </li>
               <li>
-                <strong>Wrap</strong> — AES Key Wrap (RFC 3394) wraps the target key with that KEK
-                (key transport)
+                NIST SP 800-227 — Recommendations for Key-Encapsulation Mechanisms (Hybrid KEM
+                Combiners)
               </li>
-            </ol>
-            <p>
-              This is why AWS KMS offers ML-KEM for TLS sessions and as KMS keys, yet it and Azure
-              Key Vault still use RSA wrapping for BYOK imports — RSA-OAEP is a key transport
-              mechanism that can directly encrypt a chosen key. Google Cloud KMS has a Preview
-              quantum-safe import built on HPKE, which follows the same KEM-then-symmetric idea. The
-              KEM→HKDF→AES-KW pattern demonstrated here composes that idea from separate PKCS#11
-              calls; it is a teaching sketch, not any provider&apos;s import format.
-            </p>
+              <li>
+                FIPS 203 (2024) — Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)
+              </li>
+              <li>PKCS#11 v3.2 — Cryptographic Token Interface Standard (OASIS, 2023)</li>
+            </ul>
           </div>
-        </div>
-
-        <div className="glass-panel p-3 space-y-1">
-          <p className="text-xs font-semibold text-foreground/70">Standards Quick Reference</p>
-          <ul className="type-small text-muted-foreground space-y-0.5 list-disc list-inside">
-            <li>
-              NIST SP 800-38F — Recommendation for Block Cipher Modes of Operation: Methods for Key
-              Wrapping
-            </li>
-            <li>
-              NIST SP 800-56B Rev 2 — Recommendation for Pair-Wise Key-Establishment Using Integer
-              Factorization Cryptography
-            </li>
-            <li>
-              NIST SP 800-38D — Recommendation for Block Cipher Modes of Operation: GCM and GMAC
-            </li>
-            <li>
-              NIST SP 800-227 — Recommendations for Key-Encapsulation Mechanisms (Hybrid KEM
-              Combiners)
-            </li>
-            <li>
-              FIPS 203 (2024) — Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)
-            </li>
-            <li>PKCS#11 v3.2 — Cryptographic Token Interface Standard (OASIS, 2023)</li>
-          </ul>
         </div>
       </div>
     </div>
-  </div>
-)
+  )
+}
 
 const normalizeHex = (raw: string): string =>
   raw.replace(/\s+/g, '').replace(/^0x/i, '').replace(/:/g, '').toLowerCase()
@@ -1142,9 +1153,7 @@ export const KeyWrapPanel = ({
           {/* ── Mode selector ─────────────────────────────────────────────────── */}
           <div className="glass-panel p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="type-eyebrow text-muted-foreground font-medium">
-                Wrapping Mode
-              </p>
+              <p className="type-eyebrow text-muted-foreground font-medium">Wrapping Mode</p>
               <div className="flex items-center gap-1">
                 <Button
                   variant="ghost"
@@ -1212,9 +1221,7 @@ export const KeyWrapPanel = ({
 
           {wrapMode === 'direct' && (
             <div className="glass-panel p-4 space-y-3">
-              <p className="type-eyebrow text-muted-foreground font-medium">
-                Mechanism
-              </p>
+              <p className="type-eyebrow text-muted-foreground font-medium">Mechanism</p>
               <div data-tour="pkcs-op-wrap-mech" className="flex flex-wrap gap-2">
                 {(
                   [
@@ -1262,9 +1269,7 @@ export const KeyWrapPanel = ({
 
           {wrapMode === 'indirect' && (
             <div className="glass-panel p-4 space-y-3">
-              <p className="type-eyebrow text-muted-foreground font-medium">
-                RSA Wrap Key Pair
-              </p>
+              <p className="type-eyebrow text-muted-foreground font-medium">RSA Wrap Key Pair</p>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted-foreground">Key size:</span>
                 {([2048, 3072, 4096] as const).map((b) => (
@@ -1324,9 +1329,7 @@ export const KeyWrapPanel = ({
 
           {wrapMode === 'pqc' && (
             <div className="glass-panel p-4 space-y-3">
-              <p className="type-eyebrow text-muted-foreground font-medium">
-                Hybrid Combiner
-              </p>
+              <p className="type-eyebrow text-muted-foreground font-medium">Hybrid Combiner</p>
 
               {/* Combiner sub-mode selector */}
               <div className="flex flex-wrap gap-2">
@@ -1420,9 +1423,7 @@ export const KeyWrapPanel = ({
           {/* ── Target key + Wrap button ──────────────────────────────────────── */}
           <div className="glass-panel p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="type-eyebrow text-muted-foreground font-medium">
-                Target Key
-              </p>
+              <p className="type-eyebrow text-muted-foreground font-medium">Target Key</p>
             </div>
 
             {wrappableKeys.length === 0 ? (
@@ -1471,9 +1472,7 @@ export const KeyWrapPanel = ({
           {wrapResult && (
             <div className="glass-panel p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="type-eyebrow text-muted-foreground font-medium">
-                  Wrap Result
-                </p>
+                <p className="type-eyebrow text-muted-foreground font-medium">Wrap Result</p>
                 <span className="type-small text-muted-foreground">{wrapResult.mechanism}</span>
               </div>
 
@@ -1558,9 +1557,7 @@ export const KeyWrapPanel = ({
           {/* ── Unwrap section ────────────────────────────────────────────────── */}
           <div className="glass-panel p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="type-eyebrow text-muted-foreground font-medium">
-                Unwrap
-              </p>
+              <p className="type-eyebrow text-muted-foreground font-medium">Unwrap</p>
               <div className="flex gap-1">
                 {(['paste', 'csv'] as const).map((m) => (
                   <Button

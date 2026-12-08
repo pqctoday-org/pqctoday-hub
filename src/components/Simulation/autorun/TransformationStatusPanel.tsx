@@ -26,9 +26,7 @@ export function TransformationStatusPanel({ status }: { status: TransformationSt
       <div className="flex items-center gap-2.5">
         <Ring level={Math.round(status.maturity)} sz={46} />
         <div className="leading-tight">
-          <div className="type-eyebrow font-mono font-bold text-primary">
-            Transformation
-          </div>
+          <div className="type-eyebrow font-mono font-bold text-primary">Transformation</div>
           <div className="font-mono type-code font-bold text-foreground">
             Maturity {status.maturity.toFixed(1)} / 4
           </div>

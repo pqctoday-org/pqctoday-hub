@@ -36,9 +36,7 @@ function DefaultCard({ label, value }: { label: string; value: PolicyDefault }) 
   const algo = policyDefaultAlgorithm(value)
   return (
     <div className="min-w-[140px] flex-1 rounded-lg border border-border bg-background/50 px-2.5 py-2">
-      <p className="type-eyebrow font-semibold text-muted-foreground">
-        {label} →
-      </p>
+      <p className="type-eyebrow font-semibold text-muted-foreground">{label} →</p>
       <p
         className={`mt-0.5 font-mono type-code font-semibold ${
           algo
@@ -125,11 +123,7 @@ export function PolicyControlStrip({
                 }`}
               />
               <span className="type-small font-semibold text-foreground">{p.label}</span>
-              {active && (
-                <span className="type-eyebrow font-bold text-status-warning">
-                  active
-                </span>
-              )}
+              {active && <span className="type-eyebrow font-bold text-status-warning">active</span>}
             </Button>
           )
         })}
@@ -157,9 +151,7 @@ export function PolicyControlStrip({
             <DefaultCard label="Signing default" value={defaults.sign} />
             <DefaultCard label="Key-exchange default" value={defaults.kem} />
             <div className="min-w-[80px] rounded-lg border border-border bg-background/50 px-2.5 py-2 text-center">
-              <p className="type-eyebrow font-semibold text-muted-foreground">
-                Rules
-              </p>
+              <p className="type-eyebrow font-semibold text-muted-foreground">Rules</p>
               <p className="mt-0.5 type-body font-bold text-foreground">
                 {typeof policy.rules === 'number' ? policy.rules : '—'}
               </p>

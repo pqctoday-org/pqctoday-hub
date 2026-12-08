@@ -134,9 +134,7 @@ export function MigrationView() {
 
       {/* ── Policy rail ───────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2" data-tour="migration-policy-rail">
-        <span className="type-eyebrow font-bold text-muted-foreground">
-          Policy
-        </span>
+        <span className="type-eyebrow font-bold text-muted-foreground">Policy</span>
         {MIGRATION_POLICIES.map((p) => {
           const active = activePolicy === p.name
           return (

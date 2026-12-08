@@ -231,9 +231,7 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
           onChange={(id) => onSelectVariant?.(id)}
         />
 
-        <p className="type-eyebrow font-bold text-primary">
-          {board.heroEyebrow}
-        </p>
+        <p className="type-eyebrow font-bold text-primary">{board.heroEyebrow}</p>
         <h1 className="page-title mt-3">{board.headline}</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{board.sub}</p>
 
@@ -266,9 +264,7 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
           >
             {PROVENANCE_LABEL[board.sideCard.provenance]}
           </span>
-          <p className={cn('type-eyebrow font-bold', tone.label)}>
-            {board.sideCard.title}
-          </p>
+          <p className={cn('type-eyebrow font-bold', tone.label)}>{board.sideCard.title}</p>
 
           <dl className="mt-3 flex flex-col gap-2.5 type-body">
             {board.sideCard.rows.map((row) => (

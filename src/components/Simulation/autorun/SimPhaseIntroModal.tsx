@@ -83,9 +83,7 @@ export function SimPhaseIntroModal({
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
           {executiveSummary && (
-            <div className="type-eyebrow font-mono font-bold text-primary">
-              Executive decision
-            </div>
+            <div className="type-eyebrow font-mono font-bold text-primary">Executive decision</div>
           )}
           <p className="type-body leading-relaxed text-muted-foreground">
             {executiveSummary ?? intro.summary}
@@ -103,9 +101,7 @@ export function SimPhaseIntroModal({
 
           {!executiveSummary && intro.gate && (
             <div className="rounded-lg border border-border bg-muted/40 p-3">
-              <div className="type-eyebrow font-mono font-bold text-primary">
-                Exit gate
-              </div>
+              <div className="type-eyebrow font-mono font-bold text-primary">Exit gate</div>
               <p className="mt-1 type-small leading-relaxed text-foreground">{intro.gate}</p>
             </div>
           )}

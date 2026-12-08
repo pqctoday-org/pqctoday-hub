@@ -276,9 +276,7 @@ function LogEntryView({ entry }: { entry: LogEntry }) {
         <span className="font-mono text-xs font-semibold text-foreground">{entry.op}</span>
         <StatusBadge ok={result.ok} />
         {!result.ok && result.resultMessage && (
-          <span className="truncate type-small text-muted-foreground">
-            {result.resultMessage}
-          </span>
+          <span className="truncate type-small text-muted-foreground">{result.resultMessage}</span>
         )}
       </Button>
       {open && (
@@ -399,9 +397,7 @@ export function CommandsView({
               className="h-9 pl-8 type-body"
             />
           </div>
-          <span className="shrink-0 type-small text-muted-foreground">
-            {totalCount} operations
-          </span>
+          <span className="shrink-0 type-small text-muted-foreground">{totalCount} operations</span>
         </div>
 
         {!table && (

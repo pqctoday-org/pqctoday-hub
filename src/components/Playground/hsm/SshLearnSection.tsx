@@ -111,9 +111,7 @@ function RolePanel({ role }: { role: RoleData }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
       <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 space-y-1.5">
-        <p className="type-eyebrow font-semibold text-destructive">
-          Classical
-        </p>
+        <p className="type-eyebrow font-semibold text-destructive">Classical</p>
         <p className="text-sm font-mono text-foreground">{role.classical.algo}</p>
         {role.classical.pubkeyBytes !== undefined && (
           <p className="text-xs text-muted-foreground">
@@ -125,9 +123,7 @@ function RolePanel({ role }: { role: RoleData }) {
       </div>
 
       <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-1.5">
-        <p className="type-eyebrow font-semibold text-primary">
-          PQC (FIPS 204)
-        </p>
+        <p className="type-eyebrow font-semibold text-primary">PQC (FIPS 204)</p>
         <p className="text-sm font-mono text-foreground">{role.pqc.algo}</p>
         {role.pqc.pubkeyBytes !== undefined && (
           <p className="text-xs text-muted-foreground">
@@ -140,9 +136,7 @@ function RolePanel({ role }: { role: RoleData }) {
       </div>
 
       <div className="md:col-span-2 rounded-lg border border-border/40 bg-muted/20 p-2.5">
-        <p className="type-eyebrow font-semibold text-muted-foreground mb-1">
-          Why this matters
-        </p>
+        <p className="type-eyebrow font-semibold text-muted-foreground mb-1">Why this matters</p>
         <p className="text-xs text-muted-foreground leading-relaxed">{role.why}</p>
       </div>
     </div>

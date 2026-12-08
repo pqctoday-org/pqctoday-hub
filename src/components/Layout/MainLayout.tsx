@@ -716,9 +716,7 @@ export const MainLayout = () => {
               <BrandLogo variant="emblem" size={32} decorative />
               <span className="font-display type-block-title text-heading">PQC Today</span>
             </span>
-            <span className="type-eyebrow text-muted-foreground truncate">
-              {buildTime}
-            </span>
+            <span className="type-eyebrow text-muted-foreground truncate">{buildTime}</span>
           </Link>
         </div>
 

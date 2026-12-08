@@ -439,9 +439,7 @@ const Step11Infrastructure = ({
         </div>
 
         <div>
-          <p className="type-eyebrow mb-2 font-extrabold text-heading">
-            Crypto libraries
-          </p>
+          <p className="type-eyebrow mb-2 font-extrabold text-heading">Crypto libraries</p>
           <div className="flex flex-wrap gap-1.5">
             {CRYPTO_LIBRARY_OPTIONS.map((lib) => {
               const isActive = cryptoLibraries.includes(lib)
@@ -467,9 +465,7 @@ const Step11Infrastructure = ({
         </div>
 
         <div>
-          <p className="type-eyebrow mb-2 font-extrabold text-heading">
-            Crypto / cert automation
-          </p>
+          <p className="type-eyebrow mb-2 font-extrabold text-heading">Crypto / cert automation</p>
           <div className="flex flex-wrap gap-1.5">
             {INFRA_AUTOMATION_OPTIONS.map((tool) => {
               const isActive = infraAutomation.includes(tool)

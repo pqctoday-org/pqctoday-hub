@@ -28,6 +28,7 @@ import {
   pixelTextSizeFindings,
   handEyebrowFindings,
   learnRawInModulesFindings,
+  nativeSelectFindings,
 } from './grammarGuards'
 
 const BASELINE = path.join(GRAMMAR_DIR, 'grammarGuards.baseline.json')
@@ -222,8 +223,14 @@ describe('(a) no hard-coded colours or heading sizes', () => {
         ).toEqual([])
       }
       expect(
-        outsideFiles.flatMap(learnRawInModulesFindings).map((f) => `${f.file}:${f.line}: ${f.text}`),
+        outsideFiles
+          .flatMap(learnRawInModulesFindings)
+          .map((f) => `${f.file}:${f.line}: ${f.text}`),
         'a Learn module used learnRaw or InPageToc: use ModuleShell learn={...} so LearnReader + ContentsRail render consistently'
+      ).toEqual([])
+      expect(
+        outsideFiles.flatMap(nativeSelectFindings).map((f) => `${f.file}:${f.line}: ${f.text}`),
+        'a native <select> was added: use FilterDropdown or SegmentedControl'
       ).toEqual([])
       for (const [key, now, why] of [
         [

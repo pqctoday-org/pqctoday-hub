@@ -3535,9 +3535,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         <TabsContent value="form" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-card border border-border p-4 rounded-xl">
             <div className="space-y-3">
-              <div className="type-eyebrow font-bold text-muted-foreground">
-                Key Exchange Mode
-              </div>
+              <div className="type-eyebrow font-bold text-muted-foreground">Key Exchange Mode</div>
               <div className="flex flex-wrap gap-2">
                 {IKE_V2_MODES.map((mode) => (
                   <Button
@@ -4685,15 +4683,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 '...'
               )}
             </span>
-            <span className="type-eyebrow text-muted-foreground font-bold mt-1">
-              Status
-            </span>
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">Status</span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-center">
             <span className="type-stat">{wireTotals.total.toLocaleString()}</span>
-            <span className="type-eyebrow text-muted-foreground font-bold mt-1">
-              Total Bytes
-            </span>
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">Total Bytes</span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-center">
             <span className="type-stat">{wireTotals.initiator.toLocaleString()}</span>
@@ -4703,9 +4697,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-center">
             <span className="type-stat">{exchange.roundTrips}</span>
-            <span className="type-eyebrow text-muted-foreground font-bold mt-1">
-              Round Trips
-            </span>
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">Round Trips</span>
           </div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
@@ -4743,9 +4735,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             >
               {selectedMode === 'classical' ? 'No' : 'KEX ✓'}
             </span>
-            <span className="type-eyebrow text-muted-foreground font-bold mt-1">
-              Quantum-Safe
-            </span>
+            <span className="type-eyebrow text-muted-foreground font-bold mt-1">Quantum-Safe</span>
           </div>
         </div>
       </div>

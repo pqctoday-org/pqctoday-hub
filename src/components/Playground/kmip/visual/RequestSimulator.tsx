@@ -384,12 +384,7 @@ export function RequestSimulator({
             ) : (
               <Ban size={15} className="text-destructive" />
             )}
-            <span
-              className={cn(
-                'type-eyebrow font-bold',
-                kindColor(engineVerdict.kind)
-              )}
-            >
+            <span className={cn('type-eyebrow font-bold', kindColor(engineVerdict.kind))}>
               {engineVerdict.kind}
             </span>
             <span className="type-eyebrow ml-auto font-semibold text-muted-foreground">

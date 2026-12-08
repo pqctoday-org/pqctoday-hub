@@ -278,9 +278,7 @@ function PhaseToolsView({ onClearPhase }: { onClearPhase: () => void }) {
     <div className="space-y-4">
       <div className="glass-panel p-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="type-eyebrow font-semibold text-primary mb-1">
-            Phase view
-          </div>
+          <div className="type-eyebrow font-semibold text-primary mb-1">Phase view</div>
           <h2 className="type-section-title">{phaseLabel}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">{phase.tagline}</p>
         </div>

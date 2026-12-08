@@ -41,9 +41,7 @@ export const AttributeRow = ({ attr }: { attr: DecodedAttribute }) => (
 
 const renderSection = (section: InspectSection, idx: number) => (
   <div key={idx} className="mb-3">
-    <p className="type-eyebrow text-muted-foreground font-semibold mb-1.5">
-      {section.label}
-    </p>
+    <p className="type-eyebrow text-muted-foreground font-semibold mb-1.5">{section.label}</p>
 
     {section.mechanism && (
       <div className="space-y-1 text-xs font-mono mb-1.5">
@@ -120,9 +118,7 @@ export const InspectPanel = ({ inspect }: { inspect: Pkcs11LogInspect }) => (
 
     {inspect.outputs && inspect.outputs.length > 0 && (
       <div className="mb-3">
-        <p className="type-eyebrow text-muted-foreground font-semibold mb-1.5">
-          Output
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-semibold mb-1.5">Output</p>
         <div className="space-y-0.5">
           {inspect.outputs.map((o, i) => (
             <div key={i} className="flex gap-3 text-xs font-mono">

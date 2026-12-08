@@ -208,15 +208,11 @@ export function MobileWorkshopDock() {
 
         <div className="mt-3">
           <h2 className="type-section-title">{currentStep.title}</h2>
-          <p className="mt-0.5 type-small text-muted-foreground">
-            ~{currentStep.estMinutes} min
-          </p>
+          <p className="mt-0.5 type-small text-muted-foreground">~{currentStep.estMinutes} min</p>
         </div>
 
         <div className="mt-3 rounded-xl border border-primary/25 bg-primary/5 p-3">
-          <p className="type-eyebrow font-bold text-primary">
-            Why it matters
-          </p>
+          <p className="type-eyebrow font-bold text-primary">Why it matters</p>
           <p className="mt-1 type-small leading-[1.55] text-foreground/90">
             {currentStep.whyItMatters}
           </p>
@@ -251,9 +247,7 @@ export function MobileWorkshopDock() {
         )}
 
         <div className="mt-3 rounded-xl border border-border bg-muted/20 p-3">
-          <p className="type-eyebrow font-bold text-muted-foreground">
-            Activity guide
-          </p>
+          <p className="type-eyebrow font-bold text-muted-foreground">Activity guide</p>
           <p className="mt-1 type-small leading-[1.55] text-foreground/90">
             {currentStep.expectedOutput}
           </p>

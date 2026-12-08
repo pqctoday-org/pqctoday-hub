@@ -10,14 +10,7 @@
  * not precached), mounted lazily from the /algorithms Validation tab.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  BookOpen,
-  ChevronDown,
-  ClipboardList,
-  ExternalLink,
-  FileText,
-  Grid3x3,
-} from 'lucide-react'
+import { BookOpen, ChevronDown, ClipboardList, ExternalLink, FileText, Grid3x3 } from 'lucide-react'
 import clsx from 'clsx'
 import { Link, useInRouterContext } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -823,15 +816,11 @@ function OpenGapCard({
           )}
         >
           <div className="rounded-2xl border border-border bg-background/50 p-3">
-            <p className="type-eyebrow font-semibold text-muted-foreground">
-              What this means
-            </p>
+            <p className="type-eyebrow font-semibold text-muted-foreground">What this means</p>
             <p className="mt-1 text-xs leading-relaxed text-foreground">
               {plain.summary ?? gapSummary(gap.detail)}
             </p>
-            <p className="type-eyebrow mt-2 font-semibold text-muted-foreground">
-              Why it matters
-            </p>
+            <p className="type-eyebrow mt-2 font-semibold text-muted-foreground">Why it matters</p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{statusMeta.why}</p>
           </div>
 

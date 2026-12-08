@@ -61,9 +61,7 @@ export function CSWP39StepSection({
       >
         {(artifacts.length > 0 || missingTypes.length > 0) && (
           <div>
-            <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
-              Artifacts
-            </div>
+            <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">Artifacts</div>
             <div className="space-y-1.5">
               {artifacts.map((doc) => (
                 <ArtifactCard

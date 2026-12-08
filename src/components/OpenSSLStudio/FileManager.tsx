@@ -121,9 +121,7 @@ export const FileManager = () => {
   return (
     <div className="h-full flex flex-col bg-card rounded-xl border border-border overflow-hidden relative">
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted">
-        <span className="type-eyebrow font-bold text-muted-foreground">
-          Virtual File System
-        </span>
+        <span className="type-eyebrow font-bold text-muted-foreground">Virtual File System</span>
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"

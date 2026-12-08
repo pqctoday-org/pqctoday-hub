@@ -954,9 +954,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
             data-tour="kmip-dev-palette"
           >
             <div>
-              <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
-                Palette
-              </div>
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">Palette</div>
               <Tabs
                 value={paletteSource}
                 onValueChange={(v) => setPaletteSource(v as 'standard' | 'corpus')}
@@ -1424,9 +1422,7 @@ const KmipPaletteRow: React.FC<{ primId: string; onDragStart: React.DragEventHan
     >
       <span className="text-muted-foreground type-small">⋮⋮</span>
       <span className="font-mono text-xs">{spec?.label ?? primId}</span>
-      <span className="font-mono type-code text-muted-foreground ml-auto">
-        {spec?.algorithm}
-      </span>
+      <span className="font-mono type-code text-muted-foreground ml-auto">{spec?.algorithm}</span>
     </div>
   )
 }

@@ -73,9 +73,7 @@ const KPICard = ({
             <span className="text-lg text-muted-foreground font-normal">/{total}</span>
           )}
         </div>
-        <div className="type-eyebrow font-extrabold text-heading">
-          {label}
-        </div>
+        <div className="type-eyebrow font-extrabold text-heading">{label}</div>
       </Link>
     </motion.div>
   )
@@ -159,16 +157,12 @@ export const ExecutiveView: React.FC = () => {
                       /{metrics.assessedTotalCount}
                     </span>
                   </div>
-                  <div className="type-eyebrow text-muted-foreground">
-                    Vulnerable
-                  </div>
+                  <div className="type-eyebrow text-muted-foreground">Vulnerable</div>
                 </div>
               )}
               <div className="text-center">
                 <div className="type-stat text-foreground">{metrics.orgRiskScore}</div>
-                <div className="type-eyebrow font-extrabold text-heading">
-                  Risk Score
-                </div>
+                <div className="type-eyebrow font-extrabold text-heading">Risk Score</div>
               </div>
               <div
                 className={clsx(

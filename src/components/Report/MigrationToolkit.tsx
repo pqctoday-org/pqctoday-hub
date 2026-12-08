@@ -240,143 +240,146 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
                 </Button>
               </div>
             )}
-        <p className="text-sm text-muted-foreground mb-4">
-          {useSelectedMode ? (
-            <>
-              Your bookmarked products from the{' '}
-              <Link to="/migrate" className={cn(roleButtonClass('quiet', true))}>
-                Migrate catalog
-              </Link>
-              . Select or remove products in the Migrate view or in Step {INFRA_STEP_NUMBER} of the
-              assessment.
-            </>
-          ) : (
-            <>
-              Products from the Migrate catalog in the infrastructure layers and sub-categories you
-              selected in the assessment, ordered by migration priority. Your industry does not
-              change this list. Manage selections in the{' '}
-              <Link to={profileHref} className={cn(roleButtonClass('quiet', true))}>
-                Migrate view
-              </Link>
-              .
-            </>
-          )}
-        </p>
+            <p className="text-sm text-muted-foreground mb-4">
+              {useSelectedMode ? (
+                <>
+                  Your bookmarked products from the{' '}
+                  <Link to="/migrate" className={cn(roleButtonClass('quiet', true))}>
+                    Migrate catalog
+                  </Link>
+                  . Select or remove products in the Migrate view or in Step {INFRA_STEP_NUMBER} of
+                  the assessment.
+                </>
+              ) : (
+                <>
+                  Products from the Migrate catalog in the infrastructure layers and sub-categories
+                  you selected in the assessment, ordered by migration priority. Your industry does
+                  not change this list. Manage selections in the{' '}
+                  <Link to={profileHref} className={cn(roleButtonClass('quiet', true))}>
+                    Migrate view
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-left">
-                <th className="w-8 print:hidden" />
-                <th className="py-1.5 pr-3 font-medium text-muted-foreground">Product</th>
-                <th className="py-1.5 pr-3 font-medium text-muted-foreground hidden sm:table-cell">
-                  PQC Support
-                </th>
-                <th className="py-1.5 pr-3 font-medium text-muted-foreground hidden md:table-cell">
-                  FIPS
-                </th>
-                <th className="py-1.5 font-medium text-muted-foreground">Priority</th>
-              </tr>
-            </thead>
-            {Array.from(groupedByLayer.entries()).map(([layer, items]) => (
-              <tbody key={layer}>
-                <tr>
-                  <td colSpan={5} className="pt-4 pb-1">
-                    <h4 className="type-eyebrow">{layer}</h4>
-                  </td>
-                </tr>
-                {items.slice(0, 5).map((item) => {
-                  const priority =
-                    priorityConfig[item.pqcMigrationPriority as keyof typeof priorityConfig]
-                  // Only quantum protection is a pre-shared key: its own label, not a PQC tier.
-                  const isPsk = item.pqcSupport.toLowerCase().startsWith('psk')
-
-                  return (
-                    <tr key={item.productId} className="border-b border-border/50 last:border-b-0">
-                      <td className="p-2 w-8 print:hidden">
-                        <Button
-                          variant="ghost"
-                          type="button"
-                          aria-label="Hide this product"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            hideProduct(item.productId)
-                          }}
-                          className="p-1 h-auto w-auto rounded text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10"
-                        >
-                          <EyeOff size={14} />
-                        </Button>
-                      </td>
-                      <td className="py-2 pr-3">
-                        <span className="font-medium text-foreground">{item.softwareName}</span>
-                        <span className="text-xs text-muted-foreground ml-1.5 hidden lg:inline">
-                          {item.categoryName}
-                        </span>
-                      </td>
-                      <td className="py-2 pr-3 hidden sm:table-cell">
-                        <span
-                          className={clsx(
-                            'text-xs',
-                            item.pqcSupport.toLowerCase().startsWith('yes')
-                              ? 'text-success-legible'
-                              : isPsk
-                                ? 'text-info-legible'
-                                : item.pqcSupport.toLowerCase().startsWith('partial') ||
-                                    item.pqcSupport.toLowerCase().startsWith('limited') ||
-                                    item.pqcSupport.toLowerCase().startsWith('planned') ||
-                                    item.pqcSupport.toLowerCase().startsWith('in progress')
-                                  ? 'text-warning'
-                                  : 'text-muted-foreground'
-                          )}
-                          title={
-                            isPsk
-                              ? 'Protected only by a pre-shared key; not post-quantum algorithm support'
-                              : undefined
-                          }
-                        >
-                          {isPsk ? 'PSK' : item.pqcSupport.split('(')[0].trim()}
-                        </span>
-                      </td>
-                      <td className="py-2 pr-3 hidden md:table-cell">
-                        <FipsStatusBadge
-                          fipsValidated={item.fipsValidated}
-                          productId={item.productId}
-                          softwareName={item.softwareName}
-                        />
-                      </td>
-                      <td className="py-2">
-                        {priority ? (
-                          <span
-                            className={clsx(
-                              'text-xs px-1.5 py-0.5 rounded',
-                              priority.bg,
-                              priority.color
-                            )}
-                          >
-                            {item.pqcMigrationPriority}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">
-                            {item.pqcMigrationPriority}
-                          </span>
-                        )}
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left">
+                    <th className="w-8 print:hidden" />
+                    <th className="py-1.5 pr-3 font-medium text-muted-foreground">Product</th>
+                    <th className="py-1.5 pr-3 font-medium text-muted-foreground hidden sm:table-cell">
+                      PQC Support
+                    </th>
+                    <th className="py-1.5 pr-3 font-medium text-muted-foreground hidden md:table-cell">
+                      FIPS
+                    </th>
+                    <th className="py-1.5 font-medium text-muted-foreground">Priority</th>
+                  </tr>
+                </thead>
+                {Array.from(groupedByLayer.entries()).map(([layer, items]) => (
+                  <tbody key={layer}>
+                    <tr>
+                      <td colSpan={5} className="pt-4 pb-1">
+                        <h4 className="type-eyebrow">{layer}</h4>
                       </td>
                     </tr>
-                  )
-                })}
-                {items.length > 5 && (
-                  <tr>
-                    <td colSpan={5} className="py-1">
-                      <p className="text-xs text-muted-foreground">
-                        +{items.length - 5} more in this layer
-                      </p>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            ))}
-          </table>
-        </div>
+                    {items.slice(0, 5).map((item) => {
+                      const priority =
+                        priorityConfig[item.pqcMigrationPriority as keyof typeof priorityConfig]
+                      // Only quantum protection is a pre-shared key: its own label, not a PQC tier.
+                      const isPsk = item.pqcSupport.toLowerCase().startsWith('psk')
+
+                      return (
+                        <tr
+                          key={item.productId}
+                          className="border-b border-border/50 last:border-b-0"
+                        >
+                          <td className="p-2 w-8 print:hidden">
+                            <Button
+                              variant="ghost"
+                              type="button"
+                              aria-label="Hide this product"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                hideProduct(item.productId)
+                              }}
+                              className="p-1 h-auto w-auto rounded text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10"
+                            >
+                              <EyeOff size={14} />
+                            </Button>
+                          </td>
+                          <td className="py-2 pr-3">
+                            <span className="font-medium text-foreground">{item.softwareName}</span>
+                            <span className="text-xs text-muted-foreground ml-1.5 hidden lg:inline">
+                              {item.categoryName}
+                            </span>
+                          </td>
+                          <td className="py-2 pr-3 hidden sm:table-cell">
+                            <span
+                              className={clsx(
+                                'text-xs',
+                                item.pqcSupport.toLowerCase().startsWith('yes')
+                                  ? 'text-success-legible'
+                                  : isPsk
+                                    ? 'text-info-legible'
+                                    : item.pqcSupport.toLowerCase().startsWith('partial') ||
+                                        item.pqcSupport.toLowerCase().startsWith('limited') ||
+                                        item.pqcSupport.toLowerCase().startsWith('planned') ||
+                                        item.pqcSupport.toLowerCase().startsWith('in progress')
+                                      ? 'text-warning'
+                                      : 'text-muted-foreground'
+                              )}
+                              title={
+                                isPsk
+                                  ? 'Protected only by a pre-shared key; not post-quantum algorithm support'
+                                  : undefined
+                              }
+                            >
+                              {isPsk ? 'PSK' : item.pqcSupport.split('(')[0].trim()}
+                            </span>
+                          </td>
+                          <td className="py-2 pr-3 hidden md:table-cell">
+                            <FipsStatusBadge
+                              fipsValidated={item.fipsValidated}
+                              productId={item.productId}
+                              softwareName={item.softwareName}
+                            />
+                          </td>
+                          <td className="py-2">
+                            {priority ? (
+                              <span
+                                className={clsx(
+                                  'text-xs px-1.5 py-0.5 rounded',
+                                  priority.bg,
+                                  priority.color
+                                )}
+                              >
+                                {item.pqcMigrationPriority}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">
+                                {item.pqcMigrationPriority}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                    {items.length > 5 && (
+                      <tr>
+                        <td colSpan={5} className="py-1">
+                          <p className="text-xs text-muted-foreground">
+                            +{items.length - 5} more in this layer
+                          </p>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                ))}
+              </table>
+            </div>
 
             <div className="mt-4 pt-3 border-t border-border flex items-center justify-between print:hidden">
               <Link to={profileHref} className={cn(roleButtonClass('quiet', true))}>

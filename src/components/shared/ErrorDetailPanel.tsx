@@ -20,9 +20,7 @@ export function ErrorDetailPanel({
   const [expanded, setExpanded] = useState(false)
   return (
     <div className="mt-2 ml-1 pl-2 border-l-2 border-destructive/40 bg-muted/30 rounded-r-lg p-2">
-      <p className="type-eyebrow text-muted-foreground font-semibold mb-1">
-        Error detail
-      </p>
+      <p className="type-eyebrow text-muted-foreground font-semibold mb-1">Error detail</p>
       <p className="text-xs font-mono text-status-error mb-1.5">
         {excType}: {message}
       </p>

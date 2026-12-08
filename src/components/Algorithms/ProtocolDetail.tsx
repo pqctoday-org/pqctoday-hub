@@ -187,9 +187,7 @@ function DimensionPanel({ label, status }: DimensionPanelProps) {
   return (
     <div className="rounded-2xl border border-border bg-card/50 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="type-eyebrow font-extrabold text-heading">
-          {label}
-        </span>
+        <span className="type-eyebrow font-extrabold text-heading">{label}</span>
         <span
           className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${toneClass}`}
           title={status.stageNote ?? status.note}
@@ -459,9 +457,7 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
               <SuccessorButton from={protocol} successor={successor} onOpen={onSelectProtocol} />
             )}
             {successor && !onSelectProtocol && (
-              <span className="type-small text-status-warning">
-                no PQC path → {successor.name}
-              </span>
+              <span className="type-small text-status-warning">no PQC path → {successor.name}</span>
             )}
             {replaces.length > 0 && (
               <span className="inline-flex flex-wrap items-center gap-1 type-small text-muted-foreground">

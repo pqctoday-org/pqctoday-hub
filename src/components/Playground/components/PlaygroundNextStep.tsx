@@ -30,9 +30,7 @@ export const PlaygroundNextStep: React.FC<PlaygroundNextStepProps> = ({
     <div className={`mt-8 border-t border-border pt-6 ${className}`}>
       <div className="flex items-center justify-between gap-4 p-4 rounded-lg border border-primary/20 bg-primary/5">
         <div className="space-y-0.5 min-w-0">
-          <p className="type-eyebrow text-muted-foreground font-medium">
-            Next in sequence
-          </p>
+          <p className="type-eyebrow text-muted-foreground font-medium">Next in sequence</p>
           <p className="text-sm font-semibold text-foreground">{card.name}</p>
           <p className="text-xs text-muted-foreground leading-relaxed">{card.description}</p>
         </div>

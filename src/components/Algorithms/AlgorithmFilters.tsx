@@ -372,9 +372,7 @@ export function AlgorithmFilters({
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           <div className="hidden md:flex items-center gap-2 shrink-0">
             <Filter size={18} className="text-muted-foreground" />
-            <span className="type-eyebrow font-semibold text-muted-foreground">
-              Filters
-            </span>
+            <span className="type-eyebrow font-semibold text-muted-foreground">Filters</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

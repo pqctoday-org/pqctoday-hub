@@ -678,9 +678,7 @@ export function QuarterReport({
           <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-xl border border-border bg-card p-3">
               <Eyebrow>Q-Day horizon</Eyebrow>
-              <div className="mt-0.5 type-stat text-destructive">
-                {report.clockTo}y left
-              </div>
+              <div className="mt-0.5 type-stat text-destructive">{report.clockTo}y left</div>
               <div className="type-small text-muted-foreground">
                 −{drift}y this quarter · over by {report.over}y
               </div>

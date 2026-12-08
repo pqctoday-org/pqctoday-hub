@@ -1,14 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
-import {
-  Key as KeyIcon,
-  RefreshCw,
-  Layers,
-  Lock,
-  Code,
-  Copy,
-  Check,
-} from 'lucide-react'
+import { Key as KeyIcon, RefreshCw, Layers, Lock, Code, Copy, Check } from 'lucide-react'
 import { Expander } from '@/components/grammar'
 import { FilterDropdown, type FilterDropdownItem } from '../../common/FilterDropdown'
 import { Button } from '@/components/ui/button'

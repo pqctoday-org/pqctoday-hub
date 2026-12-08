@@ -235,9 +235,7 @@ export function ConstructionDiagram({ c }: { c: CryptoConstruction }) {
           </span>
           {groups.map(({ side, inst }, n) => (
             <div key={`${side}-${n}`} className="flex flex-wrap items-center gap-1">
-              <span className="type-eyebrow w-20 text-muted-foreground">
-                {SIDE_LABEL[side]}
-              </span>
+              <span className="type-eyebrow w-20 text-muted-foreground">{SIDE_LABEL[side]}</span>
               {inst.algorithms.length > 0 ? (
                 inst.algorithms.map((a) => <AlgorithmBox key={a} family={a} />)
               ) : (
@@ -341,9 +339,7 @@ export function ConstructionCard({
         <div className="mt-3 space-y-1 text-xs" data-testid="construction-successors">
           {c.successions!.map((s) => (
             <div key={`${s.to}-${s.context}`} className="flex flex-wrap items-center gap-1">
-              <span className="type-eyebrow text-muted-foreground">
-                {successionWording(s)}
-              </span>
+              <span className="type-eyebrow text-muted-foreground">{successionWording(s)}</span>
               <ConstructionChip id={s.to} onSelect={onPick} />
               <span className="text-muted-foreground">in {s.context}</span>
               <StatusBadge status={s.status} />
@@ -470,9 +466,7 @@ export function TransitionMap({
   const arrowRows = (o: 'replaced' | 'extended') =>
     byOutlook(o).length > 0 ? (
       <div>
-        <p className="type-eyebrow mb-1 text-muted-foreground">
-          {PQC_OUTLOOK_LABEL[o]}
-        </p>
+        <p className="type-eyebrow mb-1 text-muted-foreground">{PQC_OUTLOOK_LABEL[o]}</p>
         <div className="space-y-1">
           {byOutlook(o).map((c) => (
             <div
@@ -522,9 +516,7 @@ export function TransitionMap({
         {(['stays-both', 'bridge', 'pqc-native', 'no-successor-yet'] as const).map((o) =>
           byOutlook(o).length > 0 ? (
             <div key={o}>
-              <p className="type-eyebrow mb-1 text-muted-foreground">
-                {PQC_OUTLOOK_LABEL[o]}
-              </p>
+              <p className="type-eyebrow mb-1 text-muted-foreground">{PQC_OUTLOOK_LABEL[o]}</p>
               <div className="flex flex-wrap items-center gap-1.5">
                 {byOutlook(o).map((c) => (
                   <span key={c.id} className="inline-flex items-center gap-1">

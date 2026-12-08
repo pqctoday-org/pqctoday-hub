@@ -31,9 +31,7 @@ export function EvidenceClassLegend({ compact = false }: { compact?: boolean }) 
         {EVIDENCE_CLASSES.map((item) => (
           <div key={item.label} className="rounded-lg border border-border bg-card/60 p-2.5">
             <p className="text-xs font-semibold text-foreground">{item.label}</p>
-            <p className="mt-0.5 type-small leading-relaxed text-muted-foreground">
-              {item.detail}
-            </p>
+            <p className="mt-0.5 type-small leading-relaxed text-muted-foreground">{item.detail}</p>
           </div>
         ))}
       </div>

@@ -107,9 +107,7 @@ export function AchievementBadgeGrid() {
   return (
     <div className="mt-3 pt-3 border-t border-border/50">
       <div className="flex items-center justify-between mb-2">
-        <p className="type-eyebrow font-extrabold text-heading">
-          Achievements
-        </p>
+        <p className="type-eyebrow font-extrabold text-heading">Achievements</p>
         <p className="type-small text-muted-foreground">
           {earnedCount}/{ladder.length}
         </p>

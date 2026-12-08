@@ -27,9 +27,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <Zap size={14} className="text-primary shrink-0" />
-            <p className="type-eyebrow font-extrabold text-heading">
-              Performance Data
-            </p>
+            <p className="type-eyebrow font-extrabold text-heading">Performance Data</p>
           </div>
           <div className="space-y-2 pl-1">
             <div className="flex items-start gap-3">
@@ -71,9 +69,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
 
         {/* Quick Reference */}
         <div className="bg-card border border-border rounded-2xl mb-6 p-4">
-          <p className="type-eyebrow mb-3 font-extrabold text-heading">
-            Quick Reference
-          </p>
+          <p className="type-eyebrow mb-3 font-extrabold text-heading">Quick Reference</p>
           <div className="space-y-2 text-xs text-muted-foreground">
             <p>
               <span className="font-medium text-foreground">Security Levels:</span> Level 1 &asymp;
@@ -97,9 +93,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <HardDrive size={14} className="text-primary shrink-0" />
-            <p className="type-eyebrow font-extrabold text-heading">
-              Size Data
-            </p>
+            <p className="type-eyebrow font-extrabold text-heading">Size Data</p>
           </div>
           <div className="space-y-2 pl-1">
             <div className="flex items-start gap-3">
@@ -124,9 +118,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <FlaskConical size={14} className="text-primary shrink-0" />
-            <p className="type-eyebrow font-extrabold text-heading">
-              Verify It Yourself
-            </p>
+            <p className="type-eyebrow font-extrabold text-heading">Verify It Yourself</p>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed mb-3 pl-1">
             You can inspect sizes and collect local timings using two tools built into this app.
@@ -160,9 +152,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-3">
             <Database size={14} className="text-primary shrink-0" />
-            <p className="type-eyebrow font-extrabold text-heading">
-              Data Sources
-            </p>
+            <p className="type-eyebrow font-extrabold text-heading">Data Sources</p>
           </div>
           <ul className="space-y-2 pl-1">
             {[

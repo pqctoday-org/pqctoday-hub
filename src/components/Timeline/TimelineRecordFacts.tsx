@@ -142,9 +142,7 @@ export function TimelineRecordFacts({ event }: { event: FactsEvent }) {
 
       {library.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="type-eyebrow text-muted-foreground font-medium">
-            In the Library
-          </span>
+          <span className="type-eyebrow text-muted-foreground font-medium">In the Library</span>
           {library.map((ref) => (
             <Link
               key={ref.referenceId}

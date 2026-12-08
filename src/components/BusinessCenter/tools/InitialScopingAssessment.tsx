@@ -319,13 +319,12 @@ function DataSourcesPanel() {
           <section className="space-y-1.5">
             <h4 className="type-block-title">Seeding from your other pages</h4>
             <p>
-              When you have a product selection on <code className="type-small">/migrate</code>,
-              the systems and vendor lists open pre-filled from it (systems from the product names,
-              with ownership inferred from whether a vendor backs each; vendors from the distinct
-              vendor ids). Priority is left un-triaged (&mdash;) for you to set — it isn&apos;t
-              guessed. The estate-size estimate is seeded at {INSTANCES_PER_PRODUCT_ESTIMATE}{' '}
-              cryptographic instances per selected product — a rough order of magnitude, not a
-              measurement.
+              When you have a product selection on <code className="type-small">/migrate</code>, the
+              systems and vendor lists open pre-filled from it (systems from the product names, with
+              ownership inferred from whether a vendor backs each; vendors from the distinct vendor
+              ids). Priority is left un-triaged (&mdash;) for you to set — it isn&apos;t guessed.
+              The estate-size estimate is seeded at {INSTANCES_PER_PRODUCT_ESTIMATE} cryptographic
+              instances per selected product — a rough order of magnitude, not a measurement.
             </p>
           </section>
         </div>

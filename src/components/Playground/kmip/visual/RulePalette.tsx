@@ -44,9 +44,7 @@ export function RulePalette({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="border-b border-border p-3">
-        <div className="type-eyebrow mb-1 block font-semibold text-muted-foreground">
-          Policy
-        </div>
+        <div className="type-eyebrow mb-1 block font-semibold text-muted-foreground">Policy</div>
         <FilterDropdown
           items={POLICY_PRESETS.map((p) => ({ id: p.file, label: p.label }))}
           selectedId={activePresetFile ?? ''}
@@ -81,9 +79,7 @@ export function RulePalette({
             <div key={fam}>
               <div className="mb-1.5 flex items-center gap-1.5">
                 <span className={cn('h-2 w-2 rounded-sm', meta.bg, meta.border, 'border')} />
-                <span className="type-eyebrow font-bold text-muted-foreground">
-                  {meta.label}
-                </span>
+                <span className="type-eyebrow font-bold text-muted-foreground">{meta.label}</span>
                 <span
                   className="ml-auto cursor-help type-small text-muted-foreground"
                   title={meta.meaning}

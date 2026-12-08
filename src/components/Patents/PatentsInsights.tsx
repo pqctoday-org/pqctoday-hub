@@ -248,9 +248,7 @@ export function PieCard({
 
   return (
     <div className="glass-panel p-4 flex flex-col gap-3">
-      <div className="type-eyebrow font-extrabold text-heading">
-        {title}
-      </div>
+      <div className="type-eyebrow font-extrabold text-heading">{title}</div>
       {hint && <p className="type-small text-muted-foreground -mt-2">{hint}</p>}
       <div className="flex items-center gap-4">
         <div

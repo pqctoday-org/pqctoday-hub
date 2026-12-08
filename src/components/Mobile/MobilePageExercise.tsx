@@ -16,9 +16,7 @@ export function MobilePageExercise({ route }: { route: string }) {
   if (!list || list.length === 0) return null
   return (
     <section aria-label="Try it" data-testid="tool-exercise" className="glass-panel p-4">
-      <p className="type-eyebrow font-semibold text-muted-foreground">
-        Try it
-      </p>
+      <p className="type-eyebrow font-semibold text-muted-foreground">Try it</p>
       {list.map((ex, qi) => {
         // eslint-disable-next-line security/detect-object-injection -- qi is the map index
         const p = picked[qi]

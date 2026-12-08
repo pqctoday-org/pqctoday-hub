@@ -20,9 +20,7 @@ const MLKEM768 = ALGORITHM_REGISTRY['ML-KEM-768']
 
 const Stat = ({ label, value, note }: { label: string; value: string; note?: string }) => (
   <div className="rounded-lg border border-border bg-card px-3 py-2">
-    <div className="type-eyebrow font-bold text-muted-foreground">
-      {label}
-    </div>
+    <div className="type-eyebrow font-bold text-muted-foreground">{label}</div>
     <div className="text-sm font-extrabold text-foreground">{value}</div>
     {note && <div className="mt-0.5 type-small text-muted-foreground">{note}</div>}
   </div>

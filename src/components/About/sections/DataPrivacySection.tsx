@@ -13,128 +13,127 @@ export function DataPrivacySection() {
   return (
     <ClosedSection id="data-privacy" title="Data Privacy">
       <div className="prose prose-invert max-w-none">
-              <p className="text-muted-foreground">
-                PQC Today is a fully static website &mdash; there is no backend server, no database,
-                and no user accounts. We do not ask for your name, email address, or any account
-                details. Anonymous usage analytics run on every visit; see below.
-              </p>
-              <ul className="mt-4 space-y-2 text-sm text-muted-foreground list-disc list-inside">
-                <li>
-                  <strong className="text-foreground">No sign-up data</strong> &mdash; no names,
-                  email addresses, or form submissions, and no server of ours that logs visits.
-                </li>
-                <li>
-                  <strong className="text-foreground">Local-only persistence</strong> &mdash; all
-                  user preferences, assessment results, learning progress, and saved state are
-                  stored in your browser&apos;s localStorage. {LOCAL_DATA_LEAVES_STATEMENT}
-                </li>
-                <li>
-                  <strong className="text-foreground">Client-side cryptography</strong> &mdash; the
-                  site&apos;s cryptographic operations run in your browser, using WebAssembly
-                  modules (such as OpenSSL and liboqs), the browser&apos;s Web Crypto API and
-                  JavaScript libraries; the Software Bill of Materials on this page lists them. They
-                  are for education and demonstration, not certified cryptographic modules. No keys
-                  or certificates are ever sent to a server.
-                </li>
-                <li>
-                  <strong className="text-foreground">Third-party data flows</strong> &mdash; the
-                  site is served as static files from GitHub Pages.{' '}
-                  <strong className="text-foreground">Google Analytics 4</strong> runs on every
-                  visit (anonymous usage data, sets cookies; see below). Other data is sent
-                  externally only when you use a specific opt-in feature:{' '}
-                  <strong className="text-foreground">Google Drive sync</strong> (learning progress;
-                  built into the code but not currently available). See sections below and the{' '}
-                  <a href="/terms" className="text-primary hover:underline">
-                    Terms of Service
-                  </a>{' '}
-                  for full details.
-                </li>
-                <li>
-                  <strong className="text-foreground">Full transparency</strong> &mdash; the entire
-                  source code is{' '}
-                  <a
-                    href="https://github.com/pqctoday-org/pqctoday-hub"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    publicly available
-                  </a>{' '}
-                  for inspection under AGPL-3.0.
-                </li>
-              </ul>
+        <p className="text-muted-foreground">
+          PQC Today is a fully static website &mdash; there is no backend server, no database, and
+          no user accounts. We do not ask for your name, email address, or any account details.
+          Anonymous usage analytics run on every visit; see below.
+        </p>
+        <ul className="mt-4 space-y-2 text-sm text-muted-foreground list-disc list-inside">
+          <li>
+            <strong className="text-foreground">No sign-up data</strong> &mdash; no names, email
+            addresses, or form submissions, and no server of ours that logs visits.
+          </li>
+          <li>
+            <strong className="text-foreground">Local-only persistence</strong> &mdash; all user
+            preferences, assessment results, learning progress, and saved state are stored in your
+            browser&apos;s localStorage. {LOCAL_DATA_LEAVES_STATEMENT}
+          </li>
+          <li>
+            <strong className="text-foreground">Client-side cryptography</strong> &mdash; the
+            site&apos;s cryptographic operations run in your browser, using WebAssembly modules
+            (such as OpenSSL and liboqs), the browser&apos;s Web Crypto API and JavaScript
+            libraries; the Software Bill of Materials on this page lists them. They are for
+            education and demonstration, not certified cryptographic modules. No keys or
+            certificates are ever sent to a server.
+          </li>
+          <li>
+            <strong className="text-foreground">Third-party data flows</strong> &mdash; the site is
+            served as static files from GitHub Pages.{' '}
+            <strong className="text-foreground">Google Analytics 4</strong> runs on every visit
+            (anonymous usage data, sets cookies; see below). Other data is sent externally only when
+            you use a specific opt-in feature:{' '}
+            <strong className="text-foreground">Google Drive sync</strong> (learning progress; built
+            into the code but not currently available). See sections below and the{' '}
+            <a href="/terms" className="text-primary hover:underline">
+              Terms of Service
+            </a>{' '}
+            for full details.
+          </li>
+          <li>
+            <strong className="text-foreground">Full transparency</strong> &mdash; the entire source
+            code is{' '}
+            <a
+              href="https://github.com/pqctoday-org/pqctoday-hub"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              publicly available
+            </a>{' '}
+            for inspection under AGPL-3.0.
+          </li>
+        </ul>
 
-              {/* Anonymous analytics disclosure */}
-              <div className="mt-6 pt-5 border-t border-border">
-                <div className="flex items-center gap-2 mb-3">
-                  <BarChart2 size={16} className="text-primary flex-shrink-0" />
-                  <h3 className="type-block-title text-heading">Anonymous usage analytics</h3>
-                </div>
-                <p className="text-sm text-muted-foreground mb-3">
-                  To improve content accuracy and usability, PQC Today uses{' '}
-                  <strong className="text-foreground">Google Analytics 4</strong> on{' '}
-                  <strong className="text-foreground">every visit</strong>. {ANALYTICS_DISCLOSURE}{' '}
-                  Specifically, we collect:
-                </p>
-                <ul className="space-y-1.5 text-sm text-muted-foreground list-disc list-inside">
-                  <li>
-                    <strong className="text-foreground">Page navigation</strong> &mdash; which pages
-                    are visited. {PAGE_ADDRESS_STATEMENT}
-                  </li>
-                  <li>
-                    <strong className="text-foreground">Feature interactions</strong> &mdash;
-                    searches performed ({SEARCH_SCRUB_CLAUSE}), filters applied, algorithms and
-                    compliance items viewed, and files exported ({EXPORT_EVENTS_CLAUSE}).
-                  </li>
-                  <li>
-                    <strong className="text-foreground">Your choices</strong> &mdash; the role,
-                    experience level, region, and industry you pick, and summary labels such as the
-                    industry and overall risk level of an assessment.
-                  </li>
-                  <li>
-                    <strong className="text-foreground">Browser details</strong> &mdash; language,
-                    screen size, and browser and device type, which your browser sends with each
-                    event.
-                  </li>
-                  <li>
-                    <strong className="text-foreground">Content accuracy signals</strong> &mdash;
-                    thumbs-up / thumbs-down votes on content pages (the page and the vote).
-                  </li>
-                  <li>
-                    <strong className="text-foreground">Learning milestones</strong> &mdash; module
-                    started / completed events and artifact generation (key type only, never the key
-                    itself).
-                  </li>
-                  <li>
-                    <strong className="text-foreground">Assistant feedback</strong> &mdash; helpful
-                    / unhelpful votes on PQC Assistant responses.
-                  </li>
-                </ul>
-                <p className="text-sm text-muted-foreground mt-3">
-                  <strong className="text-foreground">How to stop it:</strong> block analytics in
-                  your browser. Use a content blocker that blocks Google Analytics requests
-                  (google-analytics.com), block cookies for this site, or install the{' '}
-                  <a
-                    href="https://tools.google.com/dlpage/gaoptout"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Google Analytics opt-out browser extension
-                  </a>
-                  . Analytics are <strong className="text-foreground">disabled on localhost</strong>
-                  . Google&apos;s{' '}
-                  <a
-                    href="https://policies.google.com/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Privacy Policy
-                  </a>{' '}
-                  applies to data sent to Google.
-                </p>
-              </div>
+        {/* Anonymous analytics disclosure */}
+        <div className="mt-6 pt-5 border-t border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <BarChart2 size={16} className="text-primary flex-shrink-0" />
+            <h3 className="type-block-title text-heading">Anonymous usage analytics</h3>
+          </div>
+          <p className="text-sm text-muted-foreground mb-3">
+            To improve content accuracy and usability, PQC Today uses{' '}
+            <strong className="text-foreground">Google Analytics 4</strong> on{' '}
+            <strong className="text-foreground">every visit</strong>. {ANALYTICS_DISCLOSURE}{' '}
+            Specifically, we collect:
+          </p>
+          <ul className="space-y-1.5 text-sm text-muted-foreground list-disc list-inside">
+            <li>
+              <strong className="text-foreground">Page navigation</strong> &mdash; which pages are
+              visited. {PAGE_ADDRESS_STATEMENT}
+            </li>
+            <li>
+              <strong className="text-foreground">Feature interactions</strong> &mdash; searches
+              performed ({SEARCH_SCRUB_CLAUSE}), filters applied, algorithms and compliance items
+              viewed, and files exported ({EXPORT_EVENTS_CLAUSE}).
+            </li>
+            <li>
+              <strong className="text-foreground">Your choices</strong> &mdash; the role, experience
+              level, region, and industry you pick, and summary labels such as the industry and
+              overall risk level of an assessment.
+            </li>
+            <li>
+              <strong className="text-foreground">Browser details</strong> &mdash; language, screen
+              size, and browser and device type, which your browser sends with each event.
+            </li>
+            <li>
+              <strong className="text-foreground">Content accuracy signals</strong> &mdash;
+              thumbs-up / thumbs-down votes on content pages (the page and the vote).
+            </li>
+            <li>
+              <strong className="text-foreground">Learning milestones</strong> &mdash; module
+              started / completed events and artifact generation (key type only, never the key
+              itself).
+            </li>
+            <li>
+              <strong className="text-foreground">Assistant feedback</strong> &mdash; helpful /
+              unhelpful votes on PQC Assistant responses.
+            </li>
+          </ul>
+          <p className="text-sm text-muted-foreground mt-3">
+            <strong className="text-foreground">How to stop it:</strong> block analytics in your
+            browser. Use a content blocker that blocks Google Analytics requests
+            (google-analytics.com), block cookies for this site, or install the{' '}
+            <a
+              href="https://tools.google.com/dlpage/gaoptout"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              Google Analytics opt-out browser extension
+            </a>
+            . Analytics are <strong className="text-foreground">disabled on localhost</strong>.
+            Google&apos;s{' '}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline"
+            >
+              Privacy Policy
+            </a>{' '}
+            applies to data sent to Google.
+          </p>
+        </div>
       </div>
     </ClosedSection>
   )

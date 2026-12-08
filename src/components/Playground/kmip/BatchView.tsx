@@ -295,9 +295,7 @@ export function BatchView({
         </p>
 
         {/* Recipes */}
-        <p className="type-eyebrow mt-3 mb-1 font-bold text-muted-foreground">
-          Recipes
-        </p>
+        <p className="type-eyebrow mt-3 mb-1 font-bold text-muted-foreground">Recipes</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {RECIPES.map((r) => (
             <Button
@@ -313,9 +311,7 @@ export function BatchView({
               )}
             >
               <span className="type-small font-semibold text-foreground">{r.label}</span>
-              <p className="type-small font-normal leading-snug text-muted-foreground">
-                {r.desc}
-              </p>
+              <p className="type-small font-normal leading-snug text-muted-foreground">{r.desc}</p>
             </Button>
           ))}
         </div>
@@ -447,9 +443,7 @@ export function BatchView({
         {/* Error-continuation + run */}
         <div className="mt-3 flex items-center gap-3 flex-wrap">
           <div>
-            <p className="type-eyebrow font-semibold text-muted-foreground mb-1">
-              On failure
-            </p>
+            <p className="type-eyebrow font-semibold text-muted-foreground mb-1">On failure</p>
             <div className="flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
               {(['Continue', 'Stop', 'Undo'] as const).map((c) => (
                 <Button

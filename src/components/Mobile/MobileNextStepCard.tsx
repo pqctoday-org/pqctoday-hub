@@ -20,9 +20,7 @@ export function MobileNextStepCard({ route }: { route: string }) {
       data-testid="next-step"
       className="rounded-xl border border-primary/30 bg-primary/5 p-3.5"
     >
-      <p className="type-eyebrow font-semibold text-muted-foreground">
-        Next step
-      </p>
+      <p className="type-eyebrow font-semibold text-muted-foreground">Next step</p>
       <Link
         to={step.to}
         className="mt-1 flex min-h-touch items-center gap-2 text-sm font-semibold text-foreground"

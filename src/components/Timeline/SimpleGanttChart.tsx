@@ -982,9 +982,7 @@ export const SimpleGanttChart = ({
                         "before" it; the last is padding past the latest record. */}
                     {year === yearRange.end ? `${yearRange.end}+` : year}
                     {year === currentYear && (
-                      <span className="type-eyebrow ml-1 text-primary align-top">
-                        now
-                      </span>
+                      <span className="type-eyebrow ml-1 text-primary align-top">now</span>
                     )}
                   </span>
                 </th>

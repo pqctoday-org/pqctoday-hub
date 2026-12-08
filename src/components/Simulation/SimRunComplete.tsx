@@ -168,9 +168,7 @@ export function SimRunComplete({
               data-testid="run-grade-card"
             >
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="type-eyebrow font-mono text-sim-micro font-bold">
-                  Run grade
-                </span>
+                <span className="type-eyebrow font-mono text-sim-micro font-bold">Run grade</span>
                 <span className="text-2xl font-black leading-none">{score.grade}</span>
               </div>
               <div className="grid grid-cols-2 gap-x-3 gap-y-1 type-small text-foreground/80 sm:grid-cols-4">

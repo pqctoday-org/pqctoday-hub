@@ -266,9 +266,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
 
             {/* Reference links */}
             <div className="flex flex-col gap-0.5 mt-auto">
-              <span className="type-eyebrow font-extrabold text-heading">
-                References
-              </span>
+              <span className="type-eyebrow font-extrabold text-heading">References</span>
               {profile.references.map((ref) => (
                 <a
                   key={ref.referenceId}

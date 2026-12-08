@@ -27,9 +27,7 @@ function EntryList({ entries }: { entries: RailEntry[] }) {
       {entries.map((e) => (
         <li key={e.key} className="type-small leading-snug">
           <span className="font-semibold text-foreground">{e.label}</span>
-          {e.hex && (
-            <span className="ml-1 font-mono type-code text-muted-foreground">{e.hex}</span>
-          )}
+          {e.hex && <span className="ml-1 font-mono type-code text-muted-foreground">{e.hex}</span>}
           <span className="ml-1 text-muted-foreground">{e.def}</span>
         </li>
       ))}
@@ -167,9 +165,7 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
                 </span>
               )}
             </p>
-            <p className="mt-1 type-small leading-snug text-muted-foreground">
-              {pinnedEntry.def}
-            </p>
+            <p className="mt-1 type-small leading-snug text-muted-foreground">{pinnedEntry.def}</p>
           </div>
         )}
         {sections.map((x) =>

@@ -7,15 +7,7 @@ import { OpenSSLDigestPractice } from './components/OpenSSLDigestPractice'
 import { TerminalOutput } from './TerminalOutput'
 import { FileEditor } from './FileEditor'
 import { FileViewer } from './components/FileViewer'
-import {
-  Terminal,
-  FileText,
-  History,
-  Lightbulb,
-  BookOpen,
-  ArrowRight,
-  Wrench,
-} from 'lucide-react'
+import { Terminal, FileText, History, Lightbulb, BookOpen, ArrowRight, Wrench } from 'lucide-react'
 import clsx from 'clsx'
 import { LogsTab } from './LogsTab'
 import {

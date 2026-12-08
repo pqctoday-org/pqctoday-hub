@@ -593,9 +593,7 @@ export function SshSimulationPanel() {
                   <div className="space-y-3">
                     {blocks.map(([title, text]) => (
                       <div key={title}>
-                        <div className="type-eyebrow text-muted-foreground mb-1">
-                          {title}
-                        </div>
+                        <div className="type-eyebrow text-muted-foreground mb-1">{title}</div>
                         <pre className="bg-muted/40 rounded p-2 type-code font-mono overflow-x-auto whitespace-pre-wrap">
                           {text}
                         </pre>

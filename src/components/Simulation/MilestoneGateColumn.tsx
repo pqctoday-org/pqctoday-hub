@@ -95,8 +95,8 @@ export const MilestoneGateColumn: React.FC = () => {
             </div>
             <p className="text-sim-micro text-muted-foreground mt-3">
               G0–G6 sourced to Applied Quantum Phase 4 Activity 4.6 (p.88); G8 (Verification &amp;
-              Closure) is a sim-specific addition, not in the framework's stage-gate table. Gates are
-              informational labels in v1 — phase context, not enforced sign-off.
+              Closure) is a sim-specific addition, not in the framework's stage-gate table. Gates
+              are informational labels in v1 — phase context, not enforced sign-off.
             </p>
           </div>
         )}

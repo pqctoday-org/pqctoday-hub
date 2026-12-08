@@ -199,9 +199,7 @@ export const HsmKemPanel = ({
       <div className="space-y-4">
         {/* KEM family */}
         <div className="glass-panel p-4 space-y-3">
-          <p className="type-eyebrow text-muted-foreground font-medium">
-            KEM Algorithm
-          </p>
+          <p className="type-eyebrow text-muted-foreground font-medium">KEM Algorithm</p>
           <div data-tour="pkcs-op-kem-family" className="flex flex-wrap gap-2 items-center">
             {(
               [
@@ -247,9 +245,7 @@ export const HsmKemPanel = ({
         {/* Parameter Set (ML-KEM variants only) */}
         {family === 'ml-kem' && (
           <div className="glass-panel p-4 space-y-3">
-            <p className="type-eyebrow text-muted-foreground font-medium">
-              ML-KEM Parameters
-            </p>
+            <p className="type-eyebrow text-muted-foreground font-medium">ML-KEM Parameters</p>
             <div data-tour="pkcs-op-kem-set" className="flex flex-wrap gap-2 items-center">
               {([512, 768, 1024] as const).map((v) => (
                 <Button
@@ -324,9 +320,7 @@ export const HsmKemPanel = ({
 
         {(encapSecret || decapSecret) && (
           <div className="glass-panel p-4 space-y-3 mt-4">
-            <p className="type-eyebrow text-muted-foreground font-medium">
-              Result
-            </p>
+            <p className="type-eyebrow text-muted-foreground font-medium">Result</p>
             {encapSecret && (
               <>
                 <HsmResultRow label="Original Secret" value={toHex(encapSecret)} />

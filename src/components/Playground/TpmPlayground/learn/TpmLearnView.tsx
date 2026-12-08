@@ -426,9 +426,7 @@ export function TpmLearnView({
             )}
 
             <div className="flex items-center justify-between">
-              <p className="type-eyebrow font-bold text-muted-foreground">
-                Steps
-              </p>
+              <p className="type-eyebrow font-bold text-muted-foreground">Steps</p>
               <Button
                 size="sm"
                 variant="outline"
@@ -467,9 +465,7 @@ export function TpmLearnView({
 
             {allDone && lesson.compare && lesson.compareHeaders && (
               <div className="overflow-x-auto rounded-xl border border-border bg-card p-4">
-                <p className="type-eyebrow mb-2 font-bold text-foreground">
-                  Compare
-                </p>
+                <p className="type-eyebrow mb-2 font-bold text-foreground">Compare</p>
                 <table className="w-full type-small">
                   <thead>
                     <tr className="text-left text-muted-foreground">
@@ -509,9 +505,7 @@ export function TpmLearnView({
 
             {allDone && (
               <div className="rounded-xl border border-border bg-card p-4">
-                <p className="type-eyebrow font-bold text-foreground">
-                  Notes
-                </p>
+                <p className="type-eyebrow font-bold text-foreground">Notes</p>
                 <ul className="mt-2 list-disc space-y-1.5 pl-4 type-small leading-relaxed text-muted-foreground">
                   {lesson.notes.map((n, i) => (
                     <li key={i}>{n}</li>

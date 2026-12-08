@@ -137,9 +137,7 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
               </Button>
               <div className="min-w-0 flex-1">
                 {crumb && (
-                  <p className="type-eyebrow truncate font-bold text-muted-foreground">
-                    {crumb}
-                  </p>
+                  <p className="type-eyebrow truncate font-bold text-muted-foreground">{crumb}</p>
                 )}
                 <p
                   data-testid="mobile-header-title"

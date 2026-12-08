@@ -217,9 +217,7 @@ function DefaultPill({ label, value }: { label: string; value: PolicyDefault }) 
   const pqc = !!algo && /^(ML-|SLH-|FN-|Falcon|HQC|BIKE|Frodo|Classic)/i.test(algo)
   return (
     <div className="rounded-lg border border-border bg-background/60 px-3 py-2">
-      <p className="type-eyebrow font-semibold text-muted-foreground">
-        {label} →
-      </p>
+      <p className="type-eyebrow font-semibold text-muted-foreground">{label} →</p>
       <p
         className={cn(
           'mt-0.5 font-mono text-sm font-semibold',
@@ -562,9 +560,7 @@ export function PolicyView({
             if (presets.length === 0) return null
             return (
               <div key={cat}>
-                <p className="type-eyebrow mb-1 font-bold text-muted-foreground">
-                  {cat}
-                </p>
+                <p className="type-eyebrow mb-1 font-bold text-muted-foreground">{cat}</p>
                 <div className="space-y-1">
                   {presets.map((p) => {
                     const on = isActive(p, policy)
@@ -589,9 +585,7 @@ export function PolicyView({
                             {p.label}
                           </span>
                           {on && (
-                            <span className="type-eyebrow font-bold text-primary">
-                              active
-                            </span>
+                            <span className="type-eyebrow font-bold text-primary">active</span>
                           )}
                           {typeof ruleCount === 'number' && (
                             <span className="ml-auto type-code font-mono text-muted-foreground">
@@ -697,9 +691,7 @@ export function PolicyView({
             <DefaultPill label="Signing" value={signDefault} />
             <DefaultPill label="Key exchange" value={kemDefault} />
             <div className="rounded-lg border border-border bg-background/60 px-3 py-2 text-center">
-              <p className="type-eyebrow font-semibold text-muted-foreground">
-                Rules
-              </p>
+              <p className="type-eyebrow font-semibold text-muted-foreground">Rules</p>
               <p className="mt-0.5 text-sm font-bold text-foreground">
                 {typeof policy.rules === 'number' ? policy.rules : (activeModel?.rules.length ?? 0)}
               </p>
