@@ -232,9 +232,10 @@ function MechanismChip({
 const GROUP_LABEL: Record<MechanismGroup, string> = {
   'key-exchange': 'Key exchange',
   signature: 'Signatures',
+  commitment: 'Commitments',
   symmetric: 'Symmetric',
 }
-const GROUP_ORDER: MechanismGroup[] = ['key-exchange', 'signature', 'symmetric']
+const GROUP_ORDER: MechanismGroup[] = ['key-exchange', 'signature', 'commitment', 'symmetric']
 
 function MechanismPairing({
   classical,

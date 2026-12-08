@@ -388,7 +388,9 @@ describe('industry-landscape driftguards', () => {
         ? 'signature'
         : m.kinds.includes('kem') || m.kinds.includes('key-exchange')
           ? 'key-exchange'
-          : 'symmetric'
+          : m.kinds.includes('commitment')
+            ? 'commitment'
+            : 'symmetric'
     for (const m of CRYPTO_MECHANISMS) {
       if (m.classical) {
         expect(m.replaces, `${m.family}: classical families carry no replaces edge`).toBeUndefined()
