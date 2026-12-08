@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'quantum-threats',
   version: '1.0.6',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-08',
 
   standards: [
     // Resource-estimate papers first — every qubit figure in this module comes
@@ -44,6 +44,17 @@ export const content: ModuleContent = {
     getStandard('GRI-Quantum-Threat-Timeline-2025'), // m-quantum-threats: wave 4c
     // IBM gross code "12 logical in 288 physical" (quantumConstants): Bravyi et al., Nature 2024
     getStandard('ref-bravyi-quantum-memory'),
+    // Step 7 (RSA-2048 qubits vs time): every plotted point comes from one of these papers.
+    getStandard('ref-webster-pinnacle'),
+    getStandard('arXiv-2603-28627'),
+    getStandard('Shor-s-algorithm-compiled-on-cat-qubits-22-593-qubits-for-RS'),
+    getStandard('LDPC-cat-codes-for-low-overhead-quantum-computing-in-2D'),
+    getStandard('Performance-analysis-of-a-repetition-cat-code-architecture-c'),
+    getStandard('Active-volume-An-architecture-for-efficient-fault-tolerant-q'),
+    getStandard('Benchmarking-the-quantum-cryptanalysis-of-symmetric-public-k'),
+    getStandard('Quantum-computation-with-realistic-magic-state-factories'),
+    getStandard('Surface-codes-Towards-practical-large-scale-quantum-computat'),
+    getStandard('Layered-architecture-for-quantum-computing'),
   ],
 
   algorithms: [

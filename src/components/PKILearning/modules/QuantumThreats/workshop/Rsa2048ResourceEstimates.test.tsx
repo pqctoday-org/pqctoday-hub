@@ -11,6 +11,7 @@ import {
 } from '../data/rsa2048ResourceEstimates'
 import { PARTS } from '../index'
 import manifest from '../manifest'
+import { getStandard } from '@/data/standardsRegistry'
 
 const find = (studyId: string, qubits: number) =>
   RSA2048_ESTIMATES.find((e) => e.studyId === studyId && e.physicalQubits === qubits)
@@ -48,6 +49,15 @@ describe('RSA-2048 resource estimates data', () => {
     expect(RSA2048_QUBIT_HISTORY.map((h) => h.physicalQubits)).toEqual([
       620e6, 1000e6, 230e6, 170e6, 20e6, 1e6,
     ])
+  })
+})
+
+describe('Library links', () => {
+  it('every study is in the Library', () => {
+    for (const s of RSA_STUDIES) {
+      expect(s.libraryId, s.id).toBeTruthy()
+      expect(getStandard(s.libraryId as string), s.id).toBeTruthy()
+    }
   })
 })
 

@@ -2,18 +2,21 @@
 /**
  * Published physical-resource estimates for factoring one RSA-2048 integer with
  * Shor's algorithm. Every number below is stated in the text or a table of the
- * cited paper (location given per row); none is read off a chart. Estimates use
+ * cited paper, or printed as a figure annotation (location given per row); none is
+ * measured off a plotted curve. Estimates use
  * different hardware assumptions, so a point is comparable to another only when
  * its error rate and cycle time match.
  */
 
-export type HardwareFamily = 'superconducting' | 'cat-qubits' | 'neutral-atoms' | 'trapped-ions'
+export type HardwareFamily =
+  'superconducting' | 'cat-qubits' | 'neutral-atoms' | 'trapped-ions' | 'other'
 
 export const HARDWARE_LABELS: Record<HardwareFamily, string> = {
   superconducting: 'Superconducting (surface or qLDPC codes)',
   'cat-qubits': 'Cat qubits (superconducting)',
   'neutral-atoms': 'Neutral atoms',
   'trapped-ions': 'Trapped ions',
+  other: 'Other or unspecified hardware',
 }
 
 export interface RsaStudy {
@@ -33,6 +36,7 @@ export const RSA_STUDIES: RsaStudy[] = [
     year: 2010,
     title: 'Layered architecture for quantum computing',
     url: 'https://arxiv.org/abs/1010.5022',
+    libraryId: 'Layered-architecture-for-quantum-computing',
   },
   {
     id: 'fowler-2012',
@@ -40,6 +44,7 @@ export const RSA_STUDIES: RsaStudy[] = [
     year: 2012,
     title: 'Surface codes: Towards practical large-scale quantum computation',
     url: 'https://arxiv.org/abs/1208.0928',
+    libraryId: 'Surface-codes-Towards-practical-large-scale-quantum-computat',
   },
   {
     id: 'ogorman-campbell-2017',
@@ -47,6 +52,7 @@ export const RSA_STUDIES: RsaStudy[] = [
     year: 2017,
     title: 'Quantum computation with realistic magic-state factories',
     url: 'https://arxiv.org/abs/1605.07197',
+    libraryId: 'Quantum-computation-with-realistic-magic-state-factories',
   },
   {
     id: 'gidney-ekera-2019',
@@ -63,6 +69,7 @@ export const RSA_STUDIES: RsaStudy[] = [
     title:
       'Benchmarking the quantum cryptanalysis of symmetric, public-key and hash-based cryptographic schemes',
     url: 'https://arxiv.org/abs/1902.02332',
+    libraryId: 'Benchmarking-the-quantum-cryptanalysis-of-symmetric-public-k',
   },
   {
     id: 'litinski-nickerson-2022',
@@ -71,6 +78,7 @@ export const RSA_STUDIES: RsaStudy[] = [
     title:
       'Active volume: An architecture for efficient fault-tolerant quantum computers with limited non-local connections',
     url: 'https://arxiv.org/abs/2211.15465',
+    libraryId: 'Active-volume-An-architecture-for-efficient-fault-tolerant-q',
   },
   {
     id: 'gouzien-2023',
@@ -79,6 +87,7 @@ export const RSA_STUDIES: RsaStudy[] = [
     title:
       'Performance analysis of a repetition cat code architecture: computing 256-bit elliptic curve logarithm in 9 hours with 126 133 cat qubits',
     url: 'https://arxiv.org/abs/2302.06639',
+    libraryId: 'Performance-analysis-of-a-repetition-cat-code-architecture-c',
   },
   {
     id: 'ruiz-2024',
@@ -86,6 +95,7 @@ export const RSA_STUDIES: RsaStudy[] = [
     year: 2024,
     title: 'LDPC-cat codes for low-overhead quantum computing in 2D',
     url: 'https://arxiv.org/abs/2401.09541',
+    libraryId: 'LDPC-cat-codes-for-low-overhead-quantum-computing-in-2D',
   },
   {
     id: 'gidney-2025',
@@ -110,6 +120,7 @@ export const RSA_STUDIES: RsaStudy[] = [
     year: 2026,
     title: 'Shor’s algorithm is possible with as few as 10,000 reconfigurable atomic qubits',
     url: 'https://arxiv.org/abs/2603.28627',
+    libraryId: 'arXiv-2603-28627',
   },
   {
     id: 'pappalardo-2026',
@@ -117,6 +128,7 @@ export const RSA_STUDIES: RsaStudy[] = [
     year: 2026,
     title: 'Shor’s algorithm compiled on cat qubits: 22 593 qubits for RSA-2048 in 3.14 days',
     url: 'https://arxiv.org/abs/2610.37839',
+    libraryId: 'Shor-s-algorithm-compiled-on-cat-qubits-22-593-qubits-for-RS',
   },
 ]
 
@@ -141,19 +153,45 @@ export interface RsaResourceEstimate {
 const DAY_HOURS = 24
 
 export const RSA2048_ESTIMATES: RsaResourceEstimate[] = [
-  // Pre-2019 estimates as re-stated at n = 2048, with each one's own assumptions, in Gidney & Ekerå
-  // (2019) Table 2 ("Historical estimates of the expected costs of factoring n = 2048 bit RSA integers").
+  // Pre-2019 estimates as re-stated at n = 2048 in Gidney & Ekerå (2019) Table 2 ("Historical
+  // estimates of the expected costs of factoring n = 2048 bit RSA integers"), with the assumptions
+  // that table lists for each row. For Fowler et al. that table lists a 1 µs cycle; the original
+  // paper assumed 200 ns.
   ...(
     [
-      ['jones-2010', 620_000_000, 10, '10 days', '0.25 µs'],
-      ['fowler-2012', 1_000_000_000, 1.1, '1.1 days', '1 µs (0.1 µs reaction)'],
-      ['ogorman-campbell-2017', 230_000_000, 3.7, '3.7 days', '10 µs (1 µs reaction)'],
+      [
+        'jones-2010',
+        'other',
+        620_000_000,
+        10,
+        '10 days',
+        '0.25 µs',
+        'Optically controlled quantum dots, surface code',
+      ],
+      [
+        'fowler-2012',
+        'superconducting',
+        1_000_000_000,
+        1.1,
+        '1.1 days',
+        '1 µs as re-stated (the paper assumes 200 ns)',
+        'Surface code',
+      ],
+      [
+        'ogorman-campbell-2017',
+        'other',
+        230_000_000,
+        3.7,
+        '3.7 days',
+        '10 µs (1 µs reaction)',
+        'Surface code with long-range interactions (a distributed design such as ion traps)',
+      ],
     ] as const
-  ).map(([id, q, d, t, c]): RsaResourceEstimate => ({
+  ).map(([id, h, q, d, t, c, v]): RsaResourceEstimate => ({
     studyId: id,
     series: id,
-    hardware: 'superconducting',
-    variant: 'Surface code, as re-stated at n = 2048 by Gidney & Ekerå (2019)',
+    hardware: h,
+    variant: `${v}, as re-stated at n = 2048 by Gidney & Ekerå (2019)`,
     physicalQubits: q,
     runtimeDays: d,
     runtimeText: t,
@@ -171,7 +209,7 @@ export const RSA2048_ESTIMATES: RsaResourceEstimate[] = [
     runtimeText: '24 hours',
     errorRate: '10⁻³ per gate',
     cycleTime: '200 ns surface-code cycle',
-    location: 'Fig. 45 caption; 200 ns cycle stated with the space/time plots',
+    location: 'Fig. 45 caption; 200 ns cycle in Section II',
   },
   // Gidney & Ekerå 2019, its own three rows of Table 2
   ...(
@@ -300,14 +338,78 @@ export const RSA2048_ESTIMATES: RsaResourceEstimate[] = [
         'eight hours',
         'Section VI results text',
       ],
-      ['trapped-ions', '1 ms', '10⁻⁴', 278_000, 365, 'at most one year', 'Table VI'],
-      ['trapped-ions', '1 ms', '10⁻⁴', 2_700_000, 30, 'at most one month', 'Table VI'],
-      ['trapped-ions', '1 ms', '10⁻⁴', 12_000_000, 7, 'at most one week', 'Table VI'],
-      ['trapped-ions', '1 ms', '10⁻⁴', 108_000_000, 1, 'at most one day', 'Table VI'],
-      ['neutral-atoms', '1 ms', '10⁻³', 871_000, 365, 'at most one year', 'Table VI'],
-      ['neutral-atoms', '1 ms', '10⁻³', 9_500_000, 30, 'at most one month', 'Table VI'],
-      ['neutral-atoms', '1 ms', '10⁻³', 19_000_000, 15, '15 days', 'Section VI results text'],
-      ['neutral-atoms', '1 ms', '10⁻³', 44_000_000, 7, 'at most one week', 'Table VI'],
+      [
+        'trapped-ions',
+        '1 ms (10 ms reaction)',
+        '10⁻⁴',
+        278_000,
+        365,
+        'at most one year',
+        'Table VI',
+      ],
+      [
+        'trapped-ions',
+        '1 ms (10 ms reaction)',
+        '10⁻⁴',
+        2_700_000,
+        30,
+        'at most one month',
+        'Table VI',
+      ],
+      [
+        'trapped-ions',
+        '1 ms (10 ms reaction)',
+        '10⁻⁴',
+        12_000_000,
+        7,
+        'at most one week',
+        'Table VI',
+      ],
+      [
+        'trapped-ions',
+        '1 ms (10 ms reaction)',
+        '10⁻⁴',
+        108_000_000,
+        1,
+        'at most one day',
+        'Table VI',
+      ],
+      [
+        'neutral-atoms',
+        '1 ms (10 ms reaction)',
+        '10⁻³',
+        871_000,
+        365,
+        'at most one year',
+        'Table VI',
+      ],
+      [
+        'neutral-atoms',
+        '1 ms (10 ms reaction)',
+        '10⁻³',
+        9_500_000,
+        30,
+        'at most one month',
+        'Table VI',
+      ],
+      [
+        'neutral-atoms',
+        '1 ms (10 ms reaction)',
+        '10⁻³',
+        19_000_000,
+        15,
+        '15 days',
+        'Section VI results text',
+      ],
+      [
+        'neutral-atoms',
+        '1 ms (10 ms reaction)',
+        '10⁻³',
+        44_000_000,
+        7,
+        'at most one week',
+        'Table VI',
+      ],
     ] as const
   ).map(([h, c, e, q, d, t, loc]): RsaResourceEstimate => ({
     studyId: 'webster-2026',
@@ -337,9 +439,9 @@ export const RSA2048_ESTIMATES: RsaResourceEstimate[] = [
     physicalQubits: q,
     runtimeDays: d,
     runtimeText: t,
-    errorRate: 'about 10⁻³ (see Fig. 3)',
+    errorRate: 'slightly below the 0.093% the paper gives for ECC-256 (Fig. 3a)',
     cycleTime: '1 ms',
-    location: 'Fig. 3b and main text',
+    location: 'Fig. 3b annotations (97 days and 102,000 qubits also in the main text)',
   })),
   // Pappalardo et al. 2026 (Alice & Bob), LDPC-cat architecture
   ...(
@@ -363,9 +465,10 @@ export const RSA2048_ESTIMATES: RsaResourceEstimate[] = [
 ]
 
 /**
- * Gidney (2025) Fig. 1: historical physical-qubit costs for RSA-2048, re-derived
- * under comparable assumptions (0.1% gate error, 1 µs cycle). Values from the
- * plotting script in the paper's Zenodo upload (doi:10.5281/zenodo.15347487).
+ * Gidney (2025) Fig. 1: "Historical estimates, with comparable physical assumptions, of the
+ * physical qubit cost of factoring 2048 bit RSA integers". Values from the plotting script in
+ * the paper's Zenodo upload (doi:10.5281/zenodo.15347487); they match Gidney & Ekerå (2019)
+ * Table 2.
  * Runtimes are not normalised there, so this series has no time axis.
  */
 export const RSA2048_QUBIT_HISTORY: { year: number; label: string; physicalQubits: number }[] = [

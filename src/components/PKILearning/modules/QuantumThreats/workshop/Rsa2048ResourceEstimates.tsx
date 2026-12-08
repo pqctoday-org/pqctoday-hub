@@ -26,12 +26,13 @@ import {
 /** Colour plus a marker shape per family, so the legend reads without colour. */
 const FAMILY_LOOK: Record<
   HardwareFamily,
-  { color: string; shape: 'circle' | 'square' | 'triangle' | 'diamond' }
+  { color: string; shape: 'circle' | 'square' | 'triangle' | 'diamond' | 'cross' }
 > = {
   superconducting: { color: 'hsl(var(--primary))', shape: 'circle' },
   'cat-qubits': { color: 'hsl(var(--graph-mechanism))', shape: 'diamond' },
   'neutral-atoms': { color: 'hsl(var(--graph-standard))', shape: 'triangle' },
   'trapped-ions': { color: 'hsl(var(--graph-compliance))', shape: 'square' },
+  other: { color: 'hsl(var(--graph-glossary))', shape: 'cross' },
 }
 
 const TIME_MARKS = [
@@ -209,7 +210,11 @@ export function Rsa2048ResourceEstimates() {
             {(Object.keys(FAMILY_LOOK) as HardwareFamily[]).map((h) => (
               <li key={h} className="flex items-center gap-1">
                 <span aria-hidden="true" style={{ color: FAMILY_LOOK[h].color }}>
-                  {{ circle: '●', square: '■', triangle: '▲', diamond: '◆' }[FAMILY_LOOK[h].shape]}
+                  {
+                    { circle: '●', square: '■', triangle: '▲', diamond: '◆', cross: '✚' }[
+                      FAMILY_LOOK[h].shape
+                    ]
+                  }
                 </span>
                 {HARDWARE_LABELS[h]}
               </li>
@@ -233,9 +238,9 @@ export function Rsa2048ResourceEstimates() {
       ) : (
         <div className="space-y-2">
           <p className="type-body">
-            Physical qubits for RSA-2048 under comparable assumptions (0.1% gate error, 1 µs cycle),
-            as re-derived by {RSA2048_HISTORY_SOURCE.label}. Runtimes are not normalised there, so
-            this view has no time axis.
+            Physical qubits for RSA-2048 from the historical comparison in{' '}
+            {RSA2048_HISTORY_SOURCE.label}, which uses comparable physical assumptions. Runtimes are
+            not normalised there, so this view has no time axis.
           </p>
           <ol className="space-y-1" data-testid="rsa2048-history">
             {RSA2048_QUBIT_HISTORY.map((h) => {
@@ -298,6 +303,10 @@ export function Rsa2048ResourceEstimates() {
           <li>
             Runtimes are the expected time for one successful factoring of one key, including repeat
             attempts where the paper counts them.
+          </li>
+          <li>
+            Several papers give more variants than shown here (other error rates, cycle times or
+            layouts); the chart shows each study’s main trade-off.
           </li>
           {RSA2048_NOT_PLOTTED.map((n) => (
             <li key={n.url}>
