@@ -7,7 +7,7 @@ import { REPLACE_ASSETS } from '@/data/migrationAssets'
 export type MigrateViewMode = 'stack' | 'cisaStack' | 'cards' | 'table'
 
 /** Workbench redesign tabs (URL-synced via ?tab=). */
-export type MigrateTab = 'replace' | 'plan' | 'roadmaps' | 'vendorrisk' | 'vulns'
+export type MigrateTab = 'replace' | 'plan' | 'roadmaps' | 'services' | 'vendorrisk' | 'vulns'
 
 /** Return a shallow copy of `obj` without `key`. Lint-friendly omit. */
 function omitKey<T>(obj: Record<string, T>, key: string): Record<string, T> {

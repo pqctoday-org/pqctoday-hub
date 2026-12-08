@@ -48,6 +48,7 @@ import {
 } from './replaceTabParams'
 import { PlanTab } from './PlanTab'
 import { RoadmapsTab } from './RoadmapsTab'
+import { ServicesTab } from './ServicesTab'
 import { VendorConcentrationRiskPanel } from './VendorConcentrationRiskPanel'
 import { VulnerabilitiesTab } from './VulnerabilitiesTab'
 import { WhoHasMovedPanel } from './WhoHasMovedPanel'
@@ -696,6 +697,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
           onSupportChange={embedded ? undefined : onSupportChange}
         />
       )}
+      {activeTab === 'services' && <ServicesTab frame={frame} />}
       {activeTab === 'vendorrisk' && (
         <VendorConcentrationRiskPanel frame={frame} openRef={openParam ?? undefined} />
       )}
