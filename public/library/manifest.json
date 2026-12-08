@@ -30704,6 +30704,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-08T01:38:45.150859+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "EMVCo-JCF-Webinar-2024",
+      "title": "The role of cryptography in EMV Chip payment security (EMVCo, Java Card Forum webinar, 2024)",
+      "url": "https://javacardforum.com/wp-content/uploads/2024/12/emvco-jcf-webinar-presentation.pdf",
+      "status": "downloaded",
+      "filename": "EMVCo-JCF-Webinar-2024.pdf",
+      "sizeBytes": 1632047,
+      "contentType": "application/pdf",
+      "sha256": "4565d585ed9048e791c27f8ac3a248c563466ed8b8d4438ed0ffcd53b4b7c26b",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T02:27:11.580721+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
