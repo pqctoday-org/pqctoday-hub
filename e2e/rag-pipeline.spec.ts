@@ -33,7 +33,8 @@ test.describe('Assistant answers from the Hub records, with no network beyond th
     const drawer = await openDrawer(page)
 
     const supported = await ask(page, drawer, 'What is ML-KEM?')
-    await expect(supported.getByText(/^Closest: /)).toBeVisible()
+    // the glossary defines it, so the source line names where the answer is from ("Closest:" is only for an answer with no direct one)
+    await expect(supported.getByText(/^From: Glossary term: ML-KEM/)).toBeVisible()
     // The resource shown names its kind and its place in the Hub, and links to a Hub page.
     const shown = supported.getByRole('tabpanel')
     await expect(shown).toBeVisible()

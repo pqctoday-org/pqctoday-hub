@@ -286,7 +286,7 @@ export function NoticeLine({
           // eslint-disable-next-line no-restricted-syntax -- a slim band holds an inline dismiss icon button, which Button's 36 px pill cannot be
           <button
             type="button"
-            aria-label="Dismiss notice"
+            aria-label="Hide notice"
             onClick={handleDismiss}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-background/60 hover:text-foreground max-md:min-h-touch max-md:min-w-touch md:h-6 md:w-6 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >

@@ -358,6 +358,11 @@ for (const viewport of VIEWPORTS) {
       await settle(page)
       const box = boxOf(page)
       await expect(box.locator('h3 > button').first()).toBeVisible({ timeout: 30_000 })
+      // Related lessons and Elsewhere on the Hub show before the knowledge file loads; terms, documents and use
+      // cases follow it. Count the groups only once it has loaded (CI counted 2 while it still said "Loading").
+      await expect(box.getByText('Loading terms, documents and more…')).toHaveCount(0, {
+        timeout: 30_000,
+      })
       // On screen the groups are closed.
       await expect(box.getByRole('link')).toHaveCount(0)
       await page.emulateMedia({ media: 'print' })
