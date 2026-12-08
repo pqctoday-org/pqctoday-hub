@@ -219,6 +219,8 @@ interface AssistantAnswerBase {
   note: string
   /** The four groups in their fixed order: Learn, Tools, References, Data pages. Empty groups are left out. */
   groups: AssistantGroup[]
+  /** Entity tags explicitly named in the question, ordered most-specific first, for Entity Profile matching. */
+  namedTags?: string[]
 }
 
 /**

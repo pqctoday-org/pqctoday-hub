@@ -11,6 +11,7 @@ import {
   isRevisionTag,
   nameCardAsRow,
   prepareAnswer,
+  profileCandidateTags,
   rowTagsOf,
   sourceTagOf,
   type RenderableAnswer,
@@ -191,5 +192,55 @@ describe('workshop steps in a stored answer', () => {
       tryIn: [],
     })
     expect(r.group).toBe('Tools')
+  })
+})
+
+describe('profileCandidateTags', () => {
+  it('falls back to question-named entity tags when leading rows are modules, and excludes revision tags', () => {
+    const answer = {
+      state: 'resources',
+      question: 'How does FIPS 140-3 apply to PQC?',
+      intent: 'rules',
+      intentLabel: 'a fact, a date or a rule',
+      persona: null,
+      answerText: 'Here is what the Hub holds on this.',
+      note: '',
+      source: {
+        label: 'Closest source',
+        kind: 'Module',
+        title: 'Standards',
+        tag: 'LM-001',
+        goLink: '/go/LM-001',
+      },
+      groups: [
+        {
+          name: 'Learn',
+          rows: [
+            {
+              kind: 'Module',
+              tag: 'LM-001',
+              title: 'Standards',
+              source: null,
+              status: null,
+              dims: null,
+              extract: '',
+              paidReferenceOnly: false,
+              action: 'Go to module',
+              link: '/learn/standards',
+              goLink: '/go/LM-001',
+              group: 'Learn',
+            },
+          ],
+          more: [],
+        },
+      ],
+      namedTags: ['CMP:FIPS-140-3', 'CHG:4.234.0', 'GL:post-quantum-cryptography'],
+    } as unknown as RenderableAnswer
+    const prepared = prepareAnswer(answer)
+    expect(profileCandidateTags(answer, prepared)).toEqual([
+      'LM-001',
+      'CMP:FIPS-140-3',
+      'GL:post-quantum-cryptography',
+    ])
   })
 })

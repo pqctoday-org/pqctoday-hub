@@ -23,7 +23,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { formatDims, isRevisionTag, prepareAnswer } from '@/components/Assistant/answerRules'
+import {
+  formatDims,
+  isRevisionTag,
+  prepareAnswer,
+  profileCandidateTags,
+} from '@/components/Assistant/answerRules'
 import { buildResourceTabs } from '@/components/Assistant/resourceTabs'
 import { FAQ_DATA } from '@/components/FAQ/faqData'
 import { isPersonaId, type PersonaId } from '@/data/personaIds'
@@ -84,20 +89,12 @@ const profiles: Record<string, unknown> = (() => {
   return raw.profiles ?? (raw as Record<string, unknown>)
 })()
 
-/** The "At a glance" profile the card would show: the first of the answer's own records that has one. */
+/** The "At a glance" profile the card would show: the first of the answer's candidate records that has one. */
 function profileOf(
-  answer: AssistantAnswer,
+  answer: Exclude<AssistantAnswer, { state: 'data-not-loaded' }>,
   prepared: ReturnType<typeof prepareAnswer>
 ): string | null {
-  const tags: string[] = []
-  const push = (t?: string | null) => {
-    if (t && !tags.includes(t)) tags.push(t)
-  }
-  if (answer.state === 'name') push(answer.nameCard?.tag)
-  if (answer.state === 'direct') push(answer.direct?.tag)
-  push(prepared.source?.tag)
-  for (const g of prepared.groups) push(g.rows[0]?.tag)
-  return tags.find((t) => t in profiles) ?? null
+  return profileCandidateTags(answer, prepared).find((t) => t in profiles) ?? null
 }
 
 /** The engine as the drawer builds it, used only to read a question: which records it names (its subject). */

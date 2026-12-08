@@ -22,7 +22,7 @@ import {
 import {
   isRevisionTag,
   prepareAnswer,
-  type PreparedAnswer,
+  profileCandidateTags,
   type RenderableAnswer,
 } from './answerRules'
 import { COPY } from './copy'
@@ -50,21 +50,6 @@ export interface ResponseCardProps {
   onArchive?: () => boolean
   /** Re-ask this turn's question as a standalone query without prior-turn carryover. */
   onAskStandalone?: () => void
-}
-
-/** Ordered unique candidate tags for matching a loaded entity profile. */
-function profileCandidateTags(answer: RenderableAnswer, prepared: PreparedAnswer): string[] {
-  const tags: string[] = []
-  const push = (tag: string | undefined | null) => {
-    if (tag && !tags.includes(tag)) tags.push(tag)
-  }
-  if (answer.state === 'name' && answer.nameCard) push(answer.nameCard.tag)
-  if (answer.state === 'direct') push(answer.direct.tag)
-  if (prepared.source) push(prepared.source.tag)
-  for (const group of prepared.groups) {
-    if (group.rows[0]) push(group.rows[0].tag)
-  }
-  return tags
 }
 
 /** The short link of the record the answer was drawn from, when the answer has one. */

@@ -240,6 +240,24 @@ function related(list: Raw[] | undefined) {
   }))
 }
 
+const REVISION_TAG_RE = /^(?:PAGE:revisions$|PAGE:changelog$|CHG:)/
+
+function namedTagRank(tag: string): number {
+  if (tag === 'GL:post-quantum-cryptography') return 5
+  if (tag.startsWith('CMP:')) return 0
+  if (tag.startsWith('ALG:')) return 1
+  if (tag.startsWith('LIB:')) return 2
+  if (tag.startsWith('GL:')) return 3
+  return 4
+}
+
+function namedTagsFor(loaded: Loaded, question: string): string[] {
+  const reading = loaded.answerer.engine.read(question)
+  return [...new Set(reading.named_ids)]
+    .filter((tag) => !REVISION_TAG_RE.test(tag))
+    .sort((a, b) => namedTagRank(a) - namedTagRank(b) || a.localeCompare(b))
+}
+
 /** Answers one question on this thread. Rejects when the knowledge files do not load. */
 export async function answerOnThisThread(
   question: string,
@@ -260,6 +278,7 @@ export async function answerOnThisThread(
     intent === 'name' && raw.nameCard?.link
       ? new Set<string>([stripRecordKey(String(raw.nameCard.link))])
       : undefined
+  const namedTags = namedTagsFor(loaded, question)
   const base = {
     question,
     intent,
@@ -268,6 +287,7 @@ export async function answerOnThisThread(
     answerText: String(raw.answerText),
     note: String(raw.note),
     groups: toGroups(raw.groups ?? [], loaded, excludeLinks),
+    ...(namedTags.length ? { namedTags } : {}),
   }
 
   if (intent === 'name') {

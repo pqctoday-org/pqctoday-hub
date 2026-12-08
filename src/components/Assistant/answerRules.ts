@@ -144,6 +144,22 @@ export function isRevisionTag(tag: string | undefined | null): boolean {
   return !!tag && /^(?:PAGE:revisions$|PAGE:changelog$|CHG:)/.test(tag)
 }
 
+/** Ordered unique candidate tags for matching a loaded entity profile ("At a glance" card). */
+export function profileCandidateTags(answer: RenderableAnswer, prepared: PreparedAnswer): string[] {
+  const tags: string[] = []
+  const push = (tag: string | undefined | null) => {
+    if (tag && !isRevisionTag(tag) && !tags.includes(tag)) tags.push(tag)
+  }
+  if (answer.state === 'name' && answer.nameCard) push(answer.nameCard.tag)
+  if (answer.state === 'direct') push(answer.direct.tag)
+  if (prepared.source) push(prepared.source.tag)
+  for (const group of prepared.groups) {
+    if (group.rows[0]) push(group.rows[0].tag)
+  }
+  for (const tag of answer.namedTags ?? []) push(tag)
+  return tags
+}
+
 const REGION_LABEL: Record<string, string> = {
   GLOBAL: 'Global',
   EU: 'EU',
