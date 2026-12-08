@@ -31019,6 +31019,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-08T12:40:29.647496+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "BIP-324",
+      "title": "BIP 324: Version 2 P2P Encrypted Transport Protocol",
+      "url": "https://github.com/bitcoin/bips/blob/master/bip-0324.mediawiki",
+      "status": "downloaded",
+      "filename": "BIP-324.html",
+      "sizeBytes": 629265,
+      "contentType": "text/html",
+      "sha256": "1d1695f4c0ca6f2f8f8004c9af41bd67aa041d42ff05a9093f4099c11b41d6d0",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T12:43:18.539491+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
