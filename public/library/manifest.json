@@ -31034,6 +31034,51 @@
       "unified": "converted",
       "admittedAt": "2026-12-08T12:43:18.539491+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "CNA-Calypso-Core-Definitions-v1",
+      "title": "Calypso Core Definitions",
+      "url": "https://calypsonet.org/wp-content/uploads/_pda/2022/07/210812-GP-CalypsoCoreDefinitions_v1.pdf",
+      "status": "downloaded",
+      "filename": "CNA-Calypso-Core-Definitions-v1.pdf",
+      "sizeBytes": 1489091,
+      "contentType": "application/pdf",
+      "sha256": "cd0856272d833963ef5d54c0cebeeb978ed919cb356db67554adf9ad4adc4c7f",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T14:07:45.944515+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "OpenTitan-Secure-Boot-Spec",
+      "title": "OpenTitan Secure Boot Specification",
+      "url": "https://opentitan.org/book/doc/security/specs/secure_boot/",
+      "status": "downloaded",
+      "filename": "OpenTitan-Secure-Boot-Spec.html",
+      "sizeBytes": 34742,
+      "contentType": "text/html",
+      "sha256": "38d2629f2f71f9a9b78836e9d9256ff8f76adacb458faba903353eb0acf7af4e",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T14:10:05.497476+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "OpenTitan-ROM-Root-Keys",
+      "title": "OpenTitan ROM Secure Boot Root Keys",
+      "url": "https://opentitan.org/book/sw/device/silicon_creator/rom/doc/root_keys.html",
+      "status": "downloaded",
+      "filename": "OpenTitan-ROM-Root-Keys.html",
+      "sizeBytes": 22456,
+      "contentType": "text/html",
+      "sha256": "134f6044fa04e5f1fdb19e9bf6d6bcae7096b343e99d2b0e4e2326b876ab68b2",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T14:10:12.914782+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
