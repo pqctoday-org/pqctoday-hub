@@ -30,7 +30,7 @@ for (const m of CRYPTO_MECHANISMS)
 
 type ParamRow = Pick<
   IndustryUseCase,
-  | 'id'
+  | 'useCaseId'
   | 'classicalMechanisms'
   | 'pqcMechanisms'
   | 'classicalParameters'
@@ -45,21 +45,25 @@ function parameterProblems(uc: ParamRow): string[] {
     ['pqc', uc.pqcParameters, uc.pqcMechanisms],
   ] as const
   for (const [side, params, mechs] of sides) {
-    if (new Set(params).size !== params.length) out.push(`P3 ${uc.id}: ${side} repeats a value`)
+    if (new Set(params).size !== params.length)
+      out.push(`P3 ${uc.useCaseId}: ${side} repeats a value`)
     for (const p of params) {
       if (!(p in ALGORITHM_REGISTRY)) {
-        out.push(`P1 ${uc.id}: ${side} "${p}" is not a registry key`)
+        out.push(`P1 ${uc.useCaseId}: ${side} "${p}" is not a registry key`)
         continue
       }
       const fams = FAMILIES_OF.get(p) ?? []
       if (!fams.some((f) => mechs.includes(f)))
-        out.push(`P2 ${uc.id}: ${side} "${p}" (${fams.join('/')}) has no family on that side`)
+        out.push(
+          `P2 ${uc.useCaseId}: ${side} "${p}" (${fams.join('/')}) has no family on that side`
+        )
     }
   }
   const both = uc.classicalParameters.filter((p) => uc.pqcParameters.includes(p))
-  if (both.length) out.push(`P3 ${uc.id}: on both sides: ${both.join(', ')}`)
+  if (both.length) out.push(`P3 ${uc.useCaseId}: on both sides: ${both.join(', ')}`)
   const filled = uc.classicalParameters.length + uc.pqcParameters.length > 0
-  if (filled && uc.mechanismRefs.length === 0) out.push(`P4 ${uc.id}: filled with no mechanismRefs`)
+  if (filled && uc.mechanismRefs.length === 0)
+    out.push(`P4 ${uc.useCaseId}: filled with no mechanismRefs`)
   return out
 }
 
@@ -78,7 +82,7 @@ describe('parameter-set columns', () => {
 
   describe('the rules themselves (synthetic rows)', () => {
     const base: ParamRow = {
-      id: 'x',
+      useCaseId: 'x',
       classicalMechanisms: ['ECDSA', 'X25519'],
       pqcMechanisms: ['ML-KEM'],
       classicalParameters: [],

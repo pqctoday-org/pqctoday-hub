@@ -89,7 +89,8 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     // `transition` opens one Transition row (slug of function-classical-pqc);
     // `standard` one Industry Landscape standard (standard_id).
     // `industry`/`mechanism`/`usecase`/`construction` drive the
-    // Landscape tab (`construction` opens one construction card by id). The `matrix*` keys are Protocol Support's own state.
+    // Landscape tab (`construction` opens one construction card by id; `param` the
+    // parameter-set lens by ALGORITHM_REGISTRY key). The `matrix*` keys are Protocol Support's own state.
     queryKeys: [
       'tab',
       'algo',
@@ -125,6 +126,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'mechanism',
       'construction',
       'usecase',
+      'param',
     ],
     description: 'Algorithms',
   },
