@@ -3,9 +3,9 @@
  * Current and previous Library snapshots only; older source snapshots are not
  * needed by the current-view/status-badge loader and must not grow boot JS.
  */
-import snapshot0 from '../library_12082026_r11.csv?raw'
-import snapshot1 from '../library_12082026_r10.csv?raw'
+import snapshot0 from '../library_12082026_r12.csv?raw'
+import snapshot1 from '../library_12082026_r11.csv?raw'
 export const LIBRARY_CSV_SNAPSHOTS: Record<string, string> = {
-  './library_12082026_r11.csv': snapshot0,
-  './library_12082026_r10.csv': snapshot1,
+  './library_12082026_r12.csv': snapshot0,
+  './library_12082026_r11.csv': snapshot1,
 }
