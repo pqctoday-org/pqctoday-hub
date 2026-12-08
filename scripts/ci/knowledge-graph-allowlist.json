@@ -1,0 +1,41 @@
+{
+  "reason": "Release 4.235: entries added or changed in this release that are not linked yet. Their links are added after the release.",
+  "until": "2026-12-31",
+  "owner": "owner said \"Allow these for 4.235 (Recommended)\" at 10:55 CST, 8 Dec 2026",
+  "records": {
+    "unlinked": {
+      "ALG:sntrup761": "Algorithm entry that no lesson or other entry links yet.",
+      "SRC:bearer": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:ccadb-public-discussion-group": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:electronic-code-of-federal-reg": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:encryption-consulting": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:frodokem-edu-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:google-pay-developer-documenta": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:govinfo-u-s-government-publish": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:microsoft-edge-blog": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:mukul975-cybersecurity-skills-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:national-cyber-security-centre": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:pqc-posture-scanner-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:pqc-posture-skill-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:quantakrypto": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:quantum-dice": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:quside": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:swiss-federal-office-for-cyber": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:the-tcpdump-group": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:u-s-government-accountability": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:venari-security": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:zerocbom-project": "Trusted source added in this release; the entries that rely on it do not link it yet."
+    },
+    "algorithms_without_lab": {
+      "ALG:ecdsa-aacs-160": "No Playground tool runs this algorithm yet.",
+      "ALG:ecdsa-brainpoolp256r1": "No Playground tool runs this algorithm yet.",
+      "ALG:ecdsa-brainpoolp384r1": "No Playground tool runs this algorithm yet.",
+      "ALG:ecdsa-brainpoolp512r1": "No Playground tool runs this algorithm yet.",
+      "ALG:ecdsa-secp256k1": "No Playground tool runs this algorithm yet.",
+      "ALG:rsa-1024": "No Playground tool runs this algorithm yet.",
+      "ALG:rsa-1984": "No Playground tool runs this algorithm yet.",
+      "ALG:schnorr-bip-340": "No Playground tool runs this algorithm yet.",
+      "ALG:sntrup761": "No Playground tool runs this algorithm yet."
+    }
+  }
+}
