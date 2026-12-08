@@ -162,6 +162,7 @@ export const TimelinePlanner: React.FC<TimelinePlannerProps> = ({
                 </span>
               </span>
             }
+            panelProps={{ id: 'deadline-picker' }}
           >
             <div className="mb-2 flex items-center gap-1">
               <Button variant="ghost" size="sm" onClick={selectAllDeadlines}>
@@ -171,7 +172,7 @@ export const TimelinePlanner: React.FC<TimelinePlannerProps> = ({
                 None
               </Button>
             </div>
-            <div id="deadline-picker" className="max-h-56 overflow-y-auto space-y-3 pr-1">
+            <div className="max-h-56 overflow-y-auto space-y-3 pr-1">
               {Array.from(deadlinesBySource.entries()).map(([source, items]) => (
                 <div key={source}>
                   <div className="type-eyebrow text-muted-foreground mb-1">{source}</div>

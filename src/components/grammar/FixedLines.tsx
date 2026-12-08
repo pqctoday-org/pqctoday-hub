@@ -365,6 +365,19 @@ export interface ExpanderProps {
   compact?: boolean
   /** Printed open: the closed text is in the page already (hidden on screen) and shows on paper. */
   printOpen?: boolean
+  /**
+   * Attributes for the panel the toggle controls: give it the id, role and name a page already
+   * uses (a named log region, an id other code links to), so `aria-controls` points at that
+   * element rather than at a wrapper around it.
+   */
+  panelProps?: ExpanderPanelProps
+  className?: string
+}
+
+export interface ExpanderPanelProps {
+  id?: string
+  role?: React.AriaRole
+  'aria-label'?: string
   className?: string
 }
 
@@ -377,11 +390,14 @@ export function Expander({
   onOpenChange,
   compact,
   printOpen,
+  panelProps,
   className,
 }: ExpanderProps) {
   const [inner, setInner] = React.useState(defaultOpen)
   const isOpen = open ?? inner
-  const id = React.useId()
+  const autoId = React.useId()
+  const id = panelProps?.id ?? autoId
+  const panelAttrs = { role: panelProps?.role, 'aria-label': panelProps?.['aria-label'] }
   const toggle = () => {
     const next = !isOpen
     if (open === undefined) setInner(next)
@@ -411,10 +427,11 @@ export function Expander({
           </span>
         </button>
         <div
+          {...panelAttrs}
           id={id}
           hidden={!isOpen}
           data-print-open={printOpen ? '' : undefined}
-          className="type-small text-fg2"
+          className={cn('type-small text-fg2', panelProps?.className)}
         >
           {children}
         </div>
@@ -440,7 +457,13 @@ export function Expander({
           )}
         />
       </button>
-      <div id={id} hidden={!isOpen} data-print-open={printOpen ? '' : undefined} className="pb-3">
+      <div
+        {...panelAttrs}
+        id={id}
+        hidden={!isOpen}
+        data-print-open={printOpen ? '' : undefined}
+        className={cn('pb-3', panelProps?.className)}
+      >
         {children}
       </div>
     </div>

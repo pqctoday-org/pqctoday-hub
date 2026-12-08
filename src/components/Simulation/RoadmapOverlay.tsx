@@ -57,9 +57,10 @@ export const RoadmapOverlay: React.FC = () => {
         onOpenChange={setExpanded}
         title={expanded ? 'Hide' : 'Show roadmap'}
         className="mt-2"
+        panelProps={{ id: 'roadmap-overlay-body' }}
       >
         {expanded && (
-          <div id="roadmap-overlay-body" className="mt-2">
+          <div className="mt-2">
             <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {ROADMAP_5_YEAR.map((y) => (
                 <li

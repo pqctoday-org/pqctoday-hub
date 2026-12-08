@@ -242,14 +242,10 @@ function MobileOpsContent() {
           onOpenChange={setLogOpen}
           title={`${logOpen ? 'Hide' : 'Show'} ${logTitle.toLowerCase()}`}
           className="border-b-0"
+          panelProps={{ id: logPanelId, role: 'region', 'aria-label': logTitle }}
         >
           {logOpen && (
-            <div
-              id={logPanelId}
-              role="region"
-              aria-label={logTitle}
-              className="-mx-3 max-h-[30vh] overflow-auto border-t border-border/50 px-3 pb-3"
-            >
+            <div className="-mx-3 max-h-[30vh] overflow-auto border-t border-border/50 px-3 pb-3">
               <div role="group" aria-label="Log source" className="flex flex-wrap gap-2 py-2">
                 <Button
                   variant="ghost"

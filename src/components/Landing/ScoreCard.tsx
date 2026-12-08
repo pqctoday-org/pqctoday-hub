@@ -200,9 +200,10 @@ export function ScoreCard({ embedded = false }: { embedded?: boolean }) {
               Optional learning path ({moduleCount} modules)
             </span>
           }
+          panelProps={{ id: 'scorecard-optional-body' }}
         >
           {expanded && (
-            <div id="scorecard-optional-body" className="mt-3">
+            <div className="mt-3">
               <ScoreCardBody embedded />
             </div>
           )}

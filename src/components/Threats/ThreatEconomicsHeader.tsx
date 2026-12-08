@@ -198,8 +198,9 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
         onOpenChange={setExpanded}
         title={expanded ? 'Hide' : 'Mosca calculator'}
         className="mt-3"
+        panelProps={{ id: 'threat-economics-body' }}
       >
-        <div id="threat-economics-body" className="mt-3 space-y-4">
+        <div className="mt-3 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label

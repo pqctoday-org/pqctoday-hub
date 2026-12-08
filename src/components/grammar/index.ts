@@ -84,6 +84,7 @@ export {
   type EmptyReason,
   type EmptyStateProps,
   type ExpanderProps,
+  type ExpanderPanelProps,
   type NoticeLineProps,
   type ProvenanceLineProps,
 } from './FixedLines'

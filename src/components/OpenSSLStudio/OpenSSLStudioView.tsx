@@ -453,11 +453,9 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                             workbenchCollapsed ? 'Show command builder' : 'Hide command builder'
                           }
                           className="border-b-0 [&>button]:md:hidden [&>div]:md:!block"
+                          panelProps={{ id: 'openssl-workbench-body' }}
                         >
-                          <div
-                            id="openssl-workbench-body"
-                            className="flex-1 overflow-y-auto custom-scrollbar"
-                          >
+                          <div className="flex-1 overflow-y-auto custom-scrollbar">
                             <Workbench
                               category={category}
                               setCategory={handleCategoryChange}
