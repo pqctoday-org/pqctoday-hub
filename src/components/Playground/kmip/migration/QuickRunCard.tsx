@@ -224,13 +224,13 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
       <ol className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
         <li className={stepCls(step1 !== null, true)}>
           <p className="text-xs font-semibold">1. Create and use a classical signing key</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 type-small text-muted-foreground">
             Under the Classical policy: create the key by label, activate it and sign once.
           </p>
           <Button
             size="sm"
             variant="outline"
-            className="mt-2 h-7 text-[11px]"
+            className="mt-2 h-7 type-small"
             disabled={busy}
             onClick={onCreate}
             data-testid="quick-run-step1"
@@ -238,7 +238,7 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
             {step1 ? 'Start again' : 'Create key'}
           </Button>
           {step1 && (
-            <p className="mt-2 font-mono text-[11px]">
+            <p className="mt-2 font-mono type-code">
               {step1.key.algorithm} · {step1.signatureBytes} B signature
             </p>
           )}
@@ -246,7 +246,7 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
 
         <li className={stepCls(target !== null, step1 !== null)}>
           <p className="text-xs font-semibold">2. Change the policy</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 type-small text-muted-foreground">
             No key is touched yet. Pick the target the label should resolve to.
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -255,7 +255,7 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
                 key={name}
                 size="sm"
                 variant="outline"
-                className={cn('h-7 text-[11px]', target === name && 'border-primary text-primary')}
+                className={cn('h-7 type-small', target === name && 'border-primary text-primary')}
                 disabled={busy || step1 === null}
                 onClick={onSwitch(name)}
                 data-testid={`quick-run-step2-${name}`}
@@ -268,13 +268,13 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
 
         <li className={stepCls(record !== null, target !== null)}>
           <p className="text-xs font-semibold">3. Use the key again, by label</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 type-small text-muted-foreground">
             The application signs the same message. Compare the old and new key.
           </p>
           <Button
             size="sm"
             variant="outline"
-            className="mt-2 h-7 text-[11px]"
+            className="mt-2 h-7 type-small"
             disabled={busy || target === null}
             onClick={onUse}
             data-testid="quick-run-step3"
@@ -282,7 +282,7 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
             Sign again
           </Button>
           {record && (
-            <p className="mt-2 font-mono text-[11px]">
+            <p className="mt-2 font-mono type-code">
               {record.before.algorithm} → {record.after.algorithm} · {record.signatureBytesAfter}
               -byte signature
             </p>
@@ -291,12 +291,12 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
       </ol>
 
       {busy && (
-        <p className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
+        <p className="mt-2 flex items-center gap-2 type-small text-muted-foreground">
           <Loader2 size={12} className="animate-spin" /> working…
         </p>
       )}
       {error && (
-        <p className="mt-2 text-[11px] text-status-error" data-testid="quick-run-error">
+        <p className="mt-2 type-small text-status-error" data-testid="quick-run-error">
           {error}
         </p>
       )}
@@ -308,7 +308,7 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
             <Button
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 text-[11px]"
+              className="h-7 gap-1.5 type-small"
               onClick={onCopy}
               data-testid="quick-run-copy"
             >
@@ -318,7 +318,7 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
             <Button
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 text-[11px]"
+              className="h-7 gap-1.5 type-small"
               onClick={onSave}
               disabled={savedAt === record?.ranAt}
               data-testid="quick-run-save"
@@ -329,13 +329,13 @@ export function QuickRunCard({ engine, activePolicy, switchPolicy, onKeystoreCha
             {savedAt === record?.ranAt && (
               <Link
                 to="/business#architecture-pack"
-                className="text-[11px] text-primary hover:underline"
+                className="type-small text-primary hover:underline"
               >
                 Open the architecture pack
               </Link>
             )}
           </div>
-          <pre className="max-h-72 overflow-auto rounded-md border border-border bg-background p-3 text-[11px] leading-snug whitespace-pre-wrap">
+          <pre className="max-h-72 overflow-auto rounded-md border border-border bg-background p-3 type-small leading-snug whitespace-pre-wrap">
             {summary}
           </pre>
         </div>

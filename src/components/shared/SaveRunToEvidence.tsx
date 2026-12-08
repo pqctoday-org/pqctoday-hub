@@ -54,7 +54,7 @@ export const SaveRunToEvidence: FC<SaveRunToEvidenceProps> = ({
     }
   }
 
-  const linkCls = 'text-[11px] text-primary hover:underline'
+  const linkCls = 'type-small text-primary hover:underline'
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Button
@@ -84,7 +84,7 @@ export const SaveRunToEvidence: FC<SaveRunToEvidenceProps> = ({
             Download the evidence bundle
           </a>
         ))}
-      {error && <span className="text-[11px] text-status-error">{error}</span>}
+      {error && <span className="type-small text-status-error">{error}</span>}
     </span>
   )
 }

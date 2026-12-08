@@ -65,16 +65,16 @@ function SizeBar({ bytes, max, className }: { bytes: number; max: number; classN
 function Pill({ ok, label }: { ok?: boolean; label: string }) {
   if (ok === undefined)
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-border bg-muted/40 text-muted-foreground">
+      <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-border bg-muted/40 text-muted-foreground">
         ? {label}
       </span>
     )
   return ok ? (
-    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-status-success/30 bg-status-success/10 text-status-success">
+    <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-status-success/30 bg-status-success/10 text-status-success">
       <CheckCircle className="h-3 w-3" /> {label}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-status-error/30 bg-status-error/10 text-status-error">
+    <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-status-error/30 bg-status-error/10 text-status-error">
       <XCircle className="h-3 w-3" /> {label}
     </span>
   )
@@ -157,7 +157,7 @@ function LegCard({
               <Pill ok={result.quantum_safe} label="quantum-safe" />
             </>
           ) : (
-            <span className="text-[10px] text-muted-foreground">
+            <span className="type-small text-muted-foreground">
               {modeledResult
                 ? 'Modeled operation trace — connection/authentication not assessed'
                 : 'Result origin unclassified — connection/authentication not assessed'}
@@ -239,7 +239,7 @@ function LegCard({
               {result.auth_ms.toFixed(1)} ms
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-[10px] text-muted-foreground font-mono">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 type-code text-muted-foreground font-mono">
             <span>keygen: {result.keygen_ms.toFixed(1)} ms</span>
             <span>kex: {result.kex_ms.toFixed(1)} ms</span>
             <span>host sig: {result.host_sig_ms.toFixed(1)} ms</span>
@@ -316,7 +316,7 @@ export function SshComparisonPanel({ classical, pqc }: Props) {
             href={c.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
+            className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
           >
             <ExternalLink className="h-2.5 w-2.5" />
             {c.label}

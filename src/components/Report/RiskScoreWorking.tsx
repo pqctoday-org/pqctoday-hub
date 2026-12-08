@@ -19,8 +19,8 @@
  * `RiskScoreWorking.test.ts` pins that agreement.
  */
 import { useState } from 'react'
-import { ChevronDown, Calculator } from 'lucide-react'
-import { Button } from '../ui/button'
+import { Calculator } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { INDUSTRY_COMPOSITE_WEIGHTS, DEFAULT_COMPOSITE_WEIGHTS } from '../../hooks/assessmentData'
 import type { AssessmentInput, AssessmentResult } from '../../hooks/assessmentTypes'
 import { computeAssessment } from '../../hooks/assessment/orchestrator'
@@ -117,18 +117,18 @@ export function RiskScoreWorking({
       (recomputed?.riskScore === result.riskScore ? recomputed.additiveScore : undefined)
     return (
       <div className="mt-4 print:hidden">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-xs text-muted-foreground"
+        <Expander
+          open={open}
+          onOpenChange={setOpen}
+          className="border-b-0"
+          title={
+            <span className="inline-flex items-center gap-2 text-xs font-normal text-muted-foreground">
+              <Calculator size={13} aria-hidden="true" />
+              <span>How this was calculated</span>
+            </span>
+          }
         >
-          <Calculator size={13} aria-hidden="true" />
-          <span>How this was calculated</span>
-        </Button>
-        {open && (
-          <div className="mt-2 rounded-2xl border border-border bg-muted/20 p-3 text-xs">
+          <div className="mt-1 rounded-2xl border border-border bg-muted/20 p-3 text-xs">
             {additive ? (
               <>
                 <p>
@@ -168,7 +168,7 @@ export function RiskScoreWorking({
               </p>
             )}
           </div>
-        )}
+        </Expander>
       </div>
     )
   }
@@ -179,25 +179,19 @@ export function RiskScoreWorking({
 
   return (
     <div className="mt-4 print:hidden">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+      <Expander
+        open={open}
+        onOpenChange={setOpen}
+        className="border-b-0"
+        title={
+          <span className="inline-flex items-center gap-2 text-xs font-normal text-muted-foreground">
+            <Calculator size={13} aria-hidden="true" />
+            <span>How this was calculated</span>
+          </span>
+        }
       >
-        <Calculator size={13} aria-hidden="true" />
-        <span className="flex-1 text-left">How this was calculated</span>
-        <ChevronDown
-          size={13}
-          aria-hidden="true"
-          className={`transition-transform ${open ? 'rotate-180' : ''}`}
-        />
-      </Button>
-
-      {open && (
-        <div className="mt-2 rounded-2xl border border-border bg-muted/20 p-3">
-          <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">
+        <div className="mt-1 rounded-2xl border border-border bg-muted/20 p-3">
+          <p className="mb-2 type-small leading-relaxed text-muted-foreground">
             Four category scores, each weighted for{' '}
             {working.weightSource === 'industry' ? (
               <>
@@ -211,7 +205,7 @@ export function RiskScoreWorking({
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-border text-[10px] uppercase tracking-wide text-muted-foreground">
+                <tr className="type-eyebrow border-b border-border text-muted-foreground">
                   <th className="py-1 text-left font-semibold">Category</th>
                   <th className="py-1 text-right font-semibold">Score</th>
                   <th className="py-1 text-right font-semibold">Weight</th>
@@ -224,7 +218,7 @@ export function RiskScoreWorking({
                     <td className="py-1.5 pr-2 text-foreground">
                       {row.label}
                       {row.note && (
-                        <span className="block text-[10px] leading-snug text-muted-foreground">
+                        <span className="block type-small leading-snug text-muted-foreground">
                           {row.note}
                         </span>
                       )}
@@ -251,7 +245,7 @@ export function RiskScoreWorking({
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-2 type-small leading-relaxed text-muted-foreground">
             {result.preBoostScore !== undefined && result.preBoostScore !== result.riskScore ? (
               <>
                 Rounded to <span className="text-foreground">{result.preBoostScore}</span>, then
@@ -268,10 +262,10 @@ export function RiskScoreWorking({
           </p>
           {impacts && (
             <div className="mt-3" data-testid="answer-impacts">
-              <p className="mb-1.5 text-[11px] font-semibold text-foreground">
+              <p className="mb-1.5 type-small font-semibold text-foreground">
                 How each answer moved the score
               </p>
-              <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mb-2 type-small leading-relaxed text-muted-foreground">
                 Points are measured by re-running the score as if you had answered
                 &ldquo;don&rsquo;t know&rdquo; to that question alone. The weights are this
                 site&rsquo;s{' '}
@@ -283,7 +277,7 @@ export function RiskScoreWorking({
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-border text-[10px] uppercase tracking-wide text-muted-foreground">
+                    <tr className="type-eyebrow border-b border-border text-muted-foreground">
                       <th className="py-1 text-left font-semibold">Question</th>
                       <th className="py-1 text-left font-semibold">Where the value came from</th>
                       <th className="py-1 text-right font-semibold">Points</th>
@@ -313,12 +307,12 @@ export function RiskScoreWorking({
               </div>
             </div>
           )}
-          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 type-small leading-relaxed text-muted-foreground">
             Change any answer in the assessment and this table changes with it: the score is
             recomputed from your answers each time you run it.
           </p>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

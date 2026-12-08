@@ -49,7 +49,7 @@ export const ClaimStateMark: React.FC<{ state: ClaimState }> = ({ state }) => {
     <span
       data-testid="claim-state"
       className={cn(
-        'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold',
+        'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 type-small font-semibold',
         className
       )}
     >
@@ -261,13 +261,13 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
         {claim.inConflict && (
           <span
             data-testid="claim-conflict"
-            className="rounded border border-status-warning/30 px-1.5 py-0.5 text-[11px] font-semibold text-status-warning"
+            className="rounded border border-status-warning/30 px-1.5 py-0.5 type-small font-semibold text-status-warning"
           >
             Sources disagree
           </span>
         )}
         {claim.derivedBy && (
-          <span className="rounded border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+          <span className="rounded border border-border px-1.5 py-0.5 type-small font-medium text-muted-foreground">
             Worked out by this site
           </span>
         )}

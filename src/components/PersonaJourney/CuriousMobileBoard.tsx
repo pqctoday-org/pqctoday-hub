@@ -135,7 +135,7 @@ function RoutedBottomTab({ path, label, icon: Icon, testId }: RoutedTabDef) {
       }
     >
       <Icon size={20} aria-hidden="true" data-testid={testId} />
-      <span className="text-[11px] leading-none">{label}</span>
+      <span className="type-small leading-none">{label}</span>
     </NavLink>
   )
 }
@@ -231,9 +231,7 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
           onChange={(id) => onSelectVariant?.(id)}
         />
 
-        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-primary">
-          {board.heroEyebrow}
-        </p>
+        <p className="type-eyebrow font-bold text-primary">{board.heroEyebrow}</p>
         <h1 className="page-title mt-3">{board.headline}</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{board.sub}</p>
 
@@ -262,15 +260,13 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
         <section data-testid="hndl-card" className={cn('glass-panel mt-6 p-4', tone.panel)}>
           <span
             data-testid="side-card-provenance"
-            className="mb-2 inline-flex w-fit items-center rounded-full border border-border bg-background/60 px-2 py-0.5 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading"
+            className="type-chip mb-2 inline-flex w-fit items-center rounded-full border border-border bg-background/60 px-2 py-0.5 font-extrabold text-heading"
           >
             {PROVENANCE_LABEL[board.sideCard.provenance]}
           </span>
-          <p className={cn('text-[10.5px] font-bold uppercase tracking-[0.12em]', tone.label)}>
-            {board.sideCard.title}
-          </p>
+          <p className={cn('type-eyebrow font-bold', tone.label)}>{board.sideCard.title}</p>
 
-          <dl className="mt-3 flex flex-col gap-2.5 text-[13px]">
+          <dl className="mt-3 flex flex-col gap-2.5 type-body">
             {board.sideCard.rows.map((row) => (
               <div key={row.label} className="flex items-baseline justify-between gap-3">
                 <dt className="text-muted-foreground">{row.label}</dt>
@@ -313,7 +309,7 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
           className="flex min-h-[52px] w-full flex-1 flex-col items-center justify-center gap-1 rounded-none text-muted-foreground hover:text-foreground"
         >
           <Search size={20} aria-hidden="true" data-testid="icon-tab-search" />
-          <span className="text-[11px] leading-none">Search</span>
+          <span className="type-small leading-none">Search</span>
         </Button>
       </nav>
 

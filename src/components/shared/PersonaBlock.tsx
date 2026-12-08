@@ -66,9 +66,7 @@ export function PersonaBlock({ route, className, bare }: PersonaBlockProps) {
     )
   return (
     <section aria-label="For your role" data-testid="persona-block" className={box}>
-      <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-heading">
-        For your role
-      </p>
+      <p className="type-eyebrow font-extrabold text-heading">For your role</p>
       <dl className="mt-1.5 grid gap-1 text-sm leading-relaxed text-muted-foreground sm:grid-cols-[max-content_1fr] sm:gap-x-3">
         {listed.map((id) => (
           <div key={id} className="contents">

@@ -4,6 +4,7 @@ import { X, ExternalLink } from 'lucide-react'
 import gsmaVectors from '@/data/kat/gsma_suci_ts33501_annex_c.json'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface GsmaTestDataModalProps {
   open: boolean
@@ -169,6 +170,7 @@ function VectorCard({ vector }: { vector: VectorEntry }) {
 }
 
 export const GsmaTestDataModal: React.FC<GsmaTestDataModalProps> = ({ open, onClose }) => {
+  const dialogRef = useFocusTrap(open, onClose)
   if (!open) return null
 
   const vectors =
@@ -176,7 +178,13 @@ export const GsmaTestDataModal: React.FC<GsmaTestDataModalProps> = ({ open, onCl
 
   return (
     <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center bg-scrim/60">
-      <div className="relative bg-background border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col mx-4">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="3GPP TS 33.501 Annex C.4 — Reference Vectors"
+        className="relative bg-background border border-border rounded-xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col mx-4"
+      >
         {/* Header */}
         <div className="flex items-start justify-between p-4 border-b border-border shrink-0">
           <div>

@@ -3,6 +3,7 @@ import { X, FlaskConical, ShieldCheck, GitCompare, BookOpen, Construction } from
 import { Button } from '../../ui/button'
 import { ValidationDisclaimer } from '@/components/shared/ValidationDisclaimer'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface HsmTestMethodologyModalProps {
   onClose: () => void
@@ -54,6 +55,7 @@ const METHODOLOGY_ROWS: { algo: string; tested: string; limits: string }[] = [
 export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProps) => {
   // Esc via the shared overlay stack: closes only the topmost overlay.
   useOverlayEscape(true, onClose)
+  const dialogRef = useFocusTrap(true)
 
   return (
     <div className="fixed inset-0 embed-backdrop z-50 flex items-start justify-center p-4 overflow-y-auto">
@@ -62,7 +64,13 @@ export const HsmTestMethodologyModal = ({ onClose }: HsmTestMethodologyModalProp
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 w-full max-w-2xl bg-card border border-border rounded-xl shadow-xl my-8">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="SoftHSMv3 WASM — Test Methodology"
+        className="relative z-10 w-full max-w-2xl bg-card border border-border rounded-xl shadow-xl my-8"
+      >
         {/* Header */}
         <div className="flex items-start justify-between p-5 border-b border-border">
           <div className="flex items-start gap-3">

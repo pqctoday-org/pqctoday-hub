@@ -30,20 +30,20 @@ interface IntroductionProps {
 }
 
 const Quote: React.FC<{ cite: string; children: React.ReactNode }> = ({ cite, children }) => (
-  <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
-    <p className="text-sm text-foreground/90">{children}</p>
-    <p className="text-xs text-muted-foreground mt-2">&mdash; {cite}</p>
-  </div>
+  <blockquote className="border-l-2 border-primary/40 bg-muted/30 rounded-r-lg p-4">
+    <p className="type-body text-foreground/90">{children}</p>
+    <footer className="type-small text-muted-foreground mt-2">&mdash; {cite}</footer>
+  </blockquote>
 )
 
-const StatCard: React.FC<{ label: string; value: string; note: string }> = ({
+const StatTile: React.FC<{ label: string; value: string; note: string }> = ({
   label,
   value,
   note,
 }) => (
-  <div className="p-3">
+  <div className="rounded-lg border border-border bg-card/50 p-3">
     <div className="type-stat text-primary">{value}</div>
-    <div className="text-xs font-bold text-foreground mt-1">{label}</div>
+    <div className="type-small font-semibold text-foreground mt-1">{label}</div>
     <p className="type-small text-muted-foreground mt-1">{note}</p>
   </div>
 )
@@ -70,22 +70,22 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             weakest at the unmanaged class.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-            <StatCard
+            <StatTile
               label="Certificates & PKI — 47-day public TLS by 2029"
               value="47 d"
               note="CA/B Forum SC-081v3 (April 2025), ratified into TLS BR §6.3.2: 398d until 2026-03-15, then 200d, then 100d from 2027-03-15, then 47d from 2029-03-15. It applies to publicly trusted TLS server certificates only; private PKI, device, code-signing and document-signing certificates follow their own policies. Manual CLM breaks mathematically at this cadence."
             />
-            <StatCard
+            <StatTile
               label="Crypto Libraries — FIPS 140-3 CMVP queue"
               value="No ETA"
               note="The NIST CMVP Modules-in-Process list (checked 24 Sep 2026) lists, for each submission, the status and the date it went into that state, not an expected completion date. Plan around an issued certificate. OpenSSL 1.1.1 reached end of life on 11 September 2023."
             />
-            <StatCard
+            <StatTile
               label="Application Software — OMB M-23-02 inventory"
               value="Annual"
               note="US federal agencies must submit a prioritized cryptographic inventory, excluding national security systems, annually until 2035 or as directed by superseding guidance (M-23-02 §II.A, Nov 2022)."
             />
-            <StatCard
+            <StatTile
               label="Key Material — CNSA 2.0 deadlines"
               value="2030 / 2031"
               note="CNSSP 15 requires new NSS acquisitions to be CNSA 2.0-compliant from 1 Jan 2027, phases out equipment and services that cannot support CNSA 2.0 by 31 Dec 2030 unless excepted, and mandates CNSA 2.0 algorithms by 31 Dec 2031 unless otherwise noted (NSA CNSA 2.0 FAQ Ver. 2.2, October 2026). Earlier category dates remain historical context; use the current FAQ for planning."

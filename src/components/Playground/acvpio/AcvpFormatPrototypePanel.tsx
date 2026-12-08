@@ -190,7 +190,7 @@ export const AcvpFormatPrototypePanel = ({
           <FileJson size={16} className="text-primary" aria-hidden="true" />
           ACVP-format prompt import &amp; response export
         </h3>
-        <span className="rounded border border-border bg-muted px-2 py-0.5 text-[10.5px] font-semibold uppercase text-muted-foreground">
+        <span className="type-eyebrow rounded border border-border bg-muted px-2 py-0.5 font-semibold text-muted-foreground">
           {PROTOTYPE_LABEL}
         </span>
       </div>
@@ -306,7 +306,7 @@ export const AcvpFormatPrototypePanel = ({
               {fileName} was rejected — {prepared.diagnostics.length} problem
               {prepared.diagnostics.length === 1 ? '' : 's'}:
             </p>
-            <ul className="mt-1 max-h-48 list-disc space-y-0.5 overflow-y-auto pl-5 font-mono text-[11px]">
+            <ul className="mt-1 max-h-48 list-disc space-y-0.5 overflow-y-auto pl-5 font-mono type-code">
               {prepared.diagnostics.slice(0, 50).map((d, i) => (
                 <li key={i}>
                   {d.path}: {d.reason}

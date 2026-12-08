@@ -124,7 +124,7 @@ export function InlineScopeStep({
   return (
     <div role="group" aria-label="Set your scope" className="mt-4 space-y-2">
       {pickers}
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Still unknown: <span className="font-medium text-foreground">{missing}</span>. The sector
         you pick here becomes your sector across the site, as if you had set it in your role
         settings.

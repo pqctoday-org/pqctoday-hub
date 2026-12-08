@@ -13,8 +13,8 @@
  * frameworks with a short per-item reason.
  */
 import React, { useState } from 'react'
-import { ChevronDown, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 export interface HiddenFramework {
   id: string
@@ -37,64 +37,39 @@ export const HiddenFrameworksToggle: React.FC<HiddenFrameworksToggleProps> = ({
 }) => {
   const [open, setOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
-  const panelId = React.useId()
   if (hidden.length === 0) return null
 
   const visible = showAll ? hidden : hidden.slice(0, initialLimit)
   const remaining = hidden.length - visible.length
 
-  // Use the shared <Button> component (ghost variant) per the UX component
-  // contract; size sm + utility overrides bring it down to the inline caption
-  // scale that the surrounding wires already use elsewhere.
   return (
-    <div className="space-y-1">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-controls={panelId}
-        className="h-auto justify-start gap-1 px-0 py-0 text-[11px] font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
-      >
-        {open ? (
-          <ChevronDown size={12} className="text-status-info" aria-hidden="true" />
-        ) : (
-          <ChevronRight size={12} className="text-status-info" aria-hidden="true" />
+    <Expander
+      compact
+      open={open}
+      onOpenChange={setOpen}
+      title={`${hidden.length} hidden — not applicable to ${jurisdictionLabel}. ${open ? 'Hide details' : 'Show details'}`}
+    >
+      <div className="rounded border border-border bg-muted/40 px-2.5 py-2 type-small text-muted-foreground">
+        <ul className="space-y-1">
+          {visible.map((f) => (
+            <li key={f.id} className="leading-snug">
+              <span className="font-medium text-foreground">{f.name}</span>
+              <span className="text-muted-foreground"> — {f.reason}</span>
+            </li>
+          ))}
+        </ul>
+        {remaining > 0 && (
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            onClick={() => setShowAll(true)}
+            className="mt-1.5 h-auto px-0 py-0 type-small text-status-info"
+          >
+            Show all ({remaining} more)
+          </Button>
         )}
-        <span>
-          {hidden.length} hidden — not applicable to {jurisdictionLabel}.{' '}
-          <span className="underline decoration-dotted">
-            {open ? 'Hide details' : 'Show details'}
-          </span>
-        </span>
-      </Button>
-      {open && (
-        <div
-          id={panelId}
-          className="rounded border border-border bg-muted/40 px-2.5 py-2 text-[11px] text-muted-foreground"
-        >
-          <ul className="space-y-1">
-            {visible.map((f) => (
-              <li key={f.id} className="leading-snug">
-                <span className="font-medium text-foreground">{f.name}</span>
-                <span className="text-muted-foreground"> — {f.reason}</span>
-              </li>
-            ))}
-          </ul>
-          {remaining > 0 && (
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              onClick={() => setShowAll(true)}
-              className="mt-1.5 h-auto px-0 py-0 text-[11px] text-status-info"
-            >
-              Show all ({remaining} more)
-            </Button>
-          )}
-        </div>
-      )}
-    </div>
+      </div>
+    </Expander>
   )
 }

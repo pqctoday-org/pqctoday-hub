@@ -4,6 +4,7 @@ import { X, Search, Loader2, AlertTriangle, Info } from 'lucide-react'
 import { Expander } from '@/components/grammar'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import { Button } from '@/components/ui/button'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface CertificateInspectorProps {
   isOpen: boolean
@@ -329,6 +330,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   // the text (subject, SAN, extensions) are never used.
 
   const pqcAlgos = parsedOutput ? describeCertificateAlgorithms(parsedOutput) : null
+  const dialogRef = useFocusTrap(isOpen, onClose)
 
   // --- Main Render ---
 
@@ -336,7 +338,13 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
     <>
       {isOpen && (
         <div className="fixed inset-0 embed-backdrop z-50 flex items-center justify-center p-4 bg-scrim/60 backdrop-blur-sm">
-          <div className="bg-card w-full max-w-3xl h-[80vh] flex flex-col rounded-xl border border-border shadow-2xl overflow-hidden">
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            className="bg-card w-full max-w-3xl h-[80vh] flex flex-col rounded-xl border border-border shadow-2xl overflow-hidden"
+          >
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b bg-muted/30">
               <div className="flex items-center gap-3">

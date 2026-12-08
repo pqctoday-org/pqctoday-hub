@@ -61,7 +61,7 @@ function caption(label: string, block: boolean): HTMLSpanElement {
   note.textContent = label
   note.className = block
     ? 'inline-block rounded-lg border border-dashed border-border px-3 py-2 text-xs font-semibold text-muted-foreground'
-    : 'ml-2 text-[11px] font-semibold text-muted-foreground'
+    : 'ml-2 type-small font-semibold text-muted-foreground'
   return note
 }
 

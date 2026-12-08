@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   buildLevelsFromLeaves,
   exportSubjectProof,
@@ -101,25 +102,22 @@ export function SignedMembershipCheck({
       <label htmlFor={selectId} className="block text-sm font-medium">
         Certificate to verify
       </label>
-      {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright selectOption tests */}
-      <select
-        id={selectId}
-        value={selectedIndex}
+      <FilterDropdown
+        noContainer
+        hideDefaultOption
+        triggerId={selectId}
+        ariaLabel="Certificate to verify"
+        className="w-full"
+        selectedId={String(selectedIndex)}
         disabled={checking}
-        className="w-full rounded-md border border-input bg-background p-2 text-sm max-md:min-h-touch"
-        onChange={(event) => {
-          setSelectedIndex(Number(event.target.value))
+        items={certs.map((cert, index) => ({ id: String(index), label: cert.subject }))}
+        onSelect={(value) => {
+          setSelectedIndex(Number(value))
           setResult(null)
           setError(false)
           setMissing(false)
         }}
-      >
-        {certs.map((cert, index) => (
-          <option key={cert.id} value={index}>
-            {cert.subject}
-          </option>
-        ))}
-      </select>
+      />
       <label className="flex items-center gap-2 text-sm max-md:min-h-touch">
         <input
           type="checkbox"

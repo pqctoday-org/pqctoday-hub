@@ -29,7 +29,7 @@ interface EvidenceBundlePanelProps {
 }
 
 const chipCls =
-  'inline-flex rounded-full border border-border px-2.5 py-0.5 text-[11px] text-muted-foreground hover:border-primary/60 hover:text-foreground'
+  'inline-flex rounded-full border border-border px-2.5 py-0.5 type-small text-muted-foreground hover:border-primary/60 hover:text-foreground'
 
 /** Build the bundle from the current stores and download it as one zip. */
 async function downloadEvidenceBundle(opts: {
@@ -140,7 +140,7 @@ export const EvidenceBundlePanel: FC<EvidenceBundlePanelProps> = ({ placement })
       )}
 
       <div className="mt-4 grid grid-cols-1 gap-2 md:max-w-xl md:grid-cols-2">
-        <div className="space-y-1 text-[11px] text-muted-foreground">
+        <div className="space-y-1 type-small text-muted-foreground">
           <label htmlFor={`${id}-name`}>Title (optional)</label>
           <Input
             id={`${id}-name`}
@@ -151,7 +151,7 @@ export const EvidenceBundlePanel: FC<EvidenceBundlePanelProps> = ({ placement })
             data-testid={`${id}-name`}
           />
         </div>
-        <div className="space-y-1 text-[11px] text-muted-foreground">
+        <div className="space-y-1 type-small text-muted-foreground">
           <label htmlFor={`${id}-author`}>Author (optional)</label>
           <Input
             id={`${id}-author`}
@@ -181,7 +181,7 @@ export const EvidenceBundlePanel: FC<EvidenceBundlePanelProps> = ({ placement })
           Download evidence bundle
         </Button>
       </div>
-      {error && <p className="mt-2 text-[11px] text-status-error">{error}</p>}
+      {error && <p className="mt-2 type-small text-status-error">{error}</p>}
     </section>
   )
 }

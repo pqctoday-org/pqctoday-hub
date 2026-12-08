@@ -394,7 +394,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                     <div className="p-3 space-y-4">
                       {recentQueries.length > 0 && (
                         <div>
-                          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground px-2 mb-2">
+                          <p className="type-eyebrow font-mono text-muted-foreground px-2 mb-2">
                             Recent
                           </p>
                           {recentQueries.map((q) => (
@@ -411,7 +411,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                         </div>
                       )}
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground px-2 mb-2">
+                        <p className="type-eyebrow font-mono text-muted-foreground px-2 mb-2">
                           Try
                         </p>
                         <div className="flex flex-wrap gap-2 px-2">
@@ -476,7 +476,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                     <div className="p-2">
                       {capped.map(({ label, total, visible, moreCount }) => (
                         <div key={label} className="mb-3">
-                          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground px-3 py-1">
+                          <p className="type-eyebrow font-mono text-muted-foreground px-3 py-1">
                             {label} ({total})
                           </p>
                           {visible.map((item) => {
@@ -520,7 +520,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                                         has scrolled past it — and "a page, a
                                         tool and a generated artifact all look
                                         alike" was the finding. */}
-                                    <span className="shrink-0 rounded bg-muted px-1 py-px text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                                    <span className="type-eyebrow shrink-0 rounded bg-muted px-1 py-px font-medium text-muted-foreground">
                                       {label}
                                     </span>
                                     <span className="line-clamp-1">{snippet}</span>
@@ -566,7 +566,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                 </div>
 
                 {/* Footer */}
-                <div className="flex flex-wrap items-center justify-between px-4 py-2 border-t border-border shrink-0 text-[10px] text-muted-foreground gap-x-4 gap-y-2">
+                <div className="flex flex-wrap items-center justify-between px-4 py-2 border-t border-border shrink-0 type-small text-muted-foreground gap-x-4 gap-y-2">
                   <div className="flex items-center gap-4">
                     <span className="flex items-center gap-1">
                       <ChevronUp size={11} aria-hidden="true" />
@@ -596,7 +596,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                     onClick={() => setAuthoritative(!authoritativeOnly)}
                     aria-pressed={authoritativeOnly}
                     data-testid="cmdk-authoritative-toggle"
-                    className={`h-auto text-[10px] ${
+                    className={`h-auto type-small ${
                       authoritativeOnly
                         ? 'rounded-full border border-status-success/50 bg-status-success/10 px-2 py-0.5 font-semibold text-status-success'
                         : 'p-0 text-muted-foreground'

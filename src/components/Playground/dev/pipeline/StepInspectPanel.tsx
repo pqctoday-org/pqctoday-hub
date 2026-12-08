@@ -25,9 +25,7 @@ export function StepInspectPanel({ detail }: { detail: StepDetail }) {
 
   return (
     <div className="mt-2 ml-1 pl-2 border-l-2 border-primary/30 bg-muted/30 rounded-r-lg p-2">
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-1.5">
-        Real output
-      </p>
+      <p className="type-eyebrow text-muted-foreground font-semibold mb-1.5">Real output</p>
       <div className="space-y-1">
         {detail.fields.map((f, i) => (
           <div key={i} className="flex gap-3 text-xs font-mono">

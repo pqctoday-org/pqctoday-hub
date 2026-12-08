@@ -509,14 +509,14 @@ const KemOpsTabSoftware: React.FC = () => {
           {/* ========== ENCAPSULATE COLUMN ========== */}
           <div className="p-6 bg-card rounded-xl border border-border hover:border-primary/30 transition-colors flex flex-col">
             {/* Header */}
-            <div className="text-sm text-primary mb-6 font-bold uppercase tracking-wider flex items-center gap-2 border-b border-border/50 pb-2">
+            <div className="type-eyebrow text-sm text-primary mb-6 font-bold flex items-center gap-2 border-b border-border/50 pb-2">
               <Lock size={16} /> 1. Encapsulate
             </div>
 
             {/* Step 1: Select Keys */}
             <div className="space-y-4 mb-6">
               <div className="flex justify-between items-center">
-                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <div className="type-eyebrow font-semibold text-muted-foreground">
                   Step 1: Select Keys
                 </div>
                 <div className="flex items-center gap-2">
@@ -579,7 +579,7 @@ const KemOpsTabSoftware: React.FC = () => {
 
             {/* Step 2: Run Operation */}
             <div className="mb-6">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-3">
                 Step 2: Run Operation
               </div>
               <Button
@@ -602,7 +602,7 @@ const KemOpsTabSoftware: React.FC = () => {
 
             {/* Step 3: Ciphertext Output */}
             <div className="mb-6 space-y-3">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="type-eyebrow font-semibold text-muted-foreground">
                 Step 3: Ciphertext Output
               </div>
               {isHybridMode && ciphertext.includes('|') ? (
@@ -647,7 +647,7 @@ const KemOpsTabSoftware: React.FC = () => {
             {/* Step 4: Shared Secrets */}
             {isHybridMode && (
               <div className="mb-6 pt-4 border-t border-dashed border-primary/20">
-                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                <div className="type-eyebrow font-semibold text-muted-foreground mb-3">
                   Step 4A: Raw Secrets (Internal)
                 </div>
                 <div className="space-y-3 mb-4">
@@ -675,14 +675,14 @@ const KemOpsTabSoftware: React.FC = () => {
 
             {/* Step 4B/5: Final Derived Secret */}
             <div className="space-y-4 mt-auto">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="type-eyebrow font-semibold text-muted-foreground">
                 Step {isHybridMode ? '4B' : '4'}: Final Derived Secret
               </div>
 
               {/* Normalization Indicator */}
               {isHybridMode && hybridMethod === 'concat-hkdf' && sharedSecret && (
                 <div className="border border-dashed border-primary/20 rounded p-3 bg-primary/5 text-center space-y-2">
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+                  <div className="type-eyebrow text-muted-foreground font-bold">
                     Combination Process
                   </div>
                   <div className="flex flex-col items-center gap-1 text-xs">
@@ -696,7 +696,7 @@ const KemOpsTabSoftware: React.FC = () => {
                       </span>
                     </div>
                     <div className="text-primary/50">↓</div>
-                    <div className="font-mono bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20 text-[10px] font-bold">
+                    <div className="font-mono bg-primary/10 text-primary px-2 py-1 rounded border border-primary/20 type-code font-bold">
                       HKDF-Extract (SHA-256)
                     </div>
                   </div>
@@ -730,14 +730,14 @@ const KemOpsTabSoftware: React.FC = () => {
           {/* ========== DECAPSULATE COLUMN ========== */}
           <div className="p-6 bg-card rounded-xl border border-border hover:border-accent/30 transition-colors flex flex-col">
             {/* Header */}
-            <div className="text-sm text-accent mb-6 font-bold uppercase tracking-wider flex items-center gap-2 border-b border-border/50 pb-2">
+            <div className="type-eyebrow text-sm text-accent mb-6 font-bold flex items-center gap-2 border-b border-border/50 pb-2">
               <KeyIcon size={16} /> 2. Decapsulate
             </div>
 
             {/* Step 1: Select Keys */}
             <div className="space-y-4 mb-6">
               <div className="flex justify-between items-center">
-                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <div className="type-eyebrow font-semibold text-muted-foreground">
                   Step 1: Select Keys
                 </div>
                 <div className="flex items-center gap-2">
@@ -800,7 +800,7 @@ const KemOpsTabSoftware: React.FC = () => {
 
             {/* Step 2: Run Operation */}
             <div className="mb-6">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-3">
                 Step 2: Run Operation
               </div>
               <Button
@@ -823,7 +823,7 @@ const KemOpsTabSoftware: React.FC = () => {
 
             {/* Step 3: Ciphertext Input */}
             <div className="mb-6 space-y-3">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="type-eyebrow font-semibold text-muted-foreground">
                 Step 3: Ciphertext Input
               </div>
               {isHybridMode && ciphertext.includes('|') ? (
@@ -868,7 +868,7 @@ const KemOpsTabSoftware: React.FC = () => {
             {/* Step 4A: Hybrid Secrets (Conditional) */}
             {isHybridMode && (pqcRecoveredSecret || classicalRecoveredSecret) && (
               <div className="mb-6 pt-4 border-t border-dashed border-accent/20">
-                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                <div className="type-eyebrow font-semibold text-muted-foreground mb-3">
                   Step 4A: Raw Secrets (Internal)
                 </div>
                 <div className="space-y-3 mb-4">
@@ -896,14 +896,14 @@ const KemOpsTabSoftware: React.FC = () => {
 
             {/* Step 4B: Final Derived Secret */}
             <div className="space-y-4 mt-auto">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="type-eyebrow font-semibold text-muted-foreground">
                 Step {isHybridMode ? '4B' : '4'}: Final Derived Secret
               </div>
 
               {/* Normalization Indicator */}
               {isHybridMode && hybridMethod === 'concat-hkdf' && decapsulatedSecret && (
                 <div className="border border-dashed border-accent/20 rounded p-3 bg-accent/5 text-center space-y-2">
-                  <div className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+                  <div className="type-eyebrow text-muted-foreground font-bold">
                     Combination Process
                   </div>
                   <div className="flex flex-col items-center gap-1 text-xs">
@@ -917,7 +917,7 @@ const KemOpsTabSoftware: React.FC = () => {
                       </span>
                     </div>
                     <div className="text-accent/50">↓</div>
-                    <div className="font-mono bg-accent/10 text-accent px-2 py-1 rounded border border-accent/20 text-[10px] font-bold">
+                    <div className="font-mono bg-accent/10 text-accent px-2 py-1 rounded border border-accent/20 type-code font-bold">
                       HKDF-Extract (SHA-256)
                     </div>
                   </div>
@@ -996,7 +996,7 @@ const KemOpsTabSoftware: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
           {/* Encrypt Data */}
           <div className="p-6 bg-card rounded-xl border border-border hover:border-primary/30 transition-colors flex flex-col">
-            <div className="text-sm text-primary mb-4 font-bold uppercase tracking-wider flex items-center gap-2">
+            <div className="type-eyebrow text-sm text-primary mb-4 font-bold flex items-center gap-2">
               <Lock size={16} /> Encrypt Message
             </div>
 
@@ -1049,7 +1049,7 @@ const KemOpsTabSoftware: React.FC = () => {
 
           {/* Decrypt Data */}
           <div className="p-6 bg-card rounded-xl border border-border hover:border-accent/30 transition-colors flex flex-col">
-            <div className="text-sm text-accent mb-4 font-bold uppercase tracking-wider flex items-center gap-2">
+            <div className="type-eyebrow text-sm text-accent mb-4 font-bold flex items-center gap-2">
               <KeyIcon size={16} /> Decrypt Message
             </div>
 

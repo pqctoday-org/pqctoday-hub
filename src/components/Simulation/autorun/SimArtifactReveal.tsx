@@ -49,7 +49,7 @@ export function SimArtifactReveal({
     >
       <div className="mb-1 flex items-center gap-1.5">
         <FileText size={13} className="shrink-0 text-secondary" aria-hidden="true" />
-        <span className="min-w-0 flex-1 text-[11px] font-bold uppercase tracking-wide text-secondary">
+        <span className="type-eyebrow min-w-0 flex-1 font-bold text-secondary">
           Document ready · {r.title}
         </span>
         {onDismiss && (

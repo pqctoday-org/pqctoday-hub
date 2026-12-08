@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
-import { ArrowRight, ChevronDown, Flame, GraduationCap, Info, Sparkles } from 'lucide-react'
+import { ArrowRight, Flame, GraduationCap, Info, Sparkles } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { Button } from '../ui/button'
 import { buttonVariants } from '../ui/button-variants'
 import { ScoringModal } from './ScoringModal'
@@ -167,7 +168,7 @@ function GraduateCTA() {
               {/* eslint-disable-next-line security/detect-object-injection */}
               {PERSONAS[id].label}
             </span>
-            <span className="text-[10px] text-muted-foreground hidden sm:inline">{pitch}</span>
+            <span className="type-small text-muted-foreground hidden sm:inline">{pitch}</span>
           </Button>
         ))}
       </div>
@@ -188,30 +189,24 @@ export function ScoreCard({ embedded = false }: { embedded?: boolean }) {
   const moduleCount = pathModuleCount(selectedPersona)
   return (
     <section aria-label="Optional learning path" data-testid="scorecard-optional">
-      <div className="glass-panel p-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-expanded={expanded}
-          aria-controls="scorecard-optional-body"
-          onClick={() => setExpanded((v) => !v)}
-          className="w-full justify-between gap-2 text-sm"
+      <div className="glass-panel px-4 py-2">
+        <Expander
+          open={expanded}
+          onOpenChange={setExpanded}
+          className="border-b-0"
+          title={
+            <span className="inline-flex items-center gap-2 text-sm">
+              <GraduationCap size={14} aria-hidden="true" />
+              Optional learning path ({moduleCount} modules)
+            </span>
+          }
         >
-          <span className="flex items-center gap-2">
-            <GraduationCap size={14} aria-hidden="true" />
-            Optional learning path ({moduleCount} modules)
-          </span>
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={expanded ? 'rotate-180 transition-transform' : 'transition-transform'}
-          />
-        </Button>
-        {expanded && (
-          <div id="scorecard-optional-body" className="mt-4">
-            <ScoreCardBody embedded />
-          </div>
-        )}
+          {expanded && (
+            <div id="scorecard-optional-body" className="mt-3">
+              <ScoreCardBody embedded />
+            </div>
+          )}
+        </Expander>
       </div>
     </section>
   )
@@ -263,7 +258,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
           </div>
           <div className="flex-1 text-center sm:text-left">
             <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-              <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow font-extrabold text-heading">
                 Learning Journey
                 {personaLabel && (
                   <span className="ml-2 normal-case tracking-normal text-secondary font-medium">
@@ -324,7 +319,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
         <div className="flex items-center gap-4">
           <BeltSwatch belt={belt} size="md" />
           <div className="flex-1 min-w-0">
-            <p className="uppercase mb-0.5 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow mb-0.5 font-extrabold text-heading">
               Learning Journey
               {personaLabel && (
                 <span className="ml-2 normal-case tracking-normal text-secondary font-medium">
@@ -334,7 +329,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
             </p>
             <div className="flex items-baseline gap-2 flex-wrap">
               <span
-                className="text-2xl font-bold text-heading"
+                className="type-stat text-heading"
                 aria-label={`Awareness score: ${score} out of 100`}
               >
                 {score}
@@ -382,14 +377,14 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
           {/* Next belt hint */}
           {nextBelt && (
             <div className="text-right shrink-0">
-              <p className="text-[10px] sm:text-xs text-muted-foreground">
+              <p className="type-small sm:text-xs text-muted-foreground">
                 {pointsToNextBelt > 0
                   ? `${pointsToNextBelt} pts to`
                   : thresholdGates.length > 0
                     ? 'Unlock'
                     : '0 pts to'}
               </p>
-              <p className="text-[10px] sm:text-xs font-medium text-foreground">{nextBelt.name}</p>
+              <p className="type-small sm:text-xs font-medium text-foreground">{nextBelt.name}</p>
             </div>
           )}
         </div>

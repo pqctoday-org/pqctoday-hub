@@ -112,13 +112,13 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
             />
           )}
           {metrics.riskScore !== null && (
-            <span className="text-[10px] font-mono text-muted-foreground">
+            <span className="type-code font-mono text-muted-foreground">
               score {metrics.riskScore}/100
             </span>
           )}
           {delta !== null && delta !== 0 && (
             <span
-              className={`inline-flex items-center gap-0.5 text-[10px] font-semibold ${delta > 0 ? 'text-status-error' : 'text-status-success'}`}
+              className={`inline-flex items-center gap-0.5 type-small font-semibold ${delta > 0 ? 'text-status-error' : 'text-status-success'}`}
               title={`Risk score changed ${delta > 0 ? '+' : ''}${delta} vs. previous assessment`}
             >
               {delta > 0 ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
@@ -128,7 +128,7 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
           )}
           {delta === 0 && metrics.previousRiskScore !== null && (
             <span
-              className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground"
+              className="inline-flex items-center gap-0.5 type-small text-muted-foreground"
               title="No change vs. previous assessment"
             >
               <Minus size={10} /> no change
@@ -151,9 +151,9 @@ function HealthTile({ metrics }: { metrics: BusinessMetrics }) {
                     : 'text-status-error'
               return (
                 <div key={key} className="flex items-center justify-between">
-                  <span className="text-[10px] text-muted-foreground">{label}</span>
+                  <span className="type-small text-muted-foreground">{label}</span>
                   <span
-                    className={`flex items-center gap-0.5 text-[10px] font-mono ${colorClass}`}
+                    className={`flex items-center gap-0.5 type-code font-mono ${colorClass}`}
                     title={`${label}: ${curr} (was ${prev})`}
                   >
                     {d > 0 ? (
@@ -214,7 +214,7 @@ function FrameworkBlock({ metrics }: { metrics: BusinessMetrics }) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Calendar size={14} className="text-muted-foreground" />
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+          <span className="type-eyebrow font-semibold text-muted-foreground">
             Tracked frameworks ({visible.length})
           </span>
         </div>
@@ -264,7 +264,7 @@ function TrackedThreatsBlock() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <ShieldAlert size={14} className="text-muted-foreground" />
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+          <span className="type-eyebrow font-semibold text-muted-foreground">
             Tracked threats from /threats ({tracked.length})
           </span>
         </div>
@@ -284,7 +284,7 @@ function TrackedThreatsBlock() {
           </Link>
         ))}
         {tracked.length > 8 && (
-          <span className="text-[10px] text-muted-foreground">+{tracked.length - 8} more</span>
+          <span className="type-small text-muted-foreground">+{tracked.length - 8} more</span>
         )}
       </div>
     </div>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
-import { ChevronDown, Calculator, Clock, ShieldAlert } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Clock, ShieldAlert } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 
@@ -151,7 +151,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
               className="type-section-title flex items-center gap-2"
             >
               Threat Economics
-              <span className="px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <span className="type-eyebrow px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 font-extrabold text-heading">
                 Phase {THREAT_ECONOMICS_PHASE_DEF.number} · {THREAT_ECONOMICS_PHASE_DEF.name}
               </span>
             </h2>
@@ -161,22 +161,6 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
             </p>
           </div>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-controls="threat-economics-body"
-          className="shrink-0 text-xs gap-1"
-        >
-          <Calculator size={14} aria-hidden="true" />
-          {expanded ? 'Hide' : 'Mosca calculator'}
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={`transition-transform ${expanded ? 'rotate-180' : ''}`}
-          />
-        </Button>
       </div>
 
       {/* HNDL vs HNFL framing — always visible */}
@@ -192,7 +176,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
             href="https://www.federalreserve.gov/econres/feds/harvest-now-decrypt-later-examining-post-quantum-cryptography-and-the-data-privacy-risks-for-distributed-ledger-networks.htm"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[10px] text-muted-foreground hover:text-primary hover:underline mt-1 inline-block"
+            className="type-small text-muted-foreground hover:text-primary hover:underline mt-1 inline-block"
           >
             Source: Federal Reserve FEDS 2025-093 (Mascelli &amp; Rodden)
           </a>
@@ -208,8 +192,14 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
       </div>
 
       {/* Mosca mini-calc — collapsible. Two clocks (one per model) sharing Y + Z. */}
-      {expanded && (
-        <div id="threat-economics-body" className="mt-4 space-y-4">
+      <Expander
+        compact
+        open={expanded}
+        onOpenChange={setExpanded}
+        title={expanded ? 'Hide' : 'Mosca calculator'}
+        className="mt-3"
+      >
+        <div id="threat-economics-body" className="mt-3 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label
@@ -311,7 +301,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                   <div className="flex items-center gap-2 mb-1">
                     <Clock size={13} className={urgency.color} aria-hidden="true" />
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${urgency.bg} ${urgency.color}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${urgency.bg} ${urgency.color}`}
                     >
                       {urgency.label}
                     </span>
@@ -321,7 +311,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                     </span>
                     {isExample && (
                       <span
-                        className="ml-auto rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+                        className="ml-auto rounded-full bg-muted px-1.5 py-0.5 type-small font-medium text-muted-foreground"
                         data-testid={`threat-economics-example-${row.key}`}
                       >
                         Example values — enter yours
@@ -334,15 +324,11 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                     // looks like an upcoming date. Say explicitly it already closed,
                     // right on the headline — the computed year still renders in full.
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span
-                        className={`text-[11px] font-bold uppercase tracking-wide ${urgency.color}`}
-                      >
-                        Closed in
-                      </span>
-                      <span className={`text-2xl font-bold ${urgency.color}`}>{row.deadline}</span>
+                      <span className={`type-eyebrow font-bold ${urgency.color}`}>Closed in</span>
+                      <span className={`type-stat ${urgency.color}`}>{row.deadline}</span>
                     </div>
                   ) : (
-                    <div className={`text-2xl font-bold ${urgency.color}`}>{row.deadline}</div>
+                    <div className={`type-stat ${urgency.color}`}>{row.deadline}</div>
                   )}
                   <p className="text-xs text-muted-foreground mt-1">
                     {urgencyMessage(row.deadline, row.atRiskPhrase)}
@@ -351,13 +337,13 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                     <div className="font-mono text-xs text-foreground">
                       {crqcYear} &minus; {row.x} &minus; {migrationTime} = {row.deadline}
                     </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                    <div className="type-small text-muted-foreground mt-0.5">
                       Z &minus; X &minus; Y = latest safe-start year ({row.xLabel}). If X + Y &gt;
                       (Z &minus; today), the model flags a potential exposure window; it does not
                       prove collection or compromise.
                     </div>
                     {row.note && (
-                      <div className="text-[10px] text-muted-foreground/80 mt-1 italic">
+                      <div className="type-small text-muted-foreground/80 mt-1 italic">
                         {row.note}
                       </div>
                     )}
@@ -367,7 +353,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
             })}
           </div>
         </div>
-      )}
+      </Expander>
     </section>
   )
 }

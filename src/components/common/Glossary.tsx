@@ -176,7 +176,7 @@ export const GlossaryContent: React.FC<{
               key={cat}
               onClick={() => setActiveCategory(cat)}
               className={clsx(
-                'px-2.5 py-1 min-h-[36px] rounded-full text-[11px] font-semibold capitalize transition-colors border',
+                'px-2.5 py-1 min-h-[36px] rounded-full type-small font-semibold capitalize transition-colors border',
                 activeCategory === cat
                   ? 'bg-primary/10 text-primary border-primary/30'
                   : 'text-muted-foreground border-border hover:border-primary/20'

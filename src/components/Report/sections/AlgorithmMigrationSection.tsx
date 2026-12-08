@@ -100,7 +100,7 @@ export const AlgorithmMigrationSection = ({
                       <>
                         <Link
                           to="/playground"
-                          className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-primary transition-colors whitespace-nowrap print:hidden"
+                          className="inline-flex items-center gap-0.5 type-small text-muted-foreground hover:text-primary transition-colors whitespace-nowrap print:hidden"
                           title="Try in Playground"
                         >
                           <FlaskConical size={10} />
@@ -112,7 +112,7 @@ export const AlgorithmMigrationSection = ({
                           return (
                             <Link
                               to={learnLink.path}
-                              className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-primary transition-colors whitespace-nowrap print:hidden"
+                              className="inline-flex items-center gap-0.5 type-small text-muted-foreground hover:text-primary transition-colors whitespace-nowrap print:hidden"
                               title={`Learn about ${learnLink.label}`}
                             >
                               <BookOpen size={10} />

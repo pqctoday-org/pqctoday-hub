@@ -59,7 +59,7 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
           aria-current={isActive('/') ? 'page' : undefined}
         >
           <Home size={20} aria-hidden="true" />
-          <span className="text-[10px] font-bold">Home</span>
+          <span className="type-small font-bold">Home</span>
         </Button>
         <Button
           type="button"
@@ -69,7 +69,7 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
           aria-current={isActive('/learn') ? 'page' : undefined}
         >
           <GraduationCap size={20} aria-hidden="true" />
-          <span className="text-[10px] font-bold">Learn</span>
+          <span className="type-small font-bold">Learn</span>
         </Button>
         {GROUP_TABS.map(({ id, label, icon: Icon }) => (
           <Button
@@ -82,7 +82,7 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
             aria-haspopup="dialog"
           >
             <Icon size={20} aria-hidden="true" />
-            <span className="text-[10px] font-bold">{label}</span>
+            <span className="type-small font-bold">{label}</span>
           </Button>
         ))}
       </nav>

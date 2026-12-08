@@ -31,7 +31,7 @@ export const AttributeRow = ({ attr }: { attr: DecodedAttribute }) => (
         {attr.value.display}
       </span>
       {attr.value.description && (
-        <span className="ml-2 text-muted-foreground font-sans text-[10px]">
+        <span className="ml-2 text-muted-foreground font-sans type-small">
           — {attr.value.description}
         </span>
       )}
@@ -41,9 +41,7 @@ export const AttributeRow = ({ attr }: { attr: DecodedAttribute }) => (
 
 const renderSection = (section: InspectSection, idx: number) => (
   <div key={idx} className="mb-3">
-    <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-1.5">
-      {section.label}
-    </p>
+    <p className="type-eyebrow text-muted-foreground font-semibold mb-1.5">{section.label}</p>
 
     {section.mechanism && (
       <div className="space-y-1 text-xs font-mono mb-1.5">
@@ -52,18 +50,18 @@ const renderSection = (section: InspectSection, idx: number) => (
           <span className="text-muted-foreground">{section.mechanism.typeHex}</span>
         </div>
         {section.mechanism.description && (
-          <p className="text-muted-foreground font-sans text-[11px]">
+          <p className="text-muted-foreground font-sans type-small">
             {section.mechanism.description}
           </p>
         )}
         {section.mechanism.param && (
           <div className="pl-3 border-l border-border/40 mt-1 space-y-0.5">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+            <p className="type-eyebrow text-muted-foreground font-semibold">
               CK_SIGN_ADDITIONAL_CONTEXT
             </p>
             <div className="text-xs">
               <span className="text-primary">{section.mechanism.param.hedgeName}</span>
-              <span className="ml-2 text-muted-foreground font-sans text-[10px]">
+              <span className="ml-2 text-muted-foreground font-sans type-small">
                 — {section.mechanism.param.hedgeDescription}
               </span>
             </div>
@@ -97,7 +95,7 @@ const renderSection = (section: InspectSection, idx: number) => (
               <CollapsibleValue value={p.value} />
             </div>
             {p.note && (
-              <span className="text-muted-foreground font-sans text-[10px] self-center">
+              <span className="text-muted-foreground font-sans type-small self-center">
                 — {p.note}
               </span>
             )}
@@ -120,9 +118,7 @@ export const InspectPanel = ({ inspect }: { inspect: Pkcs11LogInspect }) => (
 
     {inspect.outputs && inspect.outputs.length > 0 && (
       <div className="mb-3">
-        <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-1.5">
-          Output
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-semibold mb-1.5">Output</p>
         <div className="space-y-0.5">
           {inspect.outputs.map((o, i) => (
             <div key={i} className="flex gap-3 text-xs font-mono">
@@ -131,7 +127,7 @@ export const InspectPanel = ({ inspect }: { inspect: Pkcs11LogInspect }) => (
                 <CollapsibleValue value={o.value} isOutput />
               </div>
               {o.note && (
-                <span className="text-muted-foreground font-sans text-[10px] self-center">
+                <span className="text-muted-foreground font-sans type-small self-center">
                   — {o.note}
                 </span>
               )}
@@ -142,7 +138,7 @@ export const InspectPanel = ({ inspect }: { inspect: Pkcs11LogInspect }) => (
     )}
 
     {inspect.spec && (
-      <p className="text-[10px] text-muted-foreground border-t border-border/30 pt-2 mt-2">
+      <p className="type-small text-muted-foreground border-t border-border/30 pt-2 mt-2">
         § {inspect.spec}
       </p>
     )}

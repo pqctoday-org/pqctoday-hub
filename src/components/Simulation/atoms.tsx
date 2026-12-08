@@ -45,7 +45,7 @@ export function PlanningBadge({
       aria-label={`${label}: ${tip}`}
       data-testid="planning-badge"
       className={cn(
-        'inline-flex h-auto cursor-help items-center rounded-sm border border-warning/40 bg-warning/10 px-1 py-0 font-mono text-sim-chip font-semibold uppercase leading-tight tracking-[0.06em] text-warning underline decoration-dotted decoration-warning/60 underline-offset-2 hover:bg-warning/20',
+        'type-eyebrow inline-flex h-auto cursor-help items-center rounded-sm border border-warning/40 bg-warning/10 px-1 py-0 font-mono text-sim-chip font-semibold leading-tight text-warning underline decoration-dotted decoration-warning/60 underline-offset-2 hover:bg-warning/20',
         className
       )}
     >
@@ -84,7 +84,7 @@ export function MandateBadge({
       title={tip}
       aria-label={`${label}: ${tip}`}
       data-testid="mandate-badge"
-      className={`inline-flex h-auto cursor-help items-center rounded-sm border px-1 py-0 font-mono text-sim-chip font-semibold uppercase leading-tight tracking-[0.06em] ${
+      className={`type-eyebrow inline-flex h-auto cursor-help items-center rounded-sm border px-1 py-0 font-mono text-sim-chip font-semibold leading-tight ${
         hard
           ? 'border-destructive/40 bg-destructive/10 text-destructive'
           : 'border-border bg-muted text-muted-foreground'
@@ -239,7 +239,7 @@ export function Dial({
       aria-label={`${label}: ${valueLabel ?? value}. ${hint}. Activate to change.`}
       className="h-auto flex-row items-center gap-1.5 whitespace-nowrap rounded-full border border-background/20 bg-background/10 px-3 py-1.5 hover:bg-background/20"
     >
-      <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.1em] text-background/70">
+      <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
         {label}
       </span>
       <span aria-hidden="true" className="text-background/40">
@@ -248,7 +248,7 @@ export function Dial({
       {/* aria-live so cycling the dial announces the new value to screen
           readers (07-29 review U7) — the button's aria-label alone is only
           read on focus, not on value change. */}
-      <span aria-live="polite" className="text-[12.5px] font-bold text-background">
+      <span aria-live="polite" className="type-small font-bold text-background">
         {value}
       </span>
     </Button>

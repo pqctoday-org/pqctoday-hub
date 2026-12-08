@@ -205,7 +205,7 @@ export function GraphCanvas({
         <Button
           variant="outline"
           size="sm"
-          className="h-7 gap-1 bg-card px-2 text-[11px]"
+          className="h-7 gap-1 bg-card px-2 type-small"
           onClick={(e) => {
             e.stopPropagation()
             onOrientation(dir === 'tb' ? 'lr' : 'tb')
@@ -216,7 +216,7 @@ export function GraphCanvas({
         <Button
           variant="outline"
           size="sm"
-          className="h-7 gap-1 bg-card px-2 text-[11px]"
+          className="h-7 gap-1 bg-card px-2 type-small"
           onClick={(e) => {
             e.stopPropagation()
             fit()
@@ -227,7 +227,7 @@ export function GraphCanvas({
         <Button
           variant="outline"
           size="sm"
-          className="h-7 bg-card px-2 text-[11px]"
+          className="h-7 bg-card px-2 type-small"
           onClick={(e) => {
             e.stopPropagation()
             setView((v) => ({ ...v, s: 1 }))
@@ -415,19 +415,19 @@ export function GraphCanvas({
                   >
                     {Icon && <Icon size={13} style={{ color }} />}
                   </span>
-                  <span className="truncate text-[12px] font-bold text-foreground">
+                  <span className="truncate type-small font-bold text-foreground">
                     {spec?.title ?? r.type}
                   </span>
                   {warned && (
                     <span
                       aria-label="Warning: evaluation continues"
                       title={tr?.note}
-                      className="shrink-0 rounded bg-status-warning/15 px-1 text-[9px] font-bold text-status-warning"
+                      className="shrink-0 rounded bg-status-warning/15 px-1 type-small font-bold text-status-warning"
                     >
                       Warning
                     </span>
                   )}
-                  <span className="ml-auto font-mono text-[9px] font-bold text-muted-foreground">
+                  <span className="ml-auto font-mono type-code font-bold text-muted-foreground">
                     #{i + 1}
                   </span>
                   <Button
@@ -452,13 +452,13 @@ export function GraphCanvas({
                 <div className="flex min-h-[16px] items-center gap-1.5">
                   {spec?.node === 'transform' && (
                     <span
-                      className="rounded px-1 py-px text-[8px] font-extrabold tracking-wide text-status-success"
+                      className="rounded px-1 py-px type-small font-extrabold tracking-wide text-status-success"
                       style={{ background: 'hsl(var(--success) / 0.1)' }}
                     >
                       Transform
                     </span>
                   )}
-                  <span className="truncate font-mono text-[11px] text-muted-foreground">
+                  <span className="truncate font-mono type-code text-muted-foreground">
                     {summarizeRule(r)}
                   </span>
                 </div>
@@ -466,13 +466,13 @@ export function GraphCanvas({
                   {ops.slice(0, maxOps).map((o) => (
                     <span
                       key={o}
-                      className="rounded bg-muted px-1 py-px font-mono text-[9px] text-muted-foreground"
+                      className="rounded bg-muted px-1 py-px font-mono type-code text-muted-foreground"
                     >
                       {o}
                     </span>
                   ))}
                   {ops.length > maxOps && (
-                    <span className="text-[9px] text-muted-foreground">+{ops.length - maxOps}</span>
+                    <span className="type-small text-muted-foreground">+{ops.length - maxOps}</span>
                   )}
                 </div>
               </div>
@@ -505,7 +505,7 @@ export function GraphCanvas({
         {/* animated token */}
         {token && (
           <div
-            className="pointer-events-none absolute z-20 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border-2 px-2 py-0.5 font-mono text-[11px] font-bold"
+            className="pointer-events-none absolute z-20 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full border-2 px-2 py-0.5 font-mono type-code font-bold"
             style={{
               left: token.x,
               top: token.y,
@@ -522,21 +522,18 @@ export function GraphCanvas({
 
       {/* legend */}
       <div className="absolute bottom-3 left-3 z-20 flex max-w-[calc(100%-220px)] flex-wrap items-center gap-2.5 rounded-lg border border-border bg-card/90 px-2.5 py-1.5 backdrop-blur">
-        <span className="text-[9.5px] font-bold uppercase tracking-wide text-muted-foreground">
+        <span className="type-eyebrow font-bold text-muted-foreground">
           {dir === 'tb' ? '↓ waterfall' : '→ pipeline'}
         </span>
         <span className="h-3.5 w-px bg-border" />
         {FAMILY_ORDER.map((f) => (
-          <span
-            key={f}
-            className="inline-flex items-center gap-1 text-[10px] text-muted-foreground"
-          >
+          <span key={f} className="inline-flex items-center gap-1 type-small text-muted-foreground">
             <span className="h-2 w-2 rounded-sm" style={{ background: familyColor(f) }} />
             {FAMILY_META[f].label}
           </span>
         ))}
         <span className="h-3.5 w-px bg-border" />
-        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1 type-small text-muted-foreground">
           <span className="h-0.5 w-4" style={{ background: 'hsl(var(--primary))' }} /> live path
         </span>
       </div>
@@ -578,22 +575,20 @@ function RequestNode({
     >
       <div className="flex items-center gap-1.5">
         <Send size={14} />
-        <span className="text-[10px] font-extrabold uppercase tracking-wider opacity-85">
-          Request
-        </span>
+        <span className="type-eyebrow font-extrabold opacity-85">Request</span>
       </div>
-      <div className="font-mono text-[15px] font-bold">{request.op || 'Sign'}</div>
-      <div className="truncate font-mono text-[11.5px] opacity-90">{request.algorithm || '—'}</div>
+      <div className="font-mono type-body font-bold">{request.op || 'Sign'}</div>
+      <div className="truncate font-mono type-code opacity-90">{request.algorithm || '—'}</div>
       <div className="mt-auto flex gap-1.5">
         <span
-          className="rounded px-1.5 py-px text-[9.5px]"
+          className="rounded px-1.5 py-px type-small"
           style={{ background: 'hsl(var(--primary-foreground) / 0.15)' }}
         >
           {request.keyState || 'Active'}
         </span>
         {request.date && (
           <span
-            className="rounded px-1.5 py-px text-[9.5px]"
+            className="rounded px-1.5 py-px type-small"
             style={{ background: 'hsl(var(--primary-foreground) / 0.15)' }}
           >
             {request.date}
@@ -651,12 +646,12 @@ function TerminalNode({
         >
           <Icon size={13} style={{ color }} />
         </span>
-        <span className="text-[12px] font-extrabold tracking-wide" style={{ color }}>
+        <span className="type-small font-extrabold tracking-wide" style={{ color }}>
           {cfg.label}
         </span>
       </div>
       {detail && (
-        <div className="mt-1 font-mono text-[11px] leading-snug text-foreground">{detail}</div>
+        <div className="mt-1 font-mono type-code leading-snug text-foreground">{detail}</div>
       )}
       <PortDot x={ip.x} y={ip.y} color={active ? color : 'hsl(var(--muted-foreground))'} />
     </div>

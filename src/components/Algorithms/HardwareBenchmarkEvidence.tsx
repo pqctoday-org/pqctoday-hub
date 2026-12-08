@@ -78,9 +78,7 @@ export function HardwareBenchmarkEvidence({ bare = false }: { bare?: boolean } =
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[11px] text-muted-foreground">
-        Values are signing operations/second.
-      </p>
+      <p className="mt-2 type-small text-muted-foreground">Values are signing operations/second.</p>
       <Link
         to="/learn/pqc-hw-acceleration"
         className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"

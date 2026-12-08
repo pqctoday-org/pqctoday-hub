@@ -197,7 +197,7 @@ function RevisionRow({ r, entityId }: { r: RevisionEntry; entityId: string }) {
       )}
       {recordChanges.length > 0 && (
         <div className="ml-5 mt-2 p-2 rounded border border-border bg-muted/20 space-y-1">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+          <p className="type-eyebrow text-muted-foreground">
             {recordChanges.length} field change{recordChanges.length !== 1 ? 's' : ''}
           </p>
           {recordChanges.map((c, i) => (

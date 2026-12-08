@@ -192,7 +192,7 @@ function DeploymentBadge({ status }: { status: DimensionStatus }) {
   if (!status.deploymentPosture) return null
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0 text-[10px] font-medium ${deploymentPostureClass(
+      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0 type-small font-medium ${deploymentPostureClass(
         status.deploymentPosture
       )}`}
       title={
@@ -216,7 +216,7 @@ function DimensionRefChip({ cellRef }: { cellRef: DimensionRef }) {
         ? 'bg-accent/10 text-accent border-accent/30 hover:bg-accent/20'
         : 'bg-primary/10 text-primary border-primary/30 hover:bg-primary/20'
   const display = shortRefLabel(cellRef.id)
-  const chipCls = `inline-flex max-w-full items-center gap-1 truncate rounded border px-1.5 py-0 text-[10px] font-medium transition-colors ${tone}`
+  const chipCls = `inline-flex max-w-full items-center gap-1 truncate rounded border px-1.5 py-0 type-small font-medium transition-colors ${tone}`
   // In-app Library entry when there is one; the cited external page otherwise.
   return (
     <SpecLink docId={cellRef.id} url={cellRef.url} className={chipCls}>
@@ -280,7 +280,7 @@ function DimensionBadge({
         </div>
       )}
       {!compact && status.stageNote && useStage && (
-        <span className="text-[10px] leading-tight text-muted-foreground line-clamp-2">
+        <span className="type-small leading-tight text-muted-foreground line-clamp-2">
           {status.stageNote}
         </span>
       )}
@@ -361,7 +361,7 @@ function PlaygroundCell({
         {toolLinkLabel(primary, primaryHref)}
       </Link>
       {!compact && (
-        <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] leading-tight">
+        <div className="flex flex-wrap gap-x-2 gap-y-0.5 type-small leading-tight">
           <TestabilityChip
             label="pKEM"
             value={primary.testability.pureKem}
@@ -392,7 +392,7 @@ function PlaygroundCell({
               <Link
                 key={s.toolId}
                 to={href}
-                className="inline-flex items-center gap-1 rounded-md border border-accent/30 bg-accent/5 px-1.5 py-0.5 text-[10px] text-accent-legible transition-colors hover:bg-accent/15"
+                className="inline-flex items-center gap-1 rounded-md border border-accent/30 bg-accent/5 px-1.5 py-0.5 type-small text-accent-legible transition-colors hover:bg-accent/15"
                 title={toolLinkTitle(s, href)}
               >
                 <FlaskConical size={10} />
@@ -850,13 +850,13 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
               )}
             </div>
             {parent && (
-              <span className="text-[10px] leading-tight text-muted-foreground">
+              <span className="type-small leading-tight text-muted-foreground">
                 inherits from <span className="font-medium text-foreground">{parent.name}</span>
               </span>
             )}
             {!parent && p.inheritedBy && p.inheritedBy.length > 0 && (
               <span
-                className="inline-flex w-fit items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-1.5 py-0 text-[10px] text-accent"
+                className="inline-flex w-fit items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-1.5 py-0 type-small text-accent"
                 title={`Same PQC posture also covers: ${p.inheritedBy.join(', ')}`}
               >
                 <GitBranch size={9} />
@@ -868,7 +868,7 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
             {successor && <SuccessorButton from={p} successor={successor} onOpen={openProtocol} />}
             {p.supersedes && p.supersedes.length > 0 && (
               <span
-                className="w-fit text-[10px] leading-tight text-muted-foreground"
+                className="w-fit type-small leading-tight text-muted-foreground"
                 title={`This protocol is the post-quantum migration target for: ${p.supersedes
                   .map((id) => PROTOCOL_MATRIX.find((r) => r.id === id)?.name ?? id)
                   .join(', ')}`}
@@ -1391,9 +1391,9 @@ export function PQCProtocolMatrix({ embedded = false, shell }: PQCProtocolMatrix
 function StageLegend() {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 type-small">
         <span className="text-muted-foreground">IETF stage</span>
-        <div className="inline-flex overflow-hidden rounded-md border border-border text-[10px] tabular-nums">
+        <div className="inline-flex overflow-hidden rounded-md border border-border type-small tabular-nums">
           <span className="bg-muted px-1.5 py-0.5 text-muted-foreground" title="0 — no PQC track">
             0
           </span>

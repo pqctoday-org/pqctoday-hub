@@ -62,9 +62,7 @@ function ExerciseQuestions({ toolId, family = 'playground', className }: ToolExe
       data-testid="tool-exercise"
       className={cn('glass-panel p-4', className)}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Try it
-      </p>
+      <p className="type-eyebrow font-semibold text-muted-foreground">Try it</p>
       <ol className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-3">
         <li>
           <span className="font-semibold text-foreground">1. Predict</span> before you run it.

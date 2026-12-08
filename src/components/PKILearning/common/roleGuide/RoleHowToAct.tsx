@@ -140,7 +140,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
             <Rocket size={18} className="text-primary" />
             Action Plan Progress
           </h3>
-          <span className="text-lg font-bold text-primary">{completionPct}%</span>
+          <span className="type-stat text-primary">{completionPct}%</span>
         </div>
         <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
           <div
@@ -272,7 +272,7 @@ export const RoleHowToAct: React.FC<Props> = ({ data, moduleId }) => {
             {data.kpiMetrics.map((kpi) => (
               <div key={kpi.label} className="bg-muted/50 rounded-lg p-3 border border-border">
                 <div className="text-xs font-bold text-primary mb-1">{kpi.label}</div>
-                <div className="text-lg font-bold text-foreground">{kpi.target}</div>
+                <div className="type-stat text-foreground">{kpi.target}</div>
                 <p className="text-xs text-muted-foreground mt-1">{kpi.description}</p>
               </div>
             ))}

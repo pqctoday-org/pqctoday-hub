@@ -59,7 +59,7 @@ export function PolicyTester({ engine }: { engine: KmipEngine }) {
 
   return (
     <div className="mt-3 rounded-lg border border-border bg-muted/20 p-2.5">
-      <p className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 mb-1.5">
+      <p className="type-small font-semibold text-muted-foreground flex items-center gap-1.5 mb-1.5">
         <FlaskConical size={12} className="text-primary" /> Test a decision (dry-run, nothing is
         created)
       </p>
@@ -71,7 +71,7 @@ export function PolicyTester({ engine }: { engine: KmipEngine }) {
           label="Algorithm to test"
           size="sm"
         />
-        <label className="text-[11px] text-muted-foreground flex items-center gap-1">
+        <label className="type-small text-muted-foreground flex items-center gap-1">
           <input
             type="checkbox"
             checked={existing}

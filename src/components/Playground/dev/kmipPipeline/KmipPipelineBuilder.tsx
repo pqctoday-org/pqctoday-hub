@@ -36,6 +36,7 @@ import { Button } from '../../../ui/button'
 import { Card } from '../../../ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../../ui/tabs'
 import { Expander } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { installMonacoSelfHost } from '../monacoSelfHost'
 import type { KmipEngine, AuditEvent, KmipObject } from '../../../../wasm/kmip/kmipEngine'
 import { describe as describeAuditEvent } from '../../kmip/AuditTrailPanel'
@@ -816,7 +817,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
             {showActivity ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
             Session activity — keystore, CACP &amp; KMIP audit trail
             {audit.length > 0 && !showActivity && (
-              <span className="ml-1 text-[10.5px]">({audit.length})</span>
+              <span className="ml-1 type-small">({audit.length})</span>
             )}
           </Button>
           {showActivity && (
@@ -840,7 +841,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
                     size="sm"
                     aria-pressed={activityTab === t.id}
                     onClick={() => setActivityTab(t.id)}
-                    className={`h-7 rounded-md px-2.5 text-[11px] ${
+                    className={`h-7 rounded-md px-2.5 type-small ${
                       activityTab === t.id
                         ? 'bg-card text-foreground'
                         : 'text-muted-foreground hover:text-foreground'
@@ -857,7 +858,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
                       engine?.clearAudit()
                       setAudit([])
                     }}
-                    className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground ml-auto"
+                    className="h-7 px-2 type-small text-muted-foreground hover:text-foreground ml-auto"
                   >
                     Clear
                   </Button>
@@ -953,9 +954,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
             data-tour="kmip-dev-palette"
           >
             <div>
-              <div className="text-xs font-semibold uppercase text-muted-foreground mb-1.5">
-                Palette
-              </div>
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">Palette</div>
               <Tabs
                 value={paletteSource}
                 onValueChange={(v) => setPaletteSource(v as 'standard' | 'corpus')}
@@ -980,7 +979,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
             {paletteSource === 'standard' ? (
               <>
                 <div>
-                  <div className="text-[10.5px] font-semibold uppercase text-muted-foreground mb-1.5 px-1">
+                  <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5 px-1">
                     Lifecycle primitives
                   </div>
                   <div className="flex flex-col gap-1">
@@ -994,7 +993,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10.5px] font-semibold uppercase text-muted-foreground mb-1.5 px-1">
+                  <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5 px-1">
                     Policy &amp; governance
                   </div>
                   <div className="flex flex-col gap-1">
@@ -1008,7 +1007,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
                   </div>
                 </div>
                 <div className="mt-auto pt-3 border-t" data-tour="kmip-dev-templates">
-                  <div className="text-xs font-semibold uppercase text-muted-foreground mb-1.5">
+                  <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
                     Start from
                   </div>
                   <div className="flex flex-col gap-1">
@@ -1026,7 +1025,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
                   </div>
                   {savedKmipNames.length > 0 && (
                     <>
-                      <div className="text-xs font-semibold uppercase text-muted-foreground mt-3 mb-1.5">
+                      <div className="type-eyebrow font-semibold text-muted-foreground mt-3 mb-1.5">
                         Saved
                       </div>
                       <div className="flex flex-col gap-1">
@@ -1084,7 +1083,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
 
                 <div className="p-4 border-b">
                   <div className="flex items-center justify-between mb-1">
-                    <div className="text-xs font-semibold uppercase text-muted-foreground">
+                    <div className="type-eyebrow font-semibold text-muted-foreground">
                       Message to sign
                     </div>
                     <div className="flex gap-1">
@@ -1096,7 +1095,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
                           }
                           aria-pressed={!legacyInputNeedsMode && messageMode === m}
                           size="sm"
-                          className="h-6 px-2 text-[10px] uppercase"
+                          className="type-eyebrow h-6 px-2"
                           onClick={() => {
                             setMessageMode(m)
                             if (!legacyInputNeedsMode) setMessage('')
@@ -1116,10 +1115,10 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
                     className={`w-full font-mono text-xs bg-muted/40 border rounded px-2 py-1 outline-none ${messageError ? 'border-destructive/60' : ''}`}
                   />
                   {messageError && (
-                    <p className="mt-1 text-[10.5px] text-status-error font-mono">{messageError}</p>
+                    <p className="mt-1 type-code text-status-error font-mono">{messageError}</p>
                   )}
                   {messageMode === 'hex' && !messageError && (
-                    <p className="mt-1 text-[10.5px] text-muted-foreground">
+                    <p className="mt-1 type-small text-muted-foreground">
                       Sign steps below emit <code>bytes.fromhex(...)</code> — a genuinely binary
                       payload, not text encoded as hex.
                     </p>
@@ -1193,7 +1192,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
           ) : (
             <aside className="min-w-0 border-l p-4 flex flex-col gap-3 overflow-visible lg:overflow-auto">
               <Card className="p-3.5">
-                <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">
+                <div className="type-eyebrow font-semibold text-muted-foreground mb-2">
                   Pipeline summary
                 </div>
                 <div className="flex flex-col gap-1.5 text-xs">
@@ -1229,7 +1228,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
               </Card>
 
               <Card className="p-3.5">
-                <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">
+                <div className="type-eyebrow font-semibold text-muted-foreground mb-2">
                   Validation
                 </div>
                 <div className="flex flex-col gap-1.5 text-xs">
@@ -1315,7 +1314,7 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
                 </div>
                 {applyMsg && (
                   <div
-                    className={`font-mono text-[11px] ${applyMsg.kind === 'ok' ? 'text-status-success' : 'text-status-error'}`}
+                    className={`font-mono type-code ${applyMsg.kind === 'ok' ? 'text-status-success' : 'text-status-error'}`}
                   >
                     {applyMsg.kind === 'ok' ? '✓ ' : '✗ '}
                     {applyMsg.text}
@@ -1379,11 +1378,11 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
  *  code or a hand-edited custom script, placed next to the Builder/Code switch. */
 const KmipSyncStatusChip: React.FC<{ detached: boolean }> = ({ detached }) =>
   detached ? (
-    <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-status-warning/5 px-2 py-0.5 font-mono text-[10.5px] text-status-warning">
+    <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-status-warning/5 px-2 py-0.5 font-mono type-code text-status-warning">
       ● custom script
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono type-code text-muted-foreground">
       ✓ synced
     </span>
   )
@@ -1421,11 +1420,9 @@ const KmipPaletteRow: React.FC<{ primId: string; onDragStart: React.DragEventHan
       title={ops.length ? `Supports: ${ops.join(', ')}` : 'Not available in the pipeline builder'}
       className="flex items-center gap-2 px-2.5 py-1.5 border rounded bg-card cursor-grab"
     >
-      <span className="text-muted-foreground text-[11px]">⋮⋮</span>
+      <span className="text-muted-foreground type-small">⋮⋮</span>
       <span className="font-mono text-xs">{spec?.label ?? primId}</span>
-      <span className="font-mono text-[9.5px] text-muted-foreground ml-auto">
-        {spec?.algorithm}
-      </span>
+      <span className="font-mono type-code text-muted-foreground ml-auto">{spec?.algorithm}</span>
     </div>
   )
 }
@@ -1439,7 +1436,7 @@ const KmipSpecialPaletteRow: React.FC<{ label: string; onDragStart: React.DragEv
     onDragStart={onDragStart}
     className="flex items-center gap-2 px-2.5 py-1.5 border border-dashed rounded bg-card cursor-grab"
   >
-    <span className="text-muted-foreground text-[11px]">⋮⋮</span>
+    <span className="text-muted-foreground type-small">⋮⋮</span>
     <span className="font-mono text-xs">{label}</span>
   </div>
 )
@@ -1497,27 +1494,20 @@ const KmipStepCard: React.FC<KmipStepCardProps> = ({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-            <span className="font-mono text-[13px] font-semibold">{stepLabel(step)}</span>
+            <span className="font-mono type-code font-semibold">{stepLabel(step)}</span>
             {step.kind === 'op' && (
-              /* eslint-disable-next-line no-restricted-syntax -- FilterDropdown is a
-                  page-level filter control (portal-rendered menu); this is a dense,
-                  repeating inline chip inside a step card where a native select's
-                  compact footprint and inline caret are the point. */
-              <select
-                value={step.op}
-                onChange={(e) => onOpChange(e.target.value as KmipOp)}
-                aria-label={`Operation for step ${index + 1}`}
-                className="px-1.5 py-0.5 rounded text-[10px] uppercase tracking-wide bg-muted border cursor-pointer"
-              >
-                {opsFor(step.primId).map((op) => (
-                  <option key={op} value={op}>
-                    {op}
-                  </option>
-                ))}
-              </select>
+              <FilterDropdown
+                noContainer
+                hideDefaultOption
+                size="sm"
+                selectedId={step.op}
+                onSelect={(val) => onOpChange(val as KmipOp)}
+                ariaLabel={`Operation for step ${index + 1}`}
+                items={opsFor(step.primId).map((op) => ({ id: op, label: op }))}
+              />
             )}
             {statusStyle && (
-              <span className={`ml-auto text-[9.5px] font-mono ${statusStyle.cls}`}>
+              <span className={`ml-auto type-code font-mono ${statusStyle.cls}`}>
                 {statusStyle.label}
               </span>
             )}
@@ -1536,125 +1526,111 @@ const KmipStepCard: React.FC<KmipStepCardProps> = ({
                 const known = opts.some((o) => JSON.stringify(o.value) === currentKey)
                 return (
                   <KmipParamRow key={name} name={name}>
-                    {/* eslint-disable-next-line no-restricted-syntax -- FilterDropdown's
-                        onSelect(id: string) can't carry this option's value, a full
-                        KmipParamValue object (a step reference/part pair, not a simple
-                        string id) — the option's real identity IS that object, encoded
-                        here as its JSON string only so the native select can compare it. */}
-                    <select
-                      className={`flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono ${known ? '' : 'text-status-error'}`}
-                      aria-label={`${name} for step ${index + 1}`}
-                      value={known ? currentKey : ''}
-                      onChange={(e) =>
-                        onParam(
-                          name,
-                          e.target.value
-                            ? (JSON.parse(e.target.value) as KmipParamValue)
-                            : undefined
-                        )
+                    <FilterDropdown
+                      noContainer
+                      hideDefaultOption
+                      size="sm"
+                      className={`flex-1 min-w-0 font-mono ${known ? '' : 'text-status-error'}`}
+                      ariaLabel={`${name} for step ${index + 1}`}
+                      selectedId={known ? currentKey : ''}
+                      items={[
+                        {
+                          id: '',
+                          label: opts.length
+                            ? '— choose a source —'
+                            : '— nothing compatible earlier —',
+                        },
+                        ...opts.map((o) => ({
+                          id: JSON.stringify(o.value),
+                          label: o.label,
+                        })),
+                      ]}
+                      onSelect={(val) =>
+                        onParam(name, val ? (JSON.parse(val) as KmipParamValue) : undefined)
                       }
-                    >
-                      <option value="">
-                        {opts.length ? '— choose a source —' : '— nothing compatible earlier —'}
-                      </option>
-                      {opts.map((o) => (
-                        <option key={o.label} value={JSON.stringify(o.value)}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </KmipParamRow>
                 )
               })}
 
             {step.kind === 'load-policy' && (
               <KmipParamRow name="policy">
-                {/* eslint-disable-next-line no-restricted-syntax -- dense, repeating
-                    inline chip inside a step card; see the op selector above. */}
-                <select
-                  className="flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono"
-                  aria-label={`Policy file for step ${index + 1}`}
-                  value={step.policyFile}
-                  onChange={(e) => onPolicyFile(e.target.value)}
-                >
-                  {POLICY_PRESETS.map((p) => (
-                    <option key={p.file} value={p.file}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
+                <FilterDropdown
+                  noContainer
+                  hideDefaultOption
+                  size="sm"
+                  className="flex-1 min-w-0 font-mono"
+                  ariaLabel={`Policy file for step ${index + 1}`}
+                  selectedId={step.policyFile}
+                  items={POLICY_PRESETS.map((p) => ({ id: p.file, label: p.label }))}
+                  onSelect={onPolicyFile}
+                />
               </KmipParamRow>
             )}
 
             {step.kind === 'dry-run' && (
               <>
                 <KmipParamRow name="op">
-                  {/* eslint-disable-next-line no-restricted-syntax -- dense, repeating
-                      inline chip inside a step card; see the op selector above. */}
-                  <select
-                    className="flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono"
-                    aria-label={`Dry-run operation for step ${index + 1}`}
-                    value={step.op}
-                    onChange={(e) => onDryRunOp(e.target.value)}
-                  >
-                    {ALL_KMIP_WIRE_OPS.map((op) => (
-                      <option key={op} value={op}>
-                        {op}
-                      </option>
-                    ))}
-                  </select>
+                  <FilterDropdown
+                    noContainer
+                    hideDefaultOption
+                    size="sm"
+                    className="flex-1 min-w-0 font-mono"
+                    ariaLabel={`Dry-run operation for step ${index + 1}`}
+                    selectedId={step.op}
+                    items={ALL_KMIP_WIRE_OPS.map((op) => ({ id: op, label: op }))}
+                    onSelect={onDryRunOp}
+                  />
                 </KmipParamRow>
                 <KmipParamRow name="algorithm">
-                  {/* eslint-disable-next-line no-restricted-syntax -- dense, repeating
-                      inline chip inside a step card; see the op selector above. */}
-                  <select
-                    className="flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono"
-                    aria-label={`Dry-run algorithm for step ${index + 1}`}
-                    value={step.algorithm ?? ''}
-                    onChange={(e) => onDryRunAlgorithm(e.target.value || undefined)}
-                  >
-                    <option value="">— any —</option>
-                    {KMIP_DRY_RUN_ALGORITHMS.map((a) => (
-                      <option key={a} value={a}>
-                        {a}
-                      </option>
-                    ))}
-                  </select>
+                  <FilterDropdown
+                    noContainer
+                    hideDefaultOption
+                    size="sm"
+                    className="flex-1 min-w-0 font-mono"
+                    ariaLabel={`Dry-run algorithm for step ${index + 1}`}
+                    selectedId={step.algorithm ?? ''}
+                    items={[
+                      { id: '', label: '— any —' },
+                      ...KMIP_DRY_RUN_ALGORITHMS.map((a) => ({ id: a, label: a })),
+                    ]}
+                    onSelect={(val) => onDryRunAlgorithm(val || undefined)}
+                  />
                 </KmipParamRow>
               </>
             )}
 
             {step.kind === 'expect-deny' && (
               <KmipParamRow name="target">
-                {/* eslint-disable-next-line no-restricted-syntax -- dense, repeating
-                    inline chip inside a step card; see the op selector above. */}
-                <select
-                  className="flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono"
-                  aria-label={`Target step for step ${index + 1}`}
-                  value={step.targetStepId}
-                  onChange={(e) => onDenyTarget(e.target.value)}
-                >
-                  <option value="">— choose an earlier operation —</option>
-                  {steps
-                    .slice(0, index)
-                    .map((s, si) =>
-                      s.kind === 'op' ? (
-                        <option key={s.id} value={s.id}>{`${si + 1}. ${stepLabel(s)}`}</option>
-                      ) : null
-                    )}
-                </select>
+                <FilterDropdown
+                  noContainer
+                  hideDefaultOption
+                  size="sm"
+                  className="flex-1 min-w-0 font-mono"
+                  ariaLabel={`Target step for step ${index + 1}`}
+                  selectedId={step.targetStepId}
+                  items={[
+                    { id: '', label: '— choose an earlier operation —' },
+                    ...steps
+                      .slice(0, index)
+                      .flatMap((s, si) =>
+                        s.kind === 'op' ? [{ id: s.id, label: `${si + 1}. ${stepLabel(s)}` }] : []
+                      ),
+                  ]}
+                  onSelect={onDenyTarget}
+                />
               </KmipParamRow>
             )}
           </div>
 
           {findings.map((f, i) => (
-            <div key={i} className="font-mono text-[10.5px] text-status-error mt-1.5">
+            <div key={i} className="font-mono type-code text-status-error mt-1.5">
               ✗ {f.text}
             </div>
           ))}
           {stepState?.output && (
             <>
-              <pre className="mt-2.5 p-2 bg-muted rounded text-[10.5px] font-mono whitespace-pre-wrap max-h-40 overflow-auto">
+              <pre className="mt-2.5 p-2 bg-muted rounded type-code font-mono whitespace-pre-wrap max-h-40 overflow-auto">
                 <span className={stepState.status === 'error' ? 'text-status-error' : ''}>
                   {stepState.output}
                 </span>
@@ -1664,7 +1640,7 @@ const KmipStepCard: React.FC<KmipStepCardProps> = ({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="mt-1 h-auto p-0 text-[10.5px] text-muted-foreground hover:text-foreground hover:underline hover:bg-transparent"
+                  className="mt-1 h-auto p-0 type-small text-muted-foreground hover:text-foreground hover:underline hover:bg-transparent"
                   onClick={() => setInspectOpen(!inspectOpen)}
                 >
                   {inspectOpen ? '▼ Hide inspect' : '▶ Inspect'}
@@ -1695,7 +1671,7 @@ const KmipParamRow: React.FC<{ name: string; children: React.ReactNode }> = ({
   children,
 }) => (
   <div className="flex items-center gap-2">
-    <span className="font-mono text-[10.5px] text-muted-foreground w-[78px] flex-shrink-0 text-right">
+    <span className="font-mono type-code text-muted-foreground w-[78px] flex-shrink-0 text-right">
       {name}
     </span>
     {children}
@@ -1705,7 +1681,7 @@ const KmipParamRow: React.FC<{ name: string; children: React.ReactNode }> = ({
 const KmipValRow: React.FC<{ ok?: boolean; text: string }> = ({ ok, text }) => (
   <div className="flex gap-2 items-start">
     <span
-      className={`w-3.5 h-3.5 rounded-full grid place-items-center text-[9px] flex-shrink-0 mt-0.5 ${ok ? 'bg-status-success/15 text-status-success' : 'bg-status-error/15 text-status-error'}`}
+      className={`w-3.5 h-3.5 rounded-full grid place-items-center type-small flex-shrink-0 mt-0.5 ${ok ? 'bg-status-success/15 text-status-success' : 'bg-status-error/15 text-status-error'}`}
     >
       {ok ? '✓' : '!'}
     </span>
@@ -1731,7 +1707,7 @@ const PlaneEventList: React.FC<{ events: AuditEvent[]; plane: AuditEvent['plane'
         .slice()
         .reverse()
         .map((e, i) => (
-          <div key={i} className="flex gap-2 text-[11px] font-mono">
+          <div key={i} className="flex gap-2 type-code font-mono">
             <span className="text-muted-foreground flex-shrink-0">{e.ts}</span>
             <span className="text-foreground break-all">{describeAuditEvent(e.event, true)}</span>
           </div>

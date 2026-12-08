@@ -45,7 +45,7 @@ function QuestionBlock({
   const answered = picked !== null
   return (
     <li className="rounded-lg border border-border bg-background/40 p-3">
-      <p className="text-[12.5px] font-medium text-foreground">
+      <p className="type-small font-medium text-foreground">
         {index + 1}. {question.q}
       </p>
       <div className="mt-2 space-y-1.5">
@@ -59,7 +59,7 @@ function QuestionBlock({
               disabled={answered}
               onClick={() => onPick(i)}
               className={cn(
-                'flex h-auto w-full items-start justify-start gap-2 whitespace-normal rounded-md border px-2.5 py-1.5 text-left text-[12px]',
+                'flex h-auto w-full items-start justify-start gap-2 whitespace-normal rounded-md border px-2.5 py-1.5 text-left type-small',
                 !answered && 'border-border hover:border-primary/40',
                 answered && isAnswer && 'border-status-success/60 bg-status-success/10',
                 answered &&
@@ -81,7 +81,7 @@ function QuestionBlock({
         })}
       </div>
       {answered && (
-        <p className="mt-2 border-l-2 border-primary/60 bg-muted/30 py-1.5 pl-2.5 text-[11.5px] text-muted-foreground">
+        <p className="mt-2 border-l-2 border-primary/60 bg-muted/30 py-1.5 pl-2.5 type-small text-muted-foreground">
           <span className="font-semibold text-foreground">Why · </span>
           {question.why}
         </p>
@@ -145,22 +145,20 @@ export function QuizCard({
     <section className="rounded-xl border border-border bg-card p-4" data-testid="learn-quiz">
       <div className="flex items-center gap-2">
         <Award size={15} className={done ? 'text-status-success' : 'text-primary'} />
-        <p className="text-[11px] font-bold uppercase tracking-wide text-foreground">
-          Check your understanding
-        </p>
+        <p className="type-eyebrow font-bold text-foreground">Check your understanding</p>
         {done && (
-          <span className="rounded bg-status-success/15 px-1.5 py-0.5 text-[10px] font-semibold text-status-success">
+          <span className="rounded bg-status-success/15 px-1.5 py-0.5 type-small font-semibold text-status-success">
             Passed
           </span>
         )}
         {allAnswered && (
-          <span className="ml-auto flex items-center gap-2 text-[11px] text-muted-foreground">
+          <span className="ml-auto flex items-center gap-2 type-small text-muted-foreground">
             {correct}/{questions.length} correct
             <Button
               variant="ghost"
               size="sm"
               onClick={reset}
-              className="h-6 gap-1 px-2 text-[10.5px] text-muted-foreground hover:text-foreground"
+              className="h-6 gap-1 px-2 type-small text-muted-foreground hover:text-foreground"
             >
               <RotateCcw size={11} /> Retry
             </Button>
@@ -179,7 +177,7 @@ export function QuizCard({
         ))}
       </ol>
       {allCorrect && (
-        <p className="mt-3 text-[12px] text-status-success">
+        <p className="mt-3 type-small text-status-success">
           All correct — you've genuinely got this one.
         </p>
       )}

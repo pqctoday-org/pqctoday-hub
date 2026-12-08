@@ -61,7 +61,7 @@ export const EsvRow = ({
       <td className="px-4 py-3 w-28">
         <div className="font-mono text-sm text-foreground">{record.id}</div>
         {record.esvStandard && (
-          <div className="text-[10px] text-muted-foreground">{record.esvStandard}</div>
+          <div className="type-small text-muted-foreground">{record.esvStandard}</div>
         )}
       </td>
       <td className="px-4 py-3 font-medium text-foreground whitespace-normal break-words">
@@ -83,7 +83,7 @@ export const EsvRow = ({
       <td className="px-4 py-3 w-28">
         <span
           className={clsx(
-            'inline-flex items-center rounded border px-1 text-[9px] font-semibold uppercase tracking-wider',
+            'type-eyebrow inline-flex items-center rounded border px-1 font-semibold',
             statusBadgeClass(record.status)
           )}
         >
@@ -92,7 +92,7 @@ export const EsvRow = ({
       </td>
       <td className="px-4 py-3 w-36 whitespace-nowrap">
         <div className="font-mono text-xs text-muted-foreground">{record.date}</div>
-        {first && <div className="text-[10px] text-muted-foreground">{first}</div>}
+        {first && <div className="type-small text-muted-foreground">{first}</div>}
       </td>
       <td className="px-4 py-3 w-20">
         <NistLink record={record} />
@@ -177,7 +177,7 @@ export const EsvTable = ({
       NIST entropy source validation certificates: certificate number, entropy source, vendor,
       status and validation date
     </caption>
-    <thead className="bg-muted/50 text-xs uppercase text-muted-foreground sticky top-0 z-10">
+    <thead className="type-eyebrow bg-muted/50 text-muted-foreground sticky top-0 z-10">
       <tr>
         <SortHeader
           column="id"
@@ -274,7 +274,7 @@ export const EsvCard = ({
           </span>
           <span
             className={clsx(
-              'inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider border',
+              'type-eyebrow inline-flex items-center px-1.5 py-0.5 rounded font-bold border',
               statusBadgeClass(record.status)
             )}
           >
@@ -289,7 +289,7 @@ export const EsvCard = ({
       {facts && <div className="text-xs text-muted-foreground mb-2">{facts}</div>}
       <div className="flex items-center justify-between mt-2 pt-3 border-t border-border/50">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] text-muted-foreground uppercase opacity-70">Validated</span>
+          <span className="type-eyebrow text-muted-foreground opacity-70">Validated</span>
           <span className="text-xs font-mono text-muted-foreground/80">{record.date}</span>
         </div>
         <div

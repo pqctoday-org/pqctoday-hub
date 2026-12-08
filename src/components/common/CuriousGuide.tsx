@@ -174,7 +174,7 @@ export const CuriousGuide: React.FC = () => {
             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary/15 text-primary">
               <Icon size={16} aria-hidden="true" />
             </span>
-            <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow font-extrabold text-heading">
               Step {stepIndex + 1} of {STEPS.length}
             </p>
           </div>

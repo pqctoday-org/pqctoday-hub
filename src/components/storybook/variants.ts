@@ -67,7 +67,7 @@ export const chipVariants = cva(
   {
     variants: {
       interactive: {
-        true: `min-h-[32px] px-3.5 py-1 text-[12.5px] border-2 border-ink bg-card text-card-foreground cursor-pointer ${focusRing} aria-pressed:bg-highlight aria-pressed:text-foreground aria-pressed:border-highlight-border`,
+        true: `min-h-[32px] px-3.5 py-1 type-small border-2 border-ink bg-card text-card-foreground cursor-pointer ${focusRing} aria-pressed:bg-highlight aria-pressed:text-foreground aria-pressed:border-highlight-border`,
         false: 'px-3 py-1.5 bg-chip text-chip-foreground',
       },
     },
@@ -97,7 +97,7 @@ export const statusWord: Record<StatusKind, string> = {
 }
 
 /** Eyebrow label: Nunito 800, uppercase, 0.14em tracking, heading colour. */
-export const eyebrowClass = 'text-[11px] font-extrabold uppercase tracking-[0.14em] text-heading'
+export const eyebrowClass = 'type-eyebrow font-extrabold text-heading'
 
 /** Eyebrow pill: the eyebrow label on --ribbon with a 2px ink outline. */
 export const eyebrowPillClass = `inline-flex items-center rounded-full border-2 border-ink bg-ribbon px-3 py-1 ${eyebrowClass}`

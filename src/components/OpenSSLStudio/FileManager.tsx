@@ -121,9 +121,7 @@ export const FileManager = () => {
   return (
     <div className="h-full flex flex-col bg-card rounded-xl border border-border overflow-hidden relative">
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted">
-        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          Virtual File System
-        </span>
+        <span className="type-eyebrow font-bold text-muted-foreground">Virtual File System</span>
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -157,7 +155,7 @@ export const FileManager = () => {
                 {getIcon(file.type)}
                 <div className="flex flex-col min-w-0 flex-1">
                   <span className="text-sm text-foreground font-medium mb-0.5">{file.name}</span>
-                  <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+                  <div className="flex items-center gap-3 type-small text-muted-foreground">
                     <span className="font-mono">{formatSize(file.size)}</span>
                     {file.executionTime && (
                       <>

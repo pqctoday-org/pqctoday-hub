@@ -71,7 +71,7 @@ export function StatusBadge({ status }: { status: V33CheckStatus }) {
   return (
     <span
       className={cn(
-        'inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold',
+        'inline-block whitespace-nowrap rounded px-1.5 py-0.5 type-small font-semibold',
         status === 'pass' && 'bg-status-success/15 text-status-success',
         status === 'fail' && 'bg-destructive/15 text-destructive',
         status !== 'pass' && status !== 'fail' && 'bg-muted text-muted-foreground'
@@ -86,7 +86,7 @@ export function V33ResultTable({ rows, caption }: { rows: V33CheckRow[]; caption
   if (rows.length === 0) return null
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full text-[11.5px]">
+      <table className="w-full type-small">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-muted/30 text-left text-muted-foreground">
           <tr>
@@ -102,21 +102,21 @@ export function V33ResultTable({ rows, caption }: { rows: V33CheckRow[]; caption
               <td className="px-2 py-1.5">
                 <span className="text-foreground">{r.title}</span>
                 {r.source && (
-                  <span className="block text-[10.5px] text-muted-foreground">
+                  <span className="block type-small text-muted-foreground">
                     Vectors: {r.source}
                   </span>
                 )}
                 {r.citation && (
-                  <span className="block text-[10.5px] text-muted-foreground">{r.citation}</span>
+                  <span className="block type-small text-muted-foreground">{r.citation}</span>
                 )}
               </td>
               <td className="px-2 py-1.5">
                 <StatusBadge status={r.status} />
                 {r.ms !== undefined && (
-                  <span className="block text-[10px] text-muted-foreground">{r.ms} ms</span>
+                  <span className="block type-small text-muted-foreground">{r.ms} ms</span>
                 )}
               </td>
-              <td className="break-all px-2 py-1.5 font-mono text-[10.5px] text-foreground">
+              <td className="break-all px-2 py-1.5 font-mono type-code text-foreground">
                 {r.observed}
               </td>
               <td className="px-2 py-1.5 text-muted-foreground">{r.expected}</td>
@@ -242,7 +242,7 @@ export function V33TestBench({
 
   return (
     <div className="space-y-4" data-testid="v33-test-bench">
-      <div className="flex items-start gap-2 rounded-lg border border-status-warning/40 bg-status-warning/10 p-3 text-[12px] leading-relaxed">
+      <div className="flex items-start gap-2 rounded-lg border border-status-warning/40 bg-status-warning/10 p-3 type-small leading-relaxed">
         <FlaskConical
           size={15}
           className="mt-0.5 shrink-0 text-status-warning"
@@ -257,7 +257,7 @@ export function V33TestBench({
       {/* Engine status */}
       <section className="rounded-xl border border-border bg-card p-3" aria-label="Engine support">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[12px] font-semibold text-foreground">
+          <p className="type-small font-semibold text-foreground">
             Engine support{' '}
             {support && (
               <span className="font-normal text-muted-foreground">
@@ -268,7 +268,7 @@ export function V33TestBench({
           <Button
             size="sm"
             variant="outline"
-            className="h-7 text-[11px]"
+            className="h-7 type-small"
             disabled={!!busy}
             onClick={() => run('detect', async () => void (await ready()))}
           >
@@ -282,7 +282,7 @@ export function V33TestBench({
               <li
                 key={m.key}
                 className={cn(
-                  'rounded border px-1.5 py-0.5 font-mono text-[10.5px]',
+                  'rounded border px-1.5 py-0.5 font-mono type-code',
                   !s
                     ? 'border-border text-muted-foreground'
                     : s.advertised
@@ -311,7 +311,7 @@ export function V33TestBench({
         aria-label="Composite parameter sets"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-[12px] font-semibold text-foreground">Composite parameter sets</p>
+          <p className="type-small font-semibold text-foreground">Composite parameter sets</p>
           <div className="flex gap-1" role="tablist" aria-label="Composite family">
             {(
               [
@@ -325,7 +325,7 @@ export function V33TestBench({
                 role="tab"
                 aria-selected={family === f}
                 variant={family === f ? 'default' : 'outline'}
-                className="h-7 text-[11px]"
+                className="h-7 type-small"
                 onClick={() => {
                   setFamily(f)
                   setSelected((f === 'sig' ? COMPOSITE_SIG_SETS : COMPOSITE_KEM_SETS)[0].ckp)
@@ -336,7 +336,7 @@ export function V33TestBench({
             ))}
           </div>
           <div className="ml-auto flex gap-1.5">
-            <Button size="sm" className="h-7 gap-1 text-[11px]" disabled={!!busy} onClick={runOne}>
+            <Button size="sm" className="h-7 gap-1 type-small" disabled={!!busy} onClick={runOne}>
               {busy === 'set' ? (
                 <Loader2 size={12} className="animate-spin" />
               ) : (
@@ -347,7 +347,7 @@ export function V33TestBench({
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-[11px]"
+              className="h-7 type-small"
               disabled={!!busy}
               onClick={runAll}
             >
@@ -357,7 +357,7 @@ export function V33TestBench({
         </div>
 
         <div className="mt-2 max-h-72 overflow-auto rounded-lg border border-border">
-          <table className="w-full text-[11px]">
+          <table className="w-full type-small">
             <caption className="sr-only">
               Composite parameter sets with draft sizes and live support
             </caption>
@@ -401,7 +401,7 @@ export function V33TestBench({
                     <td className="px-2 py-1">
                       {compositeDisplayName(s)}
                       {isBrainpoolSet(s) && (
-                        <span className="ml-1 text-[10px] text-muted-foreground">
+                        <span className="ml-1 type-small text-muted-foreground">
                           (engines may omit)
                         </span>
                       )}
@@ -429,7 +429,7 @@ export function V33TestBench({
             </tbody>
           </table>
         </div>
-        <p className="mt-1.5 text-[10.5px] text-muted-foreground">
+        <p className="mt-1.5 type-small text-muted-foreground">
           Sizes from draft-ietf-lamps-pq-composite-{family === 'sig' ? 'sigs-19' : 'kem-23'}{' '}
           Appendix A (≤ marks a maximum: RSA and ECDSA encodings vary by a few bytes).{' '}
           {current.draftName}, OID {current.oid}.
@@ -443,7 +443,7 @@ export function V33TestBench({
           <Button
             size="sm"
             variant="link"
-            className="h-6 gap-1 px-0 text-[11px]"
+            className="h-6 gap-1 px-0 type-small"
             onClick={() => onOpenLesson(lessonFor[family].id)}
           >
             <BookOpen size={12} aria-hidden="true" /> {lessonFor[family].label}
@@ -457,12 +457,12 @@ export function V33TestBench({
         aria-label="Known-answer checks"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-[12px] font-semibold text-foreground">
+          <p className="type-small font-semibold text-foreground">
             Known-answer checks (all 30 sets)
           </p>
           <Button
             size="sm"
-            className="ml-auto h-7 gap-1 text-[11px]"
+            className="ml-auto h-7 gap-1 type-small"
             disabled={!!busy}
             onClick={runKats}
           >
@@ -474,7 +474,7 @@ export function V33TestBench({
             Run known-answer checks
           </Button>
         </div>
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="type-small leading-relaxed text-muted-foreground">
           Imports each published key with C_CreateObject, then decapsulates the published ciphertext
           (KEM: the secret must equal the published k) or verifies the published signatures (with
           and without the context). Encapsulation and signing are randomised, so these vectors prove
@@ -507,12 +507,12 @@ export function V33TestBench({
         aria-label="External mu and keys remaining"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-[12px] font-semibold text-foreground">
+          <p className="type-small font-semibold text-foreground">
             External µ and CKA_KEYS_REMAINING
           </p>
           <Button
             size="sm"
-            className="ml-auto h-7 gap-1 text-[11px]"
+            className="ml-auto h-7 gap-1 type-small"
             disabled={!!busy}
             onClick={runExtras}
           >
@@ -532,7 +532,7 @@ export function V33TestBench({
                 key={k}
                 size="sm"
                 variant="link"
-                className="h-6 gap-1 px-0 text-[11px]"
+                className="h-6 gap-1 px-0 type-small"
                 onClick={() => onOpenLesson(lessonFor[k].id)}
               >
                 <BookOpen size={12} aria-hidden="true" /> {lessonFor[k].label}
@@ -543,13 +543,13 @@ export function V33TestBench({
       </section>
 
       {onOpenConformance && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           The same checks, plus the error paths with their return codes and citations, run as the
           separate &ldquo;v3.3 draft features&rdquo; group in{' '}
           <Button
             size="sm"
             variant="link"
-            className="h-auto p-0 text-[11px]"
+            className="h-auto p-0 type-small"
             onClick={onOpenConformance}
           >
             Build › Conformance
@@ -561,7 +561,7 @@ export function V33TestBench({
       {error && (
         <p
           role="alert"
-          className="rounded border border-destructive/40 bg-destructive/5 p-2 text-[11.5px] text-destructive"
+          className="rounded border border-destructive/40 bg-destructive/5 p-2 type-small text-destructive"
         >
           {error}
         </p>

@@ -29,9 +29,7 @@ export function NextStepCard({ route, className }: NextStepCardProps) {
       data-testid="next-step"
       className={cn('rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-5', className)}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Next step
-      </p>
+      <p className="type-eyebrow font-semibold text-muted-foreground">Next step</p>
       <Link
         to={step.to}
         className="mt-1.5 inline-flex items-center gap-2 text-base font-semibold text-foreground hover:text-primary"

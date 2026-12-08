@@ -65,7 +65,7 @@ export function SimScenarioIntroCard({
           >
             <X size={16} aria-hidden="true" />
           </Button>
-          <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+          <div className="type-eyebrow font-mono font-bold text-primary">
             The scenario · why this clock
           </div>
           <h2 id="sim-scenario-intro-heading" className="type-section-title mt-1">
@@ -74,11 +74,11 @@ export function SimScenarioIntroCard({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-          <p className="text-[13.5px] leading-relaxed text-muted-foreground">{scenario.summary}</p>
+          <p className="type-body leading-relaxed text-muted-foreground">{scenario.summary}</p>
         </div>
 
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-6 py-3">
-          <span className="font-mono text-[11px] text-muted-foreground">
+          <span className="font-mono type-code text-muted-foreground">
             Applied Quantum PQC Migration Framework v2.1 by Marin Ivezić ·{' '}
             <a
               href="https://creativecommons.org/licenses/by/4.0/"
@@ -94,14 +94,14 @@ export function SimScenarioIntroCard({
               type="button"
               variant="outline"
               onClick={onStop}
-              className="h-auto rounded-lg px-3 py-2 text-[12.5px] font-bold text-foreground"
+              className="h-auto rounded-lg px-3 py-2 type-small font-bold text-foreground"
             >
               Stop play
             </Button>
             <Button
               ref={beginRef}
               onClick={onBegin}
-              className="h-auto rounded-lg bg-primary px-5 py-2 text-[13px] font-extrabold text-background hover:opacity-90"
+              className="h-auto rounded-lg bg-primary px-5 py-2 type-body font-extrabold text-background hover:opacity-90"
             >
               Begin the run →
             </Button>

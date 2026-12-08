@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import {
   runCertificateTlsExercise,
@@ -184,36 +185,42 @@ export function CertificateTlsExercise() {
             </table>
           </div>
           <div className="space-y-2 rounded border border-border p-3 text-sm">
-            <label className="block">
-              Required key exchange group
-              {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-              <select
-                className="mt-1 block min-h-touch max-w-full rounded border border-border bg-background p-2"
-                value={requiredGroup}
-                onChange={(event) => setRequiredGroup(event.target.value)}
-              >
-                {TLS_EXERCISE_HYBRID_GROUPS.map((group) => (
-                  <option key={group} value={group}>
-                    {group}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              Required authentication with {requiredGroup}
-              {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-              <select
-                className="mt-1 block max-w-full rounded border border-border bg-background p-2 max-md:min-h-touch"
-                value={authenticationPolicy}
-                onChange={(event) => setAuthenticationPolicy(event.target.value)}
-              >
-                <option value="rsa">RSA authentication</option>
-                <option value="single-pq">Single-algorithm ML-DSA-65 authentication</option>
-                <option value="mixed-issuer">RSA leaf with an ML-DSA-65 issuer signature</option>
-                <option value="composite">Composite ML-DSA authentication</option>
-                <option value="kem-leaf">ML-KEM-768 certificate as the signing credential</option>
-              </select>
-            </label>
+            <div className="block space-y-1">
+              <label htmlFor={`${id}-group`} className="block">
+                Required key exchange group
+              </label>
+              <FilterDropdown
+                noContainer
+                hideDefaultOption
+                triggerId={`${id}-group`}
+                ariaLabel="Required key exchange group"
+                className="w-full"
+                selectedId={requiredGroup}
+                items={TLS_EXERCISE_HYBRID_GROUPS.map((group) => ({ id: group, label: group }))}
+                onSelect={setRequiredGroup}
+              />
+            </div>
+            <div className="block space-y-1">
+              <label htmlFor={`${id}-auth`} className="block">
+                Required authentication with {requiredGroup}
+              </label>
+              <FilterDropdown
+                noContainer
+                hideDefaultOption
+                triggerId={`${id}-auth`}
+                ariaLabel={`Required authentication with ${requiredGroup}`}
+                className="w-full"
+                selectedId={authenticationPolicy}
+                items={[
+                  { id: 'rsa', label: 'RSA authentication' },
+                  { id: 'single-pq', label: 'Single-algorithm ML-DSA-65 authentication' },
+                  { id: 'mixed-issuer', label: 'RSA leaf with an ML-DSA-65 issuer signature' },
+                  { id: 'composite', label: 'Composite ML-DSA authentication' },
+                  { id: 'kem-leaf', label: 'ML-KEM-768 certificate as the signing credential' },
+                ]}
+                onSelect={setAuthenticationPolicy}
+              />
+            </div>
             <p role="status" aria-label="TLS authentication evidence">
               {matchingRun
                 ? mixedIssuer

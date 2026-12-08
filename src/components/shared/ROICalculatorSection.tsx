@@ -111,7 +111,7 @@ function MultiplierBadge({ value }: { value: number }) {
   const isNeutral = value === 1
   return (
     <span
-      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+      className={`type-code font-mono px-1.5 py-0.5 rounded ${
         isNeutral
           ? 'bg-muted text-muted-foreground'
           : isDiscount
@@ -143,7 +143,7 @@ function BreakdownRow({
           {multiplier !== undefined && <MultiplierBadge value={multiplier} />}
         </div>
         {detail && (
-          <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">{detail}</p>
+          <p className="type-small text-muted-foreground leading-tight mt-0.5">{detail}</p>
         )}
       </div>
       <span className="text-xs font-mono text-foreground shrink-0">{value}</span>
@@ -204,9 +204,7 @@ function ComputationBreakdown({
         <div className="glass-panel mt-3 p-4 space-y-4">
           {/* Migration Cost Derivation */}
           <div>
-            <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              Migration Cost
-            </p>
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">Migration Cost</p>
             <div className="divide-y divide-border/50">
               <BreakdownRow
                 label="Algorithm base"
@@ -260,9 +258,7 @@ function ComputationBreakdown({
 
           {/* Breach Probability */}
           <div>
-            <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              Breach Probability
-            </p>
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">Breach Probability</p>
             <div className="divide-y divide-border/50">
               <BreakdownRow
                 label="Risk score"
@@ -283,9 +279,7 @@ function ComputationBreakdown({
 
           {/* Compliance Penalty */}
           <div>
-            <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
-              Compliance Penalty
-            </p>
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">Compliance Penalty</p>
             <div className="divide-y divide-border/50">
               <BreakdownRow
                 label="PQC-mandating frameworks"
@@ -604,22 +598,20 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
         <div className="glass-panel p-4 text-center">
           <DollarSign size={16} className="text-muted-foreground mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Total Cost ({horizon} yr)</p>
-          <p className="text-lg font-bold text-foreground">
+          <p className="type-stat text-foreground">
             {formatUSD(computed.totalCost ?? computed.migrationCost)}
           </p>
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingDown size={16} className="text-status-warning mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Cost of Inaction</p>
-          <p className="text-lg font-bold text-status-warning">
-            {formatUSD(computed.costOfInaction ?? 0)}
-          </p>
+          <p className="type-stat text-status-warning">{formatUSD(computed.costOfInaction ?? 0)}</p>
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingUp size={16} className="mx-auto mb-1" style={{ color: roiColor }} />
           <p className="text-xs text-muted-foreground">NPV @ {discountRatePct}%</p>
           <p
-            className="text-lg font-bold"
+            className="type-stat"
             style={{
               color: (computed.npv ?? 0) >= 0 ? successColor : destructiveColor,
             }}
@@ -630,14 +622,14 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
         <div className="glass-panel p-4 text-center">
           <TrendingUp size={16} className="mx-auto mb-1" style={{ color: roiColor }} />
           <p className="text-xs text-muted-foreground">Net ROI ({horizon} yr)</p>
-          <p className="text-lg font-bold" style={{ color: roiColor }}>
+          <p className="type-stat" style={{ color: roiColor }}>
             {formatPercent(computed.netRoiPercent)}
           </p>
         </div>
         <div className="glass-panel p-4 text-center">
           <Clock size={16} className="text-muted-foreground mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Payback</p>
-          <p className="text-lg font-bold text-foreground">
+          <p className="type-stat text-foreground">
             {isFinite(computed.paybackMonths) ? `${Math.ceil(computed.paybackMonths)} mo` : 'N/A'}
           </p>
         </div>

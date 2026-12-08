@@ -180,7 +180,7 @@ export function StepPersonaInfoModal({ stepKey, open, onClose }: StepPersonaInfo
                       {p.label}
                     </span>
                     {isActive && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">
+                      <span className="type-small font-bold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">
                         Active
                       </span>
                     )}

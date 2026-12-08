@@ -53,7 +53,7 @@ export function CryptoAgilityDefinitions() {
           aria-label="Primary definition from NIST CSWP 39"
         >
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-primary">
+            <div className="type-eyebrow font-semibold text-primary">
               Primary: {CSWP39_PRIMARY_DEFINITION.source}
             </div>
             {CSWP39_PRIMARY_DEFINITION.url && (
@@ -63,12 +63,12 @@ export function CryptoAgilityDefinitions() {
           <p className="text-sm text-foreground leading-relaxed">
             {CSWP39_PRIMARY_DEFINITION.definition}
           </p>
-          <p className="text-[11px] text-muted-foreground">{CSWP39_PRIMARY_DEFINITION.citation}</p>
+          <p className="type-small text-muted-foreground">{CSWP39_PRIMARY_DEFINITION.citation}</p>
         </section>
 
         {/* Alternative definitions */}
         <section className="space-y-3" aria-label="Alternative definitions from other literature">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="type-eyebrow font-semibold text-muted-foreground">
             Alternative definitions (CSWP 39 Appendix B)
           </div>
           <ul className="space-y-3">
@@ -82,7 +82,7 @@ export function CryptoAgilityDefinitions() {
                   {entry.url && <ExternalSourceLink url={entry.url} label="View source" />}
                 </div>
                 <p className="text-sm text-foreground leading-relaxed">{entry.definition}</p>
-                <p className="text-[11px] text-muted-foreground">{entry.citation}</p>
+                <p className="type-small text-muted-foreground">{entry.citation}</p>
               </li>
             ))}
           </ul>
@@ -96,7 +96,7 @@ export function CryptoAgilityDefinitions() {
           <p className="text-sm text-foreground leading-relaxed">
             {CSWP39_RELATED_TEACHING_SYNTHESIS.text}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             {CSWP39_RELATED_TEACHING_SYNTHESIS.citation}
           </p>
           <ul className="space-y-1">

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useId, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { LEARN_MODULE_BY_ID } from '@/data/generated/learnModules.generated'
 import { NICE_COMPETENCY_AREAS, NICE_WORK_ROLES } from '@/data/niceFramework'
 
@@ -89,40 +88,33 @@ export function NiceCoveragePanel({
     <section
       aria-label="NICE coverage"
       data-testid="nice-coverage-panel"
-      className={`min-w-0 text-sm ${bare ? '' : 'mt-3 rounded-lg border border-border bg-card'}`}
+      className={`min-w-0 text-sm ${bare ? '' : 'mt-3 rounded-lg border border-border bg-card px-3'}`}
     >
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        aria-expanded={open}
-        aria-controls={bodyId}
-        onClick={() => setOpen((v) => !v)}
-        className="h-auto min-h-touch w-full justify-between gap-2 whitespace-normal px-3 py-2 text-left font-normal text-muted-foreground"
+      <Expander
+        open={open}
+        onOpenChange={setOpen}
+        className="border-b-0"
+        title={
+          <span className="min-w-0 text-sm font-normal text-muted-foreground">
+            <span className="font-semibold text-foreground">NICE skills:</span> teaches{' '}
+            {taught.length} · practise {practised.length}
+            {roleSummary ? <> · roles: {roleSummary}</> : null}
+          </span>
+        }
       >
-        <span className="min-w-0">
-          <span className="font-semibold text-foreground">NICE skills:</span> teaches{' '}
-          {taught.length} · practise {practised.length}
-          {roleSummary ? <> · roles: {roleSummary}</> : null}
-        </span>
-        <ChevronDown
-          size={16}
-          aria-hidden="true"
-          className={`shrink-0 text-primary transition-transform ${open ? 'rotate-180' : ''}`}
-        />
-      </Button>
-      {open ? (
-        <div id={bodyId} className="space-y-4 border-t border-border px-3 py-3">
-          <StatementList heading="Teaches" ids={taught} text={text} />
-          <StatementList heading="Practise (in the Workshop)" ids={practised} text={text} />
-          {areas.length > 0 ? (
-            <div className="min-w-0">
-              <h3 className="type-block-title">Competency areas</h3>
-              <p className="mt-1 text-foreground/80">{areas.join(' · ')}</p>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
+        {open ? (
+          <div id={bodyId} className="space-y-4 border-t border-border pt-3">
+            <StatementList heading="Teaches" ids={taught} text={text} />
+            <StatementList heading="Practise (in the Workshop)" ids={practised} text={text} />
+            {areas.length > 0 ? (
+              <div className="min-w-0">
+                <h3 className="type-block-title">Competency areas</h3>
+                <p className="mt-1 text-foreground/80">{areas.join(' · ')}</p>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </Expander>
     </section>
   )
 }

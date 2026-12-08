@@ -133,8 +133,8 @@ export function MobilePageActionsSheet({ open, onClose }: MobilePageActionsSheet
               >
                 <Icon size={16} aria-hidden="true" className="shrink-0 text-foreground" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-bold text-foreground">{label}</span>
-                  <span className="block text-[10.5px] text-muted-foreground">{sub}</span>
+                  <span className="block type-body font-bold text-foreground">{label}</span>
+                  <span className="block type-small text-muted-foreground">{sub}</span>
                 </span>
                 <ChevronRight
                   size={13}

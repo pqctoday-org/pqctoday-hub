@@ -9,7 +9,8 @@
  */
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import {
   StickerCard,
   StoryButton,
@@ -262,50 +263,43 @@ export function UpdatesPanel({
       )}
 
       <div className="mt-6">
-        <StoryButton
-          variant="secondary"
-          aria-expanded={digestOpen}
-          aria-controls={`${uid}-digest`}
-          onClick={() => {
-            setDigestOpen((v) => !v)
-            if (!digestOpen) trackMyWork('updates_digest_opened', digestEntries.length)
+        <Expander
+          title="What changed for me"
+          open={digestOpen}
+          onOpenChange={(next) => {
+            setDigestOpen(next)
+            if (next) trackMyWork('updates_digest_opened', digestEntries.length)
           }}
         >
-          What changed for me
-          {digestOpen ? (
-            <ChevronUp size={16} aria-hidden="true" />
-          ) : (
-            <ChevronDown size={16} aria-hidden="true" />
+          {digestOpen && (
+            <div id={`${uid}-digest`} className="mt-3" data-testid="updates-digest">
+              {digestEntries.length === 0 ? (
+                <p className="text-sm text-foreground">
+                  Nothing new since release {release.seen ?? release.current}.
+                </p>
+              ) : (
+                <>
+                  <ul className="space-y-2">
+                    {digestEntries.slice(0, 12).map(({ type, entry }) => (
+                      <StoryRow as="li" key={`${type}:${entry.title}`}>
+                        <Eyebrow>{type}</Eyebrow>
+                        <p className="mt-1 text-sm font-bold text-heading">{entry.title}</p>
+                      </StoryRow>
+                    ))}
+                  </ul>
+                  {digestEntries.length > 12 && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {digestEntries.length - 12} more on the full release notes page.
+                    </p>
+                  )}
+                  <StoryButton variant="quiet" onClick={digestSeen}>
+                    Mark all as seen
+                  </StoryButton>
+                </>
+              )}
+            </div>
           )}
-        </StoryButton>
-        {digestOpen && (
-          <div id={`${uid}-digest`} className="mt-3" data-testid="updates-digest">
-            {digestEntries.length === 0 ? (
-              <p className="text-sm text-foreground">
-                Nothing new since release {release.seen ?? release.current}.
-              </p>
-            ) : (
-              <>
-                <ul className="space-y-2">
-                  {digestEntries.slice(0, 12).map(({ type, entry }) => (
-                    <StoryRow as="li" key={`${type}:${entry.title}`}>
-                      <Eyebrow>{type}</Eyebrow>
-                      <p className="mt-1 text-sm font-bold text-heading">{entry.title}</p>
-                    </StoryRow>
-                  ))}
-                </ul>
-                {digestEntries.length > 12 && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {digestEntries.length - 12} more on the full release notes page.
-                  </p>
-                )}
-                <StoryButton variant="quiet" onClick={digestSeen}>
-                  Mark all as seen
-                </StoryButton>
-              </>
-            )}
-          </div>
-        )}
+        </Expander>
       </div>
     </StickerCard>
   )

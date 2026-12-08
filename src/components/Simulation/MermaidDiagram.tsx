@@ -64,7 +64,7 @@ export function MermaidDiagram({
         dangerouslySetInnerHTML={{ __html: rendered.svg }}
       />
       {overflowing && (
-        <p className="mt-1 text-center text-[11px] text-muted-foreground">
+        <p className="mt-1 text-center type-small text-muted-foreground">
           ← scroll to see the full diagram →
         </p>
       )}

@@ -289,7 +289,7 @@ export function MobileBrowseAllView() {
             {BROWSE_STATUS_ITEMS.map((item) => (
               <label
                 key={item.id}
-                className="flex min-h-touch cursor-pointer items-center gap-3 text-[14px] text-foreground"
+                className="flex min-h-touch cursor-pointer items-center gap-3 type-body text-foreground"
               >
                 <input
                   type="radio"
@@ -309,7 +309,7 @@ export function MobileBrowseAllView() {
             {BROWSE_SORT_ITEMS.map((item) => (
               <label
                 key={item.id}
-                className="flex min-h-touch cursor-pointer items-center gap-3 text-[14px] text-foreground"
+                className="flex min-h-touch cursor-pointer items-center gap-3 type-body text-foreground"
               >
                 <input
                   type="radio"
@@ -324,7 +324,7 @@ export function MobileBrowseAllView() {
             ))}
           </fieldset>
 
-          <label className="flex min-h-touch cursor-pointer items-center gap-3 text-[14px] text-foreground">
+          <label className="flex min-h-touch cursor-pointer items-center gap-3 type-body text-foreground">
             <input
               type="checkbox"
               checked={savedOnly}

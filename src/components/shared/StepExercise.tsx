@@ -69,9 +69,7 @@ export function StepExercise({ moduleId, stepId, className }: StepExerciseProps)
       data-testid="step-exercise"
       className={cn('glass-panel mt-6 p-4', className)}
     >
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Try it
-      </p>
+      <p className="type-eyebrow font-semibold text-muted-foreground">Try it</p>
       <p
         ref={prompt}
         tabIndex={-1}

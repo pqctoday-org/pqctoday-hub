@@ -206,7 +206,7 @@ function ConceptEdge({
       <BaseEdge id={id} path={path} style={style} markerEnd={markerEnd} />
       <EdgeLabelRenderer>
         <div
-          className="nodrag nopan pointer-events-none absolute flex flex-col items-center justify-center rounded-md border border-border bg-card text-[10px] leading-[13px] text-muted-foreground"
+          className="nodrag nopan pointer-events-none absolute flex flex-col items-center justify-center rounded-md border border-border bg-card type-small leading-[13px] text-muted-foreground"
           style={{
             width: label.labelWidth,
             height: label.labelHeight,

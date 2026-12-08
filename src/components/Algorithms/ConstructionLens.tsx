@@ -79,7 +79,7 @@ export function successionWording(s: Succession): string {
 export function StatusBadge({ status }: { status: StandardsStatus }) {
   return (
     <span
-      className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${STATUS_STYLE[status]}`}
+      className={`rounded border px-1.5 py-0.5 type-small font-medium ${STATUS_STYLE[status]}`}
       data-testid={`status-${status}`}
     >
       {STANDARDS_STATUS_LABEL[status]}
@@ -90,7 +90,7 @@ export function StatusBadge({ status }: { status: StandardsStatus }) {
 export function OutlookBadge({ outlook }: { outlook: PqcOutlook }) {
   return (
     <span
-      className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${OUTLOOK_CHIP[outlook]}`}
+      className={`rounded-full border px-2 py-0.5 type-small font-medium ${OUTLOOK_CHIP[outlook]}`}
       data-testid={`outlook-${outlook}`}
     >
       {PQC_OUTLOOK_LABEL[outlook]}
@@ -127,7 +127,7 @@ export function ConstructionChip({
       {id}
       {count !== undefined && (
         <span
-          className={`ml-1 rounded-full px-1 text-[10px] tabular-nums ${
+          className={`ml-1 rounded-full px-1 type-small tabular-nums ${
             active ? 'bg-primary-foreground/20' : 'bg-foreground/10'
           }`}
           title={countTitle}
@@ -230,14 +230,12 @@ export function ConstructionDiagram({ c }: { c: CryptoConstruction }) {
         </div>
         <FlowArrow />
         <div className="flex flex-col gap-1.5 rounded-md border border-dashed border-border p-1.5">
-          <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             {groups.length > 1 ? 'One of these options' : 'Algorithms'}
           </span>
           {groups.map(({ side, inst }, n) => (
             <div key={`${side}-${n}`} className="flex flex-wrap items-center gap-1">
-              <span className="w-20 text-[10px] uppercase tracking-wide text-muted-foreground">
-                {SIDE_LABEL[side]}
-              </span>
+              <span className="type-eyebrow w-20 text-muted-foreground">{SIDE_LABEL[side]}</span>
               {inst.algorithms.length > 0 ? (
                 inst.algorithms.map((a) => <AlgorithmBox key={a} family={a} />)
               ) : (
@@ -259,7 +257,7 @@ export function ConstructionDiagram({ c }: { c: CryptoConstruction }) {
           ))}
         </div>
       </div>
-      <figcaption className="mt-2 text-[11px] text-muted-foreground">
+      <figcaption className="mt-2 type-small text-muted-foreground">
         Grey boxes are classical algorithms; green boxes are post-quantum.
       </figcaption>
     </figure>
@@ -274,7 +272,7 @@ function libraryHref(ref: string): string {
 function WorksWith({ c }: { c: CryptoConstruction }) {
   return (
     <div className="mt-3 space-y-1.5" data-testid="construction-works-with">
-      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Works with</span>
+      <span className="type-eyebrow text-muted-foreground">Works with</span>
       {instantiationsOf(c).map(({ side, inst }, n) => (
         <div key={`${side}-${n}`} className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="w-24 font-medium text-foreground">{SIDE_LABEL[side]}</span>
@@ -341,9 +339,7 @@ export function ConstructionCard({
         <div className="mt-3 space-y-1 text-xs" data-testid="construction-successors">
           {c.successions!.map((s) => (
             <div key={`${s.to}-${s.context}`} className="flex flex-wrap items-center gap-1">
-              <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                {successionWording(s)}
-              </span>
+              <span className="type-eyebrow text-muted-foreground">{successionWording(s)}</span>
               <ConstructionChip id={s.to} onSelect={onPick} />
               <span className="text-muted-foreground">in {s.context}</span>
               <StatusBadge status={s.status} />
@@ -356,7 +352,7 @@ export function ConstructionCard({
           className="mt-2 flex flex-wrap items-center gap-1.5 text-xs"
           data-testid="construction-predecessors"
         >
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             {preds.every((p) =>
               p.successions?.some((s) => s.to === c.id && s.relation === 'extended-by')
             )
@@ -426,7 +422,7 @@ export function ConstructionChipRows({
         if (list.length === 0) return null
         return (
           <div key={o} className="flex flex-wrap items-center gap-1.5">
-            <span className="w-full text-[11px] uppercase tracking-wide text-muted-foreground sm:w-48">
+            <span className="type-eyebrow w-full text-muted-foreground sm:w-48">
               {PQC_OUTLOOK_LABEL[o]}
             </span>
             {list.map((c) => (
@@ -442,7 +438,7 @@ export function ConstructionChipRows({
           </div>
         )
       })}
-      <p className="text-[11px] text-muted-foreground">
+      <p className="type-small text-muted-foreground">
         Numbers count the rows that use each construction (use cases, standards, and use cases that
         use it inside another construction). Click a construction to see them; click it again to
         return to this overview.
@@ -470,9 +466,7 @@ export function TransitionMap({
   const arrowRows = (o: 'replaced' | 'extended') =>
     byOutlook(o).length > 0 ? (
       <div>
-        <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-          {PQC_OUTLOOK_LABEL[o]}
-        </p>
+        <p className="type-eyebrow mb-1 text-muted-foreground">{PQC_OUTLOOK_LABEL[o]}</p>
         <div className="space-y-1">
           {byOutlook(o).map((c) => (
             <div
@@ -502,7 +496,7 @@ export function TransitionMap({
                     countTitle={CHIP_COUNT_TITLE}
                     onSelect={onPick}
                   />
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     {successionWording(s).toLowerCase()} · {s.context} ·{' '}
                     {STANDARDS_STATUS_LABEL[s.status].toLowerCase()}
                   </span>
@@ -522,9 +516,7 @@ export function TransitionMap({
         {(['stays-both', 'bridge', 'pqc-native', 'no-successor-yet'] as const).map((o) =>
           byOutlook(o).length > 0 ? (
             <div key={o}>
-              <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
-                {PQC_OUTLOOK_LABEL[o]}
-              </p>
+              <p className="type-eyebrow mb-1 text-muted-foreground">{PQC_OUTLOOK_LABEL[o]}</p>
               <div className="flex flex-wrap items-center gap-1.5">
                 {byOutlook(o).map((c) => (
                   <span key={c.id} className="inline-flex items-center gap-1">
@@ -547,7 +539,7 @@ export function TransitionMap({
             </div>
           ) : null
         )}
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           Arrow lines: solid = published or vendor specification, dashed = draft, dotted = under
           study or research. “Newer construction for the same job” is our reading of the standards,
           not a statement in them. Numbers count the rows that use each construction.
@@ -597,7 +589,7 @@ export function ConstructionsOverview({
   return (
     <section className="mb-6" data-testid="constructions-overview">
       <h3 className="type-block-title mb-2">Which industries use which constructions</h3>
-      <p className="mb-2 text-[11px] text-muted-foreground">
+      <p className="mb-2 type-small text-muted-foreground">
         ● used today · ○ migration target · ◐ both. Constructions used only inside another one (for
         example key derivation inside HPKE) are not listed here.
       </p>
@@ -612,7 +604,7 @@ export function ConstructionsOverview({
                     type="button"
                     variant="ghost"
                     onClick={() => onPick(c.id)}
-                    className="h-auto p-0 text-[11px] text-primary hover:underline"
+                    className="h-auto p-0 type-small text-primary hover:underline"
                   >
                     {c.id}
                   </Button>
@@ -677,7 +669,7 @@ export function ConstructionsOverview({
       </ul>
       {standardsOnly.length > 0 && (
         <div className="mt-3" data-testid="constructions-overview-standards-only">
-          <p className="mb-1 text-[11px] text-muted-foreground">
+          <p className="mb-1 type-small text-muted-foreground">
             No use case in these industries names a construction yet. Their standards cite:
           </p>
           <ul className="space-y-2">

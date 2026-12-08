@@ -68,7 +68,7 @@ export function ModuleStatusPanel({ engine }: { engine: KmipEngine }) {
 
   return (
     <div className="mt-3 flex items-center gap-2 flex-wrap">
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <span className="type-eyebrow inline-flex items-center gap-1 font-semibold text-muted-foreground">
         <Boxes size={11} /> Modules
       </span>
       {status.modules.map((m) => (
@@ -76,7 +76,7 @@ export function ModuleStatusPanel({ engine }: { engine: KmipEngine }) {
           key={m.name}
           title={`fingerprint ${m.fingerprint}`}
           className={cn(
-            'inline-flex items-center gap-1 rounded border pl-1.5 pr-0.5 py-0.5 text-[10px]',
+            'inline-flex items-center gap-1 rounded border pl-1.5 pr-0.5 py-0.5 type-small',
             m.enabled
               ? 'border-border bg-muted/30 text-foreground'
               : 'border-border/50 bg-muted/10 text-muted-foreground'
@@ -115,7 +115,7 @@ export function ModuleStatusPanel({ engine }: { engine: KmipEngine }) {
       <>
         <span
           className={cn(
-            'ml-1 rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide',
+            'type-eyebrow ml-1 rounded px-1.5 py-0.5 font-semibold',
             status.uncoveredOps === 'deny'
               ? 'bg-status-success/15 text-status-success'
               : 'bg-status-warning/15 text-status-warning'

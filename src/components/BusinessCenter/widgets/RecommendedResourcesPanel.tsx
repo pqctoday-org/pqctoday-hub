@@ -23,7 +23,7 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
   return (
     <div className={bare ? 'space-y-4' : 'space-y-4 mt-3 pt-3 border-t border-border'}>
       {!bare && (
-        <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+        <div className="type-eyebrow font-semibold text-muted-foreground">
           Recommended resources
         </div>
       )}
@@ -31,7 +31,7 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
       {/* In-app deep-links */}
       {resources.inApp.length > 0 && (
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-foreground mb-1.5">
+          <div className="flex items-center gap-1.5 type-small font-medium text-foreground mb-1.5">
             <Library size={12} className="text-primary" />
             Examples in this app
           </div>
@@ -57,7 +57,7 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
       {/* External authoritative references */}
       {(resources.external.length > 0 || filteredAuthSources.length > 0) && (
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-foreground mb-1.5">
+          <div className="flex items-center gap-1.5 type-small font-medium text-foreground mb-1.5">
             <BookOpen size={12} className="text-primary" />
             External authoritative references
           </div>
@@ -97,7 +97,7 @@ export function RecommendedResourcesPanel({ stepId, bare }: RecommendedResources
       {/* Playground row — horizontal scrollable strip */}
       {resources.playground.length > 0 && (
         <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-foreground mb-1.5">
+          <div className="flex items-center gap-1.5 type-small font-medium text-foreground mb-1.5">
             <FlaskConical size={12} className="text-primary" />
             Try it in the Playground
           </div>

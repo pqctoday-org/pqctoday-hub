@@ -45,7 +45,7 @@ export const LogsTab = () => {
         <div className="flex-1 overflow-y-auto custom-scrollbar bg-background/50 min-w-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
-              <thead className="bg-muted/50 text-muted-foreground uppercase text-[10px] sticky top-0 backdrop-blur-md z-10">
+              <thead className="type-eyebrow bg-muted/50 text-muted-foreground sticky top-0 backdrop-blur-md z-10">
                 <tr>
                   <th className="p-3 font-bold w-20 hidden sm:table-cell">Time</th>
                   <th className="p-3 font-bold w-24">Type</th>
@@ -64,7 +64,7 @@ export const LogsTab = () => {
                 ) : (
                   structuredLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-muted/50 transition-colors group">
-                      <td className="p-3 text-muted-foreground text-[10px] whitespace-nowrap align-top hidden sm:table-cell">
+                      <td className="p-3 text-muted-foreground type-small whitespace-nowrap align-top hidden sm:table-cell">
                         {log.timestamp}
                       </td>
                       <td className="p-3 text-xs font-medium text-foreground align-top">
@@ -73,7 +73,7 @@ export const LogsTab = () => {
                       <td className="p-3 text-xs text-muted-foreground break-all align-top font-mono">
                         <div className="text-foreground/80">{log.command}</div>
                         {log.details && (
-                          <div className="text-[10px] text-foreground/40 mt-1">{log.details}</div>
+                          <div className="type-small text-foreground/40 mt-1">{log.details}</div>
                         )}
                       </td>
                       <td className="p-3 text-xs text-muted-foreground align-top hidden sm:table-cell">
@@ -81,7 +81,7 @@ export const LogsTab = () => {
                           <div>
                             <div className="text-secondary font-medium">{log.fileName}</div>
                             {log.fileSize !== undefined && (
-                              <div className="text-[10px] text-foreground/40">
+                              <div className="type-small text-foreground/40">
                                 {formatSize(log.fileSize)}
                               </div>
                             )}

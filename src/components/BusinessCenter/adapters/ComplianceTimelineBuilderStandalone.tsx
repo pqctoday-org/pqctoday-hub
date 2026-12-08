@@ -200,7 +200,7 @@ export function ComplianceTimelineBuilderStandalone() {
                     }
                     return (
                       <>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded border border-border text-muted-foreground">
+                        <span className="type-small px-1.5 py-0.5 rounded border border-border text-muted-foreground">
                           {label[kind] ?? kind}
                         </span>
                         <Expander compact title="What this means">
@@ -214,7 +214,7 @@ export function ComplianceTimelineBuilderStandalone() {
                     <Button
                       variant={isMine ? 'secondary' : 'outline'}
                       size="sm"
-                      className="h-6 px-2 text-[10px] ml-auto"
+                      className="h-6 px-2 type-small ml-auto"
                       aria-pressed={isMine}
                       onClick={() => toggleMyFramework(fwId)}
                       title={

@@ -168,7 +168,7 @@ export function ArchitecturePanel({
 
       {selectedProducts.length > 0 && (
         <div className="mb-3">
-          <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="type-eyebrow mb-1 font-semibold text-muted-foreground">
             Your selection{' '}
             <span className="normal-case text-muted-foreground">· from /migrate</span>
           </div>
@@ -223,9 +223,7 @@ export function ArchitecturePanel({
         <>
           {/* Strategy + jurisdiction compliance (informational — never blocks) */}
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Strategy
-            </span>
+            <span className="type-eyebrow font-semibold text-muted-foreground">Strategy</span>
             {(['hybrid', 'pure'] as const).map((c) => (
               <Button
                 key={c}
@@ -278,9 +276,7 @@ export function ArchitecturePanel({
           )}
 
           <div className="mb-3">
-            <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Systems
-            </div>
+            <div className="type-eyebrow mb-1 font-semibold text-muted-foreground">Systems</div>
             <div className="flex flex-wrap gap-1.5">
               {arch.nodes
                 .filter((n) => n.layer !== 'Actor')
@@ -297,9 +293,7 @@ export function ArchitecturePanel({
           </div>
 
           <div>
-            <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Protocols
-            </div>
+            <div className="type-eyebrow mb-1 font-semibold text-muted-foreground">Protocols</div>
             <ul className="space-y-1">
               {arch.edges.map((e) => {
                 const st = edgeState(arch, e)
@@ -314,8 +308,8 @@ export function ArchitecturePanel({
                       <span className="text-muted-foreground">—{e.protocol}→</span>{' '}
                       {byId.get(e.to)?.label}
                     </span>
-                    <span className="block text-[10px] text-muted-foreground">{declaration}</span>
-                    <span className="block whitespace-normal text-[10px] text-muted-foreground">
+                    <span className="block type-small text-muted-foreground">{declaration}</span>
+                    <span className="block whitespace-normal type-small text-muted-foreground">
                       {connectionOperationSummary(arch, e)}
                     </span>
                   </span>

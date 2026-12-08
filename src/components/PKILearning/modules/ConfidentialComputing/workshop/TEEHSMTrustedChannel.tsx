@@ -1506,25 +1506,24 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           >
             {pqcMode && (
               <div className="space-y-1 text-xs">
-                <label className="block space-y-1">
+                <div className="block space-y-1">
                   <span className="block font-semibold">Expected sample signer</span>
-                  {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-                  <select
-                    value={expectedSigner}
-                    aria-describedby={signerHintId}
+                  <FilterDropdown
+                    noContainer
+                    hideDefaultOption
+                    ariaLabel="Expected sample signer"
+                    selectedId={expectedSigner}
                     disabled={liveRunning}
-                    className="min-h-touch max-w-full rounded-md border border-border bg-background px-2"
-                    onChange={(event) => {
-                      setExpectedSigner(
-                        event.target.value === 'staging' ? 'staging' : 'provisioning'
-                      )
+                    items={[
+                      { id: 'provisioning', label: 'Fictional provisioning HSM' },
+                      { id: 'staging', label: 'Fictional staging HSM' },
+                    ]}
+                    onSelect={(value) => {
+                      setExpectedSigner(value === 'staging' ? 'staging' : 'provisioning')
                       clearLiveOutcome()
                     }}
-                  >
-                    <option value="provisioning">Fictional provisioning HSM</option>
-                    <option value="staging">Fictional staging HSM</option>
-                  </select>
-                </label>
+                  />
+                </div>
                 <p id={signerHintId} className="text-muted-foreground">
                   The receiver checks the signed statement with the public key selected here before
                   it can unwrap a key. Both sample identities are local software keys.

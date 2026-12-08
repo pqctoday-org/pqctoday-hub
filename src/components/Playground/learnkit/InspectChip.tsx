@@ -36,7 +36,7 @@ export const InspectChip = ({
     size="sm"
     onClick={onOpen}
     data-tour={tourId}
-    className={`h-7 gap-1.5 px-2.5 font-mono text-[11px] text-muted-foreground hover:text-foreground ${className}`}
+    className={`h-7 gap-1.5 px-2.5 font-mono type-code text-muted-foreground hover:text-foreground ${className}`}
     aria-label={`${calls} ${callsLabel}${keys !== undefined ? `, ${keys} ${keysLabel}` : ''} — open Inspect`}
   >
     <ScrollText size={12} aria-hidden="true" />

@@ -28,7 +28,7 @@ export const EducationNotice = ({
   <p
     data-testid="education-notice"
     className={clsx(
-      'flex items-start gap-2 rounded-md border px-3 py-2 text-[11px] leading-relaxed',
+      'flex items-start gap-2 rounded-md border px-3 py-2 type-small leading-relaxed',
       tone === 'strong'
         ? 'border-status-warning/30 bg-status-warning/10 text-status-warning'
         : 'border-border bg-muted/30 text-muted-foreground',

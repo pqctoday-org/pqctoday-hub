@@ -578,19 +578,19 @@ export const SimpleGanttChart = ({
                   {starting.length > 1 && (
                     <span
                       data-testid="milestone-count"
-                      className="absolute -top-2 -right-2.5 rounded-full bg-background px-1 text-[9px] font-bold leading-tight border border-border text-foreground"
+                      className="absolute -top-2 -right-2.5 rounded-full bg-background px-1 type-small font-bold leading-tight border border-border text-foreground"
                     >
                       {starting.length}
                     </span>
                   )}
                   {isFirstFlag && (
                     <span
-                      className="absolute left-full ml-1 text-[10px] font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md"
+                      className="absolute left-full ml-1 type-small font-semibold whitespace-nowrap select-none pointer-events-none z-20 drop-shadow-md"
                       style={{ color: colors.start }}
                     >
                       {phaseData.phase}
                       {(elapsed || active) && (
-                        <span className="ml-1 font-normal text-[9px] uppercase tracking-wide text-primary">
+                        <span className="type-eyebrow ml-1 font-normal text-primary">
                           {active ? 'this year' : 'recorded'}
                         </span>
                       )}
@@ -666,7 +666,7 @@ export const SimpleGanttChart = ({
           >
             {isFirst ? (
               <div className="relative flex items-center">
-                <span className="absolute left-2 text-[10px] font-bold text-foreground bg-background/70 px-1 rounded whitespace-nowrap drop-shadow-md select-none z-20 pointer-events-none">
+                <span className="absolute left-2 type-small font-bold text-foreground bg-background/70 px-1 rounded whitespace-nowrap drop-shadow-md select-none z-20 pointer-events-none">
                   {phaseData.phase}
                 </span>
                 {phaseData.status && (
@@ -688,7 +688,7 @@ export const SimpleGanttChart = ({
       {/* Embedded scope label (replaces the Controls toolbar when inside the sim) */}
       {embedded && scopeLabel && (
         <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
-          <span className="rounded bg-primary/10 px-2 py-0.5 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <span className="type-eyebrow rounded bg-primary/10 px-2 py-0.5 font-extrabold text-heading">
             Timeline
           </span>
           <span>{scopeLabel}</span>
@@ -982,9 +982,7 @@ export const SimpleGanttChart = ({
                         "before" it; the last is padding past the latest record. */}
                     {year === yearRange.end ? `${yearRange.end}+` : year}
                     {year === currentYear && (
-                      <span className="ml-1 text-[8px] uppercase tracking-wide text-primary align-top">
-                        now
-                      </span>
+                      <span className="type-eyebrow ml-1 text-primary align-top">now</span>
                     )}
                   </span>
                 </th>
@@ -1038,7 +1036,7 @@ export const SimpleGanttChart = ({
                               </div>
                               {countryLastVerified && (
                                 <>
-                                  <div className="text-[9px] text-muted-foreground font-mono mt-0.5">
+                                  <div className="type-code text-muted-foreground font-mono mt-0.5">
                                     Sources checked {countryLastVerified}
                                   </div>
                                   <Expander compact title="What this means">

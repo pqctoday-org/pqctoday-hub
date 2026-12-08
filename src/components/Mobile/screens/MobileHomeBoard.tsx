@@ -81,7 +81,7 @@ function MobileHomeSkipped({ onOpenRoleSwitch }: { onOpenRoleSwitch: () => void 
       <h1 className="type-hero text-foreground">
         Post-quantum cryptography, explained and provable
       </h1>
-      <p className="max-w-[280px] text-[13px] leading-relaxed text-muted-foreground">
+      <p className="max-w-[280px] type-body leading-relaxed text-muted-foreground">
         You're seeing everything, unfiltered. Pick a role any time to get a board tuned to what you
         need.
       </p>

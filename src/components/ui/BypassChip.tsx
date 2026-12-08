@@ -47,7 +47,7 @@ export function BypassChip({ revision }: { revision: RevisionEntry }) {
   const { short, tooltip } = note
   return (
     <span
-      className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium uppercase tracking-wide text-muted-foreground bg-muted border border-border"
+      className="type-eyebrow inline-flex items-center px-1.5 py-0.5 rounded font-medium text-muted-foreground bg-muted border border-border"
       title={tooltip}
       aria-label={tooltip}
     >

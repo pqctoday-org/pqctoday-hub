@@ -37,7 +37,7 @@ export function KcvBadge({ secretHex, label = 'KCV' }: { secretHex: string; labe
   if (!kcv) return null
   return (
     <>
-      <span className="inline-flex items-center gap-1 rounded bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+      <span className="inline-flex items-center gap-1 rounded bg-muted/40 px-2 py-0.5 font-mono type-code text-muted-foreground">
         {label}: {kcv}
       </span>
       <Expander compact title="What this means">

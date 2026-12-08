@@ -185,7 +185,7 @@ const AesPanel = ({
     <div className="space-y-4">
       {/* Key generation */}
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Key</p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Key</p>
         <div data-tour="pkcs-op-sym-keybits" className="flex items-center gap-2 flex-wrap">
           {([128, 192, 256] as const).map((b) => (
             <Button
@@ -235,7 +235,7 @@ const AesPanel = ({
           ).map(([name, val, setter]) => (
             <label
               key={name}
-              className="flex items-center gap-1 text-[10px] text-muted-foreground cursor-pointer select-none"
+              className="flex items-center gap-1 type-small text-muted-foreground cursor-pointer select-none"
             >
               <input
                 type="checkbox"
@@ -254,9 +254,7 @@ const AesPanel = ({
 
       {/* Plaintext */}
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-          Plaintext
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Plaintext</p>
         <textarea
           className="w-full bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono resize-none focus:outline-none focus:ring-1 focus:ring-ring"
           rows={2}
@@ -301,9 +299,7 @@ const AesPanel = ({
       {/* Results */}
       {(ciphertext || decrypted) && (
         <div className="glass-panel p-4 space-y-3">
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-            Result
-          </p>
+          <p className="type-eyebrow text-muted-foreground font-medium">Result</p>
           {iv && <HsmResultRow label="IV (nonce)" value={toHex(iv)} />}
           {ciphertext && (
             <HsmResultRow
@@ -389,9 +385,7 @@ const HmacPanel = () => {
     <div className="space-y-4">
       {/* Key + algo */}
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-          Algorithm & Key
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Algorithm & Key</p>
         <div data-tour="pkcs-op-sym-hmac-algo" className="flex flex-wrap gap-2 items-center">
           {hmacAlgos().map((a) => (
             <Button
@@ -433,9 +427,7 @@ const HmacPanel = () => {
 
       {/* Input */}
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-          Input Data
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Input Data</p>
         <textarea
           className="w-full bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono resize-none focus:outline-none focus:ring-1 focus:ring-ring"
           rows={2}
@@ -478,9 +470,7 @@ const HmacPanel = () => {
       {/* Result */}
       {mac && (
         <div className="glass-panel p-4 space-y-3">
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-            MAC Result
-          </p>
+          <p className="type-eyebrow text-muted-foreground font-medium">MAC Result</p>
           <HsmResultRow label="Algorithm" value={selectedAlgo.label} mono={false} />
           <HsmResultRow label="MAC (snippet)" value={hexSnippet(mac, 24)} />
           <HsmResultRow label="Length" value={`${mac.length} B`} mono={false} />
@@ -622,7 +612,7 @@ const AesCtrPanel = ({
   return (
     <div className="space-y-4">
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Key</p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Key</p>
         <div className="flex items-center gap-2 flex-wrap">
           {([128, 192, 256] as const).map((b) => (
             <Button
@@ -671,7 +661,7 @@ const AesCtrPanel = ({
           ).map(([name, val, setter]) => (
             <label
               key={name}
-              className="flex items-center gap-1 text-[10px] text-muted-foreground cursor-pointer select-none"
+              className="flex items-center gap-1 type-small text-muted-foreground cursor-pointer select-none"
             >
               <input
                 type="checkbox"
@@ -689,9 +679,7 @@ const AesCtrPanel = ({
       </div>
 
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-          Plaintext
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Plaintext</p>
         <textarea
           className="w-full bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono resize-none focus:outline-none focus:ring-1 focus:ring-ring"
           rows={2}
@@ -732,9 +720,7 @@ const AesCtrPanel = ({
 
       {(ciphertext || decrypted) && (
         <div className="glass-panel p-4 space-y-3">
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-            Result
-          </p>
+          <p className="type-eyebrow text-muted-foreground font-medium">Result</p>
           {ciphertext && (
             <HsmResultRow
               label="Ciphertext"
@@ -855,7 +841,7 @@ const AesCmacPanel = ({
   return (
     <div className="space-y-4">
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Key</p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Key</p>
         <div className="flex items-center gap-2 flex-wrap">
           {([128, 192, 256] as const).map((b) => (
             <Button
@@ -904,7 +890,7 @@ const AesCmacPanel = ({
           ).map(([name, val, setter]) => (
             <label
               key={name}
-              className="flex items-center gap-1 text-[10px] text-muted-foreground cursor-pointer select-none"
+              className="flex items-center gap-1 type-small text-muted-foreground cursor-pointer select-none"
             >
               <input
                 type="checkbox"
@@ -922,9 +908,7 @@ const AesCmacPanel = ({
       </div>
 
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-          Input Data
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Input Data</p>
         <textarea
           className="w-full bg-muted border border-input rounded-lg px-3 py-2 text-sm font-mono resize-none focus:outline-none focus:ring-1 focus:ring-ring"
           rows={2}
@@ -965,9 +949,7 @@ const AesCmacPanel = ({
 
       {mac && (
         <div className="glass-panel p-4 space-y-3">
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-            MAC Result
-          </p>
+          <p className="type-eyebrow text-muted-foreground font-medium">MAC Result</p>
           <HsmResultRow label="CMAC (snippet)" value={hexSnippet(mac, 24)} />
           <HsmResultRow label="Length" value="16 B (128 bits)" mono={false} />
           {verified !== null && (
@@ -1037,9 +1019,7 @@ const RngPanel = () => {
   return (
     <div className="space-y-4">
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-          Generate Random Bytes
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Generate Random Bytes</p>
         <div data-tour="pkcs-op-sym-rng-length" className="flex items-center gap-2 flex-wrap">
           {[16, 32, 48, 64, 128].map((n) => (
             <Button
@@ -1079,9 +1059,7 @@ const RngPanel = () => {
 
       {randomBytes && (
         <div className="glass-panel p-4 space-y-3">
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-            Result
-          </p>
+          <p className="type-eyebrow text-muted-foreground font-medium">Result</p>
           <HsmResultRow label="Length" value={`${randomBytes.length} B`} mono={false} />
           <HsmResultRow label="Hex (snippet)" value={hexSnippet(randomBytes, 32)} />
           <div className="space-y-1">
@@ -1094,9 +1072,7 @@ const RngPanel = () => {
       )}
 
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-          Seed RNG (optional)
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Seed RNG (optional)</p>
         <div className="flex gap-2">
           <input
             type="text"
@@ -1211,7 +1187,7 @@ const ChaCha20Panel = () => {
     <div className="space-y-4">
       {/* Key Gen */}
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Key</p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Key</p>
         <div className="flex items-center gap-2">
           <Button
             data-tour="pkcs-op-sym-chacha-keygen"
@@ -1232,12 +1208,10 @@ const ChaCha20Panel = () => {
 
       {/* Inputs */}
       <div className="glass-panel p-4 space-y-3">
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-          Parameters & Plaintext
-        </p>
+        <p className="type-eyebrow text-muted-foreground font-medium">Parameters & Plaintext</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <label htmlFor="nonceHexInput" className="text-[10px] text-muted-foreground">
+            <label htmlFor="nonceHexInput" className="type-small text-muted-foreground">
               Nonce (Hex, 12 B)
             </label>
             <input
@@ -1249,7 +1223,7 @@ const ChaCha20Panel = () => {
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="aadHexInput" className="text-[10px] text-muted-foreground">
+            <label htmlFor="aadHexInput" className="type-small text-muted-foreground">
               AAD (Hex, optional)
             </label>
             <input
@@ -1302,9 +1276,7 @@ const ChaCha20Panel = () => {
 
       {(ciphertext || decrypted) && (
         <div className="glass-panel p-4 space-y-3">
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-            Result
-          </p>
+          <p className="type-eyebrow text-muted-foreground font-medium">Result</p>
           {ciphertext && (
             <HsmResultRow
               label="Ciphertext + Tag"

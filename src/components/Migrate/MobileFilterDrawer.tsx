@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Filter, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface MobileFilterDrawerProps {
   // We'll pass the exact same props as the dropdowns
@@ -17,6 +18,7 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
   onClearAll,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
+  const drawerRef = useFocusTrap(isOpen, () => setIsOpen(false))
 
   // Disallow body scrolling when drawer is open (ref-counted: never unlocks
   // the page under another open overlay).
@@ -71,7 +73,13 @@ export const MobileFilterDrawer: React.FC<MobileFilterDrawerProps> = ({
             />
 
             {/* Bottom Sheet */}
-            <div className="relative bg-card border-t border-border rounded-t-2xl max-h-[85vh] flex flex-col">
+            <div
+              ref={drawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Refine Results"
+              className="relative bg-card border-t border-border rounded-t-2xl max-h-[85vh] flex flex-col"
+            >
               {/* Drawer Handle */}
               <div className="w-full flex justify-center pt-3 pb-1">
                 <div className="w-12 h-1.5 bg-muted rounded-full" />

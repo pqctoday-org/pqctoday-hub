@@ -264,8 +264,8 @@ export function MaturityEvidenceGrid({
                 <tr key={level} className={cls.row}>
                   <td className="p-2.5 border-b border-border align-middle">
                     <div className="flex flex-col">
-                      <span className={`text-[10px] font-bold ${cls.label}`}>Tier {level}</span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className={`type-small font-bold ${cls.label}`}>Tier {level}</span>
+                      <span className="type-small text-muted-foreground">
                         {MATURITY_LEVEL_LABELS[level]}
                       </span>
                     </div>

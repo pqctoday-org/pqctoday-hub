@@ -125,8 +125,8 @@ function StepList({
         return (
           <li key={i} className="rounded-lg border border-border bg-background/40 p-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono text-muted-foreground">{i + 1}.</span>
-              <span className="flex-1 text-[13px] text-foreground">{step.label}</span>
+              <span className="type-code font-mono text-muted-foreground">{i + 1}.</span>
+              <span className="flex-1 type-body text-foreground">{step.label}</span>
               {run.status === 'success' && (
                 <CheckCircle2 size={14} className="shrink-0 text-status-success" />
               )}
@@ -134,32 +134,30 @@ function StepList({
                 <XCircle size={14} className="shrink-0 text-status-error" />
               )}
               {run.status === 'running' && (
-                <span className="text-[10px] text-muted-foreground">running…</span>
+                <span className="type-small text-muted-foreground">running…</span>
               )}
             </div>
             {step.expectValidity && (
-              <p className="ml-5 mt-1 text-[11.5px] text-muted-foreground">
+              <p className="ml-5 mt-1 type-small text-muted-foreground">
                 Expected sample validity: {step.expectValidity}. Completing this step means
                 observing that answer, not that every sample certificate is valid.
               </p>
             )}
             {run.result && (
               <div className="ml-5 mt-1">
-                <p className="text-[11.5px] text-muted-foreground">{narrateStep(run.result)}</p>
+                <p className="type-small text-muted-foreground">{narrateStep(run.result)}</p>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => onToggleWire(i)}
-                  className="h-auto gap-1 px-1 py-0.5 text-[10.5px] text-muted-foreground hover:text-foreground"
+                  className="h-auto gap-1 px-1 py-0.5 type-small text-muted-foreground hover:text-foreground"
                 >
                   {run.showWire ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
                   show wire
                 </Button>
                 {run.showWire && (
                   <div className="mt-1.5">
-                    <p className="mb-1 text-[9.5px] font-bold uppercase tracking-wide text-muted-foreground">
-                      Response
-                    </p>
+                    <p className="type-eyebrow mb-1 font-bold text-muted-foreground">Response</p>
                     <WireTreeView root={run.result.responseTree} annotated />
                   </div>
                 )}
@@ -190,7 +188,7 @@ function AlgoFactsLine({ algorithm }: { algorithm: string | null }) {
     facts.key !== undefined && `key ${fmtBytes(facts.key)}`,
   ].filter(Boolean)
   return (
-    <p className="mt-1 text-[11px] text-muted-foreground">
+    <p className="mt-1 type-small text-muted-foreground">
       {facts.standard} · {facts.basis}
       {sizeParts.length > 0 && <> · {sizeParts.join(' · ')}</>}
     </p>
@@ -201,7 +199,7 @@ function CompareTable({ lesson }: { lesson: Lesson }) {
   if (lesson.compare3 && lesson.compareHeaders) {
     return (
       <div className="overflow-x-auto">
-        <table className="w-full text-[12px]">
+        <table className="w-full type-small">
           <thead>
             <tr className="text-left text-muted-foreground">
               <th className="pb-1.5 pr-3 font-semibold">Attribute</th>
@@ -229,7 +227,7 @@ function CompareTable({ lesson }: { lesson: Lesson }) {
   if (!lesson.compare) return null
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-[12px]">
+      <table className="w-full type-small">
         <thead>
           <tr className="text-left text-muted-foreground">
             <th className="pb-1.5 pr-3 font-semibold">Attribute</th>
@@ -477,12 +475,12 @@ export function LessonPanel({
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-border bg-card p-4">
-        <p className="text-[13.5px] leading-relaxed text-foreground">{lesson.setup}</p>
+        <p className="type-body leading-relaxed text-foreground">{lesson.setup}</p>
       </section>
 
       {/* Classical card */}
       <section className="rounded-xl border border-border bg-card p-4">
-        <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+        <p className="type-eyebrow font-bold text-muted-foreground">
           {lesson.sideHeaders?.[0] ?? 'Classical'}
         </p>
         <h3 className="type-block-title mt-0.5 font-mono">{lesson.classical.algoLabel}</h3>
@@ -518,7 +516,7 @@ export function LessonPanel({
           </>
         )}
         {lesson.classical.prose && (
-          <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 type-small leading-relaxed text-muted-foreground">
             {lesson.classical.prose}
           </p>
         )}
@@ -528,7 +526,7 @@ export function LessonPanel({
       <section className="rounded-xl border border-primary/30 bg-primary/5 p-4">
         <div className="flex items-center gap-2">
           <Wand2 size={16} className="text-primary" />
-          <p className="text-[13px] font-semibold text-foreground">
+          <p className="type-body font-semibold text-foreground">
             {lesson.modernize.cta ?? `Modernize to ${lesson.modernize.algoLabel}`}
           </p>
         </div>
@@ -562,7 +560,7 @@ export function LessonPanel({
       {/* Post-quantum card */}
       {(modernizeStarted || lesson.modernize.steps.length === 0) && (
         <section className="rounded-xl border border-border bg-card p-4">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+          <p className="type-eyebrow font-bold text-muted-foreground">
             {lesson.sideHeaders?.[1] ?? 'Post-quantum'}
           </p>
           <h3 className="type-block-title mt-0.5 font-mono">{lesson.modernize.algoLabel}</h3>
@@ -581,7 +579,7 @@ export function LessonPanel({
             </div>
           ) : (
             lesson.modernize.prose && (
-              <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
+              <p className="mt-3 type-small leading-relaxed text-muted-foreground">
                 {lesson.modernize.prose}
               </p>
             )
@@ -592,9 +590,7 @@ export function LessonPanel({
       {/* Compare */}
       {(lesson.compare || lesson.compare3) && (
         <section className="rounded-xl border border-border bg-card p-4">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-            Compare
-          </p>
+          <p className="type-eyebrow mb-2 font-bold text-muted-foreground">Compare</p>
           <CompareTable lesson={lesson} />
         </section>
       )}
@@ -603,7 +599,7 @@ export function LessonPanel({
       {lesson.notes.map((note, i) => (
         <div
           key={i}
-          className="flex gap-2 rounded-lg border border-border bg-muted/30 p-2.5 text-[12px] text-muted-foreground"
+          className="flex gap-2 rounded-lg border border-border bg-muted/30 p-2.5 type-small text-muted-foreground"
         >
           <Sparkles size={13} className="mt-0.5 shrink-0 text-primary" />
           <p>{note}</p>
@@ -612,10 +608,8 @@ export function LessonPanel({
 
       {/* Why it matters */}
       <div className="why rounded-lg border border-status-info/30 bg-status-info/5 p-3">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-status-info">
-          Why it matters
-        </p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-foreground">{lesson.whyItMatters}</p>
+        <p className="type-eyebrow font-bold text-status-info">Why it matters</p>
+        <p className="mt-1 type-small leading-relaxed text-foreground">{lesson.whyItMatters}</p>
       </div>
 
       {/* Knowledge check (only for lessons with a question bank) */}
@@ -628,7 +622,7 @@ export function LessonPanel({
       />
 
       {lesson.id === 'honesty' && (
-        <p className="text-[12px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           For storage sanitization assurance, see{' '}
           <a
             className="text-primary underline"
@@ -644,14 +638,14 @@ export function LessonPanel({
 
       {/* Try it in Reference */}
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] text-muted-foreground">Try it yourself in Reference:</span>
+        <span className="type-small text-muted-foreground">Try it yourself in Reference:</span>
         {lesson.tryRef.map((op) => (
           <Button
             key={op}
             variant="outline"
             size="sm"
             onClick={() => onTryInReference(op)}
-            className="h-auto rounded-full px-2.5 py-1 text-[11px]"
+            className="h-auto rounded-full px-2.5 py-1 type-small"
           >
             {op}
           </Button>
@@ -694,21 +688,16 @@ export function LearnView({
               <div className="flex w-full items-center gap-1.5">
                 <span
                   className={cn(
-                    'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold text-background',
+                    'flex h-4 w-4 shrink-0 items-center justify-center rounded-full type-small font-bold text-background',
                     isDone ? 'bg-status-success' : TONE_DOT[lesson.tone]
                   )}
                 >
                   {isDone ? <CheckCircle2 size={12} /> : lesson.n}
                 </span>
-                <span className="text-[12.5px] font-semibold text-foreground">{lesson.title}</span>
+                <span className="type-small font-semibold text-foreground">{lesson.title}</span>
               </div>
-              <p className="pl-5.5 text-[10.5px] text-muted-foreground">{lesson.blurb}</p>
-              <span
-                className={cn(
-                  'pl-5.5 text-[9px] font-bold uppercase tracking-wide',
-                  TONE_TEXT[lesson.tone]
-                )}
-              >
+              <p className="pl-5.5 type-small text-muted-foreground">{lesson.blurb}</p>
+              <span className={cn('type-eyebrow pl-5.5 font-bold', TONE_TEXT[lesson.tone])}>
                 {lesson.tag}
               </span>
             </Button>

@@ -60,7 +60,7 @@ export function ReportToc({ sections, onExpandAll, onCollapseAll }: ReportTocPro
             size="sm"
             onClick={onExpandAll}
             title="Expand all sections"
-            className="flex-1 h-7 text-[11px] px-1.5 text-muted-foreground hover:text-foreground border border-border hover:border-input"
+            className="flex-1 h-7 type-small px-1.5 text-muted-foreground hover:text-foreground border border-border hover:border-input"
           >
             <ChevronsUpDown className="h-3 w-3 mr-1" />
             Expand all
@@ -71,7 +71,7 @@ export function ReportToc({ sections, onExpandAll, onCollapseAll }: ReportTocPro
             size="sm"
             onClick={onCollapseAll}
             title="Collapse all sections"
-            className="flex-1 h-7 text-[11px] px-1.5 text-muted-foreground hover:text-foreground border border-border hover:border-input"
+            className="flex-1 h-7 type-small px-1.5 text-muted-foreground hover:text-foreground border border-border hover:border-input"
           >
             <ChevronsDownUp className="h-3 w-3 mr-1" />
             Collapse
@@ -88,7 +88,7 @@ export function ReportToc({ sections, onExpandAll, onCollapseAll }: ReportTocPro
                   size="sm"
                   onClick={() => scrollTo(id)}
                   data-workshop-target={`report-toc-${id.replace(/^report-section-/, '')}`}
-                  className={`w-full h-auto py-1.5 px-2 text-left justify-start text-[11px] leading-snug whitespace-normal transition-colors ${
+                  className={`w-full h-auto py-1.5 px-2 text-left justify-start type-small leading-snug whitespace-normal transition-colors ${
                     activeId === id
                       ? 'text-primary bg-primary/5 font-semibold'
                       : 'text-muted-foreground hover:text-foreground hover:bg-transparent'

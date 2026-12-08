@@ -119,16 +119,16 @@ export function DataFoundationSection() {
             key={dataset}
             className="p-3 rounded-2xl border border-border bg-muted/30 text-center"
           >
-            <div className="text-lg font-bold text-heading">{records}</div>
+            <div className="type-stat text-heading">{records}</div>
             <div className="text-xs font-medium text-foreground mt-1">{dataset}</div>
-            <div className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{sources}</div>
+            <div className="type-small sm:text-xs text-muted-foreground mt-0.5">{sources}</div>
           </div>
         ))}
       </div>
 
       <div className="mt-4 flex items-center justify-between">
         <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-bold text-heading">
+          <span className="type-stat text-heading">
             {totalRecords > 0 ? `${totalRecords.toLocaleString()}+` : '5,000+'}
           </span>
           <span className="text-sm text-muted-foreground">total curated records</span>

@@ -98,7 +98,7 @@ const FAMILY_FILTER_ITEMS = [
 
 const FlagBadge = ({ flag }: { flag: string }) => (
   <span
-    className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none ${FLAG_STYLE[flag] ?? 'text-muted-foreground bg-muted'}`}
+    className={`inline-block rounded px-1.5 py-0.5 type-small font-semibold leading-none ${FLAG_STYLE[flag] ?? 'text-muted-foreground bg-muted'}`}
   >
     {flag}
   </span>
@@ -121,18 +121,18 @@ const MechRow = ({ mech }: { mech: MechanismInfo }) => (
       <div className="font-mono text-foreground truncate">
         <Term glossaryKey={mech.name}>{mech.name}</Term>
       </div>
-      <div className="text-muted-foreground font-mono text-[10px]">{mech.typeHex}</div>
+      <div className="text-muted-foreground font-mono type-code">{mech.typeHex}</div>
     </div>
     {/* Flag badges */}
     <div className="flex flex-wrap gap-1 justify-end max-w-[200px]">
       {mech.flagNames.length === 0 ? (
-        <span className="text-muted-foreground text-[10px]">—</span>
+        <span className="text-muted-foreground type-small">—</span>
       ) : (
         mech.flagNames.map((f) => <FlagBadge key={f} flag={f} />)
       )}
     </div>
     {/* Key size */}
-    <div className="text-muted-foreground font-mono text-[10px] w-20 text-right shrink-0">
+    <div className="text-muted-foreground font-mono type-code w-20 text-right shrink-0">
       <KeySizeLabel min={mech.ulMinKeySize} max={mech.ulMaxKeySize} />
     </div>
   </div>
@@ -163,7 +163,7 @@ const FamilyGroup = ({ family, mechs, expanded, onToggle }: FamilyGroupProps) =>
         )}
         <span className={`text-xs font-semibold ${meta.text}`}>{meta.label}</span>
         <span
-          className={`ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded ${meta.text} ${meta.bg}`}
+          className={`ml-auto type-code font-mono px-1.5 py-0.5 rounded ${meta.text} ${meta.bg}`}
         >
           {mechs.length}
         </span>
@@ -317,7 +317,7 @@ export const HsmMechanismPanel = () => {
             </div>
 
             {/* Table header */}
-            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground px-0.5">
+            <div className="type-eyebrow flex items-center gap-2 font-semibold text-muted-foreground px-0.5">
               <span className="flex-1">Mechanism</span>
               <span className="w-[200px] text-right">Operations</span>
               <span className="w-20 text-right">Key Size</span>

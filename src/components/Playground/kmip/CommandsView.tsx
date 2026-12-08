@@ -74,11 +74,11 @@ for (const lesson of LESSONS) {
 function StatusBadge({ ok }: { ok: boolean | null }) {
   if (ok === null) return null
   return ok ? (
-    <span className="inline-flex items-center gap-1 rounded bg-status-success/15 px-1.5 py-0.5 text-[10px] font-semibold text-status-success">
+    <span className="inline-flex items-center gap-1 rounded bg-status-success/15 px-1.5 py-0.5 type-small font-semibold text-status-success">
       <CheckCircle2 size={11} /> Success
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 rounded bg-destructive/15 px-1.5 py-0.5 text-[10px] font-semibold text-destructive">
+    <span className="inline-flex items-center gap-1 rounded bg-destructive/15 px-1.5 py-0.5 type-small font-semibold text-destructive">
       <XCircle size={11} /> Failed
     </span>
   )
@@ -147,13 +147,13 @@ function OpRow({
         {expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
         <span className="font-mono text-xs font-semibold text-foreground">{template.op}</span>
         {!template.supported && (
-          <span className="rounded bg-status-warning/15 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-status-warning">
+          <span className="type-eyebrow rounded bg-status-warning/15 px-1.5 py-0.5 font-semibold text-status-warning">
             not available in this build
           </span>
         )}
-        <span className="text-[10.5px] text-muted-foreground">{template.spec}</span>
+        <span className="type-small text-muted-foreground">{template.spec}</span>
         {!expanded && (
-          <span className="hidden truncate text-[10.5px] text-muted-foreground/80 sm:inline">
+          <span className="hidden truncate type-small text-muted-foreground/80 sm:inline">
             — {template.blurb}
           </span>
         )}
@@ -164,14 +164,14 @@ function OpRow({
 
       {expanded && (
         <div className="space-y-3 px-3 pb-3">
-          <p className="text-[11.5px] text-muted-foreground">{template.blurb}</p>
+          <p className="type-small text-muted-foreground">{template.blurb}</p>
 
           {lessonRefs.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
               {lessonRefs.map((l) => (
                 <span
                   key={l.id}
-                  className="rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-[10px] font-medium text-primary"
+                  className="rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 type-small font-medium text-primary"
                 >
                   part of Lesson {l.n}
                 </span>
@@ -198,13 +198,13 @@ function OpRow({
             variant="secondary"
             disabled={running || !table}
             onClick={run}
-            className="h-7 gap-1.5 px-2.5 text-[11px]"
+            className="h-7 gap-1.5 px-2.5 type-small"
           >
             {running ? <Loader2 size={12} className="animate-spin" /> : <Play size={12} />} Run
           </Button>
 
           {encodeError && (
-            <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-2 text-[11px] text-destructive">
+            <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-2 type-small text-destructive">
               <span className="font-semibold">Couldn't build this request:</span> {encodeError}
             </div>
           )}
@@ -213,7 +213,7 @@ function OpRow({
             <div className="rounded-lg border border-border bg-muted/30 p-2">
               <div className="mb-1.5 flex flex-wrap items-center gap-2">
                 {!lastResult.ok && lastResult.resultMessage && (
-                  <span className="text-[10.5px] text-muted-foreground">
+                  <span className="type-small text-muted-foreground">
                     {lastResult.resultMessage}
                   </span>
                 )}
@@ -222,7 +222,7 @@ function OpRow({
                     variant={wireTab === 'request' ? 'secondary' : 'ghost'}
                     size="sm"
                     onClick={() => setWireTab('request')}
-                    className="h-6 px-2 text-[10px]"
+                    className="h-6 px-2 type-small"
                   >
                     Request
                   </Button>
@@ -230,7 +230,7 @@ function OpRow({
                     variant={wireTab === 'response' ? 'secondary' : 'ghost'}
                     size="sm"
                     onClick={() => setWireTab('response')}
-                    className="h-6 px-2 text-[10px]"
+                    className="h-6 px-2 type-small"
                   >
                     Response
                   </Button>
@@ -238,14 +238,14 @@ function OpRow({
                     variant={showRawHex ? 'secondary' : 'ghost'}
                     size="sm"
                     onClick={() => setShowRawHex((s) => !s)}
-                    className="h-6 px-2 text-[10px]"
+                    className="h-6 px-2 type-small"
                   >
                     raw hex
                   </Button>
                 </div>
               </div>
               {showRawHex ? (
-                <p className="break-all font-mono text-[10px] text-muted-foreground">
+                <p className="break-all font-mono type-code text-muted-foreground">
                   {wireTab === 'request' ? lastResult.requestWireHex : lastResult.responseWireHex}
                 </p>
               ) : (
@@ -276,9 +276,7 @@ function LogEntryView({ entry }: { entry: LogEntry }) {
         <span className="font-mono text-xs font-semibold text-foreground">{entry.op}</span>
         <StatusBadge ok={result.ok} />
         {!result.ok && result.resultMessage && (
-          <span className="truncate text-[10.5px] text-muted-foreground">
-            {result.resultMessage}
-          </span>
+          <span className="truncate type-small text-muted-foreground">{result.resultMessage}</span>
         )}
       </Button>
       {open && (
@@ -396,12 +394,10 @@ export function CommandsView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search operations…"
-              className="h-9 pl-8 text-[13px]"
+              className="h-9 pl-8 type-body"
             />
           </div>
-          <span className="shrink-0 text-[11px] text-muted-foreground">
-            {totalCount} operations
-          </span>
+          <span className="shrink-0 type-small text-muted-foreground">{totalCount} operations</span>
         </div>
 
         {!table && (
@@ -504,19 +500,19 @@ export function CommandsView({
       <div className="rounded-xl border border-border bg-card p-3 lg:sticky lg:top-2">
         <div className="mb-2 flex items-center gap-2">
           <h3 className="type-eyebrow">Execution Log</h3>
-          <span className="text-[10.5px] text-muted-foreground">({log.length})</span>
+          <span className="type-small text-muted-foreground">({log.length})</span>
           <Button
             variant="ghost"
             size="sm"
             disabled={log.length === 0}
             onClick={() => setLog([])}
-            className="ml-auto h-6 gap-1 px-2 text-[10.5px] text-muted-foreground hover:text-foreground"
+            className="ml-auto h-6 gap-1 px-2 type-small text-muted-foreground hover:text-foreground"
           >
             <Trash2 size={11} /> Clear
           </Button>
         </div>
         {log.length === 0 ? (
-          <p className="text-[11px] italic text-muted-foreground">
+          <p className="type-small italic text-muted-foreground">
             Run an operation to see its decomposed response here.
           </p>
         ) : (
@@ -555,9 +551,9 @@ function CategorySection({
           className="flex h-auto flex-1 items-center gap-2 rounded-xl px-2 py-2 text-left"
         >
           {collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-          <span className="text-xs font-bold uppercase tracking-wide text-foreground">{title}</span>
+          <span className="type-eyebrow font-bold text-foreground">{title}</span>
           {!title.includes('(') && (
-            <span className="text-[10.5px] text-muted-foreground">({count})</span>
+            <span className="type-small text-muted-foreground">({count})</span>
           )}
         </Button>
         {headerExtra}
@@ -600,7 +596,7 @@ function DemoCaSetup({ engine, onDone }: { engine: KmipEngine; onDone: () => voi
     <div className="flex items-center gap-1.5 py-1 pr-2">
       {result && (
         <span
-          className={`hidden max-w-[220px] truncate text-[10px] sm:inline ${result.ok ? 'text-status-success' : 'text-destructive'}`}
+          className={`hidden max-w-[220px] truncate type-small sm:inline ${result.ok ? 'text-status-success' : 'text-destructive'}`}
           title={result.label}
         >
           {result.label}
@@ -618,7 +614,7 @@ function DemoCaSetup({ engine, onDone }: { engine: KmipEngine; onDone: () => voi
       <Button
         size="sm"
         variant="outline"
-        className="h-7 px-2 text-[10.5px]"
+        className="h-7 px-2 type-small"
         disabled={busy}
         onClick={run}
       >

@@ -38,14 +38,14 @@ export function PolicyValidation({ issues, engineWarnings, strictFindings, onSel
         ) : (
           <CheckCircle2 size={15} className="text-status-success" />
         )}
-        <span className="text-[12.5px] font-semibold text-foreground">Validation</span>
-        <span className="ml-auto text-[11px] text-muted-foreground">
+        <span className="type-small font-semibold text-foreground">Validation</span>
+        <span className="ml-auto type-small text-muted-foreground">
           {total ? `${total} issue${total > 1 ? 's' : ''}` : 'no conflicts'}
         </span>
       </div>
 
       {total === 0 && (
-        <p className="text-[11.5px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           No conflicting, dead, or empty rules detected, and the engine accepted the policy cleanly.
         </p>
       )}
@@ -73,7 +73,7 @@ export function PolicyValidation({ issues, engineWarnings, strictFindings, onSel
                   isError ? 'text-destructive' : 'text-status-warning'
                 )}
               />
-              <span className="whitespace-normal text-[11.5px] leading-snug text-foreground">
+              <span className="whitespace-normal type-small leading-snug text-foreground">
                 {iss.message}
               </span>
             </Button>
@@ -89,7 +89,7 @@ export function PolicyValidation({ issues, engineWarnings, strictFindings, onSel
             className="flex h-auto w-full items-start justify-start gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-2 text-left font-normal transition-colors hover:bg-destructive/10"
           >
             <AlertTriangle size={13} className="mt-0.5 shrink-0 text-destructive" />
-            <span className="whitespace-normal text-[11.5px] leading-snug text-foreground">
+            <span className="whitespace-normal type-small leading-snug text-foreground">
               <span className="font-semibold">Engine lint:</span> {f.message}
             </span>
           </Button>
@@ -101,7 +101,7 @@ export function PolicyValidation({ issues, engineWarnings, strictFindings, onSel
             className="flex items-start gap-2 rounded-lg border border-status-info/40 bg-status-info/5 p-2"
           >
             <Info size={13} className="mt-0.5 shrink-0 text-status-info" />
-            <span className="text-[11.5px] leading-snug text-foreground">
+            <span className="type-small leading-snug text-foreground">
               <span className="font-semibold">Engine:</span> {w}
             </span>
           </div>

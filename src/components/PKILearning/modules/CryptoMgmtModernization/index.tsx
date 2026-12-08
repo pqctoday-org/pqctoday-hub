@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { FC } from 'react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 export type { MaturityOutput } from './types'
 import type { MaturityOutput } from './types'
 import {
@@ -15,8 +15,6 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
-import { GlossaryAutoWrap } from '@/components/PKILearning/common/GlossaryAutoWrap'
-import { InPageToc } from '@/components/PKILearning/common/InPageToc'
 import { ModuleVisualTab } from '../../common/ModuleVisualTab'
 import manifest from './manifest'
 import { Introduction } from './components/Introduction'
@@ -197,7 +195,7 @@ export const CryptoMgmtModernizationModule: FC = () => {
   const sbomSourceNotice = (
     <aside
       aria-label="Step 3 mapping source"
-      className="mb-6 border-b border-border pb-3 text-xs text-muted-foreground"
+      className="mb-6 border-b border-border pb-3 type-small text-muted-foreground"
     >
       {!sbomDraft
         ? 'No Step 3 components mapping has been made in this module session. The tool below uses its own illustrative defaults or edited inputs.'
@@ -210,30 +208,12 @@ export const CryptoMgmtModernizationModule: FC = () => {
   )
 
   const [maturityOutput, setMaturityOutput] = useState<MaturityOutput | null>(null)
-  // Anchors the in-page ToC (custom two-column Learn layout, hence learnRaw).
-  const learnContentRef = useRef<HTMLDivElement>(null)
 
   return (
     <ModuleShell
       manifest={manifest}
       description="Build a modern cryptographic posture management program across certificates, libraries, software, and keys. Compare iterative management practices and a conditional business case, with and without quantum-related benefits."
-      learnRaw={(api) => (
-        <>
-          <InPageToc containerRef={learnContentRef} mode="mobile" className="xl:hidden mb-3" />
-          <div className="flex gap-6">
-            <div ref={learnContentRef} className="flex-1 min-w-0">
-              <GlossaryAutoWrap>
-                <Introduction onNavigateToWorkshop={() => api.goToWorkshop()} />
-              </GlossaryAutoWrap>
-            </div>
-            <InPageToc
-              containerRef={learnContentRef}
-              mode="desktop"
-              className="hidden xl:block w-48 shrink-0"
-            />
-          </div>
-        </>
-      )}
+      learn={(api) => <Introduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
       visual={
         <>
           <CryptoAgilityProcessDiagram />

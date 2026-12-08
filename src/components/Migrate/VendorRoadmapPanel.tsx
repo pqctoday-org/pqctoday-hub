@@ -53,7 +53,7 @@ function GaStatusChip({
   return (
     <span
       title={detail ?? undefined}
-      className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold border whitespace-nowrap ${GA_STATUS_CLASS[kind]}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded type-small font-semibold border whitespace-nowrap ${GA_STATUS_CLASS[kind]}`}
     >
       {label}
     </span>
@@ -102,7 +102,7 @@ function AnalysisFactsView({ facts }: { facts: AnalysisFacts }) {
             {facts.pqcAlgorithms.map((alg) => (
               <span
                 key={alg}
-                className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-primary/8 text-primary border border-primary/20"
+                className="inline-flex items-center px-1.5 py-0.5 rounded type-code font-mono font-semibold bg-primary/8 text-primary border border-primary/20"
               >
                 {alg}
               </span>
@@ -154,7 +154,7 @@ function AnalysisFactsView({ facts }: { facts: AnalysisFacts }) {
 function ScopeChip({ kind, label }: { kind: ScopeChipKind; label: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium border ${SCOPE_CHIP_CLASS[kind]}`}
+      className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded type-small font-medium border ${SCOPE_CHIP_CLASS[kind]}`}
     >
       <Layers size={9} aria-hidden="true" />
       {label}
@@ -212,7 +212,7 @@ export const VendorRoadmapPanel = ({
       </div>
 
       {dateLine && (
-        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/80">
+        <div className="flex items-center gap-1.5 type-small text-muted-foreground/80">
           <Clock size={10} className="shrink-0" aria-hidden="true" />
           <span>
             {dateLine.label === 'verified' ? 'Last verified' : 'Published'} {dateLine.date}
@@ -244,7 +244,7 @@ export const VendorRoadmapPanel = ({
           <h3 id={otherHeadingId} className="type-block-title">
             Analysis from another source
           </h3>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             {roadmapUrl
               ? 'This analysis was written from a different page than the roadmap linked above.'
               : 'This analysis was written from a different page than this roadmap entry.'}

@@ -2579,7 +2579,7 @@ export function ForceClusterView() {
                         variant={on ? 'secondary' : 'outline'}
                         size="sm"
                         onClick={() => toggleSub(expandedType, sub)}
-                        className="h-auto gap-1 rounded-full px-2 py-0.5 text-[11px]"
+                        className="h-auto gap-1 rounded-full px-2 py-0.5 type-small"
                         aria-pressed={on}
                       >
                         {sub || 'Unspecified'}
