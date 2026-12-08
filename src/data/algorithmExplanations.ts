@@ -114,6 +114,17 @@ export const ALGORITHM_EXPLANATIONS: Record<string, AlgorithmExplanation> = {
       'They are pairing-based and broken by a quantum computer, and we found no standardised post-quantum scheme that aggregates the same way (checked 13 Nov 2026).',
     diagram: sign('BLS'),
   },
+  KZG: {
+    plain:
+      'A KZG commitment is a short value that locks in a whole polynomial, so a prover can later show what the polynomial gives at any point without revealing the rest. Ethereum uses KZG commitments over the BLS12-381 curve to vouch for the data blobs that rollups post.',
+    whyItMattersForPqc:
+      'KZG relies on elliptic-curve pairings, which a quantum computer breaks, and no standardised post-quantum polynomial commitment exists yet; hash-based commitments are the research direction.',
+    diagram: {
+      inputs: ['polynomial (the data)', 'public setup parameters'],
+      combiner: 'KZG commitment',
+      outputs: ['commitment', 'proofs of single values'],
+    },
+  },
   Schnorr: {
     plain:
       'Schnorr signatures (such as sr25519 on Polkadot and BIP-340 on Bitcoin) are simple elliptic-curve signatures that combine well across several signers.',

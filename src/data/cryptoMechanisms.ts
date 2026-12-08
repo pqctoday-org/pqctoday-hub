@@ -19,7 +19,10 @@
 import { ALGORITHM_REGISTRY } from './algorithmProperties'
 import type { Freshness } from './contentFreshness'
 
-export type MechanismKind = 'kem' | 'signature' | 'key-exchange' | 'encryption' | 'hash'
+// 'commitment' added 2026-12-08: a pairing-based polynomial commitment (KZG) binds a prover to
+// a polynomial; it is neither a signature nor a hash, and labelling it either would misfile it.
+export type MechanismKind =
+  'kem' | 'signature' | 'key-exchange' | 'encryption' | 'hash' | 'commitment'
 
 export interface CryptoMechanismFamily {
   /** Family label used verbatim in the industry-landscape CSVs. */
@@ -283,6 +286,22 @@ export const CRYPTO_MECHANISMS: CryptoMechanismFamily[] = [
     oids: [],
     noReplacementReason:
       'No standardised PQC successor for pairing-based aggregate signatures; chains using BLS are researching lattice aggregation, none is on a standards track.',
+  },
+  {
+    // Added 2026-12-08 for KZG (Kate-Zaverucha-Goldberg) polynomial commitments, the pairing-based
+    // scheme EIP-4844 uses for blob data availability. Before this the landscape could only say
+    // SHA for zero-knowledge and data-availability rows, because BLS is the signature scheme.
+    // Commitments only: pairing-based zkSNARK verification (Groth16 on BN254) is not a family yet.
+    family: 'KZG', // KZG polynomial commitments
+    classical: true,
+    kinds: ['commitment'],
+    registryMembers: ['BLS12-381'],
+    // The CycloneDX registry has no commitment entry. Its 'BLS' family is the curve family behind
+    // BLS signatures; linking it here would place KZG beside BLS signatures, so it stays empty.
+    cycloneDxFamilies: [],
+    oids: [],
+    noReplacementReason:
+      'No standardised PQC successor for pairing-based polynomial commitments; hash-based commitments (as in FRI and STARK proofs) are the research direction, and none is on a standards track.',
   },
   {
     // Added 2026-08-16 — Polkadot/Substrate's default account-signing scheme
@@ -582,11 +601,12 @@ export function pqcReplacementsFor(classicalFamily: string): CryptoMechanismFami
  * key-exchange families share one row because a KEM is what replaces a key
  * exchange; everything else groups by its first declared kind.
  */
-export type MechanismGroup = 'key-exchange' | 'signature' | 'symmetric'
+export type MechanismGroup = 'key-exchange' | 'signature' | 'commitment' | 'symmetric'
 export function mechanismGroup(family: string): MechanismGroup {
   const def = byFamily.get(family)
   if (!def) return 'symmetric'
   if (def.kinds.includes('signature')) return 'signature'
   if (def.kinds.includes('kem') || def.kinds.includes('key-exchange')) return 'key-exchange'
+  if (def.kinds.includes('commitment')) return 'commitment'
   return 'symmetric'
 }
