@@ -742,7 +742,7 @@
     "platform-eng-pqc": 6,
     "pqc-grc": 2,
     "qkd": 5,
-    "quantum-threats": 6,
+    "quantum-threats": 7,
     "quiz": 1,
     "research-quantum-impact": 4,
     "slh-dsa": 4,
@@ -3809,6 +3809,10 @@
       {
         "id": "crqc-trajectory",
         "label": "Trajectory to Q-Day"
+      },
+      {
+        "id": "rsa2048-estimates",
+        "label": "RSA-2048 Qubits vs Time"
       }
     ],
     "research-quantum-impact": [

@@ -20,6 +20,7 @@ const manifest: ModuleManifest = {
     { id: 'hndl-timeline', label: 'HNDL Timeline' },
     { id: 'hnfl-timeline', label: 'HNFL Risk Calculator' },
     { id: 'crqc-trajectory', label: 'Trajectory to Q-Day' },
+    { id: 'rsa2048-estimates', label: 'RSA-2048 Qubits vs Time' },
   ],
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
