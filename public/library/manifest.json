@@ -30719,6 +30719,36 @@
       "unified": "converted",
       "admittedAt": "2026-12-08T02:27:11.580721+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "Do-Communications-Protocols-Need-More-Compact-Post-Quantum-S",
+      "title": "Do Communications Protocols Need More Compact Post-Quantum Signatures?",
+      "url": "https://atis.org/do-communications-protocols-need-more-compact-post-quantum-signatures/",
+      "status": "downloaded",
+      "filename": "Do-Communications-Protocols-Need-More-Compact-Post-Quantum-S.html",
+      "sizeBytes": 176005,
+      "contentType": "text/html",
+      "sha256": "2743bab4832189b18b66d09990d479ccbb2399a0b5a3a27c274336420d24ba75",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T03:20:41.112341+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "DICOM-PS3-15-2026e-Security-and-System-Management-Profiles",
+      "title": "DICOM PS3.15 2026e: Security and System Management Profiles",
+      "url": "https://dicom.nema.org/medical/dicom/current/output/pdf/part15.pdf",
+      "status": "downloaded",
+      "filename": "DICOM-PS3-15-2026e-Security-and-System-Management-Profiles.pdf",
+      "sizeBytes": 5181078,
+      "contentType": "application/pdf",
+      "sha256": "836be301085c57c21007e56e001139535fc6ea40e81f0637fcc5cb99e3ff16bd",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T03:21:36.581183+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
