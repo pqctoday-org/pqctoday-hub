@@ -196,10 +196,10 @@ describe('workshop steps in a stored answer', () => {
 })
 
 describe('profileCandidateTags', () => {
-  it('falls back to question-named entity tags when leading rows are modules, and excludes revision tags', () => {
+  it('prioritizes specific question-named entities over incidental group rows, resolves assessment variants to parent family, and excludes revision tags', () => {
     const answer = {
       state: 'resources',
-      question: 'How does FIPS 140-3 apply to PQC?',
+      question: 'How does FIPS 140-3 apply to AES-256 and PQC?',
       intent: 'rules',
       intentLabel: 'a fact, a date or a rule',
       persona: null,
@@ -217,29 +217,37 @@ describe('profileCandidateTags', () => {
           name: 'Learn',
           rows: [
             {
-              kind: 'Module',
-              tag: 'LM-001',
-              title: 'Standards',
+              kind: 'Glossary term',
+              tag: 'GL:certificate-bloat',
+              title: 'Certificate Bloat',
               source: null,
               status: null,
               dims: null,
               extract: '',
               paidReferenceOnly: false,
-              action: 'Go to module',
-              link: '/learn/standards',
-              goLink: '/go/LM-001',
+              action: 'Read here',
+              link: '/glossary?term=certificate-bloat',
+              goLink: '/go/GL:certificate-bloat',
               group: 'Learn',
             },
           ],
           more: [],
         },
       ],
-      namedTags: ['CMP:FIPS-140-3', 'CHG:4.234.0', 'GL:post-quantum-cryptography'],
+      namedTags: [
+        'CMP:FIPS-140-3',
+        'assessment:aes-256',
+        'CHG:4.234.0',
+        'GL:post-quantum-cryptography',
+      ],
     } as unknown as RenderableAnswer
     const prepared = prepareAnswer(answer)
     expect(profileCandidateTags(answer, prepared)).toEqual([
-      'LM-001',
       'CMP:FIPS-140-3',
+      'assessment:aes-256',
+      'GL:aes',
+      'LM-001',
+      'GL:certificate-bloat',
       'GL:post-quantum-cryptography',
     ])
   })

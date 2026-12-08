@@ -144,6 +144,9 @@ export function isRevisionTag(tag: string | undefined | null): boolean {
   return !!tag && /^(?:PAGE:revisions$|PAGE:changelog$|CHG:)/.test(tag)
 }
 
+const ASSESSMENT_BITS_RE =
+  /^assessment:([a-z0-9-]+?)-(?:128|192|256|384|512|768|1024|2048|3072|4096)$/
+
 /** Ordered unique candidate tags for matching a loaded entity profile ("At a glance" card). */
 export function profileCandidateTags(answer: RenderableAnswer, prepared: PreparedAnswer): string[] {
   const tags: string[] = []
@@ -152,11 +155,18 @@ export function profileCandidateTags(answer: RenderableAnswer, prepared: Prepare
   }
   if (answer.state === 'name' && answer.nameCard) push(answer.nameCard.tag)
   if (answer.state === 'direct') push(answer.direct.tag)
+  const named = answer.namedTags ?? []
+  const specificNamed = named.filter((t) => t !== 'GL:post-quantum-cryptography')
+  for (const tag of specificNamed) push(tag)
+  for (const tag of specificNamed) {
+    const m = ASSESSMENT_BITS_RE.exec(tag)
+    if (m) push(`GL:${m[1]}`)
+  }
   if (prepared.source) push(prepared.source.tag)
   for (const group of prepared.groups) {
     if (group.rows[0]) push(group.rows[0].tag)
   }
-  for (const tag of answer.namedTags ?? []) push(tag)
+  if (named.includes('GL:post-quantum-cryptography')) push('GL:post-quantum-cryptography')
   return tags
 }
 
