@@ -660,7 +660,14 @@ const Pkcs11LogPanelBody = ({
                   PKCS#11 parameters &amp; attributes
                 </p>
               )}
-              <div className="space-y-0 max-h-[500px] overflow-x-auto overflow-y-auto pr-2 custom-scrollbar relative">
+              {/* The log scrolls on its own; a keyboard user must be able to reach it (axe scrollable-region-focusable). */}
+              <div
+                role="region"
+                aria-label={title}
+                // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region with no focusable rows must take focus to be scrolled by keyboard (axe scrollable-region-focusable); same pattern as ui/ScrollFadeContainer.tsx
+                tabIndex={0}
+                className="space-y-0 max-h-[500px] overflow-x-auto overflow-y-auto pr-2 custom-scrollbar relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
                 <div
                   className={`grid ${
                     beginnerMode
