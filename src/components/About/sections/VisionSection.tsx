@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import clsx from 'clsx'
-import { Info, Sparkles, ChevronDown } from 'lucide-react'
+import { Info, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { getCurrentVersion } from '@/store/useVersionStore'
 import { buildMissionTags, PRINCIPLES, NOT_ITEMS } from '../aboutData'
 import { CareerJourneySection } from '../CareerJourneySection'
@@ -70,29 +70,15 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
         </p>
       </div>
 
-      {/* Expand / collapse */}
-      <Button
-        variant="ghost"
-        onClick={() => setIsMissionOpen(!isMissionOpen)}
-        aria-expanded={isMissionOpen}
-        className="mt-4 text-xs text-muted-foreground hover:text-primary"
+      {/* Expand / collapse + full vision */}
+      <Expander
+        compact
+        open={isMissionOpen}
+        onOpenChange={setIsMissionOpen}
+        title={isMissionOpen ? 'Collapse vision' : 'Read full vision'}
+        className="mt-4"
       >
-        {isMissionOpen ? 'Collapse vision' : 'Read full vision'}
-        <ChevronDown
-          size={14}
-          className={clsx('ml-1 transition-transform duration-200', isMissionOpen && 'rotate-180')}
-        />
-      </Button>
-
-      {/* Full vision — collapsible (CSS grid trick avoids height:auto flicker) */}
-      <div
-        className={clsx(
-          'grid transition-all duration-300 ease-in-out',
-          isMissionOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-        )}
-      >
-        <div className="overflow-hidden">
-          <div className="mt-5 space-y-5">
+        <div className="mt-4 space-y-5">
             <hr className="border-border" />
 
             {/* What we are building */}
@@ -241,9 +227,8 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
                 conversation, and without compromising the privacy of the people who need them.
               </p>
             </div>
-          </div>
         </div>
-      </div>
+      </Expander>
 
       {/* Personal links — always visible */}
       <hr className="border-border mt-5" />

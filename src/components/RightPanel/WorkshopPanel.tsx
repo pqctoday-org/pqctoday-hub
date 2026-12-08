@@ -9,13 +9,13 @@ import {
   Clock,
   Pause,
   X,
-  ChevronDown,
   Sparkles,
   List,
   Volume2,
   VolumeX,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useWorkshopStore } from '@/store/useWorkshopStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
@@ -693,31 +693,25 @@ interface AgendaChapterSectionProps {
 const AgendaChapterSection: React.FC<AgendaChapterSectionProps> = ({ chapter, regionLabel }) => {
   const [open, setOpen] = useState(false)
   return (
-    <div className="rounded-md border border-border/70 bg-background/40">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="w-full h-auto justify-between gap-2 px-2.5 py-2 text-left rounded-md font-normal"
-      >
-        <span className="flex items-center gap-2 min-w-0">
-          <ChevronDown
-            size={14}
-            className={`text-muted-foreground shrink-0 transition-transform ${open ? '' : '-rotate-90'}`}
-          />
-          <span className="text-sm text-foreground truncate">
-            {chapter.title}
-            {regionLabel ? <span className="text-muted-foreground"> · {regionLabel}</span> : null}
+    <div className="rounded-md border border-border/70 bg-background/40 px-2.5">
+      <Expander
+        open={open}
+        onOpenChange={setOpen}
+        className="border-b-0"
+        title={
+          <span className="flex flex-wrap items-center justify-between gap-2 min-w-0 font-normal">
+            <span className="text-sm text-foreground truncate">
+              {chapter.title}
+              {regionLabel ? <span className="text-muted-foreground"> · {regionLabel}</span> : null}
+            </span>
+            <span className="text-xs text-muted-foreground tabular-nums shrink-0">
+              {chapter.steps.length} step{chapter.steps.length === 1 ? '' : 's'} ·{' '}
+              {chapter.estMinutes} min
+            </span>
           </span>
-        </span>
-        <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-          {chapter.steps.length} step{chapter.steps.length === 1 ? '' : 's'} · {chapter.estMinutes}{' '}
-          min
-        </span>
-      </Button>
-      {open && (
-        <ol className="px-2.5 pb-2 pt-0 space-y-2">
+        }
+      >
+        <ol className="space-y-2">
           {chapter.steps.map((step, i) => (
             <li
               key={step.id}
@@ -748,7 +742,7 @@ const AgendaChapterSection: React.FC<AgendaChapterSectionProps> = ({ chapter, re
             </li>
           ))}
         </ol>
-      )}
+      </Expander>
     </div>
   )
 }

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronUp, CheckCircle2 } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type { CSWP39Step, CSWP39CrossWalkRow } from './cswp39Data'
 
 interface CSWP39StepCardProps {
@@ -30,41 +31,35 @@ export const CSWP39StepCard: React.FC<CSWP39StepCardProps> = ({
   const [open, setOpen] = useState(defaultOpen)
 
   return (
-    <div className="glass-panel p-4">
-      <div className="flex items-start gap-3">
-        <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary font-bold text-sm shrink-0">
-          {step.number}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="type-block-title">{step.title}</h3>
-            <span className="type-eyebrow font-semibold text-muted-foreground px-2 py-0.5 rounded bg-muted/60">
-              CSWP.39 {step.sectionRef}
+    <div className="glass-panel px-4 py-2">
+      <Expander
+        open={open}
+        onOpenChange={setOpen}
+        className="border-b-0"
+        title={
+          <span className="flex items-start gap-3">
+            <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary font-bold text-sm shrink-0">
+              {step.number}
             </span>
-            <span className="type-small text-secondary font-medium px-2 py-0.5 rounded bg-secondary/10">
-              CPM {step.cpmPillar}
+            <span className="flex-1 min-w-0">
+              <span className="flex items-center gap-2 flex-wrap">
+                <h3 className="type-block-title">{step.title}</h3>
+                <span className="type-eyebrow font-semibold text-muted-foreground px-2 py-0.5 rounded bg-muted/60">
+                  CSWP.39 {step.sectionRef}
+                </span>
+                <span className="type-small text-secondary font-medium px-2 py-0.5 rounded bg-secondary/10">
+                  CPM {step.cpmPillar}
+                </span>
+                {tierBadge}
+              </span>
+              <span className="block text-xs font-normal text-foreground/80 mt-1.5">
+                {step.explainer}
+              </span>
             </span>
-            {tierBadge}
-          </div>
-          <p className="text-xs text-foreground/80 mt-1.5">{step.explainer}</p>
-        </div>
-        <Button
-          variant="ghost"
-          className="shrink-0 h-8 px-2"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-label={open ? 'Collapse step details' : 'Expand step details'}
-        >
-          {open ? (
-            <ChevronUp size={16} className="text-muted-foreground" />
-          ) : (
-            <ChevronDown size={16} className="text-muted-foreground" />
-          )}
-        </Button>
-      </div>
-
-      {open && (
-        <div className="mt-3 pl-12 space-y-3">
+          </span>
+        }
+      >
+        <div className="mt-2 pl-12 space-y-3">
           <div>
             <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
               Requirements
@@ -102,7 +97,7 @@ export const CSWP39StepCard: React.FC<CSWP39StepCardProps> = ({
 
           {children}
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

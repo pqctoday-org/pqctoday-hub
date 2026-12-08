@@ -2,6 +2,7 @@
 import React, { useId, useMemo, useState } from 'react'
 import { ShieldCheck, ShieldAlert, Cloud, Code, FileJson, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { validateKmsPqcPolicy, type SampleCreateKeyRequest } from '../utils/kmsPolicyEngine'
 
 // An IAM policy for the people who create KMS keys. kms:CreateKey is governed
@@ -222,19 +223,16 @@ export const AwsKmsPolicyLab: React.FC = () => {
         <label htmlFor={`${id}-request`} className="block font-medium">
           Sample key request
         </label>
-        {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-        <select
-          id={`${id}-request`}
-          value={requestId}
-          onChange={(event) => setRequestId(event.target.value)}
-          className="w-full rounded-md border border-input bg-background p-2 sm:w-auto max-md:min-h-touch"
-        >
-          {SAMPLE_REQUESTS.map((sample) => (
-            <option key={sample.id} value={sample.id}>
-              {sample.label}
-            </option>
-          ))}
-        </select>
+        <FilterDropdown
+          noContainer
+          hideDefaultOption
+          triggerId={`${id}-request`}
+          ariaLabel="Sample key request"
+          className="w-full sm:w-auto"
+          selectedId={requestId}
+          items={SAMPLE_REQUESTS.map((sample) => ({ id: sample.id, label: sample.label }))}
+          onSelect={setRequestId}
+        />
         <p>
           <code>{request.spec}</code> with <code>{request.usage}</code>
         </p>

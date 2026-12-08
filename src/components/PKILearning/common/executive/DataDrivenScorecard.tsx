@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Expander, OriginChip, PairedSlider, StatTiles } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { inventoryCoverageText, SYSTEMS_INVENTORIED } from './inventoryCoverage'
 import React, { useState, useCallback, useMemo, useEffect, useId } from 'react'
 import { ChevronDown, ChevronUp, Lock, Target } from 'lucide-react'
@@ -858,27 +859,31 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                       />
                     </label>
                   ))}
-                  <label className="space-y-1 text-xs text-muted-foreground">
-                    <span>Sample review label (learner recorded)</span>
-                    {/* Native select is intentional: this evidence-state field needs a compact,
-                        form-associated control inside each repeated KPI row. */}
-                    {/* eslint-disable-next-line no-restricted-syntax */}
-                    <select
-                      value={observations[d.id]?.verificationState ?? 'not-verified'}
-                      onChange={(event) =>
+                  <div className="space-y-1 text-xs text-muted-foreground">
+                    <span className="block">Sample review label (learner recorded)</span>
+                    <FilterDropdown
+                      noContainer
+                      hideDefaultOption
+                      size="sm"
+                      className="w-full"
+                      selectedId={observations[d.id]?.verificationState ?? 'not-verified'}
+                      ariaLabel={`${d.label} Verification state`}
+                      items={[
+                        { id: 'not-verified', label: 'Sample: not verified' },
+                        { id: 'owner-reviewed', label: 'Sample: reviewed by owner' },
+                        {
+                          id: 'independently-checked',
+                          label: 'Sample: independently checked',
+                        },
+                      ]}
+                      onSelect={(value) =>
                         onObservationChange?.(d.id, {
                           ...observations[d.id],
-                          verificationState: event.target.value as ScorecardVerificationState,
+                          verificationState: value as ScorecardVerificationState,
                         })
                       }
-                      className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-foreground"
-                      aria-label={`${d.label} Verification state`}
-                    >
-                      <option value="not-verified">Sample: not verified</option>
-                      <option value="owner-reviewed">Sample: reviewed by owner</option>
-                      <option value="independently-checked">Sample: independently checked</option>
-                    </select>
-                  </label>
+                    />
+                  </div>
                 </div>
                 {d.id === SYSTEMS_INVENTORIED && (
                   <p role="status" className="mt-2 text-xs font-medium text-foreground">

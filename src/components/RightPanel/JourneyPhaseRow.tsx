@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { Link } from 'react-router'
-import { Check, ChevronDown, ChevronRight, Circle, Loader2 } from 'lucide-react'
+import { Check, Circle, Loader2 } from 'lucide-react'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
 import type { JourneyPhase, JourneyItem, JourneyItemStatus } from '@/hooks/useJourneyMap'
-import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 
 function StatusIcon({ status, size = 14 }: { status: JourneyItemStatus; size?: number }) {
   switch (status) {
@@ -62,7 +62,7 @@ export const JourneyPhaseRow: React.FC<JourneyPhaseRowProps> = ({ phase, isCurre
 
   return (
     <div
-      className={`rounded-lg border transition-colors ${
+      className={`rounded-lg border px-3 transition-colors ${
         isCurrent
           ? 'border-primary/30 bg-primary/5'
           : phase.status === 'completed'
@@ -70,42 +70,37 @@ export const JourneyPhaseRow: React.FC<JourneyPhaseRowProps> = ({ phase, isCurre
             : 'border-border/20'
       }`}
     >
-      <Button
-        variant="ghost"
-        onClick={() => setExpanded(!expanded)}
-        aria-expanded={expanded}
-        className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-muted/20 rounded-lg transition-colors"
-      >
-        <StatusIcon status={phase.status} />
-        {expanded ? (
-          <ChevronDown size={14} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronRight size={14} className="text-muted-foreground shrink-0" />
-        )}
-        <span
-          className={`text-xs font-semibold flex-1 min-w-0 truncate ${
-            phase.status === 'completed' ? 'text-muted-foreground' : 'text-foreground'
-          }`}
-        >
-          {phase.label}
-        </span>
-        <span className="type-small text-muted-foreground tabular-nums shrink-0">
-          {completedCount}/{totalCount}
-        </span>
-        {isCurrent && (
-          <span className="type-eyebrow font-mono text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
-            current
+      <Expander
+        open={expanded}
+        onOpenChange={setExpanded}
+        className="border-b-0"
+        title={
+          <span className="flex items-center gap-2 min-w-0">
+            <StatusIcon status={phase.status} />
+            <span
+              className={`text-xs font-semibold flex-1 min-w-0 truncate ${
+                phase.status === 'completed' ? 'text-muted-foreground' : 'text-foreground'
+              }`}
+            >
+              {phase.label}
+            </span>
+            <span className="type-small font-normal text-muted-foreground tabular-nums shrink-0">
+              {completedCount}/{totalCount}
+            </span>
+            {isCurrent && (
+              <span className="type-eyebrow font-mono text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
+                current
+              </span>
+            )}
           </span>
-        )}
-      </Button>
-
-      {expanded && (
-        <div className="px-3 pb-2 pl-9 space-y-0.5">
+        }
+      >
+        <div className="pl-6 space-y-0.5">
           {phase.items.map((item) => (
             <ItemRow key={item.id} item={item} />
           ))}
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

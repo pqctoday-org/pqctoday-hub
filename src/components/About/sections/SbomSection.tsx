@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import clsx from 'clsx'
-import { Info, Link2, ChevronDown, Download } from 'lucide-react'
+import { Link2, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { ClosedSection, Expander } from '@/components/grammar'
 import {
   SBOM_GROUPS,
   sbomGroupMembers,
@@ -80,42 +78,13 @@ export function SbomSection({ openFromLink = false }: { openFromLink?: boolean }
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.33 }}
-      className="glass-panel p-4 md:p-6"
+    <ClosedSection
+      id="sbom"
+      title="Software Bill of Materials (SBOM)"
+      open={isSbomOpen}
+      onOpenChange={setIsSbomOpen}
     >
-      <h2 className="type-section-title">
-        <Button
-          variant="ghost"
-          onClick={() => setIsSbomOpen(!isSbomOpen)}
-          aria-expanded={isSbomOpen}
-          className="flex items-center gap-3 w-full text-left cursor-pointer"
-        >
-          <Info className="text-primary shrink-0" size={24} />
-          <span className="type-block-title flex-1 whitespace-normal">
-            Software Bill of Materials (SBOM)
-          </span>
-          <ChevronDown
-            size={18}
-            className={clsx(
-              'text-muted-foreground transition-transform duration-200 shrink-0',
-              isSbomOpen && 'rotate-180'
-            )}
-          />
-        </Button>
-      </h2>
-      <AnimatePresence>
-        {isSbomOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="mt-4 flex flex-wrap items-end gap-2 px-3 md:px-6">
+      <div className="flex flex-wrap items-end gap-2 px-1 md:px-2">
               <label className="block min-w-0 flex-1 text-sm font-medium">
                 Search SBOM components
                 <input
@@ -185,14 +154,11 @@ export function SbomSection({ openFromLink = false }: { openFromLink?: boolean }
                 Download the complete SBOM (CycloneDX JSON, every package and component)
               </a>
             </div>
-            <p className="px-3 md:px-6 pb-3 text-xs text-muted-foreground">
-              Versions are read from package.json and from the WASM binaries this site serves; where
-              a binary embeds no release number the entry shows the source commit it was built from
-              (or says the commit is not recorded) instead of a release.
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      <p className="px-1 md:px-2 pb-1 text-xs text-muted-foreground">
+        Versions are read from package.json and from the WASM binaries this site serves; where
+        a binary embeds no release number the entry shows the source commit it was built from
+        (or says the commit is not recorded) instead of a release.
+      </p>
+    </ClosedSection>
   )
 }

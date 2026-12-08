@@ -13,7 +13,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   BookOpen,
   ChevronDown,
-  ChevronRight,
   ClipboardList,
   ExternalLink,
   FileText,
@@ -22,6 +21,7 @@ import {
 import clsx from 'clsx'
 import { Link, useInRouterContext } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorAlert } from '@/components/ui/error-alert'
@@ -853,41 +853,31 @@ function OpenGapCard({
           )}
         </div>
 
-        <div className="mt-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 gap-1 px-1.5 text-xs"
-            aria-expanded={detailsOpen}
-            aria-controls={evidenceId}
-            onClick={onToggleDetails}
-          >
-            {detailsOpen ? (
-              <ChevronDown size={13} aria-hidden="true" />
-            ) : (
-              <ChevronRight size={13} aria-hidden="true" />
-            )}
-            {detailsOpen ? 'Hide technical evidence' : 'Show technical evidence'}
-          </Button>
-        </div>
-
-        {detailsOpen && (
-          <div
-            id={evidenceId}
-            className="mt-2 max-w-5xl rounded-2xl border border-border bg-muted/20 p-3"
-          >
-            <p className="type-eyebrow font-semibold text-muted-foreground">
-              Technical evidence and investigation history
-            </p>
-            <div className="mt-2 space-y-2 text-xs leading-relaxed text-muted-foreground">
-              {gapEvidenceParagraphs(gap.detail).map((paragraph, index) => (
-                <p key={`${gap.id}-evidence-${index}`} className="break-words">
-                  {paragraph}
-                </p>
-              ))}
+        <Expander
+          compact
+          open={detailsOpen}
+          onOpenChange={() => onToggleDetails()}
+          title={detailsOpen ? 'Hide technical evidence' : 'Show technical evidence'}
+          className="mt-2"
+        >
+          {detailsOpen && (
+            <div
+              id={evidenceId}
+              className="mt-1 max-w-5xl rounded-2xl border border-border bg-muted/20 p-3"
+            >
+              <p className="type-eyebrow font-semibold text-muted-foreground">
+                Technical evidence and investigation history
+              </p>
+              <div className="mt-2 space-y-2 text-xs leading-relaxed text-muted-foreground">
+                {gapEvidenceParagraphs(gap.detail).map((paragraph, index) => (
+                  <p key={`${gap.id}-evidence-${index}`} className="break-words">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </Expander>
       </article>
     </li>
   )

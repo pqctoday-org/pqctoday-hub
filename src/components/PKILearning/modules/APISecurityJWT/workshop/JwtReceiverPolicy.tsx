@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState } from 'react'
+import { SegmentedControl } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { decodeJWT, verifyJWS, type JwsAlg } from '../jwtUtils'
 
@@ -61,27 +62,23 @@ export function JwtReceiverPolicy({ token, signerAlgorithm, publicKey }: JwtRece
         Choose the exact algorithm permitted by the sample receiver. The receiver checks that policy
         and the sample key’s algorithm before verifying the signature.
       </p>
-      <label htmlFor={`${id}-algorithm`} className="block font-medium">
+      <span id={`${id}-algorithm`} className="block font-medium">
         Permitted receiver algorithm
-      </label>
-      <div className="flex flex-wrap gap-2">
-        {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-        <select
-          id={`${id}-algorithm`}
+      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        <SegmentedControl
+          labelledBy={`${id}-algorithm`}
           value={allowed}
           disabled={pending}
-          className="max-md:min-h-touch rounded-md border border-input bg-background p-2"
-          onChange={(event) => {
-            setAllowed(event.target.value)
+          options={RECEIVER_ALGORITHMS.map((algorithm) => ({
+            value: algorithm,
+            label: algorithm,
+          }))}
+          onChange={(value) => {
+            setAllowed(value)
             setResult('')
           }}
-        >
-          {RECEIVER_ALGORITHMS.map((algorithm) => (
-            <option key={algorithm} value={algorithm}>
-              {algorithm}
-            </option>
-          ))}
-        </select>
+        />
         <Button onClick={() => void check()} disabled={pending}>
           Check token signature policy
         </Button>

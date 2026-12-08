@@ -9,8 +9,6 @@ import { FileEditor } from './FileEditor'
 import { FileViewer } from './components/FileViewer'
 import {
   Terminal,
-  ChevronDown,
-  ChevronUp,
   FileText,
   History,
   Lightbulb,
@@ -456,75 +454,70 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                     <div className="flex min-w-0 flex-col gap-3">
                       <FramePanel label="Command">
                         <OpenSSLDigestPractice runCommand={runCommand} />
-                        <RoleButton
-                          emphasis="quiet"
-                          onClick={() => setWorkbenchCollapsed((v) => !v)}
-                          aria-expanded={!workbenchCollapsed}
-                          aria-controls="openssl-workbench-body"
-                          className="justify-between md:hidden"
+                        <Expander
+                          open={!workbenchCollapsed}
+                          onOpenChange={(open) => setWorkbenchCollapsed(!open)}
+                          title={
+                            workbenchCollapsed ? 'Show command builder' : 'Hide command builder'
+                          }
+                          className="border-b-0 [&>button]:md:hidden [&>div]:md:!block"
                         >
-                          {workbenchCollapsed ? 'Show command builder' : 'Hide command builder'}
-                          {workbenchCollapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
-                        </RoleButton>
-                        <div
-                          id="openssl-workbench-body"
-                          className={`flex-1 overflow-y-auto custom-scrollbar${workbenchCollapsed ? ' hidden md:block' : ''}`}
-                        >
-                          <Workbench
-                            category={category}
-                            setCategory={handleCategoryChange}
-                            executeCommand={executeCommand}
-                            executeSkey={executeSkey}
-                            retryLoad={retryLoad}
-                            hsmKeygen={hsmKeygen}
-                            hsmListObjects={hsmListObjects}
-                          />
-                        </div>
+                          <div
+                            id="openssl-workbench-body"
+                            className="flex-1 overflow-y-auto custom-scrollbar"
+                          >
+                            <Workbench
+                              category={category}
+                              setCategory={handleCategoryChange}
+                              executeCommand={executeCommand}
+                              executeSkey={executeSkey}
+                              retryLoad={retryLoad}
+                              hsmKeygen={hsmKeygen}
+                              hsmListObjects={hsmListObjects}
+                            />
+                          </div>
+                        </Expander>
 
                         {/* Command History — collapsible strip at the bottom of left pane */}
                         {structuredLogs.length > 0 && (
-                          <div className="border-t border-border shrink-0">
-                            <Button
-                              variant="ghost"
-                              className="w-full flex items-center justify-between px-4 py-2 text-xs text-muted-foreground hover:bg-muted/40 transition-colors h-auto rounded-none"
-                              onClick={() => setHistoryCollapsed(!historyCollapsed)}
-                              aria-expanded={!historyCollapsed}
+                          <div className="border-t border-border shrink-0 px-4">
+                            <Expander
+                              open={!historyCollapsed}
+                              onOpenChange={(open) => setHistoryCollapsed(!open)}
+                              className="border-b-0"
+                              title={
+                                <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                                  <History size={13} />
+                                  Recent Commands ({structuredLogs.length})
+                                </span>
+                              }
                             >
-                              <span className="flex items-center gap-1.5 font-semibold">
-                                <History size={13} />
-                                Recent Commands ({structuredLogs.length})
-                              </span>
-                              {historyCollapsed ? (
-                                <ChevronDown size={13} />
-                              ) : (
-                                <ChevronUp size={13} />
+                              {!historyCollapsed && (
+                                <ul className="-mx-4 max-h-48 overflow-y-auto custom-scrollbar divide-y divide-border/50 bg-muted/20">
+                                  {structuredLogs
+                                    .slice(-10)
+                                    .reverse()
+                                    .map((log) => (
+                                      <li key={log.id} className="px-4 py-2 space-y-0.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className="type-small font-semibold text-primary truncate">
+                                            {log.operationType}
+                                          </span>
+                                          <span className="type-small text-muted-foreground shrink-0 tabular-nums">
+                                            {log.executionTime.toFixed(0)} ms
+                                          </span>
+                                        </div>
+                                        <p
+                                          className="type-code font-mono text-muted-foreground truncate"
+                                          title={log.command}
+                                        >
+                                          {log.command}
+                                        </p>
+                                      </li>
+                                    ))}
+                                </ul>
                               )}
-                            </Button>
-                            {!historyCollapsed && (
-                              <ul className="max-h-48 overflow-y-auto custom-scrollbar divide-y divide-border/50 bg-muted/20">
-                                {structuredLogs
-                                  .slice(-10)
-                                  .reverse()
-                                  .map((log) => (
-                                    <li key={log.id} className="px-4 py-2 space-y-0.5">
-                                      <div className="flex items-center justify-between gap-2">
-                                        <span className="type-small font-semibold text-primary truncate">
-                                          {log.operationType}
-                                        </span>
-                                        <span className="type-small text-muted-foreground shrink-0 tabular-nums">
-                                          {log.executionTime.toFixed(0)} ms
-                                        </span>
-                                      </div>
-                                      <p
-                                        className="type-code font-mono text-muted-foreground truncate"
-                                        title={log.command}
-                                      >
-                                        {log.command}
-                                      </p>
-                                    </li>
-                                  ))}
-                              </ul>
-                            )}
+                            </Expander>
                           </div>
                         )}
                       </FramePanel>
@@ -575,23 +568,15 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                                 )}
                               </Button>
                             </div>
-                            <div className="p-2 border-b border-border bg-muted/50 flex items-center justify-end">
-                              <RoleButton
-                                emphasis="quiet"
-                                onClick={() => setShowTerminal(!showTerminal)}
-                                aria-expanded={showTerminal}
-                              >
-                                {showTerminal ? 'Hide output' : 'Show output'}
-                                {showTerminal ? (
-                                  <ChevronUp size={14} aria-hidden="true" />
-                                ) : (
-                                  <ChevronDown size={14} aria-hidden="true" />
-                                )}
-                              </RoleButton>
-                            </div>
-                            {showTerminal && (
-                              <div className="flex-1 overflow-hidden">
-                                {/* `pkcs11Log` is part of this condition because an HSM
+                            <Expander
+                              open={showTerminal}
+                              onOpenChange={setShowTerminal}
+                              title={showTerminal ? 'Hide output' : 'Show output'}
+                              className="border-b-0 px-3"
+                            >
+                              {showTerminal && (
+                                <div className="-mx-3 flex-1 overflow-hidden">
+                                  {/* `pkcs11Log` is part of this condition because an HSM
                             keygen records PKCS#11 calls without producing a
                             structuredLogs row — gating on structuredLogs alone
                             hid the PKCS#11 trace at exactly the moment it was
@@ -601,60 +586,61 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                             that category plain logs also count, except the engine's
                             own READY line, which every tool gets and which would
                             otherwise remove the starter commands everywhere. */}
-                                {(activeTab === 'terminal' || smallViewport) &&
-                                !hasLmsOutput &&
-                                structuredLogs.length === 0 &&
-                                pkcs11Log.length === 0 ? (
-                                  <div className="flex flex-col items-start justify-center h-full p-6 gap-4">
-                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                      <Terminal size={16} />
-                                      <span className="text-sm font-medium">
-                                        OpenSSL Studio — ready
-                                      </span>
-                                    </div>
-                                    <p className="text-xs text-muted-foreground max-w-sm">
-                                      Choose a category to generate a command, or edit and run the
-                                      digest exercise above.
-                                    </p>
-                                    <div className="flex flex-col gap-2 w-full max-w-sm">
-                                      {[
-                                        {
-                                          cmd: 'openssl version',
-                                          label: 'Check OpenSSL version',
-                                        },
-                                        {
-                                          cmd: 'openssl genpkey -algorithm ml-dsa-65 -out ml_dsa.key',
-                                          label: 'Generate ML-DSA-65 key',
-                                        },
-                                        {
-                                          cmd: 'openssl genpkey -algorithm ed25519 -out ed25519.key',
-                                          label: 'Generate Ed25519 key',
-                                        },
-                                      ].map(({ cmd, label }) => (
-                                        <div
-                                          key={cmd}
-                                          className="flex flex-col items-start rounded-lg border border-border bg-muted/20 px-3 py-2 text-left relative group"
-                                        >
-                                          <span className="text-xs font-mono text-primary pr-8">
-                                            {cmd}
-                                          </span>
-                                          <span className="type-small text-muted-foreground mt-0.5">
-                                            {label}
-                                          </span>
-                                          <div className="absolute right-2 top-1/2 -translate-y-1/2">
-                                            <CopyButton text={cmd} />
+                                  {(activeTab === 'terminal' || smallViewport) &&
+                                  !hasLmsOutput &&
+                                  structuredLogs.length === 0 &&
+                                  pkcs11Log.length === 0 ? (
+                                    <div className="flex flex-col items-start justify-center h-full p-6 gap-4">
+                                      <div className="flex items-center gap-2 text-muted-foreground">
+                                        <Terminal size={16} />
+                                        <span className="text-sm font-medium">
+                                          OpenSSL Studio — ready
+                                        </span>
+                                      </div>
+                                      <p className="text-xs text-muted-foreground max-w-sm">
+                                        Choose a category to generate a command, or edit and run the
+                                        digest exercise above.
+                                      </p>
+                                      <div className="flex flex-col gap-2 w-full max-w-sm">
+                                        {[
+                                          {
+                                            cmd: 'openssl version',
+                                            label: 'Check OpenSSL version',
+                                          },
+                                          {
+                                            cmd: 'openssl genpkey -algorithm ml-dsa-65 -out ml_dsa.key',
+                                            label: 'Generate ML-DSA-65 key',
+                                          },
+                                          {
+                                            cmd: 'openssl genpkey -algorithm ed25519 -out ed25519.key',
+                                            label: 'Generate Ed25519 key',
+                                          },
+                                        ].map(({ cmd, label }) => (
+                                          <div
+                                            key={cmd}
+                                            className="flex flex-col items-start rounded-lg border border-border bg-muted/20 px-3 py-2 text-left relative group"
+                                          >
+                                            <span className="text-xs font-mono text-primary pr-8">
+                                              {cmd}
+                                            </span>
+                                            <span className="type-small text-muted-foreground mt-0.5">
+                                              {label}
+                                            </span>
+                                            <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                                              <CopyButton text={cmd} />
+                                            </div>
                                           </div>
-                                        </div>
-                                      ))}
+                                        ))}
+                                      </div>
                                     </div>
-                                  </div>
-                                ) : activeTab === 'terminal' || smallViewport ? (
-                                  <TerminalOutput />
-                                ) : (
-                                  <LogsTab />
-                                )}
-                              </div>
-                            )}
+                                  ) : activeTab === 'terminal' || smallViewport ? (
+                                    <TerminalOutput />
+                                  ) : (
+                                    <LogsTab />
+                                  )}
+                                </div>
+                              )}
+                            </Expander>
                           </div>
                         </div>
                       </FramePanel>

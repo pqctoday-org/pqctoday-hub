@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState } from 'react'
+import { SegmentedControl } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import type { UseHSMResult } from '@/hooks/useHSM'
 import { hsm_getMechanismInfo, hsm_getMechanismList, hsm_getSessionInfo } from '@/wasm/softhsm'
@@ -63,26 +64,19 @@ export function TokenSigningCapability({ hsm }: { hsm: UseHSMResult }) {
         Query the active sample token for the selected mechanism and its signing flag. A signing
         operation also needs a compatible key and permission under the token’s policy.
       </p>
-      <label htmlFor={`${id}-mechanism`} className="block text-sm font-medium">
+      <span id={`${id}-mechanism`} className="block text-sm font-medium">
         Mechanism to look up
-      </label>
-      <div className="flex flex-wrap gap-2">
-        {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright selectOption tests */}
-        <select
-          id={`${id}-mechanism`}
+      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        <SegmentedControl
+          labelledBy={`${id}-mechanism`}
           value={mechanism}
-          onChange={(event) => {
-            setMechanism(event.target.value as Mechanism)
+          options={MECHANISMS.map((name) => ({ value: name, label: name }))}
+          onChange={(value) => {
+            setMechanism(value as Mechanism)
             setResult('')
           }}
-          className="rounded-md border border-input bg-background p-2 text-sm max-md:min-h-touch"
-        >
-          {MECHANISMS.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
+        />
         <Button disabled={!hsm.isReady} onClick={check}>
           Check signing support
         </Button>

@@ -8,8 +8,6 @@ import {
   Clock,
   Import,
   Sparkles,
-  ChevronDown,
-  ChevronUp,
   Plus,
 } from 'lucide-react'
 import { Link } from 'react-router'
@@ -28,6 +26,7 @@ import {
 } from '../../../utils/applicabilityEngine'
 import { TIER_STYLES } from '../../applicability/parts/tierStyles'
 import { Button } from '../../ui/button'
+import { Expander } from '@/components/grammar'
 import { PersonaHint } from './PersonaHint'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import type { EmbeddedStepProps } from '../redesign/assessFlowModel'
@@ -328,23 +327,19 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
         })}
 
         {/* Free-text business-context disclosure (Phase 3) */}
-        <div className="glass-panel rounded-2xl p-3">
-          <Button
-            variant="ghost"
-            onClick={() => setContextOpen((v) => !v)}
-            className="w-full flex items-center gap-2 justify-start text-sm font-medium text-foreground hover:bg-transparent px-0"
-            aria-expanded={contextOpen}
+        <div className="glass-panel rounded-2xl px-3 py-1">
+          <Expander
+            open={contextOpen}
+            onOpenChange={setContextOpen}
+            className="border-b-0"
+            title={
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+                <Sparkles size={14} className="text-primary shrink-0" aria-hidden="true" />
+                Don&apos;t see your framework? Describe your context
+              </span>
+            }
           >
-            <Sparkles size={14} className="text-primary shrink-0" />
-            Don&apos;t see your framework? Describe your context
-            {contextOpen ? (
-              <ChevronUp size={14} className="ml-auto text-muted-foreground" />
-            ) : (
-              <ChevronDown size={14} className="ml-auto text-muted-foreground" />
-            )}
-          </Button>
-          {contextOpen && (
-            <div className="mt-3 space-y-3">
+            <div className="mt-2 space-y-3">
               <p className="text-xs text-muted-foreground">
                 In plain language, describe your business, products, or jurisdictional context.
                 We&apos;ll surface frameworks beyond what the structured filters above show.
@@ -410,7 +405,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                   </p>
                 )}
             </div>
-          )}
+          </Expander>
         </div>
 
         <div className="flex items-center justify-between">

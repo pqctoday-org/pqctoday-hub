@@ -32,6 +32,7 @@ import { Button } from '../../../ui/button'
 import { Card } from '../../../ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../../ui/tabs'
 import { Expander } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useHsmContext, type EngineMode } from '../../hsm/HsmContext'
 import { ensureDevSlot, ensureDevSlotSession, DEV_SLOT_LABEL } from './devSlot'
 import { discoverHsmObjectsOnSession } from '../../keystore/discoverHsmObjects'
@@ -1280,22 +1281,18 @@ const StepCard: React.FC<StepCardProps> = ({
             <span className="font-mono type-code font-semibold">
               {spec?.label ?? step.primId}
             </span>
-            {/* eslint-disable-next-line no-restricted-syntax -- FilterDropdown is a
-                page-level filter control (portal-rendered menu); this is a dense,
-                repeating inline chip inside a step card where a native select's
-                compact footprint and inline caret are the point. */}
-            <select
-              value={step.op}
-              onChange={(e) => onOpChange(e.target.value as Op)}
-              aria-label={`Operation for step ${index + 1}`}
-              className="type-eyebrow px-1.5 py-0.5 rounded bg-muted border cursor-pointer"
-            >
-              {opsFor(step.primId).map((op) => (
-                <option key={op} value={op}>
-                  {OP_LABEL[op] ?? op}
-                </option>
-              ))}
-            </select>
+            <FilterDropdown
+              noContainer
+              hideDefaultOption
+              size="sm"
+              selectedId={step.op}
+              onSelect={(val) => onOpChange(val as Op)}
+              ariaLabel={`Operation for step ${index + 1}`}
+              items={opsFor(step.primId).map((op) => ({
+                id: op,
+                label: OP_LABEL[op] ?? op,
+              }))}
+            />
             {isPq && (
               <span className="px-1.5 py-0.5 rounded type-code bg-accent/15 text-accent font-mono">
                 PQ
@@ -1351,28 +1348,26 @@ const StepCard: React.FC<StepCardProps> = ({
               const known =
                 hexLabel !== null || opts.some((o) => JSON.stringify(o.value) === currentKey)
               const select = (
-                // eslint-disable-next-line no-restricted-syntax -- FilterDropdown's onSelect(id: string) can't carry this option's value, a full ParamValue object (a step reference/key-part pair, not a simple string id) — the option's real identity IS that object, encoded here as its JSON string only so the native select can compare it.
-                <select
-                  className={`flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono ${known ? '' : 'text-status-error'}`}
-                  aria-label={`${name} for step ${index + 1}`}
-                  value={known ? currentKey : ''}
-                  onChange={(e) =>
-                    onParam(
-                      name,
-                      e.target.value ? (JSON.parse(e.target.value) as ParamValue) : undefined
-                    )
-                  }
-                >
-                  <option value="">
-                    {opts.length ? '— choose a source —' : '— nothing compatible earlier —'}
-                  </option>
-                  {hexLabel !== null && <option value={currentKey}>{hexLabel}</option>}
-                  {opts.map((o) => (
-                    <option key={o.label} value={JSON.stringify(o.value)}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                <FilterDropdown
+                  noContainer
+                  hideDefaultOption
+                  size="sm"
+                  className={`flex-1 min-w-0 font-mono ${known ? '' : 'text-status-error'}`}
+                  ariaLabel={`${name} for step ${index + 1}`}
+                  selectedId={known ? currentKey : ''}
+                  items={[
+                    {
+                      id: '',
+                      label: opts.length ? '— choose a source —' : '— nothing compatible earlier —',
+                    },
+                    ...(hexLabel !== null ? [{ id: currentKey, label: hexLabel }] : []),
+                    ...opts.map((o) => ({
+                      id: JSON.stringify(o.value),
+                      label: o.label,
+                    })),
+                  ]}
+                  onSelect={(val) => onParam(name, val ? (JSON.parse(val) as ParamValue) : undefined)}
+                />
               )
 
               // 'bytes' params (sign/verify/digest/encrypt's message data) can

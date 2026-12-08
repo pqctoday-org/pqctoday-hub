@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { PAYMENT_HSM_SAMPLE } from '../data/pciData'
 
 const PIN_ROC =
@@ -54,22 +55,27 @@ export function PciDeploymentEvidence({ onResult }: { onResult: (memo: string) =
         This sample assumes the same vendor and model for all three firmware selections.
       </p>
       <div className="flex flex-wrap gap-3 items-end">
-        <label className="text-xs space-y-1">
-          <span className="block">Deployed Orrin N7 firmware</span>
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-          <select
-            className="min-h-touch rounded-md border border-border bg-background px-2 text-sm"
-            value={firmware}
-            onChange={(event) => {
-              setFirmware(event.target.value)
+        <div className="text-xs space-y-1">
+          <label htmlFor={`${id}-firmware`} className="block">
+            Deployed Orrin N7 firmware
+          </label>
+          <FilterDropdown
+            noContainer
+            hideDefaultOption
+            triggerId={`${id}-firmware`}
+            ariaLabel="Deployed Orrin N7 firmware"
+            selectedId={firmware}
+            items={[
+              { id: SAMPLE.fipsFirmware, label: SAMPLE.fipsFirmware },
+              { id: SAMPLE.approvedFirmware[1], label: SAMPLE.approvedFirmware[1] },
+              { id: SAMPLE.proposedFirmware, label: SAMPLE.proposedFirmware },
+            ]}
+            onSelect={(value) => {
+              setFirmware(value)
               clearResult()
             }}
-          >
-            <option value={SAMPLE.fipsFirmware}>{SAMPLE.fipsFirmware}</option>
-            <option value={SAMPLE.approvedFirmware[1]}>{SAMPLE.approvedFirmware[1]}</option>
-            <option value={SAMPLE.proposedFirmware}>{SAMPLE.proposedFirmware}</option>
-          </select>
-        </label>
+          />
+        </div>
         {firmware === SAMPLE.fipsFirmware ? (
           <label className="flex min-h-touch items-center gap-2 text-sm">
             <input

@@ -2,7 +2,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { motion } from 'framer-motion'
-import { ArrowRight, ChevronDown, Flame, GraduationCap, Info, Sparkles } from 'lucide-react'
+import { ArrowRight, Flame, GraduationCap, Info, Sparkles } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { Button } from '../ui/button'
 import { buttonVariants } from '../ui/button-variants'
 import { ScoringModal } from './ScoringModal'
@@ -188,30 +189,24 @@ export function ScoreCard({ embedded = false }: { embedded?: boolean }) {
   const moduleCount = pathModuleCount(selectedPersona)
   return (
     <section aria-label="Optional learning path" data-testid="scorecard-optional">
-      <div className="glass-panel p-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-expanded={expanded}
-          aria-controls="scorecard-optional-body"
-          onClick={() => setExpanded((v) => !v)}
-          className="w-full justify-between gap-2 text-sm"
+      <div className="glass-panel px-4 py-2">
+        <Expander
+          open={expanded}
+          onOpenChange={setExpanded}
+          className="border-b-0"
+          title={
+            <span className="inline-flex items-center gap-2 text-sm">
+              <GraduationCap size={14} aria-hidden="true" />
+              Optional learning path ({moduleCount} modules)
+            </span>
+          }
         >
-          <span className="flex items-center gap-2">
-            <GraduationCap size={14} aria-hidden="true" />
-            Optional learning path ({moduleCount} modules)
-          </span>
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={expanded ? 'rotate-180 transition-transform' : 'transition-transform'}
-          />
-        </Button>
-        {expanded && (
-          <div id="scorecard-optional-body" className="mt-4">
-            <ScoreCardBody embedded />
-          </div>
-        )}
+          {expanded && (
+            <div id="scorecard-optional-body" className="mt-3">
+              <ScoreCardBody embedded />
+            </div>
+          )}
+        </Expander>
       </div>
     </section>
   )

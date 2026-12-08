@@ -1,61 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import clsx from 'clsx'
-import { ShieldCheck, Stamp, Flag, ChevronDown, GitMerge } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Stamp, Flag } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import { GlobalRevisionsFeed } from '@/components/ui/GlobalRevisionsFeed'
 
 export function RevisionAuditSection() {
-  const [isOpen, setIsOpen] = useState(false)
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.35 }}
-      className="glass-panel p-4 md:p-6"
+    <ClosedSection
+      id="revision-audit"
+      title="Content Audit Trail"
+      summary="Every recorded data update, with its reviewer, how it was approved and the records it touched"
     >
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-        aria-controls="revision-audit-content"
-        className="flex items-center gap-3 w-full text-left cursor-pointer"
-      >
-        <GitMerge className="text-primary shrink-0" size={24} />
-        <div className="flex-1">
-          <h2 className="type-section-title text-heading">Content Audit Trail</h2>
-          <p className="text-xs text-muted-foreground">
-            Every recorded data update, with its reviewer, how it was approved and the records it
-            touched
-          </p>
-        </div>
-        <ChevronDown
-          size={20}
-          className={clsx(
-            'text-muted-foreground transition-transform duration-200 shrink-0',
-            isOpen && 'rotate-180'
-          )}
-        />
-      </Button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            id="revision-audit-content"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="pt-4">
-              <GlobalRevisionsFeed />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      <GlobalRevisionsFeed />
+    </ClosedSection>
   )
 }
 
@@ -72,43 +28,9 @@ export function RevisionAuditSection() {
  * header and decide whether to expand.
  */
 export function TrustEngineSection() {
-  const [isOpen, setIsOpen] = useState(false)
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.05 }}
-      className="glass-panel p-4 md:p-6"
-    >
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-        aria-controls="trust-engine-content"
-        className="flex items-center gap-3 w-full text-left cursor-pointer"
-      >
-        <ShieldCheck className="text-primary shrink-0" size={24} />
-        <h2 className="type-section-title flex-1 text-heading">Trust Engine</h2>
-        <ChevronDown
-          size={18}
-          className={clsx(
-            'text-muted-foreground transition-transform duration-200 shrink-0',
-            isOpen && 'rotate-180'
-          )}
-        />
-      </Button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            id="trust-engine-content"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="prose prose-invert max-w-none pt-4">
+    <ClosedSection id="trust-engine" title="Trust Engine">
+      <div className="prose prose-invert max-w-none">
               <p className="text-muted-foreground">
                 Records on PQC Today carry a{' '}
                 <strong className="text-foreground">trust score</strong>, a{' '}
@@ -335,9 +257,6 @@ export function TrustEngineSection() {
                 different things.
               </p>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+    </ClosedSection>
   )
 }

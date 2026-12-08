@@ -1,51 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import clsx from 'clsx'
-import { ShieldAlert, BrainCircuit, ChevronDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ShieldAlert } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 
 export function RagAiSection() {
-  const [isPqcAssistantOpen, setIsPqcAssistantOpen] = useState(false)
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.41 }}
-      className="glass-panel p-4 md:p-6"
+    <ClosedSection
+      id="pqc-assistant"
+      title="PQC Assistant"
+      summary="Answers from the Hub's own records · no language model"
     >
-      <Button
-        variant="ghost"
-        onClick={() => setIsPqcAssistantOpen(!isPqcAssistantOpen)}
-        aria-expanded={isPqcAssistantOpen}
-        className="flex items-center gap-3 w-full text-left cursor-pointer"
-      >
-        <BrainCircuit className="text-primary shrink-0" size={24} />
-        <div className="flex-1">
-          <h2 className="type-section-title text-heading">PQC Assistant</h2>
-          <p className="text-xs text-muted-foreground">
-            Answers from the Hub&apos;s own records · no language model
-          </p>
-        </div>
-        <ChevronDown
-          size={20}
-          className={clsx(
-            'text-muted-foreground transition-transform duration-200 shrink-0',
-            isPqcAssistantOpen && 'rotate-180'
-          )}
-        />
-      </Button>
-      <AnimatePresence>
-        {isPqcAssistantOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="prose prose-invert max-w-none mt-4">
+      <div className="prose prose-invert max-w-none">
               <p className="text-muted-foreground">
                 The PQC Assistant answers from the Hub&apos;s own records. When you ask a question,
                 it looks through those records on your device &mdash; algorithms, standards,
@@ -74,10 +38,7 @@ export function RagAiSection() {
                   can see what visitors ask. It is sent to no other outside service.
                 </p>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      </div>
+    </ClosedSection>
   )
 }

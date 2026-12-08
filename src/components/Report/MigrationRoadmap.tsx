@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo, useContext, useEffect } from 'react'
-import { Map, ChevronDown } from 'lucide-react'
+import { Map } from 'lucide-react'
 import clsx from 'clsx'
 import type { RecommendedAction } from '../../hooks/assessmentTypes'
 import {
@@ -10,7 +10,7 @@ import {
 } from './countryMilestone'
 import { SectionExpandContext } from '@/contexts/sectionExpandContext'
 import type { TimelineMilestone } from '../../hooks/assessmentTypes'
-import { Button } from '../ui/button'
+import { Expander } from '@/components/grammar'
 import { useSectionInfo } from './sections/reportContentShared'
 
 interface MigrationRoadmapProps {
@@ -194,40 +194,24 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
 
   return (
     <div className="glass-panel p-6 print:border print:border-border print:break-inside-auto">
-      <div className="flex items-center justify-between w-full print:hidden gap-2">
-        <Button
-          variant="ghost"
-          onClick={() => setOpen((o) => !o)}
-          className="flex min-w-0 flex-1 h-auto flex-wrap items-center justify-between gap-2 whitespace-normal p-2 text-left"
-          aria-expanded={open}
+      <div className="flex items-start gap-2">
+        <Expander
+          open={open}
+          onOpenChange={setOpen}
+          printOpen
+          className="min-w-0 flex-1 border-b-0"
+          title={
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 font-semibold text-foreground">
+                <Map className="text-primary" size={20} aria-hidden="true" />
+                Migration Roadmap
+              </span>
+              {deadlineBadge}
+            </span>
+          }
         >
-          <div className="flex items-center gap-2 font-semibold text-foreground">
-            <Map className="text-primary" size={20} />
-            Migration Roadmap
-          </div>
-          <div className="flex min-w-0 items-center gap-2">
-            {deadlineBadge}
-            <ChevronDown
-              size={18}
-              className={clsx(
-                'text-muted-foreground transition-transform duration-200',
-                open && 'rotate-180'
-              )}
-            />
-          </div>
-        </Button>
-        <div className="shrink-0 flex items-center">{info.tip}</div>
-      </div>
-      {/* Print-only static title */}
-      <div className="hidden print:flex items-center justify-between">
-        <div className="flex items-center gap-2 font-semibold text-foreground">
-          <Map className="text-primary" size={20} />
-          Migration Roadmap
-        </div>
-        {deadlineBadge}
-      </div>
-      <div className={clsx('mt-4', !open && 'hidden print:block')}>
-        {info.panel}
+          <div className="mt-3">
+            {info.panel}
         {milestoneGroups.length > 0 && (
           <div
             className="mb-4 rounded-2xl border border-border bg-muted/20 p-3"
@@ -383,7 +367,10 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
               </>
             )}
           </div>
-        </div>
+          </div>
+          </div>
+        </Expander>
+        <div className="shrink-0 pt-2 print:hidden">{info.tip}</div>
       </div>
     </div>
   )

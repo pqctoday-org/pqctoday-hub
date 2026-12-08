@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { ChevronDown, Sparkles } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
 import clsx from 'clsx'
 import { useNavigate } from 'react-router'
 import { Button } from '../ui/button'
+import { Expander } from '@/components/grammar'
 import type { LibraryEnrichment } from '../../data/libraryEnrichmentData'
 import type { Leader } from '../../data/leadersData'
 import { LeaderDetailPopover } from '../Leaders/LeaderDetailPopover'
@@ -332,34 +333,25 @@ export const DocumentAnalysis = ({ enrichment, relatedLeaders }: DocumentAnalysi
   if (!hasAnyDimension) return null
 
   return (
-    <div className="glass-panel rounded-2xl p-3">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full h-auto min-h-touch md:min-h-0 items-center justify-between px-1 py-1.5"
-        aria-expanded={open}
-      >
-        <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
-          <Sparkles size={16} className="text-primary" />
-          Document Analysis
-        </div>
-        <ChevronDown
-          size={16}
-          className={clsx(
-            'text-muted-foreground transition-transform duration-200',
-            open && 'rotate-180'
-          )}
-        />
-      </Button>
-
+    <div className="glass-panel rounded-2xl px-3 py-1">
       <LeaderDetailPopover
         isOpen={selectedLeader !== null}
         onClose={() => setSelectedLeader(null)}
         leader={selectedLeader}
       />
 
-      {open && (
-        <div className="mt-3 space-y-4 pl-1">
+      <Expander
+        open={open}
+        onOpenChange={setOpen}
+        className="border-b-0"
+        title={
+          <span className="inline-flex items-center gap-2 font-semibold text-foreground text-sm">
+            <Sparkles size={16} className="text-primary" aria-hidden="true" />
+            Document Analysis
+          </span>
+        }
+      >
+        <div className="mt-2 space-y-4 pl-1">
           {hasCoreAnalysis && (
             <DimensionSection title="Core Analysis" isFirst>
               {enrichment.mainTopic && (
@@ -640,7 +632,7 @@ export const DocumentAnalysis = ({ enrichment, relatedLeaders }: DocumentAnalysi
             </DimensionSection>
           )}
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

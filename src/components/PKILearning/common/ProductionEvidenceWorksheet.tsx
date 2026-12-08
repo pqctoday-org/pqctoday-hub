@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { Expander } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { ModuleCapabilitySpec } from '@/data/moduleCapabilityChecklists'
@@ -216,15 +217,25 @@ export function ProductionEvidenceWorksheet({
             >
               <legend className="max-w-full px-1 font-medium text-foreground">{requirement}</legend>
               <div className="grid gap-2 sm:grid-cols-2">
-                <label className="block space-y-1">
-                  <span>Observation</span>
-                  {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-                  <select
-                    className="block min-h-touch w-full rounded-md border border-input bg-background px-2 text-foreground"
-                    value={current?.result ?? ''}
+                <div className="block space-y-1">
+                  <label htmlFor={`${id}-obs-${index}`} className="block">
+                    Observation
+                  </label>
+                  <FilterDropdown
+                    noContainer
+                    hideDefaultOption
+                    triggerId={`${id}-obs-${index}`}
+                    ariaLabel="Observation"
+                    className="w-full"
+                    selectedId={current?.result ?? ''}
                     disabled={!scope}
-                    onChange={(event) => {
-                      const value = event.target.value
+                    items={[
+                      { id: '', label: 'Not tested' },
+                      { id: 'pass', label: 'Observed pass' },
+                      { id: 'fail', label: 'Observed failure' },
+                      { id: 'excluded', label: 'Propose scope exclusion' },
+                    ]}
+                    onSelect={(value) => {
                       if (value === 'pass' || value === 'fail' || value === 'excluded') {
                         record({ requirement, scope, result: value, reference: '' })
                       } else {
@@ -237,13 +248,8 @@ export function ProductionEvidenceWorksheet({
                         })
                       }
                     }}
-                  >
-                    <option value="">Not tested</option>
-                    <option value="pass">Observed pass</option>
-                    <option value="fail">Observed failure</option>
-                    <option value="excluded">Propose scope exclusion</option>
-                  </select>
-                </label>
+                  />
+                </div>
                 <label className="block space-y-1">
                   <span>
                     {current?.result === 'excluded'
@@ -280,24 +286,24 @@ export function ProductionEvidenceWorksheet({
               <h3 id={`${id}-comparison`} className="type-block-title">
                 Compare builds
               </h3>
-              <label className="block space-y-1">
-                <span>Baseline environment and build</span>
-                {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-                <select
-                  className="block min-h-touch w-full rounded-md border border-input bg-background px-2 text-foreground"
-                  value={comparisonScope || ''}
-                  onChange={(event) =>
-                    save({ ...draft, comparisonScope: event.target.value || undefined })
-                  }
-                >
-                  <option value="">Choose a saved build</option>
-                  {availableScopes.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="block space-y-1">
+                <label htmlFor={`${id}-baseline`} className="block">
+                  Baseline environment and build
+                </label>
+                <FilterDropdown
+                  noContainer
+                  hideDefaultOption
+                  triggerId={`${id}-baseline`}
+                  ariaLabel="Baseline environment and build"
+                  className="w-full"
+                  selectedId={comparisonScope || ''}
+                  items={[
+                    { id: '', label: 'Choose a saved build' },
+                    ...availableScopes.map((value) => ({ id: value, label: value })),
+                  ]}
+                  onSelect={(value) => save({ ...draft, comparisonScope: value || undefined })}
+                />
+              </div>
               {comparisonScope && (
                 <>
                   <p>Baseline review status: {baselineResult.label}</p>

@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import clsx from 'clsx'
-import { Lock, BarChart2, ChevronDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { BarChart2 } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import {
   ANALYTICS_DISCLOSURE,
   LOCAL_DATA_LEAVES_STATEMENT,
@@ -13,41 +10,9 @@ import {
 } from '../analyticsStatement'
 
 export function DataPrivacySection() {
-  const [isDataPrivacyOpen, setIsDataPrivacyOpen] = useState(false)
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.37 }}
-      className="glass-panel p-4 md:p-6"
-    >
-      <Button
-        variant="ghost"
-        onClick={() => setIsDataPrivacyOpen(!isDataPrivacyOpen)}
-        aria-expanded={isDataPrivacyOpen}
-        className="flex items-center gap-3 w-full text-left cursor-pointer"
-      >
-        <Lock className="text-primary shrink-0" size={24} />
-        <h2 className="type-section-title flex-1 text-heading">Data Privacy</h2>
-        <ChevronDown
-          size={20}
-          className={clsx(
-            'text-muted-foreground transition-transform duration-200 shrink-0',
-            isDataPrivacyOpen && 'rotate-180'
-          )}
-        />
-      </Button>
-      <AnimatePresence>
-        {isDataPrivacyOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="prose prose-invert max-w-none mt-4">
+    <ClosedSection id="data-privacy" title="Data Privacy">
+      <div className="prose prose-invert max-w-none">
               <p className="text-muted-foreground">
                 PQC Today is a fully static website &mdash; there is no backend server, no database,
                 and no user accounts. We do not ask for your name, email address, or any account
@@ -170,10 +135,7 @@ export function DataPrivacySection() {
                   applies to data sent to Google.
                 </p>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      </div>
+    </ClosedSection>
   )
 }

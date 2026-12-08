@@ -18,7 +18,6 @@ import {
   Compass,
   Heart,
   ClipboardCheck,
-  ChevronDown,
 } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { getCurrentVersion } from '../../store/useVersionStore'
@@ -41,6 +40,7 @@ import { StickerCard } from '@/components/storybook'
 import {
   BlockFrame,
   Chip,
+  Expander,
   Heading,
   LensBar,
   ListFooter,
@@ -696,94 +696,84 @@ export const ChangelogView = () => {
           ? // eslint-disable-next-line security/detect-object-injection
             openGroups[groupKey]
           : defaultGroupOpen
-        const toggleGroup = () => setOpenGroups((prev) => ({ ...prev, [groupKey]: !groupOpen }))
+        const toggleGroup = (next: boolean) =>
+          setOpenGroups((prev) => ({ ...prev, [groupKey]: next }))
         const sectionSummary = mergedSections
           .map((s) => `${s.entries.length} ${SECTION_CONFIG[s.type].label.toLowerCase()}`)
           .join(' · ')
         const cardBody = (
-          <>
-            {/* Date header — clickable disclosure for older releases; active release stays open with collapsible sections */}
-            <div className={cn('flex flex-col gap-1', groupOpen && 'border-b border-border pb-3')}>
-              {/* eslint-disable-next-line no-restricted-syntax -- release disclosure trigger, not a role button */}
-              <button
-                type="button"
-                aria-expanded={groupOpen}
-                onClick={toggleGroup}
-                className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-1 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-              >
-                <Heading id={`cl-${idx}`} className="type-block-title">
-                  {formatChangelogDate(group.date)}
-                </Heading>
-                <span className="type-code text-xs text-muted-foreground">{versionLabel}</span>
-                {isActiveGroup && <Chip family="lifecycle" word="Active" />}
-                <span className="type-small ml-auto inline-flex items-center gap-1.5 tabular-nums text-muted-foreground">
-                  {totalEntries} {totalEntries === 1 ? 'change' : 'changes'}
-                  <ChevronDown
-                    size={16}
-                    aria-hidden="true"
-                    className={cn(
-                      'shrink-0 text-primary-legible transition-transform motion-reduce:transition-none',
-                      groupOpen && 'rotate-180'
-                    )}
-                  />
+          <Expander
+            open={groupOpen}
+            onOpenChange={toggleGroup}
+            className="border-b-0"
+            title={
+              <span className="flex flex-col gap-1">
+                <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <Heading id={`cl-${idx}`} className="type-block-title">
+                    {formatChangelogDate(group.date)}
+                  </Heading>
+                  <span className="type-code text-xs font-normal text-muted-foreground">
+                    {versionLabel}
+                  </span>
+                  {isActiveGroup && <Chip family="lifecycle" word="Active" />}
+                  <span className="type-small font-normal tabular-nums text-muted-foreground">
+                    {totalEntries} {totalEntries === 1 ? 'change' : 'changes'}
+                  </span>
                 </span>
-              </button>
-              {groupSummary ? (
-                <p className="type-body text-muted-foreground">{groupSummary}</p>
-              ) : (
-                !groupOpen && <p className="type-small text-muted-foreground">{sectionSummary}</p>
-              )}
-            </div>
-
+                {groupSummary ? (
+                  <span className="type-body font-normal text-muted-foreground">
+                    {groupSummary}
+                  </span>
+                ) : (
+                  !groupOpen && (
+                    <span className="type-small font-normal text-muted-foreground">
+                      {sectionSummary}
+                    </span>
+                  )
+                )}
+              </span>
+            }
+          >
             {/* Collapsible change-type sections inside an open release */}
-            {groupOpen && (
-              <div className="flex flex-col gap-2">
-                {mergedSections.map((section) => {
-                  const { Icon, label, textClass } = SECTION_CONFIG[section.type]
-                  const secKey = `${groupKey}:${section.type}`
-                  const defaultSecOpen =
-                    section.type === 'added' ||
-                    mergedSections.length === 1 ||
-                    Boolean(typeFilter || normalizedQuery || personaOnly)
-                  const secOpen = Object.hasOwn(openSections, secKey)
-                    ? // eslint-disable-next-line security/detect-object-injection
-                      openSections[secKey]
-                    : defaultSecOpen
-                  const toggleSec = () =>
-                    setOpenSections((prev) => ({ ...prev, [secKey]: !secOpen }))
-                  return (
-                    <div
-                      key={section.type}
-                      className="flex flex-col gap-2 rounded-lg border border-border/70 bg-muted/20 px-3.5 py-2.5"
-                    >
-                      {/* eslint-disable-next-line no-restricted-syntax -- section disclosure trigger, not a role button */}
-                      <button
-                        type="button"
-                        aria-expanded={secOpen}
-                        onClick={toggleSec}
-                        className="flex min-h-[28px] w-full items-center gap-2 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
-                      >
-                        <Heading
-                          level={4}
-                          className={cn('type-eyebrow flex items-center gap-2', textClass)}
-                        >
-                          <Icon size={14} aria-hidden="true" />
-                          {label}
-                        </Heading>
-                        <span className="type-small ml-auto inline-flex items-center gap-1.5 tabular-nums text-muted-foreground">
-                          {section.entries.length}
-                          <ChevronDown
-                            size={14}
-                            aria-hidden="true"
-                            className={cn(
-                              'shrink-0 transition-transform motion-reduce:transition-none',
-                              secOpen && 'rotate-180'
-                            )}
-                          />
+            <div className="flex flex-col gap-2 border-t border-border pt-3">
+              {mergedSections.map((section) => {
+                const { Icon, label, textClass } = SECTION_CONFIG[section.type]
+                const secKey = `${groupKey}:${section.type}`
+                const defaultSecOpen =
+                  section.type === 'added' ||
+                  mergedSections.length === 1 ||
+                  Boolean(typeFilter || normalizedQuery || personaOnly)
+                const secOpen = Object.hasOwn(openSections, secKey)
+                  ? // eslint-disable-next-line security/detect-object-injection
+                    openSections[secKey]
+                  : defaultSecOpen
+                const toggleSec = (next: boolean) =>
+                  setOpenSections((prev) => ({ ...prev, [secKey]: next }))
+                return (
+                  <div
+                    key={section.type}
+                    className="rounded-lg border border-border/70 bg-muted/20 px-3.5 py-1"
+                  >
+                    <Expander
+                      open={secOpen}
+                      onOpenChange={toggleSec}
+                      className="border-b-0"
+                      title={
+                        <span className="flex items-center gap-2">
+                          <Heading
+                            level={4}
+                            className={cn('type-eyebrow flex items-center gap-2', textClass)}
+                          >
+                            <Icon size={14} aria-hidden="true" />
+                            {label}
+                          </Heading>
+                          <span className="type-small font-normal tabular-nums text-muted-foreground">
+                            ({section.entries.length})
+                          </span>
                         </span>
-                      </button>
-                      {secOpen && (
-                        <ul className="flex flex-col gap-2.5 border-t border-border/60 pt-2.5">
+                      }
+                    >
+                      <ul className="flex flex-col gap-2.5 border-t border-border/60 pt-2.5">
                           {section.entries.map((entry, ei) => {
                             const roleLabels =
                               entry.meta.personas.length > 0
@@ -836,14 +826,13 @@ export const ChangelogView = () => {
                               </li>
                             )
                           })}
-                        </ul>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </>
+                      </ul>
+                    </Expander>
+                  </div>
+                )
+              })}
+            </div>
+          </Expander>
         )
         return (
           <li

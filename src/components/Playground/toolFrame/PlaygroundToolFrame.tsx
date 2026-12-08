@@ -105,7 +105,7 @@ function ToolForYou({ route }: { route: string }) {
   if (!persona) {
     return (
       <div className="type-small" data-for-you>
-        <Expander compact label="For you: what this means">
+        <Expander compact title="For you: what this means">
           <div className="pt-2">
             <PersonaBlock route={route} bare />
           </div>

@@ -13,6 +13,7 @@ import {
   ArrowDown,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SegmentedControl } from '@/components/grammar'
 import { TRANSACTION_FLOWS } from '../data/transactionFlowData'
 import {
   TRANSACTION_MODE_LABELS,
@@ -106,32 +107,32 @@ function AuthorizationEvidencePractice() {
         authorization decision.
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm">
-          Local card authentication
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-          <select
-            className="max-md:min-h-touch mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
+        <div className="block space-y-1.5 text-sm">
+          <span className="block font-medium">Local card authentication</span>
+          <SegmentedControl
+            ariaLabel="Local card authentication"
             value={card}
-            onChange={(event) => setCard(event.target.value)}
-          >
-            <option>Verified</option>
-            <option>Failed</option>
-            <option>Not performed</option>
-          </select>
-        </label>
-        <label className="block text-sm">
-          Issuer response
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-          <select
-            className="max-md:min-h-touch mt-1 block min-h-touch w-full rounded-md border border-border bg-background px-2"
+            options={[
+              { value: 'Verified', label: 'Verified' },
+              { value: 'Failed', label: 'Failed' },
+              { value: 'Not performed', label: 'Not performed' },
+            ]}
+            onChange={setCard}
+          />
+        </div>
+        <div className="block space-y-1.5 text-sm">
+          <span className="block font-medium">Issuer response</span>
+          <SegmentedControl
+            ariaLabel="Issuer response"
             value={issuer}
-            onChange={(event) => setIssuer(event.target.value)}
-          >
-            <option>Declined</option>
-            <option>Approved</option>
-            <option>No response</option>
-          </select>
-        </label>
+            options={[
+              { value: 'Declined', label: 'Declined' },
+              { value: 'Approved', label: 'Approved' },
+              { value: 'No response', label: 'No response' },
+            ]}
+            onChange={setIssuer}
+          />
+        </div>
       </div>
       <div role="status" aria-label="Recorded payment observations" className="space-y-1 text-sm">
         <p>Terminal card check — {card}</p>

@@ -142,25 +142,26 @@ export const TwoTrackRoadmapTimeline: React.FC<TwoTrackRoadmapTimelineProps> = (
                       key={m.id}
                       className="flex items-start gap-2 rounded-md bg-background/60 border border-border p-2"
                     >
-                      {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for compact per-row year picker and Playwright combobox/selectOption tests */}
-                      <select
-                        aria-label={`Planned year for ${m.label}`}
-                        value={m.year}
-                        onChange={(event) => {
-                          const year = Number(event.target.value)
+                      <FilterDropdown
+                        noContainer
+                        hideDefaultOption
+                        size="sm"
+                        className="shrink-0 font-mono"
+                        ariaLabel={`Planned year for ${m.label}`}
+                        selectedId={String(m.year)}
+                        items={(!years.includes(m.year) ? [m.year, ...years] : years).map(
+                          (year) => ({
+                            id: String(year),
+                            label: String(year),
+                          })
+                        )}
+                        onSelect={(value) => {
+                          const year = Number(value)
                           onChange(
                             milestones.map((item) => (item.id === m.id ? { ...item, year } : item))
                           )
                         }}
-                        className="shrink-0 rounded border border-input bg-background p-1 text-xs font-mono max-md:min-h-touch"
-                      >
-                        {!years.includes(m.year) && <option value={m.year}>{m.year}</option>}
-                        {years.map((year) => (
-                          <option key={year} value={year}>
-                            {year}
-                          </option>
-                        ))}
-                      </select>
+                      />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="type-small rounded bg-primary/10 text-primary px-1.5 py-0.5 border border-primary/30">

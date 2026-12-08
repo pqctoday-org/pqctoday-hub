@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
-import { ChevronDown, Calculator, Clock, ShieldAlert } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Clock, ShieldAlert } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 
@@ -161,22 +161,6 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
             </p>
           </div>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setExpanded((v) => !v)}
-          aria-expanded={expanded}
-          aria-controls="threat-economics-body"
-          className="shrink-0 text-xs gap-1"
-        >
-          <Calculator size={14} aria-hidden="true" />
-          {expanded ? 'Hide' : 'Mosca calculator'}
-          <ChevronDown
-            size={14}
-            aria-hidden="true"
-            className={`transition-transform ${expanded ? 'rotate-180' : ''}`}
-          />
-        </Button>
       </div>
 
       {/* HNDL vs HNFL framing — always visible */}
@@ -208,8 +192,14 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
       </div>
 
       {/* Mosca mini-calc — collapsible. Two clocks (one per model) sharing Y + Z. */}
-      {expanded && (
-        <div id="threat-economics-body" className="mt-4 space-y-4">
+      <Expander
+        compact
+        open={expanded}
+        onOpenChange={setExpanded}
+        title={expanded ? 'Hide' : 'Mosca calculator'}
+        className="mt-3"
+      >
+        <div id="threat-economics-body" className="mt-3 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label
@@ -367,7 +357,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
             })}
           </div>
         </div>
-      )}
+      </Expander>
     </section>
   )
 }

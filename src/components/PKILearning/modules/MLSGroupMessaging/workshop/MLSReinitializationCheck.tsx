@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState } from 'react'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { MLS_CIPHERSUITES } from '../data/mlsData'
 
 const SUITES = MLS_CIPHERSUITES.filter(({ status }) => status !== 'draft-hybrid')
+const SUITE_ITEMS = SUITES.map(({ id, label }) => ({ id, label }))
 const CLASSICAL = 'mls_128_dhkemx25519_aes128gcm_sha256_ed25519'
 const HYBRID_ED25519 = 'mls_128_mlkem768x25519_aes128gcm_sha256_ed25519'
-const formatSuiteOption = ({ id, label }: (typeof SUITES)[number]) => (
-  <option key={id} value={id}>
-    {label}
-  </option>
-)
-const selectClass =
-  'block min-h-touch w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm'
 
 export function MLSReinitializationCheck() {
   const id = useId()
@@ -37,17 +32,21 @@ export function MLSReinitializationCheck() {
         valid.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
-        <label className="block min-w-0 space-y-1">
-          <span>Target group cipher suite</span>
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-          <select
-            className={selectClass}
-            value={target}
-            onChange={(event) => setTarget(event.target.value)}
-          >
-            {SUITES.map(formatSuiteOption)}
-          </select>
-        </label>
+        <div className="block min-w-0 space-y-1">
+          <label htmlFor={`${id}-target`} className="block">
+            Target group cipher suite
+          </label>
+          <FilterDropdown
+            noContainer
+            hideDefaultOption
+            triggerId={`${id}-target`}
+            ariaLabel="Target group cipher suite"
+            className="w-full"
+            selectedId={target}
+            items={SUITE_ITEMS}
+            onSelect={setTarget}
+          />
+        </div>
         <label className="flex min-h-touch items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -56,28 +55,36 @@ export function MLSReinitializationCheck() {
           />
           Require post-quantum signatures
         </label>
-        <label className="block min-w-0 space-y-1">
-          <span>Alice’s available KeyPackage suite</span>
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-          <select
-            className={selectClass}
-            value={alicePackage}
-            onChange={(event) => setAlicePackage(event.target.value)}
-          >
-            {SUITES.map(formatSuiteOption)}
-          </select>
-        </label>
-        <label className="block min-w-0 space-y-1">
-          <span>Bob’s available KeyPackage suite</span>
-          {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserved for form semantics and Playwright combobox/selectOption tests */}
-          <select
-            className={selectClass}
-            value={bobPackage}
-            onChange={(event) => setBobPackage(event.target.value)}
-          >
-            {SUITES.map(formatSuiteOption)}
-          </select>
-        </label>
+        <div className="block min-w-0 space-y-1">
+          <label htmlFor={`${id}-alice`} className="block">
+            Alice’s available KeyPackage suite
+          </label>
+          <FilterDropdown
+            noContainer
+            hideDefaultOption
+            triggerId={`${id}-alice`}
+            ariaLabel="Alice’s available KeyPackage suite"
+            className="w-full"
+            selectedId={alicePackage}
+            items={SUITE_ITEMS}
+            onSelect={setAlicePackage}
+          />
+        </div>
+        <div className="block min-w-0 space-y-1">
+          <label htmlFor={`${id}-bob`} className="block">
+            Bob’s available KeyPackage suite
+          </label>
+          <FilterDropdown
+            noContainer
+            hideDefaultOption
+            triggerId={`${id}-bob`}
+            ariaLabel="Bob’s available KeyPackage suite"
+            className="w-full"
+            selectedId={bobPackage}
+            items={SUITE_ITEMS}
+            onSelect={setBobPackage}
+          />
+        </div>
       </div>
       <div role="status" className="space-y-1 rounded-lg border border-border p-3 text-sm">
         <p className="font-semibold">{ready ? 'Preflight passed' : 'Hold reinitialization'}</p>

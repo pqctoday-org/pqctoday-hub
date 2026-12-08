@@ -19,8 +19,8 @@
  * `RiskScoreWorking.test.ts` pins that agreement.
  */
 import { useState } from 'react'
-import { ChevronDown, Calculator } from 'lucide-react'
-import { Button } from '../ui/button'
+import { Calculator } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { INDUSTRY_COMPOSITE_WEIGHTS, DEFAULT_COMPOSITE_WEIGHTS } from '../../hooks/assessmentData'
 import type { AssessmentInput, AssessmentResult } from '../../hooks/assessmentTypes'
 import { computeAssessment } from '../../hooks/assessment/orchestrator'
@@ -117,18 +117,18 @@ export function RiskScoreWorking({
       (recomputed?.riskScore === result.riskScore ? recomputed.additiveScore : undefined)
     return (
       <div className="mt-4 print:hidden">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-xs text-muted-foreground"
+        <Expander
+          open={open}
+          onOpenChange={setOpen}
+          className="border-b-0"
+          title={
+            <span className="inline-flex items-center gap-2 text-xs font-normal text-muted-foreground">
+              <Calculator size={13} aria-hidden="true" />
+              <span>How this was calculated</span>
+            </span>
+          }
         >
-          <Calculator size={13} aria-hidden="true" />
-          <span>How this was calculated</span>
-        </Button>
-        {open && (
-          <div className="mt-2 rounded-2xl border border-border bg-muted/20 p-3 text-xs">
+          <div className="mt-1 rounded-2xl border border-border bg-muted/20 p-3 text-xs">
             {additive ? (
               <>
                 <p>
@@ -168,7 +168,7 @@ export function RiskScoreWorking({
               </p>
             )}
           </div>
-        )}
+        </Expander>
       </div>
     )
   }
@@ -179,24 +179,18 @@ export function RiskScoreWorking({
 
   return (
     <div className="mt-4 print:hidden">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        className="h-auto w-full justify-start gap-2 px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+      <Expander
+        open={open}
+        onOpenChange={setOpen}
+        className="border-b-0"
+        title={
+          <span className="inline-flex items-center gap-2 text-xs font-normal text-muted-foreground">
+            <Calculator size={13} aria-hidden="true" />
+            <span>How this was calculated</span>
+          </span>
+        }
       >
-        <Calculator size={13} aria-hidden="true" />
-        <span className="flex-1 text-left">How this was calculated</span>
-        <ChevronDown
-          size={13}
-          aria-hidden="true"
-          className={`transition-transform ${open ? 'rotate-180' : ''}`}
-        />
-      </Button>
-
-      {open && (
-        <div className="mt-2 rounded-2xl border border-border bg-muted/20 p-3">
+        <div className="mt-1 rounded-2xl border border-border bg-muted/20 p-3">
           <p className="mb-2 type-small leading-relaxed text-muted-foreground">
             Four category scores, each weighted for{' '}
             {working.weightSource === 'industry' ? (
@@ -318,7 +312,7 @@ export function RiskScoreWorking({
             recomputed from your answers each time you run it.
           </p>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }

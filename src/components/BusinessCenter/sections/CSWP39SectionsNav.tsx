@@ -7,9 +7,9 @@
  * the standard by §-number can find the corresponding artifacts without
  * having to navigate through the 5-step process.
  */
-import { useState } from 'react'
-import { ChevronDown, ChevronUp, BookOpen, ExternalLink } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ClosedSection } from '@/components/grammar'
 import { CSWP39_SECTIONS, CSWP39_SOURCE_METADATA } from '@/components/Compliance/cswp39Data'
 import { CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp39ZoneData'
 
@@ -19,31 +19,13 @@ export interface CSWP39SectionsNavProps {
 }
 
 export function CSWP39SectionsNav({ onZoneSelect }: CSWP39SectionsNavProps) {
-  const [open, setOpen] = useState(false)
-
   return (
-    <div className="glass-panel p-0 overflow-hidden">
-      <Button
-        variant="ghost"
-        className="w-full justify-between px-4 py-3 rounded-none"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-controls="cswp39-sections-nav"
-      >
-        <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <BookOpen size={16} className="text-primary" />
-          NIST CSWP.39 — by document section
-          <span className="type-small font-normal text-muted-foreground">§3 · §4 · §5 · §6</span>
-        </span>
-        {open ? (
-          <ChevronUp size={16} className="text-muted-foreground" />
-        ) : (
-          <ChevronDown size={16} className="text-muted-foreground" />
-        )}
-      </Button>
-
-      {open && (
-        <div id="cswp39-sections-nav" className="border-t border-border p-4 space-y-3">
+    <ClosedSection
+      id="cswp39-sections-nav"
+      title="NIST CSWP.39 — by document section"
+      summary="§3 · §4 · §5 · §6"
+    >
+      <div className="space-y-3">
           <div className="flex items-start justify-between gap-3">
             <p className="text-xs text-muted-foreground">
               Authoritative section structure of {CSWP39_SOURCE_METADATA.documentLabel} (published{' '}
@@ -104,8 +86,7 @@ export function CSWP39SectionsNav({ onZoneSelect }: CSWP39SectionsNavProps) {
               </div>
             ))}
           </div>
-        </div>
-      )}
-    </div>
+      </div>
+    </ClosedSection>
   )
 }

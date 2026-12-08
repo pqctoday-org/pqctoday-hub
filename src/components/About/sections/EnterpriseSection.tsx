@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import clsx from 'clsx'
-import { Building2, ChevronDown, Mail, Container, AppWindow } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Mail, Container, AppWindow } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import { SANDBOX_ACCESS_URL } from '@/components/Playground/cryptoLabMeta'
 import {
   SANDBOX_NAMED_TOOLS,
@@ -16,43 +13,9 @@ import {
 const EMBEDDING_MODE_REQUEST_URL = `${SANDBOX_ACCESS_URL}&title=%5BEmbedding+Mode%5D+`
 
 export function EnterpriseSection() {
-  const [isOpen, setIsOpen] = useState(false)
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.38 }}
-      className="glass-panel p-4 md:p-6"
-    >
-      <Button
-        variant="ghost"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-        aria-controls="enterprise-content"
-        className="flex items-center gap-3 w-full text-left cursor-pointer"
-      >
-        <Building2 className="text-primary shrink-0" size={24} />
-        <h2 className="type-section-title flex-1 text-heading">Enterprise</h2>
-        <ChevronDown
-          size={20}
-          className={clsx(
-            'text-muted-foreground transition-transform duration-200 shrink-0',
-            isOpen && 'rotate-180'
-          )}
-        />
-      </Button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            id="enterprise-content"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-          >
-            <div className="prose prose-invert max-w-none mt-4 space-y-8">
+    <ClosedSection id="enterprise" title="Enterprise">
+      <div className="prose prose-invert max-w-none space-y-8">
               {/* Sandbox section */}
               <div>
                 <div className="flex items-center gap-2 mb-3">
@@ -154,10 +117,7 @@ export function EnterpriseSection() {
                   </div>
                 </div>
               </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      </div>
+    </ClosedSection>
   )
 }

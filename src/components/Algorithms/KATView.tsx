@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Loader2,
   AlertCircle,
-  Terminal,
   ShieldCheck,
   KeyRound,
   Hash,
@@ -18,7 +17,7 @@ import {
   Waypoints,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { ClosedSection, Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
@@ -668,52 +667,35 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
       </div>
 
       {/* PKCS#11 Diagnostics — collapsible */}
-      <div className="glass-panel overflow-hidden">
-        <Button
-          variant="ghost"
-          onClick={() => setDiagOpen(!diagOpen)}
-          aria-expanded={diagOpen}
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 w-full justify-start text-left p-6 h-auto whitespace-normal rounded-none hover:bg-muted/30"
-        >
-          <Terminal className="text-primary shrink-0" size={20} />
-          <div className="flex-1 min-w-0 basis-40 text-left">
-            <h4 className="type-block-title break-words">PKCS#11 Diagnostics</h4>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Activity log and key inspector for all KAT operations
-            </p>
-          </div>
-          <span className="text-xs text-muted-foreground mr-2 shrink-0">
-            {hsm.log.length > 0 ? `${hsm.log.length} operations` : 'No activity yet'}
-          </span>
-          <ChevronDown
-            size={18}
-            className={`text-muted-foreground transition-transform ${diagOpen ? '' : '-rotate-90'}`}
+      <ClosedSection
+        id="pkcs11-diagnostics"
+        title="PKCS#11 Diagnostics"
+        summary="Activity log and key inspector for all KAT operations"
+        count={hsm.log.length > 0 ? `${hsm.log.length} operations` : 'No activity yet'}
+        open={diagOpen}
+        onOpenChange={setDiagOpen}
+      >
+        <div className="space-y-6 pt-2">
+          <Pkcs11LogPanel
+            log={hsm.log}
+            onClear={hsm.clearLog}
+            title="PKCS#11 Call Log — Known-answer checks"
+            defaultOpen
+            showBeginnerMode
+            defaultBeginnerMode={!certificationView}
+            emptyMessage="Run a KAT to see PKCS#11 operations here."
           />
-        </Button>
 
-        {diagOpen && (
-          <div className="px-6 pb-6 space-y-6 border-t border-border pt-4">
-            <Pkcs11LogPanel
-              log={hsm.log}
-              onClear={hsm.clearLog}
-              title="PKCS#11 Call Log — Known-answer checks"
-              defaultOpen
-              showBeginnerMode
-              defaultBeginnerMode={!certificationView}
-              emptyMessage="Run a KAT to see PKCS#11 operations here."
-            />
-
-            <HsmKeyInspector
-              keys={hsm.keys}
-              moduleRef={hsm.moduleRef}
-              hSessionRef={hsm.hSessionRef}
-              onRemoveKey={(key: HsmKey) => hsm.removeKey(key.handle)}
-              onClear={hsm.clearKeys}
-              title="HSM Key Registry — KAT Session"
-            />
-          </div>
-        )}
-      </div>
+          <HsmKeyInspector
+            keys={hsm.keys}
+            moduleRef={hsm.moduleRef}
+            hSessionRef={hsm.hSessionRef}
+            onRemoveKey={(key: HsmKey) => hsm.removeKey(key.handle)}
+            onClear={hsm.clearKeys}
+            title="HSM Key Registry — KAT Session"
+          />
+        </div>
+      </ClosedSection>
     </div>
   )
 }

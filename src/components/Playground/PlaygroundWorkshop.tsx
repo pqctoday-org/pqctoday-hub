@@ -20,7 +20,7 @@ import { PythonWorkbenchLink } from '@/components/ui/PythonWorkbenchLink'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { playgroundReturnState, usePlaygroundCatalogState } from '@/hooks/usePlaygroundCatalogState'
-import { ChevronDown, ArrowRight, Container, ExternalLink, RefreshCw, Zap } from 'lucide-react'
+import { ArrowRight, Container, ExternalLink, RefreshCw, Zap } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
 import {
@@ -78,6 +78,7 @@ import {
   CardGrid,
   Chip,
   EmptyState,
+  Expander,
   FacetColumn,
   type FacetColumnGroup,
   FacetPill,
@@ -1419,23 +1420,18 @@ export const PlaygroundWorkshop = () => {
                 ? renderGrid([], false, 'Recommended tools')
                 : null}
             {role && roleTaggedRest.length > 0 && (
-              <div className="flex flex-col gap-3">
-                <RoleButton
-                  emphasis="quiet"
-                  aria-expanded={showAllForRole}
-                  onClick={() => setShowAllForRole((open) => !open)}
-                >
-                  {showAllForRole
+              <Expander
+                open={showAllForRole}
+                onOpenChange={setShowAllForRole}
+                title={
+                  showAllForRole
                     ? 'Show fewer'
-                    : `Show the other ${roleTaggedRest.length} tools tagged for ${roleLabel(role)}`}
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${showAllForRole ? 'rotate-180' : ''}`}
-                    aria-hidden="true"
-                  />
-                </RoleButton>
+                    : `Show the other ${roleTaggedRest.length} tools tagged for ${roleLabel(role)}`
+                }
+              >
                 {showAllForRole &&
                   renderGrid(roleTaggedRest, false, 'Other tools tagged for your role')}
-              </div>
+              </Expander>
             )}
           </div>
         ),

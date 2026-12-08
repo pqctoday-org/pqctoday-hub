@@ -36,6 +36,7 @@ import { Button } from '../../../ui/button'
 import { Card } from '../../../ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../../ui/tabs'
 import { Expander } from '@/components/grammar'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { installMonacoSelfHost } from '../monacoSelfHost'
 import type { KmipEngine, AuditEvent, KmipObject } from '../../../../wasm/kmip/kmipEngine'
 import { describe as describeAuditEvent } from '../../kmip/AuditTrailPanel'
@@ -1499,22 +1500,15 @@ const KmipStepCard: React.FC<KmipStepCardProps> = ({
           <div className="flex items-center gap-1.5 mb-2 flex-wrap">
             <span className="font-mono type-code font-semibold">{stepLabel(step)}</span>
             {step.kind === 'op' && (
-              /* eslint-disable-next-line no-restricted-syntax -- FilterDropdown is a
-                  page-level filter control (portal-rendered menu); this is a dense,
-                  repeating inline chip inside a step card where a native select's
-                  compact footprint and inline caret are the point. */
-              <select
-                value={step.op}
-                onChange={(e) => onOpChange(e.target.value as KmipOp)}
-                aria-label={`Operation for step ${index + 1}`}
-                className="type-eyebrow px-1.5 py-0.5 rounded bg-muted border cursor-pointer"
-              >
-                {opsFor(step.primId).map((op) => (
-                  <option key={op} value={op}>
-                    {op}
-                  </option>
-                ))}
-              </select>
+              <FilterDropdown
+                noContainer
+                hideDefaultOption
+                size="sm"
+                selectedId={step.op}
+                onSelect={(val) => onOpChange(val as KmipOp)}
+                ariaLabel={`Operation for step ${index + 1}`}
+                items={opsFor(step.primId).map((op) => ({ id: op, label: op }))}
+              />
             )}
             {statusStyle && (
               <span className={`ml-auto type-code font-mono ${statusStyle.cls}`}>
@@ -1536,113 +1530,99 @@ const KmipStepCard: React.FC<KmipStepCardProps> = ({
                 const known = opts.some((o) => JSON.stringify(o.value) === currentKey)
                 return (
                   <KmipParamRow key={name} name={name}>
-                    {/* eslint-disable-next-line no-restricted-syntax -- FilterDropdown's
-                        onSelect(id: string) can't carry this option's value, a full
-                        KmipParamValue object (a step reference/part pair, not a simple
-                        string id) — the option's real identity IS that object, encoded
-                        here as its JSON string only so the native select can compare it. */}
-                    <select
-                      className={`flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono ${known ? '' : 'text-status-error'}`}
-                      aria-label={`${name} for step ${index + 1}`}
-                      value={known ? currentKey : ''}
-                      onChange={(e) =>
-                        onParam(
-                          name,
-                          e.target.value
-                            ? (JSON.parse(e.target.value) as KmipParamValue)
-                            : undefined
-                        )
+                    <FilterDropdown
+                      noContainer
+                      hideDefaultOption
+                      size="sm"
+                      className={`flex-1 min-w-0 font-mono ${known ? '' : 'text-status-error'}`}
+                      ariaLabel={`${name} for step ${index + 1}`}
+                      selectedId={known ? currentKey : ''}
+                      items={[
+                        {
+                          id: '',
+                          label: opts.length
+                            ? '— choose a source —'
+                            : '— nothing compatible earlier —',
+                        },
+                        ...opts.map((o) => ({
+                          id: JSON.stringify(o.value),
+                          label: o.label,
+                        })),
+                      ]}
+                      onSelect={(val) =>
+                        onParam(name, val ? (JSON.parse(val) as KmipParamValue) : undefined)
                       }
-                    >
-                      <option value="">
-                        {opts.length ? '— choose a source —' : '— nothing compatible earlier —'}
-                      </option>
-                      {opts.map((o) => (
-                        <option key={o.label} value={JSON.stringify(o.value)}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
                   </KmipParamRow>
                 )
               })}
 
             {step.kind === 'load-policy' && (
               <KmipParamRow name="policy">
-                {/* eslint-disable-next-line no-restricted-syntax -- dense, repeating
-                    inline chip inside a step card; see the op selector above. */}
-                <select
-                  className="flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono"
-                  aria-label={`Policy file for step ${index + 1}`}
-                  value={step.policyFile}
-                  onChange={(e) => onPolicyFile(e.target.value)}
-                >
-                  {POLICY_PRESETS.map((p) => (
-                    <option key={p.file} value={p.file}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
+                <FilterDropdown
+                  noContainer
+                  hideDefaultOption
+                  size="sm"
+                  className="flex-1 min-w-0 font-mono"
+                  ariaLabel={`Policy file for step ${index + 1}`}
+                  selectedId={step.policyFile}
+                  items={POLICY_PRESETS.map((p) => ({ id: p.file, label: p.label }))}
+                  onSelect={onPolicyFile}
+                />
               </KmipParamRow>
             )}
 
             {step.kind === 'dry-run' && (
               <>
                 <KmipParamRow name="op">
-                  {/* eslint-disable-next-line no-restricted-syntax -- dense, repeating
-                      inline chip inside a step card; see the op selector above. */}
-                  <select
-                    className="flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono"
-                    aria-label={`Dry-run operation for step ${index + 1}`}
-                    value={step.op}
-                    onChange={(e) => onDryRunOp(e.target.value)}
-                  >
-                    {ALL_KMIP_WIRE_OPS.map((op) => (
-                      <option key={op} value={op}>
-                        {op}
-                      </option>
-                    ))}
-                  </select>
+                  <FilterDropdown
+                    noContainer
+                    hideDefaultOption
+                    size="sm"
+                    className="flex-1 min-w-0 font-mono"
+                    ariaLabel={`Dry-run operation for step ${index + 1}`}
+                    selectedId={step.op}
+                    items={ALL_KMIP_WIRE_OPS.map((op) => ({ id: op, label: op }))}
+                    onSelect={onDryRunOp}
+                  />
                 </KmipParamRow>
                 <KmipParamRow name="algorithm">
-                  {/* eslint-disable-next-line no-restricted-syntax -- dense, repeating
-                      inline chip inside a step card; see the op selector above. */}
-                  <select
-                    className="flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono"
-                    aria-label={`Dry-run algorithm for step ${index + 1}`}
-                    value={step.algorithm ?? ''}
-                    onChange={(e) => onDryRunAlgorithm(e.target.value || undefined)}
-                  >
-                    <option value="">— any —</option>
-                    {KMIP_DRY_RUN_ALGORITHMS.map((a) => (
-                      <option key={a} value={a}>
-                        {a}
-                      </option>
-                    ))}
-                  </select>
+                  <FilterDropdown
+                    noContainer
+                    hideDefaultOption
+                    size="sm"
+                    className="flex-1 min-w-0 font-mono"
+                    ariaLabel={`Dry-run algorithm for step ${index + 1}`}
+                    selectedId={step.algorithm ?? ''}
+                    items={[
+                      { id: '', label: '— any —' },
+                      ...KMIP_DRY_RUN_ALGORITHMS.map((a) => ({ id: a, label: a })),
+                    ]}
+                    onSelect={(val) => onDryRunAlgorithm(val || undefined)}
+                  />
                 </KmipParamRow>
               </>
             )}
 
             {step.kind === 'expect-deny' && (
               <KmipParamRow name="target">
-                {/* eslint-disable-next-line no-restricted-syntax -- dense, repeating
-                    inline chip inside a step card; see the op selector above. */}
-                <select
-                  className="flex-1 min-w-0 bg-background border rounded px-1.5 py-0.5 text-xs font-mono"
-                  aria-label={`Target step for step ${index + 1}`}
-                  value={step.targetStepId}
-                  onChange={(e) => onDenyTarget(e.target.value)}
-                >
-                  <option value="">— choose an earlier operation —</option>
-                  {steps
-                    .slice(0, index)
-                    .map((s, si) =>
-                      s.kind === 'op' ? (
-                        <option key={s.id} value={s.id}>{`${si + 1}. ${stepLabel(s)}`}</option>
-                      ) : null
-                    )}
-                </select>
+                <FilterDropdown
+                  noContainer
+                  hideDefaultOption
+                  size="sm"
+                  className="flex-1 min-w-0 font-mono"
+                  ariaLabel={`Target step for step ${index + 1}`}
+                  selectedId={step.targetStepId}
+                  items={[
+                    { id: '', label: '— choose an earlier operation —' },
+                    ...steps
+                      .slice(0, index)
+                      .flatMap((s, si) =>
+                        s.kind === 'op' ? [{ id: s.id, label: `${si + 1}. ${stepLabel(s)}` }] : []
+                      ),
+                  ]}
+                  onSelect={onDenyTarget}
+                />
               </KmipParamRow>
             )}
           </div>

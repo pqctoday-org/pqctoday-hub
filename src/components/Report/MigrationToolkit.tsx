@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { roleButtonClass } from '@/components/grammar'
+import { Expander, roleButtonClass } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import React, { useState, useMemo, useContext, useEffect } from 'react'
 import { Link } from 'react-router'
-import { Package, ArrowRight, ChevronDown, EyeOff } from 'lucide-react'
+import { Package, ArrowRight, EyeOff } from 'lucide-react'
 import {
   useMigrateSelectionStore,
   useSelectedProductIds,
@@ -207,51 +207,39 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
 
   return (
     <div className="glass-panel p-6 print:border print:border-border">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full h-auto items-center justify-between whitespace-normal text-left print:hidden"
-        aria-expanded={open}
-      >
-        {titleRow}
-        <div className="flex items-center gap-2">
-          {hiddenProducts.length > 0 && (
-            <Button
-              variant="ghost"
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                restoreAll()
-              }}
-              className="text-xs px-2.5 py-1 h-auto rounded-full bg-status-warning/10 text-status-warning border border-status-warning/30 hover:bg-status-warning/20 print:hidden"
-            >
-              {hiddenProducts.length} hidden · Restore
-            </Button>
-          )}
-          <span className="text-xs text-muted-foreground">
-            {selectedProducts.length} product{selectedProducts.length !== 1 ? 's' : ''}
-            {useSelectedMode && <span className="ml-1.5 text-primary/60">· Selected</span>}
-          </span>
-          <ChevronDown
-            size={18}
-            className={clsx(
-              'text-muted-foreground transition-transform duration-200',
-              open && 'rotate-180'
+      <div className="flex items-start gap-2">
+        <Expander
+          open={open}
+          onOpenChange={setOpen}
+          printOpen
+          className="min-w-0 flex-1 border-b-0"
+          title={
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 font-semibold text-foreground">
+                <Package className="text-primary" size={20} aria-hidden="true" />
+                Your Migration Toolkit
+              </span>
+              <span className="text-xs font-normal text-muted-foreground">
+                {selectedProducts.length} product{selectedProducts.length !== 1 ? 's' : ''}
+                {useSelectedMode && <span className="ml-1.5 text-primary/60">· Selected</span>}
+              </span>
+            </span>
+          }
+        >
+          <div className="mt-3">
+            {info.panel}
+            {hiddenProducts.length > 0 && (
+              <div className="mb-3 print:hidden">
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={restoreAll}
+                  className="text-xs px-2.5 py-1 h-auto rounded-full bg-status-warning/10 text-status-warning border border-status-warning/30 hover:bg-status-warning/20"
+                >
+                  {hiddenProducts.length} hidden · Restore
+                </Button>
+              </div>
             )}
-          />
-        </div>
-      </Button>
-      {/* Print-only static title */}
-      <div className="hidden print:flex items-center justify-between">
-        <div className="flex items-center gap-2 font-semibold text-foreground">
-          <Package className="text-primary" size={20} />
-          Your Migration Toolkit
-        </div>
-        <span className="text-xs text-muted-foreground">
-          {selectedProducts.length} product{selectedProducts.length !== 1 ? 's' : ''}
-        </span>
-      </div>
-      <div className={clsx('mt-4', !open && 'hidden print:block')}>
         <p className="text-sm text-muted-foreground mb-4">
           {useSelectedMode ? (
             <>
@@ -390,12 +378,15 @@ export const MigrationToolkit: React.FC<MigrationToolkitProps> = ({
           </table>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-border flex items-center justify-between print:hidden">
-          <Link to={profileHref} className={cn(roleButtonClass('quiet', true))}>
-            {useSelectedMode ? 'Manage product selections' : 'Explore more tools'}
-            <ArrowRight size={14} />
-          </Link>
-        </div>
+            <div className="mt-4 pt-3 border-t border-border flex items-center justify-between print:hidden">
+              <Link to={profileHref} className={cn(roleButtonClass('quiet', true))}>
+                {useSelectedMode ? 'Manage product selections' : 'Explore more tools'}
+                <ArrowRight size={14} />
+              </Link>
+            </div>
+          </div>
+        </Expander>
+        <div className="shrink-0 pt-2 print:hidden">{info.tip}</div>
       </div>
     </div>
   )

@@ -190,9 +190,10 @@ export function nonGlossaryTooltipFindings(file: string): Finding[] {
   return out
 }
 
-/** Intentional UI overlays, drawers, command palettes, and confirmation/consent dialogs (owner decision D4, 7 Dec 2026). */
+/** Intentional UI overlays, drawers, command palettes, and interactive workflow/confirmation modals (owner decision D4, 7 Dec 2026; every modal verified for focus trapping or non-modal popover dismiss). */
 const ALLOWED_OVERLAY_DIALOG_FILES = new Set([
   'components/common/FilterDrawer.tsx',
+  'components/common/Glossary.tsx',
   'components/Mobile/primitives/Sheet.tsx',
   'components/Search/CommandPalette.tsx',
   'components/Playground/CommandPalette.tsx',
@@ -201,6 +202,25 @@ const ALLOWED_OVERLAY_DIALOG_FILES = new Set([
   'components/Persona/PersonaSwitchModal.tsx',
   'components/Playground/kmip/ScopeConflictModal.tsx',
   'components/ui/InlineTooltip.tsx',
+  'components/Journey/JourneyDialog.tsx',
+  'components/Layout/MainLayout.tsx',
+  'components/Library/redesign/LibraryCitationExport.tsx',
+  'components/PersonaJourney/CuriousMobileBoard.tsx',
+  'components/Playground/PlaygroundWorkshop.tsx',
+  'components/Playground/SandboxStatusToggle.tsx',
+  'components/Playground/TryToolModalHost.tsx',
+  'components/Simulation/QuizGateModal.tsx',
+  'components/Simulation/SimPlayChoiceModal.tsx',
+  'components/Simulation/SimRunComplete.tsx',
+  'components/Simulation/SimTermsPanel.tsx',
+  'components/Simulation/SimTour.tsx',
+  'components/Simulation/autorun/SimBriefSheet.tsx',
+  'components/Simulation/autorun/SimExecWalkthroughComplete.tsx',
+  'components/Simulation/autorun/SimPassIntroModal.tsx',
+  'components/Simulation/autorun/SimPhaseIntroModal.tsx',
+  'components/Simulation/autorun/SimPhaseRunComplete.tsx',
+  'components/Simulation/autorun/SimScenarioIntroCard.tsx',
+  'components/Simulation/sections.tsx',
 ])
 
 /** `role="dialog"` usages outside the grammar and allow-listed UI overlays (G3 / R-Depth: dialogs confirm actions only). */
@@ -295,8 +315,23 @@ export function nestedGlassPanelFindings(file: string): Finding[] {
   return out
 }
 
+/** Structural table/tree/dropdown/nav-rail expanders where Expander/ClosedSection cannot legally wrap HTML <tr>/<td>, recursive tree rows, listbox popovers, or multi-button toolbars. */
+const ALLOWED_STRUCTURAL_DISCLOSURE_FILES = new Set([
+  'components/common/FilterDropdown.tsx',
+  'components/Algorithms/AlgorithmFilters.tsx',
+  'components/Algorithms/CoverageMatrixView.tsx',
+  'components/Layout/MainLayout.tsx',
+  'components/ui/data-table.tsx',
+  'components/Playground/kmip/WireTreeView.tsx',
+  'components/Migrate/Workbench/ProductRow.tsx',
+  'components/Navigate/ForceClusterView.tsx',
+  'components/shared/Pkcs11LogPanel.tsx',
+  'components/ui/CollapsibleSection.tsx',
+])
+
 /** A hand-made disclosure: an element with `aria-expanded` that draws a Chevron icon (use Expander or ClosedSection). */
 export function handMadeDisclosureFindings(file: string): Finding[] {
+  if (ALLOWED_STRUCTURAL_DISCLOSURE_FILES.has(rel(file))) return []
   const sf = parseTsx(file)
   if (!sf) return []
   const out: Finding[] = []

@@ -24,15 +24,8 @@
  */
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import {
-  AppWindow,
-  ChevronDown,
-  ChevronRight,
-  Globe,
-  Key as KeyIcon,
-  ShieldCheck,
-  X,
-} from 'lucide-react'
+import { AppWindow, Globe, Key as KeyIcon, ShieldCheck, X } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import type { HsmKey, HsmKeyPurpose } from '@/components/Playground/hsm/HsmContext'
 import { CKK_NAMES, CKO_NAMES } from '@/components/Playground/keystore/discoverHsmObjects'
@@ -481,20 +474,14 @@ const CollapsibleSection = ({
   defaultOpen?: boolean
   children: React.ReactNode
 }) => {
-  const [open, setOpen] = useState(defaultOpen)
   return (
-    <div className="space-y-1">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        className="type-eyebrow h-auto p-0 flex items-center gap-1.5 w-full justify-start text-left hover:text-foreground transition-colors font-extrabold text-heading"
-        aria-expanded={open}
-      >
-        {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-        {title}
-      </Button>
-      {open && <div className="overflow-x-auto">{children}</div>}
-    </div>
+    <Expander
+      defaultOpen={defaultOpen}
+      className="border-b-0"
+      title={<span className="type-eyebrow font-extrabold text-heading">{title}</span>}
+    >
+      <div className="overflow-x-auto">{children}</div>
+    </Expander>
   )
 }
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { ChevronDown, ChevronRight, Sparkles, TerminalSquare } from 'lucide-react'
+import { Sparkles, TerminalSquare } from 'lucide-react'
+import { Expander } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { useOpenSSLStore } from '../store'
 import type { WorkbenchCategory } from './WorkbenchToolbar'
@@ -137,27 +138,19 @@ export const WorkbenchPresets: React.FC<WorkbenchPresetsProps> = ({ setCategory 
   }
 
   return (
-    <div>
-      <Button
-        variant="ghost"
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 w-full text-left h-auto p-0 hover:bg-transparent"
-        aria-expanded={open}
-      >
-        <Sparkles size={14} className="text-primary shrink-0" aria-hidden="true" />
-        <span className="type-eyebrow text-sm font-bold text-muted-foreground flex-1">
-          Quick Start
+    <Expander
+      open={open}
+      onOpenChange={setOpen}
+      className="border-b-0"
+      title={
+        <span className="flex items-center gap-2">
+          <Sparkles size={14} className="text-primary shrink-0" aria-hidden="true" />
+          <span className="type-eyebrow text-muted-foreground">Quick Start</span>
         </span>
-        {open ? (
-          <ChevronDown size={14} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronRight size={14} className="text-muted-foreground shrink-0" />
-        )}
-      </Button>
-
+      }
+    >
       {open && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-2 space-y-3">
           {PRESET_GROUPS.map((g) => (
             <div key={g.group}>
               <p className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
@@ -188,6 +181,6 @@ export const WorkbenchPresets: React.FC<WorkbenchPresetsProps> = ({ setCategory 
           ))}
         </div>
       )}
-    </div>
+    </Expander>
   )
 }

@@ -6,11 +6,10 @@
 // page) + three alphabetical sections: Wire/API format, Protocol concepts,
 // Post-quantum concepts. Content comes from the active `GlossaryData`.
 import { useMemo, useState, type ReactNode } from 'react'
-import { ChevronDown, PanelRight, PanelRightClose, Search } from 'lucide-react'
+import { PanelRight, PanelRightClose, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Expander } from '@/components/grammar'
-import { cn } from '@/lib/utils'
 import { useGlossary } from './GlossaryContext'
 
 interface RailEntry {
@@ -39,26 +38,19 @@ function EntryList({ entries }: { entries: RailEntry[] }) {
 }
 
 function GlossarySection({ title, entries }: { title: string; entries: RailEntry[] }) {
-  const [open, setOpen] = useState(true)
   if (entries.length === 0) return null
   return (
-    <div className="mt-3 border-t border-border pt-2">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="flex h-auto w-full items-center justify-between p-1"
-      >
+    <Expander
+      defaultOpen
+      className="mt-3 border-t border-b-0 border-border pt-1"
+      title={
         <span className="type-eyebrow font-bold text-muted-foreground">
           {title} ({entries.length})
         </span>
-        <ChevronDown
-          size={12}
-          className={cn('text-muted-foreground transition-transform', !open && '-rotate-90')}
-        />
-      </Button>
-      {open && <EntryList entries={entries} />}
-    </div>
+      }
+    >
+      <EntryList entries={entries} />
+    </Expander>
   )
 }
 

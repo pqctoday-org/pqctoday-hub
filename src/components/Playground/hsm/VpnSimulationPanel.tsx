@@ -3588,26 +3588,28 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 ))}
               </div>
               {canCompareProposals && (
-                <label className="block text-sm space-y-1">
+                <div className="block text-sm space-y-1">
                   <span className="block font-semibold">Responder ML-KEM requirement</span>
-                  {/* eslint-disable-next-line no-restricted-syntax -- Native <select> preserves <label> association, combobox role, and selectOption() test semantics */}
-                  <select
-                    value={responderKemSize ?? 'match'}
-                    className="min-h-touch max-w-full rounded-md border border-border bg-background px-2"
-                    onChange={(event) => {
-                      const value = Number(event.target.value)
+                  <FilterDropdown
+                    noContainer
+                    hideDefaultOption
+                    ariaLabel="Responder ML-KEM requirement"
+                    selectedId={String(responderKemSize ?? 'match')}
+                    items={[
+                      { id: 'match', label: 'Match the initiator' },
+                      { id: '512', label: 'Require ML-KEM-512' },
+                      { id: '768', label: 'Require ML-KEM-768' },
+                      { id: '1024', label: 'Require ML-KEM-1024' },
+                    ]}
+                    onSelect={(val) => {
+                      const value = Number(val)
                       handleReset()
                       setResponderKemSize(
                         value === 512 || value === 768 || value === 1024 ? value : null
                       )
                     }}
-                  >
-                    <option value="match">Match the initiator</option>
-                    <option value="512">Require ML-KEM-512</option>
-                    <option value="768">Require ML-KEM-768</option>
-                    <option value="1024">Require ML-KEM-1024</option>
-                  </select>
-                </label>
+                  />
+                </div>
               )}
               <p className="type-small text-muted-foreground">
                 {selectedMode === 'classical'

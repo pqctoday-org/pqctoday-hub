@@ -11,7 +11,7 @@
  * artifact under the Governance zone.
  */
 import React, { useMemo, useState } from 'react'
-import { ClipboardList, ChevronDown, ChevronRight, Info } from 'lucide-react'
+import { ClipboardList, Info } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,7 +22,7 @@ import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
-import { DataTable, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
+import { DataTable, Expander, RoleButton, StatTiles, verbLabel } from '@/components/grammar'
 import { useRegisterOpen } from '@/components/BusinessCenter/lib/useRegisterOpen'
 import { INSTANCES_PER_PRODUCT_ESTIMATE } from '@/data/roleCrosswalk'
 import { formatDateStamp } from '@/lib/format'
@@ -271,25 +271,18 @@ export function buildMarkdown(s: ScopingState, industry: string): string {
 
 /** Collapsible "how this data is sourced" panel. */
 function DataSourcesPanel() {
-  const [open, setOpen] = useState(false)
   return (
-    <div className="glass-panel">
-      <Button
-        variant="ghost"
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-2 p-3 text-left h-auto"
-        aria-expanded={open}
+    <div className="glass-panel px-3 py-1">
+      <Expander
+        className="border-b-0"
+        title={
+          <span className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
+            <Info size={14} className="text-primary shrink-0" aria-hidden="true" />
+            How this data is sourced
+          </span>
+        }
       >
-        {open ? (
-          <ChevronDown size={14} className="text-muted-foreground shrink-0" />
-        ) : (
-          <ChevronRight size={14} className="text-muted-foreground shrink-0" />
-        )}
-        <Info size={14} className="text-primary shrink-0" />
-        <span className="text-xs font-semibold text-foreground">How this data is sourced</span>
-      </Button>
-      {open && (
-        <div className="border-t border-border p-4 space-y-4 text-xs text-foreground/80">
+        <div className="border-t border-border pt-3 space-y-4 text-xs text-foreground/80">
           <section className="space-y-1.5">
             <h4 className="type-block-title">
               Applied Quantum Framework, Activity 0.5 — Conduct Initial Scoping Assessment
@@ -336,7 +329,7 @@ function DataSourcesPanel() {
             </p>
           </section>
         </div>
-      )}
+      </Expander>
     </div>
   )
 }
@@ -792,17 +785,12 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
           placeholder="e.g. 2400"
           className="max-w-[12rem]"
         />
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setEstateOpen((o) => !o)}
-          aria-expanded={estateOpen}
-          className="h-7 px-2 -ml-2 text-xs text-muted-foreground"
+        <Expander
+          compact
+          open={estateOpen}
+          onOpenChange={setEstateOpen}
+          title="Break down by category (optional, if known)"
         >
-          {estateOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-          Break down by category (optional, if known)
-        </Button>
-        {estateOpen && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             {(
               [
@@ -830,7 +818,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
               </div>
             ))}
           </div>
-        )}
+        </Expander>
       </section>
 
       <section className="glass-panel p-4 space-y-2">

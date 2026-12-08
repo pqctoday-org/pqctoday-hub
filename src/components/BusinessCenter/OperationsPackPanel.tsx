@@ -8,16 +8,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import {
-  ChevronDown,
-  ChevronRight,
-  FileArchive,
-  FileDown,
-  FileText,
-  Loader2,
-  PackageCheck,
-} from 'lucide-react'
+import { FileArchive, FileDown, FileText, Loader2, PackageCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { useModuleStore } from '@/store/useModuleStore'
 import { buildZipBundle, bundleFilename, downloadBlob } from '@/services/exportBundle'
@@ -168,19 +161,18 @@ export function OperationsPackPanel() {
         {EDITORS.map((ed) => {
           const isOpen = open === ed.id
           return (
-            <div key={ed.id} className="rounded-lg border border-border">
-              <Button
-                variant="ghost"
-                className="flex h-9 w-full items-center justify-start gap-2 px-3 text-sm font-medium"
-                aria-expanded={isOpen}
-                onClick={() => setOpen(isOpen ? null : ed.id)}
-                data-testid={`operations-pack-open-${ed.id}`}
+            <div key={ed.id} className="rounded-lg border border-border px-3">
+              <Expander
+                open={isOpen}
+                onOpenChange={(next) => setOpen(next ? ed.id : null)}
+                className="border-b-0"
+                title={
+                  <span data-testid={`operations-pack-open-${ed.id}`} className="text-sm font-medium">
+                    {ed.label}
+                  </span>
+                }
               >
-                {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                {ed.label}
-              </Button>
-              {isOpen && (
-                <div className="border-t border-border p-3">
+                <div className="border-t border-border pt-3">
                   {ed.id === 'scope' && <OpsScopeEditor />}
                   {ed.id === 'tests' && (
                     <TestPlanEditor
@@ -192,7 +184,7 @@ export function OperationsPackPanel() {
                     />
                   )}
                 </div>
-              )}
+              </Expander>
             </div>
           )
         })}

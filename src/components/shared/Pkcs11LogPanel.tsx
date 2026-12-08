@@ -305,53 +305,43 @@ const SupportGroupRow = ({
   const probeMisses = entries.filter((e) => !e.ok).length
   return (
     <div data-testid="pkcs11-log-support-group">
-      <div
-        role="button"
-        tabIndex={0}
-        aria-expanded={expanded}
-        className="flex items-center gap-2 type-code font-mono text-muted-foreground py-0.5 px-1 border-b border-border/10 rounded cursor-pointer hover:bg-muted/30"
-        onClick={onToggle}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onToggle()
-          }
-        }}
-        title={expanded ? 'Collapse supporting calls' : `Show ${entries.length} supporting calls`}
-      >
-        {expanded ? (
-          <ChevronDown size={10} className="shrink-0" />
-        ) : (
-          <ChevronRight size={10} className="shrink-0" />
-        )}
-        <span className="shrink-0 italic font-sans">{entries.length} supporting calls</span>
-        {probeMisses > 0 && (
-          <span className="shrink-0 font-sans text-status-warning">
-            {probeMisses} attribute{probeMisses === 1 ? '' : 's'} not available
+      <Expander
+        open={expanded}
+        onOpenChange={() => onToggle()}
+        className="border-b border-border/10"
+        title={
+          <span className="flex items-center gap-2 type-code font-mono font-normal text-muted-foreground">
+            <span className="shrink-0 italic font-sans">{entries.length} supporting calls</span>
+            {probeMisses > 0 && (
+              <span className="shrink-0 font-sans text-status-warning">
+                {probeMisses} attribute{probeMisses === 1 ? '' : 's'} not available
+              </span>
+            )}
+            <span className="truncate opacity-70" title={summary}>
+              {summary}
+            </span>
           </span>
+        }
+      >
+        {expanded && (
+          <div className="ml-1.5 pl-1 border-l border-border/40">
+            {entries.map((e) => (
+              <LogEntryRow
+                key={e.id}
+                entry={e}
+                inspectMode={inspectMode}
+                beginnerMode={beginnerMode}
+              />
+            ))}
+          </div>
         )}
-        <span className="truncate opacity-70" title={summary}>
-          {summary}
-        </span>
-      </div>
+      </Expander>
       {/* Outside the row: the row is a button, and a toggle inside it would also open the row. */}
       {probeMisses > 0 && (
         <Expander compact title="What this means" className="px-1">
           Attributes the object doesn't have or won't reveal (CKR_ATTRIBUTE_TYPE_INVALID /
           CKR_ATTRIBUTE_SENSITIVE) — expected answers to an attribute probe
         </Expander>
-      )}
-      {expanded && (
-        <div className="ml-1.5 pl-1 border-l border-border/40">
-          {entries.map((e) => (
-            <LogEntryRow
-              key={e.id}
-              entry={e}
-              inspectMode={inspectMode}
-              beginnerMode={beginnerMode}
-            />
-          ))}
-        </div>
       )}
     </div>
   )

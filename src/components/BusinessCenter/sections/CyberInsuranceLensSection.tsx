@@ -10,8 +10,8 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
-import { ShieldAlert, TrendingUp, Info, ChevronDown, ChevronUp } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { TrendingUp, Info } from 'lucide-react'
+import { ClosedSection } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useActuarialModel, type InsuranceLensInputs } from '@/hooks/business/useActuarialModel'
 import breachData from '@/data/actuarial/breachCostByIndustry.json'
@@ -136,51 +136,24 @@ export function CyberInsuranceLensSection() {
   const premiumPct = Math.round((model.premiumImpactMultiplier - 1) * 100)
 
   return (
-    <section aria-labelledby="insurance-lens-heading">
-      {/* Section header — always visible */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <ShieldAlert size={16} className="text-primary" aria-hidden="true" />
-          <h2 id="insurance-lens-heading" className="type-section-title">
-            Cyber Insurance Lens
-          </h2>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setExpanded((v) => !v)}
-          className="gap-1.5 text-xs text-muted-foreground"
-          aria-expanded={expanded}
-          aria-controls="insurance-lens-body"
-        >
-          {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          {expanded ? 'Collapse' : 'Expand'}
-        </Button>
-      </div>
-
-      {/* Collapsed summary strip */}
-      {!expanded && (
-        <div className="glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center gap-6 text-xs text-muted-foreground">
-          <span>
-            Industry:{' '}
-            <span className="text-foreground font-medium">{model.inputsUsed.industryLabel}</span>
+    <ClosedSection
+      id="cyber-insurance-lens"
+      title="Cyber Insurance Lens"
+      summary={
+        <span>
+          Industry: <span className="text-foreground font-medium">{model.inputsUsed.industryLabel}</span>
+          {' · '}2030 ALE (pessimistic):{' '}
+          <span className="text-status-error font-mono font-medium">
+            {formatUSD(peak2030Pessimistic)}
           </span>
-          <span>
-            2030 ALE (pessimistic):{' '}
-            <span className="text-status-error font-mono font-medium">
-              {formatUSD(peak2030Pessimistic)}
-            </span>
-          </span>
-          <span>
-            Premium uplift:{' '}
-            <span className="text-status-warning font-mono font-medium">+{premiumPct}%</span>
-          </span>
-        </div>
-      )}
-
-      {/* Expanded body */}
-      {expanded && (
-        <div id="insurance-lens-body" className="space-y-4">
+          {' · '}Premium uplift:{' '}
+          <span className="text-status-warning font-mono font-medium">+{premiumPct}%</span>
+        </span>
+      }
+      open={expanded}
+      onOpenChange={setExpanded}
+    >
+      <div id="insurance-lens-body" className="space-y-4">
           {/* Disclaimer */}
           <div className="rounded-lg border border-status-warning/40 bg-status-warning/5 px-4 py-3">
             <p className="text-xs text-status-warning leading-relaxed">
@@ -404,8 +377,7 @@ export function CyberInsuranceLensSection() {
               </div>
             </div>
           </div>
-        </div>
-      )}
-    </section>
+      </div>
+    </ClosedSection>
   )
 }

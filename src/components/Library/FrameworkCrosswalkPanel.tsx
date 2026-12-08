@@ -23,9 +23,10 @@
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { ChevronDown, GitCompareArrows, ExternalLink, AlertTriangle, Grid3x3 } from 'lucide-react'
+import { GitCompareArrows, ExternalLink, AlertTriangle, Grid3x3 } from 'lucide-react'
 import clsx from 'clsx'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import type { LibraryItem } from '../../data/libraryData'
 import {
   FRAMEWORK_PHASES,
@@ -126,28 +127,19 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
         against it.
       </p>
       {/* #2 Framework crosswalk (App. G) */}
-      <div className="glass-panel rounded-2xl p-3">
-        <Button
-          variant="ghost"
-          onClick={() => setCrosswalkOpen((o) => !o)}
-          className="flex w-full h-auto items-center justify-between px-1 py-1.5"
-          aria-expanded={crosswalkOpen}
+      <div className="glass-panel rounded-2xl px-3 py-1">
+        <Expander
+          open={crosswalkOpen}
+          onOpenChange={setCrosswalkOpen}
+          className="border-b-0"
+          title={
+            <span className="inline-flex items-center gap-2 font-semibold text-foreground text-sm">
+              <GitCompareArrows size={16} className="text-primary" aria-hidden="true" />
+              Framework Crosswalk (App. G)
+            </span>
+          }
         >
-          <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
-            <GitCompareArrows size={16} className="text-primary" />
-            Framework Crosswalk (App. G)
-          </div>
-          <ChevronDown
-            size={16}
-            className={clsx(
-              'text-muted-foreground transition-transform duration-200',
-              crosswalkOpen && 'rotate-180'
-            )}
-          />
-        </Button>
-
-        {crosswalkOpen && (
-          <div className="mt-3 pl-1">
+          <div className="mt-2 pl-1">
             <p className="text-xs text-muted-foreground/80 mb-3">
               The framework&apos;s Appendix G maps each migration phase onto four external
               frameworks. Rows are the Applied Quantum phases (0–7 + Foundations); columns are the
@@ -232,32 +224,23 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
               Open full crosswalk on Compliance
             </Button>
           </div>
-        )}
+        </Expander>
       </div>
 
       {/* #3 Protocol-coverage matrix + #4 App. H long-tail flag */}
-      <div className="glass-panel rounded-2xl p-3">
-        <Button
-          variant="ghost"
-          onClick={() => setCoverageOpen((o) => !o)}
-          className="flex w-full h-auto items-center justify-between px-1 py-1.5"
-          aria-expanded={coverageOpen}
+      <div className="glass-panel rounded-2xl px-3 py-1">
+        <Expander
+          open={coverageOpen}
+          onOpenChange={setCoverageOpen}
+          className="border-b-0"
+          title={
+            <span className="inline-flex items-center gap-2 font-semibold text-foreground text-sm">
+              <Grid3x3 size={16} className="text-primary" aria-hidden="true" />
+              Protocol Coverage (App. H) ({coveredFamilies.length})
+            </span>
+          }
         >
-          <div className="flex items-center gap-2 font-semibold text-foreground text-sm">
-            <Grid3x3 size={16} className="text-primary" />
-            Protocol Coverage (App. H) ({coveredFamilies.length})
-          </div>
-          <ChevronDown
-            size={16}
-            className={clsx(
-              'text-muted-foreground transition-transform duration-200',
-              coverageOpen && 'rotate-180'
-            )}
-          />
-        </Button>
-
-        {coverageOpen && (
-          <div className="mt-3 pl-1">
+          <div className="mt-2 pl-1">
             <p className="text-xs text-muted-foreground/80 mb-3">
               Appendix H tracks PQC readiness per standard family across pure/hybrid KEM and
               signature dimensions. The full, weekly-updated matrix lives on the Algorithms page.
@@ -324,7 +307,7 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
               </div>
             )}
           </div>
-        )}
+        </Expander>
       </div>
     </div>
   )
