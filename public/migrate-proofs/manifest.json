@@ -34529,6 +34529,21 @@
       "admittedBy": "evidence admission",
       "identity": "SKIPPED",
       "tier": "curl_cffi:chrome"
+    },
+    {
+      "product_id": "Quantum-Dice-QRNG",
+      "refId": "Quantum-Dice-QRNG",
+      "file": "Quantum-Dice-QRNG-e6252f37.html",
+      "sizeBytes": 47660,
+      "content_type": "text/html",
+      "url": "https://quantum-dice.com/resources/randomness-in-pqc",
+      "sha256": "2dae4a1b599668e12fb794a20f6959095244a4a6b0d06fc58f43c0af1cbe34a8",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-08T01:43:38.163276+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "SKIPPED",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."

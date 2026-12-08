@@ -45,5 +45,53 @@
       "backend": "remote",
       "generated_at": "2026-12-07"
     }
+  },
+  {
+    "platform_name": "Quantum Dice QRNG",
+    "category": "Quantum Random Number Generator (QRNG)",
+    "product_name": "Quantum Dice QRNG",
+    "product_brief": "Quantum Random Number Generator (QRNG) providing verifiable, high-quality entropy, with DISC™ protocol for real-time entropy verification.",
+    "pqc_support": "Partial — blog post only: argues QRNG entropy supports post-quantum cryptography; no PQC algorithm named",
+    "pqc_capability_description": "The source is a blog post stating that QRNGs provide provable, high-throughput, verifiable randomness (DISC™ protocol) to support PQC systems. No specific PQC algorithms, implementations or maturity levels are named.",
+    "pqc_migration_priority": "Medium",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Hardware",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Unknown",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Real-time entropy quality verification via Quantum Dice's DISC™ protocol (continuous assurance of entropy quality).",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Entropy derived from quantum mechanical processes (described as provable randomness); high throughput suitable for demanding cryptographic applications; DISC™ protocol for continuous real-time verification of entropy quality. No SP 800-90B or min-entropy details stated.",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "evidence": {
+      "PQC Support": "As organizations transition to post-quantum cryptography, ensuring they have access to verifiable, high-quality randomness should be a key part of their security strategy.",
+      "PQC Capability Description": "QRNGs, particularly those with verification capabilities, provide the foundation for secure post-quantum systems."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-07"
+    }
   }
 ]
