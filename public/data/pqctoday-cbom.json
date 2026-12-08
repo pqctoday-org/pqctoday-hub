@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:55fb5eb3-c51f-4ddf-89aa-7a43d07b52e6",
+  "serialNumber": "urn:uuid:03e58c9b-1805-4754-b595-a9c3e6b45d36",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-06T00:00:00.000Z",
+    "timestamp": "2026-12-07T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -42535,6 +42535,501 @@
         {
           "name": "pqctoday:layer",
           "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "3019624000cae42b",
+      "name": "Venari Discovery & Visibility Platform",
+      "manufacturer": {
+        "name": "Venari Security"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Page announces a partnership between Venari Security and Horizen Labs to help organisations prepare for the post-quantum transition. Venari is described as the execution control layer providing cryptographic discovery and intelligence. No PQC algorithms or implementation details are named.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Venari-Discovery-Visibility-Platform"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Discovery Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Cloud,Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "67ad1f66a9c1754e",
+      "name": "Quside QRNG",
+      "manufacturer": {
+        "name": "Quside"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Quantum random number generators: Nellite (FMC, 1 Gbit/s), Garnet (PCIe) and Ruby (embedded chipset) series, which Quside states are SP800-90B certified, plus the Entropy Core software for enterprise applications. Quside supplies entropy for key generation; it does not implement PQC algorithms itself.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Quside-QRNG"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Quantum Random Number Generator (QRNG)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "826ceae9d10a082b",
+      "name": "Quantum Dice DISC QRNG",
+      "manufacturer": {
+        "name": "Quantum Dice"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Quantum-Dice-DISC-QRNG"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Quantum Random Number Generator (QRNG)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": ""
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "b71e10c535ec6acf",
+      "name": "Bearer pqc-rules",
+      "manufacturer": {
+        "name": "Bearer"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Static-analysis rules for Bearer CLI covering Go, Java, JavaScript, TypeScript, PHP, Python and Ruby. Flags RSA, DH, ECDH, ECDSA, EdDSA, DSA, classical TLS/SSH pins, JWT algorithms, cloud KMS keys, and pre-standard Kyber/Dilithium. Recommends ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205), and hybrid X25519MLKEM768.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Bearer-pqc-rules"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Discovery Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Cloud,Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "501938e739901089",
+      "name": "frodokem-edu",
+      "manufacturer": {
+        "name": "frodokem-edu Project"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "FrodoKEM",
+          "primitive": "kem"
+        }
+      },
+      "description": "A very small but complete Rust implementation of FrodoKEM, with KAT tests runnable via cargo test. Educational only; the document states it provides no security guarantees.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "frodokem-edu"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Post-Quantum Cryptography Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "6d0e3f628ce2e3cd",
+      "name": "Quantum Dice QRNG",
+      "manufacturer": {
+        "name": "Quantum Dice"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "The source is a blog post stating that QRNGs provide provable, high-throughput, verifiable randomness (DISC™ protocol) to support PQC systems. No specific PQC algorithms, implementations or maturity levels are named.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Quantum-Dice-QRNG"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Quantum Random Number Generator (QRNG)"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Hardware"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "88aad91d0a819933",
+      "name": "Encryption Consulting CBOM Secure",
+      "version": "V1.1",
+      "manufacturer": {
+        "name": "Encryption Consulting"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "A cryptographic inventory/discovery tool, not a PQC implementation. V1.1 adds a PQC multi-chart showing how quantum-relevant algorithms are distributed across assets, filterable by algorithm family and risk category, plus asset-level PQC risk scoring to prioritize migration.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Encryption-Consulting-CBOM-Secure"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI-Assisted PQC Migration Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "8c27441d2755abc9",
+      "name": "quantakrypto pqc-tools",
+      "manufacturer": {
+        "name": "quantakrypto"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Does not implement post-quantum cryptography by design. qScan finds classical crypto and gates against CNSA 2.0 / NIST IR 8547; Sieve conformance-tests ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205) implementations; qProbe checks live endpoints for PQC-hybrid key exchange (X25519MLKEM768). Real primitives come from libraries like liboqs.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "quantakrypto-pqc-tools"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI-Assisted PQC Migration Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ab822d62d7223eb9",
+      "name": "ZeroCBOM",
+      "version": "v0.2.0",
+      "manufacturer": {
+        "name": "ZeroCBOM Project"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Static scanner that tiers findings P0/P1/P2/SAFE. Flags classical ECC, TLS <1.3, legacy cloud TLS policies, and OpenSSL <3.5 / Go <1.24 ceilings. Recognizes FIPS 203 KEMs (X25519MLKEM768, SecP256r1MLKEM768, ML-KEM, mlkem768x25519-sha256), FIPS 204/205 signatures (ML-DSA, SLH-DSA, ssh-mldsa44-ed25519) and PQ cloud policies as safe. Emits CycloneDX 1.7 CBOM.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "ZeroCBOM"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI-Assisted PQC Migration Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ffc4eaf5887c4454",
+      "name": "PQC Posture Scanner",
+      "manufacturer": {
+        "name": "PQC Posture Scanner Project"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-DSA",
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA"
+        }
+      },
+      "description": "Static regex-based scanner (131 patterns, 18 algorithm groups) detecting RSA, ECDSA, DH, weak hashes, weak TLS; suggests migration targets such as ML-DSA 65 and SHA-256/SHA-3-256. TLS endpoint scan checks PQC key exchange support. AST analysis and auto-fix engine are planned. It is an analysis tool, not a PQC implementation.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "PQC-Posture-Scanner"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI-Assisted PQC Migration Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "894aea84b38e3e5d",
+      "name": "Post-Quantum Migration Agent Skill",
+      "version": "1.0",
+      "manufacturer": {
+        "name": "mukul975 Cybersecurity Skills Project"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA",
+          "primitive": "other"
+        }
+      },
+      "description": "Workflow guidance for generating ML-KEM-768 and ML-DSA-65 keys, issuing self-signed ML-DSA-65 certificates, ML-DSA sign/verify, and deploying hybrid X25519MLKEM768 on TLS 1.3 servers and NGINX with classical fallback. Relies on OpenSSL 3.5+ native support or oqs-provider/liboqs. Also covers FIPS 203/204/205 mapping and a crypto-agility/rotation plan.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Post-Quantum-Migration-Agent-Skill"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI-Assisted PQC Migration Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "No"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "74f1dd393c1a0d32",
+      "name": "pqc-posture Claude Code skill",
+      "manufacturer": {
+        "name": "pqc-posture Skill Project"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Does not implement PQC algorithms; it is a posture/readiness tool that queries the Tenable Workbench API using configurable PQC plugin IDs to report assets with PQC-related vulnerability findings (not-safe / safe / review counts, top at-risk hosts).",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "pqc-posture-Claude-Code-skill"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI-Assisted PQC Migration Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
         },
         {
           "name": "pqctoday:fips_validated",
