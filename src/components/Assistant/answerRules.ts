@@ -154,7 +154,10 @@ export function profileCandidateTags(answer: RenderableAnswer, prepared: Prepare
     if (tag && !isRevisionTag(tag) && !tags.includes(tag)) tags.push(tag)
   }
   if (answer.state === 'name' && answer.nameCard) push(answer.nameCard.tag)
-  if (answer.state === 'direct') push(answer.direct.tag)
+  if (answer.state === 'direct') {
+    push(answer.direct.tag)
+    if (prepared.source) push(prepared.source.tag)
+  }
   const named = answer.namedTags ?? []
   const specificNamed = named.filter((t) => t !== 'GL:post-quantum-cryptography')
   for (const tag of specificNamed) push(tag)
@@ -162,11 +165,6 @@ export function profileCandidateTags(answer: RenderableAnswer, prepared: Prepare
     const m = ASSESSMENT_BITS_RE.exec(tag)
     if (m) push(`GL:${m[1]}`)
   }
-  if (prepared.source) push(prepared.source.tag)
-  for (const group of prepared.groups) {
-    if (group.rows[0]) push(group.rows[0].tag)
-  }
-  if (named.includes('GL:post-quantum-cryptography')) push('GL:post-quantum-cryptography')
   return tags
 }
 
