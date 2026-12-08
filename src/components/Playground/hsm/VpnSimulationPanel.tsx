@@ -4674,7 +4674,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <div
             className={`p-3 rounded-xl border flex flex-col justify-center items-center ${tunnelUp ? 'bg-success/10 border-success/30' : 'bg-card border-border'}`}
           >
-            <span className={`text-2xl font-bold ${tunnelUp ? 'text-success' : ''}`}>
+            <span className={`type-stat ${tunnelUp ? 'text-success' : ''}`}>
               {hasCrashed ? (
                 '--'
               ) : tunnelUp ? (
@@ -4688,19 +4688,19 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             </span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-center">
-            <span className="text-xl font-bold">{wireTotals.total.toLocaleString()}</span>
+            <span className="type-stat">{wireTotals.total.toLocaleString()}</span>
             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
               Total Bytes
             </span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-center">
-            <span className="text-xl font-bold">{wireTotals.initiator.toLocaleString()}</span>
+            <span className="type-stat">{wireTotals.initiator.toLocaleString()}</span>
             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
               Initiator Bytes
             </span>
           </div>
           <div className="p-3 rounded-xl bg-card border border-border flex flex-col justify-center items-center">
-            <span className="text-xl font-bold">{exchange.roundTrips}</span>
+            <span className="type-stat">{exchange.roundTrips}</span>
             <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1">
               Round Trips
             </span>

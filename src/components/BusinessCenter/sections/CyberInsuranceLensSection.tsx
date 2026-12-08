@@ -280,7 +280,7 @@ export function CyberInsuranceLensSection() {
               </p>
               <div className="flex-1 flex flex-col items-center justify-center gap-2">
                 <p
-                  className="text-5xl font-bold tabular-nums"
+                  className="type-hero-stat tabular-nums"
                   style={{
                     color:
                       premiumPct > 30 ? 'var(--color-status-error)' : 'var(--color-status-warning)',

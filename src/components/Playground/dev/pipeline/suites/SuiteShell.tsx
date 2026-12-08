@@ -104,7 +104,7 @@ export const SuiteShell = ({
     >
       <div className="p-4 border-b flex justify-between items-center gap-4 flex-wrap">
         <div className="min-w-0 flex-1">
-          <div className="text-lg font-semibold truncate">{title}</div>
+          <div className="type-block-title truncate">{title}</div>
           {subtitle && <div className="text-xs text-muted-foreground">{subtitle}</div>}
         </div>
         <div className="flex items-center gap-2 flex-wrap flex-shrink-0">

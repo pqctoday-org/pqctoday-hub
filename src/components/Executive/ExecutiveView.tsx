@@ -67,7 +67,7 @@ const KPICard = ({
         <div className={clsx('p-3 rounded-full mb-3 border', colorMap[color])}>
           <Icon size={24} />
         </div>
-        <div className="text-3xl font-bold text-foreground mb-1">
+        <div className="type-stat text-foreground mb-1">
           {value}
           {total !== undefined && (
             <span className="text-lg text-muted-foreground font-normal">/{total}</span>
@@ -153,7 +153,7 @@ export const ExecutiveView: React.FC = () => {
             <div className="flex items-center gap-6">
               {metrics.assessedVulnerableCount !== null && (
                 <div className="text-center">
-                  <div className="text-xl font-bold text-foreground">
+                  <div className="type-stat text-foreground">
                     {metrics.assessedVulnerableCount}
                     <span className="text-sm text-muted-foreground font-normal">
                       /{metrics.assessedTotalCount}
@@ -165,7 +165,7 @@ export const ExecutiveView: React.FC = () => {
                 </div>
               )}
               <div className="text-center">
-                <div className="text-3xl font-bold text-foreground">{metrics.orgRiskScore}</div>
+                <div className="type-stat text-foreground">{metrics.orgRiskScore}</div>
                 <div className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
                   Risk Score
                 </div>

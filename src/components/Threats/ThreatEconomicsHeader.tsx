@@ -339,10 +339,10 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                       >
                         Closed in
                       </span>
-                      <span className={`text-2xl font-bold ${urgency.color}`}>{row.deadline}</span>
+                      <span className={`type-stat ${urgency.color}`}>{row.deadline}</span>
                     </div>
                   ) : (
-                    <div className={`text-2xl font-bold ${urgency.color}`}>{row.deadline}</div>
+                    <div className={`type-stat ${urgency.color}`}>{row.deadline}</div>
                   )}
                   <p className="text-xs text-muted-foreground mt-1">
                     {urgencyMessage(row.deadline, row.atRiskPhrase)}

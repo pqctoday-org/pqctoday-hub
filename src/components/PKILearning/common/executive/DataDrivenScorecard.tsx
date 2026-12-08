@@ -670,7 +670,7 @@ export const DataDrivenScorecard: React.FC<DataDrivenScorecardProps> = ({
                     </span>
                   ) : (
                     <span
-                      className={`text-lg font-bold ${d.reportingOnly ? 'text-foreground' : getScoreColor(score, colorScale)}`}
+                      className={`type-stat ${d.reportingOnly ? 'text-foreground' : getScoreColor(score, colorScale)}`}
                     >
                       {score}
                       {d.reportingOnly ? '%' : ''}

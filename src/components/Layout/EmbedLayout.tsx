@@ -366,7 +366,7 @@ export const EmbedLayout = () => {
         </span>
       ) : (
         <span
-          className={navBg ? 'text-lg font-bold' : 'text-lg font-bold text-gradient'}
+          className={navBg ? 'type-block-title' : 'type-block-title text-gradient'}
           style={navFg ? { color: navFg } : undefined}
         >
           {brandName}

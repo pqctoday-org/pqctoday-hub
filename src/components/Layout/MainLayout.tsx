@@ -714,7 +714,7 @@ export const MainLayout = () => {
           >
             <span className="flex items-center gap-2">
               <BrandLogo variant="emblem" size={32} decorative />
-              <span className="font-display text-lg font-bold text-heading">PQC Today</span>
+              <span className="font-display type-block-title text-heading">PQC Today</span>
             </span>
             <span className="text-[10px] text-muted-foreground uppercase tracking-widest truncate">
               {buildTime}

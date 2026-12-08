@@ -131,21 +131,21 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
                 <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                   Readiness
                 </span>
-                <span className="text-xl font-bold text-foreground">{r.readinessPct}%</span>
+                <span className="type-stat text-foreground">{r.readinessPct}%</span>
               </div>
               {r.alignmentPct != null && (
                 <div className="min-w-[8rem] rounded-lg border border-border bg-muted/30 px-4 py-3">
                   <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                     Strategy alignment
                   </span>
-                  <span className="text-xl font-bold text-foreground">{r.alignmentPct}%</span>
+                  <span className="type-stat text-foreground">{r.alignmentPct}%</span>
                 </div>
               )}
               <div className="min-w-[8rem] rounded-lg border border-border bg-muted/30 px-4 py-3">
                 <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                   Years to Q-Day
                 </span>
-                <span className="text-xl font-bold text-foreground">{r.yearsToHorizon}y</span>
+                <span className="type-stat text-foreground">{r.yearsToHorizon}y</span>
               </div>
             </div>
             <UnresolvedEstimatesNotice detail="simulation" className="mt-3" />

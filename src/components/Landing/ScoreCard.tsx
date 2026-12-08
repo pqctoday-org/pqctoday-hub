@@ -334,7 +334,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
             </p>
             <div className="flex items-baseline gap-2 flex-wrap">
               <span
-                className="text-2xl font-bold text-heading"
+                className="type-stat text-heading"
                 aria-label={`Awareness score: ${score} out of 100`}
               >
                 {score}

@@ -134,7 +134,7 @@ export const SectorExposureHero = ({
           </div>
           {hasScope ? (
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-extrabold text-foreground tabular-nums">{total}</span>
+              <span className="type-hero-stat text-foreground tabular-nums">{total}</span>
               <span className="text-xs text-muted-foreground">
                 threat{total === 1 ? '' : 's'} in the catalog match{' '}
                 <span className="font-semibold text-foreground">{sectorLabel}</span>
@@ -155,7 +155,7 @@ export const SectorExposureHero = ({
             <>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <div className="rounded-lg border border-status-error/30 bg-status-error/5 px-3 py-2">
-                  <div className="text-xl font-extrabold text-status-error tabular-nums">
+                  <div className="type-stat text-status-error tabular-nums">
                     {critical}
                   </div>
                   <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
@@ -163,7 +163,7 @@ export const SectorExposureHero = ({
                   </div>
                 </div>
                 <div className="rounded-lg border border-status-warning/30 bg-status-warning/5 px-3 py-2">
-                  <div className="text-xl font-extrabold text-status-warning tabular-nums">
+                  <div className="type-stat text-status-warning tabular-nums">
                     {high}
                   </div>
                   <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
@@ -206,13 +206,13 @@ export const SectorExposureHero = ({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg border border-border bg-muted/30 px-3 py-2">
-              <div className="text-2xl font-extrabold text-status-warning tabular-nums">
+              <div className="type-stat text-status-warning tabular-nums">
                 {forecast.headline}
               </div>
               <div className="text-[10px] text-muted-foreground">{forecast.label}</div>
             </div>
             <div className="rounded-lg border border-border bg-muted/30 px-3 py-2">
-              <div className="text-2xl font-extrabold text-status-error tabular-nums">{z}</div>
+              <div className="type-stat text-status-error tabular-nums">{z}</div>
               <div className="text-[10px] text-muted-foreground">
                 planning year (Z) — the forecast&apos;s midpoint, used for your deadline
               </div>
@@ -277,7 +277,7 @@ export const SectorExposureHero = ({
                 <span className={`text-xs font-bold uppercase tracking-wide ${urgencyTone}`}>
                   Closed in
                 </span>
-                <span className={`text-4xl font-extrabold tabular-nums ${urgencyTone}`}>
+                <span className={`type-hero-stat tabular-nums ${urgencyTone}`}>
                   {deadline}
                 </span>
               </div>
@@ -288,7 +288,7 @@ export const SectorExposureHero = ({
             </>
           ) : (
             <div className="flex items-baseline gap-2">
-              <span className={`text-4xl font-extrabold tabular-nums ${urgencyTone}`}>
+              <span className={`type-hero-stat tabular-nums ${urgencyTone}`}>
                 {deadline}
               </span>
               <span className="text-xs text-muted-foreground">

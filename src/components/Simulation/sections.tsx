@@ -678,7 +678,7 @@ export function QuarterReport({
           <div className="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-xl border border-border bg-card p-3">
               <Eyebrow>Q-Day horizon</Eyebrow>
-              <div className="mt-0.5 text-xl font-extrabold text-destructive">
+              <div className="mt-0.5 type-stat text-destructive">
                 {report.clockTo}y left
               </div>
               <div className="text-[10.5px] text-muted-foreground">
@@ -687,7 +687,7 @@ export function QuarterReport({
             </div>
             <div className="rounded-xl border border-border bg-card p-3">
               <Eyebrow>Phases cleared</Eyebrow>
-              <div className="mt-0.5 text-xl font-extrabold text-success">
+              <div className="mt-0.5 type-stat text-success">
                 {report.clearedTo}/{report.totalPhases}
               </div>
               <div className="text-[10.5px] text-muted-foreground">

@@ -551,7 +551,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
         >
           <div className="flex items-center justify-between mb-4">
             <div>
-              <div className="text-lg font-bold">
+              <div className="type-stat">
                 {result.operation === 'quote' ? 'TPM2_Quote' : 'TPM2_Certify'} · {result.ak.label}
               </div>
               <div className="text-xs text-muted-foreground font-mono">

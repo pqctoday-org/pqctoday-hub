@@ -604,14 +604,14 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
         <div className="glass-panel p-4 text-center">
           <DollarSign size={16} className="text-muted-foreground mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Total Cost ({horizon} yr)</p>
-          <p className="text-lg font-bold text-foreground">
+          <p className="type-stat text-foreground">
             {formatUSD(computed.totalCost ?? computed.migrationCost)}
           </p>
         </div>
         <div className="glass-panel p-4 text-center">
           <TrendingDown size={16} className="text-status-warning mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Cost of Inaction</p>
-          <p className="text-lg font-bold text-status-warning">
+          <p className="type-stat text-status-warning">
             {formatUSD(computed.costOfInaction ?? 0)}
           </p>
         </div>
@@ -619,7 +619,7 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
           <TrendingUp size={16} className="mx-auto mb-1" style={{ color: roiColor }} />
           <p className="text-xs text-muted-foreground">NPV @ {discountRatePct}%</p>
           <p
-            className="text-lg font-bold"
+            className="type-stat"
             style={{
               color: (computed.npv ?? 0) >= 0 ? successColor : destructiveColor,
             }}
@@ -630,14 +630,14 @@ export const ROICalculatorSection: React.FC<ROICalculatorSectionProps> = ({
         <div className="glass-panel p-4 text-center">
           <TrendingUp size={16} className="mx-auto mb-1" style={{ color: roiColor }} />
           <p className="text-xs text-muted-foreground">Net ROI ({horizon} yr)</p>
-          <p className="text-lg font-bold" style={{ color: roiColor }}>
+          <p className="type-stat" style={{ color: roiColor }}>
             {formatPercent(computed.netRoiPercent)}
           </p>
         </div>
         <div className="glass-panel p-4 text-center">
           <Clock size={16} className="text-muted-foreground mx-auto mb-1" />
           <p className="text-xs text-muted-foreground">Payback</p>
-          <p className="text-lg font-bold text-foreground">
+          <p className="type-stat text-foreground">
             {isFinite(computed.paybackMonths) ? `${Math.ceil(computed.paybackMonths)} mo` : 'N/A'}
           </p>
         </div>

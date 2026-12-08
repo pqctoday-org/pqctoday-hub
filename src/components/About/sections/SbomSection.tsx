@@ -94,7 +94,7 @@ export function SbomSection({ openFromLink = false }: { openFromLink?: boolean }
           className="flex items-center gap-3 w-full text-left cursor-pointer"
         >
           <Info className="text-primary shrink-0" size={24} />
-          <span className="text-base md:text-xl font-semibold flex-1 whitespace-normal">
+          <span className="type-block-title flex-1 whitespace-normal">
             Software Bill of Materials (SBOM)
           </span>
           <ChevronDown
