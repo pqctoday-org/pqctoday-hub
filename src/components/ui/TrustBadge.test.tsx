@@ -19,6 +19,6 @@ describe('TrustBadge', () => {
 
   it('applies small-size text class when size="sm"', () => {
     render(<TrustBadge tier="High" score={75} size="sm" />)
-    expect(screen.getByText('High').closest('span')).toHaveClass('text-[10px]')
+    expect(screen.getByText('High').closest('span')).toHaveClass('type-small')
   })
 })
