@@ -93,7 +93,11 @@ describe('KATView — run outcome', () => {
   it('the diagnostics header wraps instead of overlapping on narrow screens', () => {
     render(<KATView />)
     const header = screen.getByRole('button', { name: /PKCS#11 Diagnostics/ })
-    expect(header).toHaveClass('flex-wrap', 'whitespace-normal')
+    // The header is the shared closed section: its title and summary sit in a column that may
+    // shrink and wrap, while the count chip keeps its own width beside it.
+    const titleColumn = within(header).getByText('PKCS#11 Diagnostics').parentElement
+    expect(titleColumn).toHaveClass('min-w-0', 'flex-1')
+    expect(header.querySelector('[data-closed-count]')).toHaveClass('shrink-0')
     expect(header).toHaveAttribute('aria-expanded', 'false')
   })
 })
