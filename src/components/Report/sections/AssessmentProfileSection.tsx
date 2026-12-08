@@ -158,7 +158,7 @@ export const AssessmentProfileSummary = ({
       <div className="mt-2">
         <span
           className={clsx(
-            'inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full',
+            'inline-flex type-small font-bold px-2 py-0.5 rounded-full',
             profile.mode === 'comprehensive'
               ? 'bg-primary/10 text-primary'
               : 'bg-muted/20 text-muted-foreground'

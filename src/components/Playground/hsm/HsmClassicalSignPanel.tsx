@@ -247,7 +247,7 @@ const RsaPanel = () => {
                   setSig(null)
                   setVerifyResult(null)
                 }}
-                className={`text-[10px] rounded-lg px-2 py-0.5 border transition-colors ${
+                className={`type-small rounded-lg px-2 py-0.5 border transition-colors ${
                   multiPartSign
                     ? 'bg-primary/20 border-primary text-primary'
                     : 'bg-muted border-border text-muted-foreground hover:text-foreground'
@@ -270,7 +270,7 @@ const RsaPanel = () => {
               <div className="space-y-1.5">
                 {chunks.map((chunk, idx) => (
                   <div key={idx} className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-muted-foreground w-4">#{idx + 1}</span>
+                    <span className="type-small text-muted-foreground w-4">#{idx + 1}</span>
                     <input
                       type="text"
                       value={chunk}
@@ -570,7 +570,7 @@ const EcdsaPanel = () => {
                 setSig(null)
                 setVerifyResult(null)
               }}
-              className={`text-[10px] rounded-lg px-2 py-0.5 border transition-colors ${
+              className={`type-small rounded-lg px-2 py-0.5 border transition-colors ${
                 multiPartSign
                   ? 'bg-primary/20 border-primary text-primary'
                   : 'bg-muted border-border text-muted-foreground hover:text-foreground'
@@ -593,7 +593,7 @@ const EcdsaPanel = () => {
             <div className="space-y-1.5">
               {chunks.map((chunk, idx) => (
                 <div key={idx} className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-muted-foreground w-4">#{idx + 1}</span>
+                  <span className="type-small text-muted-foreground w-4">#{idx + 1}</span>
                   <input
                     type="text"
                     value={chunk}

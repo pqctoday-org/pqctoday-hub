@@ -42,14 +42,14 @@ const HNDLTimelineBar = ({ hndl }: { hndl: HNDLRiskWindow }) => {
         )}
         <div className="absolute top-0 left-0 flex flex-col items-center">
           <div className="w-0.5 h-4 bg-foreground" />
-          <span className="text-[10px] text-muted-foreground mt-3">{hndl.currentYear}</span>
+          <span className="type-small text-muted-foreground mt-3">{hndl.currentYear}</span>
         </div>
         <div
           className="absolute top-0 flex flex-col items-center"
           style={{ left: `${Math.min(threatOffset, 95)}%` }}
         >
           <div className="w-0.5 h-4 bg-warning" />
-          <span className="text-[10px] text-warning font-bold mt-3">
+          <span className="type-small text-warning font-bold mt-3">
             ~{hndl.estimatedQuantumThreatYear}
           </span>
         </div>
@@ -60,7 +60,7 @@ const HNDLTimelineBar = ({ hndl }: { hndl: HNDLRiskWindow }) => {
           <div className={clsx('w-0.5 h-4', hndl.isAtRisk ? 'bg-destructive' : 'bg-success')} />
           <span
             className={clsx(
-              'text-[10px] font-bold mt-3',
+              'type-small font-bold mt-3',
               hndl.isAtRisk ? 'text-destructive' : 'text-success'
             )}
           >
@@ -149,14 +149,14 @@ const HNFLTimelineBar = ({ hnfl }: { hnfl: TNFLRiskWindow }) => {
         )}
         <div className="absolute top-0 left-0 flex flex-col items-center">
           <div className="w-0.5 h-4 bg-foreground" />
-          <span className="text-[10px] text-muted-foreground mt-3">{hnfl.currentYear}</span>
+          <span className="type-small text-muted-foreground mt-3">{hnfl.currentYear}</span>
         </div>
         <div
           className="absolute top-0 flex flex-col items-center"
           style={{ left: `${Math.min(threatOffset, 95)}%` }}
         >
           <div className="w-0.5 h-4 bg-warning" />
-          <span className="text-[10px] text-warning font-bold mt-3">
+          <span className="type-small text-warning font-bold mt-3">
             ~{hnfl.estimatedQuantumThreatYear}
           </span>
         </div>
@@ -167,7 +167,7 @@ const HNFLTimelineBar = ({ hnfl }: { hnfl: TNFLRiskWindow }) => {
           <div className={clsx('w-0.5 h-4', hnfl.isAtRisk ? 'bg-destructive' : 'bg-success')} />
           <span
             className={clsx(
-              'text-[10px] font-bold mt-3',
+              'type-small font-bold mt-3',
               hnfl.isAtRisk ? 'text-destructive' : 'text-success'
             )}
           >
@@ -330,7 +330,7 @@ export function HNDLHNFLSection({
     >
       {/* Key milestones */}
       <div className="mb-6">
-        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+        <p className="type-eyebrow font-semibold text-muted-foreground mb-3">
           Key Milestones
         </p>
         <div className="space-y-2">
@@ -346,7 +346,7 @@ export function HNDLHNFLSection({
                 {m.badge && (
                   <span
                     className={clsx(
-                      'text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0',
+                      'type-small font-semibold px-1.5 py-0.5 rounded shrink-0',
                       styles.badge
                     )}
                   >

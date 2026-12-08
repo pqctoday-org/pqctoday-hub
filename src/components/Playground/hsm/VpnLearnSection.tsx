@@ -149,7 +149,7 @@ function ModePanel({ mode }: { mode: IKEv2Mode }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
       <div className="rounded-lg border border-border/40 bg-muted/20 p-3 space-y-1.5">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <p className="type-eyebrow font-semibold text-muted-foreground">
           Key exchange
         </p>
         <p className="text-sm font-mono text-foreground">{config.dhGroup}</p>
@@ -170,7 +170,7 @@ function ModePanel({ mode }: { mode: IKEv2Mode }) {
         }`}
       >
         <p
-          className={`text-[10px] font-semibold uppercase tracking-wider ${
+          className={`type-eyebrow font-semibold ${
             verdict.safe ? 'text-status-success' : 'text-status-error'
           }`}
         >
@@ -180,7 +180,7 @@ function ModePanel({ mode }: { mode: IKEv2Mode }) {
       </div>
 
       <div className="md:col-span-2 rounded-lg border border-border/40 bg-muted/20 p-2.5">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+        <p className="type-eyebrow font-semibold text-muted-foreground mb-1">
           How it runs
         </p>
         <p className="text-xs text-muted-foreground leading-relaxed">{config.description}</p>
@@ -231,12 +231,12 @@ export function VpnLearnSection() {
                     }`}
                   >
                     <p className="text-xs font-semibold text-foreground font-mono">{p.label}</p>
-                    <p className="text-[10px] font-mono text-primary">{p.rfc}</p>
-                    <p className="text-[9px] text-muted-foreground leading-tight mt-0.5">
+                    <p className="type-code font-mono text-primary">{p.rfc}</p>
+                    <p className="type-small text-muted-foreground leading-tight mt-0.5">
                       {p.note}
                     </p>
                     {p.hybridOnly && (
-                      <p className="text-[9px] text-primary font-semibold mt-0.5">hybrid only</p>
+                      <p className="type-small text-primary font-semibold mt-0.5">hybrid only</p>
                     )}
                   </div>
                   {i < FLOW_PHASES.length - 1 && (
@@ -245,7 +245,7 @@ export function VpnLearnSection() {
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-3 italic leading-relaxed">
+            <p className="type-small text-muted-foreground mt-3 italic leading-relaxed">
               IKE_INTERMEDIATE (RFC 9242) appears only when an Additional Key Exchange is negotiated
               (RFC 9370 multiple-KE) — in the normal hybrid proposal it carries ML-KEM after the
               initial ECP-256 round has run in the primary KE slot of IKE_SA_INIT. Classical and
@@ -391,7 +391,7 @@ export function VpnLearnSection() {
         {scopeOpen && (
           <div className="px-4 pb-4 space-y-3 text-xs text-muted-foreground leading-relaxed mt-2">
             <div className="rounded-lg border border-status-success/30 bg-status-success/5 p-3 space-y-1.5">
-              <p className="text-[10px] font-semibold text-status-success uppercase tracking-wider">
+              <p className="type-eyebrow font-semibold text-status-success">
                 Real
               </p>
               <ul className="list-disc pl-4 space-y-1">
@@ -436,7 +436,7 @@ export function VpnLearnSection() {
               </ul>
             </div>
             <div className="rounded-lg border border-status-warning/30 bg-status-warning/5 p-3 space-y-1.5">
-              <p className="text-[10px] font-semibold text-status-warning uppercase tracking-wider">
+              <p className="type-eyebrow font-semibold text-status-warning">
                 Simulated
               </p>
               <ul className="list-disc pl-4 space-y-1">

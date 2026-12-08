@@ -42,7 +42,7 @@ export const MilestoneGateColumn: React.FC = () => {
               className="type-section-title flex items-center gap-2 flex-wrap"
             >
               Milestone Gates (G0–G6 + Verification)
-              <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary uppercase tracking-wide">
+              <span className="type-eyebrow text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
                 Phase 4 · Governance
               </span>
             </h2>

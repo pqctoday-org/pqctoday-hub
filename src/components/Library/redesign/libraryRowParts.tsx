@@ -148,7 +148,7 @@ export function libraryRichRow(
         </div>
         <p
           data-testid="library-row-process"
-          className="line-clamp-1 text-[11px] leading-snug text-muted-foreground"
+          className="line-clamp-1 type-small leading-snug text-muted-foreground"
         >
           <span className="font-semibold">Source process:</span> {process}
           {needsScopeVerification(item) && (

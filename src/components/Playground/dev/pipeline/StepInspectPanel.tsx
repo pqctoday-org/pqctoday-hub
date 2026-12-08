@@ -25,7 +25,7 @@ export function StepInspectPanel({ detail }: { detail: StepDetail }) {
 
   return (
     <div className="mt-2 ml-1 pl-2 border-l-2 border-primary/30 bg-muted/30 rounded-r-lg p-2">
-      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-1.5">
+      <p className="type-eyebrow text-muted-foreground font-semibold mb-1.5">
         Real output
       </p>
       <div className="space-y-1">

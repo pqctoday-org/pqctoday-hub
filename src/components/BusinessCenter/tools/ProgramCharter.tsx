@@ -550,7 +550,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
                 size="sm"
                 onClick={() => toggleSeat(id)}
                 aria-pressed={on}
-                className={`h-7 px-3 rounded-full border text-[11px] font-semibold transition-all ${
+                className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
                   on
                     ? 'border-primary/40 bg-primary/10 text-primary'
                     : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -561,7 +561,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
             )
           })}
         </div>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           The framework&apos;s full SteerCo is broader than the role model&apos;s seats — it also
           includes Compliance/Legal, PKI/Identity, Infrastructure/NetSec, and Business-Unit
           representatives. Add them as named members when you formalize the committee.
@@ -576,7 +576,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
             ] as const
           ).map(([label, key]) => (
             <div key={key} className="block" role="group" aria-label={`${label} cadence`}>
-              <span className="text-[11px] text-muted-foreground">{label}</span>
+              <span className="type-small text-muted-foreground">{label}</span>
               <div className="mt-1 flex flex-wrap gap-2">
                 {CADENCE_OPTIONS.map((c) => (
                   <Button
@@ -586,7 +586,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
                     size="sm"
                     onClick={() => set(key, c)}
                     aria-pressed={state[key] === c}
-                    className={`h-7 px-3 rounded-full border text-[11px] font-semibold transition-all ${
+                    className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
                       state[key] === c
                         ? 'border-primary/40 bg-primary/10 text-primary'
                         : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -688,7 +688,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
                 size="sm"
                 onClick={() => toggleWorkstream(w.id)}
                 aria-pressed={on}
-                className={`h-auto justify-start px-3 py-1.5 rounded-md border text-left text-[11px] font-normal transition-all ${
+                className={`h-auto justify-start px-3 py-1.5 rounded-md border text-left type-small font-normal transition-all ${
                   on
                     ? 'border-primary/40 bg-primary/10 text-primary'
                     : 'border-border text-muted-foreground hover:bg-muted/50'

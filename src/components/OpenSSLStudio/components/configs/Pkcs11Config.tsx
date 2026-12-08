@@ -207,7 +207,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
 
   return (
     <div className="space-y-4">
-      <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
+      <span className="type-eyebrow text-sm font-bold text-muted-foreground block">
         2. Configuration
       </span>
 
@@ -225,7 +225,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
         <p className="pl-6 mt-2">
           <Link
             to="/library?ref=PKCS11-V32-OS-OASIS"
-            className="text-[10px] text-primary hover:underline font-medium"
+            className="type-small text-primary hover:underline font-medium"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -237,7 +237,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
       {/* Key Generation */}
       <div className="space-y-3 pb-4 border-b border-border">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-accent uppercase tracking-wider">
+          <span className="type-eyebrow font-bold text-accent">
             Generate Key in Token
           </span>
         </div>
@@ -273,7 +273,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
           variant="ghost"
           disabled={isGenerating || !keyLabel.trim()}
           onClick={handleGenerate}
-          className="w-full py-2 bg-accent/10 hover:bg-accent/20 text-accent text-xs font-bold rounded border border-accent/30 transition-colors uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
+          className="type-eyebrow w-full py-2 bg-accent/10 hover:bg-accent/20 text-accent font-bold rounded border border-accent/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isGenerating ? 'Generating…' : 'Generate Key in HSM Token'}
         </Button>
@@ -282,7 +282,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
       {/* Keys generated this session */}
       {pkcs11Keys.length > 0 && (
         <div className="space-y-2 pb-4 border-b border-border">
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
+          <span className="type-eyebrow font-bold text-muted-foreground block">
             Token Keys ({pkcs11Keys.length})
           </span>
           <div className="space-y-1.5">
@@ -310,10 +310,10 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
                     <KeyRound size={12} className="shrink-0 text-primary" />
                     {k.id}
                   </span>
-                  <span className="text-[10px] text-muted-foreground shrink-0">{k.algo}</span>
+                  <span className="type-small text-muted-foreground shrink-0">{k.algo}</span>
                 </div>
                 <div className="flex items-center gap-1 mt-1">
-                  <code className="text-[10px] text-muted-foreground truncate flex-1">{k.uri}</code>
+                  <code className="type-small text-muted-foreground truncate flex-1">{k.uri}</code>
                   <Button
                     variant="ghost"
                     onClick={(e) => {
@@ -344,30 +344,30 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
       {hsmListObjects && (
         <div className="space-y-2 pb-4 border-b border-border">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <span className="type-eyebrow font-bold text-muted-foreground">
               Token Inventory
             </span>
             <Button
               variant="ghost"
               onClick={handleListObjects}
               disabled={isListing}
-              className="text-[11px] px-2 py-1 h-auto min-h-0 border border-border rounded hover:bg-muted"
+              className="type-small px-2 py-1 h-auto min-h-0 border border-border rounded hover:bg-muted"
             >
               {isListing ? 'Reading token…' : 'Read from token'}
             </Button>
           </div>
 
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="type-small text-muted-foreground leading-relaxed">
             Runs a real <code>C_FindObjects</code> sweep and reads <code>CKA_CLASS</code>/
             <code>CKA_KEY_TYPE</code>/<code>CKA_LABEL</code> per object. Private key material is{' '}
             <code>CKA_SENSITIVE</code> and is never requested.
           </p>
 
-          {listError && <p className="text-[11px] text-status-error">{listError}</p>}
+          {listError && <p className="type-small text-status-error">{listError}</p>}
 
           {tokenObjects !== null &&
             (tokenObjects.length === 0 ? (
-              <p className="text-[11px] text-muted-foreground italic">
+              <p className="type-small text-muted-foreground italic">
                 The token reports no objects.
               </p>
             ) : (
@@ -375,7 +375,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
                 {tokenObjects.map((o) => (
                   <div
                     key={o.handle}
-                    className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border border-border bg-muted/40 text-[11px] font-mono"
+                    className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border border-border bg-muted/40 type-code font-mono"
                   >
                     <span className="truncate text-foreground">
                       {o.label || <span className="text-muted-foreground italic">(no label)</span>}
@@ -396,7 +396,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
       {/* Operation */}
       {selectedKey && (
         <div className="space-y-3">
-          <span className="text-xs font-bold text-primary uppercase tracking-wider block">
+          <span className="type-eyebrow font-bold text-primary block">
             Operation — {selectedKey.id}
           </span>
 
@@ -501,7 +501,7 @@ export const Pkcs11Config: React.FC<Pkcs11ConfigProps> = ({
                   maxLength={2}
                 />
               </div>
-              <div className="text-[10px] text-muted-foreground bg-muted/50 rounded-lg px-3 py-2 border border-border">
+              <div className="type-small text-muted-foreground bg-muted/50 rounded-lg px-3 py-2 border border-border">
                 Subject: <code className="bg-muted px-1 rounded">{subj}</code>
               </div>
             </div>

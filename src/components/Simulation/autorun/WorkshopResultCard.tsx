@@ -20,11 +20,11 @@ const MLKEM768 = ALGORITHM_REGISTRY['ML-KEM-768']
 
 const Stat = ({ label, value, note }: { label: string; value: string; note?: string }) => (
   <div className="rounded-lg border border-border bg-card px-3 py-2">
-    <div className="text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
+    <div className="type-eyebrow font-bold text-muted-foreground">
       {label}
     </div>
     <div className="text-sm font-extrabold text-foreground">{value}</div>
-    {note && <div className="mt-0.5 text-[10.5px] text-muted-foreground">{note}</div>}
+    {note && <div className="mt-0.5 type-small text-muted-foreground">{note}</div>}
   </div>
 )
 
@@ -36,7 +36,7 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
         classicalBytes + MLKEM768.publicKeyBytes + MLKEM768.signatureOrCiphertextBytes
       return (
         <div className="space-y-2">
-          <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small leading-relaxed text-muted-foreground">
             A TLS 1.3 handshake using a hybrid group (X25519MLKEM768, the group OpenSSL 3.5+
             negotiates by default) carries the classical X25519 exchange PLUS a full ML-KEM-768 key
             exchange in the same handshake — nothing is removed, PQC is added alongside.
@@ -53,7 +53,7 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
               note={`+${MLKEM768.publicKeyBytes} B key +${MLKEM768.signatureOrCiphertextBytes} B ciphertext`}
             />
           </div>
-          <p className="text-[10.5px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Sizes: NIST FIPS 203 (ML-KEM-768). One extra round trip's worth of handshake bytes, not
             an extra round trip — TLS 1.3 keeps the same 1-RTT shape.
           </p>
@@ -63,7 +63,7 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
     case 'envelope-encrypt': {
       return (
         <div className="space-y-2">
-          <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small leading-relaxed text-muted-foreground">
             Envelope encryption protects each payload with an AES-256 data-encryption-key (DEK) and
             stores that DEK wrapped under a key-encryption-key (KEK) held in the KMS/HSM. Migrating
             the WRAP step from RSA-OAEP to ML-KEM-768 replaces a public-key encryption with a
@@ -75,7 +75,7 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
             wrapped key" need an API-level, not just algorithm-level, change. The AES-256 payload
             encryption itself does not change.
           </p>
-          <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small leading-relaxed text-muted-foreground">
             Rewrapping replaces only the wrapped DEK, so the stored payload ciphertext is untouched.
             Moving a payload to a new DEK needs full data re-encryption. Neither changes copies of
             the old ciphertext or old wrapped key that were already taken.
@@ -92,14 +92,14 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
               note="KEM ciphertext only; the wrapped DEK is stored as well"
             />
           </div>
-          <p className="text-[10.5px] text-muted-foreground">Sizes: NIST FIPS 203 (ML-KEM-768).</p>
+          <p className="type-small text-muted-foreground">Sizes: NIST FIPS 203 (ML-KEM-768).</p>
         </div>
       )
     }
     case 'merkle-proof': {
       return (
         <div className="space-y-2">
-          <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small leading-relaxed text-muted-foreground">
             Merkle Tree Certificates (IETF PLANTS working group,
             draft-ietf-plants-merkle-tree-certs-08 of 2 November 2026, still a work in progress)
             have the CA log every certificate it issues and sign checkpoints and subtrees of that
@@ -122,7 +122,7 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
               note="sibling hashes from the entry up to a checkpoint or subtree"
             />
           </div>
-          <p className="text-[10.5px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             e.g. a 1M-leaf tree needs a ~20-hash (640 B) inclusion proof with SHA-256, against an
             ML-DSA-65 signature of {MLDSA65.signatureBytes} B. This compares the proof alone: a
             standalone certificate also carries cosignatures on the subtree.
@@ -133,7 +133,7 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
     case 'hsm-capacity': {
       return (
         <div className="space-y-2">
-          <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small leading-relaxed text-muted-foreground">
             The HSM calculator explores fictional operation rates, shared device time, utilisation
             headroom and local redundancy. Payment capacity is calculated separately. Its results
             are conditional on these assumptions, not measured hardware performance or a replacement
@@ -151,7 +151,7 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
               note="vs RSA-2048's 256 B modulus; encoding excluded"
             />
           </div>
-          <p className="text-[10.5px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             Sizes: NIST FIPS 204, Table 2. Key and signature sizes do not establish signing
             throughput or physical HSM storage limits.
           </p>
@@ -163,7 +163,7 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
       const deltaKey = MLDSA65.publicKeyBytes - RSA2048.publicKeyBytes
       return (
         <div className="space-y-2">
-          <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="type-small leading-relaxed text-muted-foreground">
             Compare classical and PQC three-level certificate chains. The model transmits the leaf
             and intermediate, excludes the root, and adds one server signature contribution per full
             handshake. It estimates certificate-related payload and annual leaf issuance, not the
@@ -181,13 +181,13 @@ export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
               note={`${RSA2048.publicKeyBytes} B → ${MLDSA65.publicKeyBytes} B`}
             />
           </div>
-          <p className="text-[10.5px] text-muted-foreground">Sizes: NIST FIPS 204, Table 2.</p>
+          <p className="type-small text-muted-foreground">Sizes: NIST FIPS 204, Table 2.</p>
         </div>
       )
     }
     default:
       return (
-        <p className="text-[12.5px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           This workshop's live tool needs a wider screen — its result summary isn't available yet on
           a phone.
         </p>

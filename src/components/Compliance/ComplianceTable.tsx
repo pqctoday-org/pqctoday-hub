@@ -178,7 +178,7 @@ export const ComplianceRow = ({
               )}
             </div>
             {enisaListing?.state === 'not-listed' && (
-              <div className="text-[10px] leading-tight text-muted-foreground">
+              <div className="type-small leading-tight text-muted-foreground">
                 {NOT_ON_ENISA_LIST_LABEL}
               </div>
             )}
@@ -190,14 +190,14 @@ export const ComplianceRow = ({
         )}
         <div className="mt-0.5 flex flex-wrap items-center gap-1">
           <span
-            className="text-[10px] text-muted-foreground truncate"
+            className="type-small text-muted-foreground truncate"
             title={recordTypeDescription(record.type)}
           >
             {recordTypeLabel(record.type)}
           </span>
           <span
             className={clsx(
-              'inline-flex items-center rounded border px-1 text-[9px] font-semibold uppercase tracking-wider',
+              'type-eyebrow inline-flex items-center rounded border px-1 font-semibold',
               statusBadgeClass(record.status)
             )}
           >
@@ -313,12 +313,12 @@ export const ComplianceRow = ({
                       <span key={i} className="inline-flex items-center gap-1">
                         {algo}
                         {algo.includes('LMS') && (
-                          <span className="text-[9px] bg-warning/20 text-warning px-1 rounded border border-warning/30">
+                          <span className="type-small bg-warning/20 text-warning px-1 rounded border border-warning/30">
                             Stateful
                           </span>
                         )}
                         {(algo.includes('XMSS') || algo.includes('HSS')) && (
-                          <span className="text-[9px] bg-muted text-muted-foreground px-1 rounded border border-border">
+                          <span className="type-small bg-muted text-muted-foreground px-1 rounded border border-border">
                             Legacy
                           </span>
                         )}
@@ -329,7 +329,7 @@ export const ComplianceRow = ({
                     ))}
               </div>
               {pqcFromSt && pqcState === 'named' && (
-                <div className="mt-1 text-[10px] text-muted-foreground">
+                <div className="mt-1 type-small text-muted-foreground">
                   A claim in the evaluated Security Target — not a validation of PQC support.
                   {record.securityTargetUrls?.[0] && (
                     <>
@@ -924,7 +924,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
       </div>
       {/* Below the toolbar, full width: five source dates in one line would otherwise squeeze
           the search box. */}
-      <div className="space-y-0.5 text-[11px] leading-relaxed text-muted-foreground">
+      <div className="space-y-0.5 type-small leading-relaxed text-muted-foreground">
         <p className="flex items-start gap-1.5" data-testid="records-snapshot-notice">
           <Info size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{SNAPSHOT_NOTICE}</span>
@@ -992,7 +992,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
               >
                 <span>{tab.label}</span>
                 {showDeadline && (
-                  <span className="text-[10px] font-normal text-muted-foreground leading-tight mt-0.5">
+                  <span className="type-small font-normal text-muted-foreground leading-tight mt-0.5">
                     {dateLine?.kind === 'published' ? dateLine.text : `Deadline: ${deadline}`}
                   </span>
                 )}
@@ -1012,7 +1012,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
             hideDefaultOption
           />
           <p
-            className="flex min-w-0 flex-1 items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground"
+            className="flex min-w-0 flex-1 items-start gap-1.5 type-small leading-relaxed text-muted-foreground"
             data-testid="records-scope-notice"
           >
             <Info size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -1026,7 +1026,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
 
         {isEsvTab && (
           <p
-            className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground"
+            className="flex items-start gap-1.5 type-small leading-relaxed text-muted-foreground"
             data-testid="esv-tab-note"
           >
             <Info size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -1171,7 +1171,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
               <caption className="sr-only">
                 Compliance certifications table with PQC coverage and classical algorithm details
               </caption>
-              <thead className="text-xs uppercase bg-muted/50 text-muted-foreground sticky top-0 z-10">
+              <thead className="type-eyebrow bg-muted/50 text-muted-foreground sticky top-0 z-10">
                 <tr>
                   {/* Source Column with Filter */}
                   <th scope="col" className="px-4 py-3 w-24 relative">
@@ -1204,7 +1204,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                         >
                           <Filter size={12} />
                           {sourceFilters.length > 0 && (
-                            <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full text-[8px] flex items-center justify-center text-primary-foreground font-bold">
+                            <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full type-small flex items-center justify-center text-primary-foreground font-bold">
                               {sourceFilters.length}
                             </span>
                           )}
@@ -1331,7 +1331,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                           >
                             <Filter size={12} />
                             {categoryFilters.length > 0 && (
-                              <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full text-[8px] flex items-center justify-center text-primary-foreground font-bold">
+                              <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full type-small flex items-center justify-center text-primary-foreground font-bold">
                                 {categoryFilters.length}
                               </span>
                             )}
@@ -1410,7 +1410,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                           >
                             <LockKeyhole size={12} />
                             {migrateCatFilters.length > 0 && (
-                              <span className="absolute -top-1 -right-1 w-3 h-3 bg-secondary rounded-full text-[8px] flex items-center justify-center text-secondary-foreground font-bold">
+                              <span className="absolute -top-1 -right-1 w-3 h-3 bg-secondary rounded-full type-small flex items-center justify-center text-secondary-foreground font-bold">
                                 {migrateCatFilters.length}
                               </span>
                             )}
@@ -1451,7 +1451,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                                         <Check size={10} className="text-secondary-foreground" />
                                       )}
                                     </div>
-                                    <span className="font-mono text-[10px] text-muted-foreground shrink-0">
+                                    <span className="font-mono type-code text-muted-foreground shrink-0">
                                       {mc.categoryId}
                                     </span>
                                     <span className="truncate">{mc.categoryName}</span>
@@ -1506,7 +1506,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                         >
                           <Filter size={12} />
                           {vendorFilters.length > 0 && (
-                            <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full text-[8px] flex items-center justify-center text-primary-foreground font-bold">
+                            <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full type-small flex items-center justify-center text-primary-foreground font-bold">
                               {vendorFilters.length}
                             </span>
                           )}
@@ -1605,7 +1605,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                         >
                           <Filter size={12} />
                           {pqcFilters.length > 0 && (
-                            <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full text-[8px] flex items-center justify-center text-primary-foreground font-bold">
+                            <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full type-small flex items-center justify-center text-primary-foreground font-bold">
                               {pqcFilters.length}
                             </span>
                           )}
@@ -1761,7 +1761,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                             </span>
                             <span
                               className={clsx(
-                                'inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider border',
+                                'type-eyebrow inline-flex items-center px-1.5 py-0.5 rounded font-bold border',
                                 statusBadgeClass(record.status)
                               )}
                             >
@@ -1771,7 +1771,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                           {pqcCoverageState(record.pqcCoverage) === 'named' &&
                             (isSecurityTargetType(record.type) ? (
                               <span
-                                className="flex items-center gap-1 text-[10px] text-muted-foreground shrink-0 mt-0.5"
+                                className="flex items-center gap-1 type-small text-muted-foreground shrink-0 mt-0.5"
                                 title={`${pqcEvidenceLabel(record.type)}: ${pqcNames(record.pqcCoverage).join(', ')}`}
                               >
                                 <FileText size={14} aria-hidden="true" />
@@ -1797,7 +1797,7 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
 
                         <div className="flex items-center justify-between mt-2 pt-3 border-t border-border/50">
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[10px] text-muted-foreground uppercase opacity-70">
+                            <span className="type-eyebrow text-muted-foreground opacity-70">
                               Cert ID
                             </span>
                             <span className="text-xs font-mono text-muted-foreground/80 truncate max-w-[150px]">
@@ -1812,13 +1812,13 @@ export const ComplianceTable: React.FC<ComplianceTableProps> = ({
                               )}
                             </span>
                             {enisaListing?.state === 'not-listed' && (
-                              <span className="text-[10px] leading-tight text-muted-foreground">
+                              <span className="type-small leading-tight text-muted-foreground">
                                 {NOT_ON_ENISA_LIST_LABEL}
                               </span>
                             )}
                           </div>
                           <div className="flex flex-col gap-0.5 items-end">
-                            <span className="text-[10px] text-muted-foreground uppercase opacity-70">
+                            <span className="type-eyebrow text-muted-foreground opacity-70">
                               Date
                             </span>
                             <span className="text-xs font-mono text-muted-foreground/80">

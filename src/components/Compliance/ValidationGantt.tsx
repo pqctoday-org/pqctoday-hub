@@ -112,7 +112,7 @@ export const ValidationGantt: React.FC<Props> = ({
           <div className="relative min-w-[480px]">
             {/* Year axis */}
             <div className="grid max-md:grid-cols-[92px_1fr] grid-cols-[160px_1fr] gap-3 items-center">
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              <div className="type-eyebrow text-muted-foreground">
                 Framework
               </div>
               <div className="relative h-5 border-b border-border/60">
@@ -122,7 +122,7 @@ export const ValidationGantt: React.FC<Props> = ({
                   return (
                     <span
                       key={year}
-                      className="absolute -translate-x-1/2 text-[10px] text-muted-foreground tabular-nums"
+                      className="absolute -translate-x-1/2 type-small text-muted-foreground tabular-nums"
                       style={{ left: `${pct}%`, top: 0 }}
                     >
                       {year}
@@ -142,7 +142,7 @@ export const ValidationGantt: React.FC<Props> = ({
                   style={{ left: `${nowPct}%`, height: `${rows.length * 28}px` }}
                 />
                 <span
-                  className="absolute -translate-x-1/2 uppercase text-primary/70 text-[11px] font-extrabold tracking-[0.14em] text-heading"
+                  className="type-eyebrow absolute -translate-x-1/2 text-primary/70 font-extrabold text-heading"
                   style={{ left: `${nowPct}%`, top: 2 }}
                 >
                   now
@@ -207,7 +207,7 @@ export const ValidationGantt: React.FC<Props> = ({
                         }}
                         title={`${fw.label}: ${fw.deadlinePhase} (${year}${past ? ', passed' : ''})${schedule}`}
                       />
-                      <span className="absolute right-2 inset-y-0 flex items-center text-[10px] font-mono text-foreground/80 tabular-nums">
+                      <span className="absolute right-2 inset-y-0 flex items-center type-code font-mono text-foreground/80 tabular-nums">
                         {past ? `${year} · passed` : year}
                       </span>
                     </div>
@@ -220,7 +220,7 @@ export const ValidationGantt: React.FC<Props> = ({
       )}
 
       {omitted.length > 0 && (
-        <p className="text-[10px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           {omitted.length} more dated framework{omitted.length !== 1 ? 's' : ''} (
           {yearRangeLabel(omitted[0].year, omitted[omitted.length - 1].year)}) not plotted. This
           chart shows the {rows.length} earliest of {datedTotal} dated frameworks, so it is not a
@@ -242,7 +242,7 @@ export const ValidationGantt: React.FC<Props> = ({
       )}
 
       {/* Legend */}
-      <div className="flex items-center gap-3 text-[10px] text-muted-foreground flex-wrap pt-1 border-t border-border/40">
+      <div className="flex items-center gap-3 type-small text-muted-foreground flex-wrap pt-1 border-t border-border/40">
         {LEGEND.map(({ phase, label, cls }) => (
           <span key={phase} className="inline-flex items-center gap-1.5">
             <span className={`inline-block w-3 h-2 rounded-sm ${cls}`} aria-hidden="true" />

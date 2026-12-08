@@ -84,7 +84,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
       {/* Phase Classification Rationale */}
       {phaseClassification && (
         <div>
-          <p className="uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-1 font-extrabold text-heading">
             Phase Rationale
           </p>
           <p className="text-sm text-foreground leading-relaxed italic border-l-2 border-primary/30 pl-3">
@@ -98,7 +98,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
         <div className="flex flex-wrap gap-3">
           {mandateLevel && (
             <div>
-              <p className="uppercase mb-1 flex items-center gap-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow mb-1 flex items-center gap-1 font-extrabold text-heading">
                 <AlertTriangle size={10} aria-hidden="true" />
                 Reported mandate characterization
               </p>
@@ -111,7 +111,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
           )}
           {migrationUrgency && (
             <div>
-              <p className="uppercase mb-1 flex items-center gap-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow mb-1 flex items-center gap-1 font-extrabold text-heading">
                 <Clock size={10} aria-hidden="true" />
                 Reported migration urgency
               </p>
@@ -128,7 +128,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
       {/* Sector / Industry Applicability */}
       {sectorApplicability && sectorApplicability.length > 0 && (
         <div>
-          <p className="uppercase mb-1.5 flex items-center gap-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-1.5 flex items-center gap-1 font-extrabold text-heading">
             <Building2 size={10} aria-hidden="true" />
             Possible sector relevance
           </p>
@@ -136,7 +136,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
             {sectorApplicability.map((sector) => (
               <span
                 key={sector}
-                className="inline-flex items-center px-2 py-0.5 rounded text-[11px] bg-secondary/10 text-secondary border border-secondary/20"
+                className="inline-flex items-center px-2 py-0.5 rounded type-small bg-secondary/10 text-secondary border border-secondary/20"
               >
                 {sector}
               </span>
@@ -148,7 +148,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
       {/* Phase Transition Narrative */}
       {phaseTransition && (
         <div>
-          <p className="uppercase mb-1 flex items-center gap-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-1 flex items-center gap-1 font-extrabold text-heading">
             <GitBranch size={10} aria-hidden="true" />
             Phase Transition
           </p>
@@ -159,7 +159,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
       {/* Historical Significance */}
       {historicalSignificance && (
         <div>
-          <p className="uppercase mb-1 flex items-center gap-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-1 flex items-center gap-1 font-extrabold text-heading">
             <Star size={10} aria-hidden="true" />
             Historical Significance
           </p>
@@ -170,7 +170,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
       {/* Implementation Timeline Dates */}
       {implementationDates && implementationDates.length > 0 && (
         <div>
-          <p className="uppercase mb-1.5 flex items-center gap-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-1.5 flex items-center gap-1 font-extrabold text-heading">
             <CalendarClock size={10} aria-hidden="true" />
             Dates mentioned in the source
           </p>
@@ -190,7 +190,7 @@ export function TimelineAnalysisPanel({ enrichment }: TimelineAnalysisPanelProps
       {/* Successor Events & Dependencies */}
       {successorDependencies && (
         <div>
-          <p className="uppercase mb-1 flex items-center gap-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-1 flex items-center gap-1 font-extrabold text-heading">
             <Link2 size={10} aria-hidden="true" />
             Dependencies & Successors
           </p>

@@ -151,7 +151,7 @@ export const WorkbenchFileManager: React.FC<{
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
+        <span className="type-eyebrow text-sm font-bold text-muted-foreground block">
           File Manager
         </span>
         <div className="flex flex-wrap gap-2">
@@ -273,7 +273,7 @@ export const WorkbenchFileManager: React.FC<{
                 <th className="p-0 hidden sm:table-cell">
                   <Button
                     variant="ghost"
-                    className="w-full text-left p-3 text-xs font-bold text-muted-foreground uppercase tracking-wider cursor-pointer hover:bg-muted transition-colors flex items-center gap-2"
+                    className="type-eyebrow w-full text-left p-3 font-bold text-muted-foreground cursor-pointer hover:bg-muted transition-colors flex items-center gap-2"
                     onClick={() => {
                       if (sortBy === 'timestamp') {
                         setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
@@ -289,7 +289,7 @@ export const WorkbenchFileManager: React.FC<{
                 <th className="p-0">
                   <Button
                     variant="ghost"
-                    className="w-full text-left p-3 text-xs font-bold text-muted-foreground uppercase tracking-wider cursor-pointer hover:bg-muted transition-colors flex items-center gap-2"
+                    className="type-eyebrow w-full text-left p-3 font-bold text-muted-foreground cursor-pointer hover:bg-muted transition-colors flex items-center gap-2"
                     onClick={() => {
                       if (sortBy === 'type') {
                         setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
@@ -305,7 +305,7 @@ export const WorkbenchFileManager: React.FC<{
                 <th className="p-0">
                   <Button
                     variant="ghost"
-                    className="w-full text-left p-3 text-xs font-bold text-muted-foreground uppercase tracking-wider cursor-pointer hover:bg-muted transition-colors flex items-center gap-2"
+                    className="type-eyebrow w-full text-left p-3 font-bold text-muted-foreground cursor-pointer hover:bg-muted transition-colors flex items-center gap-2"
                     onClick={() => {
                       if (sortBy === 'name') {
                         setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
@@ -321,7 +321,7 @@ export const WorkbenchFileManager: React.FC<{
                 <th className="p-0 hidden sm:table-cell">
                   <Button
                     variant="ghost"
-                    className="w-full text-left p-3 text-xs font-bold text-muted-foreground uppercase tracking-wider cursor-pointer hover:bg-muted transition-colors flex items-center gap-2"
+                    className="type-eyebrow w-full text-left p-3 font-bold text-muted-foreground cursor-pointer hover:bg-muted transition-colors flex items-center gap-2"
                     onClick={() => {
                       if (sortBy === 'size') {
                         setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
@@ -334,7 +334,7 @@ export const WorkbenchFileManager: React.FC<{
                     Size <ArrowUpDown size={12} />
                   </Button>
                 </th>
-                <th className="text-right p-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                <th className="type-eyebrow text-right p-3 font-bold text-muted-foreground">
                   <span className="sr-only sm:not-sr-only">Actions</span>
                 </th>
               </tr>
@@ -366,7 +366,7 @@ export const WorkbenchFileManager: React.FC<{
                     <td className="p-2">
                       <span
                         className={clsx(
-                          'px-2 py-0.5 rounded text-[10px] font-medium',
+                          'px-2 py-0.5 rounded type-small font-medium',
                           file.type === 'key'
                             ? 'bg-file-key/20 text-file-key-foreground'
                             : file.type === 'cert'
@@ -382,7 +382,7 @@ export const WorkbenchFileManager: React.FC<{
                         const level = getSecurityLevel(file.name)
                         if (!level) return null
                         return (
-                          <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-bold border border-primary/30 bg-primary/10 text-primary uppercase tracking-tight">
+                          <span className="type-eyebrow ml-2 px-1.5 py-0.5 rounded font-bold border border-primary/30 bg-primary/10 text-primary">
                             L{level}
                           </span>
                         )

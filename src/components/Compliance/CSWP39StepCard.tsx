@@ -38,10 +38,10 @@ export const CSWP39StepCard: React.FC<CSWP39StepCardProps> = ({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="type-block-title">{step.title}</h3>
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide px-2 py-0.5 rounded bg-muted/60">
+            <span className="type-eyebrow font-semibold text-muted-foreground px-2 py-0.5 rounded bg-muted/60">
               CSWP.39 {step.sectionRef}
             </span>
-            <span className="text-[10px] text-secondary font-medium px-2 py-0.5 rounded bg-secondary/10">
+            <span className="type-small text-secondary font-medium px-2 py-0.5 rounded bg-secondary/10">
               CPM {step.cpmPillar}
             </span>
             {tierBadge}
@@ -66,7 +66,7 @@ export const CSWP39StepCard: React.FC<CSWP39StepCardProps> = ({
       {open && (
         <div className="mt-3 pl-12 space-y-3">
           <div>
-            <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
+            <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
               Requirements
             </div>
             <ul className="space-y-1">
@@ -81,7 +81,7 @@ export const CSWP39StepCard: React.FC<CSWP39StepCardProps> = ({
 
           {crossWalk && crossWalk.frameworks.length > 0 && (
             <div>
-              <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
+              <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
                 Aligns with
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -91,7 +91,7 @@ export const CSWP39StepCard: React.FC<CSWP39StepCardProps> = ({
                     variant="ghost"
                     onClick={() => onFrameworkChipClick(fw.targetTab, fw.searchQuery)}
                     title={fw.hint}
-                    className="h-auto text-[11px] px-2 py-1 rounded-md bg-muted/60 hover:bg-primary/10 border border-border hover:border-primary/40 text-foreground hover:text-primary transition-colors font-normal"
+                    className="h-auto type-small px-2 py-1 rounded-md bg-muted/60 hover:bg-primary/10 border border-border hover:border-primary/40 text-foreground hover:text-primary transition-colors font-normal"
                   >
                     {fw.label}
                   </Button>

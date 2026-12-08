@@ -76,11 +76,11 @@ function SizeBar({ bytes, max, className }: { bytes: number; max: number; classN
 
 function Pill({ ok, label }: { ok: boolean; label: string }) {
   return ok ? (
-    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-status-success/30 bg-status-success/10 text-status-success">
+    <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-status-success/30 bg-status-success/10 text-status-success">
       <CheckCircle className="h-3 w-3" /> {label}
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-status-error/30 bg-status-error/10 text-status-error">
+    <span className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-status-error/30 bg-status-error/10 text-status-error">
       <XCircle className="h-3 w-3" /> {label}
     </span>
   )
@@ -133,7 +133,7 @@ function ModeCard({ mode, selected }: { mode: IKEv2Mode; selected: boolean }) {
         <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${accent.text}`} />
         <h4 className={`type-block-title ${accent.text}`}>{config.label}</h4>
         {selected && (
-          <span className="ml-auto text-[10px] font-mono px-2 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
+          <span className="ml-auto type-code font-mono px-2 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
             selected
           </span>
         )}
@@ -192,7 +192,7 @@ function ModeCard({ mode, selected }: { mode: IKEv2Mode; selected: boolean }) {
         )}
 
         <div className="pt-2 border-t border-border/30">
-          <p className="text-[10px] text-muted-foreground leading-relaxed">
+          <p className="type-small text-muted-foreground leading-relaxed">
             Authentication and key establishment are separate choices. PSK authentication relies on
             a securely shared secret with sufficient entropy; RSA signatures are vulnerable to a
             cryptographically relevant quantum computer, while ML-DSA is a post-quantum signature
@@ -227,7 +227,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
         <h4 className="type-block-title">
           IKE_AUTH growth by authentication method (SK payload, one message)
         </h4>
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
+        <p className="type-small text-muted-foreground leading-relaxed">
           Certificate authentication adds the peer certificate plus the AUTH signature to the
           encrypted IKE_AUTH payload. ML-DSA pushes IKE_AUTH well past the 1,500 B Ethernet MTU (RFC
           894) — this is the message that most needs RFC 7383 fragmentation (IKE_SA_INIT cannot
@@ -283,7 +283,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
             </tbody>
           </table>
         </div>
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
+        <p className="type-small text-muted-foreground leading-relaxed">
           ML-KEM key exchange uses IANA-assigned IKEv2 KE Methods 35/36/37 (ML-KEM-512/768/1024);
           the ML-DSA IKEv2 AUTH method (draft-sfluhrer-ipsecme-ikev2-mldsa) has no IANA assignment
           yet. ML-DSA X.509 certificate OIDs are standardised in RFC 9881. PSK authentication is
@@ -300,7 +300,7 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
             href={c.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
+            className="inline-flex items-center gap-1 type-code font-mono px-2 py-0.5 rounded border border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
           >
             <ExternalLink className="h-2.5 w-2.5" />
             {c.label}

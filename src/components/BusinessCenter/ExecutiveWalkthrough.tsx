@@ -61,7 +61,7 @@ export function ExecutiveWalkthrough({ onJumpToZoneMap }: { onJumpToZoneMap: () 
               className="rounded-lg border border-border bg-card/50 p-4 hover:border-primary/40 transition-colors group flex flex-col gap-2"
             >
               <div className="flex items-center gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 type-small font-bold text-primary">
                   {i + 1}
                 </span>
                 <Icon className="w-4 h-4 text-primary shrink-0" />

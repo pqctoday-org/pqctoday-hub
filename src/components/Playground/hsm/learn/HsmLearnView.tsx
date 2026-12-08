@@ -104,10 +104,10 @@ function StepRow({
     <li className="rounded-lg border border-border bg-background/40 p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-mono text-muted-foreground max-lg:[overflow-wrap:anywhere]">
+          <p className="type-code font-mono text-muted-foreground max-lg:[overflow-wrap:anywhere]">
             {step.op}
           </p>
-          <p className="text-[13px] font-medium text-foreground">
+          <p className="type-body font-medium text-foreground">
             {index + 1}. {step.label}
           </p>
         </div>
@@ -119,7 +119,7 @@ function StepRow({
               onClick={onRun}
               disabled={disabled}
               title={disabled ? 'Run the previous step first' : undefined}
-              className="h-7 gap-1 px-2 text-[11px]"
+              className="h-7 gap-1 px-2 type-small"
             >
               <PlayCircle size={13} /> {state.status === 'failed' ? 'Retry' : 'Run'}
             </Button>
@@ -129,13 +129,13 @@ function StepRow({
           )}
           {state.status === 'ok' && <CheckCircle2 size={15} className="text-status-success" />}
           {state.status === 'refused-ok' && (
-            <span className="rounded bg-status-success/15 px-1.5 py-0.5 text-[10px] font-semibold text-status-success">
+            <span className="rounded bg-status-success/15 px-1.5 py-0.5 type-small font-semibold text-status-success">
               Refused, as expected
             </span>
           )}
           {state.status === 'not-in-engine' && (
             <>
-              <span className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 type-small font-semibold text-muted-foreground">
                 <MinusCircle size={11} aria-hidden="true" /> Not in this engine yet
               </span>
               <Expander compact title="What this means">
@@ -149,7 +149,7 @@ function StepRow({
               size="sm"
               variant="outline"
               onClick={() => onSpotlight(step)}
-              className="h-7 gap-1 px-2 text-[11px]"
+              className="h-7 gap-1 px-2 type-small"
               title="Jump to the Operate tab and highlight the control this step exercised"
               data-tour="pkcs-learn-spotlight"
             >
@@ -161,7 +161,7 @@ function StepRow({
       {state.detail && (
         <p
           className={cn(
-            'mt-2 border-l-2 py-1.5 pl-2.5 text-[11.5px] leading-snug max-lg:[overflow-wrap:anywhere]',
+            'mt-2 border-l-2 py-1.5 pl-2.5 type-small leading-snug max-lg:[overflow-wrap:anywhere]',
             state.status === 'failed'
               ? 'border-destructive/60 bg-destructive/5 text-destructive'
               : 'border-primary/60 bg-muted/30 text-muted-foreground'
@@ -339,13 +339,13 @@ function LessonRunner({
             onClick={() => selectLesson(i)}
             disabled={busy}
             className={cn(
-              'flex h-auto min-h-touch w-full items-start justify-start gap-1.5 whitespace-normal break-words rounded-md px-2 py-1.5 text-left text-[12px] font-normal md:min-h-0',
+              'flex h-auto min-h-touch w-full items-start justify-start gap-1.5 whitespace-normal break-words rounded-md px-2 py-1.5 text-left type-small font-normal md:min-h-0',
               i === lessonIdx
                 ? 'bg-primary/15 font-semibold text-primary'
                 : 'text-muted-foreground hover:bg-muted/50'
             )}
           >
-            <span className="mt-0.5 shrink-0 font-mono text-[10px]">
+            <span className="mt-0.5 shrink-0 font-mono type-code">
               {navPrefix}
               {l.n}
             </span>
@@ -357,21 +357,21 @@ function LessonRunner({
       <div className="min-w-0 flex-1 space-y-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary">
+            <span className="type-eyebrow rounded bg-primary/15 px-1.5 py-0.5 font-bold text-primary">
               {lesson.tag}
             </span>
             <h2 className="type-section-title">{lesson.title}</h2>
           </div>
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 type-small leading-relaxed text-muted-foreground">
             {lesson.blurb}
           </p>
-          <p className="mt-2 rounded-lg border border-border bg-muted/20 p-2.5 text-[12px] leading-relaxed text-foreground">
+          <p className="mt-2 rounded-lg border border-border bg-muted/20 p-2.5 type-small leading-relaxed text-foreground">
             {lesson.setup}
           </p>
         </div>
 
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+          <p className="type-eyebrow font-bold text-muted-foreground">
             Steps
           </p>
           <Button
@@ -379,7 +379,7 @@ function LessonRunner({
             variant="outline"
             onClick={runAll}
             disabled={allDone || busy}
-            className="h-7 text-[11px]"
+            className="h-7 type-small"
           >
             Run all
           </Button>
@@ -412,10 +412,10 @@ function LessonRunner({
 
         {allDone && lesson.compare && lesson.compareHeaders && (
           <div className="overflow-x-auto rounded-xl border border-border bg-card p-4">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-foreground">
+            <p className="type-eyebrow mb-2 font-bold text-foreground">
               Compare
             </p>
-            <table className="w-full text-[12px]">
+            <table className="w-full type-small">
               <thead>
                 <tr className="text-left text-muted-foreground">
                   {lesson.compareHeaders.map((h, i) => (
@@ -454,13 +454,13 @@ function LessonRunner({
 
         {allDone && (
           <div className="rounded-xl border border-border bg-card p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-foreground">Notes</p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[12px] leading-relaxed text-muted-foreground">
+            <p className="type-eyebrow font-bold text-foreground">Notes</p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 type-small leading-relaxed text-muted-foreground">
               {lesson.notes.map((n, i) => (
                 <li key={i}>{n}</li>
               ))}
             </ul>
-            <p className="mt-3 text-[12.5px] leading-relaxed text-foreground">
+            <p className="mt-3 type-small leading-relaxed text-foreground">
               <span className="font-semibold">Why it matters · </span>
               {lesson.whyItMatters}
             </p>
@@ -479,7 +479,7 @@ function LessonRunner({
 
         {allDone && lesson.tryRef.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-muted-foreground">
+            <span className="type-small text-muted-foreground">
               Try it yourself in the workbench:
             </span>
             {lesson.tryRef.map((tab) => (
@@ -488,7 +488,7 @@ function LessonRunner({
                 size="sm"
                 variant="outline"
                 onClick={() => onTryInWorkbench(tab)}
-                className="h-6 gap-1 px-2 text-[10.5px]"
+                className="h-6 gap-1 px-2 type-small"
               >
                 {tab} <ChevronRight size={11} />
               </Button>
@@ -499,7 +499,7 @@ function LessonRunner({
         {allDone && lesson.crossPlaygroundLink && (
           <Link
             to={lesson.crossPlaygroundLink.to}
-            className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+            className="inline-flex items-center gap-1 type-small text-primary hover:underline"
           >
             {lesson.crossPlaygroundLink.label} <ExternalLink size={11} aria-hidden="true" />
           </Link>
@@ -558,7 +558,7 @@ export function HsmLearnView({
                 aria-selected={track === t.id}
                 onClick={() => setTrack(t.id)}
                 className={cn(
-                  '-mb-px h-auto shrink-0 rounded-none border-b-2 px-3 py-2 text-[12.5px] font-medium transition-colors hover:bg-transparent',
+                  '-mb-px h-auto shrink-0 rounded-none border-b-2 px-3 py-2 type-small font-medium transition-colors hover:bg-transparent',
                   track === t.id
                     ? 'border-primary font-semibold text-foreground'
                     : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -594,7 +594,7 @@ export function HsmLearnView({
               <div
                 role="note"
                 data-testid="v33-draft-note"
-                className="flex items-start gap-2 rounded-lg border border-status-warning/40 bg-status-warning/10 p-3 text-[12px] leading-relaxed text-foreground"
+                className="flex items-start gap-2 rounded-lg border border-status-warning/40 bg-status-warning/10 p-3 type-small leading-relaxed text-foreground"
               >
                 <FlaskConical
                   size={15}

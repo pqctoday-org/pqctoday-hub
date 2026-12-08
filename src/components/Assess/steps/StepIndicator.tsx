@@ -34,7 +34,7 @@ function StepIndicator({
           <span className="text-sm font-bold text-primary">
             Step {current + 1} of {total}
           </span>
-          {timeLabel && <span className="text-[10px] text-muted-foreground">{timeLabel}</span>}
+          {timeLabel && <span className="type-small text-muted-foreground">{timeLabel}</span>}
         </div>
         <div
           className="flex-1 max-w-48 h-2 rounded-full bg-border overflow-hidden"
@@ -95,7 +95,7 @@ function StepIndicator({
                 </Button>
                 <span
                   className={clsx(
-                    'text-[10px] md:text-xs font-medium transition-colors whitespace-nowrap overflow-hidden text-ellipsis max-w-[3.5rem] sm:max-w-none sm:overflow-visible',
+                    'type-small md:text-xs font-medium transition-colors whitespace-nowrap overflow-hidden text-ellipsis max-w-[3.5rem] sm:max-w-none sm:overflow-visible',
                     isCurrent ? 'text-foreground' : 'text-muted-foreground'
                   )}
                 >

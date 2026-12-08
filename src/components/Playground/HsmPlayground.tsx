@@ -675,7 +675,7 @@ export const HsmPlayground = () => {
             data-tour="pkcs-rail"
             className="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar lg:overflow-visible -mx-1 px-1 lg:mx-0 lg:px-0 lg:sticky lg:top-0"
           >
-            <span className="hidden lg:block text-[10px] font-bold uppercase tracking-wide text-muted-foreground px-2 pb-1">
+            <span className="type-eyebrow hidden lg:block font-bold text-muted-foreground px-2 pb-1">
               Primitives
             </span>
             {RAIL.map((r) => {
@@ -701,7 +701,7 @@ export const HsmPlayground = () => {
                 >
                   <span
                     className={clsx(
-                      'font-mono text-[10px] rounded px-1 py-0.5',
+                      'font-mono type-code rounded px-1 py-0.5',
                       // bg-primary/20 under text-primary sat at 4.05:1 (round-9 probe); /10 clears AA.
                       on ? 'bg-primary/10' : 'bg-muted'
                     )}

@@ -177,7 +177,7 @@ export function PolicyScenario({
             {ran.length > 0 && (
               <span
                 className={cn(
-                  'rounded px-2 py-1 text-[11px] font-semibold',
+                  'rounded px-2 py-1 type-small font-semibold',
                   passed === ran.length
                     ? 'bg-status-success/15 text-status-success'
                     : 'bg-destructive/15 text-destructive'
@@ -201,7 +201,7 @@ export function PolicyScenario({
       {scenarios.length === 0 ? (
         <p className="mt-3 rounded-md border border-dashed border-border bg-card/50 p-3 text-xs text-muted-foreground">
           No validated test scenarios for this policy yet. Pick another policy, or add scenarios in{' '}
-          <code className="font-mono text-[11px]">policyScenarios.ts</code>.
+          <code className="font-mono type-code">policyScenarios.ts</code>.
         </p>
       ) : (
         <ul className="mt-3 space-y-1.5">
@@ -226,7 +226,7 @@ export function PolicyScenario({
                       <span className="text-sm font-medium text-foreground">{s.title}</span>
                       <span
                         className={cn(
-                          'rounded px-1.5 text-[9px] font-bold uppercase tracking-wide',
+                          'type-eyebrow rounded px-1.5 font-bold',
                           expectTone.badge
                         )}
                         title="expected verdict"
@@ -234,8 +234,8 @@ export function PolicyScenario({
                         expect {s.expect}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{s.description}</p>
-                    <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground/80 break-all">
+                    <p className="mt-0.5 type-small text-muted-foreground">{s.description}</p>
+                    <p className="mt-0.5 font-mono type-code text-muted-foreground/80 break-all">
                       {summarize(s)}
                     </p>
 
@@ -248,7 +248,7 @@ export function PolicyScenario({
                         )}
                         <span
                           className={cn(
-                            'text-[11px] font-semibold',
+                            'type-small font-semibold',
                             res.pass ? 'text-status-success' : 'text-destructive'
                           )}
                         >
@@ -256,14 +256,14 @@ export function PolicyScenario({
                         </span>
                         <span
                           className={cn(
-                            'rounded px-1.5 text-[10px] font-semibold',
+                            'rounded px-1.5 type-small font-semibold',
                             TONE[res.actual].badge
                           )}
                         >
                           engine: {res.actual}
                         </span>
                         <span
-                          className={cn('font-mono text-[10.5px] break-all', TONE[res.actual].text)}
+                          className={cn('font-mono type-code break-all', TONE[res.actual].text)}
                         >
                           {res.reason}
                         </span>
@@ -276,7 +276,7 @@ export function PolicyScenario({
                     size="sm"
                     onClick={() => runOne(s)}
                     disabled={!!running || busy}
-                    className="h-7 gap-1.5 px-2.5 text-[11px]"
+                    className="h-7 gap-1.5 px-2.5 type-small"
                   >
                     {running === s.id ? (
                       <Loader2 size={12} className="animate-spin" />

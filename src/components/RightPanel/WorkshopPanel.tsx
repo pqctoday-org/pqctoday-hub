@@ -263,7 +263,7 @@ export const WorkshopPanel: React.FC = () => {
               >
                 {entry.title}
                 {entry.isGenericFallback && (
-                  <span className="ml-1.5 text-[10px] text-muted-foreground">(fallback)</span>
+                  <span className="ml-1.5 type-small text-muted-foreground">(fallback)</span>
                 )}
               </Button>
             )
@@ -406,10 +406,10 @@ export const WorkshopPanel: React.FC = () => {
         <div className="rounded-md border border-border bg-card p-2 space-y-2">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <span className="type-eyebrow font-medium text-muted-foreground">
                 Mode
               </span>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 {playbackMode === 'preview'
                   ? 'Fast URL tour · captions only'
                   : 'Full module walks · clicks + tabs'}
@@ -438,10 +438,10 @@ export const WorkshopPanel: React.FC = () => {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <span className="type-eyebrow font-medium text-muted-foreground">
                 Speed
               </span>
-              <span className="text-[10px] text-muted-foreground tabular-nums">
+              <span className="type-small text-muted-foreground tabular-nums">
                 {playbackMode === 'preview'
                   ? playbackSpeed === 'slow'
                     ? '20s/step'
@@ -482,10 +482,10 @@ export const WorkshopPanel: React.FC = () => {
               pulsing voice icon in the same primary color as the halo. */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <span className="type-eyebrow font-medium text-muted-foreground">
                 Voice
               </span>
-              <span className="text-[10px] text-muted-foreground tabular-nums">
+              <span className="type-small text-muted-foreground tabular-nums">
                 {!ttsAvailable
                   ? 'Not supported in this browser'
                   : !ttsEnabled
@@ -728,7 +728,7 @@ const AgendaChapterSection: React.FC<AgendaChapterSectionProps> = ({ chapter, re
                   <span className="text-muted-foreground tabular-nums shrink-0 w-5">{i + 1}.</span>
                   <div className="min-w-0 flex-1">
                     <span className="text-foreground block font-medium">{step.title}</span>
-                    <code className="block text-[11px] text-primary/90 break-all mt-0.5 font-mono">
+                    <code className="block type-code text-primary/90 break-all mt-0.5 font-mono">
                       {buildStepUrl(step)}
                     </code>
                     <ul className="mt-1 space-y-0.5">
@@ -943,12 +943,12 @@ const BrowseAllFlows: React.FC<BrowseAllFlowsProps> = ({
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-sm font-medium text-foreground">{entry.title}</span>
                     {isMatched && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary">
+                      <span className="type-eyebrow font-bold px-1.5 py-0.5 rounded bg-primary/15 text-primary">
                         Recommended
                       </span>
                     )}
                     {entry.isGenericFallback && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                      <span className="type-eyebrow font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                         Generic
                       </span>
                     )}

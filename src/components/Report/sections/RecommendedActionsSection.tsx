@@ -66,7 +66,7 @@ export const RecommendedActionsSection = ({
             <div className="flex items-center gap-3 mt-1">
               <span
                 className={clsx(
-                  'text-[10px] font-bold uppercase',
+                  'type-eyebrow font-bold',
                   action.category === 'immediate'
                     ? 'text-destructive'
                     : action.category === 'short-term'
@@ -79,7 +79,7 @@ export const RecommendedActionsSection = ({
               {action.effort && (
                 <span
                   className={clsx(
-                    'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded',
+                    'type-eyebrow font-bold px-1.5 py-0.5 rounded',
 
                     effortConfig[action.effort]?.bg ?? 'bg-muted',
 
@@ -109,7 +109,7 @@ export const RecommendedActionsSection = ({
             </div>
             {action.relatedModule.startsWith('/migrate') && relevantSoftware.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-1.5 print:hidden">
-                <span className="text-[10px] text-muted-foreground">Tools:</span>
+                <span className="type-small text-muted-foreground">Tools:</span>
                 {relevantSoftware.slice(0, 2).map((sw) => (
                   <Link
                     to={migrateProductHref(sw.productId)}
@@ -123,7 +123,7 @@ export const RecommendedActionsSection = ({
             )}
             {action.drivers && action.drivers.length > 0 && (
               <div
-                className="mt-1.5 text-[10px] text-muted-foreground leading-relaxed"
+                className="mt-1.5 type-small text-muted-foreground leading-relaxed"
                 title={`Based on your answers: ${action.drivers.map(formatDriver).join('; ')}`}
               >
                 <span className="font-semibold">Based on your answers: </span>

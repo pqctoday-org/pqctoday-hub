@@ -25,7 +25,7 @@ interface RunRecordActionsProps {
 }
 
 export const RunProvenanceLine: FC<{ testId?: string }> = ({ testId }) => (
-  <p className="text-[11px] text-muted-foreground font-mono" data-testid={testId}>
+  <p className="type-code text-muted-foreground font-mono" data-testid={testId}>
     {siteProvenanceLine()}
   </p>
 )

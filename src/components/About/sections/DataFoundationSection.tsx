@@ -121,7 +121,7 @@ export function DataFoundationSection() {
           >
             <div className="type-stat text-heading">{records}</div>
             <div className="text-xs font-medium text-foreground mt-1">{dataset}</div>
-            <div className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{sources}</div>
+            <div className="type-small sm:text-xs text-muted-foreground mt-0.5">{sources}</div>
           </div>
         ))}
       </div>

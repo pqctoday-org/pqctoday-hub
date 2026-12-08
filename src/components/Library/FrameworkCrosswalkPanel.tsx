@@ -120,7 +120,7 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
     <div className="space-y-4">
       {/* Owner decision 2026-11-14: the panel (and the Migration Sim) stay on
           v2.1 until v3.0 has been read, and say so. */}
-      <p className="text-[11.5px] text-muted-foreground" data-testid="crosswalk-edition-note">
+      <p className="type-small text-muted-foreground" data-testid="crosswalk-edition-note">
         These appendices are from edition {FRAMEWORK_VERSION} (June 2026). A later edition,
         Universal v3.0 (September 2026), is in the Library; this crosswalk has not yet been checked
         against it.
@@ -159,7 +159,7 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
               {CROSSWALK_FRAMEWORKS.map((fw) => (
                 <span
                   key={fw.key}
-                  className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border bg-status-info/10 text-status-info border-status-info/20"
+                  className="inline-flex items-center px-1.5 py-0.5 rounded type-small font-semibold border bg-status-info/10 text-status-info border-status-info/20"
                   title={fw.description}
                 >
                   {fw.label}
@@ -171,7 +171,7 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
               {ORDERED_PHASES.map((phase) => (
                 <li key={phase.id} className="rounded-md border border-border bg-card/40 p-2.5">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="shrink-0 inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded text-[10px] font-bold border bg-primary/10 text-primary border-primary/20">
+                    <span className="shrink-0 inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded type-small font-bold border bg-primary/10 text-primary border-primary/20">
                       {phase.number === null
                         ? phase.id === 'verify-close'
                           ? 'V&C'
@@ -182,14 +182,14 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
                   </div>
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5">
                     <div>
-                      <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <dt className="type-eyebrow font-semibold text-muted-foreground">
                         NIST CSF 2.0
                       </dt>
-                      <dd className="text-[11px] text-foreground flex flex-wrap gap-1 mt-0.5">
+                      <dd className="type-small text-foreground flex flex-wrap gap-1 mt-0.5">
                         {phase.crosswalk.nistCsf.map((code) => (
                           <span
                             key={code}
-                            className="inline-flex items-center px-1 py-px rounded bg-muted/40 border border-border font-mono text-[10px]"
+                            className="inline-flex items-center px-1 py-px rounded bg-muted/40 border border-border font-mono type-code"
                           >
                             {code}
                           </span>
@@ -197,24 +197,24 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <dt className="type-eyebrow font-semibold text-muted-foreground">
                         PQCC
                       </dt>
-                      <dd className="text-[11px] text-foreground mt-0.5">{phase.crosswalk.pqcc}</dd>
+                      <dd className="type-small text-foreground mt-0.5">{phase.crosswalk.pqcc}</dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <dt className="type-eyebrow font-semibold text-muted-foreground">
                         ETSI TR 103 619
                       </dt>
-                      <dd className="text-[11px] text-foreground mt-0.5">
+                      <dd className="type-small text-foreground mt-0.5">
                         {phase.crosswalk.etsiTr103619}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <dt className="type-eyebrow font-semibold text-muted-foreground">
                         Dutch Handbook
                       </dt>
-                      <dd className="text-[11px] text-foreground mt-0.5">
+                      <dd className="type-small text-foreground mt-0.5">
                         {phase.crosswalk.dutchHandbook}
                       </dd>
                     </div>
@@ -269,7 +269,7 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
                 <span
                   key={fam.id}
                   className={clsx(
-                    'inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border',
+                    'inline-flex items-center px-1.5 py-0.5 rounded type-small font-semibold border',
                     fam.recommended
                       ? 'bg-status-success/10 text-status-success border-status-success/20'
                       : 'bg-muted/30 text-muted-foreground border-border'
@@ -303,7 +303,7 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
                     App. H long-tail — not yet tracked
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground mb-2">
+                <p className="type-small text-muted-foreground mb-2">
                   Appendix H flags these &quot;forgotten&quot; protocol families as having little to
                   no published PQC migration path. They are not yet represented in the protocol
                   matrix.
@@ -312,9 +312,9 @@ export function FrameworkCrosswalkPanel({ item }: FrameworkCrosswalkPanelProps) 
                   {missingFamilies.map((fam) => (
                     <li
                       key={fam.name}
-                      className="text-[11px] text-foreground flex items-baseline gap-1.5"
+                      className="type-small text-foreground flex items-baseline gap-1.5"
                     >
-                      <span className="shrink-0 inline-flex items-center px-1.5 py-px rounded text-[10px] font-semibold border bg-status-warning/15 text-status-warning border-status-warning/30">
+                      <span className="shrink-0 inline-flex items-center px-1.5 py-px rounded type-small font-semibold border bg-status-warning/15 text-status-warning border-status-warning/30">
                         {fam.name}
                       </span>
                       <span className="text-muted-foreground">{fam.context}</span>

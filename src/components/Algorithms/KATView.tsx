@@ -109,7 +109,7 @@ const ResultsTable: React.FC<{ results: KATResult[]; specs: readonly KatTestSpec
   <div className="overflow-x-auto rounded-lg border border-border">
     <table className="w-full text-xs text-left">
       <thead>
-        <tr className="bg-muted/40 border-b border-border text-muted-foreground uppercase tracking-wider">
+        <tr className="type-eyebrow bg-muted/40 border-b border-border text-muted-foreground">
           <th className="sticky left-0 z-10 bg-background px-3 py-2 font-semibold">Use Case</th>
           <th className="px-3 py-2 font-semibold">Algorithm</th>
           <th className="px-3 py-2 font-semibold">Evidence</th>

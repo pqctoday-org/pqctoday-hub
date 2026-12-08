@@ -157,7 +157,7 @@ export function SimRunComplete({
             <Trophy size={30} aria-hidden="true" />
           </div>
 
-          <div className="mb-1 font-mono text-sim-micro font-bold uppercase tracking-[0.16em] text-primary">
+          <div className="type-eyebrow mb-1 font-mono text-sim-micro font-bold text-primary">
             Migration program complete
           </div>
           <h2 className="type-section-title mb-3">Program maturity {Math.round(maturity)} / 4</h2>
@@ -168,15 +168,15 @@ export function SimRunComplete({
               data-testid="run-grade-card"
             >
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="font-mono text-sim-micro font-bold uppercase tracking-wide">
+                <span className="type-eyebrow font-mono text-sim-micro font-bold">
                   Run grade
                 </span>
                 <span className="text-2xl font-black leading-none">{score.grade}</span>
               </div>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-foreground/80 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 type-small text-foreground/80 sm:grid-cols-4">
                 <div>
                   Pace <b>{score.paceScore}</b>
-                  <div className="text-[10px]">par {score.parQuarters}q</div>
+                  <div className="type-small">par {score.parQuarters}q</div>
                 </div>
                 <div>
                   Discipline <b>{score.trapScore}</b>
@@ -191,7 +191,7 @@ export function SimRunComplete({
               </div>
               <Expander
                 compact
-                className="mt-2 text-[11px] text-foreground/70"
+                className="mt-2 type-small text-foreground/70"
                 title="How scoring works"
               >
                 <p className="mt-1 leading-snug">
@@ -249,7 +249,7 @@ export function SimRunComplete({
               an operator without a cadence and a newcomer without a plain
               explanation. Sponsorship and assurance are stated separately. */}
           <div className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-left">
-            <div className="mb-1.5 font-mono text-sim-micro font-bold uppercase tracking-wide text-primary">
+            <div className="type-eyebrow mb-1.5 font-mono text-sim-micro font-bold text-primary">
               Your debrief · {seat}
             </div>
             <p className="mb-2 text-xs leading-snug text-muted-foreground">
@@ -280,14 +280,14 @@ export function SimRunComplete({
 
           {topTraps.length > 0 && (
             <div className="mb-4 rounded-lg border border-warning/30 bg-warning/5 p-3 text-left">
-              <div className="mb-1.5 font-mono text-sim-micro font-bold uppercase tracking-wide text-warning">
+              <div className="type-eyebrow mb-1.5 font-mono text-sim-micro font-bold text-warning">
                 What you&rsquo;d do differently
               </div>
               <ol className="space-y-1">
                 {topTraps.map((t, i) => {
                   const rem = remediation(t.phaseId, t.label)
                   return (
-                    <li key={`${t.phaseId} ${t.label}`} className="text-[12px] leading-snug">
+                    <li key={`${t.phaseId} ${t.label}`} className="type-small leading-snug">
                       <span className="font-semibold text-foreground">
                         {i + 1}. {t.label}
                       </span>{' '}

@@ -155,12 +155,12 @@ function DimensionRefRow({ cellRef }: { cellRef: DimensionRef }) {
           <span className="truncate">{cellRef.id}</span>
         </div>
         {cellRef.title && (
-          <div className="text-[10px] leading-tight text-muted-foreground line-clamp-2">
+          <div className="type-small leading-tight text-muted-foreground line-clamp-2">
             {cellRef.title}
           </div>
         )}
         {cellRef.publishedOn && (
-          <div className="text-[10px] leading-tight text-muted-foreground mt-0.5">
+          <div className="type-small leading-tight text-muted-foreground mt-0.5">
             {cellRef.publishedOn}
           </div>
         )}
@@ -187,7 +187,7 @@ function DimensionPanel({ label, status }: DimensionPanelProps) {
   return (
     <div className="rounded-2xl border border-border bg-card/50 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+        <span className="type-eyebrow font-extrabold text-heading">
           {label}
         </span>
         <span
@@ -206,7 +206,7 @@ function DimensionPanel({ label, status }: DimensionPanelProps) {
         </span>
       </div>
       {status.stageNote && useStage && (
-        <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground italic">
+        <p className="mb-2 type-small leading-relaxed text-muted-foreground italic">
           {status.stageNote}
         </p>
       )}
@@ -223,7 +223,7 @@ function DimensionPanel({ label, status }: DimensionPanelProps) {
       {status.deploymentPosture && (
         <div className="mt-2 flex items-start gap-1.5 rounded-md border border-border bg-muted/30 px-2 py-1.5">
           <span
-            className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0 text-[10px] font-medium ${deploymentPostureClass(
+            className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0 type-small font-medium ${deploymentPostureClass(
               status.deploymentPosture
             )}`}
           >
@@ -235,7 +235,7 @@ function DimensionPanel({ label, status }: DimensionPanelProps) {
                 : 'Experimental'}
           </span>
           {status.deploymentNote && (
-            <span className="text-[10px] leading-tight text-muted-foreground">
+            <span className="type-small leading-tight text-muted-foreground">
               {status.deploymentNote}
             </span>
           )}
@@ -260,10 +260,10 @@ function DocCard({ doc, label }: { doc: ProtocolDoc; label: string }) {
           <span className="truncate">{doc.id}</span>
           <ExternalLink size={10} className="shrink-0 opacity-60" />
         </div>
-        <div className="text-[10px] leading-tight text-muted-foreground line-clamp-2">
+        <div className="type-small leading-tight text-muted-foreground line-clamp-2">
           {doc.title}
         </div>
-        <div className="text-[10px] leading-tight text-muted-foreground mt-0.5">{doc.date}</div>
+        <div className="type-small leading-tight text-muted-foreground mt-0.5">{doc.date}</div>
       </div>
     </a>
   )
@@ -282,7 +282,7 @@ function LibraryRow({ lib, tone }: { lib: OssLibrary; tone: 'oss' | 'commercial'
       <div className="flex flex-col min-w-0">
         <span className="text-sm font-medium text-foreground truncate">{lib.name}</span>
         {lib.versionNote && (
-          <span className="text-[10px] leading-tight text-muted-foreground truncate">
+          <span className="type-small leading-tight text-muted-foreground truncate">
             {lib.versionNote}
           </span>
         )}
@@ -307,12 +307,12 @@ function DeploymentRow({ deployment }: { deployment: LiveDeployment }) {
             {deployment.provider}
           </span>
           {deployment.since && (
-            <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+            <span className="type-small text-muted-foreground whitespace-nowrap">
               since {deployment.since}
             </span>
           )}
         </div>
-        <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground line-clamp-3">
+        <p className="mt-0.5 type-small leading-snug text-muted-foreground line-clamp-3">
           {deployment.what}
         </p>
       </div>
@@ -338,7 +338,7 @@ function PlaygroundCard({ tool }: { tool: PlaygroundTool }) {
         <FlaskConical size={14} className="text-primary" />
         <span className="text-sm font-semibold text-primary">{toolLinkLabel(tool, href)}</span>
       </div>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-0.5 type-small">
         <span className="text-muted-foreground">
           pKEM:{' '}
           <span className={testabilityTone(tool.testability.pureKem)}>
@@ -404,7 +404,7 @@ function SourceRow({ source }: { source: RowSource }) {
           <ExternalLink size={10} className="shrink-0 opacity-60" />
         </div>
         {source.note && (
-          <div className="text-[10px] leading-tight text-muted-foreground">{source.note}</div>
+          <div className="type-small leading-tight text-muted-foreground">{source.note}</div>
         )}
       </div>
     </a>
@@ -441,14 +441,14 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {parent && (
-              <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-0.5 type-small text-muted-foreground">
                 <GitBranch size={11} />
                 inherits from <span className="font-medium text-foreground">{parent.name}</span>
               </span>
             )}
             {protocol.inheritedBy && protocol.inheritedBy.length > 0 && (
               <span
-                className="inline-flex items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] text-accent-legible"
+                className="inline-flex items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 type-small text-accent-legible"
                 title={`Same PQC posture also covers: ${protocol.inheritedBy.join(', ')}`}
               >
                 <GitBranch size={11} />
@@ -459,12 +459,12 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
               <SuccessorButton from={protocol} successor={successor} onOpen={onSelectProtocol} />
             )}
             {successor && !onSelectProtocol && (
-              <span className="text-[11px] text-status-warning">
+              <span className="type-small text-status-warning">
                 no PQC path → {successor.name}
               </span>
             )}
             {replaces.length > 0 && (
-              <span className="inline-flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
+              <span className="inline-flex flex-wrap items-center gap-1 type-small text-muted-foreground">
                 replaces
                 {replaces.map((r) =>
                   onSelectProtocol ? (

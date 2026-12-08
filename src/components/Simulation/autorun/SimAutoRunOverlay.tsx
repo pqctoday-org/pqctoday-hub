@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import type { SimAutoRunPlayer } from './useSimAutoRunPlayer'
 
 const btn =
-  'h-auto rounded-md border border-background/25 px-2.5 py-1 font-mono text-[11px] font-bold text-background/80 hover:bg-background/10'
+  'h-auto rounded-md border border-background/25 px-2.5 py-1 font-mono type-code font-bold text-background/80 hover:bg-background/10'
 
 const EXPAND_MS = 10000
 
@@ -161,13 +161,13 @@ export function SimAutoRunOverlay({
               variant="ghost"
               onClick={toggle}
               aria-expanded={expanded}
-              className="flex h-auto w-full items-center justify-start gap-2 p-0 text-left font-mono text-[12px] font-bold uppercase tracking-[0.16em] text-primary hover:bg-transparent hover:text-primary/80"
+              className="type-eyebrow flex h-auto w-full items-center justify-start gap-2 p-0 text-left font-mono font-bold text-primary hover:bg-transparent hover:text-primary/80"
             >
-              <span className="shrink-0 text-[10px] text-background/50">
+              <span className="shrink-0 type-small text-background/50">
                 {expanded ? '▾' : '▸'}
               </span>
               <span className="truncate">{focus.name}</span>
-              <span className="ml-auto shrink-0 font-mono text-[10px] normal-case tracking-normal text-background/55">
+              <span className="ml-auto shrink-0 font-mono type-code normal-case tracking-normal text-background/55">
                 {player.phaseLabel} · {player.index}/{player.total}
               </span>
             </Button>
@@ -186,7 +186,7 @@ export function SimAutoRunOverlay({
             {!expanded && player.caption && (
               <p
                 aria-live="polite"
-                className="mt-1 truncate text-[13px] leading-snug text-background/75"
+                className="mt-1 truncate type-body leading-snug text-background/75"
               >
                 {player.caption}
               </p>
@@ -199,11 +199,11 @@ export function SimAutoRunOverlay({
               <div className="relative">
                 <div
                   ref={textRef}
-                  className="overflow-y-auto pr-2 text-[16px] leading-relaxed text-background/90 max-md:max-h-[24vh]"
+                  className="overflow-y-auto pr-2 type-body leading-relaxed text-background/90 max-md:max-h-[24vh]"
                 >
                   <p>{focus.summary}</p>
                   {focus.gate && (
-                    <p className="mt-2 text-[14px] leading-relaxed text-background/60">
+                    <p className="mt-2 type-body leading-relaxed text-background/60">
                       <span className="font-bold text-background/80">Exit gate:</span> {focus.gate}
                     </p>
                   )}
@@ -217,7 +217,7 @@ export function SimAutoRunOverlay({
                     className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-6 items-end justify-center bg-foreground max-md:flex"
                     aria-hidden="true"
                   >
-                    <span className="mb-0.5 font-mono text-[10px] text-background">
+                    <span className="mb-0.5 font-mono type-code text-background">
                       ▾ scroll for more
                     </span>
                   </div>

@@ -2394,7 +2394,7 @@ export function SimulationView() {
                   Explore with a sample organization
                 </RoleButton>
                 <p
-                  className="mt-2 text-[11px] leading-relaxed text-muted-foreground"
+                  className="mt-2 type-small leading-relaxed text-muted-foreground"
                   data-testid="sim-landing-length"
                 >
                   The Executive Overview takes {fmtMinutes(getLandingMinutes().walkthrough)}, or
@@ -2403,7 +2403,7 @@ export function SimulationView() {
                   maturity score and run grade. These describe the exercise, not verified
                   organizational readiness.
                 </p>
-                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                <p className="mt-2 type-small leading-relaxed text-muted-foreground">
                   “Watch the full migration” loads a sample Finance &amp; Banking · US run — pick
                   how you'd like to play it. Run your own assessment anytime to use your
                   self-reported planning inputs instead.
@@ -2539,7 +2539,7 @@ export function SimulationView() {
                 // this quarter.
                 setSheetFor({ step: { ...step, kind: 'activity', artifactType: type }, act })
               }
-              className="h-auto w-full rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-[11px] font-bold text-warning hover:bg-warning/20"
+              className="h-auto w-full rounded-md border border-warning/50 bg-warning/10 px-3 py-2 type-small font-bold text-warning hover:bg-warning/20"
             >
               Review the brief again{toolLabel ? ` — ${toolLabel}` : ''}
             </Button>
@@ -2551,7 +2551,7 @@ export function SimulationView() {
       const moduleId = step.moduleId
       if (moduleDone(moduleId)) {
         return (
-          <div className="mt-2 rounded-md border border-success/40 bg-success/5 px-3 py-2 text-[11px] font-bold text-success">
+          <div className="mt-2 rounded-md border border-success/40 bg-success/5 px-3 py-2 type-small font-bold text-success">
             {moduleProgress[moduleId]?.status === 'completed'
               ? '✓ Completed in Learn'
               : '✓ Activity recorded for this run'}
@@ -2572,7 +2572,7 @@ export function SimulationView() {
               recordLearnerEvidence('learn', moduleId, 'viewed')
             }
           }}
-          className="mt-2 h-auto w-full rounded-md border border-success/50 bg-success/10 px-3 py-2 text-[11px] font-bold text-success hover:bg-success/20"
+          className="mt-2 h-auto w-full rounded-md border border-success/50 bg-success/10 px-3 py-2 type-small font-bold text-success hover:bg-success/20"
         >
           Mark complete
         </Button>
@@ -2594,7 +2594,7 @@ export function SimulationView() {
       const done = !!step.artifactType && artifactDone(step.artifactType)
       if (done) {
         return (
-          <div className="mt-2 rounded-md border border-success/40 bg-success/5 px-3 py-2 text-[11px] font-bold text-success">
+          <div className="mt-2 rounded-md border border-success/40 bg-success/5 px-3 py-2 type-small font-bold text-success">
             ✓ Artifact on file — this step is credited.
           </div>
         )
@@ -2607,7 +2607,7 @@ export function SimulationView() {
           type="button"
           variant="ghost"
           onClick={() => act && setSheetFor({ step, act })}
-          className="mt-2 h-auto w-full rounded-md border border-warning/50 bg-warning/10 px-3 py-2 text-[11px] font-bold text-warning hover:bg-warning/20"
+          className="mt-2 h-auto w-full rounded-md border border-warning/50 bg-warning/10 px-3 py-2 type-small font-bold text-warning hover:bg-warning/20"
         >
           Read the brief{toolLabel ? ` — ${toolLabel}` : ''}
         </Button>
@@ -2626,7 +2626,7 @@ export function SimulationView() {
       const done = visitedWorkshops.includes(workshopId)
       if (done) {
         return (
-          <div className="mt-2 rounded-md border border-success/40 bg-success/5 px-3 py-2 text-[11px] font-bold text-success">
+          <div className="mt-2 rounded-md border border-success/40 bg-success/5 px-3 py-2 type-small font-bold text-success">
             ✓ Result reviewed — this step is credited.
           </div>
         )
@@ -2636,7 +2636,7 @@ export function SimulationView() {
           type="button"
           variant="ghost"
           onClick={() => act && setSheetFor({ step, act })}
-          className="mt-2 h-auto w-full rounded-md border border-accent/50 bg-accent/10 px-3 py-2 text-[11px] font-bold text-accent hover:bg-accent/20"
+          className="mt-2 h-auto w-full rounded-md border border-accent/50 bg-accent/10 px-3 py-2 type-small font-bold text-accent hover:bg-accent/20"
         >
           See the result
         </Button>
@@ -2670,7 +2670,7 @@ export function SimulationView() {
               size="sm"
               onClick={() => setEdgeDecision(edgeKey(e), null)}
               aria-label={`Undo ${e.from} to ${e.to} (${e.protocol})`}
-              className="h-auto px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground"
+              className="h-auto px-2 py-0.5 type-small font-semibold text-muted-foreground"
             >
               ↺ {e.from} → {e.to}
             </Button>
@@ -2683,7 +2683,7 @@ export function SimulationView() {
               size="sm"
               onClick={() => setEdgeDecision(key, null)}
               aria-label={`Remove saved choice for unknown link ${key}`}
-              className="h-auto max-w-full break-all whitespace-normal px-2 py-0.5 text-[10.5px]"
+              className="h-auto max-w-full break-all whitespace-normal px-2 py-0.5 type-small"
             >
               Remove out-of-case choice: {key}
             </Button>
@@ -2691,7 +2691,7 @@ export function SimulationView() {
         </div>
       )
       const planningNote = (
-        <div className="text-[10.5px] text-muted-foreground">
+        <div className="type-small text-muted-foreground">
           Choices cover the link&apos;s declared confidentiality/authenticity purposes in this
           sample plan. They do not execute cryptographic checks. Endpoint operation statuses are
           explicit fictional assumptions, not vendor claims; conditional or missing operations do
@@ -2725,7 +2725,7 @@ export function SimulationView() {
         return (
           <div className="mt-2 space-y-1.5">
             {planningNote}
-            <div className="rounded-md border border-success/40 bg-success/5 px-3 py-2 text-[11px] font-bold text-success">
+            <div className="rounded-md border border-success/40 bg-success/5 px-3 py-2 type-small font-bold text-success">
               ✓ {decidedCount}/{target} migration decisions made — this step is credited.
             </div>
             {undoList}
@@ -2737,7 +2737,7 @@ export function SimulationView() {
         <div className="mt-2 space-y-1.5">
           {planningNote}
           {undoList}
-          <div className="text-[10.5px] font-bold text-muted-foreground">
+          <div className="type-small font-bold text-muted-foreground">
             {decidedCount}/{target} decisions — pick Hybrid or Pure PQC for each link:
           </div>
           {undecided.slice(0, 4).map((e) => {
@@ -2747,16 +2747,16 @@ export function SimulationView() {
                 key={key}
                 className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-2.5 py-1.5"
               >
-                <span className="min-w-0 flex-1 text-[11px] font-semibold text-foreground">
+                <span className="min-w-0 flex-1 type-small font-semibold text-foreground">
                   <span className="block truncate">
                     {e.from} → {e.to} ({e.protocol})
                   </span>
-                  <span className="block whitespace-normal text-[10px] font-normal text-muted-foreground">
+                  <span className="block whitespace-normal type-small font-normal text-muted-foreground">
                     {isDeclaredPlanningEdge(e)
                       ? `${e.criticality} · ${e.requiredPurposes.join(' + ')}`
                       : 'Case purpose unassessed'}
                   </span>
-                  <span className="block whitespace-normal text-[10px] font-normal text-muted-foreground">
+                  <span className="block whitespace-normal type-small font-normal text-muted-foreground">
                     {connectionOperationSummary(arch, e)}
                   </span>
                 </span>
@@ -2771,7 +2771,7 @@ export function SimulationView() {
                         size="sm"
                         title={verdict.reason}
                         onClick={() => setEdgeDecision(key, choice)}
-                        className={`h-auto px-2 py-1 text-[10.5px] font-bold ${
+                        className={`h-auto px-2 py-1 type-small font-bold ${
                           verdict.level === 'fail'
                             ? 'border-destructive/40 text-destructive'
                             : verdict.level === 'warn'
@@ -2856,7 +2856,7 @@ export function SimulationView() {
               type="button"
               variant="ghost"
               onClick={() => setMobilePlayOpen(false)}
-              className="h-auto gap-1 p-0 text-[11px] font-bold text-muted-foreground hover:bg-transparent"
+              className="h-auto gap-1 p-0 type-small font-bold text-muted-foreground hover:bg-transparent"
             >
               ← Overview
             </Button>
@@ -2874,7 +2874,7 @@ export function SimulationView() {
             </div>
           </div>
           <div className="mb-3">
-            <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-primary">
+            <span className="type-eyebrow font-mono text-sim-micro font-bold text-primary">
               {/* WS-1: Foundations has no number (FRAMEWORK_PHASES.foundations.number
                   is null, a spanning band, not a lifecycle phase) — this was never
                   exercised while mobile play was p0/p1-only. */}
@@ -2883,7 +2883,7 @@ export function SimulationView() {
             </span>
             <h1 className="page-title">{phase.name}</h1>
             {phaseTree?.gate && (
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 type-small text-muted-foreground">
                 Gate {phaseTree.gate.id}: {phaseTree.gate.criterion}
               </p>
             )}
@@ -2949,7 +2949,7 @@ export function SimulationView() {
               actually changed, computed from real store deltas (§3.3). */}
           {moveReceipt && (
             <div
-              className="mb-3 rounded-md border border-border bg-muted/40 px-3 py-1.5 font-mono text-[10.5px] font-bold text-foreground"
+              className="mb-3 rounded-md border border-border bg-muted/40 px-3 py-1.5 font-mono type-code font-bold text-foreground"
               data-testid="sim-move-receipt"
             >
               {moveReceipt}
@@ -2969,7 +2969,7 @@ export function SimulationView() {
               ) : (
                 <Eyebrow className="text-success">✓ Phase cleared — recommended study</Eyebrow>
               )}
-              <p className="mt-1 mb-2 text-[11px] text-muted-foreground">
+              <p className="mt-1 mb-2 type-small text-muted-foreground">
                 {phaseAutoActive
                   ? `Your AI team cleared this phase. You haven't completed ${recommendedStudy.length} of its module${recommendedStudy.length !== 1 ? 's' : ''} — study to actually understand what was done:`
                   : `You advanced past ${recommendedStudy.length} module${recommendedStudy.length !== 1 ? 's' : ''} without completing them. Study to deepen your understanding:`}
@@ -2979,7 +2979,7 @@ export function SimulationView() {
                   <Link
                     key={s.moduleId}
                     to={s.to}
-                    className="h-auto rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary/20"
+                    className="h-auto rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 type-small font-bold text-primary hover:bg-primary/20"
                   >
                     {s.label}
                   </Link>
@@ -2987,7 +2987,7 @@ export function SimulationView() {
               </div>
             </div>
           )}
-          <p className="mt-1 text-[10.5px] leading-snug text-muted-foreground">
+          <p className="mt-1 type-small leading-snug text-muted-foreground">
             Delegating a phase to your AI team, the Signals tab, and in-sim resource embedding are
             on a laptop — resources here open in a new page instead. Progress and Resources are on
             the Overview.
@@ -3062,7 +3062,7 @@ export function SimulationView() {
                           ? 'Cleared'
                           : undefined
                     }
-                    className={`h-auto shrink-0 flex-col gap-0 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-[11.5px] font-bold ${
+                    className={`h-auto shrink-0 flex-col gap-0 whitespace-nowrap rounded-lg border px-2.5 py-1.5 type-small font-bold ${
                       sel === p
                         ? 'border-primary bg-background text-primary shadow-sm'
                         : 'border-border text-muted-foreground hover:bg-muted'
@@ -3208,7 +3208,7 @@ export function SimulationView() {
                     })}
                     {sectorSteps.length > 0 && (
                       <div className="pt-1" data-testid="phone-sector-steps">
-                        <div className="mb-1 font-mono text-sim-micro font-bold uppercase tracking-wide text-muted-foreground">
+                        <div className="type-eyebrow mb-1 font-mono text-sim-micro font-bold text-muted-foreground">
                           For your sector · optional
                         </div>
                         {sectorSteps.map((ss) => {
@@ -3307,7 +3307,7 @@ export function SimulationView() {
             Overview" choice. */}
           {isMobileViewport && playModalOpen && !autoRunPlayer.running && !autoRunPlayer.done && (
             <div className="w-full max-w-[320px] space-y-2 text-left">
-              <p className="text-center font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+              <p className="type-eyebrow text-center font-mono font-bold text-primary">
                 Choose how to play
               </p>
               <Button
@@ -3322,13 +3322,13 @@ export function SimulationView() {
                     ? 'Resume Executive Overview chapter'
                     : 'Executive Overview — phone brief'}
                 </div>
-                <p className="text-[11px] leading-snug text-muted-foreground">
+                <p className="type-small leading-snug text-muted-foreground">
                   Chapter summaries and sample-document notices, including Foundations. Full
                   resource pages are available in the desktop overview.
                 </p>
               </Button>
               {overviewResume.saved && (
-                <div className="space-y-1 text-[11px] text-muted-foreground">
+                <div className="space-y-1 type-small text-muted-foreground">
                   <p>
                     {overviewResume.valid
                       ? 'Resume restarts the current chapter.'
@@ -3354,7 +3354,7 @@ export function SimulationView() {
                 onClick={() => startFromModal('climb')}
               >
                 <div className="text-sm font-bold text-foreground">Full Migration Journey</div>
-                <p className="text-[11px] leading-snug text-muted-foreground">
+                <p className="type-small leading-snug text-muted-foreground">
                   Every required step, all 9 phases, genuinely completed — for practitioners and
                   technical evaluators.
                 </p>
@@ -3385,7 +3385,7 @@ export function SimulationView() {
                 <div className="text-sm font-bold text-foreground">
                   Play This Phase — {FRAMEWORK_PHASES[defaultPhase].name}
                 </div>
-                <p className="text-[11px] leading-snug text-muted-foreground">
+                <p className="type-small leading-snug text-muted-foreground">
                   Jump straight into this phase's decisions — real play, no narration.
                 </p>
               </Button>
@@ -3633,10 +3633,10 @@ export function SimulationView() {
           <div className="flex shrink-0 items-center gap-2">
             <BrandLogo variant="emblem" size={60} />
             <div>
-              <div className="whitespace-nowrap text-[13.5px] font-extrabold">PQC Today Sim</div>
+              <div className="whitespace-nowrap type-body font-extrabold">PQC Today Sim</div>
               {/* 2026-08-02 — subtitle + framework attribution merged into one line
                 (was 2 lines); the version stays a real link, just compacted. */}
-              <div className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-background/70">
+              <div className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
                 Migration Sim ·{' '}
                 <a
                   href={FRAMEWORK_URL}
@@ -3662,18 +3662,18 @@ export function SimulationView() {
               aria-label={`Profile: ${sizeOpt.label}, ${assessJurisdiction?.displayName ?? country}, ${sectorOpt.label}. ${ownAssessment ? 'From your assessment.' : 'Sample data, not your organisation.'}`}
               className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-background/20 bg-background/10 py-1.5 pl-3 pr-1.5"
             >
-              <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.1em] text-background/70">
+              <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
                 Profile
               </span>
               {/* Executive journey remediation D3: say on every board screen whether
                   the numbers are a sample or the reader's own assessment. */}
               <span
                 data-testid="sim-data-source"
-                className="rounded-full border border-background/40 px-2 py-0.5 font-mono text-sim-micro font-bold uppercase tracking-[0.08em] text-background"
+                className="type-chip rounded-full border border-background/40 px-2 py-0.5 font-mono text-sim-micro font-bold text-background"
               >
                 {ownAssessment ? 'Your assessment' : 'Sample data'}
               </span>
-              <span className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold text-background">
+              <span className="flex flex-wrap items-center gap-1.5 type-small font-bold text-background">
                 {sizeOpt.label}
                 <span className="text-background/30">·</span>
                 {assessJurisdiction?.displayName ?? country}
@@ -3761,10 +3761,10 @@ export function SimulationView() {
           <div className="flex items-stretch divide-x divide-background/15 overflow-hidden rounded-lg border border-background/20 bg-background/5">
             {!suppressWinUI && (
               <div data-sim-kpi="maturity" className="flex flex-col gap-px px-2.5 py-1.5 text-left">
-                <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-background/70">
+                <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
                   Maturity
                 </span>
-                <span className="flex items-center gap-1.5 text-[12.5px] font-bold text-background">
+                <span className="flex items-center gap-1.5 type-small font-bold text-background">
                   {/* a11y (2026-08-24): text-success measured 2.96:1 against this
                       header's pale/dark pill in light theme (a fixed --success
                       value can't clear AA against BOTH the near-white bar dark
@@ -3790,19 +3790,19 @@ export function SimulationView() {
               }
               className="flex flex-col gap-px px-2.5 py-1.5 text-left"
             >
-              <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-background/70">
+              <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
                 Gov L2
               </span>
               {/* a11y (2026-08-24): same text-success contrast issue as Maturity
                   above — this figure isn't state-conditional (always the
                   milestone count), so it just moves to the header's own
                   guaranteed-readable text color rather than gaining a dot. */}
-              <span className="text-[12.5px] font-bold text-background">
+              <span className="type-small font-bold text-background">
                 {scoreboard.milestone.cleared}/{scoreboard.milestone.total}
               </span>
             </div>
             <div className="flex flex-col gap-px px-2.5 py-1.5 text-left">
-              <span className="flex items-center gap-1 font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-background/70">
+              <span className="type-eyebrow flex items-center gap-1 font-mono text-sim-micro font-bold text-background/70">
                 Q-Day
                 {/* The horizon is a SOFT figure and must carry a PlanningBadge, like
                     the sector shelf-life above. It regressed to a bare `title` on the
@@ -3829,7 +3829,7 @@ export function SimulationView() {
                   className="border-background/40 bg-background/10 text-background decoration-background/60 hover:bg-background/20"
                 />
               </span>
-              <span className="flex items-center gap-1.5 text-[12.5px] font-bold text-background">
+              <span className="flex items-center gap-1.5 type-small font-bold text-background">
                 {/* a11y (2026-08-24): text-destructive measured 2.3:1 here — the
                     token is tuned for the app's dark content areas, not this
                     header's pale pill. "At risk" now reads via a real dot
@@ -3848,11 +3848,11 @@ export function SimulationView() {
               title={`Illustrative game funds — target ${budgetTarget} game units (P0 level ${p0Level}). Game units are not currency and do not represent programme funding.`}
               className="flex flex-col gap-px px-2.5 py-1.5 text-left"
             >
-              <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-background/70">
+              <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
                 Game funds
               </span>
               {/* a11y (2026-08-24): same text-success contrast fix as Maturity. */}
-              <span className="flex items-center gap-1.5 text-[12.5px] font-bold text-background">
+              <span className="flex items-center gap-1.5 type-small font-bold text-background">
                 {budgetSecured > 0 && (
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full bg-success"
@@ -4033,7 +4033,7 @@ export function SimulationView() {
         {simEmbedOpen ? (
           <div data-sim-embed-pane className="sim-fade-in flex min-h-0 flex-1 flex-col">
             <div className="flex shrink-0 items-center gap-2 border-b-2 border-primary bg-primary/10 px-4 py-2">
-              <span className="shrink-0 rounded bg-primary px-2 py-0.5 font-mono text-sim-chip font-extrabold uppercase tracking-[0.14em] text-primary-foreground">
+              <span className="type-eyebrow shrink-0 rounded bg-primary px-2 py-0.5 font-mono text-sim-chip font-extrabold text-primary-foreground">
                 ● Simulation mode
               </span>
               <span className="shrink-0 font-mono text-sim-micro font-bold uppercase text-primary">
@@ -4063,7 +4063,7 @@ export function SimulationView() {
                     ? 'Closure'
                     : 'Foundations'}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-foreground">
+              <span className="min-w-0 flex-1 truncate type-small font-bold text-foreground">
                 {learnEmbed
                   ? learnEmbed.title
                   : (activityEmbed?.title ??
@@ -4098,7 +4098,7 @@ export function SimulationView() {
                     <div className="flex shrink-0 items-center gap-1.5">
                       {!hasGate && (
                         <>
-                          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                          <span className="type-eyebrow rounded bg-muted px-1.5 py-0.5 font-bold text-muted-foreground">
                             check unavailable
                           </span>
                           <Expander compact title="What this means">
@@ -4108,7 +4108,7 @@ export function SimulationView() {
                         </>
                       )}
                       {sharedDone && (
-                        <span role="status" className="text-[11px] font-semibold text-success">
+                        <span role="status" className="type-small font-semibold text-success">
                           Completed in Learn
                         </span>
                       )}
@@ -4133,7 +4133,7 @@ export function SimulationView() {
                             }
                           }}
                           aria-pressed={runDone}
-                          className={`h-auto shrink-0 rounded-md px-3 py-1 text-[11px] font-bold ${
+                          className={`h-auto shrink-0 rounded-md px-3 py-1 type-small font-bold ${
                             runDone
                               ? 'bg-success text-success-foreground hover:opacity-90'
                               : 'border border-success/50 bg-success/10 text-success hover:bg-success/20'
@@ -4187,7 +4187,7 @@ export function SimulationView() {
                 type="button"
                 variant="ghost"
                 onClick={closeEmbed}
-                className="h-auto shrink-0 rounded-md bg-foreground px-3 py-1 text-[11px] font-bold text-background hover:opacity-90"
+                className="h-auto shrink-0 rounded-md bg-foreground px-3 py-1 type-small font-bold text-background hover:opacity-90"
               >
                 ✕ Back to board
               </Button>
@@ -4253,7 +4253,7 @@ export function SimulationView() {
                     mutating the user's real profile stores to fake it. */}
                   <div className="mb-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sim-micro">
-                      <span className="font-mono font-bold uppercase tracking-wide text-primary">
+                      <span className="type-eyebrow font-mono font-bold text-primary">
                         Simulation context
                       </span>
                       <span className="text-muted-foreground">
@@ -4563,7 +4563,7 @@ export function SimulationView() {
                     )}
                     <h1 className="page-title">{phase.name}</h1>
                     {phase.gate && (
-                      <span className="ml-auto font-mono text-[10.5px] text-muted-foreground">
+                      <span className="ml-auto font-mono type-code text-muted-foreground">
                         {phase.gate.id} · {phase.gate.criterion}
                       </span>
                     )}
@@ -4573,7 +4573,7 @@ export function SimulationView() {
                   is open, right where you're looking once you've decided you're
                   done with this phase. */}
                   <div className="mb-2 flex shrink-0 items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-1.5">
-                    <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                    <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
                       Turn · Q{q} {year}
                     </span>
                     <RoleButton emphasis="primary" onClick={endQuarter}>
@@ -4604,7 +4604,7 @@ export function SimulationView() {
                       staffing-planning number, not something the mission line or the
                       decision below needs. */}
                         {phaseRoles.length === 0 && (
-                          <p className="mb-2 text-[11px] text-muted-foreground">
+                          <p className="mb-2 type-small text-muted-foreground">
                             No role mapped (overlay gap).
                           </p>
                         )}
@@ -4622,7 +4622,7 @@ export function SimulationView() {
                                   className="flex items-center gap-1.5 rounded-full border border-border bg-muted/40 py-0.5 pl-0.5 pr-2"
                                 >
                                   <span
-                                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-extrabold ${
+                                    className={`grid h-5 w-5 shrink-0 place-items-center rounded-full type-small font-extrabold ${
                                       you
                                         ? 'bg-primary text-primary-foreground'
                                         : 'bg-muted text-muted-foreground'
@@ -4630,7 +4630,7 @@ export function SimulationView() {
                                   >
                                     {r.label[0]}
                                   </span>
-                                  <span className="text-[11px] font-semibold text-foreground">
+                                  <span className="type-small font-semibold text-foreground">
                                     {r.label}
                                   </span>
                                   <span
@@ -4655,7 +4655,7 @@ export function SimulationView() {
                         {/* role delegation — phases outside the player's role: auto-complete or do it */}
                         {!phaseOwned && (phaseAutoActive || stepsDone < stepsTotal) && (
                           <div className="mb-3 flex items-center gap-2 rounded-lg border border-secondary/40 bg-secondary/5 px-3 py-2">
-                            <span className="min-w-0 flex-1 text-[11px] leading-tight text-muted-foreground">
+                            <span className="min-w-0 flex-1 type-small leading-tight text-muted-foreground">
                               {phaseAutoActive ? (
                                 <>
                                   <b className="text-foreground">{phase.name}</b> is being run by
@@ -4674,7 +4674,7 @@ export function SimulationView() {
                                 variant="ghost"
                                 type="button"
                                 onClick={() => clearAuto(sel)}
-                                className="h-auto shrink-0 rounded-md border border-border px-2.5 py-1 text-[10.5px] font-bold text-foreground hover:bg-muted"
+                                className="h-auto shrink-0 rounded-md border border-border px-2.5 py-1 type-small font-bold text-foreground hover:bg-muted"
                               >
                                 ↺ I’ll do it
                               </Button>
@@ -4778,7 +4778,7 @@ export function SimulationView() {
                                 ✓ Phase cleared — recommended study
                               </Eyebrow>
                             )}
-                            <p className="mt-1 mb-2 text-[11px] text-muted-foreground">
+                            <p className="mt-1 mb-2 type-small text-muted-foreground">
                               {phaseAutoActive
                                 ? `Your AI team cleared this phase. You haven't completed ${recommendedStudy.length} of its module${recommendedStudy.length !== 1 ? 's' : ''} — study to actually understand what was done:`
                                 : `You advanced past ${recommendedStudy.length} module${recommendedStudy.length !== 1 ? 's' : ''} without completing them. Study to deepen your understanding:`}
@@ -4790,7 +4790,7 @@ export function SimulationView() {
                                   type="button"
                                   variant="ghost"
                                   onClick={() => openStep(s)}
-                                  className="h-auto rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary hover:bg-primary/20"
+                                  className="h-auto rounded-md border border-primary/30 bg-primary/10 px-2.5 py-1 type-small font-bold text-primary hover:bg-primary/20"
                                 >
                                   {s.label}
                                 </Button>
@@ -4816,7 +4816,7 @@ export function SimulationView() {
                             <div className="mb-2 flex items-center justify-between">
                               <Eyebrow>Maturity gates — pass each to advance</Eyebrow>
                               <span
-                                className={`text-[11px] font-bold ${phaseCleared ? 'text-success' : 'text-muted-foreground'}`}
+                                className={`type-small font-bold ${phaseCleared ? 'text-success' : 'text-muted-foreground'}`}
                               >
                                 {phaseCleared
                                   ? '✓ phase cleared'
@@ -4933,7 +4933,7 @@ export function SimulationView() {
                                           {earned ? '✓' : locked ? '🔒' : band.level}
                                         </span>
                                         <span
-                                          className={`w-[88px] shrink-0 text-[11.5px] font-bold ${locked ? 'text-muted-foreground' : 'text-foreground'}`}
+                                          className={`w-[88px] shrink-0 type-small font-bold ${locked ? 'text-muted-foreground' : 'text-foreground'}`}
                                         >
                                           L{band.level} · {MATURITY_LEVEL_NAMES[band.level]}
                                         </span>
@@ -4960,7 +4960,7 @@ export function SimulationView() {
                                       {/* active band → open any of its steps, in any order */}
                                       {current && bandSteps.length > 0 && (
                                         <div className="ml-3 mt-1 flex flex-col gap-1 border-l border-primary/30 pl-3">
-                                          <span className="font-mono text-sim-micro font-bold uppercase tracking-[0.12em] text-primary">
+                                          <span className="type-eyebrow font-mono text-sim-micro font-bold text-primary">
                                             Do these in any order to pass L{band.level}
                                           </span>
                                           {bandSteps.map((step, i) => {
@@ -4987,7 +4987,7 @@ export function SimulationView() {
                                                     ✓
                                                   </span>
                                                   {chip}
-                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                     {step.label}
                                                   </span>
                                                   <span className="shrink-0 font-mono text-sim-micro text-success">
@@ -5012,7 +5012,7 @@ export function SimulationView() {
                                                       🔒
                                                     </span>
                                                     {chip}
-                                                    <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                    <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                       {step.label}
                                                     </span>
                                                     <span className="shrink-0 font-mono text-sim-micro text-muted-foreground">
@@ -5051,7 +5051,7 @@ export function SimulationView() {
                                                     ✓
                                                   </span>
                                                   {chip}
-                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                     {step.label}
                                                   </span>
                                                   <span className="shrink-0 font-mono text-sim-micro text-primary">
@@ -5076,7 +5076,7 @@ export function SimulationView() {
                                                     ✓
                                                   </span>
                                                   {chip}
-                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                     {step.label}
                                                   </span>
                                                   <span className="shrink-0 font-mono text-sim-micro text-primary">
@@ -5092,7 +5092,7 @@ export function SimulationView() {
                                                   className={`flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60`}
                                                 >
                                                   {chip}
-                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                     {step.label}
                                                   </span>
                                                   <span className="shrink-0 font-mono text-sim-micro text-warning">
@@ -5114,7 +5114,7 @@ export function SimulationView() {
                                   zone even mid-scroll, not a continuation of the required list. */}
                                       {current && bandDeepDive.length > 0 && (
                                         <div className="ml-3 mt-2 flex flex-col gap-1.5 rounded-lg border border-dashed border-primary/30 bg-primary/[0.03] p-2.5">
-                                          <span className="flex items-center gap-1.5 font-mono text-sim-micro font-bold uppercase tracking-[0.12em] text-primary/70">
+                                          <span className="type-eyebrow flex items-center gap-1.5 font-mono text-sim-micro font-bold text-primary/70">
                                             <span aria-hidden="true">✦</span> Deep dive — optional,
                                             doesn&rsquo;t affect your level
                                           </span>
@@ -5130,7 +5130,7 @@ export function SimulationView() {
                                               </span>
                                             )
                                             const optionalBadge = (
-                                              <span className="shrink-0 rounded-full border border-dashed border-primary/40 px-1.5 py-0.5 font-mono text-sim-chip font-bold uppercase tracking-wide text-primary/60">
+                                              <span className="type-chip shrink-0 rounded-full border border-dashed border-primary/40 px-1.5 py-0.5 font-mono text-sim-chip font-bold text-primary/60">
                                                 optional
                                               </span>
                                             )
@@ -5159,7 +5159,7 @@ export function SimulationView() {
                                                   )}
                                                   {chip}
                                                   {optionalBadge}
-                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                     {step.label}
                                                   </span>
                                                   <span className="shrink-0 font-mono text-sim-micro text-primary/70">
@@ -5190,7 +5190,7 @@ export function SimulationView() {
                                                   )}
                                                   {chip}
                                                   {optionalBadge}
-                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                     {step.label}
                                                   </span>
                                                   <span className="shrink-0 font-mono text-sim-micro text-primary/70">
@@ -5207,7 +5207,7 @@ export function SimulationView() {
                                                 >
                                                   {chip}
                                                   {optionalBadge}
-                                                  <span className="min-w-0 flex-1 truncate text-left text-[11.5px] font-semibold text-foreground">
+                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                     {step.label}
                                                   </span>
                                                   <span className="shrink-0 font-mono text-sim-micro text-warning">
@@ -5248,7 +5248,7 @@ export function SimulationView() {
                                   className="mt-1 flex h-auto w-full items-center gap-2.5 rounded-lg border border-dashed border-primary/30 bg-primary/5 px-3 py-2 text-left hover:bg-primary/10"
                                 >
                                   <Eyebrow className="shrink-0">For your sector</Eyebrow>
-                                  <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-foreground">
+                                  <span className="min-w-0 flex-1 truncate type-small font-semibold text-foreground">
                                     {ss.label}
                                   </span>
                                   {ssDone && (
@@ -5281,7 +5281,7 @@ export function SimulationView() {
                                 <Button
                                   type="button"
                                   onClick={importAssessReport}
-                                  className="h-auto w-full rounded-md bg-secondary px-2.5 py-1.5 text-[11px] font-bold text-secondary-foreground"
+                                  className="h-auto w-full rounded-md bg-secondary px-2.5 py-1.5 type-small font-bold text-secondary-foreground"
                                 >
                                   ▸ Import assessment as scoping artifact
                                 </Button>
@@ -5292,7 +5292,7 @@ export function SimulationView() {
                               </div>
                             )}
                           {phaseArtifactTypes.size === 0 ? (
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="type-small text-muted-foreground">
                               This phase produces no Command-Center artifact — progress comes from
                               Learn modules and reference look-ups.
                             </p>
@@ -5333,7 +5333,7 @@ export function SimulationView() {
                                       {made ? '✓' : '○'}
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                      <span className="block truncate text-[11.5px] font-semibold text-foreground">
+                                      <span className="block truncate type-small font-semibold text-foreground">
                                         {made ? made.title : a.label}
                                       </span>
                                       <span className="block font-mono text-sim-micro text-muted-foreground">
@@ -5466,7 +5466,7 @@ export function SimulationView() {
                                     Estate migrated
                                   </span>
                                 </RibbonTermTooltip>
-                                <span className="block font-mono text-[13px] font-extrabold text-primary">
+                                <span className="block font-mono type-code font-extrabold text-primary">
                                   {readiness.pct}%
                                 </span>
                               </div>
@@ -5480,16 +5480,16 @@ export function SimulationView() {
                                   <span className="text-muted-foreground">· assessed → in-sim</span>
                                 </span>
                                 <div className="flex items-baseline justify-between font-mono">
-                                  <span className="text-[11px] text-muted-foreground">
+                                  <span className="type-small text-muted-foreground">
                                     Assessed{' '}
-                                    <span className="text-[15px] font-extrabold text-foreground">
+                                    <span className="type-body font-extrabold text-foreground">
                                       {readinessTrend.baseline}
                                     </span>
                                   </span>
                                   <span className="text-muted-foreground/50">→</span>
-                                  <span className="text-[11px] text-muted-foreground">
+                                  <span className="type-small text-muted-foreground">
                                     In-sim{' '}
-                                    <span className="text-[15px] font-extrabold text-success">
+                                    <span className="type-body font-extrabold text-success">
                                       {readinessTrend.projected}
                                     </span>
                                   </span>
@@ -5558,7 +5558,7 @@ export function SimulationView() {
                               {insuranceAssumed && (
                                 <>
                                   <div className="flex items-baseline justify-between">
-                                    <span className="text-[19px] font-extrabold text-foreground">
+                                    <span className="type-stat font-extrabold text-foreground">
                                       €{insurancePolicyM}M
                                     </span>
                                     <span className="font-mono text-sim-micro text-muted-foreground">
@@ -5631,7 +5631,7 @@ export function SimulationView() {
                                       {a.tier}
                                     </span>
                                     <span className="min-w-0 flex-1">
-                                      <span className="block truncate text-[11.5px] font-semibold text-foreground">
+                                      <span className="block truncate type-small font-semibold text-foreground">
                                         {a.label}
                                       </span>
                                       <span className="block font-mono text-sim-micro text-muted-foreground">
@@ -5724,7 +5724,7 @@ export function SimulationView() {
                                             {label}
                                           </span>
                                           <span
-                                            className={`font-mono text-[13px] font-extrabold ${tone}`}
+                                            className={`font-mono type-code font-extrabold ${tone}`}
                                           >
                                             {Math.round(val)}
                                           </span>
@@ -5763,7 +5763,7 @@ export function SimulationView() {
                                               ? 'n/a'
                                               : '?'}
                                         </span>
-                                        <span className="min-w-0 flex-1 truncate text-[11.5px] font-semibold text-foreground">
+                                        <span className="min-w-0 flex-1 truncate type-small font-semibold text-foreground">
                                           {c.framework}
                                         </span>
                                         {c.deadline && (
@@ -5790,7 +5790,7 @@ export function SimulationView() {
                                         key={b.id}
                                         className="flex items-center justify-between rounded-lg border border-status-warning/30 bg-status-warning/10 px-2.5 py-1.5"
                                       >
-                                        <span className="text-[11.5px] font-semibold text-foreground">
+                                        <span className="type-small font-semibold text-foreground">
                                           {b.label}
                                         </span>
                                         <span className="font-mono text-sim-micro font-bold text-status-warning">
@@ -5919,7 +5919,7 @@ export function SimulationView() {
                                                   lead
                                                 </span>
                                               )}
-                                              <span className="min-w-0 flex-1 truncate text-[10.5px] font-semibold text-foreground">
+                                              <span className="min-w-0 flex-1 truncate type-small font-semibold text-foreground">
                                                 {track.focus}
                                               </span>
                                             </div>

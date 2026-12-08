@@ -18,16 +18,16 @@ export function ReportUpgradeNudge({ shared = false }: ReportUpgradeNudgeProps) 
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3.5 py-2.5 print:hidden">
       <Lock size={14} className="shrink-0 text-warning" aria-hidden="true" />
-      <span className="text-[13px] font-semibold text-foreground">
+      <span className="type-body font-semibold text-foreground">
         You&apos;re viewing the fast report.
       </span>
-      <span className="text-[12.5px] text-muted-foreground">
+      <span className="type-small text-muted-foreground">
         Two deeper sections — your per-domain risk breakdown and progress-over-time tracking —
         unlock with the full assessment.
       </span>
       <Link
         to="/assess?mode=comprehensive"
-        className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-warning px-3.5 py-1.5 text-[12.5px] font-bold text-warning-foreground hover:opacity-90"
+        className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-warning px-3.5 py-1.5 type-small font-bold text-warning-foreground hover:opacity-90"
       >
         Unlock full report — ~5 min
         <ArrowRight size={13} aria-hidden="true" />

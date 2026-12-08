@@ -21,7 +21,7 @@ export const ConfigUtlConfig: React.FC<ConfigUtlConfigProps> = ({
 
   return (
     <div className="space-y-4">
-      <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
+      <span className="type-eyebrow text-sm font-bold text-muted-foreground block">
         2. Configuration
       </span>
 
@@ -67,7 +67,7 @@ export const ConfigUtlConfig: React.FC<ConfigUtlConfigProps> = ({
           placeholder="e.g. config_dump.txt"
           className="w-full bg-background border border-input rounded-lg px-3 py-2 text-sm text-foreground outline-none focus:border-primary placeholder:text-muted-foreground/50"
         />
-        <p className="text-[10px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           If specified, the parsed configuration will be dumped to this file.
         </p>
       </div>

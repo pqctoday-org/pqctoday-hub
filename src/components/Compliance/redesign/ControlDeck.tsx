@@ -52,7 +52,7 @@ export function ControlDeck({ count }: ControlDeckProps) {
 
       <div className="flex items-start gap-2 rounded-lg border border-primary/15 bg-primary/[0.04] px-3 py-2">
         <Lightbulb size={14} className="mt-0.5 shrink-0 text-primary" />
-        <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+        <p className="type-small leading-relaxed text-muted-foreground">
           {sector ? (
             <>
               Focused on <span className="font-semibold text-foreground">{sector}</span> ·{' '}

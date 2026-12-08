@@ -28,7 +28,7 @@ export const HashConfig: React.FC<HashConfigProps> = ({
 
   return (
     <div className="space-y-4">
-      <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider block">
+      <span className="type-eyebrow text-sm font-bold text-muted-foreground block">
         2. Configuration
       </span>
 
@@ -48,7 +48,7 @@ export const HashConfig: React.FC<HashConfigProps> = ({
           defaultLabel="Select Hash Algorithm"
           noContainer
         />
-        <div className="text-[10px] text-muted-foreground pl-1">
+        <div className="type-small text-muted-foreground pl-1">
           {hashAlgo === 'sha256' && '32 B digest (256 bits)'}
           {hashAlgo === 'sha384' && '48 B digest (384 bits)'}
           {hashAlgo === 'sha512' && '64 B digest (512 bits)'}
@@ -93,7 +93,7 @@ export const HashConfig: React.FC<HashConfigProps> = ({
           />
           <span className="text-sm text-foreground">Binary Output (-binary)</span>
         </label>
-        <div className="text-[10px] text-muted-foreground pl-6">
+        <div className="type-small text-muted-foreground pl-6">
           {hashBinary
             ? 'Output raw binary hash (for piping to other commands)'
             : 'Output hex-encoded hash (human-readable)'}

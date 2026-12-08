@@ -209,7 +209,7 @@ export function CyberInsuranceLensSection() {
             <div className="glass-panel p-4">
               <div className="flex items-center gap-2 mb-3">
                 <TrendingUp size={14} className="text-primary" aria-hidden="true" />
-                <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+                <p className="type-eyebrow font-extrabold text-heading">
                   Annual Loss Expectancy (2026–2035)
                 </p>
               </div>
@@ -251,7 +251,7 @@ export function CyberInsuranceLensSection() {
                   />
                 </LineChart>
               </ResponsiveContainer>
-              <p className="text-[10px] text-muted-foreground mt-2 leading-relaxed">
+              <p className="type-small text-muted-foreground mt-2 leading-relaxed">
                 ALE = HNDL probability × breach cost × (1 − % migrated) × regulatory multiplier.{' '}
                 <a
                   href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf"
@@ -275,7 +275,7 @@ export function CyberInsuranceLensSection() {
 
             {/* Panel 2: Premium impact */}
             <div className="glass-panel p-4 flex flex-col">
-              <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow mb-3 font-extrabold text-heading">
                 Projected Premium Uplift
               </p>
               <div className="flex-1 flex flex-col items-center justify-center gap-2">
@@ -293,7 +293,7 @@ export function CyberInsuranceLensSection() {
                   2030
                 </p>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-3 leading-relaxed">
+              <p className="type-small text-muted-foreground mt-3 leading-relaxed">
                 <span className="font-semibold text-status-warning">Illustrative assumption</span> —
                 the +15–50% uplift range is this model's own, not a published figure. It was
                 previously attributed to a &ldquo;quantum rider&rdquo; in the NetDiligence Cyber
@@ -306,7 +306,7 @@ export function CyberInsuranceLensSection() {
 
             {/* Panel 3: Coverage gap grid */}
             <div className="glass-panel p-4">
-              <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow mb-3 font-extrabold text-heading">
                 Policy Coverage Gaps
               </p>
               <div className="space-y-2">
@@ -316,7 +316,7 @@ export function CyberInsuranceLensSection() {
                     <div key={gap.scenario} className="flex items-center justify-between gap-2">
                       <span className="text-xs text-foreground">{gap.scenarioLabel}</span>
                       <span
-                        className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${cfg.className}`}
+                        className={`type-small font-medium px-2 py-0.5 rounded-full border ${cfg.className}`}
                       >
                         {cfg.label}
                       </span>
@@ -329,7 +329,7 @@ export function CyberInsuranceLensSection() {
                   (2019), is the affirm-or-exclude cyber cover rule; no quantum-specific exclusion was
                   found, so every cell is now Ambiguous and the note names the two
                   bulletins that actually bear on it. */}
-              <p className="text-[10px] text-muted-foreground mt-3 leading-relaxed">
+              <p className="type-small text-muted-foreground mt-3 leading-relaxed">
                 No insurer has published a quantum-specific exclusion we could find, so each
                 scenario turns on general cyber wording: Lloyd&apos;s{' '}
                 <a
@@ -356,7 +356,7 @@ export function CyberInsuranceLensSection() {
 
             {/* Panel 4: Sensitivity sliders */}
             <div className="glass-panel p-4 space-y-4">
-              <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow font-extrabold text-heading">
                 Sensitivity Controls
               </p>
               <SliderRow
@@ -390,7 +390,7 @@ export function CyberInsuranceLensSection() {
                 onChange={setFineMult}
               />
               <div className="pt-1 border-t border-border">
-                <p className="text-[10px] text-muted-foreground">
+                <p className="type-small text-muted-foreground">
                   <span className="font-medium text-foreground">2030 ALE (pessimistic):</span>{' '}
                   <span className="font-mono text-status-error">
                     {formatUSD(peak2030Pessimistic)}

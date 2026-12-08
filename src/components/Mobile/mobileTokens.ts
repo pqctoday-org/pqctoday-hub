@@ -36,11 +36,11 @@ export const mobileIconButton =
 
 /** Role pill in the header — tinted accent background, accent text. */
 export const mobileRolePill =
-  'flex h-touch items-center gap-1.5 rounded-[9px] border border-primary/25 bg-primary/[0.08] px-[9px] text-[10.5px] font-bold text-primary'
+  'flex h-touch items-center gap-1.5 rounded-[9px] border border-primary/25 bg-primary/[0.08] px-[9px] type-small font-bold text-primary'
 
 /** Track chips (Foundations / Strategy / …) and filter chips. */
 export const mobileChip =
-  'inline-flex items-center rounded-full bg-muted px-3 py-1.5 text-[10.5px] font-semibold text-foreground'
+  'inline-flex items-center rounded-full bg-muted px-3 py-1.5 type-small font-semibold text-foreground'
 
 /** Bottom-bar tab: active vs inactive treatment (handoff "Navigation shell"). */
 export const mobileNavTab = cva(

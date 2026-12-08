@@ -326,7 +326,7 @@ function DataSourcesPanel() {
           <section className="space-y-1.5">
             <h4 className="type-block-title">Seeding from your other pages</h4>
             <p>
-              When you have a product selection on <code className="text-[11px]">/migrate</code>,
+              When you have a product selection on <code className="type-small">/migrate</code>,
               the systems and vendor lists open pre-filled from it (systems from the product names,
               with ownership inferred from whether a vendor backs each; vendors from the distinct
               vendor ids). Priority is left un-triaged (&mdash;) for you to set — it isn&apos;t
@@ -368,14 +368,14 @@ function RowList({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">{label}</span>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="type-small text-muted-foreground">
           {rows.length} / {max}
         </span>
       </div>
       <div className="space-y-1.5">
         {rows.map((row, i) => (
           <div key={i} className="flex items-center gap-2">
-            <span className="text-[10px] tabular-nums text-muted-foreground w-5 shrink-0">
+            <span className="type-small tabular-nums text-muted-foreground w-5 shrink-0">
               {i + 1}.
             </span>
             <Input
@@ -591,7 +591,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
           <h3 id="scoping-systems" className="type-block-title">
             Systems under review
           </h3>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="type-small text-muted-foreground">
             {state.systems.length} / {MAX_SYSTEMS}
           </span>
         </div>
@@ -635,7 +635,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
               className={`rounded border border-border p-2 space-y-1.5 ${open === String(i + 1) ? 'ring-2 ring-highlight-border' : ''}`}
             >
               <div className="flex items-center gap-2">
-                <span className="text-[10px] tabular-nums text-muted-foreground w-5 shrink-0">
+                <span className="type-small tabular-nums text-muted-foreground w-5 shrink-0">
                   {i + 1}.
                 </span>
                 <Input
@@ -657,7 +657,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
                 </Button>
               </div>
               <div className="flex flex-wrap items-center gap-2 pl-7">
-                <span className="text-[10px] text-muted-foreground">Priority</span>
+                <span className="type-small text-muted-foreground">Priority</span>
                 <FilterDropdown
                   items={PRIORITIES.map((p) => ({
                     id: p,
@@ -670,7 +670,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
                   noContainer
                   size="sm"
                 />
-                <span className="text-[10px] text-muted-foreground">Owner</span>
+                <span className="type-small text-muted-foreground">Owner</span>
                 <FilterDropdown
                   items={OWNERSHIPS}
                   selectedId={sys.ownership}
@@ -684,7 +684,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
                   value={sys.notes}
                   onChange={(e) => setSystem(i, { notes: e.target.value })}
                   placeholder="if known: protocols / sensitivity / dependents"
-                  className="h-7 flex-1 min-w-[10rem] text-[11px]"
+                  className="h-7 flex-1 min-w-[10rem] type-small"
                   aria-label={`System ${i + 1} notes`}
                 />
               </div>
@@ -725,7 +725,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
         <RoleButton onClick={addSystem} disabled={state.systems.length >= MAX_SYSTEMS}>
           {verbLabel('add', 'system')}
         </RoleButton>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           Triage the top 20 by <strong>priority tier</strong> (A = internet-exposed + long-lived
           secrecy/trust; B = internal Tier-1; C = everything else) and <strong>owner</strong>. The
           detailed crypto per system belongs in the{' '}
@@ -813,7 +813,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
                 ['Code-signing pipelines', 'codeSigningPipelines'],
               ] as const
             ).map(([label, key]) => (
-              <div key={key} className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <div key={key} className="flex items-center gap-2 type-small text-muted-foreground">
                 <label htmlFor={`scoping-estate-${key}`} className="w-40 shrink-0">
                   {label}
                 </label>
@@ -841,7 +841,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
           placeholder="e.g. OpenSSL / Microsoft / F5"
           onChange={(vendors) => setState((prev) => ({ ...prev, vendors }))}
         />
-        <p className="text-[11px] text-muted-foreground">
+        <p className="type-small text-muted-foreground">
           Capped at {MAX_VENDORS} — Framework Activity 0.5 asks for the 5&ndash;10 vendors whose PQC
           readiness will most constrain your migration timeline.
         </p>

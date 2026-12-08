@@ -80,7 +80,7 @@ export const RiskScoreSection = ({
       infoTip="riskScore"
     >
       <RiskGauge score={result.riskScore} level={result.riskLevel} />
-      <p className="mt-2 text-center text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-2 text-center type-small leading-relaxed text-muted-foreground">
         Educational priority index from self-reported answers (0–100), not a probability of breach,
         compliance grade, or measured estate risk.
       </p>
@@ -100,7 +100,7 @@ export const RiskScoreSection = ({
         </div>
       )}
       {lastModifiedAt && (
-        <p className="text-[10px] text-muted-foreground text-center mt-1 font-mono print:hidden">
+        <p className="type-code text-muted-foreground text-center mt-1 font-mono print:hidden">
           Last updated: {formatDateTime(lastModifiedAt)}
         </p>
       )}
@@ -114,7 +114,7 @@ export const RiskScoreSection = ({
       </p>
       {result.boosts && result.boosts.length > 0 && result.preBoostScore !== undefined && (
         <div className="mt-4 p-3 rounded-2xl border border-border bg-muted/20 print:bg-transparent">
-          <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-2 font-extrabold text-heading">
             Situational boosts raised this score from {result.preBoostScore} to {result.riskScore}
           </p>
           <ul className="space-y-1">

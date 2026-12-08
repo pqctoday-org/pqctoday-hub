@@ -441,7 +441,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
       <div className="glass-panel p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
+            <div className="type-eyebrow text-muted-foreground font-mono">
               Attestation Key
             </div>
             <div className="flex gap-2 mt-2">
@@ -463,7 +463,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
           </div>
 
           <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
+            <div className="type-eyebrow text-muted-foreground font-mono">
               Operation
             </div>
             <div className="flex gap-2 mt-2">
@@ -494,7 +494,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
           <div>
             <label
               htmlFor="tpm-attest-pcr"
-              className="block text-xs uppercase tracking-wider text-muted-foreground font-mono"
+              className="type-eyebrow block text-muted-foreground font-mono"
             >
               PCR selection
             </label>
@@ -511,7 +511,7 @@ export function AttestationPanel({ isWasmReady }: Props) {
         <div>
           <label
             htmlFor="tpm-attest-nonce"
-            className="block text-xs uppercase tracking-wider text-muted-foreground font-mono"
+            className="type-eyebrow block text-muted-foreground font-mono"
           >
             Qualifying data (nonce, hex)
           </label>

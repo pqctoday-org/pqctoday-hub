@@ -16,7 +16,7 @@ export function MobilePageExercise({ route }: { route: string }) {
   if (!list || list.length === 0) return null
   return (
     <section aria-label="Try it" data-testid="tool-exercise" className="glass-panel p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="type-eyebrow font-semibold text-muted-foreground">
         Try it
       </p>
       {list.map((ex, qi) => {

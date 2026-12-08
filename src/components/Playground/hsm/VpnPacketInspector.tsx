@@ -151,7 +151,7 @@ export const VpnPacketInspector: React.FC<VpnPacketInspectorProps> = ({ defaultO
 
           {tab === 'hex' && (
             <CodeBlock
-              className="max-h-[28rem] overflow-auto text-[10px] leading-tight"
+              className="max-h-[28rem] overflow-auto type-small leading-tight"
               code={formatHexDump(selectedPacket.bytes)}
               language="hex"
             />

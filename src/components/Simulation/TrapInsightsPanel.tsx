@@ -46,7 +46,7 @@ export function TrapInsightsPanel() {
               className="type-section-title flex flex-wrap items-center gap-2"
             >
               Trap insights
-              <span className="rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-sim-chip font-medium uppercase tracking-wide text-warning">
+              <span className="type-eyebrow rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-sim-chip font-medium text-warning">
                 where you struggle
               </span>
             </h2>
@@ -94,7 +94,7 @@ export function TrapInsightsPanel() {
                         {i + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[12px] font-semibold text-foreground">{e.label}</div>
+                        <div className="type-small font-semibold text-foreground">{e.label}</div>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sim-chip text-muted-foreground">
                           <span className="font-mono">{phaseName(e.phaseId)}</span>
                           <span>· fell for it {e.count}×</span>

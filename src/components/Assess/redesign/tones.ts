@@ -89,5 +89,5 @@ export const DOMAIN_META: Record<AssessDomain, { label: string; tone: Tone }> = 
 export function pillClasses(tone: Tone): string {
   // eslint-disable-next-line security/detect-object-injection
   const t = TONES[tone]
-  return `inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${t.text} ${t.softBg} ${t.border}`
+  return `type-chip inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold ${t.text} ${t.softBg} ${t.border}`
 }

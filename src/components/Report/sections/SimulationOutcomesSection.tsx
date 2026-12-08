@@ -128,21 +128,21 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
             </h4>
             <div className="flex flex-wrap gap-3">
               <div className="min-w-[8rem] rounded-lg border border-border bg-muted/30 px-4 py-3">
-                <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <span className="type-eyebrow block font-medium text-muted-foreground">
                   Readiness
                 </span>
                 <span className="type-stat text-foreground">{r.readinessPct}%</span>
               </div>
               {r.alignmentPct != null && (
                 <div className="min-w-[8rem] rounded-lg border border-border bg-muted/30 px-4 py-3">
-                  <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  <span className="type-eyebrow block font-medium text-muted-foreground">
                     Strategy alignment
                   </span>
                   <span className="type-stat text-foreground">{r.alignmentPct}%</span>
                 </div>
               )}
               <div className="min-w-[8rem] rounded-lg border border-border bg-muted/30 px-4 py-3">
-                <span className="block text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <span className="type-eyebrow block font-medium text-muted-foreground">
                   Years to Q-Day
                 </span>
                 <span className="type-stat text-foreground">{r.yearsToHorizon}y</span>

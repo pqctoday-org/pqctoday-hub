@@ -27,7 +27,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <Zap size={14} className="text-primary shrink-0" />
-            <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow font-extrabold text-heading">
               Performance Data
             </p>
           </div>
@@ -71,7 +71,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
 
         {/* Quick Reference */}
         <div className="bg-card border border-border rounded-2xl mb-6 p-4">
-          <p className="uppercase mb-3 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+          <p className="type-eyebrow mb-3 font-extrabold text-heading">
             Quick Reference
           </p>
           <div className="space-y-2 text-xs text-muted-foreground">
@@ -97,7 +97,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <HardDrive size={14} className="text-primary shrink-0" />
-            <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow font-extrabold text-heading">
               Size Data
             </p>
           </div>
@@ -124,7 +124,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-3">
             <FlaskConical size={14} className="text-primary shrink-0" />
-            <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow font-extrabold text-heading">
               Verify It Yourself
             </p>
           </div>
@@ -160,7 +160,7 @@ export function AlgorithmInfoSection({ open, onOpenChange }: AlgorithmInfoSectio
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-3">
             <Database size={14} className="text-primary shrink-0" />
-            <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow font-extrabold text-heading">
               Data Sources
             </p>
           </div>

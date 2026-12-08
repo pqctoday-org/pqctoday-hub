@@ -245,7 +245,7 @@ export const InlineTooltip: React.FC<InlineTooltipProps> & { displayName?: strin
             <div className="flex items-center gap-2 mb-1.5">
               <span className="font-semibold text-sm text-foreground">{entry.term}</span>
               {entry.acronym && (
-                <span className="text-[10px] font-mono text-muted-foreground">
+                <span className="type-code font-mono text-muted-foreground">
                   ({entry.acronym})
                 </span>
               )}
@@ -254,7 +254,7 @@ export const InlineTooltip: React.FC<InlineTooltipProps> & { displayName?: strin
             {entry.relatedModule && (
               <Link
                 to={entry.relatedModule}
-                className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline mt-2"
+                className="inline-flex items-center gap-1 type-small text-primary hover:underline mt-2"
                 onClick={close}
               >
                 <ExternalLink size={9} />

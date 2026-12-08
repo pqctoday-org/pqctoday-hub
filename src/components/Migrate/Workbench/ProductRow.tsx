@@ -97,7 +97,7 @@ export function ProductRow({
             />
             <span className="text-sm font-semibold text-foreground">{product.softwareName}</span>
             {product.vendorId && (
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="font-mono type-code text-muted-foreground">
                 {product.vendorId}
               </span>
             )}
@@ -109,13 +109,13 @@ export function ProductRow({
             <Chip family="category" word={proof.label} title={proof.detail} />
             {extraBadges}
           </div>
-          <p className="mt-1 pl-6 font-mono text-[11px] text-muted-foreground">
+          <p className="mt-1 pl-6 font-mono type-code text-muted-foreground">
             {product.categoryName}
           </p>
           {/* One line of what the proof actually demonstrates, in the row
               rather than two clicks in. "The page stops asserting and starts
               evidencing" is the whole item. */}
-          <p className="mt-0.5 pl-6 text-[11px] leading-snug text-muted-foreground">
+          <p className="mt-0.5 pl-6 type-small leading-snug text-muted-foreground">
             {proof.detail}
           </p>
         </div>

@@ -59,7 +59,7 @@ export const TimelinePlanningNotes: React.FC = () => {
               className="type-section-title flex items-center gap-2 flex-wrap"
             >
               Planning Context
-              <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary uppercase tracking-wide">
+              <span className="type-eyebrow text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
                 Phase 4 · Foundations
               </span>
             </h2>
@@ -149,7 +149,7 @@ export const TimelinePlanningNotes: React.FC = () => {
               <RefreshCw size={13} className="text-primary" aria-hidden="true" />
               These dates are movable planning assumptions
             </h3>
-            <ul className="space-y-1.5 text-[11px] text-muted-foreground">
+            <ul className="space-y-1.5 type-small text-muted-foreground">
               <li>
                 <span className="font-semibold text-foreground">Piggyback refresh cycles.</span>{' '}
                 Align PQC upgrades with scheduled hardware/software refreshes to fold migration cost

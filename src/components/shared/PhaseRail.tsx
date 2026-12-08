@@ -133,7 +133,7 @@ function PhaseNode({ phase, status, owned, collapsed, locationState, onNavigate 
       {collapsed ? (
         <span className="flex flex-col items-center leading-none">
           <Icon size={12} aria-hidden="true" className={statusColor(status)} />
-          <span className="mt-0.5 text-[10px] font-semibold text-foreground">{numberGlyph}</span>
+          <span className="mt-0.5 type-small font-semibold text-foreground">{numberGlyph}</span>
           {owned && <span className="mt-0.5 h-1 w-1 rounded-full bg-primary" aria-hidden="true" />}
           {locationState === 'here' && (
             <span
@@ -154,18 +154,18 @@ function PhaseNode({ phase, status, owned, collapsed, locationState, onNavigate 
             >
               {label}
             </span>
-            <span className="block truncate text-[10px] text-muted-foreground">
+            <span className="block truncate type-small text-muted-foreground">
               {phase.tagline}
             </span>
             {locationState === 'here' && (
-              <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-wide text-primary">
+              <span className="type-eyebrow mt-0.5 block font-semibold text-primary">
                 ◂ you are here
               </span>
             )}
           </span>
           {owned && (
             <span
-              className="shrink-0 text-[10px] font-semibold text-primary"
+              className="shrink-0 type-small font-semibold text-primary"
               aria-hidden="true"
               title="≈ your view"
             >
@@ -202,7 +202,7 @@ function Group({
       aria-label={label}
     >
       {!collapsed && (
-        <div className="px-1 pb-0.5 text-[9px] uppercase tracking-wide text-muted-foreground">
+        <div className="type-eyebrow px-1 pb-0.5 text-muted-foreground">
           {marker ? `${marker} ` : ''}
           {label}
         </div>
@@ -291,7 +291,7 @@ export function PhaseRail() {
         )}
       >
         {!collapsed && (
-          <span className="text-xs font-semibold uppercase tracking-wide text-foreground">
+          <span className="type-eyebrow font-semibold text-foreground">
             Migration Program
           </span>
         )}
@@ -315,7 +315,7 @@ export function PhaseRail() {
 
       {yourViewLabel && !collapsed && (
         <div className="px-2 pt-2">
-          <span className="inline-block rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+          <span className="inline-block rounded-full bg-primary/10 px-2 py-0.5 type-small font-medium text-primary">
             your view: {yourViewLabel}
           </span>
         </div>
@@ -364,7 +364,7 @@ export function PhaseRail() {
         )}
 
         {!collapsed && (
-          <p className="px-1 pt-1 text-[10px] text-muted-foreground">
+          <p className="px-1 pt-1 type-small text-muted-foreground">
             ✓ done · ● current · ○ to-do
           </p>
         )}

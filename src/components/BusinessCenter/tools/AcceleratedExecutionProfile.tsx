@@ -260,7 +260,7 @@ export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = (
                 size="sm"
                 onClick={() => toggleTrigger(t)}
                 aria-pressed={on}
-                className={`h-7 px-3 rounded-full border text-[11px] font-semibold transition-all ${
+                className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
                   on
                     ? 'border-primary/40 bg-primary/10 text-primary'
                     : 'border-border text-muted-foreground hover:bg-muted/50'

@@ -246,7 +246,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
                       {m.year} {m.title}{' '}
                       <span
                         className={clsx(
-                          'rounded px-1 py-px text-[10px] font-medium',
+                          'rounded px-1 py-px type-small font-medium',
                           m.binding
                             ? 'bg-destructive/10 text-destructive'
                             : 'bg-muted text-muted-foreground'
@@ -259,7 +259,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[11px] text-muted-foreground">
+            <p className="mt-2 type-small text-muted-foreground">
               Each date applies only to the systems or organisations its issuing body covers.
             </p>
           </div>
@@ -283,14 +283,14 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
                     <span className="text-sm font-bold text-foreground">{lane.label}</span>
                     <span
                       className={clsx(
-                        'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded',
+                        'type-eyebrow font-bold px-1.5 py-0.5 rounded',
                         laneStyle.badge
                       )}
                     >
                       {lane.range}
                     </span>
                   </div>
-                  <span className="text-[10px] text-muted-foreground font-mono">
+                  <span className="type-code text-muted-foreground font-mono">
                     {lane.items.length} action{lane.items.length !== 1 ? 's' : ''}
                   </span>
                 </div>
@@ -324,7 +324,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
                           </p>
                           {action.cswp39Step && (
                             <span
-                              className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded shrink-0 bg-muted text-muted-foreground"
+                              className="type-eyebrow font-semibold px-1.5 py-0.5 rounded shrink-0 bg-muted text-muted-foreground"
                               title="CSWP.39 step"
                             >
                               {action.cswp39Step.replace('-', ' ')}
@@ -332,7 +332,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
                           )}
                           <span
                             className={clsx(
-                              'text-[10px] font-bold uppercase px-1.5 py-0.5 rounded shrink-0',
+                              'type-eyebrow font-bold px-1.5 py-0.5 rounded shrink-0',
                               effortStyle.bg,
                               effortStyle.color
                             )}
@@ -350,7 +350,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
 
           {/* Legend */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-3 border-t border-border">
-            <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wide">
+            <span className="type-eyebrow text-muted-foreground font-semibold">
               Effort:
             </span>
             {(['low', 'medium', 'high'] as const).map((effort) => {

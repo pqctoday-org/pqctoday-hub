@@ -26,7 +26,7 @@ function ExactAlgorithmCheck({ algorithm }: AlgorithmCheckButtonProps) {
   if (!engine)
     return (
       <span
-        className="text-[10px] text-muted-foreground"
+        className="type-small text-muted-foreground"
         title={getBenchmarkUnavailableReason(algorithm.name) ?? undefined}
       >
         Exact live check unavailable
@@ -92,7 +92,7 @@ function ExactAlgorithmCheck({ algorithm }: AlgorithmCheckButtonProps) {
 
       {/* Inline result badge */}
       {result && expanded && (
-        <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+        <div className="flex flex-wrap items-center gap-1.5 type-small">
           <span className="px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground font-medium">
             {getEngineLabel(result.engine)}
           </span>
@@ -175,7 +175,7 @@ function ExactAlgorithmCheck({ algorithm }: AlgorithmCheckButtonProps) {
       )}
 
       {error && (
-        <span className="text-[10px] text-status-error truncate max-w-[120px]" title={error}>
+        <span className="type-small text-status-error truncate max-w-[120px]" title={error}>
           {error}
         </span>
       )}

@@ -43,14 +43,14 @@ export function LearningFrameBanner({
     >
       <Icon className="w-4 h-4 shrink-0 mt-0.5 text-primary" aria-hidden="true" />
       <div className="flex-1 min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-primary shrink-0">
+        <span className="type-eyebrow font-bold text-primary shrink-0">
           {kind}
         </span>
         <span className="text-xs text-foreground/85 leading-relaxed">{description}</span>
       </div>
       {densityLabel && (
         <>
-          <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow shrink-0 font-semibold text-muted-foreground">
             Density:{' '}
             <span className="text-foreground font-bold">{DENSITY_LABEL[densityLabel]}</span>
           </span>

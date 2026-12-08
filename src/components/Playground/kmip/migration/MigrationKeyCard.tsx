@@ -60,10 +60,10 @@ interface KeyIds {
 }
 
 const fieldCls =
-  'w-full rounded-md border border-border bg-background p-2 font-mono text-[11px] leading-snug ' +
+  'w-full rounded-md border border-border bg-background p-2 font-mono type-code leading-snug ' +
   'focus:outline-none focus:ring-1 focus:ring-primary/50 disabled:opacity-50'
 
-const labelCls = 'text-[10.5px] font-medium uppercase tracking-wide text-muted-foreground'
+const labelCls = 'type-eyebrow font-medium text-muted-foreground'
 
 /** Editable field with a tiny label — the tab's editable-everything contract. */
 function Field({
@@ -350,18 +350,18 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
             aria-label="Key label"
             data-testid={`migration-label-${config.id}`}
           />
-          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="type-eyebrow font-medium text-muted-foreground">
             {config.operation}
           </p>
-          <p className="text-[11px] text-muted-foreground">{config.blurb}</p>
+          <p className="type-small text-muted-foreground">{config.blurb}</p>
         </div>
         {quantumSafe !== null &&
           (quantumSafe ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-status-success/10 px-2 py-0.5 text-[10px] font-semibold text-status-success">
+            <span className="inline-flex items-center gap-1 rounded-full bg-status-success/10 px-2 py-0.5 type-small font-semibold text-status-success">
               <ShieldCheck size={11} /> quantum-safe
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-status-error/10 px-2 py-0.5 text-[10px] font-semibold text-status-error">
+            <span className="inline-flex items-center gap-1 rounded-full bg-status-error/10 px-2 py-0.5 type-small font-semibold text-status-error">
               <ShieldAlert size={11} /> at risk
             </span>
           ))}
@@ -372,7 +372,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
         <Button
           size="sm"
           variant={ids ? 'outline' : 'default'}
-          className="h-7 gap-1.5 px-2.5 text-[11px]"
+          className="h-7 gap-1.5 px-2.5 type-small"
           onClick={onGenerate}
           disabled={busy || ids !== null}
           data-testid={`migration-generate-${config.id}`}
@@ -382,7 +382,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
         </Button>
         {algorithm && (
           <span
-            className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary"
+            className="rounded-md bg-primary/10 px-2 py-0.5 font-mono type-code text-primary"
             data-testid={`migration-algo-${config.id}`}
           >
             policy chose {algorithm}
@@ -403,7 +403,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
             <Button
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 px-2.5 text-[11px]"
+              className="h-7 gap-1.5 px-2.5 type-small"
               onClick={onEncrypt}
               disabled={busy}
             >
@@ -412,7 +412,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
             <Button
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 px-2.5 text-[11px]"
+              className="h-7 gap-1.5 px-2.5 type-small"
               onClick={onDecrypt}
               disabled={busy || !ciphertext}
             >
@@ -432,7 +432,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
             </>
           )}
           {decrypted !== null && (
-            <p className="text-[11px]">
+            <p className="type-small">
               <span className={labelCls}>Decrypted → </span>
               <span className="font-mono">{decrypted}</span>
             </p>
@@ -452,7 +452,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
             <Button
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 px-2.5 text-[11px]"
+              className="h-7 gap-1.5 px-2.5 type-small"
               onClick={onSign}
               disabled={busy}
             >
@@ -461,7 +461,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
             <Button
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 px-2.5 text-[11px]"
+              className="h-7 gap-1.5 px-2.5 type-small"
               onClick={onVerify}
               disabled={busy || !signature}
             >
@@ -480,7 +480,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
           {verdict && (
             <p
               className={cn(
-                'text-[11px] font-medium',
+                'type-small font-medium',
                 verdict.startsWith('valid') ? 'text-status-success' : 'text-status-error'
               )}
               data-testid={`migration-verdict-${config.id}`}
@@ -497,7 +497,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
             <Button
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 px-2.5 text-[11px]"
+              className="h-7 gap-1.5 px-2.5 type-small"
               onClick={onEstablish}
               disabled={busy}
             >
@@ -506,7 +506,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
             <Button
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 px-2.5 text-[11px]"
+              className="h-7 gap-1.5 px-2.5 type-small"
               onClick={onDecapsulate}
               disabled={busy || !kemCiphertext}
             >
@@ -540,7 +540,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
               />
               <p
                 className={cn(
-                  'text-[11px] font-medium',
+                  'type-small font-medium',
                   secretsMatch ? 'text-status-success' : 'text-status-error'
                 )}
                 data-testid={`migration-kem-match-${config.id}`}
@@ -554,9 +554,9 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
         </div>
       )}
 
-      {note && !error && <p className="text-[10.5px] text-muted-foreground">{note}</p>}
+      {note && !error && <p className="type-small text-muted-foreground">{note}</p>}
       {error && (
-        <p className="text-[11px] text-status-error" data-testid={`migration-error-${config.id}`}>
+        <p className="type-small text-status-error" data-testid={`migration-error-${config.id}`}>
           {error}
         </p>
       )}
@@ -571,7 +571,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
           <Expander
             compact
             title={
-              <span className="inline-flex items-center text-[11px] font-medium">
+              <span className="inline-flex items-center type-small font-medium">
                 <ScrollText size={12} className="mr-1 inline text-primary" />
                 KMIP log
                 <span className="ml-1.5 font-normal text-muted-foreground">
@@ -582,15 +582,15 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
           >
             <ol className="space-y-1 pb-1 pt-1">
               {opLog.map((e, i) => (
-                <li key={i} className="rounded border border-border/60 bg-card p-1.5 text-[10.5px]">
+                <li key={i} className="rounded border border-border/60 bg-card p-1.5 type-small">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded bg-primary/10 px-1 py-0.5 text-[9px] font-semibold text-primary">
+                    <span className="rounded bg-primary/10 px-1 py-0.5 type-small font-semibold text-primary">
                       {MODE_LABEL[e.mode]}
                     </span>
                     <span className="font-mono font-semibold text-foreground">{e.op}</span>
                     <span
                       className={cn(
-                        'rounded px-1 py-0.5 text-[9px] font-semibold',
+                        'rounded px-1 py-0.5 type-small font-semibold',
                         e.ok
                           ? 'bg-status-success/15 text-status-success'
                           : 'bg-status-error/15 text-status-error'
@@ -601,7 +601,7 @@ export function MigrationKeyCard({ config, engine, onKeystoreChange, activeMode,
                     {!e.ok && e.message && <span className="text-status-error">{e.message}</span>}
                   </div>
                   {e.events.length > 0 && (
-                    <div className="mt-1 flex flex-wrap gap-1 font-mono text-[9.5px] text-muted-foreground">
+                    <div className="mt-1 flex flex-wrap gap-1 font-mono type-code text-muted-foreground">
                       {e.events.map((ev, j) => (
                         <span
                           key={j}

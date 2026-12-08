@@ -49,7 +49,7 @@ export function PersonaPageNote({ route, className }: PersonaPageNoteProps) {
       data-testid="persona-page-note"
       className={cn('glass-panel p-4', className)}
     >
-      <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-heading">
+      <p className="type-eyebrow font-extrabold text-heading">
         What this means for you
       </p>
       <dl className="mt-1.5 grid gap-1 text-sm leading-relaxed text-muted-foreground sm:grid-cols-[max-content_1fr] sm:gap-x-3">

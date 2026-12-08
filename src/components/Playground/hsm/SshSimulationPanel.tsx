@@ -302,7 +302,7 @@ export function SshSimulationPanel() {
               setPqcKex(id as SshKexAlg)
             }}
           />
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             hybrid = classical ECDH ⊕ ML-KEM; pure = ML-KEM only (CNSA 2.0)
           </p>
         </div>
@@ -323,7 +323,7 @@ export function SshSimulationPanel() {
               setPqcHostKey(id as SshHostKeyAlg)
             }}
           />
-          <p className="text-[10px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             softhsmv3 generates and signs with the chosen ML-DSA or SLH-DSA parameter set
           </p>
         </div>
@@ -515,7 +515,7 @@ export function SshSimulationPanel() {
         </TabsContent>
 
         <TabsContent value="wire-packets" className="flex flex-col gap-2">
-          <p className="text-[10px] text-muted-foreground px-2 pt-1">
+          <p className="type-small text-muted-foreground px-2 pt-1">
             Real runs: the message sequence is the genuine RFC 4253/4252 flow and the KEX-share /
             signature sizes are the handshake&apos;s actual values; framing bytes are nominal (the
             in-WASM loopback emits milestones, not captured byte streams).
@@ -564,7 +564,7 @@ export function SshSimulationPanel() {
 
         <TabsContent value="config">
           <div className="glass-panel p-3 space-y-3">
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Pinned native Linux Sandbox OpenSSH10.5p1 recipe for the retained REAL profile. The
               WASM driver does not parse these files. The native example uses fresh sample token
               identities and verifies the pinned host public key; it does not export the WASM
@@ -593,10 +593,10 @@ export function SshSimulationPanel() {
                   <div className="space-y-3">
                     {blocks.map(([title, text]) => (
                       <div key={title}>
-                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
+                        <div className="type-eyebrow text-muted-foreground mb-1">
                           {title}
                         </div>
-                        <pre className="bg-muted/40 rounded p-2 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap">
+                        <pre className="bg-muted/40 rounded p-2 type-code font-mono overflow-x-auto whitespace-pre-wrap">
                           {text}
                         </pre>
                       </div>

@@ -23,7 +23,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className, siz
           ? 'bg-success text-success-foreground border border-success/60'
           : 'bg-primary text-primary-foreground border border-primary/60',
         size === 'sm'
-          ? 'text-[10px] px-1.5 py-0.5 min-w-[32px]'
+          ? 'type-small px-1.5 py-0.5 min-w-[32px]'
           : 'text-xs px-2 py-0.5 min-w-[40px]',
         className
       )}

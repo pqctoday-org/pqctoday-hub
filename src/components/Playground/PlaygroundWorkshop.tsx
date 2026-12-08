@@ -244,7 +244,7 @@ const SandboxRuntimeToggle: React.FC = () => {
         onClick={handleClick}
         aria-pressed={runtimeOn}
         aria-expanded={open}
-        className="h-auto w-full justify-between rounded-lg px-2.5 py-2 text-[12.5px] font-normal text-foreground/80 hover:bg-muted/40"
+        className="h-auto w-full justify-between rounded-lg px-2.5 py-2 type-small font-normal text-foreground/80 hover:bg-muted/40"
       >
         <span>Sandbox runtime</span>
         <span
@@ -263,7 +263,7 @@ const SandboxRuntimeToggle: React.FC = () => {
           />
         </span>
       </Button>
-      <p className="px-2.5 pt-1 text-[10px] leading-snug text-muted-foreground">{hint}</p>
+      <p className="px-2.5 pt-1 type-small leading-snug text-muted-foreground">{hint}</p>
       {open && !runtimeOn && (
         <div
           role="dialog"
@@ -273,8 +273,8 @@ const SandboxRuntimeToggle: React.FC = () => {
           <div className="flex items-start gap-2">
             <Container className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-foreground">Container access required</p>
-              <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted-foreground">
+              <p className="type-small font-semibold text-foreground">Container access required</p>
+              <p className="mt-0.5 type-small leading-relaxed text-muted-foreground">
                 Sandbox scenarios run in isolated Docker containers hosted by PQC Today. File a
                 request to have your environment provisioned.
               </p>
@@ -284,7 +284,7 @@ const SandboxRuntimeToggle: React.FC = () => {
             href={SANDBOX_ACCESS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1.5 text-[11px] font-medium text-foreground hover:bg-primary/20"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-1.5 type-small font-medium text-foreground hover:bg-primary/20"
           >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
             Request sandbox access
@@ -293,7 +293,7 @@ const SandboxRuntimeToggle: React.FC = () => {
             variant="ghost"
             onClick={() => void probe()}
             disabled={status === 'checking'}
-            className="w-full justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+            className="w-full justify-center gap-1.5 rounded-lg px-2.5 py-1.5 type-small text-muted-foreground hover:text-foreground"
           >
             <RefreshCw
               className={cn('h-3 w-3', status === 'checking' && 'animate-spin')}

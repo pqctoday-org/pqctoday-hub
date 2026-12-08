@@ -1568,7 +1568,7 @@ export function ComplianceRunner() {
             <Button
               variant="ghost"
               onClick={() => setActiveTab('compliance')}
-              className={`flex shrink-0 items-center gap-1.5 rounded-none px-3 py-2 h-auto min-h-touch md:min-h-0 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+              className={`type-eyebrow flex shrink-0 items-center gap-1.5 rounded-none px-3 py-2 h-auto min-h-touch md:min-h-0 font-semibold transition-colors ${
                 activeTab === 'compliance'
                   ? 'text-primary border-b-2 border-primary -mb-px bg-background'
                   : 'text-muted-foreground hover:text-foreground'
@@ -1580,7 +1580,7 @@ export function ComplianceRunner() {
             <Button
               variant="ghost"
               onClick={() => setActiveTab('scenario')}
-              className={`flex shrink-0 items-center gap-1.5 rounded-none px-3 py-2 h-auto min-h-touch md:min-h-0 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+              className={`type-eyebrow flex shrink-0 items-center gap-1.5 rounded-none px-3 py-2 h-auto min-h-touch md:min-h-0 font-semibold transition-colors ${
                 activeTab === 'scenario'
                   ? 'text-primary border-b-2 border-primary -mb-px bg-background'
                   : 'text-muted-foreground hover:text-foreground'
@@ -1599,15 +1599,15 @@ export function ComplianceRunner() {
                   {statusIcon(c.status)}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-muted-foreground">{c.id}</span>
+                      <span className="font-mono type-code text-muted-foreground">{c.id}</span>
                       <span className="text-xs font-medium truncate">{c.name}</span>
-                      <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
+                      <span className="type-small text-muted-foreground ml-auto shrink-0">
                         {c.section}
                       </span>
                     </div>
                     {c.detail && (
                       <p
-                        className={`text-[11px] mt-0.5 font-mono break-all ${
+                        className={`type-code mt-0.5 font-mono break-all ${
                           c.status === 'fail' || c.status === 'error'
                             ? 'text-destructive'
                             : 'text-muted-foreground'

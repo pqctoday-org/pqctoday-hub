@@ -125,7 +125,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
                       const nf = CA_TO_NFCOM[gap.competencyAreaId]
                       return nf ? (
                         <span
-                          className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-status-info/30 bg-status-info/10 text-status-info"
+                          className="type-code font-mono px-1.5 py-0.5 rounded border border-status-info/30 bg-status-info/10 text-status-info"
                           title={`Official NICE v2.2.0 competency area: ${NF_COMPETENCY_AREAS[nf].title}`}
                         >
                           NICE {nf}

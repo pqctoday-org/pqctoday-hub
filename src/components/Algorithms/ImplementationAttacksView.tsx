@@ -166,7 +166,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
           })}
         </div>
         <div className="flex flex-wrap gap-3 justify-center border-t border-border pt-3">
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+          <span className="type-eyebrow text-muted-foreground font-semibold">
             {ATTACK_SEVERITY_NOTE}:
           </span>
           {(
@@ -178,17 +178,17 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
             <span
               key={key}
               className={clsx(
-                'inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-medium',
+                'inline-flex items-center type-small px-2 py-0.5 rounded-full font-medium',
                 sev.className
               )}
             >
               {sev.label}
             </span>
           ))}
-          <span className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-medium bg-muted text-foreground border border-border">
+          <span className="inline-flex items-center type-small px-2 py-0.5 rounded-full font-medium bg-muted text-foreground border border-border">
             No recorded evidence
           </span>
-          <span className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-medium bg-muted text-muted-foreground">
+          <span className="inline-flex items-center type-small px-2 py-0.5 rounded-full font-medium bg-muted text-muted-foreground">
             Unknown
           </span>
         </div>
@@ -250,7 +250,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
             {/* Countermeasures */}
             {profile.countermeasures && profile.countermeasures.length > 0 && (
               <div className="bg-muted/40 border border-border rounded-2xl p-3">
-                <span className="text-xs font-semibold text-foreground uppercase tracking-wider block mb-1.5">
+                <span className="type-eyebrow font-semibold text-foreground block mb-1.5">
                   Mitigation considerations
                 </span>
                 <ul className="space-y-1">
@@ -266,7 +266,7 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
 
             {/* Reference links */}
             <div className="flex flex-col gap-0.5 mt-auto">
-              <span className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <span className="type-eyebrow font-extrabold text-heading">
                 References
               </span>
               {profile.references.map((ref) => (

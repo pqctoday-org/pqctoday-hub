@@ -235,7 +235,7 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
     <div className="flex flex-col h-full">
       <div className="px-4 md:px-6 py-3 border-b border-border bg-card/50 shrink-0">
         <div
-          className="text-xs font-medium text-muted-foreground uppercase tracking-wider"
+          className="type-eyebrow font-medium text-muted-foreground"
           aria-live="polite"
         >
           Step {index + 1} of {total} · {chapterLabel(step.chapter)} · ~{step.estMinutes} min
@@ -245,7 +245,7 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
 
       <div className="flex-1 overflow-y-auto px-4 md:px-6 py-4 space-y-4">
         <section>
-          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+          <div className="type-eyebrow font-medium text-muted-foreground mb-1">
             Why it matters
           </div>
           <p className="text-sm text-foreground">{step.whyItMatters}</p>
@@ -260,7 +260,7 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
         </section>
 
         <section>
-          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+          <div className="type-eyebrow font-medium text-muted-foreground mb-1">
             Try it
           </div>
           <ol className="space-y-1.5">
@@ -274,7 +274,7 @@ export const WorkshopStepCard: React.FC<WorkshopStepCardProps> = ({
         </section>
 
         <section>
-          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+          <div className="type-eyebrow font-medium text-muted-foreground mb-1">
             Expected output
           </div>
           <p className="text-sm text-foreground">{step.expectedOutput}</p>

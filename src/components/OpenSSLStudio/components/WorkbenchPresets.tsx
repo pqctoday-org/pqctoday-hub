@@ -146,7 +146,7 @@ export const WorkbenchPresets: React.FC<WorkbenchPresetsProps> = ({ setCategory 
         aria-expanded={open}
       >
         <Sparkles size={14} className="text-primary shrink-0" aria-hidden="true" />
-        <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider flex-1">
+        <span className="type-eyebrow text-sm font-bold text-muted-foreground flex-1">
           Quick Start
         </span>
         {open ? (
@@ -160,7 +160,7 @@ export const WorkbenchPresets: React.FC<WorkbenchPresetsProps> = ({ setCategory 
         <div className="mt-3 space-y-3">
           {PRESET_GROUPS.map((g) => (
             <div key={g.group}>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+              <p className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
                 {g.group}
               </p>
               <div className="space-y-1">

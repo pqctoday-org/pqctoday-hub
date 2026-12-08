@@ -644,7 +644,7 @@ export function CommandBuilder({
     <div className="space-y-5">
       {/* ── Lifecycle stepper ── */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+        <p className="type-eyebrow font-bold text-muted-foreground mb-2">
           TPM Lifecycle
         </p>
         <div className="flex items-center gap-1">
@@ -654,7 +654,7 @@ export function CommandBuilder({
             return (
               <div key={phase.key} className="flex items-center gap-1">
                 <div
-                  className={`flex items-center gap-1 px-2 py-1 rounded text-[10px] font-semibold transition-colors ${
+                  className={`flex items-center gap-1 px-2 py-1 rounded type-small font-semibold transition-colors ${
                     isDone
                       ? 'bg-status-success/10 text-status-success border border-status-success/30'
                       : isActive
@@ -683,7 +683,7 @@ export function CommandBuilder({
       <div>
         <label
           htmlFor="cmd-type"
-          className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1 block"
+          className="type-eyebrow font-bold text-muted-foreground mb-1 block"
         >
           Command
         </label>
@@ -739,7 +739,7 @@ export function CommandBuilder({
       {/* ── Algorithm selector (only for relevant commands) ── */}
       {algoOptions.length > 0 && (
         <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1 block">
+          <div className="type-eyebrow font-bold text-muted-foreground mb-1 block">
             {algorithmLabel}
           </div>
           <FilterDropdown
@@ -796,10 +796,10 @@ export function CommandBuilder({
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-foreground">{cmdDef.name}</span>
-                <span className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-1.5 py-0.5 rounded">
+                <span className="type-code font-mono text-muted-foreground bg-muted/40 px-1.5 py-0.5 rounded">
                   {cmdDef.section}
                 </span>
-                <span className="text-[10px] font-mono text-muted-foreground bg-muted/40 px-1.5 py-0.5 rounded">
+                <span className="type-code font-mono text-muted-foreground bg-muted/40 px-1.5 py-0.5 rounded">
                   CC=0x{cmdDef.cc.toString(16).padStart(8, '0')}
                 </span>
               </div>
@@ -816,7 +816,7 @@ export function CommandBuilder({
       {/* ── Parameter table ── */}
       {cmdDef && (
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+          <p className="type-eyebrow font-bold text-muted-foreground mb-1.5">
             Parameters
           </p>
           <div className="border border-border rounded-lg overflow-hidden">
@@ -824,13 +824,13 @@ export function CommandBuilder({
               <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-muted/30 border-b border-border">
-                    <th className="text-left px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-[35%]">
+                    <th className="type-eyebrow text-left px-2 py-1.5 font-bold text-muted-foreground w-[35%]">
                       Name
                     </th>
-                    <th className="text-left px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-[25%]">
+                    <th className="type-eyebrow text-left px-2 py-1.5 font-bold text-muted-foreground w-[25%]">
                       Type
                     </th>
-                    <th className="text-left px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <th className="type-eyebrow text-left px-2 py-1.5 font-bold text-muted-foreground">
                       Value / Description
                     </th>
                   </tr>
@@ -838,15 +838,15 @@ export function CommandBuilder({
                 <tbody className="divide-y divide-border/50">
                   {cmdDef.params(effectiveAlgo).map((param, i) => (
                     <tr key={i} className="hover:bg-muted/10">
-                      <td className="px-2 py-2 font-mono text-[11px] text-foreground align-top">
+                      <td className="px-2 py-2 font-mono type-code text-foreground align-top">
                         {param.name}
                       </td>
-                      <td className="px-2 py-2 font-mono text-[10px] text-secondary align-top">
+                      <td className="px-2 py-2 font-mono type-code text-secondary align-top">
                         {param.tpmType}
                       </td>
                       <td className="px-2 py-2 align-top space-y-0.5">
-                        <div className="font-mono text-[10px] text-primary">{param.value}</div>
-                        <div className="text-[10px] text-muted-foreground leading-snug">
+                        <div className="font-mono type-code text-primary">{param.value}</div>
+                        <div className="type-small text-muted-foreground leading-snug">
                           {param.description}
                         </div>
                       </td>
@@ -861,13 +861,13 @@ export function CommandBuilder({
 
       {/* ── Hex preview ── */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+        <p className="type-eyebrow font-bold text-muted-foreground mb-1.5">
           Command Stream (Hex)
         </p>
-        <div className="bg-muted/30 border border-border p-2.5 rounded font-mono text-[10px] text-muted-foreground break-all max-h-20 overflow-y-auto">
+        <div className="bg-muted/30 border border-border p-2.5 rounded font-mono type-code text-muted-foreground break-all max-h-20 overflow-y-auto">
           {toHex(serializedBytes)}
         </div>
-        <p className="text-[10px] text-muted-foreground mt-1">
+        <p className="type-small text-muted-foreground mt-1">
           Bytes are synchronized with the semantic builder above.
         </p>
       </div>

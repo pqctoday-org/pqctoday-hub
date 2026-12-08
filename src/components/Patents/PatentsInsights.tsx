@@ -248,10 +248,10 @@ export function PieCard({
 
   return (
     <div className="glass-panel p-4 flex flex-col gap-3">
-      <div className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+      <div className="type-eyebrow font-extrabold text-heading">
         {title}
       </div>
-      {hint && <p className="text-[10px] text-muted-foreground -mt-2">{hint}</p>}
+      {hint && <p className="type-small text-muted-foreground -mt-2">{hint}</p>}
       <div className="flex items-center gap-4">
         <div
           className="shrink-0 rounded-full"
@@ -286,7 +286,7 @@ export function PieCard({
           ))}
         </div>
       </div>
-      {footnote && <p className="text-[10px] text-muted-foreground">{footnote}</p>}
+      {footnote && <p className="type-small text-muted-foreground">{footnote}</p>}
     </div>
   )
 }
@@ -308,7 +308,7 @@ export function Section({
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="type-eyebrow">{title}</h3>
-          {hint && <p className="text-[10px] text-muted-foreground mt-0.5">{hint}</p>}
+          {hint && <p className="type-small text-muted-foreground mt-0.5">{hint}</p>}
         </div>
         {action}
       </div>

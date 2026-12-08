@@ -167,7 +167,7 @@ function GraduateCTA() {
               {/* eslint-disable-next-line security/detect-object-injection */}
               {PERSONAS[id].label}
             </span>
-            <span className="text-[10px] text-muted-foreground hidden sm:inline">{pitch}</span>
+            <span className="type-small text-muted-foreground hidden sm:inline">{pitch}</span>
           </Button>
         ))}
       </div>
@@ -263,7 +263,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
           </div>
           <div className="flex-1 text-center sm:text-left">
             <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-              <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow font-extrabold text-heading">
                 Learning Journey
                 {personaLabel && (
                   <span className="ml-2 normal-case tracking-normal text-secondary font-medium">
@@ -324,7 +324,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
         <div className="flex items-center gap-4">
           <BeltSwatch belt={belt} size="md" />
           <div className="flex-1 min-w-0">
-            <p className="uppercase mb-0.5 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow mb-0.5 font-extrabold text-heading">
               Learning Journey
               {personaLabel && (
                 <span className="ml-2 normal-case tracking-normal text-secondary font-medium">
@@ -382,14 +382,14 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
           {/* Next belt hint */}
           {nextBelt && (
             <div className="text-right shrink-0">
-              <p className="text-[10px] sm:text-xs text-muted-foreground">
+              <p className="type-small sm:text-xs text-muted-foreground">
                 {pointsToNextBelt > 0
                   ? `${pointsToNextBelt} pts to`
                   : thresholdGates.length > 0
                     ? 'Unlock'
                     : '0 pts to'}
               </p>
-              <p className="text-[10px] sm:text-xs font-medium text-foreground">{nextBelt.name}</p>
+              <p className="type-small sm:text-xs font-medium text-foreground">{nextBelt.name}</p>
             </div>
           )}
         </div>

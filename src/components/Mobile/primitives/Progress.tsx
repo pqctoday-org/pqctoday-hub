@@ -20,7 +20,7 @@ export function MobileProgress({ value, label, className, tone = 'accent' }: Mob
   return (
     <div className={cn('w-full', className)}>
       {label && (
-        <div className="mb-1 text-[10.5px] font-semibold text-muted-foreground">{label}</div>
+        <div className="mb-1 type-small font-semibold text-muted-foreground">{label}</div>
       )}
       <div
         role="progressbar"

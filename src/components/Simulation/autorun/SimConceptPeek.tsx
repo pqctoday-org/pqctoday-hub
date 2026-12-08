@@ -81,7 +81,7 @@ export function SimConceptPeek({
       >
         <div className="mb-1 flex items-center gap-1.5">
           <Lightbulb size={13} className="shrink-0 text-primary" aria-hidden="true" />
-          <span className="min-w-0 flex-1 text-[11px] font-bold uppercase tracking-wide text-primary">
+          <span className="type-eyebrow min-w-0 flex-1 font-bold text-primary">
             {c.title}
           </span>
           {onDismiss && (
@@ -103,7 +103,7 @@ export function SimConceptPeek({
               type="button"
               variant="ghost"
               onClick={() => onLearnMore(moduleId)}
-              className="h-auto rounded-none p-0 text-[11px] font-semibold text-primary hover:underline"
+              className="h-auto rounded-none p-0 type-small font-semibold text-primary hover:underline"
             >
               Learn more →
             </Button>
@@ -117,7 +117,7 @@ export function SimConceptPeek({
                 type="button"
                 variant="ghost"
                 onClick={() => onDismiss(c.id)}
-                className="h-auto rounded-none p-0 text-[11px] font-semibold text-primary hover:underline"
+                className="h-auto rounded-none p-0 type-small font-semibold text-primary hover:underline"
               >
                 Next tip →
               </Button>
@@ -125,7 +125,7 @@ export function SimConceptPeek({
                 type="button"
                 variant="ghost"
                 onClick={() => shown.forEach((x) => onDismiss(x.id))}
-                className="h-auto rounded-none p-0 text-[11px] font-semibold text-muted-foreground hover:underline"
+                className="h-auto rounded-none p-0 type-small font-semibold text-muted-foreground hover:underline"
               >
                 Hide tips
               </Button>

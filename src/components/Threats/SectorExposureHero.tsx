@@ -47,7 +47,7 @@ const Card = ({ children, className = '' }: { children: React.ReactNode; classNa
 )
 
 const Eyebrow = ({ children }: { children: React.ReactNode }) => (
-  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+  <span className="type-eyebrow font-bold text-muted-foreground">
     {children}
   </span>
 )
@@ -158,7 +158,7 @@ export const SectorExposureHero = ({
                   <div className="type-stat text-status-error tabular-nums">
                     {critical}
                   </div>
-                  <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  <div className="type-eyebrow text-muted-foreground">
                     Critical
                   </div>
                 </div>
@@ -166,12 +166,12 @@ export const SectorExposureHero = ({
                   <div className="type-stat text-status-warning tabular-nums">
                     {high}
                   </div>
-                  <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  <div className="type-eyebrow text-muted-foreground">
                     High
                   </div>
                 </div>
               </div>
-              <div className="mt-3 flex items-center gap-4 border-t border-border pt-2 text-[11px] text-muted-foreground">
+              <div className="mt-3 flex items-center gap-4 border-t border-border pt-2 type-small text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                   <span
                     className="inline-block h-2 w-2 rounded-sm bg-secondary"
@@ -189,7 +189,7 @@ export const SectorExposureHero = ({
               </div>
               {/* UX-19: the two totals overlap by design — say so, so they are
               never read as adding up to the sector total. */}
-              <p className="mt-1 text-[10px] leading-snug text-muted-foreground">
+              <p className="mt-1 type-small leading-snug text-muted-foreground">
                 Threats classed both (HNDL + HNFL) count in both totals.
               </p>
             </>
@@ -209,16 +209,16 @@ export const SectorExposureHero = ({
               <div className="type-stat text-status-warning tabular-nums">
                 {forecast.headline}
               </div>
-              <div className="text-[10px] text-muted-foreground">{forecast.label}</div>
+              <div className="type-small text-muted-foreground">{forecast.label}</div>
             </div>
             <div className="rounded-lg border border-border bg-muted/30 px-3 py-2">
               <div className="type-stat text-status-error tabular-nums">{z}</div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="type-small text-muted-foreground">
                 planning year (Z) — the forecast&apos;s midpoint, used for your deadline
               </div>
             </div>
           </div>
-          <p className="mt-3 border-t border-border pt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 border-t border-border pt-2 type-small leading-relaxed text-muted-foreground">
             When a cryptographically-relevant quantum computer (CRQC) could break today&apos;s
             public-key crypto — the clock your migration races.
           </p>
@@ -234,7 +234,7 @@ export const SectorExposureHero = ({
           <p className="text-sm font-semibold text-foreground">
             No personal deadline is calculated yet
           </p>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-2 type-small leading-relaxed text-muted-foreground">
             Pick a sector, then replace the teaching assumptions with your own data lifetime (X),
             migration time (Y), and CRQC planning year (Z). The result is a latest safe-start year,
             not a compliance deadline or a prediction.
@@ -254,11 +254,11 @@ export const SectorExposureHero = ({
           <div className="mb-1.5 flex items-center justify-between">
             <Eyebrow>{rem < 0 ? 'Your Mosca migration window' : 'Your migration deadline'}</Eyebrow>
             <span className="flex items-center gap-2">
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+              <span className="rounded-full bg-muted px-1.5 py-0.5 type-small font-medium text-muted-foreground">
                 Example values
               </span>
               <span
-                className={`flex items-center gap-1 text-[10px] font-bold uppercase ${urgencyTone}`}
+                className={`type-eyebrow flex items-center gap-1 font-bold ${urgencyTone}`}
               >
                 <Clock size={12} aria-hidden="true" />
                 {urgency}
@@ -274,7 +274,7 @@ export const SectorExposureHero = ({
             // clamped — it still renders in full, at full size.
             <>
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className={`text-xs font-bold uppercase tracking-wide ${urgencyTone}`}>
+                <span className={`type-eyebrow font-bold ${urgencyTone}`}>
                   Closed in
                 </span>
                 <span className={`type-hero-stat tabular-nums ${urgencyTone}`}>
@@ -297,7 +297,7 @@ export const SectorExposureHero = ({
               </span>
             </div>
           )}
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-2 type-small leading-relaxed text-muted-foreground">
             {rem < 0
               ? `With these example values the safe-start line has already passed: migration for ${sectorLabel} should already have started, and long-lived data may already be exposed once a CRQC arrives.`
               : `With these example values there are about ${rem} years left before migration must have started.`}{' '}
@@ -307,9 +307,9 @@ export const SectorExposureHero = ({
             </Link>
             .
           </p>
-          <div className="mt-3 border-t border-border pt-2 font-mono text-[11px] text-muted-foreground">
+          <div className="mt-3 border-t border-border pt-2 font-mono type-code text-muted-foreground">
             Z {z} − X {dataLife} − Y {MIGRATION_YEARS} = {deadline}
-            <div className="mt-0.5 text-[10px]">
+            <div className="mt-0.5 type-small">
               Mosca&apos;s inequality. Z = this site&apos;s planning year for a cryptographically
               relevant quantum computer; X = data lifetime, estimated for{' '}
               {driver ?? 'no sector picked'}; Y = an example migration time.

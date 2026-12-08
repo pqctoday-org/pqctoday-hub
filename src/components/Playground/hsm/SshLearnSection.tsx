@@ -118,7 +118,7 @@ function RolePanel({ role }: { role: RoleData }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
       <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 space-y-1.5">
-        <p className="text-[10px] font-semibold text-destructive uppercase tracking-wider">
+        <p className="type-eyebrow font-semibold text-destructive">
           Classical
         </p>
         <p className="text-sm font-mono text-foreground">{role.classical.algo}</p>
@@ -132,7 +132,7 @@ function RolePanel({ role }: { role: RoleData }) {
       </div>
 
       <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-1.5">
-        <p className="text-[10px] font-semibold text-primary uppercase tracking-wider">
+        <p className="type-eyebrow font-semibold text-primary">
           PQC (FIPS 204)
         </p>
         <p className="text-sm font-mono text-foreground">{role.pqc.algo}</p>
@@ -147,7 +147,7 @@ function RolePanel({ role }: { role: RoleData }) {
       </div>
 
       <div className="md:col-span-2 rounded-lg border border-border/40 bg-muted/20 p-2.5">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+        <p className="type-eyebrow font-semibold text-muted-foreground mb-1">
           Why this matters
         </p>
         <p className="text-xs text-muted-foreground leading-relaxed">{role.why}</p>
@@ -254,9 +254,9 @@ export function SshLearnSection() {
                   <div className="rounded border border-border/60 bg-muted/30 px-2 py-1 text-center min-w-[80px]">
                     <p className="text-xs font-semibold text-foreground">{p.label}</p>
                     {p.msgNum !== null && (
-                      <p className="text-[10px] font-mono text-primary">msg {p.msgNum}</p>
+                      <p className="type-code font-mono text-primary">msg {p.msgNum}</p>
                     )}
-                    <p className="text-[9px] text-muted-foreground leading-tight mt-0.5">
+                    <p className="type-small text-muted-foreground leading-tight mt-0.5">
                       {p.note}
                     </p>
                   </div>
@@ -266,7 +266,7 @@ export function SshLearnSection() {
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground mt-3 italic">
+            <p className="type-small text-muted-foreground mt-3 italic">
               RFC 4253 message numbers shown in monospace. KEX_ECDH_INIT (30) / KEX_ECDH_REPLY (31)
               carry the hybrid ML-KEM-768 + X25519 shares in PQC mode.
             </p>
@@ -311,7 +311,7 @@ export function SshLearnSection() {
                     >
                       <td className="py-1.5 pr-3 font-mono text-foreground">{kex.id}</td>
                       <td className="py-1.5 pr-3 text-muted-foreground">{kex.opensshVersion}</td>
-                      <td className="py-1.5 pr-3 font-mono text-muted-foreground text-[10px]">
+                      <td className="py-1.5 pr-3 font-mono text-muted-foreground type-code">
                         {kex.rfcOrDraft}
                       </td>
                       <td className="py-1.5">

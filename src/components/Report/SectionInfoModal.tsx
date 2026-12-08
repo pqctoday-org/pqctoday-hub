@@ -36,7 +36,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Sliders size={14} className="text-primary shrink-0" />
-              <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow font-extrabold text-heading">
                 Wizard Inputs
               </p>
             </div>
@@ -59,7 +59,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Brain size={14} className="text-primary shrink-0" />
-              <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow font-extrabold text-heading">
                 Scoring Principles
               </p>
             </div>
@@ -79,7 +79,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
           <div className="mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Users size={14} className="text-primary shrink-0" />
-              <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow font-extrabold text-heading">
                 Persona Effects
               </p>
             </div>
@@ -102,7 +102,7 @@ export function SectionInfoModal({ isOpen, onClose, sectionId }: SectionInfoModa
           <div className="mb-4">
             <div className="flex items-center gap-2 mb-3">
               <Database size={14} className="text-primary shrink-0" />
-              <p className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <p className="type-eyebrow font-extrabold text-heading">
                 Data Sources
               </p>
             </div>

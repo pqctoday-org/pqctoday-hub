@@ -72,7 +72,7 @@ const EditableDataDisplay: React.FC<{
   return (
     <div className="mb-4 p-3 bg-muted/40 rounded border border-border text-xs space-y-1 focus-within:border-primary/50 transition-colors">
       <div className="flex justify-between items-center mb-2">
-        <span className="text-muted-foreground font-bold uppercase tracking-wider">{label}</span>
+        <span className="type-eyebrow text-muted-foreground font-bold">{label}</span>
         <Button
           variant="ghost"
           type="button"
@@ -82,7 +82,7 @@ const EditableDataDisplay: React.FC<{
             onValidityChange?.(true)
           }}
           aria-label={`Switch ${label} to ${viewMode === 'hex' ? 'UTF-8 text' : 'HEX'} view`}
-          className="text-[10px] flex items-center gap-1 bg-muted hover:bg-muted/60 px-2 py-1 rounded transition-colors text-primary"
+          className="type-small flex items-center gap-1 bg-muted hover:bg-muted/60 px-2 py-1 rounded transition-colors text-primary"
         >
           {viewMode === 'hex' ? 'HEX' : 'UTF-8'}
         </Button>
@@ -451,7 +451,7 @@ const HsmSignPanel: React.FC<{ initialAlgo?: string; onAlgoChange?: (algo: strin
                 className="h-6 text-xs px-2 w-32"
               />
               <span
-                className={`text-[10px] font-mono ${new TextEncoder().encode(context).length > 255 ? 'text-status-error' : 'text-muted-foreground'}`}
+                className={`type-code font-mono ${new TextEncoder().encode(context).length > 255 ? 'text-status-error' : 'text-muted-foreground'}`}
               >
                 {new TextEncoder().encode(context).length}/255B
               </span>
@@ -738,7 +738,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
       {/* ── Step 1: Parameter Set ─────────────────────────────────────── */}
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2">
-          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
             1
           </span>
           <span className="text-sm font-semibold">Parameter Set</span>
@@ -760,7 +760,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
             pk: {ps.pub} B · sk: {ps.sk} B · sig: {ps.sig.toLocaleString()} B
           </span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 type-small">
           <div className="bg-muted/40 rounded px-2 py-1.5">
             <span className="text-muted-foreground block mb-0.5">Security</span>
             <span className="font-semibold">
@@ -776,7 +776,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
           <div className="bg-muted/40 rounded px-2 py-1.5">
             <span className="text-muted-foreground block mb-0.5">Hash tree</span>
             <span className="font-semibold">{hashFamily}</span>
-            <span className="text-muted-foreground text-[10px] block mt-0.5 leading-snug">
+            <span className="text-muted-foreground type-small block mt-0.5 leading-snug">
               {hashFamily === 'SHA-2'
                 ? 'Built from SHA-256 and SHA-512 (FIPS 205 §11.2)'
                 : 'Built from SHAKE256 (FIPS 205 §11.1)'}
@@ -794,7 +794,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
           variant="ghost"
           type="button"
           onClick={() => setShowInternalParams((v) => !v)}
-          className="flex items-center gap-1 text-[11px] text-primary/80 hover:text-primary transition-colors"
+          className="flex items-center gap-1 type-small text-primary/80 hover:text-primary transition-colors"
         >
           {showInternalParams ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
           FIPS 205 §11 Table 2 internal parameters (n, h, d, a, k, lg_w)
@@ -805,7 +805,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
             if (!ip) return null
             return (
               <div className="overflow-x-auto">
-                <table className="w-full text-[11px] font-mono border-collapse">
+                <table className="w-full type-code font-mono border-collapse">
                   <thead>
                     <tr className="text-muted-foreground">
                       {['n', 'h', 'd', 'h/d', 'a', 'k', 'lg_w', 'm'].map((col) => (
@@ -828,7 +828,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
                     </tr>
                   </tbody>
                 </table>
-                <p className="text-[10px] text-muted-foreground mt-1.5 leading-relaxed">
+                <p className="type-small text-muted-foreground mt-1.5 leading-relaxed">
                   <strong className="text-foreground">n</strong>=hash output bytes ·{' '}
                   <strong className="text-foreground">h</strong>=hypertree height ·{' '}
                   <strong className="text-foreground">d</strong>=layers ·{' '}
@@ -850,11 +850,11 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
       {/* ── Step 2: Key Generation ────────────────────────────────────── */}
       <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
             2
           </span>
           <span className="text-sm font-semibold">Generate Key Pair</span>
-          <span className="ml-auto font-mono text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded">
+          <span className="ml-auto font-mono type-code bg-primary/10 text-primary px-1.5 py-0.5 rounded">
             CKM_SLH_DSA_KEY_PAIR_GEN
           </span>
         </div>
@@ -903,11 +903,11 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
         aria-disabled={!handles}
       >
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
             3
           </span>
           <span className="text-sm font-semibold">Sign</span>
-          <span className="ml-auto font-mono text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded">
+          <span className="ml-auto font-mono type-code bg-primary/10 text-primary px-1.5 py-0.5 rounded">
             {activeMech}
           </span>
         </div>
@@ -970,7 +970,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
               className="text-xs text-muted-foreground mb-1 block"
             >
               Context string{' '}
-              <span className="font-mono text-[10px] bg-primary/10 text-primary px-1 py-0.5 rounded">
+              <span className="font-mono type-code bg-primary/10 text-primary px-1 py-0.5 rounded">
                 FIPS 205 §9.2
               </span>
             </label>
@@ -985,7 +985,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
               className="text-sm font-mono"
               placeholder="Optional domain separator, max 255 B (e.g. myapp:codesign)"
             />
-            <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
+            <p className="type-small text-muted-foreground mt-1 leading-relaxed">
               Binds the signature to a specific protocol or application context (domain separation).
               The same context must be supplied at verify time, or verification returns{' '}
               <span className="font-mono">CKR_SIGNATURE_INVALID</span>. Pure SLH-DSA only — not
@@ -1009,7 +1009,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
             />
             <span>
               <span className="font-semibold text-foreground">Deterministic signing</span>{' '}
-              <span className="font-mono text-[10px] bg-primary/10 text-primary px-1 py-0.5 rounded">
+              <span className="font-mono type-code bg-primary/10 text-primary px-1 py-0.5 rounded">
                 FIPS 205 §10
               </span>
               <br />
@@ -1111,7 +1111,7 @@ const HsmSlhDsaSignPanel: React.FC<{ onAlgoChange?: (algo: string) => void }> = 
         aria-disabled={!signature}
       >
         <div className="flex items-center gap-2">
-          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
+          <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
             4
           </span>
           <span className="text-sm font-semibold">Verify</span>
@@ -1260,7 +1260,7 @@ export const HsmSignCombinedPanel: React.FC<{
     <HsmReadyGuard isReady={isReady}>
       <div className="space-y-4">
         <div className="space-y-1">
-          <div className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+          <div className="type-eyebrow font-bold text-muted-foreground">
             Algorithm family
           </div>
           <div
@@ -1374,7 +1374,7 @@ const SignVerifyTabSoftware: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
           {/* Sign */}
           <div className="p-6 bg-card rounded-xl border border-border hover:border-success/30 transition-colors group flex flex-col">
-            <div className="text-sm text-success mb-4 font-bold uppercase tracking-wider flex items-center gap-2">
+            <div className="type-eyebrow text-sm text-success mb-4 font-bold flex items-center gap-2">
               <FileSignature size={16} /> Sign Message
             </div>
 
@@ -1519,7 +1519,7 @@ const SignVerifyTabSoftware: React.FC = () => {
 
           {/* Verify */}
           <div className="p-6 bg-card rounded-xl border border-border hover:border-warning/30 transition-colors group flex flex-col">
-            <div className="text-sm text-warning mb-4 font-bold uppercase tracking-wider flex items-center gap-2">
+            <div className="type-eyebrow text-sm text-warning mb-4 font-bold flex items-center gap-2">
               <FileSignature size={16} /> Verify Signature
             </div>
 

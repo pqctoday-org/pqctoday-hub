@@ -151,7 +151,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
               className="type-section-title flex items-center gap-2"
             >
               Threat Economics
-              <span className="px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+              <span className="type-eyebrow px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 font-extrabold text-heading">
                 Phase {THREAT_ECONOMICS_PHASE_DEF.number} · {THREAT_ECONOMICS_PHASE_DEF.name}
               </span>
             </h2>
@@ -192,7 +192,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
             href="https://www.federalreserve.gov/econres/feds/harvest-now-decrypt-later-examining-post-quantum-cryptography-and-the-data-privacy-risks-for-distributed-ledger-networks.htm"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[10px] text-muted-foreground hover:text-primary hover:underline mt-1 inline-block"
+            className="type-small text-muted-foreground hover:text-primary hover:underline mt-1 inline-block"
           >
             Source: Federal Reserve FEDS 2025-093 (Mascelli &amp; Rodden)
           </a>
@@ -311,7 +311,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                   <div className="flex items-center gap-2 mb-1">
                     <Clock size={13} className={urgency.color} aria-hidden="true" />
                     <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${urgency.bg} ${urgency.color}`}
+                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${urgency.bg} ${urgency.color}`}
                     >
                       {urgency.label}
                     </span>
@@ -321,7 +321,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                     </span>
                     {isExample && (
                       <span
-                        className="ml-auto rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+                        className="ml-auto rounded-full bg-muted px-1.5 py-0.5 type-small font-medium text-muted-foreground"
                         data-testid={`threat-economics-example-${row.key}`}
                       >
                         Example values — enter yours
@@ -335,7 +335,7 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                     // right on the headline — the computed year still renders in full.
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span
-                        className={`text-[11px] font-bold uppercase tracking-wide ${urgency.color}`}
+                        className={`type-eyebrow font-bold ${urgency.color}`}
                       >
                         Closed in
                       </span>
@@ -351,13 +351,13 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                     <div className="font-mono text-xs text-foreground">
                       {crqcYear} &minus; {row.x} &minus; {migrationTime} = {row.deadline}
                     </div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                    <div className="type-small text-muted-foreground mt-0.5">
                       Z &minus; X &minus; Y = latest safe-start year ({row.xLabel}). If X + Y &gt;
                       (Z &minus; today), the model flags a potential exposure window; it does not
                       prove collection or compromise.
                     </div>
                     {row.note && (
-                      <div className="text-[10px] text-muted-foreground/80 mt-1 italic">
+                      <div className="type-small text-muted-foreground/80 mt-1 italic">
                         {row.note}
                       </div>
                     )}

@@ -154,10 +154,10 @@ export const ConformanceSuiteWorkbench = () => {
   const palette = (
     <>
       <div>
-        <div className="text-xs font-semibold uppercase text-muted-foreground">
+        <div className="type-eyebrow font-semibold text-muted-foreground">
           Tier A · OASIS published cases
         </div>
-        <div className="text-[10.5px] text-muted-foreground mb-1.5">
+        <div className="type-small text-muted-foreground mb-1.5">
           {TIER_A_CASES.length} mandatory XML test cases published by OASIS
         </div>
         <div className="space-y-1">
@@ -178,7 +178,7 @@ export const ConformanceSuiteWorkbench = () => {
                 />
                 <span className="flex-1 min-w-0">
                   <span className="block font-mono font-medium text-foreground">{tc.id}</span>
-                  <span className="block text-[10.5px] text-muted-foreground">
+                  <span className="block type-small text-muted-foreground">
                     {tc.label}
                     {row && (
                       <>
@@ -216,7 +216,7 @@ export const ConformanceSuiteWorkbench = () => {
             <span className="block font-medium text-foreground">
               Tier B · generated condition probes
             </span>
-            <span className="block text-[10.5px] text-muted-foreground">
+            <span className="block type-small text-muted-foreground">
               up to {tierBCount} PQC Today-authored probes of OASIS Profiles conditions, per claimed
               profile — not OASIS test cases
             </span>
@@ -226,7 +226,7 @@ export const ConformanceSuiteWorkbench = () => {
           {TIER_B_GROUPS.map((g) => (
             <div
               key={g.id}
-              className="flex items-center justify-between text-[10.5px] text-muted-foreground"
+              className="flex items-center justify-between type-small text-muted-foreground"
             >
               <span>{g.label}</span>
               <span className="font-mono">{g.probes}</span>
@@ -246,7 +246,7 @@ export const ConformanceSuiteWorkbench = () => {
           <span className="block font-medium text-foreground">
             Mechanism Coverage · product probes
           </span>
-          <span className="block text-[10.5px] text-muted-foreground">
+          <span className="block type-small text-muted-foreground">
             {mechCount} PQC Today-authored mechanism probes — {mechFamilies}
           </span>
         </span>
@@ -261,7 +261,7 @@ export const ConformanceSuiteWorkbench = () => {
         />
         <span className="flex-1 min-w-0">
           <span className="block font-medium text-foreground">Error-path probes · G-8</span>
-          <span className="block text-[10.5px] text-muted-foreground">
+          <span className="block type-small text-muted-foreground">
             {errorPaths.kinds} probe kinds × {errorPaths.families} operation families, expanded per
             advertised mechanism at run time — exact CK_RV from the cited PKCS#11 v3.2 section
             (about a minute per engine)
@@ -283,14 +283,14 @@ export const ConformanceSuiteWorkbench = () => {
           <span className="block font-medium text-foreground">
             {V33_DRAFT_GROUP_TITLE} · separate group
           </span>
-          <span className="block text-[10.5px] text-muted-foreground">
+          <span className="block type-small text-muted-foreground">
             {COMPOSITE_KEM_SETS.length + COMPOSITE_SIG_SETS.length} composite sets (round trip +
             IETF LAMPS known answers), external µ, CKA_KEYS_REMAINING,{' '}
             {V33_DRAFT_ERROR_PATHS.length} error paths — never counted in the v3.2 result
           </span>
         </span>
       </label>
-      <div className="mt-auto pt-3 border-t text-[10.5px] text-muted-foreground">
+      <div className="mt-auto pt-3 border-t type-small text-muted-foreground">
         <div className="font-semibold uppercase mb-1">Engine</div>
         <div className="font-mono">
           {engineMode === 'cpp' ? 'C++' : engineMode === 'rust' ? 'Rust' : 'C++ + Rust (dual)'}
@@ -336,7 +336,7 @@ export const ConformanceSuiteWorkbench = () => {
       )}
       {ran && !loading && rows.length > 0 && (
         <ul
-          className="text-[11px] text-muted-foreground space-y-0.5"
+          className="type-small text-muted-foreground space-y-0.5"
           data-testid="pkcs11-conformance-tier-breakdown"
         >
           {tallyByTier(rows).map((t) => (
@@ -362,22 +362,22 @@ export const ConformanceSuiteWorkbench = () => {
               <StatusIcon status={r.status} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
+                  <span className="type-code font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
                     {r.engine}
                   </span>
                   <span
-                    className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0"
+                    className="type-code font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0"
                     title={CONFORMANCE_TIER_LABELS[r.tier].source}
                   >
                     {CONFORMANCE_TIER_LABELS[r.tier].short}
                   </span>
                   <span className="text-xs font-medium truncate">{r.name}</span>
-                  <span className="text-[10px] text-muted-foreground ml-auto shrink-0">
+                  <span className="type-small text-muted-foreground ml-auto shrink-0">
                     {r.citation}
                   </span>
                 </div>
                 <p
-                  className={`text-[11px] mt-0.5 font-mono break-all ${
+                  className={`type-code mt-0.5 font-mono break-all ${
                     r.status === 'fail' ? 'text-destructive' : 'text-muted-foreground'
                   }`}
                 >
@@ -404,7 +404,7 @@ export const ConformanceSuiteWorkbench = () => {
           <div>
             <h4 className="type-block-title">
               {V33_DRAFT_GROUP_TITLE}{' '}
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+              <span className="type-code font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                 working draft
               </span>
             </h4>
@@ -432,15 +432,15 @@ export const ConformanceSuiteWorkbench = () => {
                 <V33StatusIcon status={r.status} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
+                    <span className="type-code font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
                       {r.engine}
                     </span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
+                    <span className="type-code font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0">
                       {V33_SECTION_TITLES[r.section]}
                     </span>
                     <span className="text-xs font-medium">{r.title}</span>
                     <span
-                      className={`text-[10px] ml-auto shrink-0 ${
+                      className={`type-small ml-auto shrink-0 ${
                         r.status === 'fail'
                           ? 'text-destructive'
                           : r.status === 'pass'
@@ -452,18 +452,18 @@ export const ConformanceSuiteWorkbench = () => {
                     </span>
                   </div>
                   <p
-                    className={`text-[11px] mt-0.5 font-mono break-all ${
+                    className={`type-code mt-0.5 font-mono break-all ${
                       r.status === 'fail' ? 'text-destructive' : 'text-muted-foreground'
                     }`}
                   >
                     {r.observed}
                   </p>
-                  <p className="text-[10.5px] text-muted-foreground">Expected: {r.expected}</p>
+                  <p className="type-small text-muted-foreground">Expected: {r.expected}</p>
                   {r.source && (
-                    <p className="text-[10.5px] text-muted-foreground">Vectors: {r.source}</p>
+                    <p className="type-small text-muted-foreground">Vectors: {r.source}</p>
                   )}
                   {r.citation && (
-                    <p className="text-[10.5px] text-muted-foreground">Cited: {r.citation}</p>
+                    <p className="type-small text-muted-foreground">Cited: {r.citation}</p>
                   )}
                 </div>
               </div>
@@ -477,7 +477,7 @@ export const ConformanceSuiteWorkbench = () => {
   const aside = (
     <>
       <Card className="p-3.5">
-        <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">Selection</div>
+        <div className="type-eyebrow font-semibold text-muted-foreground mb-2">Selection</div>
         <div className="flex flex-col gap-1 text-xs">
           <div className="flex justify-between">
             <span className="text-muted-foreground">Tier A</span>
@@ -509,10 +509,10 @@ export const ConformanceSuiteWorkbench = () => {
           )}
         </div>
       </Card>
-      <Card className="p-3.5 text-[11px] text-muted-foreground">
+      <Card className="p-3.5 type-small text-muted-foreground">
         <NativeConformanceEvidence />
       </Card>
-      <Card className="p-3.5 text-[11px] text-muted-foreground space-y-1.5">
+      <Card className="p-3.5 type-small text-muted-foreground space-y-1.5">
         <p className="font-medium text-foreground">Methodology</p>
         <p>
           Tier A replays OASIS&apos;s own XML test cases verbatim on a freshly initialised token per

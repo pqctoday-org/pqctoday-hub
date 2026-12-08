@@ -25,10 +25,10 @@ export function SimulationStartBar({ onExit }: { onExit?: () => void }) {
       <div className="flex shrink-0 items-center gap-2 max-md:shrink max-md:min-w-0">
         <BrandLogo variant="emblem" size={60} />
         <div className="max-md:min-w-0">
-          <div className="whitespace-nowrap text-[13.5px] font-extrabold">PQC Today Sim</div>
+          <div className="whitespace-nowrap type-body font-extrabold">PQC Today Sim</div>
           {/* 2026-08-02 — subtitle + framework attribution merged into one line
                 (was 2 lines); the version stays a real link, just compacted. */}
-          <div className="font-mono text-sim-micro font-bold uppercase tracking-[0.14em] text-background/70 max-md:truncate">
+          <div className="type-eyebrow font-mono text-sim-micro font-bold text-background/70 max-md:truncate">
             Migration Sim ·{' '}
             <a
               href={FRAMEWORK_URL}

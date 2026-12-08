@@ -58,7 +58,7 @@ export function CompactLearningBar({
     <div className="space-y-1.5 pb-3 border-b border-border">
       <div className="flex items-center gap-2">
         <Bookmark size={14} className="text-muted-foreground" />
-        <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+        <span className="type-eyebrow font-semibold text-muted-foreground">
           Quick resume · {myLearnModules.length} bookmarked
         </span>
       </div>
@@ -72,7 +72,7 @@ export function CompactLearningBar({
               key={id}
               variant="outline"
               size="sm"
-              className="h-7 px-2 text-[11px]"
+              className="h-7 px-2 type-small"
               onClick={() => navigate(`/learn/${id}`)}
             >
               {mod.title}
@@ -80,7 +80,7 @@ export function CompactLearningBar({
           )
         })}
         {myLearnModules.length > 6 && (
-          <span className="text-[10px] text-muted-foreground self-center">
+          <span className="type-small text-muted-foreground self-center">
             +{myLearnModules.length - 6} more
           </span>
         )}

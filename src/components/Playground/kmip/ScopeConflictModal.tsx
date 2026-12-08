@@ -67,14 +67,14 @@ export function ScopeConflictModal({
           <Button
             variant="ghost"
             onClick={onCancel}
-            className="h-8 px-3 text-[12.5px] text-muted-foreground hover:text-foreground"
+            className="h-8 px-3 type-small text-muted-foreground hover:text-foreground"
           >
             Cancel
           </Button>
           <Button
             variant="gradient"
             onClick={onDeactivateIncumbent}
-            className="h-8 px-3 text-[12.5px]"
+            className="h-8 px-3 type-small"
           >
             Deactivate {conflict.incumbent} and continue
           </Button>

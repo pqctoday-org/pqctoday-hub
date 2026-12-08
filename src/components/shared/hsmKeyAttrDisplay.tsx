@@ -269,7 +269,7 @@ export const PurposeBadge = ({ purpose }: { purpose?: HsmKeyPurpose }) => {
   const cfg = PURPOSE_CONFIG[purpose]
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${cfg.className}`}
+      className={`inline-flex items-center gap-1 type-small font-medium px-1.5 py-0.5 rounded ${cfg.className}`}
     >
       {cfg.icon}
       {cfg.label}
@@ -415,13 +415,13 @@ const BytesRow = ({
         <Button
           variant="ghost"
           onClick={() => setShowHex((s) => !s)}
-          className="h-auto p-0 text-[10px] text-primary hover:underline shrink-0"
+          className="h-auto p-0 type-small text-primary hover:underline shrink-0"
         >
           {showHex ? 'hide hex' : 'hex'}
         </Button>
       </div>
       {showHex && (
-        <div className="mt-1 text-[10px] text-muted-foreground break-all">{bytesToHex(bytes)}</div>
+        <div className="mt-1 type-small text-muted-foreground break-all">{bytesToHex(bytes)}</div>
       )}
     </Row>
   )
@@ -487,7 +487,7 @@ const CollapsibleSection = ({
       <Button
         variant="ghost"
         onClick={() => setOpen((o) => !o)}
-        className="h-auto p-0 flex items-center gap-1.5 w-full justify-start text-left uppercase hover:text-foreground transition-colors text-[11px] font-extrabold tracking-[0.14em] text-heading"
+        className="type-eyebrow h-auto p-0 flex items-center gap-1.5 w-full justify-start text-left hover:text-foreground transition-colors font-extrabold text-heading"
         aria-expanded={open}
       >
         {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}

@@ -67,7 +67,7 @@ export function SimConfirmDialog({
           <h2 id="sim-confirm-title" className="type-section-title">
             {title}
           </h2>
-          <p id="sim-confirm-description" className="mt-2 text-[13px] text-muted-foreground">
+          <p id="sim-confirm-description" className="mt-2 type-body text-muted-foreground">
             {description}
           </p>
           <div className="mt-4 flex justify-end gap-2">

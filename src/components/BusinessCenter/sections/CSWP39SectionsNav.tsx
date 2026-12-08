@@ -33,7 +33,7 @@ export function CSWP39SectionsNav({ onZoneSelect }: CSWP39SectionsNavProps) {
         <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <BookOpen size={16} className="text-primary" />
           NIST CSWP.39 — by document section
-          <span className="text-[10px] font-normal text-muted-foreground">§3 · §4 · §5 · §6</span>
+          <span className="type-small font-normal text-muted-foreground">§3 · §4 · §5 · §6</span>
         </span>
         {open ? (
           <ChevronUp size={16} className="text-muted-foreground" />
@@ -74,7 +74,7 @@ export function CSWP39SectionsNav({ onZoneSelect }: CSWP39SectionsNavProps) {
 
                 <div className="mt-2 space-y-0.5">
                   {section.subSections.map((sub) => (
-                    <div key={sub.ref} className="text-[11px] text-muted-foreground/90">
+                    <div key={sub.ref} className="type-small text-muted-foreground/90">
                       <span className="font-mono text-muted-foreground">{sub.ref}</span> {sub.title}
                     </div>
                   ))}
@@ -82,7 +82,7 @@ export function CSWP39SectionsNav({ onZoneSelect }: CSWP39SectionsNavProps) {
 
                 {section.relatedZoneIds.length > 0 && (
                   <div className="mt-3 pt-2 border-t border-border/50">
-                    <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
+                    <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
                       Related zones
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -91,7 +91,7 @@ export function CSWP39SectionsNav({ onZoneSelect }: CSWP39SectionsNavProps) {
                           key={zone}
                           variant="outline"
                           size="sm"
-                          className="h-6 px-2 text-[11px]"
+                          className="h-6 px-2 type-small"
                           onClick={() => onZoneSelect(zone)}
                         >
                           {/* eslint-disable-next-line security/detect-object-injection */}

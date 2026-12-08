@@ -26,10 +26,10 @@ function EntryList({ entries }: { entries: RailEntry[] }) {
   return (
     <ul className="mt-1 space-y-1.5">
       {entries.map((e) => (
-        <li key={e.key} className="text-[11.5px] leading-snug">
+        <li key={e.key} className="type-small leading-snug">
           <span className="font-semibold text-foreground">{e.label}</span>
           {e.hex && (
-            <span className="ml-1 font-mono text-[10px] text-muted-foreground">{e.hex}</span>
+            <span className="ml-1 font-mono type-code text-muted-foreground">{e.hex}</span>
           )}
           <span className="ml-1 text-muted-foreground">{e.def}</span>
         </li>
@@ -49,7 +49,7 @@ function GlossarySection({ title, entries }: { title: string; entries: RailEntry
         aria-expanded={open}
         className="flex h-auto w-full items-center justify-between p-1"
       >
-        <span className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+        <span className="type-eyebrow font-bold text-muted-foreground">
           {title} ({entries.length})
         </span>
         <ChevronDown
@@ -166,16 +166,16 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
         )}
         {pinnedEntry && (
           <div className="mb-1 rounded-lg border border-primary/30 bg-primary/5 p-2.5">
-            <p className="text-[9px] font-bold uppercase tracking-wide text-primary">Now viewing</p>
-            <p className="mt-0.5 text-[12.5px] font-semibold text-foreground">
+            <p className="type-eyebrow font-bold text-primary">Now viewing</p>
+            <p className="mt-0.5 type-small font-semibold text-foreground">
               {pinnedEntry.label}
               {pinnedEntry.hex && (
-                <span className="ml-1.5 font-mono text-[10px] font-normal text-muted-foreground">
+                <span className="ml-1.5 font-mono type-code font-normal text-muted-foreground">
                   {pinnedEntry.hex}
                 </span>
               )}
             </p>
-            <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">
+            <p className="mt-1 type-small leading-snug text-muted-foreground">
               {pinnedEntry.def}
             </p>
           </div>
@@ -243,16 +243,16 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
 
       {pinnedEntry && (
         <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 p-2.5">
-          <p className="text-[9px] font-bold uppercase tracking-wide text-primary">Now viewing</p>
-          <p className="mt-0.5 text-[12.5px] font-semibold text-foreground">
+          <p className="type-eyebrow font-bold text-primary">Now viewing</p>
+          <p className="mt-0.5 type-small font-semibold text-foreground">
             {pinnedEntry.label}
             {pinnedEntry.hex && (
-              <span className="ml-1.5 font-mono text-[10px] font-normal text-muted-foreground">
+              <span className="ml-1.5 font-mono type-code font-normal text-muted-foreground">
                 {pinnedEntry.hex}
               </span>
             )}
           </p>
-          <p className="mt-1 text-[11.5px] leading-snug text-muted-foreground">{pinnedEntry.def}</p>
+          <p className="mt-1 type-small leading-snug text-muted-foreground">{pinnedEntry.def}</p>
         </div>
       )}
 

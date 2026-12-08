@@ -109,7 +109,7 @@ export const CompareRuns: FC = () => {
           {records.map(({ doc, r }) => (
             <li key={doc.id} className="flex items-center gap-2">
               <span className="text-foreground">{doc.title}</span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 {r.falsification.trim() ? '' : 'no falsification condition · '}
                 {doc.approvalStatus ?? 'draft'}
               </span>
@@ -129,7 +129,7 @@ export const CompareRuns: FC = () => {
 
       <div className="space-y-2 rounded-2xl border border-border bg-background/50 p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] text-muted-foreground">Run A:</span>
+          <span className="type-small text-muted-foreground">Run A:</span>
           <FilterDropdown
             items={runs.map((r) => ({ id: r.doc.moduleId, label: label(r) }))}
             selectedId={aId}
@@ -145,7 +145,7 @@ export const CompareRuns: FC = () => {
             noContainer
             hideDefaultOption
           />
-          <span className="text-[11px] text-muted-foreground">Run B:</span>
+          <span className="type-small text-muted-foreground">Run B:</span>
           <FilterDropdown
             items={sameToolRuns.map((r) => ({ id: r.doc.moduleId, label: label(r) }))}
             selectedId={bId}
@@ -163,7 +163,7 @@ export const CompareRuns: FC = () => {
           />
         </div>
         {a && sameToolRuns.length === 0 && (
-          <p className="text-[11px] text-muted-foreground">
+          <p className="type-small text-muted-foreground">
             No other saved run of {a.m.tool.title}. Run it again and save it to compare.
           </p>
         )}
@@ -178,7 +178,7 @@ export const CompareRuns: FC = () => {
               {comparison.summary.b.passed} passed / {comparison.summary.b.failed} failed
             </p>
             <div>
-              <p className="text-[11px] font-semibold text-muted-foreground">
+              <p className="type-small font-semibold text-muted-foreground">
                 How the runs differed
               </p>
               {comparison.setup.length === 0 ? (
@@ -197,7 +197,7 @@ export const CompareRuns: FC = () => {
             </div>
             {!comparison.sameResults && (
               <div>
-                <p className="text-[11px] font-semibold text-muted-foreground">
+                <p className="type-small font-semibold text-muted-foreground">
                   Differences in results
                 </p>
                 <ul className="ml-4 list-disc">
@@ -209,11 +209,11 @@ export const CompareRuns: FC = () => {
                 </ul>
               </div>
             )}
-            <p className="text-[11px] text-muted-foreground">{REPRODUCTION_LIMITATION}</p>
+            <p className="type-small text-muted-foreground">{REPRODUCTION_LIMITATION}</p>
 
             <label
               htmlFor="compare-runs-second"
-              className="block text-[11px] text-muted-foreground"
+              className="block type-small text-muted-foreground"
             >
               Second implementation&apos;s result (optional)
             </label>
@@ -227,7 +227,7 @@ export const CompareRuns: FC = () => {
             />
             <label
               htmlFor="compare-runs-conclusion"
-              className="block text-[11px] text-muted-foreground"
+              className="block type-small text-muted-foreground"
             >
               Conclusion
             </label>
@@ -240,7 +240,7 @@ export const CompareRuns: FC = () => {
             />
             <label
               htmlFor="compare-runs-falsification"
-              className="block text-[11px] text-muted-foreground"
+              className="block type-small text-muted-foreground"
             >
               What would falsify it
             </label>
@@ -257,7 +257,7 @@ export const CompareRuns: FC = () => {
                 Save reproduction record
               </Button>
               {note && (
-                <span className="text-[11px] text-status-success" role="status">
+                <span className="type-small text-status-success" role="status">
                   {note}
                 </span>
               )}

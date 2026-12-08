@@ -53,7 +53,7 @@ export const NameCard: Recipe = ({ p, phone, onOpen }) => {
           {card.tag}
         </span>
       </HeadLine>
-      <p className="truncate text-[15px] font-bold leading-snug text-heading">{card.title}</p>
+      <p className="truncate type-body font-bold leading-snug text-heading">{card.title}</p>
       {card.extract.trim() && <Words lines={phone ? 1 : 2}>{card.extract}</Words>}
     </RecipeShell>
   )
@@ -112,7 +112,7 @@ export const DirectAnswerRecipe: Recipe = ({ p, onOpen }) => {
       <HeadLine action={lead ? <OpenLink row={lead} onOpen={onOpen} /> : null}>
         Direct answer
       </HeadLine>
-      <p className="line-clamp-2 text-[15px] font-bold leading-snug text-heading">{d.value}</p>
+      <p className="line-clamp-2 type-body font-bold leading-snug text-heading">{d.value}</p>
       <p className="truncate text-xs text-foreground/80" title={evidence}>
         {evidence}
       </p>
@@ -162,7 +162,7 @@ export const CompareTable: Recipe = ({ p, phone, onOpen }) => {
   }
   return (
     <RecipeShell recipe="compare" label="Compare">
-      <table className="w-full table-fixed border-collapse text-[12.5px]">
+      <table className="w-full table-fixed border-collapse type-small">
         <thead>
           <tr>
             <th scope="col" className="w-[22%]" />
@@ -250,7 +250,7 @@ export const LaneTimeline: Recipe = ({ p, phone, onOpen }) => {
           {years.map((y) => (
             <span
               key={y}
-              className="absolute -translate-x-1/2 text-center text-[11px] font-extrabold text-heading"
+              className="absolute -translate-x-1/2 text-center type-small font-extrabold text-heading"
               style={{ left: `${8 + (span ? ((y - years[0]) / span) * 84 : 0)}%` }}
             >
               <span className="mx-auto mb-0.5 block size-2.5 rounded-full border-2 border-primary bg-card" />
@@ -261,7 +261,7 @@ export const LaneTimeline: Recipe = ({ p, phone, onOpen }) => {
       )}
       <p
         className={cn(
-          'text-[13px] font-bold leading-snug text-heading',
+          'type-body font-bold leading-snug text-heading',
           lane ? 'line-clamp-1' : 'line-clamp-2'
         )}
       >
@@ -299,7 +299,7 @@ export const RiskFactRow: Recipe = ({ p, phone, onOpen }) => {
         <Chip className="text-xs">{lead.kind}</Chip>
         {statusChip(lead)}
       </HeadLine>
-      <p className="truncate text-[15px] font-bold leading-snug text-heading">{lead.title}</p>
+      <p className="truncate type-body font-bold leading-snug text-heading">{lead.title}</p>
       {text && <Words lines={phone ? 1 : 2}>{text}</Words>}
     </RecipeShell>
   )
@@ -392,7 +392,7 @@ export const DocumentCitationBlock: Recipe = ({ p, phone, onOpen }) => {
       </HeadLine>
       <p
         className={cn(
-          'text-[13px] font-bold leading-snug text-heading',
+          'type-body font-bold leading-snug text-heading',
           phone ? 'line-clamp-1' : 'line-clamp-2'
         )}
       >
@@ -450,7 +450,7 @@ export const NotAFactNoteBlock: Recipe = ({ p }) => {
   if (!note) return null
   return (
     <RecipeShell recipe="not_fact" label="Note">
-      <Words lines={3} className="text-[13px] font-semibold text-foreground">
+      <Words lines={3} className="type-body font-semibold text-foreground">
         {note}
       </Words>
     </RecipeShell>

@@ -68,14 +68,14 @@ export function AgilityStoryPanel({ className = '' }: { className?: string }) {
             {AGILITY_STEPS.map((step) => (
               <li key={step.n} className="rounded-lg border border-border bg-card/60 p-3">
                 <p className="text-sm font-semibold text-foreground">
-                  <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
+                  <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 type-small font-bold text-primary">
                     {step.n}
                   </span>
                   {step.title}
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-foreground/90">{step.cost}</p>
-                <p className="mt-1.5 text-[11px] font-mono uppercase tracking-wide text-muted-foreground">
+                <p className="type-eyebrow mt-1.5 font-mono text-muted-foreground">
                   In the console below: {step.action}
                 </p>
               </li>

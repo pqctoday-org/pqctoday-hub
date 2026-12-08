@@ -71,7 +71,7 @@ export function Pkcs11CertificateDemo({ engine }: { engine: KmipEngine }) {
       <h4 className="type-block-title flex items-center gap-2">
         <FileBadge2 size={14} className="text-status-info" /> A certificate on the token
       </h4>
-      <p className="mt-1.5 text-[11px] text-muted-foreground">
+      <p className="mt-1.5 type-small text-muted-foreground">
         Create a KMIP key pair, then <span className="font-mono">Register</span> a certificate
         linked to it (a real, fixed, self-signed demo certificate — native CA issuance isn't
         reachable in this browser build). Watch the engine project it as a real{' '}
@@ -85,7 +85,7 @@ export function Pkcs11CertificateDemo({ engine }: { engine: KmipEngine }) {
       </Button>
 
       {step !== 'idle' && (
-        <div className="mt-3 space-y-2 text-[11.5px]">
+        <div className="mt-3 space-y-2 type-small">
           {publicKeyUid && (
             <p className="text-muted-foreground">
               ✓ KMIP created an ECDSA key pair — public key{' '}
@@ -103,7 +103,7 @@ export function Pkcs11CertificateDemo({ engine }: { engine: KmipEngine }) {
               <p className="font-semibold text-status-success">
                 Real engine-side PKCS#11 attributes (read back from the token, not the KMIP record)
               </p>
-              <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-[10.5px] text-foreground">
+              <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono type-code text-foreground">
                 <dt className="text-muted-foreground">CKA_ID</dt>
                 <dd>{attrs.ckaId}</dd>
                 <dt className="text-muted-foreground">CKA_VALUE</dt>

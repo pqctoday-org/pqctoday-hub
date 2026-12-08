@@ -232,14 +232,14 @@ const MECH_INFO: MechInfo[] = [
 const SupportBadge = ({ supported, note }: { supported: boolean; note: string }) => (
   <div className="flex flex-col gap-0.5">
     <span
-      className={`text-[10px] font-semibold px-1.5 py-0.5 rounded inline-flex items-center gap-1 w-fit ${
+      className={`type-small font-semibold px-1.5 py-0.5 rounded inline-flex items-center gap-1 w-fit ${
         supported ? 'bg-status-success/15 text-status-success' : 'bg-muted text-muted-foreground'
       }`}
     >
       {supported ? <Check size={9} /> : <XIcon size={9} />}
       {supported ? 'Supported' : 'Not yet'}
     </span>
-    <span className="text-[10px] text-muted-foreground leading-relaxed">{note}</span>
+    <span className="type-small text-muted-foreground leading-relaxed">{note}</span>
   </div>
 )
 
@@ -273,20 +273,20 @@ const WrapInfoModal = ({ onClose }: { onClose: () => void }) => (
               <div>
                 <h3 className="type-block-title">{m.name}</h3>
                 <div className="flex flex-wrap gap-2 mt-1">
-                  <code className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-primary font-mono">
+                  <code className="type-code bg-muted px-1.5 py-0.5 rounded text-primary font-mono">
                     {m.pkcs11Constant}
                   </code>
-                  <code className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground font-mono">
+                  <code className="type-code bg-muted px-1.5 py-0.5 rounded text-muted-foreground font-mono">
                     {m.constantHex}
                   </code>
-                  <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded">
+                  <span className="type-small bg-primary/10 text-primary px-1.5 py-0.5 rounded">
                     {m.fips140Level}
                   </span>
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-[10px] text-muted-foreground">{m.nistRef}</p>
-                {m.rfcRef && <p className="text-[10px] text-muted-foreground">{m.rfcRef}</p>}
+                <p className="type-small text-muted-foreground">{m.nistRef}</p>
+                {m.rfcRef && <p className="type-small text-muted-foreground">{m.rfcRef}</p>}
               </div>
             </div>
 
@@ -299,15 +299,15 @@ const WrapInfoModal = ({ onClose }: { onClose: () => void }) => (
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold text-foreground/70">AWS CloudHSM</p>
+                <p className="type-small font-semibold text-foreground/70">AWS CloudHSM</p>
                 <SupportBadge supported={m.aws.supported} note={m.aws.note} />
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold text-foreground/70">Google Cloud HSM</p>
+                <p className="type-small font-semibold text-foreground/70">Google Cloud HSM</p>
                 <SupportBadge supported={m.gcp.supported} note={m.gcp.note} />
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold text-foreground/70">Azure Dedicated HSM</p>
+                <p className="type-small font-semibold text-foreground/70">Azure Dedicated HSM</p>
                 <SupportBadge supported={m.azure.supported} note={m.azure.note} />
               </div>
             </div>
@@ -320,7 +320,7 @@ const WrapInfoModal = ({ onClose }: { onClose: () => void }) => (
           <p className="text-xs font-semibold text-foreground/70">
             KEM vs Key Wrapping — Why the Extra Steps?
           </p>
-          <div className="text-[10px] text-muted-foreground leading-relaxed space-y-1.5">
+          <div className="type-small text-muted-foreground leading-relaxed space-y-1.5">
             <p>
               <span className="font-semibold text-foreground/70">Key Encapsulation (KEM)</span> is a
               key <em>agreement</em> primitive.{' '}
@@ -367,7 +367,7 @@ const WrapInfoModal = ({ onClose }: { onClose: () => void }) => (
 
         <div className="glass-panel p-3 space-y-1">
           <p className="text-xs font-semibold text-foreground/70">Standards Quick Reference</p>
-          <ul className="text-[10px] text-muted-foreground space-y-0.5 list-disc list-inside">
+          <ul className="type-small text-muted-foreground space-y-0.5 list-disc list-inside">
             <li>
               NIST SP 800-38F — Recommendation for Block Cipher Modes of Operation: Methods for Key
               Wrapping
@@ -1142,7 +1142,7 @@ export const KeyWrapPanel = ({
           {/* ── Mode selector ─────────────────────────────────────────────────── */}
           <div className="glass-panel p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+              <p className="type-eyebrow text-muted-foreground font-medium">
                 Wrapping Mode
               </p>
               <div className="flex items-center gap-1">
@@ -1198,11 +1198,11 @@ export const KeyWrapPanel = ({
                   <span className="flex items-center gap-1.5 text-xs font-semibold">
                     <Icon size={12} /> {label}
                   </span>
-                  <span className="text-[10px] mt-0.5 opacity-70">{sub}</span>
+                  <span className="type-small mt-0.5 opacity-70">{sub}</span>
                 </Button>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               <span className="font-medium text-foreground/60">FIPS ref:</span>{' '}
               {FIPS_REFS[wrapMode]}
             </p>
@@ -1212,7 +1212,7 @@ export const KeyWrapPanel = ({
 
           {wrapMode === 'direct' && (
             <div className="glass-panel p-4 space-y-3">
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+              <p className="type-eyebrow text-muted-foreground font-medium">
                 Mechanism
               </p>
               <div data-tour="pkcs-op-wrap-mech" className="flex flex-wrap gap-2">
@@ -1262,7 +1262,7 @@ export const KeyWrapPanel = ({
 
           {wrapMode === 'indirect' && (
             <div className="glass-panel p-4 space-y-3">
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+              <p className="type-eyebrow text-muted-foreground font-medium">
                 RSA Wrap Key Pair
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -1324,7 +1324,7 @@ export const KeyWrapPanel = ({
 
           {wrapMode === 'pqc' && (
             <div className="glass-panel p-4 space-y-3">
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+              <p className="type-eyebrow text-muted-foreground font-medium">
                 Hybrid Combiner
               </p>
 
@@ -1404,7 +1404,7 @@ export const KeyWrapPanel = ({
                 </div>
               )}
 
-              <p className="text-[10px] text-muted-foreground opacity-70">
+              <p className="type-small text-muted-foreground opacity-70">
                 {hybridCombiner === 'p256-mlkem'
                   ? 'ECDH P-256 → classical_ss (32 B) || ML-KEM → pqc_ss (32 B) → HKDF-SHA-256 → AES-256 KEK → AES-KW'
                   : 'X25519 → classical_ss (32 B) || ML-KEM → pqc_ss (32 B) → HKDF-SHA-256 → AES-256 KEK → AES-KW'}{' '}
@@ -1420,7 +1420,7 @@ export const KeyWrapPanel = ({
           {/* ── Target key + Wrap button ──────────────────────────────────────── */}
           <div className="glass-panel p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+              <p className="type-eyebrow text-muted-foreground font-medium">
                 Target Key
               </p>
             </div>
@@ -1471,10 +1471,10 @@ export const KeyWrapPanel = ({
           {wrapResult && (
             <div className="glass-panel p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+                <p className="type-eyebrow text-muted-foreground font-medium">
                   Wrap Result
                 </p>
-                <span className="text-[10px] text-muted-foreground">{wrapResult.mechanism}</span>
+                <span className="type-small text-muted-foreground">{wrapResult.mechanism}</span>
               </div>
 
               <HsmResultRow label="Target" value={wrapResult.targetKeyLabel} mono={false} />
@@ -1549,7 +1549,7 @@ export const KeyWrapPanel = ({
                 </div>
               )}
 
-              <p className="text-[10px] text-muted-foreground">
+              <p className="type-small text-muted-foreground">
                 Paste these values below to test unwrapping, or export to CSV.
               </p>
             </div>
@@ -1558,7 +1558,7 @@ export const KeyWrapPanel = ({
           {/* ── Unwrap section ────────────────────────────────────────────────── */}
           <div className="glass-panel p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+              <p className="type-eyebrow text-muted-foreground font-medium">
                 Unwrap
               </p>
               <div className="flex gap-1">
@@ -1598,7 +1598,7 @@ export const KeyWrapPanel = ({
                 >
                   <Upload size={12} className="mr-2" /> Choose CSV file…
                 </Button>
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   Expected columns: <span className="font-mono">wrapped_hex</span>,{' '}
                   <span className="font-mono">aux_hex</span>,{' '}
                   <span className="font-mono">aux2_hex</span> (optional),{' '}
@@ -1614,7 +1614,7 @@ export const KeyWrapPanel = ({
                 </label>
                 {pastedWrappedHex && (
                   <span
-                    className={`text-[10px] font-mono ${!isValidHex(pastedWrappedHex) ? 'text-status-error' : 'text-muted-foreground'}`}
+                    className={`type-code font-mono ${!isValidHex(pastedWrappedHex) ? 'text-status-error' : 'text-muted-foreground'}`}
                   >
                     {isValidHex(pastedWrappedHex)
                       ? `${hexByteLen(pastedWrappedHex)} B`
@@ -1642,7 +1642,7 @@ export const KeyWrapPanel = ({
                   </label>
                   {pastedAuxHex && (
                     <span
-                      className={`text-[10px] font-mono ${!isValidHex(pastedAuxHex) ? 'text-status-error' : 'text-muted-foreground'}`}
+                      className={`type-code font-mono ${!isValidHex(pastedAuxHex) ? 'text-status-error' : 'text-muted-foreground'}`}
                     >
                       {isValidHex(pastedAuxHex) ? `${hexByteLen(pastedAuxHex)} B` : 'invalid hex'}
                     </span>
@@ -1667,7 +1667,7 @@ export const KeyWrapPanel = ({
                     </label>
                     {pastedAuxHex && (
                       <span
-                        className={`text-[10px] font-mono ${!isValidHex(pastedAuxHex) ? 'text-status-error' : 'text-muted-foreground'}`}
+                        className={`type-code font-mono ${!isValidHex(pastedAuxHex) ? 'text-status-error' : 'text-muted-foreground'}`}
                       >
                         {isValidHex(pastedAuxHex) ? `${hexByteLen(pastedAuxHex)} B` : 'invalid hex'}
                       </span>
@@ -1692,7 +1692,7 @@ export const KeyWrapPanel = ({
                     </label>
                     {pastedAux2Hex && (
                       <span
-                        className={`text-[10px] font-mono ${!isValidHex(pastedAux2Hex) ? 'text-status-error' : 'text-muted-foreground'}`}
+                        className={`type-code font-mono ${!isValidHex(pastedAux2Hex) ? 'text-status-error' : 'text-muted-foreground'}`}
                       >
                         {isValidHex(pastedAux2Hex)
                           ? `${hexByteLen(pastedAux2Hex)} B`
@@ -1719,7 +1719,7 @@ export const KeyWrapPanel = ({
                   </label>
                   {pastedIvHex && (
                     <span
-                      className={`text-[10px] font-mono ${hexByteLen(pastedIvHex) !== 12 ? 'text-status-error' : 'text-muted-foreground'}`}
+                      className={`type-code font-mono ${hexByteLen(pastedIvHex) !== 12 ? 'text-status-error' : 'text-muted-foreground'}`}
                     >
                       {hexByteLen(pastedIvHex)}/12B
                     </span>
@@ -1823,7 +1823,7 @@ export const KeyWrapPanel = ({
           {sessionLog.length > 0 && (
             <div className="glass-panel p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+                <p className="type-eyebrow text-muted-foreground font-medium">
                   Session Log ({sessionLog.length})
                 </p>
                 <Button
@@ -1844,7 +1844,7 @@ export const KeyWrapPanel = ({
                       {e.op === 'wrap' ? <Lock size={10} /> : <Unlock size={10} />}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="font-mono type-code text-muted-foreground">
                         {e.timestamp.slice(11, 19)}
                       </span>{' '}
                       <span className="font-medium">{e.mechanism}</span>{' '}
@@ -1870,7 +1870,7 @@ export const KeyWrapPanel = ({
 
           {/* ── PKCS#11 reference ─────────────────────────────────────────────── */}
           <div className="glass-panel p-4 space-y-2">
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+            <p className="type-eyebrow text-muted-foreground font-medium">
               PKCS#11 v3.2 Call Sequence
             </p>
             <div className="space-y-1 text-xs font-mono text-muted-foreground">

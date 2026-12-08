@@ -33,7 +33,7 @@ export function SourcePassagesDrawer({ chunkId, className = '' }: SourcePassages
           setOpen((p) => !p)
         }}
         aria-expanded={open}
-        className="h-auto w-full flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] px-1 py-0.5 text-left text-muted-foreground hover:text-foreground whitespace-normal break-words"
+        className="h-auto w-full flex flex-wrap items-center gap-x-1.5 gap-y-0.5 type-small px-1 py-0.5 text-left text-muted-foreground hover:text-foreground whitespace-normal break-words"
         title="View attributed passages extracted from the cited source"
       >
         {open ? (
@@ -58,7 +58,7 @@ export function SourcePassagesDrawer({ chunkId, className = '' }: SourcePassages
           {passages.map((passage, i) => (
             <div
               key={i}
-              className="text-[11px] text-muted-foreground bg-muted/20 border border-border rounded p-2 leading-relaxed italic"
+              className="type-small text-muted-foreground bg-muted/20 border border-border rounded p-2 leading-relaxed italic"
             >
               &ldquo;{passage}&rdquo;
             </div>
@@ -68,7 +68,7 @@ export function SourcePassagesDrawer({ chunkId, className = '' }: SourcePassages
               href={officialUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+              className="inline-flex items-center gap-1 type-small text-primary hover:underline"
               onClick={(e) => e.stopPropagation()}
             >
               <ExternalLink size={10} aria-hidden="true" />

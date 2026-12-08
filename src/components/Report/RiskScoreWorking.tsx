@@ -197,7 +197,7 @@ export function RiskScoreWorking({
 
       {open && (
         <div className="mt-2 rounded-2xl border border-border bg-muted/20 p-3">
-          <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mb-2 type-small leading-relaxed text-muted-foreground">
             Four category scores, each weighted for{' '}
             {working.weightSource === 'industry' ? (
               <>
@@ -211,7 +211,7 @@ export function RiskScoreWorking({
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-border text-[10px] uppercase tracking-wide text-muted-foreground">
+                <tr className="type-eyebrow border-b border-border text-muted-foreground">
                   <th className="py-1 text-left font-semibold">Category</th>
                   <th className="py-1 text-right font-semibold">Score</th>
                   <th className="py-1 text-right font-semibold">Weight</th>
@@ -224,7 +224,7 @@ export function RiskScoreWorking({
                     <td className="py-1.5 pr-2 text-foreground">
                       {row.label}
                       {row.note && (
-                        <span className="block text-[10px] leading-snug text-muted-foreground">
+                        <span className="block type-small leading-snug text-muted-foreground">
                           {row.note}
                         </span>
                       )}
@@ -251,7 +251,7 @@ export function RiskScoreWorking({
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-2 type-small leading-relaxed text-muted-foreground">
             {result.preBoostScore !== undefined && result.preBoostScore !== result.riskScore ? (
               <>
                 Rounded to <span className="text-foreground">{result.preBoostScore}</span>, then
@@ -268,10 +268,10 @@ export function RiskScoreWorking({
           </p>
           {impacts && (
             <div className="mt-3" data-testid="answer-impacts">
-              <p className="mb-1.5 text-[11px] font-semibold text-foreground">
+              <p className="mb-1.5 type-small font-semibold text-foreground">
                 How each answer moved the score
               </p>
-              <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mb-2 type-small leading-relaxed text-muted-foreground">
                 Points are measured by re-running the score as if you had answered
                 &ldquo;don&rsquo;t know&rdquo; to that question alone. The weights are this
                 site&rsquo;s{' '}
@@ -283,7 +283,7 @@ export function RiskScoreWorking({
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-border text-[10px] uppercase tracking-wide text-muted-foreground">
+                    <tr className="type-eyebrow border-b border-border text-muted-foreground">
                       <th className="py-1 text-left font-semibold">Question</th>
                       <th className="py-1 text-left font-semibold">Where the value came from</th>
                       <th className="py-1 text-right font-semibold">Points</th>
@@ -313,7 +313,7 @@ export function RiskScoreWorking({
               </div>
             </div>
           )}
-          <p className="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 type-small leading-relaxed text-muted-foreground">
             Change any answer in the assessment and this table changes with it: the score is
             recomputed from your answers each time you run it.
           </p>

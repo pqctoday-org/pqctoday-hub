@@ -199,7 +199,7 @@ export const HsmKemPanel = ({
       <div className="space-y-4">
         {/* KEM family */}
         <div className="glass-panel p-4 space-y-3">
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+          <p className="type-eyebrow text-muted-foreground font-medium">
             KEM Algorithm
           </p>
           <div data-tour="pkcs-op-kem-family" className="flex flex-wrap gap-2 items-center">
@@ -229,7 +229,7 @@ export const HsmKemPanel = ({
               >
                 {f.label}
                 {f.id !== 'ml-kem' && (
-                  <span className="ml-1.5 text-[9px] font-semibold uppercase tracking-wide text-status-warning">
+                  <span className="type-eyebrow ml-1.5 font-semibold text-status-warning">
                     rust only
                   </span>
                 )}
@@ -247,7 +247,7 @@ export const HsmKemPanel = ({
         {/* Parameter Set (ML-KEM variants only) */}
         {family === 'ml-kem' && (
           <div className="glass-panel p-4 space-y-3">
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+            <p className="type-eyebrow text-muted-foreground font-medium">
               ML-KEM Parameters
             </p>
             <div data-tour="pkcs-op-kem-set" className="flex flex-wrap gap-2 items-center">
@@ -324,7 +324,7 @@ export const HsmKemPanel = ({
 
         {(encapSecret || decapSecret) && (
           <div className="glass-panel p-4 space-y-3 mt-4">
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
+            <p className="type-eyebrow text-muted-foreground font-medium">
               Result
             </p>
             {encapSecret && (

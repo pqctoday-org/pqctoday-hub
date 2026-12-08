@@ -284,7 +284,7 @@ export const KatValidationPanel: React.FC<KatValidationPanelProps> = ({
       )}
 
       {/* Authority footnote */}
-      <p className="text-[10px] text-muted-foreground border-t border-border pt-3">
+      <p className="type-small text-muted-foreground border-t border-border pt-3">
         {hasReferenceSample && (
           <>
             Reference samples from the public{' '}

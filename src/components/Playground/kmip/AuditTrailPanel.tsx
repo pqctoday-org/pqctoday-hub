@@ -129,13 +129,13 @@ export function AuditTrailPanel({
               className={`w-1.5 h-1.5 rounded-full ${t.ok === false ? 'bg-destructive' : t.ok ? 'bg-status-success' : 'bg-muted-foreground'}`}
             />
             <span className="font-semibold text-foreground">{t.op}</span>
-            <span className="font-mono text-[10px] text-muted-foreground ml-auto">
+            <span className="font-mono type-code text-muted-foreground ml-auto">
               {t.id.slice(0, 8)}
             </span>
           </div>
           {/* Wide screens retain the comparative three-plane swimlane. */}
           <div className="hidden sm:block" data-testid="kmip-audit-desktop-lanes">
-            <div className="grid grid-cols-3 border-t border-border/30 bg-muted/10 text-[9px] font-semibold uppercase tracking-wide">
+            <div className="type-eyebrow grid grid-cols-3 border-t border-border/30 bg-muted/10 font-semibold">
               {LANES.map((p) => (
                 <span key={p} className={`${PLANE_INFO[p]?.tone ?? ''} px-2 py-1`}>
                   {PLANE_INFO[p]?.label ?? p}
@@ -149,7 +149,7 @@ export function AuditTrailPanel({
                     <span
                       key={p}
                       aria-hidden={p !== e.plane || undefined}
-                      className="border-r border-border/20 px-2 py-1 text-[11px] font-mono text-muted-foreground break-words last:border-r-0"
+                      className="border-r border-border/20 px-2 py-1 type-code font-mono text-muted-foreground break-words last:border-r-0"
                     >
                       {p === e.plane ? describe(obj(e.event), detailed) : ' '}
                     </span>
@@ -167,16 +167,16 @@ export function AuditTrailPanel({
           >
             {t.events.map((e, i) => (
               <li key={i} className="flex min-w-0 gap-2 px-2 py-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] font-bold text-foreground">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted type-small font-bold text-foreground">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p
-                    className={`text-[9px] font-bold uppercase tracking-wide ${PLANE_INFO[e.plane]?.tone ?? ''}`}
+                    className={`type-eyebrow font-bold ${PLANE_INFO[e.plane]?.tone ?? ''}`}
                   >
                     {PLANE_INFO[e.plane]?.label ?? e.plane}
                   </p>
-                  <p className="mt-0.5 break-words font-mono text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-0.5 break-words font-mono type-code leading-relaxed text-muted-foreground">
                     {describe(obj(e.event), detailed)}
                   </p>
                 </div>

@@ -259,7 +259,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
             <div key={tier}>
               <div className="flex items-center gap-2 mb-2">
                 <span className={clsx('w-2 h-2 rounded-full shrink-0', styles.dot)} />
-                <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
+                <span className="type-eyebrow font-semibold text-foreground">
                   {styles.label}
                 </span>
                 <span className="text-xs text-muted-foreground">({results.length})</span>
@@ -297,14 +297,14 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                         <span className="text-sm font-medium">{fw.label}</span>
                       </div>
                       {reason && (
-                        <p className="text-[10px] mt-0.5 text-muted-foreground font-normal leading-snug">
+                        <p className="type-small mt-0.5 text-muted-foreground font-normal leading-snug">
                           {reason}
                         </p>
                       )}
                       {showDeadline && (
                         <div
                           className={clsx(
-                            'flex items-center gap-1 text-[10px] mt-1',
+                            'flex items-center gap-1 type-small mt-1',
                             urgencyTextColor(urgency)
                           )}
                         >
@@ -391,7 +391,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                         >
                           {!selected && <Plus size={10} />}
                           <span>{fw.label}</span>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="type-small text-muted-foreground">
                             {Math.round(score * 100)}%
                           </span>
                         </Button>

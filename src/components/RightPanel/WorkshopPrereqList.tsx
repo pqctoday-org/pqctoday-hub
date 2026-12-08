@@ -71,7 +71,7 @@ export const WorkshopPrereqList: React.FC<WorkshopPrereqListProps> = ({
             )}
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
-                <span className="font-medium text-foreground uppercase tracking-wider text-[10px]">
+                <span className="type-eyebrow font-medium text-foreground">
                   {row.label}
                 </span>
               </div>

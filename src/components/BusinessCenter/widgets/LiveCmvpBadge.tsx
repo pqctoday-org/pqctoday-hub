@@ -31,7 +31,7 @@ export function LiveCmvpBadge({ match }: LiveCmvpBadgeProps) {
   const tooltip = `${match.typeLabel} record #${match.certId} in the published snapshot: ${match.matchedVendor} — ${match.matchedProductName} (status ${match.status || 'not stated'}${dated}). Matched by certificate ID only.`
   const content = (
     <span
-      className="inline-flex items-center gap-1 rounded border border-border bg-muted px-1 py-0 align-middle text-[9px] font-semibold uppercase tracking-wider text-muted-foreground"
+      className="type-eyebrow inline-flex items-center gap-1 rounded border border-border bg-muted px-1 py-0 align-middle font-semibold text-muted-foreground"
       title={tooltip}
     >
       {label}

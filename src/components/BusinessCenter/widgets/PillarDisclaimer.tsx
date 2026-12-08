@@ -12,7 +12,7 @@ import { Info } from 'lucide-react'
 
 export function PillarDisclaimer({ className = '' }: { className?: string }) {
   return (
-    <p className={`text-[11px] text-muted-foreground italic flex items-start gap-1.5 ${className}`}>
+    <p className={`type-small text-muted-foreground italic flex items-start gap-1.5 ${className}`}>
       <Info size={11} className="mt-0.5 shrink-0" aria-hidden />
       <span>
         Pillar tags reflect the PQC Today Hub&apos;s Crypto Posture Management framework, not NIST

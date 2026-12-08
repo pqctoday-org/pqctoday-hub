@@ -162,7 +162,7 @@ const Step4Sensitivity = ({ hideHeading = false, hideHints = false }: EmbeddedSt
                       {badge && (
                         <span
                           className={clsx(
-                            'text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0',
+                            'type-small font-bold px-2 py-0.5 rounded-full shrink-0',
                             badge.text,
                             badge.bg
                           )}

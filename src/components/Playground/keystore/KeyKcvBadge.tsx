@@ -72,7 +72,7 @@ export function KeyKcvBadge({ k }: { k: Key }) {
   if (kcv === null) {
     return (
       <>
-        <span className="text-[10px] font-mono text-muted-foreground">KCV —</span>
+        <span className="type-code font-mono text-muted-foreground">KCV —</span>
         <Expander compact title="Why?">
           Raw key bytes are not readable (non-extractable or asymmetric Web Crypto key) — cannot
           fingerprint
@@ -82,7 +82,7 @@ export function KeyKcvBadge({ k }: { k: Key }) {
   }
   return (
     <>
-      <span className="inline-flex items-center gap-1 rounded bg-muted/40 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+      <span className="inline-flex items-center gap-1 rounded bg-muted/40 px-2 py-0.5 font-mono type-code text-muted-foreground">
         KCV: {kcv}
       </span>
       <Expander compact title="What this means">

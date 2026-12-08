@@ -320,12 +320,12 @@ export const EmbedLayout = () => {
           />
           {isSidebarLayout ? (
             <span
-              className={isNarrowSidebar ? 'text-[10px] leading-tight text-center' : 'text-[13px]'}
+              className={isNarrowSidebar ? 'type-small leading-tight text-center' : 'type-body'}
             >
               {item.label}
             </span>
           ) : (
-            <span className="text-[13px]">{item.label}</span>
+            <span className="type-body">{item.label}</span>
           )}
         </NavLink>
       )
@@ -484,7 +484,7 @@ export const EmbedLayout = () => {
                     aria-hidden="true"
                     className={isNarrowSidebar ? '' : 'mr-1.5'}
                   />
-                  <span className={isNarrowSidebar ? 'text-[10px] leading-tight' : ''}>Help</span>
+                  <span className={isNarrowSidebar ? 'type-small leading-tight' : ''}>Help</span>
                 </a>
               </div>
             )}

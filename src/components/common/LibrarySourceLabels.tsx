@@ -16,7 +16,7 @@ export function LibraryReviewProcess({
   const context = sourceReviewContext(item)
   return (
     <div
-      className="text-[11.5px] leading-relaxed text-muted-foreground"
+      className="type-small leading-relaxed text-muted-foreground"
       data-testid="library-review-process"
     >
       <span className="font-semibold text-foreground/80">Source process:</span> {context.label}
@@ -38,14 +38,14 @@ export function CmsSourceGuide({
   if (!source) return null
   if (compact)
     return (
-      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-1 type-small leading-relaxed text-muted-foreground">
         RFC {source.number}: {source.role}
       </p>
     )
   return (
     <section
       aria-label="CMS specification roles"
-      className="rounded-2xl border border-border p-3 text-[12px] leading-relaxed"
+      className="rounded-2xl border border-border p-3 type-small leading-relaxed"
     >
       <h3 className="type-block-title">Choose the CMS specification for your question</h3>
       <ul className="mt-2 space-y-2">

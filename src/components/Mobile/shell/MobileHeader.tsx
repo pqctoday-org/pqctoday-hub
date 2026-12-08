@@ -118,7 +118,7 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
               <BrandLogo variant="emblem" size={30} decorative />
               <p
                 data-testid="mobile-header-title"
-                className="min-w-0 flex-1 font-display text-[19px] font-bold text-heading"
+                className="min-w-0 flex-1 font-display type-stat font-bold text-heading"
               >
                 PQC Today
               </p>
@@ -137,13 +137,13 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
               </Button>
               <div className="min-w-0 flex-1">
                 {crumb && (
-                  <p className="truncate text-[10.5px] font-bold uppercase tracking-wide text-muted-foreground">
+                  <p className="type-eyebrow truncate font-bold text-muted-foreground">
                     {crumb}
                   </p>
                 )}
                 <p
                   data-testid="mobile-header-title"
-                  className="line-clamp-2 break-words text-[17px] font-extrabold leading-tight text-foreground max-[429px]:text-[15px]"
+                  className="line-clamp-2 break-words type-stat font-extrabold leading-tight text-foreground max-[429px]:text-[15px]"
                 >
                   {title ?? 'PQC Today'}
                 </p>
@@ -193,7 +193,7 @@ export function MobileHeader({ persona, onOpenPageActions, onOpenRoleSwitch }: M
               variant="ghost"
               onClick={() => openAssistant('chat')}
               aria-label="Ask the Assistant"
-              className={cn(mobileIconButton, 'w-auto gap-1 px-2 text-[10.5px] font-bold')}
+              className={cn(mobileIconButton, 'w-auto gap-1 px-2 type-small font-bold')}
             >
               <MessageCircle size={15} aria-hidden="true" />
               <span className="max-[429px]:sr-only">Ask</span>

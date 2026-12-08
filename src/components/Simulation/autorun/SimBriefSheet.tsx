@@ -79,7 +79,7 @@ export function SimBriefSheet({
           {/* Not truncated to one line — this line carries the "on a laptop
               you'd build this in the {tool} tool" honesty note, which reads
               as broken with the tool name silently cut off. */}
-          <p className="text-[10.5px] font-bold uppercase leading-snug tracking-wide text-primary">
+          <p className="type-eyebrow font-bold leading-snug text-primary">
             {kicker}
           </p>
           <h2 id="sim-brief-sheet-heading" className="type-section-title truncate">

@@ -105,7 +105,7 @@ export function Words({
 }) {
   const clamp = lines === 1 ? 'line-clamp-1' : lines === 2 ? 'line-clamp-2' : 'line-clamp-3'
   return (
-    <p className={cn(clamp, 'text-[12.5px] leading-snug text-foreground/90', className)}>
+    <p className={cn(clamp, 'type-small leading-snug text-foreground/90', className)}>
       {children}
     </p>
   )

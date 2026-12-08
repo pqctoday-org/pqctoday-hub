@@ -111,7 +111,7 @@ function MultiplierBadge({ value }: { value: number }) {
   const isNeutral = value === 1
   return (
     <span
-      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+      className={`type-code font-mono px-1.5 py-0.5 rounded ${
         isNeutral
           ? 'bg-muted text-muted-foreground'
           : isDiscount
@@ -143,7 +143,7 @@ function BreakdownRow({
           {multiplier !== undefined && <MultiplierBadge value={multiplier} />}
         </div>
         {detail && (
-          <p className="text-[10px] text-muted-foreground leading-tight mt-0.5">{detail}</p>
+          <p className="type-small text-muted-foreground leading-tight mt-0.5">{detail}</p>
         )}
       </div>
       <span className="text-xs font-mono text-foreground shrink-0">{value}</span>
@@ -204,7 +204,7 @@ function ComputationBreakdown({
         <div className="glass-panel mt-3 p-4 space-y-4">
           {/* Migration Cost Derivation */}
           <div>
-            <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">
               Migration Cost
             </p>
             <div className="divide-y divide-border/50">
@@ -260,7 +260,7 @@ function ComputationBreakdown({
 
           {/* Breach Probability */}
           <div>
-            <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">
               Breach Probability
             </p>
             <div className="divide-y divide-border/50">
@@ -283,7 +283,7 @@ function ComputationBreakdown({
 
           {/* Compliance Penalty */}
           <div>
-            <p className="uppercase mb-2 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+            <p className="type-eyebrow mb-2 font-extrabold text-heading">
               Compliance Penalty
             </p>
             <div className="divide-y divide-border/50">

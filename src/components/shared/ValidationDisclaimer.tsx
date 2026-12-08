@@ -13,7 +13,7 @@ export const ValidationDisclaimer = ({ className }: { className?: string }) => (
   <p
     data-testid="validation-disclaimer"
     className={clsx(
-      'flex items-start gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground',
+      'flex items-start gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 type-small leading-relaxed text-muted-foreground',
       className
     )}
   >
@@ -29,7 +29,7 @@ export const KatEvidenceChip = ({ evidence }: { evidence: KatEvidenceClass }) =>
     data-evidence={evidence}
     title={KAT_EVIDENCE_META[evidence].label}
     className={clsx(
-      'inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-medium',
+      'inline-block whitespace-nowrap rounded border px-1.5 py-0.5 type-small font-medium',
       evidence === 'nist-acvp-reference-sample'
         ? 'border-primary/30 bg-primary/10 text-primary'
         : evidence === 'unverified-provenance'

@@ -55,7 +55,7 @@ export const HiddenFrameworksToggle: React.FC<HiddenFrameworksToggleProps> = ({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="h-auto justify-start gap-1 px-0 py-0 text-[11px] font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
+        className="h-auto justify-start gap-1 px-0 py-0 type-small font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
       >
         {open ? (
           <ChevronDown size={12} className="text-status-info" aria-hidden="true" />
@@ -72,7 +72,7 @@ export const HiddenFrameworksToggle: React.FC<HiddenFrameworksToggleProps> = ({
       {open && (
         <div
           id={panelId}
-          className="rounded border border-border bg-muted/40 px-2.5 py-2 text-[11px] text-muted-foreground"
+          className="rounded border border-border bg-muted/40 px-2.5 py-2 type-small text-muted-foreground"
         >
           <ul className="space-y-1">
             {visible.map((f) => (
@@ -88,7 +88,7 @@ export const HiddenFrameworksToggle: React.FC<HiddenFrameworksToggleProps> = ({
               variant="link"
               size="sm"
               onClick={() => setShowAll(true)}
-              className="mt-1.5 h-auto px-0 py-0 text-[11px] text-status-info"
+              className="mt-1.5 h-auto px-0 py-0 type-small text-status-info"
             >
               Show all ({remaining} more)
             </Button>

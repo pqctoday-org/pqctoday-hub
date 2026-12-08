@@ -22,7 +22,7 @@ import { WireTreeView } from '../../kmip/WireTreeView'
  * KmipPlaygroundView.tsx's "Spec status" banner and its Commands op-count
  * claim. */
 export const KmipCorpusDisclosure: React.FC<{ corpus: UseKmipCorpus }> = ({ corpus }) => (
-  <div className="px-4 py-2.5 border-b text-[11px] text-muted-foreground flex items-start gap-2">
+  <div className="px-4 py-2.5 border-b type-small text-muted-foreground flex items-start gap-2">
     <FlaskConical size={13} className="text-primary shrink-0 mt-0.5" />
     <p>
       <span className="font-medium text-foreground">
@@ -70,10 +70,10 @@ export const KmipCorpusPaletteList: React.FC<{ corpus: UseKmipCorpus }> = ({ cor
               className="flex h-auto w-full items-center gap-1.5 rounded px-1.5 py-1 text-left"
             >
               {isCollapsed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-foreground">
+              <span className="type-eyebrow font-semibold text-foreground">
                 {cat}
               </span>
-              <span className="text-[9.5px] text-muted-foreground">({entries.length})</span>
+              <span className="type-small text-muted-foreground">({entries.length})</span>
             </Button>
             {!isCollapsed && (
               <div className="flex flex-col gap-0.5 pl-2">
@@ -87,7 +87,7 @@ export const KmipCorpusPaletteList: React.FC<{ corpus: UseKmipCorpus }> = ({ cor
                       size="sm"
                       disabled={!table}
                       onClick={() => void selectTest(entry)}
-                      className="h-auto w-full justify-start gap-1.5 px-1.5 py-1 text-left text-[10.5px] font-mono"
+                      className="h-auto w-full justify-start gap-1.5 px-1.5 py-1 text-left type-code font-mono"
                     >
                       {running === entry.name ? (
                         <Loader2 size={10} className="shrink-0 animate-spin" />
@@ -135,14 +135,14 @@ export const KmipCorpusDetail: React.FC<{
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs text-foreground">{selectedTest}</span>
         {entry && (
-          <span className="text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             {entry.category} · {entry.tier}
           </span>
         )}
         {result && <StatusBadge status={result.status} />}
         {result?.detail && (
           <span
-            className="max-w-md truncate text-[10.5px] text-muted-foreground"
+            className="max-w-md truncate type-small text-muted-foreground"
             title={result.detail}
           >
             {result.detail}
@@ -154,7 +154,7 @@ export const KmipCorpusDetail: React.FC<{
             variant="secondary"
             disabled={!table || !!running || !entry}
             onClick={() => entry && runOne(entry)}
-            className="ml-auto h-7 gap-1.5 px-2.5 text-[11px]"
+            className="ml-auto h-7 gap-1.5 px-2.5 type-small"
           >
             {running === selectedTest ? (
               <Loader2 size={12} className="animate-spin" />
@@ -180,7 +180,7 @@ export const KmipCorpusDetail: React.FC<{
           {result.pairs.map((pair, i) => (
             <div key={i}>
               {result.pairs.length > 1 && (
-                <p className="mb-1 text-[9.5px] font-bold uppercase tracking-wide text-muted-foreground">
+                <p className="type-eyebrow mb-1 font-bold text-muted-foreground">
                   {field === 'requestTree' ? 'Request' : 'Pair'} {i + 1} of {result.pairs.length}
                 </p>
               )}
@@ -201,7 +201,7 @@ export const KmipCorpusSummaryCard: React.FC<{ corpus: UseKmipCorpus }> = ({ cor
   const skipped = Object.values(corpus.results).filter((r) => r.status.startsWith('SKIP_')).length
   return (
     <Card className="p-3.5">
-      <div className="text-xs font-semibold uppercase text-muted-foreground mb-2">
+      <div className="type-eyebrow font-semibold text-muted-foreground mb-2">
         Corpus summary
       </div>
       <div className="flex flex-col gap-1.5 text-xs">

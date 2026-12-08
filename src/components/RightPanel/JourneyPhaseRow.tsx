@@ -41,7 +41,7 @@ function ItemRow({ item }: { item: JourneyItem }) {
         {item.label}
       </span>
       {item.stepProgress && (
-        <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+        <span className="type-small text-muted-foreground tabular-nums shrink-0">
           {item.stepProgress.done}/{item.stepProgress.total}
         </span>
       )}
@@ -89,11 +89,11 @@ export const JourneyPhaseRow: React.FC<JourneyPhaseRowProps> = ({ phase, isCurre
         >
           {phase.label}
         </span>
-        <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+        <span className="type-small text-muted-foreground tabular-nums shrink-0">
           {completedCount}/{totalCount}
         </span>
         {isCurrent && (
-          <span className="text-[9px] font-mono uppercase tracking-widest text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
+          <span className="type-eyebrow font-mono text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
             current
           </span>
         )}

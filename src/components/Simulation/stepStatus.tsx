@@ -99,7 +99,7 @@ export function MeasureStatus({
       <span className="min-w-0 flex-1">
         {!hideLabel && (
           <span
-            className={`block font-semibold text-foreground ${compact ? 'text-[11.5px]' : 'text-sim-body'}`}
+            className={`block font-semibold text-foreground ${compact ? 'type-small' : 'text-sim-body'}`}
           >
             {step.label}
           </span>
@@ -127,7 +127,7 @@ export function OtherWorldNote({ compact = false }: { compact?: boolean }) {
       role="note"
       data-testid="other-world-note"
       className={`rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-muted-foreground ${
-        compact ? 'mt-2 text-[11px]' : 'mb-3 text-xs'
+        compact ? 'mt-2 type-small' : 'mb-3 text-xs'
       }`}
     >
       A document of this type is already saved, but for a different organisation profile (for

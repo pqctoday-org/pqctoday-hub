@@ -44,7 +44,7 @@ export function RulePalette({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="border-b border-border p-3">
-        <div className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <div className="type-eyebrow mb-1 block font-semibold text-muted-foreground">
           Policy
         </div>
         <FilterDropdown
@@ -65,9 +65,9 @@ export function RulePalette({
       <div className="border-b border-border px-3 py-2.5">
         <div className="flex items-center gap-1.5">
           <Plus size={14} className="text-primary" />
-          <span className="text-[12.5px] font-semibold text-foreground">Add a rule</span>
+          <span className="type-small font-semibold text-foreground">Add a rule</span>
         </div>
-        <p className="mt-1 text-[10.5px] leading-snug text-muted-foreground">
+        <p className="mt-1 type-small leading-snug text-muted-foreground">
           {guided
             ? 'Click a rule type to append it to the pipeline. Nodes evaluate in order.'
             : 'Nodes evaluate top-to-bottom. Precedence matters — first match wins.'}
@@ -81,11 +81,11 @@ export function RulePalette({
             <div key={fam}>
               <div className="mb-1.5 flex items-center gap-1.5">
                 <span className={cn('h-2 w-2 rounded-sm', meta.bg, meta.border, 'border')} />
-                <span className="text-[9.5px] font-bold uppercase tracking-wide text-muted-foreground">
+                <span className="type-eyebrow font-bold text-muted-foreground">
                   {meta.label}
                 </span>
                 <span
-                  className="ml-auto cursor-help text-[10px] text-muted-foreground"
+                  className="ml-auto cursor-help type-small text-muted-foreground"
                   title={meta.meaning}
                 >
                   ⓘ
@@ -116,11 +116,11 @@ export function RulePalette({
                         <Icon size={13} className={FAMILY_META[spec.family].text} />
                       </span>
                       <span className="flex min-w-0 flex-col">
-                        <span className="text-[12px] font-semibold text-foreground">
+                        <span className="type-small font-semibold text-foreground">
                           {spec.title}
                         </span>
                         {!guided && (
-                          <span className="truncate font-mono text-[9.5px] text-muted-foreground">
+                          <span className="truncate font-mono type-code text-muted-foreground">
                             {t}
                           </span>
                         )}

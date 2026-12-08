@@ -42,7 +42,7 @@ const PERSONA_ORDER: PersonaId[] = [
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid grid-cols-1 gap-0.5 border-t border-border py-2 sm:grid-cols-[10rem_1fr] sm:gap-3">
-      <dt className="uppercase text-[11px] font-extrabold tracking-[0.14em] text-heading">
+      <dt className="type-eyebrow font-extrabold text-heading">
         {label}
       </dt>
       <dd className="text-sm leading-relaxed text-foreground/90">{value}</dd>

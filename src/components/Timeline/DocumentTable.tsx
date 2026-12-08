@@ -262,7 +262,7 @@ export const DocumentTable = ({
                       {/* Phase */}
                       <td className="p-4">
                         <span
-                          className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider text-primary-foreground whitespace-nowrap"
+                          className="type-eyebrow inline-flex items-center px-2 py-0.5 rounded font-bold text-primary-foreground whitespace-nowrap"
                           style={{ backgroundColor: colors.start }}
                         >
                           {row.phase}

@@ -48,7 +48,7 @@ export function StepBar({ steps, currentId, onSelect, label = 'Steps', className
                 )}
                 <span>{step.label}</span>
                 {step.completed && (
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.14em]">
+                  <span className="type-eyebrow font-extrabold">
                     Completed
                   </span>
                 )}

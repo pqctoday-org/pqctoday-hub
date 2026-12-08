@@ -87,7 +87,7 @@ const StatusBadge = ({ status }: { status: MatrixStatus }) => (
   <span
     data-status={status}
     className={clsx(
-      'inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-[10px] font-medium',
+      'inline-block whitespace-nowrap rounded border px-1.5 py-0.5 type-small font-medium',
       STATUS_TONE[status] // eslint-disable-line security/detect-object-injection
     )}
   >
@@ -455,7 +455,7 @@ export function CoverageMatrixView({
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-[11px] text-muted-foreground">
+              <p className="mt-2 type-small text-muted-foreground">
                 WebAssembly: {t.byArtifact.wasm.passedCells} cells with a recorded pass,{' '}
                 {t.byArtifact.wasm.failedCells} with a recorded fail,{' '}
                 {t.byArtifact.wasm.skippedCells ?? 0} with a recorded skip (not run — never a pass)
@@ -686,7 +686,7 @@ export function CoverageMatrixView({
                       </span>
                       <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
                     </span>
-                    <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">
+                    <span className="mt-0.5 block type-small leading-snug text-muted-foreground">
                       {statusMeta.takeaway}
                     </span>
                   </span>
@@ -696,7 +696,7 @@ export function CoverageMatrixView({
           </div>
 
           {hiddenGaps > 0 && (
-            <p className="mt-2 text-[11px] text-muted-foreground" data-testid="gap-hidden-note">
+            <p className="mt-2 type-small text-muted-foreground" data-testid="gap-hidden-note">
               {registerGaps.length} gaps in total. {hiddenGaps} generated entries &mdash; one per
               mechanism with no registered test &mdash; are folded away and not included in the
               counts above; show them at the end of the list.
@@ -792,19 +792,19 @@ function OpenGapCard({
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={clsx(
-                  'rounded border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
+                  'type-eyebrow rounded border px-2 py-0.5 font-semibold',
                   statusMeta.tone
                 )}
               >
                 {statusMeta.label}
               </span>
-              <span className="text-[11px] text-muted-foreground">{plain.scope}</span>
+              <span className="type-small text-muted-foreground">{plain.scope}</span>
             </div>
             <h5 id={`gap-title-${gap.id}`} className="type-block-title">
               {plain.title}
             </h5>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          <div className="flex shrink-0 flex-wrap gap-x-3 gap-y-1 type-small text-muted-foreground">
             {/* Owner and tracking reference are maintenance detail — evidence view only */}
             {view === 'evidence' && (
               <>
@@ -823,13 +823,13 @@ function OpenGapCard({
           )}
         >
           <div className="rounded-2xl border border-border bg-background/50 p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow font-semibold text-muted-foreground">
               What this means
             </p>
             <p className="mt-1 text-xs leading-relaxed text-foreground">
               {plain.summary ?? gapSummary(gap.detail)}
             </p>
-            <p className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow mt-2 font-semibold text-muted-foreground">
               Why it matters
             </p>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{statusMeta.why}</p>
@@ -876,7 +876,7 @@ function OpenGapCard({
             id={evidenceId}
             className="mt-2 max-w-5xl rounded-2xl border border-border bg-muted/20 p-3"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow font-semibold text-muted-foreground">
               Technical evidence and investigation history
             </p>
             <div className="mt-2 space-y-2 text-xs leading-relaxed text-muted-foreground">
@@ -920,10 +920,10 @@ function GroupRows({
     <>
       <tr className="border-b border-border align-top" data-deeplink-id={`coverage-${group.key}`}>
         <th scope="row" className="px-3 py-2 text-left font-normal">
-          <span className="font-mono text-[11px] text-foreground">
+          <span className="font-mono type-code text-foreground">
             {group.mechanism ?? '(no PKCS#11 mechanism)'}
           </span>
-          <span className="block text-[11px] text-muted-foreground">
+          <span className="block type-small text-muted-foreground">
             {group.algorithm}
             {group.section ? ` · PKCS#11 v3.2 ${group.section}` : ''}
           </span>
@@ -966,7 +966,7 @@ function GroupRows({
       {open && (
         <tr id={detailId} className="border-b border-border bg-muted/20">
           <td colSpan={6} className="px-3 py-2">
-            <table className="w-full text-[11px]">
+            <table className="w-full type-small">
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="pr-2 font-medium">

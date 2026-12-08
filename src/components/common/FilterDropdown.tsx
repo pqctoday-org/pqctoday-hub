@@ -463,7 +463,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       aria-controls={isOpen ? listboxId : undefined}
       aria-label={ariaLabel ?? pill}
       className={clsx(
-        'inline-flex h-auto min-h-[32px] max-md:min-h-touch w-auto max-w-full items-center gap-1 rounded-full border-2 border-ink px-3.5 py-1 text-[12.5px] font-bold text-foreground',
+        'inline-flex h-auto min-h-[32px] max-md:min-h-touch w-auto max-w-full items-center gap-1 rounded-full border-2 border-ink px-3.5 py-1 type-small font-bold text-foreground',
         'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         pillChoice ? 'bg-highlight border-highlight-border' : 'bg-card hover:bg-muted/50'
       )}

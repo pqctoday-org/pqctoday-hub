@@ -411,7 +411,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                 <span className="text-xs font-medium text-muted-foreground">
                   Confidentiality horizon / sensitivity
                 </span>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="type-small text-muted-foreground">
                   Strategy choice should track how long this data must stay confidential, its
                   volume, and its exfiltration exposure — not just what&apos;s convenient.
                 </p>
@@ -426,7 +426,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                         size="sm"
                         onClick={() => setStore(row.id, { sensitivity: opt })}
                         aria-pressed={on}
-                        className={`h-7 px-3 rounded-full border text-[11px] font-semibold transition-all ${
+                        className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
                           on
                             ? 'border-primary/40 bg-primary/10 text-primary'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -463,7 +463,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                         size="sm"
                         onClick={() => setStore(row.id, { strategy: opt })}
                         aria-pressed={on}
-                        className={`h-7 px-3 rounded-full border text-[11px] font-semibold transition-all ${
+                        className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
                           on
                             ? 'border-primary/40 bg-primary/10 text-primary'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -474,7 +474,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                     )
                   })}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-1">
+                <p className="type-small text-muted-foreground mt-1">
                   Delete and Crypto-shred should be carried out per{' '}
                   <StandardRef cite="NIST SP 800-88" /> (<em>Guidelines for Media Sanitization</em>)
                   so destruction is verifiable.
@@ -494,7 +494,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                   variant="ghost"
                   size="sm"
                   onClick={() => removeStore(row.id)}
-                  className="h-7 px-3 rounded-full border border-border text-[11px] font-semibold text-muted-foreground hover:bg-muted/50"
+                  className="h-7 px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
                 >
                   Remove
                 </Button>

@@ -118,7 +118,7 @@ export function WhenDoesThisReachMe({ data, countryName, bare = false }: Props) 
               <span className="w-12 shrink-0 font-mono text-xs">{p.startYear}</span>
               <span className={isNext ? 'font-semibold' : ''}>{p.title}</span>
               {isNext && (
-                <span className="rounded bg-primary/15 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-primary">
+                <span className="type-eyebrow rounded bg-primary/15 px-1.5 py-px font-bold text-primary">
                   next
                 </span>
               )}

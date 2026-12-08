@@ -60,7 +60,7 @@ export const SqueezeRibbon: React.FC = () => {
               className="type-section-title flex items-center gap-2 flex-wrap"
             >
               The 2026–2030 Squeeze
-              <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-warning/30 bg-warning/10 text-warning uppercase tracking-wide">
+              <span className="type-eyebrow text-sim-chip font-medium px-1.5 py-0.5 rounded border border-warning/30 bg-warning/10 text-warning">
                 Phase 4 · Converging deadlines
               </span>
             </h2>
@@ -120,7 +120,7 @@ export const SqueezeRibbon: React.FC = () => {
                 key={`${ev.date}-${ev.label}`}
                 className="flex items-start gap-2 rounded-md border border-border bg-muted/20 px-2.5 py-1.5"
               >
-                <span className="text-[11px] font-mono text-muted-foreground w-16 shrink-0 pt-0.5">
+                <span className="type-code font-mono text-muted-foreground w-16 shrink-0 pt-0.5">
                   {formatDate(ev.date)}
                 </span>
                 <span

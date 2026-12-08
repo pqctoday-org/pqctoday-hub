@@ -39,7 +39,7 @@ export function HexPanel({
         onClick={() => setExpanded((v) => !v)}
         className="w-full flex items-center justify-between px-3 py-1.5 h-auto rounded-none hover:bg-muted/30 text-left"
       >
-        <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider">
+        <span className="type-eyebrow font-mono text-muted-foreground">
           {label}
           {bytes ? ` · ${bytes.length} B` : ''}
         </span>
@@ -66,7 +66,7 @@ export function HexPanel({
       </Button>
       {expanded && (
         <div className="p-3 bg-muted/10">
-          <pre className="font-mono text-[10px] text-muted-foreground break-all whitespace-pre-wrap leading-relaxed">
+          <pre className="font-mono type-code text-muted-foreground break-all whitespace-pre-wrap leading-relaxed">
             {bytes ? toHex(bytes) : 'No data'}
           </pre>
         </div>
@@ -85,13 +85,13 @@ function FieldTable({
       <table className="w-full min-w-[420px] text-xs">
         <thead>
           <tr className="border-b border-border/50">
-            <th className="text-left px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-[30%]">
+            <th className="type-eyebrow text-left px-2 py-1 font-bold text-muted-foreground w-[30%]">
               Field
             </th>
-            <th className="text-left px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-[15%]">
+            <th className="type-eyebrow text-left px-2 py-1 font-bold text-muted-foreground w-[15%]">
               Type
             </th>
-            <th className="text-left px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <th className="type-eyebrow text-left px-2 py-1 font-bold text-muted-foreground">
               Value / Meaning
             </th>
           </tr>
@@ -99,15 +99,15 @@ function FieldTable({
         <tbody className="divide-y divide-border/30">
           {rows.map((row, i) => (
             <tr key={i} className="hover:bg-muted/10">
-              <td className="px-2 py-1.5 font-mono text-[10px] text-foreground align-top">
+              <td className="px-2 py-1.5 font-mono type-code text-foreground align-top">
                 {row.name}
               </td>
-              <td className="px-2 py-1.5 font-mono text-[10px] text-secondary align-top">
+              <td className="px-2 py-1.5 font-mono type-code text-secondary align-top">
                 {row.type}
               </td>
               <td className="px-2 py-1.5 align-top space-y-0.5">
-                <div className="font-mono text-[10px] text-primary">{row.value}</div>
-                <div className="text-[10px] text-muted-foreground leading-snug">
+                <div className="font-mono type-code text-primary">{row.value}</div>
+                <div className="type-small text-muted-foreground leading-snug">
                   {row.description}
                 </div>
               </td>
@@ -232,7 +232,7 @@ export function ExecutionLog({ logs }: ExecutionLogProps) {
       <div className="bg-background border border-border rounded-lg overflow-hidden">
         <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center gap-2">
           <ArrowRight className="h-3.5 w-3.5 text-primary" />
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="type-eyebrow font-bold text-muted-foreground">
             Request — <Term glossaryKey={log.commandType}>{log.commandType}</Term>
           </span>
         </div>
@@ -247,13 +247,13 @@ export function ExecutionLog({ logs }: ExecutionLogProps) {
         <div className="bg-muted/30 px-3 py-2 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ArrowLeft className="h-3.5 w-3.5 text-secondary" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="type-eyebrow font-bold text-muted-foreground">
               Response
             </span>
           </div>
           {resp && !informational && (
             <div
-              className={`flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+              className={`flex items-center gap-1.5 px-2 py-0.5 rounded type-code font-mono font-bold ${
                 isSuccess
                   ? 'bg-status-success/10 text-status-success border border-status-success/30'
                   : 'bg-status-error/10 text-status-error border border-status-error/30'
@@ -279,7 +279,7 @@ export function ExecutionLog({ logs }: ExecutionLogProps) {
             </p>
           )}
           {decoded?.parameterStart !== undefined && !decoded.error && (
-            <p className="text-[10px] text-muted-foreground">
+            <p className="type-small text-muted-foreground">
               Parameter bytes: {decoded.parameterStart}–{decoded.parameterEnd} (end exclusive).
               {decoded.authStart !== undefined
                 ? ` Authorization area starts at byte ${decoded.authStart}; it is not payload.`
@@ -297,7 +297,7 @@ export function ExecutionLog({ logs }: ExecutionLogProps) {
 
           {isSuccess && respRows.length > 0 && (
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+              <p className="type-eyebrow font-bold text-muted-foreground mb-1.5">
                 Decoded Fields
               </p>
               <div className="border border-border rounded-lg overflow-hidden">

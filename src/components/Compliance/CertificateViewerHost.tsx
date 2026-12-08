@@ -260,7 +260,7 @@ const CavpDetails = ({ record }: { record: ComplianceRecord }) => {
                       <td className="px-2 py-1">
                         <span>{parameterText || '—'}</span>
                         {(c.parameterSets ?? []).length === 0 && parameterText.length > 0 && (
-                          <p className="mt-1 text-[10px] text-muted-foreground">
+                          <p className="mt-1 type-small text-muted-foreground">
                             From captured capability details
                           </p>
                         )}

@@ -41,7 +41,7 @@ export const RoadmapOverlay: React.FC = () => {
               className="type-section-title flex items-center gap-2 flex-wrap"
             >
               Build Your Roadmap
-              <span className="text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary uppercase tracking-wide">
+              <span className="type-eyebrow text-sim-chip font-medium px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary">
                 Phase 4 · Roadmap &amp; Governance
               </span>
             </h2>
@@ -78,14 +78,14 @@ export const RoadmapOverlay: React.FC = () => {
                 data-testid={`roadmap-year-${y.year}`}
               >
                 <div className="flex items-baseline justify-between gap-2 mb-1">
-                  <span className="text-xs font-bold text-primary uppercase tracking-wide">
+                  <span className="type-eyebrow font-bold text-primary">
                     Year {y.year}
                   </span>
                 </div>
                 <span className="text-sm font-semibold text-foreground mb-2">{y.theme}</span>
                 <ul className="space-y-1 mb-2 flex-1">
                   {y.milestones.map((m) => (
-                    <li key={m} className="text-[11px] text-muted-foreground flex gap-1.5">
+                    <li key={m} className="type-small text-muted-foreground flex gap-1.5">
                       <span aria-hidden="true" className="text-primary/70">
                         ▸
                       </span>

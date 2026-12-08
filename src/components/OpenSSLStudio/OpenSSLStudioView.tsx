@@ -334,7 +334,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                 aria-pressed={category === cmd}
                 onClick={() => handleCategoryChange(cmd)}
                 className={clsx(
-                  'h-auto px-2 py-0.5 text-[11px] font-mono rounded border transition-colors',
+                  'h-auto px-2 py-0.5 type-code font-mono rounded border transition-colors',
                   category === cmd
                     ? 'bg-primary/15 border-primary/30 text-primary'
                     : 'border-border text-muted-foreground hover:text-foreground hover:border-primary/20 hover:bg-muted/30'
@@ -343,7 +343,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                 {label}
               </Button>
             ))}
-            <p className="w-full text-[11px] leading-snug text-muted-foreground">
+            <p className="w-full type-small leading-snug text-muted-foreground">
               {STRIP_OUTCOMES.developer}
             </p>
           </div>
@@ -363,7 +363,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                 aria-pressed={category === cmd}
                 onClick={() => handleCategoryChange(cmd)}
                 className={clsx(
-                  'h-auto rounded border px-2 py-0.5 font-mono text-[11px] transition-colors',
+                  'h-auto rounded border px-2 py-0.5 font-mono type-code transition-colors',
                   category === cmd
                     ? 'border-primary/30 bg-primary/15 text-primary'
                     : 'border-border text-muted-foreground hover:border-primary/20 hover:bg-muted/30 hover:text-foreground'
@@ -372,7 +372,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                 {label}
               </Button>
             ))}
-            <p className="w-full text-[11px] leading-snug text-muted-foreground">
+            <p className="w-full type-small leading-snug text-muted-foreground">
               {STRIP_OUTCOMES.ops}
             </p>
           </div>
@@ -385,12 +385,12 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
               <Link
                 key={label}
                 to={to}
-                className="h-auto px-2 py-0.5 text-[11px] font-medium rounded border border-border text-muted-foreground hover:text-foreground hover:border-primary/20 hover:bg-muted/30 transition-colors"
+                className="h-auto px-2 py-0.5 type-small font-medium rounded border border-border text-muted-foreground hover:text-foreground hover:border-primary/20 hover:bg-muted/30 transition-colors"
               >
                 {label} ↗
               </Link>
             ))}
-            <p className="w-full text-[11px] leading-snug text-muted-foreground">
+            <p className="w-full type-small leading-snug text-muted-foreground">
               {STRIP_OUTCOMES.researcher}
             </p>
           </div>
@@ -508,15 +508,15 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                                   .map((log) => (
                                     <li key={log.id} className="px-4 py-2 space-y-0.5">
                                       <div className="flex items-center justify-between gap-2">
-                                        <span className="text-[10px] font-semibold text-primary truncate">
+                                        <span className="type-small font-semibold text-primary truncate">
                                           {log.operationType}
                                         </span>
-                                        <span className="text-[10px] text-muted-foreground shrink-0 tabular-nums">
+                                        <span className="type-small text-muted-foreground shrink-0 tabular-nums">
                                           {log.executionTime.toFixed(0)} ms
                                         </span>
                                       </div>
                                       <p
-                                        className="text-[10px] font-mono text-muted-foreground truncate"
+                                        className="type-code font-mono text-muted-foreground truncate"
                                         title={log.command}
                                       >
                                         {log.command}
@@ -569,7 +569,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                                 <FileText size={12} />
                                 Log
                                 {structuredLogs.length > 0 && (
-                                  <span className="ml-1 text-[10px] bg-primary/20 text-primary rounded px-1">
+                                  <span className="ml-1 type-small bg-primary/20 text-primary rounded px-1">
                                     {structuredLogs.length}
                                   </span>
                                 )}
@@ -638,7 +638,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
                                           <span className="text-xs font-mono text-primary pr-8">
                                             {cmd}
                                           </span>
-                                          <span className="text-[11px] text-muted-foreground mt-0.5">
+                                          <span className="type-small text-muted-foreground mt-0.5">
                                             {label}
                                           </span>
                                           <div className="absolute right-2 top-1/2 -translate-y-1/2">

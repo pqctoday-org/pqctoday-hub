@@ -14,7 +14,7 @@ export function ThreatRecordTypeBadge({
   return (
     <span
       className={clsx(
-        'inline-flex rounded border border-border bg-muted/40 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground',
+        'inline-flex rounded border border-border bg-muted/40 px-1.5 py-0.5 type-small font-medium text-muted-foreground',
         className
       )}
     >

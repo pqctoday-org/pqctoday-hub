@@ -39,7 +39,7 @@ export const ScopeTransparencyBanner = ({
       {open && (
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-status-success">
+            <p className="type-eyebrow font-bold text-status-success">
               Browser engine / PKCS#11
             </p>
             <ul className="space-y-1">
@@ -52,7 +52,7 @@ export const ScopeTransparencyBanner = ({
             </ul>
           </div>
           <div className="space-y-1.5">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+            <p className="type-eyebrow font-bold text-muted-foreground">
               Simulated / Illustrative
             </p>
             <ul className="space-y-1">

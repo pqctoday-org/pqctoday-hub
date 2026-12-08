@@ -37,7 +37,7 @@ export function CounterClaimBadge({
         size="sm"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`inline-flex items-center gap-1 px-1.5 py-0.5 h-auto rounded text-[10px] font-medium uppercase tracking-wide text-status-warning bg-status-warning/10 border border-status-warning/30 hover:bg-status-warning/20 ${className}`}
+        className={`type-eyebrow inline-flex items-center gap-1 px-1.5 py-0.5 h-auto rounded font-medium text-status-warning bg-status-warning/10 border border-status-warning/30 hover:bg-status-warning/20 ${className}`}
         aria-label={`${claims.length} authoritative source disagreement${claims.length > 1 ? 's' : ''}`}
         title={`Tier-1 source disagreement on this record (${claims.length} counter-claim${claims.length > 1 ? 's' : ''})`}
       >
@@ -64,7 +64,7 @@ export function CounterClaimBadge({
                       {c.competingSourceId}
                     </p>
                   </div>
-                  <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  <span className="type-eyebrow text-muted-foreground">
                     verified {c.verifiedDate}
                   </span>
                 </div>

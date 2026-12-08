@@ -90,17 +90,17 @@ export function ResumeSimBar() {
     >
       <BrandLogo variant="emblem" size={32} decorative />
       <div className="flex min-w-0 flex-col leading-tight">
-        <span className="whitespace-nowrap text-[12.5px] font-extrabold">PQC Today Sim</span>
-        <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-background/55">
+        <span className="whitespace-nowrap type-small font-extrabold">PQC Today Sim</span>
+        <span className="type-eyebrow font-mono font-bold text-background/55">
           Simulation in progress
         </span>
       </div>
-      <span className="hidden min-w-0 flex-1 truncate text-[12.5px] text-background/70 sm:block">
+      <span className="hidden min-w-0 flex-1 truncate type-small text-background/70 sm:block">
         You're viewing a hub resource from inside the simulation.
       </span>
       <Link
         to="/simulation"
-        className="ml-auto shrink-0 rounded-md bg-background px-3 py-1.5 text-[12px] font-extrabold text-foreground hover:opacity-90 sm:ml-0"
+        className="ml-auto shrink-0 rounded-md bg-background px-3 py-1.5 type-small font-extrabold text-foreground hover:opacity-90 sm:ml-0"
       >
         ← Resume Simulation
       </Link>

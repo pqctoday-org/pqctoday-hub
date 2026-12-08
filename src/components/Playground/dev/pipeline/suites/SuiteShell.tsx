@@ -124,7 +124,7 @@ export const SuiteShell = ({
             )}
             {running ? 'Running…' : runLabel}
           </Button>
-          <span className="inline-flex items-center gap-1 rounded-full border border-status-success/40 bg-status-success/10 px-2 py-0.5 text-[10.5px] text-status-success">
+          <span className="inline-flex items-center gap-1 rounded-full border border-status-success/40 bg-status-success/10 px-2 py-0.5 type-small text-status-success">
             ✓ synced
           </span>
           <TabsList data-tour="pkcs-suite-view-tabs">
@@ -186,7 +186,7 @@ export const SuiteShell = ({
           </div>
           {codeOutput && (
             <pre
-              className={`max-h-40 overflow-auto rounded border p-3 font-mono text-[11px] whitespace-pre-wrap ${
+              className={`max-h-40 overflow-auto rounded border p-3 font-mono type-code whitespace-pre-wrap ${
                 codeOutput.ok
                   ? 'border-border bg-muted/30 text-foreground'
                   : 'border-status-error/40 bg-status-error/5 text-status-error'

@@ -46,7 +46,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
 
       {/* Preliminary section — always visible */}
       <div>
-        <p className="text-[11px] tracking-widest uppercase text-muted-foreground mb-3">
+        <p className="type-eyebrow text-muted-foreground mb-3">
           PQCToday &mdash; Public Vision
         </p>
         <h3 className="type-block-title text-heading">
@@ -141,7 +141,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border border border-border rounded-xl overflow-hidden">
                 {PRINCIPLES.map(({ label, text }) => (
                   <div key={label} className="bg-card p-3">
-                    <p className="sm:text-xs uppercase mb-1 text-[11px] font-extrabold tracking-[0.14em] text-heading">
+                    <p className="type-eyebrow mb-1 font-extrabold text-heading">
                       {label}
                     </p>
                     <p className="text-xs text-muted-foreground leading-relaxed">{text}</p>
@@ -158,7 +158,7 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {NOT_ITEMS.map(({ label, text }) => (
                   <div key={label} className="bg-muted/30 rounded-lg p-3">
-                    <p className="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-status-error mb-1">
+                    <p className="type-eyebrow font-medium text-status-error mb-1">
                       {label}
                     </p>
                     <p className="text-xs text-muted-foreground leading-relaxed">{text}</p>

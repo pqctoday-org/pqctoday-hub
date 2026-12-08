@@ -256,7 +256,7 @@ function MechanismPairing({
             className="flex flex-wrap items-center gap-1.5"
             data-testid={`mechanism-pairing-${r.group}`}
           >
-            <span className="w-24 shrink-0 text-[11px] uppercase tracking-wide text-muted-foreground">
+            <span className="type-eyebrow w-24 shrink-0 text-muted-foreground">
               {GROUP_LABEL[r.group]}
             </span>
             {r.classical.map((m) => (
@@ -344,7 +344,7 @@ function ClaimBasisBadge({ basis }: { basis: PqcClaimBasis }) {
   if (!d || !d.label) return null
   return (
     <span
-      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${d.tone}`}
+      className={`type-eyebrow rounded border px-1.5 py-0.5 font-semibold ${d.tone}`}
       title={d.help}
     >
       {d.label}
@@ -378,7 +378,7 @@ function CertBadge({
   const mandated = verdict === 'mandated'
   return (
     <span
-      className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+      className={`type-eyebrow rounded border px-1.5 py-0.5 font-semibold ${
         mandated
           ? 'border-status-warning/40 bg-status-warning/10 text-status-warning'
           : 'border-border bg-muted text-muted-foreground'
@@ -434,7 +434,7 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
       <>
-        <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+        <span className="type-eyebrow text-muted-foreground">
           HSM certification
         </span>
         <Expander compact title="What this means">
@@ -445,7 +445,7 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
       {badges.map((b, i) => (
         <span key={b.key} className="flex items-center gap-1.5">
           {i > 0 && (
-            <span className="text-[10px] font-semibold uppercase text-muted-foreground">
+            <span className="type-eyebrow font-semibold text-muted-foreground">
               {anyOf ? 'or' : 'and'}
             </span>
           )}
@@ -454,7 +454,7 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
       ))}
       {anyOf && (
         <>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="type-small text-muted-foreground">
             (alternatives in the cited standard)
           </span>
           <Expander compact title="What this means">
@@ -480,10 +480,10 @@ function CertificationRow({ uc }: { uc: IndustryUseCase }) {
 function FutureCertificationNote({ uc }: { uc: IndustryUseCase }) {
   if (!uc.certificationFuture) return null
   return (
-    <div className="mt-2 flex items-start gap-1.5 rounded border border-dashed border-border px-2 py-1.5 text-[11px] text-muted-foreground">
+    <div className="mt-2 flex items-start gap-1.5 rounded border border-dashed border-border px-2 py-1.5 type-small text-muted-foreground">
       <Clock size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span>
-        <span className="font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="type-eyebrow font-semibold text-muted-foreground">
           Future{uc.certificationFutureDate ? ` (${uc.certificationFutureDate})` : ''}:
         </span>{' '}
         {uc.certificationFuture}
@@ -508,12 +508,12 @@ function StandardChip({ std }: { std: IndustryStandard }) {
       <BookMarked size={11} className="opacity-60" />
       {std.standardLabel}
       {evidence && (
-        <span className="rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
+        <span className="rounded bg-muted px-1 type-small font-semibold text-muted-foreground">
           {evidence}
         </span>
       )}
       {std.pqcReadiness === 'published' && (
-        <span className="rounded bg-status-success/15 px-1 text-[10px] font-semibold text-status-success">
+        <span className="rounded bg-status-success/15 px-1 type-small font-semibold text-status-success">
           PQC
         </span>
       )}
@@ -534,7 +534,7 @@ function ToolChip({ tool, title }: { tool: WorkshopTool; title?: string }) {
       {tool.name}
       {tool.sandbox && (
         <span
-          className="inline-flex items-center gap-0.5 rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground"
+          className="inline-flex items-center gap-0.5 rounded bg-muted px-1 type-small font-semibold text-muted-foreground"
           title="Runs in the access-gated Docker sandbox, not in your browser"
         >
           <Container size={9} />
@@ -559,7 +559,7 @@ function RollupRow({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5 border-t border-border py-2 first:border-t-0 max-md:min-w-0">
-      <span className="flex w-24 shrink-0 items-center gap-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+      <span className="type-eyebrow flex w-24 shrink-0 items-center gap-1 text-muted-foreground">
         <Icon size={12} className="opacity-70" />
         {label}
         {count !== undefined && count > 0 && <span>({count})</span>}
@@ -657,7 +657,7 @@ function UseCaseCard({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
+            className={`shrink-0 rounded-full px-2 py-0.5 type-small font-medium ${STATUS_STYLE[uc.migrationStatus]}`}
           >
             {STATUS_LABEL[uc.migrationStatus]}
           </span>
@@ -692,7 +692,7 @@ function UseCaseCard({
           merging the two columns hid exactly that on two rows. */}
       {uc.protocolsCurrent.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             Runs today
           </span>
           {uc.protocolsCurrent.map((p) => (
@@ -701,7 +701,7 @@ function UseCaseCard({
           {migrates && (
             <>
               <ArrowRight size={12} className="text-muted-foreground" aria-hidden />
-              <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+              <span className="type-eyebrow text-muted-foreground">
                 Migrates to
               </span>
               {uc.protocolsTarget.map((p) => (
@@ -713,15 +713,15 @@ function UseCaseCard({
       )}
 
       {uc.protocolsCurrent.length === 0 && uc.noProtocolReason && (
-        <div className="mt-2 text-[11px] leading-snug text-muted-foreground">
-          <span className="uppercase tracking-wide">No standardised protocol</span> —{' '}
+        <div className="mt-2 type-small leading-snug text-muted-foreground">
+          <span className="type-eyebrow">No standardised protocol</span> —{' '}
           {uc.noProtocolReason}
         </div>
       )}
 
       {relevantStandards.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             Standards
           </span>
           {relevantStandards.map((s) => (
@@ -740,7 +740,7 @@ function UseCaseCard({
           undifferentiated "Try it" row. */}
       {workshopTools.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             Workshop tools
           </span>
           {workshopTools.map((t) => (
@@ -751,7 +751,7 @@ function UseCaseCard({
 
       {sandboxTools.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          <span className="type-eyebrow text-muted-foreground">
             Sandbox scenarios
           </span>
           {sandboxTools.map((t) => (
@@ -762,7 +762,7 @@ function UseCaseCard({
 
       {rowModule && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-learn-module">
-          <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Learn</span>
+          <span className="type-eyebrow text-muted-foreground">Learn</span>
           <Link
             to={learnHref(rowModule.id, uc.industry)}
             className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground hover:border-primary/50"
@@ -810,7 +810,7 @@ function UseCaseCard({
               citation read as if it were the technical spec. */}
           {uc.sourceCitationType === 'driver' && (
             <>
-              <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground">
+              <span className="shrink-0 rounded bg-muted px-1 type-small font-semibold text-muted-foreground">
                 driver, not spec
               </span>
               <Expander compact title="What this means">
@@ -906,7 +906,7 @@ function IndustryCrossRefs({
           <>
             {stdGroups.map((g) => (
               <span key={g.body} className="inline-flex flex-wrap items-center gap-1">
-                <span className="text-[11px] text-muted-foreground">{g.body}</span>
+                <span className="type-small text-muted-foreground">{g.body}</span>
                 {g.standards.map((s) => (
                   <AddressableStandardChip key={s.standardId} std={s} />
                 ))}
@@ -918,7 +918,7 @@ function IndustryCrossRefs({
                 the mark only and makes no claim about unmarked rows. */}
             <p
               data-testid="standards-pqc-legend"
-              className="basis-full text-[11px] text-muted-foreground"
+              className="basis-full type-small text-muted-foreground"
             >
               PQC mark: the document names a post-quantum mechanism. No mark does not mean no
               quantum content: the document may discuss the threat, say a mechanism is planned, or
@@ -1560,7 +1560,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                       className="mt-1.5 flex flex-wrap items-center gap-1.5"
                       data-testid="lens-replacement"
                     >
-                      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <span className="type-eyebrow text-muted-foreground">
                         {mechanismDef.classical ? 'Candidate migration path' : 'May replace'}
                       </span>
                       {list.map((f) => (
@@ -1574,7 +1574,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     className="mt-1.5 flex flex-wrap items-center gap-1.5"
                     data-testid="lens-used-inside"
                   >
-                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    <span className="type-eyebrow text-muted-foreground">
                       Used inside
                     </span>
                     {constructionsUsingAlgorithm(mechanismDef.family).map((c) => (
@@ -1591,7 +1591,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 </p>
                 {standardsForMechanism.length > 0 && (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    <span className="type-eyebrow text-muted-foreground">
                       Referenced by
                     </span>
                     {standardsForMechanism.map((s) => (
@@ -1692,7 +1692,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     className="mb-4 flex flex-wrap items-center gap-1.5"
                     data-testid="construction-standards"
                   >
-                    <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    <span className="type-eyebrow text-muted-foreground">
                       Cited by standards
                     </span>
                     {usage.get(constructionDef.id)!.standards.map((st) => (
@@ -1706,7 +1706,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                       className="mb-4 rounded-2xl border border-border bg-muted/30 p-3 text-xs"
                       data-testid="construction-standard-links"
                     >
-                      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <p className="type-eyebrow text-muted-foreground">
                         Use cases linked from the citing standards
                       </p>
                       <p className="mt-1 text-muted-foreground">
@@ -1773,7 +1773,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                             {hits.map(({ useCase: uc, side }) => (
                               <div key={uc.useCaseId}>
-                                <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                                <p className="type-eyebrow mb-1 text-muted-foreground">
                                   {side === 'today'
                                     ? 'Used today'
                                     : side === 'target'
@@ -1798,7 +1798,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                     })}
                   {(usage.get(constructionDef.id)?.inside.length ?? 0) > 0 && (
                     <div data-testid="construction-inside">
-                      <p className="mb-1 text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <p className="type-eyebrow mb-1 text-muted-foreground">
                         Used inside another construction
                       </p>
                       <ul className="space-y-1 text-xs">
@@ -1946,7 +1946,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 className="flex flex-wrap items-center gap-1.5"
                 data-testid="industry-constructions"
               >
-                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                <span className="type-eyebrow text-muted-foreground">
                   Constructions in this industry
                 </span>
                 {inIndustry.map(({ id, count }) => (
@@ -1959,7 +1959,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 className="flex flex-wrap items-center gap-1.5"
                 data-testid="industry-standard-constructions"
               >
-                <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                <span className="type-eyebrow text-muted-foreground">
                   In this industry&apos;s standards
                 </span>
                 {cited.map(({ id, count }) => (

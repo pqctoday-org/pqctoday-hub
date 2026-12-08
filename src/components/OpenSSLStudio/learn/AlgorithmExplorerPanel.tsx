@@ -101,18 +101,18 @@ const EntryRow = ({ entry }: { entry: AlgorithmEntry }) => (
       <div className="font-mono text-foreground truncate">
         <Term glossaryKey={resolveGlossaryKey(entry.name)}>{entry.name}</Term>
         {entry.aliases.length > 1 && (
-          <span className="ml-1.5 text-[10px] text-muted-foreground">
+          <span className="ml-1.5 type-small text-muted-foreground">
             ({entry.aliases.slice(1, 4).join(', ')}
             {entry.aliases.length > 4 ? ', …' : ''})
           </span>
         )}
       </div>
       {entry.oids.length > 0 && (
-        <div className="text-muted-foreground font-mono text-[10px] truncate">{entry.oids[0]}</div>
+        <div className="text-muted-foreground font-mono type-code truncate">{entry.oids[0]}</div>
       )}
     </div>
     <span
-      className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+      className={`shrink-0 rounded px-1.5 py-0.5 type-small font-semibold ${
         entry.provider === 'legacy'
           ? 'bg-muted text-muted-foreground'
           : 'bg-primary/10 text-primary'
@@ -147,7 +147,7 @@ const FamilyGroup = ({ family, entries, expanded, onToggle }: FamilyGroupProps) 
         )}
         <span className={`text-xs font-semibold ${meta.text}`}>{meta.label}</span>
         <span
-          className={`ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded ${meta.text} bg-muted/40`}
+          className={`ml-auto type-code font-mono px-1.5 py-0.5 rounded ${meta.text} bg-muted/40`}
         >
           {entries.length}
         </span>
@@ -181,11 +181,11 @@ const ProviderRow = ({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-foreground">{provider.displayName}</span>
-          <span className="font-mono text-[10px] text-muted-foreground">
+          <span className="font-mono type-code text-muted-foreground">
             {provider.key} · v{provider.version}
           </span>
           <span
-            className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+            className={`rounded px-1.5 py-0.5 type-small font-semibold ${
               functional === false
                 ? 'bg-status-warning/15 text-status-warning'
                 : functional === true
@@ -201,12 +201,12 @@ const ProviderRow = ({
           </span>
         </div>
         {provider.buildInfo && (
-          <p className="mt-1 text-[11px] text-muted-foreground">Build: {provider.buildInfo}</p>
+          <p className="mt-1 type-small text-muted-foreground">Build: {provider.buildInfo}</p>
         )}
         {/* How it was probed — so "Verified functional" is an auditable claim
             rather than a bare badge. */}
         {functional === true && probe?.probedVia && (
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 type-small text-muted-foreground">
             Probed via <span className="font-mono">{probe.probedVia}</span>
             {probe.probedWith ? (
               <>
@@ -217,7 +217,7 @@ const ProviderRow = ({
           </p>
         )}
         {functional === false && probe?.error && (
-          <p className="mt-1 border-l-2 border-status-warning/60 bg-status-warning/5 py-1 pl-2 text-[11px] text-status-warning">
+          <p className="mt-1 border-l-2 border-status-warning/60 bg-status-warning/5 py-1 pl-2 type-small text-status-warning">
             Real error from probing with{' '}
             <span className="font-mono">-algorithm {probe.probedWith}</span>: {probe.error}
           </p>
@@ -401,7 +401,7 @@ export function AlgorithmExplorerPanel({
 
             {queried && providers.length > 0 && (
               <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                <p className="type-eyebrow font-bold text-muted-foreground">
                   Providers — self-reported vs. actually verified
                 </p>
                 {providers.map((p) => (

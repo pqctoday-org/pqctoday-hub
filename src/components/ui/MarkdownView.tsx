@@ -126,7 +126,7 @@ const HEADING_CLASS: Record<HeadingTag, string> = {
   h1: 'text-xl font-bold mt-6 mb-3 first:mt-0 font-display text-heading',
   h2: 'text-lg font-semibold mt-6 mb-2 pb-1 border-b border-border font-display text-heading',
   h3: 'text-base font-semibold mt-5 mb-2 font-display text-heading',
-  h4: 'text-sm font-semibold mt-4 mb-1.5 uppercase tracking-wide font-display text-heading',
+  h4: 'type-eyebrow text-sm font-semibold mt-4 mb-1.5 font-display text-heading',
   h5: 'text-sm font-semibold mt-3 mb-1 font-display text-heading',
   h6: 'text-xs font-semibold mt-3 mb-1 font-display text-heading',
 }

@@ -644,7 +644,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
                           <Plus size={12} className="mr-1" />
                         )}
                         {fw.label}
-                        <span className="ml-1.5 text-[10px] text-muted-foreground">
+                        <span className="ml-1.5 type-small text-muted-foreground">
                           {PQC_REQUIREMENT_LABEL[fw.pqcRequirement]}
                         </span>
                       </Button>
