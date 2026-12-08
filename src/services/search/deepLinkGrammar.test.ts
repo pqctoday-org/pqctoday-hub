@@ -121,6 +121,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'mechanism',
     'construction',
     'usecase',
+    'param',
   ],
   '/library': [
     'open',

@@ -714,7 +714,12 @@ export function ConstructionPairing({
   uc: IndustryUseCase
   onPick?: (id: string) => void
 }) {
-  if (uc.classicalConstructions.length === 0 && uc.pqcConstructions.length === 0) return null
+  if (
+    uc.classicalConstructions.length === 0 &&
+    uc.pqcConstructions.length === 0 &&
+    !uc.pqcStandalone
+  )
+    return null
   const today = [...new Set(uc.classicalConstructions)]
   const targets = new Set(uc.pqcConstructions)
   const shownTargets = new Set<string>()
@@ -753,6 +758,11 @@ export function ConstructionPairing({
             <ConstructionChip id={id} onSelect={onPick} />
           </div>
         ))}
+      {uc.pqcStandalone && (
+        <div className="text-muted-foreground" data-testid="construction-standalone">
+          Target: post-quantum algorithms used directly, with no wrapper construction
+        </div>
+      )}
     </div>
   )
 }

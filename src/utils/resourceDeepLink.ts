@@ -27,6 +27,7 @@ export const RESOURCE_PARAMS: Readonly<Record<string, readonly string[]>> = {
     'industry',
     'usecase',
     'construction',
+    'param',
     'attack',
     'engine',
     'case',

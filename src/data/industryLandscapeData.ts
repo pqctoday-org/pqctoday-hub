@@ -9,6 +9,7 @@
 // refresh — the eager glob below bundles every match into the JS chunk).
 
 import { loadLatestCSV, splitSemicolon, type CSVMetadata } from './csvUtils'
+import { STANDALONE_CONSTRUCTION } from './cryptoConstructions'
 
 export interface IndustryUseCase {
   industry: string
@@ -107,6 +108,12 @@ export interface IndustryUseCase {
    */
   classicalConstructions: string[]
   pqcConstructions: string[]
+  /**
+   * True when the row's `pqc_constructions` cell says `Standalone`: the PQC side uses
+   * its algorithms directly, with no wrapper construction. The value is taken out of
+   * `pqcConstructions`, so an empty list with this false still means "not assessed".
+   */
+  pqcStandalone: boolean
   /**
    * ALGORITHM_REGISTRY keys (e.g. `ECDSA P-256`, `ML-KEM-768`): the parameter
    * sets the sources name for this use case's classical side and PQC side.
@@ -487,7 +494,12 @@ function loadLandscape(): IndustryUseCase[] {
             classicalMechanisms: splitSemicolon(r.classical_mechanisms),
             pqcMechanisms: splitSemicolon(r.pqc_mechanisms),
             classicalConstructions: splitSemicolon(r.classical_constructions ?? ''),
-            pqcConstructions: splitSemicolon(r.pqc_constructions ?? ''),
+            pqcConstructions: splitSemicolon(r.pqc_constructions ?? '').filter(
+              (c) => c !== STANDALONE_CONSTRUCTION
+            ),
+            pqcStandalone: splitSemicolon(r.pqc_constructions ?? '').includes(
+              STANDALONE_CONSTRUCTION
+            ),
             classicalParameters: splitSemicolon(r.classical_parameters ?? ''),
             pqcParameters: splitSemicolon(r.pqc_parameters ?? ''),
             migrationStatus: r.migration_status as IndustryUseCase['migrationStatus'],

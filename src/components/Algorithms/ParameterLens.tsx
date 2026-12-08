@@ -8,6 +8,7 @@
 // Empty means no source names a parameter set, so nothing is shown and nothing is guessed.
 
 import { ArrowRight } from 'lucide-react'
+import { formatBytes } from '@/lib/format'
 import { Button } from '../ui/button'
 import { ALGORITHM_REGISTRY } from '../../data/algorithmProperties'
 import type { IndustryUseCase } from '../../data/industryLandscapeData'
@@ -72,7 +73,7 @@ export function ParameterChip({
     >
       {id}
       {count !== undefined && (
-        <span className="ml-1 rounded-full bg-foreground/10 px-1 text-[10px] tabular-nums">
+        <span className="type-chip ml-1 rounded-full bg-foreground/10 px-1 tabular-nums">
           {count}
         </span>
       )}
@@ -97,9 +98,7 @@ export function ParameterPairing({
       role="group"
       aria-label="Parameter sets"
     >
-      <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-        Parameter sets
-      </span>
+      <span className="type-eyebrow text-muted-foreground">Parameter sets</span>
       {classical.map((k) => (
         <ParameterChip key={`c-${k}`} id={k} onSelect={onPick} />
       ))}
@@ -113,7 +112,7 @@ export function ParameterPairing({
   )
 }
 
-const bytes = (n: number) => `${n.toLocaleString('en-GB')} bytes`
+const bytes = (n: number) => formatBytes(n)
 
 /** Header strip for a known key. */
 export function ParameterHeader({
