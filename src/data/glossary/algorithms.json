@@ -697,5 +697,14 @@
     "relatedModule": "/learn/stateful-signatures",
     "complexity": "advanced",
     "category": "algorithm"
+  },
+  {
+    "id": "schnorr-bip-340",
+    "term": "Schnorr BIP-340",
+    "definition": "The Schnorr signature scheme over the elliptic curve secp256k1, specified in BIP-340 (status: Deployed) as an alternative to the ECDSA signatures Bitcoin has traditionally used over the same curve. Signatures have a fixed size of 64 bytes, public keys are encoded as 32 bytes (the X coordinate only), and many signatures can be checked together by batch verification.",
+    "relatedModule": "/learn/digital-assets",
+    "complexity": "intermediate",
+    "category": "algorithm",
+    "industries": "Cryptocurrency / Blockchain"
   }
 ]
