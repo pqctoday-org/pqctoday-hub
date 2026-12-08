@@ -29,6 +29,12 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.235.0] - 2026-12-08
+
+### Added
+
+- **See how many qubits breaking RSA-2048 would take** [view:/learn/quantum-threats] [persona:researcher] [persona:architect] [persona:executive] [persona:curious]: the Quantum Threats lesson has a new Step 7 that places 33 published estimates by physical qubits and runtime, from 1 billion qubits (2012) to about 11,000 (2026), with filters by hardware type and a link to each paper.
+
 ## [4.234.0] - 2026-12-07
 
 Faster page loads across the site, cleaner Home role paths without confusing phase codes, AI Crypto Attacks and all recent Learn modules wired into the 8 Home role boards, and hands-on PKI and workshop improvements.
