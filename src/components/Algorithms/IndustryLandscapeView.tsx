@@ -94,6 +94,14 @@ import {
   TransitionMap,
   usageTotal,
 } from './ConstructionLens'
+import {
+  ParameterChip,
+  ParameterHeader,
+  ParameterPairing,
+  ParameterPicker,
+  landscapeUseCasesForParameter,
+} from './ParameterLens'
+import { ALGORITHM_REGISTRY } from '../../data/algorithmProperties'
 import { PROTOCOL_MATRIX } from '../../data/pqcProtocolMatrix'
 import { INDUSTRY_ICONS, USE_CASE_ICONS } from './landscapeIcons'
 import { Button } from '../ui/button'
@@ -609,6 +617,7 @@ function UseCaseCard({
   standards,
   onPickMechanism,
   onPickConstruction,
+  onPickParameter,
   showIndustry,
   industryDefaultModuleId,
 }: {
@@ -617,6 +626,8 @@ function UseCaseCard({
   onPickMechanism: (f: string) => void
   /** Opens the construction lens (2026-11-13). */
   onPickConstruction?: (id: string) => void
+  /** Opens the parameter-set lens. */
+  onPickParameter?: (key: string) => void
   showIndustry?: boolean
   /** The industry's most common module; a row naming a different one gets
    *  its own Learn chip (per-row mapping, 2026-09-17). */
@@ -679,6 +690,7 @@ function UseCaseCard({
         onPickMechanism={onPickMechanism}
       />
       <ConstructionPairing uc={uc} onPick={onPickConstruction} />
+      <ParameterPairing uc={uc} onPick={onPickParameter} />
       {uc.pqcMechanisms.length > 0 && (
         <div className="mt-1.5 flex items-center gap-1.5">
           {/* WS10: says whether the PQC claim above is deployed, merely
@@ -1117,8 +1129,19 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
   const rawConstruction = searchParams.get('construction')
   const selectedConstruction = rawConstruction ? rawConstruction : null
   const constructionDef = selectedConstruction ? findConstruction(selectedConstruction) : undefined
-  const mode: 'industry' | 'mechanism' | 'construction' =
-    rawConstruction !== null ? 'construction' : selectedMechanism ? 'mechanism' : 'industry'
+  // ?param=<ALGORITHM_REGISTRY key>: the parameter-set lens. An empty or
+  // unknown value opens the picker rather than failing.
+  const rawParam = searchParams.get('param')
+  const selectedParam = rawParam ? rawParam : null
+  const paramKnown = selectedParam !== null && selectedParam in ALGORITHM_REGISTRY
+  const mode: 'industry' | 'mechanism' | 'construction' | 'parameter' =
+    rawConstruction !== null
+      ? 'construction'
+      : rawParam !== null
+        ? 'parameter'
+        : selectedMechanism
+          ? 'mechanism'
+          : 'industry'
 
   const marketByIndustry = useMemo(
     () => new Map(marketSizes.map((m) => [m.industry, m])),
@@ -1180,7 +1203,14 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     pendingFocus.current = industry
       ? { kind: 'industry' }
       : { kind: 'grid', from: selectedIndustry }
-    update({ industry, mechanism: null, construction: null, usecase: null, standard: null })
+    update({
+      industry,
+      mechanism: null,
+      construction: null,
+      param: null,
+      usecase: null,
+      standard: null,
+    })
   }
   useEffect(() => {
     const target = pendingFocus.current
@@ -1200,10 +1230,27 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
     ;(from ?? tiles[0]).focus()
   }, [selectedIndustry])
   const pickMechanism = (mechanism: string | null) =>
-    update({ mechanism, construction: null, industry: null, usecase: null, standard: null })
+    update({
+      mechanism,
+      construction: null,
+      param: null,
+      industry: null,
+      usecase: null,
+      standard: null,
+    })
   const pickConstruction = (construction: string | null) =>
     update({
       construction: construction ?? '',
+      mechanism: null,
+      param: null,
+      industry: null,
+      usecase: null,
+      standard: null,
+    })
+  const pickParameter = (param: string | null) =>
+    update({
+      param: param ?? '',
+      construction: null,
       mechanism: null,
       industry: null,
       usecase: null,
@@ -1226,7 +1273,10 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       : mode === 'construction'
         ? linkedUseCase.classicalConstructions.includes(constructionDef?.id ?? '') ||
           linkedUseCase.pqcConstructions.includes(constructionDef?.id ?? '')
-        : selectedIndustry === linkedUseCase.industry)
+        : mode === 'parameter'
+          ? linkedUseCase.classicalParameters.includes(selectedParam ?? '') ||
+            linkedUseCase.pqcParameters.includes(selectedParam ?? '')
+          : selectedIndustry === linkedUseCase.industry)
   useEffect(() => {
     if (!linkedUseCase || linkedUseCaseShown) return
     setSearchParams(
@@ -1235,6 +1285,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         next.set('industry', linkedUseCase.industry)
         next.delete('mechanism')
         next.delete('construction')
+        next.delete('param')
         return next
       },
       { replace: true }
@@ -1259,7 +1310,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
       ? linkedStandard.mechanismsReferenced.includes(selectedMechanism ?? '')
       : mode === 'construction'
         ? linkedStandard.constructionsReferenced.includes(constructionDef?.id ?? '')
-        : selectedIndustry === linkedStandard.industry)
+        : mode !== 'parameter' && selectedIndustry === linkedStandard.industry)
   useEffect(() => {
     if (!linkedStandard || linkedStandardShown || linkedUseCase) return
     setSearchParams(
@@ -1268,6 +1319,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         next.set('industry', linkedStandard.industry)
         next.delete('mechanism')
         next.delete('construction')
+        next.delete('param')
         return next
       },
       { replace: true }
@@ -1302,13 +1354,22 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
         { value: 'industry', label: 'Industry' },
         { value: 'mechanism', label: 'Mechanism' },
         { value: 'construction', label: 'Construction' },
+        { value: 'parameter', label: 'Parameter set' },
       ]}
       value={mode}
       onChange={(m) => {
         if (m === 'industry')
-          update({ mechanism: null, construction: null, usecase: null, standard: null })
+          update({
+            mechanism: null,
+            construction: null,
+            param: null,
+            usecase: null,
+            standard: null,
+          })
         else if (m === 'mechanism') {
           if (mode !== 'mechanism') pickMechanism('RSA')
+        } else if (m === 'parameter') {
+          if (mode !== 'parameter') pickParameter(null)
         } else if (mode !== 'construction' || selectedConstruction) pickConstruction(null)
       }}
     />
@@ -1401,8 +1462,12 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
             {facetColumn}
           </>
         }
-        activeFilterCount={selectedIndustry || mechanismDef || constructionDef ? 1 : 0}
-        onClearAll={() => update({ industry: null, mechanism: null, construction: null })}
+        activeFilterCount={
+          selectedIndustry || mechanismDef || constructionDef || paramKnown ? 1 : 0
+        }
+        onClearAll={() =>
+          update({ industry: null, mechanism: null, construction: null, param: null })
+        }
       />
     </div>
   ) : (
@@ -1427,6 +1492,15 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
             kind="not-found"
             message={`No industry standard matches "${standardParam}" — it may have been renamed or retired.`}
             onDismiss={() => update({ standard: null })}
+          />
+        </div>
+      )}
+      {selectedParam && !paramKnown && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={`No parameter set matches "${selectedParam}" — it may have been renamed or retired.`}
+            onDismiss={() => update({ param: '' })}
           />
         </div>
       )}
@@ -1632,6 +1706,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                             standards={standards}
                             onPickMechanism={pickMechanism}
                             onPickConstruction={pickConstruction}
+                            onPickParameter={pickParameter}
                             industryDefaultModuleId={defaultLearnModuleForIndustry(ind, useCases)}
                           />
                         ))}
@@ -1640,6 +1715,102 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                   )
                 })}
             </div>
+          </>
+        </BlockFrame>
+        {dataLine}
+      </>
+    )
+  } else if (mode === 'parameter') {
+    const paramHits = paramKnown ? landscapeUseCasesForParameter(useCases, selectedParam) : []
+    tiles = tilesBlock(
+      'At a glance',
+      paramKnown ? `where ${selectedParam} is named` : 'parameter sets',
+      paramKnown
+        ? [
+            plainTile(
+              'use-cases',
+              paramHits.length === 1 ? 'use case' : 'use cases',
+              paramHits.length
+            ),
+            plainTile('industries', 'industries', new Set(paramHits.map((u) => u.industry)).size),
+          ]
+        : [
+            plainTile(
+              'parameter-sets',
+              'parameter sets in the registry',
+              Object.keys(ALGORITHM_REGISTRY).length
+            ),
+          ]
+    )
+    main = (
+      <>
+        <BlockFrame
+          title={paramKnown ? selectedParam : 'Parameter sets'}
+          aside={modeSwitch}
+          info="Parameter sets are the named sizes of an algorithm, such as ECDSA P-256 or ML-KEM-768. A use case lists one only when a source names it. Pick a parameter set to see those use cases."
+          dataAttrs={{ 'data-landscape-main': '' }}
+        >
+          <>
+            {!paramKnown && <ParameterPicker useCases={useCases} onPick={pickParameter} />}
+            {paramKnown && (
+              <>
+                <ParameterHeader
+                  paramKey={selectedParam}
+                  useCaseCount={paramHits.length}
+                  industryCount={new Set(paramHits.map((u) => u.industry)).size}
+                />
+                <div className="mb-3 flex items-center gap-1.5">
+                  <ParameterChip id={selectedParam} active onSelect={() => pickParameter(null)} />
+                  <span className="text-xs text-muted-foreground">Select again to clear.</span>
+                </div>
+                {paramHits.length === 0 && (
+                  <p className="text-sm text-muted-foreground" data-testid="parameter-empty">
+                    No use case names {selectedParam} yet.
+                  </p>
+                )}
+                <div className="space-y-6">
+                  {industries
+                    .filter((ind) => paramHits.some((u) => u.industry === ind))
+                    .map((ind) => {
+                      const IndIcon = INDUSTRY_ICONS[ind] ?? Globe
+                      return (
+                        <div key={ind}>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => pickIndustry(ind)}
+                            className="mb-2 flex h-auto min-w-0 flex-wrap items-center gap-2 whitespace-normal p-0 text-left hover:bg-transparent"
+                            title={`Open ${ind} in industry view`}
+                          >
+                            <IndIcon size={18} className="text-primary" />
+                            <span className="font-medium text-foreground hover:text-primary">
+                              {ind}
+                            </span>
+                          </Button>
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {paramHits
+                              .filter((u) => u.industry === ind)
+                              .map((uc) => (
+                                <UseCaseCard
+                                  key={uc.useCaseId}
+                                  uc={uc}
+                                  standards={standards}
+                                  onPickMechanism={pickMechanism}
+                                  onPickConstruction={pickConstruction}
+                                  onPickParameter={pickParameter}
+                                  industryDefaultModuleId={defaultLearnModuleForIndustry(
+                                    ind,
+                                    useCases
+                                  )}
+                                />
+                              ))}
+                          </div>
+                        </div>
+                      )
+                    })}
+                </div>
+              </>
+            )}
           </>
         </BlockFrame>
         {dataLine}
@@ -1785,6 +1956,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                                   standards={standards}
                                   onPickMechanism={pickMechanism}
                                   onPickConstruction={pickConstruction}
+                                  onPickParameter={pickParameter}
                                   industryDefaultModuleId={defaultLearnModuleForIndustry(
                                     ind,
                                     useCases
@@ -2018,6 +2190,7 @@ export function IndustryLandscapeView({ shell }: { shell?: AlgorithmsShell } = {
                 standards={standards}
                 onPickMechanism={pickMechanism}
                 onPickConstruction={pickConstruction}
+                onPickParameter={pickParameter}
                 industryDefaultModuleId={defaultLearnModuleForIndustry(selectedIndustry, useCases)}
               />
             ))}
