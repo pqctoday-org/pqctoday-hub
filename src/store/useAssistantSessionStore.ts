@@ -8,7 +8,7 @@
 import { create } from 'zustand'
 import type { AssistantAnswer, AssistantContext, AssistantRow } from '@/services/assistant/contract'
 import { askAssistant } from '@/components/Assistant/assistantClient'
-import { resolveFollowUp } from '@/services/assistant/followUp'
+import { resolveFollowUp, type PriorTurnContext } from '@/services/assistant/followUp'
 import { useAchievementStore } from '@/store/useAchievementStore'
 import { logChatQuestion } from '@/utils/analytics'
 import type { CardNav } from '@/components/Assistant/resourceTabs'
@@ -65,6 +65,10 @@ interface AssistantSessionState {
   retry: (context: AssistantContext) => Promise<void>
   /** Remove one response from the conversation; if it was open, the newest remaining response opens. */
   removeTurn: (id: string) => void
+  /** When true, the next asked question skips prior-turn carryover without clearing chat history. */
+  contextReset: boolean
+  /** Suppress carryover for the next turn only (triggered by "New topic ×"). */
+  clearCarryover: () => void
   /** Clear all responses in the conversation while preserving any unsent draft text. */
   clearTurns: () => void
   reset: () => void
@@ -83,8 +87,10 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
   setViewer: (viewer) => set({ viewer }),
   draft: '',
   failedQuestion: null,
+  contextReset: false,
 
   setDraft: (text) => set({ draft: text }),
+  clearCarryover: () => set({ contextReset: true }),
 
   ask: async (rawQuestion, context, options) => {
     const question = rawQuestion.trim()
@@ -96,9 +102,9 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
       useAchievementStore.getState().recordAssistantQuestion()
     }
     const prevTurns = get().turns
-    let prior: { question: string; rootSubject?: string; entity?: string; state?: string } | null =
-      null
-    if (!options?.standalone) {
+    const suppressCarryover = Boolean(options?.standalone || get().contextReset)
+    let prior: PriorTurnContext | null = null
+    if (!suppressCarryover) {
       for (let i = prevTurns.length - 1; i >= 0; i--) {
         const t = prevTurns[i]
         if (t.status === 'done') {
@@ -116,6 +122,7 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
             question: t.question,
             rootSubject: t.rootSubject,
             entity,
+            intent: t.answer.intent,
             state: t.answer.state,
           }
           break
@@ -139,6 +146,7 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
       openTurnId: id,
       draft: '',
       failedQuestion: null,
+      contextReset: false,
     }))
     const answer = await askAssistant(resolved.effectiveQuestion, context)
     if (answer.state === 'data-not-loaded') {
@@ -199,6 +207,7 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
       cardNav: {},
       viewer: null,
       failedQuestion: null,
+      contextReset: false,
     }),
 
   reset: () =>
@@ -209,5 +218,6 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
       viewer: null,
       draft: '',
       failedQuestion: null,
+      contextReset: false,
     }),
 }))

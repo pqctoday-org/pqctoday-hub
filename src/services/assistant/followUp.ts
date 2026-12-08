@@ -14,6 +14,10 @@ export interface PriorTurnContext {
   rootSubject?: string
   /** The named Hub entity from the prior answer (used to resolve pronoun follow-ups like "Who enforces it?"). */
   entity?: string
+  /** Optional list of named entities from the prior answer (used to resolve plural pronoun follow-ups). */
+  entityList?: string[]
+  /** Optional intent of the prior answer. */
+  intent?: string
   state?: string
 }
 
@@ -107,15 +111,233 @@ function hasDummyIt(text: string): boolean {
   return false
 }
 const PRONOUN_RX = /\b(?:its|it)\b/i
+const PLURAL_PRONOUN_RX = /\b(?:they|them|their)\b/i
+const GENERIC_THEY_RX =
+  /\b(?:(?:do|did|will|would|might|could|should)\s+they\s+(?:say|claim|think|believe|expect|predict|estimate|call|mean)|they\s+(?:say|claim|think|believe|expect|predict|estimate))\b/i
+const NOT_PLURAL_NOUN = new Set([
+  'does',
+  'was',
+  'is',
+  'has',
+  'this',
+  'its',
+  'always',
+  'sometimes',
+  'versus',
+  'across',
+  'focus',
+  'access',
+  'alias',
+  'status',
+  'basis',
+  'analysis',
+  'consensus',
+  'plus',
+  'less',
+  'unless',
+  'enforces',
+  'applies',
+  'requires',
+  'supports',
+  'replaces',
+  'covers',
+  'uses',
+  'makes',
+  'takes',
+  'gives',
+  'needs',
+  'works',
+  'means',
+  'helps',
+  'shows',
+  'lists',
+  'compares',
+  'affects',
+  'protects',
+  'specifies',
+  'defines',
+  'includes',
+  'explains',
+  'describes',
+  'publishes',
+  'certifies',
+  'recommends',
+  'mandates',
+  'matters',
+  'exists',
+  'holds',
+  'keeps',
+])
+const COLLECTIVE_PLURAL = /^(?:people|staff|everyone|anybody|somebody|folks)$/i
+
 const DEFINE_SUBJECT_RX =
   /^(?:what (?:is|are)|define|explain|describe|tell me about|who is)\s+(?:(?:a|an|the)\s+)?(.+)$/i
+const WHICH_SUBJECT_RX =
+  /^(?:which|what)\s+([A-Za-z0-9][A-Za-z0-9\s-]{1,40}?)\s+(?:are|is|do|does|support|apply|have|use|exist|require|enforce)\b/i
+
+const DEMO_SINGULAR_NOUN_RX =
+  /\b(?:this|that)\s+(?:one|standard|algorithm|module|tool|framework|regulation|directive|policy|protocol|library|product|vendor|document|lesson|workshop|topic|subject|mechanism|scheme|cipher|signature|timeline|deadline|requirement|guide|specification|spec|approach|method|benchmark|profile)\b/gi
+const DEMO_PLURAL_NOUN_RX =
+  /\b(?:these|those)\s+(?:ones|standards|algorithms|modules|tools|frameworks|regulations|directives|policies|protocols|libraries|products|vendors|documents|lessons|workshops|topics|mechanisms|schemes|ciphers|signatures|timelines|deadlines|requirements|guides|specifications|specs|approaches|methods)\b/gi
+const NON_ENTITY_DETERMINER_NOUNS = new Set([
+  'year',
+  'month',
+  'week',
+  'day',
+  'time',
+  'page',
+  'site',
+  'hub',
+  'app',
+  'bank',
+  'banks',
+  'company',
+  'companies',
+  'organization',
+  'organizations',
+  'organisation',
+  'organisations',
+  'country',
+  'countries',
+  'region',
+  'regions',
+  'industry',
+  'industries',
+  'sector',
+  'sectors',
+  'team',
+  'teams',
+  'role',
+  'roles',
+  'person',
+  'user',
+  'users',
+  'system',
+  'systems',
+  'server',
+  'servers',
+  'key',
+  'keys',
+  'certificate',
+  'certificates',
+  'cert',
+  'certs',
+  'way',
+  'case',
+  'point',
+  'part',
+  'kind',
+  'type',
+  'sort',
+  'list',
+  'set',
+  'group',
+  'number',
+  'amount',
+  'level',
+  'rate',
+  'size',
+  'cost',
+  'price',
+  'risk',
+  'threat',
+  'attack',
+  'problem',
+  'issue',
+  'question',
+  'answer',
+  'change',
+  'update',
+  'version',
+  'release',
+  'file',
+  'data',
+  'record',
+  'table',
+  'chart',
+  'graph',
+  'diagram',
+  'report',
+  'plan',
+  'roadmap',
+  'strategy',
+  'project',
+  'program',
+  'budget',
+  'audit',
+  'check',
+  'test',
+  'step',
+  'stage',
+  'phase',
+  'task',
+  'goal',
+  'objective',
+  'thing',
+])
+const BARE_DEMO_END_RX = /\b(this|that|these|those)$/i
+const BARE_DEMO_AUX_RX =
+  /^((?:is|was|are|were|does|do|did|will|would|can|could|should|has|have|how\s+does|how\s+do|when\s+does|when\s+do|when\s+is|when\s+are|where\s+is|where\s+are|why\s+is|why\s+are|why\s+does|why\s+do)\s+)(this|that|these|those)(\s+)(\S+)/i
+const BARE_DEMO_PREP_RX =
+  /(\b(?:compare|about|for|with|on|in|from|replace|try|test|use|learn|read|explain|describe)\s+)(this|that|these|those)(?=\s+(?:with|to|for|in|on|vs\.?|versus|today|now|here|locally|hands-on)\b)/i
+const THAT_RELATIVE_CLAUSE_RX =
+  /\bthat\s+(?:is|are|was|were|has|have|had|requires?|supports?|uses?|applies|apply|covers?|defines?|specifies|enforces?|includes?|protects?|means?|needs?|allows?|enables?|replaces?)\b/i
+
+const EXISTENTIAL_PIVOT_LEAD = /^(?:is\s+there|are\s+there)\s+(?:(?:an?|any|some)\s+)?/i
+const BARE_COMPARE_PIVOT = /^compare(?:\s+(?:options|alternatives))?$/i
+const STRIP_PIVOT_FILLER = /^(?:(?:is\s+there|are\s+there)\s+)?(?:any|some|an?|the)\s+/i
+const IT_SUBJECT_LEAD =
+  /^(?:is|was|are|were|does|do|did|will|would|can|could|should|has|have|isn't|wasn't|aren't|doesn't|don't|didn't|won't|wouldn't|can't|couldn't|shouldn't)\s+it\b/i
+const INTENT_PIVOT_CUE_RX =
+  /\b(?:workshop|workshops|hands-on|handson|lab|labs|practice|try|demo|demos|playground|quiz|quizzes|test\s+my\s+knowledge|deadlines?|timelines?|when|vendors?|products?|hsm|hsms|support|learn|lessons?|modules?|reading|read|go\s+deeper|mandatory|requirements?|enforces?|enforcement|compliance|compare|alternatives?)\b/i
+const ALLOWED_PIVOT_ACRONYMS = new Set(['HSM', 'HSMS'])
 
 function extractEntity(prior: PriorTurnContext): string | null {
   if (prior.entity?.trim()) return cleanTrail(prior.entity)
   const base = cleanTrail(prior.rootSubject?.trim() || prior.question)
+  if (!base) return null
   const m = DEFINE_SUBJECT_RX.exec(base)
   if (m && m[1] && m[1].trim().split(/\s+/).length <= 5) return cleanTrail(m[1])
+  const w = WHICH_SUBJECT_RX.exec(base)
+  if (w && w[1] && w[1].trim().split(/\s+/).length <= 4) return cleanTrail(w[1])
+  if (!STANDALONE_LEAD.test(base) && base.split(/\s+/).length <= 5) return base
   return null
+}
+
+function extractPluralTarget(prior: PriorTurnContext): string | null {
+  if (prior.entityList && prior.entityList.length > 0) {
+    const items: string[] = []
+    for (const raw of prior.entityList) {
+      const c = cleanTrail(raw)
+      if (c && !items.includes(c)) items.push(c)
+    }
+    if (items.length === 1) return items[0]
+    if (items.length === 2) return `${items[0]} and ${items[1]}`
+    if (items.length >= 3) return items.slice(0, 3).join(', ')
+  }
+  return extractEntity(prior)
+}
+
+function hasLocalPluralSubjectBefore(cleaned: string): boolean {
+  const match = PLURAL_PRONOUN_RX.exec(cleaned)
+  if (!match || match.index === undefined) return false
+  const before = cleaned.slice(0, match.index).trim()
+  if (!before) return false
+  const tokens = before.split(/\s+/)
+  for (const raw of tokens) {
+    const word = raw.replace(/[^A-Za-z0-9-]/g, '')
+    if (!word) continue
+    const lower = word.toLowerCase()
+    if (COLLECTIVE_PLURAL.test(lower)) return true
+    if (word.length >= 4 && /[a-z]+[^\Wsuia]s$/i.test(lower) && !NOT_PLURAL_NOUN.has(lower)) {
+      return true
+    }
+  }
+  return false
+}
+
+function hasGenericThey(cleaned: string): boolean {
+  return GENERIC_THEY_RX.test(cleaned) || hasLocalPluralSubjectBefore(cleaned)
 }
 
 function resolvePronounFollowUp(
@@ -125,20 +347,178 @@ function resolvePronounFollowUp(
   const cleaned = cleanTrail(question)
   const words = cleaned.split(/\s+/).filter(Boolean)
   if (words.length < 2 || words.length > MAX_PRONOUN_WORDS) return null
-  if (!PRONOUN_RX.test(cleaned) || hasDummyIt(cleaned)) return null
+
+  if (PRONOUN_RX.test(cleaned) && !hasDummyIt(cleaned)) {
+    const entity = extractEntity(prior)
+    if (!entity) return null
+    // One pass, so an entity that itself contains "IT" ("German IT Security Act") is never rewritten again.
+    const possessive = /^the\s/i.test(entity) ? entity : `the ${entity}`
+    const replaced = cleaned
+      .replace(/\b(its|it)\b/gi, (w) => (w.toLowerCase() === 'its' ? possessive : entity))
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (replaced !== cleaned) {
+      return {
+        effectiveQuestion: replaced,
+        carriedSubject: entity,
+        rootSubject: prior.rootSubject?.trim() || prior.question.trim(),
+      }
+    }
+  }
+
+  if (PLURAL_PRONOUN_RX.test(cleaned) && !hasGenericThey(cleaned)) {
+    const target = extractPluralTarget(prior)
+    if (!target) return null
+    const possessive = /^the\s/i.test(target) ? target : `the ${target}`
+    const replaced = cleaned
+      .replace(/\b(they|them|their)\b/gi, (w) =>
+        w.toLowerCase() === 'their' ? possessive : target
+      )
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (replaced !== cleaned) {
+      return {
+        effectiveQuestion: replaced,
+        carriedSubject: target,
+        rootSubject: prior.rootSubject?.trim() || prior.question.trim(),
+      }
+    }
+  }
+
+  return null
+}
+
+function resolveDemonstrativeFollowUp(
+  question: string,
+  prior: PriorTurnContext
+): FollowUpResolution | null {
+  const cleaned = cleanTrail(question)
+  const words = cleaned.split(/\s+/).filter(Boolean)
+  if (words.length < 2 || words.length > MAX_PRONOUN_WORDS) return null
+  if (hasDummyIt(cleaned)) return null
+
+  const singular = extractEntity(prior)
+  const plural = extractPluralTarget(prior)
+  const rootSubject = prior.rootSubject?.trim() || prior.question.trim()
+
+  // 1. Demonstrative + generic back-reference noun ("that standard", "this topic", "those algorithms")
+  if (singular && DEMO_SINGULAR_NOUN_RX.test(cleaned)) {
+    DEMO_SINGULAR_NOUN_RX.lastIndex = 0
+    const replaced = cleaned.replace(DEMO_SINGULAR_NOUN_RX, singular).replace(/\s+/g, ' ').trim()
+    if (replaced !== cleaned) {
+      return { effectiveQuestion: replaced, carriedSubject: singular, rootSubject }
+    }
+  }
+  DEMO_SINGULAR_NOUN_RX.lastIndex = 0
+
+  if (plural && DEMO_PLURAL_NOUN_RX.test(cleaned)) {
+    DEMO_PLURAL_NOUN_RX.lastIndex = 0
+    const replaced = cleaned.replace(DEMO_PLURAL_NOUN_RX, plural).replace(/\s+/g, ' ').trim()
+    if (replaced !== cleaned) {
+      return { effectiveQuestion: replaced, carriedSubject: plural, rootSubject }
+    }
+  }
+  DEMO_PLURAL_NOUN_RX.lastIndex = 0
+
+  // 2. Bare referential demonstrative in safe syntactic positions
+  const auxMatch = BARE_DEMO_AUX_RX.exec(cleaned)
+  if (auxMatch) {
+    const demo = auxMatch[2].toLowerCase()
+    const nextWord = auxMatch[4].replace(/[^A-Za-z0-9-]/g, '').toLowerCase()
+    if (!NON_ENTITY_DETERMINER_NOUNS.has(nextWord)) {
+      const target = demo === 'these' || demo === 'those' ? plural : singular
+      if (target) {
+        const replaced = cleaned
+          .replace(BARE_DEMO_AUX_RX, `$1${target}$3$4`)
+          .replace(/\s+/g, ' ')
+          .trim()
+        if (replaced !== cleaned) {
+          return { effectiveQuestion: replaced, carriedSubject: target, rootSubject }
+        }
+      }
+    }
+  }
+
+  // Reject relative/complementizer clauses like "tools that require..." or "something that is..."
+  if (THAT_RELATIVE_CLAUSE_RX.test(cleaned)) return null
+
+  const prepMatch = BARE_DEMO_PREP_RX.exec(cleaned)
+  if (prepMatch) {
+    const demo = prepMatch[2].toLowerCase()
+    const target = demo === 'these' || demo === 'those' ? plural : singular
+    if (target) {
+      const replaced = cleaned.replace(BARE_DEMO_PREP_RX, `$1${target}`).replace(/\s+/g, ' ').trim()
+      if (replaced !== cleaned) {
+        return { effectiveQuestion: replaced, carriedSubject: target, rootSubject }
+      }
+    }
+  }
+
+  const endMatch = BARE_DEMO_END_RX.exec(cleaned)
+  if (endMatch) {
+    const demo = endMatch[1].toLowerCase()
+    const target = demo === 'these' || demo === 'those' ? plural : singular
+    if (target) {
+      const replaced = cleaned.replace(BARE_DEMO_END_RX, target).replace(/\s+/g, ' ').trim()
+      if (replaced !== cleaned) {
+        return { effectiveQuestion: replaced, carriedSubject: target, rootSubject }
+      }
+    }
+  }
+
+  return null
+}
+
+function hasNewNamedEntity(cleaned: string): boolean {
+  const tokens = cleaned.split(/\s+/).filter(Boolean)
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i].replace(/^[(["']+|[,;:)\]"']+$/g, '')
+    if (!token) continue
+    const upper = token.toUpperCase()
+    if (ALLOWED_PIVOT_ACRONYMS.has(upper)) continue
+    // All-caps acronym (e.g. FIPS, DORA, CBOM, RSA, TLS, EU, US)
+    if (/^[A-Z]{2,}s?$/.test(token)) return true
+    // Alphanumeric code or hyphenated uppercase identifier (e.g. ML-KEM, NIS2, FIPS-203, RSA-2048, SPHINCS+)
+    if (/[A-Z].*[-+\d]|^\d+\.\d+$|^\d{3,}$/.test(token)) return true
+    // CamelCase / mixed-case tech name anywhere (e.g. OpenSSL, BoringSSL, liboqs? wait: OpenSSL)
+    if (/^[A-Z][a-z]+[A-Z]/.test(token)) return true
+    // Mid-sentence capitalized proper noun (e.g. Europe, Japan, Kyber, Java)
+    if (i > 0 && /^[A-Z][a-z]/.test(token)) return true
+  }
+  return false
+}
+
+function resolveIntentPivotFollowUp(
+  question: string,
+  prior: PriorTurnContext
+): FollowUpResolution | null {
+  const cleaned = cleanTrail(question)
+  if (!cleaned) return null
+  const words = cleaned.split(/\s+/).filter(Boolean)
+  if (words.length === 0 || words.length > MAX_FOLLOWUP_WORDS) return null
+  if (hasDummyIt(cleaned) || IT_SUBJECT_LEAD.test(cleaned)) return null
+  if (words.length > 1 && INTERROGATIVE_AFTER_PREP.test(cleaned)) return null
+  if (THAT_RELATIVE_CLAUSE_RX.test(cleaned)) return null
+
+  const isExistential = EXISTENTIAL_PIVOT_LEAD.test(cleaned)
+  const isAllowedLead = isExistential || BARE_COMPARE_PIVOT.test(cleaned)
+  if (STANDALONE_LEAD.test(cleaned) && !isAllowedLead) return null
+  if (!INTENT_PIVOT_CUE_RX.test(cleaned)) return null
+  if (hasNewNamedEntity(cleaned)) return null
+
+  const stripped = cleanTrail(cleaned.replace(STRIP_PIVOT_FILLER, ''))
+  if (!stripped) return null
+  if (isExistential && stripped.split(/\s+/).length > 2) return null
+
   const entity = extractEntity(prior)
-  if (!entity) return null
-  // One pass, so an entity that itself contains "IT" ("German IT Security Act") is never rewritten again.
-  const possessive = /^the\s/i.test(entity) ? entity : `the ${entity}`
-  const replaced = cleaned
-    .replace(/\b(its|it)\b/gi, (w) => (w.toLowerCase() === 'its' ? possessive : entity))
-    .replace(/\s+/g, ' ')
-    .trim()
-  if (replaced === cleaned) return null
+  const priorRoot = cleanTrail(prior.rootSubject?.trim() || prior.question)
+  const subject = entity || priorRoot
+  if (!subject) return null
+
   return {
-    effectiveQuestion: replaced,
-    carriedSubject: entity,
-    rootSubject: prior.rootSubject?.trim() || prior.question.trim(),
+    effectiveQuestion: `${subject} ${stripped}`,
+    carriedSubject: subject,
+    rootSubject: entity || priorRoot,
   }
 }
 
@@ -182,6 +562,10 @@ export function resolveFollowUp(
   if (!isEllipticalFollowUp(question)) {
     const pronoun = resolvePronounFollowUp(question, prior)
     if (pronoun) return pronoun
+    const demonstrative = resolveDemonstrativeFollowUp(question, prior)
+    if (demonstrative) return demonstrative
+    const pivot = resolveIntentPivotFollowUp(question, prior)
+    if (pivot) return pivot
     return { effectiveQuestion: question, carriedSubject: null, rootSubject: baseRoot }
   }
 

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Trash2 } from 'lucide-react'
-import { StoryButton } from '@/components/storybook'
+import { Eyebrow, StoryButton } from '@/components/storybook'
+import { useFocusedObjective, useIsDone } from '@/hooks/useJourney'
+import { computeObjectiveFollowUp } from '@/services/journey/followUpSignals'
+import { useJourneyStore } from '@/store/useJourneyStore'
 import { useChatStore } from '@/store/useChatStore'
 import { useAssistantSessionStore, type AssistantTurn } from '@/store/useAssistantSessionStore'
 import { useAssistantReturnStore } from '@/store/useAssistantReturnStore'
@@ -46,7 +49,16 @@ export function AssistantConversation() {
   const setCardNav = useAssistantSessionStore((s) => s.setCardNav)
   const removeTurn = useAssistantSessionStore((s) => s.removeTurn)
   const clearTurns = useAssistantSessionStore((s) => s.clearTurns)
+  const contextReset = useAssistantSessionStore((s) => s.contextReset)
+  const clearCarryover = useAssistantSessionStore((s) => s.clearCarryover)
   const [statusNotice, setStatusNotice] = useState('')
+  const focusedObjective = useFocusedObjective()
+  const isStepDone = useIsDone()
+  const journeyCompletions = useJourneyStore((s) => s.completions)
+  const objectiveFollowUp =
+    turns.length === 0
+      ? computeObjectiveFollowUp(focusedObjective, isStepDone, journeyCompletions)
+      : null
 
   const pendingQuestion = useChatStore((s) => s.pendingQuestion)
   const setPendingQuestion = useChatStore((s) => s.setPendingQuestion)
@@ -332,6 +344,11 @@ export function AssistantConversation() {
                     }
                   : undefined
               }
+              onAskFollowUp={(q) => {
+                setStatusNotice('')
+                setOpened(null)
+                void ask(q, getContext())
+              }}
             />
             {t.id === openId && !failedQuestion && t.status === 'done' && (
               <Suggestions suggestions={suggestions} onAsk={send} onEdit={edit} compact />
@@ -360,6 +377,25 @@ export function AssistantConversation() {
           </div>
         )}
 
+        {!failedQuestion && turns.length === 0 && objectiveFollowUp && (
+          <div
+            data-testid="assistant-objective-followup"
+            className="space-y-1.5 rounded-2xl border border-border bg-muted/40 p-3"
+          >
+            <Eyebrow as="p">Objective check-in</Eyebrow>
+            <p className="type-small font-semibold text-foreground">{objectiveFollowUp.message}</p>
+            <Link
+              to={objectiveFollowUp.to}
+              onClick={() => {
+                if (sheet) useRightPanelStore.getState().close()
+              }}
+              className="inline-flex min-h-[32px] items-center type-small font-semibold text-primary-legible underline underline-offset-4"
+            >
+              {objectiveFollowUp.actionLabel}
+            </Link>
+          </div>
+        )}
+
         {!failedQuestion && turns.length === 0 && (
           <Suggestions suggestions={suggestions} onAsk={send} onEdit={edit} />
         )}
@@ -378,6 +414,12 @@ export function AssistantConversation() {
           onSend={send}
           returnSends={!sheet}
           placeholder={sheet ? COPY.placeholderPhone : COPY.placeholder}
+          continuingSubject={
+            !contextReset && latestDone && latestDone.answer.state !== 'not-held'
+              ? latestDone.carriedSubject || latestDone.rootSubject || null
+              : null
+          }
+          onClearContinuing={clearCarryover}
         />
       </div>
     </div>
