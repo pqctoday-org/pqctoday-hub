@@ -1,7 +1,7 @@
 {
   "reason": "Release 4.235: entries added or changed in this release that are not linked yet. Their links are added after the release.",
   "until": "2026-12-31",
-  "owner": "owner said \"Allow these for 4.235 (Recommended)\" at 10:55 CST, 8 Dec 2026",
+  "owner": "owner said \"Allow these for 4.235 (Recommended)\" at 10:55 CST, 8 Dec 2026; owner said \"Add them to the allowance (Recommended)\" at 11:10 CST, 8 Dec 2026",
   "records": {
     "unlinked": {
       "ALG:sntrup761": "Algorithm entry that no lesson or other entry links yet.",
@@ -36,6 +36,32 @@
       "ALG:rsa-1984": "No Playground tool runs this algorithm yet.",
       "ALG:schnorr-bip-340": "No Playground tool runs this algorithm yet.",
       "ALG:sntrup761": "No Playground tool runs this algorithm yet."
+    },
+    "connected_components": {
+      "PRD:Bearer-pqc-rules": "Product added in this release; it links only to its maker so far.",
+      "VND-630": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:Encryption-Consulting-CBOM-Secure": "Product added in this release; it links only to its maker so far.",
+      "VND-632": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:PQC-Posture-Scanner": "Product added in this release; it links only to its maker so far.",
+      "VND-635": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:Post-Quantum-Migration-Agent-Skill": "Product added in this release; it links only to its maker so far.",
+      "VND-636": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:Quantum-Dice-QRNG": "Product added in this release; it links only to its maker so far.",
+      "VND-629": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:Quside-QRNG": "Product added in this release; it links only to its maker so far.",
+      "VND-627": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:Venari-Discovery-Visibility-Platform": "Product added in this release; it links only to its maker so far.",
+      "VND-626": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:ZeroCBOM": "Product added in this release; it links only to its maker so far.",
+      "VND-634": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:frodokem-edu": "Product added in this release; it links only to its maker so far.",
+      "VND-631": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:pqc-posture-Claude-Code-skill": "Product added in this release; it links only to its maker so far.",
+      "VND-637": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:quantakrypto-pqc-tools": "Product added in this release; it links only to its maker so far.",
+      "VND-633": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:tcpdump": "Product added in this release; it links only to its maker so far.",
+      "VND-628": "Maker of a product added in this release; it links only to that product so far."
     }
   }
 }
