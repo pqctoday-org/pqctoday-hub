@@ -183,7 +183,8 @@ describe('Eyebrow', () => {
       </>
     )
     const e = screen.getByTestId('e')
-    for (const cls of ['uppercase', 'font-extrabold', 'tracking-[0.14em]', 'text-heading'])
+    // type-eyebrow carries the uppercase and letter spacing (grammar-tokens.css).
+    for (const cls of ['type-eyebrow', 'font-extrabold', 'text-heading'])
       expect(e.className).toContain(cls)
     const p = screen.getByTestId('p')
     for (const cls of ['bg-ribbon', 'border-2', 'border-ink', 'rounded-full'])
