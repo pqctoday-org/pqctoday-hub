@@ -8,7 +8,7 @@ import { isReferenceSaved, saveReference } from '@/services/assistant/drawerSave
 import { useFocusedObjective, useIsDone } from '@/hooks/useJourney'
 import { useJourneyStore } from '@/store/useJourneyStore'
 import type { StepKind } from '@/services/journey/types'
-import { CopyLinkButton } from './AnswerRowItem'
+import { CopyLinkButton, RowProgressChip } from './AnswerRowItem'
 import { formatDims } from './answerRules'
 import { COPY } from './copy'
 import { HomeLessonLink } from './HomeLessonLink'
@@ -246,6 +246,7 @@ export function ResourceStepper({
             <Chip className="bg-muted text-foreground">
               {RESOURCE_MODE_LABEL[resourceModeOf(row)]}
             </Chip>
+            <RowProgressChip row={row} />
             {row.status && <Chip className="bg-highlight text-heading">{row.status}</Chip>}
             {rank !== undefined && (
               <span className="text-xs text-muted-foreground">{COPY.rankLine(rank)}</span>

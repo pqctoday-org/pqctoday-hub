@@ -662,6 +662,95 @@ export const ModuleShell = ({
   const learnRef = useRef<HTMLDivElement>(null)
   useDesktopOnlyWorkshopEntries(learnRef, isMobileShell && !workshopOnPhone, manifest.id)
 
+  // Deep-link to a specific scenario on the Exercises tab (`?tab=exercises&exercise=<id>`).
+  const exercisesRef = useRef<HTMLDivElement>(null)
+  const exerciseParam = useMemo(() => {
+    if (shownTab !== 'exercises') return null
+    const searchParams = new URLSearchParams(location.search || window.location.search)
+    const raw = searchParams.get('exercise')?.trim()
+    return raw || null
+  }, [shownTab, location.search])
+
+  useEffect(() => {
+    if (shownTab !== 'exercises' || !exerciseParam) return
+    const container = exercisesRef.current
+    if (!container) return
+
+    const escapeCss = (value: string) =>
+      typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+        ? CSS.escape(value)
+        : value.replace(/([^\w-])/g, '\\$1')
+
+    const escaped = escapeCss(exerciseParam)
+    let target: HTMLElement | null = container.querySelector<HTMLElement>(
+      `[data-exercise-id="${escaped}"], #${escaped}`
+    )
+
+    if (!target) {
+      const needle = exerciseParam.replace(/-/g, ' ').toLowerCase().trim()
+      const slugNeedle = exerciseParam
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+      const matchesText = (el: HTMLElement): boolean => {
+        const text = (el.textContent ?? '').toLowerCase()
+        const normText = text.replace(/[^a-z0-9]+/g, ' ').trim()
+        const textSlug = normText.replace(/\s+/g, '-')
+        return (
+          (needle.length > 0 && (text.includes(needle) || normText.includes(needle))) ||
+          (slugNeedle.length > 0 && textSlug.includes(slugNeedle))
+        )
+      }
+
+      const headings = container.querySelectorAll<HTMLElement>('h2, h3, h4, [role="heading"]')
+      for (const heading of headings) {
+        if (matchesText(heading)) {
+          target =
+            heading.closest<HTMLElement>('.glass-panel, article, [data-exercise-card]') ?? heading
+          break
+        }
+      }
+
+      if (!target) {
+        const cards = container.querySelectorAll<HTMLElement>(
+          '.glass-panel, article, [data-exercise-card]'
+        )
+        for (const card of cards) {
+          if (matchesText(card)) {
+            target = card
+            break
+          }
+        }
+      }
+    }
+
+    if (!target) return
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      })
+    }
+
+    const highlightClasses = ['ring-2', 'ring-primary', 'rounded-xl']
+    target.classList.add(...highlightClasses)
+    const el = target
+    const timer = window.setTimeout(() => {
+      el.classList.remove(...highlightClasses)
+    }, 2500)
+
+    return () => {
+      window.clearTimeout(timer)
+      el.classList.remove(...highlightClasses)
+    }
+  }, [shownTab, exerciseParam])
+
   // Module completion (drives the handoff footer); the dual learn/workshop
   // progress bars + track momentum render once in ModuleProgressHeader above.
   const here = moduleStates[manifest.id]
@@ -962,10 +1051,12 @@ export const ModuleShell = ({
                     workshopBody
                   ))}
                 {shownTab === 'exercises' && (
-                  <ModuleExercisesTab moduleId={manifest.id}>
-                    {resolve(exercises)}
-                    <ExerciseCompletionBar moduleId={manifest.id} moduleTitle={manifest.title} />
-                  </ModuleExercisesTab>
+                  <div ref={exercisesRef}>
+                    <ModuleExercisesTab moduleId={manifest.id}>
+                      {resolve(exercises)}
+                      <ExerciseCompletionBar moduleId={manifest.id} moduleTitle={manifest.title} />
+                    </ModuleExercisesTab>
+                  </div>
                 )}
                 {shownTab === 'references' && <ModuleReferencesTab moduleId={manifest.id} />}
                 {shownTab === 'tools' && (

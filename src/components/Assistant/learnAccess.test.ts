@@ -129,4 +129,192 @@ describe('extractLearnAccess', () => {
     }
     expect(extractLearnAccess(answer)).toEqual([])
   })
+
+  it('synthesizes a 1-click Quiz button for /learn/tls-basics when no explicit QC: row is returned', () => {
+    const answer: RenderableAnswer = {
+      state: 'resources',
+      intent: 'learning',
+      intentLabel: 'learning material',
+      question: 'How does TLS 1.3 use PQC?',
+      notHeld: false,
+      persona: null,
+      answerText: 'Here are the TLS learning resources.',
+      note: '',
+      source: null,
+      groups: [
+        {
+          name: 'Learn',
+          rows: [
+            row({ tag: 'LM-002', link: '/learn/tls-basics', title: 'TLS Basics' }),
+            row({
+              tag: 'LM-002/s:hybrid-handshake',
+              link: '/learn/tls-basics?section=hybrid-handshake',
+              title: 'Hybrid Handshake',
+            }),
+          ],
+          more: [],
+        },
+        {
+          name: 'Tools',
+          rows: [
+            row({
+              tag: 'LM-002/w:tls-handshake',
+              link: '/learn/tls-basics?tab=workshop&step=1',
+              title: 'Step 1: Inspect a Hybrid TLS Handshake',
+              group: 'Tools',
+            }),
+          ],
+          more: [],
+        },
+      ],
+    }
+
+    const links = extractLearnAccess(answer)
+    expect(links.map((l) => [l.slot, l.badge, l.tag, l.link])).toEqual([
+      ['read', 'Read', 'LM-002/s:hybrid-handshake', '/learn/tls-basics?section=hybrid-handshake'],
+      ['practice', 'Workshop', 'LM-002/w:tls-handshake', '/learn/tls-basics?tab=workshop&step=1'],
+      ['quiz', 'Quiz', 'QC:tls-basics', '/learn/quiz?category=tls-basics'],
+    ])
+    expect(links[2].title).toBe('TLS Basics quiz')
+  })
+
+  it('maps a custody module to its resolved shared quiz category (digital-assets)', () => {
+    const answer: RenderableAnswer = {
+      state: 'resources',
+      intent: 'learning',
+      intentLabel: 'learning material',
+      question: 'How do custody controls protect against quantum threats?',
+      notHeld: false,
+      persona: null,
+      answerText: 'Here is the custody module.',
+      note: '',
+      source: null,
+      groups: [
+        {
+          name: 'Learn',
+          rows: [
+            row({
+              tag: 'LM-050',
+              link: '/learn/custody-threats-controls',
+              title: 'Custody Threats & Controls',
+            }),
+          ],
+          more: [],
+        },
+      ],
+    }
+
+    const links = extractLearnAccess(answer)
+    expect(links.map((l) => [l.slot, l.tag, l.link])).toEqual([
+      ['read', 'LM-050', '/learn/custody-threats-controls'],
+      ['quiz', 'QC:digital-assets', '/learn/quiz?category=digital-assets'],
+    ])
+  })
+
+  it('does not synthesize a quiz button when the module has no category in QUIZ_CATEGORIES', () => {
+    const answer: RenderableAnswer = {
+      state: 'resources',
+      intent: 'learning',
+      intentLabel: 'learning material',
+      question: 'Where is the synthetic module?',
+      notHeld: false,
+      persona: null,
+      answerText: 'Here is the module.',
+      note: '',
+      source: null,
+      groups: [
+        {
+          name: 'Learn',
+          rows: [
+            row({
+              tag: 'LM-999',
+              link: '/learn/non-existent-quiz-module',
+              title: 'Non-Existent Quiz Module',
+            }),
+          ],
+          more: [],
+        },
+      ],
+    }
+
+    const links = extractLearnAccess(answer)
+    expect(links.map((l) => l.slot)).toEqual(['read'])
+  })
+
+  it('marks Read completed and promotes Workshop first when the module is already completed', () => {
+    const answer: RenderableAnswer = {
+      state: 'resources',
+      intent: 'learning',
+      intentLabel: 'learning material',
+      question: 'TLS PQC resources',
+      notHeld: false,
+      persona: null,
+      answerText: 'TLS resources.',
+      note: '',
+      source: null,
+      groups: [
+        {
+          name: 'Learn',
+          rows: [row({ tag: 'LM-002', link: '/learn/tls-basics', title: 'TLS Basics' })],
+          more: [],
+        },
+        {
+          name: 'Tools',
+          rows: [
+            row({
+              tag: 'LM-002/w:tls-handshake',
+              link: '/learn/tls-basics?tab=workshop&step=1',
+              title: 'Inspect a Hybrid TLS Handshake',
+              group: 'Tools',
+            }),
+          ],
+          more: [],
+        },
+      ],
+    }
+
+    const links = extractLearnAccess(answer, { completedModules: { 'tls-basics': true } })
+    expect(links.map((l) => l.slot)).toEqual(['practice', 'read', 'quiz'])
+    expect(links[1].completed).toBe(true)
+    expect(links[0].completed).toBeUndefined()
+  })
+
+  it('marks an Exercises practice link as practiced when present in practicedExercises', () => {
+    const answer: RenderableAnswer = {
+      state: 'resources',
+      intent: 'learning',
+      intentLabel: 'learning material',
+      question: 'TLS exercises',
+      notHeld: false,
+      persona: null,
+      answerText: 'TLS exercises.',
+      note: '',
+      source: null,
+      groups: [
+        {
+          name: 'Learn',
+          rows: [row({ tag: 'LM-002', link: '/learn/tls-basics', title: 'TLS Basics' })],
+          more: [],
+        },
+        {
+          name: 'Tools',
+          rows: [
+            row({
+              tag: 'LM-002/e:exercises',
+              link: '/learn/tls-basics?tab=exercises',
+              title: 'TLS Basics Exercises',
+              group: 'Tools',
+            }),
+          ],
+          more: [],
+        },
+      ],
+    }
+
+    const links = extractLearnAccess(answer, {
+      practicedExercises: { 'tls-basics': 1700000000000 },
+    })
+    const practice = links.find((l) => l.slot === 'practice')
+    expect(practice?.practiced).toBe(true)
+  })
 })

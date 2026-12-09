@@ -323,8 +323,15 @@ describe('deep-link grammar per-route key sets', () => {
       '/algorithms?algo=ml-kem-768',
       '/navigate?node=std-fips-203',
       '/navigate?type=standard&sub=FIPS',
+      '/learn/tls-basics?tab=exercises&exercise=hybrid-handshake',
     ]
     for (const url of ok) expect(validateDeepLink(url), url).toBeNull()
+  })
+
+  it('allows per-scenario exercise deep-linking on /learn/<slug>', () => {
+    const url = '/learn/tls-basics?tab=exercises&exercise=hybrid-handshake'
+    expect(validateDeepLink(url)).toBeNull()
+    expect(sanitizeDeepLink(url)).toEqual({ url, strippedKeys: [] })
   })
 })
 

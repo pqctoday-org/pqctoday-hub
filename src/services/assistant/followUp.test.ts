@@ -607,13 +607,13 @@ describe('resolveFollowUp (deterministic multi-turn carryover)', () => {
       [mlKemPrior, 'Explain this', 'Explain ML-KEM', 'ML-KEM'],
       [mlKemPrior, 'How does that work?', 'How does ML-KEM work', 'ML-KEM'],
       [mlKemPrior, 'Is that mandatory?', 'Is ML-KEM mandatory', 'ML-KEM'],
-      [mlKemPrior, 'Compare that with RSA', 'Compare ML-KEM with RSA', 'ML-KEM'],
+      [mlKemPrior, 'Compare that with RSA', 'Compare ML-KEM and RSA', 'ML-KEM'],
       [mlKemPrior, 'Can I try this locally?', 'Can I try ML-KEM locally', 'ML-KEM'],
       [mlKemPrior, 'Who published that standard?', 'Who published ML-KEM', 'ML-KEM'],
       [mlKemPrior, 'Is that algorithm quantum-safe?', 'Is ML-KEM quantum-safe', 'ML-KEM'],
       [mlKemPrior, 'Tell me more about this topic', 'Tell me more about ML-KEM', 'ML-KEM'],
       [mlKemPrior, 'Which products support that one?', 'Which products support ML-KEM', 'ML-KEM'],
-      [mlKemPrior, 'Compare this one with ML-DSA', 'Compare ML-KEM with ML-DSA', 'ML-KEM'],
+      [mlKemPrior, 'Compare this one with ML-DSA', 'Compare ML-KEM and ML-DSA', 'ML-KEM'],
       [
         { question: 'What is TLS Basics?', entity: 'TLS Basics', state: 'resources' },
         'How long is that module?',
@@ -743,6 +743,75 @@ describe('resolveFollowUp (deterministic multi-turn carryover)', () => {
       expect(res3.carriedSubject).toBeNull()
       expect(res3.effectiveQuestion).toBe('What is DORA?')
       expect(res3.rootSubject).toBe('What is DORA')
+    })
+  })
+
+  describe('multi-turn comparison follow-ups (G4)', () => {
+    const mlKemPrior: PriorTurnContext = {
+      question: 'What is ML-KEM?',
+      entity: 'ML-KEM',
+      state: 'resources',
+    }
+
+    it.each([
+      ['Compare it with ML-DSA', 'Compare ML-KEM and ML-DSA'],
+      ['Compare that to SLH-DSA', 'Compare ML-KEM and SLH-DSA'],
+      ['Compare this against RSA-2048!', 'Compare ML-KEM and RSA-2048'],
+      ['How does it differ from RSA-2048?', 'Compare ML-KEM and RSA-2048'],
+      ['How does that compare against AES-256?', 'Compare ML-KEM and AES-256'],
+      ['How does it stack up against FIPS 204?', 'Compare ML-KEM and FIPS 204'],
+      ['How is it different from X25519?', 'Compare ML-KEM and X25519'],
+      ['What is the difference between it and ML-DSA?', 'Compare ML-KEM and ML-DSA'],
+      ["What's the difference between that and SLH-DSA?", 'Compare ML-KEM and SLH-DSA'],
+      ['it vs ML-DSA', 'Compare ML-KEM and ML-DSA'],
+      ['it vs. ML-DSA?', 'Compare ML-KEM and ML-DSA'],
+      ['that versus FIPS 204', 'Compare ML-KEM and FIPS 204'],
+      ['what about ML-DSA instead?', 'Compare ML-KEM and ML-DSA'],
+      ['and what about SLH-DSA instead?!', 'Compare ML-KEM and SLH-DSA'],
+    ])('rewrites "%s" -> "%s"', (followUp, wantEffective) => {
+      const res = resolveFollowUp(followUp, mlKemPrior)
+      expect(res.effectiveQuestion).toBe(wantEffective)
+      expect(res.carriedSubject).toBe('ML-KEM')
+      expect(res.rootSubject).toBe('ML-KEM')
+    })
+
+    it('never fires when there is no prior turn or no extractable prior entity', () => {
+      const noPrior = resolveFollowUp('Compare it with ML-DSA', null)
+      expect(noPrior.carriedSubject).toBeNull()
+      expect(noPrior.effectiveQuestion).toBe('Compare it with ML-DSA')
+
+      const noEntity = resolveFollowUp('Compare it with ML-DSA', {
+        question: 'How does TLS 1.3 migrate to PQC?',
+        state: 'resources',
+      })
+      expect(noEntity.carriedSubject).toBeNull()
+      expect(noEntity.effectiveQuestion).toBe('Compare it with ML-DSA')
+    })
+
+    it.each([
+      'Compare ML-KEM and ML-DSA',
+      'Compare ML-KEM with RSA-2048',
+      'ML-KEM vs SLH-DSA',
+      'How does ML-KEM differ from RSA-2048?',
+    ])('does not fire when the user already named two entities: %s', (standalone) => {
+      const res = resolveFollowUp(standalone, mlKemPrior)
+      expect(res.carriedSubject).toBeNull()
+      expect(res.effectiveQuestion).toBe(standalone)
+    })
+
+    it('chains multi-turn comparisons without losing the original entity', () => {
+      const res2 = resolveFollowUp('Compare it with ML-DSA', mlKemPrior)
+      expect(res2.effectiveQuestion).toBe('Compare ML-KEM and ML-DSA')
+      expect(res2.rootSubject).toBe('ML-KEM')
+
+      const res3 = resolveFollowUp('How does that compare against SLH-DSA?', {
+        question: 'Compare it with ML-DSA',
+        rootSubject: res2.rootSubject,
+        state: 'resources',
+      })
+      expect(res3.effectiveQuestion).toBe('Compare ML-KEM and SLH-DSA')
+      expect(res3.carriedSubject).toBe('ML-KEM')
+      expect(res3.rootSubject).toBe('ML-KEM')
     })
   })
 })
