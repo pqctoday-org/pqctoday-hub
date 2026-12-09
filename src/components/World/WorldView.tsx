@@ -1,76 +1,171 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// World: a local prototype of the 3D Industry Landscape, hosted inside the Hub
-// shell. It shows only the inner view of the current World Descent preview
-// (its own header and title are hidden; the step list floats over the scene); the Hub-native version is
-// built from the world data sources described in the plan.
-import { useCallback, useEffect, useRef } from 'react'
+// World: a local prototype of the 3D Industry Landscape, hosted inside the Hub shell. The level
+// slider floats on the left: Deep Space, Sky and Globe come from the World Descent preview; City is
+// the civilization view, where every building leads to its use cases and rooms.
+//
+// Memory: only one level lives at a time. The city is a lazily loaded chunk and releases its 3D
+// scene when left; the preview frame is mounted only for Space, Sky, Globe or an opened room.
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import type { BreakMode } from './CityView'
 
-const PREVIEW_SRC = '/navigate-3d/preview/world-descent/PQCToday-World-Descent.html'
+const CityView = lazy(() => import('./CityView').then((m) => ({ default: m.CityView })))
 
-// Same-origin preview: hide its outer chrome so only the inner scene remains.
+const PREVIEW_PAGE = '/navigate-3d/preview/world-descent/PQCToday-World-Descent.html'
+
+type Level = 'space' | 'sky' | 'globe' | 'city'
+
+const LEVELS: { id: Level; label: string }[] = [
+  { id: 'space', label: 'Deep Space' },
+  { id: 'sky', label: 'Sky' },
+  { id: 'globe', label: 'Globe' },
+  { id: 'city', label: 'City' },
+]
+
+const BREAK_MODES: { id: BreakMode; label: string }[] = [
+  { id: 'normal', label: 'Protected' },
+  { id: 'quantum', label: 'Quantum breaks it' },
+  { id: 'ai', label: 'AI breaks it' },
+]
+
+// Same-origin preview: hide its own chrome and step list so only the scene remains.
 const INNER_ONLY_CSS = `
-  header.masthead, header.scene-heading { display: none !important; }
-  nav.scene-slider { position: fixed !important; left: 16px !important; top: 50% !important;
-    transform: translateY(-50%) !important; z-index: 50 !important; margin: 0 !important;
-    padding: 10px 12px !important; border-radius: 12px !important;
-    background: rgba(255, 255, 255, 0.82) !important; backdrop-filter: blur(6px);
-    box-shadow: 0 2px 10px rgba(15, 40, 60, 0.12) !important; }
+  header.masthead, header.scene-heading, nav.scene-slider { display: none !important; }
   html, body, main { margin: 0 !important; padding: 0 !important; height: 100% !important; }
   article#scene { margin: 0 !important; padding: 0 !important; height: 100% !important;
     border: 0 !important; box-shadow: none !important; background: transparent !important; }
   div.layout, div.scene-main { margin: 0 !important; padding: 0 !important; height: 100% !important;
     display: block !important; }
   div.scene-stage { margin: 0 !important; width: 100% !important; height: 100% !important; }
-  body[data-hub-panel-open] nav.scene-slider { display: none !important; }
 `
 
-// The globe step runs in its own frame inside the preview, so its Layers and
-// Map records panels cannot be stacked above the slider: hide the slider while
-// either panel is open.
+// The globe runs in its own frame inside the preview, so its Layers and Map records panels cannot
+// be stacked above the slider: hide the slider while either panel is open.
 const OPEN_PANEL_SELECTOR =
   '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"]'
 
-function syncSliderWithGlobePanels(doc: Document) {
-  const globe = doc.querySelector<HTMLIFrameElement>('#poster-stage iframe')
-  let open = false
+function globePanelOpen(frame: HTMLIFrameElement | null): boolean {
   try {
-    open = !!globe?.contentDocument?.querySelector(OPEN_PANEL_SELECTOR)
+    const inner = frame?.contentDocument?.querySelector<HTMLIFrameElement>('#poster-stage iframe')
+    return !!inner?.contentDocument?.querySelector(OPEN_PANEL_SELECTOR)
   } catch {
-    open = false
+    return false
   }
-  doc.body.toggleAttribute('data-hub-panel-open', open)
 }
 
+const pill = (active: boolean) =>
+  `h-auto justify-start rounded-md px-2.5 py-1 text-left text-sm transition-colors ${
+    active ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+  }`
+
 export function WorldView() {
+  const [level, setLevel] = useState<Level>('globe')
+  const [room, setRoom] = useState<string | null>(null)
+  const [mode, setMode] = useState<BreakMode>('normal')
+  const [panelOpen, setPanelOpen] = useState(false)
+  const frameRef = useRef<HTMLIFrameElement>(null)
+
   useEffect(() => {
     document.title = 'World | PQC Today'
   }, [])
 
-  const panelTimer = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearInterval(panelTimer.current), [])
+  const sceneId = room ?? (level === 'city' ? null : level)
+
+  useEffect(() => {
+    if (sceneId !== 'globe') return
+    const timer = window.setInterval(() => setPanelOpen(globePanelOpen(frameRef.current)), 250)
+    return () => window.clearInterval(timer)
+  }, [sceneId])
 
   const onLoad = useCallback((event: React.SyntheticEvent<HTMLIFrameElement>) => {
     const doc = event.currentTarget.contentDocument
-    if (!doc) return
-    if (!doc.getElementById('hub-inner-only')) {
-      const style = doc.createElement('style')
-      style.id = 'hub-inner-only'
-      style.textContent = INNER_ONLY_CSS
-      doc.head.appendChild(style)
-    }
-    window.clearInterval(panelTimer.current)
-    panelTimer.current = window.setInterval(() => syncSliderWithGlobePanels(doc), 250)
+    if (!doc || doc.getElementById('hub-inner-only')) return
+    const style = doc.createElement('style')
+    style.id = 'hub-inner-only'
+    style.textContent = INNER_ONLY_CSS
+    doc.head.appendChild(style)
   }, [])
 
+  const goLevel = (l: Level) => {
+    setRoom(null)
+    setLevel(l)
+  }
+
   return (
-    <div className="flex h-[calc(100dvh-4rem)] w-full flex-col">
-      <iframe
-        src={PREVIEW_SRC}
-        title="World: discover the cryptography that protects our world"
-        className="h-full w-full flex-1 border-0"
-        allow="fullscreen"
-        onLoad={onLoad}
-      />
+    <div className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden">
+      {sceneId ? (
+        <iframe
+          key={sceneId}
+          ref={frameRef}
+          src={`${PREVIEW_PAGE}?scene=${encodeURIComponent(sceneId)}`}
+          title="World: discover the cryptography that protects our world"
+          className="h-full w-full border-0"
+          allow="fullscreen"
+          onLoad={onLoad}
+        />
+      ) : (
+        <Suspense
+          fallback={
+            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+              Building the city…
+            </div>
+          }
+        >
+          <CityView mode={mode} onOpenRoom={setRoom} />
+        </Suspense>
+      )}
+
+      {!(sceneId === 'globe' && panelOpen) && (
+        <nav
+          aria-label="World levels"
+          className="absolute left-4 top-1/2 z-40 flex -translate-y-1/2 flex-col gap-1 rounded-xl border border-border bg-card/85 p-2 shadow-md backdrop-blur"
+        >
+          {LEVELS.map((l) => (
+            <Button
+              variant="ghost"
+              key={l.id}
+              type="button"
+              className={pill(level === l.id && !room)}
+              aria-current={level === l.id && !room ? 'step' : undefined}
+              onClick={() => goLevel(l.id)}
+            >
+              {l.label}
+            </Button>
+          ))}
+          {room && (
+            <Button
+              variant="ghost"
+              type="button"
+              className="mt-1 rounded-md border border-border px-2.5 py-1 text-left text-sm text-primary hover:bg-muted"
+              onClick={() => setRoom(null)}
+            >
+              ← Back to city
+            </Button>
+          )}
+        </nav>
+      )}
+
+      {level === 'city' && !room && (
+        <div
+          role="radiogroup"
+          aria-label="What if the cryptography breaks?"
+          className="absolute left-1/2 top-3 z-40 flex -translate-x-1/2 gap-1 rounded-xl border border-border bg-card/90 p-1 shadow-md backdrop-blur"
+        >
+          {BREAK_MODES.map((m) => (
+            <Button
+              variant="ghost"
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={mode === m.id}
+              className={pill(mode === m.id)}
+              onClick={() => setMode(m.id)}
+            >
+              {m.label}
+            </Button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
