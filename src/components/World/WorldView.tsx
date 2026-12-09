@@ -3,17 +3,27 @@
 // slider floats on the left: Deep Space, Sky and Globe come from the World Descent preview; City is
 // the civilization view, where every building leads to its use cases and rooms.
 //
+// Navigation: the level, the open room and the building it belongs to live in the address
+// (?level=, ?room=, ?building=), so browser Back, reload and shared links keep the visitor's place.
+// The preview frame also moves on its own (a globe site opens a control room, a room's exit menu
+// opens another room); the Hub follows the frame's current scene so its labels and Back stay true.
+//
 // Memory: only one level lives at a time. The city is a lazily loaded chunk and releases its 3D
 // scene when left; the preview frame is mounted only for Space, Sky, Globe or an opened room.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import type { BreakMode } from './CityView'
+import { ALL_BUILDINGS } from './cityBuildings'
+import { CITY_ROOMS } from './cityRooms'
 
 const CityView = lazy(() => import('./CityView').then((m) => ({ default: m.CityView })))
 
 const PREVIEW_PAGE = '/navigate-3d/preview/world-descent/PQCToday-World-Descent.html'
 
 type Level = 'space' | 'sky' | 'globe' | 'city'
+const LEVEL_IDS: readonly string[] = ['space', 'sky', 'globe', 'city']
+const isLevel = (v: string | null): v is Level => !!v && LEVEL_IDS.includes(v)
 
 const LEVELS: { id: Level; label: string }[] = [
   { id: 'space', label: 'Deep Space' },
@@ -44,6 +54,15 @@ const INNER_ONLY_CSS = `
 const OPEN_PANEL_SELECTOR =
   '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"]'
 
+/** The scene the preview frame is showing now, which can differ from the one it was opened on. */
+function frameScene(frame: HTMLIFrameElement | null): string | null {
+  try {
+    return frame?.contentDocument?.body?.dataset.activeScene ?? null
+  } catch {
+    return null
+  }
+}
+
 function globePanelOpen(frame: HTMLIFrameElement | null): boolean {
   try {
     const inner = frame?.contentDocument?.querySelector<HTMLIFrameElement>('#poster-stage iframe')
@@ -59,8 +78,27 @@ const pill = (active: boolean) =>
   }`
 
 export function WorldView() {
-  const [level, setLevel] = useState<Level>('globe')
-  const [room, setRoom] = useState<string | null>(null)
+  const [params, setParams] = useSearchParams()
+  const rawLevel = params.get('level')
+  const level: Level = isLevel(rawLevel) ? rawLevel : 'globe'
+  const rawRoom = params.get('room')
+  const room = rawRoom && CITY_ROOMS[rawRoom] ? rawRoom : null
+  // The building the open room belongs to; the city reopens it on the way back.
+  const roomBuildingId = params.get('building')
+  // Every change is a new history entry, so browser Back steps back through the World.
+  const go = useCallback(
+    (next: { level: Level; room?: string | null; building?: string | null }) => {
+      const p = new URLSearchParams()
+      p.set('level', next.level)
+      if (next.room) p.set('room', next.room)
+      if (next.building) p.set('building', next.building)
+      setParams(p)
+    },
+    [setParams]
+  )
+  // Bumped to reload the frame at its starting scene when its own level is chosen again.
+  const [frameRun, setFrameRun] = useState(0)
+  const [seen, setSeen] = useState<{ frame: string; scene: string | null } | null>(null)
   const [mode, setMode] = useState<BreakMode>('normal')
   const [panelOpen, setPanelOpen] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -94,11 +132,24 @@ export function WorldView() {
 
   const sceneId = room ?? (level === 'city' ? null : level)
 
+  const frameKey = `${sceneId}-${frameRun}`
+  useEffect(() => {
+    if (!sceneId) return
+    const timer = window.setInterval(
+      () => setSeen({ frame: frameKey, scene: frameScene(frameRef.current) }),
+      300
+    )
+    return () => window.clearInterval(timer)
+  }, [sceneId, frameKey])
+  // What the frame shows now; null until this frame has reported.
+  const current = seen?.frame === frameKey ? seen.scene : null
+
   useEffect(() => {
     if (sceneId !== 'globe') return
     const timer = window.setInterval(() => setPanelOpen(globePanelOpen(frameRef.current)), 250)
     return () => window.clearInterval(timer)
   }, [sceneId])
+  const globePanel = panelOpen && sceneId === 'globe' && (!current || current === 'globe')
 
   const onLoad = useCallback((event: React.SyntheticEvent<HTMLIFrameElement>) => {
     const doc = event.currentTarget.contentDocument
@@ -110,8 +161,31 @@ export function WorldView() {
   }, [])
 
   const goLevel = (l: Level) => {
-    setRoom(null)
-    setLevel(l)
+    // Choosing the level already shown restarts it, e.g. Globe after a globe site opened a room.
+    if (l === level && !room) setFrameRun((n) => n + 1)
+    else go({ level: l })
+  }
+
+  const openRoom = useCallback(
+    (sceneId: string, buildingId: string) =>
+      go({ level: 'city', room: sceneId, building: buildingId }),
+    [go]
+  )
+
+  // Where the frame actually is: a room it moved to on its own belongs to that room's building.
+  const moved = !!sceneId && !!current && current !== sceneId
+  const shownRoom = current && CITY_ROOMS[current] ? current : room
+  const roomBuilding =
+    ALL_BUILDINGS.find((b) => !!shownRoom && b.rooms.includes(shownRoom)) ??
+    (room ? ALL_BUILDINGS.find((b) => b.id === roomBuildingId) : undefined)
+  const inRoom = !!shownRoom && !!roomBuilding
+  const backToBuilding = () => go({ level: 'city', building: roomBuilding?.id })
+  const frameBack = () => {
+    try {
+      frameRef.current?.contentWindow?.history.back()
+    } catch {
+      /* the frame is same-origin; nothing to do if it is not loaded */
+    }
   }
 
   return (
@@ -122,7 +196,7 @@ export function WorldView() {
     >
       {sceneId ? (
         <iframe
-          key={sceneId}
+          key={frameKey}
           ref={frameRef}
           src={`${PREVIEW_PAGE}?scene=${encodeURIComponent(sceneId)}`}
           title="World: discover the cryptography that protects our world"
@@ -138,11 +212,11 @@ export function WorldView() {
             </div>
           }
         >
-          <CityView mode={mode} onOpenRoom={setRoom} />
+          <CityView mode={mode} onOpenRoom={openRoom} initialBuildingId={roomBuildingId} />
         </Suspense>
       )}
 
-      {!(sceneId === 'globe' && panelOpen) && (
+      {!globePanel && (
         <nav
           aria-label="World levels"
           className="glass-panel absolute left-4 top-1/2 z-40 flex -translate-y-1/2 flex-col gap-1 p-2"
@@ -152,21 +226,54 @@ export function WorldView() {
               variant="ghost"
               key={l.id}
               type="button"
-              className={pill(level === l.id && !room)}
-              aria-current={level === l.id && !room ? 'step' : undefined}
+              className={pill(level === l.id && !room && !moved)}
+              aria-current={level === l.id && !room && !moved ? 'step' : undefined}
               onClick={() => goLevel(l.id)}
             >
               {l.label}
             </Button>
           ))}
-          {room && (
+          {moved && (
             <Button
               variant="ghost"
               type="button"
               className="mt-1 rounded-full border-2 border-ink px-2.5 py-1 text-left text-sm text-primary hover:bg-muted"
-              onClick={() => setRoom(null)}
+              onClick={frameBack}
             >
-              ← Back to city
+              ← Back
+            </Button>
+          )}
+          {inRoom && roomBuilding && roomBuilding.rooms.length > 1 && (
+            <div
+              role="group"
+              aria-label={`Rooms in ${roomBuilding.name}`}
+              className="mt-2 grid gap-1"
+            >
+              <span className="px-1 text-xs font-semibold text-muted-foreground">
+                In {roomBuilding.name}
+              </span>
+              {roomBuilding.rooms.map((r) => (
+                <Button
+                  variant="ghost"
+                  key={r}
+                  type="button"
+                  className={`${pill(r === shownRoom)} whitespace-normal`}
+                  aria-current={r === shownRoom ? 'page' : undefined}
+                  onClick={() => go({ level: 'city', room: r, building: roomBuilding.id })}
+                >
+                  {CITY_ROOMS[r]?.title ?? r}
+                </Button>
+              ))}
+            </div>
+          )}
+          {(room || inRoom) && (
+            <Button
+              variant="ghost"
+              type="button"
+              className="mt-1 rounded-full border-2 border-ink px-2.5 py-1 text-left text-sm text-primary hover:bg-muted"
+              onClick={backToBuilding}
+            >
+              ← Back to {roomBuilding?.name ?? 'city'}
             </Button>
           )}
         </nav>

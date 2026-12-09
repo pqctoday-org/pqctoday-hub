@@ -496,3 +496,6 @@ export const PQC_TODAY_TOWER: CityBuilding = {
   ],
   useCaseIds: [],
 }
+
+/** Every building, the PQC Today tower included. */
+export const ALL_BUILDINGS: CityBuilding[] = [...CITY_BUILDINGS, PQC_TODAY_TOWER]

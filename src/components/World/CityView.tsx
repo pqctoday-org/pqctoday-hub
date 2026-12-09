@@ -11,7 +11,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import emblemUrl from '@/assets/brand-emblem.png'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
-import { CITY_BUILDINGS, GROUP_COLOR, PQC_TODAY_TOWER, type CityBuilding } from './cityBuildings'
+import { ALL_BUILDINGS, CITY_BUILDINGS, GROUP_COLOR, type CityBuilding } from './cityBuildings'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
 import { LINK_RULES, certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
@@ -70,7 +70,6 @@ const DECOR: { model: string; x: number; z: number; size: number; turn?: number 
   { model: 'park', x: 42, z: 54, size: 11 },
 ]
 
-const ALL_BUILDINGS: CityBuilding[] = [...CITY_BUILDINGS, PQC_TODAY_TOWER]
 const NAME = new Map(ALL_BUILDINGS.map((b) => [b.id, b.name]))
 const nameOf = (id: string) => NAME.get(id) ?? id
 
@@ -98,17 +97,21 @@ const EXPLAINER_KEY = 'world-city-quantum-explainer-seen'
 
 interface Props {
   mode: BreakMode
-  onOpenRoom: (sceneId: string) => void
+  /** Opens a room scene; the building is passed so the room view can list its other rooms. */
+  onOpenRoom: (sceneId: string, buildingId: string) => void
+  /** A building to open on arrival, e.g. when coming back from one of its rooms. */
+  initialBuildingId?: string | null
 }
 
-export function CityView({ mode, onOpenRoom }: Props) {
+export function CityView({ mode, onOpenRoom, initialBuildingId = null }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const modeRef = useRef<BreakMode>(mode)
   const applyModeRef = useRef<((m: BreakMode) => void) | null>(null)
   const applyViewRef = useRef<(() => void) | null>(null)
   const flyToRef = useRef<((x: number, z: number) => void) | null>(null)
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(initialBuildingId)
+  const arrivalRef = useRef(initialBuildingId)
   const [useCaseId, setUseCaseId] = useState<string | null>(null)
   const [story, setStory] = useState<CityStory | null>(null)
   const [filter, setFilter] = useState<GroupFilter>('all')
@@ -496,6 +499,9 @@ export function CityView({ mode, onOpenRoom }: Props) {
         start: performance.now(),
       }
     }
+    // Coming back from a room: look at the building it belongs to.
+    const arrival = ALL_BUILDINGS.find((b) => b.id === arrivalRef.current)
+    if (arrival) flyToRef.current(arrival.x, arrival.z)
 
     const onResize = () => {
       camera.aspect = mount.clientWidth / mount.clientHeight
@@ -648,7 +654,7 @@ export function CityView({ mode, onOpenRoom }: Props) {
           buildingStories={storiesForBuilding(selected.id)}
           openUseCase={setUseCaseId}
           openStory={setStory}
-          onOpenRoom={onOpenRoom}
+          onOpenRoom={(r) => onOpenRoom(r, selected.id)}
           onClose={() => {
             setSelectedId(null)
             setUseCaseId(null)
