@@ -41,12 +41,12 @@ const MODEL_DIR = '/models/world/city/'
 
 /** Houses, parks and streets that fill the town between the buildings you can open. */
 const DECOR: { model: string; x: number; z: number; size: number; turn?: number }[] = [
-  { model: 'house', x: -54, z: -18, size: 10 },
+  { model: 'house', x: 18, z: -18, size: 10 },
   { model: 'house-b', x: -54, z: -36, size: 10, turn: 0.2 },
   { model: 'house', x: -54, z: 18, size: 10, turn: -0.15 },
   { model: 'house-b', x: -54, z: 34, size: 10 },
   { model: 'park', x: -36, z: 34, size: 11 },
-  { model: 'house', x: -18, z: -36, size: 10, turn: 0.1 },
+  { model: 'house', x: 18, z: -36, size: 10, turn: 0.1 },
   { model: 'park', x: 0, z: -36, size: 11 },
   { model: 'house-b', x: 36, z: -36, size: 10 },
   { model: 'park', x: 0, z: 16, size: 9 },
@@ -296,14 +296,9 @@ export function CityView({ mode, onOpenRoom }: Props) {
         const exp = exposure.get(b.id) ?? { quantum: 0, ai: 0 }
         const base = new THREE.Color(PALETTE.pad)
         let c = base.clone().lerp(new THREE.Color(PALETTE.safe), 0.35)
-        const roomQuantum = b.rooms.some((r) => CITY_ROOMS[r]?.quantum)
-        if (m === 'quantum' && (b.useCaseIds.length || roomQuantum))
-          c = base
-            .clone()
-            .lerp(
-              new THREE.Color(PALETTE.quantum),
-              b.useCaseIds.length ? 0.35 + 0.65 * exp.quantum : 0.7
-            )
+        // Only use-case records turn a building red: a building without any stays protected.
+        if (m === 'quantum' && b.useCaseIds.length)
+          c = base.clone().lerp(new THREE.Color(PALETTE.quantum), 0.35 + 0.65 * exp.quantum)
         if (m === 'ai' && exp.ai) c = base.clone().lerp(new THREE.Color(PALETTE.ai), 0.85)
         for (const mat of mats) mat.color.copy(c)
       }
