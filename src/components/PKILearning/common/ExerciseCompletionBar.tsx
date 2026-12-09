@@ -2,7 +2,9 @@
 import { CheckCircle2, Circle } from 'lucide-react'
 import { CompletionLine } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
+import { describeStep } from '@/services/journey/stepView'
 import { useExerciseProgressStore } from '@/store/useExerciseProgressStore'
+import { useJourneyStore } from '@/store/useJourneyStore'
 
 interface ExerciseCompletionBarProps {
   moduleId: string
@@ -18,6 +20,24 @@ export function ExerciseCompletionBar({ moduleId, moduleTitle }: ExerciseComplet
     Object.prototype.hasOwnProperty.call(s.practicedAt, moduleId)
   )
   const toggle = useExerciseProgressStore((s) => s.toggleModuleExercisesPracticed)
+
+  const handleToggle = () => {
+    const nextPracticed = !practiced
+    toggle(moduleId)
+    if (!nextPracticed) return
+    const targetRoute = `/learn/${moduleId}?tab=exercises`
+    const journey = useJourneyStore.getState()
+    for (const objective of Object.values(journey.objectives)) {
+      if (objective.state !== 'active') continue
+      for (const step of objective.steps) {
+        if (step.kind === 'self-assessed') continue
+        const view = describeStep(step, objective)
+        if (view.to === targetRoute) {
+          journey.markStepComplete(objective.id, step.id)
+        }
+      }
+    }
+  }
 
   return (
     <div
@@ -35,7 +55,7 @@ export function ExerciseCompletionBar({ moduleId, moduleTitle }: ExerciseComplet
       <Button
         variant={practiced ? 'outline' : 'secondary'}
         size="sm"
-        onClick={() => toggle(moduleId)}
+        onClick={handleToggle}
         aria-pressed={practiced}
         className="min-h-touch gap-1.5"
       >

@@ -168,7 +168,7 @@ function rt(
   }
 }
 
-/** All 46 `record.type` values. */
+/** All 47 `record.type` values. */
 export const recordTypes = {
   patent: rt('patent', 'reference', 'patents', ['/patents'], 'PatentRow', 'ScrollText'),
   question: rt(
@@ -197,6 +197,14 @@ export const recordTypes = {
   release: rt('release', 'navigation', 'releases', ['/changelog'], 'ReleaseNoteRow', 'FileClock'),
   person: rt('person', 'community', 'leaders', ['/leaders'], 'PersonCard', 'Users'),
   step: rt('step', 'learning', 'tools', ['/learn/<module>'], 'StepRow', 'GraduationCap'), // hands-on: the Tools tab
+  exercise: rt(
+    'exercise',
+    'learning',
+    'tools',
+    ['/learn/<module>'],
+    'ExerciseRow',
+    'GraduationCap'
+  ), // hands-on module practice exercises: the Tools tab
   event: rt('event', 'timeline', 'timeline', ['/timeline'], 'TimelineEventRow', 'Globe'),
   guidance: rt(
     'guidance',

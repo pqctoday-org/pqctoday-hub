@@ -23,7 +23,7 @@ const RAW_ID_PREFIX_RX =
   /^(?:LM[-:]|LIB:|GL:|ALG:|CMP:|PRD:|VND-|TL:|THR:|TOOL:|PT-\d|BT:|PL:|PG:|QZ:|QC:|PAGE:|CERT:|PAT:|LDR:|CHG:|KAT:|SRC:|CHK:|NICE:|PATH:|STG:|TRK:|IL:|assessment:|transition:|implattack:|protocol:|industrystandard:|country:|toolitem:|mission:|roleboard:|industry:|sector:|workrole:|persona:|requirement:|step_\d+_)/i
 
 const RAW_ID_INLINE_RX =
-  /\b(?:LM-\d+(?:\/[sw]:[\w-]+)?|LM:[\w-]+|LIB:[\w.-]+|GL:[\w-]+|ALG:[\w-]+|CMP:[\w-]+|PRD:[\w-]+|VND-\d+|TL:[\w-]+|THR:[\w-]+|TOOL:[\w-]+|PT-\d+|BT:[\w-]+|QZ:[\w-]+|QC:[\w-]+|PAGE:[\w-]+|CERT:[\w-]+|PAT:[\w-]+|CHG:[\w-]+|KAT:[\w-]+|NICE:[\w-]+|step_\d+_\w+)\b/i
+  /\b(?:LM-\d+(?:\/[swe]:[\w-]+)?|LM:[\w-]+|LIB:[\w.-]+|GL:[\w-]+|ALG:[\w-]+|CMP:[\w-]+|PRD:[\w-]+|VND-\d+|TL:[\w-]+|THR:[\w-]+|TOOL:[\w-]+|PT-\d+|BT:[\w-]+|QZ:[\w-]+|QC:[\w-]+|PAGE:[\w-]+|CERT:[\w-]+|PAT:[\w-]+|CHG:[\w-]+|KAT:[\w-]+|NICE:[\w-]+|step_\d+_\w+)\b/i
 
 const TRAILING_RAW_TAG_RX = /\s*\((?:[A-Z]{2,5}:[^)]+|LM-\d+[^)]*|PT-\d+|VND-\d+)\)\s*$/
 
@@ -34,7 +34,7 @@ function sanitizeEntityLabel(raw: string | null | undefined): string | null {
   cleaned = cleaned.replace(TRAILING_RAW_TAG_RX, '').trim()
   if (!cleaned) return null
   if (RAW_ID_PREFIX_RX.test(cleaned) || RAW_ID_INLINE_RX.test(cleaned)) return null
-  if (/\/[sw]:/i.test(cleaned)) return null
+  if (/\/[swe]:/i.test(cleaned)) return null
 
   // Shorten long standard/document titles with a concise colon prefix ("FIPS 203: Module-Lattice-Based ...")
   if (cleaned.length > MAX_ENTITY_CHARS) {
@@ -92,6 +92,7 @@ function isWorkshopOrToolRow(row: AssistantRow): boolean {
   return (
     tabOf(row) === 'tools' ||
     row.tag.includes('/w:') ||
+    row.tag.includes('/e:') ||
     row.group === 'Tools' ||
     row.action === 'Try it here' ||
     row.action === 'Open workshop step'
@@ -99,7 +100,7 @@ function isWorkshopOrToolRow(row: AssistantRow): boolean {
 }
 
 function isLearnRow(row: AssistantRow): boolean {
-  if (isQuizRow(row) || row.tag.includes('/w:')) return false
+  if (isQuizRow(row) || row.tag.includes('/w:') || row.tag.includes('/e:')) return false
   return tabOf(row) === 'learn' || row.group === 'Learn'
 }
 
