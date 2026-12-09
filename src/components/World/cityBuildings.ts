@@ -3,31 +3,13 @@
 // (from the 3D Industry Landscape plan's appendix) and which World scenes it opens.
 // Prototype data: the Hub version reads it from the world_scenes and world_scene_objects sources.
 
-export type BuildingShape =
-  | 'classic'
-  | 'vault'
-  | 'tower'
-  | 'datacenter'
-  | 'dome'
-  | 'hospital'
-  | 'shop'
-  | 'office'
-  | 'street'
-  | 'factory'
-  | 'house'
-  | 'cinema'
-  | 'gate'
-  | 'mast'
-  | 'plant'
-  | 'station'
-  | 'campus'
-  | 'water'
-  | 'pqc'
-
 export interface CityBuilding {
   id: string
   name: string
-  shape: BuildingShape
+  /** Runtime model files (public/models/world/city/<name>.glb), placed side by side. */
+  models: string[]
+  /** Width the models are scaled to, in city units. */
+  size: number
   color: string
   x: number
   z: number
@@ -38,12 +20,46 @@ export interface CityBuilding {
 
 export const CITY_BUILDINGS: CityBuilding[] = [
   {
+    id: 'airport',
+    name: 'Airport',
+    models: ['international-airports'],
+    size: 26,
+    color: '#5b8fb9',
+    x: -48,
+    z: 58,
+    rooms: ['control-air-traffic'],
+    useCaseIds: [],
+  },
+  {
+    id: 'container-port',
+    name: 'Container port',
+    models: ['commercial-ports'],
+    size: 20,
+    color: '#4b9a8c',
+    x: 74,
+    z: 40,
+    rooms: ['control-logistics'],
+    useCaseIds: [],
+  },
+  {
+    id: 'launch-site',
+    name: 'Launch site',
+    models: ['space-launch'],
+    size: 13,
+    color: '#8a75ae',
+    x: 60,
+    z: -42,
+    rooms: ['control-space'],
+    useCaseIds: [],
+  },
+  {
     id: 'bank',
     name: 'Bank',
-    shape: 'classic',
+    models: ['banking-payments'],
+    size: 12,
     color: '#2f6f9f',
-    x: -28,
-    z: -27,
+    x: -18,
+    z: 0,
     rooms: ['control-finance'],
     useCaseIds: [
       'fin-customer-authentication',
@@ -58,10 +74,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'digital-asset-exchange-custody-vault',
     name: 'Digital-asset exchange & custody vault',
-    shape: 'vault',
+    models: ['validator-hosting'],
+    size: 11,
     color: '#b8862b',
-    x: -14,
-    z: -27,
+    x: -18,
+    z: -18,
     rooms: ['control-digital-asset-custody'],
     useCaseIds: [
       'crypto-algorand-signing',
@@ -88,10 +105,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'office-tower-every-organisation',
     name: 'Office tower (every organisation)',
-    shape: 'tower',
+    models: ['cybersecurity-hq'],
+    size: 12,
     color: '#5b6b7a',
     x: 0,
-    z: -27,
+    z: -18,
     rooms: ['control-shared-security'],
     useCaseIds: [
       'cross-crypto-inventory',
@@ -112,10 +130,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'data-centre',
     name: 'Data centre',
-    shape: 'datacenter',
+    models: ['cloud'],
+    size: 11,
     color: '#3a7d6b',
-    x: 14,
-    z: -27,
+    x: 36,
+    z: 0,
     rooms: ['data-center', 'control-cloud', 'control-hsm'],
     useCaseIds: [
       'cloud-backup',
@@ -134,10 +153,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'government-defence-building',
     name: 'Government & defence building',
-    shape: 'dome',
+    models: ['defense-ground'],
+    size: 13,
     color: '#6b5a8e',
-    x: 28,
-    z: -27,
+    x: 18,
+    z: 18,
     rooms: ['control-government-defense'],
     useCaseIds: [
       'gov-procurement',
@@ -155,10 +175,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'hospital-pharmacy',
     name: 'Hospital & pharmacy',
-    shape: 'hospital',
+    models: ['hospital'],
+    size: 13,
     color: '#c0504d',
-    x: -28,
-    z: -12,
+    x: -36,
+    z: -18,
     rooms: ['control-healthcare-pharma'],
     useCaseIds: [
       'hlth-clinician-identity',
@@ -175,10 +196,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'shop-till-card',
     name: 'Shop till & card',
-    shape: 'shop',
+    models: ['shop'],
+    size: 12,
     color: '#d08a3a',
-    x: -14,
-    z: -12,
+    x: -36,
+    z: 0,
     rooms: ['control-retail', 'control-payment-card'],
     useCaseIds: [
       'pci-emv',
@@ -194,10 +216,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'software-company',
     name: 'Software company',
-    shape: 'office',
+    models: ['migrate-hq'],
+    size: 11,
     color: '#4f81bd',
-    x: 0,
-    z: -12,
+    x: -18,
+    z: 18,
     rooms: ['control-software-release'],
     useCaseIds: [
       'it-ssh',
@@ -213,10 +236,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'street-car',
     name: 'Street & car',
-    shape: 'street',
+    models: ['street'],
+    size: 13,
     color: '#7a8c99',
-    x: 14,
-    z: -12,
+    x: -36,
+    z: -36,
     rooms: ['control-automotive'],
     useCaseIds: [
       'auto-tachograph',
@@ -232,10 +256,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'chip-factory',
     name: 'Chip factory',
-    shape: 'factory',
+    models: ['fab'],
+    size: 12,
     color: '#8064a2',
-    x: 28,
-    z: -12,
+    x: 36,
+    z: -18,
     rooms: ['control-semiconductor'],
     useCaseIds: [
       'semis-security-ic-certification',
@@ -250,10 +275,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'smart-home-factory-floor',
     name: 'Smart home & factory floor',
-    shape: 'house',
+    models: ['house', 'device-factories'],
+    size: 15,
     color: '#9bbb59',
-    x: -28,
-    z: 12,
+    x: -54,
+    z: 0,
     rooms: ['control-iot-fleet'],
     useCaseIds: [
       'iot-bluetooth-le-pairing',
@@ -268,10 +294,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'cinema-broadcaster',
     name: 'Cinema & broadcaster',
-    shape: 'cinema',
+    models: ['cinema'],
+    size: 13,
     color: '#c55a9a',
-    x: -14,
-    z: 12,
+    x: -36,
+    z: 18,
     rooms: ['control-media'],
     useCaseIds: [
       'media-broadcast',
@@ -285,10 +312,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'passport-office-border-gate',
     name: 'Passport office & border gate',
-    shape: 'gate',
+    models: ['passport-office'],
+    size: 13,
     color: '#4bacc6',
-    x: 0,
-    z: 12,
+    x: -18,
+    z: 52,
     rooms: ['control-government-id'],
     useCaseIds: [
       'id-eudi-wallet',
@@ -301,11 +329,12 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'telecom-mast-exchange',
     name: 'Telecom mast & exchange',
-    shape: 'mast',
+    models: ['telecom-centers'],
+    size: 10,
     color: '#2e8b8b',
-    x: 14,
-    z: 12,
-    rooms: ['control-telecom', 'control-space'],
+    x: 36,
+    z: 18,
+    rooms: ['control-telecom'],
     useCaseIds: [
       'telco-air-interface',
       'telecom-stir-shaken',
@@ -317,10 +346,11 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'insurance-office',
     name: 'Insurance office',
-    shape: 'office',
+    models: ['stock-exchanges'],
+    size: 12,
     color: '#a67c52',
-    x: 28,
-    z: 12,
+    x: 18,
+    z: 0,
     rooms: ['control-insurance'],
     useCaseIds: [
       'ins-cyber-underwriting',
@@ -332,50 +362,55 @@ export const CITY_BUILDINGS: CityBuilding[] = [
   {
     id: 'notary-law-office',
     name: 'Notary & law office',
-    shape: 'classic',
+    models: ['notary'],
+    size: 11,
     color: '#7f6f5f',
-    x: -28,
-    z: 27,
+    x: 18,
+    z: -18,
     rooms: ['control-notary'],
     useCaseIds: ['leg-icp-brasil', 'leg-pdf-signing', 'leg-qes', 'leg-timestamp'],
   },
   {
     id: 'power-plant-substation',
     name: 'Power plant & substation',
-    shape: 'plant',
+    models: ['nuclear-generation', 'coal-generation'],
+    size: 24,
     color: '#e0a030',
-    x: -14,
-    z: 27,
+    x: 56,
+    z: -18,
     rooms: ['control-utility', 'control-nuclear', 'control-pipeline'],
     useCaseIds: ['energy-der-ev-charging', 'energy-nuclear', 'energy-scada', 'energy-ami'],
   },
   {
     id: 'train-station-railway',
     name: 'Train station & railway',
-    shape: 'station',
+    models: ['train-station'],
+    size: 15,
     color: '#557a95',
     x: 0,
-    z: 27,
-    rooms: ['control-rail', 'control-logistics', 'control-air-traffic'],
+    z: 34,
+    rooms: ['control-rail'],
     useCaseIds: ['transit-fare-cards-desfire-calypso', 'rail-ptc', 'rail-frmcs', 'rail-etcs'],
   },
   {
     id: 'university-campus',
     name: 'University campus',
-    shape: 'campus',
+    models: ['crypto-research'],
+    size: 13,
     color: '#6a8f3a',
-    x: 14,
-    z: 27,
+    x: 18,
+    z: -36,
     rooms: ['control-education'],
     useCaseIds: ['edu-credentials', 'edu-federation', 'edu-research-data', 'edu-sis'],
   },
   {
     id: 'water-treatment-plant-dam',
     name: 'Water treatment plant & dam',
-    shape: 'water',
+    models: ['water-plant'],
+    size: 14,
     color: '#3f8fc0',
-    x: 28,
-    z: 27,
+    x: 56,
+    z: 18,
     rooms: ['control-water'],
     useCaseIds: ['water-dams', 'water-scada', 'water-ami'],
   },
@@ -385,7 +420,8 @@ export const CITY_BUILDINGS: CityBuilding[] = [
 export const PQC_TODAY_TOWER: CityBuilding = {
   id: 'pqc-today',
   name: 'PQC Today',
-  shape: 'pqc',
+  models: [],
+  size: 12,
   color: '#0b5f6f',
   x: 0,
   z: 0,

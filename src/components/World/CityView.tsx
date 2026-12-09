@@ -36,21 +36,27 @@ export function isQuantumBroken(u: IndustryUseCase): boolean {
   return u.classicalMechanisms.some((m) => QUANTUM_BROKEN.has(m))
 }
 
-/** Codex's Industries model (one landmark per control room), already served for the World Descent preview. */
-const LANDMARKS_PACKET = '/navigate-3d/preview/world-descent/motion-models/industries.js'
+/** Runtime models of the city's buildings and street furniture. */
+const MODEL_DIR = '/models/world/city/'
 
-/** Reads the gzip+base64 GLB the packet script carries, without running the script. */
-async function loadLandmarks(signal: AbortSignal): Promise<THREE.Object3D> {
-  const text = await (await fetch(LANDMARKS_PACKET, { signal })).text()
-  const b64 = /set\("industries","([^"]+)"/.exec(text)?.[1]
-  if (!b64) throw new Error('landmark packet not recognised')
-  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
-  const glb = await new Response(
-    new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
-  ).arrayBuffer()
-  const gltf = await new GLTFLoader().parseAsync(glb, '')
-  return gltf.scene
-}
+/** Houses, parks and streets that fill the town between the buildings you can open. */
+const DECOR: { model: string; x: number; z: number; size: number; turn?: number }[] = [
+  { model: 'house', x: -54, z: -18, size: 10 },
+  { model: 'house-b', x: -54, z: -36, size: 10, turn: 0.2 },
+  { model: 'house', x: -54, z: 18, size: 10, turn: -0.15 },
+  { model: 'house-b', x: -54, z: 34, size: 10 },
+  { model: 'park', x: -36, z: 34, size: 11 },
+  { model: 'house', x: -18, z: -36, size: 10, turn: 0.1 },
+  { model: 'park', x: 0, z: -36, size: 11 },
+  { model: 'house-b', x: 36, z: -36, size: 10 },
+  { model: 'park', x: 0, z: 16, size: 9 },
+  { model: 'house', x: 18, z: 34, size: 10 },
+  { model: 'park', x: 36, z: 34, size: 11 },
+  { model: 'house-b', x: -36, z: 52, size: 9 },
+  { model: 'park', x: 6, z: 54, size: 11 },
+  { model: 'house', x: 24, z: 54, size: 9, turn: -0.2 },
+  { model: 'park', x: 42, z: 54, size: 11 },
+]
 
 const ALL_BUILDINGS: CityBuilding[] = [...CITY_BUILDINGS, PQC_TODAY_TOWER]
 
@@ -58,6 +64,11 @@ const PALETTE = {
   sky: '#eef4f8',
   ground: '#e4ebe6',
   road: '#cfd6dc',
+  water: '#9cc3da',
+  rail: '#b9aea0',
+  sleeper: '#8a6f57',
+  steel: '#7d8894',
+  pad: '#e9eef0',
   wall: '#f7f8fa',
   quantum: '#c0392b',
   ai: '#d9822b',
@@ -117,45 +128,50 @@ export function CityView({ mode, onOpenRoom }: Props) {
 
     const scene = new THREE.Scene()
     scene.background = new THREE.Color(PALETTE.sky)
-    scene.fog = new THREE.Fog(PALETTE.sky, 120, 220)
+    scene.fog = new THREE.Fog(PALETTE.sky, 200, 360)
 
-    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 400)
-    camera.position.set(0, 62, 82)
+    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 600)
+    camera.position.set(10, 105, 150)
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(0, 2, 0)
+    controls.target.set(10, 0, 10)
     controls.enableDamping = true
     controls.maxPolarAngle = Math.PI * 0.45
     controls.minDistance = 25
-    controls.maxDistance = 150
+    controls.maxDistance = 230
     controls.update()
 
     scene.add(new THREE.HemisphereLight('#ffffff', '#b9c4bc', 1.6))
     const sun = new THREE.DirectionalLight('#ffffff', 1.6)
     sun.position.set(40, 80, 30)
     sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
-    Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60 })
+    sun.shadow.bias = -0.0004
+    sun.shadow.normalBias = 0.06
+    sun.shadow.mapSize.set(4096, 4096)
+    Object.assign(sun.shadow.camera, { left: -100, right: 100, top: 90, bottom: -90, far: 300 })
     scene.add(sun)
 
-    // Ground and roads.
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(160, 120),
-      new THREE.MeshStandardMaterial({ color: PALETTE.ground })
-    )
-    ground.rotation.x = -Math.PI / 2
-    ground.receiveShadow = true
-    scene.add(ground)
-    const roadMat = new THREE.MeshStandardMaterial({ color: PALETTE.road })
-    const addRoad = (w: number, d: number, x: number, z: number) => {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), roadMat)
-      r.position.set(x, 0.05, z)
-      r.receiveShadow = true
-      scene.add(r)
+    // Ground, harbour water, roads and the railway.
+    const flat = (w: number, d: number, x: number, z: number, y: number, color: string) => {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(w, 0.1, d),
+        new THREE.MeshStandardMaterial({ color })
+      )
+      m.position.set(x, y, z)
+      m.receiveShadow = true
+      scene.add(m)
+      return m
     }
-    for (const z of [-19.5, 0, 19.5]) addRoad(84, z === 0 ? 10 : 3, 0, z)
-    for (const x of [-35, -21, -7, 7, 21, 35]) addRoad(3, 66, x, 0)
+    flat(180, 150, -2, 8, -0.05, PALETTE.ground)
+    flat(24, 150, 88, 8, 0.0, PALETTE.water)
+    flat(4, 40, 74, 22, 0.08, PALETTE.road) // quay road
+    for (const x of [-63, -45, -27, -9, 9, 27, 45, 66]) flat(3.2, 92, x, -4, 0.06, PALETTE.road)
+    for (const z of [-45, -27, -9, 9, 25]) flat(136, 3.2, 1.5, z, 0.07, PALETTE.road)
+    flat(150, 1.6, -6, 43, 0.08, PALETTE.rail)
+    for (let x = -80; x <= 68; x += 1.6) flat(0.4, 3, x, 43, 0.12, PALETTE.sleeper)
+    for (const dz of [-0.5, 0.5]) flat(150, 0.18, -6, 43 + dz, 0.2, PALETTE.steel)
+    flat(30, 4, -48, 47, 0.07, PALETTE.road) // airport access road
 
-    // Buildings.
+    // Buildings you can open: a soft pad under each one carries the break colour.
     const pickables: THREE.Object3D[] = []
     const accents = new Map<string, THREE.MeshStandardMaterial[]>()
     const groups = new Map<string, THREE.Group>()
@@ -164,11 +180,13 @@ export function CityView({ mode, onOpenRoom }: Props) {
     for (const b of ALL_BUILDINGS) {
       const g = new THREE.Group()
       g.position.set(b.x, 0, b.z)
-      const accent = new THREE.MeshStandardMaterial({ color: b.color })
-      const wall = new THREE.MeshStandardMaterial({ color: PALETTE.wall })
+      const accent = new THREE.MeshStandardMaterial({ color: PALETTE.pad })
       accents.set(b.id, [accent])
-      buildShape(g, b, wall, accent)
-      if (b.shape === 'pqc') {
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(b.size + 2, 0.2, b.size * 0.75 + 2), accent)
+      pad.position.y = 0.1
+      g.add(pad)
+      if (b.id === 'pqc-today') {
+        buildTower(g, b)
         // A plain image element: the page's security policy blocks fetch() of the inlined logo.
         const img = new Image()
         const tex = new THREE.Texture(img)
@@ -203,43 +221,45 @@ export function CityView({ mode, onOpenRoom }: Props) {
       scene.add(g)
     }
 
-    // Swap each building's simple shape for Codex's landmarks of its rooms once the model arrives.
-    const abort = new AbortController()
-    let landmarkScene: THREE.Object3D | null = null
-    loadLandmarks(abort.signal)
-      .then((root) => {
-        if (abort.signal.aborted) return
-        landmarkScene = root
-        for (const b of ALL_BUILDINGS) {
-          const portals = b.rooms
-            .map((r) => root.getObjectByName(`Portal__${r}`))
-            .filter((o): o is THREE.Object3D => !!o)
-          const g = groups.get(b.id)
-          if (!g || !portals.length || b.shape === 'pqc') continue
-          for (const child of [...g.children]) if (child.userData.role !== 'plot') g.remove(child)
-          const n = portals.length
-          const cols = n === 1 ? 1 : 2
-          const rows = Math.ceil(n / cols)
-          const cell = 10.4 / cols
-          portals.forEach((src, i) => {
-            const p = src.clone()
-            p.position.set(0, 0, 0)
-            const size = new THREE.Box3().setFromObject(p).getSize(new THREE.Vector3())
-            const s = Math.min(
-              cell / Math.max(size.x, 0.01),
-              10.4 / rows / Math.max(size.z, 0.01),
-              7
-            )
-            p.scale.setScalar(s)
-            const col = i % cols
-            const row = Math.floor(i / cols)
-            const lastAlone = n % 2 === 1 && i === n - 1 && n > 1
-            p.position.set(
-              lastAlone ? 0 : (col - (cols - 1) / 2) * cell,
-              0.3,
-              (row - (rows - 1) / 2) * (10.4 / rows)
-            )
-            p.traverse((o) => {
+    // Models arrive after the city is shown; each file is fetched once and reused.
+    let alive = true
+    const loader = new GLTFLoader()
+    const cache = new Map<string, Promise<THREE.Object3D>>()
+    const loaded: THREE.Object3D[] = []
+    const model = (name: string) => {
+      let p = cache.get(name)
+      if (!p) {
+        p = loader.loadAsync(`${MODEL_DIR}${name}.glb`).then((gltf) => {
+          loaded.push(gltf.scene)
+          return gltf.scene
+        })
+        cache.set(name, p)
+      }
+      return p
+    }
+    /** Scale a copy of a model so its footprint is `width` wide and stand it on the ground. */
+    const place = (src: THREE.Object3D, width: number) => {
+      const copy = src.clone()
+      const box = new THREE.Box3().setFromObject(copy)
+      const size = box.getSize(new THREE.Vector3())
+      const s = width / Math.max(size.x, size.z, 0.01)
+      copy.scale.setScalar(s)
+      const c = box.getCenter(new THREE.Vector3())
+      copy.position.set(-c.x * s, -box.min.y * s + 0.2, -c.z * s)
+      const holder = new THREE.Group()
+      holder.add(copy)
+      return holder
+    }
+    for (const b of ALL_BUILDINGS) {
+      const n = b.models.length
+      b.models.forEach((name, i) => {
+        model(name)
+          .then((src) => {
+            const g = groups.get(b.id)
+            if (!alive || !g) return
+            const holder = place(src, b.size / n)
+            holder.position.x = (i - (n - 1) / 2) * (b.size / n)
+            holder.traverse((o) => {
               if ((o as THREE.Mesh).isMesh) {
                 o.castShadow = true
                 o.receiveShadow = true
@@ -247,22 +267,43 @@ export function CityView({ mode, onOpenRoom }: Props) {
                 pickables.push(o)
               }
             })
-            g.add(p)
+            g.add(holder)
           })
-        }
+          .catch(() => {
+            /* The pad stays clickable if a model cannot load. */
+          })
       })
-      .catch(() => {
-        /* Keep the simple shapes if the landmark model cannot load. */
-      })
+    }
+    for (const d of DECOR) {
+      model(d.model)
+        .then((src) => {
+          if (!alive) return
+          const holder = place(src, d.size)
+          holder.position.set(d.x, 0, d.z)
+          holder.rotation.y = d.turn ?? 0
+          holder.traverse((o) => {
+            o.castShadow = true
+            o.receiveShadow = true
+          })
+          scene.add(holder)
+        })
+        .catch(() => {})
+    }
 
     const applyMode = (m: BreakMode) => {
       for (const b of ALL_BUILDINGS) {
         const mats = accents.get(b.id) ?? []
         const exp = exposure.get(b.id) ?? { quantum: 0, ai: 0 }
-        const base = new THREE.Color(b.color)
-        let c = base
-        if (m === 'quantum' && b.useCaseIds.length)
-          c = base.clone().lerp(new THREE.Color(PALETTE.quantum), 0.25 + 0.75 * exp.quantum)
+        const base = new THREE.Color(PALETTE.pad)
+        let c = base.clone().lerp(new THREE.Color(PALETTE.safe), 0.35)
+        const roomQuantum = b.rooms.some((r) => CITY_ROOMS[r]?.quantum)
+        if (m === 'quantum' && (b.useCaseIds.length || roomQuantum))
+          c = base
+            .clone()
+            .lerp(
+              new THREE.Color(PALETTE.quantum),
+              b.useCaseIds.length ? 0.35 + 0.65 * exp.quantum : 0.7
+            )
         if (m === 'ai' && exp.ai) c = base.clone().lerp(new THREE.Color(PALETTE.ai), 0.85)
         for (const mat of mats) mat.color.copy(c)
       }
@@ -337,7 +378,7 @@ export function CityView({ mode, onOpenRoom }: Props) {
     tick()
 
     return () => {
-      abort.abort()
+      alive = false
       cancelAnimationFrame(frame)
       ro.disconnect()
       renderer.domElement.removeEventListener('pointermove', onMove)
@@ -356,13 +397,14 @@ export function CityView({ mode, onOpenRoom }: Props) {
           mat.dispose()
         }
       })
-      landmarkScene?.traverse((o) => {
-        const mesh = o as THREE.Mesh
-        if (!mesh.isMesh) return
-        mesh.geometry.dispose()
-        for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
-          mat.dispose()
-      })
+      for (const root of loaded)
+        root.traverse((o) => {
+          const mesh = o as THREE.Mesh
+          if (!mesh.isMesh) return
+          mesh.geometry.dispose()
+          for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
+            mat.dispose()
+        })
       renderer.dispose()
       renderer.forceContextLoss()
       renderer.domElement.remove()
@@ -391,7 +433,7 @@ export function CityView({ mode, onOpenRoom }: Props) {
             <div>
               <h2 className="text-base font-semibold text-foreground">{selected.name}</h2>
               <p className="text-xs text-muted-foreground">
-                {selected.shape === 'pqc'
+                {selected.id === 'pqc-today'
                   ? 'The PQC team: eight roles that plan and run the migration'
                   : `${selected.useCaseIds.length} use cases protected by cryptography`}
               </p>
@@ -417,7 +459,7 @@ export function CityView({ mode, onOpenRoom }: Props) {
                 {selected.rooms.length > 0 && (
                   <section className="mb-3">
                     <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {selected.shape === 'pqc' ? 'Team' : 'Rooms'}
+                      {selected.id === 'pqc-today' ? 'Team' : 'Rooms'}
                     </h3>
                     <ul className="grid gap-1">
                       {selected.rooms.map((r) => (
@@ -515,7 +557,7 @@ function HoverCard({
       role="tooltip"
     >
       <p className="font-semibold text-foreground">{building.name}</p>
-      {building.shape === 'pqc' ? (
+      {building.id === 'pqc-today' ? (
         <p className="mt-1 text-muted-foreground">
           The PQC team: executive, certificate engineer, developer, operations, researcher,
           architect, compliance lead and newcomer. Click to meet them.
@@ -629,134 +671,19 @@ function UseCaseCard({
   )
 }
 
-/** Simple miniature shapes, one per kind of building. The accent material carries the break colour. */
-function buildShape(g: THREE.Group, b: CityBuilding, wall: THREE.Material, accent: THREE.Material) {
-  const box = (w: number, h: number, d: number, x: number, y: number, z: number, m = wall) => {
+/** The PQC Today tower: the one building drawn here rather than loaded, so its logo can spin on top. */
+function buildTower(g: THREE.Group, b: CityBuilding) {
+  const wall = new THREE.MeshStandardMaterial({ color: PALETTE.wall })
+  const trim = new THREE.MeshStandardMaterial({ color: b.color })
+  const box = (w: number, h: number, d: number, y: number, m: THREE.Material) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)
-    mesh.position.set(x, y + h / 2, z)
+    mesh.position.set(0, y + h / 2, 0)
     g.add(mesh)
-    return mesh
   }
-  const cyl = (rt: number, rb: number, h: number, x: number, y: number, z: number, m = wall) => {
-    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 24), m)
-    mesh.position.set(x, y + h / 2, z)
-    g.add(mesh)
-    return mesh
-  }
-  box(11, 0.3, 11, 0, 0, 0, accent).userData.role = 'plot'
-  switch (b.shape) {
-    case 'classic': {
-      box(8, 5, 6, 0, 0.3, 0)
-      for (const x of [-3, -1, 1, 3]) cyl(0.35, 0.35, 4, x, 0.3, 3.4)
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 2, 4), accent)
-      roof.rotation.y = Math.PI / 4
-      roof.scale.z = 0.8
-      roof.position.set(0, 6.3, 0)
-      g.add(roof)
-      break
-    }
-    case 'vault':
-      box(7, 6, 7, 0, 0.3, 0)
-      cyl(1.8, 1.8, 0.6, 0, 3, 3.6, accent).rotation.x = Math.PI / 2
-      box(7.4, 0.8, 7.4, 0, 6.3, 0, accent)
-      break
-    case 'tower':
-      box(6, 16, 6, 0, 0.3, 0)
-      box(6.2, 0.6, 6.2, 0, 16.3, 0, accent)
-      for (let y = 2; y < 16; y += 3) box(6.1, 0.3, 6.1, 0, y, 0, accent)
-      break
-    case 'datacenter':
-      box(9, 4, 7, 0, 0.3, 0)
-      for (const x of [-3, 0, 3]) box(1.6, 1.2, 1.6, x, 4.3, 0, accent)
-      break
-    case 'dome':
-      box(9, 4, 7, 0, 0.3, 0)
-      {
-        const dome = new THREE.Mesh(
-          new THREE.SphereGeometry(2.8, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-          accent
-        )
-        dome.position.set(0, 4.3, 0)
-        g.add(dome)
-      }
-      break
-    case 'hospital':
-      box(9, 7, 6, 0, 0.3, 0)
-      box(3, 0.9, 0.3, 0, 5, 3.1, accent)
-      box(0.9, 3, 0.3, 0, 4, 3.1, accent)
-      break
-    case 'shop':
-      box(8, 3.5, 6, 0, 0.3, 0)
-      box(8.6, 0.4, 2, 0, 3, 3.6, accent)
-      break
-    case 'office':
-      box(7, 9, 6, 0, 0.3, 0)
-      box(7.2, 0.5, 6.2, 0, 9.3, 0, accent)
-      break
-    case 'street': {
-      box(9, 0.1, 3, 0, 0.3, 0, new THREE.MeshStandardMaterial({ color: '#9aa4ad' }))
-      for (const x of [-2.5, 2.5]) {
-        box(3, 1, 1.6, x, 0.6, 0, accent)
-        box(1.8, 0.8, 1.4, x, 1.6, 0)
-      }
-      cyl(0.15, 0.15, 4, 4.5, 0.3, -2.5)
-      break
-    }
-    case 'factory':
-      box(9, 4, 7, 0, 0.3, 0)
-      for (const x of [-3, 0, 3]) box(2.8, 1.2, 7, x, 4.3, 0, accent).rotation.z = 0.3
-      cyl(0.6, 0.8, 8, 3.5, 0.3, -2.5)
-      break
-    case 'house':
-      box(5, 3, 5, -2, 0.3, 0)
-      {
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(4, 2, 4), accent)
-        roof.rotation.y = Math.PI / 4
-        roof.position.set(-2, 4.3, 0)
-        g.add(roof)
-      }
-      box(3, 2.5, 4, 3, 0.3, 0)
-      break
-    case 'cinema':
-      box(9, 5, 6, 0, 0.3, 0)
-      box(6, 1.6, 0.4, 0, 5, 3.2, accent)
-      break
-    case 'gate':
-      box(8, 4, 5, 0, 0.3, -1)
-      for (const x of [-3, 3]) box(1, 3, 1, x, 0.3, 3)
-      box(7, 0.6, 1, 0, 3.3, 3, accent)
-      break
-    case 'mast':
-      box(5, 3, 5, -2.5, 0.3, 0)
-      cyl(0.3, 0.8, 14, 3, 0.3, 0)
-      for (const y of [10, 12.5]) box(2.4, 0.5, 0.5, 3, y, 0, accent)
-      break
-    case 'plant':
-      box(5, 4, 6, -2.5, 0.3, 0)
-      cyl(1.6, 2.2, 7, 2.5, 0.3, -1.5, accent)
-      cyl(0.4, 0.4, 9, -3.5, 0.3, -2)
-      break
-    case 'station':
-      box(10, 3.5, 4, 0, 0.3, -2)
-      box(10.4, 0.4, 5, 0, 3.8, -2, accent)
-      box(10, 0.3, 1.2, 0, 0.3, 2.5, new THREE.MeshStandardMaterial({ color: '#9aa4ad' }))
-      box(4, 1.4, 1, -1, 0.6, 2.5, accent)
-      break
-    case 'campus':
-      box(4, 5, 8, -2.5, 0.3, 0)
-      box(4, 5, 4, 2.5, 0.3, -2)
-      cyl(0.6, 0.6, 7, 2.5, 0.3, 2.5, accent)
-      break
-    case 'water':
-      cyl(2.6, 2.6, 1.2, -2, 0.3, 1.5, accent)
-      cyl(1.8, 1.8, 1.2, 2.5, 0.3, -1.5, accent)
-      box(3, 3, 3, 2.5, 0.3, 2.5)
-      break
-    case 'pqc':
-      box(6, 15, 6, 0, 0.3, 0)
-      box(6.4, 0.6, 6.4, 0, 15.3, 0, accent)
-      for (let y = 2; y < 15; y += 3) box(6.1, 0.3, 6.1, 0, y, 0, accent)
-      cyl(0.2, 0.2, 2.5, 0, 15.9, 0, accent)
-      break
-  }
+  box(6, 15, 6, 0.2, wall)
+  box(6.4, 0.6, 6.4, 15.2, trim)
+  for (let y = 2; y < 15; y += 3) box(6.1, 0.3, 6.1, y, trim)
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.5, 12), trim)
+  mast.position.set(0, 17, 0)
+  g.add(mast)
 }
