@@ -6,7 +6,9 @@ import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
 import { getEntityProfile, type EntityProfile } from '@/services/knowledge/knowledgeProfiles'
 import type { AssistantTurn } from '@/store/useAssistantSessionStore'
-import { CopyLinkButton } from './AnswerRowItem'
+import { useExerciseProgressStore } from '@/store/useExerciseProgressStore'
+import { useModuleStore } from '@/store/useModuleStore'
+import { CopyLinkButton, RowProgressChip } from './AnswerRowItem'
 import {
   AnswerTextBlock,
   DirectAnswerBlock,
@@ -95,6 +97,17 @@ export function ResponseCard({
   const panelId = `${id}-panel`
   const tabId = (key: string) => `${id}-tab-${key}`
   const [archiveFailed, setArchiveFailed] = useState(false)
+  const modules = useModuleStore((s) => s.modules)
+  const practicedAt = useExerciseProgressStore((s) => s.practicedAt)
+  const completedModules = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(modules)
+          .filter(([, progress]) => progress?.status === 'completed')
+          .map(([slug]) => [slug, true])
+      ),
+    [modules]
+  )
 
   const answer = turn.status === 'done' ? turn.answer : null
   const prepared = useMemo(() => (answer ? prepareAnswer(answer) : null), [answer])
@@ -349,7 +362,10 @@ export function ResponseCard({
         {shown && !entityProfile && overviewCard && <OverviewCard overview={overviewCard} />}
         {shown &&
           (() => {
-            const learnLinks = extractLearnAccess(answer)
+            const learnLinks = extractLearnAccess(answer, {
+              completedModules,
+              practicedExercises: practicedAt,
+            })
             if (learnLinks.length === 0) return null
             return (
               <div
@@ -368,6 +384,7 @@ export function ResponseCard({
                   >
                     <span className="font-semibold text-primary">{item.badge}:</span>
                     <span className="truncate">{item.title}</span>
+                    <RowProgressChip row={item.row} />
                   </StoryButton>
                 ))}
               </div>

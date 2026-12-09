@@ -29,6 +29,21 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.237.0] - 2026-12-08
+
+The Assistant now surfaces 1-click Quiz links alongside lesson reading and workshops, supports multi-turn comparison follow-ups, adapts answer cards to your completed lessons and practiced exercises, deep-links straight to individual exercise scenarios, and draws from a richer Knowledge Model with complete certification, document, assessment, and industry-standard metadata.
+
+### Added
+
+- **One-click Quiz button on topic answers** [view:/] [view:/learn] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: whenever an Assistant answer points to a lesson that has a matching quiz category, the Learn & Practice strip now includes a direct 1-click Quiz button alongside Read and Workshop.
+- **Multi-turn comparison follow-ups** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: follow-up questions such as "Compare it with ML-DSA", "How does that differ from RSA-2048?", or "that vs SLH-DSA" now combine your previous topic with the new one into a side-by-side comparison automatically.
+- **Progress-aware Assistant answer cards** [view:/] [view:/learn] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: lessons you have already finished show a calm "Completed" chip, practiced exercise tabs show "Practiced", and the Learn & Practice strip automatically puts the interactive Workshop or Exercises button first once you have completed a lesson's reading.
+- **Deep links to individual exercise scenarios** [view:/learn] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: lesson URLs now accept `?tab=exercises&exercise=<id>` to scroll directly to and highlight a specific exercise scenario, and exercise scenario titles are indexed for search and Assistant retrieval.
+
+### Changed
+
+- **Complete extracts, everyday concept aliases, and richer 5D dimensions in the Knowledge Model** [view:/] [view:/compliance] [view:/library] [view:/algorithms] [persona:grc] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops]: filled 349 missing certification extracts, 75 missing Library document extracts, and all 130 assessment summaries from verified record fields; added collision-safe plural and everyday cryptographic concept aliases; and backfilled verified industry and geography dimensions across legacy industry standards, assessments, and vendors.
+
 ## [4.236.0] - 2026-12-08
 
 The Assistant now opens lessons, interactive workshops, exercises and hands-on labs directly from any answer with stronger multi-turn follow-ups and closed-loop Objective tracking, all 85 Learn lessons now have working practice exercises with optional self-check progress, and returning visitors recover cleanly from files left over from an older release.

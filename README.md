@@ -109,7 +109,7 @@ None of those labels turns a local demonstration into an ACVP, CAVP, CMVP, Commo
 
 ### Current committed snapshot
 
-Release **4.236.0** · source-data snapshot through **2026-12-08**. These figures are derived from the committed registries and current CSV lineages; they are not live counts.
+Release **4.237.0** · source-data snapshot through **2026-12-08**. These figures are derived from the committed registries and current CSV lineages; they are not live counts.
 
 - **Learn:** 85 instructional modules and 1,303 quiz questions.
 - **Core references:** 140 algorithm records, 198 timeline events and 1,732 active Library records.

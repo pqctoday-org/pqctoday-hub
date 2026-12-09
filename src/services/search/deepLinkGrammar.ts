@@ -340,8 +340,9 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
   },
   {
     path: new RegExp(`^/learn/${SLUG}$`),
-    // `section` opens a Learn section (LearnSection reads it); `sv` is the version of a reordered step list
-    queryKeys: ['tab', 'step', 'category', 'diveDeeper', 'section', 'sv'],
+    // `section` opens a Learn section (LearnSection reads it); `sv` is the version of a reordered step list;
+    // `exercise` targets a specific scenario on the Exercises tab (ModuleShell reads it).
+    queryKeys: ['tab', 'step', 'category', 'diveDeeper', 'section', 'sv', 'exercise'],
     description: 'Learning module',
   },
 

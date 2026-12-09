@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { QUIZ_CATEGORIES } from '@/components/PKILearning/modules/Quiz/types'
+import { resolveModuleQuizCategory } from '@/data/moduleQuizCategory'
 import type { AssistantRow } from '@/services/assistant/contract'
 import { prepareAnswer, type RenderableAnswer } from './answerRules'
 import { buildResourceTabs } from './resourceTabs'
@@ -13,6 +15,32 @@ export interface LearnAccessLink {
   link: string
   tag: string
   row: AssistantRow
+  /** True when the learner has already completed the underlying Learn module. */
+  completed?: boolean
+  /** True when the learner has already marked the module's exercises as practiced. */
+  practiced?: boolean
+}
+
+export interface LearnAccessOptions {
+  completedModules?: Record<string, boolean>
+  practicedExercises?: Record<string, number>
+}
+
+/** Extracts the Learn module slug from a `/learn/<slug>` URL (excluding `/learn/quiz`). */
+export function extractLearnModuleSlug(link: string | undefined): string | null {
+  if (!link) return null
+  const match = /^\/learn\/([^/?#]+)/.exec(link)
+  if (!match) return null
+  const slug = match[1]
+  if (!slug || slug === 'quiz') return null
+  return slug
+}
+
+/** True when an Assistant row points at a Learn module's Exercises tab. */
+export function isExercisesRow(row: Pick<AssistantRow, 'tag' | 'link'>): boolean {
+  const tag = row.tag ?? ''
+  const link = row.link ?? ''
+  return tag.includes('/e:') || link.includes('tab=exercises')
 }
 
 /**
@@ -75,8 +103,16 @@ export const RESOURCE_MODE_LABEL: Record<ResourceMode, string> = {
  * strictly from the records already returned by the deterministic Assistant answer.
  * Prefers deep-linked reading sections (`/s:`) over bare module roots, and interactive workshop steps
  * (`/w:`) or live Playground tools over generic tool entries.
+ *
+ * When no explicit `QC:` quiz row is returned, synthesizes a grounded 1-click quiz entry point if
+ * the matched Learn module resolves to a real category in `QUIZ_CATEGORIES`.
+ * When `options.completedModules` marks the matched reading module as completed, marks the Read link
+ * `completed: true` and promotes the Practice/Workshop CTA first for returning learners.
  */
-export function extractLearnAccess(answer: RenderableAnswer): LearnAccessLink[] {
+export function extractLearnAccess(
+  answer: RenderableAnswer,
+  options?: LearnAccessOptions
+): LearnAccessLink[] {
   const prepared = prepareAnswer(answer)
   if (prepared.state === 'not-held' || prepared.held) return []
 
@@ -109,39 +145,105 @@ export function extractLearnAccess(answer: RenderableAnswer): LearnAccessLink[] 
     ) ?? allRows.find((r) => resourceModeOf(r) === 'hands-on-tool')
   const bestPractice = workshopRow ?? labRow ?? null
 
-  // 3. Best quiz link (when present in the answer's grounded rows)
-  const bestQuiz = allRows.find((r) => resourceModeOf(r) === 'quiz') ?? null
+  // 3. Best quiz link (explicit QC: row, or grounded synthesis when the matched Learn module has a quiz)
+  let bestQuiz: AssistantRow | null = allRows.find((r) => resourceModeOf(r) === 'quiz') ?? null
+  if (!bestQuiz) {
+    const readSlug = bestRead ? extractLearnModuleSlug(bestRead.link) : null
+    const practiceSlug = bestPractice ? extractLearnModuleSlug(bestPractice.link) : null
+    const quizSlug = readSlug ?? practiceSlug
+    const quizSourceRow = readSlug ? bestRead : practiceSlug ? bestPractice : null
+    if (quizSlug && quizSourceRow) {
+      const category = resolveModuleQuizCategory(quizSlug)
+      if ((QUIZ_CATEGORIES as readonly string[]).includes(category)) {
+        const moduleRoot = allRows.find(
+          (r) =>
+            extractLearnModuleSlug(r.link) === quizSlug &&
+            !r.tag.includes('/') &&
+            !r.link.includes('?')
+        )
+        const moduleTitle = moduleRoot?.title ?? quizSourceRow.title
+        const quizTitle = /\bquiz$/i.test(moduleTitle) ? moduleTitle : `${moduleTitle} quiz`
+        const quizTag = `QC:${category}`
+        const quizLink = `/learn/quiz?category=${category}`
+        bestQuiz = {
+          kind: 'Quiz',
+          tag: quizTag,
+          title: quizTitle,
+          source: null,
+          status: null,
+          dims: null,
+          extract: `Check your understanding of ${moduleTitle}.`,
+          paidReferenceOnly: false,
+          link: quizLink,
+          goLink: `/go/${quizTag}`,
+          group: 'Learn',
+          action: 'Go to page',
+        }
+      }
+    }
+  }
+
+  const completedSet = new Set(
+    Object.entries(options?.completedModules ?? {})
+      .filter(([, done]) => Boolean(done))
+      .map(([slug]) => slug)
+  )
+  const practicedSet = new Set(
+    Object.entries(options?.practicedExercises ?? {})
+      .filter(([, ts]) => typeof ts === 'number' && Number.isFinite(ts))
+      .map(([slug]) => slug)
+  )
+
+  const readSlug = bestRead ? extractLearnModuleSlug(bestRead.link) : null
+  const readCompleted = Boolean(readSlug && completedSet.has(readSlug))
+  const practiceSlug = bestPractice ? extractLearnModuleSlug(bestPractice.link) : null
+  const practicePracticed = Boolean(
+    practiceSlug && bestPractice && isExercisesRow(bestPractice) && practicedSet.has(practiceSlug)
+  )
+
+  const readLink: LearnAccessLink | null = bestRead
+    ? {
+        slot: 'read',
+        badge: 'Read',
+        title: bestRead.title,
+        link: bestRead.link,
+        tag: bestRead.tag,
+        row: bestRead,
+        ...(readCompleted ? { completed: true } : {}),
+      }
+    : null
+
+  const practiceLink: LearnAccessLink | null = bestPractice
+    ? {
+        slot: 'practice',
+        badge: resourceModeOf(bestPractice) === 'interactive-workshop' ? 'Workshop' : 'Practice',
+        title: bestPractice.title,
+        link: bestPractice.link,
+        tag: bestPractice.tag,
+        row: bestPractice,
+        ...(practicePracticed ? { practiced: true } : {}),
+      }
+    : null
+
+  const quizLink: LearnAccessLink | null = bestQuiz
+    ? {
+        slot: 'quiz',
+        badge: 'Quiz',
+        title: bestQuiz.title,
+        link: bestQuiz.link,
+        tag: bestQuiz.tag,
+        row: bestQuiz,
+      }
+    : null
 
   const links: LearnAccessLink[] = []
-  if (bestRead) {
-    links.push({
-      slot: 'read',
-      badge: 'Read',
-      title: bestRead.title,
-      link: bestRead.link,
-      tag: bestRead.tag,
-      row: bestRead,
-    })
+  if (readCompleted && practiceLink) {
+    links.push(practiceLink)
+    if (readLink) links.push(readLink)
+  } else {
+    if (readLink) links.push(readLink)
+    if (practiceLink) links.push(practiceLink)
   }
-  if (bestPractice) {
-    links.push({
-      slot: 'practice',
-      badge: resourceModeOf(bestPractice) === 'interactive-workshop' ? 'Workshop' : 'Practice',
-      title: bestPractice.title,
-      link: bestPractice.link,
-      tag: bestPractice.tag,
-      row: bestPractice,
-    })
-  }
-  if (bestQuiz) {
-    links.push({
-      slot: 'quiz',
-      badge: 'Quiz',
-      title: bestQuiz.title,
-      link: bestQuiz.link,
-      tag: bestQuiz.tag,
-      row: bestQuiz,
-    })
-  }
+  if (quizLink) links.push(quizLink)
   return links
 }

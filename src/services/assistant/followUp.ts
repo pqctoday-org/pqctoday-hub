@@ -292,6 +292,53 @@ const INTENT_PIVOT_CUE_RX =
   /\b(?:workshop|workshops|hands-on|handson|lab|labs|practice|try|demo|demos|playground|quiz|quizzes|test\s+my\s+knowledge|deadlines?|timelines?|when|vendors?|products?|hsm|hsms|support|learn|lessons?|modules?|reading|read|go\s+deeper|mandatory|requirements?|enforces?|enforcement|compliance|compare|alternatives?)\b/i
 const ALLOWED_PIVOT_ACRONYMS = new Set(['HSM', 'HSMS'])
 
+const COMPARE_REF = '(?:it|this(?:\\s+one)?|that(?:\\s+one)?)'
+const COMPARISON_FOLLOWUP_PATTERNS: readonly RegExp[] = [
+  new RegExp(`^compare\\s+${COMPARE_REF}\\s+(?:with|to|against|and|vs\\.?|versus)\\s+(.+)$`, 'i'),
+  new RegExp(
+    `^how\\s+does\\s+${COMPARE_REF}\\s+(?:compare|differ|stack\\s+up)\\s+(?:with|to|against|from)\\s+(.+)$`,
+    'i'
+  ),
+  new RegExp(`^how\\s+is\\s+${COMPARE_REF}\\s+different\\s+(?:from|to|than)\\s+(.+)$`, 'i'),
+  new RegExp(
+    `^what(?:'s|\\s+is)\\s+the\\s+difference\\s+between\\s+${COMPARE_REF}\\s+and\\s+(.+)$`,
+    'i'
+  ),
+  new RegExp(`^${COMPARE_REF}\\s+(?:vs\\.?|versus)\\s+(.+)$`, 'i'),
+  /^(?:and\s+)?(?:what|how)\s+about\s+(.+?)\s+instead$/i,
+]
+const INVALID_COMPARE_TARGET_RX =
+  /^(?:it|this|that|these|those|them|they|what|which|who|when|where|why|how)\b/i
+const MULTI_ENTITY_CONNECTOR_RX = /\b(?:and|vs\.?|versus)\b/i
+
+function resolveComparisonFollowUp(
+  question: string,
+  prior: PriorTurnContext
+): FollowUpResolution | null {
+  const cleaned = cleanTrail(question)
+  if (!cleaned || hasDummyIt(cleaned)) return null
+
+  const prevEntity = extractEntity(prior)
+  if (!prevEntity) return null
+
+  for (const rx of COMPARISON_FOLLOWUP_PATTERNS) {
+    const match = rx.exec(cleaned)
+    if (!match || !match[1]) continue
+    const newEntity = cleanTrail(match[1].replace(/[,;:]+$/, ''))
+    if (!newEntity) return null
+    if (newEntity.split(/\s+/).length > 5) return null
+    if (INVALID_COMPARE_TARGET_RX.test(newEntity)) return null
+    if (MULTI_ENTITY_CONNECTOR_RX.test(newEntity)) return null
+    if (newEntity.toLowerCase() === prevEntity.toLowerCase()) return null
+    return {
+      effectiveQuestion: `Compare ${prevEntity} and ${newEntity}`,
+      carriedSubject: prevEntity,
+      rootSubject: prevEntity,
+    }
+  }
+  return null
+}
+
 function extractEntity(prior: PriorTurnContext): string | null {
   if (prior.entity?.trim()) return cleanTrail(prior.entity)
   const base = cleanTrail(prior.rootSubject?.trim() || prior.question)
@@ -558,6 +605,9 @@ export function resolveFollowUp(
   ) {
     return { effectiveQuestion: question, carriedSubject: null, rootSubject: baseRoot }
   }
+
+  const comparison = resolveComparisonFollowUp(question, prior)
+  if (comparison) return comparison
 
   if (!isEllipticalFollowUp(question)) {
     const pronoun = resolvePronounFollowUp(question, prior)

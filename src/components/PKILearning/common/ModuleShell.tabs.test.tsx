@@ -4,7 +4,7 @@
  * each (`?tab=<slug of the label>`), a tab with nothing to show left out, Back and Forward between
  * tabs, and the workshop's step controls (Back, Skip step, Next, Finish said once).
  */
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MemoryRouter } from 'react-router'
@@ -205,6 +205,60 @@ describe('Exercises tab', () => {
     const check = await screen.findByLabelText('Check yourself')
     expect(check).toHaveTextContent(/Question 1 of \d+/)
     expect(screen.getAllByLabelText('Check yourself')).toHaveLength(1)
+  })
+
+  it('selects Exercises and highlights the matching exercise element for ?tab=exercises&exercise=scenario-2', () => {
+    vi.useFakeTimers()
+    try {
+      window.history.replaceState(null, '', '/?tab=exercises&exercise=scenario-2')
+      renderShell(
+        <ModuleShell
+          manifest={full}
+          learn={<div>L</div>}
+          exercises={
+            <div>
+              <div data-exercise-id="scenario-1">Scenario 1</div>
+              <div data-exercise-id="scenario-2">Scenario 2</div>
+            </div>
+          }
+        />
+      )
+      expect(screen.getByRole('tab', { name: 'Exercises', selected: true })).toBeInTheDocument()
+      const first = screen.getByText('Scenario 1')
+      const target = screen.getByText('Scenario 2')
+      expect(first).not.toHaveClass('ring-2')
+      expect(target).toHaveClass('ring-2', 'ring-primary', 'rounded-xl')
+
+      act(() => {
+        vi.advanceTimersByTime(2500)
+      })
+      expect(target).not.toHaveClass('ring-2')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('falls back to matching a scenario heading card by normalized slug when no data-exercise-id is set', () => {
+    window.history.replaceState(null, '', '/?tab=exercises&exercise=hybrid-handshake')
+    renderShell(
+      <ModuleShell
+        manifest={full}
+        learn={<div>L</div>}
+        exercises={
+          <div>
+            <div className="glass-panel" data-testid="card-1">
+              <h3>1. Basic RSA Handshake</h3>
+            </div>
+            <div className="glass-panel" data-testid="card-2">
+              <h3>2. Hybrid Handshake (X25519 + ML-KEM-768)</h3>
+            </div>
+          </div>
+        }
+      />
+    )
+    expect(screen.getByRole('tab', { name: 'Exercises', selected: true })).toBeInTheDocument()
+    expect(screen.getByTestId('card-1')).not.toHaveClass('ring-2')
+    expect(screen.getByTestId('card-2')).toHaveClass('ring-2', 'ring-primary', 'rounded-xl')
   })
 })
 

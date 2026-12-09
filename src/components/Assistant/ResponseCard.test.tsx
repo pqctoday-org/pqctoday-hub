@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi, type Mock } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
@@ -9,6 +9,8 @@ import type { RenderableAnswer } from './answerRules'
 import type { CardNav } from './resourceTabs'
 import type { AssistantRow } from '@/services/assistant/contract'
 import type { AssistantTurn } from '@/store/useAssistantSessionStore'
+import { useExerciseProgressStore } from '@/store/useExerciseProgressStore'
+import { useModuleStore } from '@/store/useModuleStore'
 import { setSavedAnswersPort } from '@/services/assistant/drawerSaves'
 import {
   banksEu,
@@ -26,7 +28,14 @@ import {
   withPrivateFields,
 } from '@/test/fixtures/assistantAnswers'
 
-afterEach(() => setSavedAnswersPort())
+beforeEach(() => {
+  useModuleStore.getState().resetProgress()
+  useExerciseProgressStore.getState().reset()
+})
+
+afterEach(() => {
+  setSavedAnswersPort()
+})
 
 const turnOf = (answer: RenderableAnswer): AssistantTurn => ({
   id: 'turn-1',
@@ -545,5 +554,94 @@ describe('wording rule', () => {
     expect(view.container.textContent ?? '').not.toMatch(
       /\b(language model|LLM|AI|Gemini|WebLLM|OpenAI|download|API key|generated|confidence)\b/i
     )
+  })
+})
+
+describe('progress-aware Learn & Practice strip (G1 + G5)', () => {
+  it('promotes Workshop first and renders a Completed chip when the Learn module is completed', () => {
+    useModuleStore.getState().updateModuleProgress('tls-basics', { status: 'completed' })
+    const answer = {
+      ...(broadMatch as RenderableAnswer),
+      groups: [
+        {
+          name: 'Learn' as const,
+          rows: [
+            makeRow({
+              kind: 'Module',
+              tag: 'LM-002',
+              title: 'TLS Basics',
+              link: '/learn/tls-basics',
+              action: 'Go to module',
+              group: 'Learn',
+            }),
+          ],
+          more: [],
+        },
+        {
+          name: 'Tools' as const,
+          rows: [
+            makeRow({
+              kind: 'Workshop',
+              tag: 'LM-002/w:tls-handshake',
+              title: 'Inspect Hybrid TLS Handshake',
+              link: '/learn/tls-basics?tab=workshop&step=1',
+              action: 'Open workshop step',
+              group: 'Tools',
+            }),
+          ],
+          more: [],
+        },
+      ],
+    } as RenderableAnswer
+
+    show(answer)
+    const strip = screen.getByTestId('learn-practice-strip')
+    const buttons = within(strip).getAllByRole('button')
+    expect(buttons).toHaveLength(3)
+    expect(buttons[0]).toHaveTextContent(/Workshop:.*Inspect Hybrid TLS Handshake/)
+    expect(buttons[1]).toHaveTextContent(/Read:.*TLS Basics/)
+    expect(within(buttons[1]).getByText('Completed')).toBeInTheDocument()
+    expect(buttons[2]).toHaveTextContent(/Quiz:.*TLS Basics quiz/)
+  })
+
+  it('renders a Practiced chip for practiced Exercises rows', () => {
+    useExerciseProgressStore.getState().toggleModuleExercisesPracticed('tls-basics', 1700000000000)
+    const answer = {
+      ...(broadMatch as RenderableAnswer),
+      groups: [
+        {
+          name: 'Learn' as const,
+          rows: [
+            makeRow({
+              kind: 'Module',
+              tag: 'LM-002',
+              title: 'TLS Basics',
+              link: '/learn/tls-basics',
+              action: 'Go to module',
+              group: 'Learn',
+            }),
+          ],
+          more: [],
+        },
+        {
+          name: 'Tools' as const,
+          rows: [
+            makeRow({
+              kind: 'Exercises',
+              tag: 'LM-002/e:exercises',
+              title: 'TLS Basics Exercises',
+              link: '/learn/tls-basics?tab=exercises',
+              action: 'Go to page',
+              group: 'Tools',
+            }),
+          ],
+          more: [],
+        },
+      ],
+    } as RenderableAnswer
+
+    show(answer)
+    const strip = screen.getByTestId('learn-practice-strip')
+    expect(within(strip).getByText('Practiced')).toBeInTheDocument()
   })
 })
