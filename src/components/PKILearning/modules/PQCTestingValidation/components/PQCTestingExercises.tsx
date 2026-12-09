@@ -129,7 +129,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
       id: 'acvp-validation-tests',
       title: 'ACVP Workflow & Known-Answer Validation',
       description:
-        'A vendor claims their cryptographic library is “ACVP validated for ML-KEM and ML-DSA.” In the ACVP Workflow & Validation Tests lab (Step 7), watch the simulated ACVP session, then run live PKCS#11 known-answer and functional tests against the SoftHSMv3 WASM engine. Distinguish each test’s evidence class and identify what a local round-trip test does and does not prove.',
+        'A vendor claims their cryptographic library has passed NIST CAVP algorithm testing for ML-KEM and ML-DSA. In the ACVP Workflow & Validation Tests lab (Step 7), watch the simulated ACVP session, then run live PKCS#11 known-answer and functional tests against the SoftHSMv3 WASM engine. Distinguish each test’s evidence class and identify what a local round-trip test does and does not prove.',
       badge: 'ACVP Validation',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
