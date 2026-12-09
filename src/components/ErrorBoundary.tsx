@@ -2,13 +2,57 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { StickerCard, StoryButton } from '@/components/storybook'
 import {
+  ENGINE_LOAD_MESSAGE,
+  ENGINE_LOAD_TITLE,
+  hasReloadedForUpdate,
+  isEngineLoadError,
   isNetworkFetchError,
   isStaleBuildError,
+  MANUAL_REFRESH_STEPS,
   OFFLINE_MESSAGE,
   reloadOnceForUpdate,
   reloadPage,
+  resetSavedFiles,
+  shortBuildId,
+  STILL_OLD_MESSAGE,
+  STILL_OLD_TITLE,
   UPDATED_MESSAGE,
 } from '@/utils/updateReload'
+
+/**
+ * The next step once a reload has not helped (or cannot help): remove the saved
+ * files and load the current version. Progress in localStorage is kept.
+ */
+function ResetSavedFilesCard({ title, message }: { title: string; message: string }) {
+  const build = shortBuildId()
+  return (
+    <StickerCard
+      as="section"
+      role="alert"
+      tone="highlight"
+      padding="roomy"
+      className="mx-4 my-8 max-w-xl sm:mx-auto"
+    >
+      <h2 className="type-section-title">{title}</h2>
+      <p className="mt-2 text-foreground">{message}</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <StoryButton onClick={resetSavedFiles}>Reset saved files and reload</StoryButton>
+        <StoryButton variant="secondary" onClick={reloadPage}>
+          Reload
+        </StoryButton>
+      </div>
+      <details className="mt-5 text-sm text-muted-foreground">
+        <summary className="cursor-pointer text-foreground">Still not working?</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          {MANUAL_REFRESH_STEPS.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ul>
+      </details>
+      {build && <p className="mt-4 text-xs text-muted-foreground">Version {build}</p>}
+    </StickerCard>
+  )
+}
 
 interface Props {
   children?: ReactNode
@@ -49,9 +93,19 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.props.fallback) return this.props.fallback
 
     const { error } = this.state
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+
+    if (isEngineLoadError(error) && !offline) {
+      return <ResetSavedFilesCard title={ENGINE_LOAD_TITLE} message={ENGINE_LOAD_MESSAGE} />
+    }
 
     if (isStaleBuildError(error)) {
-      const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+      // The one automatic reload already happened in this window and the page came
+      // back with the same failure: a plain reload will not help, offer the reset.
+      // (On the first failure componentDidCatch is reloading the page right now.)
+      if (!offline && hasReloadedForUpdate()) {
+        return <ResetSavedFilesCard title={STILL_OLD_TITLE} message={STILL_OLD_MESSAGE} />
+      }
       return (
         <StickerCard
           as="section"

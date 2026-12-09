@@ -2,15 +2,27 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ErrorBoundary } from './ErrorBoundary'
-import { UPDATE_RELOAD_KEY, UPDATED_MESSAGE } from '@/utils/updateReload'
+import {
+  ENGINE_LOAD_MESSAGE,
+  STILL_OLD_MESSAGE,
+  UPDATE_RELOAD_KEY,
+  UPDATED_MESSAGE,
+} from '@/utils/updateReload'
 
 let reloads = 0
+let assigned: string[] = []
 
 beforeEach(() => {
   sessionStorage.clear()
   reloads = 0
+  assigned = []
   Object.defineProperty(window, 'location', {
-    value: { ...window.location, reload: () => reloads++ },
+    value: {
+      ...window.location,
+      href: 'https://www.pqctoday.com/learn/pqc-101?tab=learn#top',
+      reload: () => reloads++,
+      assign: (url: string) => assigned.push(url),
+    },
     writable: true,
   })
   vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -41,7 +53,7 @@ describe('ErrorBoundary', () => {
     expect(sessionStorage.getItem(UPDATE_RELOAD_KEY)).not.toBeNull()
   })
 
-  it('does not reload again when the failure comes back, and the button reloads the page', () => {
+  it('offers the reset when the failure comes back after the reload, and does not reload again', () => {
     sessionStorage.setItem(
       UPDATE_RELOAD_KEY,
       JSON.stringify({ url: '', build: '', at: Date.now() })
@@ -52,11 +64,29 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>
     )
     expect(reloads).toBe(0)
-    expect(screen.getByText(UPDATED_MESSAGE)).toBeTruthy()
+    expect(screen.getByText(STILL_OLD_MESSAGE)).toBeTruthy()
+    expect(screen.queryByText(UPDATED_MESSAGE)).toBeNull()
+    expect(screen.getByText('Still not working?')).toBeTruthy()
+    // Reload is still there, and is a real page load.
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
-    // A real reload, not a retry of the same import.
     expect(reloads).toBe(1)
-    expect(screen.getByText(UPDATED_MESSAGE)).toBeTruthy()
+    // Reset goes through index.html's recovery script, keeping path, query and hash.
+    fireEvent.click(screen.getByRole('button', { name: 'Reset saved files and reload' }))
+    expect(assigned).toEqual(['/learn/pqc-101?tab=learn&reset-cache=1#top'])
+  })
+
+  it('offers the reset, without an automatic reload, when an engine cannot start', () => {
+    const err =
+      'WebAssembly.instantiate(): Import #12 "env" "foo": function import requires a callable'
+    render(
+      <ErrorBoundary>
+        <Boom message={err} />
+      </ErrorBoundary>
+    )
+    expect(screen.getByText(ENGINE_LOAD_MESSAGE)).toBeTruthy()
+    expect(screen.queryByText(/Something went wrong/)).toBeNull()
+    expect(reloads).toBe(0)
+    expect(screen.getByRole('button', { name: 'Reset saved files and reload' })).toBeTruthy()
   })
 
   it('says so when the browser is offline', () => {

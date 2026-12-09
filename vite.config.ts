@@ -13,6 +13,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 import tailwindcss from '@tailwindcss/vite'
 import { injectCoiGuard } from './src/utils/crossOriginIsolation'
+import { injectBootRecovery } from './src/utils/bootRecovery'
 
 /** Full git commit of the checkout being built, else GITHUB_SHA, else '' (unknown). */
 function buildCommit(): string {
@@ -251,6 +252,17 @@ function coiGuardHtml(): Plugin {
   }
 }
 
+/**
+ * Injects the boot recovery script (reset of saved files, boot check) into
+ * index.html, generated from src/utils/bootRecovery.ts.
+ */
+function bootRecoveryHtml(): Plugin {
+  return {
+    name: 'boot-recovery-html',
+    transformIndexHtml: (html) => injectBootRecovery(html),
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // Each worktree keeps its own dependency cache. Worktrees that link one
@@ -275,6 +287,7 @@ export default defineConfig({
       commit: buildCommit(),
     }),
     coiGuardHtml(),
+    bootRecoveryHtml(),
     buildTimestampPlugin(),
     precacheShellAllowlist(),
     react(),

@@ -4,7 +4,7 @@
 // Enables SharedArrayBuffer for WASM threading on GitHub Pages without server-side headers.
 
 import { PrecacheController, cleanupOutdatedCaches } from 'workbox-precaching'
-import { CacheFirst, StaleWhileRevalidate } from 'workbox-strategies'
+import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
 
 declare const self: ServiceWorkerGlobalScope & {
@@ -38,13 +38,38 @@ const dataCache = new StaleWhileRevalidate({
 // ~300 MB / 81-second install that most visits never finished — and until that
 // install completed there was NO offline capability at all.
 //
-// CacheFirst, not StaleWhileRevalidate: every one of these URLs is content-hashed
-// or versioned per deploy, so a cached copy is never stale. Fetch once, then it is
-// offline-capable for good.
+// CacheFirst, not StaleWhileRevalidate, for URLs whose file name carries a
+// content hash: a cached copy of such a URL is never stale. Fetch once, then it
+// is offline-capable for good.
+//
+// Only CONTENT-HASHED names qualify (see isContentHashedWasm). Most engines are
+// served under a fixed name (/wasm/openssl.wasm, /wasm/strongswan.wasm, …) or
+// with a hand-set `?v=`. CacheFirst kept the previous engine for 30 days after a
+// release while its loader script (/wasm/*.js, never cached here) was already
+// the new one, and a loader and engine from two releases do not fit together.
+// Those URLs go network first instead (wasmLatestCache): the browser's own HTTP
+// cache still saves the download, and the copy kept here is the offline fallback.
 const wasmCache = new CacheFirst({
   cacheName: 'wasm-cache',
   plugins: [new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 30 * 24 * 60 * 60 })],
 })
+
+// A separate cache name on purpose: copies of fixed-name engines saved in
+// `wasm-cache` by earlier releases are never read again, so they cannot be
+// served stale; they expire on their own.
+const wasmLatestCache = new NetworkFirst({
+  cacheName: 'wasm-latest',
+  plugins: [new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 30 * 24 * 60 * 60 })],
+})
+
+/**
+ * True when the file name itself identifies the bytes: Vite's hashed output under
+ * /assets/, or a name with a long hex digest (lms.<sha256>.wasm). A `?v=` query
+ * does not count: it is set by hand for some engines and can lag behind the file.
+ */
+function isContentHashedWasm(url: URL): boolean {
+  return /^\/assets\//.test(url.pathname) || /\.[0-9a-f]{16,}\.wasm$/i.test(url.pathname)
+}
 
 // Sized for the ~700 route chunks: a visitor who explores widely should not evict
 // the chunks for routes they still use. 30 days matches a deploy cadence measured
@@ -114,7 +139,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async (): Promise<Response> => {
       // WASM: no longer precached (Phase 4). Precache is still consulted first so
-      // that anything a future config DOES precache keeps working, then CacheFirst.
+      // that anything a future config DOES precache keeps working, then CacheFirst
+      // for content-hashed names and network first for every other name.
       // Covers /pyodide/pyodide.asm.wasm too (Developer tabs, dev-tabs-pkcs11-kmip
       // plan P1) — no separate route needed. Pyodide's non-.wasm assets
       // (pyodide.mjs/.asm.mjs/-lock.json/python_stdlib.zip) deliberately fall
@@ -124,7 +150,8 @@ self.addEventListener('fetch', (event) => {
       if (url.pathname.endsWith('.wasm')) {
         const precachedWasm = await precache.matchPrecache(request)
         if (precachedWasm) return withCOIHeaders(precachedWasm, url)
-        return withCOIHeaders(await wasmCache.handle({ event, request }), url)
+        const strategy = isContentHashedWasm(url) ? wasmCache : wasmLatestCache
+        return withCOIHeaders(await strategy.handle({ event, request }), url)
       }
 
       // JSON/CSV data: StaleWhileRevalidate

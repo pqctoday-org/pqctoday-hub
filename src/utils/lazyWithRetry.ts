@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { lazy, type ComponentType } from 'react'
-import { reloadOnceForUpdate } from './updateReload'
-
-const RELOAD_KEY = 'chunk-reload-attempted'
+import { CHUNK_RELOAD_KEY as RELOAD_KEY, reloadOnceForUpdate } from './updateReload'
 
 function retryImport<T>(importFn: () => Promise<T>, retries = 3, delay = 1000): Promise<T> {
   return importFn()
