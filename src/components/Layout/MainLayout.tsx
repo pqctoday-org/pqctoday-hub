@@ -460,7 +460,7 @@ export const MainLayout = () => {
   // content-wrapper branch renders below (bare Outlet vs. the padded/max-w-7xl one),
   // so it's used ONLY at that one branch-selection point, never at the header/bottom-nav
   // suppression checks that key off isCuriousMobileTakeover elsewhere in this file.
-  const isFullBleedContentRoute = location.pathname === '/navigate'
+  const isFullBleedContentRoute = location.pathname === '/navigate' || location.pathname === '/world'
 
   const isPathActive = React.useCallback(
     (path: string) =>
