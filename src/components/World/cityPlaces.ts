@@ -14,7 +14,7 @@ export const PLACE_PICTURES: Record<string, string> = {
     'Drawing: a rocket on its pad, a ground-station dish linked to a satellite, and engineers watching telemetry in the mission room.',
   bank: 'Drawing: a bank cut away on three levels: a customer paying by phone at the counter, an analyst watching payments upstairs, and a secure server rack beside the archive below.',
   'digital-asset-exchange-custody-vault':
-    'Drawing: three custody officers each approve one transaction with a hardware key, under a chain of linked blocks, beside a cabinet of hardware wallets.',
+    'Drawing: three custody officers each approve one transaction with a hardware key, under a ring of chain links, beside a cabinet of hardware wallets.',
   'office-tower-every-organisation':
     'Drawing: an ordinary office where people email, call and browse, and an engineer at the firewall rack, with protected links leaving for the cloud and other offices.',
   'data-centre':
