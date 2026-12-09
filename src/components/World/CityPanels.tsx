@@ -17,6 +17,7 @@ import {
   ShieldHalf,
   X,
 } from 'lucide-react'
+import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
@@ -807,6 +808,9 @@ export function Legend({
   setShowLinks,
   onTour,
   touring,
+  buildings,
+  selectedId,
+  onGo,
 }: {
   filter: GroupFilter
   setFilter: (f: GroupFilter) => void
@@ -814,6 +818,10 @@ export function Legend({
   setShowLinks: (v: boolean) => void
   onTour: () => void
   touring: boolean
+  /** Every building, for opening one without the 3D view (keyboard and screen readers). */
+  buildings: CityBuilding[]
+  selectedId: string | null
+  onGo: (id: string) => void
 }) {
   const options: { id: GroupFilter; label: string }[] = [
     { id: 'all', label: 'Everything' },
@@ -855,6 +863,26 @@ export function Legend({
           </Button>
         ))}
       </div>
+      <FilterDropdown
+        className="mb-2 w-full"
+        noContainer
+        ariaLabel="Go to building"
+        defaultLabel="Go to building…"
+        hideDefaultOption
+        searchable
+        selectedId={selectedId ?? 'All'}
+        onSelect={(id) => id !== 'All' && onGo(id)}
+        items={CITY_GROUPS.flatMap((g) =>
+          buildings
+            .filter((b) => b.group === g.id)
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((b) => ({
+              id: b.id,
+              label: b.name,
+              trailing: <span className="ml-3 text-xs text-fg2">{g.label}</span>,
+            }))
+        )}
+      />
       <Button
         variant={showLinks ? 'default' : 'outline'}
         size="dense"

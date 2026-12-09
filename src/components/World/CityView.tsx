@@ -637,6 +637,14 @@ export function CityView({ mode, onOpenRoom, initialBuildingId = null }: Props) 
         setShowLinks={setShowLinks}
         onTour={() => goTour(0)}
         touring={tour !== null}
+        buildings={ALL_BUILDINGS}
+        selectedId={selectedId}
+        onGo={(id) => {
+          const b = ALL_BUILDINGS.find((x) => x.id === id)
+          if (b) flyToRef.current?.(b.x, b.z)
+          setSelectedId(id)
+          setUseCaseId(null)
+        }}
       />
       {selected && (
         <BuildingPanel
