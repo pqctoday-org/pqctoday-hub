@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // World: a local prototype of the 3D Industry Landscape, hosted inside the Hub
 // shell. It shows only the inner view of the current World Descent preview
-// (its own header, title and step list are hidden); the Hub-native version is
+// (its own header and title are hidden; the step list floats over the scene); the Hub-native version is
 // built from the world data sources described in the plan.
 import { useCallback, useEffect } from 'react'
 
@@ -9,7 +9,12 @@ const PREVIEW_SRC = '/navigate-3d/preview/world-descent/PQCToday-World-Descent.h
 
 // Same-origin preview: hide its outer chrome so only the inner scene remains.
 const INNER_ONLY_CSS = `
-  header.masthead, header.scene-heading, nav.scene-slider { display: none !important; }
+  header.masthead, header.scene-heading { display: none !important; }
+  nav.scene-slider { position: fixed !important; left: 16px !important; top: 50% !important;
+    transform: translateY(-50%) !important; z-index: 50 !important; margin: 0 !important;
+    padding: 10px 12px !important; border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.82) !important; backdrop-filter: blur(6px);
+    box-shadow: 0 2px 10px rgba(15, 40, 60, 0.12) !important; }
   html, body, main { margin: 0 !important; padding: 0 !important; height: 100% !important; }
   article#scene { margin: 0 !important; padding: 0 !important; height: 100% !important;
     border: 0 !important; box-shadow: none !important; background: transparent !important; }
