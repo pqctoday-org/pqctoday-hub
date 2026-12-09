@@ -8,8 +8,6 @@ import { Button } from '@/components/ui/button'
 export interface WorkshopConfig {
   step: number
   category?: 'kem' | 'signature'
-  algorithm?: string
-  mode?: 'kem' | 'signature'
 }
 
 interface HybridCryptoExercisesProps {
@@ -59,18 +57,40 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
     },
     {
       id: 'kem-encap-decap',
-      title: '3. KEM Encapsulation Round-Trip',
+      title: '3. Hybrid KEM Combiner Round-Trip',
       description:
-        'Run the full encap/decap workflow with both ML-KEM-768 and X25519MLKEM768. Verify that encapsulated and decapsulated shared secrets match — proving correctness.',
-      badge: 'Crypto',
+        'In Step 2 (Hybrid KEM), run the 7-step X25519 + ML-KEM-768 PKCS#11 combiner workflow to derive a shared 32-byte session key, then compare the HKDF combiner against the X-Wing-style and plain-concatenation combiners.',
+      badge: 'Hybrid KEM',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'Both algorithms produce matching shared secrets. The hybrid X25519MLKEM768 takes slightly longer due to running both X25519 and ML-KEM internally, but the security benefit is significant.',
-      config: { step: 1, mode: 'kem' },
+        'The 7-step flow executes X25519 key agreement and ML-KEM-768 encapsulation/decapsulation through PKCS#11 calls and joins both shared secrets with HKDF into one 32-byte session key. Comparing HKDF, X-Wing-style, and plain concatenation shows why deployed combiners bind ciphertexts/public keys and domain labels rather than concatenating raw secrets.',
+      config: { step: 1 },
+    },
+    {
+      id: 'hpke-rfc9180',
+      title: '4. HPKE (RFC 9180) Call Sequences',
+      description:
+        'In Step 3 (HPKE), run an RFC 9180 sender and recipient round trip across the three PKCS#11 call sequences: composed from v3.2 primitives, the v3.3 working-draft composite KEM, and the PQCToday single-call proposal, for post-quantum-only and hybrid suites.',
+      badge: 'HPKE',
+      badgeColor: 'bg-primary/20 text-primary border-primary/50',
+      observe:
+        'Composing HPKE from PKCS#11 v3.2 primitives requires multiple token calls and exposes intermediate derivation steps, whereas the v3.3 draft composite KEM and single-call proposal reduce token round trips. Because keys are random in this lab, verify real library conformance against RFC 9180 Appendix A test vectors in your own harness.',
+      config: { step: 2 },
+    },
+    {
+      id: 'hybrid-signatures-swap',
+      title: '5. Hybrid Signatures & Component-Swap Test',
+      description:
+        'In Step 4 (Hybrid Signatures), compare concatenated, nested, and shared-binding hybrid signatures over an elliptic-curve component and an ML-DSA component. Run individual component verification and the public-only replacement experiment that swaps in a replacement ML-DSA key while keeping the original EC signature.',
+      badge: 'Hybrid Sigs',
+      badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
+      observe:
+        'Independent component checks show why a verifier that accepts either half alone breaks hybrid security. Comparing concatenation, nesting, and the shared-binding model under a component swap illustrates how binding both components prevents stripping or mix-and-match attacks. Confirm in your own verifier that removing either half causes rejection.',
+      config: { step: 3 },
     },
     {
       id: 'sign-verify',
-      title: '4. Classical vs PQC Sign/Verify',
+      title: '6. Classical vs PQC Sign/Verify',
       description:
         'In Step 1, open the signature view and run the test panel under the key table: it signs and verifies with ECDSA P-256 and with ML-DSA-65. Compare the run times with the signature sizes in the key table.',
       badge: 'Crypto',
@@ -81,14 +101,14 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
     },
     {
       id: 'pqc-certificate',
-      title: '5. PQC Certificate Generation',
+      title: '7. PQC Certificate Generation',
       description:
-        'Generate self-signed certificates with both ECDSA P-256 and ML-DSA-65. Inspect the certificate fields to see how PQC algorithm OIDs differ from classical ones.',
+        'In Step 5 (CA Setup), generate self-signed root certificates with both ECDSA P-256 and ML-DSA-65. Inspect the certificate fields to see how PQC algorithm OIDs and PEM sizes differ from classical ones.',
       badge: 'Certs',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
         'The ML-DSA-65 certificate is significantly larger than ECDSA. The parsed output shows different algorithm OIDs and much larger public key and signature fields embedded in the certificate structure.',
-      config: { step: 4, algorithm: 'all' },
+      config: { step: 4 },
     },
   ]
 
@@ -103,7 +123,8 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand hybrid cryptography in practice. Each exercise
-          pre-configures the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          opens the relevant Workshop step with a guided scenario &mdash; click &quot;Load &amp;
+          Run&quot; to begin.
         </p>
       </div>
 

@@ -34,6 +34,7 @@ import {
   type Objective,
   type RoleSwitchNote,
   type Step,
+  type StepKind,
 } from '../services/journey/types'
 
 export const JOURNEY_STORE_KEY = 'pqc-journey'
@@ -102,6 +103,16 @@ interface JourneyState extends PersistedJourney {
     beforeTag: string,
     options?: { reopen?: boolean; now?: number }
   ) => boolean
+  /**
+   * Adds an optional step from the Assistant to an objective. Idempotent by `resourceTag`: if any
+   * step in the objective already holds `resourceTag`, nothing is added. Inserts right before the
+   * trailing `self-assessed` step (or at the end) with `required: false` and `origin: { type: 'assistant' }`.
+   */
+  addOptionalStep: (
+    objectiveId: string,
+    step: { kind: StepKind; resourceTag: string },
+    now?: number
+  ) => { added: boolean; stepId?: string; reason?: 'exists' | 'missing-objective' }
   /**
    * The learner swaps a retired step for the lesson that replaced it. The step keeps its place and its id; the
    * retired tag is kept on it, so comments and work filed under it stay filed under the objective. Returns false
@@ -521,6 +532,43 @@ export const useJourneyStore = create<JourneyState>()(
           }))
           if (options.reopen && o.state === 'completed') get().reopenObjective(objectiveId, now)
           return true
+        },
+
+        addOptionalStep: (objectiveId, step, now = Date.now()) => {
+          const o = get().objectives[objectiveId] // eslint-disable-line security/detect-object-injection
+          if (!o) return { added: false, reason: 'missing-objective' }
+          if (o.steps.some((x) => x.resourceTag === step.resourceTag)) {
+            return { added: false, reason: 'exists' }
+          }
+          const used = o.steps.map((x) => Number(/-s(\d+)$/.exec(x.id)?.[1] ?? 0))
+          const stepId = `${o.id}-s${Math.max(o.steps.length, ...used) + 1}`
+          const sorted = [...o.steps].sort((a, b) => a.position - b.position)
+          let insertIndex = sorted.length
+          for (let i = sorted.length - 1; i >= 0; i--) {
+            // eslint-disable-next-line security/detect-object-injection -- bounded reverse index
+            if (sorted[i].kind === 'self-assessed') {
+              insertIndex = i
+              break
+            }
+          }
+          const added: Step = {
+            id: stepId,
+            position: insertIndex + 1,
+            kind: step.kind,
+            resourceTag: step.resourceTag,
+            required: false,
+            origin: { type: 'assistant' },
+          }
+          const nextSteps = [
+            ...sorted.slice(0, insertIndex),
+            added,
+            ...sorted.slice(insertIndex),
+          ].map((x, idx) => (x.position === idx + 1 ? x : { ...x, position: idx + 1 }))
+          patchObjective(objectiveId, (cur) => ({
+            ...touch(cur, now),
+            steps: nextSteps,
+          }))
+          return { added: true, stepId }
         },
 
         swapRetiredStep: (objectiveId, stepId, toTag, options = {}) => {

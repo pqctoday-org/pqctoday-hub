@@ -2,6 +2,7 @@
 import type { FC } from 'react'
 import { ArrowRight, MessageSquareWarning, MessagesSquare } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import { Introduction } from './components/Introduction'
 import { ChoiceDrill } from './workshop/ChoiceDrill'
@@ -39,22 +40,28 @@ const PARTS: WorkshopPart[] = [
   },
 ]
 
-const EXERCISES: { prompt: string; step: number; cta: string }[] = [
+const EXERCISES: { prompt: string; selfCheck: string; step: number; cta: string }[] = [
   {
     prompt:
       'Find a quantum claim in a press release, product page or article. Rewrite it so it names the standard, the version and the evidence — and note anything you could not verify.',
+    selfCheck:
+      'Check your rewrite against three tests: (1) it names the exact algorithm and standard (e.g., FIPS 203 ML-KEM-768 or RFC 10024 X25519MLKEM768) instead of generic "quantum-safe", (2) it states the product version and scope (which protocol or layer is covered), and (3) it links to checkable evidence (release notes, test report, or certificate number) while flagging unverified gaps.',
     step: 0,
     cta: 'Compare with the Claim Checker',
   },
   {
     prompt:
       'A colleague wants to say “we are FIPS certified for PQC”. Write the three questions you would ask them before that sentence goes out.',
+    selfCheck:
+      'Good questions ask: (1) What is the exact NIST CMVP certificate number (and does its Security Policy list FIPS 203/204/205 algorithms, not just an earlier classical validation)? (2) Is the certificate active for the exact module version, OS, and hardware we ship (not merely "in process" or CAVP/ACVP algorithm testing alone)? (3) Which customer-facing features actually invoke that validated module in FIPS mode?',
     step: 0,
     cta: 'Review the certificate claims',
   },
   {
     prompt:
       'Draft a five-sentence answer to “Are you quantum-safe?” for a product you know: what is protected today, what is planned and when, and the evidence for each.',
+    selfCheck:
+      'Verify your five sentences separate what is live today (with exact algorithms and protocol layers) from what is on the roadmap (with target milestones and dependencies), name the verification evidence a buyer can inspect, and avoid claiming end-to-end "quantum-proof" coverage for components still using classical cryptography.',
     step: 1,
     cta: 'Practise the customer questions',
   },
@@ -72,16 +79,21 @@ export const TalkingAboutPQCModule: FC = () => (
           someone else could check.
         </p>
         {EXERCISES.map((ex) => (
-          <div key={ex.prompt} className="glass-panel p-4">
-            <p className="text-sm text-foreground mb-3">{ex.prompt}</p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => api.goToWorkshop(ex.step)}
-              className="gap-1.5 border-primary text-primary hover:bg-primary/10"
-            >
-              {ex.cta} <ArrowRight size={13} />
-            </Button>
+          <div key={ex.prompt} className="glass-panel p-4 space-y-3">
+            <p className="text-sm text-foreground">{ex.prompt}</p>
+            <Expander title="Self-check rubric" compact>
+              <p className="type-small text-muted-foreground pt-1">{ex.selfCheck}</p>
+            </Expander>
+            <div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => api.goToWorkshop(ex.step)}
+                className="gap-1.5 border-primary text-primary hover:bg-primary/10"
+              >
+                {ex.cta} <ArrowRight size={13} />
+              </Button>
+            </div>
           </div>
         ))}
       </div>

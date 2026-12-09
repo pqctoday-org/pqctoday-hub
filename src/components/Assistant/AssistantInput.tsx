@@ -2,6 +2,7 @@
 import { forwardRef, useState } from 'react'
 import { Send } from 'lucide-react'
 import { StoryButton, StoryTextarea } from '@/components/storybook'
+import { cn } from '@/lib/utils'
 import { COPY } from './copy'
 
 export interface AssistantInputProps {
@@ -15,11 +16,26 @@ export interface AssistantInputProps {
    */
   returnSends: boolean
   placeholder?: string
+  /** Prior-turn subject carried forward for follow-up questions, when active. */
+  continuingSubject?: string | null
+  /** Clears carryover for the next turn without erasing conversation history. */
+  onClearContinuing?: () => void
 }
 
 /** The question box. It is always enabled and is never pre-filled. */
 export const AssistantInput = forwardRef<HTMLTextAreaElement, AssistantInputProps>(
-  ({ value, onChange, onSend, returnSends, placeholder = COPY.placeholder }, ref) => {
+  (
+    {
+      value,
+      onChange,
+      onSend,
+      returnSends,
+      placeholder = COPY.placeholder,
+      continuingSubject,
+      onClearContinuing,
+    },
+    ref
+  ) => {
     const [empty, setEmpty] = useState(false)
 
     const send = () => {
@@ -34,12 +50,33 @@ export const AssistantInput = forwardRef<HTMLTextAreaElement, AssistantInputProp
 
     return (
       <form
-        className="space-y-1"
+        className="space-y-1.5"
         onSubmit={(e) => {
           e.preventDefault()
           send()
         }}
       >
+        {continuingSubject?.trim() && (
+          <div
+            data-testid="continuing-topic-pill"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 type-small text-muted-foreground"
+          >
+            <span className="min-w-0 truncate text-foreground">
+              Continuing: <span className="font-medium">{continuingSubject.trim()}</span>
+            </span>
+            {onClearContinuing && (
+              <StoryButton
+                type="button"
+                variant="quiet"
+                onClick={onClearContinuing}
+                aria-label="New topic"
+                className={cn('shrink-0 px-2 type-small', !returnSends ? 'min-h-touch' : 'min-h-7')}
+              >
+                New topic ×
+              </StoryButton>
+            )}
+          </div>
+        )}
         <div className="flex items-end gap-2">
           <StoryTextarea
             ref={ref}

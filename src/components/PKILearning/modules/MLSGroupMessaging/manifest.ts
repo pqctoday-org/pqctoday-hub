@@ -25,14 +25,6 @@ const manifest: ModuleManifest = {
     step: 'treekem',
     text: 'Alice and Bob start the group in the TreeKEM visualizer; add a third member and see which nodes on the direct path have to re-key.',
   },
-  // reduced 5-tab set (no Exercises) — matches the original render
-  tabs: [
-    { value: 'learn', label: 'Learn' },
-    { value: 'visual', label: 'Visual' },
-    { value: 'workshop', label: 'Workshop' },
-    { value: 'references', label: 'References' },
-    { value: 'tools', label: 'Tools & Products' },
-  ],
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.MLSGroupMessagingModule })),
 }

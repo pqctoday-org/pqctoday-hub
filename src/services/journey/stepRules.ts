@@ -33,12 +33,12 @@ export const COPY = {
   completeAllowed: 'All other required steps are done. Confirm the last one yourself.',
 } as const
 
-/** The steps shown in the step bar: the required ones, in order. */
+/** The steps shown in the step bar: the required ones, in order. Optional steps (including Assistant-added steps) are excluded. */
 export function barSteps(obj: Objective): Step[] {
   return obj.steps.filter((s) => s.required).sort((a, b) => a.position - b.position)
 }
 
-/** The optional steps, in order. They are listed apart and never counted in "n of m required". */
+/** The optional steps, in order. They are listed apart, never counted in "n of m required", and never block objective completion (decision D3). */
 export function optionalSteps(obj: Objective): Step[] {
   return obj.steps.filter((s) => !s.required).sort((a, b) => a.position - b.position)
 }

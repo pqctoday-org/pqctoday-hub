@@ -4,6 +4,7 @@ import { ModuleShell, type WorkshopFrame } from '@/components/PKILearning/common
 import { workshopPartsFromManifest } from '@/components/PKILearning/common/workshopParts'
 import manifest from './manifest'
 import { MLSIntroduction } from './components/MLSIntroduction'
+import { MLSExercises } from './components/MLSExercises'
 import { TreeKEMVisualizer } from './workshop/TreeKEMVisualizer'
 import { ProviderArchitecture } from './workshop/ProviderArchitecture'
 import { MLSCryptoOperations } from './workshop/MLSCryptoOperations'
@@ -63,6 +64,9 @@ export function MLSGroupMessagingModule() {
     <ModuleShell
       manifest={manifest}
       learn={(api) => <MLSIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
+      exercises={(api) => (
+        <MLSExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />
+      )}
       workshopParts={MLS_PARTS}
       renderWorkshopStep={(index, configKey) => {
         switch (MLS_PARTS[index]?.id) {

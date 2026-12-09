@@ -7,13 +7,19 @@
 
 export type ObjectiveState = 'active' | 'paused' | 'completed'
 
-/** Module: a lesson. Answer: a saved Assistant answer. Business tool: a Business Center tool. Self-assessed: the learner confirms it. */
-export type StepKind = 'module' | 'answer' | 'business-tool' | 'self-assessed'
+/**
+ * Module: a lesson. Workshop: an interactive module workshop. Tool: a Playground/Sandbox or
+ * Business Center tool. Quiz: a practice quiz category. Answer: a saved Assistant answer.
+ * Business tool: a Business Center tool. Self-assessed: the learner confirms it.
+ */
+export type StepKind =
+  'module' | 'workshop' | 'tool' | 'quiz' | 'answer' | 'business-tool' | 'self-assessed'
 
 export type StepStatus = 'completed' | 'now' | 'not-started'
 
-/** Why a step is in an objective: it matches the goal, or it is a "take first" lesson of another step. */
-export type StepOrigin = { type: 'match' } | { type: 'take-first'; for: string }
+/** Why a step is in an objective: it matches the goal, is a "take first" lesson, or was added from the Assistant. */
+export type StepOrigin =
+  { type: 'match' } | { type: 'take-first'; for: string } | { type: 'assistant' }
 
 export interface Step {
   id: string

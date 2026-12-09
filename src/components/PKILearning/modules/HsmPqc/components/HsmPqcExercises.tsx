@@ -124,8 +124,8 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand PKCS#11 PQC operations, HSM vendor selection,
-          firmware migration planning, and FIPS validation. Each exercise pre-configures the
-          Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          firmware migration planning, and FIPS validation. Each exercise opens the relevant
+          Workshop step with a guided scenario &mdash; click &quot;Load &amp; Run&quot; to begin.
         </p>
       </div>
 

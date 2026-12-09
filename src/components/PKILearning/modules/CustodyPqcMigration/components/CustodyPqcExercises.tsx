@@ -57,11 +57,22 @@ export const CustodyPqcExercises: React.FC<ExercisesProps> = ({
       config: { step: 1, preset: 'eip7702-eoa' },
     },
     {
-      id: 'hw-claim-four-part',
-      title: '3. Separate Ideal Shamir vs SLIP-39 and Dissect Hardware Wallet Claims',
+      id: 'shamir-vs-slip39-envelope',
+      title: '3. Separate Ideal Shamir vs SLIP-39 and Compare Share Wrapping',
       description:
-        'Run Step 3 (Shamir Seed & Envelope Demo) to test t-1 uniformity vs SLIP-39’s 4 B digest and hybrid KEM-DEM envelopes, then open Step 4 (HW Wallet Claim Reader) to classify Trezor Safe 7 and Freedom Factory PQ1 claims.',
-      badge: 'W8 & W13 · Seeds & HW',
+        'Open Step 3 (Shamir Seed & Envelope Demo) to test GF(256) t-1 uniformity against SLIP-39’s 4 B digest validation, then compare classical RSA/ECDH share wrapping against a hybrid KEM-DEM envelope.',
+      badge: 'W8 · Seeds & Envelopes',
+      badgeColor: 'bg-status-info/15 text-status-info border-status-info/40',
+      observe:
+        'A single share in an ideal 2-of-3 Shamir split leaves every secret byte information-theoretically uniform, whereas real backup schemes add digest checks and transport/storage wrappers that can introduce classical HNDL exposure if wrapped with bare RSA or ECDH.',
+      config: { step: 2 },
+    },
+    {
+      id: 'hw-claim-four-part',
+      title: '4. Dissect Hardware Wallet Quantum-Ready Claims',
+      description:
+        'Open Step 4 (HW Wallet Claim Reader) to classify Trezor Safe 7 and Freedom Factory PQ1 product statements into the four architectural layers (device integrity, transaction signing, seed/derivation, host channel/display) and assign maturity labels.',
+      badge: 'W13 · HW Claims',
       badgeColor: 'bg-status-success/15 text-status-success border-status-success/40',
       observe:
         'Device-integrity PQ firmware verification and ML-DSA attestation (Part 1) do not establish chain transaction signing (Part 2) or PQ approval signing. ' +
@@ -80,8 +91,8 @@ export const CustodyPqcExercises: React.FC<ExercisesProps> = ({
       <div className="glass-panel p-6">
         <h2 className="type-section-title mb-2">Guided Scenarios</h2>
         <p className="text-muted-foreground text-sm">
-          Work through these three fictional custody migration scenarios tied to Workshop Steps 1,
-          2, 3, and 4. Click &ldquo;Load &amp; Run&rdquo; to jump straight to the interactive lab.
+          Work through these four fictional custody migration scenarios tied to Workshop Steps 1, 2,
+          3, and 4. Click &ldquo;Load &amp; Run&rdquo; to jump straight to the interactive lab.
           Educational exercises use sample data and do not certify or validate deployed custody
           systems.
         </p>

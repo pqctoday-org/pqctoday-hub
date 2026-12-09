@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { Eyebrow, StatusChip, StoryButton } from '@/components/storybook'
 import { useJourneyStore } from '@/store/useJourneyStore'
 import { useFocusedObjective, useIsDone, useRoleObjectives } from '@/hooks/useJourney'
-import { nowStep } from '@/services/journey/stepRules'
+import { nowStep, requiredProgress, stepDone } from '@/services/journey/stepRules'
 import { describeStep, journeyHref, objectiveTitle } from '@/services/journey/stepView'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
 import { COPY } from './copy'
@@ -55,6 +55,7 @@ function FocusedObjective() {
   const list = useRoleObjectives()
   const isDone = useIsDone()
   const focusObjective = useJourneyStore((s) => s.focusObjective)
+  const markStepComplete = useJourneyStore((s) => s.markStepComplete)
   const location = useLocation()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -62,13 +63,21 @@ function FocusedObjective() {
   const followed = useCloseSheetOnFollow()
   if (!objective) return null
 
+  const { done: doneCount, total: totalRequired } = requiredProgress(objective, isDone)
+  const progressPct = totalRequired > 0 ? Math.round((doneCount / totalRequired) * 100) : 0
   const now = nowStep(objective, isDone)
   const nowView = now ? describeStep(now, objective) : null
   const here = nowView ? location.pathname + location.search === nowView.to : true
+  const canMarkHere =
+    Boolean(now) &&
+    here &&
+    objective.state === 'active' &&
+    now!.kind !== 'self-assessed' &&
+    !stepDone(now!, isDone)
   const choices = list.filter((o) => o.id !== objective.id)
 
   return (
-    <div data-testid="objective-header-slot" className="space-y-1">
+    <div data-testid="objective-header-slot" className="space-y-1.5">
       <Eyebrow as="p">Objective</Eyebrow>
       <div className="flex flex-wrap items-center gap-2">
         <p className="min-w-0 truncate text-sm font-bold text-heading">
@@ -86,6 +95,29 @@ function FocusedObjective() {
         >
           Switch
         </StoryButton>
+      </div>
+      <div className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+          <span>
+            {doneCount} of {totalRequired} steps
+          </span>
+          {nowView && now && objective.state === 'active' ? (
+            <span className="min-w-0 truncate">Next: {nowView.title}</span>
+          ) : null}
+        </div>
+        <div
+          className="h-1 w-full overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-valuenow={doneCount}
+          aria-valuemin={0}
+          aria-valuemax={totalRequired}
+          aria-label="Objective progress"
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-all"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
       </div>
       {open ? (
         <ul id={listId} aria-label="Your objectives" className="space-y-1 text-sm">
@@ -137,6 +169,11 @@ function FocusedObjective() {
           }}
         >
           Go to your current step
+        </StoryButton>
+      ) : null}
+      {canMarkHere && now ? (
+        <StoryButton variant="quiet" onClick={() => markStepComplete(objective.id, now.id)}>
+          Mark step done
         </StoryButton>
       ) : null}
     </div>

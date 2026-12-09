@@ -142,7 +142,7 @@ const SAME_LABEL_SAME_THING = ['standard_row']
 export function groupOf(link: string, type = ''): string {
   const path = link.split('?')[0]
   if (link.startsWith('/learn?glossary=') || type === 'term') return 'References'
-  if (type === 'step') return 'Tools' // a lesson's workshop step is hands-on: it sits with the tools, not the lessons
+  if (type === 'step' || type === 'exercise') return 'Tools' // a lesson's workshop step or practice exercises are hands-on: they sit with the tools, not the lessons
   if (path.startsWith('/learn')) return 'Learn'
   if (TOOL_PATHS.some((p) => path.startsWith(p))) return 'Tools'
   if (path.startsWith('/library') || link.startsWith('http')) return 'References'

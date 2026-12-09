@@ -3,6 +3,7 @@
 import { useState, type FC } from 'react'
 import { AlertTriangle, ArrowRight, BookOpen, Rocket, Radar, ClipboardCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Expander } from '@/components/grammar'
 import { Introduction } from './components/Introduction'
 import { SOC_GUIDE_DATA } from './data'
 import { SOC_QUANTUM_EXERCISES } from './exercises'
@@ -312,6 +313,9 @@ function ExercisesTab({ onNavigateToWorkshop }: { onNavigateToWorkshop: (step?: 
             <div key={idx} className="glass-panel-row p-5 space-y-3">
               <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
+              <Expander title="Self-check rubric" compact>
+                <p className="type-small text-muted-foreground pt-1">{exercise.selfCheck}</p>
+              </Expander>
               <div className="flex flex-wrap items-center justify-between gap-3 p-3">
                 <p className="text-xs text-muted-foreground italic">
                   Model your response in the Workshop tab, then validate detection rules and
