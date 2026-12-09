@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// One illustration per place in the city, shown at the top of its panel. Each is a drawing of the
+// place at work, not a record; the alt text says what it shows. A building without an entry shows
+// no picture.
+
+export const PLACE_IMAGE_DIR = '/images/world/places/'
+
+export const PLACE_PICTURES: Record<string, string> = {
+  airport:
+    'Drawing: a controller in the tower, a pilot in the cockpit and an engineer loading an update into the aircraft, with padlock badges on the links between them.',
+  'container-port':
+    'Drawing: a crane loads a container ship while a customs officer and a shipping agent check a document in the port office, linked to the ship.',
+  'launch-site':
+    'Drawing: a rocket on its pad, a ground-station dish linked to a satellite, and engineers watching telemetry in the mission room.',
+  bank: 'Drawing: a bank cut away on three levels: a customer paying by phone at the counter, an analyst watching payments upstairs, and a secure server rack beside the archive below.',
+  'digital-asset-exchange-custody-vault':
+    'Drawing: three custody officers each approve one transaction with a hardware key, under a chain of linked blocks, beside a cabinet of hardware wallets.',
+  'office-tower-every-organisation':
+    'Drawing: an ordinary office where people email, call and browse, and an engineer at the firewall rack, with protected links leaving for the cloud and other offices.',
+  'data-centre':
+    'Drawing: a technician slides a hardware security module into a rack in a data centre while an operator watches a dashboard.',
+  'government-defence-building':
+    'Drawing: an official unlocks a door with an identity card, analysts work at secure terminals, and a technician updates a field radio.',
+  'hospital-pharmacy':
+    'Drawing: a doctor with a tablet beside a patient’s bed, a nurse opening a medicine cabinet with her badge, and a pharmacist reading an electronic prescription.',
+  'shop-till-card':
+    'Drawing: customers pay by card and by phone at a shop till, with a protected link from the terminal to a bank.',
+  'software-company':
+    'Drawing: developers review code, and one signs a software release with a hardware key before the package goes out to devices.',
+  'street-car':
+    'Drawing: a car charging at a street charger, a driver unlocking her car with a phone, a roadside unit talking to vehicles, and a mechanic with a diagnostic tablet.',
+  'chip-factory':
+    'Drawing: technicians in clean-room suits inspect a wafer, a robot arm sorts chips, and an engineer tests a security chip on a circuit board.',
+  'smart-home-factory-floor':
+    'Drawing: a woman sets up a smart lock, thermostat and speaker at home, and an engineer updates sensors on a factory floor with a robot arm.',
+  'cinema-broadcaster':
+    'Drawing: a projectionist loads a film drive, an operator watches broadcast monitors, and a viewer streams at home, all on protected links.',
+  'passport-office-border-gate':
+    'Drawing: a clerk issues a passport, a traveller passes an automatic border gate, and an officer reads a digital identity on a phone.',
+  'telecom-mast-exchange':
+    'Drawing: an engineer on a mobile mast, the network room below it, and people in the town making calls over protected links.',
+  'insurance-office':
+    'Drawing: an underwriter reviews a security questionnaire, and a claims handler meets a customer beside a secure archive and server rack.',
+  'notary-law-office':
+    'Drawing: a notary and two clients sign a contract on a tablet, and a lawyer checks a signed document, with a card reader and a notary seal on the desk.',
+  'power-plant-substation':
+    'Drawing: a power station, its substation and control room, an engineer reading a smart meter at a house, and an electric car charging.',
+  'train-station-railway':
+    'Drawing: passengers tap fare cards at the gates, a trackside unit links the signal to the train’s cab, and a signaller watches the track diagram.',
+  'university-campus':
+    'Drawing: students in a lecture hall, a researcher uploading lab results, a student at a library terminal, and the campus server room, linked to another campus.',
+  'water-treatment-plant-dam':
+    'Drawing: a treatment plant below a dam, with an operator in the control room, a technician testing a water sample, and a worker reading a household meter.',
+  'pqc-today':
+    'Drawing: the PQC Today tower cut away, one role at work on each floor, from the boardroom to the help desk, linked to the city around it.',
+}
+
+export function placePicture(buildingId: string): { src: string; alt: string } | undefined {
+  const alt = PLACE_PICTURES[buildingId]
+  return alt ? { src: `${PLACE_IMAGE_DIR}${buildingId}.webp`, alt } : undefined
+}

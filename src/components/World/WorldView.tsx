@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // World: a local prototype of the 3D Industry Landscape, hosted inside the Hub shell. The level
 // slider floats on the left: Deep Space, Sky and Globe come from the World Descent preview; City is
-// the civilization view, where every building leads to its use cases and rooms.
+// the civilization view: a building opens its panel in place, with a picture of the place and what
+// its cryptography protects, without leaving the city. Control rooms open only from the globe.
 //
 // Navigation: the level, the open room and the building it belongs to live in the address
 // (?level=, ?room=, ?building=), so browser Back, reload and shared links keep the visitor's place.
@@ -189,12 +190,6 @@ export function WorldView() {
     else if (!(l === 'city' && level === 'city' && !room && !roomBuildingId)) go({ level: l })
   }
 
-  const openRoom = useCallback(
-    (sceneId: string, buildingId: string) =>
-      go({ level: 'city', room: sceneId, building: buildingId }),
-    [go]
-  )
-
   // Where the frame actually is: a room it moved to on its own belongs to that room's building.
   const moved = !!sceneId && !!current && current !== sceneId
   const shownRoom = current ? (isRoom(current) ? current : null) : room
@@ -251,7 +246,6 @@ export function WorldView() {
         >
           <CityView
             mode={mode}
-            onOpenRoom={openRoom}
             initialBuildingId={roomBuildingId}
             onSelectBuilding={selectBuilding}
           />

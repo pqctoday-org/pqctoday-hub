@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The civilization view: a miniature 3D city where every industry stands at once. Hover a building to
-// see the cryptography inside; click it to list its services and open its rooms. A switch shows what
-// happens when quantum computers or AI break that cryptography; a tour walks through a day in the city.
+// see the cryptography inside; click it to see the place, what its cryptography protects and its
+// services, without leaving the city. A switch shows what happens when quantum computers or AI
+// break that cryptography; a tour walks through a day in the city.
 //
 // Memory: this file is its own lazily loaded chunk, and everything it creates on the GPU (geometries,
 // materials, textures, the WebGL context) is released when the city is left.
@@ -97,15 +98,13 @@ const EXPLAINER_KEY = 'world-city-quantum-explainer-seen'
 
 interface Props {
   mode: BreakMode
-  /** Opens a room scene; the building is passed so the room view can list its other rooms. */
-  onOpenRoom: (sceneId: string, buildingId: string) => void
-  /** A building to open on arrival, e.g. when coming back from one of its rooms. */
+  /** A building to open on arrival, e.g. from a shared link or browser Back. */
   initialBuildingId?: string | null
   /** Told when the open building changes, so the address can name it. */
   onSelectBuilding?: (id: string | null) => void
 }
 
-export function CityView({ mode, onOpenRoom, initialBuildingId = null, onSelectBuilding }: Props) {
+export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const modeRef = useRef<BreakMode>(mode)
   const applyModeRef = useRef<((m: BreakMode) => void) | null>(null)
@@ -524,7 +523,7 @@ export function CityView({ mode, onOpenRoom, initialBuildingId = null, onSelectB
         start: performance.now(),
       }
     }
-    // Coming back from a room: look at the building it belongs to.
+    // Arriving with a building named in the address: look at it.
     const arrival = ALL_BUILDINGS.find((b) => b.id === arrivalRef.current)
     if (arrival) flyToRef.current(arrival.x, arrival.z)
 
@@ -691,7 +690,6 @@ export function CityView({ mode, onOpenRoom, initialBuildingId = null, onSelectB
           buildingStories={storiesForBuilding(selected.id)}
           openUseCase={setUseCaseId}
           openStory={setStory}
-          onOpenRoom={(r) => onOpenRoom(r, selected.id)}
           onClose={() => {
             setSelectedId(null)
             setUseCaseId(null)

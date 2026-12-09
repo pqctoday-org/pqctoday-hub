@@ -24,7 +24,8 @@ import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRec
 import type { ThreatData } from '@/data/threatsData'
 import type { BreakMode } from './CityView'
 import { CITY_GROUPS, GROUP_COLOR, type CityBuilding, type CityGroup } from './cityBuildings'
-import { CITY_ROOMS } from './cityRooms'
+import { CITY_ROOMS, type CityRoom } from './cityRooms'
+import { placePicture } from './cityPlaces'
 import {
   ATTACK_KIND_TEXT,
   threatHeadline,
@@ -115,6 +116,7 @@ function roomOutcome(b: CityBuilding, mode: BreakMode) {
   return b.rooms.map((r) => CITY_ROOMS[r]?.[mode]).find(Boolean)
 }
 
+/** The hover card's one-line story in AI mode. */
 function IllustrativeStory({ b, mode }: { b: CityBuilding; mode: BreakMode }) {
   const outcome = roomOutcome(b, mode)
   if (!outcome) return null
@@ -126,6 +128,85 @@ function IllustrativeStory({ b, mode }: { b: CityBuilding; mode: BreakMode }) {
         <span className="text-fg2">{outcome.impact}</span>
       </p>
     </div>
+  )
+}
+
+const STAKE_ROWS: { mode: BreakMode; label: string }[] = [
+  { mode: 'normal', label: 'When it holds' },
+  { mode: 'quantum', label: 'Quantum breaks it' },
+  { mode: 'ai', label: 'AI breaks it' },
+]
+
+function StakeRows({ room, mode }: { room: CityRoom; mode: BreakMode }) {
+  return (
+    <dl className="mt-1 grid gap-1.5">
+      {STAKE_ROWS.map(({ mode: m, label }) => {
+        const o = room[m]
+        if (!o) return null
+        const current = m === mode
+        return (
+          <div
+            key={m}
+            className={`rounded-lg px-2 py-1 ${current ? 'border-2 border-ink bg-card' : 'border-2 border-transparent'}`}
+          >
+            <dt
+              className={`text-xs font-bold ${m === 'normal' ? 'text-status-success' : 'text-status-error'}`}
+            >
+              {label}
+              {current && <span className="sr-only"> (shown now)</span>}
+            </dt>
+            <dd className={`text-sm ${current ? 'text-foreground' : 'text-fg2'}`}>
+              <span className="font-semibold">{o.indicator}. </span>
+              {o.impact}
+            </dd>
+          </div>
+        )
+      })}
+    </dl>
+  )
+}
+
+/** What each part of the place does, and what happens to it when its cryptography is broken. */
+function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }) {
+  const rooms = building.rooms
+    .map((id) => ({ id, room: CITY_ROOMS[id] }))
+    .filter((r): r is { id: string; room: CityRoom } => !!r.room?.normal)
+  if (rooms.length === 0) return null
+  const tower = building.id === 'pqc-today'
+  return (
+    <section className="mb-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className={`${eyebrow} mb-0`}>{tower ? 'The team' : 'What is at stake here'}</h3>
+        <span className={storyLabel}>Illustrative story</span>
+      </div>
+      <div className="mt-1.5 grid gap-1.5">
+        {rooms.map(({ id, room }, i) =>
+          rooms.length === 1 ? (
+            <div key={id}>
+              <p className="text-sm font-semibold text-heading">{room.title}</p>
+              <StakeRows room={room} mode={mode} />
+            </div>
+          ) : (
+            <details key={id} open={i === 0} className="rounded-xl border-2 border-border p-2">
+              <summary className="cursor-pointer text-sm font-semibold text-heading">
+                {room.title}
+              </summary>
+              <StakeRows room={room} mode={mode} />
+            </details>
+          )
+        )}
+      </div>
+    </section>
+  )
+}
+
+function PlacePicture({ building }: { building: CityBuilding }) {
+  const pic = placePicture(building.id)
+  if (!pic) return null
+  return (
+    <figure className="-mx-3 -mt-3 mb-3 border-b-2 border-ink">
+      <img src={pic.src} alt={pic.alt} className="block aspect-[3/2] w-full object-cover" />
+    </figure>
   )
 }
 
@@ -161,7 +242,7 @@ export function HoverCard({
       {tower ? (
         <p className="mt-1.5 text-fg2">
           The PQC team: eight roles that plan and run the move to post-quantum cryptography. Click
-          to meet them.
+          to see what each role does.
         </p>
       ) : (
         <>
@@ -329,7 +410,6 @@ export function BuildingPanel({
   buildingStories,
   openUseCase,
   openStory,
-  onOpenRoom,
   onClose,
   children,
 }: {
@@ -347,7 +427,6 @@ export function BuildingPanel({
   buildingStories: CityStory[]
   openUseCase: (id: string) => void
   openStory: (s: CityStory) => void
-  onOpenRoom: (id: string) => void
   onClose: () => void
   children?: React.ReactNode
 }) {
@@ -373,6 +452,7 @@ export function BuildingPanel({
       <div className="flex-1 overflow-y-auto p-3">
         {children ?? (
           <>
+            <PlacePicture building={building} />
             {tower ? (
               <p className="mb-3 text-sm text-foreground">
                 The PQC team: eight roles that plan and run the move to post-quantum cryptography.
@@ -397,14 +477,12 @@ export function BuildingPanel({
               </section>
             )}
             {mode === 'quantum' && !tower && <ThreatsSection bt={threats} />}
-            {mode === 'ai' && (
-              <section className="mb-3">
-                <IllustrativeStory b={building} mode="ai" />
-                <p className="mt-1 text-xs text-fg2">
-                  The Threats page has no AI-attack records yet, so this view shows stories only.
-                </p>
-              </section>
+            {mode === 'ai' && !tower && (
+              <p className="mb-3 text-xs text-fg2">
+                The Threats page has no AI-attack records yet, so this view shows stories only.
+              </p>
             )}
+            <AtStake building={building} mode={mode} />
             {buildingStories.length > 0 && (
               <section className="mb-3">
                 {buildingStories.map((s) => (
@@ -429,25 +507,6 @@ export function BuildingPanel({
                 totalBuildings={totalBuildings}
                 unlisted={unlisted}
               />
-            )}
-            {building.rooms.length > 0 && (
-              <section className="mb-3">
-                <h3 className={eyebrow}>{tower ? 'Team' : 'Rooms'}</h3>
-                <ul className="grid gap-1">
-                  {building.rooms.map((r) => (
-                    <li key={r}>
-                      <Button
-                        variant="outline"
-                        type="button"
-                        className="h-auto w-full justify-start whitespace-normal py-1.5 text-left text-sm"
-                        onClick={() => onOpenRoom(r)}
-                      >
-                        {CITY_ROOMS[r]?.title ?? r} →
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
             )}
             {cases.length > 0 && (
               <section>
