@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { ErrorBoundary } from './ErrorBoundary'
 import {
   ENGINE_LOAD_MESSAGE,
+  MANUAL_REFRESH_STEPS,
   STILL_OLD_MESSAGE,
   UPDATE_RELOAD_KEY,
   UPDATED_MESSAGE,
@@ -66,7 +67,11 @@ describe('ErrorBoundary', () => {
     expect(reloads).toBe(0)
     expect(screen.getByText(STILL_OLD_MESSAGE)).toBeTruthy()
     expect(screen.queryByText(UPDATED_MESSAGE)).toBeNull()
-    expect(screen.getByText('Still not working?')).toBeTruthy()
+    // The manual steps are folded away until asked for.
+    const step = screen.getByText(MANUAL_REFRESH_STEPS[0])
+    expect(step.closest('[hidden]')).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Still not working?' }))
+    expect(step.closest('[hidden]')).toBeNull()
     // Reload is still there, and is a real page load.
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
     expect(reloads).toBe(1)

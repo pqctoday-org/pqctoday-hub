@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { StickerCard, StoryButton } from '@/components/storybook'
+import { Expander } from '@/components/grammar/FixedLines'
 import {
   ENGINE_LOAD_MESSAGE,
   ENGINE_LOAD_TITLE,
@@ -41,14 +42,13 @@ function ResetSavedFilesCard({ title, message }: { title: string; message: strin
           Reload
         </StoryButton>
       </div>
-      <details className="mt-5 text-sm text-muted-foreground">
-        <summary className="cursor-pointer text-foreground">Still not working?</summary>
+      <Expander compact title="Still not working?" className="mt-5">
         <ul className="mt-2 list-disc space-y-1 pl-5">
           {MANUAL_REFRESH_STEPS.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ul>
-      </details>
+      </Expander>
       {build && <p className="mt-4 text-xs text-muted-foreground">Version {build}</p>}
     </StickerCard>
   )
