@@ -42,6 +42,22 @@ export const useExerciseProgressStore = create<ExerciseProgressState>()(
       name: EXERCISE_PROGRESS_KEY,
       storage: guardedJSONStorage(),
       version: 1,
+      migrate: (persisted) => {
+        if (!persisted || typeof persisted !== 'object') return { practicedAt: {} }
+        const raw = (persisted as { practicedAt?: unknown }).practicedAt
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { practicedAt: {} }
+        const practicedAt: Record<string, number> = {}
+        for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+          if (typeof v === 'number' && Number.isFinite(v)) {
+            practicedAt[k] = v // eslint-disable-line security/detect-object-injection
+          }
+        }
+        return { practicedAt }
+      },
+      onRehydrateStorage: () => (_state, error) => {
+        if (error)
+          console.error('Exercise self-check state could not be read from this device.', error)
+      },
     }
   )
 )

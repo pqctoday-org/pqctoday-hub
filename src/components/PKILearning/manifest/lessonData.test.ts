@@ -195,6 +195,15 @@ describe('the move changed nothing a page shows', () => {
   // Lessons whose content changed in 4.235 (one recorded update each).
   const REVISED_IN_4235 = ['quantum-threats']
 
+  // Lessons whose content changed in 4.236 (added Exercises tabs, one recorded update each).
+  const REVISED_IN_4236 = [
+    'government-defense-pqc',
+    'mls-group-messaging',
+    'pki-enrollment-protocols',
+    'pqc-algorithms',
+    'trust-services-pqc',
+  ]
+
   const now = captureLessonFacts()
   const before = golden as unknown as Record<string, unknown>
   const expectedFacts = (key: string): unknown => {
@@ -213,6 +222,7 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVIEWED_IN_4229) expected[id] += 1
       for (const id of REVISED_IN_4231) expected[id] += 1
       for (const id of REVISED_IN_4235) expected[id] += 1
+      for (const id of REVISED_IN_4236) expected[id] += 1
     }
     return expected
   }

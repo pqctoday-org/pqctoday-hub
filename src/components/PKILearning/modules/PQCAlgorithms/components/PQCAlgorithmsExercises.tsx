@@ -46,7 +46,7 @@ const SCENARIOS: Scenario[] = [
     prompt:
       'In Step 3 (Size Comparator), toggle the bar view across Public key, Private key, and Signature / Ciphertext bytes for ML-KEM-512/768/1024, ML-DSA-44/65/87, RSA-2048, and ECDSA P-256, and read the primary-source sentences below the table. Compare these byte counts against your protocol’s packet, handshake, or certificate-chain limits to choose a parameter set.',
     selfCheck:
-      'ML-KEM and ML-DSA keys, ciphertexts, and signatures are an order of magnitude larger than ECDSA P-256 (for example, ML-DSA-65 signatures are 3,309 bytes vs 64 bytes raw ECDSA, and ML-KEM-768 ciphertexts are 1,088 bytes). This table reports registry byte sizes without timing measurements; a larger object does not automatically disqualify an algorithm, but it tells you where MTU fragmentation, certificate-chain limits, or storage budgets need testing in your own stack.',
+      'ML-KEM and ML-DSA keys, ciphertexts, and signatures are an order of magnitude larger than ECDSA P-256 (for example, ML-DSA-65 signatures are 3,309 B vs 64 B raw ECDSA, and ML-KEM-768 ciphertexts are 1,088 B). This table reports registry byte sizes without timing measurements; a larger object does not automatically disqualify an algorithm, but it tells you where MTU fragmentation, certificate-chain limits, or storage budgets need testing in your own stack.',
   },
 ]
 
