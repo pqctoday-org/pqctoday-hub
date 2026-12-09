@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BOOT_FALLBACK_ID,
   BOOT_FALLBACK_MESSAGE,
+  BOOT_FALLBACK_OFFLINE_NOTE,
   BOOT_RECOVERY_PLACEHOLDER,
   BOOT_WATCHDOG_MS,
   BOOTED_FLAG,
@@ -136,6 +137,18 @@ describe('reset (?reset-cache=1)', () => {
     expect(replaced).toEqual(['/'])
   })
 
+  it('removes nothing offline, where the saved files are the only working copy', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    setLocation('/learn', `?${RESET_CACHE_PARAM}=1`)
+    sessionStorage.setItem(UPDATE_RELOAD_KEY, '1')
+    runInlineScript()
+    await settle()
+    expect(unregistered).toBe(0)
+    expect(deletedCaches).toEqual([])
+    expect(sessionStorage.getItem(UPDATE_RELOAD_KEY)).toBe('1')
+    expect(replaced).toEqual(['/learn'])
+  })
+
   it('makes the cross-origin guard stand down, so it cannot reload during a reset', () => {
     expect(coiInlineGuardScript()).toContain(`if (window.${RESETTING_FLAG}) return;`)
   })
@@ -155,6 +168,18 @@ describe('boot check', () => {
     expect(reset?.getAttribute('href')).toBe(`/timeline?region=eu&${RESET_CACHE_PARAM}=1#2030`)
     box?.querySelector('button')?.click()
     expect(reloads).toBe(1)
+  })
+
+  it('offline, offers Reload only and says to reconnect', () => {
+    vi.useFakeTimers()
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    setLocation('/', '')
+    runInlineScript()
+    vi.advanceTimersByTime(BOOT_WATCHDOG_MS)
+    const box = document.getElementById(BOOT_FALLBACK_ID)
+    expect(box?.textContent).toContain(BOOT_FALLBACK_OFFLINE_NOTE)
+    expect(box?.querySelector('a')).toBeNull()
+    expect(box?.querySelector('button')?.textContent).toBe('Reload')
   })
 
   it('stays quiet when the app starts, and markBooted removes a banner a slow start left', () => {

@@ -6,6 +6,7 @@
 import { PrecacheController, cleanupOutdatedCaches } from 'workbox-precaching'
 import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
+import { isContentHashedWasm, WASM_NETWORK_TIMEOUT_SECONDS } from './utils/wasmCacheRule'
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>
@@ -42,7 +43,7 @@ const dataCache = new StaleWhileRevalidate({
 // content hash: a cached copy of such a URL is never stale. Fetch once, then it
 // is offline-capable for good.
 //
-// Only CONTENT-HASHED names qualify (see isContentHashedWasm). Most engines are
+// Only CONTENT-HASHED names qualify (see src/utils/wasmCacheRule.ts). Most engines are
 // served under a fixed name (/wasm/openssl.wasm, /wasm/strongswan.wasm, …) or
 // with a hand-set `?v=`. CacheFirst kept the previous engine for 30 days after a
 // release while its loader script (/wasm/*.js, never cached here) was already
@@ -59,17 +60,10 @@ const wasmCache = new CacheFirst({
 // served stale; they expire on their own.
 const wasmLatestCache = new NetworkFirst({
   cacheName: 'wasm-latest',
+  // A stalled connection uses the saved copy instead of waiting forever.
+  networkTimeoutSeconds: WASM_NETWORK_TIMEOUT_SECONDS,
   plugins: [new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 30 * 24 * 60 * 60 })],
 })
-
-/**
- * True when the file name itself identifies the bytes: Vite's hashed output under
- * /assets/, or a name with a long hex digest (lms.<sha256>.wasm). A `?v=` query
- * does not count: it is set by hand for some engines and can lag behind the file.
- */
-function isContentHashedWasm(url: URL): boolean {
-  return /^\/assets\//.test(url.pathname) || /\.[0-9a-f]{16,}\.wasm$/i.test(url.pathname)
-}
 
 // Sized for the ~700 route chunks: a visitor who explores widely should not evict
 // the chunks for routes they still use. 30 days matches a deploy cadence measured

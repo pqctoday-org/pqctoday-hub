@@ -94,6 +94,58 @@ describe('ErrorBoundary', () => {
     expect(screen.getByRole('button', { name: 'Reset saved files and reload' })).toBeTruthy()
   })
 
+  it("offers the reset in place of a boundary's own fallback once the reload has not helped", () => {
+    const fallback = <p>Custom catalogue error</p>
+    // First failure: the boundary's own fallback, while the page reloads.
+    const { unmount: unmountFirst } = render(
+      <ErrorBoundary fallback={fallback}>
+        <Boom message={MISSING} />
+      </ErrorBoundary>
+    )
+    expect(screen.getByText('Custom catalogue error')).toBeTruthy()
+    expect(reloads).toBe(1)
+    unmountFirst()
+    // The page came back with the same failure: the reset card, not the fallback.
+    render(
+      <ErrorBoundary fallback={fallback}>
+        <Boom message={MISSING} />
+      </ErrorBoundary>
+    )
+    expect(screen.getByText(STILL_OLD_MESSAGE)).toBeTruthy()
+    expect(screen.queryByText('Custom catalogue error')).toBeNull()
+    expect(reloads).toBe(1)
+  })
+
+  it("keeps a boundary's own fallback for an ordinary error", () => {
+    render(
+      <ErrorBoundary fallback={<p>Custom catalogue error</p>}>
+        <Boom message="Cannot read properties of undefined" />
+      </ErrorBoundary>
+    )
+    expect(screen.getByText('Custom catalogue error')).toBeTruthy()
+  })
+
+  it('never offers the reset offline, where it would remove the offline copy', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    sessionStorage.setItem(
+      UPDATE_RELOAD_KEY,
+      JSON.stringify({ url: '', build: '', at: Date.now() })
+    )
+    const { unmount } = render(
+      <ErrorBoundary>
+        <Boom message={MISSING} />
+      </ErrorBoundary>
+    )
+    expect(screen.getByText('You are offline')).toBeTruthy()
+    unmount()
+    render(
+      <ErrorBoundary>
+        <Boom message="WebAssembly.instantiate(): expected magic word 00 61 73 6d" />
+      </ErrorBoundary>
+    )
+    expect(screen.queryByRole('button', { name: 'Reset saved files and reload' })).toBeNull()
+  })
+
   it('says so when the browser is offline', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     render(

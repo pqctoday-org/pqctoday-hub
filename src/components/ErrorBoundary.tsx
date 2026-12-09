@@ -89,23 +89,29 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public render() {
     if (!this.state.hasError) return this.props.children
-    if (typeof this.props.fallback === 'function') return this.props.fallback(this.retry)
-    if (this.props.fallback) return this.props.fallback
 
     const { error } = this.state
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false
 
-    if (isEngineLoadError(error) && !offline) {
+    // Files saved from an older release: the reset card wins over a boundary's own
+    // fallback (the Learn catalogue, the Playground, learning activities), whose
+    // retry would only reload into the same saved files. Offline it is never
+    // offered: there is nothing new to load, and the reset would remove the
+    // offline copy.
+    if (!offline && isEngineLoadError(error)) {
       return <ResetSavedFilesCard title={ENGINE_LOAD_TITLE} message={ENGINE_LOAD_MESSAGE} />
     }
+    // The one automatic reload already happened in this window and the page came
+    // back with the same failure: a plain reload will not help, offer the reset.
+    // (On the first failure componentDidCatch is reloading the page right now.)
+    if (!offline && isStaleBuildError(error) && hasReloadedForUpdate()) {
+      return <ResetSavedFilesCard title={STILL_OLD_TITLE} message={STILL_OLD_MESSAGE} />
+    }
+
+    if (typeof this.props.fallback === 'function') return this.props.fallback(this.retry)
+    if (this.props.fallback) return this.props.fallback
 
     if (isStaleBuildError(error)) {
-      // The one automatic reload already happened in this window and the page came
-      // back with the same failure: a plain reload will not help, offer the reset.
-      // (On the first failure componentDidCatch is reloading the page right now.)
-      if (!offline && hasReloadedForUpdate()) {
-        return <ResetSavedFilesCard title={STILL_OLD_TITLE} message={STILL_OLD_MESSAGE} />
-      }
       return (
         <StickerCard
           as="section"

@@ -9,7 +9,9 @@
  * 1. Reset. With `?reset-cache=1` in the address it unregisters the service
  *    worker, deletes every Cache Storage entry and clears the session's
  *    reload-once markers, then loads the same address without the parameter.
- *    localStorage (progress, settings) is left alone. The app's own "Reset saved
+ *    localStorage (progress, settings) is left alone. Offline it removes
+ *    nothing (that would only take the offline copy away) and drops the
+ *    parameter. The app's own "Reset saved
  *    files" button only navigates here (updateReload.ts `resetSavedFiles`), so
  *    there is one reset, and it works even when the app bundle is broken. It
  *    lives in index.html, which the service worker always fetches from the
@@ -17,7 +19,8 @@
  *    delivers it.
  *
  * 2. Boot check. If the app's entry script fails to load, or the app has not
- *    started within BOOT_WATCHDOG_MS, a plain banner offers Reload and Reset. A
+ *    started within BOOT_WATCHDOG_MS, a plain banner offers Reload and Reset
+ *    (offline: Reload only, with a note to reconnect). A
  *    prerendered page keeps its readable content; the banner sits on top of it.
  *    `markBooted()` (main.tsx) stands it down and removes it if a slow start
  *    finished after all.
@@ -44,6 +47,8 @@ export const RESET_TIMEOUT_MS = 8_000
 export const BOOT_FALLBACK_MESSAGE =
   'PQC Today did not finish loading. This often happens when your browser kept files from an older version.'
 export const BOOT_FALLBACK_NOTE = 'Resetting keeps your progress and settings.'
+/** Offline the reset is not offered: it would remove the copy that works offline. */
+export const BOOT_FALLBACK_OFFLINE_NOTE = 'You are offline. Reconnect, then reload.'
 
 /** sessionStorage markers a reset clears, so the reloaded page gets its one automatic retry again. */
 export const RESET_CLEARS_SESSION_KEYS = [UPDATE_RELOAD_KEY, CHUNK_RELOAD_KEY, COI_RELOAD_KEY]
@@ -64,6 +69,9 @@ export function bootRecoveryInlineScript(): string {
       }).join('&');
       location.replace(location.pathname + (rest ? '?' + rest : '') + location.hash);
     };
+    // Offline, nothing new could be loaded: removing the saved files would only
+    // take the offline copy away. Leave them, and drop the parameter.
+    if (navigator.onLine === false) { finish(); return; }
     var keys = ${j(RESET_CLEARS_SESSION_KEYS)};
     try { for (var i = 0; i < keys.length; i++) sessionStorage.removeItem(keys[i]); } catch (e) {}
     var jobs = [];
@@ -100,9 +108,10 @@ export function bootRecoveryInlineScript(): string {
     var msg = document.createElement('p');
     msg.style.cssText = 'margin:0 0 4px;';
     msg.textContent = ${j(BOOT_FALLBACK_MESSAGE)};
+    var offline = navigator.onLine === false;
     var note = document.createElement('p');
     note.style.cssText = 'margin:0 0 12px;font-size:14px;';
-    note.textContent = ${j(BOOT_FALLBACK_NOTE)};
+    note.textContent = offline ? ${j(BOOT_FALLBACK_OFFLINE_NOTE)} : ${j(BOOT_FALLBACK_NOTE)};
     var btn = 'display:inline-block;margin:0 12px 0 0;padding:8px 16px;border-radius:8px;' +
       'font:inherit;font-weight:600;cursor:pointer;text-decoration:none;';
     var reload = document.createElement('button');
@@ -117,7 +126,7 @@ export function bootRecoveryInlineScript(): string {
     box.appendChild(msg);
     box.appendChild(note);
     box.appendChild(reload);
-    box.appendChild(reset);
+    if (!offline) box.appendChild(reset);
     document.body.appendChild(box);
   };
   window.addEventListener('error', function (e) {
