@@ -87,7 +87,6 @@ export const MORE_ALLOWED_TYPES = [
   'source',
   'kat',
   'usecase',
-  'mission',
   'roleboard',
   'industry',
   'sector',
@@ -284,7 +283,7 @@ export const recordTypes = {
     'ComplianceCard',
     'ShieldCheck'
   ),
-  mission: rt('mission', 'learning', 'more', ['/simulation'], 'MissionRow', 'MoreHorizontal'),
+  mission: rt('mission', 'learning', 'tools', ['/simulation'], 'MissionRow', 'Wrench'),
   roleboard: rt('roleboard', 'navigation', 'more', ['/'], 'RoleBoardRow', 'MoreHorizontal'),
   toolitem: rt('toolitem', 'tools', 'tools', ['/business'], 'ToolItemRow', 'Wrench'),
   path: rt('path', 'learning', 'learn', ['/learn', '/learn/<module>'], 'PathCard', 'GraduationCap'),

@@ -100,7 +100,7 @@ export const TAB_DEFINITIONS: Record<ResourceTabKey, TabDefinition> = {
   tools: {
     label: 'Tools',
     icon: railIcon('/business/tools', Wrench),
-    prefixes: ['TOOL:', 'BT:', 'PT-', 'PL:', 'PG:', 'toolitem:', 'assessment:', 'CHK:'],
+    prefixes: ['TOOL:', 'BT:', 'PT-', 'PL:', 'PG:', 'mission:', 'toolitem:', 'assessment:', 'CHK:'],
     kinds: [
       'workshop step',
       'exercise',
@@ -108,6 +108,8 @@ export const TAB_DEFINITIONS: Record<ResourceTabKey, TabDefinition> = {
       'playground tool',
       'playground lesson',
       'playground',
+      'simulation mission',
+      'mission',
       'tool',
       'business tool',
       'business tool guide',
@@ -164,7 +166,6 @@ export const MORE_TAG_PREFIXES: readonly string[] = [
   'SRC:',
   'KAT:',
   'IL:',
-  'mission:',
   'roleboard:',
   'industry:',
   'sector:',
