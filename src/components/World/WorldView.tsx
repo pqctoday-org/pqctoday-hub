@@ -3,7 +3,7 @@
 // shell. It shows only the inner view of the current World Descent preview
 // (its own header and title are hidden; the step list floats over the scene); the Hub-native version is
 // built from the world data sources described in the plan.
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 const PREVIEW_SRC = '/navigate-3d/preview/world-descent/PQCToday-World-Descent.html'
 
@@ -21,20 +21,45 @@ const INNER_ONLY_CSS = `
   div.layout, div.scene-main { margin: 0 !important; padding: 0 !important; height: 100% !important;
     display: block !important; }
   div.scene-stage { margin: 0 !important; width: 100% !important; height: 100% !important; }
+  body[data-hub-panel-open] nav.scene-slider { display: none !important; }
 `
+
+// The globe step runs in its own frame inside the preview, so its Layers and
+// Map records panels cannot be stacked above the slider: hide the slider while
+// either panel is open.
+const OPEN_PANEL_SELECTOR =
+  '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"]'
+
+function syncSliderWithGlobePanels(doc: Document) {
+  const globe = doc.querySelector<HTMLIFrameElement>('#poster-stage iframe')
+  let open = false
+  try {
+    open = !!globe?.contentDocument?.querySelector(OPEN_PANEL_SELECTOR)
+  } catch {
+    open = false
+  }
+  doc.body.toggleAttribute('data-hub-panel-open', open)
+}
 
 export function WorldView() {
   useEffect(() => {
     document.title = 'World | PQC Today'
   }, [])
 
+  const panelTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearInterval(panelTimer.current), [])
+
   const onLoad = useCallback((event: React.SyntheticEvent<HTMLIFrameElement>) => {
     const doc = event.currentTarget.contentDocument
-    if (!doc || doc.getElementById('hub-inner-only')) return
-    const style = doc.createElement('style')
-    style.id = 'hub-inner-only'
-    style.textContent = INNER_ONLY_CSS
-    doc.head.appendChild(style)
+    if (!doc) return
+    if (!doc.getElementById('hub-inner-only')) {
+      const style = doc.createElement('style')
+      style.id = 'hub-inner-only'
+      style.textContent = INNER_ONLY_CSS
+      doc.head.appendChild(style)
+    }
+    window.clearInterval(panelTimer.current)
+    panelTimer.current = window.setInterval(() => syncSliderWithGlobePanels(doc), 250)
   }, [])
 
   return (
