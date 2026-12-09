@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { KnowledgeCore, KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
-import { buildEngineInput, resourceKeyFor, stripRecordKey } from './buildEngine'
+import { buildEngineInput, stripRecordKey } from './buildEngine'
 import { deduplicateGroupsByLink } from './engineHost'
 import { assistantGoLink, type AssistantGroup, type AssistantRow } from './contract'
 
