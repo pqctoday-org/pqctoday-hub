@@ -25,7 +25,7 @@ import type { ThreatData } from '@/data/threatsData'
 import type { BreakMode } from './CityView'
 import { CITY_GROUPS, GROUP_COLOR, type CityBuilding, type CityGroup } from './cityBuildings'
 import { CITY_ROOMS, type CityRoom } from './cityRooms'
-import { placePicture } from './cityPlaces'
+import { placePicture, roomPicture } from './cityPlaces'
 import {
   ATTACK_KIND_TEXT,
   threatHeadline,
@@ -137,7 +137,7 @@ const STAKE_ROWS: { mode: BreakMode; label: string }[] = [
   { mode: 'ai', label: 'AI breaks it' },
 ]
 
-function StakeRows({ room, mode }: { room: CityRoom; mode: BreakMode }) {
+function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: BreakMode }) {
   return (
     <dl className="mt-1 grid gap-1.5">
       {STAKE_ROWS.map(({ mode: m, label }) => {
@@ -156,6 +156,15 @@ function StakeRows({ room, mode }: { room: CityRoom; mode: BreakMode }) {
               {current && <span className="sr-only"> (shown now)</span>}
             </dt>
             <dd className={`text-sm ${current ? 'text-foreground' : 'text-fg2'}`}>
+              {current && m !== 'normal' && roomPicture(id, m) && (
+                <img
+                  src={roomPicture(id, m)}
+                  alt=""
+                  width={960}
+                  height={640}
+                  className="mb-1 block aspect-[3/2] w-full rounded-lg border-2 border-ink object-cover"
+                />
+              )}
               <span className="font-semibold">{o.indicator}. </span>
               {o.impact}
             </dd>
@@ -184,14 +193,14 @@ function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }
           rooms.length === 1 ? (
             <div key={id}>
               <p className="text-sm font-semibold text-heading">{room.title}</p>
-              <StakeRows room={room} mode={mode} />
+              <StakeRows id={id} room={room} mode={mode} />
             </div>
           ) : (
             <details key={id} open={i === 0} className="rounded-xl border-2 border-border p-2">
               <summary className="cursor-pointer text-sm font-semibold text-heading">
                 {room.title}
               </summary>
-              <StakeRows room={room} mode={mode} />
+              <StakeRows id={id} room={room} mode={mode} />
             </details>
           )
         )}
@@ -722,9 +731,9 @@ export function StoryViewer({
             key={step.image}
             src={`${STORY_IMAGE_DIR}${step.image}`}
             alt={`${step.title}. ${step.text}`}
-            width={1280}
-            height={720}
-            className="aspect-video w-full rounded-2xl border-2 border-ink bg-muted object-cover"
+            width={960}
+            height={640}
+            className="aspect-[3/2] w-full rounded-2xl border-2 border-ink bg-muted object-cover"
           />
           <p className={`${eyebrow} mt-3`}>
             {phaseLabel[step.phase]} · step {i + 1} of {story.steps.length}

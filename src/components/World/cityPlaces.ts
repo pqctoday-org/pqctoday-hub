@@ -59,3 +59,13 @@ export function placePicture(buildingId: string): { src: string; alt: string } |
   const alt = PLACE_PICTURES[buildingId]
   return alt ? { src: `${PLACE_IMAGE_DIR}${buildingId}.webp`, alt } : undefined
 }
+
+export const ROOM_IMAGE_DIR = '/images/world/rooms/'
+
+/** Rooms whose quantum and AI outcomes have a drawing, as "<room id>-<quantum|ai>". */
+export const ROOM_PICTURES = new Set<string>(['control-water-ai', 'control-water-quantum'])
+
+export function roomPicture(roomId: string, mode: 'quantum' | 'ai'): string | undefined {
+  const key = `${roomId}-${mode}`
+  return ROOM_PICTURES.has(key) ? `${ROOM_IMAGE_DIR}${key}.webp` : undefined
+}

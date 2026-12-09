@@ -18,3 +18,11 @@ describe('city place pictures', () => {
     }
   })
 })
+
+describe('room outcome pictures', () => {
+  it('names files that are present', async () => {
+    const { ROOM_PICTURES, ROOM_IMAGE_DIR } = await import('./cityPlaces')
+    for (const key of ROOM_PICTURES)
+      expect(existsSync(join('public', `${ROOM_IMAGE_DIR}${key}.webp`)), key).toBe(true)
+  })
+})
