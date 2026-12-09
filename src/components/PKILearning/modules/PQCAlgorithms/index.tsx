@@ -2,6 +2,7 @@
 import type { FC } from 'react'
 import { Lock, PenLine, Ruler } from 'lucide-react'
 import { PQCAlgorithmsIntroduction } from './components/PQCAlgorithmsIntroduction'
+import { PQCAlgorithmsExercises } from './components/PQCAlgorithmsExercises'
 import { MLKEMRoundTrip } from './workshop/MLKEMRoundTrip'
 import { MLDSASignVerify } from './workshop/MLDSASignVerify'
 import { SizeComparator } from './workshop/SizeComparator'
@@ -61,6 +62,9 @@ export const PQCAlgorithmsModule: FC = () => (
     manifest={manifest}
     description="The standardised post-quantum algorithms read from their documents: ML-KEM and ML-DSA in full, hash-based signatures in brief, what named bodies say about choosing, and a workshop that runs ML-KEM and ML-DSA in the browser."
     learn={(api) => <PQCAlgorithmsIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    exercises={(api) => (
+      <PQCAlgorithmsExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />
+    )}
     workshopParts={PARTS}
     renderWorkshopStep={(index, configKey) => {
       switch (index) {

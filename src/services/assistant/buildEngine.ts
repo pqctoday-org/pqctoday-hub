@@ -112,7 +112,7 @@ export const FAMILY_FILE_PREFIX: Record<string, string> = {
  * Which record names an address that several records share: lower comes first. A page is what its address opens, then a
  * lesson; a known-answer test comes last. Every other kind keeps the order of the file.
  */
-const ADDRESS_OWNER_RANK: Record<string, number> = { page: 0, module: 1, kat: 3 }
+const ADDRESS_OWNER_RANK: Record<string, number> = { page: 0, module: 1, tool: 1, kat: 3 }
 const ADDRESS_OWNER_DEFAULT = 2
 
 const RECORD_KEY_MARKER = '#rec='
@@ -142,7 +142,7 @@ const SAME_LABEL_SAME_THING = ['standard_row']
 export function groupOf(link: string, type = ''): string {
   const path = link.split('?')[0]
   if (link.startsWith('/learn?glossary=') || type === 'term') return 'References'
-  if (type === 'step') return 'Tools' // a lesson's workshop step is hands-on: it sits with the tools, not the lessons
+  if (type === 'step' || type === 'exercise') return 'Tools' // a lesson's workshop step or practice exercises are hands-on: they sit with the tools, not the lessons
   if (path.startsWith('/learn')) return 'Learn'
   if (TOOL_PATHS.some((p) => path.startsWith(p))) return 'Tools'
   if (path.startsWith('/library') || link.startsWith('http')) return 'References'

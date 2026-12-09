@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import { useState, type FC } from 'react'
-import { AlertTriangle, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
+import { Link } from 'react-router'
+import { AlertTriangle, ArrowRight, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Introduction } from './components/Introduction'
 import { StackMigrationDiffs } from './components/StackMigrationDiffs'
 import { DEV_GUIDE_DATA } from './data'
@@ -161,7 +163,7 @@ function SelfAssessmentStep() {
   )
 }
 
-function ExercisesTab() {
+function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => void }) {
   return (
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
@@ -174,12 +176,29 @@ function ExercisesTab() {
             <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-3">
               <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-              <div>
-                <p className="text-xs text-muted-foreground italic">
-                  Use the Why It Matters (Step 1), What to Learn (Step 2), and How to Act (Step 3)
-                  tools in the Workshop tab to model your response.
-                </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onGoToWorkshop(exercise.step)}
+                  className="gap-1.5 border-primary text-primary hover:bg-primary/10"
+                >
+                  {exercise.cta} <ArrowRight size={13} />
+                </Button>
+                {exercise.links?.map((link) => (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                  >
+                    {link.label} <ArrowRight size={13} />
+                  </Link>
+                ))}
               </div>
+              <p className="type-small text-muted-foreground italic">
+                Use Why It Matters (Step 1), What to Learn (Step 2), How to Act (Step 3), and Skill
+                Self-Assessment (Step 4) in the Workshop tab to model your response.
+              </p>
             </div>
           ))}
         </div>
@@ -193,7 +212,7 @@ export const DevQuantumImpactModule: FC = () => (
     manifest={manifest}
     description="Understand how the quantum threat impacts your code, libraries, and protocols — and what to do about it."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
-    exercises={<ExercisesTab />}
+    exercises={(api) => <ExercisesTab onGoToWorkshop={api.goToWorkshop} />}
     workshopParts={PARTS}
     renderWorkshopStep={(index, configKey) => {
       switch (index) {

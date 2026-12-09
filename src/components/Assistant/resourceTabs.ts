@@ -100,12 +100,16 @@ export const TAB_DEFINITIONS: Record<ResourceTabKey, TabDefinition> = {
   tools: {
     label: 'Tools',
     icon: railIcon('/business/tools', Wrench),
-    prefixes: ['TOOL:', 'BT:', 'PT-', 'PL:', 'PG:', 'toolitem:', 'assessment:', 'CHK:'],
+    prefixes: ['TOOL:', 'BT:', 'PT-', 'PL:', 'PG:', 'mission:', 'toolitem:', 'assessment:', 'CHK:'],
     kinds: [
       'workshop step',
+      'exercise',
+      'practice exercises',
       'playground tool',
       'playground lesson',
       'playground',
+      'simulation mission',
+      'mission',
       'tool',
       'business tool',
       'business tool guide',
@@ -162,7 +166,6 @@ export const MORE_TAG_PREFIXES: readonly string[] = [
   'SRC:',
   'KAT:',
   'IL:',
-  'mission:',
   'roleboard:',
   'industry:',
   'sector:',
@@ -180,7 +183,7 @@ export function tabOf(row: Pick<AssistantRow, 'tag' | 'kind' | 'type'>): Resourc
   const byType = row.type ? recordTypeInfo(row.type)?.tab : undefined
   if (byType) return byType
   const tag = row.tag ?? ''
-  if (tag.includes('/w:')) return 'tools' // a lesson's workshop step (an answer saved without a type): hands-on
+  if (tag.includes('/w:') || tag.includes('/e:')) return 'tools' // a lesson's workshop step or practice exercises (an answer saved without a type): hands-on
   for (const key of TAB_ORDER) {
     if (TAB_DEFINITIONS[key].prefixes.some((p) => tag.startsWith(p))) return key
   }
@@ -330,8 +333,9 @@ export function buildResourceTabs(answer: RenderableAnswer): ResourceTabs {
   const listedIn = new Map<string, string>() // the group a row is listed in (a name card is not listed: it carries its record's own group)
   for (const group of p.groups)
     for (const r of group.rows)
-      // a workshop step is a tool, even in an answer saved when steps were listed with the lessons
-      if (!listedIn.has(r.tag)) listedIn.set(r.tag, r.tag.includes('/w:') ? 'Tools' : group.name)
+      // a workshop step or practice exercises tab is a tool, even in an answer saved when steps were listed with the lessons
+      if (!listedIn.has(r.tag))
+        listedIn.set(r.tag, r.tag.includes('/w:') || r.tag.includes('/e:') ? 'Tools' : group.name)
   const groupRank = (rows: AssistantRow[]): number =>
     Math.min(
       ...rows.map((r) => GROUP_RANK.get(listedIn.get(r.tag) ?? r.group) ?? ASSISTANT_GROUPS.length)

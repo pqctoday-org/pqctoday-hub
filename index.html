@@ -108,6 +108,14 @@
       }
     </script>
     <script>
+      // Recovery that works even when the app cannot start: ?reset-cache=1 removes
+      // the saved files (service worker, Cache Storage; never localStorage), and a
+      // banner offers Reload / Reset if the app does not start. Generated from
+      // src/utils/bootRecovery.ts by the bootRecoveryHtml Vite plugin; the build
+      // fails if this placeholder is missing. Must run before the guard below.
+      /* __BOOT_RECOVERY__ */
+    </script>
+    <script>
       // Reload once after the PWA service worker takes control so it can inject
       // Cross-Origin Isolation headers (COEP:credentialless + COOP:same-origin),
       // enabling SharedArrayBuffer for WASM threading on GitHub Pages — but ONLY

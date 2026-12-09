@@ -501,4 +501,248 @@ describe('resolveFollowUp (deterministic multi-turn carryover)', () => {
       expect(res.effectiveQuestion).toBe('What are the EU PQC deadlines for banks')
     })
   })
+
+  describe('plural pronoun follow-ups (they / them / their)', () => {
+    it.each([
+      [
+        {
+          question: 'Which PQC standards are finalized?',
+          entityList: ['ML-KEM', 'ML-DSA'],
+          state: 'resources',
+        },
+        'Are they mandatory for banks?',
+        'Are ML-KEM and ML-DSA mandatory for banks',
+        'ML-KEM and ML-DSA',
+      ],
+      [
+        {
+          question: 'Which PQC standards are finalized?',
+          entityList: ['FIPS 203', 'FIPS 204', 'FIPS 205'],
+          state: 'resources',
+        },
+        'Who enforces them?',
+        'Who enforces FIPS 203, FIPS 204, FIPS 205',
+        'FIPS 203, FIPS 204, FIPS 205',
+      ],
+      [
+        {
+          question: 'What are the EU PQC deadlines?',
+          entity: 'EU PQC deadlines',
+          state: 'resources',
+        },
+        'When do they take effect?',
+        'When do EU PQC deadlines take effect',
+        'EU PQC deadlines',
+      ],
+      [
+        {
+          question: 'What are ML-KEM and ML-DSA?',
+          entityList: ['ML-KEM', 'ML-DSA'],
+          state: 'resources',
+        },
+        'What are their key sizes?',
+        'What are the ML-KEM and ML-DSA key sizes',
+        'ML-KEM and ML-DSA',
+      ],
+      [
+        {
+          question: 'Which HSM vendors support ML-KEM?',
+          state: 'resources',
+        },
+        'Where can I learn about them?',
+        'Where can I learn about HSM vendors',
+        'HSM vendors',
+      ],
+      [
+        {
+          question: 'What is CNSA 2.0?',
+          entity: 'CNSA 2.0',
+          state: 'direct',
+        },
+        'How do they compare to DORA?',
+        'How do CNSA 2.0 compare to DORA',
+        'CNSA 2.0',
+      ],
+    ])('resolves plural pronoun: %j + "%s"', (prior, q, wantEffective, wantCarried) => {
+      const res = resolveFollowUp(q, prior)
+      expect(res.effectiveQuestion).toBe(wantEffective)
+      expect(res.carriedSubject).toBe(wantCarried)
+    })
+
+    it.each([
+      'Why do they say quantum is coming?',
+      'When do they expect Q-Day?',
+      'What do they mean by harvest now decrypt later?',
+      'They claim RSA will be broken soon',
+      'Do banks have to update their HSMs?',
+      'How do vendors certify their products?',
+      'Why do organizations migrate their keys?',
+    ])('does not misfire on generic or local-subject plural pronoun: %s', (q) => {
+      const res = resolveFollowUp(q, {
+        question: 'What is ML-KEM?',
+        entity: 'ML-KEM',
+        entityList: ['ML-KEM', 'ML-DSA'],
+        state: 'resources',
+      })
+      expect(res.carriedSubject).toBeNull()
+      expect(res.effectiveQuestion).toBe(q)
+    })
+  })
+
+  describe('demonstrative follow-ups (this / that / these / those)', () => {
+    const mlKemPrior: PriorTurnContext = {
+      question: 'What is ML-KEM?',
+      entity: 'ML-KEM',
+      state: 'resources',
+    }
+    const multiPrior: PriorTurnContext = {
+      question: 'Which PQC standards are finalized?',
+      entity: 'FIPS 203',
+      entityList: ['FIPS 203', 'FIPS 204'],
+      state: 'resources',
+    }
+
+    it.each([
+      [mlKemPrior, 'What is that?', 'What is ML-KEM', 'ML-KEM'],
+      [mlKemPrior, 'Explain this', 'Explain ML-KEM', 'ML-KEM'],
+      [mlKemPrior, 'How does that work?', 'How does ML-KEM work', 'ML-KEM'],
+      [mlKemPrior, 'Is that mandatory?', 'Is ML-KEM mandatory', 'ML-KEM'],
+      [mlKemPrior, 'Compare that with RSA', 'Compare ML-KEM with RSA', 'ML-KEM'],
+      [mlKemPrior, 'Can I try this locally?', 'Can I try ML-KEM locally', 'ML-KEM'],
+      [mlKemPrior, 'Who published that standard?', 'Who published ML-KEM', 'ML-KEM'],
+      [mlKemPrior, 'Is that algorithm quantum-safe?', 'Is ML-KEM quantum-safe', 'ML-KEM'],
+      [mlKemPrior, 'Tell me more about this topic', 'Tell me more about ML-KEM', 'ML-KEM'],
+      [mlKemPrior, 'Which products support that one?', 'Which products support ML-KEM', 'ML-KEM'],
+      [mlKemPrior, 'Compare this one with ML-DSA', 'Compare ML-KEM with ML-DSA', 'ML-KEM'],
+      [
+        { question: 'What is TLS Basics?', entity: 'TLS Basics', state: 'resources' },
+        'How long is that module?',
+        'How long is TLS Basics',
+        'TLS Basics',
+      ],
+      [
+        { question: 'What is TLS simulator?', entity: 'TLS simulator', state: 'resources' },
+        'Can I run that tool?',
+        'Can I run TLS simulator',
+        'TLS simulator',
+      ],
+      [
+        { question: 'What is DORA?', entity: 'DORA', state: 'direct' },
+        'When does that framework apply?',
+        'When does DORA apply',
+        'DORA',
+      ],
+      [
+        multiPrior,
+        'Are those algorithms standardized?',
+        'Are FIPS 203 and FIPS 204 standardized',
+        'FIPS 203 and FIPS 204',
+      ],
+      [
+        multiPrior,
+        'Are those finalized?',
+        'Are FIPS 203 and FIPS 204 finalized',
+        'FIPS 203 and FIPS 204',
+      ],
+    ])('resolves demonstrative: "%s"', (prior, q, wantEffective, wantCarried) => {
+      const res = resolveFollowUp(q, prior)
+      expect(res.effectiveQuestion).toBe(wantEffective)
+      expect(res.carriedSubject).toBe(wantCarried)
+    })
+
+    it.each([
+      'Show me tools that support ML-KEM',
+      'Which standards that require PQC apply to banks?',
+      'Is there a framework that is mandatory?',
+      'What is a standard that requires PQC?',
+      'What deadlines apply this year?',
+      'Is this bank subject to DORA?',
+    ])('does not misfire on relative clause or non-entity determiner: %s', (q) => {
+      const res = resolveFollowUp(q, mlKemPrior)
+      expect(res.carriedSubject).toBeNull()
+      expect(res.effectiveQuestion).toBe(q)
+    })
+  })
+
+  describe('short intent-only pivot follow-ups', () => {
+    const mlKemPrior: PriorTurnContext = {
+      question: 'What is ML-KEM?',
+      entity: 'ML-KEM',
+      intent: 'concept',
+      state: 'resources',
+    }
+
+    it.each([
+      ['hands-on workshop?', 'ML-KEM hands-on workshop', 'ML-KEM'],
+      ['deadlines?', 'ML-KEM deadlines', 'ML-KEM'],
+      ['any quiz?', 'ML-KEM quiz', 'ML-KEM'],
+      ['test my knowledge', 'ML-KEM test my knowledge', 'ML-KEM'],
+      ['HSM support?', 'ML-KEM HSM support', 'ML-KEM'],
+      ['vendors?', 'ML-KEM vendors', 'ML-KEM'],
+      ['products?', 'ML-KEM products', 'ML-KEM'],
+      ['go deeper', 'ML-KEM go deeper', 'ML-KEM'],
+      ['reading?', 'ML-KEM reading', 'ML-KEM'],
+      ['mandatory?', 'ML-KEM mandatory', 'ML-KEM'],
+      ['is there a workshop?', 'ML-KEM workshop', 'ML-KEM'],
+      ['compare?', 'ML-KEM compare', 'ML-KEM'],
+    ])('pivots "%s" -> "%s"', (q, wantEffective, wantCarried) => {
+      const res = resolveFollowUp(q, mlKemPrior)
+      expect(res.effectiveQuestion).toBe(wantEffective)
+      expect(res.carriedSubject).toBe(wantCarried)
+    })
+
+    it.each([
+      'FIPS 203 deadlines?',
+      'ML-DSA workshop?',
+      'OpenSSL support?',
+      'CNSA 2.0 mandatory?',
+      'hands-on workshop lab practice quiz deadlines vendors products',
+    ])('does not pivot when a new named entity or >7 words is present: %s', (q) => {
+      const res = resolveFollowUp(q, mlKemPrior)
+      expect(res.carriedSubject).toBeNull()
+      expect(res.effectiveQuestion).toBe(q)
+    })
+  })
+
+  describe('chained 3-turn follow-ups across pronouns, demonstratives, intent pivots, and reset', () => {
+    it('chains definition -> intent pivot -> demonstrative without stale modifier buildup', () => {
+      const turn1: PriorTurnContext = {
+        question: 'What is ML-KEM?',
+        entity: 'ML-KEM',
+        intent: 'concept',
+        state: 'resources',
+      }
+      const res2 = resolveFollowUp('hands-on workshop?', turn1)
+      expect(res2.effectiveQuestion).toBe('ML-KEM hands-on workshop')
+      expect(res2.carriedSubject).toBe('ML-KEM')
+      expect(res2.rootSubject).toBe('ML-KEM')
+
+      const res3 = resolveFollowUp('Is that algorithm mandatory?', {
+        question: 'hands-on workshop?',
+        rootSubject: res2.rootSubject,
+        state: 'resources',
+      })
+      expect(res3.effectiveQuestion).toBe('Is ML-KEM mandatory')
+      expect(res3.carriedSubject).toBe('ML-KEM')
+    })
+
+    it('chains definition -> intent pivot -> standalone reset', () => {
+      const turn1: PriorTurnContext = {
+        question: 'What is ML-KEM?',
+        entity: 'ML-KEM',
+        state: 'resources',
+      }
+      const res2 = resolveFollowUp('deadlines?', turn1)
+      expect(res2.effectiveQuestion).toBe('ML-KEM deadlines')
+
+      const res3 = resolveFollowUp('What is DORA?', {
+        question: 'deadlines?',
+        rootSubject: res2.rootSubject,
+        state: 'resources',
+      })
+      expect(res3.carriedSubject).toBeNull()
+      expect(res3.effectiveQuestion).toBe('What is DORA?')
+      expect(res3.rootSubject).toBe('What is DORA')
+    })
+  })
 })

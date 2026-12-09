@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 
 interface SkillsTeamStructureExercisesProps {
@@ -35,7 +36,7 @@ const EXERCISES = [
     scenario:
       'Your CISO wants to outsource the entire migration to a single consultancy for speed. You believe some capabilities must be built internally for lasting value, while others are genuinely scarce and should be borrowed. You have 20 minutes in the next leadership meeting to defend a sourcing model per capability.',
     hint: 'Review the Build/Borrow/Buy guidance in the Learn tab. Argue Build for program management, PKI modernization, and vendor governance (institutional value and outage risk); Buy the discovery tooling but run it internally; and Borrow strategic quantum CTI, which is specialized and scarce.',
-    step: 0,
+    learnLink: '/learn/skills-team-structure-pqc?tab=learn',
   },
   {
     id: 'champion-rollout',
@@ -79,13 +80,22 @@ export const SkillsTeamStructureExercises: React.FC<SkillsTeamStructureExercises
                   <strong>How to approach:</strong> {exercise.hint}
                 </p>
               </div>
-              <Button
-                variant="gradient"
-                onClick={() => onNavigateToWorkshop(exercise.step)}
-                className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-              >
-                Go to Workshop
-              </Button>
+              {'learnLink' in exercise && exercise.learnLink ? (
+                <Link
+                  to={exercise.learnLink}
+                  className="inline-flex items-center justify-center rounded-lg border border-primary bg-primary/10 px-4 py-2 text-sm font-bold text-primary hover:bg-primary/20 transition-colors shrink-0 max-md:min-h-touch"
+                >
+                  Open Learn Tab
+                </Link>
+              ) : (
+                <Button
+                  variant="gradient"
+                  onClick={() => onNavigateToWorkshop(exercise.step)}
+                  className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
+                >
+                  Go to Workshop
+                </Button>
+              )}
             </div>
           </div>
         ))}

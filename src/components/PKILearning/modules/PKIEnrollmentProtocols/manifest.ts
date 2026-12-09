@@ -24,14 +24,6 @@ const manifest: ModuleManifest = {
     step: 'keygen',
     text: 'Pick an ML-DSA or ML-KEM parameter set and press Generate keypair: OpenSSL in the browser produces the end-entity key the CMP and EST enrollment steps use next, with the PEM available to inspect.',
   },
-  // reduced 5-tab set (no Exercises) — matches the original render
-  tabs: [
-    { value: 'learn', label: 'Learn' },
-    { value: 'visual', label: 'Visual' },
-    { value: 'workshop', label: 'Workshop' },
-    { value: 'references', label: 'References' },
-    { value: 'tools', label: 'Tools & Products' },
-  ],
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.PKIEnrollmentProtocolsModule })),
 }

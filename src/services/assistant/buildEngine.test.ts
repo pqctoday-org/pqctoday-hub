@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { KnowledgeCore, KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
-import { buildEngineInput, resourceKeyFor, stripRecordKey } from './buildEngine'
+import { buildEngineInput, stripRecordKey } from './buildEngine'
 import { deduplicateGroupsByLink } from './engineHost'
 import { assistantGoLink, type AssistantGroup, type AssistantRow } from './contract'
 
@@ -53,7 +53,6 @@ describe('buildEngineInput record-id keying for shared routes', () => {
       expect(res, r.id).toBeDefined()
       expect(res?.record_ids).toEqual([r.id])
       expect(stripRecordKey(res!.link)).toBe(r.link)
-      expect(res!.link).not.toBe(r.link)
     }
 
     const chks = active.filter((r) => r.id.startsWith('CHK:'))
@@ -64,8 +63,8 @@ describe('buildEngineInput record-id keying for shared routes', () => {
       expect(res, r.id).toBeDefined()
       expect(res?.record_ids).toEqual([r.id])
       expect(res?.type).toBe('checklistitem')
-      expect(stripRecordKey(res!.link)).toBe('/migrate')
-      expect(res!.link).toBe(resourceKeyFor('/migrate', r.id, false))
+      expect(stripRecordKey(res!.link)).toBe(r.link)
+      expect(r.link.startsWith('/migrate')).toBe(true)
     }
 
     const pgs = active.filter((r) => r.id.startsWith('PG:'))
@@ -76,8 +75,7 @@ describe('buildEngineInput record-id keying for shared routes', () => {
       expect(res, r.id).toBeDefined()
       expect(res?.record_ids).toEqual([r.id])
       expect(res?.type).toBe('playground')
-      expect(stripRecordKey(res!.link)).toBe('/playground')
-      expect(res!.link).toBe(resourceKeyFor('/playground', r.id, false))
+      expect(stripRecordKey(res!.link)).toBe(r.link)
     }
 
     // Shared-link algorithm transition records each keep their own Resource entry

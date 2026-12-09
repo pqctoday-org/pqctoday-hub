@@ -610,17 +610,23 @@ describe('what the file builder reads from the knowledge files', () => {
     }
     expect(byLink.has('/changelog')).toBe(false)
     expect(byLink.has('/learn/quiz')).toBe(false)
-    // a known-answer test shares an address; the canonical address is still owned by the lesson/page,
-    // while each active KAT keeps its own individual record-keyed resource entry
+    // a known-answer test sharing a route with a lesson/page never displaces that lesson/page as owner,
+    // while every active KAT keeps its own individual resource entry
     const tests = core.records.filter((r) => r.type === 'kat' && r.status === 'active')
     expect(tests.length).toBeGreaterThan(0)
+    const nonKatLinks = new Set(
+      core.records
+        .filter((r) => r.type !== 'kat' && r.status === 'active' && !isOmittedFromAssistant(r))
+        .map((r) => r.link)
+    )
     for (const t of tests) {
-      const ownerRes = byLink.get(t.link)
-      expect(byId.get(ownerRes?.record_ids[0] ?? '')?.type, t.id).not.toBe('kat')
+      if (nonKatLinks.has(t.link)) {
+        const ownerRes = byLink.get(t.link)
+        expect(byId.get(ownerRes?.record_ids[0] ?? '')?.type, t.id).not.toBe('kat')
+      }
       const katRes = byRecordId.get(t.id)
       expect(katRes?.record_ids, t.id).toEqual([t.id])
       expect(stripRecordKey(katRes?.link ?? ''), t.id).toBe(t.link)
-      expect(katRes?.link, t.id).not.toBe(t.link)
     }
   })
 

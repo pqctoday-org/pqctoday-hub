@@ -51,12 +51,12 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
       id: 'aes-comparison',
       title: '2. AES-128 vs AES-256 Quantum Security',
       description:
-        "Compare how Grover's algorithm affects AES-128 (a ~64-bit theoretical bound) versus AES-256 (~128-bit) in the Security Level tool. The practical takeaway: prefer AES-256 for long-term confidentiality.",
+        "Compare how Grover's algorithm affects AES-128 (a ~64-bit theoretical bound) versus AES-256 (~128-bit) side by side in the Key Size Analyzer (Step 3). The practical takeaway: prefer AES-256 for long-term confidentiality.",
       badge: "Grover's",
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
         "The tool shows AES-128 at a ~64-bit Grover bound and AES-256 at ~128-bit. That bound counts idealised sequential queries; it is not a gate, time or cost estimate. Grover's long serial circuit makes the real attack far costlier than 64 bits suggests: NIST defines security category 1 by AES-128 key search, and its PQC FAQ says AES-128 will remain secure for decades. Authorities still differ (NSA CNSA 2.0 asks national security systems to use 256-bit AES keys), so AES-256 (category 5) is a policy or safety-margin choice for long-term data rather than an automatic rejection of AES-128.",
-      config: { step: 0, algorithmA: 'AES-128', algorithmB: 'AES-256' },
+      config: { step: 2, algorithmA: 'AES-128', algorithmB: 'AES-256' },
     },
     {
       id: 'vuln-matrix',

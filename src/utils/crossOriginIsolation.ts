@@ -90,6 +90,7 @@ export function isolationNavigationAction(
  */
 export function coiInlineGuardScript(): string {
   return `(function () {
+  if (window.__HUB_RESETTING__) return;
   var prefixes = ${JSON.stringify(COI_ROUTE_PREFIXES)};
   var p = location.pathname.replace(/\\/+$/, '') || '/';
   var needs = prefixes.some(function (x) { return p === x || p.indexOf(x + '/') === 0; });

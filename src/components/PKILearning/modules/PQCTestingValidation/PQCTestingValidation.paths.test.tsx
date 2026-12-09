@@ -24,6 +24,7 @@ const SCENARIO_TITLES = [
   'Legacy Server Interop Failure Analysis',
   'IoT Firmware TVLA Assessment',
   'EU 2026 Inventory Milestone Strategy',
+  'ACVP Workflow & Known-Answer Validation',
 ]
 
 const renderModule = () =>
@@ -60,16 +61,19 @@ describe('Testing & Validation - certification route', () => {
     expect(useModuleStore.getState().modules[manifest.id]?.activeLearnPath).toBe(CERTIFICATION_PATH)
   })
 
-  it('Exercises tab shows only the IoT firmware TVLA scenario, and the lead-in counts one', () => {
+  it('Exercises tab shows only the TVLA and ACVP scenarios, and the lead-in counts two', () => {
     usePersonaStore.getState().setPersona('cert-engineer')
     renderModule()
     openTab('Exercises')
-    expect(scenarioHeadings()).toEqual(['1. IoT Firmware TVLA Assessment'])
+    expect(scenarioHeadings()).toEqual([
+      '1. IoT Firmware TVLA Assessment',
+      '2. ACVP Workflow & Known-Answer Validation',
+    ])
     expect(
-      screen.getByText(/One real-world PQC testing scenario — designed to reveal a key insight/)
+      screen.getByText(/Two real-world PQC testing scenarios — each designed to reveal a key/)
     ).toBeInTheDocument()
-    expect(screen.queryByText(/Six real-world PQC testing scenarios/)).not.toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /Try It/ })).toHaveLength(1)
+    expect(screen.queryByText(/Seven real-world PQC testing scenarios/)).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Try It/ })).toHaveLength(2)
   })
 
   it('Tools tab lists only the side-channel testing product', () => {
@@ -87,7 +91,7 @@ describe('Testing & Validation - other routes are unchanged', () => {
   it.each([
     ['the network route', 'developer' as const],
     ['no route chosen', null],
-  ])('%s keeps all six scenarios and every product', (_label, persona) => {
+  ])('%s keeps all seven scenarios and every product', (_label, persona) => {
     usePersonaStore.getState().setPersona(persona)
     renderModule()
     if (persona) {
@@ -98,7 +102,7 @@ describe('Testing & Validation - other routes are unchanged', () => {
     openTab('Exercises')
     expect(scenarioHeadings()).toEqual(SCENARIO_TITLES.map((t, i) => `${i + 1}. ${t}`))
     expect(
-      screen.getByText(/Six real-world PQC testing scenarios — each designed to reveal a key/)
+      screen.getByText(/Seven real-world PQC testing scenarios — each designed to reveal a key/)
     ).toBeInTheDocument()
     openTab('Tools & Products')
     for (const shown of getMigrateItemsForModule(manifest.id)) {

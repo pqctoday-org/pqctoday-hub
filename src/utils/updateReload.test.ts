@@ -4,9 +4,12 @@ import {
   failingUrlOf,
   hasReloadedForUpdate,
   installPreloadErrorReload,
+  isEngineLoadError,
   isNetworkFetchError,
   isStaleBuildError,
   reloadOnceForUpdate,
+  RESET_CACHE_PARAM,
+  resetSavedFilesUrl,
   UPDATE_RELOAD_KEY,
   UPDATE_RELOAD_WINDOW_MS,
 } from './updateReload'
@@ -139,5 +142,38 @@ describe('vite:preloadError listener', () => {
     remove()
     firePreloadError()
     expect(reloads).toBe(0)
+  })
+})
+
+describe('isEngineLoadError', () => {
+  it.each([
+    'WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 21 64 6f @+0',
+    'WebAssembly.instantiate(): Import #3 "env" "invoke_vii": function import requires a callable',
+    'wasm validation error: at offset 4: failed to match magic number',
+  ])('treats "%s" as an engine that could not start', (message) => {
+    expect(isEngineLoadError(new Error(message))).toBe(true)
+  })
+
+  it('recognises WebAssembly CompileError and LinkError by name', () => {
+    for (const name of ['CompileError', 'LinkError']) {
+      const e = new Error('x')
+      e.name = name
+      expect(isEngineLoadError(e)).toBe(true)
+    }
+  })
+
+  it("does not treat an engine's own abort, a split file or a data request as one", () => {
+    expect(isEngineLoadError(new Error('Aborted(Assertion failed)'))).toBe(false)
+    expect(isEngineLoadError(MISSING)).toBe(false)
+    expect(isEngineLoadError(new Error('Failed to fetch'))).toBe(false)
+  })
+})
+
+describe('resetSavedFilesUrl', () => {
+  it('adds the reset parameter and keeps path, query and hash', () => {
+    expect(resetSavedFilesUrl('https://www.pqctoday.com/playground?alg=ml-kem#run')).toBe(
+      `/playground?alg=ml-kem&${RESET_CACHE_PARAM}=1#run`
+    )
+    expect(resetSavedFilesUrl('https://www.pqctoday.com/')).toBe(`/?${RESET_CACHE_PARAM}=1`)
   })
 })

@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
-import { Chip, Eyebrow, StoryButton } from '@/components/storybook'
+import { Check, Plus } from 'lucide-react'
+import { Chip, Eyebrow, StatusChip, StoryButton } from '@/components/storybook'
 import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
 import { isReferenceSaved, saveReference } from '@/services/assistant/drawerSaves'
+import { useFocusedObjective, useIsDone } from '@/hooks/useJourney'
+import { useJourneyStore } from '@/store/useJourneyStore'
+import type { StepKind } from '@/services/journey/types'
 import { CopyLinkButton } from './AnswerRowItem'
 import { formatDims } from './answerRules'
 import { COPY } from './copy'
 import { HomeLessonLink } from './HomeLessonLink'
+import { RESOURCE_MODE_LABEL, resourceModeOf } from './learnAccess'
 import {
   settleNav,
   stepFrom,
@@ -84,6 +88,69 @@ function SaveReference({ row, question }: { row: AssistantRow; question: string 
         </p>
       )}
     </>
+  )
+}
+
+function objectiveStepKindFor(row: AssistantRow): StepKind | null {
+  const mode = resourceModeOf(row)
+  if (mode === 'interactive-workshop') return 'workshop'
+  if (mode === 'quiz') return 'quiz'
+  if (mode === 'hands-on-tool') {
+    return row.tag.startsWith('BT:') || row.link.startsWith('/business/tools/')
+      ? 'business-tool'
+      : 'tool'
+  }
+  if (mode === 'static-reading' && row.tag.startsWith('LM-') && !row.tag.includes('/')) {
+    return 'module'
+  }
+  return null
+}
+
+function ObjectiveRowAction({ row }: { row: AssistantRow }) {
+  const objective = useFocusedObjective()
+  const isDone = useIsDone()
+  const addOptionalStep = useJourneyStore((s) => s.addOptionalStep)
+  const [justAdded, setJustAdded] = useState(false)
+
+  if (!objective || objective.state !== 'active') return null
+  const existing = objective.steps.find(
+    (s) => s.resourceTag === row.tag || s.formerTags?.includes(row.tag)
+  )
+  if (existing) {
+    const done = isDone(existing.resourceTag)
+    return (
+      <StatusChip
+        status={done ? 'completed' : 'active'}
+        label={done ? 'Done in objective' : `In your objective · Step ${existing.position}`}
+      />
+    )
+  }
+
+  const kind = objectiveStepKindFor(row)
+  if (!kind) return null
+
+  return (
+    <StoryButton
+      variant="quiet"
+      onClick={() => {
+        const res = addOptionalStep(objective.id, { kind, resourceTag: row.tag })
+        if (res.added) setJustAdded(true)
+      }}
+      aria-live="polite"
+      className="min-h-[36px] gap-1 px-1.5 type-small"
+    >
+      {justAdded ? (
+        <>
+          <Check size={14} aria-hidden="true" />
+          Added to objective
+        </>
+      ) : (
+        <>
+          <Plus size={14} aria-hidden="true" />
+          Add to objective
+        </>
+      )}
+    </StoryButton>
   )
 }
 
@@ -176,6 +243,9 @@ export function ResourceStepper({
         >
           <div className="flex flex-wrap items-center gap-1.5">
             <Chip>{row.kind}</Chip>
+            <Chip className="bg-muted text-foreground">
+              {RESOURCE_MODE_LABEL[resourceModeOf(row)]}
+            </Chip>
             {row.status && <Chip className="bg-highlight text-heading">{row.status}</Chip>}
             {rank !== undefined && (
               <span className="text-xs text-muted-foreground">{COPY.rankLine(rank)}</span>
@@ -228,6 +298,7 @@ export function ResourceStepper({
             </StoryButton>
           )}
           <SaveReference key={row.tag} row={row} question={question} />
+          <ObjectiveRowAction key={`obj-${row.tag}`} row={row} />
           <CopyLinkButton link={row.goLink} title={row.title} className="min-h-[36px] px-1.5" />
         </div>
       </div>

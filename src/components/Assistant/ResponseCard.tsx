@@ -27,6 +27,8 @@ import {
 } from './answerRules'
 import { COPY } from './copy'
 import { EntityProfileCard } from './EntityProfileCard'
+import { buildFollowUpChips } from './followUpChips'
+import { extractLearnAccess } from './learnAccess'
 import { OverviewCard } from './OverviewCard'
 import { ResourceStepper } from './ResourceStepper'
 import { ResourceTabBar } from './ResourceTabBar'
@@ -51,6 +53,8 @@ export interface ResponseCardProps {
   onArchive?: () => boolean
   /** Re-ask this turn's question as a standalone query without prior-turn carryover. */
   onAskStandalone?: () => void
+  /** Send a grounded 1-click follow-up question from the answer card's follow-up chips. */
+  onAskFollowUp?: (question: string) => void
 }
 
 /** The short link of the record the answer was drawn from, when the answer has one. */
@@ -84,6 +88,7 @@ export function ResponseCard({
   onRemove,
   onArchive,
   onAskStandalone,
+  onAskFollowUp,
 }: ResponseCardProps) {
   const id = useId()
   const cardId = `${id}-card`
@@ -342,6 +347,32 @@ export function ResponseCard({
         )}
         {shown && entityProfile && <EntityProfileCard profile={entityProfile} />}
         {shown && !entityProfile && overviewCard && <OverviewCard overview={overviewCard} />}
+        {shown &&
+          (() => {
+            const learnLinks = extractLearnAccess(answer)
+            if (learnLinks.length === 0) return null
+            return (
+              <div
+                data-testid="learn-practice-strip"
+                className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-muted/30 px-2.5 py-2"
+              >
+                <Eyebrow as="span" className="mr-1">
+                  Learn &amp; Practice
+                </Eyebrow>
+                {learnLinks.map((item) => (
+                  <StoryButton
+                    key={`${item.slot}-${item.tag}`}
+                    variant="secondary"
+                    onClick={() => onAction(item.row)}
+                    className="h-auto min-h-[34px] max-w-full gap-1.5 px-2.5 py-1 type-small"
+                  >
+                    <span className="font-semibold text-primary">{item.badge}:</span>
+                    <span className="truncate">{item.title}</span>
+                  </StoryButton>
+                ))}
+              </div>
+            )
+          })()}
         {shown && resources.tabs.length > 0 && (
           <>
             <ResourceTabBar
@@ -364,6 +395,41 @@ export function ResponseCard({
             />
           </>
         )}
+        {shown &&
+          onAskFollowUp &&
+          (() => {
+            const entityLabel =
+              entityProfile?.label ??
+              (answer.state === 'name'
+                ? answer.nameCard.title
+                : answer.state === 'direct' && answer.direct.tag !== 'PAGE:faq'
+                  ? answer.direct.evidence.title
+                  : p.source && !p.source.tag.startsWith('PAGE:')
+                    ? p.source.title
+                    : null)
+            const chips = buildFollowUpChips(answer, entityLabel)
+            if (chips.length === 0) return null
+            return (
+              <div
+                data-testid="grounded-followup-chips"
+                className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2"
+              >
+                <Eyebrow as="span" className="mr-1">
+                  Follow up
+                </Eyebrow>
+                {chips.map((chip) => (
+                  <StoryButton
+                    key={chip.question}
+                    variant="quiet"
+                    onClick={() => onAskFollowUp(chip.question)}
+                    className="h-auto min-h-[34px] rounded-full border border-border bg-card px-2.5 py-1 type-small"
+                  >
+                    {chip.label}
+                  </StoryButton>
+                ))}
+              </div>
+            )
+          })()}
       </StickerCard>
     </article>
   )

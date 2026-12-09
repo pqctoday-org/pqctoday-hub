@@ -14,12 +14,28 @@
  * of looping.
  */
 
+import { RESET_CACHE_PARAM, UPDATE_RELOAD_KEY } from './recoveryKeys'
+
 export const UPDATED_MESSAGE = 'The Hub was updated. Reload to get the new version.'
 export const OFFLINE_MESSAGE =
   'This page is not saved on this device yet. Reconnect, then reload to open it.'
 
-/** sessionStorage key for the marker: JSON `{ url, build, at }`. */
-export const UPDATE_RELOAD_KEY = 'hub-update-reload'
+/** Shown when the reload did not help: files saved by an older release are still in use. */
+export const STILL_OLD_TITLE = 'Still loading an older version'
+export const STILL_OLD_MESSAGE =
+  'Your browser is still using files saved from an older version of PQC Today. Reset the saved files to load the current version. Your progress and settings are kept.'
+/** Shown when an in-browser engine (WebAssembly) could not start. */
+export const ENGINE_LOAD_TITLE = 'A tool engine could not start'
+export const ENGINE_LOAD_MESSAGE =
+  'This often happens when your browser kept an engine file from an older version of PQC Today. Reset the saved files to load the current version. Your progress and settings are kept.'
+/** Last-resort steps, for when the reset did not help either. */
+export const MANUAL_REFRESH_STEPS = [
+  'Force a full refresh: Ctrl+Shift+R on Windows or Linux, Cmd+Shift+R on a Mac (Safari: Cmd+Option+R).',
+  'On a phone or tablet, close the tab, then open pqctoday.com again.',
+  "Clearing this site's data in your browser settings also works, but it deletes your saved progress and settings.",
+] as const
+
+export { CHUNK_RELOAD_KEY, RESET_CACHE_PARAM, UPDATE_RELOAD_KEY } from './recoveryKeys'
 
 /** A second reload within this window is refused; the message is shown instead. */
 export const UPDATE_RELOAD_WINDOW_MS = 5 * 60 * 1000
@@ -51,6 +67,25 @@ export function isStaleBuildError(error: unknown): boolean {
     msg.includes('loading chunk') ||
     msg.includes('loading css chunk') ||
     msg.includes('unable to preload css')
+  )
+}
+
+/**
+ * A WebAssembly engine that could not be compiled or linked. The usual cause on
+ * this site is an engine file and its loader script from two different releases,
+ * which a reload alone may not fix while the old file is still saved, hence the
+ * reset. Deliberately narrow: an engine's own runtime abort is not one of these.
+ */
+export function isEngineLoadError(error: unknown): boolean {
+  if (error instanceof Error && (error.name === 'CompileError' || error.name === 'LinkError'))
+    return true
+  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
+  const msg = message.toLowerCase()
+  return (
+    msg.includes('expected magic word') ||
+    msg.includes('webassembly.instantiate') ||
+    msg.includes('webassembly.compile') ||
+    msg.includes('wasm validation error')
   )
 }
 
@@ -110,6 +145,28 @@ export function reloadOnceForUpdate(error?: unknown): boolean {
 /** A real reload of the page, asking the server for the document again. */
 export function reloadPage(): void {
   window.location.reload()
+}
+
+/** This page's address with the reset parameter added (path, other parameters and hash kept). */
+export function resetSavedFilesUrl(href: string = window.location.href): string {
+  const url = new URL(href)
+  url.searchParams.set(RESET_CACHE_PARAM, '1')
+  return url.pathname + url.search + url.hash
+}
+
+/**
+ * Remove the saved files (service worker and Cache Storage) and load the current
+ * version of this page. The work is done by index.html's inline recovery script,
+ * so the same reset also works when the app itself cannot start.
+ */
+export function resetSavedFiles(): void {
+  window.location.assign(resetSavedFilesUrl())
+}
+
+/** Short form of the build id for people to quote: 7 characters of a commit. */
+export function shortBuildId(): string {
+  const id = currentBuildId()
+  return /^[0-9a-f]{40}$/i.test(id) ? id.slice(0, 7) : id
 }
 
 /**
