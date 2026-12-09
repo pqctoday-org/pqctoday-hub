@@ -70,13 +70,13 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
     },
     {
       id: 'policy-enforcement-design',
-      title: '4. Policy Design — Write a cert-manager algorithm enforcement policy',
+      title: '4. Policy Design — Audit the pinned ML-DSA cert-manager OPA rule',
       description:
-        'In the Policy-as-Code Enforcer (Step 4), expand the "Block Non-PQC Certificate Algorithms" OPA rule. Study the Rego code. Then explain: (a) what trigger causes the violation, and (b) which string prefixes are used to identify PQC algorithms.',
+        'In the Policy-as-Code Enforcer (Step 4), expand the "Check the Pinned ML-DSA Certificate Profile" OPA rule. Study the Rego v1 code. Then explain: (a) what values spec.privateKey.algorithm and size must satisfy, and (b) how the policy handles spec.signatureAlgorithm.',
       badge: 'Policy',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'The violation fires when: (a) the resource is a cert-manager Certificate, and (b) the spec.privateKey.algorithm does not start with "ml" (ML-DSA family) or "slh" (SLH-DSA family). The string prefix check (startswith(lower(algo), "ml") / startswith(lower(algo), "slh")) is algorithm-agnostic for the ML-DSA parameter set — it matches MLDSA44, MLDSA65, and MLDSA87 without listing each variant explicitly.',
+        'The policy (CERT_MANAGER_MLDSA_POLICY) checks AdmissionReview inputs for cert-manager.io/v1 Certificate resources and fires a violation unless valid_mldsa_profile holds: (a) spec.privateKey.algorithm == "MLDSA" and size is 44, 65, 87, or omitted/0 (which uses the pinned snapshot’s ML-DSA-44 default), and (b) spec.signatureAlgorithm is absent or empty (explicit signatureAlgorithm values are rejected). Note that this targets an unreleased cert-manager snapshot with MLDSAPrivateKeys=true enabled on both controller and webhook — released v1.21.3 cannot issue it, and a policy pass does not prove certificate issuance without testing the real issuer, Secret, and renewal.',
       config: { step: 3 },
     },
     {

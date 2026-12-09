@@ -25,7 +25,14 @@ export function resourceModeOf(
   const tag = row.tag ?? ''
   const link = row.link ?? ''
   if (tag.startsWith('QC:') || link.startsWith('/learn/quiz')) return 'quiz'
-  if (tag.includes('/w:') || link.includes('tab=workshop')) return 'interactive-workshop'
+  if (
+    tag.includes('/w:') ||
+    tag.includes('/e:') ||
+    link.includes('tab=workshop') ||
+    link.includes('tab=exercises')
+  ) {
+    return 'interactive-workshop'
+  }
   if (
     tag.startsWith('PT-') ||
     tag.startsWith('BT:') ||

@@ -590,7 +590,7 @@ export const TLSBasicsModule: React.FC = () => {
       )}
       exercises={(api) => (
         <>
-          <TLSExercises onNavigateToSimulate={() => api.goToWorkshop()} />
+          <TLSExercises onNavigateToSimulate={() => api.goToWorkshop(0)} />
           <div className="mt-6">
             <TLSConfigGenerator />
           </div>

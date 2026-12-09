@@ -113,7 +113,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
       badge: 'Hybrid',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'Record the handshake bytes and check the "vs #1" column in the Comparison Table — this shows the percentage increase from the ML-KEM key share (1,184 B, FIPS 203). The Key Exchange badge will show the hybrid group name. Forward secrecy note: because ML-KEM keys are generated fresh per handshake, compromising the server\'s long-term ML-DSA signing key later cannot decrypt past sessions.',
+        'Record the handshake bytes and check the "vs #1" column in the Comparison Table — this shows the percentage increase from the ML-KEM key share (1,184 B, FIPS 203). The Key Exchange badge will show the hybrid group name. Forward secrecy note: because ML-KEM keys are generated fresh per handshake, compromising the server\'s long-term RSA signing key later cannot decrypt past sessions.',
       apply: () => {
         setClientConfig({
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
@@ -356,8 +356,8 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         <p className="text-muted-foreground text-sm mb-4">
           Run these scenarios in order to compare classical, PQC, and hybrid TLS configurations.
           Each exercise pre-configures the simulator — click &quot;Load &amp; Run&quot; to apply the
-          settings and switch to the Simulate tab. Use the Comparison Table to track overhead across
-          runs.
+          settings and switch to the Workshop tab (Step 1: Simulate). Use the Comparison Table to
+          track overhead across runs.
         </p>
         {/* E4: Algorithm trade-off reference table */}
         <Expander title="Algorithm trade-off reference (level × size × speed)" compact>
@@ -439,7 +439,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
             </div>
             <div className="rounded-lg border border-border overflow-hidden">
               <div className="type-eyebrow bg-muted px-3 py-1.5 text-muted-foreground">
-                Key Exchange Groups (FIPS 203, RFC 9846)
+                Key Exchange Groups (FIPS 203, RFC 10024 / draft-ietf-tls-mlkem)
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full type-small">

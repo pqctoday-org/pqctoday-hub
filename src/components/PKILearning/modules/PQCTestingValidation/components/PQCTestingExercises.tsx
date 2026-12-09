@@ -27,7 +27,7 @@ interface Scenario {
   paths: string[]
 }
 
-const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
+const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven']
 
 export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
   onNavigateToWorkshop,
@@ -125,10 +125,24 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
       config: { step: 5 },
       paths: [NETWORK_PATH],
     },
+    {
+      id: 'acvp-validation-tests',
+      title: 'ACVP Workflow & Known-Answer Validation',
+      description:
+        'A vendor claims their cryptographic library is “ACVP validated for ML-KEM and ML-DSA.” In the ACVP Workflow & Validation Tests lab (Step 7), watch the simulated ACVP session, then run live PKCS#11 known-answer and functional tests against the SoftHSMv3 WASM engine. Distinguish each test’s evidence class and identify what a local round-trip test does and does not prove.',
+      badge: 'ACVP Validation',
+      badgeColor: 'bg-primary/20 text-primary border-primary/50',
+      observe:
+        'The console playback illustrates the ACVP submission flow without running cryptography, while the live panel executes real PKCS#11 calls locally against SoftHSMv3 WASM. Known-answer vectors compare outputs against published expected values, whereas round-trip tests only verify self-consistency. Neither constitutes an accredited ACVTS verdict or a NIST CMVP/CAVP certificate.',
+      productionCheck:
+        'Decision & evidence: Verify the vendor’s exact CMVP/CAVP certificate number, validated module version, operating environment, and approved algorithm list on NIST’s database, and run published NIST ACVP-Server vector sets in your own CI harness.',
+      config: { step: 6 },
+      paths: [NETWORK_PATH, CERTIFICATION_PATH],
+    },
   ]
 
-  // The certification route keeps only the scenario for its own part of the lesson (TVLA);
-  // every other route, and the view with no route chosen, keeps all six.
+  // The certification route keeps only the scenarios for its own parts of the lesson (TVLA and ACVP);
+  // every other route, and the view with no route chosen, keeps all seven.
   const scenarios = useLearnPathFilter(allScenarios, 'pqc-testing-validation')
 
   const handleTryIt = (scenario: Scenario) => {

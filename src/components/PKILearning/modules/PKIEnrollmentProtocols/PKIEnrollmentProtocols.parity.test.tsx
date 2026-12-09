@@ -14,7 +14,7 @@ import { EmbedProvider } from '../../../../embed/EmbedProvider'
 import { PKIEnrollmentProtocolsModule } from './index'
 
 describe('PKIEnrollmentProtocols render parity', () => {
-  it('renders the header, the in-page description, and the 5-tab set (no Exercises)', () => {
+  it('renders the header, the in-page description, and the standard 6-tab set including Exercises', () => {
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -36,9 +36,15 @@ describe('PKIEnrollmentProtocols render parity', () => {
       // meant this test defended the error.
       screen.getByText(/Your decision:/)
     ).toBeInTheDocument()
-    for (const name of ['Learn', 'Visual', 'Workshop', 'References', 'Tools & Products']) {
+    for (const name of [
+      'Learn',
+      'Visual',
+      'Workshop',
+      'Exercises',
+      'References',
+      'Tools & Products',
+    ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }
-    expect(screen.queryByRole('button', { name: 'Exercises' })).not.toBeInTheDocument()
   })
 })

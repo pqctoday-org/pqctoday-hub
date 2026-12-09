@@ -54,6 +54,7 @@ import { ModuleReferencesTab, moduleHasReferences } from './ModuleReferencesTab'
 import { ModuleMigrateTab, moduleToolItems } from './ModuleMigrateTab'
 import { WorkshopStepHeader } from './WorkshopStepHeader'
 import { GlossaryAutoWrap } from './GlossaryAutoWrap'
+import { ExerciseCompletionBar } from './ExerciseCompletionBar'
 import { LearnReader } from './LearnReader'
 import { useLessonHeader } from './LessonHeader'
 import { useModuleProgress } from './useModuleProgress'
@@ -607,6 +608,7 @@ export const ModuleShell = ({
       setCurrentPart(step)
       setWorkshopConfig(config)
       bumpConfig()
+      navigateToTab('workshop')
     },
     resetWorkshop,
   }
@@ -962,6 +964,7 @@ export const ModuleShell = ({
                 {shownTab === 'exercises' && (
                   <ModuleExercisesTab moduleId={manifest.id}>
                     {resolve(exercises)}
+                    <ExerciseCompletionBar moduleId={manifest.id} moduleTitle={manifest.title} />
                   </ModuleExercisesTab>
                 )}
                 {shownTab === 'references' && <ModuleReferencesTab moduleId={manifest.id} />}

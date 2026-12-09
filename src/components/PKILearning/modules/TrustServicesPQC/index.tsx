@@ -2,6 +2,7 @@
 import type { FC } from 'react'
 import { Clock, GitCompareArrows, KeyRound } from 'lucide-react'
 import { TrustServicesIntroduction } from './components/TrustServicesIntroduction'
+import { TrustServicesExercises } from './components/TrustServicesExercises'
 import { SignatureLongevityCalculator } from './workshop/SignatureLongevityCalculator'
 import { SupersessionExplorer } from './workshop/SupersessionExplorer'
 import { HybridSuitePicker } from './workshop/HybridSuitePicker'
@@ -61,6 +62,9 @@ export const TrustServicesPQCModule: FC = () => (
     manifest={manifest}
     description="Qualified signatures, timestamping and proof of existence, long-term validation and re-timestamping, trust service provider conformity, and the ETSI cryptographic suites that just gained post-quantum modes."
     learn={(api) => <TrustServicesIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    exercises={(api) => (
+      <TrustServicesExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />
+    )}
     workshopParts={PARTS}
     renderWorkshopStep={(index, configKey) => {
       switch (index) {

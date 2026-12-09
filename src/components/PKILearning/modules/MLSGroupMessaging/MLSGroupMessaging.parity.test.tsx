@@ -14,7 +14,7 @@ import { EmbedProvider } from '../../../../embed/EmbedProvider'
 import { MLSGroupMessagingModule } from './index'
 
 describe('MLSGroupMessaging render parity', () => {
-  it('renders the header, the in-page description, and the 5-tab set (no Exercises)', () => {
+  it('renders the header, the in-page description, and the standard 6-tab set including Exercises', () => {
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -24,10 +24,15 @@ describe('MLSGroupMessaging render parity', () => {
     )
     expect(screen.getByRole('heading', { name: 'MLS — Group Messaging' })).toBeInTheDocument()
     expect(screen.getByText(/Messaging Layer Security \(RFC 9420\)/)).toBeInTheDocument()
-    for (const name of ['Learn', 'Visual', 'Workshop', 'References', 'Tools & Products']) {
+    for (const name of [
+      'Learn',
+      'Visual',
+      'Workshop',
+      'Exercises',
+      'References',
+      'Tools & Products',
+    ]) {
       expect(screen.getByRole('tab', { name })).toBeInTheDocument()
     }
-    // reduced tab set: no Exercises tab
-    expect(screen.queryByRole('button', { name: 'Exercises' })).not.toBeInTheDocument()
   })
 })
