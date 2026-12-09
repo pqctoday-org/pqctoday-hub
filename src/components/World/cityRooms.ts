@@ -15,6 +15,60 @@ export interface CityRoom {
 }
 
 export const CITY_ROOMS: Record<string, CityRoom> = {
+  'control-air-traffic': {
+    title: 'Civil air traffic operations',
+    normal: {
+      indicator: 'Flight plans match',
+      impact:
+        'The controller\u2019s flight strip matches the authenticated dispatch update and its recorded revision.',
+    },
+    quantum: {
+      indicator: 'Fleet release questioned',
+      impact:
+        'A forged RSA signature validates an avionics package. Several aircraft await clearance, delaying departures.',
+    },
+    ai: {
+      indicator: 'Flight plan altered',
+      impact:
+        'An altered dispatch update carries a forged signature. The controller and crew now have conflicting plans.',
+    },
+  },
+  'control-logistics': {
+    title: 'Cargo and customs operations',
+    normal: {
+      indicator: 'Cargo release verified',
+      impact:
+        'The carrier matches the signed electronic bill of lading to the consignee and release record.',
+    },
+    quantum: {
+      indicator: 'Customs document forged',
+      impact:
+        'A forged RSA signature validates an altered customs declaration. The manifest and declaration now disagree.',
+    },
+    ai: {
+      indicator: 'Cargo release forged',
+      impact:
+        'A forged endorsement changes the consignee. Goods leave the terminal with an unauthorized recipient.',
+    },
+  },
+  'control-space': {
+    title: 'Space mission control',
+    normal: {
+      indicator: 'Ground link authenticated',
+      impact:
+        'The console attributes each telemetry batch to the expected spacecraft and records its receipt time.',
+    },
+    quantum: {
+      indicator: 'Mission data disclosed',
+      impact:
+        'Recorded ground-link sessions yield their payload after classical ECDH is broken. Unreleased imagery is readable.',
+    },
+    ai: {
+      indicator: 'Telemetry origin forged',
+      impact:
+        'A forged ground-link identity supplies false telemetry. The mission team loses confidence in the displayed spacecraft status.',
+    },
+  },
   'control-automotive': {
     title: 'Connected fleet operations',
     normal: {

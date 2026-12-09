@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import emblemUrl from '@/assets/brand-emblem.png'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
 import { CITY_BUILDINGS, PQC_TODAY_TOWER, type CityBuilding } from './cityBuildings'
@@ -33,6 +34,22 @@ const QUANTUM_BROKEN = new Set([
 
 export function isQuantumBroken(u: IndustryUseCase): boolean {
   return u.classicalMechanisms.some((m) => QUANTUM_BROKEN.has(m))
+}
+
+/** Codex's Industries model (one landmark per control room), already served for the World Descent preview. */
+const LANDMARKS_PACKET = '/navigate-3d/preview/world-descent/motion-models/industries.js'
+
+/** Reads the gzip+base64 GLB the packet script carries, without running the script. */
+async function loadLandmarks(signal: AbortSignal): Promise<THREE.Object3D> {
+  const text = await (await fetch(LANDMARKS_PACKET, { signal })).text()
+  const b64 = /set\("industries","([^"]+)"/.exec(text)?.[1]
+  if (!b64) throw new Error('landmark packet not recognised')
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+  const glb = await new Response(
+    new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+  ).arrayBuffer()
+  const gltf = await new GLTFLoader().parseAsync(glb, '')
+  return gltf.scene
 }
 
 const ALL_BUILDINGS: CityBuilding[] = [...CITY_BUILDINGS, PQC_TODAY_TOWER]
@@ -186,6 +203,58 @@ export function CityView({ mode, onOpenRoom }: Props) {
       scene.add(g)
     }
 
+    // Swap each building's simple shape for Codex's landmarks of its rooms once the model arrives.
+    const abort = new AbortController()
+    let landmarkScene: THREE.Object3D | null = null
+    loadLandmarks(abort.signal)
+      .then((root) => {
+        if (abort.signal.aborted) return
+        landmarkScene = root
+        for (const b of ALL_BUILDINGS) {
+          const portals = b.rooms
+            .map((r) => root.getObjectByName(`Portal__${r}`))
+            .filter((o): o is THREE.Object3D => !!o)
+          const g = groups.get(b.id)
+          if (!g || !portals.length || b.shape === 'pqc') continue
+          for (const child of [...g.children]) if (child.userData.role !== 'plot') g.remove(child)
+          const n = portals.length
+          const cols = n === 1 ? 1 : 2
+          const rows = Math.ceil(n / cols)
+          const cell = 10.4 / cols
+          portals.forEach((src, i) => {
+            const p = src.clone()
+            p.position.set(0, 0, 0)
+            const size = new THREE.Box3().setFromObject(p).getSize(new THREE.Vector3())
+            const s = Math.min(
+              cell / Math.max(size.x, 0.01),
+              10.4 / rows / Math.max(size.z, 0.01),
+              7
+            )
+            p.scale.setScalar(s)
+            const col = i % cols
+            const row = Math.floor(i / cols)
+            const lastAlone = n % 2 === 1 && i === n - 1 && n > 1
+            p.position.set(
+              lastAlone ? 0 : (col - (cols - 1) / 2) * cell,
+              0.3,
+              (row - (rows - 1) / 2) * (10.4 / rows)
+            )
+            p.traverse((o) => {
+              if ((o as THREE.Mesh).isMesh) {
+                o.castShadow = true
+                o.receiveShadow = true
+                o.userData.buildingId = b.id
+                pickables.push(o)
+              }
+            })
+            g.add(p)
+          })
+        }
+      })
+      .catch(() => {
+        /* Keep the simple shapes if the landmark model cannot load. */
+      })
+
     const applyMode = (m: BreakMode) => {
       for (const b of ALL_BUILDINGS) {
         const mats = accents.get(b.id) ?? []
@@ -268,6 +337,7 @@ export function CityView({ mode, onOpenRoom }: Props) {
     tick()
 
     return () => {
+      abort.abort()
       cancelAnimationFrame(frame)
       ro.disconnect()
       renderer.domElement.removeEventListener('pointermove', onMove)
@@ -285,6 +355,13 @@ export function CityView({ mode, onOpenRoom }: Props) {
           ;(mat as THREE.MeshStandardMaterial).map?.dispose()
           mat.dispose()
         }
+      })
+      landmarkScene?.traverse((o) => {
+        const mesh = o as THREE.Mesh
+        if (!mesh.isMesh) return
+        mesh.geometry.dispose()
+        for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
+          mat.dispose()
       })
       renderer.dispose()
       renderer.forceContextLoss()
@@ -566,7 +643,7 @@ function buildShape(g: THREE.Group, b: CityBuilding, wall: THREE.Material, accen
     g.add(mesh)
     return mesh
   }
-  box(11, 0.3, 11, 0, 0, 0, accent) // plot
+  box(11, 0.3, 11, 0, 0, 0, accent).userData.role = 'plot'
   switch (b.shape) {
     case 'classic': {
       box(8, 5, 6, 0, 0.3, 0)

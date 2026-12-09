@@ -305,7 +305,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     color: '#2e8b8b',
     x: 14,
     z: 12,
-    rooms: ['control-telecom'],
+    rooms: ['control-telecom', 'control-space'],
     useCaseIds: [
       'telco-air-interface',
       'telecom-stir-shaken',
@@ -356,7 +356,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     color: '#557a95',
     x: 0,
     z: 27,
-    rooms: ['control-rail'],
+    rooms: ['control-rail', 'control-logistics', 'control-air-traffic'],
     useCaseIds: ['transit-fare-cards-desfire-calypso', 'rail-ptc', 'rail-frmcs', 'rail-etcs'],
   },
   {
