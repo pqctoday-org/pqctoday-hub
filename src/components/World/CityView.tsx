@@ -1,19 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The civilization view: a miniature 3D city where every industry stands at once. Hover a building to
-// see the cryptography inside; click it to list its use cases and open its rooms. A switch shows what
-// happens when quantum computers or AI break that cryptography.
+// see the cryptography inside; click it to list its services and open its rooms. A switch shows what
+// happens when quantum computers or AI break that cryptography; a tour walks through a day in the city.
 //
 // Memory: this file is its own lazily loaded chunk, and everything it creates on the GPU (geometries,
 // materials, textures, the WebGL context) is released when the city is left.
-import { Button } from '@/components/ui/button'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import emblemUrl from '@/assets/brand-emblem.png'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
-import { CITY_BUILDINGS, PQC_TODAY_TOWER, type CityBuilding } from './cityBuildings'
-import { CITY_ROOMS } from './cityRooms'
+import { CITY_BUILDINGS, GROUP_COLOR, PQC_TODAY_TOWER, type CityBuilding } from './cityBuildings'
+import { buildingThreats, type BuildingThreats } from './cityThreats'
+import { LINK_RULES, certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
+import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
+import { CITY_TOUR } from './cityTour'
+import {
+  BuildingPanel,
+  HoverCard,
+  Legend,
+  QuantumExplainer,
+  StoryViewer,
+  TourCard,
+  UseCaseCard,
+  type GroupFilter,
+} from './CityPanels'
 
 export type BreakMode = 'normal' | 'quantum' | 'ai'
 
@@ -59,21 +71,30 @@ const DECOR: { model: string; x: number; z: number; size: number; turn?: number 
 ]
 
 const ALL_BUILDINGS: CityBuilding[] = [...CITY_BUILDINGS, PQC_TODAY_TOWER]
+const NAME = new Map(ALL_BUILDINGS.map((b) => [b.id, b.name]))
+const nameOf = (id: string) => NAME.get(id) ?? id
 
+/** The 3D scene's colours, from the landmark models' own palette. */
 const PALETTE = {
-  sky: '#eef4f8',
-  ground: '#e4ebe6',
-  road: '#cfd6dc',
-  water: '#9cc3da',
+  sky: '#dde9ee',
+  ground: '#e6e8d9',
+  road: '#cbd9df',
+  water: '#a8c9da',
   rail: '#b9aea0',
   sleeper: '#8a6f57',
   steel: '#7d8894',
-  pad: '#e9eef0',
+  pad: '#eef0e6',
   wall: '#f7f8fa',
-  quantum: '#c0392b',
-  ai: '#d9822b',
-  safe: '#2e8b57',
+  quantum: '#ad6d64',
+  protected: '#4b9a8c',
+  link: {
+    'office-tower-every-organisation': '#8a75ae',
+    'telecom-mast-exchange': '#528ab1',
+    'data-centre': '#d5a35e',
+  } as Record<string, string>,
 }
+
+const EXPLAINER_KEY = 'world-city-quantum-explainer-seen'
 
 interface Props {
   mode: BreakMode
@@ -84,9 +105,16 @@ export function CityView({ mode, onOpenRoom }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const modeRef = useRef<BreakMode>(mode)
   const applyModeRef = useRef<((m: BreakMode) => void) | null>(null)
+  const applyViewRef = useRef<(() => void) | null>(null)
+  const flyToRef = useRef<((x: number, z: number) => void) | null>(null)
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [useCaseId, setUseCaseId] = useState<string | null>(null)
+  const [story, setStory] = useState<CityStory | null>(null)
+  const [filter, setFilter] = useState<GroupFilter>('all')
+  const [showLinks, setShowLinks] = useState(false)
+  const [tour, setTour] = useState<number | null>(null)
+  const [explainer, setExplainer] = useState(false)
 
   const useCases = useMemo(() => {
     const map = new Map<string, IndustryUseCase>()
@@ -94,25 +122,46 @@ export function CityView({ mode, onOpenRoom }: Props) {
     return map
   }, [])
 
-  const buildingCases = (b: CityBuilding) =>
-    b.useCaseIds.map((id) => useCases.get(id)).filter((u): u is IndustryUseCase => !!u)
+  const casesOf = useCallback(
+    (b: CityBuilding) =>
+      b.useCaseIds.map((id) => useCases.get(id)).filter((u): u is IndustryUseCase => !!u),
+    [useCases]
+  )
 
-  // Share of each building's use cases a quantum computer breaks, and whether AI has a known break.
-  const exposure = useMemo(() => {
-    const out = new Map<string, { quantum: number; ai: number }>()
+  // Everything the cards and colours show, computed once from the records.
+  const facts = useMemo(() => {
+    const threats = new Map<string, BuildingThreats>()
+    const exposure = new Map<string, number>()
     for (const b of ALL_BUILDINGS) {
-      const cases = b.useCaseIds.map((id) => useCases.get(id)).filter(Boolean) as IndustryUseCase[]
-      const q = cases.length ? cases.filter(isQuantumBroken).length / cases.length : 0
-      const ai = b.rooms.some((r) => CITY_ROOMS[r]?.ai) ? 1 : 0
-      out.set(b.id, { quantum: q, ai })
+      const cases = casesOf(b)
+      threats.set(b.id, buildingThreats(b, cases))
+      exposure.set(b.id, cases.length ? cases.filter(isQuantumBroken).length / cases.length : 0)
     }
-    return out
-  }, [useCases])
+    const links = cityLinks(CITY_BUILDINGS, casesOf)
+    const certificates = certificateBuildings(CITY_BUILDINGS, casesOf).length
+    return { threats, exposure, links, certificates }
+  }, [casesOf])
+
+  // Buildings whose links are drawn: all (switch on), the selected one, or the tour's day.
+  const tourDone = tour !== null && tour >= CITY_TOUR.length
+  const linkedIds = useMemo(() => {
+    if (tourDone) return new Set(CITY_TOUR.map((s) => s.buildingId))
+    if (showLinks) return new Set(CITY_BUILDINGS.map((b) => b.id))
+    return new Set(selectedId ? [selectedId] : [])
+  }, [tourDone, showLinks, selectedId])
+
+  const viewRef = useRef({ filter, linkedIds, selectedId })
+  viewRef.current = { filter, linkedIds, selectedId }
 
   useEffect(() => {
     modeRef.current = mode
     applyModeRef.current?.(mode)
+    if (mode === 'quantum' && !sessionStorage.getItem(EXPLAINER_KEY)) setExplainer(true)
   }, [mode])
+
+  useEffect(() => {
+    applyViewRef.current?.()
+  }, [filter, linkedIds, selectedId])
 
   useEffect(() => {
     const mount = mountRef.current
@@ -171,20 +220,30 @@ export function CityView({ mode, onOpenRoom }: Props) {
     for (const dz of [-0.5, 0.5]) flat(150, 0.18, -6, 43 + dz, 0.2, PALETTE.steel)
     flat(30, 4, -48, 47, 0.07, PALETTE.road) // airport access road
 
-    // Buildings you can open: a soft pad under each one carries the break colour.
+    // Buildings you can open: a soft pad under each one carries the break colour, and a ring in
+    // its group's colour says whether it is everyday life, behind the scenes or shared.
     const pickables: THREE.Object3D[] = []
-    const accents = new Map<string, THREE.MeshStandardMaterial[]>()
+    const accents = new Map<string, THREE.MeshStandardMaterial>()
+    const fadeable = new Map<string, THREE.Material[]>()
     const groups = new Map<string, THREE.Group>()
     let logo: THREE.Object3D | null = null
 
     for (const b of ALL_BUILDINGS) {
       const g = new THREE.Group()
       g.position.set(b.x, 0, b.z)
+      const ring = new THREE.MeshStandardMaterial({ color: GROUP_COLOR[b.group] })
+      const ringMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(b.size + 3.2, 0.16, b.size * 0.75 + 3.2),
+        ring
+      )
+      ringMesh.position.y = 0.08
+      g.add(ringMesh)
       const accent = new THREE.MeshStandardMaterial({ color: PALETTE.pad })
-      accents.set(b.id, [accent])
+      accents.set(b.id, accent)
       const pad = new THREE.Mesh(new THREE.BoxGeometry(b.size + 2, 0.2, b.size * 0.75 + 2), accent)
-      pad.position.y = 0.1
+      pad.position.y = 0.12
       g.add(pad)
+      fadeable.set(b.id, [ring, accent])
       if (b.id === 'pqc-today') {
         buildTower(g, b)
         // A plain image element: the page's security policy blocks fetch() of the inlined logo.
@@ -219,6 +278,50 @@ export function CityView({ mode, onOpenRoom }: Props) {
       })
       groups.set(b.id, g)
       scene.add(g)
+    }
+
+    // Dependency links: soft arcs from each building to the shared infrastructure it relies on.
+    const linkLines: {
+      from: string
+      to: string
+      mesh: THREE.Mesh
+      mat: THREE.MeshBasicMaterial
+    }[] = []
+    for (const l of facts.links) {
+      const a = ALL_BUILDINGS.find((b) => b.id === l.from)
+      const z = ALL_BUILDINGS.find((b) => b.id === l.to)
+      if (!a || !z) continue
+      const start = new THREE.Vector3(a.x, 2, a.z)
+      const end = new THREE.Vector3(z.x, 2, z.z)
+      const mid = start.clone().add(end).multiplyScalar(0.5)
+      mid.y = 8 + start.distanceTo(end) * 0.12
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end)
+      const mat = new THREE.MeshBasicMaterial({
+        color: PALETTE.link[l.to] ?? '#8a75ae',
+        transparent: true,
+        opacity: 0.85,
+      })
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.28, 6, false), mat)
+      mesh.visible = false
+      scene.add(mesh)
+      linkLines.push({ from: l.from, to: l.to, mesh, mat })
+    }
+
+    // Group filter fades the other groups; links show for the chosen buildings.
+    const applyView = () => {
+      const { filter: f, linkedIds: ids, selectedId: sel } = viewRef.current
+      for (const b of ALL_BUILDINGS) {
+        const faded = f !== 'all' && b.group !== f && b.group !== 'shared'
+        for (const mat of fadeable.get(b.id) ?? []) {
+          if (mat.userData.baseTransparent === undefined)
+            mat.userData.baseTransparent = mat.transparent
+          mat.transparent = faded || mat.userData.baseTransparent === true
+          mat.opacity = faded ? 0.18 : 1
+          mat.depthWrite = !faded
+          mat.needsUpdate = true
+        }
+      }
+      for (const l of linkLines) l.mesh.visible = ids.has(l.from) || (sel !== null && l.to === sel)
     }
 
     // Models arrive after the city is shown; each file is fetched once and reused.
@@ -259,15 +362,22 @@ export function CityView({ mode, onOpenRoom }: Props) {
             if (!alive || !g) return
             const holder = place(src, b.size / n)
             holder.position.x = (i - (n - 1) / 2) * (b.size / n)
+            const own = fadeable.get(b.id) ?? []
             holder.traverse((o) => {
-              if ((o as THREE.Mesh).isMesh) {
-                o.castShadow = true
-                o.receiveShadow = true
-                o.userData.buildingId = b.id
-                pickables.push(o)
-              }
+              const mesh = o as THREE.Mesh
+              if (!mesh.isMesh) return
+              // Each building gets its own materials so it can fade without fading the houses.
+              mesh.material = Array.isArray(mesh.material)
+                ? mesh.material.map((m) => m.clone())
+                : mesh.material.clone()
+              own.push(...(Array.isArray(mesh.material) ? mesh.material : [mesh.material]))
+              mesh.castShadow = true
+              mesh.receiveShadow = true
+              mesh.userData.buildingId = b.id
+              pickables.push(mesh)
             })
             g.add(holder)
+            applyView()
           })
           .catch(() => {
             /* The pad stays clickable if a model cannot load. */
@@ -292,19 +402,28 @@ export function CityView({ mode, onOpenRoom }: Props) {
 
     const applyMode = (m: BreakMode) => {
       for (const b of ALL_BUILDINGS) {
-        const mats = accents.get(b.id) ?? []
-        const exp = exposure.get(b.id) ?? { quantum: 0, ai: 0 }
+        const mat = accents.get(b.id)
+        if (!mat) continue
         const base = new THREE.Color(PALETTE.pad)
-        let c = base.clone().lerp(new THREE.Color(PALETTE.safe), 0.35)
+        let c = base.clone()
         // Only use-case records turn a building red: a building without any stays protected.
-        if (m === 'quantum' && b.useCaseIds.length)
-          c = base.clone().lerp(new THREE.Color(PALETTE.quantum), 0.35 + 0.65 * exp.quantum)
-        if (m === 'ai' && exp.ai) c = base.clone().lerp(new THREE.Color(PALETTE.ai), 0.85)
-        for (const mat of mats) mat.color.copy(c)
+        if (m === 'quantum' && b.useCaseIds.length) {
+          const share = facts.exposure.get(b.id) ?? 0
+          const critical = facts.threats.get(b.id)?.hasCritical ? 0.1 : 0
+          c = base
+            .clone()
+            .lerp(new THREE.Color(PALETTE.quantum), Math.min(1, 0.3 + 0.6 * share + critical))
+        } else if (m !== 'ai') {
+          c = base.clone().lerp(new THREE.Color(PALETTE.protected), 0.35)
+        }
+        // AI mode tints nothing: the Hub has no AI-attack records to colour a building by.
+        mat.color.copy(c)
       }
     }
     applyModeRef.current = applyMode
     applyMode(modeRef.current)
+    applyViewRef.current = applyView
+    applyView()
 
     // Hover and click.
     const raycaster = new THREE.Raycaster()
@@ -355,6 +474,29 @@ export function CityView({ mode, onOpenRoom }: Props) {
     renderer.domElement.addEventListener('pointerup', onUp)
     renderer.domElement.addEventListener('pointerleave', onLeave)
 
+    // The tour flies the camera to each stop.
+    const VIEW_OFFSET = new THREE.Vector3(0, 55, 70)
+    let flight: {
+      from: THREE.Vector3
+      to: THREE.Vector3
+      camFrom: THREE.Vector3
+      start: number
+    } | null = null
+    flyToRef.current = (x: number, z: number) => {
+      const to = new THREE.Vector3(x, 0, z)
+      if (reducedMotion) {
+        controls.target.copy(to)
+        camera.position.copy(to.clone().add(VIEW_OFFSET))
+        return
+      }
+      flight = {
+        from: controls.target.clone(),
+        to,
+        camFrom: camera.position.clone(),
+        start: performance.now(),
+      }
+    }
+
     const onResize = () => {
       camera.aspect = mount.clientWidth / mount.clientHeight
       camera.updateProjectionMatrix()
@@ -364,13 +506,32 @@ export function CityView({ mode, onOpenRoom }: Props) {
     ro.observe(mount)
 
     let frame = 0
-    const tick = () => {
+    const tick = (now: number) => {
       frame = requestAnimationFrame(tick)
       if (logo && !reducedMotion && !document.hidden) logo.rotation.y += 0.012
+      if (flight) {
+        const k = Math.min(1, (now - flight.start) / 900)
+        const e = k * k * (3 - 2 * k)
+        controls.target.lerpVectors(flight.from, flight.to, e)
+        camera.position.lerpVectors(flight.camFrom, flight.to.clone().add(VIEW_OFFSET), e)
+        if (k >= 1) flight = null
+      }
+      // In quantum mode, links into a selected shared building pulse red: a break there spreads.
+      const sel = viewRef.current.selectedId
+      for (const l of linkLines) {
+        if (!l.mesh.visible) continue
+        if (modeRef.current === 'quantum' && sel !== null && l.to === sel) {
+          l.mat.color.set(PALETTE.quantum)
+          l.mat.opacity = reducedMotion ? 0.9 : 0.55 + 0.4 * Math.sin(now / 220)
+        } else {
+          l.mat.color.set(PALETTE.link[l.to] ?? '#8a75ae')
+          l.mat.opacity = 0.85
+        }
+      }
       controls.update()
       renderer.render(scene, camera)
     }
-    tick()
+    frame = requestAnimationFrame(tick)
 
     return () => {
       alive = false
@@ -382,6 +543,8 @@ export function CityView({ mode, onOpenRoom }: Props) {
       renderer.domElement.removeEventListener('pointerleave', onLeave)
       controls.dispose()
       applyModeRef.current = null
+      applyViewRef.current = null
+      flyToRef.current = null
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh
         if (!mesh.isMesh) return
@@ -404,264 +567,123 @@ export function CityView({ mode, onOpenRoom }: Props) {
       renderer.forceContextLoss()
       renderer.domElement.remove()
     }
-  }, [exposure])
+  }, [facts])
+
+  // Tour: each stop flies to its building and opens its use case.
+  const goTour = (i: number | null) => {
+    setTour(i)
+    setStory(null)
+    if (i === null) return
+    const stop = CITY_TOUR[i]
+    if (!stop) {
+      setSelectedId(null)
+      setUseCaseId(null)
+      flyToRef.current?.(0, 10)
+      return
+    }
+    const b = ALL_BUILDINGS.find((x) => x.id === stop.buildingId)
+    if (b) flyToRef.current?.(b.x, b.z)
+    setSelectedId(stop.buildingId)
+    setUseCaseId(stop.useCaseId)
+  }
+
+  const relied = useMemo(() => {
+    const day = new Set(CITY_TOUR.map((s) => s.buildingId))
+    const hubs = new Set(facts.links.filter((l) => day.has(l.from)).map((l) => l.to))
+    return LINK_RULES.filter((r) => hubs.has(r.hubId)).map((r) => ({
+      name: nameOf(r.hubId),
+      label: r.label,
+    }))
+  }, [facts.links])
 
   const hoverBuilding = hover ? ALL_BUILDINGS.find((b) => b.id === hover.id) : undefined
   const selected = selectedId ? ALL_BUILDINGS.find((b) => b.id === selectedId) : undefined
   const openCase = useCaseId ? useCases.get(useCaseId) : undefined
+  const stop = tour !== null ? CITY_TOUR[tour] : undefined
+  const closeExplainer = () => {
+    sessionStorage.setItem(EXPLAINER_KEY, '1')
+    setExplainer(false)
+  }
 
   return (
     <div className="relative h-full w-full overflow-hidden">
       <div ref={mountRef} className="absolute inset-0" />
-      {hoverBuilding && hover && (
+      {hoverBuilding && hover && !story && (
         <HoverCard
           building={hoverBuilding}
-          cases={buildingCases(hoverBuilding)}
+          cases={casesOf(hoverBuilding)}
+          broken={casesOf(hoverBuilding).filter(isQuantumBroken).length}
+          threats={facts.threats.get(hoverBuilding.id)!}
           mode={mode}
           x={hover.x}
           y={hover.y}
         />
       )}
+      {mode === 'ai' && (
+        <p className="glass-panel absolute left-1/2 top-16 z-30 -translate-x-1/2 px-3 py-1.5 text-xs text-fg2">
+          AI mode shows illustrative stories. The Threats page has no AI-attack records yet.
+        </p>
+      )}
+      <Legend
+        filter={filter}
+        setFilter={setFilter}
+        showLinks={showLinks}
+        setShowLinks={setShowLinks}
+        onTour={() => goTour(0)}
+        touring={tour !== null}
+      />
       {selected && (
-        <aside className="absolute right-3 top-3 bottom-3 z-20 flex w-[min(380px,92vw)] flex-col overflow-hidden rounded-xl border border-border bg-card/95 shadow-lg backdrop-blur">
-          <header className="flex items-start justify-between gap-2 border-b border-border p-3">
-            <div>
-              <h2 className="text-base font-semibold text-foreground">{selected.name}</h2>
-              <p className="text-xs text-muted-foreground">
-                {selected.id === 'pqc-today'
-                  ? 'The PQC team: eight roles that plan and run the migration'
-                  : `${selected.useCaseIds.length} use cases protected by cryptography`}
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              type="button"
-              className="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted"
-              onClick={() => {
-                setSelectedId(null)
-                setUseCaseId(null)
-              }}
-              aria-label="Close"
-            >
-              ✕
-            </Button>
-          </header>
-          <div className="flex-1 overflow-y-auto p-3">
-            {openCase ? (
-              <UseCaseCard useCase={openCase} mode={mode} onBack={() => setUseCaseId(null)} />
-            ) : (
-              <>
-                {selected.rooms.length > 0 && (
-                  <section className="mb-3">
-                    <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {selected.id === 'pqc-today' ? 'Team' : 'Rooms'}
-                    </h3>
-                    <ul className="grid gap-1">
-                      {selected.rooms.map((r) => (
-                        <li key={r}>
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            className="h-auto w-full justify-start whitespace-normal rounded-md border border-border px-2 py-1.5 text-left text-sm hover:bg-muted"
-                            onClick={() => onOpenRoom(r)}
-                          >
-                            {CITY_ROOMS[r]?.title ?? r} →
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-                {selected.useCaseIds.length > 0 && (
-                  <section>
-                    <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Use cases
-                    </h3>
-                    <ul className="grid gap-1">
-                      {buildingCases(selected).map((u) => (
-                        <li key={u.useCaseId}>
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
-                            onClick={() => setUseCaseId(u.useCaseId)}
-                          >
-                            <span
-                              className="mt-1.5 inline-block h-2 w-2 shrink-0 rounded-full"
-                              style={{
-                                background:
-                                  mode === 'quantum' && isQuantumBroken(u)
-                                    ? PALETTE.quantum
-                                    : selected.color,
-                              }}
-                              aria-hidden
-                            />
-                            <span className="text-foreground">{u.useCaseLabel}</span>
-                          </Button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-              </>
-            )}
-          </div>
-        </aside>
+        <BuildingPanel
+          building={selected}
+          cases={casesOf(selected)}
+          broken={isQuantumBroken}
+          threats={facts.threats.get(selected.id)!}
+          links={facts.links}
+          nameOf={nameOf}
+          certificateCount={facts.certificates}
+          totalBuildings={CITY_BUILDINGS.length}
+          unlisted={hasUnlistedProtocols(casesOf(selected))}
+          mode={mode}
+          storyFor={storyForUseCase}
+          buildingStories={storiesForBuilding(selected.id)}
+          openUseCase={setUseCaseId}
+          openStory={setStory}
+          onOpenRoom={onOpenRoom}
+          onClose={() => {
+            setSelectedId(null)
+            setUseCaseId(null)
+          }}
+        >
+          {openCase ? (
+            <UseCaseCard
+              useCase={openCase}
+              broken={isQuantumBroken(openCase)}
+              mode={mode}
+              story={storyForUseCase(openCase.useCaseId)}
+              threats={facts.threats.get(selected.id)!}
+              onBack={() => setUseCaseId(null)}
+              openStory={setStory}
+            />
+          ) : undefined}
+        </BuildingPanel>
       )}
-    </div>
-  )
-}
-
-function topValues(lists: string[][], n: number): string[] {
-  const count = new Map<string, number>()
-  for (const l of lists) for (const v of l) if (v) count.set(v, (count.get(v) ?? 0) + 1)
-  return [...count.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, n)
-    .map(([v]) => v)
-}
-
-function HoverCard({
-  building,
-  cases,
-  mode,
-  x,
-  y,
-}: {
-  building: CityBuilding
-  cases: IndustryUseCase[]
-  mode: BreakMode
-  x: number
-  y: number
-}) {
-  const protocols = topValues(
-    cases.map((c) => c.protocolsCurrent),
-    4
-  )
-  const mechanisms = topValues(
-    cases.map((c) => c.classicalMechanisms),
-    4
-  )
-  const broken = cases.filter(isQuantumBroken).length
-  const room = building.rooms.map((r) => CITY_ROOMS[r]).find((r) => r?.[mode])
-  const outcome = room?.[mode]
-  return (
-    <div
-      className="pointer-events-none absolute z-30 w-72 rounded-lg border border-border bg-card/95 p-3 text-sm shadow-lg"
-      style={{ left: Math.min(x + 16, window.innerWidth - 320), top: Math.max(8, y - 20) }}
-      role="tooltip"
-    >
-      <p className="font-semibold text-foreground">{building.name}</p>
-      {building.id === 'pqc-today' ? (
-        <p className="mt-1 text-muted-foreground">
-          The PQC team: executive, certificate engineer, developer, operations, researcher,
-          architect, compliance lead and newcomer. Click to meet them.
-        </p>
-      ) : (
-        <>
-          <p className="text-xs text-muted-foreground">{cases.length} use cases</p>
-          {protocols.length > 0 && (
-            <p className="mt-1.5">
-              <span className="text-muted-foreground">Protocols: </span>
-              {protocols.join(', ')}
-            </p>
-          )}
-          {mechanisms.length > 0 && (
-            <p>
-              <span className="text-muted-foreground">Mechanisms: </span>
-              {mechanisms.join(', ')}
-            </p>
-          )}
-          {mode === 'quantum' && (
-            <p className="mt-1.5 font-medium" style={{ color: PALETTE.quantum }}>
-              A quantum computer breaks the public-key cryptography in {broken} of {cases.length}{' '}
-              use cases.
-            </p>
-          )}
-        </>
+      {tour !== null && (
+        <TourCard
+          stop={stop}
+          index={tour}
+          total={CITY_TOUR.length}
+          buildingName={stop ? nameOf(stop.buildingId) : undefined}
+          useCaseLabel={stop ? useCases.get(stop.useCaseId)?.useCaseLabel : undefined}
+          story={stop ? storyForUseCase(stop.useCaseId) : undefined}
+          relied={relied}
+          onBack={() => goTour(Math.max(0, tour - 1))}
+          onNext={() => goTour(tour + 1)}
+          onLeave={() => goTour(null)}
+          openStory={setStory}
+        />
       )}
-      {outcome && mode !== 'normal' && (
-        <p className="mt-1.5">
-          <span
-            className="font-medium"
-            style={{ color: mode === 'ai' ? PALETTE.ai : PALETTE.quantum }}
-          >
-            {outcome.indicator}.{' '}
-          </span>
-          {outcome.impact}
-        </p>
-      )}
-      {outcome && mode === 'normal' && (
-        <p className="mt-1.5">
-          <span className="font-medium" style={{ color: PALETTE.safe }}>
-            {outcome.indicator}.{' '}
-          </span>
-          {outcome.impact}
-        </p>
-      )}
-    </div>
-  )
-}
-
-function Row({ label, values }: { label: string; values: string[] }) {
-  if (!values.length) return null
-  return (
-    <div className="mb-1.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm text-foreground">{values.join(', ')}</dd>
-    </div>
-  )
-}
-
-function UseCaseCard({
-  useCase: u,
-  mode,
-  onBack,
-}: {
-  useCase: IndustryUseCase
-  mode: BreakMode
-  onBack: () => void
-}) {
-  const broken = isQuantumBroken(u)
-  return (
-    <div>
-      <Button
-        variant="ghost"
-        type="button"
-        className="mb-2 text-sm text-primary hover:underline"
-        onClick={onBack}
-      >
-        ← All use cases
-      </Button>
-      <h3 className="text-base font-semibold text-foreground">{u.useCaseLabel}</h3>
-      <p className="mb-2 text-xs text-muted-foreground">{u.industry}</p>
-      {u.summary && <p className="mb-3 text-sm text-foreground">{u.summary}</p>}
-      <dl>
-        <Row label="Protocols today" values={u.protocolsCurrent} />
-        <Row label="Cryptography today" values={u.classicalMechanisms} />
-        <Row label="Keys and parameters today" values={u.classicalParameters} />
-        <Row label="Post-quantum replacement" values={u.pqcMechanisms} />
-        <Row label="Post-quantum parameters" values={u.pqcParameters} />
-        <Row label="Protocols after migration" values={u.protocolsTarget} />
-      </dl>
-      <p
-        className="mt-2 rounded-md p-2 text-sm"
-        style={{
-          background: broken ? '#fbeaea' : '#e8f4ec',
-          color: broken ? PALETTE.quantum : PALETTE.safe,
-        }}
-      >
-        {broken
-          ? 'A large quantum computer could break the public-key cryptography used here.'
-          : 'No public-key cryptography is listed here that a quantum computer breaks.'}
-        {mode === 'ai' && ' AI attacks target the people and processes around these keys.'}
-      </p>
-      <a
-        className="mt-3 inline-block text-sm text-primary hover:underline"
-        href={`/algorithms?tab=landscape&usecase=${encodeURIComponent(u.useCaseId)}`}
-      >
-        Open in the Industry Landscape →
-      </a>
+      {explainer && mode === 'quantum' && <QuantumExplainer onClose={closeExplainer} />}
+      {story && <StoryViewer story={story} mode={mode} onClose={() => setStory(null)} />}
     </div>
   )
 }

@@ -54,7 +54,7 @@ function globePanelOpen(frame: HTMLIFrameElement | null): boolean {
 }
 
 const pill = (active: boolean) =>
-  `h-auto justify-start rounded-md px-2.5 py-1 text-left text-sm transition-colors ${
+  `h-auto justify-start rounded-full px-3 py-1 text-left text-sm font-semibold transition-colors ${
     active ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
   }`
 
@@ -64,6 +64,29 @@ export function WorldView() {
   const [mode, setMode] = useState<BreakMode>('normal')
   const [panelOpen, setPanelOpen] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  // The header's height changes with the banner and the screen width, so the view is sized from
+  // where it actually starts rather than from a fixed allowance; it then never scrolls its page.
+  const [height, setHeight] = useState<number | null>(null)
+  useEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    const fit = () => {
+      const scroller = box.parentElement?.closest<HTMLElement>('.overflow-y-auto')
+      const bottom = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight
+      const top = box.getBoundingClientRect().top + (scroller?.scrollTop ?? 0)
+      const scrollerTop = scroller ? scroller.getBoundingClientRect().top : 0
+      setHeight(Math.max(320, Math.floor(bottom - scrollerTop - (top - scrollerTop))))
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(document.body)
+    window.addEventListener('resize', fit)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', fit)
+    }
+  }, [])
 
   useEffect(() => {
     document.title = 'World | PQC Today'
@@ -92,7 +115,11 @@ export function WorldView() {
   }
 
   return (
-    <div className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden">
+    <div
+      ref={boxRef}
+      className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden"
+      style={height ? { height } : undefined}
+    >
       {sceneId ? (
         <iframe
           key={sceneId}
@@ -118,7 +145,7 @@ export function WorldView() {
       {!(sceneId === 'globe' && panelOpen) && (
         <nav
           aria-label="World levels"
-          className="absolute left-4 top-1/2 z-40 flex -translate-y-1/2 flex-col gap-1 rounded-xl border border-border bg-card/85 p-2 shadow-md backdrop-blur"
+          className="glass-panel absolute left-4 top-1/2 z-40 flex -translate-y-1/2 flex-col gap-1 p-2"
         >
           {LEVELS.map((l) => (
             <Button
@@ -136,7 +163,7 @@ export function WorldView() {
             <Button
               variant="ghost"
               type="button"
-              className="mt-1 rounded-md border border-border px-2.5 py-1 text-left text-sm text-primary hover:bg-muted"
+              className="mt-1 rounded-full border-2 border-ink px-2.5 py-1 text-left text-sm text-primary hover:bg-muted"
               onClick={() => setRoom(null)}
             >
               ← Back to city
@@ -149,7 +176,7 @@ export function WorldView() {
         <div
           role="radiogroup"
           aria-label="What if the cryptography breaks?"
-          className="absolute left-1/2 top-3 z-40 flex -translate-x-1/2 gap-1 rounded-xl border border-border bg-card/90 p-1 shadow-md backdrop-blur"
+          className="glass-panel absolute left-1/2 top-3 z-40 flex -translate-x-1/2 gap-1 p-1"
         >
           {BREAK_MODES.map((m) => (
             <Button

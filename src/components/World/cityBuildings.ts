@@ -11,6 +11,13 @@ export const CITY_GROUPS: { id: CityGroup; label: string; hint: string }[] = [
   { id: 'shared', label: 'Shared by everyone', hint: 'Trust services every building relies on' },
 ]
 
+/** Group colours, shared by the 3D rings under the buildings and the legend. */
+export const GROUP_COLOR: Record<CityGroup, string> = {
+  life: '#4B9A8C',
+  support: '#D5A35E',
+  shared: '#8A75AE',
+}
+
 export interface CityBuilding {
   id: string
   name: string
