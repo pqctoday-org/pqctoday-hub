@@ -54,6 +54,8 @@ const INNER_ONLY_CSS = `
 const OPEN_PANEL_SELECTOR =
   '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"]'
 
+const isRoom = (id: string | null): id is string => !!id && Object.hasOwn(CITY_ROOMS, id)
+
 /** The scene the preview frame is showing now, which can differ from the one it was opened on. */
 function frameScene(frame: HTMLIFrameElement | null): string | null {
   try {
@@ -82,9 +84,10 @@ export function WorldView() {
   const rawLevel = params.get('level')
   const level: Level = isLevel(rawLevel) ? rawLevel : 'globe'
   const rawRoom = params.get('room')
-  const room = rawRoom && CITY_ROOMS[rawRoom] ? rawRoom : null
-  // The building the open room belongs to; the city reopens it on the way back.
-  const roomBuildingId = params.get('building')
+  const room = isRoom(rawRoom) ? rawRoom : null
+  // The building the open room belongs to, or the one open in the city; the city reopens it.
+  const rawBuilding = params.get('building')
+  const roomBuildingId = ALL_BUILDINGS.some((b) => b.id === rawBuilding) ? rawBuilding : null
   // Every change is a new history entry, so browser Back steps back through the World.
   const go = useCallback(
     (next: { level: Level; room?: string | null; building?: string | null }) => {
@@ -93,6 +96,16 @@ export function WorldView() {
       if (next.room) p.set('room', next.room)
       if (next.building) p.set('building', next.building)
       setParams(p)
+    },
+    [setParams]
+  )
+  // The building open in the city is kept in the address without adding a history entry, so a
+  // reload or a shared link reopens it.
+  const selectBuilding = useCallback(
+    (id: string | null) => {
+      const p = new URLSearchParams({ level: 'city' })
+      if (id) p.set('building', id)
+      setParams(p, { replace: true })
     },
     [setParams]
   )
@@ -135,11 +148,17 @@ export function WorldView() {
   const frameKey = `${sceneId}-${frameRun}`
   useEffect(() => {
     if (!sceneId) return
-    const timer = window.setInterval(
-      () => setSeen({ frame: frameKey, scene: frameScene(frameRef.current) }),
-      300
-    )
-    return () => window.clearInterval(timer)
+    const timer = window.setInterval(() => {
+      const scene = frameScene(frameRef.current)
+      setSeen((prev) =>
+        prev?.frame === frameKey && prev.scene === scene ? prev : { frame: frameKey, scene }
+      )
+    }, 300)
+    return () => {
+      window.clearInterval(timer)
+      // A later frame can reuse this key (Globe, City, Globe): forget what this one reported.
+      setSeen(null)
+    }
   }, [sceneId, frameKey])
   // What the frame shows now; null until this frame has reported.
   const current = seen?.frame === frameKey ? seen.scene : null
@@ -147,7 +166,10 @@ export function WorldView() {
   useEffect(() => {
     if (sceneId !== 'globe') return
     const timer = window.setInterval(() => setPanelOpen(globePanelOpen(frameRef.current)), 250)
-    return () => window.clearInterval(timer)
+    return () => {
+      window.clearInterval(timer)
+      setPanelOpen(false)
+    }
   }, [sceneId])
   const globePanel = panelOpen && sceneId === 'globe' && (!current || current === 'globe')
 
@@ -161,9 +183,10 @@ export function WorldView() {
   }, [])
 
   const goLevel = (l: Level) => {
-    // Choosing the level already shown restarts it, e.g. Globe after a globe site opened a room.
-    if (l === level && !room) setFrameRun((n) => n + 1)
-    else go({ level: l })
+    // Choosing the level already shown restarts it, e.g. Globe after a globe site opened a room;
+    // City again closes the open building.
+    if (l === level && !room && l !== 'city') setFrameRun((n) => n + 1)
+    else if (!(l === 'city' && level === 'city' && !room && !roomBuildingId)) go({ level: l })
   }
 
   const openRoom = useCallback(
@@ -174,19 +197,33 @@ export function WorldView() {
 
   // Where the frame actually is: a room it moved to on its own belongs to that room's building.
   const moved = !!sceneId && !!current && current !== sceneId
-  const shownRoom = current && CITY_ROOMS[current] ? current : room
+  const shownRoom = current ? (isRoom(current) ? current : null) : room
+  // The building named in the address first, when the shown room is one of its rooms.
+  const named = ALL_BUILDINGS.find((b) => b.id === roomBuildingId)
   const roomBuilding =
+    (shownRoom && named?.rooms.includes(shownRoom) ? named : undefined) ??
     ALL_BUILDINGS.find((b) => !!shownRoom && b.rooms.includes(shownRoom)) ??
-    (room ? ALL_BUILDINGS.find((b) => b.id === roomBuildingId) : undefined)
+    (room ? named : undefined)
   const inRoom = !!shownRoom && !!roomBuilding
   const backToBuilding = () => go({ level: 'city', building: roomBuilding?.id })
+  // The preview's own Back knows whether it has a step of its own to undo, so it never takes the
+  // visitor out of the World by stepping back through the page's history instead.
   const frameBack = () => {
     try {
-      frameRef.current?.contentWindow?.history.back()
+      frameRef.current?.contentDocument?.querySelector<HTMLButtonElement>('#back')?.click()
     } catch {
       /* the frame is same-origin; nothing to do if it is not loaded */
     }
   }
+  const openShownRoom = (r: string) => {
+    if (r === shownRoom) return
+    // Back to the room the frame was opened on: reload it there, the address already names it.
+    if (r === room) setFrameRun((n) => n + 1)
+    else go({ level: 'city', room: r, building: roomBuilding?.id })
+  }
+  const frameTitle = shownRoom
+    ? `World: ${CITY_ROOMS[shownRoom]?.title ?? shownRoom}`
+    : `World: ${LEVELS.find((l) => l.id === level)?.label ?? 'Globe'}`
 
   return (
     <div
@@ -199,7 +236,7 @@ export function WorldView() {
           key={frameKey}
           ref={frameRef}
           src={`${PREVIEW_PAGE}?scene=${encodeURIComponent(sceneId)}`}
-          title="World: discover the cryptography that protects our world"
+          title={frameTitle}
           className="h-full w-full border-0"
           allow="fullscreen"
           onLoad={onLoad}
@@ -212,14 +249,19 @@ export function WorldView() {
             </div>
           }
         >
-          <CityView mode={mode} onOpenRoom={openRoom} initialBuildingId={roomBuildingId} />
+          <CityView
+            mode={mode}
+            onOpenRoom={openRoom}
+            initialBuildingId={roomBuildingId}
+            onSelectBuilding={selectBuilding}
+          />
         </Suspense>
       )}
 
       {!globePanel && (
         <nav
           aria-label="World levels"
-          className="glass-panel absolute left-4 top-1/2 z-40 flex -translate-y-1/2 flex-col gap-1 p-2"
+          className="glass-panel absolute left-4 top-1/2 z-40 flex max-h-[calc(100%-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto p-2"
         >
           {LEVELS.map((l) => (
             <Button
@@ -239,8 +281,9 @@ export function WorldView() {
               type="button"
               className="mt-1 rounded-full border-2 border-ink px-2.5 py-1 text-left text-sm text-primary hover:bg-muted"
               onClick={frameBack}
+              aria-label="Back to the previous scene"
             >
-              ← Back
+              <span aria-hidden="true">←</span> Back
             </Button>
           )}
           {inRoom && roomBuilding && roomBuilding.rooms.length > 1 && (
@@ -259,7 +302,7 @@ export function WorldView() {
                   type="button"
                   className={`${pill(r === shownRoom)} whitespace-normal`}
                   aria-current={r === shownRoom ? 'page' : undefined}
-                  onClick={() => go({ level: 'city', room: r, building: roomBuilding.id })}
+                  onClick={() => openShownRoom(r)}
                 >
                   {CITY_ROOMS[r]?.title ?? r}
                 </Button>

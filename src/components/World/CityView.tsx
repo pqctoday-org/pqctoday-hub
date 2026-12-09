@@ -101,9 +101,11 @@ interface Props {
   onOpenRoom: (sceneId: string, buildingId: string) => void
   /** A building to open on arrival, e.g. when coming back from one of its rooms. */
   initialBuildingId?: string | null
+  /** Told when the open building changes, so the address can name it. */
+  onSelectBuilding?: (id: string | null) => void
 }
 
-export function CityView({ mode, onOpenRoom, initialBuildingId = null }: Props) {
+export function CityView({ mode, onOpenRoom, initialBuildingId = null, onSelectBuilding }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const modeRef = useRef<BreakMode>(mode)
   const applyModeRef = useRef<((m: BreakMode) => void) | null>(null)
@@ -118,6 +120,29 @@ export function CityView({ mode, onOpenRoom, initialBuildingId = null }: Props) 
   const [showLinks, setShowLinks] = useState(false)
   const [tour, setTour] = useState<number | null>(null)
   const [explainer, setExplainer] = useState(false)
+
+  // The address can change while the city stays open (browser Back or Forward, the City button):
+  // open the building it names. A change the city reported itself is already shown.
+  const [named, setNamed] = useState(initialBuildingId)
+  const reportedRef = useRef(initialBuildingId)
+  if (named !== initialBuildingId) {
+    setNamed(initialBuildingId)
+    if (initialBuildingId !== selectedId) {
+      setSelectedId(initialBuildingId)
+      setUseCaseId(null)
+    }
+  }
+  useEffect(() => {
+    if (initialBuildingId === reportedRef.current) return
+    reportedRef.current = initialBuildingId
+    const b = ALL_BUILDINGS.find((x) => x.id === initialBuildingId)
+    if (b) flyToRef.current?.(b.x, b.z)
+  }, [initialBuildingId])
+  useEffect(() => {
+    if (selectedId === reportedRef.current) return
+    reportedRef.current = selectedId
+    onSelectBuilding?.(selectedId)
+  }, [selectedId, onSelectBuilding])
 
   const useCases = useMemo(() => {
     const map = new Map<string, IndustryUseCase>()
@@ -641,6 +666,10 @@ export function CityView({ mode, onOpenRoom, initialBuildingId = null }: Props) 
         selectedId={selectedId}
         onGo={(id) => {
           const b = ALL_BUILDINGS.find((x) => x.id === id)
+          // Going to a building ends a tour or story, and shows its group if another is filtered.
+          setTour(null)
+          setStory(null)
+          if (b && filter !== 'all' && b.group !== filter && b.group !== 'shared') setFilter('all')
           if (b) flyToRef.current?.(b.x, b.z)
           setSelectedId(id)
           setUseCaseId(null)
