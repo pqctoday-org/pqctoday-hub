@@ -63,7 +63,27 @@ export function placePicture(buildingId: string): { src: string; alt: string } |
 export const ROOM_IMAGE_DIR = '/images/world/rooms/'
 
 /** Rooms whose quantum and AI outcomes have a drawing, as "<room id>-<quantum|ai>". */
-export const ROOM_PICTURES = new Set<string>(['control-water-ai', 'control-water-quantum'])
+export const ROOM_PICTURES = new Set<string>([
+  'control-air-traffic-ai',
+  'control-air-traffic-quantum',
+  'control-automotive-ai',
+  'control-automotive-quantum',
+  'control-cloud-ai',
+  'control-cloud-quantum',
+  'control-digital-asset-custody-ai',
+  'control-digital-asset-custody-quantum',
+  'control-education-ai',
+  'control-education-quantum',
+  'control-finance-ai',
+  'control-finance-quantum',
+  'control-government-id-ai',
+  'control-government-id-quantum',
+  'control-healthcare-pharma-quantum',
+  'control-insurance-quantum',
+  'control-media-ai',
+  'control-water-ai',
+  'control-water-quantum',
+])
 
 export function roomPicture(roomId: string, mode: 'quantum' | 'ai'): string | undefined {
   const key = `${roomId}-${mode}`
