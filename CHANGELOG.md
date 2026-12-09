@@ -29,6 +29,26 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.236.0] - 2026-12-08
+
+The Assistant now opens lessons, interactive workshops, exercises and hands-on labs directly from any answer with stronger multi-turn follow-ups and closed-loop Objective tracking, all 85 Learn lessons now have working practice exercises with optional self-check progress, and returning visitors recover cleanly from files left over from an older release.
+
+### Added
+
+- **One-click Learn & Practice strip and interaction mode badges in the Assistant** [view:/] [view:/learn] [view:/playground] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: answers now highlight direct reading, interactive workshop, hands-on lab and quiz entry points up front with clear mode badges so you can tell static reading apart from interactive practice at a glance.
+- **Follow-up topic continuity and grounded follow-up suggestions** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: follow-up questions carry your current topic across turns (including plurals, demonstratives and intent switches such as asking for deadlines, products or practice after an overview), show a dismissible topic pill, and offer grounded follow-up chips drawn directly from the current answer's records.
+- **Closed-loop Objective tracking from Assistant answers and exercises** [view:/] [view:/learn] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: add workshops, exercises, hands-on tools or quizzes from any Assistant answer directly to your active Objective, see live progress in the Assistant header, receive gentle check-in prompts when returning to the Hub, and have matching exercise steps checked off automatically when you mark a lesson's exercises practiced.
+- **Practice exercises for all 85 Learn modules with optional self-check tracking** [view:/learn] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:executive] [persona:grc] [persona:curious]: added guided practice exercises for Government & Defense PQC, MLS Group Messaging, PKI Enrollment Protocols, PQC Algorithms and Trust Services PQC (reaching 85 of 85 lessons), added self-check rubrics to 6 more lessons, and added an optional device-local "Mark exercises practiced" bar to every lesson's Exercises tab.
+
+### Changed
+
+- **Richer Knowledge Model coverage for interactive learning** [view:/learn] [view:/playground] [view:/simulation] [persona:developer] [persona:architect] [persona:researcher] [persona:ops] [persona:curious]: all 85 lesson Exercises tabs, 54 Playground lessons, 49 Simulation missions, 6 Playgrounds, 39 learning paths and 82 quiz categories now carry grounded summaries and deep links in the search and Assistant model, and Simulation missions now appear in the Assistant's Tools tab alongside workshops and labs.
+
+### Fixed
+
+- **Pages recover from files left over from an older version** [view:/] [persona:curious] [persona:developer] [persona:ops]: tool engines are no longer kept from an earlier release, and if a page still fails after the automatic reload, the Hub offers "Reset saved files and reload", which keeps your progress and settings, plus steps to try if that doesn't help. If the site can't start at all, a banner offers the same reset.
+- **Workshop launch buttons and stale exercise instructions across Learn lessons** [view:/learn] [persona:developer] [persona:architect] [persona:cert-engineer] [persona:ops] [persona:curious]: fixed roughly 50 exercise launch buttons across 9 lessons that updated workshop settings without switching to the Workshop tab, and updated outdated or mismatched exercise instructions across 16 lessons (including TLS Basics RFC 10024 references, OpenSSL 3.x `pkcs11-provider`, Platform Engineering OPA policy checks, Hybrid Cryptography, SBOM, Quantum Threats, Dev Quantum Impact, Custody PQC and PQC Testing).
+
 ## [4.235.0] - 2026-12-08
 
 Industry Landscape now names the exact parameter sets each use case relies on, with a new view that lists every use case naming a given set, 18 new use cases from Wi-Fi and Bluetooth pairing to satellite navigation and digital cinema, 33 new Library documents, 11 new Migrate products including a new AI-assisted migration tools category and a Migration services tab, a sharper Assistant, a new Quantum Threats step on RSA-2048 qubit estimates, and one text and heading style across the site.

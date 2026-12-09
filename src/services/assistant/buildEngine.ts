@@ -112,7 +112,7 @@ export const FAMILY_FILE_PREFIX: Record<string, string> = {
  * Which record names an address that several records share: lower comes first. A page is what its address opens, then a
  * lesson; a known-answer test comes last. Every other kind keeps the order of the file.
  */
-const ADDRESS_OWNER_RANK: Record<string, number> = { page: 0, module: 1, kat: 3 }
+const ADDRESS_OWNER_RANK: Record<string, number> = { page: 0, module: 1, tool: 1, kat: 3 }
 const ADDRESS_OWNER_DEFAULT = 2
 
 const RECORD_KEY_MARKER = '#rec='

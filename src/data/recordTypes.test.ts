@@ -35,13 +35,10 @@ describe('recordTypes', () => {
     expect(unmapped, `unmapped record types: ${unmapped.join(', ')}`).toEqual([])
   })
 
-  it('holds 47 types and no type the file does not use (allowing upcoming 4.236 exercise type before KM rebuild)', () => {
-    const allowedAhead = new Set(['exercise'])
+  it('holds 47 types and no type the file does not use', () => {
     expect(Object.keys(recordTypes)).toHaveLength(47)
-    const extraInTable = Object.keys(recordTypes).filter(
-      (t) => !typesInFile.includes(t) && !allowedAhead.has(t)
-    )
-    expect(extraInTable).toEqual([])
+    expect(typesInFile).toHaveLength(47)
+    expect(Object.keys(recordTypes).sort()).toEqual(typesInFile)
   })
 
   it('puts a type in "more" only when it is on the owner allow-list', () => {
