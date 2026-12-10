@@ -3,6 +3,8 @@
 // building panel, use-case card, picture-story viewer, the day-in-a-life tour card, the legend and
 // the first-time explainer of the two quantum attack types.
 import { useEffect, useRef, useState } from 'react'
+import { useOverlayEscape } from '@/hooks/useOverlayEscape'
+import { Expander } from '@/components/grammar'
 import { Link } from 'react-router'
 import {
   ArrowUpRight,
@@ -28,7 +30,7 @@ import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRec
 import { canonicalThreatIndustry } from '@/data/threatRowRules'
 import type { ThreatData } from '@/data/threatsData'
 import type { BreakMode } from './CityView'
-import { CITY_GROUPS, GROUP_COLOR, type CityBuilding, type CityGroup } from './cityBuildings'
+import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from './cityBuildings'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { CITY_ROOMS, type AttackerGain, type CityRoom } from './cityRooms'
 import { placePicture, roomPicture } from './cityPlaces'
@@ -57,7 +59,7 @@ import { AI_LESSONS, QUANTUM_LESSON, nextSteps, type NextLink } from './worldNex
 
 const chip =
   'inline-flex items-center gap-1 rounded-full border-2 border-ink bg-chip px-2 py-0.5 text-xs font-bold text-chip-foreground'
-const eyebrow = 'mb-1 text-xs font-extrabold uppercase tracking-widest text-heading'
+const eyebrow = 'type-eyebrow mb-1'
 const storyLabel =
   'inline-flex rounded-full border-2 border-ink bg-caution px-2 py-0.5 text-xs font-bold text-caution-foreground'
 
@@ -73,8 +75,7 @@ function GroupChip({ group }: { group: CityGroup }) {
   return (
     <span className={chip}>
       <span
-        className="inline-block h-2.5 w-2.5 rounded-full border border-ink"
-        style={{ background: GROUP_COLOR[group] }}
+        className={`inline-block h-2.5 w-2.5 rounded-full border border-ink ${GROUP_SWATCH[group]}`}
         aria-hidden
       />
       {g.label}
@@ -153,7 +154,7 @@ function AttackKindTag({ kind }: { kind: 'decryptLater' | 'forgeLater' }) {
   const k = ATTACK_KIND_TEXT[kind]
   return (
     <span
-      className="mb-0.5 mr-1 inline-block rounded-full border border-ink bg-muted px-1.5 text-[11px] font-semibold text-foreground"
+      className="type-chip mb-0.5 mr-1 inline-block rounded-full border border-ink bg-muted px-1.5 text-foreground"
       title={k.text}
     >
       {k.label}
@@ -242,7 +243,7 @@ function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }
   return (
     <section className="mb-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className={`${eyebrow} mb-0`}>{tower ? 'The team' : 'What is at stake here'}</h3>
+        <h3 className="type-eyebrow mb-0">{tower ? 'The team' : 'What is at stake here'}</h3>
         <span className={storyLabel}>Illustrative story</span>
       </div>
       <div className="mt-1.5 grid gap-1.5">
@@ -254,13 +255,10 @@ function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }
               <RolePath id={id} />
             </div>
           ) : (
-            <details key={id} open={i === 0} className="rounded-xl border-2 border-border p-2">
-              <summary className="cursor-pointer text-sm font-semibold text-heading">
-                {room.title}
-              </summary>
+            <Expander key={id} title={room.title} defaultOpen={i === 0}>
               <StakeRows id={id} room={room} mode={mode} />
               <RolePath id={id} />
-            </details>
+            </Expander>
           )
         )}
       </div>
@@ -508,10 +506,11 @@ export function BuildingPanel({
     <aside
       className="glass-panel absolute bottom-3 right-3 top-3 z-20 flex w-[min(390px,92vw)] flex-col overflow-hidden"
       aria-label={building.name}
+      data-world-building
     >
       <header className="flex items-start justify-between gap-2 border-b-2 border-ink p-3">
         <div>
-          <h2 className="font-display text-lg font-semibold text-heading">{building.name}</h2>
+          <h2 className="type-section-title">{building.name}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <GroupChip group={building.group} />
           </div>
@@ -714,8 +713,7 @@ function AlgorithmRow({ label, values }: { label: string; values: string[] }) {
             : undefined
           if (!e) return <span key={name}>{name}</span>
           return (
-            <details key={name} className="rounded-lg border border-border px-2 py-1">
-              <summary className="cursor-pointer font-semibold">{name}</summary>
+            <Expander key={name} title={name} compact>
               <p className="mt-1 text-xs text-foreground">{e.plain}</p>
               <p className="mt-1 text-xs text-fg2">{e.whyItMattersForPqc}</p>
               <Link
@@ -724,7 +722,7 @@ function AlgorithmRow({ label, values }: { label: string; values: string[] }) {
               >
                 Where {name} is used <ArrowUpRight className="h-3 w-3" aria-hidden />
               </Link>
-            </details>
+            </Expander>
           )
         })}
       </dd>
@@ -768,7 +766,7 @@ export function UseCaseCard({
       <Button variant="link" type="button" className="mb-2 px-0" onClick={onBack}>
         <ChevronLeft className="h-4 w-4" aria-hidden /> All services
       </Button>
-      <h3 className="font-display text-base font-semibold text-heading">{u.useCaseLabel}</h3>
+      <h3 className="type-block-title">{u.useCaseLabel}</h3>
       <p className="mb-2 text-xs text-fg2">{u.industry}</p>
       <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
         <UseCaseMark u={u} broken={broken} />
@@ -843,18 +841,17 @@ export function StoryViewer({
   const [i, setI] = useState(() => openingStep(story, mode))
   const step = story.steps[i]
   const last = story.steps.length - 1
+  const panel = useReadingPanel(onClose)
   useEffect(() => {
+    // The arrow keys step the story while focus is in it; the page keeps them everywhere else.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (!(e.target instanceof Node) || !panel.current?.contains(e.target)) return
       if (e.key === 'ArrowRight') setI((n) => Math.min(last, n + 1))
       if (e.key === 'ArrowLeft') setI((n) => Math.max(0, n - 1))
     }
-    // Capture phase: the site's own shortcuts listen on the window too.
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [last, onClose])
-  const closeRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => closeRef.current?.focus(), [])
+  }, [last, panel])
   const phaseLabel = {
     normal: 'When it works',
     breach: 'The break',
@@ -862,13 +859,14 @@ export function StoryViewer({
     impact: 'What happens next',
   }
   return (
-    <div
-      className="absolute inset-0 z-50 flex items-center justify-center bg-scrim/60 p-3"
-      role="dialog"
-      aria-modal="true"
+    <aside
+      ref={panel}
+      tabIndex={-1}
       aria-label={story.title}
+      data-world-story
+      className={READING_PANEL}
     >
-      <div className="glass-panel flex max-h-full w-[min(860px,96vw)] flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col">
         <header className="flex items-start justify-between gap-2 border-b-2 border-ink p-3">
           <div>
             <div className="flex flex-wrap gap-1.5">
@@ -882,11 +880,10 @@ export function StoryViewer({
                 </span>
               )}
             </div>
-            <h2 className="mt-1 font-display text-lg font-semibold text-heading">{story.title}</h2>
+            <h2 className="type-section-title mt-1">{story.title}</h2>
             <p className="text-xs text-fg2">{STORY_KIND_HINT[story.kind]}</p>
           </div>
           <Button
-            ref={closeRef}
             variant="ghost"
             size="icon"
             type="button"
@@ -909,9 +906,7 @@ export function StoryViewer({
           ) : (
             <div className="flex aspect-[3/1] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink bg-muted p-4 text-center">
               <p className={eyebrow}>Who gains</p>
-              <p className="font-display text-xl font-semibold text-heading">
-                {story.gain?.actor ?? 'The attacker'}
-              </p>
+              <p className="type-section-title">{story.gain?.actor ?? 'The attacker'}</p>
             </div>
           )}
           <p className={`${eyebrow} mt-3`}>
@@ -968,7 +963,7 @@ export function StoryViewer({
           )}
         </footer>
       </div>
-    </div>
+    </aside>
   )
 }
 
@@ -1047,7 +1042,7 @@ export function TourCard({
       </div>
       {stop ? (
         <>
-          <h2 className="font-display text-lg font-semibold text-heading">{buildingName}</h2>
+          <h2 className="type-section-title">{buildingName}</h2>
           <p className="text-xs text-fg2">
             {stop.threats.length} Critical {stop.threats.length === 1 ? 'attack' : 'attacks'}
             {stop.underway.length > 0 &&
@@ -1062,7 +1057,7 @@ export function TourCard({
             </ul>
             {stop.underway.length > 0 && (
               <>
-                <h3 className={`${eyebrow} mt-2`}>Other Critical records here</h3>
+                <h3 className="type-eyebrow mb-1 mt-2">Other Critical records here</h3>
                 <ul className="grid gap-1.5">
                   {stop.underway.map((t) => (
                     <TourRecord key={t.threatId} t={t} openStory={openStory} />
@@ -1074,7 +1069,7 @@ export function TourCard({
         </>
       ) : (
         <>
-          <h2 className="font-display text-lg font-semibold text-heading">
+          <h2 className="type-section-title">
             You visited all {threatCount} Critical attacks in {total} buildings
           </h2>
           <p className="mt-1 text-sm text-fg2">
@@ -1153,8 +1148,7 @@ export function Legend({
         {CITY_GROUPS.map((g) => (
           <li key={g.id} className="flex items-center gap-2">
             <span
-              className="inline-block h-3 w-3 shrink-0 rounded-full border-2 border-ink"
-              style={{ background: GROUP_COLOR[g.id] }}
+              className={`inline-block h-3 w-3 shrink-0 rounded-full border-2 border-ink ${GROUP_SWATCH[g.id]}`}
               aria-hidden
             />
             <span className="font-semibold text-foreground">{g.label}</span>
@@ -1231,32 +1225,58 @@ const AI_ATTACK_WAYS = [
   },
 ]
 
-/** Escape closes an explainer, as it closes a story. */
-/** An explainer card: takes focus when it opens, and Escape closes it unless a modal (a story) is open on top. */
-function useExplainerDialog(onClose: () => void) {
-  const ref = useRef<HTMLDivElement>(null)
+/**
+ * A reading panel (the story, the two explainers), the site's record-viewer pattern: not a
+ * dialog and no focus trap. It takes focus when it opens, Escape closes it (only the topmost
+ * overlay), and on close focus goes back to what opened it. Focus is only handed back when it
+ * was in the panel or fell to the page: a panel that closes because another one opened leaves
+ * the new one's focus alone. An explainer stays mounted but hidden while a story is open, so
+ * closing the story hands focus back to the story's own trigger.
+ */
+function useReadingPanel(onClose: () => void, shown = true) {
+  const ref = useRef<HTMLElement>(null)
+  // Taken while rendering, before any panel this one replaces gives focus back.
+  const [opener] = useState(() =>
+    document.activeElement instanceof HTMLElement ? document.activeElement : null
+  )
   useEffect(() => {
-    ref.current?.focus()
-  }, [])
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) onClose()
+    const node = ref.current
+    node?.focus()
+    return () => {
+      const active = document.activeElement
+      const lost = !active || active === document.body || (node?.contains(active) ?? false)
+      if (lost && opener?.isConnected) opener.focus()
     }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
+  }, [opener])
+  useOverlayEscape(shown, onClose, { rootRef: ref })
   return ref
 }
 
+/** The story card: the record viewer's sticker card at the right edge, a bottom sheet on a phone. */
+const READING_PANEL =
+  'flex flex-col overflow-hidden bg-card text-card-foreground border-2 border-ink shadow-[0_6px_0_hsl(var(--edge))] outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid ' +
+  'md:fixed md:inset-y-3 md:right-3 md:z-panel md:w-[min(560px,calc(100vw-1.5rem))] md:rounded-3xl ' +
+  'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-panel max-md:max-h-[85vh] max-md:rounded-t-3xl max-md:border-b-0'
+
+/** An explainer card, over the top of the city. */
+const EXPLAINER_PANEL =
+  'glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm outline-none focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid'
+
 /** What an AI-assisted attack is, shown the first time AI mode is chosen. */
-export function AiExplainer({ onClose }: { onClose: () => void }) {
-  const ref = useExplainerDialog(onClose)
+export function AiExplainer({
+  onClose,
+  hidden = false,
+}: {
+  onClose: () => void
+  hidden?: boolean
+}) {
+  const ref = useReadingPanel(onClose, !hidden)
   return (
-    <div
+    <aside
       ref={ref}
       tabIndex={-1}
-      className="glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm outline-none"
-      role="dialog"
+      hidden={hidden}
+      className={EXPLAINER_PANEL}
       aria-label="How an AI-assisted attack gets past cryptography"
     >
       <p className="font-display text-base font-semibold text-heading">
@@ -1284,18 +1304,24 @@ export function AiExplainer({ onClose }: { onClose: () => void }) {
       <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
         Got it
       </Button>
-    </div>
+    </aside>
   )
 }
 
-export function QuantumExplainer({ onClose }: { onClose: () => void }) {
-  const ref = useExplainerDialog(onClose)
+export function QuantumExplainer({
+  onClose,
+  hidden = false,
+}: {
+  onClose: () => void
+  hidden?: boolean
+}) {
+  const ref = useReadingPanel(onClose, !hidden)
   return (
-    <div
+    <aside
       ref={ref}
       tabIndex={-1}
-      className="glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm outline-none"
-      role="dialog"
+      hidden={hidden}
+      className={EXPLAINER_PANEL}
       aria-label="How a quantum computer breaks cryptography"
     >
       <p className="font-display text-base font-semibold text-heading">
@@ -1337,6 +1363,6 @@ export function QuantumExplainer({ onClose }: { onClose: () => void }) {
       <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
         Got it
       </Button>
-    </div>
+    </aside>
   )
 }

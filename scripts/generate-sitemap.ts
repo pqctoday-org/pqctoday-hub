@@ -71,6 +71,7 @@ const ROUTE_SOURCES: Record<string, string[]> = {
   '/explore': ['src/components/Explore'],
   '/patents': ['src/components/Patents', 'src/data/patents_*'],
   '/navigate': ['src/components/Navigate', 'src/data/forceClusterGraph.ts'],
+  '/world': ['src/components/World', 'src/data/world_*', 'public/world/globe.html'],
 }
 
 function git(...args: string[]): string {
@@ -146,7 +147,14 @@ function priorityFor(route: string): { priority: string; changefreq: string } {
     route.startsWith('/business/tools/')
   )
     return { priority: '0.6', changefreq: 'monthly' }
-  const weekly = new Set(['/timeline', '/compliance', '/threats', '/changelog', '/library'])
+  const weekly = new Set([
+    '/timeline',
+    '/compliance',
+    '/threats',
+    '/changelog',
+    '/library',
+    '/world',
+  ])
   if (weekly.has(route)) return { priority: '0.9', changefreq: 'weekly' }
   const flagship = new Set([
     '/algorithms',

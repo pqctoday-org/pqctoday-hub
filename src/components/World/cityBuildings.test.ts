@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
-import { CITY_BUILDINGS, PQC_TODAY_TOWER } from './cityBuildings'
+import fs from 'node:fs'
+import path from 'node:path'
+import { CITY_BUILDINGS, CITY_GROUPS, GROUP_SWATCH, PQC_TODAY_TOWER } from './cityBuildings'
+import { GROUP_RING_COLOR } from './cityPalette'
 
 const ALL = [...CITY_BUILDINGS, PQC_TODAY_TOWER]
 
@@ -30,5 +33,14 @@ describe('city buildings', () => {
     for (const b of CITY_BUILDINGS) expect(b.useCaseIds.length, b.id).toBeGreaterThan(0)
     const spots = ALL.map((b) => `${b.x},${b.z}`)
     expect(new Set(spots).size).toBe(spots.length)
+  })
+
+  it('gives the 3D group rings the same colours as the legend tokens', () => {
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/styles/index.css'), 'utf8')
+    for (const g of CITY_GROUPS) {
+      const token = GROUP_SWATCH[g.id].replace(/^bg-/, '--color-')
+      const m = css.match(new RegExp(`${token}:\\s*([^;]+);`))
+      expect(m?.[1].trim().toLowerCase(), token).toBe(GROUP_RING_COLOR[g.id].toLowerCase())
+    }
   })
 })

@@ -98,7 +98,7 @@ export function WorldView() {
   if (!fits)
     return (
       <div className="mx-auto max-w-md px-6 py-16 text-center">
-        <h1 className="text-xl font-semibold">The World needs a larger screen</h1>
+        <h1 className="type-section-title">The World needs a larger screen</h1>
         <p className="mt-3 text-muted-foreground">
           Open it on a tablet or a computer. On a foldable phone, unfold it.
         </p>
