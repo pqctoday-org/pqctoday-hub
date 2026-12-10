@@ -41,6 +41,22 @@ export function citationIndexFromRows(rows: readonly CitationRow[]): CitationInd
   return index
 }
 
+/** Adds the documents that moved from the Library to the AI or Quantum references. A moved
+ *  document keeps its id and lives, active, in its list, so a citation of it, or a chain ending
+ *  at it, stands: its retired Library row counts as active here, and an id only a list holds is
+ *  added. */
+export function withMovedDocuments(
+  rows: readonly CitationRow[],
+  movedIds: ReadonlySet<string>
+): CitationRow[] {
+  const out = rows.map((row) =>
+    movedIds.has(row.referenceId.trim()) ? { ...row, status: 'active', supersededBy: '' } : row
+  )
+  const known = new Set(out.map((row) => row.referenceId.trim()))
+  for (const id of movedIds) if (!known.has(id)) out.push({ referenceId: id, status: 'active' })
+  return out
+}
+
 const refused = (chain: string[], reason: string): CitationVerdict => ({
   ok: false,
   reason,

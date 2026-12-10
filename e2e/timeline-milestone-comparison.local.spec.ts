@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 const usSource =
   'https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/'
@@ -26,21 +27,27 @@ for (const width of [1280, 390]) {
     await expect(
       comparison.getByRole('button', { name: /^Compare published milestones/ })
     ).toHaveAttribute('aria-expanded', 'true')
-    const first = comparison.getByRole('combobox', { name: 'First milestone' })
-    const second = comparison.getByRole('combobox', { name: 'Second milestone' })
+    const first = comparison.getByRole('button', { name: 'First milestone' })
+    const second = comparison.getByRole('button', { name: 'Second milestone' })
     await expect(comparison.getByRole('status')).toContainText('This milestone is unavailable')
-    const uk = await first
-      .getByRole('option', { name: /NCSC.*Complete migration to PQC/ })
-      .getAttribute('value')
-    const us = await second
-      .getByRole('option', { name: /Federal Agencies.*Key-Establishment Migration Deadline/ })
-      .getAttribute('value')
+    const optionId = async (trigger: typeof first, name: RegExp) => {
+      await trigger.click()
+      const id = await page
+        .locator('[role="listbox"]:visible')
+        .last()
+        .getByRole('option', { name })
+        .getAttribute('data-option-id')
+      await trigger.press('Escape')
+      return id
+    }
+    const uk = await optionId(first, /NCSC.*Complete migration to PQC/)
+    const us = await optionId(second, /Federal Agencies.*Key-Establishment Migration Deadline/)
     // Back-to-back choices: the second must not put the first back (4.229 regression).
-    await first.selectOption(uk!)
-    await second.selectOption(us!)
+    await chooseSiteOption(first, uk!)
+    await chooseSiteOption(second, us!)
     await expect.poll(() => new URL(page.url()).searchParams.get('milestoneB')).toBe(us)
     expect(new URL(page.url()).searchParams.get('milestoneA')).toBe(uk)
-    await expect(first).toHaveValue(uk!)
+    await expect(first).toHaveAttribute('data-selected-id', uk!)
     await expect(comparison.getByRole('status')).toHaveCount(0)
     const ukDetails = comparison.getByRole('article', { name: 'First milestone details' })
     const usDetails = comparison.getByRole('article', { name: 'Second milestone details' })
@@ -72,8 +79,8 @@ for (const width of [1280, 390]) {
     )
     await comparison.getByRole('button', { name: 'Clear comparison' }).press('Space')
     await expect(first).toBeFocused()
-    await expect(first).toHaveValue('')
-    await expect(second).toHaveValue('')
+    await expect(first).toHaveAttribute('data-selected-id', '')
+    await expect(second).toHaveAttribute('data-selected-id', '')
     expect(new URL(page.url()).searchParams.get('country')).toBe('Canada')
     expect(new URL(page.url()).searchParams.has('milestoneA')).toBe(false)
     expect(new URL(page.url()).searchParams.has('milestoneB')).toBe(false)

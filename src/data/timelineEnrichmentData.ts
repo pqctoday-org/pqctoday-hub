@@ -5,6 +5,7 @@ import {
   type LibraryEnrichment,
 } from './enrichmentParse'
 import { libraryData } from './libraryData'
+import { findCollectionReference, type ReferenceCollection } from './referenceCollections'
 import { TIMELINE_LABEL_ALIASES } from './timelineLabelAliases.generated'
 import timelineEnrichmentsJson from './generated/timelineEnrichments.generated.json'
 
@@ -48,6 +49,8 @@ for (const item of libraryData)
 
 export interface TimelineLibraryLink {
   referenceId: string
+  /** Set when the document is in the AI or Quantum references rather than the Library. */
+  collection?: ReferenceCollection
   title: string
 }
 
@@ -69,8 +72,15 @@ export function timelineLibraryLinks(event: {
   const out = new Map<string, TimelineLibraryLink>()
   for (const id of ids) {
     const item = libraryById.get(id)
-    if (item && !out.has(item.referenceId))
-      out.set(item.referenceId, { referenceId: item.referenceId, title: item.documentTitle })
+    if (item) {
+      if (!out.has(item.referenceId))
+        out.set(item.referenceId, { referenceId: item.referenceId, title: item.documentTitle })
+      continue
+    }
+    // A document moved to the AI or Quantum references keeps its id there.
+    const moved = findCollectionReference(id)
+    if (moved)
+      out.set(moved.id, { referenceId: moved.id, title: moved.title, collection: moved.collection })
   }
   return [...out.values()]
 }

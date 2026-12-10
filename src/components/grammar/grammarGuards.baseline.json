@@ -1,6 +1,7 @@
 {
   "colours": {
-    "components/Report/BoardBriefSection.tsx": 53
+    "components/Report/BoardBriefSection.tsx": 53,
+    "components/World/cityPalette.ts": 50
   },
   "headings": {
     "components/Report/BoardBriefSection.tsx": 7

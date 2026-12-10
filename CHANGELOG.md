@@ -29,6 +29,34 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.238.0] - 2026-12-10
+
+The Library now has three collections: Crypto, AI and Quantum. Documents about AI in cybersecurity and about quantum computing and quantum technology have their own pages, keep their ids, and are still found by search and by the lessons that cite them. A new World page shows the infrastructure that cryptography protects, on a globe and in a city.
+
+### Added
+
+- **AI references page** [view:/ai] [view:/library] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:ops] [persona:curious]: a new page for documents on AI in cybersecurity, starting with AI-driven threats and detection, newest first, with topic filters and search. More topics will follow as documents are added. Findings from each document will appear once they have been reviewed.
+- **Quantum references page** [view:/quantum] [view:/library] [persona:executive] [persona:grc] [persona:architect] [persona:researcher] [persona:curious]: a new page for documents on quantum computing as a threat to today's cryptography, and on quantum technology that protects infrastructure (QKD, QRNG, quantum networks). Filter by side, technology and progress axis. Findings on progress and limitations will appear once they have been reviewed.
+- **Library menu with Crypto, AI and Quantum** [view:/library] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the Library entry in the side menu opens a small menu of its three collections. On a phone, AI and Quantum sit right after Library in the Reference menu.
+- **World: the infrastructure that cryptography protects, on a globe and in a city** [view:/world] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: a new World page. The Globe maps 629 real-world sites and routes in 55 layers (power grids, ports, data and telecom centers, chip fabs, banks and exchanges, hospitals, defence and more), each one checked against a saved copy of its source (for 23 of them, the location only). The City shows the same infrastructure as buildings you can enter, and you can switch it between Protected, Quantum and AI to see what breaks, why and what to do next. A guided tour walks through the most critical threats.
+
+### Changed
+
+- **82 documents moved out of the crypto Library** [view:/library] [view:/ai] [view:/quantum] [view:/learn] [persona:researcher] [persona:architect] [persona:curious]: 16 documents on AI and 66 on quantum computing and quantum technology now live on the AI and Quantum pages under the same ids. Cryptography stays in the Library unless it depends on a quantum computer. Lesson references, citations and search results open the document on its new page.
+- **Tidier Assistant answers** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the Learn & Practice and Follow up suggestions now sit under the answer card, the "Continuing" note is one slim line, and the question box takes less room, so more of each answer fits on screen.
+- **Search covers the AI and Quantum pages** [view:/] [view:/ai] [view:/quantum] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the search box and the Assistant find documents on both new pages and open them there.
+- **Open the World from a threat or a use case** [view:/threats] [view:/algorithms] [view:/world] [persona:executive] [persona:grc] [persona:architect] [persona:ops] [persona:curious]: a Threats record and an Industry Landscape use case now open the City building that tells their story, and a vendor's head office on the Globe links to its Migrate record.
+
+### Fixed
+
+- **Choosing All roles no longer breaks the site** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the site keeps working after you pick All roles, and visitors whose browser had saved that choice recover on their next visit.
+- **Library opens its menu on the first tap on touch screens** [view:/library] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: on a tablet or touch screen, the first tap on Library in the side menu opens its Crypto, AI and Quantum menu.
+- **Moved documents open from every page that cites them** [view:/ai] [view:/quantum] [view:/library] [view:/learn] [view:/compliance] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:curious]: a document that moved to the AI or Quantum page opens from lessons, your recommendations and the compliance crosswalk. A copied link opens that document, and Ask Assistant asks about it.
+
+### Data
+
+- **One record for the Singapore QKD sandbox report** [view:/quantum] [persona:researcher] [persona:grc]: the duplicate MAS record is retired in favour of the Singapore Financial Sector QKD Sandbox technical report, whose publication date is corrected to 29 September 2025.
+
 ## [4.237.0] - 2026-12-08
 
 The Assistant now surfaces 1-click Quiz links alongside lesson reading and workshops, supports multi-turn comparison follow-ups, adapts answer cards to your completed lessons and practiced exercises, deep-links straight to individual exercise scenarios, and draws from a richer Knowledge Model with complete certification, document, assessment, and industry-standard metadata.

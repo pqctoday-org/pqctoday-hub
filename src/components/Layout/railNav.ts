@@ -8,7 +8,9 @@ import {
   AlertTriangle,
   ArrowRightLeft,
   Atom,
+  Earth,
   BookOpen,
+  Bot,
   ClipboardCheck,
   Compass,
   FileBarChart,
@@ -192,9 +194,12 @@ export const RAIL_ICON_MAP: Record<string, LucideIcon> = {
   '/playground': FlaskConical,
   '/threats': AlertTriangle,
   '/library': BookOpen,
+  '/ai': Bot,
+  '/quantum': Atom,
   '/leaders': Users,
   '/patents': ScrollText,
   '/navigate': Atom,
+  '/world': Earth,
   '/revisions': History,
   '/about': Info,
 }
@@ -286,6 +291,7 @@ const FOR_YOU_PATH_GROUP: Partial<Record<string, ForYouGroupId>> = {
   '/leaders': 'reference',
   '/patents': 'reference',
   '/navigate': 'reference',
+  '/world': 'reference',
   '/revisions': 'reference',
 }
 
@@ -365,6 +371,7 @@ const REFERENCE_DISPLAY_ORDER = [
   '/leaders',
   '/patents',
   '/navigate',
+  '/world',
 ]
 
 /**

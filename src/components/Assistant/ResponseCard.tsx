@@ -335,119 +335,122 @@ export function ResponseCard({
   )
 
   return (
-    <article id={cardId} aria-label={turn.question} style={style}>
-      <StickerCard padding="none" className={cn('space-y-2', sheet ? 'p-2' : 'p-3')}>
-        {topRow}
-        {archiveFailed && (
-          <p role="alert" className="text-xs text-status-error">
-            {COPY.saveFailed}
-          </p>
-        )}
-        {header}
-        {shown && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0">
-            {p.source && <SourceLineBlock source={p.source} />}
-            <SaveAnswerBlock answer={answer} />
-            {link && (
-              <CopyLinkButton
-                link={link.link}
-                title={link.title}
-                label={`${COPY.copyLinkToSource}: ${link.title}`}
-                className="min-h-[36px] shrink-0"
+    <>
+      <article id={cardId} aria-label={turn.question} style={style}>
+        <StickerCard padding="none" className={cn('space-y-2', sheet ? 'p-2' : 'p-3')}>
+          {topRow}
+          {archiveFailed && (
+            <p role="alert" className="text-xs text-status-error">
+              {COPY.saveFailed}
+            </p>
+          )}
+          {header}
+          {shown && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0">
+              {p.source && <SourceLineBlock source={p.source} />}
+              <SaveAnswerBlock answer={answer} />
+              {link && (
+                <CopyLinkButton
+                  link={link.link}
+                  title={link.title}
+                  label={`${COPY.copyLinkToSource}: ${link.title}`}
+                  className="min-h-[36px] shrink-0"
+                />
+              )}
+            </div>
+          )}
+          {shown && entityProfile && <EntityProfileCard profile={entityProfile} />}
+          {shown && !entityProfile && overviewCard && <OverviewCard overview={overviewCard} />}
+          {shown && resources.tabs.length > 0 && (
+            <>
+              <ResourceTabBar
+                tabs={resources.tabs}
+                selected={settled.tab}
+                onSelect={(key) => onNav({ tab: key, index: 0 })}
+                panelId={panelId}
+                tabId={tabId}
+                compact={sheet}
               />
-            )}
-          </div>
-        )}
-        {shown && entityProfile && <EntityProfileCard profile={entityProfile} />}
-        {shown && !entityProfile && overviewCard && <OverviewCard overview={overviewCard} />}
-        {shown &&
-          (() => {
-            const learnLinks = extractLearnAccess(answer, {
-              completedModules,
-              practicedExercises: practicedAt,
-            })
-            if (learnLinks.length === 0) return null
-            return (
-              <div
-                data-testid="learn-practice-strip"
-                className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-muted/30 px-2.5 py-2"
-              >
-                <Eyebrow as="span" className="mr-1">
-                  Learn &amp; Practice
-                </Eyebrow>
-                {learnLinks.map((item) => (
-                  <StoryButton
-                    key={`${item.slot}-${item.tag}`}
-                    variant="secondary"
-                    onClick={() => onAction(item.row)}
-                    className="h-auto min-h-[34px] max-w-full gap-1.5 px-2.5 py-1 type-small"
-                  >
-                    <span className="font-semibold text-primary">{item.badge}:</span>
-                    <span className="truncate">{item.title}</span>
-                    <RowProgressChip row={item.row} />
-                  </StoryButton>
-                ))}
-              </div>
-            )
-          })()}
-        {shown && resources.tabs.length > 0 && (
-          <>
-            <ResourceTabBar
-              tabs={resources.tabs}
-              selected={settled.tab}
-              onSelect={(key) => onNav({ tab: key, index: 0 })}
-              panelId={panelId}
-              tabId={tabId}
-              compact={sheet}
-            />
-            <ResourceStepper
-              tabs={resources.tabs}
-              rankOf={resources.rankOf}
-              nav={settled}
-              onNav={onNav}
-              panelId={panelId}
-              tabId={tabId}
-              question={turn.question}
-              onAction={onAction}
-            />
-          </>
-        )}
-        {shown &&
-          onAskFollowUp &&
-          (() => {
-            const entityLabel =
-              entityProfile?.label ??
-              (answer.state === 'name'
-                ? answer.nameCard.title
-                : answer.state === 'direct' && answer.direct.tag !== 'PAGE:faq'
-                  ? answer.direct.evidence.title
-                  : p.source && !p.source.tag.startsWith('PAGE:')
-                    ? p.source.title
-                    : null)
-            const chips = buildFollowUpChips(answer, entityLabel)
-            if (chips.length === 0) return null
-            return (
-              <div
-                data-testid="grounded-followup-chips"
-                className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2"
-              >
-                <Eyebrow as="span" className="mr-1">
-                  Follow up
-                </Eyebrow>
-                {chips.map((chip) => (
-                  <StoryButton
-                    key={chip.question}
-                    variant="quiet"
-                    onClick={() => onAskFollowUp(chip.question)}
-                    className="h-auto min-h-[34px] rounded-full border border-border bg-card px-2.5 py-1 type-small"
-                  >
-                    {chip.label}
-                  </StoryButton>
-                ))}
-              </div>
-            )
-          })()}
-      </StickerCard>
-    </article>
+              <ResourceStepper
+                tabs={resources.tabs}
+                rankOf={resources.rankOf}
+                nav={settled}
+                onNav={onNav}
+                panelId={panelId}
+                tabId={tabId}
+                question={turn.question}
+                onAction={onAction}
+              />
+            </>
+          )}
+        </StickerCard>
+      </article>
+      {/* Below the card, not in it: the open card has to fit the drawer without scrolling. */}
+      {shown &&
+        (() => {
+          const learnLinks = extractLearnAccess(answer, {
+            completedModules,
+            practicedExercises: practicedAt,
+          })
+          if (learnLinks.length === 0) return null
+          return (
+            <div
+              data-testid="learn-practice-strip"
+              className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-muted/30 px-2.5 py-2"
+            >
+              <Eyebrow as="span" className="mr-1">
+                Learn &amp; Practice
+              </Eyebrow>
+              {learnLinks.map((item) => (
+                <StoryButton
+                  key={`${item.slot}-${item.tag}`}
+                  variant="secondary"
+                  onClick={() => onAction(item.row)}
+                  className="h-auto min-h-[34px] max-w-full gap-1.5 px-2.5 py-1 type-small"
+                >
+                  <span className="font-semibold text-primary">{item.badge}:</span>
+                  <span className="truncate">{item.title}</span>
+                  <RowProgressChip row={item.row} />
+                </StoryButton>
+              ))}
+            </div>
+          )
+        })()}
+      {shown &&
+        onAskFollowUp &&
+        (() => {
+          const entityLabel =
+            entityProfile?.label ??
+            (answer.state === 'name'
+              ? answer.nameCard.title
+              : answer.state === 'direct' && answer.direct.tag !== 'PAGE:faq'
+                ? answer.direct.evidence.title
+                : p.source && !p.source.tag.startsWith('PAGE:')
+                  ? p.source.title
+                  : null)
+          const chips = buildFollowUpChips(answer, entityLabel)
+          if (chips.length === 0) return null
+          return (
+            <div
+              data-testid="grounded-followup-chips"
+              className="flex flex-wrap items-center gap-1.5 px-1"
+            >
+              <Eyebrow as="span" className="mr-1">
+                Follow up
+              </Eyebrow>
+              {chips.map((chip) => (
+                <StoryButton
+                  key={chip.question}
+                  variant="quiet"
+                  onClick={() => onAskFollowUp(chip.question)}
+                  className="h-auto min-h-[34px] rounded-full border border-border bg-card px-2.5 py-1 type-small"
+                >
+                  {chip.label}
+                </StoryButton>
+              ))}
+            </div>
+          )
+        })()}
+    </>
   )
 }

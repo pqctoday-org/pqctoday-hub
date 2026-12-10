@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import type { PersonaId } from '../data/learningPersonas'
 import type { NiceProficiencyTier } from '../data/niceFramework'
+import { PERSONA_IDS } from '../data/personaIds'
 
 export type Region = 'americas' | 'eu' | 'mena' | 'apac' | 'global'
 export type ExperienceLevel = 'curious' | 'basics' | 'expert'
@@ -254,6 +255,18 @@ export const usePersonaStore = create<PersonaState>()(
           }
         }
         return s
+      },
+      // Runs on every load, whatever the stored version. A stored role the Hub does not have (the
+      // "All roles" filter entry once saved 'All') would break every page that looks it up, so it
+      // is read as "no role chosen".
+      merge: (persisted, current) => {
+        const merged = { ...current, ...(persisted as Partial<typeof current> | undefined) }
+        const role = merged.selectedPersona
+        if (role !== null && !(PERSONA_IDS as readonly string[]).includes(role)) {
+          merged.selectedPersona = null
+          merged.hasSeenPersonaPicker = false
+        }
+        return merged
       },
       onRehydrateStorage: () => (_state, error) => {
         if (error) console.error('usePersonaStore rehydrate error', error)

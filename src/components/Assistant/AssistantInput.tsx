@@ -50,7 +50,7 @@ export const AssistantInput = forwardRef<HTMLTextAreaElement, AssistantInputProp
 
     return (
       <form
-        className="space-y-1.5"
+        className="space-y-1"
         onSubmit={(e) => {
           e.preventDefault()
           send()
@@ -59,7 +59,7 @@ export const AssistantInput = forwardRef<HTMLTextAreaElement, AssistantInputProp
         {continuingSubject?.trim() && (
           <div
             data-testid="continuing-topic-pill"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 type-small text-muted-foreground"
+            className="flex items-center justify-between gap-2 px-1 type-small text-muted-foreground"
           >
             <span className="min-w-0 truncate text-foreground">
               Continuing: <span className="font-medium">{continuingSubject.trim()}</span>
@@ -70,7 +70,11 @@ export const AssistantInput = forwardRef<HTMLTextAreaElement, AssistantInputProp
                 variant="quiet"
                 onClick={onClearContinuing}
                 aria-label="New topic"
-                className={cn('shrink-0 px-2 type-small', !returnSends ? 'min-h-touch' : 'min-h-7')}
+                className={cn(
+                  'shrink-0 px-2 type-small',
+                  // The tap target stays 44 px on touch; the margin keeps it from making the line taller.
+                  !returnSends ? '-my-4 min-h-touch' : '-my-1 min-h-7'
+                )}
               >
                 New topic ×
               </StoryButton>

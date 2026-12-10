@@ -359,6 +359,32 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     },
   },
 
+  '/ai': {
+    title: 'AI and Cybersecurity References — Threats, Detection & Defence | PQC Today',
+    description:
+      'Reports, research and government guidance on AI in cybersecurity: AI-assisted attacks on cryptography and software, detection, and how to respond.',
+    canonical: `${BASE_URL}/ai`,
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'AI References',
+      description: 'Documents on AI in cybersecurity.',
+    },
+  },
+
+  '/quantum': {
+    title: 'Quantum Computing and Quantum Technology References | PQC Today',
+    description:
+      'Documents on quantum computing as a threat to current cryptography, and on quantum technology that protects infrastructure: QKD, QRNG and quantum networks.',
+    canonical: `${BASE_URL}/quantum`,
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Quantum References',
+      description: 'Documents on quantum computing and quantum technology.',
+    },
+  },
+
   '/faq': {
     title: 'PQC FAQ — Post-Quantum Cryptography Questions & Answers | PQC Today',
     description:

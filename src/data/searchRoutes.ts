@@ -31,6 +31,16 @@ export function chunkToRoute(chunk: SearchChunk): string {
       return ref ? `/library?ref=${encodeURIComponent(ref)}` : '/library'
     }
 
+    // The AI and Quantum references (2026-12-10); the generator gives each chunk its deepLink.
+    case 'ai-references': {
+      const ref = (metadata?.referenceId as string | undefined) ?? ''
+      return ref ? `/ai?id=${encodeURIComponent(`AI:${ref}`)}` : '/ai'
+    }
+    case 'quantum-references': {
+      const ref = (metadata?.referenceId as string | undefined) ?? ''
+      return ref ? `/quantum?id=${encodeURIComponent(`QT:${ref}`)}` : '/quantum'
+    }
+
     case 'compliance': {
       // Framework chunks carry the compliance row id → open its drawer.
       const framework = (metadata?.id as string | undefined) ?? ''
@@ -240,6 +250,8 @@ export const SOURCE_LABELS: Record<string, string> = {
   cswp39: 'CSWP.39',
   'document-enrichment': 'Document Analysis',
   'governance-maturity': 'Governance Maturity',
+  'ai-references': 'AI References',
+  'quantum-references': 'Quantum References',
   patents: 'Patents',
   personas: 'Personas',
   tracks: 'Learning Tracks',

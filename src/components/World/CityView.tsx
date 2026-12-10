@@ -1,0 +1,904 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The civilization view: a miniature 3D city where every industry stands at once. Hover a building to
+// see the cryptography inside; click it to see the place, what its cryptography protects and its
+// services, without leaving the city. A switch shows what happens when quantum computers or AI
+// break that cryptography; a tour visits every threat the Threats page rates Critical.
+//
+// Memory: this file is its own lazily loaded chunk, and everything it creates on the GPU (geometries,
+// materials, textures, the WebGL context) is released when the city is left.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import emblemUrl from '@/assets/brand-emblem.png'
+import { Button } from '@/components/ui/button'
+import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
+import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
+import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE } from './cityPalette'
+import { buildingThreats, type BuildingThreats } from './cityThreats'
+import { certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
+import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
+import { criticalTour, notToured } from './cityTour'
+import { globeLayersOf } from './globeCrypto'
+import { isQuantumExposed, type BreakMode } from './worldCrypto'
+import {
+  AIRPORT_ROAD_X,
+  GRID_X,
+  GRID_Z,
+  KERB,
+  PITCH,
+  KIT_SCALE,
+  LAND,
+  LOT,
+  RAIL_Z,
+  ROAD,
+  SHORE_X,
+  cityLots,
+  cityPieces,
+  cityStreets,
+} from './cityLayout'
+import {
+  BuildingPanel,
+  HoverCard,
+  Legend,
+  AiExplainer,
+  QuantumExplainer,
+  StoryViewer,
+  TourCard,
+  UseCaseCard,
+  type GroupFilter,
+} from './CityPanels'
+
+export type { BreakMode } from './worldCrypto'
+
+/** Runtime models of the city's buildings and street furniture. */
+const MODEL_DIR = '/models/world/city/'
+
+const NAME = new Map(ALL_BUILDINGS.map((b) => [b.id, b.name]))
+const nameOf = (id: string) => NAME.get(id) ?? id
+
+const EXPLAINER_KEY = {
+  quantum: 'world-city-quantum-explainer-seen',
+  ai: 'world-city-ai-explainer-seen',
+} as const
+
+interface Props {
+  mode: BreakMode
+  /** A building to open on arrival, e.g. from a shared link or browser Back. */
+  initialBuildingId?: string | null
+  /** Told when the open building changes, so the address can name it. */
+  onSelectBuilding?: (id: string | null) => void
+  /** Opens the Globe on the real-world sites of a building. */
+  onOpenGlobe?: (buildingId: string) => void
+}
+
+export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onOpenGlobe }: Props) {
+  const mountRef = useRef<HTMLDivElement>(null)
+  const modeRef = useRef<BreakMode>(mode)
+  const applyModeRef = useRef<((m: BreakMode) => void) | null>(null)
+  const applyViewRef = useRef<(() => void) | null>(null)
+  const flyToRef = useRef<((x: number, z: number) => void) | null>(null)
+  const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(initialBuildingId)
+  const arrivalRef = useRef(initialBuildingId)
+  const [useCaseId, setUseCaseId] = useState<string | null>(null)
+  const [story, setStory] = useState<CityStory | null>(null)
+  const [filter, setFilter] = useState<GroupFilter>('all')
+  const [showLinks, setShowLinks] = useState(false)
+  const [tour, setTour] = useState<number | null>(null)
+  const [explainer, setExplainer] = useState(false)
+  // Focus goes back to "How it works" when an explainer opened from it closes.
+  const howItWorks = useRef<HTMLButtonElement>(null)
+  const reopenedByButton = useRef(false)
+  useEffect(() => {
+    if (!explainer && reopenedByButton.current) {
+      reopenedByButton.current = false
+      howItWorks.current?.focus()
+    }
+  }, [explainer])
+
+  // The address can change while the city stays open (browser Back or Forward, the City button):
+  // open the building it names. A change the city reported itself is already shown.
+  const [named, setNamed] = useState(initialBuildingId)
+  const reportedRef = useRef(initialBuildingId)
+  if (named !== initialBuildingId) {
+    setNamed(initialBuildingId)
+    if (initialBuildingId !== selectedId) {
+      setSelectedId(initialBuildingId)
+      setUseCaseId(null)
+    }
+  }
+  useEffect(() => {
+    if (initialBuildingId === reportedRef.current) return
+    reportedRef.current = initialBuildingId
+    const b = ALL_BUILDINGS.find((x) => x.id === initialBuildingId)
+    if (b) flyToRef.current?.(b.x, b.z)
+  }, [initialBuildingId])
+  useEffect(() => {
+    if (selectedId === reportedRef.current) return
+    reportedRef.current = selectedId
+    onSelectBuilding?.(selectedId)
+  }, [selectedId, onSelectBuilding])
+
+  const useCases = useMemo(() => {
+    const map = new Map<string, IndustryUseCase>()
+    for (const u of loadIndustryLandscape().useCases) map.set(u.useCaseId, u)
+    return map
+  }, [])
+
+  const casesOf = useCallback(
+    (b: CityBuilding) =>
+      b.useCaseIds.map((id) => useCases.get(id)).filter((u): u is IndustryUseCase => !!u),
+    [useCases]
+  )
+
+  // Everything the cards and colours show, computed once from the records.
+  const facts = useMemo(() => {
+    const threats = new Map<string, BuildingThreats>()
+    const exposure = new Map<string, number>()
+    for (const b of ALL_BUILDINGS) {
+      const cases = casesOf(b)
+      threats.set(b.id, buildingThreats(b, cases))
+      exposure.set(b.id, cases.length ? cases.filter(isQuantumExposed).length / cases.length : 0)
+    }
+    const links = cityLinks(CITY_BUILDINGS, casesOf)
+    const certificates = certificateBuildings(CITY_BUILDINGS, casesOf).length
+    const records = new Map(
+      [...threats].map(([id, bt]) => [id, bt.industries.flatMap((i) => [...i.attacks, ...i.other])])
+    )
+    const tourStops = criticalTour(ALL_BUILDINGS, records)
+    const tourLeftOut = notToured(tourStops, records).length
+    return { threats, exposure, links, certificates, tourStops, tourLeftOut }
+  }, [casesOf])
+
+  // Buildings whose links are drawn: all (switch on), the selected one, or the tour's stops at its end.
+  const tourStops = facts.tourStops
+  const tourDone = tour !== null && tour >= tourStops.length
+  const linkedIds = useMemo(() => {
+    if (tourDone) return new Set(tourStops.map((s) => s.buildingId))
+    if (showLinks) return new Set(CITY_BUILDINGS.map((b) => b.id))
+    return new Set(selectedId ? [selectedId] : [])
+  }, [tourDone, tourStops, showLinks, selectedId])
+
+  const viewRef = useRef({ filter, linkedIds, selectedId })
+  viewRef.current = { filter, linkedIds, selectedId }
+
+  useEffect(() => {
+    modeRef.current = mode
+    applyModeRef.current?.(mode)
+    setExplainer(mode !== 'normal' && !sessionStorage.getItem(EXPLAINER_KEY[mode]))
+  }, [mode])
+
+  useEffect(() => {
+    applyViewRef.current?.()
+  }, [filter, linkedIds, selectedId])
+
+  useEffect(() => {
+    const mount = mountRef.current
+    if (!mount) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    renderer.setSize(mount.clientWidth, mount.clientHeight)
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    mount.appendChild(renderer.domElement)
+
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color(PALETTE.sky)
+    scene.fog = new THREE.Fog(PALETTE.sky, 260, 520)
+
+    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 900)
+    camera.position.set(-10, 135, 150)
+    const controls = new OrbitControls(camera, renderer.domElement)
+    controls.target.set(-10, 0, -4)
+    controls.enableDamping = true
+    controls.maxPolarAngle = Math.PI * 0.45
+    controls.minDistance = 25
+    controls.maxDistance = 300
+    controls.update()
+
+    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.6))
+    const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 1.6)
+    sun.position.set(40, 80, 30)
+    sun.castShadow = true
+    sun.shadow.bias = -0.0004
+    sun.shadow.normalBias = 0.06
+    sun.shadow.mapSize.set(4096, 4096)
+    Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 130, bottom: -130, far: 400 })
+    scene.add(sun)
+
+    // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
+    // one box shape and one material per colour.
+    const unitBox = new THREE.BoxGeometry(1, 1, 1)
+    const colours = new Map<string, THREE.MeshStandardMaterial>()
+    const paint = (color: string) => {
+      let m = colours.get(color)
+      if (!m) colours.set(color, (m = new THREE.MeshStandardMaterial({ color })))
+      return m
+    }
+    const flat = (
+      w: number,
+      d: number,
+      x: number,
+      z: number,
+      y: number,
+      color: string,
+      h = 0.1
+    ) => {
+      const m = new THREE.Mesh(unitBox, paint(color))
+      m.scale.set(w, h, d)
+      m.position.set(x, y + h / 2, z)
+      m.receiveShadow = true
+      scene.add(m)
+      return m
+    }
+    const landW = LAND.maxX - LAND.minX
+    const landD = LAND.maxZ - LAND.minZ
+    flat(
+      landW,
+      landD,
+      (LAND.minX + LAND.maxX) / 2,
+      (LAND.minZ + LAND.maxZ) / 2,
+      -0.2,
+      PALETTE.ground,
+      0.2
+    )
+    flat(120, landD + 60, SHORE_X + 60, (LAND.minZ + LAND.maxZ) / 2, -0.6, PALETTE.water, 0.4)
+    flat(1.2, landD, SHORE_X, (LAND.minZ + LAND.maxZ) / 2, -0.2, PALETTE.kerb, 0.35) // quay wall
+    const launch = ALL_BUILDINGS.find((b) => b.id === 'launch-site')
+    if (launch) {
+      const island = new THREE.Mesh(
+        new THREE.CylinderGeometry(15, 16.5, 0.6, 40),
+        new THREE.MeshStandardMaterial({ color: PALETTE.island })
+      )
+      island.position.set(launch.x, -0.25, launch.z)
+      island.receiveShadow = true
+      scene.add(island)
+    }
+    const dashGeo = new THREE.BoxGeometry(1.6, 0.02, 0.22)
+    const dashMat = new THREE.MeshStandardMaterial({ color: PALETTE.dash })
+    const dashes: THREE.Matrix4[] = []
+    // One asphalt sheet under the whole street grid: the kerbed lots stand on it, so the streets are
+    // what lies between them, with no overlapping road pieces at the crossings.
+    const half = PITCH / 2 + ROAD / 2
+    const gx0 = GRID_X[0] - half
+    const gx1 = GRID_X[GRID_X.length - 1] + half
+    const gz0 = GRID_Z[0] - half
+    const gz1 = GRID_Z[GRID_Z.length - 1] + half
+    flat(gx1 - gx0, gz1 - gz0, (gx0 + gx1) / 2, (gz0 + gz1) / 2, 0, PALETTE.road, 0.04)
+    const streets = cityStreets()
+    for (const st of streets) {
+      const alongX = st.z1 === st.z2
+      const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1)
+      for (let s = ROAD; s < len - ROAD / 2; s += 3.4) {
+        const m = new THREE.Matrix4().makeTranslation(
+          alongX ? st.x1 + s : st.x1,
+          0.06,
+          alongX ? st.z1 : st.z1 + s
+        )
+        if (!alongX) m.multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2))
+        dashes.push(m)
+      }
+    }
+    // Zebra crossings where the downtown streets meet.
+    for (const x of [-30, -10, 10, 30])
+      for (const z of [-40, -20, 0])
+        for (const [dx, dz, turn] of [
+          [0, ROAD / 2 + 1.4, 0],
+          [ROAD / 2 + 1.4, 0, Math.PI / 2],
+        ] as const)
+          for (let k = -2; k <= 2; k++) {
+            const m = new THREE.Matrix4().makeTranslation(
+              x + dx + (turn ? 0 : k * 1.1),
+              0.06,
+              z + dz + (turn ? k * 1.1 : 0)
+            )
+            m.multiply(new THREE.Matrix4().makeRotationY(turn ? 0 : Math.PI / 2))
+            m.multiply(new THREE.Matrix4().makeScale(1.1, 1, 2.6))
+            dashes.push(m)
+          }
+    const dashMesh = new THREE.InstancedMesh(dashGeo, dashMat, dashes.length)
+    dashes.forEach((m, i) => dashMesh.setMatrixAt(i, m))
+    dashMesh.receiveShadow = true
+    scene.add(dashMesh)
+    // Ordinary lots stand on a kerb: pavement downtown, lawns in the neighbourhoods, yards by the river.
+    const lots = cityLots()
+    for (const lot of lots) {
+      if (lot.buildingId) continue
+      flat(lot.w, lot.d, lot.x, lot.z, 0, PALETTE.kerb, KERB)
+      if (lot.ground !== 'pavement')
+        flat(
+          lot.w - 2.4,
+          lot.d - 2.4,
+          lot.x,
+          lot.z,
+          KERB,
+          lot.ground === 'lawn' ? PALETTE.lawn : PALETTE.yard,
+          0.02
+        )
+    }
+    const railFrom = LAND.minX
+    const railTo = SHORE_X - 6
+    const railLen = railTo - railFrom
+    flat(railLen, 3, (railFrom + railTo) / 2, RAIL_Z, 0, PALETTE.rail, 0.12)
+    const sleeperCount = Math.floor(railLen / 1.6) + 1
+    const sleepers = new THREE.InstancedMesh(unitBox, paint(PALETTE.sleeper), sleeperCount)
+    for (let i = 0; i < sleeperCount; i++)
+      sleepers.setMatrixAt(
+        i,
+        new THREE.Matrix4()
+          .makeTranslation(railFrom + i * 1.6, 0.16, RAIL_Z)
+          .multiply(new THREE.Matrix4().makeScale(0.4, 0.08, 2.6))
+      )
+    sleepers.receiveShadow = true
+    scene.add(sleepers)
+    for (const dz of [-0.5, 0.5])
+      flat(railLen, 0.18, (railFrom + railTo) / 2, RAIL_Z + dz, 0.2, PALETTE.steel, 0.12)
+    // The airport road leaves the town's south street and crosses the railway.
+    const airport = ALL_BUILDINGS.find((b) => b.id === 'airport')
+    const airportLot = lots.find((l) => l.buildingId === 'airport')
+    if (airport && airportLot) {
+      const from = gz1
+      const to = airport.z - airportLot.d / 2
+      flat(ROAD, to - from, AIRPORT_ROAD_X, (from + to) / 2, 0, PALETTE.road, 0.04)
+    }
+
+    // Buildings you can open: a soft pad under each one carries the break colour, and a ring in
+    // its group's colour says whether it is everyday life, behind the scenes or shared.
+    const pickables: THREE.Object3D[] = []
+    const accents = new Map<string, THREE.MeshStandardMaterial>()
+    const fadeable = new Map<string, THREE.Material[]>()
+    const groups = new Map<string, THREE.Group>()
+    const rings = new Map<string, THREE.Mesh>()
+    let logo: THREE.Object3D | null = null
+
+    for (const b of ALL_BUILDINGS) {
+      const g = new THREE.Group()
+      g.position.set(b.x, 0, b.z)
+      // The lot stands on a kerb like every other block; its paving carries the break colour, and a
+      // thin edge in the group's colour shows only while the legend picks that group.
+      const lot = lots.find((l) => l.buildingId === b.id)
+      const lw = lot?.w ?? LOT
+      const ld = lot?.d ?? LOT
+      const ring = new THREE.MeshStandardMaterial({ color: GROUP_RING_COLOR[b.group] })
+      const ringMesh = new THREE.Mesh(new THREE.BoxGeometry(lw + 0.8, KERB - 0.04, ld + 0.8), ring)
+      ringMesh.position.y = (KERB - 0.04) / 2
+      ringMesh.visible = false
+      rings.set(b.id, ringMesh)
+      g.add(ringMesh)
+      const accent = new THREE.MeshStandardMaterial({ color: PALETTE.pad })
+      accents.set(b.id, accent)
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(lw, KERB, ld), accent)
+      pad.position.y = KERB / 2
+      g.add(pad)
+      fadeable.set(b.id, [ring, accent])
+      if (b.id === 'pqc-today') {
+        buildTower(g, b)
+        // A plain image element: the page's security policy blocks fetch() of the inlined logo.
+        const img = new Image()
+        const tex = new THREE.Texture(img)
+        img.onload = () => {
+          tex.needsUpdate = true
+        }
+        img.src = emblemUrl
+        tex.colorSpace = THREE.SRGBColorSpace
+        const face = new THREE.MeshStandardMaterial({ map: tex, transparent: true })
+        const rim = new THREE.MeshStandardMaterial({ color: b.color })
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.4, 48), [
+          rim,
+          face,
+          face,
+        ])
+        disc.rotation.x = Math.PI / 2
+        const pivot = new THREE.Group()
+        pivot.position.set(0, 30, 0)
+        pivot.add(disc)
+        g.add(pivot)
+        logo = pivot
+      }
+      g.traverse((o) => {
+        if ((o as THREE.Mesh).isMesh) {
+          o.castShadow = true
+          o.receiveShadow = true
+          o.userData.buildingId = b.id
+          pickables.push(o)
+        }
+      })
+      groups.set(b.id, g)
+      scene.add(g)
+    }
+
+    // Dependency links: soft arcs from each building to the shared infrastructure it relies on.
+    const linkLines: {
+      from: string
+      to: string
+      mesh: THREE.Mesh
+      mat: THREE.MeshBasicMaterial
+    }[] = []
+    for (const l of facts.links) {
+      const a = ALL_BUILDINGS.find((b) => b.id === l.from)
+      const z = ALL_BUILDINGS.find((b) => b.id === l.to)
+      if (!a || !z) continue
+      const start = new THREE.Vector3(a.x, 2, a.z)
+      const end = new THREE.Vector3(z.x, 2, z.z)
+      const mid = start.clone().add(end).multiplyScalar(0.5)
+      mid.y = 8 + start.distanceTo(end) * 0.12
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end)
+      const mat = new THREE.MeshBasicMaterial({
+        color: PALETTE.link[l.to] ?? PALETTE.linkDefault,
+        transparent: true,
+        opacity: 0.85,
+      })
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.28, 6, false), mat)
+      mesh.visible = false
+      scene.add(mesh)
+      linkLines.push({ from: l.from, to: l.to, mesh, mat })
+    }
+
+    // Group filter fades the other groups; links show for the chosen buildings.
+    const applyView = () => {
+      const { filter: f, linkedIds: ids, selectedId: sel } = viewRef.current
+      for (const b of ALL_BUILDINGS) {
+        const faded = f !== 'all' && b.group !== f && b.group !== 'shared'
+        const ringMesh = rings.get(b.id)
+        if (ringMesh) ringMesh.visible = f !== 'all' && (b.group === f || b.group === 'shared')
+        for (const mat of fadeable.get(b.id) ?? []) {
+          if (mat.userData.baseTransparent === undefined)
+            mat.userData.baseTransparent = mat.transparent
+          mat.transparent = faded || mat.userData.baseTransparent === true
+          mat.opacity = faded ? 0.18 : 1
+          mat.depthWrite = !faded
+          mat.needsUpdate = true
+        }
+      }
+      for (const l of linkLines) l.mesh.visible = ids.has(l.from) || (sel !== null && l.to === sel)
+    }
+
+    // Models arrive after the city is shown; each file is fetched once and reused.
+    let alive = true
+    const loader = new GLTFLoader()
+    const cache = new Map<string, Promise<THREE.Object3D>>()
+    const loaded: THREE.Object3D[] = []
+    const model = (name: string) => {
+      let p = cache.get(name)
+      if (!p) {
+        p = loader.loadAsync(`${MODEL_DIR}${name}.glb`).then((gltf) => {
+          loaded.push(gltf.scene)
+          return gltf.scene
+        })
+        cache.set(name, p)
+      }
+      return p
+    }
+    /** Scale a copy of a model so its footprint is `width` wide and stand it on the ground. */
+    const place = (src: THREE.Object3D, width: number) => {
+      const copy = src.clone()
+      const box = new THREE.Box3().setFromObject(copy)
+      const size = box.getSize(new THREE.Vector3())
+      const s = width / Math.max(size.x, size.z, 0.01)
+      copy.scale.setScalar(s)
+      const c = box.getCenter(new THREE.Vector3())
+      copy.position.set(-c.x * s, -box.min.y * s + KERB, -c.z * s)
+      const holder = new THREE.Group()
+      holder.add(copy)
+      return holder
+    }
+    for (const b of ALL_BUILDINGS) {
+      const n = b.models.length
+      b.models.forEach((name, i) => {
+        model(name)
+          .then((src) => {
+            const g = groups.get(b.id)
+            if (!alive || !g) return
+            const holder = place(src, b.size / n)
+            holder.position.x = (i - (n - 1) / 2) * (b.size / n)
+            const own = fadeable.get(b.id) ?? []
+            holder.traverse((o) => {
+              const mesh = o as THREE.Mesh
+              if (!mesh.isMesh) return
+              // Each building gets its own materials so it can fade without fading the houses.
+              mesh.material = Array.isArray(mesh.material)
+                ? mesh.material.map((m) => m.clone())
+                : mesh.material.clone()
+              own.push(...(Array.isArray(mesh.material) ? mesh.material : [mesh.material]))
+              mesh.castShadow = true
+              mesh.receiveShadow = true
+              mesh.userData.buildingId = b.id
+              pickables.push(mesh)
+            })
+            g.add(holder)
+            applyView()
+          })
+          .catch(() => {
+            /* The pad stays clickable if a model cannot load. */
+          })
+      })
+    }
+    // The ordinary city: each kind of piece is one instanced draw, however many stand in the town.
+    const byModel = new Map<string, ReturnType<typeof cityPieces>>()
+    for (const p of cityPieces()) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
+    for (const [name, pieces] of byModel) {
+      model(name)
+        .then((src) => {
+          if (!alive) return
+          src.updateMatrixWorld(true)
+          const box = new THREE.Box3().setFromObject(src)
+          const size = box.getSize(new THREE.Vector3())
+          const c = box.getCenter(new THREE.Vector3())
+          const centre = new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z)
+          const onRoad = name.startsWith('car') || name === 'bus' || name === 'boat'
+          const instances = pieces.map((p) => {
+            const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
+            const y = name === 'boat' ? -0.3 : onRoad ? 0.04 : KERB
+            return new THREE.Matrix4()
+              .makeTranslation(p.x, y, p.z)
+              .multiply(new THREE.Matrix4().makeRotationY(p.turn))
+              .multiply(new THREE.Matrix4().makeScale(s, s * (p.tall ?? 1), s))
+              .multiply(centre)
+          })
+          src.traverse((o) => {
+            const mesh = o as THREE.Mesh
+            if (!mesh.isMesh) return
+            const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, instances.length)
+            instances.forEach((m, i) => inst.setMatrixAt(i, m.clone().multiply(mesh.matrixWorld)))
+            inst.castShadow = true
+            inst.receiveShadow = true
+            scene.add(inst)
+          })
+        })
+        .catch(() => {})
+    }
+
+    const applyMode = (m: BreakMode) => {
+      for (const b of ALL_BUILDINGS) {
+        const mat = accents.get(b.id)
+        if (!mat) continue
+        const base = new THREE.Color(PALETTE.pad)
+        let c = base.clone()
+        // Only use-case records turn a building red: a building without any stays protected.
+        if (m === 'quantum' && b.useCaseIds.length) {
+          const share = facts.exposure.get(b.id) ?? 0
+          const critical = facts.threats.get(b.id)?.hasCritical ? 0.1 : 0
+          c = base.clone().lerp(
+            new THREE.Color(PALETTE.quantum),
+            // No floor: a building with nothing exposed is not reddened.
+            share > 0 ? Math.min(1, 0.3 + 0.6 * share + critical) : 0
+          )
+        } else if (m !== 'ai') {
+          c = base.clone().lerp(new THREE.Color(PALETTE.protected), 0.2)
+        }
+        // AI mode tints nothing: the Hub has no AI-attack records to colour a building by.
+        mat.color.copy(c)
+      }
+    }
+    applyModeRef.current = applyMode
+    applyMode(modeRef.current)
+    applyViewRef.current = applyView
+    applyView()
+
+    // Hover and click.
+    const raycaster = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    let hovered: string | null = null
+    const pick = (ev: PointerEvent): string | null => {
+      const rect = renderer.domElement.getBoundingClientRect()
+      pointer.set(
+        ((ev.clientX - rect.left) / rect.width) * 2 - 1,
+        -((ev.clientY - rect.top) / rect.height) * 2 + 1
+      )
+      raycaster.setFromCamera(pointer, camera)
+      const hit = raycaster.intersectObjects(pickables, false)[0]
+      return (hit?.object.userData.buildingId as string | undefined) ?? null
+    }
+    const setLift = (id: string | null, on: boolean) => {
+      const g = id ? groups.get(id) : undefined
+      if (g) g.position.y = on ? 0.6 : 0
+    }
+    const onMove = (ev: PointerEvent) => {
+      const id = pick(ev)
+      if (id !== hovered) {
+        setLift(hovered, false)
+        setLift(id, true)
+        hovered = id
+      }
+      renderer.domElement.style.cursor = id ? 'pointer' : 'grab'
+      const rect = mount.getBoundingClientRect()
+      setHover(id ? { id, x: ev.clientX - rect.left, y: ev.clientY - rect.top } : null)
+    }
+    let downAt: { x: number; y: number } | null = null
+    const onDown = (ev: PointerEvent) => (downAt = { x: ev.clientX, y: ev.clientY })
+    const onUp = (ev: PointerEvent) => {
+      if (!downAt || Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y) > 5) return
+      const id = pick(ev)
+      if (id) {
+        setSelectedId(id)
+        setUseCaseId(null)
+      }
+    }
+    const onLeave = () => {
+      setLift(hovered, false)
+      hovered = null
+      setHover(null)
+    }
+    renderer.domElement.addEventListener('pointermove', onMove)
+    renderer.domElement.addEventListener('pointerdown', onDown)
+    renderer.domElement.addEventListener('pointerup', onUp)
+    renderer.domElement.addEventListener('pointerleave', onLeave)
+
+    // The tour glides the camera to each stop: the view keeps its heading, eases from the current
+    // angle to the tour angle, rises a little on long hops, and takes longer the further it goes.
+    const VIEW_OFFSET = new THREE.Vector3(0, 55, 70)
+    let flight: {
+      from: THREE.Vector3
+      to: THREE.Vector3
+      offsetFrom: THREE.Vector3
+      start: number
+      ms: number
+      lift: number
+    } | null = null
+    flyToRef.current = (x: number, z: number) => {
+      const to = new THREE.Vector3(x, 0, z)
+      if (reducedMotion) {
+        controls.target.copy(to)
+        camera.position.copy(to.clone().add(VIEW_OFFSET))
+        return
+      }
+      const hop = controls.target.distanceTo(to)
+      flight = {
+        from: controls.target.clone(),
+        to,
+        offsetFrom: camera.position.clone().sub(controls.target),
+        start: performance.now(),
+        ms: Math.min(2000, 900 + hop * 9),
+        lift: Math.min(0.3, hop / 250),
+      }
+    }
+    // Arriving with a building named in the address: look at it.
+    const arrival = ALL_BUILDINGS.find((b) => b.id === arrivalRef.current)
+    if (arrival) flyToRef.current(arrival.x, arrival.z)
+
+    const onResize = () => {
+      camera.aspect = mount.clientWidth / mount.clientHeight
+      camera.updateProjectionMatrix()
+      renderer.setSize(mount.clientWidth, mount.clientHeight)
+    }
+    const ro = new ResizeObserver(onResize)
+    ro.observe(mount)
+
+    let frame = 0
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick)
+      if (logo && !reducedMotion && !document.hidden) logo.rotation.y += 0.012
+      if (flight) {
+        const k = Math.min(1, (now - flight.start) / flight.ms)
+        const e = k * k * (3 - 2 * k)
+        controls.target.lerpVectors(flight.from, flight.to, e)
+        const offset = flight.offsetFrom
+          .clone()
+          .lerp(VIEW_OFFSET, e)
+          .multiplyScalar(1 + flight.lift * Math.sin(Math.PI * e))
+        camera.position.copy(controls.target).add(offset)
+        if (k >= 1) flight = null
+      }
+      // In quantum mode, links into a selected shared building pulse red: a break there spreads.
+      const sel = viewRef.current.selectedId
+      for (const l of linkLines) {
+        if (!l.mesh.visible) continue
+        if (modeRef.current === 'quantum' && sel !== null && l.to === sel) {
+          l.mat.color.set(PALETTE.quantum)
+          l.mat.opacity = reducedMotion ? 0.9 : 0.55 + 0.4 * Math.sin(now / 220)
+        } else {
+          l.mat.color.set(PALETTE.link[l.to] ?? PALETTE.linkDefault)
+          l.mat.opacity = 0.85
+        }
+      }
+      controls.update()
+      renderer.render(scene, camera)
+    }
+    frame = requestAnimationFrame(tick)
+
+    return () => {
+      alive = false
+      cancelAnimationFrame(frame)
+      ro.disconnect()
+      renderer.domElement.removeEventListener('pointermove', onMove)
+      renderer.domElement.removeEventListener('pointerdown', onDown)
+      renderer.domElement.removeEventListener('pointerup', onUp)
+      renderer.domElement.removeEventListener('pointerleave', onLeave)
+      controls.dispose()
+      applyModeRef.current = null
+      applyViewRef.current = null
+      flyToRef.current = null
+      scene.traverse((o) => {
+        if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose()
+        const mesh = o as THREE.Mesh
+        if (!mesh.isMesh) return
+        mesh.geometry.dispose()
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+        for (const mat of mats) {
+          ;(mat as THREE.MeshStandardMaterial).map?.dispose()
+          mat.dispose()
+        }
+      })
+      for (const root of loaded)
+        root.traverse((o) => {
+          const mesh = o as THREE.Mesh
+          if (!mesh.isMesh) return
+          mesh.geometry.dispose()
+          for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material])
+            mat.dispose()
+        })
+      renderer.dispose()
+      renderer.forceContextLoss()
+      renderer.domElement.remove()
+    }
+  }, [facts])
+
+  // Tour: each stop glides to its building and opens its panel.
+  const goTour = (i: number | null) => {
+    setTour(i)
+    setStory(null)
+    setUseCaseId(null)
+    if (i === null) return
+    const stop = tourStops[i]
+    if (!stop) {
+      setSelectedId(null)
+      flyToRef.current?.(-10, -4)
+      return
+    }
+    const b = ALL_BUILDINGS.find((x) => x.id === stop.buildingId)
+    if (b) flyToRef.current?.(b.x, b.z)
+    setSelectedId(stop.buildingId)
+  }
+
+  const hoverBuilding = hover ? ALL_BUILDINGS.find((b) => b.id === hover.id) : undefined
+  const selected = selectedId ? ALL_BUILDINGS.find((b) => b.id === selectedId) : undefined
+  const openCase = useCaseId ? useCases.get(useCaseId) : undefined
+  const stop = tour !== null ? tourStops[tour] : undefined
+  const closeExplainer = () => {
+    if (mode !== 'normal') sessionStorage.setItem(EXPLAINER_KEY[mode], '1')
+    setExplainer(false)
+  }
+  const openExplainer = () => {
+    reopenedByButton.current = true
+    setExplainer(true)
+  }
+
+  return (
+    <div className="relative h-full w-full overflow-hidden">
+      <div ref={mountRef} className="absolute inset-0" />
+      {hoverBuilding && hover && !story && (
+        <HoverCard
+          building={hoverBuilding}
+          cases={casesOf(hoverBuilding)}
+          broken={casesOf(hoverBuilding).filter(isQuantumExposed).length}
+          threats={facts.threats.get(hoverBuilding.id)!}
+          mode={mode}
+          x={hover.x}
+          y={hover.y}
+        />
+      )}
+      {mode !== 'normal' && !explainer && (
+        <p className="glass-panel absolute left-1/2 top-16 z-30 flex -translate-x-1/2 items-center gap-2 px-3 py-1.5 text-xs text-fg2">
+          {mode === 'ai'
+            ? 'AI-assisted attacks get around cryptography; they do not break its mathematics. These stories are illustrative.'
+            : 'A future quantum computer breaks public-key cryptography.'}
+          <Button
+            variant="link"
+            type="button"
+            className="h-auto p-0 text-xs"
+            ref={howItWorks}
+            onClick={openExplainer}
+          >
+            How it works
+          </Button>
+        </p>
+      )}
+      <Legend
+        filter={filter}
+        setFilter={setFilter}
+        showLinks={showLinks}
+        setShowLinks={setShowLinks}
+        onTour={() => goTour(0)}
+        touring={tour !== null}
+        buildings={ALL_BUILDINGS}
+        selectedId={selectedId}
+        onGo={(id) => {
+          const b = ALL_BUILDINGS.find((x) => x.id === id)
+          // Going to a building ends a tour or story, and shows its group if another is filtered.
+          setTour(null)
+          setStory(null)
+          if (b && filter !== 'all' && b.group !== filter && b.group !== 'shared') setFilter('all')
+          if (b) flyToRef.current?.(b.x, b.z)
+          setSelectedId(id)
+          setUseCaseId(null)
+        }}
+      />
+      {selected && (
+        <BuildingPanel
+          building={selected}
+          cases={casesOf(selected)}
+          broken={isQuantumExposed}
+          threats={facts.threats.get(selected.id)!}
+          links={facts.links}
+          nameOf={nameOf}
+          certificateCount={facts.certificates}
+          totalBuildings={CITY_BUILDINGS.length}
+          unlisted={hasUnlistedProtocols(casesOf(selected))}
+          mode={mode}
+          storyFor={storyForUseCase}
+          buildingStories={storiesForBuilding(selected.id)}
+          openUseCase={setUseCaseId}
+          openStory={setStory}
+          onOpenGlobe={
+            onOpenGlobe && globeLayersOf(selected.id).length
+              ? () => onOpenGlobe(selected.id)
+              : undefined
+          }
+          onClose={() => {
+            setSelectedId(null)
+            setUseCaseId(null)
+          }}
+        >
+          {openCase ? (
+            <UseCaseCard
+              useCase={openCase}
+              broken={isQuantumExposed(openCase)}
+              mode={mode}
+              story={storyForUseCase(openCase.useCaseId)}
+              threats={facts.threats.get(selected.id)!}
+              onBack={() => setUseCaseId(null)}
+              openStory={setStory}
+            />
+          ) : undefined}
+        </BuildingPanel>
+      )}
+      {tour !== null && (
+        <TourCard
+          stop={stop}
+          index={tour}
+          total={tourStops.length}
+          buildingName={stop ? nameOf(stop.buildingId) : undefined}
+          threatCount={tourStops.reduce((n, s) => n + s.threats.length, 0)}
+          underwayCount={tourStops.reduce((n, s) => n + s.underway.length, 0)}
+          leftOut={facts.tourLeftOut}
+          onBack={() => goTour(Math.max(0, tour - 1))}
+          onNext={() => goTour(tour + 1)}
+          onLeave={() => goTour(null)}
+          openStory={setStory}
+        />
+      )}
+      {explainer && mode === 'quantum' && (
+        <QuantumExplainer onClose={closeExplainer} hidden={!!story} />
+      )}
+      {explainer && mode === 'ai' && <AiExplainer onClose={closeExplainer} hidden={!!story} />}
+      {story && (
+        <StoryViewer
+          story={story}
+          useCase={story.useCaseId ? useCases.get(story.useCaseId) : undefined}
+          mode={mode}
+          onClose={() => setStory(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+/** The PQC Today tower: the one building drawn here rather than loaded, so its logo can spin on top. */
+function buildTower(g: THREE.Group, b: CityBuilding) {
+  const wall = new THREE.MeshStandardMaterial({ color: PALETTE.wall })
+  const trim = new THREE.MeshStandardMaterial({ color: b.color })
+  const box = (w: number, h: number, d: number, y: number, m: THREE.Material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)
+    mesh.position.set(0, y + h / 2, 0)
+    g.add(mesh)
+  }
+  box(7, 24, 7, KERB, wall)
+  box(7.4, 0.6, 7.4, 24.3, trim)
+  for (let y = 2.3; y < 24; y += 2.7) box(7.1, 0.3, 7.1, y, trim)
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.5, 12), trim)
+  mast.position.set(0, 26.2, 0)
+  g.add(mast)
+}

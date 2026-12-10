@@ -76,6 +76,7 @@ import {
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { clampStep } from '@/utils/clampStep'
 import { formatSessionTime } from '@/lib/format'
+import { collectionLink } from '@/data/referenceCollections'
 
 interface DemoState {
   keyId: string
@@ -818,7 +819,10 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           </p>
           <p className="text-xs text-muted-foreground">
             Related standards (not protocol conformance):{' '}
-            <a href="/library?ref=ETSI-GS-QKD-014" className="text-primary hover:underline">
+            <a
+              href={collectionLink('quantum', 'ETSI-GS-QKD-014')}
+              className="text-primary hover:underline"
+            >
               ETSI GS QKD 014
             </a>{' '}
             ·{' '}

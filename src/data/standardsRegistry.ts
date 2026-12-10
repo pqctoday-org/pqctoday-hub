@@ -8,10 +8,18 @@
  * All learn modules should use `getStandard()` to reference standards instead
  * of hardcoding identifiers, titles, or deep links.
  *
- * Data sourced from: src/data/library_*.csv (reference_id, document_title, document_status)
+ * Data sourced from: src/data/library_*.csv (reference_id, document_title, document_status).
+ * A document that moved to the AI list or the Quantum list keeps its id and resolves from that
+ * list, with its deep link on that list's page.
  */
 import { LIBRARY_CSV_SNAPSHOTS } from './generated/librarySnapshots.generated'
 import { loadLatestCSV } from './csvUtils'
+import {
+  COLLECTION_LABEL,
+  allCollectionReferences,
+  findCollectionReference,
+  type CollectionReference,
+} from './referenceCollections'
 
 export interface StandardRef {
   /** Library reference ID (e.g., 'FIPS 203', 'RFC 9629') */
@@ -52,10 +60,27 @@ const { data: libraryRecords } = loadLatestCSV<RawLibraryRow, StandardRef>(
   })
 )
 
+function fromCollection(ref: CollectionReference): StandardRef {
+  return {
+    id: ref.id,
+    title: ref.title,
+    status: COLLECTION_LABEL[ref.collection],
+    type: ref.kind,
+    organization: ref.publisher,
+    deepLink: ref.pageLink,
+  }
+}
+
 // Build lookup map
 const STANDARDS_MAP = new Map<string, StandardRef>()
 for (const rec of libraryRecords) {
-  if (rec.id) STANDARDS_MAP.set(rec.id, rec)
+  if (!rec.id) continue
+  const moved = findCollectionReference(rec.id)
+  STANDARDS_MAP.set(rec.id, moved ? fromCollection(moved) : rec)
+}
+// A document added to the AI or Quantum list directly has no Library row at all.
+for (const ref of allCollectionReferences()) {
+  if (!STANDARDS_MAP.has(ref.id)) STANDARDS_MAP.set(ref.id, fromCollection(ref))
 }
 
 /** Total number of standards in the registry */

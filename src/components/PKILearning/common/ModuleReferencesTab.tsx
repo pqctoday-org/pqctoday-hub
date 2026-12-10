@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Link, useNavigate } from 'react-router'
 import { getLibraryItemsForModule, type LibraryItem } from '@/data/libraryData'
+import { COLLECTION_LABEL, collectionReferencesForModule } from '@/data/referenceCollections'
 import { LIFECYCLE_CHIP_WORD } from '@/utils/libraryLifecycle'
 import {
   MODULE_LAST_REVIEWED,
@@ -130,7 +131,11 @@ export function moduleHasReferences(moduleId: string, activePathId: string | und
   const onPath = (refId: string) =>
     isInLearnPath(refPaths ? { paths: refPaths[refId] } : undefined, activePathId) // eslint-disable-line security/detect-object-injection
   const cited = (MODULE_CITED_STANDARDS[moduleId] ?? []).some((s) => onPath(s.id)) // eslint-disable-line security/detect-object-injection
-  return cited || getLibraryItemsForModule(moduleId).some((i) => onPath(i.referenceId))
+  return (
+    cited ||
+    getLibraryItemsForModule(moduleId).some((i) => onPath(i.referenceId)) ||
+    collectionReferencesForModule(moduleId).some((d) => onPath(d.id))
+  )
 }
 
 export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
@@ -163,6 +168,10 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
   const citedIds = new Set(citedAll.map((s) => s.id))
   const items = getLibraryItemsForModule(moduleId).filter(
     (i) => !citedIds.has(i.referenceId) && onPath(i.referenceId)
+  )
+  // Documents that moved to the AI or Quantum list (or were added there) are references too.
+  const collectionItems = collectionReferencesForModule(moduleId).filter(
+    (d) => !citedIds.has(d.id) && onPath(d.id)
   )
 
   // Opening a reference goes where it says: a Hub address through the router, a document outside
@@ -198,6 +207,23 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
     extra: <ReferenceFacts item={item} />,
     note: <ReferenceNote item={item} />,
   }))
+  for (const d of collectionItems) {
+    hrefOf.set(d.id, d.pageLink)
+    furtherRows.push({
+      tag: d.id,
+      title: d.title,
+      type: d.kind,
+      href: d.pageLink,
+      extra: (
+        <>
+          <span className="type-code text-muted-foreground">{d.id}</span>
+          {d.publisher && <span className="type-small text-muted-foreground">{d.publisher}</span>}
+          <Chip family="category" word={COLLECTION_LABEL[d.collection]} />
+        </>
+      ),
+      note: d.summary ? <span className="block">{d.summary}</span> : undefined,
+    })
+  }
   const open = (tag: string) => {
     const to = hrefOf.get(tag)
     if (to) navigate(to)
@@ -219,7 +245,8 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
         <section>
           <RelatedPanel title="Cited in this module" items={citedRows} onOpen={open} />
           <p className="mt-2 type-small text-muted-foreground">
-            The documents this module&apos;s claims are drawn from. Each opens its Library entry.
+            The documents this module&apos;s claims are drawn from. Each opens its entry in the
+            Library, the AI references or the Quantum references.
           </p>
         </section>
       )}
@@ -227,11 +254,11 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
         <section>
           <p className="mb-3 type-body text-muted-foreground">
             {citedRows.length > 0 ? 'Further s' : 'S'}tandards, RFCs, and guidance documents
-            relevant to this module. All items are also available in the{' '}
+            relevant to this module, from the{' '}
             <Link to="/library" className="text-primary-legible underline">
               Standards Library
             </Link>
-            .
+            , the AI references and the Quantum references.
           </p>
           <RelatedPanel title="Further reading" items={furtherRows} onOpen={open} />
         </section>

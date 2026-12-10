@@ -40,8 +40,7 @@ const ISO_LINKS: [string, string, string][] = [
     'ISO/IEC 18033-2:2006/Amd 1:2017',
   ],
   ['ISO/IEC 18033-2:2006', 'https://www.iso.org/standard/37971.html', 'ISO/IEC 18033-2:2006'],
-  ['ISO-IEC-23837-1', 'https://www.iso.org/standard/77097.html', 'ISO/IEC 23837-1:2023'],
-  ['ISO-IEC-23837-2', 'https://www.iso.org/standard/77309.html', 'ISO/IEC 23837-2:2023'],
+  // ISO/IEC 23837-1 and -2 (QKD security evaluation) moved to the Quantum references.
   ['ISO-IEC-27001-2022', 'https://www.iso.org/standard/27001', 'ISO/IEC 27001:2022'],
   ['ISO-IEC-17799-2000', 'https://www.iso.org/standard/33441.html', 'ISO/IEC 17799:2000'],
   ['ISO-14971-2000', 'https://www.iso.org/standard/31550.html', 'ISO 14971:2000'],

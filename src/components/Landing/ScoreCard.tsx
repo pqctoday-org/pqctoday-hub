@@ -12,6 +12,7 @@ import { getBeltTierLabel } from '@/data/personaConfig'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { PERSONAS, pathModuleCount, type PersonaId } from '@/data/learningPersonas'
 import { homeFunnelFor } from '@/data/nextSteps'
+import { logPersonaSelected } from '@/utils/analytics'
 import { AchievementBadgeGrid } from './AchievementBadgeGrid'
 
 const fadeUp = {
@@ -161,7 +162,10 @@ function GraduateCTA() {
           <Button
             variant="ghost"
             key={id}
-            onClick={() => setPersona(id)}
+            onClick={() => {
+              setPersona(id)
+              logPersonaSelected(id, 'switch')
+            }}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border hover:border-primary hover:bg-primary/5 transition-colors text-left group"
           >
             <span className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">

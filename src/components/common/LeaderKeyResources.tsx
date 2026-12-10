@@ -3,6 +3,11 @@ import { BookOpen, ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
 import clsx from 'clsx'
 import type { Leader } from '@/data/leadersData'
+import {
+  COLLECTION_LABEL,
+  collectionLink,
+  findCollectionReference,
+} from '@/data/referenceCollections'
 
 /**
  * "github.com/open-quantum-safe/liboqs" instead of a 120-character URL. The
@@ -22,7 +27,8 @@ export function shortResourceLabel(url: string): string {
 
 /**
  * The two kinds of cited evidence on a leader row, shown as two lists:
- * `keyResourceRefs` are Library reference ids (opened in /library), and
+ * `keyResourceRefs` are reference ids (opened in the Library, or in the AI or Quantum
+ * references for a document that moved there), and
  * `keyResourceUrl` are external links. They are NOT paired by position: the
  * arrays differ in length on 31 rows, and on most equal-length rows the URL at
  * position i is not the Library document at position i, so pairing them linked
@@ -80,28 +86,39 @@ export function LeaderKeyResources({
           </a>
         </div>
       )}
-      {refs.length > 0 && (
-        <div>
-          <p className={headingClass}>
-            {refs.length === 1 ? 'Cited in the Library' : `Cited in the Library (${refs.length})`}
-          </p>
-          <div className="flex flex-col gap-0.5">
-            {shown(refs).map((ref, i) => (
-              <Link
-                key={`${i}-${ref}`}
-                to={`/library?ref=${encodeURIComponent(ref)}`}
-                onClick={onNavigate}
-                className={linkClass}
-                title={`Open in Library: ${ref}`}
-              >
-                <BookOpen size={iconSize} className="shrink-0" aria-hidden="true" />
-                <span className="truncate">{ref}</span>
-              </Link>
-            ))}
-            {more(refs.length)}
+      {[undefined, 'ai' as const, 'quantum' as const].map((collection) => {
+        const group = refs.filter((ref) => findCollectionReference(ref)?.collection === collection)
+        if (group.length === 0) return null
+        const name = collection ? COLLECTION_LABEL[collection] : 'Library'
+        return (
+          <div key={name}>
+            <p className={headingClass}>
+              {group.length === 1
+                ? `Cited in the ${name}`
+                : `Cited in the ${name} (${group.length})`}
+            </p>
+            <div className="flex flex-col gap-0.5">
+              {shown(group).map((ref, i) => (
+                <Link
+                  key={`${i}-${ref}`}
+                  to={
+                    collection
+                      ? collectionLink(collection, ref)
+                      : `/library?ref=${encodeURIComponent(ref)}`
+                  }
+                  onClick={onNavigate}
+                  className={linkClass}
+                  title={`Open in ${name}: ${ref}`}
+                >
+                  <BookOpen size={iconSize} className="shrink-0" aria-hidden="true" />
+                  <span className="truncate">{ref}</span>
+                </Link>
+              ))}
+              {more(group.length)}
+            </div>
           </div>
-        </div>
-      )}
+        )
+      })}
       {urls.length > 0 && (
         <div>
           <p className={headingClass}>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 for (const width of [1280, 390]) {
   test(`PIN device evidence follows firmware and deployment scope at ${width}px`, async ({
@@ -22,12 +23,12 @@ for (const width of [1280, 390]) {
     await expect(exercise).toBeVisible({ timeout: 10_000 })
     const result = exercise.getByRole('status', { name: 'Sample PIN device evidence' })
     const check = exercise.getByRole('button', { name: 'Check sample device evidence' })
-    const firmware = exercise.getByRole('combobox', { name: 'Deployed Orrin N7 firmware' })
+    const firmware = exercise.getByRole('button', { name: 'Deployed Orrin N7 firmware' })
     const controlled = exercise.getByRole('checkbox', {
       name: 'Controlled environment documented for this site',
     })
     const memo = page.getByRole('region', { name: 'Your evidence-review memo' })
-    await expect(firmware).toHaveValue('3.2.1')
+    await expect(firmware).toHaveAttribute('data-selected-id', '3.2.1')
     await check.click()
     await expect(result).toContainText(
       'Provide evidence that the site meets the controlled-environment requirement'
@@ -44,7 +45,7 @@ for (const width of [1280, 390]) {
     )
     await expect(memo).toContainText('PTS listing FICT-0007 names firmware 3.2.1')
 
-    await firmware.selectOption('4.0.0')
+    await chooseSiteOption(firmware, '4.0.0')
     await expect(result).toBeEmpty()
     await expect(memo).not.toContainText('Fictional PIN translation device evidence')
     await check.click()
@@ -57,7 +58,7 @@ for (const width of [1280, 390]) {
     expect(copied).toContain('PTS listing FICT-0007 omits firmware 4.0.0')
     expect(copied).not.toContain('PTS listing FICT-0007 names firmware 3.2.1')
 
-    await firmware.selectOption('3.1.0')
+    await chooseSiteOption(firmware, '3.1.0')
     await expect(result).toBeEmpty()
     await check.click()
     await expect(result).toContainText('Confirm the listed hardware and approved mode')
@@ -81,7 +82,7 @@ for (const width of [1280, 390]) {
     expect(markdown).toContain('PCI_PIN_v3.1_ROC_Reporting_Template.pdf')
     expect(markdown).not.toContain('PTS listing FICT-0007 omits firmware 4.0.0')
 
-    await firmware.selectOption('3.2.1')
+    await chooseSiteOption(firmware, '3.2.1')
     await check.click()
     await expect(result).toContainText(
       'deployment evidence addresses its controlled-environment condition'

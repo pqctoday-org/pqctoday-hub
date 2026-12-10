@@ -59,6 +59,12 @@ const ROUTE_SOURCES: Record<string, string[]> = {
   '/threats': ['src/components/Threats', 'src/data/quantum_threats_hsm_industries_*'],
   '/leaders': ['src/components/Leaders', 'src/data/leaders_*'],
   '/library': ['src/components/Library', 'src/data/library_*'],
+  '/ai': ['src/components/AI', 'src/data/ai_documents_*', 'src/data/ai_findings_*'],
+  '/quantum': [
+    'src/components/Quantum',
+    'src/data/quantum_documents_*',
+    'src/data/quantum_findings_*',
+  ],
   '/faq': ['src/components/FAQ'],
   '/about': ['src/components/About'],
   '/terms': ['src/components/Terms'],
@@ -71,6 +77,7 @@ const ROUTE_SOURCES: Record<string, string[]> = {
   '/explore': ['src/components/Explore'],
   '/patents': ['src/components/Patents', 'src/data/patents_*'],
   '/navigate': ['src/components/Navigate', 'src/data/forceClusterGraph.ts'],
+  '/world': ['src/components/World', 'src/data/world_*', 'public/world/globe.html'],
 }
 
 function git(...args: string[]): string {
@@ -146,7 +153,16 @@ function priorityFor(route: string): { priority: string; changefreq: string } {
     route.startsWith('/business/tools/')
   )
     return { priority: '0.6', changefreq: 'monthly' }
-  const weekly = new Set(['/timeline', '/compliance', '/threats', '/changelog', '/library'])
+  const weekly = new Set([
+    '/timeline',
+    '/compliance',
+    '/threats',
+    '/changelog',
+    '/library',
+    '/ai',
+    '/quantum',
+    '/world',
+  ])
   if (weekly.has(route)) return { priority: '0.9', changefreq: 'weekly' }
   const flagship = new Set([
     '/algorithms',

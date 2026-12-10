@@ -1,0 +1,366 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The AI page, built from the Library page's grammar: header, at-a-glance tiles, facet column,
+// two-line record rows and the one record viewer. The documents and their REVIEWED findings are
+// the AI list's own CSVs (src/data/aiReferencesData.ts); a finding appears here only once it has
+// been reviewed.
+import { useMemo, useState } from 'react'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
+import { AI_DOCUMENTS, AI_REVIEWED_FINDINGS, type AiTag } from '@/data/aiReferencesData'
+import type { AiAnswer, AiDocExtraction } from '@/data/aiPrototype'
+import {
+  Chip,
+  FacetColumn,
+  FilterRow,
+  ListPage,
+  NoticeLine,
+  PageHeader,
+  RecordList,
+  RecordStrip,
+  RecordViewer,
+  StatTiles,
+  type FacetColumnGroup,
+  type ShapeSection,
+  type ViewerRecord,
+} from '@/components/grammar'
+import { formatLibDate } from '@/components/Library/redesign/libraryPills'
+import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { AiDocExtractionView, relayedCount } from './AiDocExtractionView'
+
+const TAG_LABEL: Record<AiTag, string> = {
+  threat: 'Threat',
+  detection: 'Detection',
+  remediation: 'Remediation',
+  'protecting-ai': 'Protecting AI',
+  governance: 'Governance',
+}
+
+// YYYY, YYYY-MM or YYYY-MM-DD; a missing part counts from the 1st.
+function parseDate(value: string): number {
+  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec(value.trim())
+  if (!m) return 0
+  return Date.UTC(Number(m[1]), Number(m[2] ?? '1') - 1, Number(m[3] ?? '1'))
+}
+
+interface Row {
+  tag: string // AI:<id>; a document moved from the Library keeps its reference id
+  title: string
+  url: string
+  publisher: string
+  date: string
+  kind: string
+  tags: AiTag[]
+  summary: string
+  fromLibrary: boolean
+}
+
+const isAnswer = (a: unknown): a is AiAnswer =>
+  typeof a === 'object' && a !== null && typeof (a as AiAnswer).question === 'number'
+
+/** A document's reviewed findings in the record viewer's shape; undefined while none is reviewed. */
+function reviewedOf(id: string): AiDocExtraction | undefined {
+  const fs = AI_REVIEWED_FINDINGS.filter((f) => f.referenceId === id)
+  if (fs.length === 0) return undefined
+  return {
+    docId: id,
+    summary: '',
+    tags: fs.map((f) => f.topic).filter((t, i, all) => all.indexOf(t) === i),
+    findings: fs.map((f) => ({
+      topic: f.topic,
+      claimSource: f.claimSource,
+      area: '',
+      shown: f.shown,
+      models: f.models,
+      evidence: f.evidenceKind,
+      result: f.result,
+      conditions: f.conditions,
+      quotes: f.quotes,
+      answers: f.answers.filter(isAnswer),
+    })),
+    coverage: [],
+  }
+}
+const REVIEWED = new Map(AI_DOCUMENTS.map((d) => [d.referenceId, reviewedOf(d.referenceId)]))
+const reviewedFor = (tag: string) => REVIEWED.get(tag.slice(3))
+
+export function AiView() {
+  const phone = useIsMobileShell()
+  const [tags, setTags] = useState<AiTag[]>([])
+  const [withFindings, setWithFindings] = useState(false)
+  // A link such as /ai?id=AI:<doc id> (search, a lesson's references) opens that document.
+  const [openTag, setOpenTag] = useOpenDocumentParam()
+  const askAssistant = useAskAssistant()
+  const [query, setQuery] = useState('')
+
+  const rows: Row[] = useMemo(
+    () =>
+      AI_DOCUMENTS.map((d) => ({
+        tag: `AI:${d.referenceId}`,
+        title: d.title,
+        url: d.url,
+        publisher: d.publisher,
+        date: d.date,
+        kind: d.kind,
+        tags: d.tags,
+        summary: d.summary,
+        fromLibrary: d.origin === 'library',
+      })).sort((a, b) => parseDate(b.date) - parseDate(a.date)),
+    []
+  )
+
+  const shown = rows.filter(
+    (r) =>
+      (tags.length === 0 || tags.some((t) => r.tags.includes(t))) &&
+      (!withFindings || reviewedFor(r.tag) !== undefined) &&
+      (query.trim() === '' ||
+        `${r.title} ${r.publisher} ${r.tag}`.toLowerCase().includes(query.trim().toLowerCase()))
+  )
+
+  const clearAll = () => {
+    setTags([])
+    setWithFindings(false)
+    setQuery('')
+  }
+
+  const withReviewed = rows.filter((r) => reviewedFor(r.tag)).length
+  const facets: FacetColumnGroup[] = [
+    {
+      id: 'findings',
+      title: 'Findings',
+      active: withFindings,
+      items: [
+        {
+          id: 'with-findings',
+          label: 'With reviewed findings',
+          count: withReviewed,
+          pressed: withFindings,
+          onToggle: setWithFindings,
+        },
+      ],
+    },
+  ]
+
+  const filterRow = (
+    <FilterRow
+      facetKey="topic"
+      label="Topic"
+      facets={(Object.keys(TAG_LABEL) as AiTag[]).map((t) => ({
+        slug: t,
+        label: TAG_LABEL[t],
+        count: rows.filter((r) => r.tags.includes(t)).length,
+      }))}
+      value={tags.length === 1 ? tags[0] : null}
+      onFacetChange={(slug) => setTags(slug ? [slug as AiTag] : [])}
+      search={{
+        value: query,
+        onChange: setQuery,
+        label: 'Search AI documents',
+        placeholder: 'Search AI documents',
+      }}
+    />
+  )
+
+  const activeFilters = [
+    ...tags.map((t) => ({
+      id: `topic-${t}`,
+      label: `Topic: ${TAG_LABEL[t]}`,
+      onClear: () => setTags((xs) => xs.filter((x) => x !== t)),
+    })),
+    ...(withFindings
+      ? [{ id: 'findings', label: 'With reviewed findings', onClear: () => setWithFindings(false) }]
+      : []),
+  ]
+
+  const toRow = (r: Row) => {
+    const x = reviewedFor(r.tag)
+    return {
+      tag: r.tag,
+      title: r.title,
+      ladderOrder: true,
+      before: <Chip family="category" word={r.kind} />,
+      meta: [r.tag.slice(3), r.publisher, r.date ? formatLibDate(r.date) : 'date not recorded'],
+      metaLimit: 3,
+      summary: x
+        ? `${x.findings.length} reviewed findings${
+            relayedCount(x) ? ` (${relayedCount(x)} relayed from other sources)` : ''
+          }`
+        : r.summary || 'No summary recorded.',
+      topics: r.tags.map((t) => TAG_LABEL[t]),
+      chips: x ? (
+        <Chip family="source" word="Reviewed" />
+      ) : (
+        <Chip family="source" word="Not yet reviewed" />
+      ),
+    }
+  }
+
+  const documentsBlock = (
+    <RecordList
+      title="Documents"
+      hideTitle={false}
+      aside="newest first"
+      rows={shown}
+      total={shown.length}
+      toRow={toRow}
+      onOpen={setOpenTag}
+      openTag={openTag}
+      emptyThing="AI documents"
+      errorThing="documents"
+      onClearFilters={clearAll}
+    />
+  )
+
+  const tiles = (
+    <StatTiles
+      title="At a glance"
+      hideTitle={false}
+      aside="documents on this page"
+      tiles={[
+        {
+          id: 'threat',
+          label: 'Threat documents',
+          value: String(rows.filter((r) => r.tags.includes('threat')).length),
+          action: 'See the list ›',
+          pressed: tags.length === 1 && tags[0] === 'threat',
+          onSelect: () => setTags(['threat']),
+        },
+        {
+          id: 'defence',
+          label: 'Detection and remediation',
+          value: String(
+            rows.filter((r) => r.tags.includes('detection') || r.tags.includes('remediation'))
+              .length
+          ),
+          action: 'See the list ›',
+          onSelect: () => setTags(['detection', 'remediation']),
+        },
+        {
+          id: 'findings',
+          label: 'With reviewed findings',
+          value: String(withReviewed),
+          action: 'See the list ›',
+          pressed: withFindings,
+          onSelect: () => setWithFindings(true),
+        },
+      ]}
+    />
+  )
+
+  const newest = rows.filter((r) => r.date).slice(0, 8)
+  const sections: ShapeSection[] = [
+    {
+      id: 'recently-added',
+      level: 'evidence',
+      title: 'Most recent',
+      summary: 'The newest documents on this page',
+      count: `${newest.length} docs`,
+      defaultOpen: true,
+      content: (
+        <RecordStrip
+          title="Most recent"
+          hideTitle
+          count={`${rows.length} docs`}
+          onOpen={setOpenTag}
+          records={newest.map((r) => ({
+            tag: r.tag,
+            eyebrow: `${r.tags.map((t) => TAG_LABEL[t]).join(' · ')} · ${formatLibDate(r.date)}`,
+            id: r.tag.slice(3),
+            title: r.title,
+          }))}
+        />
+      ),
+    },
+  ]
+
+  const openRow = rows.find((r) => r.tag === openTag)
+  const openX = openRow ? reviewedFor(openRow.tag) : undefined
+  const record: ViewerRecord | null = openRow
+    ? {
+        tag: openRow.tag,
+        typeLabel: openRow.kind,
+        status: openX
+          ? { family: 'source', word: 'Reviewed' }
+          : { family: 'source', word: 'Not yet reviewed' },
+        title: openRow.title,
+        issuedBy: openRow.publisher,
+        date: openRow.date ? formatLibDate(openRow.date) : 'date not recorded',
+        summary: openRow.summary || 'No summary recorded.',
+        facts: [
+          {
+            key: 'topics',
+            label: 'Topics',
+            value: openRow.tags.map((t) => TAG_LABEL[t]).join(', '),
+          },
+          { key: 'kept', label: 'Kept in', value: 'AI references' },
+          {
+            key: 'origin',
+            label: 'Origin',
+            value: openRow.fromLibrary ? 'Moved from the Library, same id' : 'Added to this page',
+          },
+          {
+            key: 'findings',
+            label: 'Findings',
+            value: openX ? `${openX.findings.length} reviewed` : 'None reviewed yet',
+          },
+        ],
+        detail: openX ? <AiDocExtractionView extraction={openX} /> : undefined,
+        sourceAndTrust: (
+          <a
+            href={openRow.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="type-small font-bold text-primary-legible hover:underline"
+          >
+            Open the source document ›
+          </a>
+        ),
+        related: [],
+        href: openRow.url,
+      }
+    : null
+
+  const viewer = (
+    <RecordViewer
+      record={record}
+      onClose={() => setOpenTag(null)}
+      onAskAssistant={() => openRow && askAssistant(openRow.title)}
+      onCopyLink={(tag) =>
+        void navigator.clipboard
+          ?.writeText(`${window.location.origin}/ai?id=${encodeURIComponent(tag)}`)
+          .catch(() => undefined)
+      }
+      onOpenRelated={setOpenTag}
+    />
+  )
+
+  const header = (
+    <PageHeader
+      title="AI in cybersecurity"
+      titleClassName="page-title"
+      decision="Your decision: which AI threats and AI defences your PQC plan must account for."
+      takeaway="Threats, detection, remediation, protecting AI and governance, newest first."
+      count={{ value: rows.length, unit: 'documents' }}
+    />
+  )
+
+  return (
+    <ListPage
+      className="pb-24"
+      header={header}
+      notice={
+        <NoticeLine
+          compact
+          text="Documents on AI in cybersecurity, including those moved from the Library with their ids. Findings appear here once they have been reviewed."
+        />
+      }
+      filters={filterRow}
+      activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
+      tiles={tiles}
+      facets={phone ? undefined : <FacetColumn groups={facets} />}
+      facetsLabel="Filter the documents"
+      main={documentsBlock}
+      sections={sections}
+      viewer={viewer}
+    />
+  )
+}

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 for (const width of [1280, 390]) {
   test(`a shared FAQ answer leads to actual deployment-scope practice at ${width}px`, async ({
@@ -40,7 +41,10 @@ for (const width of [1280, 390]) {
     const result = exercise.getByRole('status', { name: 'Deployment scope result' })
     await compare.click()
     await expect(result).toContainText('matches the tested configuration')
-    await exercise.getByLabel('Operational environment').selectOption('Debian 12 on ARM64')
+    await chooseSiteOption(
+      exercise.getByRole('button', { name: 'Operational environment' }),
+      'Debian 12 on ARM64'
+    )
     await compare.click()
     await expect(result).toContainText('Operational environment differs.')
 

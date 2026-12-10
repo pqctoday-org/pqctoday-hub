@@ -396,6 +396,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
                   variant="ghost"
                   key={item.id}
                   role="option"
+                  data-option-id={item.id}
                   aria-selected={isSelected}
                   onClick={() => {
                     if (isMulti) {
@@ -446,6 +447,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       ref={buttonRef}
       id={triggerId}
       data-testid="filter-dropdown"
+      data-selected-id={isMulti ? undefined : selectedId}
       data-lens-pill
       disabled={disabled}
       onClick={() => {
@@ -483,6 +485,7 @@ export const FilterDropdown: React.FC<FilterDropdownProps> = ({
       ref={buttonRef}
       id={triggerId}
       data-testid="filter-dropdown"
+      data-selected-id={isMulti ? undefined : selectedId}
       disabled={disabled}
       onClick={() => {
         if (!isOpen) {

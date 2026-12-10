@@ -45,7 +45,9 @@ import { describe, it, expect } from 'vitest'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import Papa from 'papaparse'
-import { citationIndexFromRows, resolveCitation } from './libraryCitation'
+import { citationIndexFromRows, resolveCitation, withMovedDocuments } from './libraryCitation'
+import { AI_DOCUMENTS } from './aiReferencesData'
+import { QUANTUM_DOCUMENTS } from './quantumReferencesData'
 
 const MODULES = join(process.cwd(), 'src/components/PKILearning/modules')
 /** Status text meaning "do not cite this as current". Substring, case-insensitive. */
@@ -214,12 +216,17 @@ describe('modules that declare a superseded standard must say so', () => {
     // renders that successor); only a retired row whose chain does not reach an
     // active row is stale here. The SUPERSEDED TEXT branch below (an ACTIVE row whose
     // document_status says obsoleted/expired/withdrawn/superseded) is unchanged.
+    // A document moved to the AI or Quantum references stays citable there (owner, 9 Dec 2026).
+    const moved = new Set([...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS].map((d) => d.referenceId))
     const citation = citationIndexFromRows(
-      rows.map((r) => ({
-        referenceId: r.reference_id ?? '',
-        status: r.status ?? 'active',
-        supersededBy: r.superseded_by ?? '',
-      }))
+      withMovedDocuments(
+        rows.map((r) => ({
+          referenceId: r.reference_id ?? '',
+          status: r.status ?? 'active',
+          supersededBy: r.superseded_by ?? '',
+        })),
+        moved
+      )
     )
     for (const r of rows) {
       const id = (r.reference_id ?? '').trim()

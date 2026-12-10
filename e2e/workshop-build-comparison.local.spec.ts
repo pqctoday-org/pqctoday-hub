@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { test, expect } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 const sourceCases = new Map([
   [
@@ -366,16 +367,16 @@ for (const [
 
       const scope = worksheet.getByRole('textbox', { name: 'Environment and build' })
       const row = worksheet.getByRole('group', { name: requirement }).first()
-      const outcome = row.getByRole('combobox', { name: 'Observation' })
+      const outcome = row.getByRole('button', { name: 'Observation' })
       const reference = row.getByRole('textbox', { name: 'Evidence reference' })
       const status = worksheet.getByRole('status')
       const comparison = worksheet.getByRole('region', { name: 'Compare builds' })
-      const baseline = comparison.getByRole('combobox', { name: 'Baseline environment and build' })
+      const baseline = comparison.getByRole('button', { name: 'Baseline environment and build' })
 
       await scope.fill(baselineBuild)
-      await outcome.selectOption('pass')
+      await chooseSiteOption(outcome, 'pass')
       await reference.fill(baselineRef)
-      const observations = worksheet.getByRole('combobox', { name: 'Observation', exact: true })
+      const observations = worksheet.getByRole('button', { name: 'Observation', exact: true })
       const references = worksheet.getByRole('textbox', { name: 'Evidence reference' })
       await expect(observations).toHaveCount(3)
       const mainRequirement = await row.locator('legend').textContent()
@@ -385,16 +386,16 @@ for (const [
           (input) => input.closest('fieldset')?.querySelector('legend')?.textContent
         )
         if (requirement === mainRequirement) continue
-        await option.selectOption('pass')
+        await chooseSiteOption(option, 'pass')
         await references.nth(index).fill(`${baselineBuild}/check-${index + 1}`)
       }
       await expect(status).toContainText('Ready for review')
       await scope.fill(candidateBuild)
       await expect(reference).toHaveValue('')
-      await baseline.selectOption(baselineBuild)
+      await chooseSiteOption(baseline, baselineBuild)
       await expect(comparison.getByText(`Baseline — Observed pass: ${baselineRef}`)).toBeVisible()
       await expect(comparison.getByText('Current — Evidence missing').first()).toBeVisible()
-      await outcome.selectOption('fail')
+      await chooseSiteOption(outcome, 'fail')
       await reference.fill(candidateRef)
       await expect(status).toContainText('A requirement failed')
       await expect(comparison.getByText('Baseline review status: Ready for review')).toBeVisible()
@@ -404,7 +405,7 @@ for (const [
 
       await page.reload()
       await open()
-      await expect(baseline).toHaveValue(baselineBuild)
+      await expect(baseline).toHaveAttribute('data-selected-id', baselineBuild)
       await expect(scope).toHaveValue(candidateBuild)
       await expect(
         comparison.getByText(`Current — Observed failure: ${candidateRef}`)
@@ -431,12 +432,12 @@ for (const [
       await expect(scope).toBeFocused()
       await expect(scope).toHaveValue(baselineBuild)
       await expect(reference).toHaveValue(baselineRef)
-      await expect(outcome).toHaveValue('pass')
-      await expect(baseline).toHaveValue(candidateBuild)
+      await expect(outcome).toHaveAttribute('data-selected-id', 'pass')
+      await expect(baseline).toHaveAttribute('data-selected-id', candidateBuild)
       await expect(
         comparison.getByText(`Baseline — Observed failure: ${candidateRef}`)
       ).toBeVisible()
-      await outcome.selectOption('')
+      await chooseSiteOption(outcome, '')
       await expect(
         comparison.getByText(`Baseline — Observed failure: ${candidateRef}`)
       ).toBeVisible()

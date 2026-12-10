@@ -36,7 +36,12 @@ export function mobileGroupDisplayPaths(
   group: { id: ForYouGroupId | 'other'; paths: string[] },
   forYou: string[]
 ): string[] {
-  return computeGroupDisplayPaths(group, forYou)
+  // The Library's other collections (AI, Quantum) have no rail row of their own: on the desktop
+  // they open from the Library row's menu. The phone has no such menu, so its panel lists them
+  // right after Library, as the narrow-screen More sheet does.
+  return computeGroupDisplayPaths(group, forYou).flatMap((p) =>
+    p === '/library' ? [p, '/ai', '/quantum'] : [p]
+  )
 }
 
 /**

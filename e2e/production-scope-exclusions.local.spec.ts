@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 const cases = [
   [
@@ -69,30 +70,33 @@ for (const [moduleId, requirement, reason, source] of cases) {
       const scope = worksheet.getByRole('textbox', { name: 'Environment and build' })
       const target = worksheet.getByRole('group', { name: requirement })
       const result = worksheet.getByRole('status')
-      const decision = target.getByRole('combobox', { name: 'Observation' })
+      const decision = target.getByRole('button', { name: 'Observation' })
 
       await scope.fill('Fictional baseline build 8')
       for (const row of await worksheet.getByRole('group').all()) {
-        await row.getByRole('combobox').selectOption('pass')
+        await chooseSiteOption(row.getByTestId('filter-dropdown'), 'pass')
         await row.getByRole('textbox', { name: 'Evidence reference' }).fill('SAMPLE-8-RECEIPT')
       }
       await expect(result).toContainText('Ready for review.')
-      await decision.selectOption('excluded')
+      await chooseSiteOption(decision, 'excluded')
       await expect(result).toContainText('Evidence missing.')
       const rationale = target.getByRole('textbox', { name: 'Scope rationale and reference' })
       await rationale.fill(reason)
       await expect(result).toContainText('Scope exclusions require review.')
 
       await scope.fill('Fictional candidate build 9')
-      await expect(decision).toHaveValue('')
+      await expect(decision).toHaveAttribute('data-selected-id', '')
       await expect(
         target.getByText(/Prior observation applies to Fictional baseline build 8/)
       ).toBeVisible()
-      await decision.selectOption('fail')
+      await chooseSiteOption(decision, 'fail')
       await target.getByRole('textbox', { name: 'Evidence reference' }).fill('SAMPLE-9-MISMATCH')
       await expect(result).toContainText('A requirement failed.')
       const comparison = worksheet.getByRole('region', { name: 'Compare builds' })
-      await comparison.getByRole('combobox').selectOption('Fictional baseline build 8')
+      await chooseSiteOption(
+        comparison.getByTestId('filter-dropdown'),
+        'Fictional baseline build 8'
+      )
       await expect(
         comparison.getByText(`Baseline — Proposed scope exclusion: ${reason}`)
       ).toBeVisible()

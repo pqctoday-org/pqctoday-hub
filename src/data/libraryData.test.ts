@@ -18,6 +18,7 @@ import {
 import { LIFECYCLE_LABELS, resolveLifecycleLabel } from '../utils/libraryLifecycle'
 import { loadLatestCSV } from './csvUtils'
 import { isResearchTopicId } from './researchTopics'
+import { QUANTUM_DOCUMENTS } from './quantumReferencesData'
 import { LIBRARY_EXECUTIVE_PICKS } from './libraryExecutivePicks'
 import { LIBRARY_OPS_PICKS } from './libraryOpsPicks'
 import { LIBRARY_CURIOUS_PICKS } from './libraryCuriousPicks'
@@ -410,15 +411,15 @@ describe('libraryData', () => {
     expect(falcon?.shortDescription).toContain('FIPS 206 as under development')
     expect(falcon?.shortDescription).toContain('must not be presented as final FIPS 206')
 
-    const gidney = libraryData.find((item) => item.referenceId === 'ref-gidney-factor-rsa')
-    expect(gidney?.documentStatus).toBe('Preprint v1')
-    expect(gidney?.shortDescription).toContain('under stated assumptions')
-    expect(gidney?.shortDescription).toContain('not evidence that such a computer exists')
+    // Gidney and Kim moved to the Quantum references (quantum-computing resource estimates);
+    // their summaries keep the same caution there.
+    const gidney = QUANTUM_DOCUMENTS.find((d) => d.referenceId === 'ref-gidney-factor-rsa')
+    expect(gidney?.summary).toContain('under stated assumptions')
+    expect(gidney?.summary).toContain('not evidence that such a computer exists')
 
-    const kim = libraryData.find((item) => item.referenceId === 'ref-kim-ecdlp')
-    expect(kim?.documentStatus).toContain('Preprint')
-    expect(kim?.shortDescription).toContain('conditional resource estimates')
-    expect(kim?.shortDescription).toContain('not evidence that the required hardware exists')
+    const kim = QUANTUM_DOCUMENTS.find((d) => d.referenceId === 'ref-kim-ecdlp')
+    expect(kim?.summary).toContain('conditional resource estimates')
+    expect(kim?.summary).toContain('not evidence that the required hardware exists')
 
     const pont = libraryData.find((item) => item.referenceId === 'ref-pont-downtime')
     expect(pont?.documentStatus).toBe('Preprint v1')

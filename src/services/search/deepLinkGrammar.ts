@@ -130,6 +130,10 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     ],
     description: 'Algorithms',
   },
+  // The AI and Quantum references (2026-12-10): ?id=AI:<reference_id> / QT:<reference_id>
+  // opens that document.
+  { path: exact('/ai'), queryKeys: ['id'], description: 'AI references' },
+  { path: exact('/quantum'), queryKeys: ['id'], description: 'Quantum references' },
   {
     path: exact('/library'),
     queryKeys: [

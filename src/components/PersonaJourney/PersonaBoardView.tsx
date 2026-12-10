@@ -38,7 +38,11 @@ import { boardRelatedLinks } from '@/data/boardRelatedLinks'
 import { DeveloperPythonEntry } from './DeveloperPythonEntry'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { REGION_LABELS } from '@/data/regionIndustryOptions'
-import { logRoleBoardVariantSelected, logRoleBoardCtaClick } from '@/utils/analytics'
+import {
+  logRoleBoardVariantSelected,
+  logRoleBoardCtaClick,
+  logPersonaSelected,
+} from '@/utils/analytics'
 import { useExecDecisionMode } from '@/services/featureFlags'
 import { PILOT_ROLE_BOARDS } from '@/data/pilotGrammarCopy'
 import {
@@ -509,6 +513,7 @@ export function PersonaBoardView({
         hideTitle
         onSelect={(id) => {
           setPersona(id)
+          if (id !== personaId) logPersonaSelected(id, 'switch')
         }}
       />
     ),

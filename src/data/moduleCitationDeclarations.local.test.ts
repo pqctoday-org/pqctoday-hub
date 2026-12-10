@@ -52,6 +52,7 @@ import path from 'path'
 import Papa from 'papaparse'
 import { DATA_FILENAMES } from './generated/dataFilenames.generated'
 import { citationIndexFromRows, resolveCitation } from './libraryCitation'
+import { findCollectionReference } from './referenceCollections'
 
 interface Row {
   reference_id?: string
@@ -339,6 +340,8 @@ describe('learn module citation declarations', () => {
     //
     // A retired row whose superseded_by chain ends at an active row is accepted — the Hub renders its successor. A broken chain,
     // a cycle, a chain ending at a retired or draft row, or a blank successor still fails.
+    // A document moved to the AI or Quantum reference list keeps its id: its Library row is retired with no
+    // successor, and the Hub opens the citation on the list's page instead, so an active list row is accepted too.
     const csv = fs.readFileSync(libraryCsvPath(), 'utf8')
     const { data } = Papa.parse<Row>(csv, { header: true, skipEmptyLines: true })
     const index = citationIndexFromRows(
@@ -361,7 +364,8 @@ describe('learn module citation declarations', () => {
           ? ['deprecated', 'obsolete'].includes((row.status || '').toLowerCase())
           : false
         const verdict = resolveCitation(id, index)
-        if (retired && !verdict.ok) offenders.push(`${dir}: ${id} (${verdict.reason})`)
+        if (retired && !verdict.ok && !findCollectionReference(id))
+          offenders.push(`${dir}: ${id} (${verdict.reason})`)
       }
     }
     expect(
