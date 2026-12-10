@@ -4,7 +4,8 @@
 // findings are the Quantum list's own CSVs (src/data/quantumReferencesData.ts); a finding appears
 // here only once it has been reviewed.
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
 import {
   QUANTUM_AREAS,
   QUANTUM_DOCUMENTS,
@@ -115,8 +116,8 @@ export function QuantumView() {
   const [topics, setTopics] = useState<QuantumTopic[]>([])
   const [areas, setAreas] = useState<QuantumArea[]>([])
   const [directions, setDirections] = useState<QuantumDirection[]>([])
-  const [searchParams] = useSearchParams()
-  const [openTag, setOpenTag] = useState<string | null>(() => searchParams.get('id'))
+  const [openTag, setOpenTag] = useOpenDocumentParam()
+  const askAssistant = useAskAssistant()
   const [query, setQuery] = useState('')
 
   const rows: Row[] = useMemo(() => {
@@ -422,8 +423,12 @@ export function QuantumView() {
     <RecordViewer
       record={record}
       onClose={() => setOpenTag(null)}
-      onAskAssistant={() => {}}
-      onCopyLink={() => void navigator.clipboard?.writeText(window.location.href)}
+      onAskAssistant={() => openRow && askAssistant(openRow.title)}
+      onCopyLink={(tag) =>
+        void navigator.clipboard
+          ?.writeText(`${window.location.origin}/quantum?id=${encodeURIComponent(tag)}`)
+          .catch(() => undefined)
+      }
       onOpenRelated={setOpenTag}
     />
   )

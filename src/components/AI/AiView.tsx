@@ -4,7 +4,8 @@
 // the AI list's own CSVs (src/data/aiReferencesData.ts); a finding appears here only once it has
 // been reviewed.
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
 import { AI_DOCUMENTS, AI_REVIEWED_FINDINGS, type AiTag } from '@/data/aiReferencesData'
 import type { AiAnswer, AiDocExtraction } from '@/data/aiPrototype'
 import {
@@ -87,8 +88,8 @@ export function AiView() {
   const [tags, setTags] = useState<AiTag[]>([])
   const [withFindings, setWithFindings] = useState(false)
   // A link such as /ai?id=AI:<doc id> (search, a lesson's references) opens that document.
-  const [searchParams] = useSearchParams()
-  const [openTag, setOpenTag] = useState<string | null>(() => searchParams.get('id'))
+  const [openTag, setOpenTag] = useOpenDocumentParam()
+  const askAssistant = useAskAssistant()
   const [query, setQuery] = useState('')
 
   const rows: Row[] = useMemo(
@@ -322,8 +323,12 @@ export function AiView() {
     <RecordViewer
       record={record}
       onClose={() => setOpenTag(null)}
-      onAskAssistant={() => {}}
-      onCopyLink={() => void navigator.clipboard?.writeText(window.location.href)}
+      onAskAssistant={() => openRow && askAssistant(openRow.title)}
+      onCopyLink={(tag) =>
+        void navigator.clipboard
+          ?.writeText(`${window.location.origin}/ai?id=${encodeURIComponent(tag)}`)
+          .catch(() => undefined)
+      }
       onOpenRelated={setOpenTag}
     />
   )

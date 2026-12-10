@@ -443,8 +443,8 @@ export function LibraryViewRedesign({
   }, [])
 
   const detailItem: LibraryItem | null = useMemo(
-    () => (detailRef ? (resolveLibraryDeepLink(detailRef)?.item ?? null) : null),
-    [detailRef]
+    () => (detailRef && !movedTo ? (resolveLibraryDeepLink(detailRef)?.item ?? null) : null),
+    [detailRef, movedTo]
   )
 
   const handleExportCsv = useCallback(() => {
@@ -508,7 +508,8 @@ export function LibraryViewRedesign({
   )
 
   useEffect(() => {
-    if (!detailRef) return
+    // A moved document is on its way to its own page (effect above).
+    if (!detailRef || movedTo) return
     if (inPageOpenRef.current === detailRef) {
       inPageOpenRef.current = null
       return
