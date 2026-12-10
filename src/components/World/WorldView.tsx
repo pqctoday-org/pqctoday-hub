@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // World: a local prototype of the 3D Industry Landscape, hosted inside the Hub shell. The level
-// slider floats on the left: Deep Space, Sky and Globe come from the World Descent preview; City is
+// slider floats on the left: Globe comes from the World Descent preview; City is
 // the civilization view: a building opens its panel in place, with a picture of the place and what
 // its cryptography protects, without leaving the city. Control rooms open only from the globe.
 //
@@ -10,7 +10,7 @@
 // opens another room); the Hub follows the frame's current scene so its labels and Back stay true.
 //
 // Memory: only one level lives at a time. The city is a lazily loaded chunk and releases its 3D
-// scene when left; the preview frame is mounted only for Space, Sky, Globe or an opened room.
+// scene when left; the preview frame is mounted only for the Globe or an opened room.
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -22,13 +22,12 @@ const CityView = lazy(() => import('./CityView').then((m) => ({ default: m.CityV
 
 const PREVIEW_PAGE = '/navigate-3d/preview/world-descent/PQCToday-World-Descent.html'
 
-type Level = 'space' | 'sky' | 'globe' | 'city'
-const LEVEL_IDS: readonly string[] = ['space', 'sky', 'globe', 'city']
+type Level = 'globe' | 'city'
+// The World opens on the City; older links to the removed Deep Space and Sky levels do too.
+const LEVEL_IDS: readonly string[] = ['globe', 'city']
 const isLevel = (v: string | null): v is Level => !!v && LEVEL_IDS.includes(v)
 
 const LEVELS: { id: Level; label: string }[] = [
-  { id: 'space', label: 'Deep Space' },
-  { id: 'sky', label: 'Sky' },
   { id: 'globe', label: 'Globe' },
   { id: 'city', label: 'City' },
 ]
@@ -83,7 +82,7 @@ const pill = (active: boolean) =>
 export function WorldView() {
   const [params, setParams] = useSearchParams()
   const rawLevel = params.get('level')
-  const level: Level = isLevel(rawLevel) ? rawLevel : 'globe'
+  const level: Level = isLevel(rawLevel) ? rawLevel : 'city'
   const rawRoom = params.get('room')
   const room = isRoom(rawRoom) ? rawRoom : null
   // The building the open room belongs to, or the one open in the city; the city reopens it.
