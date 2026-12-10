@@ -50,7 +50,7 @@ import {
 } from './cityStories'
 import { THREAT_STORY, storyById, type TourStop } from './cityTour'
 import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
-import { isQuantumBroken, WHAT_STILL_HOLDS } from './worldCrypto'
+import { HOW_THE_FIX_STOPS_IT, isQuantumBroken, WHAT_STILL_HOLDS } from './worldCrypto'
 import { isPersonaId } from '@/data/personaIds'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 import { AI_LESSONS, QUANTUM_LESSON, nextSteps, type NextLink } from './worldNext'
@@ -836,7 +836,9 @@ export function StoryViewer({
 }) {
   const fix =
     useCase && useCase.pqcMechanisms.length > 0 && story.kind !== 'other' && story.kind !== 'ai'
-      ? `The fix: ${useCase.pqcMechanisms.join(', ')}. ${MIGRATION_TEXT[useCase.migrationStatus]}`
+      ? `The fix: ${useCase.pqcMechanisms.join(', ')}. ${
+          story.quantumAttack ? `${HOW_THE_FIX_STOPS_IT[story.quantumAttack]} ` : ''
+        }${MIGRATION_TEXT[useCase.migrationStatus]}`
       : undefined
   const [i, setI] = useState(() => openingStep(story, mode))
   const step = story.steps[i]

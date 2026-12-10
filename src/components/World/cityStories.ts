@@ -6,6 +6,7 @@ import type { BreakMode } from './CityView'
 import type { AttackerGain } from './cityRooms'
 import { CITY_STORIES as RAW_STORIES } from './cityStories.data'
 import { EXTRA_STORIES, STORY_ATTACKER_PICTURES, STORY_NOTES } from './cityStoryNotes'
+import { BREAK_TEXT, STEP_TEXT_FIXES } from './cityBreakText'
 
 export type StoryKind = 'quantum' | 'ai' | 'other'
 /** Which of the two quantum attacks a story shows: read recorded traffic later, or fake a signature later. */
@@ -52,32 +53,47 @@ export const STORY_KIND_HINT: Record<StoryKind, string> = {
 
 /** The drawn stories with their hand-written notes: corrected wording, the cause of the break, who
  *  gains, and a step told from the attacker's side, placed just before the consequence. */
-export const CITY_STORIES: CityStory[] = [...RAW_STORIES, ...EXTRA_STORIES].map((raw) => {
-  const note = STORY_NOTES[raw.id]
-  if (!note) return raw
-  const steps = raw.steps
-    .map((s, i) => ({ ...s, ...note.steps?.[i] }))
-    .filter((_, i) => !note.drop?.includes(i))
-  if (note.attackerTitle && note.attackerText) {
-    const at = steps.findIndex((s) => s.phase === 'impact')
-    steps.splice(at < 0 ? steps.length : at, 0, {
-      phase: 'attacker',
-      title: note.attackerTitle,
-      text: note.attackerText,
-      image: STORY_ATTACKER_PICTURES.has(raw.id) ? `${raw.id}-attacker.webp` : undefined,
-    })
-  }
-  const kind = note.kind ?? raw.kind
+/** The break step told from the story's own cause (cityBreakText.ts), in place of the generated sentence. */
+function withBreakText(story: CityStory): CityStory {
+  const text = BREAK_TEXT[story.id]
+  const fixes = STEP_TEXT_FIXES[story.id] ?? {}
+  const first = story.steps.findIndex((s) => s.phase === 'breach')
   return {
-    ...raw,
-    kind,
-    quantumAttack: kind === 'quantum' && note.cause ? quantumAttackOf(note.cause) : undefined,
-    title: note.title ?? raw.title,
-    steps,
-    cause: note.cause,
-    gain: note.actor && note.gain ? { actor: note.actor, gain: note.gain } : undefined,
+    ...story,
+    steps: story.steps.map((s, i) =>
+      text && i === first ? { ...s, text } : fixes[s.text] ? { ...s, text: fixes[s.text] } : s
+    ),
   }
-})
+}
+
+export const CITY_STORIES: CityStory[] = [...RAW_STORIES, ...EXTRA_STORIES]
+  .map((raw) => {
+    const note = STORY_NOTES[raw.id]
+    if (!note) return raw
+    const steps = raw.steps
+      .map((s, i) => ({ ...s, ...note.steps?.[i] }))
+      .filter((_, i) => !note.drop?.includes(i))
+    if (note.attackerTitle && note.attackerText) {
+      const at = steps.findIndex((s) => s.phase === 'impact')
+      steps.splice(at < 0 ? steps.length : at, 0, {
+        phase: 'attacker',
+        title: note.attackerTitle,
+        text: note.attackerText,
+        image: STORY_ATTACKER_PICTURES.has(raw.id) ? `${raw.id}-attacker.webp` : undefined,
+      })
+    }
+    const kind = note.kind ?? raw.kind
+    return {
+      ...raw,
+      kind,
+      quantumAttack: kind === 'quantum' && note.cause ? quantumAttackOf(note.cause) : undefined,
+      title: note.title ?? raw.title,
+      steps,
+      cause: note.cause,
+      gain: note.actor && note.gain ? { actor: note.actor, gain: note.gain } : undefined,
+    }
+  })
+  .map(withBreakText)
 
 /** Read from the cause: a recovered key that decrypts or unwraps is "read later"; one that signs is "forge later". */
 export function quantumAttackOf(cause: string): QuantumAttack {

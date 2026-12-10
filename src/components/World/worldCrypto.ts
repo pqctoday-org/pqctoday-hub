@@ -28,3 +28,11 @@ export function isQuantumExposed(u: IndustryUseCase): boolean {
 /** What still holds: symmetric encryption and hashing, in the site's own words. */
 export const WHAT_STILL_HOLDS =
   'Symmetric encryption such as AES and hashing such as SHA-2 and SHA-3 are not broken by a quantum computer; some guidance, such as NSA’s CNSA 2.0, requires 256-bit keys for long-term protection.'
+
+/** How the replacement stops each kind of quantum attack, said once at the end of a story. */
+export const HOW_THE_FIX_STOPS_IT: Record<'decryptLater' | 'forgeLater', string> = {
+  forgeLater:
+    'A post-quantum signature is designed so that even a quantum computer cannot work out the private key or forge a valid signature, so a forgery like this one would be rejected.',
+  decryptLater:
+    'Post-quantum key exchange and encryption are designed so that even a quantum computer cannot recover the key from a recording. They protect only what is sent or sealed after the switch, which is why the work starts now.',
+}

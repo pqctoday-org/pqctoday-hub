@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { CITY_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
+import { BREAK_TEXT, STEP_TEXT_FIXES } from './cityBreakText'
 import { CITY_STORIES, openingStep } from './cityStories'
 
 const useCases = new Set(loadIndustryLandscape().useCases.map((u) => u.useCaseId))
@@ -33,6 +34,29 @@ describe('city stories', () => {
         s.id
       ).toBe(true)
     }
+  })
+
+  it('tell each break from its own cause, never as a generic fictional breach', () => {
+    for (const s of CITY_STORIES) {
+      expect(s.steps.find((x) => x.phase === 'breach')?.text, s.id).toBeTruthy()
+      for (const x of s.steps) expect(x.text, `${s.id} ${x.phase}`).not.toMatch(/fictional/i)
+      // A story with several break steps keeps a different sentence on each.
+      const breaks = s.steps.filter((x) => x.phase === 'breach').map((x) => x.text)
+      expect(new Set(breaks).size, s.id).toBe(breaks.length)
+    }
+    for (const [id, fixes] of Object.entries(STEP_TEXT_FIXES)) {
+      const story = CITY_STORIES.find((s) => s.id === id)
+      for (const to of Object.values(fixes))
+        expect(
+          story?.steps.some((x) => x.text === to),
+          `${id}: ${to}`
+        ).toBe(true)
+    }
+    for (const id of Object.keys(BREAK_TEXT))
+      expect(
+        CITY_STORIES.some((s) => s.id === id),
+        id
+      ).toBe(true)
   })
 
   it('ship every picture they name', () => {
