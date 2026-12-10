@@ -696,13 +696,20 @@ export function UseCaseCard({
 
 export function StoryViewer({
   story,
+  useCase,
   mode,
   onClose,
 }: {
   story: CityStory
+  /** The service the story shows, when it shows one: its record says how far the fix has come. */
+  useCase?: IndustryUseCase
   mode: BreakMode
   onClose: () => void
 }) {
+  const fix =
+    useCase && useCase.pqcMechanisms.length > 0 && story.kind !== 'other' && story.kind !== 'ai'
+      ? `The fix: ${useCase.pqcMechanisms.join(', ')}. ${MIGRATION_TEXT[useCase.migrationStatus]}`
+      : undefined
   const [i, setI] = useState(() => openingStep(story, mode))
   const step = story.steps[i]
   const last = story.steps.length - 1
@@ -783,6 +790,11 @@ export function StoryViewer({
               {story.cause}
             </p>
           )}
+          {step.phase === 'impact' && fix && (
+            <p className="mt-2 rounded-xl border-2 border-border p-2 text-sm text-foreground">
+              {fix}
+            </p>
+          )}
           {(step.phase === 'attacker' || step.phase === 'impact') && story.gain && (
             <p className="mt-2 text-sm">
               <WhoGains gain={story.gain} />
@@ -796,7 +808,7 @@ export function StoryViewer({
           <div className="flex gap-1" aria-hidden>
             {story.steps.map((s, n) => (
               <span
-                key={s.image}
+                key={`${s.phase}-${n}`}
                 className={`h-2 w-2 rounded-full border border-ink ${n === i ? 'bg-secondary' : 'bg-card'}`}
               />
             ))}

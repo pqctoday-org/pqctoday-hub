@@ -159,12 +159,12 @@ export const STORY_NOTES: Record<string, StoryNote> = {
   },
   telematics: {
     cause:
-      "A future quantum computer breaks the ECDH key exchange protecting the car's link to the fleet cloud, letting the attacker take over the session and send false positions.",
+      "A future quantum computer recovers the session keys from the ECDH key exchange that sets up the car's link to the fleet cloud. An attacker on the network path can then alter what the car reports, so a false position arrives under the car's identity.",
     actor: 'Competitor',
     gain: "They disrupt a rival fleet's dispatch feed and leave waiting passengers stranded.",
     attackerTitle: 'Spoofed car signal stalls rival dispatch',
     attackerText:
-      "By breaking the car's key exchange, the attacker feeds a false location into the rival fleet's cloud. Dispatch quarantines the feed, and passengers are left waiting.",
+      "With the session keys recovered, the attacker rewrites the car's position reports on their way to the rival fleet's cloud. Dispatch quarantines the feed, and passengers are left waiting.",
   },
   etcs: {
     cause:
@@ -393,7 +393,7 @@ export const STORY_NOTES: Record<string, StoryNote> = {
   },
   secure_mail: {
     cause:
-      'A future quantum computer recovers the RSA private key from a captured email, letting the attacker decrypt a protected attachment.',
+      "A future quantum computer recovers the recipient's RSA private key from their public key, letting the attacker decrypt a captured email and its attachment.",
     actor: 'Competitor',
     gain: "They read a rival's confidential draft strategy or bid before it is made public.",
     attackerTitle: "Reading a rival's sealed draft",
@@ -431,10 +431,10 @@ export const STORY_NOTES: Record<string, StoryNote> = {
     cause:
       'A future quantum computer recovers the ECDSA attestation private key, letting the attacker forge a clean boot quote for a compromised laptop.',
     actor: 'Competitor',
-    gain: 'They copy a confidential company budget from a trusted workspace without alerting the user.',
+    gain: 'They copy a confidential company budget from a trusted workspace before anyone can stop the download.',
     attackerTitle: 'Stealing the budget from a laptop',
     attackerText:
-      'Using a forged device proof, the rival slips a compromised laptop into the company workspace. They silently download the private budget file before the employee spots the share alert.',
+      "With forged device proof, the rival makes the employee's compromised laptop look healthy to the company workspace. The laptop shares the private budget file, and the rival downloads it before the employee spots the share alert.",
   },
   media_drm: {
     cause:

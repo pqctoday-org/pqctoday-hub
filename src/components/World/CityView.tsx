@@ -194,7 +194,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
   useEffect(() => {
     modeRef.current = mode
     applyModeRef.current?.(mode)
-    if (mode !== 'normal' && !sessionStorage.getItem(EXPLAINER_KEY[mode])) setExplainer(true)
+    setExplainer(mode !== 'normal' && !sessionStorage.getItem(EXPLAINER_KEY[mode]))
   }, [mode])
 
   useEffect(() => {
@@ -877,7 +877,14 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
       )}
       {explainer && mode === 'quantum' && <QuantumExplainer onClose={closeExplainer} />}
       {explainer && mode === 'ai' && <AiExplainer onClose={closeExplainer} />}
-      {story && <StoryViewer story={story} mode={mode} onClose={() => setStory(null)} />}
+      {story && (
+        <StoryViewer
+          story={story}
+          useCase={story.useCaseId ? useCases.get(story.useCaseId) : undefined}
+          mode={mode}
+          onClose={() => setStory(null)}
+        />
+      )}
     </div>
   )
 }
