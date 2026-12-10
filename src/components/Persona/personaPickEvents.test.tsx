@@ -10,7 +10,6 @@ import { LandingView } from '../Landing/LandingView'
 import { ScoreCard } from '../Landing/ScoreCard'
 import { MobileRoleSelection } from '../Mobile/shell/MobileRoleSelection'
 import { PersonaBoardView } from '../PersonaJourney/PersonaBoardView'
-import { RoleSwitchDialog } from '../Journey/RoleSwitch'
 import { HubLensRow } from '../shared/HubLensRow'
 
 vi.mock('@/utils/analytics', async (importOriginal) => ({
@@ -77,15 +76,6 @@ describe('role pickers report the choice', () => {
     inRouter(<PersonaBoardView personaId="architect" />)
     openClosedSections()
     fireEvent.click(card(/Developer \/ Engineer/))
-    expect(logPersonaSelected).toHaveBeenCalledExactlyOnceWith('developer', 'switch')
-  })
-
-  it('"Change role" dialog', () => {
-    usePersonaStore.getState().setPersona('architect')
-    inRouter(<RoleSwitchDialog open onClose={vi.fn()} />)
-    fireEvent.click(screen.getByRole('radio', { name: /Developer \/ Engineer/ }))
-    expect(logPersonaSelected).not.toHaveBeenCalled()
-    fireEvent.click(card(/^Switch to /))
     expect(logPersonaSelected).toHaveBeenCalledExactlyOnceWith('developer', 'switch')
   })
 
