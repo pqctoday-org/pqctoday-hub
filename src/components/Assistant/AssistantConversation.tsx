@@ -406,7 +406,7 @@ export function AssistantConversation() {
         {announcement}
       </p>
 
-      <div className="shrink-0 border-t border-border px-3 py-3 safe-bottom md:px-4">
+      <div className="shrink-0 border-t border-border px-3 py-1.5 safe-bottom md:px-4">
         <AssistantInput
           ref={inputRef}
           value={draft}
