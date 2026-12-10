@@ -23,6 +23,7 @@ import {
   Library,
   Radar,
   Siren,
+  Earth,
 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Chip, RoleButton, verbLabel } from '@/components/grammar'
@@ -41,6 +42,7 @@ import { formatSocCite, SOC_CTI_SECTION, SOC_LEARN_MODULE_HREF } from '@/data/so
 import { getAttackProfiles } from '@/data/implementationAttackProfiles'
 import { attackProfileId } from '@/components/Algorithms/attackDeepLink'
 import { NOT_YET_SPECIFIED } from '@/data/threatRowRules'
+import { worldThreatHref } from '@/components/World/worldHref'
 import {
   claimsCheckedText,
   formatSourceCaveat,
@@ -414,6 +416,19 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
           </div>
         </div>
       )}
+      <div className="pt-4 border-t border-border mt-4">
+        <Link
+          to={worldThreatHref(threat.threatId)}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          data-testid="threat-world-link"
+        >
+          <Earth size={14} aria-hidden />
+          See it in the World
+        </Link>
+        <p className="text-xs text-muted-foreground mt-1">
+          Opens the City building that lists this record.
+        </p>
+      </div>
       {/* Run Assessment CTA — part of the scrolling content now (UX-19).
         It used to sit outside the scroll pane, pinned above the footer,
         permanently covering ~90px of the dialog on every threat. */}

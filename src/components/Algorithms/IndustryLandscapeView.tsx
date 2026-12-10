@@ -53,6 +53,7 @@ import {
   ArrowRight,
   Code,
   Clock,
+  Earth,
 } from 'lucide-react'
 import {
   loadIndustryLandscape,
@@ -115,6 +116,7 @@ import { useScrollToDeepLinkTarget, deepLinkSelector } from '@/hooks/useScrollTo
 import { learnHref } from './learnHref'
 import { MANIFEST_BY_ID } from '../PKILearning/manifest/registry'
 import { softwareData } from '../../data/migrateData'
+import { worldUseCaseHref } from '../World/worldHref'
 import {
   learnModulesForIndustry,
   defaultLearnModuleForIndustry,
@@ -773,6 +775,18 @@ function UseCaseCard({
           </Link>
         </div>
       )}
+
+      <div className="mt-2 flex flex-wrap items-center gap-1.5" data-testid="row-world-link">
+        <span className="type-eyebrow text-muted-foreground">World</span>
+        <Link
+          to={worldUseCaseHref(uc.useCaseId)}
+          className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-foreground hover:border-primary/50"
+          title="Open the City building that holds this use case"
+        >
+          <Earth className="h-3 w-3" aria-hidden />
+          See it in the World
+        </Link>
+      </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground max-md:min-w-0">
         {/* WS8a: hub-only routing. The cited document when the Library holds

@@ -160,6 +160,36 @@ function WorldScene() {
       { replace: true }
     )
   }, [rawRoom, roomHome, setParams])
+  // A link from the Industry Landscape (?usecase=) or the Threats page (?threat=) opens the City
+  // building that holds that use case or lists that record (worldLinks.ts).
+  const rawUseCase = params.get('usecase')
+  const rawThreat = params.get('threat')
+  useEffect(() => {
+    if (!rawUseCase && !rawThreat) return
+    let live = true
+    void Promise.all([import('./worldLinks'), import('@/data/threatsData')]).then(
+      ([links, { threatsData }]) => {
+        if (!live) return
+        const t = rawThreat ? threatsData.find((x) => x.threatId === rawThreat) : undefined
+        const id = rawUseCase
+          ? links.buildingForUseCase(rawUseCase)
+          : t
+            ? links.buildingForThreat(t, loadIndustryLandscape().useCases)
+            : undefined
+        setParams(
+          (prev) => {
+            const p = new URLSearchParams({ level: 'city' })
+            if (id) p.set('building', id)
+            return keepMode(prev, p)
+          },
+          { replace: true }
+        )
+      }
+    )
+    return () => {
+      live = false
+    }
+  }, [rawUseCase, rawThreat, setParams])
   // Bumped to reload the Globe at its starting view when Globe is chosen again.
   const [frameRun, setFrameRun] = useState(0)
   // The Protected / Quantum / AI view is kept in the address, so a reload or a shared link keeps it.

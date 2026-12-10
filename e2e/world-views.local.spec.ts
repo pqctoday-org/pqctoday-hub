@@ -108,3 +108,36 @@ test('the Globe lights beams on the Bank filter and none after a reset', async (
   await globe.locator('#reset-layers').click()
   await expect(beams).toHaveCount(0)
 })
+
+test('an Industry Landscape use case opens its City building', async ({ page }) => {
+  await page.goto('/algorithms?tab=landscape&usecase=aero-cpdlc')
+  const card = page.locator('[data-use-case="aero-cpdlc"]')
+  await expect(card).toBeVisible({ timeout: 60_000 })
+  await card.getByRole('link', { name: 'See it in the World' }).click()
+  await expect(page).toHaveURL(/\/world\?level=city&building=airport$/, { timeout: 60_000 })
+})
+
+test('a Threats record opens the City building that tells its story', async ({ page }) => {
+  await page.goto('/threats?open=TELCO-001')
+  const link = page.getByTestId('threat-world-link')
+  await expect(link).toBeVisible({ timeout: 60_000 })
+  await link.click()
+  await expect(page).toHaveURL(/\/world\?level=city&building=telecom-mast-exchange&mode=quantum$/, {
+    timeout: 60_000,
+  })
+  // The Quantum view lists the building's threat records, this one among them.
+  await expect(page.locator('a[href="/threats?open=TELCO-001"]').first()).toBeVisible()
+})
+
+test('a Globe vendor head office links to its Migrate record', async ({ page }) => {
+  await page.goto('/world?level=globe')
+  const globe = page.frameLocator('iframe')
+  // Badges are grouped at this zoom; the Map records list names every site.
+  await globe.locator('#toggle-records').click({ timeout: 60_000 })
+  await globe.getByRole('searchbox', { name: 'Search map records' }).fill('Cisco')
+  await globe.locator('#map-records-panel').getByRole('button', { name: /Cisco/ }).first().click()
+  const card = globe.locator('#record-detail')
+  await expect(card.getByRole('heading', { name: 'On PQC Today' })).toBeVisible()
+  const link = card.getByRole('link', { name: /on the Migrate page/ })
+  await expect(link).toHaveAttribute('href', /\/migrate\?vendor=VND-\d+/)
+})
