@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// PROTOTYPE (local only): the shape of the quantum extraction's PROPOSED findings, shown on the
-// Quantum page until a review state exists. The document list and its vocabularies are the
-// Quantum references' own CSV (quantumReferencesData.ts).
+// The shape the Quantum page's record viewer shows a document's findings in. The findings are
+// the REVIEWED rows of the Quantum references' findings CSV (quantumReferencesData.ts), mapped
+// into this shape by the page; nothing unreviewed is shown.
 import type {
   QuantumArea,
   QuantumDirection,
@@ -11,7 +11,7 @@ import type {
 
 export type { QuantumArea, QuantumDirection, QuantumSide, QuantumTopic }
 
-// ---- Proposed findings (not approved): each is filed by side and direction (owner, 9 Dec 2026:
+// ---- Findings: each is filed by side and direction (owner, 9 Dec 2026:
 // "track both progress and limitations"). 'general' is a finding on neither side.
 export interface QuantumAnswer {
   question: number
