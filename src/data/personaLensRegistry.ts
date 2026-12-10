@@ -136,6 +136,18 @@ export const PERSONA_LENS_REGISTRY: Record<string, PersonaLensEntry> = {
     onScreenNotice: 'src/components/common/SimplifiedViewNotice.tsx',
     note: 'Redirect only: /playground/cacp-kmip sends readers to /playground/cacp, which renders inside the Playground, so the Playground lens applies.',
   },
+  '/ai': {
+    lens: 'deliberately-none',
+    onScreenNotice: 'src/components/Layout/railNav.ts',
+    canonicalDoor: '/library',
+    note: 'Rail-hidden. The same list for every role; its one door is the Library menu (Crypto, AI, Quantum).',
+  },
+  '/quantum': {
+    lens: 'deliberately-none',
+    onScreenNotice: 'src/components/Layout/railNav.ts',
+    canonicalDoor: '/library',
+    note: 'Rail-hidden. The same list for every role; its one door is the Library menu (Crypto, AI, Quantum).',
+  },
   '/openssl': {
     lens: 'deliberately-none',
     onScreenNotice: 'src/components/Layout/railNav.ts',
