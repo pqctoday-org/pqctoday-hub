@@ -48,6 +48,7 @@ The Library now has three collections: Crypto, AI and Quantum. Documents about A
 ### Fixed
 
 - **Choosing All roles no longer breaks the site** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: choosing All roles no longer breaks the site, and visitors already affected recover on their next visit.
+- **Moved documents open from every page that cites them** [view:/ai] [view:/quantum] [view:/library] [view:/learn] [view:/compliance] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:curious]: a document that moved to the AI or Quantum page opens from lessons, your recommendations and the compliance crosswalk. A copied link opens that document, and Ask Assistant asks about it.
 
 ### Data
 
