@@ -7,7 +7,9 @@ import type { AttackerGain } from './cityRooms'
 import { CITY_STORIES as RAW_STORIES } from './cityStories.data'
 import { EXTRA_STORIES, STORY_ATTACKER_PICTURES, STORY_NOTES } from './cityStoryNotes'
 
-export type StoryKind = 'quantum' | 'crypto' | 'ai' | 'other'
+export type StoryKind = 'quantum' | 'ai' | 'other'
+/** Which of the two quantum attacks a story shows: read recorded traffic later, or fake a signature later. */
+export type QuantumAttack = 'decryptLater' | 'forgeLater'
 export type StoryPhase = 'normal' | 'breach' | 'attacker' | 'impact'
 
 export interface CityStoryStep {
@@ -30,20 +32,20 @@ export interface CityStory {
   cause?: string
   /** Who benefits, and what they gain. */
   gain?: AttackerGain
+  /** For a quantum story: whether the recovered key decrypts recorded data or signs forgeries. */
+  quantumAttack?: QuantumAttack
 }
 
 export const STORY_IMAGE_DIR = '/images/world/stories/'
 
 export const STORY_KIND_LABEL: Record<StoryKind, string> = {
   quantum: 'Quantum break',
-  crypto: 'Cryptography fails',
   ai: 'AI-assisted attack',
   other: 'Not a cryptography break',
 }
 
 export const STORY_KIND_HINT: Record<StoryKind, string> = {
-  quantum: 'A future quantum computer breaks the public-key protection.',
-  crypto: 'A signature or identity check fails.',
+  quantum: 'A future quantum computer recovers a private key from its public key.',
   ai: 'An AI-assisted attacker gets past the checks.',
   other: 'The cryptography holds; something around it fails.',
 }
@@ -65,15 +67,22 @@ export const CITY_STORIES: CityStory[] = [...RAW_STORIES, ...EXTRA_STORIES].map(
       image: STORY_ATTACKER_PICTURES.has(raw.id) ? `${raw.id}-attacker.webp` : undefined,
     })
   }
+  const kind = note.kind ?? raw.kind
   return {
     ...raw,
-    kind: note.kind ?? raw.kind,
+    kind,
+    quantumAttack: kind === 'quantum' && note.cause ? quantumAttackOf(note.cause) : undefined,
     title: note.title ?? raw.title,
     steps,
     cause: note.cause,
     gain: note.actor && note.gain ? { actor: note.actor, gain: note.gain } : undefined,
   }
 })
+
+/** Read from the cause: a recovered key that decrypts or unwraps is "read later"; one that signs is "forge later". */
+export function quantumAttackOf(cause: string): QuantumAttack {
+  return /\b(decrypt|unwrap)/i.test(cause) ? 'decryptLater' : 'forgeLater'
+}
 
 const byUseCase = new Map(
   CITY_STORIES.filter((s) => s.useCaseId).map((s) => [s.useCaseId as string, s])
@@ -91,7 +100,7 @@ export function storiesForBuilding(buildingId: string): CityStory[] {
  *  the first break in AI mode for an AI story, otherwise the beginning. */
 export function openingStep(story: CityStory, mode: BreakMode): number {
   const breaks =
-    (mode === 'quantum' && (story.kind === 'quantum' || story.kind === 'crypto')) ||
+    (mode === 'quantum' && story.kind === 'quantum') ||
     (mode === 'ai' && story.kind === 'ai')
   if (!breaks) return 0
   const i = story.steps.findIndex((s) => s.phase === 'breach')

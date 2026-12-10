@@ -86,7 +86,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'power',
     title: 'Power outage',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -112,7 +112,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'ev',
     title: 'Electric car theft',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -202,7 +202,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'scada',
     title: 'SCADA and substation automation',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -227,8 +227,8 @@ export const CITY_STORIES: CityStory[] = [
   },
   {
     id: 'telematics',
-    title: 'Telematics and connected-car cloud APIs',
-    kind: 'crypto',
+    title: 'Telematics and connected-car authentication',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -249,12 +249,12 @@ export const CITY_STORIES: CityStory[] = [
         image: 'telematics-impact.webp',
       },
     ],
-    useCaseId: 'auto-telematics',
+    useCaseId: 'auto-telematics-authentication',
   },
   {
     id: 'etcs',
     title: 'ETCS train control key management',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -280,7 +280,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'ami',
     title: 'Smart metering and AMI PKI',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -306,7 +306,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'charging',
     title: 'EV charging infrastructure and OCPP',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -332,7 +332,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'frmcs',
     title: 'Railway mobile communications from GSM-R to FRMCS',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -358,7 +358,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'medical_device',
     title: 'Medical-device firmware and authentication',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -384,7 +384,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'vehicle_update',
     title: 'ECU secure boot and over-the-air update signing',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -410,7 +410,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'iot_firmware',
     title: 'IoT firmware signing with SUIT and COSE',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -436,7 +436,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'clinician_id',
     title: 'Clinician identity and healthcare PKI smart cards',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -462,7 +462,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'national_eid',
     title: 'National eID cards and PIV smart-card credentials',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -488,7 +488,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'qualified_signature',
     title: 'Qualified electronic signatures',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -592,7 +592,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'passport_gate',
     title: 'ePassports and machine-readable travel documents',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -618,7 +618,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'customs',
     title: 'Customs declarations and single windows',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -644,7 +644,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'emv_card',
     title: 'EMV offline card authentication',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -670,7 +670,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'v2x',
     title: 'V2X message signing',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -696,7 +696,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'bill_of_lading',
     title: 'Electronic bills of lading and trade documents',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -774,7 +774,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'cloud_hsm',
     title: 'Cloud HSM root keys and FIPS modules',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -800,7 +800,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'cpdlc',
     title: 'Controller–pilot data link communications',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -826,7 +826,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'content_provenance',
     title: 'Content provenance and authenticity with C2PA',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -852,7 +852,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'digital_wallet',
     title: 'EU digital identity wallets',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -930,7 +930,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'satcom_link',
     title: 'Satellite communications and ground links',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -956,7 +956,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'signed_code',
     title: 'Software and code signing',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -982,7 +982,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'timestamp',
     title: 'Qualified timestamping with RFC 3161',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -1040,7 +1040,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'media_drm',
     title: 'Content DRM key hierarchies',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -1232,7 +1232,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'water_control',
     title: 'A water operator pauses service after reports conflict',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -1498,7 +1498,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'tachograph_review',
     title: 'My driving-hours record is disputed at a roadside check',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',
@@ -1576,7 +1576,7 @@ export const CITY_STORIES: CityStory[] = [
   {
     id: 'routing_origin',
     title: 'My customers cannot reach the shop’s website',
-    kind: 'crypto',
+    kind: 'quantum',
     steps: [
       {
         phase: 'normal',

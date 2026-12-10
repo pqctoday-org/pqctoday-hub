@@ -143,6 +143,19 @@ const STAKE_ROWS: { mode: BreakMode; label: string }[] = [
   { mode: 'ai', label: 'AI-assisted attack' },
 ]
 
+/** Which of the two quantum attacks an outcome or story shows, in the Threats page's own words. */
+function AttackKindTag({ kind }: { kind: 'decryptLater' | 'forgeLater' }) {
+  const k = ATTACK_KIND_TEXT[kind]
+  return (
+    <span
+      className="mb-0.5 mr-1 inline-block rounded-full border border-ink bg-muted px-1.5 text-[11px] font-semibold text-foreground"
+      title={k.text}
+    >
+      {k.label}
+    </span>
+  )
+}
+
 /** The attacker's side of a break: who benefits and what they get. */
 function WhoGains({ gain }: { gain: AttackerGain }) {
   return (
@@ -187,6 +200,7 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
                   className="mb-1 block aspect-[3/2] w-full rounded-lg border-2 border-ink object-cover"
                 />
               )}
+              {m === 'quantum' && o.attack && <AttackKindTag kind={o.attack} />}
               <span className="font-semibold">{o.indicator}. </span>
               {o.impact}
               {current && o.gain && <WhoGains gain={o.gain} />}
@@ -762,6 +776,11 @@ export function StoryViewer({
               <span className={chip} title={STORY_KIND_HINT[story.kind]}>
                 {STORY_KIND_LABEL[story.kind]}
               </span>
+              {story.quantumAttack && (
+                <span className={chip} title={ATTACK_KIND_TEXT[story.quantumAttack].text}>
+                  {ATTACK_KIND_TEXT[story.quantumAttack].label}
+                </span>
+              )}
             </div>
             <h2 className="mt-1 font-display text-lg font-semibold text-heading">{story.title}</h2>
             <p className="text-xs text-fg2">{STORY_KIND_HINT[story.kind]}</p>
@@ -785,7 +804,7 @@ export function StoryViewer({
               alt={`${step.title}. ${step.text}`}
               width={960}
               height={640}
-              className="aspect-[3/2] w-full rounded-2xl border-2 border-ink bg-muted object-cover"
+              className="mx-auto aspect-[3/2] max-h-[46vh] w-auto max-w-full rounded-2xl border-2 border-ink bg-muted object-cover"
             />
           ) : (
             <div className="flex aspect-[3/1] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink bg-muted p-4 text-center">

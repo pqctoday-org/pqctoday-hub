@@ -186,6 +186,7 @@ export const STORY_NOTES: Record<string, StoryNote> = {
     attackerTitle: 'Forged phone key steals the car',
     attackerText:
       'The thief holds a phone loaded with the forged digital key beside the door handle. The car unlocks cleanly, and they drive it quietly out of the driveway.',
+    steps: { 1: { text: 'A phone holding a digital key signed with the maker’s recovered key passes the car’s access check.' } },
   },
   'bitcoin-ai': {
     cause:
@@ -218,15 +219,17 @@ export const STORY_NOTES: Record<string, StoryNote> = {
     attackerTitle: 'Fake substation report triggers blackout',
     attackerText:
       'The attacker injects a forged status report that clashes with real substation readings. Operators isolate the line to investigate, cutting power to nearby houses.',
+    steps: { 1: { text: 'A false report arrives signed with the station’s recovered key, so it looks as though it came from the station. The operator sees that the local and remote records conflict.' } },
   },
   telematics: {
     cause:
-      "A future quantum computer recovers the session keys from the ECDH key exchange that sets up the car's link to the fleet cloud. An attacker on the network path can then alter what the car reports, so a false position arrives under the car's identity.",
+      "A future quantum computer recovers the car's ECDSA private key from its public key, letting the attacker sign position reports that the fleet cloud accepts as the car's own.",
     actor: 'Competitor',
     gain: "They disrupt a rival fleet's dispatch feed and leave waiting passengers stranded.",
     attackerTitle: 'Spoofed car signal stalls rival dispatch',
     attackerText:
-      "With the session keys recovered, the attacker rewrites the car's position reports on their way to the rival fleet's cloud. Dispatch quarantines the feed, and passengers are left waiting.",
+      "With the car's key recovered, the attacker sends signed position reports from a parked van, and the rival fleet's cloud takes them as the car's own. Dispatch quarantines the feed, and passengers are left waiting.",
+    steps: { 1: { text: 'A false position report arrives signed with the vehicle’s own key. The real car is somewhere else.' } },
   },
   etcs: {
     cause:
@@ -263,6 +266,7 @@ export const STORY_NOTES: Record<string, StoryNote> = {
     attackerTitle: 'Rogue radio joins the rail channel',
     attackerText:
       'Using a forged endpoint key, the attacker links a rogue radio into the dispatch voice channel. Staff spot the mismatch and cut the link, holding the train at the platform.',
+    steps: { 1: { text: 'An unauthorized endpoint presents a certificate signed with a recovered key, so it appears trusted. Staff detect the mismatch and suspend the affected voice path.' } },
   },
   medical_device: {
     cause:

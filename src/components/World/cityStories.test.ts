@@ -65,7 +65,7 @@ describe('city stories', () => {
       const cause = s.cause ?? ''
       const text = [cause, ...s.steps.map((x) => x.text)].join(' ')
       expect(text, s.id).not.toMatch(/RSA-sig|RSA-kex/)
-      if (s.kind === 'quantum' || s.kind === 'crypto')
+      if (s.kind === 'quantum')
         expect(cause, s.id).toMatch(/quantum computer/)
       if (s.kind === 'ai') {
         expect(cause, s.id).toMatch(/\bAI\b/)
@@ -89,11 +89,43 @@ describe('city stories', () => {
     }
   })
 
+  it('label every story by its real cause, and say which quantum attack it shows', () => {
+    for (const s of CITY_STORIES) {
+      const cause = s.cause ?? ''
+      if (/quantum computer/.test(cause)) expect(s.kind, s.id).toBe('quantum')
+      if (s.kind !== 'quantum') {
+        expect(s.quantumAttack, s.id).toBeUndefined()
+        continue
+      }
+      // Decryption and forgery are told apart by the cause, never both at once.
+      const reads = /\b(decrypt|unwrap)/i.test(cause)
+      const forges = /\b(forg|sign|pose as|counterfeit)/i.test(cause)
+      expect(reads !== forges, `${s.id}: ${cause}`).toBe(true)
+      expect(s.quantumAttack, s.id).toBe(reads ? 'decryptLater' : 'forgeLater')
+      // A recovered key-exchange key reads recorded traffic; it does not alter or forge.
+      if (reads) expect(cause, s.id).not.toMatch(/\b(forg|alter)/i)
+    }
+  })
+
+  it('tag every room\u2019s quantum outcome with the attack its wording describes', () => {
+    for (const [id, room] of Object.entries(CITY_ROOMS)) {
+      const q = room.quantum
+      if (!q) continue
+      const text = `${q.indicator}. ${q.impact}`
+      expect(q.attack, id).toMatch(/^(decryptLater|forgeLater)$/)
+      if (q.attack === 'forgeLater') expect(text, id).toMatch(/\b(forg|signed)/i)
+      else {
+        expect(text, id).toMatch(/\b(readable|read|decrypted|disclosed|reveal|exposed)/i)
+        expect(text, id).not.toMatch(/\bforg/i)
+      }
+    }
+  })
+
   it('open on the break in the matching mode', () => {
     for (const s of CITY_STORIES) {
       expect(openingStep(s, 'normal')).toBe(0)
       const q = openingStep(s, 'quantum')
-      if (s.kind === 'quantum' || s.kind === 'crypto') expect(s.steps[q].phase).toBe('breach')
+      if (s.kind === 'quantum') expect(s.steps[q].phase).toBe('breach')
       else expect(q).toBe(0)
     }
   })

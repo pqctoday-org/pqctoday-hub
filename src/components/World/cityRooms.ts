@@ -12,6 +12,8 @@ export interface RoomOutcome {
   indicator: string
   impact: string
   gain?: AttackerGain
+  /** Quantum outcomes only: a recovered key reads recorded data later, or signs forgeries. */
+  attack?: 'decryptLater' | 'forgeLater'
 }
 
 export interface CityRoom {
@@ -30,6 +32,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The controller\u2019s flight strip matches the authenticated dispatch update and its recorded revision.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Fleet release questioned',
       impact:
         'A forged RSA signature validates an avionics package. Several aircraft await clearance, delaying departures.',
@@ -56,6 +59,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The carrier matches the signed electronic bill of lading to the consignee and release record.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Customs document forged',
       impact:
         'A forged RSA signature validates an altered customs declaration. The manifest and declaration now disagree.',
@@ -82,6 +86,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The console attributes each telemetry batch to the expected spacecraft and records its receipt time.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Mission data disclosed',
       impact:
         'Recorded ground-link sessions yield their payload after classical ECDH is broken. Unreleased imagery is readable.',
@@ -108,6 +113,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The fleet board links each installed vehicle update to its authorized software release.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Travel history exposed',
       impact:
         'Recorded telematics sessions give up precise trip histories after classical ECDH is broken.',
@@ -134,6 +140,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The key service releases a tenant’s data key only to the authorized workload identity.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Archived tenant data exposed',
       impact:
         'An RSA-wrapped data key is recovered from a copied envelope. The associated tenant objects can be read.',
@@ -159,6 +166,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       impact: 'The signed withdrawal matches the approved amount, destination and custody ledger.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Digital assets moved',
       impact:
         'A wallet’s exposed elliptic-curve public key is compromised. An unauthorized signed transfer is confirmed on-chain.',
@@ -185,6 +193,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The campus identity service admits a researcher to the project dataset recorded in their access grant.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Research subjects exposed',
       impact:
         'Recorded transfers of research data become readable after classical ECDH is broken. Participant confidentiality is lost.',
@@ -211,6 +220,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The authorized payment reaches its intended recipient and both banks reconcile the amount.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Settlement instruction forged',
       impact:
         'A forged RSA-signed interbank instruction reaches settlement. The receiving bank credits the wrong account.',
@@ -237,6 +247,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The assurance desk matches a signed supplier release to the approved procurement record.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Sensitive records exposed',
       impact:
         'A copied contractor archive becomes readable after its RSA-wrapped key is recovered.',
@@ -263,6 +274,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The inspection desk verifies the issuer signature on the passport chip’s identity data.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Mobile licence issuer forged',
       impact:
         'A forged elliptic-curve issuer signature validates a false mobile driving licence. An identity check succeeds in error.',
@@ -289,6 +301,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'An authenticated clinician opens the intended patient record and the access appears in the audit trail.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Patient history disclosed',
       impact:
         'Recorded transfers of patient records become readable after classical ECDH is broken. Sensitive histories are exposed.',
@@ -315,6 +328,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The service accepts a module whose device credential matches the manufacturer’s enrollment record.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Customer signatures forged',
       impact:
         'Signatures verify under a customer’s HSM-held RSA key although the HSM audit log contains no matching operations.',
@@ -341,6 +355,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'Authorized claims staff can read the policyholder file and its access history matches the assigned case.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Policy archive disclosed',
       impact:
         'A recovered RSA archive key reveals stored policy and claim files, including sensitive personal histories.',
@@ -367,6 +382,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'A newly enrolled sensor presents the device identity recorded in the fleet inventory.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Firmware signature forged',
       impact:
         'Devices accept an unauthorized update bearing a forged elliptic-curve signature. Customers lose reliable readings.',
@@ -393,6 +409,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The newsroom can match a published image to the signed provenance record from its contributor.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Unreleased media exposed',
       impact:
         'An ECDH-protected transfer of an unreleased film was recorded and decrypted. The screening copy is disclosed.',
@@ -419,6 +436,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The deed matches its signed version and the timestamp evidence is available for later verification.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Deed evidence disputed',
       impact:
         'A forged RSA signature verifies on a competing deed. The registry cannot establish the authentic version from that signature alone.',
@@ -445,6 +463,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The assurance desk matches each signed inspection report to its author, unit and inspection date.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Maintenance release disputed',
       impact:
         'An RSA-signed maintenance release verifies despite being forged. The scheduled return to service is delayed.',
@@ -471,6 +490,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The issuer approves the purchase and the terminal receipt matches the amount in the payment record.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Card authentication forged',
       impact:
         'A forged RSA card-authentication signature passes an offline terminal check. The merchant releases goods on a false credential.',
@@ -497,6 +517,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The operations desk matches a signed inspection report to the expected section and maintenance team.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Inspection archive exposed',
       impact:
         'Recorded ECDH-protected transfers now reveal confidential pipeline inspection records.',
@@ -523,6 +544,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The dispatcher sees the approved timetable revision and crews receive the matching service plan.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Fleet software disputed',
       impact:
         'A forged RSA-signed onboard software release passes verification. Affected trains lose their release-to-service assurance.',
@@ -549,6 +571,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The shop matches the authenticated payment confirmation to the shopper’s order before fulfillment.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Checkout session disclosed',
       impact:
         'Recorded checkout sessions become readable after classical ECDH is broken. Customers’ addresses and order details are exposed.',
@@ -575,6 +598,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The provisioning record links the secure element’s device certificate to a tested production lot.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'TPM identity duplicated',
       impact:
         'A forged attestation verifies under an exposed elliptic-curve key. A customer accepts a false device identity.',
@@ -601,6 +625,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'A service certificate chains to the expected issuer and matches the intended service.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Public-key trust breached',
       impact:
         'Forged signatures verify under an RSA issuing key. Several internal services accept false peer identities.',
@@ -627,6 +652,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The downloaded package matches the manifest signed by the project’s authorized release key.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Update signature forged',
       impact:
         'A forged elliptic-curve release signature passes client verification. Customers install an unauthorized update.',
@@ -653,6 +679,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The roaming link exchanges subscriber messages with the authenticated partner network.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Call content disclosed',
       impact:
         'A recorded network link between telecom sites, protected only by classical ECDH key exchange, is decrypted. Private calls carried on that link can be heard.',
@@ -679,6 +706,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'Authenticated readings reach billing and the totals agree with the utility’s reconciliation sample.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'Meter update identity forged',
       impact:
         'A forged RSA-signed update was accepted by affected meters. Customers see gaps in their usage histories.',
@@ -705,9 +733,10 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'The utility links each signed water-quality report to the expected laboratory and sampling record.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Usage histories exposed',
       impact:
-        'Archived meter reports protected by RSA-wrapped keys are disclosed, revealing household water-use patterns.',
+        'Recorded meter-report transfers protected by classical ECDH become readable, revealing household water-use patterns.',
       gain: {
         actor: 'Criminal group',
         gain: 'They see when homes are empty from water-use patterns and plan burglaries.',
@@ -731,6 +760,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'Tenants reach hosted services over TLS while encrypted backups stay locked. Attestation shows each server runs genuine software before it handles data.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Archive keys exposed',
       impact:
         'A future quantum computer recovers the RSA private key that wraps the keys of copied backup archives. Years of stored tenant records become readable. AES itself is not broken.',
@@ -756,6 +786,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       impact: 'Layla’s diagram shows which identities, keys and services cross the cloud boundary.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Hybrid estate exposed',
       impact:
         'Recorded traffic exchanged between the data centre and cloud is readable after its classical ECDH exchanges are broken.',
@@ -782,6 +813,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'Farid’s evidence index links the tested module, firmware version and signing profile.',
     },
     quantum: {
+      attack: 'forgeLater',
       indicator: 'RSA assurance affected',
       impact:
         'A forged module signature verifies under the product’s RSA public key. The existing report covers that configuration.',
@@ -807,6 +839,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       impact: 'Joko’s banking app and the merchant receipt show the same purchase and amount.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Private conversation disclosed',
       impact:
         'Messages from a recorded chat are readable after its classical elliptic-curve exchange is broken.',
@@ -832,6 +865,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       impact: 'Imani’s build matches the signed manifest and the client handshake tests pass.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Private test messages exposed',
       impact:
         'Recorded sessions from Imani’s classical ECDH integration now reveal private test messages.',
@@ -858,6 +892,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'Hana’s board shows funded milestones, accountable owners and the services they cover.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Acquisition files exposed',
       impact:
         'A confidential acquisition brief is readable after its RSA-wrapped file key is recovered.',
@@ -884,6 +919,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'Tomas can trace a sensitive archive to its retention period, control owner and risk decision.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Retained records disclosed',
       impact:
         'Copied personal records remain sensitive, and their RSA-protected archive keys have been recovered.',
@@ -910,6 +946,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'Wanida’s pilot shows the expected certificates and successful authenticated connections.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Backup archive readable',
       impact:
         'An exposed RSA wrapping key has revealed backup keys. Copies of the affected backups can now be read.',
@@ -936,9 +973,10 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
         'Emeka’s notebook links a benchmark to a particular implementation and its test conditions.',
     },
     quantum: {
+      attack: 'decryptLater',
       indicator: 'Classical exchange exposed',
       impact:
-        'Emeka can read the test transcript recorded from a classical elliptic-curve key exchange.',
+        'An attacker who recorded the test session can now read the transcript, because its classical elliptic-curve key exchange is broken.',
       gain: {
         actor: 'Competitor',
         gain: 'They decrypt recorded research transcripts and copy early lab results.',
