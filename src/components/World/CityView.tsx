@@ -13,7 +13,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import emblemUrl from '@/assets/brand-emblem.png'
 import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
-import { ALL_BUILDINGS, CITY_BUILDINGS, GROUP_COLOR, type CityBuilding } from './cityBuildings'
+import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
+import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE } from './cityPalette'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
 import { certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
@@ -55,31 +56,6 @@ const MODEL_DIR = '/models/world/city/'
 
 const NAME = new Map(ALL_BUILDINGS.map((b) => [b.id, b.name]))
 const nameOf = (id: string) => NAME.get(id) ?? id
-
-/** The 3D scene's colours, from the landmark models' own palette. */
-const PALETTE = {
-  sky: '#dde9ee',
-  ground: '#dfe5d6',
-  road: '#8f9ba6',
-  dash: '#f3f4ef',
-  kerb: '#c9d0d3',
-  lawn: '#cfe3c6',
-  yard: '#d9d6cc',
-  island: '#d8dcc8',
-  water: '#a8c9da',
-  rail: '#b9aea0',
-  sleeper: '#8a6f57',
-  steel: '#7d8894',
-  pad: '#eef0e6',
-  wall: '#f7f8fa',
-  quantum: '#ad6d64',
-  protected: '#4b9a8c',
-  link: {
-    'office-tower-every-organisation': '#8a75ae',
-    'telecom-mast-exchange': '#528ab1',
-    'data-centre': '#d5a35e',
-  } as Record<string, string>,
-}
 
 const EXPLAINER_KEY = {
   quantum: 'world-city-quantum-explainer-seen',
@@ -223,8 +199,8 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
     controls.maxDistance = 300
     controls.update()
 
-    scene.add(new THREE.HemisphereLight('#ffffff', '#b9c4bc', 1.6))
-    const sun = new THREE.DirectionalLight('#ffffff', 1.6)
+    scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.6))
+    const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 1.6)
     sun.position.set(40, 80, 30)
     sun.castShadow = true
     sun.shadow.bias = -0.0004
@@ -386,7 +362,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
       const lot = lots.find((l) => l.buildingId === b.id)
       const lw = lot?.w ?? LOT
       const ld = lot?.d ?? LOT
-      const ring = new THREE.MeshStandardMaterial({ color: GROUP_COLOR[b.group] })
+      const ring = new THREE.MeshStandardMaterial({ color: GROUP_RING_COLOR[b.group] })
       const ringMesh = new THREE.Mesh(new THREE.BoxGeometry(lw + 0.8, KERB - 0.04, ld + 0.8), ring)
       ringMesh.position.y = (KERB - 0.04) / 2
       ringMesh.visible = false
@@ -451,7 +427,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
       mid.y = 8 + start.distanceTo(end) * 0.12
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end)
       const mat = new THREE.MeshBasicMaterial({
-        color: PALETTE.link[l.to] ?? '#8a75ae',
+        color: PALETTE.link[l.to] ?? PALETTE.linkDefault,
         transparent: true,
         opacity: 0.85,
       })
@@ -714,7 +690,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
           l.mat.color.set(PALETTE.quantum)
           l.mat.opacity = reducedMotion ? 0.9 : 0.55 + 0.4 * Math.sin(now / 220)
         } else {
-          l.mat.color.set(PALETTE.link[l.to] ?? '#8a75ae')
+          l.mat.color.set(PALETTE.link[l.to] ?? PALETTE.linkDefault)
           l.mat.opacity = 0.85
         }
       }
@@ -894,8 +870,10 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
           openStory={setStory}
         />
       )}
-      {explainer && !story && mode === 'quantum' && <QuantumExplainer onClose={closeExplainer} />}
-      {explainer && !story && mode === 'ai' && <AiExplainer onClose={closeExplainer} />}
+      {explainer && mode === 'quantum' && (
+        <QuantumExplainer onClose={closeExplainer} hidden={!!story} />
+      )}
+      {explainer && mode === 'ai' && <AiExplainer onClose={closeExplainer} hidden={!!story} />}
       {story && (
         <StoryViewer
           story={story}

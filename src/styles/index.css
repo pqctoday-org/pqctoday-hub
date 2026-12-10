@@ -73,6 +73,11 @@
 
   --color-tertiary: hsl(var(--tertiary));
   --color-tertiary-foreground: hsl(var(--tertiary-foreground));
+  /* World City groups: the legend swatches. The 3D rings under the buildings use the same values
+     (GROUP_RING_COLOR in src/components/World/cityPalette.ts); cityBuildings.test.ts keeps them equal. */
+  --color-city-life: #4b9a8c;
+  --color-city-support: #d5a35e;
+  --color-city-shared: #8a75ae;
 
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));

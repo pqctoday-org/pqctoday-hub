@@ -23,20 +23,29 @@ test.beforeEach(async ({ page }) => {
 })
 
 const explainer = (page: Page) =>
-  page.getByRole('dialog', { name: 'How a quantum computer breaks cryptography' })
+  page.getByRole('complementary', { name: 'How a quantum computer breaks cryptography' })
 
 test('the quantum explainer takes focus, closes with Escape and reopens from How it works', async ({
   page,
 }) => {
   await page.goto('/world?level=city&building=bank&mode=quantum')
   await expect(explainer(page)).toBeVisible({ timeout: 60_000 })
+  // A reading panel, not a dialog: it takes focus but does not hold it.
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('[aria-modal="true"]')).toHaveCount(0)
   await expect(explainer(page)).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(explainer(page)).not.toBeFocused()
+  await expect(explainer(page).locator(':focus')).toHaveCount(0)
+  await explainer(page).focus()
   await page.keyboard.press('Escape')
   await expect(explainer(page)).toHaveCount(0)
   const how = page.getByRole('button', { name: 'How it works' })
   await how.click()
   await expect(explainer(page)).toBeVisible()
+  await expect(explainer(page)).toBeFocused()
   await page.keyboard.press('Escape')
+  await expect(explainer(page)).toHaveCount(0)
   await expect(how).toBeFocused()
 })
 
@@ -46,25 +55,28 @@ test('a story tells its break from its own cause and Escape closes only the stor
   await page.goto('/world?level=city&building=street-car&mode=quantum')
   await expect(explainer(page)).toBeVisible({ timeout: 60_000 })
   await page
-    .locator('aside')
-    .last()
+    .locator('aside[data-world-building]')
     .getByRole('button', { name: /OTA update/ })
     .first()
     .click()
-  await page
-    .getByRole('button', { name: /See what happens/ })
-    .first()
-    .click()
-  const story = page.locator('[aria-modal="true"]')
+  const trigger = page.getByRole('button', { name: /See what happens/ }).first()
+  await trigger.click()
+  const story = page.locator('aside[data-world-story]')
   await expect(story).toBeVisible()
+  // A reading panel, not a modal: it takes focus, and nothing on the page is a dialog.
+  await expect(story).toBeFocused()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('[aria-modal="true"]')).toHaveCount(0)
   // The explainer steps aside while a story is open.
-  await expect(explainer(page)).toHaveCount(0)
+  await expect(explainer(page)).toBeHidden()
   await expect(story).toContainText('How it breaks')
   await expect(story).not.toContainText(/fictional/i)
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight')
   await expect(story.getByRole('heading', { level: 3, name: 'What to do next' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(story).toHaveCount(0)
+  // Focus goes back to the button that opened the story, and the explainer comes back.
+  await expect(trigger).toBeFocused()
   await expect(explainer(page)).toBeVisible()
 })
 
