@@ -10,6 +10,7 @@
 import { useState } from 'react'
 import { Expander } from '@/components/grammar'
 import { Link } from 'react-router'
+import { COLLECTION_LABEL, collectionLink } from '@/data/referenceCollections'
 import { BookOpen, ShieldCheck } from 'lucide-react'
 import type { TimelineEvent } from '@/types/timeline'
 import { complianceFrameworks } from '@/data/complianceData'
@@ -140,22 +141,35 @@ export function TimelineRecordFacts({ event }: { event: FactsEvent }) {
         />
       </div>
 
-      {library.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="type-eyebrow text-muted-foreground font-medium">In the Library</span>
-          {library.map((ref) => (
-            <Link
-              key={ref.referenceId}
-              to={`/library?ref=${encodeURIComponent(ref.referenceId)}`}
-              className="inline-flex items-center gap-1 text-accent hover:underline"
-              title={ref.title}
-            >
-              <BookOpen size={12} aria-hidden="true" />
-              {ref.referenceId}
-            </Link>
-          ))}
-        </div>
-      )}
+      {[undefined, 'ai', 'quantum'].map((collection) => {
+        const refs = library.filter((ref) => ref.collection === collection)
+        if (refs.length === 0) return null
+        return (
+          <div
+            key={collection ?? 'library'}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1"
+          >
+            <span className="type-eyebrow text-muted-foreground font-medium">
+              In the {refs[0].collection ? COLLECTION_LABEL[refs[0].collection] : 'Library'}
+            </span>
+            {refs.map((ref) => (
+              <Link
+                key={ref.referenceId}
+                to={
+                  ref.collection
+                    ? collectionLink(ref.collection, ref.referenceId)
+                    : `/library?ref=${encodeURIComponent(ref.referenceId)}`
+                }
+                className="inline-flex items-center gap-1 text-accent hover:underline"
+                title={ref.title}
+              >
+                <BookOpen size={12} aria-hidden="true" />
+                {ref.referenceId}
+              </Link>
+            ))}
+          </div>
+        )
+      })}
 
       {compliance.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

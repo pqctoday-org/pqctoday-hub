@@ -47,7 +47,7 @@ describe('search route manifest', () => {
     expect(SEARCH_ROUTES.filter((route) => route.kind === 'lab')).toHaveLength(4)
     // Pages other than Learn modules are pinned; the Learn module pages and the total follow from the
     // module catalog and the two sources, so adding a module or a tool does not need a second edit here.
-    expect(SEARCH_ROUTES.filter((route) => route.kind === 'page')).toHaveLength(26)
+    expect(SEARCH_ROUTES.filter((route) => route.kind === 'page')).toHaveLength(28)
     expect(SEARCH_ROUTES.filter((route) => route.kind === 'learn')).toHaveLength(MANIFESTS.length)
     // The Docker sandbox is a separate product: its 23 scenario pages and the
     // /playground/docker overview are kept out of search.

@@ -26,6 +26,8 @@ export const DEFAULT_LIVE_ACCEPTANCE_ROUTES = [
   '/business',
   '/timeline',
   '/library',
+  '/ai',
+  '/quantum',
   '/playground',
   '/openssl',
   '/threats',
