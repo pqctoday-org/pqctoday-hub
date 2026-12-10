@@ -6,6 +6,9 @@ import {
   claimFingerprint,
   evidenceState,
   isVerified,
+  isWorldRecordShown,
+  shownWorldRoutes,
+  shownWorldSites,
   worldLayers,
   worldRoutes,
   worldSites,
@@ -100,6 +103,31 @@ describe('World sources', () => {
           site.siteId
         ).toBe(true)
     }
+  })
+
+  it('show verified and place-confirmed records, and leave unverified ones out', () => {
+    const shownSites = new Set(shownWorldSites.map((s) => s.siteId))
+    const shownRoutes = new Set(shownWorldRoutes.map((r) => r.routeId))
+    for (const site of worldSites) {
+      const shown = evidenceState(site.siteId) !== 'unverified'
+      expect(isWorldRecordShown(site.siteId), site.siteId).toBe(shown)
+      expect(shownSites.has(site.siteId), site.siteId).toBe(shown)
+    }
+    for (const route of worldRoutes) {
+      const shown = evidenceState(route.routeId) !== 'unverified'
+      expect(isWorldRecordShown(route.routeId), route.routeId).toBe(shown)
+      expect(shownRoutes.has(route.routeId), route.routeId).toBe(shown)
+    }
+    // a record no source backs is never shown; one with a backed claim always is
+    expect(isWorldRecordShown('WS-NO-SUCH-RECORD')).toBe(false)
+    const verified = worldSites.find((s) => evidenceState(s.siteId) === 'verified')
+    expect(verified && isWorldRecordShown(verified.siteId)).toBe(true)
+  })
+
+  it('leave no World layer with records empty once unverified records are left out', () => {
+    const shownLayers = new Set([...shownWorldSites, ...shownWorldRoutes].map((r) => r.layer))
+    for (const layer of new Set([...worldSites, ...worldRoutes].map((r) => r.layer)))
+      expect(shownLayers.has(layer), layer).toBe(true)
   })
 
   it('fingerprint a claim exactly as the maintenance tools do', () => {

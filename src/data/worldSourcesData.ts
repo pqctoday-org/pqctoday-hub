@@ -167,3 +167,20 @@ export function evidenceState(recordId: string): EvidenceState {
 export function isVerified(recordId: string): boolean {
   return evidenceState(recordId) === 'verified'
 }
+
+/**
+ * Whether readers see a site or route: verified and place-confirmed records are shown, unverified
+ * ones are left out until a source backs them (owner ruling, 10 Dec 2026). Their rows stay in the
+ * files, so a record returns on its own once it is verified. The Globe build applies the same rule.
+ */
+export function isWorldRecordShown(recordId: string): boolean {
+  return evidenceState(recordId) !== 'unverified'
+}
+
+/** The sites readers see. */
+export const shownWorldSites: WorldSite[] = worldSites.filter((s) => isWorldRecordShown(s.siteId))
+
+/** The routes readers see. */
+export const shownWorldRoutes: WorldRoute[] = worldRoutes.filter((r) =>
+  isWorldRecordShown(r.routeId)
+)

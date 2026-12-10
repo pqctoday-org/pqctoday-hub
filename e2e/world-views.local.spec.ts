@@ -141,3 +141,18 @@ test('a Globe vendor head office links to its Migrate record', async ({ page }) 
   const link = card.getByRole('link', { name: /on the Migrate page/ })
   await expect(link).toHaveAttribute('href', /\/migrate\?vendor=VND-\d+/)
 })
+
+test('the Globe leaves out a record no source backs yet and keeps a verified one', async ({
+  page,
+}) => {
+  await page.goto('/world?level=globe')
+  const globe = page.frameLocator('iframe')
+  await globe.locator('#toggle-records').click({ timeout: 60_000 })
+  const search = globe.getByRole('searchbox', { name: 'Search map records' })
+  const results = globe.locator('#map-records-panel').getByRole('button')
+  // Stickney Water Reclamation Plant: its source page has not been saved and checked yet
+  await search.fill('Stickney')
+  await expect(results.filter({ hasText: /Stickney/ })).toHaveCount(0)
+  await search.fill('Cisco')
+  await expect(results.filter({ hasText: /Cisco/ }).first()).toBeVisible()
+})
