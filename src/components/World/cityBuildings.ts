@@ -43,7 +43,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
     size: 26,
     group: 'life',
     color: '#5b8fb9',
-    x: -50,
+    x: -30,
     z: 72,
     rooms: ['control-air-traffic'],
     useCaseIds: ['aero-avionics-pki', 'aero-atc-datalink', 'aero-cpdlc'],
