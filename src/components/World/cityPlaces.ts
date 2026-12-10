@@ -118,6 +118,8 @@ export const ROOM_PICTURES = new Set<string>([
   'control-utility-quantum',
   'control-water-ai',
   'control-water-quantum',
+  'data-center-ai',
+  'data-center-quantum',
   'persona-architect-ai',
   'persona-architect-normal',
   'persona-architect-quantum',

@@ -724,7 +724,30 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
     },
   },
   'data-center': {
-    title: 'Data Center',
+    title: 'Main server hall',
+    normal: {
+      indicator: 'Racks verified and encrypted',
+      impact:
+        'Tenants reach hosted services over TLS while encrypted backups stay locked. Attestation shows each server runs genuine software before it handles data.',
+    },
+    quantum: {
+      indicator: 'Archive keys exposed',
+      impact:
+        'A future quantum computer recovers the RSA private key that wraps the keys of copied backup archives. Years of stored tenant records become readable. AES itself is not broken.',
+      gain: {
+        actor: 'State intelligence service',
+        gain: 'They read years of archived council, hospital and business records copied from the data centre long before.',
+      },
+    },
+    ai: {
+      indicator: 'Attestation check bypassed',
+      impact:
+        'AI finds a bug in the attestation software of the server hall. Modified servers pass inspection and read tenant data in memory.',
+      gain: {
+        actor: 'Criminal group',
+        gain: 'They capture customer databases and commercial secrets from hosted workloads to sell or hold for ransom.',
+      },
+    },
   },
   'persona-architect': {
     title: 'Layla · Architecture studio',
