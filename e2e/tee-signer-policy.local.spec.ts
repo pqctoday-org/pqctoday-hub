@@ -2,6 +2,7 @@
 import { expect, test } from './fixtures/blockAnalytics'
 import { getViolations, injectAxe } from 'axe-playwright'
 import { closeSetup, openSetup } from './helpers/toolSetup'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 async function expectNoSeriousAxeViolations(page: import('@playwright/test').Page) {
   await page.waitForTimeout(300)
@@ -35,14 +36,14 @@ for (const route of routes) {
       await page.getByRole('switch', { name: 'Use the browser HSM' }).check()
       const execute = page.getByRole('button', { name: 'Run provisioning', exact: true })
       await expect(execute).toBeVisible({ timeout: 20_000 })
-      const signer = page.getByRole('combobox', { name: 'Expected sample signer' })
+      const signer = page.getByRole('button', { name: 'Expected sample signer' })
       const outcome = page
         .getByText('Enclave: Verify + Decap + Re-derive KEK + Unwrap', {
           exact: true,
         })
         .last()
       await openSetup(page)
-      await expect(signer).toHaveValue('provisioning')
+      await expect(signer).toHaveAttribute('data-selected-id', 'provisioning')
       await closeSetup(page)
       await execute.click()
       await expect(outcome).toBeVisible({ timeout: 20_000 })
@@ -51,7 +52,7 @@ for (const route of routes) {
       ).toBeVisible()
 
       await openSetup(page)
-      await signer.selectOption('staging')
+      await chooseSiteOption(signer, 'staging')
       await closeSetup(page)
       await expect(outcome).toHaveCount(0)
       await execute.click()
@@ -65,7 +66,7 @@ for (const route of routes) {
       await expect(outcome).toHaveCount(0)
 
       await openSetup(page)
-      await signer.selectOption('provisioning')
+      await chooseSiteOption(signer, 'provisioning')
       await closeSetup(page)
       await expect(
         page.getByText('No provisioning key was unwrapped.', { exact: false })

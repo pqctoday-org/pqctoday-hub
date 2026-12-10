@@ -26,6 +26,7 @@ interface HubLensRowProps {
 
 export function HubLensRow({ persona, locked, isPhone, extra = [], facetKey }: HubLensRowProps) {
   const setPersona = usePersonaStore((s) => s.setPersona)
+  const clearPersona = usePersonaStore((s) => s.clearPersona)
   const items = (Object.keys(PERSONAS) as PersonaId[]).map((id) => ({
     id,
     label: PERSONAS[id].label,
@@ -45,8 +46,10 @@ export function HubLensRow({ persona, locked, isPhone, extra = [], facetKey }: H
               items={items}
               selectedId={persona ?? ''}
               onSelect={(id) => {
+                // "All roles" is no role, never a role called All.
+                if (!(id in PERSONAS)) return clearPersona()
                 setPersona(id as PersonaId)
-                if (id !== persona && id in PERSONAS) logPersonaSelected(id, 'switch')
+                if (id !== persona) logPersonaSelected(id, 'switch')
               }}
               defaultLabel="All roles"
               ariaLabel="Role"

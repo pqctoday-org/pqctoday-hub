@@ -2,6 +2,7 @@
 import { text } from 'node:stream/consumers'
 import { expect, test } from './fixtures/blockAnalytics'
 import { chooseDownload } from './helpers/artifactDownload'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 const cases = [
   {
@@ -67,15 +68,18 @@ for (const width of [1280, 390]) {
       await practice.click()
       // The shared fold-out is one div holding its row button and its body.
       const worksheet = page.locator('[data-fixed-line="expander"]').filter({ has: practice })
-      const scope = worksheet.getByRole('combobox', { name: 'System or artifact to evaluate' })
+      const scope = worksheet.getByRole('button', { name: 'System or artifact to evaluate' })
       const year = worksheet.getByLabel('Migration completion year')
       const evaluate = worksheet.getByRole('button', { name: 'Evaluate the fictional scenario' })
       const result = worksheet.getByRole('status', { name: 'Policy scenario result' })
       const retention = worksheet.getByRole('checkbox', { name: /^Long-lived data/ })
       const isKeyExchange = scenario.excess2031 !== undefined
 
-      await expect(scope.getByRole('option', { name: scenario.covered })).toBeAttached()
-      await expect(scope.getByRole('option', { name: scenario.outside })).toBeAttached()
+      await scope.click()
+      const scopeList = page.locator('[role="listbox"]:visible').last()
+      await expect(scopeList.getByRole('option', { name: scenario.covered })).toBeVisible()
+      await expect(scopeList.getByRole('option', { name: scenario.outside })).toBeVisible()
+      await scope.press('Escape')
       await evaluate.click()
       await expect(result).toContainText('2031 exceeds this policy')
       await expect(result).toContainText('mismatch:')
@@ -86,7 +90,7 @@ for (const width of [1280, 390]) {
         await expect(retention).toHaveCount(0)
       }
 
-      await scope.selectOption('outside')
+      await chooseSiteOption(scope, 'outside')
       await expect(result).toBeEmpty()
       await expect(worksheet.getByRole('button', { name: 'Download ▾' })).toHaveCount(0)
       await evaluate.click()
@@ -109,7 +113,7 @@ for (const width of [1280, 390]) {
         expect(markdown).not.toContain('years beyond')
       }
 
-      await scope.selectOption('covered')
+      await chooseSiteOption(scope, 'covered')
       await year.fill('2027')
       await evaluate.click()
       await expect(worksheet.getByRole('alert')).toContainText('from 2028')

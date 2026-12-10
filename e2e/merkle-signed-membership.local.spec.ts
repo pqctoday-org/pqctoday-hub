@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from './fixtures/blockAnalytics'
+import { chooseSiteOption } from './helpers/siteDropdown'
 
 const routes = ['/learn/merkle-tree-certs?tab=workshop&step=5', '/playground/merkle-proof?step=6']
 for (const route of routes) {
@@ -25,7 +26,7 @@ for (const route of routes) {
       const membership = page.getByRole('region', {
         name: 'Verify a certificate against its signed subtree',
       })
-      await membership.getByLabel('Certificate to verify').selectOption('1')
+      await chooseSiteOption(membership.getByRole('button', { name: 'Certificate to verify' }), '1')
       const check = membership.getByRole('button', { name: 'Verify certificate membership' })
       const outcome = membership.getByRole('status', { name: 'Subtree membership result' })
       await check.click()
