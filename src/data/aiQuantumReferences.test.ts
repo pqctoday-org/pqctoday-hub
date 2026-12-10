@@ -20,8 +20,7 @@ import {
   toQuantumDocument,
   toQuantumFinding,
 } from './quantumReferencesData'
-import { libraryData, type LibraryItem } from './libraryData'
-import { MOVED_FROM_LIBRARY, withoutMovedDocs } from './movedFromLibrary'
+import { libraryData, resolveLibraryCitation, type LibraryItem } from './libraryData'
 import { collectionReferencesForModule, findCollectionReference } from './referenceCollections'
 import { findStandard, getStandard } from './standardsRegistry'
 
@@ -97,16 +96,13 @@ describe('one collection per document', () => {
     ).toEqual([])
   })
 
-  it('a document moved from the Library keeps a Library id, and the Library list leaves it out', () => {
-    const library = ids(libraryData)
+  it('a document moved from the Library keeps its id, and its Library row is retired', () => {
+    const shown = ids(libraryData)
     const moved = [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS].filter((d) => d.origin === 'library')
     expect(moved.length).toBeGreaterThan(0)
-    for (const d of moved) {
-      expect(library.has(d.referenceId), d.referenceId).toBe(true)
-      expect(MOVED_FROM_LIBRARY.has(d.referenceId)).toBe(true)
-    }
-    const shown = ids(withoutMovedDocs(libraryData))
     expect(moved.filter((d) => shown.has(d.referenceId)).map((d) => d.referenceId)).toEqual([])
+    for (const d of moved)
+      expect(resolveLibraryCitation(d.referenceId).ok, d.referenceId).toBe(true)
   })
 
   it('a document added to a list directly is not a Library id', () => {

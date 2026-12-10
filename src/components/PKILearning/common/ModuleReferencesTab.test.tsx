@@ -5,6 +5,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { ModuleReferencesTab } from './ModuleReferencesTab'
 import { MODULE_CITED_STANDARDS } from '@/data/moduleContentRegistry'
 import { getLibraryItemsForModule } from '@/data/libraryData'
+import { findCollectionReference } from '@/data/referenceCollections'
 import { useModuleStore } from '@/store/useModuleStore'
 import { MANIFEST_BY_ID } from '../manifest/registry'
 import manifest from '../modules/CcEuccCertification/manifest'
@@ -38,7 +39,9 @@ describe('ModuleReferencesTab — cited standards', () => {
     expect(screen.getByText('Cited in this module')).toBeInTheDocument()
     for (const std of cited) {
       const link = screen.getByRole('link', { name: std.title || std.id })
-      expect(link).toHaveAttribute('href', `/library?ref=${encodeURIComponent(std.id)}`)
+      // A document moved to the AI or Quantum references opens there.
+      const moved = findCollectionReference(std.id)?.pageLink
+      expect(link).toHaveAttribute('href', moved ?? `/library?ref=${encodeURIComponent(std.id)}`)
     }
   })
 

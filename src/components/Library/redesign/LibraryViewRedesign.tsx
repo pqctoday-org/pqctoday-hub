@@ -24,14 +24,13 @@ import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import {
   LIBRARY_CATEGORIES,
-  libraryData as allLibraryData,
+  libraryData,
   libraryCorpusHealth,
   libraryMetadata,
   type LibraryItem,
   type LibraryPurpose,
 } from '@/data/libraryData'
 import { LIBRARY_OPS_PICKS } from '@/data/libraryOpsPicks'
-import { withoutMovedDocs } from '@/data/movedFromLibrary'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
@@ -137,9 +136,6 @@ import {
 type LibraryQuickView = 'all' | 'new' | 'cert' | 'bookmarked'
 type LibraryPurposeSelection = 'all' | LibraryPurpose
 type ViewMode = 'rows' | 'cards' | 'table'
-
-// PROTOTYPE: documents moved to the AI and Quantum lists leave the Crypto library list.
-const libraryData = withoutMovedDocs(allLibraryData)
 
 const FILTER_PARAMS = [
   'type',
