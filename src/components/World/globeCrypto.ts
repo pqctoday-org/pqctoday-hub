@@ -242,7 +242,7 @@ export interface GlobeLayerCrypto {
   exposed: number
   /** Use cases already post-quantum in production. */
   migrated: number
-  /** Exposed use cases with no post-quantum migration started. */
+  /** Exposed use cases with no post-quantum migration in pilot or production (none, or standards still drafted). */
   unstarted: number
   /** The ring: exposed with no migration started for most, some or few services (filled); exposed
    *  but every exposed service has a migration started (outline); or nothing exposed (none). */
@@ -279,13 +279,18 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
     if (!b) continue
     const all = b.useCaseIds.map((id) => byId.get(id)).filter((u): u is IndustryUseCase => !!u)
     const fits = (u: IndustryUseCase) => !!link.pick?.some((p) => u.useCaseId.startsWith(p))
-    const also = (link.also ?? []).map((id) => byId.get(id)).filter((u): u is IndustryUseCase => !!u)
+    const also = (link.also ?? [])
+      .map((id) => byId.get(id))
+      .filter((u): u is IndustryUseCase => !!u)
     const cases = [...also, ...(link.pick ? all.filter(fits) : all)]
     const bt = buildingThreats(b, all)
     const records = [...bt.attacks, ...bt.other]
     const mainIndustry = bt.industries.find((i) => !i.minor)?.industry
     const exposed = cases.filter(isQuantumBroken)
-    const unstarted = exposed.filter((u) => u.migrationStatus === 'none').length
+    // Standards still being drafted is not a migration started: only a pilot or production counts.
+    const unstarted = exposed.filter(
+      (u) => u.migrationStatus === 'none' || u.migrationStatus === 'draft'
+    ).length
     const room = link.room === null ? undefined : CITY_ROOMS[link.room ?? b.rooms[0]]
     // eslint-disable-next-line security/detect-object-injection
     out[layer] = {

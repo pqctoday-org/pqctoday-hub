@@ -83,7 +83,8 @@ describe('the Globe link to cryptography', () => {
       }
       if (info.exposed > 0) expect(info.level, layer).not.toBe('none')
     }
-    expect(crypto['defense-naval'].level).toBe('exposed')
+    // Defence services are exposed and at most drafted: a filled ring, not an outline.
+    expect(crypto['defense-naval'].level).toMatch(/^(high|medium|low)$/)
   })
 
   it('lists the Threats page records of the linked building, with links', () => {
@@ -112,5 +113,14 @@ describe('the Globe link to cryptography', () => {
         'street-car',
       ].sort()
     )
+  })
+
+  it('counts a drafted standard as not started', () => {
+    const drafted = loadIndustryLandscape().useCases.map((u) => ({
+      ...u,
+      migrationStatus: 'draft' as const,
+    }))
+    for (const [layer, info] of Object.entries(globeCrypto(drafted)))
+      expect(info.unstarted, layer).toBe(info.exposed)
   })
 })

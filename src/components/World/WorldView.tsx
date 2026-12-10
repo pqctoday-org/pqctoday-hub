@@ -47,6 +47,13 @@ const BREAK_MODES: { id: BreakMode; label: string }[] = [
 const OPEN_PANEL_SELECTOR =
   '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"]'
 
+/** The next address keeps the current Protected / Quantum / AI view. */
+function keepMode(prev: URLSearchParams, next: URLSearchParams): URLSearchParams {
+  const mode = prev.get('mode')
+  if (mode === 'quantum' || mode === 'ai') next.set('mode', mode)
+  return next
+}
+
 const isRoom = (id: string | null): id is string => !!id && Object.hasOwn(CITY_ROOMS, id)
 
 function globePanelOpen(frame: HTMLIFrameElement | null): boolean {
@@ -109,19 +116,21 @@ function WorldScene() {
   // An older link to a room opens the building it belongs to, where the room is drawn.
   const rawRoom = params.get('room')
   const roomHome = isRoom(rawRoom)
-    ? ((rawBuilding &&
-        ALL_BUILDINGS.find((b) => b.id === rawBuilding && b.rooms.includes(rawRoom))) ??
-      ALL_BUILDINGS.find((b) => b.rooms.includes(rawRoom)))
+    ? ((rawBuilding
+        ? ALL_BUILDINGS.find((b) => b.id === rawBuilding && b.rooms.includes(rawRoom))
+        : undefined) ?? ALL_BUILDINGS.find((b) => b.rooms.includes(rawRoom)))
     : undefined
   // Every change is a new history entry, so browser Back steps back through the World.
   const go = useCallback(
     (next: { level: Level; building?: string | null; sites?: string }) => {
-      const p = new URLSearchParams()
-      p.set('level', next.level)
-      if (next.building) p.set('building', next.building)
-      // The Globe opened from a City building shows that building's real-world sites.
-      if (next.sites) p.set('sites', next.sites)
-      setParams(p)
+      setParams((prev) => {
+        const p = new URLSearchParams()
+        p.set('level', next.level)
+        if (next.building) p.set('building', next.building)
+        // The Globe opened from a City building shows that building's real-world sites.
+        if (next.sites) p.set('sites', next.sites)
+        return keepMode(prev, p)
+      })
     },
     [setParams]
   )
@@ -129,21 +138,50 @@ function WorldScene() {
   // reload or a shared link reopens it.
   const selectBuilding = useCallback(
     (id: string | null) => {
-      const p = new URLSearchParams({ level: 'city' })
-      if (id) p.set('building', id)
-      setParams(p, { replace: true })
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams({ level: 'city' })
+          if (id) p.set('building', id)
+          return keepMode(prev, p)
+        },
+        { replace: true }
+      )
     },
     [setParams]
   )
   useEffect(() => {
     if (!rawRoom) return
-    const p = new URLSearchParams({ level: 'city' })
-    if (roomHome) p.set('building', roomHome.id)
-    setParams(p, { replace: true })
+    setParams(
+      (prev) => {
+        const p = new URLSearchParams({ level: 'city' })
+        if (roomHome) p.set('building', roomHome.id)
+        return keepMode(prev, p)
+      },
+      { replace: true }
+    )
   }, [rawRoom, roomHome, setParams])
   // Bumped to reload the Globe at its starting view when Globe is chosen again.
   const [frameRun, setFrameRun] = useState(0)
-  const [mode, setMode] = useState<BreakMode>('normal')
+  // The Protected / Quantum / AI view is kept in the address, so a reload or a shared link keeps it.
+  const rawMode = params.get('mode')
+  const mode: BreakMode = BREAK_MODES.some((m) => m.id === rawMode)
+    ? (rawMode as BreakMode)
+    : 'normal'
+  const setMode = useCallback(
+    (next: BreakMode) => {
+      if (next === mode) return
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          if (next === 'normal') p.delete('mode')
+          else p.set('mode', next)
+          return p
+        },
+        { replace: true }
+      )
+    },
+    [mode, setParams]
+  )
   const [panelOpen, setPanelOpen] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
@@ -298,24 +336,10 @@ function WorldScene() {
       )}
 
       {onGlobe && !globePanel && (
-        <p className="glass-panel pointer-events-none absolute left-1/2 top-16 z-30 w-[min(520px,60vw)] -translate-x-1/2 px-3 py-1.5 text-center text-xs text-fg2">
-          <span className="block font-display text-sm font-semibold text-heading">
-            The infrastructure the world runs on
-          </span>
-          Networks, power, payments, transport and the hardware behind them. Select a site to see
-          what cryptography protects there, and what a break would mean.
+        <p className="glass-panel pointer-events-none absolute left-1/2 top-[3.6rem] z-30 max-w-[min(560px,70vw)] -translate-x-1/2 px-3 py-1 text-center text-xs text-fg2">
+          <span className="font-semibold text-heading">The infrastructure the world runs on.</span>{' '}
+          Select a site to see what protects it.
         </p>
-      )}
-
-      {onGlobe && !globePanel && (
-        <a
-          href="https://www.naturalearthdata.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="glass-panel absolute bottom-3 right-3 z-30 px-2 py-0.5 text-xs text-fg2 hover:text-foreground"
-        >
-          Basemap from Natural Earth
-        </a>
       )}
 
       {onGlobe && sitesOf && !globePanel && (
