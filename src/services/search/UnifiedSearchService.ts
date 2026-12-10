@@ -228,6 +228,8 @@ export class UnifiedSearchService {
     const ENTITY_SOURCE_RANK: Record<string, number> = {
       algorithms: 1,
       library: 1,
+      'ai-references': 1,
+      'quantum-references': 1,
       glossary: 1,
       compliance: 1,
       timeline: 1,
