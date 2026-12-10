@@ -103,6 +103,11 @@ describe('World sources', () => {
     expect(claimFingerprint('a')).toBe('e40c292c')
     expect(claimFingerprint('foobar')).toBe('bf9cf968')
     expect(claimFingerprint('Région à Paris')).toBe('552db038')
+    // the same whitespace-edge values are pinned on the other side
+    expect(claimFingerprint('\ufeffRégion  à\u00a0Paris\u2003')).toBe('552db038')
+    expect(claimFingerprint('a\u0085b')).toBe('ff844e4d')
+    expect(claimFingerprint('a\u001cb')).toBe('28fe5ef6')
+    expect(claimFingerprint('\ufeff')).toBe('811c9dc5')
     expect(claimFingerprint('  a   b ')).toBe(claimFingerprint('a b'))
   })
 })
