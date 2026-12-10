@@ -120,8 +120,8 @@ export const ATTACK_KIND_TEXT = {
   },
   forgeLater: {
     label: 'Fake a signature later',
-    text: 'Attacker waits for a CRQC, recovers a signing key, then forges signatures retroactively.',
+    text: 'Attacker waits for a CRQC, recovers a signing key, then forges signatures on new or old messages that verifiers still trusting that key will accept.',
   },
   /** The glossary's plain definition. */
-  crqc: "Cryptographically Relevant Quantum Computer — a future quantum machine powerful enough to break today's encryption.",
+  crqc: "Cryptographically Relevant Quantum Computer — a future quantum machine powerful enough to break today's public-key encryption and signatures (RSA, ECC).",
 } as const
