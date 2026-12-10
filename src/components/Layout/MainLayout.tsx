@@ -259,7 +259,6 @@ interface RailRowProps {
   onNavigate?: () => void
 }
 
-/** One rail row (desktop rail FOR YOU/MORE, or the mobile "More" sheet). */
 /** The Library's three collections. Crypto is the original library. */
 const LIBRARY_SECTIONS: { path: string; label: string; planned?: boolean }[] = [
   { path: '/library', label: 'Crypto' },
@@ -385,6 +384,7 @@ const LibraryRailRow: React.FC<{
   )
 }
 
+/** One rail row (desktop rail FOR YOU/MORE, or the mobile "More" sheet). */
 const RailRow: React.FC<RailRowProps> = ({
   path,
   label,
@@ -719,10 +719,10 @@ export const MainLayout = () => {
   // Mobile "More" sheet content = everything reachable minus what's already an
   // icon in the mobile row, grouped the same way the desktop rail is (FOR YOU
   // then MORE) so the two surfaces never disagree about what's reachable.
-  // The phone sheet scrolls, so the Library's sections (AI, kept off the desktop rail as its own
-  // row) are listed right after Library instead of in a side menu.
+  // The phone sheet scrolls, so the Library's sections (AI and Quantum, kept off the desktop rail
+  // as rows of their own) are listed right after Library instead of in a side menu.
   const withLibrarySections = (paths: string[]) =>
-    paths.flatMap((p) => (p === '/library' ? [p, '/ai'] : [p]))
+    paths.flatMap((p) => (p === '/library' ? [p, '/ai', '/quantum'] : [p]))
   const mobileSheetForYou = withLibrarySections(
     forYou.filter((p) => !mobileVisiblePaths.includes(p))
   )
