@@ -42,6 +42,7 @@ The Library now has three collections: Crypto, AI and Quantum. Documents about A
 ### Changed
 
 - **82 documents moved out of the crypto Library** [view:/library] [view:/ai] [view:/quantum] [view:/learn] [persona:researcher] [persona:architect] [persona:curious]: 16 documents on AI and 66 on quantum computing and quantum technology now live on the AI and Quantum pages under the same ids. Cryptography stays in the Library unless it depends on a quantum computer. Lesson references, citations and search results open the document on its new page.
+- **Tidier Assistant answers** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the Learn & Practice and Follow up suggestions now sit under the answer card, the "Continuing" note is one slim line, and the question box takes less room, so more of each answer fits on screen.
 - **Search covers the AI and Quantum pages** [view:/] [view:/ai] [view:/quantum] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the search box and the Assistant find documents on both new pages and open them there.
 
 ### Data
