@@ -67,6 +67,8 @@ export interface QuantumDocument {
   /** The page's reference work, shown first. */
   referenceWork: boolean
   summary: string
+  /** The Learn modules this document is a reference for. */
+  moduleIds: string[]
   localFile: string
   trustedSourceId: string
   origin: ReferenceOrigin
@@ -114,6 +116,7 @@ interface RawDocument {
   quantum_topics: string
   reference_work: string
   short_description: string
+  module_ids: string
   local_file: string
   trusted_source_id: string
   origin: string
@@ -159,6 +162,7 @@ const DOC_HEADERS: (keyof RawDocument)[] = [
   'quantum_topics',
   'reference_work',
   'short_description',
+  'module_ids',
   'local_file',
   'trusted_source_id',
   'origin',
@@ -184,6 +188,7 @@ export function toQuantumDocument(r: RawDocument): QuantumDocument | null {
     topics: splitSemicolon(r.quantum_topics).filter(isTopic),
     referenceWork: r.reference_work?.trim().toLowerCase() === 'yes',
     summary: r.short_description?.trim() ?? '',
+    moduleIds: splitSemicolon(r.module_ids),
     localFile: r.local_file?.trim() ?? '',
     trustedSourceId: r.trusted_source_id?.trim() ?? '',
     origin: r.origin?.trim() === 'library' ? 'library' : 'quantum-list',

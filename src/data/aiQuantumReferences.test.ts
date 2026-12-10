@@ -22,6 +22,8 @@ import {
 } from './quantumReferencesData'
 import { libraryData, type LibraryItem } from './libraryData'
 import { MOVED_FROM_LIBRARY, withoutMovedDocs } from './movedFromLibrary'
+import { collectionReferencesForModule, findCollectionReference } from './referenceCollections'
+import { findStandard, getStandard } from './standardsRegistry'
 
 const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/
 
@@ -114,6 +116,38 @@ describe('one collection per document', () => {
   })
 })
 
+describe('citations follow the move', () => {
+  it('a moved id still resolves through getStandard, and opens on its own page', () => {
+    for (const d of AI_DOCUMENTS) {
+      expect(getStandard(d.referenceId).deepLink).toBe(
+        `/ai?id=${encodeURIComponent(`AI:${d.referenceId}`)}`
+      )
+    }
+    for (const d of QUANTUM_DOCUMENTS) {
+      const std = findStandard(d.referenceId)
+      expect(std?.deepLink, d.referenceId).toBe(
+        `/quantum?id=${encodeURIComponent(`QT:${d.referenceId}`)}`
+      )
+      expect(std?.title).toBe(d.title)
+    }
+  })
+
+  it('a Library document is not a collection reference', () => {
+    expect(findCollectionReference('FIPS 203')).toBeUndefined()
+    expect(getStandard('FIPS 203').deepLink).toContain('/library')
+  })
+
+  it('a moved document stays a reference of the Learn modules its Library row named', () => {
+    for (const d of [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS]) {
+      for (const m of d.moduleIds)
+        expect(
+          collectionReferencesForModule(m).map((x) => x.id),
+          `${d.referenceId} in ${m}`
+        ).toContain(d.referenceId)
+    }
+  })
+})
+
 describe('row parsing', () => {
   const doc = {
     reference_id: 'X-1',
@@ -123,6 +157,7 @@ describe('row parsing', () => {
     initial_publication_date: '2026-01',
     document_type: '',
     short_description: '',
+    module_ids: 'quantum-threats;qkd',
     local_file: '',
     trusted_source_id: '',
     origin: 'library',
@@ -133,6 +168,7 @@ describe('row parsing', () => {
 
   it('drops an unknown AI tag and defaults the kind and status', () => {
     const d = toAiDocument({ ...doc, ai_tags: 'threat;made-up' })
+    expect(d?.moduleIds).toEqual(['quantum-threats', 'qkd'])
     expect(d?.tags).toEqual(['threat'])
     expect(d?.kind).toBe('Document')
     expect(d?.status).toBe('active')

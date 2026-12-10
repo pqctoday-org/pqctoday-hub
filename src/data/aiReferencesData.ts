@@ -33,6 +33,8 @@ export interface AiDocument {
   kind: string
   tags: AiTag[]
   summary: string
+  /** The Learn modules this document is a reference for. */
+  moduleIds: string[]
   /** The saved copy of the document, relative to the evidence store. */
   localFile: string
   trustedSourceId: string
@@ -69,6 +71,7 @@ interface RawDocument {
   document_type: string
   ai_tags: string
   short_description: string
+  module_ids: string
   local_file: string
   trusted_source_id: string
   origin: string
@@ -103,6 +106,7 @@ const DOC_HEADERS: (keyof RawDocument)[] = [
   'document_type',
   'ai_tags',
   'short_description',
+  'module_ids',
   'local_file',
   'trusted_source_id',
   'origin',
@@ -141,6 +145,7 @@ export function toAiDocument(r: RawDocument): AiDocument | null {
     kind: r.document_type?.trim() || 'Document',
     tags: splitSemicolon(r.ai_tags).filter(isAiTag),
     summary: r.short_description?.trim() ?? '',
+    moduleIds: splitSemicolon(r.module_ids),
     localFile: r.local_file?.trim() ?? '',
     trustedSourceId: r.trusted_source_id?.trim() ?? '',
     origin: r.origin?.trim() === 'library' ? 'library' : 'ai-list',
