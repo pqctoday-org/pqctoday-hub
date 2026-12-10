@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// PROTOTYPE: a quantum document's proposed (not approved) findings, as the record viewer's detail
+// A quantum document's reviewed findings, as the record viewer's detail
 // panel. Built like the AI page's panel: information first, the supporting sentences behind a
 // "Source sentences" disclosure. Findings are grouped by side and direction (progress, then
 // limitation); only questions the document addresses are shown.

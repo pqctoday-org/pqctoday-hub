@@ -589,12 +589,6 @@
       "quotation from a source document": 2
     }
   },
-  "src/data/quantumExtractionPrototype.ts": {
-    "KB": {
-      "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1,
-      "quotation from a source document": 1
-    }
-  },
   "src/data/sandboxScenarios.ts": {
     "KB": {
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 1

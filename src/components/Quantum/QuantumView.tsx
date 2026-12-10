@@ -1,18 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// PROTOTYPE of the Quantum page (local only), built like the AI page from the Library page's
-// grammar: header, at-a-glance tiles, facet column, two-line record rows and the one viewer.
-// The Quantum list is its own CSV (src/data/quantumReferencesData.ts); the proposed findings are
-// still prototype data (src/data/quantumExtractionPrototype.ts).
+// The Quantum page, built like the AI page from the Library page's grammar: header, at-a-glance
+// tiles, facet column, two-line record rows and the one viewer. The documents and their REVIEWED
+// findings are the Quantum list's own CSVs (src/data/quantumReferencesData.ts); a finding appears
+// here only once it has been reviewed.
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import {
+  QUANTUM_AREAS,
   QUANTUM_DOCUMENTS,
+  QUANTUM_REVIEWED_FINDINGS,
   type QuantumArea,
   type QuantumDirection,
   type QuantumSide,
   type QuantumTopic,
 } from '@/data/quantumReferencesData'
-import { QUANTUM_EXTRACTIONS } from '@/data/quantumExtractionPrototype'
+import type { QuantumAnswer, QuantumDocExtraction } from '@/data/quantumPrototype'
 import {
   Chip,
   FacetColumn,
@@ -30,12 +32,7 @@ import {
 } from '@/components/grammar'
 import { formatLibDate } from '@/components/Library/redesign/libraryPills'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import {
-  QuantumDocExtractionView,
-  TOPIC_LABEL,
-  answeredCount,
-  directionCount,
-} from './QuantumDocExtractionView'
+import { QuantumDocExtractionView, TOPIC_LABEL, directionCount } from './QuantumDocExtractionView'
 
 const DIRECTION_LABEL: Record<QuantumDirection, string> = {
   progress: 'Progress',
@@ -75,13 +72,42 @@ interface Row {
 }
 
 const idOf = (r: Row) => r.tag.slice(3)
-const extractionOf = (tag: string) => QUANTUM_EXTRACTIONS.find((x) => tag === `QT:${x.docId}`)
-/** The extraction's progress axes join the ones set when the document was moved. */
-const withTopics = (mine: QuantumTopic[], id: string) => {
-  const x = QUANTUM_EXTRACTIONS.find((e) => e.docId === id)
-  return [...mine, ...(x?.topics ?? [])].filter((t, i, all) => all.indexOf(t) === i)
+
+const isAnswer = (a: unknown): a is QuantumAnswer =>
+  typeof a === 'object' && a !== null && typeof (a as QuantumAnswer).question === 'number'
+const isArea = (v: string): v is QuantumArea => (QUANTUM_AREAS as readonly string[]).includes(v)
+
+/** A document's reviewed findings in the record viewer's shape; undefined while none is reviewed. */
+function reviewedOf(id: string): QuantumDocExtraction | undefined {
+  const fs = QUANTUM_REVIEWED_FINDINGS.filter((f) => f.referenceId === id)
+  if (fs.length === 0) return undefined
+  return {
+    docId: id,
+    summary: '',
+    date: '',
+    topics: fs.map((f) => f.topic).filter((t, i, all) => all.indexOf(t) === i),
+    findings: fs.map((f) => ({
+      topic: f.topic,
+      side: f.side,
+      direction: f.direction,
+      technology: isArea(f.technology) ? f.technology : undefined,
+      shown: f.shown,
+      when: f.date,
+      organisation: f.organisation,
+      status: f.claimStatus,
+      claimSource: f.claimSource,
+      quotes: f.quotes,
+      answers: f.answers.filter(isAnswer),
+    })),
+    guidance: [],
+    coverage: [],
+  }
 }
-const isDay = (v: string | undefined) => Boolean(v && /^\d{4}(-\d{2})?/.test(v))
+const REVIEWED = new Map(QUANTUM_DOCUMENTS.map((d) => [d.referenceId, reviewedOf(d.referenceId)]))
+const extractionOf = (tag: string) => REVIEWED.get(tag.slice(3))
+/** The reviewed findings' progress axes join the ones set when the document was moved. */
+const withTopics = (mine: QuantumTopic[], id: string) =>
+  [...mine, ...(REVIEWED.get(id)?.topics ?? [])].filter((t, i, all) => all.indexOf(t) === i)
 
 export function QuantumView() {
   const phone = useIsMobileShell()
@@ -97,18 +123,17 @@ export function QuantumView() {
     // The Quantum list's own rows: the reference work first, then newest first. A document moved
     // from the Library keeps its reference id.
     const out: Row[] = QUANTUM_DOCUMENTS.map((d) => {
-      const x = QUANTUM_EXTRACTIONS.find((e) => e.docId === d.referenceId)
       return {
         tag: `QT:${d.referenceId}`,
         title: d.title,
         url: d.url,
         publisher: d.publisher,
-        date: d.date || (isDay(x?.date) ? (x?.date ?? '') : ''),
+        date: d.date,
         kind: d.kind,
         sides: d.sides,
         topics: withTopics(d.topics, d.referenceId),
         area: d.area,
-        summary: (d.referenceWork ? d.summary : x?.summary) || d.summary,
+        summary: d.summary,
         reference: d.referenceWork,
         fromLibrary: d.origin === 'library',
       }
@@ -147,10 +172,10 @@ export function QuantumView() {
   const PROTECTION_AREAS: QuantumArea[] = ['qkd', 'qrng', 'network', 'quantum-based-cryptography']
 
   const findingsOf = (d: QuantumDirection) =>
-    QUANTUM_EXTRACTIONS.filter((x) => rows.some((r) => r.tag === `QT:${x.docId}`)).reduce(
-      (n, x) => n + directionCount(x, d),
-      0
-    )
+    rows.reduce((n, r) => {
+      const x = extractionOf(r.tag)
+      return n + (x ? directionCount(x, d) : 0)
+    }, 0)
   const docsWith = (d: QuantumDirection) =>
     rows.filter((r) => (extractionOf(r.tag)?.findings ?? []).some((f) => f.direction === d)).length
 
@@ -247,7 +272,7 @@ export function QuantumView() {
       meta: [idOf(r), r.publisher, r.date ? formatLibDate(r.date) : 'date not recorded'],
       metaLimit: 3,
       summary: x
-        ? `${x.findings.length} proposed findings (${directionCount(x, 'progress')} progress, ${directionCount(x, 'limitation')} limitation) · answers ${answeredCount(x)} questions`
+        ? `${x.findings.length} reviewed findings (${directionCount(x, 'progress')} progress, ${directionCount(x, 'limitation')} limitation)`
         : r.summary || 'No summary recorded.',
       topics: [
         ...r.sides.map((x) => SIDE_LABEL[x]),
@@ -255,9 +280,9 @@ export function QuantumView() {
         ...r.topics.map((t) => TOPIC_LABEL[t]),
       ].filter((x, i, a) => a.indexOf(x) === i),
       chips: x ? (
-        <Chip family="source" word="Not yet reviewed" />
+        <Chip family="source" word="Reviewed" />
       ) : (
-        <Chip family="evidence" word="Planned" />
+        <Chip family="source" word="Not yet reviewed" />
       ),
     }
   }
@@ -341,8 +366,8 @@ export function QuantumView() {
         tag: openRow.tag,
         typeLabel: openRow.kind,
         status: openX
-          ? { family: 'source', word: 'Not yet reviewed' }
-          : { family: 'evidence', word: 'Planned' },
+          ? { family: 'source', word: 'Reviewed' }
+          : { family: 'source', word: 'Not yet reviewed' },
         title: openRow.title,
         issuedBy: openRow.publisher,
         date: openRow.date ? formatLibDate(openRow.date) : 'date not recorded',
@@ -372,12 +397,9 @@ export function QuantumView() {
           {
             key: 'findings',
             label: 'Findings',
-            value:
-              openX?.findings.length === 0
-                ? 'None: no result, measurement or estimate in the document'
-                : openX
-                  ? `${openX.findings.length} proposed: ${directionCount(openX, 'progress')} progress, ${directionCount(openX, 'limitation')} limitation`
-                  : 'Not extracted: no readable copy',
+            value: openX
+              ? `${openX.findings.length} reviewed: ${directionCount(openX, 'progress')} progress, ${directionCount(openX, 'limitation')} limitation`
+              : 'None reviewed yet',
           },
         ],
         detail: openX ? <QuantumDocExtractionView extraction={openX} /> : undefined,
@@ -423,7 +445,7 @@ export function QuantumView() {
       notice={
         <NoticeLine
           compact
-          text="Prototype, local only: documents moved from the Library (quantum computing; QKD, QRNG, quantum networks). Findings are proposed by the extraction, not yet reviewed."
+          text="Documents on quantum computing and quantum technology (QKD, QRNG, quantum networks), moved from the Library with their ids. Findings on progress and limitations appear here once they have been reviewed."
         />
       }
       filters={filterRow}

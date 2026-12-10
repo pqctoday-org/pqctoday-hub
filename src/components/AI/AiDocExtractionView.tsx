@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// PROTOTYPE: a document's proposed (not approved) findings, as the record viewer's detail panel.
+// A document's reviewed findings, as the record viewer's detail panel.
 // Information first: what it found and its answers in plain words. The supporting sentences and
 // the test conditions sit behind a "Source sentences" disclosure. Only questions the document
 // addresses are shown; a finding relayed from another source says so.
