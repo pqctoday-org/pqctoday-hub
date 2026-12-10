@@ -36,7 +36,7 @@ const LEVELS: { id: Level; label: string }[] = [
 const BREAK_MODES: { id: BreakMode; label: string }[] = [
   { id: 'normal', label: 'Protected' },
   { id: 'quantum', label: 'Quantum breaks it' },
-  { id: 'ai', label: 'AI breaks it' },
+  { id: 'ai', label: 'AI-assisted attack' },
 ]
 
 // Same-origin preview: hide its own chrome and step list so only the scene remains.
@@ -151,6 +151,8 @@ function WorldScene() {
     fit()
     const observer = new ResizeObserver(fit)
     observer.observe(document.body)
+    // A banner above the view can open or close without the page resizing.
+    if (box.parentElement) observer.observe(box.parentElement)
     window.addEventListener('resize', fit)
     return () => {
       observer.disconnect()
@@ -328,6 +330,16 @@ function WorldScene() {
             </Button>
           )}
         </nav>
+      )}
+
+      {level === 'globe' && !room && !moved && !globePanel && (
+        <p className="glass-panel pointer-events-none absolute left-1/2 top-3 z-30 w-[min(520px,60vw)] -translate-x-1/2 px-3 py-1.5 text-center text-xs text-fg2">
+          <span className="block font-display text-sm font-semibold text-heading">
+            The infrastructure the world runs on
+          </span>
+          Networks, power, payments, transport and the hardware behind them. Select a site or a
+          flag; open the City to see how cryptography protects them.
+        </p>
       )}
 
       {level === 'city' && !room && (

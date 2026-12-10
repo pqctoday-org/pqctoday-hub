@@ -37,6 +37,7 @@ import {
   BuildingPanel,
   HoverCard,
   Legend,
+  AiExplainer,
   QuantumExplainer,
   StoryViewer,
   TourCard,
@@ -96,7 +97,10 @@ const PALETTE = {
   } as Record<string, string>,
 }
 
-const EXPLAINER_KEY = 'world-city-quantum-explainer-seen'
+const EXPLAINER_KEY = {
+  quantum: 'world-city-quantum-explainer-seen',
+  ai: 'world-city-ai-explainer-seen',
+} as const
 
 interface Props {
   mode: BreakMode
@@ -190,7 +194,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
   useEffect(() => {
     modeRef.current = mode
     applyModeRef.current?.(mode)
-    if (mode === 'quantum' && !sessionStorage.getItem(EXPLAINER_KEY)) setExplainer(true)
+    if (mode !== 'normal' && !sessionStorage.getItem(EXPLAINER_KEY[mode])) setExplainer(true)
   }, [mode])
 
   useEffect(() => {
@@ -780,7 +784,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
   const openCase = useCaseId ? useCases.get(useCaseId) : undefined
   const stop = tour !== null ? tourStops[tour] : undefined
   const closeExplainer = () => {
-    sessionStorage.setItem(EXPLAINER_KEY, '1')
+    if (mode !== 'normal') sessionStorage.setItem(EXPLAINER_KEY[mode], '1')
     setExplainer(false)
   }
 
@@ -798,9 +802,10 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
           y={hover.y}
         />
       )}
-      {mode === 'ai' && (
+      {mode === 'ai' && !explainer && (
         <p className="glass-panel absolute left-1/2 top-16 z-30 -translate-x-1/2 px-3 py-1.5 text-xs text-fg2">
-          AI mode shows illustrative stories. The Threats page has no AI-attack records yet.
+          AI-assisted attacks get around cryptography; they do not break its mathematics. These
+          stories are illustrative.
         </p>
       )}
       <Legend
@@ -871,6 +876,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
         />
       )}
       {explainer && mode === 'quantum' && <QuantumExplainer onClose={closeExplainer} />}
+      {explainer && mode === 'ai' && <AiExplainer onClose={closeExplainer} />}
       {story && <StoryViewer story={story} mode={mode} onClose={() => setStory(null)} />}
     </div>
   )

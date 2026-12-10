@@ -6,15 +6,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import {
   ArrowUpRight,
+  Bug,
   ChevronLeft,
   ChevronRight,
   Eye,
   Footprints,
   Images,
+  KeyRound,
   Network,
   PenLine,
   ShieldCheck,
   ShieldHalf,
+  UserRound,
   X,
 } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -25,7 +28,8 @@ import { canonicalThreatIndustry } from '@/data/threatRowRules'
 import type { ThreatData } from '@/data/threatsData'
 import type { BreakMode } from './CityView'
 import { CITY_GROUPS, GROUP_COLOR, type CityBuilding, type CityGroup } from './cityBuildings'
-import { CITY_ROOMS, type CityRoom } from './cityRooms'
+import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
+import { CITY_ROOMS, type AttackerGain, type CityRoom } from './cityRooms'
 import { placePicture, roomPicture } from './cityPlaces'
 import {
   ATTACK_KIND_TEXT,
@@ -135,8 +139,18 @@ function IllustrativeStory({ b, mode }: { b: CityBuilding; mode: BreakMode }) {
 const STAKE_ROWS: { mode: BreakMode; label: string }[] = [
   { mode: 'normal', label: 'When it holds' },
   { mode: 'quantum', label: 'Quantum breaks it' },
-  { mode: 'ai', label: 'AI breaks it' },
+  { mode: 'ai', label: 'AI-assisted attack' },
 ]
+
+/** The attacker's side of a break: who benefits and what they get. */
+function WhoGains({ gain }: { gain: AttackerGain }) {
+  return (
+    <span className="mt-1 block rounded-lg border-2 border-dashed border-border px-2 py-1 text-xs text-fg2">
+      <span className="font-bold text-foreground">Who gains: {gain.actor}. </span>
+      {gain.gain}
+    </span>
+  )
+}
 
 function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: BreakMode }) {
   return (
@@ -172,6 +186,7 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
               )}
               <span className="font-semibold">{o.indicator}. </span>
               {o.impact}
+              {current && o.gain && <WhoGains gain={o.gain} />}
             </dd>
           </div>
         )
@@ -586,6 +601,9 @@ const MIGRATION_TEXT: Record<IndustryUseCase['migrationStatus'], string> = {
   none: 'No post-quantum migration under way yet.',
 }
 
+const PROTOCOL_NAMES = new Map(PROTOCOL_MATRIX.map((p) => [p.id, p.name]))
+const protocolName = (id: string) => PROTOCOL_NAMES.get(id) ?? id
+
 function Row({ label, values }: { label: string; values: string[] }) {
   if (!values.length) return null
   return (
@@ -641,12 +659,12 @@ export function UseCaseCard({
       )}
       {u.summary && <p className="mb-3 text-sm text-foreground">{u.summary}</p>}
       <dl>
-        <Row label="Protocols today" values={u.protocolsCurrent} />
+        <Row label="Protocols today" values={u.protocolsCurrent.map(protocolName)} />
         <Row label="Cryptography today" values={u.classicalMechanisms} />
         <Row label="Keys and parameters today" values={u.classicalParameters} />
         <Row label="Post-quantum replacement" values={u.pqcMechanisms} />
         <Row label="Post-quantum parameters" values={u.pqcParameters} />
-        <Row label="Protocols after migration" values={u.protocolsTarget} />
+        <Row label="Protocols after migration" values={u.protocolsTarget.map(protocolName)} />
       </dl>
       <p
         className={`mt-2 rounded-xl border-2 p-2 text-sm ${broken ? 'bg-status-error text-status-error' : 'bg-status-success text-status-success'}`}
@@ -700,7 +718,12 @@ export function StoryViewer({
   }, [last, onClose])
   const closeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => closeRef.current?.focus(), [])
-  const phaseLabel = { normal: 'When it works', breach: 'The break', impact: 'What happens next' }
+  const phaseLabel = {
+    normal: 'When it works',
+    breach: 'The break',
+    attacker: 'What the attacker gains',
+    impact: 'What happens next',
+  }
   return (
     <div
       className="absolute inset-0 z-50 flex items-center justify-center bg-scrim/60 p-3"
@@ -732,19 +755,39 @@ export function StoryViewer({
           </Button>
         </header>
         <div className="overflow-y-auto p-3">
-          <img
-            key={step.image}
-            src={`${STORY_IMAGE_DIR}${step.image}`}
-            alt={`${step.title}. ${step.text}`}
-            width={960}
-            height={640}
-            className="aspect-[3/2] w-full rounded-2xl border-2 border-ink bg-muted object-cover"
-          />
+          {step.image ? (
+            <img
+              key={step.image}
+              src={`${STORY_IMAGE_DIR}${step.image}`}
+              alt={`${step.title}. ${step.text}`}
+              width={960}
+              height={640}
+              className="aspect-[3/2] w-full rounded-2xl border-2 border-ink bg-muted object-cover"
+            />
+          ) : (
+            <div className="flex aspect-[3/1] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-ink bg-muted p-4 text-center">
+              <p className={eyebrow}>Who gains</p>
+              <p className="font-display text-xl font-semibold text-heading">
+                {story.gain?.actor ?? 'The attacker'}
+              </p>
+            </div>
+          )}
           <p className={`${eyebrow} mt-3`}>
             {phaseLabel[step.phase]} · step {i + 1} of {story.steps.length}
           </p>
           <p className="font-display text-base font-semibold text-foreground">{step.title}</p>
           <p className="text-sm text-fg2">{step.text}</p>
+          {step.phase === 'breach' && story.cause && (
+            <p className="mt-2 rounded-xl border-2 border-border p-2 text-sm text-foreground">
+              <span className="font-bold">How it breaks: </span>
+              {story.cause}
+            </p>
+          )}
+          {(step.phase === 'attacker' || step.phase === 'impact') && story.gain && (
+            <p className="mt-2 text-sm">
+              <WhoGains gain={story.gain} />
+            </p>
+          )}
         </div>
         <footer className="flex items-center justify-between gap-2 border-t-2 border-ink p-3">
           <Button variant="outline" type="button" disabled={i === 0} onClick={() => setI(i - 1)}>
@@ -975,6 +1018,60 @@ export function Legend({
         onClick={() => setShowLinks(!showLinks)}
       >
         <Network className="h-4 w-4" aria-hidden /> Show dependencies
+      </Button>
+    </div>
+  )
+}
+
+const AI_ATTACK_WAYS = [
+  {
+    icon: Bug,
+    label: 'Find a flaw',
+    text: 'AI searches the software or device that runs the cryptography for a mistake: a check that can be skipped, weak random numbers, a leak.',
+  },
+  {
+    icon: KeyRound,
+    label: 'Steal a key',
+    text: 'AI helps an attacker find and take a private key from a server, a build system or a backup.',
+  },
+  {
+    icon: UserRound,
+    label: 'Impersonate a person',
+    text: 'AI imitates a trusted voice, face or writing style, so a real person approves or signs the wrong thing.',
+  },
+]
+
+/** What an AI-assisted attack is, shown the first time AI mode is chosen. */
+export function AiExplainer({ onClose }: { onClose: () => void }) {
+  return (
+    <div
+      className="glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm"
+      role="dialog"
+      aria-label="How an AI-assisted attack gets past cryptography"
+    >
+      <p className="font-display text-base font-semibold text-heading">
+        AI does not break the mathematics
+      </p>
+      <p className="mt-1 text-fg2">
+        It helps an attacker get around the cryptography, in three ways:
+      </p>
+      <ul className="mt-2 grid gap-2">
+        {AI_ATTACK_WAYS.map(({ icon: Icon, label, text }) => (
+          <li key={label} className="flex gap-2">
+            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-heading" aria-hidden />
+            <span>
+              <span className="font-semibold">{label}. </span>
+              {text}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-xs text-fg2">
+        These are illustrative stories: the Threats page has no AI-attack records yet. Each one
+        names which of the three ways is used and who gains.
+      </p>
+      <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
+        Got it
       </Button>
     </div>
   )
