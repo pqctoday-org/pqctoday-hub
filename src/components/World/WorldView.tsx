@@ -23,8 +23,8 @@ import { useWorldScreen } from './worldScreen'
 const CityView = lazy(() => import('./CityView').then((m) => ({ default: m.CityView })))
 
 // The Globe page in its embedded form: no masthead, its filters inside its own Layers panel.
-const GLOBE_PAGE =
-  '/navigate-3d/preview/world-descent/PQCToday-Infrastructure-Globe.html?embed=descent'
+// The page is self-contained (its data, models and pictures are inside it) and ships with the Hub.
+const GLOBE_PAGE = '/world/globe.html?embed=descent'
 
 type Level = 'globe' | 'city'
 // The World opens on the City; older links to the removed Deep Space and Sky levels do too.
