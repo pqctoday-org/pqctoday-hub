@@ -122,6 +122,12 @@ const OpenSSLStudioView = lazyWithRetry(() =>
     default: module.OpenSSLStudioView,
   }))
 )
+const AiView = lazyWithRetry(() =>
+  import('./components/AI/AiView').then((module) => ({ default: module.AiView }))
+)
+const QuantumView = lazyWithRetry(() =>
+  import('./components/Quantum/QuantumView').then((module) => ({ default: module.QuantumView }))
+)
 const LibraryViewRedesign = lazyWithRetry(() =>
   import('./components/Library/redesign/LibraryViewRedesign').then((module) => ({
     default: module.LibraryViewRedesign,
@@ -303,6 +309,26 @@ function App() {
           <ErrorBoundary>
             <Suspense fallback={<AlgorithmsRouteLoading />}>
               <AlgorithmsView />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
+      <Route
+        path="ai"
+        element={
+          <ErrorBoundary>
+            <Suspense fallback={<LibraryViewSkeleton />}>
+              <AiView />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
+      <Route
+        path="quantum"
+        element={
+          <ErrorBoundary>
+            <Suspense fallback={<LibraryViewSkeleton />}>
+              <QuantumView />
             </Suspense>
           </ErrorBoundary>
         }

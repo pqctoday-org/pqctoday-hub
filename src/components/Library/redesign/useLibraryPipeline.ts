@@ -10,7 +10,7 @@
  */
 import { useMemo } from 'react'
 import {
-  libraryData,
+  libraryData as allLibraryData,
   LIBRARY_CATEGORIES,
   LIBRARY_PURPOSES,
   parseDateMs,
@@ -18,6 +18,7 @@ import {
   type LibraryPurpose,
 } from '@/data/libraryData'
 import { maturityByRefId } from '@/data/maturityGovernanceData'
+import { withoutMovedDocs } from '@/data/movedFromLibrary'
 import { PERSONA_LIBRARY_CATEGORIES } from '@/data/personaConfig'
 import { matchesGeoFilter } from '@/components/common/GeoFilter'
 import { canonicalRegionCode, canonicalRegionCodes } from './libraryRegions'
@@ -29,6 +30,9 @@ import type { SortOption } from '@/components/Library/SortControl'
 import { emphasisRankFor } from '@/data/emphasisPersonas'
 import type { PersonaId } from '@/data/learningPersonas'
 import { matchesAllWords, tokenizeQuery } from '@/utils/searchMatch'
+
+// PROTOTYPE: documents moved to the AI and Quantum lists leave the Crypto library list.
+const libraryData = withoutMovedDocs(allLibraryData)
 
 const URGENCY_ORDER: Record<string, number> = { Critical: 0, High: 1, Medium: 2, Low: 3 }
 

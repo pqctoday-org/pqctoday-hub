@@ -258,7 +258,8 @@ export const PERSONA_NAV_PATHS: Record<PersonaId, string[] | null> = {
  * OpenSSL Studio is reachable via the Playground grid's own 'openssl-studio'
  * (PT-023) card, so the standalone nav item would be a duplicate front door.
  */
-export const RAIL_HIDDEN_PATHS: string[] = ['/openssl']
+// '/ai' and '/quantum' have no rail row of their own: they open from the Library row's menu.
+export const RAIL_HIDDEN_PATHS: string[] = ['/openssl', '/ai', '/quantum']
 
 /**
  * Per-persona rail rows that should render with the "marked/pending" dashed
@@ -533,6 +534,8 @@ export const NAV_PATH_LABELS: Record<string, string> = {
   '/playground': 'Playground',
   '/threats': 'Threats',
   '/library': 'Library',
+  '/ai': 'AI',
+  '/quantum': 'Quantum',
   '/leaders': 'Community',
   '/patents': 'Patents',
   '/navigate': 'Navigate',
