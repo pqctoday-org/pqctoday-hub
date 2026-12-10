@@ -176,9 +176,11 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
                 <img
                   src={roomPicture(id, m)}
                   alt={
-                    m === 'normal'
-                      ? `Drawing: ${room.title.split(' · ')[0]} at work, with the main tasks of the role around them.`
-                      : ''
+                    m !== 'normal'
+                      ? ''
+                      : id.startsWith('persona-')
+                        ? `Drawing: ${room.title.split(' · ')[0]} at work, with the main tasks of the role around them.`
+                        : `Drawing: ${room.title} working as intended, its protected links shown as closed padlocks.`
                   }
                   width={960}
                   height={640}
