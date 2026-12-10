@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { describe, expect, it } from 'vitest'
+import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { ALL_BUILDINGS, CITY_BUILDINGS } from './cityBuildings'
+import { CITY_ROOMS } from './cityRooms'
+import { exposureLevel, globeCrypto, globeLayersOf, GLOBE_LAYER_LINKS } from './globeCrypto'
+
+const crypto = globeCrypto(loadIndustryLandscape().useCases)
+
+describe('the Globe link to cryptography', () => {
+  it('links every layer to a real City building and a room of that building', () => {
+    for (const [layer, link] of Object.entries(GLOBE_LAYER_LINKS)) {
+      const b = ALL_BUILDINGS.find((x) => x.id === link.building)
+      expect(b, layer).toBeTruthy()
+      if (link.room) expect(b!.rooms, layer).toContain(link.room)
+      if (link.room !== null) expect(CITY_ROOMS[link.room ?? b!.rooms[0]], layer).toBeTruthy()
+    }
+  })
+
+  it('lists use cases that exist, the picked ones first', () => {
+    for (const [layer, link] of Object.entries(GLOBE_LAYER_LINKS)) {
+      const info = crypto[layer]
+      expect(info.total, layer).toBeGreaterThan(0)
+      expect(info.uses.length, layer).toBeGreaterThan(0)
+      expect(info.uses.length, layer).toBeLessThanOrEqual(4)
+      const b = ALL_BUILDINGS.find((x) => x.id === link.building)!
+      for (const p of link.pick ?? [])
+        expect(
+          b.useCaseIds.some((id) => id.startsWith(p)),
+          `${layer} picks ${p}`
+        ).toBe(true)
+    }
+  })
+
+  it('counts exposure from the use cases, never more than there are', () => {
+    for (const [layer, info] of Object.entries(crypto)) {
+      expect(info.exposed, layer).toBeLessThanOrEqual(info.total)
+      expect(info.migrated, layer).toBeLessThanOrEqual(info.total)
+      expect(info.unstarted, layer).toBeLessThanOrEqual(info.exposed)
+      expect(info.uses.filter((u) => u.exposed).length, layer).toBeLessThanOrEqual(info.exposed)
+    }
+    expect(exposureLevel(0, 0, 5)).toBe('none')
+    // Exposed, but every migration has started: no ring, the legend counts only unstarted ones.
+    expect(exposureLevel(5, 0, 5)).toBe('none')
+    expect(exposureLevel(5, 1, 5)).toBe('low')
+    expect(exposureLevel(5, 2, 5)).toBe('medium')
+    expect(exposureLevel(5, 4, 5)).toBe('high')
+    // The levels must tell kinds of site apart, or the colours say nothing.
+    expect(new Set(Object.values(crypto).map((c) => c.level)).size).toBeGreaterThanOrEqual(3)
+  })
+
+  it('shows mechanism names a visitor can read, with a break and an AI outcome for each layer', () => {
+    for (const [layer, info] of Object.entries(crypto)) {
+      for (const u of info.uses) {
+        expect(u.today.join(' '), layer).not.toMatch(/-sig|-kex/)
+        // Every mechanism is named in words, e.g. 'ML-DSA signatures', never a bare id.
+        for (const m of [...u.today, ...u.fix]) expect(m, layer).toMatch(/ /)
+      }
+      if (GLOBE_LAYER_LINKS[layer].room === null) continue
+      expect(info.quantum?.impact, layer).toBeTruthy()
+      expect(info.ai?.impact, layer).toMatch(/\bAI (finds|helps|imitates)\b/)
+    }
+  })
+
+  it('gives every City building with a real-world counterpart a way to the Globe', () => {
+    const without = CITY_BUILDINGS.filter((b) => !globeLayersOf(b.id).length).map((b) => b.id)
+    // Buildings with no kind of site on the Globe yet.
+    expect(without.sort()).toEqual(
+      [
+        'cinema-broadcaster',
+        'insurance-office',
+        'notary-law-office',
+        'passport-office-border-gate',
+        'smart-home-factory-floor',
+        'street-car',
+      ].sort()
+    )
+  })
+})

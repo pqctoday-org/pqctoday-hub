@@ -11,12 +11,14 @@
 //
 // Memory: only one level lives at a time. The city is a lazily loaded chunk and releases its 3D
 // scene when left; the preview frame is mounted only for the Globe or an opened room.
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
-import type { BreakMode } from './CityView'
+import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
+import { globeCrypto, globeLayersOf, type GlobeLayerCrypto } from './globeCrypto'
+import type { BreakMode } from './worldCrypto'
 import { useWorldScreen } from './worldScreen'
 
 const CityView = lazy(() => import('./CityView').then((m) => ({ default: m.CityView })))
@@ -48,6 +50,7 @@ const INNER_ONLY_CSS = `
   div.layout, div.scene-main { margin: 0 !important; padding: 0 !important; height: 100% !important;
     display: block !important; }
   div.scene-stage { margin: 0 !important; width: 100% !important; height: 100% !important; }
+  #poster-stage { height: 100dvh !important; border: 0 !important; border-radius: 0 !important; }
 `
 
 // The globe runs in its own frame inside the preview, so its Layers and Map records panels cannot
@@ -75,9 +78,30 @@ function globePanelOpen(frame: HTMLIFrameElement | null): boolean {
   }
 }
 
+/** What the Globe page accepts from the Hub: the cryptography view, and which kinds of site to show. */
+interface GlobeBridge {
+  set: (view: { mode: BreakMode; layers: Record<string, GlobeLayerCrypto> }) => void
+  showLayers: (keys: string[]) => void
+  /** Back to the kinds of site shown at start. */
+  showAll: () => void
+}
+
+function globeWindow(
+  frame: HTMLIFrameElement | null
+): (Window & { pqcCrypto?: GlobeBridge }) | null {
+  try {
+    const inner = frame?.contentDocument?.querySelector<HTMLIFrameElement>('#poster-stage iframe')
+    return (inner?.contentWindow as (Window & { pqcCrypto?: GlobeBridge }) | null) ?? null
+  } catch {
+    return null
+  }
+}
+
 const pill = (active: boolean) =>
   `h-auto justify-start rounded-full px-3 py-1 text-left text-sm font-semibold transition-colors ${
-    active ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+    active
+      ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
+      : 'text-foreground hover:bg-muted'
   }`
 
 /** Phones get a short note instead of the 3D World; tablets, computers and unfolded foldables get the World. */
@@ -109,11 +133,13 @@ function WorldScene() {
   const roomBuildingId = ALL_BUILDINGS.some((b) => b.id === rawBuilding) ? rawBuilding : null
   // Every change is a new history entry, so browser Back steps back through the World.
   const go = useCallback(
-    (next: { level: Level; room?: string | null; building?: string | null }) => {
+    (next: { level: Level; room?: string | null; building?: string | null; sites?: string }) => {
       const p = new URLSearchParams()
       p.set('level', next.level)
       if (next.room) p.set('room', next.room)
       if (next.building) p.set('building', next.building)
+      // The Globe opened from a City building shows that building's real-world sites.
+      if (next.sites) p.set('sites', next.sites)
       setParams(p)
     },
     [setParams]
@@ -190,6 +216,56 @@ function WorldScene() {
   }, [sceneId])
   const globePanel = panelOpen && sceneId === 'globe' && (!current || current === 'globe')
 
+  // The Globe reads what cryptography protects from the Hub's own records, and follows the same
+  // Protected / Quantum / AI switch as the City.
+  const crypto = useMemo(() => globeCrypto(loadIndustryLandscape().useCases), [])
+  const rawSites = params.get('sites')
+  const sitesOf = rawSites && globeLayersOf(rawSites).length ? rawSites : null
+  // What the current Globe page was last given: the view, and the building whose sites it shows.
+  // Kept across renders so a mode switch never resets layers the visitor chose.
+  const applied = useRef<{ win: Window | null; mode: BreakMode | null; sites: string | null }>({
+    win: null,
+    mode: null,
+    sites: null,
+  })
+  useEffect(() => {
+    if (sceneId !== 'globe') return
+    const sync = () => {
+      const win = globeWindow(frameRef.current)
+      const bridge = win?.pqcCrypto
+      if (!win || !bridge) return
+      const last = applied.current
+      if (last.win !== win) applied.current = { win, mode: null, sites: null }
+      const now = applied.current
+      if (now.sites !== sitesOf) {
+        if (sitesOf) bridge.showLayers(globeLayersOf(sitesOf))
+        else if (now.win === last.win && last.sites) bridge.showAll()
+        now.sites = sitesOf
+      }
+      if (now.mode !== mode) {
+        bridge.set({ mode, layers: crypto })
+        now.mode = mode
+      }
+    }
+    sync()
+    const timer = window.setInterval(sync, 300)
+    return () => window.clearInterval(timer)
+  }, [sceneId, frameKey, mode, crypto, sitesOf])
+  // A site's card on the Globe opens its building in the City.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      // Only the Globe page inside the World's own frame may ask.
+      if (!event.source || event.source !== globeWindow(frameRef.current)) return
+      const data = event.data as { type?: string; building?: string } | null
+      if (data?.type !== 'pqc-world-open-building') return
+      if (ALL_BUILDINGS.some((b) => b.id === data.building))
+        go({ level: 'city', building: data.building })
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [go])
+
   const onLoad = useCallback((event: React.SyntheticEvent<HTMLIFrameElement>) => {
     const doc = event.currentTarget.contentDocument
     if (!doc || doc.getElementById('hub-inner-only')) return
@@ -264,6 +340,7 @@ function WorldScene() {
             mode={mode}
             initialBuildingId={roomBuildingId}
             onSelectBuilding={selectBuilding}
+            onOpenGlobe={(id) => go({ level: 'globe', sites: id })}
           />
         </Suspense>
       )}
@@ -333,16 +410,30 @@ function WorldScene() {
       )}
 
       {level === 'globe' && !room && !moved && !globePanel && (
-        <p className="glass-panel pointer-events-none absolute left-1/2 top-3 z-30 w-[min(520px,60vw)] -translate-x-1/2 px-3 py-1.5 text-center text-xs text-fg2">
+        <p className="glass-panel pointer-events-none absolute left-1/2 top-16 z-30 w-[min(520px,60vw)] -translate-x-1/2 px-3 py-1.5 text-center text-xs text-fg2">
           <span className="block font-display text-sm font-semibold text-heading">
             The infrastructure the world runs on
           </span>
-          Networks, power, payments, transport and the hardware behind them. Select a site or a
-          flag; open the City to see how cryptography protects them.
+          Networks, power, payments, transport and the hardware behind them. Select a site to see
+          what cryptography protects there, and what a break would mean.
         </p>
       )}
 
-      {level === 'city' && !room && (
+      {level === 'globe' && sitesOf && !room && !moved && !globePanel && (
+        <p className="glass-panel absolute bottom-20 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 px-3 py-1.5 text-xs text-fg2">
+          Showing sites like the {ALL_BUILDINGS.find((b) => b.id === sitesOf)?.name}.
+          <Button
+            variant="link"
+            type="button"
+            className="h-auto p-0 text-xs"
+            onClick={() => go({ level: 'globe' })}
+          >
+            Show everything
+          </Button>
+        </p>
+      )}
+
+      {(level === 'city' || (level === 'globe' && !moved)) && !room && (
         <div
           role="radiogroup"
           aria-label="What if the cryptography breaks?"

@@ -17,6 +17,8 @@ import { buildingThreats, type BuildingThreats } from './cityThreats'
 import { certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
 import { criticalTour } from './cityTour'
+import { globeLayersOf } from './globeCrypto'
+import { isQuantumBroken, type BreakMode } from './worldCrypto'
 import {
   AIRPORT_ROAD_X,
   GRID_X,
@@ -45,26 +47,7 @@ import {
   type GroupFilter,
 } from './CityPanels'
 
-export type BreakMode = 'normal' | 'quantum' | 'ai'
-
-/** Public-key mechanisms a large quantum computer breaks (Shor). Symmetric ciphers and hashes are weakened, not broken. */
-const QUANTUM_BROKEN = new Set([
-  'ECDSA',
-  'RSA-sig',
-  'ECDH',
-  'RSA-kex',
-  'EdDSA',
-  'X25519',
-  'FFDH',
-  'Schnorr',
-  'BLS',
-  'SM2',
-  'KZG',
-])
-
-export function isQuantumBroken(u: IndustryUseCase): boolean {
-  return u.classicalMechanisms.some((m) => QUANTUM_BROKEN.has(m))
-}
+export type { BreakMode } from './worldCrypto'
 
 /** Runtime models of the city's buildings and street furniture. */
 const MODEL_DIR = '/models/world/city/'
@@ -108,9 +91,11 @@ interface Props {
   initialBuildingId?: string | null
   /** Told when the open building changes, so the address can name it. */
   onSelectBuilding?: (id: string | null) => void
+  /** Opens the Globe on the real-world sites of a building. */
+  onOpenGlobe?: (buildingId: string) => void
 }
 
-export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: Props) {
+export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onOpenGlobe }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const modeRef = useRef<BreakMode>(mode)
   const applyModeRef = useRef<((m: BreakMode) => void) | null>(null)
@@ -844,6 +829,11 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
           buildingStories={storiesForBuilding(selected.id)}
           openUseCase={setUseCaseId}
           openStory={setStory}
+          onOpenGlobe={
+            onOpenGlobe && globeLayersOf(selected.id).length
+              ? () => onOpenGlobe(selected.id)
+              : undefined
+          }
           onClose={() => {
             setSelectedId(null)
             setUseCaseId(null)

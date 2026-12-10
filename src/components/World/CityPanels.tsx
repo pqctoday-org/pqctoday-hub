@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Eye,
   Footprints,
+  Globe,
   Images,
   KeyRound,
   Network,
@@ -439,6 +440,7 @@ export function BuildingPanel({
   buildingStories,
   openUseCase,
   openStory,
+  onOpenGlobe,
   onClose,
   children,
 }: {
@@ -456,6 +458,8 @@ export function BuildingPanel({
   buildingStories: CityStory[]
   openUseCase: (id: string) => void
   openStory: (s: CityStory) => void
+  /** Opens the Globe on this building's real-world sites; absent when it has none there. */
+  onOpenGlobe?: () => void
   onClose: () => void
   children?: React.ReactNode
 }) {
@@ -512,6 +516,16 @@ export function BuildingPanel({
               </p>
             )}
             <AtStake building={building} mode={mode} />
+            {onOpenGlobe && (
+              <Button
+                variant="outline"
+                type="button"
+                className="mb-3 w-full justify-start gap-2"
+                onClick={onOpenGlobe}
+              >
+                <Globe className="h-4 w-4" aria-hidden /> See sites like this on the Globe
+              </Button>
+            )}
             {buildingStories.length > 0 && (
               <section className="mb-3">
                 {buildingStories.map((s) => (

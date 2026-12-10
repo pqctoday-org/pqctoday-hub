@@ -1,0 +1,289 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The Globe's link to cryptography. Each kind of site on the Globe (a layer) is matched to the City
+// building that stands for it; what protects it, and what a break would mean, are then read from the
+// same records the City shows: the Industry Landscape use cases of that building and its room.
+import type { IndustryUseCase } from '@/data/industryLandscapeData'
+import { ALL_BUILDINGS } from './cityBuildings'
+import { CITY_ROOMS, type RoomOutcome } from './cityRooms'
+import { isQuantumBroken } from './worldCrypto'
+
+interface LayerLink {
+  building: string
+  /** The building's use cases this kind of site runs, by id prefix. Without it, all of the building's. */
+  pick?: string[]
+  /** The room whose outcomes describe this kind of site; the building's first room otherwise; null for none that fits. */
+  room?: string | null
+  /** A sentence that keeps the card accurate for this kind of site. */
+  note?: string
+}
+
+/** Globe layer id → the City building that shows how its cryptography works. */
+export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
+  cloud: { building: 'data-centre', pick: ['cloud-'], room: 'control-cloud' },
+  ai: { building: 'data-centre', pick: ['cloud-'], room: 'data-center' },
+  hsm: { building: 'data-centre', pick: ['hsm-'], room: 'control-hsm' },
+  // Wafer and raw-material suppliers are left out: the chip factory's services are security chips they do not make.
+  fab: { building: 'chip-factory', room: 'control-semiconductor' },
+  tpm: {
+    building: 'chip-factory',
+    pick: ['semis-tpm', 'semi-silicon-rot', 'hsm-security-controller-pqc'],
+    room: 'control-semiconductor',
+  },
+  'device-factories': {
+    building: 'chip-factory',
+    pick: ['semis-payment-card-chip', 'semis-euicc'],
+    room: 'control-semiconductor',
+  },
+  'network-vendor': {
+    building: 'telecom-mast-exchange',
+    pick: ['telco-transport', 'telco-routing'],
+  },
+  'telecom-centers': { building: 'telecom-mast-exchange' },
+  subsea: { building: 'telecom-mast-exchange', pick: ['telco-transport', 'telco-routing'] },
+  terrestrial: { building: 'telecom-mast-exchange', pick: ['telco-transport', 'telco-routing'] },
+  'bitcoin-mining': {
+    building: 'digital-asset-exchange-custody-vault',
+    pick: ['crypto-bitcoin', 'crypto-bip324', 'crypto-tx-signing'],
+    note: 'Mining itself uses SHA-256 hashing, which a quantum computer does not break. The exposure is in the signatures that move coins.',
+  },
+  'validator-hosting': {
+    building: 'digital-asset-exchange-custody-vault',
+    pick: ['crypto-consensus', 'crypto-cardano-consensus'],
+    room: null,
+  },
+  'public-client-footprint': {
+    building: 'digital-asset-exchange-custody-vault',
+    pick: ['crypto-tx-signing'],
+  },
+  'banking-payments': { building: 'bank', pick: ['fin-interbank', 'fin-instant-payments'] },
+  'stock-exchanges': {
+    building: 'bank',
+    pick: ['fin-interbank', 'fin-hsm', 'fin-archives'],
+  },
+  'emv-payments': {
+    building: 'shop-till-card',
+    pick: ['pci-emv', 'pci-terminals'],
+    room: 'control-payment-card',
+  },
+  'payment-acquirers': {
+    building: 'shop-till-card',
+    pick: ['pci-terminals', 'retail-pin-keys'],
+    room: 'control-payment-card',
+  },
+  'payment-processing': {
+    building: 'shop-till-card',
+    pick: ['pci-tokenization', 'pci-ecommerce'],
+    room: 'control-payment-card',
+  },
+  'space-launch': { building: 'launch-site' },
+  'navigation-satellites': { building: 'launch-site', pick: ['aero-galileo-osnma'], room: null },
+  'migrate-hq': { building: 'software-company' },
+  'cybersecurity-hq': { building: 'software-company' },
+  'commercial-security-llms': {
+    building: 'software-company',
+    pick: ['it-supplychain', 'it-libraries'],
+  },
+  'open-security-llms': { building: 'software-company', pick: ['it-supplychain', 'it-libraries'] },
+  'crypto-research': { building: 'university-campus' },
+  'cyber-education': { building: 'university-campus' },
+  'ai-education': { building: 'university-campus' },
+  'civil-air': { building: 'airport' },
+  'international-airports': { building: 'airport' },
+  'passenger-rail': { building: 'train-station-railway' },
+  'commercial-shipping': { building: 'container-port' },
+  'commercial-ports': { building: 'container-port' },
+  'food-supply': {
+    building: 'container-port',
+    pick: ['supply-ebl', 'supply-customs'],
+    room: 'control-logistics',
+  },
+  'defense-naval': { building: 'government-defence-building', pick: ['gov-nss', 'gov-classified'] },
+  'defense-air': { building: 'government-defence-building', pick: ['gov-nss', 'gov-classified'] },
+  'defense-ground': {
+    building: 'government-defence-building',
+    pick: ['gov-nss', 'gov-classified'],
+  },
+  // The government building's room is about defence assurance, which does not describe emergency services.
+  'emergency-services': {
+    building: 'government-defence-building',
+    pick: ['gov-federal-civilian', 'gov-fpki', 'gov-piv-credentials'],
+    room: null,
+  },
+  'gas-pipelines': {
+    building: 'power-plant-substation',
+    pick: ['energy-pipeline'],
+    room: 'control-pipeline',
+  },
+  'oil-pipelines': {
+    building: 'power-plant-substation',
+    pick: ['energy-pipeline'],
+    room: 'control-pipeline',
+  },
+  'nuclear-generation': {
+    building: 'power-plant-substation',
+    pick: ['energy-nuclear', 'energy-scada'],
+    room: 'control-nuclear',
+  },
+  'coal-generation': {
+    building: 'power-plant-substation',
+    pick: ['energy-scada'],
+    room: 'control-nuclear',
+  },
+  'gas-generation': {
+    building: 'power-plant-substation',
+    pick: ['energy-scada'],
+    room: 'control-nuclear',
+  },
+  'hydro-generation': {
+    building: 'power-plant-substation',
+    pick: ['energy-scada'],
+    room: 'control-nuclear',
+  },
+  'renewable-generation': {
+    building: 'power-plant-substation',
+    pick: ['energy-der', 'energy-scada'],
+    room: 'control-nuclear',
+  },
+  'grid-operators': {
+    building: 'power-plant-substation',
+    pick: ['energy-scada', 'energy-ami', 'energy-der'],
+    room: null,
+  },
+  'grid-interconnectors': {
+    building: 'power-plant-substation',
+    pick: ['energy-scada'],
+    room: null,
+  },
+  'water-treatment': { building: 'water-treatment-plant-dam' },
+  hospitals: { building: 'hospital-pharmacy' },
+  'pharma-manufacturing': { building: 'hospital-pharmacy', pick: ['hlth-supply'], room: null },
+  'dns-root': { building: 'office-tower-every-organisation', pick: ['cross-dnssec'], room: null },
+  'internet-exchanges': {
+    building: 'telecom-mast-exchange',
+    pick: ['telco-routing', 'telco-transport'],
+    room: null,
+  },
+  'certificate-authorities': {
+    building: 'office-tower-every-organisation',
+    pick: ['cross-pki', 'cross-web-tls'],
+  },
+}
+
+/** Mechanism ids the data uses, in words a visitor reads. */
+const MECHANISM_NAME: Record<string, string> = {
+  'RSA-sig': 'RSA signatures',
+  'RSA-kex': 'RSA key exchange',
+  ECDSA: 'ECDSA signatures',
+  EdDSA: 'EdDSA signatures',
+  Schnorr: 'Schnorr signatures',
+  BLS: 'BLS signatures',
+  ECDH: 'ECDH key exchange',
+  X25519: 'X25519 key exchange',
+  FFDH: 'Diffie-Hellman key exchange',
+  SM2: 'SM2 public-key cryptography',
+  KZG: 'KZG commitments',
+  AES: 'AES encryption',
+  '3DES': 'Triple DES encryption',
+  ChaCha20: 'ChaCha20 encryption',
+  SNOW3G: 'SNOW 3G encryption',
+  ZUC: 'ZUC encryption',
+  SHA: 'SHA hashing',
+  'ML-KEM': 'ML-KEM key exchange',
+  'ML-DSA': 'ML-DSA signatures',
+  'FN-DSA': 'FN-DSA signatures',
+  'SLH-DSA': 'SLH-DSA hash-based signatures',
+  LMS: 'LMS hash-based signatures',
+  XMSS: 'XMSS hash-based signatures',
+  'Classic-McEliece': 'Classic McEliece key exchange',
+}
+const mechanism = (m: string) => MECHANISM_NAME[m] ?? m
+
+const MIGRATION: Record<IndustryUseCase['migrationStatus'], string> = {
+  production: 'already post-quantum',
+  pilot: 'post-quantum being tested',
+  draft: 'post-quantum standards being drafted',
+  none: 'no post-quantum migration yet',
+}
+
+export interface GlobeUse {
+  label: string
+  today: string[]
+  fix: string[]
+  status: string
+  exposed: boolean
+}
+
+export interface GlobeLayerCrypto {
+  building: { id: string; name: string }
+  /** Up to four of the use cases. */
+  uses: GlobeUse[]
+  note?: string
+  total: number
+  /** Use cases that rely on public-key cryptography a quantum computer breaks. */
+  exposed: number
+  /** Use cases already post-quantum in production. */
+  migrated: number
+  /** Exposed use cases with no post-quantum migration started. */
+  unstarted: number
+  /** How much of this kind of site is exposed with no migration started: most, some, few or none. */
+  level: 'high' | 'medium' | 'low' | 'none'
+  normal?: RoomOutcome
+  quantum?: RoomOutcome
+  ai?: RoomOutcome
+}
+
+const BUILDING = new Map(ALL_BUILDINGS.map((b) => [b.id, b]))
+
+export function exposureLevel(
+  exposed: number,
+  unstarted: number,
+  total: number
+): GlobeLayerCrypto['level'] {
+  if (!total || !exposed || !unstarted) return 'none'
+  const share = unstarted / total
+  return share >= 2 / 3 ? 'high' : share >= 1 / 3 ? 'medium' : 'low'
+}
+
+/** What protects each kind of Globe site, from the Industry Landscape and the City's rooms. */
+export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLayerCrypto> {
+  const byId = new Map(useCases.map((u) => [u.useCaseId, u]))
+  const out: Record<string, GlobeLayerCrypto> = {}
+  for (const [layer, link] of Object.entries(GLOBE_LAYER_LINKS)) {
+    const b = BUILDING.get(link.building)
+    if (!b) continue
+    const all = b.useCaseIds.map((id) => byId.get(id)).filter((u): u is IndustryUseCase => !!u)
+    const fits = (u: IndustryUseCase) => !!link.pick?.some((p) => u.useCaseId.startsWith(p))
+    const cases = link.pick ? all.filter(fits) : all
+    const exposed = cases.filter(isQuantumBroken)
+    const unstarted = exposed.filter((u) => u.migrationStatus === 'none').length
+    const room = link.room === null ? undefined : CITY_ROOMS[link.room ?? b.rooms[0]]
+    // eslint-disable-next-line security/detect-object-injection
+    out[layer] = {
+      building: { id: b.id, name: b.name },
+      uses: cases.slice(0, 4).map((u) => ({
+        label: u.useCaseLabel,
+        today: u.classicalMechanisms.map(mechanism),
+        fix: u.pqcMechanisms.map(mechanism),
+        status: MIGRATION[u.migrationStatus],
+        exposed: isQuantumBroken(u),
+      })),
+      note: link.note,
+      total: cases.length,
+      exposed: exposed.length,
+      migrated: cases.filter((u) => u.migrationStatus === 'production').length,
+      unstarted,
+      level: exposureLevel(exposed.length, unstarted, cases.length),
+      normal: room?.normal,
+      quantum: room?.quantum,
+      ai: room?.ai,
+    }
+  }
+  return out
+}
+
+/** The Globe layers that show a City building's real-world sites. */
+export function globeLayersOf(buildingId: string): string[] {
+  return Object.entries(GLOBE_LAYER_LINKS)
+    .filter(([, link]) => link.building === buildingId)
+    .map(([layer]) => layer)
+}
