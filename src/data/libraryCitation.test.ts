@@ -167,7 +167,11 @@ describe('citation rule: documents moved to the AI or Quantum references', () =>
   const moved = new Set(['QKD-V2', 'LIST-ONLY'])
   const idx = citationIndexFromRows(
     withMovedDocuments(
-      [row('QKD-V2', 'deprecated'), row('QKD-V1', 'deprecated', 'QKD-V2'), row('GONE', 'deprecated')],
+      [
+        row('QKD-V2', 'deprecated'),
+        row('QKD-V1', 'deprecated', 'QKD-V2'),
+        row('GONE', 'deprecated'),
+      ],
       moved
     )
   )
