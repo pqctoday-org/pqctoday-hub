@@ -292,6 +292,9 @@ const LibraryRailRow: React.FC<{
     if (r) setPos({ top: r.top, left: r.right })
   }
   const hide = () => setPos(null)
+  // A touch screen has no hover: on the desktop rail the first tap opens the menu, a second tap
+  // follows the Library link. The phone sheet lists the sections as rows of their own.
+  const tapOpens = useRef(false)
   const treatmentClass = isMore
     ? active
       ? 'text-foreground'
@@ -315,7 +318,19 @@ const LibraryRailRow: React.FC<{
     >
       <NavLink
         to={roleLinkTo('/library', persona)}
-        onClick={() => {
+        onPointerDown={(e) => {
+          tapOpens.current =
+            e.pointerType === 'touch' &&
+            pos === null &&
+            Boolean(window.matchMedia?.('(min-width: 1024px)').matches)
+        }}
+        onClick={(e) => {
+          if (tapOpens.current) {
+            tapOpens.current = false
+            e.preventDefault()
+            show()
+            return
+          }
           hide()
           onNavigate?.()
         }}

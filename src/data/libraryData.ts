@@ -882,10 +882,50 @@ function refsBySeparatorInsensitiveKey(): Map<string, LibraryItem[]> {
  * `FIPS 203` — the form hand-written links and the Assistant tend to produce).
  * The fallback only answers when exactly one document matches.
  */
+let _movedItemsById: Map<string, LibraryItem> | null = null
+/** The AI and Quantum documents in the Library's record shape, for readers that resolve a cited
+ *  id. They are not part of `libraryData`: the Library page does not list them. */
+function movedItemsById(): Map<string, LibraryItem> {
+  if (_movedItemsById) return _movedItemsById
+  _movedItemsById = new Map()
+  for (const doc of [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS]) {
+    const item = transformLibraryRow({
+      reference_id: doc.referenceId,
+      document_title: doc.title,
+      download_url: doc.url,
+      initial_publication_date: doc.date,
+      last_update_date: doc.date,
+      document_status: '',
+      short_description: doc.summary,
+      document_type: doc.kind,
+      applicable_industries: '',
+      authors_or_organization: doc.publisher,
+      local_file: doc.localFile,
+      module_ids: doc.moduleIds.join(';'),
+      trusted_source_id: doc.trustedSourceId,
+    } as RawLibraryRow)
+    if (item) _movedItemsById.set(doc.referenceId, item)
+  }
+  return _movedItemsById
+}
+
+/** The documents a list of cited ids names, once each: Library rows and moved documents. */
+export function citedDocuments(refs: readonly string[]): LibraryItem[] {
+  const found = new Set<LibraryItem>()
+  for (const ref of refs) {
+    const item = libraryData.find((it) => it.referenceId === ref) ?? movedItemsById().get(ref)
+    if (item) found.add(item)
+  }
+  return [...found]
+}
+
 export function findLibraryItemByRef(ref: string): LibraryItem | undefined {
   const resolved = REFERENCE_ID_ALIASES[ref] ?? ref
   const exact = libraryData.find((item) => item.referenceId === resolved)
   if (exact) return exact
+  // A document moved to the AI or Quantum references keeps its id and is answered from its list.
+  const moved = movedItemsById().get(resolved)
+  if (moved) return moved
   const loose = refsBySeparatorInsensitiveKey().get(separatorInsensitiveKey(resolved))
   if (loose?.length === 1) return loose[0]
   return findRfcByNumber(resolved, libraryData)
@@ -943,7 +983,8 @@ export function citableLibraryReferenceIds(): ReadonlySet<string> {
  *  or undefined when the citation is refused. */
 export function resolveCitedLibraryItem(ref: string): LibraryItem | undefined {
   const verdict = resolveLibraryCitation(ref)
-  return verdict.ok ? liveItemsById().get(verdict.activeId) : undefined
+  if (!verdict.ok) return undefined
+  return liveItemsById().get(verdict.activeId) ?? movedItemsById().get(verdict.activeId)
 }
 
 export function findLibrarySuccessor(ref: string): LibraryItem | undefined {
