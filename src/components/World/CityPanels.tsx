@@ -972,12 +972,44 @@ export function StoryViewer({
   )
 }
 
+/** One Critical record on a tour card: its headline, its kind, and its story when there is one. */
+function TourRecord({ t, openStory }: { t: ThreatData; openStory: (s: CityStory) => void }) {
+  const storyId = THREAT_STORY[t.threatId]
+  const story = storyId ? storyById(storyId) : undefined
+  return (
+    <li className="rounded-xl border-2 border-border p-2 text-sm">
+      <Link
+        to={threatsUrl(canonicalThreatIndustry(t.industry), t.threatId)}
+        className="font-semibold text-primary hover:underline"
+      >
+        {threatHeadline(t)}
+      </Link>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-xs text-fg2">
+        <span>{THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]}</span>
+        {story && (
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className="gap-1"
+            onClick={() => openStory(story)}
+          >
+            <Images className="h-3.5 w-3.5" aria-hidden /> See what happens
+          </Button>
+        )}
+      </div>
+    </li>
+  )
+}
+
 export function TourCard({
   stop,
   index,
   total,
   buildingName,
   threatCount,
+  underwayCount,
+  leftOut,
   onBack,
   onNext,
   onLeave,
@@ -987,8 +1019,12 @@ export function TourCard({
   index: number
   total: number
   buildingName?: string
-  /** Critical records across the whole tour. */
+  /** Critical attack records across the whole tour. */
   threatCount: number
+  /** Other Critical records (deadlines, milestones, guidance, evidence) shown along the way. */
+  underwayCount: number
+  /** Critical records that are not attacks and sit outside the tour's buildings. */
+  leftOut: number
   onBack: () => void
   onNext: () => void
   onLeave: () => void
@@ -1011,54 +1047,50 @@ export function TourCard({
       </div>
       {stop ? (
         <>
-          <p className="font-display text-lg font-semibold text-heading">{buildingName}</p>
+          <h2 className="font-display text-lg font-semibold text-heading">{buildingName}</h2>
           <p className="text-xs text-fg2">
-            {stop.threats.length} Critical {stop.threats.length === 1 ? 'record' : 'records'} from
-            the Threats page
+            {stop.threats.length} Critical {stop.threats.length === 1 ? 'attack' : 'attacks'}
+            {stop.underway.length > 0 &&
+              ` and ${stop.underway.length} other Critical ${stop.underway.length === 1 ? 'record' : 'records'}`}{' '}
+            from the Threats page
           </p>
-          <ul className="mt-2 grid max-h-56 gap-1.5 overflow-y-auto pr-1">
-            {stop.threats.map((t) => {
-              const storyId = THREAT_STORY[t.threatId]
-              const story = storyId ? storyById(storyId) : undefined
-              return (
-                <li key={t.threatId} className="rounded-xl border-2 border-border p-2 text-sm">
-                  <Link
-                    to={threatsUrl(canonicalThreatIndustry(t.industry), t.threatId)}
-                    className="font-semibold text-primary hover:underline"
-                  >
-                    {threatHeadline(t)}
-                  </Link>
-                  <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-xs text-fg2">
-                    <span>{THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]}</span>
-                    {story && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        type="button"
-                        className="gap-1"
-                        onClick={() => openStory(story)}
-                      >
-                        <Images className="h-3.5 w-3.5" aria-hidden /> See what happens
-                      </Button>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+          <div className="mt-2 max-h-56 overflow-y-auto pr-1">
+            <ul className="grid gap-1.5">
+              {stop.threats.map((t) => (
+                <TourRecord key={t.threatId} t={t} openStory={openStory} />
+              ))}
+            </ul>
+            {stop.underway.length > 0 && (
+              <>
+                <h3 className={`${eyebrow} mt-2`}>Other Critical records here</h3>
+                <ul className="grid gap-1.5">
+                  {stop.underway.map((t) => (
+                    <TourRecord key={t.threatId} t={t} openStory={openStory} />
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
         </>
       ) : (
         <>
-          <p className="font-display text-lg font-semibold text-heading">
-            You visited all {threatCount} Critical records in {total} buildings
-          </p>
+          <h2 className="font-display text-lg font-semibold text-heading">
+            You visited all {threatCount} Critical attacks in {total} buildings
+          </h2>
           <p className="mt-1 text-sm text-fg2">
-            The lines show which shared services these buildings rely on. Switch on “Quantum breaks
-            it” to see which ones a quantum computer would expose, or open the{' '}
+            {underwayCount > 0 &&
+              `${underwayCount} more Critical ${underwayCount === 1 ? 'record' : 'records'} came up along the way. `}
+            {leftOut > 0 &&
+              `${leftOut} more ${leftOut === 1 ? 'sits' : 'sit'} in buildings with no Critical attack (deadlines, milestones or guidance). `}
+            The{' '}
             <Link to="/threats" className="text-primary hover:underline">
               Threats page
             </Link>{' '}
-            for every record.
+            lists every record.
+          </p>
+          <p className="mt-1 text-sm text-fg2">
+            The lines show which shared services these buildings rely on. Switch on “Quantum breaks
+            it” to see which ones a quantum computer would expose.
           </p>
         </>
       )}

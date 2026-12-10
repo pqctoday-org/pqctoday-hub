@@ -2,6 +2,7 @@
 // The Globe's link to cryptography. Each kind of site on the Globe (a layer) is matched to the City
 // building that stands for it; what protects it, and what a break would mean, are then read from the
 // same records the City shows: the Industry Landscape use cases of that building and its room.
+import { CRYPTO_MECHANISMS, type MechanismKind } from '@/data/cryptoMechanisms'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS, type RoomOutcome } from './cityRooms'
@@ -183,34 +184,34 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   },
 }
 
-/** Mechanism ids the data uses, in words a visitor reads. */
-const MECHANISM_NAME: Record<string, string> = {
-  'RSA-sig': 'RSA signatures',
-  'RSA-kex': 'RSA key exchange',
-  ECDSA: 'ECDSA signatures',
-  EdDSA: 'EdDSA signatures',
-  Schnorr: 'Schnorr signatures',
-  BLS: 'BLS signatures',
-  ECDH: 'ECDH key exchange',
-  X25519: 'X25519 key exchange',
-  FFDH: 'Diffie-Hellman key exchange',
-  SM2: 'SM2 public-key cryptography',
-  KZG: 'KZG commitments',
-  AES: 'AES encryption',
-  '3DES': 'Triple DES encryption',
-  ChaCha20: 'ChaCha20 encryption',
-  SNOW3G: 'SNOW 3G encryption',
-  ZUC: 'ZUC encryption',
-  SHA: 'SHA hashing',
-  'ML-KEM': 'ML-KEM key exchange',
-  'ML-DSA': 'ML-DSA signatures',
-  'FN-DSA': 'FN-DSA signatures',
-  'SLH-DSA': 'SLH-DSA hash-based signatures',
-  LMS: 'LMS hash-based signatures',
-  XMSS: 'XMSS hash-based signatures',
-  'Classic-McEliece': 'Classic McEliece key exchange',
+/** How a few family ids are spelt for a reader; every other id is already its name. */
+const FAMILY_SPELLING: Record<string, string> = {
+  'RSA-sig': 'RSA',
+  'RSA-kex': 'RSA',
+  FFDH: 'Diffie-Hellman',
+  '3DES': 'Triple DES',
+  SNOW3G: 'SNOW 3G',
+  'Classic-McEliece': 'Classic McEliece',
+  'NTRU-Prime': 'NTRU Prime',
 }
-const mechanism = (m: string) => MECHANISM_NAME[m] ?? m
+
+/** What a family does, from the site's own vocabulary (its first declared kind). */
+const KIND_WORDS: Record<MechanismKind, string> = {
+  signature: 'signatures',
+  kem: 'key exchange',
+  'key-exchange': 'key exchange',
+  encryption: 'encryption',
+  hash: 'hashing',
+  commitment: 'commitments',
+}
+const FAMILY_KIND = new Map(CRYPTO_MECHANISMS.map((m) => [m.family, m.kinds[0]]))
+
+/** A mechanism id from the data, in words a visitor reads: its name, then what it does. */
+export function mechanism(m: string): string {
+  const kind = FAMILY_KIND.get(m)
+  const name = FAMILY_SPELLING[m] ?? m
+  return kind ? `${name} ${KIND_WORDS[kind]}` : name
+}
 
 const NOTHING_TO_REPLACE = 'no public-key cryptography a quantum computer breaks'
 

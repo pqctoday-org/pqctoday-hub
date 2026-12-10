@@ -17,7 +17,7 @@ import { ALL_BUILDINGS, CITY_BUILDINGS, GROUP_COLOR, type CityBuilding } from '.
 import { buildingThreats, type BuildingThreats } from './cityThreats'
 import { certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
-import { criticalTour } from './cityTour'
+import { criticalTour, notToured } from './cityTour'
 import { globeLayersOf } from './globeCrypto'
 import { isQuantumExposed, type BreakMode } from './worldCrypto'
 import {
@@ -171,7 +171,8 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
       [...threats].map(([id, bt]) => [id, bt.industries.flatMap((i) => [...i.attacks, ...i.other])])
     )
     const tourStops = criticalTour(ALL_BUILDINGS, records)
-    return { threats, exposure, links, certificates, tourStops }
+    const tourLeftOut = notToured(tourStops, records).length
+    return { threats, exposure, links, certificates, tourStops, tourLeftOut }
   }, [casesOf])
 
   // Buildings whose links are drawn: all (switch on), the selected one, or the tour's stops at its end.
@@ -885,6 +886,8 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
           total={tourStops.length}
           buildingName={stop ? nameOf(stop.buildingId) : undefined}
           threatCount={tourStops.reduce((n, s) => n + s.threats.length, 0)}
+          underwayCount={tourStops.reduce((n, s) => n + s.underway.length, 0)}
+          leftOut={facts.tourLeftOut}
           onBack={() => goTour(Math.max(0, tour - 1))}
           onNext={() => goTour(tour + 1)}
           onLeave={() => goTour(null)}

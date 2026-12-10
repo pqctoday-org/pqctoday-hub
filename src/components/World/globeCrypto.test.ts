@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
+import { CRYPTO_MECHANISMS } from '@/data/cryptoMechanisms'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, CITY_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
-import { exposureLevel, globeCrypto, globeLayersOf, GLOBE_LAYER_LINKS } from './globeCrypto'
+import {
+  exposureLevel,
+  globeCrypto,
+  globeLayersOf,
+  GLOBE_LAYER_LINKS,
+  mechanism,
+} from './globeCrypto'
 
 const crypto = globeCrypto(loadIndustryLandscape().useCases)
 
@@ -60,6 +67,16 @@ describe('the Globe link to cryptography', () => {
       expect(info.quantum?.impact, layer).toBeTruthy()
       expect(info.ai?.impact, layer).toMatch(/\bAI (finds|helps|imitates)\b/)
     }
+  })
+
+  it('names every mechanism family in the site vocabulary in words', () => {
+    for (const m of CRYPTO_MECHANISMS) {
+      const name = mechanism(m.family)
+      expect(name, m.family).toMatch(/ (signatures|key exchange|encryption|hashing|commitments)$/)
+      expect(name, m.family).not.toMatch(/-sig|-kex/)
+    }
+    expect(mechanism('RSA-kex')).toBe('RSA key exchange')
+    expect(mechanism('SLH-DSA')).toBe('SLH-DSA signatures')
   })
 
   it('ties each kind of site to a fitting room and services', () => {

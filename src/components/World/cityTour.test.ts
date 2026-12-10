@@ -3,8 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { threatsData } from '@/data/threatsData'
 import { ALL_BUILDINGS } from './cityBuildings'
-import { buildingThreats } from './cityThreats'
-import { THREAT_STORY, criticalTour, smoothRoute, storyBuilding, storyById } from './cityTour'
+import { buildingThreats, isAttack } from './cityThreats'
+import {
+  THREAT_STORY,
+  criticalTour,
+  notToured,
+  smoothRoute,
+  storyBuilding,
+  storyById,
+} from './cityTour'
 
 const cases = loadIndustryLandscape().useCases
 const records = new Map(
@@ -33,13 +40,34 @@ function crosses(
 }
 
 describe('critical threats tour', () => {
-  it('visits every record the Threats page rates Critical, exactly once', () => {
+  it('visits every attack the Threats page rates Critical, exactly once', () => {
     const visited = tour.flatMap((s) => s.threats.map((t) => t.threatId))
-    const critical = threatsData.filter((t) => t.criticality === 'Critical').map((t) => t.threatId)
+    const critical = threatsData
+      .filter((t) => t.criticality === 'Critical' && isAttack(t))
+      .map((t) => t.threatId)
     expect([...visited].sort()).toEqual([...critical].sort())
+    for (const s of tour) for (const t of s.threats) expect(isAttack(t), t.threatId).toBe(true)
   })
 
-  it('stops only where there is something to see, once per building', () => {
+  it('shows the other Critical records as what is being done, each once, or counts them as left out', () => {
+    const underway = tour.flatMap((s) => s.underway.map((t) => t.threatId))
+    expect(new Set(underway).size).toBe(underway.length)
+    for (const s of tour) for (const t of s.underway) expect(isAttack(t), t.threatId).toBe(false)
+    const left = notToured(tour, records).map((t) => t.threatId)
+    const others = threatsData
+      .filter((t) => t.criticality === 'Critical' && !isAttack(t))
+      .map((t) => t.threatId)
+    expect([...underway, ...left].sort()).toEqual([...others].sort())
+    // A left-out record belongs to no stop's building.
+    for (const id of left)
+      for (const s of tour)
+        expect(
+          records.get(s.buildingId)?.some((t) => t.threatId === id),
+          `${id} at ${s.buildingId}`
+        ).not.toBe(true)
+  })
+
+  it('stops only where there is an attack to see, once per building', () => {
     const ids = tour.map((s) => s.buildingId)
     expect(new Set(ids).size).toBe(ids.length)
     for (const s of tour) expect(s.threats.length, s.buildingId).toBeGreaterThan(0)
@@ -70,6 +98,7 @@ describe('critical threats tour', () => {
       const listed = [
         ...recordsOf(building!),
         ...(tour.find((x) => x.buildingId === building!.id)?.threats ?? []),
+        ...(tour.find((x) => x.buildingId === building!.id)?.underway ?? []),
       ].map((r) => r.threatId)
       expect(listed, `${threatId} in ${building!.id}`).toContain(threatId)
     }

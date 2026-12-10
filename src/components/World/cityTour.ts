@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The critical-threats tour: one stop per building, visiting every record the Threats page rates
-// Critical, along one smooth route through the city that never doubles back. Each record is told
+// The critical-threats tour: one stop per building, visiting every attack record the Threats page
+// rates Critical, along one smooth route through the city that never doubles back. Each record is told
 // once, at the building whose picture story shows it (cityTour.test.ts checks every record is
 // visited exactly once and that the route never crosses itself).
 import type { ThreatData } from '@/data/threatsData'
@@ -30,8 +30,24 @@ export const THREAT_STORY: Record<string, string> = {
 
 export interface TourStop {
   buildingId: string
-  /** The Critical records told at this stop, attacks first. */
+  /** The Critical attack records told at this stop. */
   threats: ThreatData[]
+  /** The building's other Critical records (deadlines, milestones, guidance, evidence). */
+  underway: ThreatData[]
+}
+
+/** Critical records that are not attacks and are listed by no building the tour stops at: left out
+ *  of the tour, which visits attacks only, and counted on its last card. */
+export function notToured(
+  stops: TourStop[],
+  recordsByBuilding: Map<string, ThreatData[]>
+): ThreatData[] {
+  const told = new Set(stops.flatMap((s) => [...s.threats, ...s.underway].map((t) => t.threatId)))
+  const left = new Map<string, ThreatData>()
+  for (const list of recordsByBuilding.values())
+    for (const t of list)
+      if (t.criticality === 'Critical' && !told.has(t.threatId)) left.set(t.threatId, t)
+  return [...left.values()]
 }
 
 export function storyById(id: string): CityStory | undefined {
@@ -96,20 +112,35 @@ export function criticalTour(
         if (!seen.homes.includes(b.id)) seen.homes.push(b.id)
         critical.set(t.threatId, seen)
       }
-  const load = (id: string) => [...critical.values()].filter((c) => c.homes.includes(id)).length
+  // Attacks first: each is told where its story happens, otherwise where the most Critical attacks
+  // are, so the tour has as few stops as it needs. Those buildings are the stops.
+  const attacks = [...critical.entries()].filter(([, c]) => isAttack(c.t))
+  const load = (id: string) => attacks.filter(([, c]) => c.homes.includes(id)).length
   const at = new Map<string, ThreatData[]>()
-  for (const [id, { t, homes }] of critical) {
+  const put = (home: string, t: ThreatData) => at.set(home, [...(at.get(home) ?? []), t])
+  for (const [id, { t, homes }] of attacks) {
     const story = THREAT_STORY[id] ? storyById(THREAT_STORY[id]) : undefined
     const storyHome = story ? storyBuilding(story, buildings) : undefined
-    const home =
+    put(
       storyHome && homes.includes(storyHome)
         ? storyHome
-        : (storyHome ?? [...homes].sort((a, b) => load(b) - load(a))[0])
-    at.set(home, [...(at.get(home) ?? []), t])
+        : (storyHome ?? [...homes].sort((a, b) => load(b) - load(a))[0]),
+      t
+    )
   }
-  const points = buildings.filter((b) => at.has(b.id)).map((b) => ({ id: b.id, x: b.x, z: b.z }))
+  const stopIds = new Set(at.keys())
+  // The other Critical records ride along, at a stop that lists them.
+  const underway = new Map<string, ThreatData[]>()
+  for (const [, { t, homes }] of critical) {
+    if (isAttack(t)) continue
+    const home = [...homes].filter((h) => stopIds.has(h)).sort((a, b) => load(b) - load(a))[0]
+    if (home) underway.set(home, [...(underway.get(home) ?? []), t])
+  }
+  const stops = buildings.filter((b) => stopIds.has(b.id))
+  const points = stops.map((b) => ({ id: b.id, x: b.x, z: b.z }))
   return smoothRoute(points).map((p) => ({
     buildingId: p.id,
-    threats: [...(at.get(p.id) ?? [])].sort((a, b) => Number(isAttack(b)) - Number(isAttack(a))),
+    threats: at.get(p.id) ?? [],
+    underway: underway.get(p.id) ?? [],
   }))
 }
