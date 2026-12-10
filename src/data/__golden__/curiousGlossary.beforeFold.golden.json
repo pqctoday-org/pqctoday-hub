@@ -18,7 +18,7 @@
   "RSA": "A widely-used encryption system based on multiplying large prime numbers — vulnerable to quantum attack.",
   "TLS": "Transport Layer Security — the protocol that puts the padlock in your browser's address bar.",
   "CNSA 2.0": "The US National Security Agency's list of quantum-safe algorithms for national security systems. Its deadlines apply to those systems, not to everyone, and run to the end of 2031.",
-  "CRQC": "Cryptographically Relevant Quantum Computer — a future quantum machine powerful enough to break today's encryption.",
+  "CRQC": "Cryptographically Relevant Quantum Computer — a future quantum machine powerful enough to break today's public-key encryption and signatures (RSA, ECC).",
   "CBOM": "Cryptographic Bill of Materials — a complete inventory of every encryption algorithm used across an organization.",
   "HSM": "Hardware Security Module — a tamper-resistant physical device that stores and protects cryptographic keys.",
   "SLH-DSA": "A hash-based NIST signature standard (FIPS 205) used as a conservative backup when lattice math is a concern."

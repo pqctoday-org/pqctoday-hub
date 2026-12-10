@@ -184,8 +184,9 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
         <div className="rounded-2xl border border-border bg-muted/30 p-3">
           <div className="text-xs font-bold text-foreground">HNFL — Harvest Now, Forge Later</div>
           <p className="text-xs text-muted-foreground mt-1">
-            Attacker waits for a CRQC, recovers a signing key, then forges signatures retroactively.
-            Threatens <strong className="text-foreground">authenticity</strong>; the clock is your
+            Attacker waits for a CRQC, recovers a signing key, then forges signatures on new or old
+            messages that verifiers still trusting that key will accept. Threatens{' '}
+            <strong className="text-foreground">authenticity</strong>; the clock is your
             credential&apos;s validity period.
           </p>
         </div>

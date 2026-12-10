@@ -152,3 +152,7 @@ src/services/assistant/data/
 
 # Knowledge core on-demand shards: byte-exact generated outputs, never reformatted.
 public/data/knowledge-core-*.json
+
+# The World Globe page is one generated, minified file (built from the World data files);
+# reformatting it would be undone by the next Globe build.
+public/world/globe.html

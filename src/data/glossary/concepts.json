@@ -687,7 +687,7 @@
     "term": "CRQC",
     "acronym": "CRQC",
     "definition": "Cryptographically Relevant Quantum Computer, a hypothetical future quantum computer powerful enough to break RSA, ECC, and other classical public-key cryptography.",
-    "plainDefinition": "Cryptographically Relevant Quantum Computer — a future quantum machine powerful enough to break today's encryption.",
+    "plainDefinition": "Cryptographically Relevant Quantum Computer — a future quantum machine powerful enough to break today's public-key encryption and signatures (RSA, ECC).",
     "technicalNote": "Estimates vary, but a CRQC would need thousands of stable logical qubits. Most timelines estimate 2030-2040 for CRQC capability.",
     "relatedModule": "/learn/pqc-risk-management",
     "complexity": "beginner",

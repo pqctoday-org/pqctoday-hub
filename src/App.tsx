@@ -217,6 +217,11 @@ const PatentsViewRedesign = lazyWithRetry(() =>
 const GoRedirect = lazyWithRetry(() =>
   import('./components/Go/GoRedirect').then((module) => ({ default: module.GoRedirect }))
 )
+const WorldView = lazyWithRetry(() =>
+  import('./components/World/WorldView').then((module) => ({
+    default: module.WorldView,
+  }))
+)
 const ForceClusterView = lazyWithRetry(() =>
   import('./components/Navigate/ForceClusterView').then((module) => ({
     default: module.ForceClusterView,
@@ -600,6 +605,16 @@ function App() {
           <ErrorBoundary>
             <Suspense fallback={<PatentsRouteLoading />}>
               <PatentsViewRedesign />
+            </Suspense>
+          </ErrorBoundary>
+        }
+      />
+      <Route
+        path="world"
+        element={
+          <ErrorBoundary>
+            <Suspense fallback={null}>
+              <WorldView />
             </Suspense>
           </ErrorBoundary>
         }
