@@ -5,7 +5,9 @@
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS, type RoomOutcome } from './cityRooms'
+import { buildingThreats, threatHeadline, threatsUrl } from './cityThreats'
 import { isQuantumBroken } from './worldCrypto'
+import { landscapeHref, nextSteps } from './worldNext'
 
 interface LayerLink {
   building: string
@@ -15,6 +17,10 @@ interface LayerLink {
   room?: string | null
   /** A sentence that keeps the card accurate for this kind of site. */
   note?: string
+  /** Use cases held by another building that also describe this kind of site, by exact id. */
+  also?: string[]
+  /** No exposure ring: what a quantum computer breaks here is not what these sites do. */
+  noRing?: boolean
 }
 
 /** Globe layer id → the City building that shows how its cryptography works. */
@@ -44,7 +50,8 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   'bitcoin-mining': {
     building: 'digital-asset-exchange-custody-vault',
     pick: ['crypto-bitcoin', 'crypto-bip324', 'crypto-tx-signing'],
-    note: 'Mining itself uses SHA-256 hashing, which a quantum computer does not break. The exposure is in the signatures that move coins.',
+    note: 'Mining itself uses SHA-256 hashing, which a quantum computer does not break. The exposure is in the signatures that move coins, not at the mining sites, so they carry no ring.',
+    noRing: true,
   },
   'validator-hosting': {
     building: 'digital-asset-exchange-custody-vault',
@@ -53,7 +60,7 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   },
   'public-client-footprint': {
     building: 'digital-asset-exchange-custody-vault',
-    pick: ['crypto-tx-signing'],
+    pick: ['crypto-consensus', 'crypto-tx-signing'],
   },
   'banking-payments': { building: 'bank', pick: ['fin-interbank', 'fin-instant-payments'] },
   'stock-exchanges': {
@@ -84,7 +91,10 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
     pick: ['it-supplychain', 'it-libraries'],
   },
   'open-security-llms': { building: 'software-company', pick: ['it-supplychain', 'it-libraries'] },
-  'crypto-research': { building: 'university-campus' },
+  'crypto-research': {
+    building: 'university-campus',
+    pick: ['edu-research-data', 'edu-network-backbone', 'edu-federation'],
+  },
   'cyber-education': { building: 'university-campus' },
   'ai-education': { building: 'university-campus' },
   'civil-air': { building: 'airport' },
@@ -108,6 +118,7 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
     building: 'government-defence-building',
     pick: ['gov-federal-civilian', 'gov-fpki', 'gov-piv-credentials'],
     room: null,
+    note: 'The services below are the United States federal examples the site records; emergency agencies in other countries run comparable identity, signing and secure-network services under their own rules.',
   },
   'gas-pipelines': {
     building: 'power-plant-substation',
@@ -127,22 +138,22 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   'coal-generation': {
     building: 'power-plant-substation',
     pick: ['energy-scada'],
-    room: 'control-nuclear',
+    room: 'control-utility',
   },
   'gas-generation': {
     building: 'power-plant-substation',
     pick: ['energy-scada'],
-    room: 'control-nuclear',
+    room: 'control-utility',
   },
   'hydro-generation': {
-    building: 'power-plant-substation',
-    pick: ['energy-scada'],
-    room: 'control-nuclear',
+    building: 'water-treatment-plant-dam',
+    pick: ['water-dams'],
+    room: null,
   },
   'renewable-generation': {
     building: 'power-plant-substation',
     pick: ['energy-der', 'energy-scada'],
-    room: 'control-nuclear',
+    room: 'control-utility',
   },
   'grid-operators': {
     building: 'power-plant-substation',
@@ -165,6 +176,7 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   },
   'certificate-authorities': {
     building: 'office-tower-every-organisation',
+    also: ['it-webpki'],
     pick: ['cross-pki', 'cross-web-tls'],
   },
 }
@@ -198,6 +210,8 @@ const MECHANISM_NAME: Record<string, string> = {
 }
 const mechanism = (m: string) => MECHANISM_NAME[m] ?? m
 
+const NOTHING_TO_REPLACE = 'no public-key cryptography a quantum computer breaks'
+
 const MIGRATION: Record<IndustryUseCase['migrationStatus'], string> = {
   production: 'already post-quantum',
   pilot: 'post-quantum being tested',
@@ -206,7 +220,12 @@ const MIGRATION: Record<IndustryUseCase['migrationStatus'], string> = {
 }
 
 export interface GlobeUse {
+  id: string
   label: string
+  /** Its Industry Landscape record. */
+  href: string
+  /** The lesson its record names, when the site has it. */
+  learn?: { label: string; href: string }
   today: string[]
   fix: string[]
   status: string
@@ -225,8 +244,14 @@ export interface GlobeLayerCrypto {
   migrated: number
   /** Exposed use cases with no post-quantum migration started. */
   unstarted: number
-  /** How much of this kind of site is exposed with no migration started: most, some, few or none. */
-  level: 'high' | 'medium' | 'low' | 'none'
+  /** The ring: exposed with no migration started for most, some or few services (filled); exposed
+   *  but every exposed service has a migration started (outline); or nothing exposed (none). */
+  level: 'high' | 'medium' | 'low' | 'exposed' | 'none'
+  /** Published records on the Threats page for the industries of the linked building, attacks first. */
+  threats: { id: string; title: string; criticality: string; attack: boolean; href: string }[]
+  /** All of that building's records on the Threats page. */
+  threatsTotal: number
+  threatsHref?: string
   normal?: RoomOutcome
   quantum?: RoomOutcome
   ai?: RoomOutcome
@@ -239,7 +264,8 @@ export function exposureLevel(
   unstarted: number,
   total: number
 ): GlobeLayerCrypto['level'] {
-  if (!total || !exposed || !unstarted) return 'none'
+  if (!total || !exposed) return 'none'
+  if (!unstarted) return 'exposed'
   const share = unstarted / total
   return share >= 2 / 3 ? 'high' : share >= 1 / 3 ? 'medium' : 'low'
 }
@@ -253,7 +279,11 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
     if (!b) continue
     const all = b.useCaseIds.map((id) => byId.get(id)).filter((u): u is IndustryUseCase => !!u)
     const fits = (u: IndustryUseCase) => !!link.pick?.some((p) => u.useCaseId.startsWith(p))
-    const cases = link.pick ? all.filter(fits) : all
+    const also = (link.also ?? []).map((id) => byId.get(id)).filter((u): u is IndustryUseCase => !!u)
+    const cases = [...also, ...(link.pick ? all.filter(fits) : all)]
+    const bt = buildingThreats(b, all)
+    const records = [...bt.attacks, ...bt.other]
+    const mainIndustry = bt.industries.find((i) => !i.minor)?.industry
     const exposed = cases.filter(isQuantumBroken)
     const unstarted = exposed.filter((u) => u.migrationStatus === 'none').length
     const room = link.room === null ? undefined : CITY_ROOMS[link.room ?? b.rooms[0]]
@@ -261,10 +291,13 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
     out[layer] = {
       building: { id: b.id, name: b.name },
       uses: cases.slice(0, 4).map((u) => ({
+        id: u.useCaseId,
         label: u.useCaseLabel,
+        href: landscapeHref(u.useCaseId),
+        learn: nextSteps(u).learn,
         today: u.classicalMechanisms.map(mechanism),
         fix: u.pqcMechanisms.map(mechanism),
-        status: MIGRATION[u.migrationStatus],
+        status: isQuantumBroken(u) ? MIGRATION[u.migrationStatus] : NOTHING_TO_REPLACE,
         exposed: isQuantumBroken(u),
       })),
       note: link.note,
@@ -272,7 +305,16 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
       exposed: exposed.length,
       migrated: cases.filter((u) => u.migrationStatus === 'production').length,
       unstarted,
-      level: exposureLevel(exposed.length, unstarted, cases.length),
+      level: link.noRing ? 'none' : exposureLevel(exposed.length, unstarted, cases.length),
+      threats: records.slice(0, 4).map((r) => ({
+        id: r.threatId,
+        title: threatHeadline(r),
+        criticality: r.criticality,
+        attack: bt.attacks.includes(r),
+        href: threatsUrl(mainIndustry ?? r.industry, r.threatId),
+      })),
+      threatsTotal: records.length,
+      threatsHref: mainIndustry ? threatsUrl(mainIndustry) : undefined,
       normal: room?.normal,
       quantum: room?.quantum,
       ai: room?.ai,

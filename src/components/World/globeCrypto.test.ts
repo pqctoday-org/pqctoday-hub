@@ -40,8 +40,8 @@ describe('the Globe link to cryptography', () => {
       expect(info.uses.filter((u) => u.exposed).length, layer).toBeLessThanOrEqual(info.exposed)
     }
     expect(exposureLevel(0, 0, 5)).toBe('none')
-    // Exposed, but every migration has started: no ring, the legend counts only unstarted ones.
-    expect(exposureLevel(5, 0, 5)).toBe('none')
+    // Exposed, but every migration has started: an outline ring, never no ring.
+    expect(exposureLevel(5, 0, 5)).toBe('exposed')
     expect(exposureLevel(5, 1, 5)).toBe('low')
     expect(exposureLevel(5, 2, 5)).toBe('medium')
     expect(exposureLevel(5, 4, 5)).toBe('high')
@@ -60,6 +60,43 @@ describe('the Globe link to cryptography', () => {
       expect(info.quantum?.impact, layer).toBeTruthy()
       expect(info.ai?.impact, layer).toMatch(/\bAI (finds|helps|imitates)\b/)
     }
+  })
+
+  it('ties each kind of site to a fitting room and services', () => {
+    // Coal, gas and renewable plants are not nuclear stations; hydropower belongs with the dams.
+    for (const l of ['coal-generation', 'gas-generation', 'renewable-generation'])
+      expect(GLOBE_LAYER_LINKS[l].room, l).toBe('control-utility')
+    expect(crypto['hydro-generation'].uses.map((u) => u.id)).toEqual(['water-dams'])
+    expect(crypto['certificate-authorities'].uses.map((u) => u.id)).toContain('it-webpki')
+    // A layer whose building has several rooms names one, or says none fits.
+    for (const [layer, link] of Object.entries(GLOBE_LAYER_LINKS)) {
+      const b = ALL_BUILDINGS.find((x) => x.id === link.building)!
+      if (b.rooms.length > 1) expect(link.room !== undefined, layer).toBe(true)
+    }
+  })
+
+  it('never leaves an exposed kind of site without a ring, except where its note says why', () => {
+    for (const [layer, info] of Object.entries(crypto)) {
+      if (GLOBE_LAYER_LINKS[layer].noRing) {
+        expect(info.note, layer).toMatch(/no ring/)
+        continue
+      }
+      if (info.exposed > 0) expect(info.level, layer).not.toBe('none')
+    }
+    expect(crypto['defense-naval'].level).toBe('exposed')
+  })
+
+  it('lists the Threats page records of the linked building, with links', () => {
+    expect(crypto['banking-payments'].threats.length).toBeGreaterThan(0)
+    for (const [layer, info] of Object.entries(crypto)) {
+      expect(info.threats.length, layer).toBeLessThanOrEqual(4)
+      for (const r of info.threats) expect(r.href, layer).toMatch(/^\/threats\?industry=/)
+    }
+  })
+
+  it('says when a service has no public-key cryptography to replace', () => {
+    const entropy = crypto.hsm.uses.find((u) => u.id === 'hsm-entropy')
+    if (entropy) expect(entropy.status).toMatch(/no public-key/)
   })
 
   it('gives every City building with a real-world counterpart a way to the Globe', () => {
