@@ -23,7 +23,11 @@ function metaString(chunk: RAGChunk, key: string): string | null {
 
 export function chunkToResource(chunk: RAGChunk): ResourceRef | null {
   switch (chunk.source) {
-    case 'library': {
+    case 'library':
+    // A document in the AI or Quantum references keeps its Library-style id and is scored
+    // under it (trustScoreData scores the two lists' rows as library documents).
+    case 'ai-references':
+    case 'quantum-references': {
       const id = metaString(chunk, 'referenceId') ?? chunk.title
       return { resourceType: 'library', resourceId: id }
     }

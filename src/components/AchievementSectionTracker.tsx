@@ -10,6 +10,8 @@ const SECTION_MAP: Record<string, string> = {
   '/openssl': 'openssl',
   '/threats': 'threats',
   '/library': 'library',
+  '/ai': 'ai',
+  '/quantum': 'quantum',
   '/leaders': 'leaders',
   '/compliance': 'compliance',
   '/migrate': 'migrate',

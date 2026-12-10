@@ -260,6 +260,131 @@ interface RailRowProps {
 }
 
 /** One rail row (desktop rail FOR YOU/MORE, or the mobile "More" sheet). */
+/** The Library's three collections. Crypto is the original library. */
+const LIBRARY_SECTIONS: { path: string; label: string; planned?: boolean }[] = [
+  { path: '/library', label: 'Crypto' },
+  { path: '/ai', label: 'AI' },
+  { path: '/quantum', label: 'Quantum' },
+]
+
+/**
+ * The Library rail row with a side menu of its collections. The menu floats beside the rail
+ * (fixed position, so the rail's scroll box does not clip it) and adds no height to the rail.
+ * It opens on hover or keyboard focus, closes on Escape or when the pointer and focus leave.
+ */
+const LibraryRailRow: React.FC<{
+  label: string
+  icon: LucideIcon
+  treatment: RailRowTreatment
+  isMore: boolean
+  title?: string
+  onNavigate?: () => void
+}> = ({ label, icon, treatment, isMore, title, onNavigate }) => {
+  const persona = usePersonaStore((s) => s.selectedPersona)
+  const location = useLocation()
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null)
+  const active = LIBRARY_SECTIONS.some(
+    (s) =>
+      !s.planned && (location.pathname === s.path || location.pathname.startsWith(`${s.path}/`))
+  )
+  const show = () => {
+    const r = wrapRef.current?.getBoundingClientRect()
+    if (r) setPos({ top: r.top, left: r.right })
+  }
+  const hide = () => setPos(null)
+  const treatmentClass = isMore
+    ? active
+      ? 'text-foreground'
+      : 'text-muted-foreground hover:text-foreground'
+    : // eslint-disable-next-line security/detect-object-injection
+      ROW_TREATMENT_CLASS[treatment]
+  return (
+    // A wrapper only: the link and the menu links inside it are the interactive elements.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div
+      ref={wrapRef}
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={(e) => {
+        if (!wrapRef.current?.contains(e.relatedTarget as Node | null)) hide()
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') hide()
+      }}
+    >
+      <NavLink
+        to={roleLinkTo('/library', persona)}
+        onClick={() => {
+          hide()
+          onNavigate?.()
+        }}
+        title={title ?? label}
+        aria-label={`${label} view`}
+        aria-haspopup="true"
+        aria-expanded={pos !== null}
+        className={cn(
+          buttonVariants({ variant: 'ghost', size: 'sm' }),
+          'w-full justify-start gap-2 min-h-[36px] rounded-md',
+          isMore ? 'pl-3 pr-2 type-small' : 'pl-2 pr-2 type-small',
+          treatmentClass,
+          active && 'bg-primary/10 text-foreground'
+        )}
+      >
+        {React.createElement(icon, {
+          size: isMore ? 13 : 16,
+          'aria-hidden': true,
+          className: 'shrink-0',
+        })}
+        <span className="truncate">{label}</span>
+        <ChevronRight size={12} aria-hidden="true" className="ml-auto shrink-0 opacity-60" />
+      </NavLink>
+      {pos && (
+        <div
+          className="fixed z-nav pl-1"
+          style={{ top: pos.top, left: pos.left }}
+          role="group"
+          aria-label="Library collections"
+        >
+          <div className="glass-panel flex min-w-[10rem] flex-col gap-0.5 rounded-md border border-border bg-card p-1 shadow-lg">
+            {LIBRARY_SECTIONS.map((s) =>
+              s.planned ? (
+                <span
+                  key={s.path}
+                  className="flex min-h-[32px] items-center justify-between gap-3 px-2 type-small text-muted-foreground"
+                >
+                  {s.label}
+                  <span className="type-small opacity-70">planned</span>
+                </span>
+              ) : (
+                <NavLink
+                  key={s.path}
+                  to={roleLinkTo(s.path, persona)}
+                  onClick={() => {
+                    hide()
+                    onNavigate?.()
+                  }}
+                  aria-label={`${s.label} library`}
+                  className={({ isActive }) =>
+                    cn(
+                      buttonVariants({ variant: 'ghost', size: 'sm' }),
+                      'w-full justify-start min-h-[32px] px-2 type-small',
+                      isActive ? 'bg-primary/10 text-foreground' : 'text-muted-foreground'
+                    )
+                  }
+                >
+                  {s.label}
+                </NavLink>
+              )
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const RailRow: React.FC<RailRowProps> = ({
   path,
   label,
@@ -273,6 +398,18 @@ const RailRow: React.FC<RailRowProps> = ({
   const Icon = icon ?? iconFor(path)
   const persona = usePersonaStore((s) => s.selectedPersona)
   const isMore = variant === 'more'
+  if (path === '/library') {
+    return (
+      <LibraryRailRow
+        label={label}
+        icon={Icon}
+        treatment={treatment}
+        isMore={isMore}
+        title={title}
+        onNavigate={onNavigate}
+      />
+    )
+  }
   const treatmentClass = isMore
     ? active
       ? 'text-foreground'
@@ -582,7 +719,13 @@ export const MainLayout = () => {
   // Mobile "More" sheet content = everything reachable minus what's already an
   // icon in the mobile row, grouped the same way the desktop rail is (FOR YOU
   // then MORE) so the two surfaces never disagree about what's reachable.
-  const mobileSheetForYou = forYou.filter((p) => !mobileVisiblePaths.includes(p))
+  // The phone sheet scrolls, so the Library's sections (AI, kept off the desktop rail as its own
+  // row) are listed right after Library instead of in a side menu.
+  const withLibrarySections = (paths: string[]) =>
+    paths.flatMap((p) => (p === '/library' ? [p, '/ai'] : [p]))
+  const mobileSheetForYou = withLibrarySections(
+    forYou.filter((p) => !mobileVisiblePaths.includes(p))
+  )
   // '/about' is deliberately excluded from both `forYou` and `more`
   // (RAIL_ALWAYS_VISIBLE_PATHS — see railNav.ts) because the desktop rail
   // self-places it as its own last row (below). Mobile has no equivalent
@@ -597,7 +740,9 @@ export const MainLayout = () => {
   // surfaces disagreed about what is reachable, which the comment above
   // asserts they never do (2026-08-09).
   const mobileSheetMore = [
-    ...more.filter((p) => !mobileVisiblePaths.includes(p) && p !== '/revisions'),
+    ...withLibrarySections(
+      more.filter((p) => !mobileVisiblePaths.includes(p) && p !== '/revisions')
+    ),
     '/about',
   ]
   // CACP has no direct shortcut anywhere in nav (2026-08-01 follow-up) —

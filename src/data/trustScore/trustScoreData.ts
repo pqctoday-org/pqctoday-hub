@@ -25,6 +25,8 @@ import { algorithmTrustByName } from '../algorithmTrustData'
 import { algorithmsData } from '../algorithmsData'
 import { timelineData } from '../timelineData'
 import { libraryData } from '../libraryData'
+import { AI_DOCUMENTS } from '../aiReferencesData'
+import { QUANTUM_DOCUMENTS } from '../quantumReferencesData'
 import { parseEnrichmentMarkdown, type EnrichmentLookup } from '../libraryEnrichmentData'
 import { buildCommunitySignalsMap } from '../communitySignalsData'
 
@@ -290,6 +292,18 @@ function computeAllScores(): Map<string, TrustScore> {
       algorithmFamily: item.algorithmFamily,
       lastUpdateDate: item.lastUpdateDate,
       lastVerifiedDate: item.lastVerified,
+    })
+  }
+
+  // Documents in the AI and Quantum references (2026-12-10). A document moved there from the
+  // Library keeps its id, so citations and search chunks name it as before; it is scored from
+  // its list row, under the same resource type.
+  for (const doc of [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS]) {
+    if (scores.has(`library:${doc.referenceId}`)) continue
+    score('library', doc.referenceId, {
+      localFile: doc.localFile,
+      documentType: doc.kind,
+      lastUpdateDate: doc.date,
     })
   }
 

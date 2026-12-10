@@ -15,7 +15,8 @@
  * geo[]/sector[]/tier params the shared filters own).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { findCollectionReference } from '@/data/referenceCollections'
 import { useUrlBackedText } from '@/hooks/useUrlBackedText'
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget } from '@/hooks/useScrollToDeepLinkTarget'
@@ -314,11 +315,19 @@ export function LibraryViewRedesign({
     [params, setParams]
   )
 
+  // A document that moved to the AI or Quantum list keeps its id: a Library link to it opens it on
+  // its own page.
+  const navigate = useNavigate()
+  const movedTo = detailRef ? findCollectionReference(detailRef)?.pageLink : undefined
+  useEffect(() => {
+    if (movedTo) navigate(movedTo, { replace: true })
+  }, [movedTo, navigate])
+
   // An older ?ref= link is rewritten to ?open=LIB:<ref> (phone and desktop share this page).
   useEffect(() => {
     const legacy = params.get('ref')
-    if (legacy && !params.get('open')) setOpenRef(legacy, { replace: true })
-  }, [params, setOpenRef])
+    if (legacy && !params.get('open') && !movedTo) setOpenRef(legacy, { replace: true })
+  }, [params, setOpenRef, movedTo])
 
   useEffect(() => {
     const moved = topicParamAsSearch(params)

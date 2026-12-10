@@ -813,6 +813,8 @@ describe('corpus trust invariants — PROV chain (C4)', () => {
     // corpus generator's output.
     const LOCAL_CACHE_SOURCES: ReadonlySet<string> = new Set([
       'library',
+      'ai-references',
+      'quantum-references',
       'timeline',
       'threats',
       'products',
