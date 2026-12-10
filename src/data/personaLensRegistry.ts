@@ -148,6 +148,12 @@ export const PERSONA_LENS_REGISTRY: Record<string, PersonaLensEntry> = {
     canonicalDoor: '/library',
     note: 'Rail-hidden. The same list for every role; its one door is the Library menu (Crypto, AI, Quantum).',
   },
+  '/world': {
+    lens: 'deliberately-none',
+    onScreenNotice: 'src/components/Layout/railNav.ts',
+    canonicalDoor: '/world',
+    note: "On every role's rail (Reference group). The same Globe and City for every role; World never reads the active role.",
+  },
   '/openssl': {
     lens: 'deliberately-none',
     onScreenNotice: 'src/components/Layout/railNav.ts',
