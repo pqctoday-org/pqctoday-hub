@@ -216,13 +216,16 @@ WSRC-0212,WS-0110,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 
 Belgium
 Antwerp-Bruges",yes,place and claim,30c09a78,active,,
 WSRC-0213,WS-0110,container-port-antwerp-bruges,evidence,Port of Antwerp-Bruges · 2025 annual results,https://newsroom.portofantwerpbruges.com/en/press-releases/port-of-antwerp-bruges-ends-2025-with-resilience-in-a-turbulent-trading-climate,2025 container traffic,,2026-12-08,"With an annual throughput of 267 million tonnes, Port of Antwerp-Bruges is a world port in the heart of Europe.",yes,place,,active,,
-WSRC-0214,WS-0111,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0214,WS-0111,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"South Korea
+Busan",yes,place,,active,,
 WSRC-0215,WS-0111,container-port-busan,evidence,Port of Busan public information,https://www.busanpa.com/index.bpa?menuCd=DOM_000000202000000000,Port overview or container statistics,,2026-12-05,"Busan Port, connecting 500 ports in 100 countries, is the logistics hub port in Northeast Asia in the 21st century.",yes,place and claim,b01a8d76,active,,
 WSRC-0216,WS-0112,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
 WSRC-0217,WS-0112,container-port-colombo,evidence,Sri Lanka Ports Authority · Port of Colombo 2025 container volume,https://news.slpa.lk/index.php/2026/01/01/port-of-colombo-records-historic-high-of-8-29-million-teus-in-2025/,Record 2025 TEU volume,,2026-12-08,"This result follows a strong performance in 2024, when the port processed 7,792,069 TEUs, and affirms Colombo’s standing as the leading container hub in South Asia.",yes,place,,active,,
-WSRC-0218,WS-0113,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0218,WS-0113,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"China
+Guangzhou",yes,place,,active,,
 WSRC-0219,WS-0113,container-port-guangzhou,evidence,Guangzhou Port · Nansha Phase V,https://en.gzport.com/pub/ywwzmb1/News/202605/t20260528_6288.html,Nansha port area of Guangzhou Port,,2026-12-08,"Located at the southern tip of Longxue Island in Guangzhou's Nansha District, at the geometric center of the GBA, the site sits just downstream of the Nansha International Multi-purpose Terminal now under construction.",yes,place,,active,,
-WSRC-0220,WS-0114,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0220,WS-0114,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"United Arab Emirates
+Dubai",yes,place,,active,,
 WSRC-0221,WS-0114,container-port-jebel-ali,evidence,Jebel Ali Port public information,https://www.dpworld.com/uae/ports-and-terminals/jebel-ali-port,Port overview or container statistics,,2026-12-05,Jebel Ali Port ranks amongst the largest container ports worldwide.,yes,place and claim,b01a8d76,active,,
 WSRC-0222,WS-0115,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"United States
 Los Angeles",yes,place,,active,,
@@ -234,22 +237,30 @@ WSRC-0225,WS-0116,container-port-new-york-new-jersey,evidence,Port Authority of 
 WSRC-0226,WS-0117,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"China
 Ningbo-Zhoushan",yes,place,,active,,
 WSRC-0227,WS-0117,container-port-ningbo-zhoushan,evidence,"Ningbo municipal government, Ningbo Zhoushan Port throughput",http://www.ningbo.gov.cn/art/2023/2/1/art_1229172794_59449844.html,"Ningbo Zhoushan Port: cargo throughput exceeds 1.25 billion tons, container throughput 33.35 million TEUs, third in the world (2022)",,2026-12-08,,,,,active,,
-WSRC-0228,WS-0118,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0228,WS-0118,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"Malaysia Open
+10
+Port Klang",yes,place and claim,276f572b,active,,
 WSRC-0229,WS-0118,container-port-port-klang,evidence,Westports · Our milestones,https://www.westportsholdings.com/our-milestones/,Port Klang container terminal history,,2026-12-08,Westports Holding Berhad held its inaugural Annual General Meeting on 30 April 2014 following its listing on the Main Board of Bursa Malaysia Securities Berhad.,yes,place,,active,,
-WSRC-0230,WS-0119,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0230,WS-0119,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"China
+Qingdao",yes,place,,active,,
 WSRC-0231,WS-0119,container-port-qingdao,evidence,"Qingdao municipal government, Qingdao Port automated terminal",http://english.qingdao.gov.cn/home/news/202312/t20231228_7747259.shtml,"Qingdao Port launched the third phase of its automated terminal project; two 100,000-ton container berths at the Qianwan Port Area",,2026-12-08,,,,,active,,
 WSRC-0232,WS-0120,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"The Netherlands
 Rotterdam",yes,place,,active,,
 WSRC-0233,WS-0120,container-port-rotterdam,evidence,Port of Rotterdam public information,https://www.portofrotterdam.com/en/news-and-press-releases/throughput-port-rotterdam-shows-slight-decline,Port overview or container statistics,,2026-12-05,"Container throughput showed growth of 3.1% in TEU, reaching 14.2 million TEU.",yes,place and claim,b01a8d76,active,,
-WSRC-0234,WS-0121,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0234,WS-0121,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"Brazil
+Santos",yes,place,,active,,
 WSRC-0235,WS-0121,container-port-santos,evidence,Port of Santos public information,https://www.portodesantos.com.br/2026/01/15/porto-de-santos-confirma-recorde-anual-e-fecha-2025-com-1864-milhoes-de-toneladas-movimentadas/,Port overview or container statistics,,2026-12-05,"O Porto superou a barreira dos 5,9 milhões de TEU (unidade equivalente a um contêiner de 20 pés), uma alta de 7,7% em relação a 2024.",yes,place and claim,b01a8d76,active,,
-WSRC-0236,WS-0122,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0236,WS-0122,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"China
+Shanghai",yes,place,,active,,
 WSRC-0237,WS-0122,container-port-shanghai,evidence,Port of Shanghai public information,https://english.shanghai.gov.cn/en-Latest-WhatsNew/20260107/981624ec9df14b6a9810893afcf1cad8.html,Port overview or container statistics,,2026-12-05,"Shanghai Port handled a record high of more than 55 million twenty-foot equivalent units (TEUs) of cargo in 2025, cementing its position as the world’s busiest container port for the 16th consecutive year.",yes,place and claim,b01a8d76,active,,
-WSRC-0238,WS-0123,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0238,WS-0123,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"China
+Shenzhen",yes,place,,active,,
 WSRC-0239,WS-0123,container-port-shenzhen,evidence,"Shenzhen Government Online, Shenzhen Port throughput",https://www.sz.gov.cn/en_szgov/news/latest/content/post_11380119.html,Shipping container throughput at Shenzhen Port reached 11.6 million TEUs in the first five months of 2024,,2026-12-08,"Shipping container throughput at Shenzhen Port reached 11.6 million twenty-foot equivalent units (TEUs) in the first five months of the year, a year-on-year increase of 14.6%",yes,place,,active,,
-WSRC-0240,WS-0124,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0240,WS-0124,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"Singapore
+Singapore",yes,place,,active,,
 WSRC-0241,WS-0124,container-port-singapore,evidence,Port of Singapore public information,https://www.mpa.gov.sg/media-centre/details/singapore-posts-record-port-performance-in-2025-and-develops-future-readiness-through-industry-collaborations-for-2026,Port overview or container statistics,,2026-12-05,"Singapore achieved a record of 3.22 billion gross tonnage (GT) of vessel arrivals and 44.66 million Twenty-Foot Equivalent Units (TEUs) of container throughput in 2025 – a 3.5% and 8.6% increase from 2024, respectively.",yes,place and claim,b01a8d76,active,,
-WSRC-0242,WS-0125,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,,no,,,active,,
+WSRC-0242,WS-0125,wtcp-2025,evidence,Lloyd’s List One Hundred Container Ports 2026,https://www.lloydslist.com/one-hundred-container-ports-2026,"2025 container throughput, global rank list (Guangzhou 6, Port Klang 10, Antwerp-Bruges 13, New York/New Jersey 23, Colombo 29)",,2026-12-08,"Morocco
+Tanger Med",yes,place,,active,,
 WSRC-0243,WS-0125,container-port-tanger-med,evidence,Tanger Med Port public information,https://www.tangermedport.com/en/tanger-med-port-complex-exceeds-the-11-million-container-mark/,Port overview or container statistics,,2026-12-05,"The four container terminals at Tanger Med Port Complex handled 11,106,164 TEUs* in 2025, an increase of 8.4% compared to 2024.",yes,place and claim,b01a8d76,active,,
 WSRC-0244,WS-0126,llm-qwen4-max,evidence,Alibaba Cloud Model Studio — Qwen4-Max,https://www.alibabacloud.com/help/en/model-studio/qwen4-max,"Programming development, production model and standard commercial pricing.",,2026-12-05,"is suitable for programming development, office work, front-end design, and complex agent tasks",yes,place and claim,ec00aeaf,active,,
 WSRC-0245,WS-0126,llm-alibaba-hangzhou,evidence,Alibaba Group annual report — Form 20-F,https://data.alibabagroup.com/ir_filings/SEC/BABA/000119312526231755/baba-20260331.htm,Principal executive offices of major Alibaba Group businesses in Hangzhou.,,2026-12-05,,no,,,active,,
@@ -281,7 +292,8 @@ WSRC-0270,WS-0136,llm-grok-47,evidence,SpaceX Super Intelligence — Grok 4.7 do
 WSRC-0271,WS-0136,llm-spacexsi-austin,evidence,SpaceX Super Intelligence consumer terms,https://spacexsi.com/legal/terms-of-service,"Welcome section identifies Austin, Texas as the principal place of business.",,2026-12-05,"SpaceX Super Intelligence LLC is a Nevada company, with its principal place of business at 800 W Cesar Chavez St., Austin, TX 78701, USA.",yes,place and claim,13796bad,active,,
 WSRC-0272,WS-0136,llm-eval-neon-report,evaluation,Google DeepMind Gemini 4 Neon Safety & Security Report,https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf#page=73,Sections 7.2 and 7.3. CWE-bench v2 patching comparisons and AutoBaxBench secure code generation.,,2026-12-05,,,,,active,,
 WSRC-0273,WS-0137,ethz,evidence,ETH Zurich Applied Cryptography Group,https://appliedcrypto.ethz.ch/the-group.html,Research group and institutional affiliation,public,2026-12-05,It belongs to the Institute of Information Security at the Department of Computer Science at ETH Zurich.,yes,place and claim,d81b844b,active,,
-WSRC-0274,WS-0138,stanford,evidence,Stanford Applied Cryptography Group,https://crypto.stanford.edu/,Academic group and research areas,public,2026-12-05,,no,,,active,,
+WSRC-0274,WS-0138,stanford,evidence,Stanford Applied Cryptography Group,https://crypto.stanford.edu/,Academic group and research areas,public,2026-12-05,"Research projects in the group build new cryptography
+for real-world security problems.",yes,claim,e34f7f71,active,,
 WSRC-0275,WS-0139,casa,evidence,CASA Ruhr University Bochum research cluster,https://casa.rub.de/en/about/team,Research teams and institution,public,2026-12-05,CASA brings together a core group of Principal Investigators (PIs) who have been chosen with a strong focus on security and privacy with selected top-level researchers from highly relevant neighboring disciplines.,yes,place and claim,41bd83b4,active,,
 WSRC-0276,WS-0140,waterloo,evidence,University of Waterloo applied cryptography centre,https://cacr.uwaterloo.ca/main.html,University research centre,public,2026-12-05,"Welcome to the Centre for Applied Cryptographic Research (CACR) at the University of Waterloo, a joint project between the University, the Federal Government of Canada, and the following corporations:",yes,place and claim,b7d816a8,active,,
 WSRC-0277,WS-0141,gf-nist-csd,evidence,NIST CSRC contact us,https://csrc.nist.gov/About/contact-us,"Computer Security Division address, Gaithersburg",public,2026-12-08,,,,,active,,
@@ -530,7 +542,9 @@ WSRC-0459,WS-0288,source-emergency-services-bbk-2,evidence,Das BBK stellt sich v
 WSRC-0460,WS-0289,source-emergency-services-cenad-brazil,evidence,Cenad completa dez anos de operação · Ministério da Integração e do Desenvolvimento Regional,https://www.gov.br/mdr/pt-br/ultimas-noticias/cenad-completa-dez-anos-de-operacao-com-avancos-na-emissao-de-alertas-para-prevencao-de-desastres,Subtitle,,2026-12-09,"O órgão atua 24 horas por dia na emissão de alertas de desastres naturais, gestão de crises, monitoramento e operações.",yes,place and claim,c832a47f,active,,
 WSRC-0461,WS-0290,source-emergency-services-ercc-brussels,evidence,Emergency Response Coordination Centre · European Commission,https://civil-protection-humanitarian-aid.ec.europa.eu/what/civil-protection/emergency-response-coordination-centre-ercc_en,Description,,2026-12-09,"The centre operates around-the-clock and can deal with several emergencies in different time zones.
 It provides improved coordination between the Brussels-based EU institutions, national authorities in EU Member States, and other international partners.",yes,place and claim,9cea4185,active,,
-WSRC-0462,WS-0291,source-emergency-services-fdma-japan,evidence,Role of the Fire and Disaster Management Agency · FDMA,https://www.fdma.go.jp/en/,Introduction and footer,,2026-12-09,,no,,,active,,
+WSRC-0462,WS-0291,source-emergency-services-fdma-japan,evidence,Role of the Fire and Disaster Management Agency · FDMA,https://www.fdma.go.jp/en/,Introduction and footer,,2026-12-09,"Fire and Disaster Management Agency
+1-2 Kasumigaseki 2-chome, Chiyoda-ku.
+Tokyo 100-8926, Japan.",yes,place,,active,,
 WSRC-0463,WS-0292,source-emergency-services-fema,evidence,About Us · FEMA,https://www.fema.gov/about,About Us,,2026-12-09,,,,,active,,
 WSRC-0464,WS-0292,source-emergency-services-fema-2,evidence,Integrated Public Alert & Warning System · FEMA,https://www.fema.gov/emergency-managers/practitioners/integrated-public-alert-warning-system,Introduction,,2026-12-09,,no,,,active,,
 WSRC-0465,WS-0293,source-emergency-services-ndmc-south-africa,evidence,National Disaster Management Centre · CoGTA,https://www.cogta.gov.za/index.php/national-disaster-management-centre/,Objective and Find Us,,2026-12-09,"The objective of the National Centre is to promote an integrated and co-ordinated system of disaster management, with special emphasis on prevention and mitigation, by national, provincial and municipal organs of state, statutory functionaries, other role-players involved in disaster management and communities.",yes,place and claim,b983e59b,active,,
@@ -614,9 +628,13 @@ WSRC-0533,WS-0339,source-grid-operators-ieso-2,evidence,IESO - Contact us,https:
 WSRC-0534,WS-0340,source-grid-operators-kpx,evidence,KPX - Home,https://www.kpx.or.kr/menu.es?mid=a20102020000,Menu,,2026-12-09,,,,,active,,
 WSRC-0535,WS-0340,source-grid-operators-kpx-2,evidence,KPX - address,https://www.kpx.or.kr/eng/,Footer,,2026-12-09,,,,,active,,
 WSRC-0536,WS-0341,source-grid-operators-ntcsa,evidence,NTCSA - Home,https://www.ntcsa.co.za/contact-us/,Menu and footer,,2026-12-09,,,,,active,,
-WSRC-0537,WS-0341,source-grid-operators-ntcsa-2,evidence,NTCSA - address,https://www.ntcsa.co.za/,Footer,,2026-12-09,,no,,,active,,
-WSRC-0538,WS-0342,source-grid-operators-statnett,evidence,Statnett - About Statnett,https://www.statnett.no/en/about-statnett/,About Statnett,,2026-12-09,,no,,,active,,
-WSRC-0539,WS-0342,source-grid-operators-statnett-2,evidence,Statnett - address,https://www.statnett.no/en/about-statnett/,Footer,,2026-12-09,,no,,,active,,
+WSRC-0537,WS-0341,source-grid-operators-ntcsa-2,evidence,NTCSA - address,https://www.ntcsa.co.za/,Footer,,2026-12-09,"Physical Addresss
+Megawatt Park
+Maxwell Drive
+Sunninghill
+Sandton",yes,place,,active,,
+WSRC-0538,WS-0342,source-grid-operators-statnett,evidence,Statnett - About Statnett,https://www.statnett.no/en/about-statnett/,About Statnett,,2026-12-09,Statnett is the transmission system operator in the Norwegian energy system.,yes,claim,d6d2532f,active,,
+WSRC-0539,WS-0342,source-grid-operators-statnett-2,evidence,Statnett - address,https://www.statnett.no/en/about-statnett/,Footer,,2026-12-09,Statnett is the transmission system operator in the Norwegian energy system.,yes,claim,d6d2532f,active,,
 WSRC-0540,WS-0343,source-grid-operators-tennet,evidence,TenneT - About TenneT,https://www.tennet.eu/about-tennet,About,,2026-12-09,,no,,,active,,
 WSRC-0541,WS-0343,source-grid-operators-tennet-2,evidence,TenneT - Contact,https://www.tennet.eu/contact,Office locations,,2026-12-09,"Arnhem MCE - Mariëndaal Centre of Excellence
 Head office netherlands",yes,place and claim,878ef274,active,,
@@ -629,14 +647,19 @@ Ansari Nagar, New Delhi - 110029",yes,place and claim,6f8d0195,active,,
 WSRC-0545,WS-0346,source-hospitals-aku-karachi,evidence,"AKU Hospital: Main Campus, Karachi",https://hospitals.aku.edu/pakistan/facility/akuh-main-campus,Overview,,2026-12-09,"Set within an 83-acre campus at Stadium Road, Karachi, the Hospital brings together patient care, education and research in an integrated academic environment.",yes,place and claim,f7ab1f16,active,,
 WSRC-0546,WS-0347,source-hospitals-aku-nairobi,evidence,AKU Hospital Nairobi: home,https://hospitals.aku.edu/nairobi/Pages/default.aspx,Introduction,,2026-12-09,"For over 50 years, the Aga Khan University Hospital, Nairobi (AKUHN) has safeguarded the health and well-being of families across the region.",yes,place and claim,39d500d8,active,,
 WSRC-0547,WS-0348,source-hospitals-charite-berlin,evidence,Charité: Campus Charité Mitte,https://www.charite.de/en/charite/campuses/campus_charite_mitte/,Campus page header,,2026-12-09,"Postal address: Charitéplatz 1, 10117 Berlin t: +49 30 450 - 50",yes,place and claim,d84cd926,active,,
-WSRC-0548,WS-0349,source-hospitals-cleveland-clinic,evidence,Cleveland Clinic: Main Campus directions,https://my.clevelandclinic.org/locations/directions/231-cleveland-clinic-main-campus,Location header,,2026-12-09,,no,,,active,,
+WSRC-0548,WS-0349,source-hospitals-cleveland-clinic,evidence,Cleveland Clinic: Main Campus directions,https://my.clevelandclinic.org/locations/directions/231-cleveland-clinic-main-campus,Location header,,2026-12-09,"Cleveland Clinic Main Campus
+9500 Euclid Ave.
+Cleveland
+,
+Ohio
+44195",yes,place and claim,f4f36d1e,active,,
 WSRC-0549,WS-0350,source-hospitals-einstein-sao-paulo,evidence,Ensino Einstein: Unidade Morumbi,https://ensino.einstein.br/unidades/morumbi,Page footer,,2026-12-09,"CNPJ: 60.765.823/0001-30 - Endereço: Av. Albert Einstein, 627 - Morumbi - São Paulo - SP - 05652-000",yes,place and claim,587b1f1c,active,,
 WSRC-0550,WS-0351,source-hospitals-groote-schuur-cape-town,evidence,Western Cape Government: Groote Schuur Hospital,https://www.westerncape.gov.za/health-wellness/facility/groote-schuur-hospital,Facility details,,2026-12-09,"Main Road , 7925
 Location name
 Observatory, Cape Town",yes,place and claim,37f0184a,active,,
 WSRC-0551,WS-0352,source-hospitals-karolinska-solna,evidence,Karolinska: Karolinska Solna,https://www.karolinska.se/vard/patient-och-besokare/hitta-till-karolinska/karolinska-solna/,Besöksadress,,2026-12-09,"Huvudentré: Eugeniavägen 3, Solna.",yes,place and claim,ad07608f,active,,
 WSRC-0552,WS-0353,source-hospitals-mayo-clinic-rochester,evidence,"Mayo Clinic: Mayo Clinic Hospital, Saint Marys Campus",https://www.mayoclinic.org/patient-visitor-guide/minnesota/campus-buildings-maps/mayo-clinic-hospital-saint-marys-campus,Contact information,,2026-12-09,,,,,active,,
-WSRC-0553,WS-0354,source-hospitals-singapore-general-hospital,evidence,Singapore General Hospital: About Us,https://www.sgh.com.sg/about-sgh,History,,2026-12-09,,no,,,active,,
+WSRC-0553,WS-0354,source-hospitals-singapore-general-hospital,evidence,Singapore General Hospital: About Us,https://www.sgh.com.sg/about-sgh,History,,2026-12-09,"After relocating several times, it finally settled at Sepoy Lines in Outram Road in 1882.",yes,claim,aedb8e99,active,,
 WSRC-0554,WS-0355,source-hospitals-snuh-seoul,evidence,SNUH: Location,https://kdca.go.kr/eng/4457/subview.do,Address,,2026-12-09,"Seoul National University Hospital
 Tertiary hospital
 Seoul
@@ -777,8 +800,18 @@ WSRC-0677,WS-0425,migrate-hq-source-042,evidence,Utimaco corporate profile,https
 WSRC-0678,WS-0425,migrate-product-source-042,evidence,Utimaco Quantum Protect HSM package,https://utimaco.com/data-protection/gp-hsm/application-package/quantum-protect,Product example for Hub Migrate ID utimaco-utrust-hsm.,,2026-12-05,,no,,,active,,
 WSRC-0679,WS-0426,migrate-hq-source-044,evidence,"Yubico investor relations, About Yubico",https://investors.yubico.com/en/about-yubico/,"Stockholm, Sweden serves as the company's European headquarters; footer address Gavlegatan 22, Stockholm",,2026-12-08,"Stockholm, Sweden serves as the company’s European headquarters, with regional headquarters in Silicon Valley, California and Singapore.",yes,place and claim,c265601d,active,,
 WSRC-0680,WS-0426,migrate-product-source-044,evidence,Yubico YubiHSM 2 product entry,https://www.yubico.com/ch/product/yubihsm-2/,Product example for Hub Migrate ID yubico-yubihsm-2.,,2026-12-05,,,,,active,,
-WSRC-0681,WS-0427,migrate-hq-source-064,evidence,Let's Encrypt about page,https://letsencrypt.org/about/,"Legal Address, San Francisco",,2026-12-08,,no,,,active,,
-WSRC-0682,WS-0427,migrate-product-source-064,evidence,Let's Encrypt cryptographic algorithm plans (3 December 2026),https://letsencrypt.org/2026/12/03/crypto-algorithms,Post-quantum certificates using ML-DSA and Merkle Tree Certificates,,2026-12-08,,no,,,active,,
+WSRC-0681,WS-0427,migrate-hq-source-064,evidence,Let's Encrypt about page,https://letsencrypt.org/about/,"Legal Address, San Francisco",,2026-12-08,"Legal Address
+548 Market St, PMB 77519
+San Francisco,
+CA
+94104-5401
+USA",yes,place,,active,,
+WSRC-0682,WS-0427,migrate-product-source-064,evidence,Let's Encrypt cryptographic algorithm plans (3 December 2026),https://letsencrypt.org/2026/12/03/crypto-algorithms,Post-quantum certificates using ML-DSA and Merkle Tree Certificates,,2026-12-08,"Legal Address
+548 Market St, PMB 77519
+San Francisco,
+CA
+94104-5401
+USA",yes,place,,active,,
 WSRC-0683,WS-0428,migrate-hq-source-116,evidence,Signal legal page,https://signal.org/legal/,"Signal Messenger, LLC address, Mountain View",,2026-12-08,"Attn: Privacy Signal Messenger, LLC 650 Castro Street, Suite 120-223 Mountain View, CA 94041",yes,place and claim,c265601d,active,,
 WSRC-0684,WS-0428,migrate-product-source-116,evidence,Signal PQXDH specification,https://signal.org/docs/specifications/pqxdh/,PQXDH key agreement with post-quantum KEM,,2026-12-08,,no,,,active,,
 WSRC-0685,WS-0429,migrate-hq-source-151,evidence,Microchip corporate overview,https://www.microchip.com/en-us/about/corporate-overview,Headquarters in corporate overview,,2026-12-05,"Headquartered in Chandler, AZ, we offer outstanding technical support and solutions across the industrial, automotive, consumer, aerospace and defense, communications and computing markets.",yes,place and claim,c265601d,active,,
@@ -1026,7 +1059,10 @@ WSRC-0911,WS-0583,uaeix,evidence,UAE-IX,https://www.uae-ix.net/,Welcome text,pub
 WSRC-0912,WS-0584,gf-amd-ftpm,evidence,AMD 2018 Firmware TPM Updates,https://www.sec.gov/Archives/edgar/data/2488/000000248826000021/amd-20251227.htm,,,2026-12-08,,no,,,active,,
 WSRC-0913,WS-0584,gf-amd-sec,evidence,AMD SEC company record,https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=2488&type=10-K,,,2026-12-08,,no,,,active,,
 WSRC-0914,WS-0585,tcg,evidence,Trusted Computing Group TPM certificates,https://www.trustedcomputinggroup.org/certifications/tpm/certified-products,,,2026-12-05,,no,,,active,,
-WSRC-0915,WS-0585,infineon,evidence,Infineon headquarters,https://www.infineon.com/legal/imprint,,,2026-12-05,,no,,,active,,
+WSRC-0915,WS-0585,infineon,evidence,Infineon headquarters,https://www.infineon.com/legal/imprint,,,2026-12-05,"Infineon Technologies AG
+Am Campeon 1-15
+85579 Neubiberg
+Germany",yes,place,,active,,
 WSRC-0916,WS-0586,gf-intel-ptt,evidence,What is TPM and Intel PTT,https://www.intel.com/content/www/us/en/support/articles/000094205/processors/intel-core-processors.html,,,2026-12-08,"The Intel® PTT is an integrated TPM that adheres to the 2.0 specifications and offers the same capabilities of a discrete TPM, only it resides in the system’s firmware, thus removing the need for dedicated processing or memory resources.",yes,place,,active,,
 WSRC-0917,WS-0586,gf-intel-sec,evidence,Intel SEC company record,https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=50863&type=10-K,,,2026-12-08,,no,,,active,,
 WSRC-0918,WS-0587,microchip,evidence,Microchip corporate details,https://ir.microchip.com/company-info,,,2026-12-05,"Headquartered in Chandler, Arizona, Microchip serves approximately 100,000+ customers",yes,place,,active,,
