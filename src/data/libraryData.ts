@@ -3,6 +3,8 @@ import { LIBRARY_CSV_SNAPSHOTS } from './generated/librarySnapshots.generated'
 import { MOCK_LIBRARY_CSV_CONTENT } from './mockTimelineData'
 import { compareDatasets, type ItemStatus } from '../utils/dataComparison'
 import { loadLatestCSV, splitSemicolon } from './csvUtils'
+import { AI_DOCUMENTS } from './aiReferencesData'
+import { QUANTUM_DOCUMENTS } from './quantumReferencesData'
 import { parseEmphasisPersonas, type EmphasisPersona } from './emphasisPersonas'
 import { parseResearchTopics } from './researchTopics'
 import { resolveLifecycleLabel, type LifecycleLabel } from '../utils/libraryLifecycle'
@@ -10,6 +12,7 @@ import {
   citableReferenceIds,
   citationIndexFromRows,
   resolveCitation,
+  withMovedDocuments,
   type CitationIndex,
   type CitationRow,
   type CitationVerdict,
@@ -723,7 +726,11 @@ if (import.meta.env.VITE_MOCK_DATA === 'true') {
           }
         : null
   )
-  citationIndex = citationIndexFromRows(citationResult.data)
+  // A document moved to the AI or Quantum references keeps its id there (owner, 9 Dec 2026).
+  const movedIds = new Set(
+    [...AI_DOCUMENTS, ...QUANTUM_DOCUMENTS].map((doc) => doc.referenceId.trim())
+  )
+  citationIndex = citationIndexFromRows(withMovedDocuments(citationResult.data, movedIds))
   citableIds = citableReferenceIds(citationIndex)
   previousItems = result.previousData ? result.previousData : []
   parsedMetadata = result.metadata
