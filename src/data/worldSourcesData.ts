@@ -144,22 +144,18 @@ const claimOf = new Map<string, string>([
 /**
  * verified: a found quote backs the record's current claim (or its place, when it states no claim);
  * place confirmed: found quotes back only where it is; otherwise unverified.
+ * An evaluation source (a model card or evaluation report) backs the claim alone, never the place.
  */
 export function evidenceState(recordId: string): EvidenceState {
   const backs = new Set<string>()
+  const currentBasis = claimFingerprint(claimOf.get(recordId) ?? '')
   for (const s of worldSources) {
-    if (
-      s.recordId === recordId &&
-      (s.role === 'evidence' || s.role === 'geometry') &&
-      s.quoteFound &&
-      s.quote.trim() !== ''
-    ) {
+    if (s.recordId !== recordId || !s.quoteFound || s.quote.trim() === '') continue
+    if (s.role === 'evidence' || s.role === 'geometry') {
       if (s.supports.includes('place')) backs.add('place')
-      if (
-        s.supports.includes('claim') &&
-        s.claimBasis === claimFingerprint(claimOf.get(recordId) ?? '')
-      )
-        backs.add('claim')
+      if (s.supports.includes('claim') && s.claimBasis === currentBasis) backs.add('claim')
+    } else if (s.role === 'evaluation' && s.supports === 'claim' && s.claimBasis === currentBasis) {
+      backs.add('claim')
     }
   }
   const hasClaim = (claimOf.get(recordId) ?? '').trim() !== ''

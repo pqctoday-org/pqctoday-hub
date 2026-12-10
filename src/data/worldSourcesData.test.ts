@@ -78,7 +78,10 @@ describe('World sources', () => {
 
   it('say what every found quote backs, and count a record verified only when its claim is backed', () => {
     for (const s of worldSources) {
-      if (s.quoteFound)
+      if (s.quoteFound && s.role === 'evaluation')
+        // a model card or evaluation report backs the claim alone, never the place
+        expect(s.supports, s.sourceRowId).toBe('claim')
+      else if (s.quoteFound)
         expect(['place', 'claim', 'place and claim'], s.sourceRowId).toContain(s.supports)
       else expect(s.supports, s.sourceRowId).toBe('')
     }
@@ -87,7 +90,8 @@ describe('World sources', () => {
       const state = evidenceState(site.siteId)
       expect(isVerified(site.siteId)).toBe(state === 'verified')
       const backs = worldSources
-        .filter((s) => s.recordId === site.siteId && s.role !== 'evaluation' && s.quoteFound)
+        .filter((s) => s.recordId === site.siteId && s.quoteFound)
+        .filter((s) => s.role !== 'evaluation' || s.supports === 'claim')
         .map((s) => s.supports)
       if (state === 'verified')
         expect(
