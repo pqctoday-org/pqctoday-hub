@@ -37,7 +37,7 @@ The Library now has three collections: Crypto, AI and Quantum. Documents about A
 
 - **AI references page** [view:/ai] [view:/library] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:ops] [persona:curious]: a new page for documents on AI in cybersecurity (threats, detection, remediation, protecting AI and governance), newest first, with topic filters and search. Findings from each document will appear once they have been reviewed.
 - **Quantum references page** [view:/quantum] [view:/library] [persona:executive] [persona:grc] [persona:architect] [persona:researcher] [persona:curious]: a new page for documents on quantum computing as a threat to today's cryptography, and on quantum technology that protects infrastructure (QKD, QRNG, quantum networks). Filter by side, technology and progress axis. Findings on progress and limitations will appear once they have been reviewed.
-- **Library menu with Crypto, AI and Quantum** [view:/library] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the Library entry in the side menu opens a small menu of its three collections. On a phone, AI and Quantum are listed right after Library in the More menu.
+- **Library menu with Crypto, AI and Quantum** [view:/library] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the Library entry in the side menu opens a small menu of its three collections. On a phone, AI and Quantum sit right after Library in the Reference menu.
 
 ### Changed
 
