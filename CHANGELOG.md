@@ -45,6 +45,10 @@ The Library now has three collections: Crypto, AI and Quantum. Documents about A
 - **Tidier Assistant answers** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the Learn & Practice and Follow up suggestions now sit under the answer card, the "Continuing" note is one slim line, and the question box takes less room, so more of each answer fits on screen.
 - **Search covers the AI and Quantum pages** [view:/] [view:/ai] [view:/quantum] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the search box and the Assistant find documents on both new pages and open them there.
 
+### Fixed
+
+- **Choosing All roles no longer breaks the site** [view:/] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: choosing All roles no longer breaks the site, and visitors already affected recover on their next visit.
+
 ### Data
 
 - **One record for the Singapore QKD sandbox report** [view:/quantum] [persona:researcher] [persona:grc]: the duplicate MAS record is retired in favour of the Singapore Financial Sector QKD Sandbox technical report, whose publication date is corrected to 29 September 2025.
