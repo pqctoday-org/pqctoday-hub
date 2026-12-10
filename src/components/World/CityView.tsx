@@ -18,7 +18,11 @@ import { LINK_RULES, certificateBuildings, cityLinks, hasUnlistedProtocols } fro
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
 import { CITY_TOUR } from './cityTour'
 import {
+  AIRPORT_ROAD_X,
+  GRID_X,
+  GRID_Z,
   KERB,
+  PITCH,
   KIT_SCALE,
   LAND,
   LOT,
@@ -205,9 +209,9 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
     scene.fog = new THREE.Fog(PALETTE.sky, 260, 520)
 
     const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 900)
-    camera.position.set(-8, 120, 120)
+    camera.position.set(-10, 135, 150)
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(-8, 0, -14)
+    controls.target.set(-10, 0, -4)
     controls.enableDamping = true
     controls.maxPolarAngle = Math.PI * 0.45
     controls.minDistance = 25
@@ -224,7 +228,15 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
     Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 130, bottom: -130, far: 400 })
     scene.add(sun)
 
-    // Land, river, streets with lane markings, and the railway out to the port.
+    // Land, river, streets with lane markings, and the railway out to the port. Every flat slab shares
+    // one box shape and one material per colour.
+    const unitBox = new THREE.BoxGeometry(1, 1, 1)
+    const colours = new Map<string, THREE.MeshStandardMaterial>()
+    const paint = (color: string) => {
+      let m = colours.get(color)
+      if (!m) colours.set(color, (m = new THREE.MeshStandardMaterial({ color })))
+      return m
+    }
     const flat = (
       w: number,
       d: number,
@@ -234,10 +246,8 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
       color: string,
       h = 0.1
     ) => {
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({ color })
-      )
+      const m = new THREE.Mesh(unitBox, paint(color))
+      m.scale.set(w, h, d)
       m.position.set(x, y + h / 2, z)
       m.receiveShadow = true
       scene.add(m)
@@ -269,19 +279,18 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
     const dashGeo = new THREE.BoxGeometry(1.6, 0.02, 0.22)
     const dashMat = new THREE.MeshStandardMaterial({ color: PALETTE.dash })
     const dashes: THREE.Matrix4[] = []
+    // One asphalt sheet under the whole street grid: the kerbed lots stand on it, so the streets are
+    // what lies between them, with no overlapping road pieces at the crossings.
+    const half = PITCH / 2 + ROAD / 2
+    const gx0 = GRID_X[0] - half
+    const gx1 = GRID_X[GRID_X.length - 1] + half
+    const gz0 = GRID_Z[0] - half
+    const gz1 = GRID_Z[GRID_Z.length - 1] + half
+    flat(gx1 - gx0, gz1 - gz0, (gx0 + gx1) / 2, (gz0 + gz1) / 2, 0, PALETTE.road, 0.04)
     const streets = cityStreets()
     for (const st of streets) {
       const alongX = st.z1 === st.z2
       const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1)
-      flat(
-        alongX ? len + ROAD : ROAD,
-        alongX ? ROAD : len + ROAD,
-        (st.x1 + st.x2) / 2,
-        (st.z1 + st.z2) / 2,
-        0,
-        PALETTE.road,
-        0.04
-      )
       for (let s = ROAD; s < len - ROAD / 2; s += 3.4) {
         const m = new THREE.Matrix4().makeTranslation(
           alongX ? st.x1 + s : st.x1,
@@ -329,26 +338,31 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
           0.02
         )
     }
-    const railZ = RAIL_Z
     const railFrom = LAND.minX
     const railTo = SHORE_X - 6
     const railLen = railTo - railFrom
-    flat(railLen, 3, (railFrom + railTo) / 2, railZ, 0, PALETTE.rail, 0.12)
-    for (let x = railFrom; x <= railTo; x += 1.6)
-      flat(0.4, 2.6, x, railZ, 0.12, PALETTE.sleeper, 0.08)
+    flat(railLen, 3, (railFrom + railTo) / 2, RAIL_Z, 0, PALETTE.rail, 0.12)
+    const sleeperCount = Math.floor(railLen / 1.6) + 1
+    const sleepers = new THREE.InstancedMesh(unitBox, paint(PALETTE.sleeper), sleeperCount)
+    for (let i = 0; i < sleeperCount; i++)
+      sleepers.setMatrixAt(
+        i,
+        new THREE.Matrix4()
+          .makeTranslation(railFrom + i * 1.6, 0.16, RAIL_Z)
+          .multiply(new THREE.Matrix4().makeScale(0.4, 0.08, 2.6))
+      )
+    sleepers.receiveShadow = true
+    scene.add(sleepers)
     for (const dz of [-0.5, 0.5])
-      flat(railLen, 0.18, (railFrom + railTo) / 2, railZ + dz, 0.2, PALETTE.steel, 0.12)
+      flat(railLen, 0.18, (railFrom + railTo) / 2, RAIL_Z + dz, 0.2, PALETTE.steel, 0.12)
+    // The airport road leaves the town's south street and crosses the railway.
     const airport = ALL_BUILDINGS.find((b) => b.id === 'airport')
-    if (airport)
-      flat(
-        ROAD,
-        airport.z - railZ - 10,
-        -30,
-        (railZ + airport.z - 10) / 2 + 2,
-        0,
-        PALETTE.road,
-        0.04
-      ) // airport road
+    const airportLot = lots.find((l) => l.buildingId === 'airport')
+    if (airport && airportLot) {
+      const from = gz1
+      const to = airport.z - airportLot.d / 2
+      flat(ROAD, to - from, AIRPORT_ROAD_X, (from + to) / 2, 0, PALETTE.road, 0.04)
+    }
 
     // Buildings you can open: a soft pad under each one carries the break colour, and a ring in
     // its group's colour says whether it is everyday life, behind the scenes or shared.
@@ -448,7 +462,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
       for (const b of ALL_BUILDINGS) {
         const faded = f !== 'all' && b.group !== f && b.group !== 'shared'
         const ringMesh = rings.get(b.id)
-        if (ringMesh) ringMesh.visible = f !== 'all' && b.group === f
+        if (ringMesh) ringMesh.visible = f !== 'all' && (b.group === f || b.group === 'shared')
         for (const mat of fadeable.get(b.id) ?? []) {
           if (mat.userData.baseTransparent === undefined)
             mat.userData.baseTransparent = mat.transparent
@@ -705,6 +719,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
       applyViewRef.current = null
       flyToRef.current = null
       scene.traverse((o) => {
+        if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose()
         const mesh = o as THREE.Mesh
         if (!mesh.isMesh) return
         mesh.geometry.dispose()

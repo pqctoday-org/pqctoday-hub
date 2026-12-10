@@ -14,7 +14,9 @@ export const GRID_X = [-80, -60, -40, -20, 0, 20, 40, 60]
 export const GRID_Z = [-70, -50, -30, -10, 10, 30]
 /** Where the land meets the river, and the railway line south of the town. */
 export const SHORE_X = 74
-export const RAIL_Z = 46
+export const RAIL_Z = 50
+/** The airport road runs south from the town along this line. */
+export const AIRPORT_ROAD_X = -30
 export const LAND = { minX: -104, maxX: SHORE_X, minZ: -94, maxZ: 96 }
 /** Height of the kerb: lots stand this much above the street. */
 export const KERB = 0.3
@@ -276,7 +278,7 @@ export function cityPieces(): Piece[] {
       const x = along === 'x' ? st.x1 + (st.x2 - st.x1) * t : st.x1 - lane
       const z = along === 'z' ? st.z1 + (st.z2 - st.z1) * t : st.z1 + lane
       // A kit car points along +x, so a turn of 0 drives east.
-      const turn = along === 'x' ? (dir > 0 ? 0 : Math.PI) : dir > 0 ? Math.PI / 2 : -Math.PI / 2
+      const turn = along === 'x' ? (dir > 0 ? 0 : Math.PI) : dir > 0 ? -Math.PI / 2 : Math.PI / 2
       if (len > 8) pieces.push({ model: cars[Math.floor(rand() * cars.length)], x, z, turn })
     }
   }
@@ -291,7 +293,8 @@ export function cityPieces(): Piece[] {
     pieces.push({ model: 'boat', x, z, turn, width: 13 })
   // A tree belt along the railway and the town's west edge.
   for (let x = LAND.minX + 6; x < SHORE_X - 20; x += 7)
-    if (Math.abs(x - 0) > 12) pieces.push({ model: 'tree', x, z: RAIL_Z - 3.2, turn: rand() * 6 })
+    if (Math.abs(x) > 12 && Math.abs(x - AIRPORT_ROAD_X) > 6)
+      pieces.push({ model: 'tree', x, z: RAIL_Z - 4.5, turn: rand() * 6 })
   for (let z = LAND.minZ + 8; z < RAIL_Z - 6; z += 8)
     pieces.push({ model: 'tree-pine', x: GRID_X[0] - PITCH / 2 - 5, z, turn: rand() * 6 })
   return pieces
