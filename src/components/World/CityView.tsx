@@ -18,6 +18,18 @@ import { LINK_RULES, certificateBuildings, cityLinks, hasUnlistedProtocols } fro
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
 import { CITY_TOUR } from './cityTour'
 import {
+  KERB,
+  KIT_SCALE,
+  LAND,
+  LOT,
+  RAIL_Z,
+  ROAD,
+  SHORE_X,
+  cityLots,
+  cityPieces,
+  cityStreets,
+} from './cityLayout'
+import {
   BuildingPanel,
   HoverCard,
   Legend,
@@ -52,33 +64,19 @@ export function isQuantumBroken(u: IndustryUseCase): boolean {
 /** Runtime models of the city's buildings and street furniture. */
 const MODEL_DIR = '/models/world/city/'
 
-/** Houses, parks and streets that fill the town between the buildings you can open. */
-const DECOR: { model: string; x: number; z: number; size: number; turn?: number }[] = [
-  { model: 'house', x: 18, z: -18, size: 10 },
-  { model: 'house-b', x: -54, z: -36, size: 10, turn: 0.2 },
-  { model: 'house', x: -54, z: 18, size: 10, turn: -0.15 },
-  { model: 'house-b', x: -54, z: 34, size: 10 },
-  { model: 'park', x: -36, z: 34, size: 11 },
-  { model: 'house', x: 18, z: -36, size: 10, turn: 0.1 },
-  { model: 'park', x: 0, z: -36, size: 11 },
-  { model: 'house-b', x: 36, z: -36, size: 10 },
-  { model: 'park', x: 0, z: 16, size: 9 },
-  { model: 'house', x: 18, z: 34, size: 10 },
-  { model: 'park', x: 36, z: 34, size: 11 },
-  { model: 'house-b', x: -36, z: 52, size: 9 },
-  { model: 'park', x: 6, z: 54, size: 11 },
-  { model: 'house', x: 24, z: 54, size: 9, turn: -0.2 },
-  { model: 'park', x: 42, z: 54, size: 11 },
-]
-
 const NAME = new Map(ALL_BUILDINGS.map((b) => [b.id, b.name]))
 const nameOf = (id: string) => NAME.get(id) ?? id
 
 /** The 3D scene's colours, from the landmark models' own palette. */
 const PALETTE = {
   sky: '#dde9ee',
-  ground: '#e6e8d9',
-  road: '#cbd9df',
+  ground: '#dfe5d6',
+  road: '#8f9ba6',
+  dash: '#f3f4ef',
+  kerb: '#c9d0d3',
+  lawn: '#cfe3c6',
+  yard: '#d9d6cc',
+  island: '#d8dcc8',
   water: '#a8c9da',
   rail: '#b9aea0',
   sleeper: '#8a6f57',
@@ -204,16 +202,16 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
 
     const scene = new THREE.Scene()
     scene.background = new THREE.Color(PALETTE.sky)
-    scene.fog = new THREE.Fog(PALETTE.sky, 200, 360)
+    scene.fog = new THREE.Fog(PALETTE.sky, 260, 520)
 
-    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 600)
-    camera.position.set(10, 105, 150)
+    const camera = new THREE.PerspectiveCamera(40, mount.clientWidth / mount.clientHeight, 1, 900)
+    camera.position.set(-8, 120, 120)
     const controls = new OrbitControls(camera, renderer.domElement)
-    controls.target.set(10, 0, 10)
+    controls.target.set(-8, 0, -14)
     controls.enableDamping = true
     controls.maxPolarAngle = Math.PI * 0.45
     controls.minDistance = 25
-    controls.maxDistance = 230
+    controls.maxDistance = 300
     controls.update()
 
     scene.add(new THREE.HemisphereLight('#ffffff', '#b9c4bc', 1.6))
@@ -223,29 +221,134 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.06
     sun.shadow.mapSize.set(4096, 4096)
-    Object.assign(sun.shadow.camera, { left: -100, right: 100, top: 90, bottom: -90, far: 300 })
+    Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 130, bottom: -130, far: 400 })
     scene.add(sun)
 
-    // Ground, harbour water, roads and the railway.
-    const flat = (w: number, d: number, x: number, z: number, y: number, color: string) => {
+    // Land, river, streets with lane markings, and the railway out to the port.
+    const flat = (
+      w: number,
+      d: number,
+      x: number,
+      z: number,
+      y: number,
+      color: string,
+      h = 0.1
+    ) => {
       const m = new THREE.Mesh(
-        new THREE.BoxGeometry(w, 0.1, d),
+        new THREE.BoxGeometry(w, h, d),
         new THREE.MeshStandardMaterial({ color })
       )
-      m.position.set(x, y, z)
+      m.position.set(x, y + h / 2, z)
       m.receiveShadow = true
       scene.add(m)
       return m
     }
-    flat(180, 150, -2, 8, -0.05, PALETTE.ground)
-    flat(24, 150, 88, 8, 0.0, PALETTE.water)
-    flat(4, 40, 74, 22, 0.08, PALETTE.road) // quay road
-    for (const x of [-63, -45, -27, -9, 9, 27, 45, 66]) flat(3.2, 92, x, -4, 0.06, PALETTE.road)
-    for (const z of [-45, -27, -9, 9, 25]) flat(136, 3.2, 1.5, z, 0.07, PALETTE.road)
-    flat(150, 1.6, -6, 43, 0.08, PALETTE.rail)
-    for (let x = -80; x <= 68; x += 1.6) flat(0.4, 3, x, 43, 0.12, PALETTE.sleeper)
-    for (const dz of [-0.5, 0.5]) flat(150, 0.18, -6, 43 + dz, 0.2, PALETTE.steel)
-    flat(30, 4, -48, 47, 0.07, PALETTE.road) // airport access road
+    const landW = LAND.maxX - LAND.minX
+    const landD = LAND.maxZ - LAND.minZ
+    flat(
+      landW,
+      landD,
+      (LAND.minX + LAND.maxX) / 2,
+      (LAND.minZ + LAND.maxZ) / 2,
+      -0.2,
+      PALETTE.ground,
+      0.2
+    )
+    flat(120, landD + 60, SHORE_X + 60, (LAND.minZ + LAND.maxZ) / 2, -0.6, PALETTE.water, 0.4)
+    flat(1.2, landD, SHORE_X, (LAND.minZ + LAND.maxZ) / 2, -0.2, PALETTE.kerb, 0.35) // quay wall
+    const launch = ALL_BUILDINGS.find((b) => b.id === 'launch-site')
+    if (launch) {
+      const island = new THREE.Mesh(
+        new THREE.CylinderGeometry(15, 16.5, 0.6, 40),
+        new THREE.MeshStandardMaterial({ color: PALETTE.island })
+      )
+      island.position.set(launch.x, -0.25, launch.z)
+      island.receiveShadow = true
+      scene.add(island)
+    }
+    const dashGeo = new THREE.BoxGeometry(1.6, 0.02, 0.22)
+    const dashMat = new THREE.MeshStandardMaterial({ color: PALETTE.dash })
+    const dashes: THREE.Matrix4[] = []
+    const streets = cityStreets()
+    for (const st of streets) {
+      const alongX = st.z1 === st.z2
+      const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1)
+      flat(
+        alongX ? len + ROAD : ROAD,
+        alongX ? ROAD : len + ROAD,
+        (st.x1 + st.x2) / 2,
+        (st.z1 + st.z2) / 2,
+        0,
+        PALETTE.road,
+        0.04
+      )
+      for (let s = ROAD; s < len - ROAD / 2; s += 3.4) {
+        const m = new THREE.Matrix4().makeTranslation(
+          alongX ? st.x1 + s : st.x1,
+          0.06,
+          alongX ? st.z1 : st.z1 + s
+        )
+        if (!alongX) m.multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2))
+        dashes.push(m)
+      }
+    }
+    // Zebra crossings where the downtown streets meet.
+    for (const x of [-30, -10, 10, 30])
+      for (const z of [-40, -20, 0])
+        for (const [dx, dz, turn] of [
+          [0, ROAD / 2 + 1.4, 0],
+          [ROAD / 2 + 1.4, 0, Math.PI / 2],
+        ] as const)
+          for (let k = -2; k <= 2; k++) {
+            const m = new THREE.Matrix4().makeTranslation(
+              x + dx + (turn ? 0 : k * 1.1),
+              0.06,
+              z + dz + (turn ? k * 1.1 : 0)
+            )
+            m.multiply(new THREE.Matrix4().makeRotationY(turn ? 0 : Math.PI / 2))
+            m.multiply(new THREE.Matrix4().makeScale(1.1, 1, 2.6))
+            dashes.push(m)
+          }
+    const dashMesh = new THREE.InstancedMesh(dashGeo, dashMat, dashes.length)
+    dashes.forEach((m, i) => dashMesh.setMatrixAt(i, m))
+    dashMesh.receiveShadow = true
+    scene.add(dashMesh)
+    // Ordinary lots stand on a kerb: pavement downtown, lawns in the neighbourhoods, yards by the river.
+    const lots = cityLots()
+    for (const lot of lots) {
+      if (lot.buildingId) continue
+      flat(lot.w, lot.d, lot.x, lot.z, 0, PALETTE.kerb, KERB)
+      if (lot.ground !== 'pavement')
+        flat(
+          lot.w - 2.4,
+          lot.d - 2.4,
+          lot.x,
+          lot.z,
+          KERB,
+          lot.ground === 'lawn' ? PALETTE.lawn : PALETTE.yard,
+          0.02
+        )
+    }
+    const railZ = RAIL_Z
+    const railFrom = LAND.minX
+    const railTo = SHORE_X - 6
+    const railLen = railTo - railFrom
+    flat(railLen, 3, (railFrom + railTo) / 2, railZ, 0, PALETTE.rail, 0.12)
+    for (let x = railFrom; x <= railTo; x += 1.6)
+      flat(0.4, 2.6, x, railZ, 0.12, PALETTE.sleeper, 0.08)
+    for (const dz of [-0.5, 0.5])
+      flat(railLen, 0.18, (railFrom + railTo) / 2, railZ + dz, 0.2, PALETTE.steel, 0.12)
+    const airport = ALL_BUILDINGS.find((b) => b.id === 'airport')
+    if (airport)
+      flat(
+        ROAD,
+        airport.z - railZ - 10,
+        -30,
+        (railZ + airport.z - 10) / 2 + 2,
+        0,
+        PALETTE.road,
+        0.04
+      ) // airport road
 
     // Buildings you can open: a soft pad under each one carries the break colour, and a ring in
     // its group's colour says whether it is everyday life, behind the scenes or shared.
@@ -253,22 +356,27 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
     const accents = new Map<string, THREE.MeshStandardMaterial>()
     const fadeable = new Map<string, THREE.Material[]>()
     const groups = new Map<string, THREE.Group>()
+    const rings = new Map<string, THREE.Mesh>()
     let logo: THREE.Object3D | null = null
 
     for (const b of ALL_BUILDINGS) {
       const g = new THREE.Group()
       g.position.set(b.x, 0, b.z)
+      // The lot stands on a kerb like every other block; its paving carries the break colour, and a
+      // thin edge in the group's colour shows only while the legend picks that group.
+      const lot = lots.find((l) => l.buildingId === b.id)
+      const lw = lot?.w ?? LOT
+      const ld = lot?.d ?? LOT
       const ring = new THREE.MeshStandardMaterial({ color: GROUP_COLOR[b.group] })
-      const ringMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(b.size + 3.2, 0.16, b.size * 0.75 + 3.2),
-        ring
-      )
-      ringMesh.position.y = 0.08
+      const ringMesh = new THREE.Mesh(new THREE.BoxGeometry(lw + 0.8, KERB - 0.04, ld + 0.8), ring)
+      ringMesh.position.y = (KERB - 0.04) / 2
+      ringMesh.visible = false
+      rings.set(b.id, ringMesh)
       g.add(ringMesh)
       const accent = new THREE.MeshStandardMaterial({ color: PALETTE.pad })
       accents.set(b.id, accent)
-      const pad = new THREE.Mesh(new THREE.BoxGeometry(b.size + 2, 0.2, b.size * 0.75 + 2), accent)
-      pad.position.y = 0.12
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(lw, KERB, ld), accent)
+      pad.position.y = KERB / 2
       g.add(pad)
       fadeable.set(b.id, [ring, accent])
       if (b.id === 'pqc-today') {
@@ -290,7 +398,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
         ])
         disc.rotation.x = Math.PI / 2
         const pivot = new THREE.Group()
-        pivot.position.set(0, 20.5, 0)
+        pivot.position.set(0, 30, 0)
         pivot.add(disc)
         g.add(pivot)
         logo = pivot
@@ -339,6 +447,8 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
       const { filter: f, linkedIds: ids, selectedId: sel } = viewRef.current
       for (const b of ALL_BUILDINGS) {
         const faded = f !== 'all' && b.group !== f && b.group !== 'shared'
+        const ringMesh = rings.get(b.id)
+        if (ringMesh) ringMesh.visible = f !== 'all' && b.group === f
         for (const mat of fadeable.get(b.id) ?? []) {
           if (mat.userData.baseTransparent === undefined)
             mat.userData.baseTransparent = mat.transparent
@@ -375,7 +485,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
       const s = width / Math.max(size.x, size.z, 0.01)
       copy.scale.setScalar(s)
       const c = box.getCenter(new THREE.Vector3())
-      copy.position.set(-c.x * s, -box.min.y * s + 0.2, -c.z * s)
+      copy.position.set(-c.x * s, -box.min.y * s + KERB, -c.z * s)
       const holder = new THREE.Group()
       holder.add(copy)
       return holder
@@ -411,18 +521,37 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
           })
       })
     }
-    for (const d of DECOR) {
-      model(d.model)
+    // The ordinary city: each kind of piece is one instanced draw, however many stand in the town.
+    const byModel = new Map<string, ReturnType<typeof cityPieces>>()
+    for (const p of cityPieces()) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
+    for (const [name, pieces] of byModel) {
+      model(name)
         .then((src) => {
           if (!alive) return
-          const holder = place(src, d.size)
-          holder.position.set(d.x, 0, d.z)
-          holder.rotation.y = d.turn ?? 0
-          holder.traverse((o) => {
-            o.castShadow = true
-            o.receiveShadow = true
+          src.updateMatrixWorld(true)
+          const box = new THREE.Box3().setFromObject(src)
+          const size = box.getSize(new THREE.Vector3())
+          const c = box.getCenter(new THREE.Vector3())
+          const centre = new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z)
+          const onRoad = name.startsWith('car') || name === 'bus' || name === 'boat'
+          const instances = pieces.map((p) => {
+            const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
+            const y = name === 'boat' ? -0.3 : onRoad ? 0.04 : KERB
+            return new THREE.Matrix4()
+              .makeTranslation(p.x, y, p.z)
+              .multiply(new THREE.Matrix4().makeRotationY(p.turn))
+              .multiply(new THREE.Matrix4().makeScale(s, s * (p.tall ?? 1), s))
+              .multiply(centre)
           })
-          scene.add(holder)
+          src.traverse((o) => {
+            const mesh = o as THREE.Mesh
+            if (!mesh.isMesh) return
+            const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, instances.length)
+            instances.forEach((m, i) => inst.setMatrixAt(i, m.clone().multiply(mesh.matrixWorld)))
+            inst.castShadow = true
+            inst.receiveShadow = true
+            scene.add(inst)
+          })
         })
         .catch(() => {})
     }
@@ -441,7 +570,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
             .clone()
             .lerp(new THREE.Color(PALETTE.quantum), Math.min(1, 0.3 + 0.6 * share + critical))
         } else if (m !== 'ai') {
-          c = base.clone().lerp(new THREE.Color(PALETTE.protected), 0.35)
+          c = base.clone().lerp(new THREE.Color(PALETTE.protected), 0.2)
         }
         // AI mode tints nothing: the Hub has no AI-attack records to colour a building by.
         mat.color.copy(c)
@@ -608,7 +737,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
     if (!stop) {
       setSelectedId(null)
       setUseCaseId(null)
-      flyToRef.current?.(0, 10)
+      flyToRef.current?.(-8, -14)
       return
     }
     const b = ALL_BUILDINGS.find((x) => x.id === stop.buildingId)
@@ -738,10 +867,10 @@ function buildTower(g: THREE.Group, b: CityBuilding) {
     mesh.position.set(0, y + h / 2, 0)
     g.add(mesh)
   }
-  box(6, 15, 6, 0.2, wall)
-  box(6.4, 0.6, 6.4, 15.2, trim)
-  for (let y = 2; y < 15; y += 3) box(6.1, 0.3, 6.1, y, trim)
+  box(7, 24, 7, KERB, wall)
+  box(7.4, 0.6, 7.4, 24.3, trim)
+  for (let y = 2.3; y < 24; y += 2.7) box(7.1, 0.3, 7.1, y, trim)
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.5, 12), trim)
-  mast.position.set(0, 17, 0)
+  mast.position.set(0, 26.2, 0)
   g.add(mast)
 }
