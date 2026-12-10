@@ -31,6 +31,8 @@ export interface WorldSite {
   lon: number
   coordinatePrecision: string
   illustrative: boolean
+  /** The fact the site stands for; a quote must back it for the site to count as verified. */
+  claim: string
 }
 
 export interface WorldRoute {
@@ -39,6 +41,7 @@ export interface WorldRoute {
   layer: string
   name: string
   illustrative: boolean
+  claim: string
 }
 
 export interface WorldSource {
@@ -48,6 +51,10 @@ export interface WorldSource {
   url: string
   quote: string
   quoteFound: boolean
+  /** What the found quote backs: the place, the claim, or both. */
+  supports: '' | 'place' | 'claim' | 'place and claim'
+  /** Fingerprint of the claim text the quote was checked against (claimFingerprint). */
+  claimBasis: string
 }
 
 type Raw = Record<string, string>
@@ -75,6 +82,7 @@ export const worldSites: WorldSite[] = loadLatestCSV<Raw, WorldSite>(
           lon: Number(r.lon),
           coordinatePrecision: r.coordinate_precision,
           illustrative: r.illustrative === 'yes',
+          claim: r.claim,
         }
       : null
 ).data
@@ -90,6 +98,7 @@ export const worldRoutes: WorldRoute[] = loadLatestCSV<Raw, WorldRoute>(
           layer: r.layer,
           name: r.name,
           illustrative: r.illustrative === 'yes',
+          claim: r.claim,
         }
       : null
 ).data
@@ -106,17 +115,59 @@ export const worldSources: WorldSource[] = loadLatestCSV<Raw, WorldSource>(
           url: r.url,
           quote: r.quote,
           quoteFound: r.quote_found === 'yes',
+          supports: (r.supports ?? '') as WorldSource['supports'],
+          claimBasis: r.claim_basis ?? '',
         }
       : null
 ).data
 
-/** A site or route is verified when one of its evidence sources has a quote found in the saved page. */
-export function isVerified(recordId: string): boolean {
-  return worldSources.some(
-    (s) =>
+/**
+ * 8 hex digits (FNV-1a, 32 bit, over the claim's UTF-8 with spaces collapsed) naming the claim
+ * text a quote was checked against. A quote backs a claim only while the claim still has this
+ * fingerprint, so an edited claim is no longer verified by an older quote.
+ */
+export function claimFingerprint(claim: string): string {
+  let h = 0x811c9dc5
+  for (const b of new TextEncoder().encode(claim.split(/\s+/).filter(Boolean).join(' '))) {
+    h = Math.imul(h ^ b, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, '0')
+}
+
+export type EvidenceState = 'verified' | 'place confirmed' | 'unverified'
+
+const claimOf = new Map<string, string>([
+  ...worldSites.map((s): [string, string] => [s.siteId, s.claim]),
+  ...worldRoutes.map((r): [string, string] => [r.routeId, r.claim]),
+])
+
+/**
+ * verified: a found quote backs the record's current claim (or its place, when it states no claim);
+ * place confirmed: found quotes back only where it is; otherwise unverified.
+ */
+export function evidenceState(recordId: string): EvidenceState {
+  const backs = new Set<string>()
+  for (const s of worldSources) {
+    if (
       s.recordId === recordId &&
       (s.role === 'evidence' || s.role === 'geometry') &&
       s.quoteFound &&
       s.quote.trim() !== ''
-  )
+    ) {
+      if (s.supports.includes('place')) backs.add('place')
+      if (
+        s.supports.includes('claim') &&
+        s.claimBasis === claimFingerprint(claimOf.get(recordId) ?? '')
+      )
+        backs.add('claim')
+    }
+  }
+  const hasClaim = (claimOf.get(recordId) ?? '').trim() !== ''
+  if (backs.has('claim') || (backs.has('place') && !hasClaim)) return 'verified'
+  return backs.has('place') ? 'place confirmed' : 'unverified'
+}
+
+/** A site or route is verified when a found quote backs its claim. */
+export function isVerified(recordId: string): boolean {
+  return evidenceState(recordId) === 'verified'
 }

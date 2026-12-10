@@ -2,7 +2,15 @@
 import { describe, expect, it } from 'vitest'
 import { GLOBE_LAYER_LINKS } from '@/components/World/globeCrypto'
 import { vendorMap, vendors } from './vendorData'
-import { worldLayers, worldRoutes, worldSites, worldSources } from './worldSourcesData'
+import {
+  claimFingerprint,
+  evidenceState,
+  isVerified,
+  worldLayers,
+  worldRoutes,
+  worldSites,
+  worldSources,
+} from './worldSourcesData'
 
 /** Points placed for a whole country or region: drawing aids. */
 const ANCHOR_PRECISIONS = new Set(['country', 'country_or_region'])
@@ -66,5 +74,35 @@ describe('World sources', () => {
 
   it('only link the City to Globe layers that exist', () => {
     for (const id of Object.keys(GLOBE_LAYER_LINKS)) expect(layerIds.has(id), id).toBe(true)
+  })
+
+  it('say what every found quote backs, and count a record verified only when its claim is backed', () => {
+    for (const s of worldSources) {
+      if (s.quoteFound)
+        expect(['place', 'claim', 'place and claim'], s.sourceRowId).toContain(s.supports)
+      else expect(s.supports, s.sourceRowId).toBe('')
+    }
+    const claim = new Map(worldSites.map((s) => [s.siteId, s.claim]))
+    for (const site of worldSites) {
+      const state = evidenceState(site.siteId)
+      expect(isVerified(site.siteId)).toBe(state === 'verified')
+      const backs = worldSources
+        .filter((s) => s.recordId === site.siteId && s.role !== 'evaluation' && s.quoteFound)
+        .map((s) => s.supports)
+      if (state === 'verified')
+        expect(
+          backs.some((b) => b.includes('claim')) ||
+            (backs.includes('place') && !claim.get(site.siteId)?.trim()),
+          site.siteId
+        ).toBe(true)
+    }
+  })
+
+  it('fingerprint a claim exactly as the maintenance tools do', () => {
+    expect(claimFingerprint('')).toBe('811c9dc5')
+    expect(claimFingerprint('a')).toBe('e40c292c')
+    expect(claimFingerprint('foobar')).toBe('bf9cf968')
+    expect(claimFingerprint('Région à Paris')).toBe('552db038')
+    expect(claimFingerprint('  a   b ')).toBe(claimFingerprint('a b'))
   })
 })
