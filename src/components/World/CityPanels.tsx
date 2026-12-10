@@ -157,10 +157,14 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
               {current && <span className="sr-only"> (shown now)</span>}
             </dt>
             <dd className={`text-sm ${current ? 'text-foreground' : 'text-fg2'}`}>
-              {current && m !== 'normal' && roomPicture(id, m) && (
+              {current && roomPicture(id, m) && (
                 <img
                   src={roomPicture(id, m)}
-                  alt=""
+                  alt={
+                    m === 'normal'
+                      ? `Drawing: ${room.title.split(' · ')[0]} at work, with the main tasks of the role around them.`
+                      : ''
+                  }
                   width={960}
                   height={640}
                   className="mb-1 block aspect-[3/2] w-full rounded-lg border-2 border-ink object-cover"

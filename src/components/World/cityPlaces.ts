@@ -119,24 +119,33 @@ export const ROOM_PICTURES = new Set<string>([
   'control-water-ai',
   'control-water-quantum',
   'persona-architect-ai',
+  'persona-architect-normal',
   'persona-architect-quantum',
   'persona-cert-engineer-ai',
+  'persona-cert-engineer-normal',
   'persona-cert-engineer-quantum',
   'persona-curious-ai',
+  'persona-curious-normal',
   'persona-curious-quantum',
   'persona-developer-ai',
+  'persona-developer-normal',
   'persona-developer-quantum',
   'persona-executive-ai',
+  'persona-executive-normal',
   'persona-executive-quantum',
   'persona-grc-ai',
+  'persona-grc-normal',
   'persona-grc-quantum',
   'persona-ops-ai',
+  'persona-ops-normal',
   'persona-ops-quantum',
   'persona-researcher-ai',
+  'persona-researcher-normal',
   'persona-researcher-quantum',
 ])
 
-export function roomPicture(roomId: string, mode: 'quantum' | 'ai'): string | undefined {
+/** A room's picture for a mode: the outcome when broken, or (PQC Today roles) the role at work when it holds. */
+export function roomPicture(roomId: string, mode: 'normal' | 'quantum' | 'ai'): string | undefined {
   const key = `${roomId}-${mode}`
   return ROOM_PICTURES.has(key) ? `${ROOM_IMAGE_DIR}${key}.webp` : undefined
 }
