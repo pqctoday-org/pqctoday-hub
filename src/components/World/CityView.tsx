@@ -2,7 +2,7 @@
 // The civilization view: a miniature 3D city where every industry stands at once. Hover a building to
 // see the cryptography inside; click it to see the place, what its cryptography protects and its
 // services, without leaving the city. A switch shows what happens when quantum computers or AI
-// break that cryptography; a tour walks through a day in the city.
+// break that cryptography; a tour visits every threat the Threats page rates Critical.
 //
 // Memory: this file is its own lazily loaded chunk, and everything it creates on the GPU (geometries,
 // materials, textures, the WebGL context) is released when the city is left.
@@ -14,9 +14,9 @@ import emblemUrl from '@/assets/brand-emblem.png'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, CITY_BUILDINGS, GROUP_COLOR, type CityBuilding } from './cityBuildings'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
-import { LINK_RULES, certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
+import { certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
-import { CITY_TOUR } from './cityTour'
+import { criticalTour } from './cityTour'
 import {
   AIRPORT_ROAD_X,
   GRID_X,
@@ -168,16 +168,21 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
     }
     const links = cityLinks(CITY_BUILDINGS, casesOf)
     const certificates = certificateBuildings(CITY_BUILDINGS, casesOf).length
-    return { threats, exposure, links, certificates }
+    const records = new Map(
+      [...threats].map(([id, bt]) => [id, bt.industries.flatMap((i) => [...i.attacks, ...i.other])])
+    )
+    const tourStops = criticalTour(ALL_BUILDINGS, records)
+    return { threats, exposure, links, certificates, tourStops }
   }, [casesOf])
 
-  // Buildings whose links are drawn: all (switch on), the selected one, or the tour's day.
-  const tourDone = tour !== null && tour >= CITY_TOUR.length
+  // Buildings whose links are drawn: all (switch on), the selected one, or the tour's stops at its end.
+  const tourStops = facts.tourStops
+  const tourDone = tour !== null && tour >= tourStops.length
   const linkedIds = useMemo(() => {
-    if (tourDone) return new Set(CITY_TOUR.map((s) => s.buildingId))
+    if (tourDone) return new Set(tourStops.map((s) => s.buildingId))
     if (showLinks) return new Set(CITY_BUILDINGS.map((b) => b.id))
     return new Set(selectedId ? [selectedId] : [])
-  }, [tourDone, showLinks, selectedId])
+  }, [tourDone, tourStops, showLinks, selectedId])
 
   const viewRef = useRef({ filter, linkedIds, selectedId })
   viewRef.current = { filter, linkedIds, selectedId }
@@ -644,13 +649,16 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
     renderer.domElement.addEventListener('pointerup', onUp)
     renderer.domElement.addEventListener('pointerleave', onLeave)
 
-    // The tour flies the camera to each stop.
+    // The tour glides the camera to each stop: the view keeps its heading, eases from the current
+    // angle to the tour angle, rises a little on long hops, and takes longer the further it goes.
     const VIEW_OFFSET = new THREE.Vector3(0, 55, 70)
     let flight: {
       from: THREE.Vector3
       to: THREE.Vector3
-      camFrom: THREE.Vector3
+      offsetFrom: THREE.Vector3
       start: number
+      ms: number
+      lift: number
     } | null = null
     flyToRef.current = (x: number, z: number) => {
       const to = new THREE.Vector3(x, 0, z)
@@ -659,11 +667,14 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
         camera.position.copy(to.clone().add(VIEW_OFFSET))
         return
       }
+      const hop = controls.target.distanceTo(to)
       flight = {
         from: controls.target.clone(),
         to,
-        camFrom: camera.position.clone(),
+        offsetFrom: camera.position.clone().sub(controls.target),
         start: performance.now(),
+        ms: Math.min(2000, 900 + hop * 9),
+        lift: Math.min(0.3, hop / 250),
       }
     }
     // Arriving with a building named in the address: look at it.
@@ -683,10 +694,14 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
       frame = requestAnimationFrame(tick)
       if (logo && !reducedMotion && !document.hidden) logo.rotation.y += 0.012
       if (flight) {
-        const k = Math.min(1, (now - flight.start) / 900)
+        const k = Math.min(1, (now - flight.start) / flight.ms)
         const e = k * k * (3 - 2 * k)
         controls.target.lerpVectors(flight.from, flight.to, e)
-        camera.position.lerpVectors(flight.camFrom, flight.to.clone().add(VIEW_OFFSET), e)
+        const offset = flight.offsetFrom
+          .clone()
+          .lerp(VIEW_OFFSET, e)
+          .multiplyScalar(1 + flight.lift * Math.sin(Math.PI * e))
+        camera.position.copy(controls.target).add(offset)
         if (k >= 1) flight = null
       }
       // In quantum mode, links into a selected shared building pulse red: a break there spreads.
@@ -743,37 +758,27 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
     }
   }, [facts])
 
-  // Tour: each stop flies to its building and opens its use case.
+  // Tour: each stop glides to its building and opens its panel.
   const goTour = (i: number | null) => {
     setTour(i)
     setStory(null)
+    setUseCaseId(null)
     if (i === null) return
-    const stop = CITY_TOUR[i]
+    const stop = tourStops[i]
     if (!stop) {
       setSelectedId(null)
-      setUseCaseId(null)
-      flyToRef.current?.(-8, -14)
+      flyToRef.current?.(-10, -4)
       return
     }
     const b = ALL_BUILDINGS.find((x) => x.id === stop.buildingId)
     if (b) flyToRef.current?.(b.x, b.z)
     setSelectedId(stop.buildingId)
-    setUseCaseId(stop.useCaseId)
   }
-
-  const relied = useMemo(() => {
-    const day = new Set(CITY_TOUR.map((s) => s.buildingId))
-    const hubs = new Set(facts.links.filter((l) => day.has(l.from)).map((l) => l.to))
-    return LINK_RULES.filter((r) => hubs.has(r.hubId)).map((r) => ({
-      name: nameOf(r.hubId),
-      label: r.label,
-    }))
-  }, [facts.links])
 
   const hoverBuilding = hover ? ALL_BUILDINGS.find((b) => b.id === hover.id) : undefined
   const selected = selectedId ? ALL_BUILDINGS.find((b) => b.id === selectedId) : undefined
   const openCase = useCaseId ? useCases.get(useCaseId) : undefined
-  const stop = tour !== null ? CITY_TOUR[tour] : undefined
+  const stop = tour !== null ? tourStops[tour] : undefined
   const closeExplainer = () => {
     sessionStorage.setItem(EXPLAINER_KEY, '1')
     setExplainer(false)
@@ -856,11 +861,9 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding }: P
         <TourCard
           stop={stop}
           index={tour}
-          total={CITY_TOUR.length}
+          total={tourStops.length}
           buildingName={stop ? nameOf(stop.buildingId) : undefined}
-          useCaseLabel={stop ? useCases.get(stop.useCaseId)?.useCaseLabel : undefined}
-          story={stop ? storyForUseCase(stop.useCaseId) : undefined}
-          relied={relied}
+          threatCount={tourStops.reduce((n, s) => n + s.threats.length, 0)}
           onBack={() => goTour(Math.max(0, tour - 1))}
           onNext={() => goTour(tour + 1)}
           onLeave={() => goTour(null)}

@@ -21,6 +21,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
+import { canonicalThreatIndustry } from '@/data/threatRowRules'
 import type { ThreatData } from '@/data/threatsData'
 import type { BreakMode } from './CityView'
 import { CITY_GROUPS, GROUP_COLOR, type CityBuilding, type CityGroup } from './cityBuildings'
@@ -42,7 +43,7 @@ import {
   openingStep,
   type CityStory,
 } from './cityStories'
-import type { TourStop } from './cityTour'
+import { THREAT_STORY, storyById, type TourStop } from './cityTour'
 
 const chip =
   'inline-flex items-center gap-1 rounded-full border-2 border-ink bg-chip px-2 py-0.5 text-xs font-bold text-chip-foreground'
@@ -773,9 +774,7 @@ export function TourCard({
   index,
   total,
   buildingName,
-  useCaseLabel,
-  story,
-  relied,
+  threatCount,
   onBack,
   onNext,
   onLeave,
@@ -785,10 +784,8 @@ export function TourCard({
   index: number
   total: number
   buildingName?: string
-  useCaseLabel?: string
-  story?: CityStory
-  /** On the closing card: the shared and supporting buildings the day relied on. */
-  relied: { name: string; label: string }[]
+  /** Critical records across the whole tour. */
+  threatCount: number
   onBack: () => void
   onNext: () => void
   onLeave: () => void
@@ -798,12 +795,12 @@ export function TourCard({
     <div
       className="glass-panel absolute bottom-3 left-1/2 z-40 w-[min(560px,94vw)] -translate-x-1/2 p-3"
       role="region"
-      aria-label="A day in the city"
+      aria-label="Critical threats tour"
     >
       <div className="flex items-start justify-between gap-2">
         <p className={eyebrow}>
-          <Footprints className="mr-1 inline h-3.5 w-3.5" aria-hidden />A day in the city ·{' '}
-          {stop ? `stop ${index + 1} of ${total}` : 'end of the day'}
+          <Footprints className="mr-1 inline h-3.5 w-3.5" aria-hidden />
+          Critical threats tour · {stop ? `stop ${index + 1} of ${total}` : 'end of the tour'}
         </p>
         <Button variant="ghost" size="sm" type="button" onClick={onLeave}>
           Leave tour
@@ -811,31 +808,54 @@ export function TourCard({
       </div>
       {stop ? (
         <>
-          <p className="font-display text-lg font-semibold text-heading">{stop.moment}</p>
+          <p className="font-display text-lg font-semibold text-heading">{buildingName}</p>
           <p className="text-xs text-fg2">
-            {buildingName} · {useCaseLabel}
+            {stop.threats.length} Critical {stop.threats.length === 1 ? 'record' : 'records'} from
+            the Threats page
           </p>
-          <blockquote className="mt-2 border-l-4 border-secondary pl-2 text-sm text-foreground">
-            “{stop.quote}”
-          </blockquote>
-          <p className="mt-0.5 text-xs text-fg2">From the Industry Landscape record</p>
+          <ul className="mt-2 grid max-h-56 gap-1.5 overflow-y-auto pr-1">
+            {stop.threats.map((t) => {
+              const storyId = THREAT_STORY[t.threatId]
+              const story = storyId ? storyById(storyId) : undefined
+              return (
+                <li key={t.threatId} className="rounded-xl border-2 border-border p-2 text-sm">
+                  <Link
+                    to={threatsUrl(canonicalThreatIndustry(t.industry), t.threatId)}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {threatHeadline(t)}
+                  </Link>
+                  <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-xs text-fg2">
+                    <span>{THREAT_RECORD_TYPE_LABELS[getThreatRecordType(t)]}</span>
+                    {story && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        type="button"
+                        className="gap-1"
+                        onClick={() => openStory(story)}
+                      >
+                        <Images className="h-3.5 w-3.5" aria-hidden /> See what happens
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
         </>
       ) : (
         <>
           <p className="font-display text-lg font-semibold text-heading">
-            Your day relied on {relied.length} shared services
+            You visited all {threatCount} Critical records in {total} buildings
           </p>
-          <ul className="mt-1 grid gap-0.5 text-sm">
-            {relied.map((r) => (
-              <li key={r.name}>
-                <span className="font-semibold text-foreground">{r.name}</span>
-                <span className="text-fg2"> for {r.label}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1 text-xs text-fg2">
-            Read from the protocols in the day’s use cases. Power, water and most network links are
-            not recorded yet. Switch on “Quantum breaks it” to see what a break would do.
+          <p className="mt-1 text-sm text-fg2">
+            The lines show which shared services these buildings rely on. Switch on “Quantum breaks
+            it” to see which ones a quantum computer would expose, or open the{' '}
+            <Link to="/threats" className="text-primary hover:underline">
+              Threats page
+            </Link>{' '}
+            for every record.
           </p>
         </>
       )}
@@ -843,23 +863,14 @@ export function TourCard({
         <Button variant="outline" type="button" disabled={index === 0} onClick={onBack}>
           <ChevronLeft className="h-4 w-4" aria-hidden /> Back
         </Button>
-        {story && (
-          <Button
-            variant="outline"
-            type="button"
-            className="gap-2"
-            onClick={() => openStory(story)}
-          >
-            <Images className="h-4 w-4" aria-hidden /> See what happens
-          </Button>
-        )}
         {stop ? (
           <Button variant="gradient" type="button" onClick={onNext}>
-            Next <ChevronRight className="h-4 w-4" aria-hidden />
+            {index + 1 < total ? 'Next stop' : 'Finish'}{' '}
+            <ChevronRight className="h-4 w-4" aria-hidden />
           </Button>
         ) : (
           <Button variant="gradient" type="button" onClick={onLeave}>
-            Finish
+            Close
           </Button>
         )}
       </div>
@@ -900,7 +911,7 @@ export function Legend({
     <div className="glass-panel absolute bottom-3 left-3 z-30 w-[min(360px,80vw)] p-3 text-sm">
       {!touring && (
         <Button variant="gradient" type="button" className="mb-3 w-full gap-2" onClick={onTour}>
-          <Footprints className="h-4 w-4" aria-hidden /> Take the tour: a day in the city
+          <Footprints className="h-4 w-4" aria-hidden /> Tour the critical threats
         </Button>
       )}
       <ul className="mb-2 grid gap-1">
