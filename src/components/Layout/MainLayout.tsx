@@ -295,6 +295,11 @@ const LibraryRailRow: React.FC<{
   // A touch screen has no hover: on the desktop rail the first tap opens the menu, a second tap
   // follows the Library link. The phone sheet lists the sections as rows of their own.
   const tapOpens = useRef(false)
+  // Hover is a mouse or pen gesture. After a tap, Chromium on Linux updates hover once the menu is
+  // added and sends the wrapper a mouseleave the finger never made, which closed the menu the tap
+  // had just opened. Pointer events name their pointer, so a touch never opens or closes by hover;
+  // the tap (click below), focus, blur and Escape do.
+  const byHover = (e: React.PointerEvent) => e.pointerType !== 'touch'
   const treatmentClass = isMore
     ? active
       ? 'text-foreground'
@@ -306,8 +311,12 @@ const LibraryRailRow: React.FC<{
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       ref={wrapRef}
-      onMouseEnter={show}
-      onMouseLeave={hide}
+      onPointerEnter={(e) => {
+        if (byHover(e)) show()
+      }}
+      onPointerLeave={(e) => {
+        if (byHover(e)) hide()
+      }}
       onFocus={show}
       onBlur={(e) => {
         if (!wrapRef.current?.contains(e.relatedTarget as Node | null)) hide()

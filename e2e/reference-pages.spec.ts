@@ -52,6 +52,18 @@ test('/library: a moved document opens on its own page', async ({ page }) => {
   await expect(page.getByText(/Something went wrong|No library document matches/)).toHaveCount(0)
 })
 
+test('mouse on the desktop rail: hovering Library opens its menu, leaving it closes it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 820 })
+  await page.goto('/learn')
+  const menu = page.getByRole('group', { name: 'Library collections' })
+  await page.getByRole('link', { name: 'Library view' }).hover()
+  await expect(menu).toBeVisible()
+  await page.mouse.move(900, 400)
+  await expect(menu).toHaveCount(0)
+})
+
 test.describe('touch screen on the desktop rail', () => {
   test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true })
 
