@@ -29,6 +29,25 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.238.0] - 2026-12-10
+
+The Library now has three collections: Crypto, AI and Quantum. Documents about AI in cybersecurity and about quantum computing and quantum technology have their own pages, keep their ids, and are still found by search and by the lessons that cite them.
+
+### Added
+
+- **AI references page** [view:/ai] [view:/library] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:ops] [persona:curious]: a new page for documents on AI in cybersecurity (threats, detection, remediation, protecting AI and governance), newest first, with topic filters and search. Findings from each document will appear once they have been reviewed.
+- **Quantum references page** [view:/quantum] [view:/library] [persona:executive] [persona:grc] [persona:architect] [persona:researcher] [persona:curious]: a new page for documents on quantum computing as a threat to today's cryptography, and on quantum technology that protects infrastructure (QKD, QRNG, quantum networks). Filter by side, technology and progress axis. Findings on progress and limitations will appear once they have been reviewed.
+- **Library menu with Crypto, AI and Quantum** [view:/library] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the Library entry in the side menu opens a small menu of its three collections. On a phone, AI and Quantum are listed right after Library in the More menu.
+
+### Changed
+
+- **82 documents moved out of the crypto Library** [view:/library] [view:/ai] [view:/quantum] [view:/learn] [persona:researcher] [persona:architect] [persona:curious]: 16 documents on AI and 66 on quantum computing and quantum technology now live on the AI and Quantum pages under the same ids. Cryptography stays in the Library unless it depends on a quantum computer. Lesson references, citations and search results open the document on its new page.
+- **Search covers the AI and Quantum pages** [view:/] [view:/ai] [view:/quantum] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: the search box and the Assistant find documents on both new pages and open them there.
+
+### Data
+
+- **One record for the Singapore QKD sandbox report** [view:/quantum] [persona:researcher] [persona:grc]: the duplicate MAS record is retired in favour of the Singapore Financial Sector QKD Sandbox technical report, whose publication date is corrected to 29 September 2025.
+
 ## [4.237.0] - 2026-12-08
 
 The Assistant now surfaces 1-click Quiz links alongside lesson reading and workshops, supports multi-turn comparison follow-ups, adapts answer cards to your completed lessons and practiced exercises, deep-links straight to individual exercise scenarios, and draws from a richer Knowledge Model with complete certification, document, assessment, and industry-standard metadata.
