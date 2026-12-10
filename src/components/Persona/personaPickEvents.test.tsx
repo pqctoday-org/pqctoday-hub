@@ -84,6 +84,7 @@ describe('role pickers report the choice', () => {
     fireEvent.click(screen.getByTestId('filter-dropdown'))
     fireEvent.click(screen.getByRole('option', { name: /All roles/ }))
     expect(logPersonaSelected).not.toHaveBeenCalled()
+    expect(usePersonaStore.getState().selectedPersona).toBeNull()
     fireEvent.click(screen.getByTestId('filter-dropdown'))
     fireEvent.click(screen.getByRole('option', { name: /Developer/ }))
     expect(logPersonaSelected).toHaveBeenCalledExactlyOnceWith('developer', 'switch')
