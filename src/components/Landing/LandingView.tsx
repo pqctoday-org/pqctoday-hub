@@ -33,7 +33,7 @@ import { ReleaseNotice } from './ReleaseNotice'
 import { UpdatedSinceLastVisit } from './UpdatedSinceLastVisit'
 import { ResumeBanner } from '@/components/common/ResumeBanner'
 import { CuriousGuide } from '@/components/common/CuriousGuide'
-import { logEvent, personaLabel } from '@/utils/analytics'
+import { logEvent, personaLabel, logPersonaSelected } from '@/utils/analytics'
 import { RoleHomeView } from '@/components/RoleHome/RoleHomeView'
 import { PersonaBoardView } from '@/components/PersonaJourney/PersonaBoardView'
 import { CuriousMobileBoard } from '@/components/PersonaJourney/CuriousMobileBoard'
@@ -327,7 +327,15 @@ export const LandingView = () => {
   // Role Home is the pre-personalization front door: shown until the reader either picks a role or
   // explicitly skips ("Show me everything" sets `hasSkippedPersonalization`).
   if (!selectedPersona && !hasSkippedPersonalization) {
-    return <RoleHomeView onSelectPersona={setPersona} onSkip={skipPersonalization} />
+    return (
+      <RoleHomeView
+        onSelectPersona={(id) => {
+          setPersona(id)
+          logPersonaSelected(id, 'picker')
+        }}
+        onSkip={skipPersonalization}
+      />
+    )
   }
 
   // Curious on a narrow screen with the phone shell switched off: its own standalone board.
