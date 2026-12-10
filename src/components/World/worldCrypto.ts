@@ -18,3 +18,13 @@ export const QUANTUM_BROKEN: ReadonlySet<string> = new Set(
 export function isQuantumBroken(u: IndustryUseCase): boolean {
   return u.classicalMechanisms.some((m) => QUANTUM_BROKEN.has(m))
 }
+
+/** Still exposed: it relies on public-key cryptography a quantum computer breaks and has not moved
+ *  to post-quantum cryptography in production. */
+export function isQuantumExposed(u: IndustryUseCase): boolean {
+  return isQuantumBroken(u) && u.migrationStatus !== 'production'
+}
+
+/** What still holds: symmetric encryption and hashing, in the site's own words. */
+export const WHAT_STILL_HOLDS =
+  'Symmetric encryption such as AES and hashing such as SHA-2 and SHA-3 are not broken by a quantum computer; some guidance, such as NSA’s CNSA 2.0, requires 256-bit keys for long-term protection.'

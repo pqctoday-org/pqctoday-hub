@@ -11,6 +11,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import emblemUrl from '@/assets/brand-emblem.png'
+import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, CITY_BUILDINGS, GROUP_COLOR, type CityBuilding } from './cityBuildings'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
@@ -18,7 +19,7 @@ import { certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLin
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
 import { criticalTour } from './cityTour'
 import { globeLayersOf } from './globeCrypto'
-import { isQuantumBroken, type BreakMode } from './worldCrypto'
+import { isQuantumExposed, type BreakMode } from './worldCrypto'
 import {
   AIRPORT_ROAD_X,
   GRID_X,
@@ -110,6 +111,15 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
   const [showLinks, setShowLinks] = useState(false)
   const [tour, setTour] = useState<number | null>(null)
   const [explainer, setExplainer] = useState(false)
+  // Focus goes back to "How it works" when an explainer opened from it closes.
+  const howItWorks = useRef<HTMLButtonElement>(null)
+  const reopenedByButton = useRef(false)
+  useEffect(() => {
+    if (!explainer && reopenedByButton.current) {
+      reopenedByButton.current = false
+      howItWorks.current?.focus()
+    }
+  }, [explainer])
 
   // The address can change while the city stays open (browser Back or Forward, the City button):
   // open the building it names. A change the city reported itself is already shown.
@@ -153,7 +163,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
     for (const b of ALL_BUILDINGS) {
       const cases = casesOf(b)
       threats.set(b.id, buildingThreats(b, cases))
-      exposure.set(b.id, cases.length ? cases.filter(isQuantumBroken).length / cases.length : 0)
+      exposure.set(b.id, cases.length ? cases.filter(isQuantumExposed).length / cases.length : 0)
     }
     const links = cityLinks(CITY_BUILDINGS, casesOf)
     const certificates = certificateBuildings(CITY_BUILDINGS, casesOf).length
@@ -574,9 +584,11 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
         if (m === 'quantum' && b.useCaseIds.length) {
           const share = facts.exposure.get(b.id) ?? 0
           const critical = facts.threats.get(b.id)?.hasCritical ? 0.1 : 0
-          c = base
-            .clone()
-            .lerp(new THREE.Color(PALETTE.quantum), Math.min(1, 0.3 + 0.6 * share + critical))
+          c = base.clone().lerp(
+            new THREE.Color(PALETTE.quantum),
+            // No floor: a building with nothing exposed is not reddened.
+            share > 0 ? Math.min(1, 0.3 + 0.6 * share + critical) : 0
+          )
         } else if (m !== 'ai') {
           c = base.clone().lerp(new THREE.Color(PALETTE.protected), 0.2)
         }
@@ -772,6 +784,10 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
     if (mode !== 'normal') sessionStorage.setItem(EXPLAINER_KEY[mode], '1')
     setExplainer(false)
   }
+  const openExplainer = () => {
+    reopenedByButton.current = true
+    setExplainer(true)
+  }
 
   return (
     <div className="relative h-full w-full overflow-hidden">
@@ -780,17 +796,27 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
         <HoverCard
           building={hoverBuilding}
           cases={casesOf(hoverBuilding)}
-          broken={casesOf(hoverBuilding).filter(isQuantumBroken).length}
+          broken={casesOf(hoverBuilding).filter(isQuantumExposed).length}
           threats={facts.threats.get(hoverBuilding.id)!}
           mode={mode}
           x={hover.x}
           y={hover.y}
         />
       )}
-      {mode === 'ai' && !explainer && (
-        <p className="glass-panel absolute left-1/2 top-16 z-30 -translate-x-1/2 px-3 py-1.5 text-xs text-fg2">
-          AI-assisted attacks get around cryptography; they do not break its mathematics. These
-          stories are illustrative.
+      {mode !== 'normal' && !explainer && (
+        <p className="glass-panel absolute left-1/2 top-16 z-30 flex -translate-x-1/2 items-center gap-2 px-3 py-1.5 text-xs text-fg2">
+          {mode === 'ai'
+            ? 'AI-assisted attacks get around cryptography; they do not break its mathematics. These stories are illustrative.'
+            : 'A future quantum computer breaks public-key cryptography.'}
+          <Button
+            variant="link"
+            type="button"
+            className="h-auto p-0 text-xs"
+            ref={howItWorks}
+            onClick={openExplainer}
+          >
+            How it works
+          </Button>
         </p>
       )}
       <Legend
@@ -817,7 +843,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
         <BuildingPanel
           building={selected}
           cases={casesOf(selected)}
-          broken={isQuantumBroken}
+          broken={isQuantumExposed}
           threats={facts.threats.get(selected.id)!}
           links={facts.links}
           nameOf={nameOf}
@@ -842,7 +868,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
           {openCase ? (
             <UseCaseCard
               useCase={openCase}
-              broken={isQuantumBroken(openCase)}
+              broken={isQuantumExposed(openCase)}
               mode={mode}
               story={storyForUseCase(openCase.useCaseId)}
               threats={facts.threats.get(selected.id)!}
@@ -865,8 +891,8 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
           openStory={setStory}
         />
       )}
-      {explainer && mode === 'quantum' && <QuantumExplainer onClose={closeExplainer} />}
-      {explainer && mode === 'ai' && <AiExplainer onClose={closeExplainer} />}
+      {explainer && !story && mode === 'quantum' && <QuantumExplainer onClose={closeExplainer} />}
+      {explainer && !story && mode === 'ai' && <AiExplainer onClose={closeExplainer} />}
       {story && (
         <StoryViewer
           story={story}

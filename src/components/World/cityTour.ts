@@ -8,12 +8,16 @@ import type { CityBuilding } from './cityBuildings'
 import { CITY_STORIES, type CityStory } from './cityStories'
 import { isAttack } from './cityThreats'
 
-/** The picture story that shows each critical attack record; records without one are listed only. */
+/** The picture story that shows a Critical or High attack record, only where the story is about the
+ *  same system; records without one are listed only. */
 export const THREAT_STORY: Record<string, string> = {
   'AUTO-001': 'v2x',
+  'AUTO-003': 'vehicle_update',
+  'CLOUD-001': 'cloud_backup',
   'CRYPTO-001': 'bitcoin',
-  'CRYPTO-002': 'bitcoin',
-  'FIN-002': 'bank_archive',
+  'INSU-001': 'policyholder_privacy',
+  'IOT-003': 'iot_firmware',
+  'LEG-003': 'timestamp',
   'GOV-001': 'classified_comms',
   'AUS-GOV-001': 'classified_comms',
   'HLTH-002': 'ehr_exchange',

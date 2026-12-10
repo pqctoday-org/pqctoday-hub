@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
+import { isPersonaId } from '@/data/personaIds'
+import { ALL_BUILDINGS } from './cityBuildings'
 import { AI_LESSONS, nextSteps, QUANTUM_LESSON } from './worldNext'
 
 describe('next steps from a service', () => {
@@ -22,5 +25,26 @@ describe('next steps from a service', () => {
   it('find the AI and quantum lessons', () => {
     expect(AI_LESSONS.length).toBe(2)
     expect(QUANTUM_LESSON?.href).toBe('/learn/quantum-threats')
+  })
+
+  it('explain every algorithm a use case names', () => {
+    const names = new Set(useCases.flatMap((u) => [...u.classicalMechanisms, ...u.pqcMechanisms]))
+    const missing = [...names].filter((n) => !Object.hasOwn(ALGORITHM_EXPLANATIONS, n))
+    expect(missing).toEqual([])
+  })
+
+  it('lead each role in the PQC Today tower to its learning path', () => {
+    const tower = ALL_BUILDINGS.find((b) => b.id === 'pqc-today')
+    const roles = (tower?.rooms ?? []).filter((r) => r.startsWith('persona-'))
+    expect(roles.length).toBe(8)
+    for (const r of roles) expect(isPersonaId(r.slice('persona-'.length)), r).toBe(true)
+  })
+
+  it('link Playground tools by their route', () => {
+    const kmip = useCases.find((u) => u.playgroundTools.includes('cacp-kmip'))
+    expect(kmip).toBeDefined()
+    const hrefs = nextSteps(kmip!, 99).tools.map((t) => t.href)
+    expect(hrefs).toContain('/playground/cacp')
+    expect(hrefs).not.toContain('/playground/cacp-kmip')
   })
 })

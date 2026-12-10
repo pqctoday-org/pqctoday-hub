@@ -49,6 +49,11 @@ import {
   type CityStory,
 } from './cityStories'
 import { THREAT_STORY, storyById, type TourStop } from './cityTour'
+import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
+import { isQuantumBroken, WHAT_STILL_HOLDS } from './worldCrypto'
+import { isPersonaId } from '@/data/personaIds'
+import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
+import { AI_LESSONS, QUANTUM_LESSON, nextSteps, type NextLink } from './worldNext'
 
 const chip =
   'inline-flex items-center gap-1 rounded-full border-2 border-ink bg-chip px-2 py-0.5 text-xs font-bold text-chip-foreground'
@@ -204,11 +209,26 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
               <span className="font-semibold">{o.indicator}. </span>
               {o.impact}
               {current && o.gain && <WhoGains gain={o.gain} />}
+              {current && m === 'ai' && <AiLessons />}
             </dd>
           </div>
         )
       })}
     </dl>
+  )
+}
+
+/** A role in the PQC Today tower leads to that role's learning path. */
+function RolePath({ id }: { id: string }) {
+  const persona = id.startsWith('persona-') ? id.slice('persona-'.length) : ''
+  if (!isPersonaId(persona)) return null
+  return (
+    <Link
+      className="mt-1 inline-flex items-center gap-1 text-sm text-primary hover:underline"
+      to={`/learn?persona=${encodeURIComponent(persona)}`}
+    >
+      The learning path for this role <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+    </Link>
   )
 }
 
@@ -231,6 +251,7 @@ function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }
             <div key={id}>
               <p className="text-sm font-semibold text-heading">{room.title}</p>
               <StakeRows id={id} room={room} mode={mode} />
+              <RolePath id={id} />
             </div>
           ) : (
             <details key={id} open={i === 0} className="rounded-xl border-2 border-border p-2">
@@ -238,6 +259,7 @@ function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }
                 {room.title}
               </summary>
               <StakeRows id={id} room={room} mode={mode} />
+              <RolePath id={id} />
             </details>
           )
         )}
@@ -631,6 +653,85 @@ const MIGRATION_TEXT: Record<IndustryUseCase['migrationStatus'], string> = {
   none: 'No post-quantum migration under way yet.',
 }
 
+function NextLinkItem({ link, kind }: { link: NextLink; kind: string }) {
+  return (
+    <li>
+      <span className="text-xs font-bold text-fg2">{kind}: </span>
+      <Link className="text-sm text-primary hover:underline" to={link.href}>
+        {link.label}
+      </Link>
+    </li>
+  )
+}
+
+/** Where to go next from a service: its lesson, hands-on tools, products and sources on the site. */
+export function NextStepsBlock({
+  useCase,
+  heading: Heading = 'h4',
+}: {
+  useCase: IndustryUseCase
+  heading?: 'h3' | 'h4'
+}) {
+  const n = nextSteps(useCase)
+  return (
+    <section className="mt-3" aria-label="What to do next">
+      <Heading className={eyebrow}>What to do next</Heading>
+      <ul className="grid gap-1">
+        {n.learn && <NextLinkItem link={n.learn} kind="Learn" />}
+        {n.tools.map((t) => (
+          <NextLinkItem key={t.href} link={t} kind="Try it" />
+        ))}
+        {n.products && <NextLinkItem link={n.products} kind="Products" />}
+        {n.source && <NextLinkItem link={n.source} kind="Source" />}
+        <NextLinkItem link={n.record} kind="Record" />
+      </ul>
+    </section>
+  )
+}
+
+/** Links to the site's lessons on AI and cryptography. */
+function AiLessons() {
+  if (!AI_LESSONS.length) return null
+  return (
+    <ul className="mt-2 grid gap-1">
+      {AI_LESSONS.map((l) => (
+        <NextLinkItem key={l.href} link={l} kind="Learn" />
+      ))}
+    </ul>
+  )
+}
+
+/** Algorithm names, each opening the site's plain explanation, with a link to where it is used. */
+function AlgorithmRow({ label, values }: { label: string; values: string[] }) {
+  if (!values.length) return null
+  return (
+    <div className="mb-1.5">
+      <dt className="text-xs font-bold text-fg2">{label}</dt>
+      <dd className="grid gap-1 text-sm text-foreground">
+        {values.map((name) => {
+          const e = Object.hasOwn(ALGORITHM_EXPLANATIONS, name)
+            ? ALGORITHM_EXPLANATIONS[name]
+            : undefined
+          if (!e) return <span key={name}>{name}</span>
+          return (
+            <details key={name} className="rounded-lg border border-border px-2 py-1">
+              <summary className="cursor-pointer font-semibold">{name}</summary>
+              <p className="mt-1 text-xs text-foreground">{e.plain}</p>
+              <p className="mt-1 text-xs text-fg2">{e.whyItMattersForPqc}</p>
+              <Link
+                className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                to={`/algorithms?tab=landscape&mechanism=${encodeURIComponent(name)}`}
+              >
+                Where {name} is used <ArrowUpRight className="h-3 w-3" aria-hidden />
+              </Link>
+            </details>
+          )
+        })}
+      </dd>
+    </div>
+  )
+}
+
 const PROTOCOL_NAMES = new Map(PROTOCOL_MATRIX.map((p) => [p.id, p.name]))
 const protocolName = (id: string) => PROTOCOL_NAMES.get(id) ?? id
 
@@ -690,9 +791,9 @@ export function UseCaseCard({
       {u.summary && <p className="mb-3 text-sm text-foreground">{u.summary}</p>}
       <dl>
         <Row label="Protocols today" values={u.protocolsCurrent.map(protocolName)} />
-        <Row label="Cryptography today" values={u.classicalMechanisms} />
+        <AlgorithmRow label="Cryptography today" values={u.classicalMechanisms} />
         <Row label="Keys and parameters today" values={u.classicalParameters} />
-        <Row label="Post-quantum replacement" values={u.pqcMechanisms} />
+        <AlgorithmRow label="Post-quantum replacement" values={u.pqcMechanisms} />
         <Row label="Post-quantum parameters" values={u.pqcParameters} />
         <Row label="Protocols after migration" values={u.protocolsTarget.map(protocolName)} />
       </dl>
@@ -701,7 +802,9 @@ export function UseCaseCard({
       >
         {broken
           ? 'A large quantum computer could break the public-key cryptography used here.'
-          : 'No public-key cryptography is listed here that a quantum computer breaks.'}
+          : u.migrationStatus === 'production' && isQuantumBroken(u)
+            ? 'Moved to post-quantum cryptography in production. “Cryptography today” lists what it replaces.'
+            : `No public-key cryptography is listed here that a quantum computer breaks. ${WHAT_STILL_HOLDS}`}
       </p>
       {mode === 'quantum' && minor && (minor.attacks.length > 0 || minor.other.length > 0) && (
         <section className="mt-3">
@@ -714,12 +817,7 @@ export function UseCaseCard({
           <OtherRecords rows={minor.other} industry={minor.industry} />
         </section>
       )}
-      <Link
-        className="mt-3 inline-flex items-center gap-1 text-sm text-primary hover:underline"
-        to={`/algorithms?tab=landscape&usecase=${encodeURIComponent(u.useCaseId)}`}
-      >
-        Open in the Industry Landscape <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-      </Link>
+      <NextStepsBlock useCase={u} />
     </div>
   )
 }
@@ -834,6 +932,15 @@ export function StoryViewer({
             <p className="mt-2 text-sm">
               <WhoGains gain={story.gain} />
             </p>
+          )}
+          {i === last && story.kind === 'ai' && (
+            <section className="mt-3" aria-label="What to do next">
+              <h3 className={eyebrow}>What to do next</h3>
+              <AiLessons />
+            </section>
+          )}
+          {i === last && story.kind !== 'ai' && useCase && (
+            <NextStepsBlock useCase={useCase} heading="h3" />
           )}
         </div>
         <footer className="flex items-center justify-between gap-2 border-t-2 border-ink p-3">
@@ -1070,6 +1177,8 @@ export function Legend({
   )
 }
 
+const FORECAST = getCrqcForecast()
+
 const AI_ATTACK_WAYS = [
   {
     icon: Bug,
@@ -1088,11 +1197,31 @@ const AI_ATTACK_WAYS = [
   },
 ]
 
+/** Escape closes an explainer, as it closes a story. */
+/** An explainer card: takes focus when it opens, and Escape closes it unless a modal (a story) is open on top. */
+function useExplainerDialog(onClose: () => void) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    ref.current?.focus()
+  }, [])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+  return ref
+}
+
 /** What an AI-assisted attack is, shown the first time AI mode is chosen. */
 export function AiExplainer({ onClose }: { onClose: () => void }) {
+  const ref = useExplainerDialog(onClose)
   return (
     <div
-      className="glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm"
+      ref={ref}
+      tabIndex={-1}
+      className="glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm outline-none"
       role="dialog"
       aria-label="How an AI-assisted attack gets past cryptography"
     >
@@ -1117,6 +1246,7 @@ export function AiExplainer({ onClose }: { onClose: () => void }) {
         These are illustrative stories: the Threats page has no AI-attack records yet. Each one
         names which of the three ways is used and who gains.
       </p>
+      <AiLessons />
       <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
         Got it
       </Button>
@@ -1125,9 +1255,12 @@ export function AiExplainer({ onClose }: { onClose: () => void }) {
 }
 
 export function QuantumExplainer({ onClose }: { onClose: () => void }) {
+  const ref = useExplainerDialog(onClose)
   return (
     <div
-      className="glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm"
+      ref={ref}
+      tabIndex={-1}
+      className="glass-panel absolute left-1/2 top-16 z-40 w-[min(480px,92vw)] -translate-x-1/2 p-3 text-sm outline-none"
       role="dialog"
       aria-label="How a quantum computer breaks cryptography"
     >
@@ -1155,6 +1288,18 @@ export function QuantumExplainer({ onClose }: { onClose: () => void }) {
         quantum computer breaks. A green shield marks a service already moved to post-quantum
         cryptography.
       </p>
+      <p className="mt-2 text-xs text-fg2">What still holds: {WHAT_STILL_HOLDS}</p>
+      <p className="mt-2 text-xs text-fg2">
+        When: {FORECAST.label}.{' '}
+        <Link className="text-primary hover:underline" to="/threats">
+          Forecast and deadlines on the Threats page
+        </Link>
+      </p>
+      {QUANTUM_LESSON && (
+        <ul className="mt-1 grid gap-1">
+          <NextLinkItem link={QUANTUM_LESSON} kind="Learn" />
+        </ul>
+      )}
       <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
         Got it
       </Button>

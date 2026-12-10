@@ -3,12 +3,10 @@
 // and the source document its Industry Landscape record already names. Nothing is matched by guess:
 // an id the site does not hold is left out.
 import { libraryHref } from '@/components/Algorithms/libraryRef'
+import { routeKeyOfTool } from '@/components/Playground/toolFrame/toolMeta'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { LEARN_MODULE_BY_ID } from '@/data/generated/learnModules.generated'
-import {
-  PLAYGROUND_TOOL_RECORDS,
-  SANDBOX_TOOL_RECORDS,
-} from '@/data/generated/tools.generated'
+import { PLAYGROUND_TOOL_RECORDS, SANDBOX_TOOL_RECORDS } from '@/data/generated/tools.generated'
 
 export interface NextLink {
   label: string
@@ -40,14 +38,20 @@ export function nextSteps(u: IndustryUseCase, maxTools = 2): NextSteps {
   const tools = u.playgroundTools
     .filter((id) => TOOL_NAME.has(id))
     .slice(0, maxTools)
-    .map((id) => ({ label: TOOL_NAME.get(id)!, href: `/playground/${encodeURIComponent(id)}` }))
+    .map((id) => ({
+      label: TOOL_NAME.get(id)!,
+      href: `/playground/${encodeURIComponent(routeKeyOfTool(id))}`,
+    }))
   const refs = u.migrateProductRefs
   return {
     learn: u.learnModuleId ? learnLink(u.learnModuleId) : undefined,
     tools,
     products: refs.length
       ? {
-          label: refs.length === 1 ? 'A product that supports it' : `${refs.length} products that support it`,
+          label:
+            refs.length === 1
+              ? 'A product that supports it'
+              : `${refs.length} products that support it`,
           href:
             refs.length === 1
               ? `/migrate?product=${encodeURIComponent(refs[0])}`

@@ -48,9 +48,11 @@ export interface BuildingThreats {
   forgeLater: boolean
 }
 
+/** A link to the Threats page: one record opened by its id (the page's `open` key, with no filter
+ *  that could hide it), or an industry's records. */
 export function threatsUrl(industry: string, threatId?: string): string {
-  const q = threatId ? `&q=${encodeURIComponent(threatId)}` : ''
-  return `/threats?industry=${encodeURIComponent(industry)}${q}`
+  if (threatId) return `/threats?open=${encodeURIComponent(threatId)}`
+  return `/threats?industry=${encodeURIComponent(industry)}`
 }
 
 const hasClass = (ts: ThreatData[], c: Exclude<ReviewedThreatClass, 'both'>) =>

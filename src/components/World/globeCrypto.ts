@@ -50,6 +50,8 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   'bitcoin-mining': {
     building: 'digital-asset-exchange-custody-vault',
     pick: ['crypto-bitcoin', 'crypto-bip324', 'crypto-tx-signing'],
+    // No scenario: the custody vault's wallet theft is not what happens at a mining site.
+    room: null,
     note: 'Mining itself uses SHA-256 hashing, which a quantum computer does not break. The exposure is in the signatures that move coins, not at the mining sites, so they carry no ring.',
     noRing: true,
   },
@@ -282,7 +284,16 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
     const also = (link.also ?? [])
       .map((id) => byId.get(id))
       .filter((u): u is IndustryUseCase => !!u)
-    const cases = [...also, ...(link.pick ? all.filter(fits) : all)]
+    // A record named exactly comes before ones that only start the same way, in the order listed,
+    // so a card's first four services are the ones the link names.
+    const rank = (u: IndustryUseCase) => {
+      const exact = link.pick?.indexOf(u.useCaseId) ?? -1
+      return exact >= 0
+        ? exact
+        : 100 + (link.pick?.findIndex((p) => u.useCaseId.startsWith(p)) ?? 0)
+    }
+    const picked = link.pick ? all.filter(fits).sort((a, b) => rank(a) - rank(b)) : all
+    const cases = [...also, ...picked]
     const bt = buildingThreats(b, all)
     const records = [...bt.attacks, ...bt.other]
     const mainIndustry = bt.industries.find((i) => !i.minor)?.industry

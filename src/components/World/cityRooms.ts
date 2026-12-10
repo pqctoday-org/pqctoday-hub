@@ -983,7 +983,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
       },
     },
     ai: {
-      indicator: 'Signing result reproduced',
+      indicator: 'Test signing key recovered',
       impact:
         "AI finds a weak random-number flaw in the lab's signing software and recovers the test key. Emeka's test deployment accepts an unauthorised signature on a research artifact.",
       gain: {

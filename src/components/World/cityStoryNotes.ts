@@ -186,7 +186,11 @@ export const STORY_NOTES: Record<string, StoryNote> = {
     attackerTitle: 'Forged phone key steals the car',
     attackerText:
       'The thief holds a phone loaded with the forged digital key beside the door handle. The car unlocks cleanly, and they drive it quietly out of the driveway.',
-    steps: { 1: { text: 'A phone holding a digital key signed with the maker’s recovered key passes the car’s access check.' } },
+    steps: {
+      1: {
+        text: 'A phone holding a digital key signed with the maker’s recovered key passes the car’s access check.',
+      },
+    },
   },
   'bitcoin-ai': {
     cause:
@@ -204,7 +208,7 @@ export const STORY_NOTES: Record<string, StoryNote> = {
   },
   bitcoin: {
     cause:
-      'A future quantum computer recovers the private key behind ECDSA, letting the attacker sign an unauthorized 25 BTC transfer.',
+      "A future quantum computer recovers the treasury's ECDSA private key from its public key, which an earlier spend already revealed on the blockchain, letting the attacker sign an unauthorized 25 BTC transfer.",
     actor: 'Criminal group',
     gain: 'They empty the entire 25 BTC treasury balance into a wallet they control.',
     attackerTitle: 'Forged signature empties 25 BTC',
@@ -219,7 +223,11 @@ export const STORY_NOTES: Record<string, StoryNote> = {
     attackerTitle: 'Fake substation report triggers blackout',
     attackerText:
       'The attacker injects a forged status report that clashes with real substation readings. Operators isolate the line to investigate, cutting power to nearby houses.',
-    steps: { 1: { text: 'A false report arrives signed with the station’s recovered key, so it looks as though it came from the station. The operator sees that the local and remote records conflict.' } },
+    steps: {
+      1: {
+        text: 'A false report arrives signed with the station’s recovered key, so it looks as though it came from the station. The operator sees that the local and remote records conflict.',
+      },
+    },
   },
   telematics: {
     cause:
@@ -229,16 +237,20 @@ export const STORY_NOTES: Record<string, StoryNote> = {
     attackerTitle: 'Spoofed car signal stalls rival dispatch',
     attackerText:
       "With the car's key recovered, the attacker sends signed position reports from a parked van, and the rival fleet's cloud takes them as the car's own. Dispatch quarantines the feed, and passengers are left waiting.",
-    steps: { 1: { text: 'A false position report arrives signed with the vehicle’s own key. The real car is somewhere else.' } },
+    steps: {
+      1: {
+        text: 'A false position report arrives signed with the vehicle’s own key. The real car is somewhere else.',
+      },
+    },
   },
   etcs: {
     cause:
-      'A future quantum computer recovers the private key behind RSA, letting the attacker forge trackside authentication messages.',
+      "A future quantum computer recovers the key-management centre's RSA private key, letting the attacker pose as the centre over TLS and hand the train link keys it knows, then forge trackside messages.",
     actor: 'State intelligence service',
     gain: 'They break trust in a rail control link and halt train movements on the corridor.',
     attackerTitle: 'Broken rail link holds the train',
     attackerText:
-      'The attacker uses the recovered key to inject untrusted signals into the trackside link. Rail operators hold the train at a standstill until they rebuild a trusted connection.',
+      'The attacker uses the link keys it planted to inject untrusted signals into the trackside link. Rail operators hold the train at a standstill until they rebuild a trusted connection.',
   },
   ami: {
     cause:
@@ -266,7 +278,11 @@ export const STORY_NOTES: Record<string, StoryNote> = {
     attackerTitle: 'Rogue radio joins the rail channel',
     attackerText:
       'Using a forged endpoint key, the attacker links a rogue radio into the dispatch voice channel. Staff spot the mismatch and cut the link, holding the train at the platform.',
-    steps: { 1: { text: 'An unauthorized endpoint presents a certificate signed with a recovered key, so it appears trusted. Staff detect the mismatch and suspend the affected voice path.' } },
+    steps: {
+      1: {
+        text: 'An unauthorized endpoint presents a certificate signed with a recovered key, so it appears trusted. Staff detect the mismatch and suspend the affected voice path.',
+      },
+    },
   },
   medical_device: {
     cause:
@@ -396,7 +412,7 @@ export const STORY_NOTES: Record<string, StoryNote> = {
   },
   dnssec: {
     cause:
-      'A future quantum computer recovers the EdDSA zone-signing private key, letting the attacker sign altered DNS answers.',
+      'A future quantum computer recovers the zone-signing RSA or ECDSA private key from its published public key, letting the attacker sign altered DNS answers.',
     actor: 'Criminal group',
     gain: 'They redirect shoppers to a fake site to steal logins and payment details.',
     attackerTitle: 'Steering shoppers to a lookalike',
@@ -455,7 +471,7 @@ export const STORY_NOTES: Record<string, StoryNote> = {
     gain: "They gain the tenant's master key to unlock cloud data protected under it.",
     attackerTitle: 'Unwrapping a captured vault key',
     attackerText:
-      "Analysts recover the wrapping key from a previously captured cloud import and extract the tenant's own key. They use that exposed key to read stored data before operators rotate to a new one.",
+      "Analysts recover the wrapping key from a previously captured cloud import and extract the tenant's own key. Rotating to a new key later does not protect the copies of data they already hold.",
   },
   secure_mail: {
     cause:
@@ -604,7 +620,7 @@ export const STORY_NOTES: Record<string, StoryNote> = {
   },
   policyholder_privacy: {
     cause:
-      "A future quantum computer recovers the server's ECDH private key, letting an attacker decrypt a saved health form years later.",
+      'A future quantum computer recovers the private key of the recorded ECDH key exchange, letting an attacker decrypt a saved health form years later.',
     actor: 'Criminal group',
     gain: 'They hold a private medical questionnaire they can sell or use to extort the policyholder.',
     attackerTitle: 'Decrypting old medical questionnaires',

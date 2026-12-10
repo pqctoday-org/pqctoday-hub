@@ -100,8 +100,7 @@ export function storiesForBuilding(buildingId: string): CityStory[] {
  *  the first break in AI mode for an AI story, otherwise the beginning. */
 export function openingStep(story: CityStory, mode: BreakMode): number {
   const breaks =
-    (mode === 'quantum' && story.kind === 'quantum') ||
-    (mode === 'ai' && story.kind === 'ai')
+    (mode === 'quantum' && story.kind === 'quantum') || (mode === 'ai' && story.kind === 'ai')
   if (!breaks) return 0
   const i = story.steps.findIndex((s) => s.phase === 'breach')
   return i < 0 ? 0 : i

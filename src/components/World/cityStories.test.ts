@@ -65,8 +65,7 @@ describe('city stories', () => {
       const cause = s.cause ?? ''
       const text = [cause, ...s.steps.map((x) => x.text)].join(' ')
       expect(text, s.id).not.toMatch(/RSA-sig|RSA-kex/)
-      if (s.kind === 'quantum')
-        expect(cause, s.id).toMatch(/quantum computer/)
+      if (s.kind === 'quantum') expect(cause, s.id).toMatch(/quantum computer/)
       if (s.kind === 'ai') {
         expect(cause, s.id).toMatch(/\bAI\b/)
         expect(text, s.id).not.toMatch(breaksMaths)

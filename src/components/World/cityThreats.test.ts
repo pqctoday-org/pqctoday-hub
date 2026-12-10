@@ -63,9 +63,7 @@ describe('city threats', () => {
   })
 
   it('encodes Threats page links', () => {
-    expect(threatsUrl('Finance & Banking', 'FIN-001')).toBe(
-      '/threats?industry=Finance%20%26%20Banking&q=FIN-001'
-    )
+    expect(threatsUrl('Finance & Banking', 'FIN-001')).toBe('/threats?open=FIN-001')
     expect(threatsUrl('Critical Infrastructure / OT')).toBe(
       '/threats?industry=Critical%20Infrastructure%20%2F%20OT'
     )

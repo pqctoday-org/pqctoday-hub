@@ -91,7 +91,7 @@ describe('the Globe link to cryptography', () => {
     expect(crypto['banking-payments'].threats.length).toBeGreaterThan(0)
     for (const [layer, info] of Object.entries(crypto)) {
       expect(info.threats.length, layer).toBeLessThanOrEqual(4)
-      for (const r of info.threats) expect(r.href, layer).toMatch(/^\/threats\?industry=/)
+      for (const r of info.threats) expect(r.href, layer).toBe(`/threats?open=${r.id}`)
     }
   })
 

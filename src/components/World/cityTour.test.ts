@@ -17,6 +17,7 @@ const records = new Map(
   })
 )
 const tour = criticalTour(ALL_BUILDINGS, records)
+const recordsOf = (b: (typeof ALL_BUILDINGS)[number]) => records.get(b.id) ?? []
 const at = (id: string) => ALL_BUILDINGS.find((b) => b.id === id)!
 
 /** True when segments ab and cd cross (sharing an end point does not count). */
@@ -55,11 +56,23 @@ describe('critical threats tour', () => {
       }
   })
 
-  it('names stories only for Critical records', () => {
-    const critical = new Set(
-      threatsData.filter((t) => t.criticality === 'Critical').map((t) => t.threatId)
-    )
-    for (const id of Object.keys(THREAT_STORY)) expect(critical.has(id), id).toBe(true)
+  it('names stories only for Critical or High records, told in a building that lists the record', () => {
+    const byId = new Map(threatsData.map((t) => [t.threatId, t]))
+    for (const [threatId, storyId] of Object.entries(THREAT_STORY)) {
+      const t = byId.get(threatId)
+      expect(t, threatId).toBeDefined()
+      expect(['Critical', 'High'], threatId).toContain(t!.criticality)
+      const story = storyById(storyId)
+      expect(story, storyId).toBeDefined()
+      const building = ALL_BUILDINGS.find((b) => b.id === storyBuilding(story!, ALL_BUILDINGS))
+      expect(building, storyId).toBeDefined()
+      // Listed by the building's industries, or placed there by the tour (cross-industry records).
+      const listed = [
+        ...recordsOf(building!),
+        ...(tour.find((x) => x.buildingId === building!.id)?.threats ?? []),
+      ].map((r) => r.threatId)
+      expect(listed, `${threatId} in ${building!.id}`).toContain(threatId)
+    }
   })
 
   it('follows one route that never crosses itself', () => {
