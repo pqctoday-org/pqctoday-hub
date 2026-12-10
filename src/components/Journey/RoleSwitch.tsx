@@ -14,6 +14,7 @@ import { PERSONA_IDS, type PersonaId } from '@/data/personaIds'
 import { usePersonaStore, defaultTierForPersona } from '@/store/usePersonaStore'
 import { useJourneyStore } from '@/store/useJourneyStore'
 import { useIsDone } from '@/hooks/useJourney'
+import { logPersonaSelected } from '@/utils/analytics'
 import { rolePathForPersona } from '@/services/journey/rolePaths'
 import { startHere } from '@/services/journey/levels'
 import type { NiceProficiencyTier } from '@/data/niceFramework'
@@ -150,6 +151,7 @@ export function RoleSwitchDialog({ open, onClose }: RoleSwitchDialogProps) {
             if (!target) return
             noteRoleSwitch(current, target)
             setPersona(target)
+            logPersonaSelected(target, current ? 'switch' : 'picker')
             close()
           }}
         >
