@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import type { BreakMode } from './CityView'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
+import { useWorldScreen } from './worldScreen'
 
 const CityView = lazy(() => import('./CityView').then((m) => ({ default: m.CityView })))
 
@@ -79,7 +80,25 @@ const pill = (active: boolean) =>
     active ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
   }`
 
+/** Phones get a short note instead of the 3D World; tablets, computers and unfolded foldables get the World. */
 export function WorldView() {
+  const fits = useWorldScreen()
+  useEffect(() => {
+    document.title = 'World | PQC Today'
+  }, [])
+  if (!fits)
+    return (
+      <div className="mx-auto max-w-md px-6 py-16 text-center">
+        <h1 className="text-xl font-semibold">The World needs a larger screen</h1>
+        <p className="mt-3 text-muted-foreground">
+          Open it on a tablet or a computer. On a foldable phone, unfold it.
+        </p>
+      </div>
+    )
+  return <WorldScene />
+}
+
+function WorldScene() {
   const [params, setParams] = useSearchParams()
   const rawLevel = params.get('level')
   const level: Level = isLevel(rawLevel) ? rawLevel : 'city'
@@ -137,10 +156,6 @@ export function WorldView() {
       observer.disconnect()
       window.removeEventListener('resize', fit)
     }
-  }, [])
-
-  useEffect(() => {
-    document.title = 'World | PQC Today'
   }, [])
 
   const sceneId = room ?? (level === 'city' ? null : level)
