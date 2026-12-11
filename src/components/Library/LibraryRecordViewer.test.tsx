@@ -319,3 +319,26 @@ describe('Library viewer: Builds on and the nested leader pop-up', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('Library viewer: the document itself leads the actions', () => {
+  it('opens the official document in a new tab as the first action', async () => {
+    const { viewer } = await openLibraryViewer(
+      withFields({ accessType: undefined, downloadUrl: 'https://example.org/doc.pdf' })
+    )
+    const actions = viewer.querySelector('[data-slot="V9"]') as HTMLElement
+    const link = within(actions).getByRole('link', { name: /^Open official document/ })
+    expect(actions.firstElementChild).toBe(link)
+    expect(link).toHaveAttribute('href', 'https://example.org/doc.pdf')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('keeps the actions as they were when no public link exists', async () => {
+    const { viewer } = await openLibraryViewer(
+      withFields({ accessType: undefined, downloadUrl: '', freeSummaryUrl: undefined })
+    )
+    const actions = viewer.querySelector('[data-slot="V9"]') as HTMLElement
+    expect(within(actions).queryByRole('link')).toBeNull()
+    expect(actions.firstElementChild).toHaveTextContent(/Copy link/i)
+  })
+})

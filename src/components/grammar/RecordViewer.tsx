@@ -13,7 +13,7 @@
  * adapter (`relatedAdapter.tsx`) when the record brings no `related` list of its own.
  */
 import * as React from 'react'
-import { ChevronLeft, ChevronRight, MoreHorizontal, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ExternalLink, MoreHorizontal, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { StoryRow } from '@/components/storybook'
@@ -27,7 +27,7 @@ import { HeadingLevelProvider, Heading } from './headingLevel'
 import { RelatedPanel, type RelatedItem } from './RelatedPanel'
 import { useRelatedRecords } from './relatedAdapter'
 import { useRecordReturnStore, useViewerReplaced } from './recordReturn'
-import { RoleButton } from './RoleButton'
+import { RoleButton, roleButtonClass } from './RoleButton'
 import { verbIcon, verbLabel } from './verbs'
 
 export interface ViewerFact {
@@ -100,6 +100,11 @@ export interface RecordViewerProps {
   onEndorse?: (tag: string) => void
   onFlag?: (tag: string) => void
   navigation?: ViewerNavigation
+  /**
+   * The document itself, when the page has a public link to it (the Library). Given, it is the
+   * first and primary action, opening in a new tab, and Copy link steps down to secondary.
+   */
+  openSource?: { href: string; label: string }
   className?: string
 }
 
@@ -124,6 +129,7 @@ export function RecordViewer({
   onEndorse,
   onFlag,
   navigation,
+  openSource,
   className,
 }: RecordViewerProps) {
   const opener = React.useRef<HTMLElement | null>(null)
@@ -167,10 +173,23 @@ export function RecordViewer({
       className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-3"
       data-slot="V9"
     >
+      {openSource && (
+        <a
+          href={openSource.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={roleButtonClass('primary', true, 'max-md:min-h-touch')}
+          data-slot="open-source"
+        >
+          <ExternalLink size={14} aria-hidden="true" />
+          {openSource.label}
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
       <RoleButton
         dense
         className="max-md:min-h-touch"
-        emphasis="primary"
+        emphasis={openSource ? 'secondary' : 'primary'}
         onClick={() => onCopyLink(R.tag)}
       >
         {icon('copyLink')}
