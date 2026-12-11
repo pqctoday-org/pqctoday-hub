@@ -33,7 +33,7 @@ first time (don't ship dev-speak and reformat later):
 
 ### Fixed
 
-- **The World page opens from a direct link** [view:/world]: opening the World page from a shared link, a bookmark or a search result returned a "not found" status even though the page appeared. It now loads normally.
+- **The World Globe opens again** [view:/world]: for returning visitors the Globe showed a "page not found" message, and opening the World page from a direct link returned a "not found" status. Both are fixed.
 
 ## [4.238.0] - 2026-12-10
 

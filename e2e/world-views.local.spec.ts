@@ -168,3 +168,33 @@ test('the Globe leaves out a record no source backs yet and keeps a verified one
   await search.fill('Cisco')
   await expect(results.filter({ hasText: /Cisco/ }).first()).toBeVisible()
 })
+
+// 4.238.1: the service worker answered the Globe frame (a navigation) with the app's start page, so
+// every visitor it controlled saw the app's "Page not found" inside the Globe. Other checks blocked
+// service workers and missed it: this one waits until the worker controls the page.
+test.describe('with the service worker in control', () => {
+  test.use({ serviceWorkers: 'allow' })
+
+  test('rail → World → Globe shows the Globe, and again after a reload', async ({ page }) => {
+    await page.goto('/learn')
+    await page.waitForFunction(() => navigator.serviceWorker?.controller !== null, null, {
+      timeout: 60_000,
+    })
+    await page.getByRole('link', { name: 'World view' }).click()
+    await expect(page).toHaveURL(/\/world/)
+    await page
+      .getByRole('navigation', { name: 'World levels' })
+      .getByRole('button', { name: 'Globe' })
+      .click()
+
+    const expectGlobe = async () => {
+      const globe = page.frameLocator('iframe')
+      await expect(globe.locator('.pin').first()).toBeAttached({ timeout: 60_000 })
+      await expect(globe.getByText('Page not found')).toHaveCount(0)
+    }
+    await expectGlobe()
+    expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
+    await page.reload()
+    await expectGlobe()
+  })
+})

@@ -7,6 +7,7 @@ import { PrecacheController, cleanupOutdatedCaches } from 'workbox-precaching'
 import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies'
 import { ExpirationPlugin } from 'workbox-expiration'
 import { isContentHashedWasm, WASM_NETWORK_TIMEOUT_SECONDS } from './utils/wasmCacheRule'
+import { isStandaloneDoc as isStandaloneDocPath } from './utils/standaloneDocs'
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>
@@ -153,13 +154,12 @@ self.addEventListener('fetch', (event) => {
         return withCOIHeaders(await dataCache.handle({ event, request }), url)
       }
 
-      // Archived proof documents are REAL pages, not SPA routes. They must be
-      // exempt from the shell fallback below, which would otherwise answer a
-      // proof link with index.html — as it has been doing, since a proof link
-      // is a navigation and that check runs before the precache lookup.
-      // The generated licence notices (/licenses/) are the same kind of page.
-      const isStandaloneDoc =
-        /^\/migrate-proofs\/.+\.html$/.test(url.pathname) || /^\/licenses(\/|$)/.test(url.pathname)
+      // Real pages, not SPA routes (archived proofs, licence notices, the World
+      // Globe shown in a frame): exempt from the shell fallback below, which
+      // would otherwise answer them with index.html, since a link or a frame
+      // load is a navigation and that check runs before the precache lookup.
+      // The list and its reasons: src/utils/standaloneDocs.ts.
+      const isStandaloneDoc = isStandaloneDocPath(url.pathname)
 
       // Navigation (SPA): the app shell for all routes. NETWORK FIRST, precache as
       // the offline fallback. Serving the precached shell first meant that right
