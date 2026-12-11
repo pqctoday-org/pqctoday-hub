@@ -33,7 +33,7 @@ first time (don't ship dev-speak and reformat later):
 
 ### Fixed
 
-- **The World Globe opens again** [view:/world]: for returning visitors the Globe showed a "page not found" message, and opening the World page from a direct link returned a "not found" status. Both are fixed.
+- **The World Globe opens again** [view:/world] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: for returning visitors the Globe showed a "page not found" message, and opening the World page from a direct link returned a "not found" status. Both are fixed.
 
 ## [4.238.0] - 2026-12-10
 
