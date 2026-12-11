@@ -4,8 +4,8 @@
  *
  * - Exit gate: no heading sits outside a section on the 39 essential lessons, nor on the other lessons.
  * - D2: no section is taller than 1,800 px at 1440 x 900, or it shows its subsections as steps and every
- *   step fits. Every lesson is checked; the lessons that are not among the 38 and still hold a tall
- *   section are listed in `TALL_OUTSIDE_THE_38` so the list can only shrink.
+ *   step fits. Every lesson is checked; the lessons that are not among the 39 and still hold a tall
+ *   section are listed in `TALL_OUTSIDE_THE_39` so the list can only shrink.
  * - The module map is the contents rail (page mockup): it lists the sections, marks the one in view
  *   from the scroll position, and an entry jumps to its section. It sits beside the lesson from
  *   1,024 px (sticky) and above it on a phone.
@@ -58,12 +58,12 @@ const LESSON_IDS = readdirSync(MODULES_DIR)
   .filter((id): id is string => Boolean(id) && id !== 'quiz' && id !== 'assess')
 
 /**
- * Lessons outside the 38 that still hold a section over the budget. Empty since the seven found on
+ * Lessons outside the 39 that still hold a section over the budget. Empty since the seven found on
  * 26 Nov 2026 (email-signing, stateful-signatures, pqc-hw-acceleration, homomorphic-encryption,
  * custody-threats-controls, custody-governance, ai-crypto-attacks) were wrapped as the 38 were; a
  * lesson added here needs the same wrapping, and the list can only shrink.
  */
-const TALL_OUTSIDE_THE_38: Record<string, string[]> = {}
+const TALL_OUTSIDE_THE_39: Record<string, string[]> = {}
 
 async function openLesson(page: Page, slug: string, query = '') {
   await page.goto(`/learn/${slug}${query}`)
@@ -187,7 +187,7 @@ test.describe('section budget (D2): 1,800 px at 1440 x 900, or steps that each f
         }
       }
       // eslint-disable-next-line security/detect-object-injection -- slug is a lesson id
-      const allowed = TALL_OUTSIDE_THE_38[slug] ?? []
+      const allowed = TALL_OUTSIDE_THE_39[slug] ?? []
       if (ESSENTIAL.includes(slug)) expect(over, 'sections over the budget').toEqual([])
       else
         expect(
