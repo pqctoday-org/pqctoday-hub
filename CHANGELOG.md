@@ -29,6 +29,12 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.238.1] - 2026-12-10
+
+### Fixed
+
+- **The World page opens from a direct link** [view:/world]: opening the World page from a shared link, a bookmark or a search result returned a "not found" status even though the page appeared. It now loads normally.
+
 ## [4.238.0] - 2026-12-10
 
 The Library now has three collections: Crypto, AI and Quantum. Documents about AI in cybersecurity and about quantum computing and quantum technology have their own pages, keep their ids, and are still found by search and by the lessons that cite them. A new World page shows the infrastructure that cryptography protects, on a globe and in a city.
