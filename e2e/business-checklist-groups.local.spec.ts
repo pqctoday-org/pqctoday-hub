@@ -44,6 +44,13 @@ for (const [tool, label] of tools) {
     test(`${tool} names its checklist group and preserves keyboard focus at ${width}px`, async ({
       page,
     }) => {
+      // The guided planner reaches its group only after several steps, each probed by revealGroup.
+      // Measured on 11 Dec 2026: about 8 s alone, about 33 s inside the parallel local tier on the
+      // dev server, over the 30 s default. test.slow() gives it three times the timeout.
+      test.slow(
+        tool === 'hybrid-transition-planner',
+        'guided planner: ~8 s alone, ~33 s inside the parallel local tier'
+      )
       await page.setViewportSize({ width, height: 900 })
       await page.addInitScript(() => {
         localStorage.setItem(
