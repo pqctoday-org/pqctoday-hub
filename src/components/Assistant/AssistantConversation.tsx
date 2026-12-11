@@ -240,7 +240,7 @@ export function AssistantConversation() {
   }, [setOpened])
 
   const openPage = useCallback(
-    (row: AssistantRow, to: string = row.link) => {
+    (row: Pick<AssistantRow, 'title' | 'link'> & { action: string }, to: string = row.link) => {
       // Every row that opens another page starts the way back: "Back to your answer" on a wide
       // screen, "Back to <page>" on a phone. (An open that stays on the same page starts none.)
       useAssistantReturnStore.getState().begin({
@@ -333,6 +333,7 @@ export function AssistantConversation() {
               onNav={(nav) => setCardNav(t.id, nav)}
               sheet={sheet}
               onAction={(r) => onAction(r, t.question)}
+              onOpenLink={(link, title) => openPage({ action: COPY.openSource, title, link })}
               onRemove={() => onDeleteTurn(t.id)}
               onArchive={() => onArchiveTurn(t)}
               onAskStandalone={

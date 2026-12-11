@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { MemoryRouter } from 'react-router'
 import { EntityProfileCard } from './EntityProfileCard'
 import { ResponseCard } from './ResponseCard'
 import type { RenderableAnswer } from './answerRules'
@@ -123,7 +124,8 @@ describe('ResponseCard entity profile integration', () => {
         nav={undefined}
         onNav={vi.fn()}
         onAction={vi.fn()}
-      />
+      />,
+      { wrapper: MemoryRouter }
     )
 
     const profileRegion = await screen.findByRole('region', { name: 'At a glance: CNSA 2.0' })
@@ -145,7 +147,8 @@ describe('ResponseCard entity profile integration', () => {
         nav={undefined}
         onNav={vi.fn()}
         onAction={vi.fn()}
-      />
+      />,
+      { wrapper: MemoryRouter }
     )
 
     await waitFor(() => {
