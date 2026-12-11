@@ -29,6 +29,31 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.239.0] - 2026-12-11
+
+The World grows: six new kinds of place on the Globe, City stories that each retell a documented threat and show what protects against it, and new reading on protecting AI.
+
+### Added
+
+- **Six new kinds of place on the World Globe** [view:/world] [persona:executive] [persona:grc] [persona:architect] [persona:curious]: car makers and charging networks, connected devices, broadcasters, passport and ID makers, insurers, and trust service providers, with 46 sites, each backed by its source.
+- **City stories end with what protects against the attack** [view:/world] [persona:executive] [persona:architect] [persona:developer] [persona:curious]: 40 of the 43 stories now close with the protection that stops the attack, and 8 new stories show attacks that use AI: at the bank, the passport gate, the data centre, the telecom exchange, the notary's office, a government building, the hospital and a software company. 186 new and redrawn pictures illustrate the stories.
+- **Globe sites explain what their cryptography does** [view:/world] [persona:architect] [persona:researcher] [persona:curious]: DNS root servers, internet exchanges, grid operators, hydropower, navigation satellites, drug makers and more now say what their cryptography protects and, where a threat is documented, what a quantum computer could break.
+- **The PQC Today rooms show what each role does** [view:/world] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: each of the eight rooms shows the role's responsibility, its duties in the move to quantum-resilient cryptography and its learning path.
+- **Eleven new documents on protecting AI** [view:/ai] [persona:executive] [persona:grc] [persona:architect] [persona:researcher]: research papers and official guidance from NCSC UK, NIST, Australia's ACSC with CISA, the European Supervisory Authorities, the European Commission and ENISA, on remediation, protecting AI systems and governance.
+- **Threats for passports, driver's licences and SIM cards** [view:/threats] [persona:grc] [persona:architect] [persona:executive]: three new Threats records in two new sections of their own, Government Identity & Travel Documents and Semiconductors / Secure Elements: a quantum attacker issuing fraudulent electronic passports (from ICAO), the quantum risk to mobile driver's licence signatures (from NIST's draft guide), and the move to post-quantum cryptography for SIM and UICC cards (from ETSI).
+- **Three new Library documents behind the City stories** [view:/library] [persona:grc] [persona:architect] [persona:ops]: CISA's insight on post-quantum cryptography for critical infrastructure, CSA's guidance on post-quantum key management, and ETSI TR 119 476.
+
+### Changed
+
+- **City stories retell documented threats only** [view:/world] [persona:executive] [persona:grc] [persona:researcher] [persona:curious]: every story now states only what its source states and links to its Threats or Library record; stories without such a source were removed.
+- **Timeline records show their documents** [view:/timeline] [persona:grc] [persona:researcher]: opening a record on the Timeline page now links the documents it names, as the chart pop-ups already did.
+- **The Assistant's source line opens the source** [view:/learn] [persona:developer] [persona:researcher] [persona:curious]: the "From" line on an answer is now a link to the page or document it cites.
+- **World places checked against their sources** [view:/world] [persona:researcher] [persona:grc]: 673 Globe sites and routes now quote the source that names them, including the Santos port, SINET and two UNCTAD shipping routes.
+
+### Fixed
+
+- **The software list on the About page is accurate again** [view:/about] [persona:developer] [persona:ops]: it no longer shows two components the site stopped using.
+
 ## [4.238.1] - 2026-12-10
 
 ### Fixed
