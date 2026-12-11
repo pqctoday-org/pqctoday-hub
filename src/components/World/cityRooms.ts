@@ -21,6 +21,9 @@ export interface CityRoom {
   normal?: RoomOutcome
   quantum?: RoomOutcome
   ai?: RoomOutcome
+  /** A PQC Today role: what it does in the move to quantum-resilient cryptography. Such a room
+   *  shows no break and no attacker. */
+  duties?: string[]
 }
 
 export const CITY_ROOMS: Record<string, CityRoom> = {
@@ -781,215 +784,88 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
   },
   'persona-architect': {
     title: 'Layla · Architecture studio',
-    normal: {
-      indicator: 'Trust boundaries mapped',
-      impact: 'Layla’s diagram shows which identities, keys and services cross the cloud boundary.',
-    },
-    quantum: {
-      attack: 'decryptLater',
-      indicator: 'Hybrid estate exposed',
-      impact:
-        'Recorded traffic exchanged between the data centre and cloud is readable after its classical ECDH exchanges are broken.',
-      gain: {
-        actor: 'Competitor',
-        gain: 'They read private data flowing between the data centre and cloud.',
-      },
-    },
-    ai: {
-      indicator: 'Shared identity compromised',
-      impact:
-        'AI finds a flaw in a shared signing service so an attacker gains an identity trusted by both systems. The false identity reaches a second application.',
-      gain: {
-        actor: 'Criminal group',
-        gain: 'They pivot from one service into a second application to steal data.',
-      },
-    },
+    duties: [
+      'Inventories every library, HSM, protocol and certificate authority before the target architecture is drawn.',
+      'Decides where the keys live, and sizes those key stores before committing to a date.',
+      'Changes key policy from classical to hybrid to full post-quantum, and checks which requests are allowed, denied or rekeyed.',
+      'Checks how ready each protocol is, without treating them as one migration.',
+      'Sequences the migration against real refresh windows, ordered by exposure, confidentiality lifetime, who can update each system and what depends on it.',
+      'Defends design choices with published answers, dated sources and, where one exists, the strongest argument against them.',
+    ],
   },
   'persona-cert-engineer': {
     title: 'Farid · Certification lab',
-    normal: {
-      indicator: 'Test evidence complete',
-      impact:
-        'Farid’s evidence index links the tested module, firmware version and signing profile.',
-    },
-    quantum: {
-      attack: 'forgeLater',
-      indicator: 'RSA assurance affected',
-      impact:
-        'A forged module signature verifies under the product’s RSA public key. The existing report covers that configuration.',
-      gain: {
-        actor: 'Competitor',
-        gain: "They undermine the certified product's trust by passing off fake modules.",
-      },
-    },
-    ai: {
-      indicator: 'Tested signer compromised',
-      impact:
-        'AI finds a side-channel leak in the tested module, letting an attacker extract the key and sign fake outputs. Affected customers rely on that signing claim.',
-      gain: {
-        actor: 'Criminal group',
-        gain: 'They exploit the flawed module in the field to pass off fake signatures.',
-      },
-    },
+    duties: [
+      'Runs reference vectors and known-answer tests before the lab does.',
+      'Runs health tests on the noise source’s raw samples, not just on its output.',
+      'Tests the module through its own interface.',
+      'Keeps algorithm validation, modules in process and module certificates apart.',
+      'Signs and verifies firmware with post-quantum signatures and compares the sizes and cost.',
+    ],
   },
   'persona-curious': {
     title: 'Joko · Everyday services desk',
-    normal: {
-      indicator: 'Payment matches receipt',
-      impact: 'Joko’s banking app and the merchant receipt show the same purchase and amount.',
-    },
-    quantum: {
-      attack: 'decryptLater',
-      indicator: 'Private conversation disclosed',
-      impact:
-        'Messages from a recorded chat are readable after its classical elliptic-curve exchange is broken.',
-      gain: {
-        actor: 'State intelligence service',
-        gain: 'They read private past conversations to gather personal secrets or leverage.',
-      },
-    },
-    ai: {
-      indicator: 'Unrecognized transfer posted',
-      impact:
-        "AI imitates Joko's voice on a call so the bank approves a payment with its genuine key. Joko's balance falls and a purchase is declined.",
-      gain: {
-        actor: 'Fraudster',
-        gain: "They steal money directly from Joko's everyday bank account.",
-      },
-    },
+    duties: [
+      'Learns what actually breaks, and when.',
+      'Learns where this touches money, digital identity and medical records.',
+      'Sees who is already working on it: governments, standards bodies and named people.',
+      'Watches how an organisation works through a migration, from the first question to proof that it is done.',
+      'Talks about it at work without overclaiming, using dates and statements linked to their records.',
+    ],
   },
   'persona-developer': {
     title: 'Imani · Engineering office',
-    normal: {
-      indicator: 'Release checks pass',
-      impact: 'Imani’s build matches the signed manifest and the client handshake tests pass.',
-    },
-    quantum: {
-      attack: 'decryptLater',
-      indicator: 'Private test messages exposed',
-      impact:
-        'Recorded sessions from Imani’s classical ECDH integration now reveal private test messages.',
-      gain: {
-        actor: 'Competitor',
-        gain: 'They read private test traffic and learn details of an unreleased product.',
-      },
-    },
-    ai: {
-      indicator: 'Altered build accepted',
-      impact:
-        'AI helps an attacker steal a library signing key from the build system to sign an altered package. Users receive the wrong build.',
-      gain: {
-        actor: 'Criminal group',
-        gain: 'They slip hidden code into a trusted software library used by customers.',
-      },
-    },
+    duties: [
+      'Finds the cryptography the services actually use before changing it.',
+      'Picks each parameter set on purpose, weighing size, speed and how long the key must survive.',
+      'Checks what the larger signatures do to token budgets, database columns and packet sizes.',
+      'Pilots a hybrid ML-KEM and X25519 key exchange and works out what to change in the stack.',
+      'Separates final standards and dated mandates that reach the service from other “requirements”, and what would have to be replaced.',
+      'Backs closure with known-answer tests against published NIST vectors, a record of which services actually moved and a dated audit trail.',
+    ],
   },
   'persona-executive': {
     title: 'Hana · Boardroom',
-    normal: {
-      indicator: 'Funding approved',
-      impact:
-        'Hana’s board shows funded milestones, accountable owners and the services they cover.',
-    },
-    quantum: {
-      attack: 'decryptLater',
-      indicator: 'Acquisition files exposed',
-      impact:
-        'A confidential acquisition brief is readable after its RSA-wrapped file key is recovered.',
-      gain: {
-        actor: 'Competitor',
-        gain: 'They learn the confidential acquisition plan and outbid or block the deal.',
-      },
-    },
-    ai: {
-      indicator: 'Customer loss reported',
-      impact:
-        "AI helps an attacker steal a bank signing key from a server and clear an unauthorised payment. The loss appears on Hana's incident report.",
-      gain: {
-        actor: 'Criminal group',
-        gain: 'They steal funds from the company while triggering a costly board-level incident.',
-      },
-    },
+    duties: [
+      'Sets a mandate and names an owner.',
+      'Explores exposure and the evidence needed, checking how inputs and assumptions change priorities.',
+      'Sequences the work, assigns owners and defines the review evidence.',
+      'Compares source-linked milestones, learns which systems and sectors they cover, and confirms with the accountable owners whether they apply.',
+      'Checks where the figures come from, telling published facts from estimates, scenarios and recommendations.',
+      'Looks at the whole programme, from discovery to closure, before funding it.',
+    ],
   },
   'persona-grc': {
     title: 'Tomas · Risk and audit room',
-    normal: {
-      indicator: 'Evidence linked to assets',
-      impact:
-        'Tomas can trace a sensitive archive to its retention period, control owner and risk decision.',
-    },
-    quantum: {
-      attack: 'decryptLater',
-      indicator: 'Retained records disclosed',
-      impact:
-        'Copied personal records remain sensitive, and their RSA-protected archive keys have been recovered.',
-      gain: {
-        actor: 'Criminal group',
-        gain: 'They expose long-retained personal records and demand a ransom.',
-      },
-    },
-    ai: {
-      indicator: 'Approval evidence disputed',
-      impact:
-        'AI imitates a manager in writing so a risk officer signs an exception approval. The signature alone cannot establish who approved the exception.',
-      gain: {
-        actor: 'Insider',
-        gain: 'They bypass a risk control while leaving a muddled audit trail behind.',
-      },
-    },
+    duties: [
+      'Works out which obligations match the country and sector before anything is built on them.',
+      'Turns exposure into a decision someone owns.',
+      'Scopes what applies into tracked items, each with an owner and an evidence link.',
+      'Scores each vendor on what it can show: algorithm support, FIPS validation, CBOM availability and crypto-agility commitments.',
+      'Establishes what can already be proven from the cryptographic inventory, source citations and requirements.',
+      'Defines what “done” means: exit criteria, a decommissioning schedule and a record an auditor can check.',
+    ],
   },
   'persona-ops': {
     title: 'Wanida · IT operations room',
-    normal: {
-      indicator: 'Service peers verified',
-      impact:
-        'Wanida’s pilot shows the expected certificates and successful authenticated connections.',
-    },
-    quantum: {
-      attack: 'decryptLater',
-      indicator: 'Backup archive readable',
-      impact:
-        'An exposed RSA wrapping key has revealed backup keys. Copies of the affected backups can now be read.',
-      gain: {
-        actor: 'Criminal group',
-        gain: 'They read sensitive company backups and use the stolen data for extortion.',
-      },
-    },
-    ai: {
-      indicator: 'Untrusted gateway connected',
-      impact:
-        'AI helps an attacker steal a gateway credential from an operations backup so an untrusted gateway connects. Sensitive service traffic reaches the wrong endpoint.',
-      gain: {
-        actor: 'State intelligence service',
-        gain: 'They silently collect internal service traffic routed to their rogue gateway.',
-      },
-    },
+    duties: [
+      'Assesses where the migration stands and puts the gaps in priority order.',
+      'Sizes the fleet for ML-DSA signatures and key storage before renewal day.',
+      'Checks each vendor’s post-quantum schedule before renewing certificates.',
+      'Turns on a named group in a named protocol version, on a build that supports it, and tracks how far the rollout has got.',
+      'Rehearses the hybrid cutover before it happens in a change window.',
+      'Verifies the negotiated suites on each endpoint, monitors for silent downgrades and records the evidence on the change ticket.',
+    ],
   },
   'persona-researcher': {
     title: 'Emeka · Research lab',
-    normal: {
-      indicator: 'Results reproduced',
-      impact:
-        'Emeka’s notebook links a benchmark to a particular implementation and its test conditions.',
-    },
-    quantum: {
-      attack: 'decryptLater',
-      indicator: 'Classical exchange exposed',
-      impact:
-        'An attacker who recorded the test session can now read the transcript, because its classical elliptic-curve key exchange is broken.',
-      gain: {
-        actor: 'Competitor',
-        gain: 'They decrypt recorded research transcripts and copy early lab results.',
-      },
-    },
-    ai: {
-      indicator: 'Test signing key recovered',
-      impact:
-        "AI finds a weak random-number flaw in the lab's signing software and recovers the test key. Emeka's test deployment accepts an unauthorised signature on a research artifact.",
-      gain: {
-        actor: 'Competitor',
-        gain: 'They exploit the same software flaw in live deployments to tamper with signed artifacts.',
-      },
-    },
+    duties: [
+      'Compares each cited document with the claim made from it.',
+      'Reruns the tests and inspects each check’s source and scope.',
+      'Challenges the threat model, treating the arrival of a quantum computer as a range of dates, not one date.',
+      'Keeps each standard’s status and date distinct: published, not yet published, or selected and unstandardised.',
+      'Reproduces many of the primitives with their own OpenSSL commands.',
+      'Follows which sectors and products have adopted which algorithm, with the evidence attached.',
+    ],
   },
 }

@@ -6,7 +6,8 @@ import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { AI_DOCUMENTS } from '@/data/aiReferencesData'
 import { libraryData } from '@/data/libraryData'
 import { threatsData } from '@/data/threatsData'
-import { CITY_BUILDINGS } from './cityBuildings'
+import { CITY_BUILDINGS, PQC_TODAY_TOWER } from './cityBuildings'
+import { roomPicture } from './cityPlaces'
 import { CITY_ROOMS } from './cityRooms'
 import { CITY_STORIES, openingStep, storiesForBuilding, storyForUseCase } from './cityStories'
 
@@ -14,12 +15,27 @@ const useCases = new Set(loadIndustryLandscape().useCases.map((u) => u.useCaseId
 const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
 /** Their source gets no record: the story cites it itself (owner, 10 Dec). Only these may. */
-const CITES_ITS_SOURCE = new Set([
-  'passport-ai',
-  'private_messaging',
-  'retail_checkout',
-  'pharma_trace',
-  'instant_payment',
+const CITES_ITS_SOURCE = new Map([
+  [
+    'passport-ai',
+    'https://www.dhs.gov/sites/default/files/2023-12/23_1222_st_risks_mitigation_strategies.pdf',
+  ],
+  [
+    'private_messaging',
+    'https://www.cisa.gov/news-events/alerts/2025/11/24/spyware-allows-cyber-threat-actors-target-users-messaging-applications',
+  ],
+  [
+    'retail_checkout',
+    'https://niccs.cisa.gov/sites/default/files/documents/pdf/ncsam_eskimming_508.pdf?trackDocs=ncsam_eskimming_508.pdf',
+  ],
+  [
+    'pharma_trace',
+    'https://www.fda.gov/drugs/drug-alerts-and-statements/fda-warns-consumers-not-use-counterfeit-ozempic-semaglutide-found-us-drug-supply-chain',
+  ],
+  [
+    'instant_payment',
+    'https://repository.gatech.edu/server/api/core/bitstreams/df3d1c19-47be-4738-a855-9c049b709d52/content',
+  ],
 ])
 
 /** Waiting for a Library row or a saved copy of their source. Shrinks only. */
@@ -77,7 +93,7 @@ describe('city stories', () => {
       expect(!!s.citedSource, s.id).toBe(CITES_ITS_SOURCE.has(s.id))
       if (s.citedSource) {
         expect(s.recordId, s.id).toBeUndefined()
-        expect(s.citedSource.url, s.id).toMatch(/^https:\/\//)
+        expect(s.citedSource.url, s.id).toBe(CITES_ITS_SOURCE.get(s.id))
         expect(s.citedSource.savedOn, s.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       } else if (AWAITING_A_RECORD.has(s.id))
         expect(s.recordId, `${s.id}: now has a record`).toBeFalsy()
@@ -150,6 +166,19 @@ describe('city stories', () => {
       }
       if (s.kind === 'other') expect(cause, s.id).toMatch(/cryptography holds/)
     }
+  })
+
+  it('show each PQC Today role by its duties, with no break and no attacker', () => {
+    const roles = PQC_TODAY_TOWER.rooms.filter((r) => r.startsWith('persona-'))
+    expect(roles.length).toBe(8)
+    for (const id of roles) {
+      const room = CITY_ROOMS[id]
+      expect(room.duties?.length, id).toBeGreaterThan(3)
+      expect(Object.keys(room).sort(), id).toEqual(['duties', 'title'])
+      for (const mode of ['quantum', 'ai'] as const)
+        expect(roomPicture(id, mode), `${id} ${mode}`).toBeUndefined()
+    }
+    expect(storiesForBuilding(PQC_TODAY_TOWER.id)).toEqual([])
   })
 
   it('give every room outcome a cause an AI can really use, and someone who gains', () => {

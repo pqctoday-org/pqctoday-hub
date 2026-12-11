@@ -53,6 +53,7 @@ import {
 import { THREAT_STORY, storyById, type TourStop } from './cityTour'
 import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
 import { HOW_THE_FIX_STOPS_IT, isQuantumBroken, WHAT_STILL_HOLDS } from './worldCrypto'
+import { PERSONAS } from '@/data/learningPersonas'
 import { isPersonaId } from '@/data/personaIds'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 import { AI_LESSONS, QUANTUM_LESSON, nextSteps, type NextLink } from './worldNext'
@@ -197,9 +198,7 @@ function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: Break
                   alt={
                     m !== 'normal'
                       ? ''
-                      : id.startsWith('persona-')
-                        ? `Drawing: ${room.title.split(' · ')[0]} at work, with the main tasks of the role around them.`
-                        : `Drawing: ${room.title} working as intended, its protected links shown as closed padlocks.`
+                      : `Drawing: ${room.title} working as intended, its protected links shown as closed padlocks.`
                   }
                   width={960}
                   height={640}
@@ -233,30 +232,65 @@ function RolePath({ id }: { id: string }) {
   )
 }
 
+/** A PQC Today role: its responsibility, in the words of its learning path, then its duties. The
+ *  same in every mode. */
+function RoleRows({ id, room }: { id: string; room: CityRoom }) {
+  const persona = id.slice('persona-'.length)
+  const picture = roomPicture(id, 'normal')
+  if (!isPersonaId(persona)) return null
+  return (
+    <div className="mt-1 text-sm text-foreground">
+      {picture && (
+        <img
+          src={picture}
+          alt={`Drawing: ${room.title.split(' · ')[0]} at work, with the main tasks of the role around them.`}
+          width={960}
+          height={640}
+          className="mb-1 block aspect-[3/2] w-full rounded-lg border-2 border-ink object-cover"
+        />
+      )}
+      <p className="font-semibold">{PERSONAS[persona].description}</p>
+      <ul className="mt-1 grid list-disc gap-0.5 pl-4">
+        {room.duties?.map((duty) => (
+          <li key={duty}>{duty}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 /** What each part of the place does, and what happens to it when its cryptography is broken. */
 function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }) {
   const rooms = building.rooms
     .map((id) => ({ id, room: CITY_ROOMS[id] }))
-    .filter((r): r is { id: string; room: CityRoom } => !!r.room?.normal)
+    .filter((r): r is { id: string; room: CityRoom } => !!(r.room?.normal || r.room?.duties))
   if (rooms.length === 0) return null
   const tower = building.id === 'pqc-today'
   return (
     <section className="mb-3">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="type-eyebrow mb-0">{tower ? 'The team' : 'What is at stake here'}</h3>
-        <span className={storyLabel}>Illustrative story</span>
+        {!tower && <span className={storyLabel}>Illustrative story</span>}
       </div>
       <div className="mt-1.5 grid gap-1.5">
         {rooms.map(({ id, room }, i) =>
           rooms.length === 1 ? (
             <div key={id}>
               <p className="text-sm font-semibold text-heading">{room.title}</p>
-              <StakeRows id={id} room={room} mode={mode} />
+              {tower ? (
+                <RoleRows id={id} room={room} />
+              ) : (
+                <StakeRows id={id} room={room} mode={mode} />
+              )}
               <RolePath id={id} />
             </div>
           ) : (
             <Expander key={id} title={room.title} defaultOpen={i === 0}>
-              <StakeRows id={id} room={room} mode={mode} />
+              {tower ? (
+                <RoleRows id={id} room={room} />
+              ) : (
+                <StakeRows id={id} room={room} mode={mode} />
+              )}
               <RolePath id={id} />
             </Expander>
           )
