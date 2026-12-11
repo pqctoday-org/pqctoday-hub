@@ -59,15 +59,18 @@ const CITES_ITS_SOURCE = new Map([
 
 /** Pictures not drawn or not yet seen by the owner. Empty before the release. */
 const AWAITING_PICTURES = new Set([
-  'telecom-ai',
-  'notary-ai',
-  'government-ai',
+  'medical_device',
+  'national_eid',
+  'ehr_exchange',
+  'bank_archive',
+  'v2x',
+  'cloud_kms',
+  'tpm_attest',
+  'pdf_archive',
   'hospital-ai',
   'software-ai',
-  'airport-q',
   'port-q',
   'satellite-q',
-  'diploma',
 ])
 
 /** Waiting for a saved copy of their source. Shrinks only. */
