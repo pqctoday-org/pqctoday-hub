@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
+import { MemoryRouter } from 'react-router'
 import { ResponseCard } from './ResponseCard'
+import { SourceLineBlock } from './AssistantAnswerView'
 import type { RenderableAnswer } from './answerRules'
 import type { CardNav } from './resourceTabs'
 import type { AssistantRow } from '@/services/assistant/contract'
@@ -51,6 +53,7 @@ function show(
     onAction?: Mock<(row: AssistantRow) => void>
     onOpen?: Mock<() => void>
     sheet?: boolean
+    onOpenLink?: Mock<(link: string, title: string) => void>
   } = {}
 ) {
   const onAction = extra.onAction ?? vi.fn<(row: AssistantRow) => void>()
@@ -66,10 +69,11 @@ function show(
         onNav={setNav}
         sheet={extra.sheet}
         onAction={onAction}
+        onOpenLink={extra.onOpenLink}
       />
     )
   }
-  const view = render(<Harness />)
+  const view = render(<Harness />, { wrapper: MemoryRouter })
   return { onAction, onOpen, view }
 }
 
@@ -258,6 +262,58 @@ describe('name lookup', () => {
   })
 })
 
+describe('the source line opens the source', () => {
+  it("is a link to the source's Hub address, opened in the app on a plain click", async () => {
+    const onOpenLink = vi.fn<(link: string, title: string) => void>()
+    const { onAction } = show(directAnswerCnsa as RenderableAnswer, { onOpenLink })
+    const line = screen.getByRole('link', { name: /^From:/ })
+    expect(line).toHaveAttribute('href', '/go/CMP:CNSA-2')
+    expect(line).not.toHaveAttribute('target')
+    expect(line).toHaveAttribute('title', expect.stringMatching(/CNSA 2\.0/))
+    expect(line).toHaveClass('truncate')
+    await userEvent.setup().click(line)
+    expect(onOpenLink).toHaveBeenCalledWith('/go/CMP:CNSA-2', 'CNSA 2.0')
+    expect(onAction).not.toHaveBeenCalled()
+  })
+
+  it('leaves a click with a modifier key to the browser', () => {
+    const onOpenLink = vi.fn<(link: string, title: string) => void>()
+    show(directAnswerCnsa as RenderableAnswer, { onOpenLink })
+    fireEvent.click(screen.getByRole('link', { name: /^From:/ }), { ctrlKey: true })
+    expect(onOpenLink).not.toHaveBeenCalled()
+  })
+
+  it('keeps Copy link beside it, and Copy link still copies the same address', async () => {
+    const user = userEvent.setup()
+    show(directAnswerCnsa as RenderableAnswer, { onOpenLink: vi.fn() })
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    await user.click(screen.getByRole('button', { name: 'Copy link to the source: CNSA 2.0' }))
+    expect(writeText).toHaveBeenLastCalledWith(`${window.location.origin}/go/CMP:CNSA-2`)
+  })
+
+  it('opens an outside https document in a new tab, and stays plain text with no link', () => {
+    const source = {
+      label: 'Closest source',
+      kind: 'Document',
+      title: 'A report',
+      tag: 'LIB:X',
+      goLink: '',
+    } as const
+    const { unmount } = render(
+      <SourceLineBlock source={source} link="https://example.org/report.pdf" />,
+      { wrapper: MemoryRouter }
+    )
+    const out = screen.getByRole('link', { name: /opens in a new tab/ })
+    expect(out).toHaveAttribute('href', 'https://example.org/report.pdf')
+    expect(out).toHaveAttribute('target', '_blank')
+    expect(out).toHaveAttribute('rel', 'noopener noreferrer')
+    unmount()
+    render(<SourceLineBlock source={source} link={null} />, { wrapper: MemoryRouter })
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByText(/A report/)).toHaveAttribute('title', expect.stringMatching(/A report/))
+  })
+})
+
 describe('notes without a source line', () => {
   it('not-a-fact: the note is the answer line, with no contradicting fixed line and no source', () => {
     show(notAFact as RenderableAnswer)
@@ -391,7 +447,8 @@ describe('loading', () => {
         nav={undefined}
         onNav={vi.fn()}
         onAction={vi.fn()}
-      />
+      />,
+      { wrapper: MemoryRouter }
     )
     expect(screen.getByRole('article', { name: 'What is ML-KEM?' })).toHaveTextContent(
       'Looking in the Hub records.'
@@ -514,7 +571,8 @@ describe('Archive and Delete controls', () => {
         onAction={vi.fn()}
         onRemove={onRemove}
         onArchive={onArchiveFail}
-      />
+      />,
+      { wrapper: MemoryRouter }
     )
     await user.click(
       screen.getByRole('button', { name: 'Archive: When is the CNSA 2.0 deadline?' })

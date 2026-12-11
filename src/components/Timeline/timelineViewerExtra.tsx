@@ -2,7 +2,8 @@
 /**
  * What the Timeline page adds to the one record viewer for a timeline record: the full description,
  * the start and end years, the phase, the frameworks that cite it, the mandate and review chips,
- * the evidence row, the closed "Reading notes" from the record's study notes, and the Endorse and
+ * the evidence row, the documents it points to (Library, AI or Quantum list), the closed
+ * "Reading notes" from the record's study notes, and the Endorse and
  * Flag addresses that carry the record's own title.
  */
 import * as React from 'react'
@@ -10,7 +11,12 @@ import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import type { ViewerExtra } from '@/components/grammar/KnowledgeRecordViewer'
 import { AccordionGroup, Chip, type AccordionItem, type ChipProps } from '@/components/grammar'
 import { eventLinkKey, findTimelineEvent, timelineData } from '@/data/timelineData'
-import { getTimelineEnrichment, hasSubstantiveEnrichment } from '@/data/timelineEnrichmentData'
+import {
+  getTimelineEnrichment,
+  hasSubstantiveEnrichment,
+  timelineLibraryLinks,
+} from '@/data/timelineEnrichmentData'
+import { TimelineDocumentLinks } from './TimelineRecordFacts'
 import type { LibraryEnrichment } from '@/data/timelineEnrichmentData'
 import { formatDate } from '@/lib/format'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
@@ -106,7 +112,20 @@ function evidenceRow(e: TimelineEvent): React.ReactNode {
 export function timelineViewerExtra(rec: KnowledgeRecord): ViewerExtra | undefined {
   const key = rec.id.startsWith('TL:') ? rec.id.slice(3) : rec.id
   const e = findTimelineEvent(timelineData ?? [], key)
-  return e ? timelineEventExtra(e) : undefined
+  if (!e) return undefined
+  const extra = timelineEventExtra(e)
+  // The documents the record points to, as the chart and table pop-ups show them (those add them
+  // with the record's facts, so timelineEventExtra itself leaves them out).
+  if (timelineLibraryLinks(e).length === 0) return extra
+  return {
+    ...extra,
+    detail: (
+      <div className="flex flex-col gap-4">
+        <TimelineDocumentLinks event={e} />
+        {extra.detail}
+      </div>
+    ),
+  }
 }
 
 /** The viewer extra built from the event itself (a chart or a table that holds the event). */

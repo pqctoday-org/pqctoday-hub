@@ -57,6 +57,8 @@ export interface ResponseCardProps {
   onAskStandalone?: () => void
   /** Send a grounded 1-click follow-up question from the answer card's follow-up chips. */
   onAskFollowUp?: (question: string) => void
+  /** Open a Hub page the card links to by address (the source line), the way `onAction` opens a row's page. */
+  onOpenLink?: (link: string, title: string) => void
 }
 
 /** The short link of the record the answer was drawn from, when the answer has one. */
@@ -91,6 +93,7 @@ export function ResponseCard({
   onArchive,
   onAskStandalone,
   onAskFollowUp,
+  onOpenLink,
 }: ResponseCardProps) {
   const id = useId()
   const cardId = `${id}-card`
@@ -347,14 +350,20 @@ export function ResponseCard({
           {header}
           {shown && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0">
-              {p.source && <SourceLineBlock source={p.source} />}
+              {p.source && (
+                <SourceLineBlock
+                  source={p.source}
+                  link={link?.link}
+                  onOpen={link && onOpenLink ? (to) => onOpenLink(to, link.title) : undefined}
+                />
+              )}
               <SaveAnswerBlock answer={answer} />
               {link && (
                 <CopyLinkButton
                   link={link.link}
                   title={link.title}
                   label={`${COPY.copyLinkToSource}: ${link.title}`}
-                  className="min-h-[36px] shrink-0"
+                  className="min-h-[36px] shrink-0 px-1.5 text-xs"
                 />
               )}
             </div>

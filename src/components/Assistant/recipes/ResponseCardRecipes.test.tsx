@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import { MemoryRouter } from 'react-router'
 import { ResponseCard } from '../ResponseCard'
 import type { RenderableAnswer } from '../answerRules'
 import { setSavedAnswersPort } from '@/services/assistant/drawerSaves'
@@ -22,7 +23,8 @@ function card(answer: RenderableAnswer, sheet = false) {
       onNav={vi.fn()}
       sheet={sheet}
       onAction={vi.fn()}
-    />
+    />,
+    { wrapper: MemoryRouter }
   )
 }
 

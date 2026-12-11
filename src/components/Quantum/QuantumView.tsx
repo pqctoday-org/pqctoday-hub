@@ -15,7 +15,7 @@ import {
   type QuantumSide,
   type QuantumTopic,
 } from '@/data/quantumReferencesData'
-import type { QuantumAnswer, QuantumDocExtraction } from '@/data/quantumPrototype'
+import type { QuantumAnswer, QuantumDocExtraction } from '@/data/quantumFindingTypes'
 import {
   Chip,
   FacetColumn,

@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
 import { AI_DOCUMENTS, AI_REVIEWED_FINDINGS, type AiTag } from '@/data/aiReferencesData'
-import type { AiAnswer, AiDocExtraction } from '@/data/aiPrototype'
+import type { AiAnswer, AiDocExtraction } from '@/data/aiFindingTypes'
 import {
   Chip,
   FacetColumn,

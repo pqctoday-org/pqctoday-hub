@@ -10,7 +10,7 @@ import type {
   QuantumDocExtraction,
   QuantumFinding,
   QuantumTopic,
-} from '@/data/quantumPrototype'
+} from '@/data/quantumFindingTypes'
 
 const GROUP_LABEL: Record<string, string> = {
   A: 'Hardware',
