@@ -31079,6 +31079,51 @@
       "unified": "converted",
       "admittedAt": "2026-12-08T14:10:12.914782+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "CSA-PQ-Key-Management-Root-2026",
+      "title": "Post-Quantum Key Management Starts at the Root",
+      "url": "https://cloudsecurityalliance.org/blog/2026/09/28/post-quantum-key-management-starts-at-the-root",
+      "status": "downloaded",
+      "filename": "CSA-PQ-Key-Management-Root-2026.html",
+      "sizeBytes": 1059156,
+      "contentType": "text/html",
+      "sha256": "58703a8ed21dfea53010e5e09938a080cbf3e1fa534eeb202dcc13568741b37c",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-11T02:52:06.868960+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "ETSI-TR-119-476",
+      "title": "ETSI TR 119 476 V1.2.1 - Electronic Signatures and Trust Infrastructures (ESI); Analysis of selective disclosure and zero-knowledge proofs applied to Electronic Attestation of Attributes",
+      "url": "https://www.etsi.org/deliver/etsi_tr/119400_119499/119476/01.02.01_60/tr_119476v010201p.pdf",
+      "status": "downloaded",
+      "filename": "ETSI-TR-119-476.pdf",
+      "sizeBytes": 3123512,
+      "contentType": "application/pdf",
+      "sha256": "83febff960cc925f879abfd51cf482ed78d2962682e064449e4978fb78e8e9ba",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-11T02:52:39.696971+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "CISA-Insight-PQC-Critical-Infrastructure-2022",
+      "title": "CISA Insights: Preparing Critical Infrastructure for Post-Quantum Cryptography",
+      "url": "https://www.cisa.gov/sites/default/files/publications/cisa_insight_post_quantum_cryptography_508.pdf",
+      "status": "downloaded",
+      "filename": "CISA-Insight-PQC-Critical-Infrastructure-2022.pdf",
+      "sizeBytes": 213838,
+      "contentType": "application/pdf",
+      "sha256": "5d91f0a8c65f01737c5deb23fb9f66cb850109dd6dfa22b3c20435095ac20034",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-11T02:53:02.903568+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [
