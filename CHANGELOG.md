@@ -49,10 +49,13 @@ The World grows: six new kinds of place on the Globe, City stories that each ret
 - **Timeline records show their documents** [view:/timeline] [persona:grc] [persona:researcher]: opening a record on the Timeline page now links the documents it names, as the chart pop-ups already did.
 - **The Assistant's source line opens the source** [view:/learn] [persona:developer] [persona:researcher] [persona:curious]: the "From" line on an answer is now a link to the page or document it cites.
 - **World places checked against their sources** [view:/world] [persona:researcher] [persona:grc]: 673 Globe sites and routes now quote the source that names them, including the Santos port, SINET and two UNCTAD shipping routes.
+- **Ask Assistant buttons ask in a form the Assistant answers well** [view:/learn] [persona:developer] [persona:researcher] [persona:grc] [persona:curious]: every Ask Assistant button now asks the Assistant about the record you have open, in a form it answers well.
+- **A clear Open document button in the Library** [view:/library] [persona:grc] [persona:researcher] [persona:architect]: a document's details view now has a clear Open document button.
 
 ### Fixed
 
 - **The software list on the About page is accurate again** [view:/about] [persona:developer] [persona:ops]: it no longer shows two components the site stopped using.
+- **The date under the logo no longer clips** [view:/] [persona:curious]: the rail under the logo shows the build date only, with the full time when you hover it.
 
 ## [4.238.1] - 2026-12-10
 
