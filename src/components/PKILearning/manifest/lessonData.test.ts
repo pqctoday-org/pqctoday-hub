@@ -206,7 +206,14 @@ describe('the move changed nothing a page shows', () => {
 
   // Lessons whose content changed in 4.239 (post-quantum updates for digital assets and the
   // ERC-8517 custody note, one recorded update each).
-  const REVISED_IN_4239 = ['custody-pqc-migration', 'digital-assets']
+  const REVISED_IN_4239 = [
+    'ai-crypto-attacks',
+    'custody-pqc-migration',
+    'digital-assets',
+    'pqc-governance',
+    'pqc-grc',
+    'skills-team-structure',
+  ]
 
   const now = captureLessonFacts()
   const before = golden as unknown as Record<string, unknown>

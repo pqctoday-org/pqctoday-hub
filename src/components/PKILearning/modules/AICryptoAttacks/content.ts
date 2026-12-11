@@ -11,7 +11,7 @@ export const content: ModuleContent = {
   moduleId: 'ai-crypto-attacks',
   version: '1.0.0',
   // lastReviewed is left unset until the module review record is written.
-  lastEdited: '2026-12-05',
+  lastEdited: '2026-12-11',
 
   standards: [
     getStandard('Discovering-cryptographic-weaknesses-with-Claude'),
