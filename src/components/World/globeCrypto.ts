@@ -106,6 +106,21 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   'passenger-rail': { building: 'train-station-railway' },
   'commercial-shipping': { building: 'container-port' },
   'commercial-ports': { building: 'container-port' },
+  'car-makers-charging': {
+    building: 'street-car',
+    pick: ['auto-secure-boot', 'auto-ev-charging', 'auto-telematics', 'auto-digital-key'],
+  },
+  'device-makers': {
+    building: 'smart-home-factory-floor',
+    pick: ['iot-firmware', 'iot-provisioning', 'iot-matter-attestation'],
+  },
+  'broadcasters-studios': { building: 'cinema-broadcaster' },
+  'identity-issuers': {
+    building: 'passport-office-border-gate',
+    pick: ['id-emrtd-passport', 'id-national-eid', 'id-mobile-driving-licence'],
+  },
+  insurers: { building: 'insurance-office' },
+  'trust-service-providers': { building: 'notary-law-office' },
   'food-supply': {
     building: 'container-port',
     pick: ['supply-ebl', 'supply-customs'],
