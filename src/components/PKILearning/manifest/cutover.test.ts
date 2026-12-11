@@ -373,6 +373,11 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           { id: 'kms-byok-storage', label: 'Cloud KMS, BYOK & Storage' },
           { id: 'saas-and-governance', label: 'SaaS, Federation & Evidence' },
         ],
+        // The last step of this lesson (and of pqc-governance and pqc-grc, below) is only the
+        // "Start Workshop" button, so it is an optional section with no read control.
+        'skills-team-structure': golden.LEARN_SECTIONS['skills-team-structure'].map((s) =>
+          s.id === 'resources' ? { ...s, optional: true } : s
+        ),
         'pqc-implementation-security': [
           { id: 'constant-time-pqc', label: 'Constant-Time PQC Pitfalls' },
           { id: 'fo-implicit-rejection', label: 'FO Transform & Implicit Rejection' },
@@ -425,14 +430,29 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           { id: 'takeaways', label: '9C. Governance & Assurance Takeaways' },
         ],
         'ai-crypto-attacks': [
-          { id: 'two-threats', label: 'Two Threats That Now Interact' },
-          { id: 'keys-in-software', label: 'Keys & Secrets in Software' },
-          { id: 'finding-flaws', label: 'Finding Flaws in Crypto Code' },
-          { id: 'side-channels', label: 'AI-Enhanced Side Channels' },
-          { id: 'kms-hsm-attacks', label: 'KMS, HSM & Key-Policy Attacks' },
-          { id: 'ai-cryptanalysis', label: 'AI Cryptanalysis & Its Limits' },
-          { id: 'defences', label: 'Defences & Verification' },
-          { id: 'takeaways', label: 'Takeaways & Executive Verdict' },
+          {
+            id: 'two-threats',
+            label: 'Two Threats That Now Interact: Quantum and AI — and the Capability Rubric',
+          },
+          {
+            id: 'keys-in-software',
+            label: 'Keys & Secrets in Software (Operational Evidence First)',
+          },
+          {
+            id: 'finding-flaws',
+            label: 'Finding Implementation & Protocol Flaws in Cryptographic Code',
+          },
+          {
+            id: 'side-channels',
+            label: 'AI-Enhanced Side-Channel Analysis (Profiled vs Non-Profiled)',
+          },
+          { id: 'kms-hsm-attacks', label: 'KMS, HSM & Key-Policy Attacks (Control Plane First)' },
+          {
+            id: 'ai-cryptanalysis',
+            label: 'AI-Enhanced Mathematical Cryptanalysis & Its Parameter Bounds',
+          },
+          { id: 'defences', label: 'Defences, Verification Boundaries & PQC Migration Hygiene' },
+          { id: 'takeaways', label: 'Layer Takeaways & Executive Verdict (As-of 2026-12-05)' },
         ],
         'pqc-algorithms': [
           { id: 'two-jobs-new-tools', label: 'Two jobs, new tools' },
@@ -453,6 +473,12 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       // Release 4.229.0 (the Learn reader): every heading sits inside a section, new sections carry their
       // own id, and a section is named by its first heading. These are the whole lists for those lessons.
       ...readerSections4229,
+      'pqc-governance': readerSections4229['pqc-governance'].map((s) =>
+        s.id === 'kpi' ? { ...s, optional: true } : s
+      ),
+      'pqc-grc': readerSections4229['pqc-grc'].map((s) =>
+        s.id === 'resources' ? { ...s, optional: true } : s
+      ),
     })
   })
   it('WORKSHOP_STEPS', () => {

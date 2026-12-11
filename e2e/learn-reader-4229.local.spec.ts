@@ -2,7 +2,7 @@
 /**
  * The Learn reader (release 4.229.0, UX grammar handoff v2.1 section 6.1; owner decisions D2 and D4).
  *
- * - Exit gate: no heading sits outside a section on the 38 essential lessons, nor on the other lessons.
+ * - Exit gate: no heading sits outside a section on the 39 essential lessons, nor on the other lessons.
  * - D2: no section is taller than 1,800 px at 1440 x 900, or it shows its subsections as steps and every
  *   step fits. Every lesson is checked; the lessons that are not among the 38 and still hold a tall
  *   section are listed in `TALL_OUTSIDE_THE_38` so the list can only shrink.
@@ -119,9 +119,10 @@ async function stepHeights(page: Page, id: string): Promise<number[]> {
 test.use({ viewport: DESKTOP, serviceWorkers: 'block' })
 test.describe.configure({ mode: 'parallel' })
 
-test.describe('the 38 essential lessons: no heading outside a section', () => {
+test.describe('the 39 essential lessons: no heading outside a section', () => {
   test('the list of essential lessons is read from the knowledge file', () => {
-    expect(ESSENTIAL.length).toBe(38)
+    // caa371e11 (6 Dec) made ai-crypto-attacks essential: 38 became 39.
+    expect(ESSENTIAL.length).toBe(39)
   })
   for (const slug of ESSENTIAL) {
     test(`${slug}`, async ({ page }) => {
@@ -155,7 +156,7 @@ test.describe('the 38 essential lessons: no heading outside a section', () => {
   }
 })
 
-test.describe('the lessons outside the 38: no heading outside a section', () => {
+test.describe('the lessons outside the 39: no heading outside a section', () => {
   for (const slug of LESSON_IDS.filter((id) => !ESSENTIAL.includes(id))) {
     test(`${slug}`, async ({ page }) => {
       test.setTimeout(90_000)

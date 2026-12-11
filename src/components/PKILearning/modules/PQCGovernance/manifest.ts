@@ -8,7 +8,7 @@ const manifest: ModuleManifest = {
   learnSections: [
     { id: 'model', label: 'Why PQC Governance Matters' },
     { id: 'policy', label: 'Governance Models' },
-    { id: 'kpi', label: 'Resources & Workshop' },
+    { id: 'kpi', label: 'Resources & Workshop', optional: true },
   ],
   workshopSteps: [
     { id: 'raci-builder', label: 'RACI Matrix' },

@@ -40,6 +40,8 @@ for (const width of [1280, 390]) {
     await search.fill('hybrid formats')
     await results.getByRole('link', { name: /^Hybrid Formats/ }).click()
     await expect(page).toHaveURL((url) => url.searchParams.get('sv') === '2')
+    // b540171a0 (4.234): the exercise sits in a closed section on the step.
+    await page.getByRole('button', { name: /^Certificate-to-TLS exercise \(compare/ }).click()
     await expect(page.getByRole('region', { name: 'Certificate-to-TLS exercise' })).toBeVisible()
     await back.click()
     await expect(search).toHaveValue('hybrid formats')
