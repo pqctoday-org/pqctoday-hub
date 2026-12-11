@@ -33,8 +33,6 @@
     "node_modules/@scure/base",
     "node_modules/@scure/bip32",
     "node_modules/@scure/bip39",
-    "node_modules/@tanstack/react-virtual",
-    "node_modules/@tanstack/virtual-core",
     "node_modules/@ungap/structured-clone",
     "node_modules/@upsetjs/venn.js",
     "node_modules/@xyflow/react",

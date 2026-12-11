@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:e8c91480-b2f1-5025-97b9-6782d292693c",
+  "serialNumber": "urn:uuid:2dd4b119-c232-5cc7-831f-13e100405575",
   "version": 1,
   "metadata": {
     "component": {
@@ -1283,64 +1283,6 @@
         {
           "name": "pqctoday:listed-on-about-page",
           "value": "true"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@tanstack/react-virtual",
-      "version": "3.14.13",
-      "purl": "pkg:npm/%40tanstack/react-virtual@3.14.13",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "25b0d3030b7367df5a39e0ab01f5b912c139292ab945687a01fd9db45c322c8224e3c25aeef9ba9f86b1bbfe374f7bdf8c59c41896a5c49d70c988d2403e9b4a"
-        }
-      ],
-      "properties": [
-        {
-          "name": "pqctoday:evidence",
-          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
-        },
-        {
-          "name": "pqctoday:listed-on-about-page",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "@tanstack/virtual-core",
-      "version": "3.17.11",
-      "purl": "pkg:npm/%40tanstack/virtual-core@3.17.11",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "f882e3bed1eea7a63687343a633c0c817d50fa8429c4418e5c212c08d68fa083f457131b8b32014e66130ed91eae42104bcfc26cfd4146ecadf15ffc042b32d6"
-        }
-      ],
-      "properties": [
-        {
-          "name": "pqctoday:evidence",
-          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
-        },
-        {
-          "name": "pqctoday:listed-on-about-page",
-          "value": "false"
         }
       ]
     },
