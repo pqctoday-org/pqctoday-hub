@@ -69,6 +69,7 @@ describe('sanitizeDeepLink', () => {
 const EXPECTED_KEYS: Record<string, readonly string[]> = {
   '/timeline': [
     'event',
+    'ev',
     'country',
     'region',
     'q',
