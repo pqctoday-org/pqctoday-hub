@@ -3,17 +3,33 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { AI_DOCUMENTS } from '@/data/aiReferencesData'
+import { libraryData } from '@/data/libraryData'
+import { threatsData } from '@/data/threatsData'
 import { CITY_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
-import { BREAK_TEXT, STEP_TEXT_FIXES } from './cityBreakText'
-import { CITY_STORIES, openingStep } from './cityStories'
+import { CITY_STORIES, openingStep, storiesForBuilding, storyForUseCase } from './cityStories'
 
 const useCases = new Set(loadIndustryLandscape().useCases.map((u) => u.useCaseId))
 const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
+/** Their source is quoted in the review but has no Threats or Library row yet. Shrinks only. */
+const AWAITING_A_RECORD = new Set([
+  'passport-ai',
+  'private_messaging',
+  'retail_checkout',
+  'pharma_trace',
+  'diploma',
+  'charging',
+  'pdf_archive',
+  'ehr_exchange',
+  'cloud_kms',
+  'instant_payment',
+])
+
 describe('city stories', () => {
   it('belong to a real use case or building, each at most once', () => {
-    expect(CITY_STORIES.length).toBeGreaterThan(50)
+    expect(CITY_STORIES.length).toBeGreaterThan(30)
     const owners: string[] = []
     for (const s of CITY_STORIES) {
       expect(!!s.useCaseId !== !!s.buildingId, s.id).toBe(true)
@@ -44,19 +60,42 @@ describe('city stories', () => {
       const breaks = s.steps.filter((x) => x.phase === 'breach').map((x) => x.text)
       expect(new Set(breaks).size, s.id).toBe(breaks.length)
     }
-    for (const [id, fixes] of Object.entries(STEP_TEXT_FIXES)) {
-      const story = CITY_STORIES.find((s) => s.id === id)
-      for (const to of Object.values(fixes))
-        expect(
-          story?.steps.some((x) => x.text === to),
-          `${id}: ${to}`
-        ).toBe(true)
+  })
+
+  it('retell a record that exists, with an algorithm named by the use case', () => {
+    const mechanisms = new Map(
+      loadIndustryLandscape().useCases.map((u) => [u.useCaseId, u.classicalMechanisms])
+    )
+    const threats = new Set(threatsData.map((t) => t.threatId))
+    // Both Library collections: the main one and the AI one.
+    const library = new Set([...libraryData, ...AI_DOCUMENTS].map((r) => r.referenceId))
+    for (const s of CITY_STORIES) {
+      if (AWAITING_A_RECORD.has(s.id)) expect(s.recordId, `${s.id}: now has a record`).toBeFalsy()
+      else if (s.kind === 'ai') expect(library.has(s.recordId ?? ''), s.id).toBe(true)
+      else expect(threats.has(s.recordId ?? '') || library.has(s.recordId ?? ''), s.id).toBe(true)
+      if (s.kind !== 'ai' && s.useCaseId)
+        expect(mechanisms.get(s.useCaseId)?.length, s.id).toBeGreaterThan(0)
     }
-    for (const id of Object.keys(BREAK_TEXT))
+    for (const id of AWAITING_A_RECORD)
       expect(
         CITY_STORIES.some((s) => s.id === id),
         id
       ).toBe(true)
+  })
+
+  it('leave a building or use case with no story without one, not with a stand-in', () => {
+    const told = new Set(CITY_STORIES.map((s) => s.buildingId))
+    const empty = CITY_BUILDINGS.filter((b) => !told.has(b.id))
+    expect(empty.length).toBeGreaterThan(0)
+    for (const b of empty) expect(storiesForBuilding(b.id), b.id).toEqual([])
+    const shown = new Set(CITY_STORIES.map((s) => s.useCaseId))
+    for (const id of useCases) if (!shown.has(id)) expect(storyForUseCase(id), id).toBeUndefined()
+  })
+
+  it('head no step with a figure: numbers belong to the text that quotes its record', () => {
+    // The two held stories keep their old wording until their sources are saved.
+    for (const s of CITY_STORIES.filter((x) => x.id !== 'charging' && x.id !== 'diploma'))
+      for (const x of s.steps) expect(x.title.replace(/\b5G\b/, ''), s.id).not.toMatch(/\d|\$/)
   })
 
   it('ship every picture they name', () => {
