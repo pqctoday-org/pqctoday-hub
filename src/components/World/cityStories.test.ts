@@ -9,7 +9,14 @@ import { threatsData } from '@/data/threatsData'
 import { CITY_BUILDINGS, PQC_TODAY_TOWER } from './cityBuildings'
 import { roomPicture } from './cityPlaces'
 import { CITY_ROOMS } from './cityRooms'
-import { CITY_STORIES, openingStep, storiesForBuilding, storyForUseCase } from './cityStories'
+import {
+  CITY_STORIES,
+  HELD_STORIES,
+  openingStep,
+  storiesForBuilding,
+  storyForUseCase,
+} from './cityStories'
+import { CITY_STORIES as RAW_STORIES } from './cityStories.data'
 import { learnLink } from './worldNext'
 
 const useCases = new Set(loadIndustryLandscape().useCases.map((u) => u.useCaseId))
@@ -140,11 +147,24 @@ describe('city stories', () => {
       if (s.kind !== 'ai' && s.useCaseId)
         expect(mechanisms.get(s.useCaseId)?.length, s.id).toBeGreaterThan(0)
     }
-    for (const id of AWAITING_A_RECORD)
+    // A story waiting for its record is held: still in the data, but no building, use case or
+    // story list reaches it.
+    expect([...HELD_STORIES].sort()).toEqual([...AWAITING_A_RECORD].sort())
+    for (const id of AWAITING_A_RECORD) {
+      const raw = RAW_STORIES.find((s) => s.id === id)
+      expect(raw, id).toBeDefined()
+      expect(raw?.recordId, `${id}: now has a record`).toBeFalsy()
       expect(
         CITY_STORIES.some((s) => s.id === id),
         id
-      ).toBe(true)
+      ).toBe(false)
+      if (raw?.useCaseId) expect(storyForUseCase(raw.useCaseId), id).toBeUndefined()
+      for (const b of CITY_BUILDINGS)
+        expect(
+          storiesForBuilding(b.id).some((s) => s.id === id),
+          `${id} in ${b.id}`
+        ).toBe(false)
+    }
   })
 
   it('leave a building or use case with no story without one, not with a stand-in', () => {

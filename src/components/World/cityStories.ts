@@ -57,10 +57,15 @@ export const STORY_KIND_HINT: Record<StoryKind, string> = {
   other: 'The cryptography holds; something around it fails.',
 }
 
-export const CITY_STORIES: CityStory[] = RAW_STORIES.map((s) => ({
-  ...s,
-  quantumAttack: s.kind === 'quantum' && s.cause ? quantumAttackOf(s.cause) : undefined,
-}))
+/** Stories held back until the source they retell is saved and checked: kept in the data, never shown. */
+export const HELD_STORIES: ReadonlySet<string> = new Set(['charging'])
+
+export const CITY_STORIES: CityStory[] = RAW_STORIES.filter((s) => !HELD_STORIES.has(s.id)).map(
+  (s) => ({
+    ...s,
+    quantumAttack: s.kind === 'quantum' && s.cause ? quantumAttackOf(s.cause) : undefined,
+  })
+)
 
 /** Read from the cause: a recovered key that decrypts or unwraps is "read later"; one that signs is "forge later". */
 export function quantumAttackOf(cause: string): QuantumAttack {
