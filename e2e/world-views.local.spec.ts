@@ -192,9 +192,9 @@ test('the Globe leaves out a record no source backs yet and keeps a verified one
   await globe.locator('#toggle-records').click({ timeout: 60_000 })
   const search = globe.getByRole('searchbox', { name: 'Search map records' })
   const results = globe.locator('#map-records-panel').getByRole('button')
-  // Stickney Water Reclamation Plant: its source page has not been saved and checked yet
-  await search.fill('Stickney')
-  await expect(results.filter({ hasText: /Stickney/ })).toHaveCount(0)
+  // Gemini 4 Argon: no saved page places this model at its pin, so the Globe leaves it out
+  await search.fill('Gemini 4 Argon')
+  await expect(results.filter({ hasText: /Gemini 4 Argon/ })).toHaveCount(0)
   await search.fill('Cisco')
   await expect(results.filter({ hasText: /Cisco/ }).first()).toBeVisible()
 })
