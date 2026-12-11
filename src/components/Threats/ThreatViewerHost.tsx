@@ -8,6 +8,7 @@ import { useCallback, useMemo } from 'react'
 import { RecordViewer, goPath } from '@/components/grammar'
 import type { ThreatItem } from '@/data/threatsData'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { threatQuestion } from '@/utils/askAssistantQuestions'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useEndorsementStore } from '@/store/useEndorsementStore'
 import { buildEndorsementUrl, buildFlagUrl, logEndorsement } from '@/utils/endorsement'
@@ -62,9 +63,7 @@ export function ThreatViewerHost({
 
   const onAskAssistant = useCallback(() => {
     if (!threat) return
-    askAssistant(
-      `Explain the evidence and possible response for ${threat.threatId} in the ${threat.industry} sector. PQC Today teaching priority: ${threat.criticality}. Crypto at risk: ${threat.cryptoAtRisk}. Site-derived candidate response to validate: ${threat.pqcReplacement}.`
-    )
+    askAssistant(threatQuestion(threat.threatId))
   }, [askAssistant, threat])
 
   const onCopyLink = useCallback((tag: string) => {

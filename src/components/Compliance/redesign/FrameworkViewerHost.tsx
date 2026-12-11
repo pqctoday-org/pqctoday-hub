@@ -35,6 +35,7 @@ import { RevisionDrilldownPanel } from '@/components/ui/RevisionDrilldownPanel'
 import { SourcePassagesDrawer } from '@/components/ui/SourcePassagesDrawer'
 import { useRevisions, byRecord } from '@/hooks/useRevisions'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { frameworkQuestion } from '@/utils/askAssistantQuestions'
 import { buildFrameworkEndorsementUrl, buildFrameworkFlagUrl } from '../complianceEndorsement'
 import { SourceFreshnessBadge } from '../SourceFreshnessBadge'
 import { FrameworkConceptGraphModal } from '../FrameworkConceptGraphModal'
@@ -550,7 +551,7 @@ function OpenFramework({
     <RecordViewer
       record={record}
       onClose={onClose}
-      onAskAssistant={() => askAssistant(framework.label)}
+      onAskAssistant={() => askAssistant(frameworkQuestion(framework.label))}
       onCopyLink={copyRecordLink}
       onSave={onTrack ? () => onTrack(framework) : undefined}
       saved={onTrack ? Boolean(isTracked) : undefined}

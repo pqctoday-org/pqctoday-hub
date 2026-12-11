@@ -14,6 +14,7 @@ import {
 import { vendorMap, softwareData } from '@/data/migrateData'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { productQuestion, vendorQuestion } from '@/utils/askAssistantQuestions'
 import {
   EmptyState,
   RecordViewer,
@@ -104,7 +105,12 @@ export function MigrateRecordViewer({ tag, onOpen, productActions }: MigrateReco
     <RecordViewer
       record={record}
       onClose={() => onOpen(null)}
-      onAskAssistant={() => record && askAssistant(record.title ?? record.tag)}
+      onAskAssistant={() => {
+        if (!record) return
+        const name = record.title ?? record.tag
+        const ask = migrateRecordKind(record.tag) === 'vendor' ? vendorQuestion : productQuestion
+        askAssistant(ask(name))
+      }}
       onCopyLink={(t) => {
         void navigator.clipboard?.writeText(`${window.location.origin}${goPath(t)}`)
       }}
