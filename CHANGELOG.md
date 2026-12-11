@@ -51,6 +51,7 @@ The World grows: six new kinds of place on the Globe, City stories that each ret
 - **World places checked against their sources** [view:/world] [persona:researcher] [persona:grc]: 673 Globe sites and routes now quote the source that names them, including the Santos port, SINET and two UNCTAD shipping routes.
 - **Ask Assistant buttons ask in a form the Assistant answers well** [view:/learn] [persona:developer] [persona:researcher] [persona:grc] [persona:curious]: every Ask Assistant button now asks the Assistant about the record you have open, in a form it answers well.
 - **A clear Open document button in the Library** [view:/library] [persona:grc] [persona:researcher] [persona:architect]: a document's details view now has a clear Open document button.
+- **World leads the left rail** [view:/world] [persona:executive] [persona:grc] [persona:architect] [persona:curious]: the World page is now the first row of the left rail, above Home, for every role.
 
 ### Fixed
 
