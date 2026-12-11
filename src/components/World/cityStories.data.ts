@@ -1318,7 +1318,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         phase: 'fix',
         title: 'What protects it',
         text: 'In the EU each medicine pack has its own barcode and serial number in a shared system; scanned fakes showed up as inactive.',
-        role: 'ops',
+        role: 'grc',
       },
     ],
   },
