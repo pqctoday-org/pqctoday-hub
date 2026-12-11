@@ -10,12 +10,21 @@ import { CITY_BUILDINGS, PQC_TODAY_TOWER } from './cityBuildings'
 import { roomPicture } from './cityPlaces'
 import { CITY_ROOMS } from './cityRooms'
 import { CITY_STORIES, openingStep, storiesForBuilding, storyForUseCase } from './cityStories'
+import { learnLink } from './worldNext'
 
 const useCases = new Set(loadIndustryLandscape().useCases.map((u) => u.useCaseId))
 const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
 /** Their source gets no record: the story cites it itself (owner, 10 Dec). Only these may. */
 const CITES_ITS_SOURCE = new Map([
+  ['software-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
+  ['hospital-ai', 'https://www.anthropic.com/news/detecting-countering-misuse-aug-2025'],
+  ['government-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
+  [
+    'notary-ai',
+    'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Policia-Nacional-detiene-a-un-ciberdelincuente-que-utilizaba-una-tecnica-pionera-mediante-IA-para-obtener-certificados-de-firma-electronica/',
+  ],
+  ['telecom-ai', 'https://docs.fcc.gov/public/attachments/DOC-404951A1.pdf'],
   [
     'passport-ai',
     'https://www.dhs.gov/sites/default/files/2023-12/23_1222_st_risks_mitigation_strategies.pdf',
@@ -36,6 +45,15 @@ const CITES_ITS_SOURCE = new Map([
     'instant_payment',
     'https://repository.gatech.edu/server/api/core/bitstreams/df3d1c19-47be-4738-a855-9c049b709d52/content',
   ],
+])
+
+/** Pictures not drawn or not yet seen by the owner. Empty before the release. */
+const AWAITING_PICTURES = new Set([
+  'telecom-ai',
+  'notary-ai',
+  'government-ai',
+  'hospital-ai',
+  'software-ai',
 ])
 
 /** Waiting for a saved copy of their source. Shrinks only. */
@@ -65,7 +83,7 @@ describe('city stories', () => {
   it('start when things work and end with what happens next', () => {
     for (const s of CITY_STORIES) {
       expect(s.steps[0].phase, s.id).toBe('normal')
-      expect(s.steps[s.steps.length - 1].phase, s.id).toBe('impact')
+      expect(s.steps.filter((x) => x.phase !== 'fix').at(-1)?.phase, s.id).toBe('impact')
       expect(
         s.steps.some((x) => x.phase === 'breach'),
         s.id
@@ -130,8 +148,10 @@ describe('city stories', () => {
   it('ship every picture they name', () => {
     for (const s of CITY_STORIES)
       for (const step of s.steps) {
-        // Only the attacker's step may wait for its picture.
-        if (!step.image) expect(step.phase, s.id).toBe('attacker')
+        // The attacker's step and the new fix step may wait for their pictures.
+        if (!step.image && !AWAITING_PICTURES.has(s.id))
+          expect(['attacker', 'fix'], s.id).toContain(step.phase)
+        else if (!step.image) continue
         else
           expect(
             existsSync(join(process.cwd(), 'public/images/world/stories', step.image)),
@@ -146,7 +166,14 @@ describe('city stories', () => {
       expect(s.gain?.actor, s.id).toBeTruthy()
       expect(s.gain?.gain, s.id).toBeTruthy()
       const at = s.steps.findIndex((x) => x.phase === 'attacker')
-      expect(at, s.id).toBe(s.steps.length - 2)
+      expect(at, s.id).toBe(s.steps.findIndex((x) => x.phase === 'impact') - 1)
+      // The fix, when there is one, is the last step and names who works on it.
+      s.steps.forEach((x, i) => {
+        if (x.phase !== 'fix') return
+        expect(i, s.id).toBe(s.steps.length - 1)
+        expect(x.role, s.id).toBeTruthy()
+        if (x.lesson) expect(learnLink(x.lesson), `${s.id} ${x.lesson}`).toBeTruthy()
+      })
     }
   })
 
@@ -163,7 +190,9 @@ describe('city stories', () => {
         expect(text, s.id).not.toMatch(breaksMaths)
         // An AI-assisted attack is named in the story itself, not only in its label.
         expect(
-          s.steps.filter((x) => x.phase === 'breach').some((x) => /\bAI\b/.test(x.text)),
+          s.steps
+            .filter((x) => x.phase === 'breach' || x.phase === 'attacker')
+            .some((x) => /\bAI\b/.test(x.text)),
           s.id
         ).toBe(true)
       }

@@ -4,19 +4,23 @@
 // its use cases and the Threats page.
 import type { BreakMode } from './CityView'
 import type { AttackerGain } from './cityRooms'
+import type { PersonaId } from '@/data/learningPersonas'
 import { CITY_STORIES as RAW_STORIES } from './cityStories.data'
 
 export type StoryKind = 'quantum' | 'ai' | 'other'
 /** Which of the two quantum attacks a story shows: read recorded traffic later, or fake a signature later. */
 export type QuantumAttack = 'decryptLater' | 'forgeLater'
-export type StoryPhase = 'normal' | 'breach' | 'attacker' | 'impact'
+export type StoryPhase = 'normal' | 'breach' | 'attacker' | 'impact' | 'fix'
 
 export interface CityStoryStep {
   phase: StoryPhase
   title: string
   text: string
-  /** File in /images/world/stories/. The attacker's step has none until its picture is drawn. */
+  /** File in /images/world/stories/. Absent until the step's picture is drawn. */
   image?: string
+  /** The fix step only: the PQC Today role that works on it, and the lesson that teaches it. */
+  role?: PersonaId
+  lesson?: string
 }
 
 export interface CityStory {
@@ -34,7 +38,7 @@ export interface CityStory {
   /** The Threats or Library record the story retells. Missing only while its source waits for a row. */
   recordId?: string
   /** For the few stories whose source gets no record: where it is and when its copy was saved. */
-  citedSource?: { url: string; savedOn: string }
+  citedSource?: { url: string; alsoUrl?: string; savedOn: string }
   /** For a quantum story: whether the recovered key decrypts recorded data or signs forgeries. */
   quantumAttack?: QuantumAttack
 }
