@@ -42,6 +42,7 @@ The World grows: six new kinds of place on the Globe, City stories that each ret
 - **Eleven new documents on protecting AI** [view:/ai] [persona:executive] [persona:grc] [persona:architect] [persona:researcher]: research papers and official guidance from NCSC UK, NIST, Australia's ACSC with CISA, the European Supervisory Authorities, the European Commission and ENISA, on remediation, protecting AI systems and governance.
 - **Threats for passports, driver's licences and SIM cards** [view:/threats] [persona:grc] [persona:architect] [persona:executive]: three new Threats records in two new sections of their own, Government Identity & Travel Documents and Semiconductors / Secure Elements: a quantum attacker issuing fraudulent electronic passports (from ICAO), the quantum risk to mobile driver's licence signatures (from NIST's draft guide), and the move to post-quantum cryptography for SIM and UICC cards (from ETSI).
 - **Three new Library documents behind the City stories** [view:/library] [persona:grc] [persona:architect] [persona:ops]: CISA's insight on post-quantum cryptography for critical infrastructure, CSA's guidance on post-quantum key management, and ETSI TR 119 476.
+- **Four new tools in the Migrate catalog** [view:/migrate] [persona:developer] [persona:architect] [persona:ops]: qrp-mcp and pqc-monitor (scanners that list quantum-vulnerable cryptography as a CBOM), the Sonar Cryptography Plugin, and the webpqc TypeScript library, each with its source.
 
 ### Changed
 
