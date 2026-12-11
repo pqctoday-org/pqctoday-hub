@@ -909,6 +909,10 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Payments the bank never meant to send',
     kind: 'other',
     useCaseId: 'fin-instant-payments',
+    citedSource: {
+      url: 'https://repository.gatech.edu/server/api/core/bitstreams/df3d1c19-47be-4738-a855-9c049b709d52/content',
+      savedOn: '2026-12-10',
+    },
     cause:
       "The cryptography holds, but attackers inside the bank's own network send payment instructions that the bank's systems treat as genuine.",
     gain: {
@@ -1025,6 +1029,10 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'A checkout page copies the cards typed into it',
     kind: 'other',
     useCaseId: 'retail-checkout',
+    citedSource: {
+      url: 'https://niccs.cisa.gov/sites/default/files/documents/pdf/ncsam_eskimming_508.pdf?trackDocs=ncsam_eskimming_508.pdf',
+      savedOn: '2026-12-10',
+    },
     cause:
       "The cryptography holds, but skimming code on the shop's payment page copies what customers type.",
     gain: {
@@ -1102,6 +1110,10 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Counterfeit medicine reaches pharmacy shelves',
     kind: 'other',
     useCaseId: 'hlth-supply',
+    citedSource: {
+      url: 'https://www.fda.gov/drugs/drug-alerts-and-statements/fda-warns-consumers-not-use-counterfeit-ozempic-semaglutide-found-us-drug-supply-chain',
+      savedOn: '2026-12-10',
+    },
     cause:
       'The cryptography holds, but counterfeit stock carrying a genuine lot number gets into the legitimate supply chain.',
     gain: {
@@ -1140,6 +1152,10 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Spyware reads messages on the phone',
     kind: 'other',
     useCaseId: 'cross-secure-messaging',
+    citedSource: {
+      url: 'https://www.cisa.gov/news-events/alerts/2025/11/24/spyware-allows-cyber-threat-actors-target-users-messaging-applications',
+      savedOn: '2026-12-10',
+    },
     cause:
       "The cryptography holds, but spyware on the recipient's compromised device reads the private meeting note right after decryption.",
     gain: {
@@ -1332,6 +1348,10 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'One passport photo, two faces',
     kind: 'ai',
     buildingId: 'passport-office-border-gate',
+    citedSource: {
+      url: 'https://www.dhs.gov/sites/default/files/2023-12/23_1222_st_risks_mitigation_strategies.pdf',
+      savedOn: '2026-12-10',
+    },
     cause:
       'AI blends two faces into one photo, so a genuine passport is issued that a second person can use.',
     gain: {

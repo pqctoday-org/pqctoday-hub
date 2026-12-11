@@ -13,18 +13,22 @@ import { CITY_STORIES, openingStep, storiesForBuilding, storyForUseCase } from '
 const useCases = new Set(loadIndustryLandscape().useCases.map((u) => u.useCaseId))
 const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
-/** Their source is quoted in the review but has no Threats or Library row yet. Shrinks only. */
-const AWAITING_A_RECORD = new Set([
+/** Their source gets no record: the story cites it itself (owner, 10 Dec). Only these may. */
+const CITES_ITS_SOURCE = new Set([
   'passport-ai',
   'private_messaging',
   'retail_checkout',
   'pharma_trace',
+  'instant_payment',
+])
+
+/** Waiting for a Library row or a saved copy of their source. Shrinks only. */
+const AWAITING_A_RECORD = new Set([
   'diploma',
   'charging',
   'pdf_archive',
   'ehr_exchange',
   'cloud_kms',
-  'instant_payment',
 ])
 
 describe('city stories', () => {
@@ -70,7 +74,13 @@ describe('city stories', () => {
     // Both Library collections: the main one and the AI one.
     const library = new Set([...libraryData, ...AI_DOCUMENTS].map((r) => r.referenceId))
     for (const s of CITY_STORIES) {
-      if (AWAITING_A_RECORD.has(s.id)) expect(s.recordId, `${s.id}: now has a record`).toBeFalsy()
+      expect(!!s.citedSource, s.id).toBe(CITES_ITS_SOURCE.has(s.id))
+      if (s.citedSource) {
+        expect(s.recordId, s.id).toBeUndefined()
+        expect(s.citedSource.url, s.id).toMatch(/^https:\/\//)
+        expect(s.citedSource.savedOn, s.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      } else if (AWAITING_A_RECORD.has(s.id))
+        expect(s.recordId, `${s.id}: now has a record`).toBeFalsy()
       else if (s.kind === 'ai') expect(library.has(s.recordId ?? ''), s.id).toBe(true)
       else expect(threats.has(s.recordId ?? '') || library.has(s.recordId ?? ''), s.id).toBe(true)
       if (s.kind !== 'ai' && s.useCaseId)

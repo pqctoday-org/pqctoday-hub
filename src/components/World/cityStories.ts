@@ -33,6 +33,8 @@ export interface CityStory {
   gain?: AttackerGain
   /** The Threats or Library record the story retells. Missing only while its source waits for a row. */
   recordId?: string
+  /** For the few stories whose source gets no record: where it is and when its copy was saved. */
+  citedSource?: { url: string; savedOn: string }
   /** For a quantum story: whether the recovered key decrypts recorded data or signs forgeries. */
   quantumAttack?: QuantumAttack
 }
