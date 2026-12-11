@@ -25,7 +25,6 @@ import {
 } from '@/components/grammar'
 import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { ListPageFrame } from '@/components/shared/ListPageFrame'
-import { useRightPanelStore } from '@/store/useRightPanelStore'
 import type { RevisionEntry } from '@/hooks/useRevisions'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
@@ -90,6 +89,7 @@ export function RevisionsView() {
     setOpenTag,
     columns,
     viewerRecord,
+    askAboutOpen,
     navigate,
   } = log
 
@@ -341,7 +341,7 @@ export function RevisionsView() {
         <RecordViewer
           record={viewerRecord}
           onClose={() => setOpenTag(null)}
-          onAskAssistant={() => useRightPanelStore.getState().open('chat')}
+          onAskAssistant={askAboutOpen}
           onCopyLink={(tag) =>
             void navigator.clipboard
               ?.writeText(`${window.location.origin}/revisions?open=${encodeURIComponent(tag)}`)

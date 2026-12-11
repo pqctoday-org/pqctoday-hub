@@ -9,7 +9,7 @@ const manifest: ModuleManifest = {
     { id: 'challenge', label: 'Skills & Core Roles' },
     { id: 'sizing', label: 'Team Sizing & Build' },
     { id: 'training', label: 'Training & Champions' },
-    { id: 'resources', label: 'Resources & Workshop' },
+    { id: 'resources', label: 'Resources & Workshop', optional: true },
   ],
   workshopSteps: [
     { id: 'team-sizing', label: 'Team Sizing Calculator' },

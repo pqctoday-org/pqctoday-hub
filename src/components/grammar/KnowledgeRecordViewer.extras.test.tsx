@@ -83,10 +83,11 @@ describe('KnowledgeRecordViewer: optional extras', () => {
       omitFacts: ['document_status'],
       endorseUrl: 'https://example.invalid/endorse',
       flagUrl: 'https://example.invalid/flag',
-      assistantQuestion: 'What is X?',
+      // a question that does not hold the record's title, so it is sent as prepared (askAboutRecord has its own tests)
+      assistantQuestion: 'Where can I read the prepared document?',
     })
     fireEvent.click(within(viewer).getByRole('button', { name: 'Ask Assistant' }))
-    expect(ask).toHaveBeenCalledWith('What is X?')
+    expect(ask).toHaveBeenCalledWith('Where can I read the prepared document?')
     fireEvent.click(within(viewer).getByRole('button', { name: 'More actions' }))
     fireEvent.click(within(viewer).getByRole('menuitem', { name: 'Flag' }))
     expect(openWindow).toHaveBeenCalledWith(

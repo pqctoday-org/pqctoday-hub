@@ -63,8 +63,10 @@ const KINDS: readonly {
   {
     kind: 'Threats',
     question: 'harvest now decrypt later threat',
-    open: /^Go to page: AUS-GOV-001/,
-    url: /\/threats\?id=AUS-GOV-001/,
+    // AUS-GOV-001's description no longer uses the harvest-now-decrypt-later wording (approved
+    // field correction, 4.239), so the answer stopped offering it. FIN-003 names the HNDL risk itself.
+    open: /^Go to page: FIN-003/,
+    url: /\/threats\?id=FIN-003/,
   },
   {
     kind: 'Leaders',

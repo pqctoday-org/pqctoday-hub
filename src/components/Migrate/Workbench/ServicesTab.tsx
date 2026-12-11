@@ -28,6 +28,7 @@ import {
 } from '@/components/grammar'
 import { FilterDrawer } from '@/components/common/FilterDrawer'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { serviceQuestion } from '@/utils/askAssistantQuestions'
 import { BARE_FRAME, type MigrateFrame } from './migrateFrame'
 import { PHASE_LABEL, filterServices, serviceViewerRecord } from './servicesHelpers'
 
@@ -182,9 +183,7 @@ export function ServicesTab({ frame = BARE_FRAME }: { frame?: MigrateFrame } = {
         <RecordViewer
           record={openService ? serviceViewerRecord(openService) : null}
           onClose={() => setOpenTag(null)}
-          onAskAssistant={() =>
-            openService && askAssistant(`${openService.company} ${openService.serviceName}`)
-          }
+          onAskAssistant={() => openService && askAssistant(serviceQuestion(openService.company))}
           onCopyLink={() => {
             void navigator.clipboard?.writeText(`${window.location.origin}/migrate?tab=services`)
           }}

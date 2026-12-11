@@ -17,6 +17,7 @@ import { BINDING_CHIP_CLASS, bindingChipFor, bindingChipMeta } from '../../../ut
 import { applicableFrameworks } from '../../../utils/applicabilityEngine'
 import { ApplicabilityPanel } from '../../applicability/ApplicabilityPanel'
 import { AskAssistantButton } from '../../ui/AskAssistantButton'
+import { complianceImpactQuestion } from './reportAssistantQuestions'
 import { CollapsibleSection } from './reportContentShared'
 
 /** True when the engine puts this framework in the reader's mandatory tier. */
@@ -50,7 +51,7 @@ export const ComplianceImpactSection = ({
     infoTip="complianceImpact"
     headerExtra={
       <AskAssistantButton
-        question={`What PQC compliance requirements apply to ${industry} in ${country}?`}
+        question={complianceImpactQuestion(industry, country)}
         className="print:hidden"
       />
     }

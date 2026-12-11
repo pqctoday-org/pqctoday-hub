@@ -562,7 +562,8 @@ describe('MainLayout', () => {
     // lookup material. These three lock in the move; nothing previously
     // asserted Learn's position (the collapse tests probe Reference via
     // /library view/), so the old placement could have regressed silently.
-    it('Learn is the second rail row, directly after Home', () => {
+    // World leads the rail, above Home (owner, 2026-12-11), so Learn is now the third row.
+    it('World is the first rail row, then Home, then Learn', () => {
       usePersonaStore.getState().setPersona('executive')
       renderLayout()
       const rail = getRailNav()
@@ -570,8 +571,31 @@ describe('MainLayout', () => {
         .getAllByRole('link')
         .map((b) => b.getAttribute('aria-label') ?? '')
         .filter((n) => /view$/i.test(n))
-      expect(rows[0]).toMatch(/home view/i)
-      expect(rows[1]).toMatch(/learn view/i)
+      expect(rows[0]).toMatch(/world view/i)
+      expect(rows[1]).toMatch(/home view/i)
+      expect(rows[2]).toMatch(/learn view/i)
+    })
+
+    it.each(['executive', 'developer', 'researcher'] as const)(
+      'World appears exactly once in the rail for %s',
+      (persona) => {
+        usePersonaStore.getState().setPersona(persona)
+        renderLayout()
+        const rows = within(getRailNav())
+          .getAllByRole('link')
+          .map((b) => b.getAttribute('aria-label') ?? '')
+          .filter((n) => /world view/i.test(n))
+        expect(rows).toHaveLength(1)
+      }
+    )
+
+    it('World appears exactly once in the rail with no role chosen', () => {
+      renderLayout()
+      const rows = within(getRailNav())
+        .getAllByRole('link')
+        .map((b) => b.getAttribute('aria-label') ?? '')
+        .filter((n) => /world view/i.test(n))
+      expect(rows).toHaveLength(1)
     })
 
     it('Learn stays visible while Reference is collapsed', () => {

@@ -425,9 +425,13 @@ export function LibraryRecordViewer({
     () => (item ? () => libraryViewerExtra(item, { onOpenRef, saved: bookmarked }) : undefined),
     [item, onOpenRef, bookmarked]
   )
+  // The document itself leads the viewer's actions when the Library has a public link to it.
+  const source = item ? resolveLibrarySourceAction(item) : undefined
+  const openSource = source?.href ? { href: source.href, label: source.label } : undefined
   return (
     <KnowledgeRecordViewer
       tag={item ? libraryTag(item) : null}
+      openSource={openSource}
       onClose={onClose}
       onNotFound={onNotFound ? () => item && onNotFound(item.referenceId) : undefined}
       onOpenRelated={(tag) => {

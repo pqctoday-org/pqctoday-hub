@@ -72,26 +72,13 @@ describe('make-404: exit codes', () => {
   }, 60_000)
 })
 
-describe('make-404: the start page for /world (4.238.1, /world answered 404)', () => {
-  it('writes dist/world/index.html and dist/world.html: the app starts, without the home page', () => {
-    const r = run(INDEX)
-    expect(r.code).toBe(0)
-    for (const file of ['world/index.html', 'world.html']) {
-      const page = r.shell(file)
-      expect(page, file).not.toBeNull()
-      expect(page).toContain('<title>World | PQC Today</title>')
-      expect(page).toContain('src="/assets/index-0001.js"')
-      expect(page).toContain('<div id="root"></div>')
-      expect(page).not.toContain('canonical')
-      expect(page).not.toContain('<h1>Home</h1>')
-      expect(page).not.toContain('noindex')
-    }
-  }, 60_000)
-
+describe('make-404: start pages for public/ folders the app draws', () => {
   it('lists only addresses that are a public/ folder and have no saved page of their own', async () => {
     const { APP_SHELL_ROUTES } = await import('../lib/appShellPage')
     const { ROUTE_META } = await import('../../src/seo/routeMeta')
-    expect(APP_SHELL_ROUTES.map((r) => r.route)).toContain('/world')
+    // /world (4.238.1) now has route details, so the prerender step saves its page instead.
+    expect(ROUTE_META).toHaveProperty('/world')
+    expect(APP_SHELL_ROUTES.map((r) => r.route)).not.toContain('/world')
     for (const { route } of APP_SHELL_ROUTES) {
       expect(existsSync(path.join(ROOT, 'public', route.slice(1))), route).toBe(true)
       expect(ROUTE_META, route).not.toHaveProperty(route)

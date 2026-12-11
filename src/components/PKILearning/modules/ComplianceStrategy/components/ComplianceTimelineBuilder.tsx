@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button'
 import { GanttDetailPopover } from '@/components/Timeline/GanttDetailPopover'
 import { BindingForcePill } from '@/components/Timeline/TimelineRecordFacts'
 import type { ComplianceFramework } from '@/data/complianceData'
+import { deadlineQuestion, frameworkQuestion } from '@/utils/askAssistantQuestions'
 import { AskAssistantButton } from '@/components/ui/AskAssistantButton'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { ExportableArtifact } from '../../../common/executive/ExportableArtifact'
@@ -244,7 +245,7 @@ function GapDetailPanel({
         <AskAssistantButton
           variant="text"
           label="Ask about this framework"
-          question={`What are the PQC compliance requirements for ${framework}? ${detail.description}`}
+          question={frameworkQuestion(framework)}
         />
       </div>
     )
@@ -274,7 +275,7 @@ function GapDetailPanel({
       <AskAssistantButton
         variant="text"
         label="Ask about this deadline"
-        question={`What is the significance of the ${framework} ${detail.phaseTitle} deadline (${detail.startYear}–${detail.endYear})?`}
+        question={deadlineQuestion(detail.phaseTitle)}
       />
     </div>
   )

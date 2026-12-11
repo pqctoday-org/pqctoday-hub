@@ -280,15 +280,19 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <ClaimLine id="DA-12.5c" chip="PVSS Binding Delta" />
           <ClaimLine id="DA-12.6a" chip="Analysis · Seed -> ML-DSA" />
           <ClaimLine id="DA-12.6b" chip="FIPS 203 Seeds" />
+          <ClaimLine id="DA-12.6c" chip="Draft · ERC-8517" />
         </div>
 
-        <ReadingNote title="Negative status & proposed construction (as of 20 November 2026)">
+        <ReadingNote title="Negative status & proposed construction (as of 11 December 2026)">
           <p>
-            No standard PQ HD-wallet derivation path or xpub-style public derivation equivalent
-            exists as of 20 November 2026. Deriving ML-DSA (<code>ξ</code>) or ML-KEM (
-            <code>d, z</code>) seeds from a wallet master seed via hardened HMAC requires domain
-            separation and explicit backup compatibility — it is a proposed construction, not FIPS
-            203/204 behaviour.
+            No standard PQ HD-wallet derivation path for user wallets, and no xpub-style public
+            derivation equivalent, exists as of 11 December 2026. The nearest draft, ERC-8517
+            (created 24 November 2026), derives seeds only for Ethereum validators&apos; hash-based
+            leanXMSS and VRF keys and builders&apos; leanXMSS keys; the HD Wallet flow of the
+            Digital Assets lesson derives its published test cases. Deriving ML-DSA (<code>ξ</code>)
+            or ML-KEM (<code>d, z</code>) seeds from a wallet master seed via hardened HMAC requires
+            domain separation and explicit backup compatibility — it is a proposed construction, not
+            FIPS 203/204 behaviour.
           </p>
         </ReadingNote>
       </section>

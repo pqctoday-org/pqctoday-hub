@@ -6,14 +6,20 @@ const manifest: ModuleManifest = {
   whyThisMatters:
     "AI is already speeding up secret theft and bug discovery in cryptographic libraries, open-weight models trail the frontier by only months, and AI has begun to contribute to mathematical and quantum cryptanalysis. NIST's post-quantum standards remain unbroken, so keep migrating: choose higher security levels, stay crypto-agile and patch fast.",
   learnSections: [
-    { id: 'two-threats', label: 'Two Threats That Now Interact' },
-    { id: 'keys-in-software', label: 'Keys & Secrets in Software' },
-    { id: 'finding-flaws', label: 'Finding Flaws in Crypto Code' },
-    { id: 'side-channels', label: 'AI-Enhanced Side Channels' },
-    { id: 'kms-hsm-attacks', label: 'KMS, HSM & Key-Policy Attacks' },
-    { id: 'ai-cryptanalysis', label: 'AI Cryptanalysis & Its Limits' },
-    { id: 'defences', label: 'Defences & Verification' },
-    { id: 'takeaways', label: 'Takeaways & Executive Verdict' },
+    {
+      id: 'two-threats',
+      label: 'Two Threats That Now Interact: Quantum and AI — and the Capability Rubric',
+    },
+    { id: 'keys-in-software', label: 'Keys & Secrets in Software (Operational Evidence First)' },
+    { id: 'finding-flaws', label: 'Finding Implementation & Protocol Flaws in Cryptographic Code' },
+    { id: 'side-channels', label: 'AI-Enhanced Side-Channel Analysis (Profiled vs Non-Profiled)' },
+    { id: 'kms-hsm-attacks', label: 'KMS, HSM & Key-Policy Attacks (Control Plane First)' },
+    {
+      id: 'ai-cryptanalysis',
+      label: 'AI-Enhanced Mathematical Cryptanalysis & Its Parameter Bounds',
+    },
+    { id: 'defences', label: 'Defences, Verification Boundaries & PQC Migration Hygiene' },
+    { id: 'takeaways', label: 'Layer Takeaways & Executive Verdict (As-of 2026-12-05)' },
   ],
   workshopSteps: [
     { id: 'secret-hunt', label: 'Secret Hunt (CI & Repo Hygiene)' },

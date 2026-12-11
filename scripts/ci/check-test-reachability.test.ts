@@ -56,7 +56,7 @@ describe('computeReport — both directions', () => {
 
   it('explains a local-tier e2e orphan by naming the playwright local project', () => {
     const report = computeReport(['e2e/x.local.spec.ts'], new Map(), [])
-    expect(report.orphans[0]?.reason).toMatch(/playwright `local` project/)
+    expect(report.orphans[0]?.reason).toMatch(/playwright `local` or `local-sw` project/)
     expect(report.orphans[0]?.reason).toMatch(/test:e2e:local-tier/)
   })
 
@@ -113,6 +113,10 @@ describe('the gate table stays honest against the real repo', () => {
     const localE2e = GATES.find((g) => g.kind === 'playwright' && g.project === 'local')
     expect(localE2e).toBeDefined()
     expect(localE2e?.tier).toBe('local-release')
+
+    const localSwE2e = GATES.find((g) => g.kind === 'playwright' && g.project === 'local-sw')
+    expect(localSwE2e).toBeDefined()
+    expect(localSwE2e?.tier).toBe('local-release')
 
     // `.husky/pre-push` runs `gate:prepush` (no test suites), so no gate may claim `local-pre-push`.
     expect(GATES.filter((g) => g.tier === 'local-pre-push')).toEqual([])

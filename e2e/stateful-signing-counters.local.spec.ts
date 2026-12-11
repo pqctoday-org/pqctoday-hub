@@ -13,9 +13,10 @@ for (const width of [1280, 390]) {
       )
     })
     await page.goto('/learn/stateful-signatures?tab=workshop&step=2')
+    // b540171a0 (4.234) put the heading in its own title column, one level deeper.
     const simulator = page
       .getByRole('heading', { name: 'State Management Simulator' })
-      .locator('../..')
+      .locator('../../..')
     await expect(simulator.getByText(/PKCS#11 v3\.2 · (Rust|C\+\+) · session open/)).toBeVisible({
       timeout: 25_000,
     })

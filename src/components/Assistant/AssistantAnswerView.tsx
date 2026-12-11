@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
+import { Link } from 'react-router'
 import { BookmarkPlus, Check } from 'lucide-react'
 import { Chip, Eyebrow, StickerCard, StoryButton } from '@/components/storybook'
 import type { AssistantRow } from '@/services/assistant/contract'
@@ -70,14 +71,63 @@ export function DirectAnswerBlock({ direct }: { direct: NonNullable<PreparedAnsw
   )
 }
 
-/** "From: <kind>: <title> (<tag>)" or "Closest: ..." on one line; the whole line is its title. */
-export function SourceLineBlock({ source }: { source: NonNullable<PreparedAnswer['source']> }) {
+function isHttpsUrl(url: string): boolean {
+  try {
+    return new URL(url).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const SOURCE_LINE = 'min-w-0 flex-1 truncate text-xs font-semibold'
+const SOURCE_LINK = `${SOURCE_LINE} py-1 text-primary-legible underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid`
+
+/**
+ * "From: <kind>: <title> (<tag>)" or "Closest: ..." on one line; the whole line is its title.
+ * With a link it opens the source: an outside https document in a new tab, a Hub page in the app
+ * (`onOpen` takes a plain click, so the page opens the way the card's other links do; a click with a
+ * modifier key keeps the browser's own behaviour). Without a link it stays plain text.
+ */
+export function SourceLineBlock({
+  source,
+  link,
+  onOpen,
+}: {
+  source: NonNullable<PreparedAnswer['source']>
+  link?: string | null
+  onOpen?: (link: string) => void
+}) {
+  const text = shortSourceLine(source)
+  const title = sourceLineText(source)
+  if (link && isHttpsUrl(link)) {
+    return (
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={title}
+        className={SOURCE_LINK}
+      >
+        {text}
+        <span className="sr-only">{COPY.opensInNewTab}</span>
+      </a>
+    )
+  }
+  if (link && link.startsWith('/') && !link.startsWith('//')) {
+    const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+      if (!onOpen || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      onOpen(link)
+    }
+    return (
+      <Link to={link} onClick={onClick} title={title} className={SOURCE_LINK}>
+        {text}
+      </Link>
+    )
+  }
   return (
-    <p
-      className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground"
-      title={sourceLineText(source)}
-    >
-      {shortSourceLine(source)}
+    <p className={`${SOURCE_LINE} text-foreground`} title={title}>
+      {text}
     </p>
   )
 }

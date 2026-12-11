@@ -676,7 +676,7 @@ const ResultGroup: React.FC<{
           )}
           <p className="type-small text-muted-foreground mb-1">{result.description}</p>
           {!result.insufficientData && (
-            <p className="type-code text-muted-foreground/80 font-mono mb-2">{result.detail}</p>
+            <p className="type-code text-muted-foreground font-mono mb-2">{result.detail}</p>
           )}
           <p className="type-small text-muted-foreground border-t border-border pt-1.5">
             <strong>Limit:</strong> {result.sampleLimit}

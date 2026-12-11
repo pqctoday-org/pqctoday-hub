@@ -86,6 +86,8 @@ export const COPY = {
   sourceFrom: 'From',
   sourceClosest: 'Closest',
   copyLinkToSource: 'Copy link to the source',
+  openSource: 'Open source',
+  opensInNewTab: ' (opens in a new tab)',
   suggestedShort: 'Suggested',
   resourcesIntro: 'Hub resources in this answer',
   answerReady: (n: number) => `Answer ready, ${n} ${n === 1 ? 'resource' : 'resources'}`,

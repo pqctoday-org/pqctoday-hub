@@ -256,6 +256,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'sq',
   ],
   '/navigate': ['node', 'type', 'sub'],
+  '/world': ['level', 'building', 'room', 'usecase', 'threat', 'mode', 'sites', 'role'],
 }
 
 function keysFor(path: string): readonly string[] {
@@ -354,6 +355,7 @@ const PAGE_SOURCES: Record<string, readonly string[]> = {
   '/migrate': ['src/components/Migrate'],
   '/patents': ['src/components/Patents'],
   '/navigate': ['src/components/Navigate'],
+  '/world': ['src/components/World'],
 }
 
 const PENDING_PAGE_KEYS: Record<string, readonly string[]> = {}

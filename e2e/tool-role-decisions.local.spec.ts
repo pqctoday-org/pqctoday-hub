@@ -143,6 +143,14 @@ for (const [family, toolId, prompt, correct] of cases) {
       // question at a time ("Question 2 of 2"). In a full playground the card sits in a closed section.
       const card = page.getByRole('region', { name: 'Check yourself' })
       await reveal(page, card)
+      // 8601d4b69 (visual grammar pilot): a full playground draws the card in a closed section,
+      // a "Check yourself" button that opens it.
+      if (!(await card.isVisible())) {
+        await page
+          .getByRole('button', { name: /^Check yourself/, expanded: false })
+          .first()
+          .click()
+      }
       await expect(card).toBeVisible()
       const counter = card.getByText(/^Question \d+ of \d+$/)
       const total = Number((await counter.textContent())?.match(/of (\d+)/)?.[1])

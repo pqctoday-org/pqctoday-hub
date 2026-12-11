@@ -5,6 +5,7 @@
 import { AlertTriangle } from 'lucide-react'
 import type { HNDLRiskWindow, TNFLRiskWindow } from '../../../hooks/assessmentTypes'
 import { AskAssistantButton } from '../../ui/AskAssistantButton'
+import { hndlQuestion } from './reportAssistantQuestions'
 import { ReportHNDLHNFLSection } from './reportContentShared'
 
 export const HndlHnflWindowsSection = ({
@@ -21,12 +22,7 @@ export const HndlHnflWindowsSection = ({
       hndl={hndl}
       hnfl={hnfl}
       defaultOpen={defaultOpen}
-      headerExtra={
-        <AskAssistantButton
-          question="Explain Harvest Now Decrypt Later risk for my organization"
-          className="print:hidden"
-        />
-      }
+      headerExtra={<AskAssistantButton question={hndlQuestion()} className="print:hidden" />}
     />
   </div>
 )

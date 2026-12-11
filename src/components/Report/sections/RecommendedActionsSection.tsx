@@ -11,6 +11,7 @@ import type { RecommendedAction } from '../../../hooks/assessmentTypes'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { formatDriver } from '../../../data/driverLabels'
 import { AskAssistantButton } from '../../ui/AskAssistantButton'
+import { recommendedActionsQuestion } from './reportAssistantQuestions'
 import { CollapsibleSection, effortConfig } from './reportContentShared'
 import { migrateProductHref } from '@/utils/migrateLinks'
 
@@ -38,7 +39,7 @@ export const RecommendedActionsSection = ({
     infoTip="recommendedActions"
     headerExtra={
       <AskAssistantButton
-        question={`What should I prioritize for PQC migration in ${industry}?`}
+        question={recommendedActionsQuestion(industry)}
         className="print:hidden"
       />
     }

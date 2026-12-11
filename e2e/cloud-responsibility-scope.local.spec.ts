@@ -29,11 +29,20 @@ for (const width of [1280, 390]) {
     const edit = page.getByRole('radio', { name: 'Edit', exact: true })
 
     // The planner shows one step at a time: the service models and the asset classes are on different steps.
+    // c158762c9 (28 Nov): the guided planner opens blank, so the reader picks the starting choices too.
     await reveal(page, caas)
+    await page
+      .getByRole('group', { name: 'Cloud providers', exact: true })
+      .getByRole('checkbox', { name: 'AWS', exact: true })
+      .check()
+    await models.getByRole('checkbox', { name: 'IaaS', exact: true }).check()
+    await models.getByRole('checkbox', { name: 'PaaS', exact: true }).check()
     await caas.check()
     await faas.check()
     const keys = assets.getByRole('checkbox', { name: /Customer-managed keys/ })
     await reveal(page, keys)
+    await assets.getByRole('checkbox', { name: /TLS termination/ }).check()
+    await assets.getByRole('checkbox', { name: /KMS-backed keys/ }).check()
     await keys.check()
     await assets.getByRole('checkbox', { name: /FaaS function payloads/ }).check()
     await preview.click()

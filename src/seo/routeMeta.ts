@@ -385,6 +385,19 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     },
   },
 
+  '/world': {
+    title: 'World — The Infrastructure Cryptography Protects, on a Globe and in a City | PQC Today',
+    description:
+      'A globe of real-world sites and routes, from power grids to hospitals, and a city you switch between Protected, Quantum and AI to see what breaks and what to do next.',
+    canonical: `${BASE_URL}/world`,
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'World',
+      description: 'The infrastructure that cryptography protects, on a globe and in a city.',
+    },
+  },
+
   '/faq': {
     title: 'PQC FAQ — Post-Quantum Cryptography Questions & Answers | PQC Today',
     description:

@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:874201ac-4893-4797-8d8b-89dced5f6d5e",
+  "serialNumber": "urn:uuid:7529ecca-ae0a-4056-bca5-5fa342b4455b",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-08T00:00:00.000Z",
+    "timestamp": "2026-12-11T00:00:00.000Z",
     "tools": [
       {
         "name": "pqctoday-hub",
@@ -43026,6 +43026,166 @@
         {
           "name": "pqctoday:category",
           "value": "AI-Assisted PQC Migration Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "807d1fc281432456",
+      "name": "qrp-mcp",
+      "manufacturer": {
+        "name": "Elkan Electronic"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Offline scanner and MCP server that reads a local code directory, finds cryptography a quantum computer would break, classifies each finding as quantum-vulnerable, post-quantum or neither, and writes a CycloneDX CBOM that also lists the files it did not read.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "qrp-mcp"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "AI-Assisted PQC Migration Tools"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "0387a8b3c517b8e1",
+      "name": "Sonar Cryptography Plugin",
+      "manufacturer": {
+        "name": "Post-Quantum Cryptography Alliance"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "SonarQube plugin (CBOMkit-hyperion) that detects cryptographic assets in Java, Python, C# and Go source code and generates a CycloneDX CBOM, with a rule that flags NIST P-256 use to help plan a post-quantum migration.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "Sonar-Cryptography-Plugin"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Discovery Platforms"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Security Stack"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "d403abe775095e1d",
+      "name": "webpqc",
+      "manufacturer": {
+        "name": "dajiaji"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "algorithmProperties": {
+          "parameterSetIdentifier": "ML-KEM, ML-DSA, SLH-DSA, Falcon, HQC",
+          "primitive": "other"
+        }
+      },
+      "description": "Post-quantum cryptography implementations in TypeScript for JavaScript runtimes: ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205), plus experimental FN-DSA and HQC. It uses the native Web Cryptography API algorithms where available and falls back to TypeScript.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "webpqc"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Post-Quantum Cryptography Libraries"
+        },
+        {
+          "name": "pqctoday:layer",
+          "value": "Libraries"
+        },
+        {
+          "name": "pqctoday:fips_validated",
+          "value": "false"
+        },
+        {
+          "name": "pqctoday:algorithm_source",
+          "value": "capability_description"
+        },
+        {
+          "name": "pqctoday:confidence_score",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "58147d3665c2af63",
+      "name": "pqc-monitor",
+      "manufacturer": {
+        "name": "jfsp"
+      },
+      "cryptoProperties": {
+        "assetType": "related-crypto-material"
+      },
+      "description": "Self-hosted monitor that scans the TLS posture of web services across a list of domains, scores them against NIST SP 800-131Ar3, BSI TR-02102-1 and CCN-STIC-221, watches Certificate Transparency logs for PQC certificate deployments, and exports a CycloneDX CBOM per organisation.",
+      "externalReferences": [],
+      "properties": [
+        {
+          "name": "pqctoday:product_id",
+          "value": "pqc-monitor"
+        },
+        {
+          "name": "pqctoday:category",
+          "value": "Cryptographic Discovery Platforms"
         },
         {
           "name": "pqctoday:layer",

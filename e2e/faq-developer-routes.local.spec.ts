@@ -37,6 +37,8 @@ for (const width of [1280, 390]) {
     ).toBeVisible()
     await expect(page.getByRole('link', { name: 'IETF composite TLS draft' })).toBeVisible()
     await page.getByRole('link', { name: 'Run the certificate-to-TLS exercise' }).click()
+    // b540171a0 (4.234): the link lands on the page; the exercise sits in a closed section there.
+    await page.getByRole('button', { name: /^Certificate-to-TLS exercise \(compare/ }).click()
     await expect(page.getByRole('region', { name: 'Certificate-to-TLS exercise' })).toBeVisible()
     await page.goBack()
     await expect(search).toHaveValue('certificate for hybrid TLS?')

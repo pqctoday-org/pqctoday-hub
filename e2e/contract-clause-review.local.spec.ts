@@ -25,7 +25,8 @@ test('draft, review and restore contract clauses at desktop and phone widths', a
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     await page.goto('/business/tools/contract-clause')
     await expect(
-      page.getByText(/Not legal advice\./).first(),
+      // 6cd662ee4: the caveat moved into the lesson's step frame; the tool page still states it.
+      page.getByText(/not legal advice/i).first(),
       'show the legal review boundary before drafting'
     ).toBeVisible()
 
