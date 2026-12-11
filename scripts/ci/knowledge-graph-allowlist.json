@@ -1,7 +1,7 @@
 {
   "reason": "Release 4.235: entries added or changed in this release that are not linked yet. Their links are added after the release.",
   "until": "2026-12-31",
-  "owner": "owner said \"Allow these for 4.235 (Recommended)\" at 10:55 CST, 8 Dec 2026; owner said \"Add them to the allowance (Recommended)\" at 11:10 CST, 8 Dec 2026; owner said \"Allow until 31 Dec (Recommended)\" at 11:34 CST, 11 Dec 2026",
+  "owner": "owner said \"Allow these for 4.235 (Recommended)\" at 10:55 CST, 8 Dec 2026; owner said \"Add them to the allowance (Recommended)\" at 11:10 CST, 8 Dec 2026; owner said \"Allow until 31 Dec (Recommended)\" at 11:34 CST, 11 Dec 2026; owner said \"Allow until 31 Dec (Recommended)\" at 11:42 CST, 11 Dec 2026",
   "records": {
     "unlinked": {
       "ALG:sntrup761": "Algorithm entry that no lesson or other entry links yet.",
@@ -64,7 +64,13 @@
       "PRD:quantakrypto-pqc-tools": "Product added in this release; it links only to its maker so far.",
       "VND-633": "Maker of a product added in this release; it links only to that product so far.",
       "PRD:tcpdump": "Product added in this release; it links only to its maker so far.",
-      "VND-628": "Maker of a product added in this release; it links only to that product so far."
+      "VND-628": "Maker of a product added in this release; it links only to that product so far.",
+      "PRD:qrp-mcp": "Product added in release 4.239; it links only to its maker so far.",
+      "VND-638": "Maker of a product added in release 4.239; it links only to that product so far.",
+      "PRD:pqc-monitor": "Product added in release 4.239; it links only to its maker so far.",
+      "VND-640": "Maker of a product added in release 4.239; it links only to that product so far.",
+      "PRD:webpqc": "Product added in release 4.239; it links only to its maker so far.",
+      "VND-639": "Maker of a product added in release 4.239; it links only to that product so far."
     }
   }
 }
