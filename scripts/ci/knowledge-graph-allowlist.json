@@ -1,17 +1,20 @@
 {
   "reason": "Release 4.235: entries added or changed in this release that are not linked yet. Their links are added after the release.",
   "until": "2026-12-31",
-  "owner": "owner said \"Allow these for 4.235 (Recommended)\" at 10:55 CST, 8 Dec 2026; owner said \"Add them to the allowance (Recommended)\" at 11:10 CST, 8 Dec 2026",
+  "owner": "owner said \"Allow these for 4.235 (Recommended)\" at 10:55 CST, 8 Dec 2026; owner said \"Add them to the allowance (Recommended)\" at 11:10 CST, 8 Dec 2026; owner said \"Allow until 31 Dec (Recommended)\" at 11:34 CST, 11 Dec 2026",
   "records": {
     "unlinked": {
       "ALG:sntrup761": "Algorithm entry that no lesson or other entry links yet.",
       "SRC:bearer": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:ccadb-public-discussion-group": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:dajiaji": "Trusted source added in release 4.239 with a new Migrate tool; the entries that rely on it do not link it yet.",
       "SRC:electronic-code-of-federal-reg": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:elkan-electronic": "Trusted source added in release 4.239 with a new Migrate tool; the entries that rely on it do not link it yet.",
       "SRC:encryption-consulting": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:frodokem-edu-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:google-pay-developer-documenta": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:govinfo-u-s-government-publish": "Trusted source added in this release; the entries that rely on it do not link it yet.",
+      "SRC:jfsp": "Trusted source added in release 4.239 with a new Migrate tool; the entries that rely on it do not link it yet.",
       "SRC:microsoft-edge-blog": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:mukul975-cybersecurity-skills-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:national-cyber-security-centre": "Trusted source added in this release; the entries that rely on it do not link it yet.",
