@@ -14,6 +14,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { logWorldGlobeSiteOpened } from '@/utils/analytics'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
 import { globeCrypto, globeLayersOf, type GlobeLayerCrypto } from './globeCrypto'
@@ -54,6 +55,9 @@ function keepMode(prev: URLSearchParams, next: URLSearchParams): URLSearchParams
   if (mode === 'quantum' || mode === 'ai') next.set('mode', mode)
   return next
 }
+
+/** The Globe's ids are short slugs; anything else in a message is not counted. */
+const isId = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]{1,200}$/.test(v)
 
 const isRoom = (id: string | null): id is string => !!id && Object.hasOwn(CITY_ROOMS, id)
 
@@ -302,7 +306,16 @@ function WorldScene() {
       if (event.origin !== window.location.origin) return
       // Only the Globe page inside the World's own frame may ask.
       if (!event.source || event.source !== globeWindow(frameRef.current)) return
-      const data = event.data as { type?: string; building?: string } | null
+      const data = event.data as {
+        type?: string
+        building?: string
+        site?: string
+        layer?: string
+      } | null
+      if (data?.type === 'pqc-world-site-opened') {
+        if (isId(data.site) && isId(data.layer)) logWorldGlobeSiteOpened(data.site, data.layer)
+        return
+      }
       if (data?.type !== 'pqc-world-open-building') return
       if (ALL_BUILDINGS.some((b) => b.id === data.building))
         go({ level: 'city', building: data.building })
