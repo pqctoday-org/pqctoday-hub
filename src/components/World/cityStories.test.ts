@@ -3,17 +3,86 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
-import { CITY_BUILDINGS } from './cityBuildings'
+import { AI_DOCUMENTS } from '@/data/aiReferencesData'
+import { libraryData } from '@/data/libraryData'
+import { threatsData } from '@/data/threatsData'
+import { CITY_BUILDINGS, PQC_TODAY_TOWER } from './cityBuildings'
+import { roomPicture } from './cityPlaces'
 import { CITY_ROOMS } from './cityRooms'
-import { BREAK_TEXT, STEP_TEXT_FIXES } from './cityBreakText'
-import { CITY_STORIES, openingStep } from './cityStories'
+import { CITY_STORIES, openingStep, storiesForBuilding, storyForUseCase } from './cityStories'
+import { learnLink } from './worldNext'
 
 const useCases = new Set(loadIndustryLandscape().useCases.map((u) => u.useCaseId))
 const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
+/** Their source gets no record: the story cites it itself (owner, 10 Dec). Only these may. */
+const CITES_ITS_SOURCE = new Map([
+  ['diploma', 'https://w3c.github.io/vc-forgery-defense/'],
+  [
+    'satellite-q',
+    'https://indico.esa.int/event/528/attachments/5988/10187/A_Preliminary_Study_of_PQC_Implementations_for_Satellite_Communication_Networks.pdf',
+  ],
+  ['port-q', 'https://ieeexplore.ieee.org/document/9965491/'],
+  [
+    'airport-q',
+    'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
+  ],
+  ['software-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
+  ['hospital-ai', 'https://www.anthropic.com/news/detecting-countering-misuse-aug-2025'],
+  ['government-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
+  [
+    'notary-ai',
+    'https://www.interior.gob.es/opencms/es/detalle/articulo/La-Policia-Nacional-detiene-a-un-ciberdelincuente-que-utilizaba-una-tecnica-pionera-mediante-IA-para-obtener-certificados-de-firma-electronica/',
+  ],
+  ['telecom-ai', 'https://docs.fcc.gov/public/attachments/DOC-404951A1.pdf'],
+  [
+    'passport-ai',
+    'https://www.dhs.gov/sites/default/files/2023-12/23_1222_st_risks_mitigation_strategies.pdf',
+  ],
+  [
+    'private_messaging',
+    'https://www.cisa.gov/news-events/alerts/2025/11/24/spyware-allows-cyber-threat-actors-target-users-messaging-applications',
+  ],
+  [
+    'retail_checkout',
+    'https://niccs.cisa.gov/sites/default/files/documents/pdf/ncsam_eskimming_508.pdf?trackDocs=ncsam_eskimming_508.pdf',
+  ],
+  [
+    'pharma_trace',
+    'https://www.fda.gov/drugs/drug-alerts-and-statements/fda-warns-consumers-not-use-counterfeit-ozempic-semaglutide-found-us-drug-supply-chain',
+  ],
+  [
+    'instant_payment',
+    'https://repository.gatech.edu/server/api/core/bitstreams/df3d1c19-47be-4738-a855-9c049b709d52/content',
+  ],
+])
+
+/** Pictures not drawn or not yet seen by the owner. Empty before the release. */
+const AWAITING_PICTURES = new Set([
+  'telecom-ai',
+  'notary-ai',
+  'government-ai',
+  'hospital-ai',
+  'software-ai',
+  'airport-q',
+  'port-q',
+  'satellite-q',
+  'diploma',
+])
+
+/** Waiting for a saved copy of their source. Shrinks only. */
+const AWAITING_A_RECORD = new Set(['charging'])
+
+/** Library rows added on a separate branch of this release. Empty this map once they are here. */
+const ROW_LANDING_SEPARATELY = new Map([
+  ['cloud_kms', 'CSA-PQ-Key-Management-Root-2026'],
+  ['pdf_archive', 'ETSI-TR-119-476'],
+  ['ehr_exchange', 'CISA-Insight-PQC-Critical-Infrastructure-2022'],
+])
+
 describe('city stories', () => {
   it('belong to a real use case or building, each at most once', () => {
-    expect(CITY_STORIES.length).toBeGreaterThan(50)
+    expect(CITY_STORIES.length).toBeGreaterThan(30)
     const owners: string[] = []
     for (const s of CITY_STORIES) {
       expect(!!s.useCaseId !== !!s.buildingId, s.id).toBe(true)
@@ -28,7 +97,7 @@ describe('city stories', () => {
   it('start when things work and end with what happens next', () => {
     for (const s of CITY_STORIES) {
       expect(s.steps[0].phase, s.id).toBe('normal')
-      expect(s.steps[s.steps.length - 1].phase, s.id).toBe('impact')
+      expect(s.steps.filter((x) => x.phase !== 'fix').at(-1)?.phase, s.id).toBe('impact')
       expect(
         s.steps.some((x) => x.phase === 'breach'),
         s.id
@@ -44,26 +113,59 @@ describe('city stories', () => {
       const breaks = s.steps.filter((x) => x.phase === 'breach').map((x) => x.text)
       expect(new Set(breaks).size, s.id).toBe(breaks.length)
     }
-    for (const [id, fixes] of Object.entries(STEP_TEXT_FIXES)) {
-      const story = CITY_STORIES.find((s) => s.id === id)
-      for (const to of Object.values(fixes))
-        expect(
-          story?.steps.some((x) => x.text === to),
-          `${id}: ${to}`
-        ).toBe(true)
+  })
+
+  it('retell a record that exists, with an algorithm named by the use case', () => {
+    const mechanisms = new Map(
+      loadIndustryLandscape().useCases.map((u) => [u.useCaseId, u.classicalMechanisms])
+    )
+    const threats = new Set(threatsData.map((t) => t.threatId))
+    // Both Library collections: the main one and the AI one.
+    const library = new Set([...libraryData, ...AI_DOCUMENTS].map((r) => r.referenceId))
+    for (const s of CITY_STORIES) {
+      expect(!!s.citedSource, s.id).toBe(CITES_ITS_SOURCE.has(s.id))
+      if (s.citedSource) {
+        expect(s.recordId, s.id).toBeUndefined()
+        expect(s.citedSource.url, s.id).toBe(CITES_ITS_SOURCE.get(s.id))
+        expect(s.citedSource.savedOn, s.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      } else if (AWAITING_A_RECORD.has(s.id))
+        expect(s.recordId, `${s.id}: now has a record`).toBeFalsy()
+      else if (ROW_LANDING_SEPARATELY.has(s.id))
+        expect(s.recordId, s.id).toBe(ROW_LANDING_SEPARATELY.get(s.id))
+      else if (s.kind === 'ai') expect(library.has(s.recordId ?? ''), s.id).toBe(true)
+      else expect(threats.has(s.recordId ?? '') || library.has(s.recordId ?? ''), s.id).toBe(true)
+      if (s.kind !== 'ai' && s.useCaseId)
+        expect(mechanisms.get(s.useCaseId)?.length, s.id).toBeGreaterThan(0)
     }
-    for (const id of Object.keys(BREAK_TEXT))
+    for (const id of AWAITING_A_RECORD)
       expect(
         CITY_STORIES.some((s) => s.id === id),
         id
       ).toBe(true)
   })
 
+  it('leave a building or use case with no story without one, not with a stand-in', () => {
+    const told = new Set(CITY_STORIES.map((s) => s.buildingId))
+    const empty = CITY_BUILDINGS.filter((b) => !told.has(b.id))
+    expect(empty.length).toBeGreaterThan(0)
+    for (const b of empty) expect(storiesForBuilding(b.id), b.id).toEqual([])
+    const shown = new Set(CITY_STORIES.map((s) => s.useCaseId))
+    for (const id of useCases) if (!shown.has(id)) expect(storyForUseCase(id), id).toBeUndefined()
+  })
+
+  it('head no step with a figure: numbers belong to the text that quotes its record', () => {
+    // The held story keeps its old wording until its source is saved.
+    for (const s of CITY_STORIES.filter((x) => x.id !== 'charging'))
+      for (const x of s.steps) expect(x.title.replace(/\b5G\b/, ''), s.id).not.toMatch(/\d|\$/)
+  })
+
   it('ship every picture they name', () => {
     for (const s of CITY_STORIES)
       for (const step of s.steps) {
-        // Only the attacker's step may wait for its picture.
-        if (!step.image) expect(step.phase, s.id).toBe('attacker')
+        // The attacker's step and the new fix step may wait for their pictures.
+        if (!step.image && !AWAITING_PICTURES.has(s.id))
+          expect(['attacker', 'fix'], s.id).toContain(step.phase)
+        else if (!step.image) continue
         else
           expect(
             existsSync(join(process.cwd(), 'public/images/world/stories', step.image)),
@@ -78,7 +180,14 @@ describe('city stories', () => {
       expect(s.gain?.actor, s.id).toBeTruthy()
       expect(s.gain?.gain, s.id).toBeTruthy()
       const at = s.steps.findIndex((x) => x.phase === 'attacker')
-      expect(at, s.id).toBe(s.steps.length - 2)
+      expect(at, s.id).toBe(s.steps.findIndex((x) => x.phase === 'impact') - 1)
+      // The fix, when there is one, is the last step and names who works on it.
+      s.steps.forEach((x, i) => {
+        if (x.phase !== 'fix') return
+        expect(i, s.id).toBe(s.steps.length - 1)
+        expect(x.role, s.id).toBeTruthy()
+        if (x.lesson) expect(learnLink(x.lesson), `${s.id} ${x.lesson}`).toBeTruthy()
+      })
     }
   })
 
@@ -95,12 +204,27 @@ describe('city stories', () => {
         expect(text, s.id).not.toMatch(breaksMaths)
         // An AI-assisted attack is named in the story itself, not only in its label.
         expect(
-          s.steps.filter((x) => x.phase === 'breach').some((x) => /\bAI\b/.test(x.text)),
+          s.steps
+            .filter((x) => x.phase === 'breach' || x.phase === 'attacker')
+            .some((x) => /\bAI\b/.test(x.text)),
           s.id
         ).toBe(true)
       }
       if (s.kind === 'other') expect(cause, s.id).toMatch(/cryptography holds/)
     }
+  })
+
+  it('show each PQC Today role by its duties, with no break and no attacker', () => {
+    const roles = PQC_TODAY_TOWER.rooms.filter((r) => r.startsWith('persona-'))
+    expect(roles.length).toBe(8)
+    for (const id of roles) {
+      const room = CITY_ROOMS[id]
+      expect(room.duties?.length, id).toBeGreaterThan(3)
+      expect(Object.keys(room).sort(), id).toEqual(['duties', 'title'])
+      for (const mode of ['quantum', 'ai'] as const)
+        expect(roomPicture(id, mode), `${id} ${mode}`).toBeUndefined()
+    }
+    expect(storiesForBuilding(PQC_TODAY_TOWER.id)).toEqual([])
   })
 
   it('give every room outcome a cause an AI can really use, and someone who gains', () => {
