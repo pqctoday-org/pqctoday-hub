@@ -2679,6 +2679,24 @@
       "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
       "admittedAt": "2026-12-11T03:07:37.476748+00:00"
+    },
+    {
+      "threatId": "SEMI-001",
+      "refId": "SEMI-001",
+      "title": "ETSI TR 104 005 V1.2.1 (2026-01) Secure Element Technologies (SET); Technical Report on impacts of the post-quantum cryptography on ETSI TC SET specifications",
+      "url": "https://etsi.org/deliver/etsi_tr/104000_104099/104005/01.02.01_60/tr_104005v010201p.pdf",
+      "status": "downloaded",
+      "file": "threats/SEMI-001.pdf",
+      "filename": "SEMI-001.pdf",
+      "sizeBytes": 80694,
+      "contentType": "application/pdf",
+      "sha256": "45ff9e6aaf034bd27a377d30bad1e427f5a2b4fd1b18aec901bb04ebfdb84b47",
+      "downloadedAt": "2026-12-11T08:28:32.912103+00:00",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-11T08:28:32.772372+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [],
