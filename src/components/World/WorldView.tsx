@@ -97,9 +97,6 @@ const pill = (active: boolean) =>
 /** Phones get a short note instead of the 3D World; tablets, computers and unfolded foldables get the World. */
 export function WorldView() {
   const fits = useWorldScreen()
-  useEffect(() => {
-    document.title = 'World | PQC Today'
-  }, [])
   if (!fits)
     return (
       <div className="mx-auto max-w-md px-6 py-16 text-center">
@@ -326,6 +323,12 @@ function WorldScene() {
       className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden"
       style={height ? { height } : undefined}
     >
+      <h1 className="sr-only">World: the City and the Globe</h1>
+      <p className="sr-only">
+        A City of everyday buildings shows the cryptography behind each building&apos;s services,
+        which of them a quantum computer would break, and how far each has moved to post-quantum
+        algorithms. The Globe maps real infrastructure sites, each with the source it rests on.
+      </p>
       {onGlobe ? (
         <iframe
           key={frameKey}
