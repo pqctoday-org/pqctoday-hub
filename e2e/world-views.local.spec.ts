@@ -154,6 +154,36 @@ test('a Globe vendor head office links to its Migrate record', async ({ page }) 
   await expect(link).toHaveAttribute('href', /\/migrate\?vendor=VND-\d+/)
 })
 
+test('a Globe scene with no City room shows its sources, and quantum makers list the record', async ({
+  page,
+}) => {
+  await page.goto('/world?level=globe&mode=quantum')
+  const globe = page.frameLocator('iframe')
+  await globe.locator('#toggle-records').click({ timeout: 60_000 })
+  const search = globe.getByRole('searchbox', { name: 'Search map records' })
+  const results = globe.locator('#map-records-panel').getByRole('button')
+  const card = globe.locator('#record-detail')
+  // A DNS root server (I-root): its quantum scene comes from the Globe's own scenes, with both sources.
+  await search.fill('Netnod')
+  await results
+    .filter({ hasText: /Netnod/ })
+    .first()
+    .click()
+  await expect(card.getByText(/^Forged DNS answers look valid\./)).toBeVisible()
+  const sources = card.locator('.crypto-source')
+  await expect(sources).toHaveText(/^Sources: Threats: .+; Library: Mapping Quantum Threats/)
+  await expect(sources.getByRole('link').first()).toHaveAttribute('href', '/threats?open=CROSS-009')
+  // A quantum computer maker has no City building: its card lists the site's record instead.
+  await search.fill('IonQ')
+  await results.filter({ hasText: /IonQ/ }).first().click()
+  await expect(card.getByRole('heading', { name: 'Quantum computers on record' })).toBeVisible()
+  await expect(card.getByText(/^Quantinuum: Helios \(2025\)$/)).toBeVisible()
+  await expect(card.getByRole('link', { name: /the Threats page/ })).toHaveAttribute(
+    'href',
+    '/threats'
+  )
+})
+
 test('the Globe leaves out a record no source backs yet and keeps a verified one', async ({
   page,
 }) => {
