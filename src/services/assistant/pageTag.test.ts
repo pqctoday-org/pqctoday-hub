@@ -9,6 +9,8 @@ const records = [
   rec('LM-001/s:algorithms', '/learn/pqc-101?section=algorithms'),
   rec('PAGE:compliance', '/compliance'),
   rec('CMP:CNSA-2', '/compliance?framework=CNSA-2'),
+  rec('PAGE:library', '/library'),
+  rec('LIB:FIPS-203', '/library?ref=FIPS-203'),
 ]
 const reader: PageLookup = {
   get: (tag) => records.find((r) => r.id === tag),
@@ -39,5 +41,18 @@ describe('the tag of the page the learner is on', () => {
     for (const page of [undefined, null, '', '   ', '/', '/nowhere']) {
       expect(pageTagFor(page, reader)).toBeNull()
     }
+  })
+  it('reads an open record (?open=<tag>) as that record when the model knows the tag', () => {
+    expect(pageTagFor('/library?open=LIB:FIPS-203', reader)).toBe('LIB:FIPS-203')
+    expect(pageTagFor('/library?open=LIB%3AFIPS-203', reader)).toBe('LIB:FIPS-203')
+    expect(pageTagFor('/library?q=kem&open=LIB:FIPS-203#top', reader)).toBe('LIB:FIPS-203')
+  })
+  it('falls back to the address when the open value is not a known tag', () => {
+    expect(pageTagFor('/library?open=LIB:NOPE', reader)).toBe('PAGE:library')
+    expect(pageTagFor('/library?open=', reader)).toBe('PAGE:library')
+    expect(pageTagFor('/nowhere?open=LIB:NOPE', reader)).toBeNull()
+  })
+  it('still reads a record address (?ref=)', () => {
+    expect(pageTagFor('/library?ref=FIPS-203', reader)).toBe('LIB:FIPS-203')
   })
 })
