@@ -31322,6 +31322,21 @@
       "admittedBy": "evidence admission (existing copy)",
       "identity": "UNCONFIRMED",
       "admittedAt": "2026-12-11T04:33:18.029036+00:00"
+    },
+    {
+      "refId": "ERC-8517",
+      "title": "ERC-8517: Post-Quantum Validator Seed Derivation",
+      "url": "https://eips.ethereum.org/EIPS/eip-8517",
+      "status": "downloaded",
+      "filename": "ERC-8517.html",
+      "sizeBytes": 53061,
+      "contentType": "text/html",
+      "sha256": "4782d79eb73dea827dd2de54469a1263cfa20f64764caa7c62b71b1300e43523",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-11T16:09:54.623310+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [

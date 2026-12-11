@@ -70,7 +70,7 @@ const PARTS = [
   {
     id: 'solana-hard-problem',
     title: 'Part 4: Solana — The Hard Problem',
-    shortTitle: 'Solana SIMD',
+    shortTitle: 'Solana Plan',
     icon: Zap,
   },
   {
@@ -144,7 +144,8 @@ const VulnerabilityLandscape: React.FC = () => (
                 Very High
               </span>
               <p className="text-xs mt-1">
-                Address = pubkey; full user-driven asset migration required
+                Address = pubkey; announced plan: pre-registered post-quantum recovery keys (target
+                Q1 2027)
               </p>
             </td>
           </tr>
@@ -364,6 +365,63 @@ const BitcoinP2QRH: React.FC = () => (
         Read BIP-360 <ExternalLink size={11} />
       </a>
     </div>
+
+    {/* Candidate PQ signature scheme: SHRINCS */}
+    <div className="glass-panel p-4">
+      <h4 className="type-block-title mb-2">A Candidate Signature Scheme: SHRINCS (Draft)</h4>
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        SHRINCS (&ldquo;Shrunken SPHINCS&rdquo;) is a draft specification of a compact hash-based
+        signature scheme written for use in Bitcoin transaction authorisation. It has no BIP number
+        yet. It combines two parts under one 48 B public key: a small <em>stateful</em> signature
+        built from a tree of one-time signatures, and a <em>stateless</em> fallback that is SLH-DSA
+        (FIPS 205) with a non-standard parameter set. Its security target is NIST category 1, and it
+        uses only SHA-256.
+      </p>
+      <div className="overflow-x-auto mt-3">
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="text-left p-2 font-semibold text-foreground">SHRINCS path</th>
+              <th className="text-right p-2 font-semibold text-foreground">Signature</th>
+              <th className="text-left p-2 font-semibold text-foreground">When it is used</th>
+            </tr>
+          </thead>
+          <tbody className="text-muted-foreground">
+            <tr className="border-b border-border/50">
+              <td className="p-2 font-medium text-foreground">Stateful</td>
+              <td className="p-2 text-right font-mono">548–4,619 B</td>
+              <td className="p-2">
+                While the signer still holds a trusted counter of the one-time keys it has used
+              </td>
+            </tr>
+            <tr>
+              <td className="p-2 font-medium text-foreground">Stateless (SLH-DSA)</td>
+              <td className="p-2 text-right font-mono">5,777 B</td>
+              <td className="p-2">
+                When that state is lost or uncertain: up to 2<sup>40</sup> signatures per key
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-muted-foreground leading-relaxed mt-3">
+        The stateless signature is 26% smaller than SLH-DSA-SHA2-128s (7,856 B) because it allows 2
+        <sup>40</sup> signatures per key instead of 2<sup>64</sup>. The draft says an implementation
+        must refuse stateful signing if its counter is lost, corrupted or uncertain, so a wallet
+        restored from backup falls back to the larger stateless signature. The draft does not define
+        how Bitcoin script would use SHRINCS: it names no opcode, no tapscript leaf version and no
+        link to BIP-360. Its test vectors are still to be written. It is a candidate for the
+        separate post-quantum signature proposal, not part of P2MR.
+      </p>
+      <a
+        href="https://github.com/SHRINCS/shrincs-bip/blob/f6ec72bce4835a4b881a759c464c34c1aeb6d7a8/SHRINCS.md"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2"
+      >
+        Read the SHRINCS draft <ExternalLink size={11} />
+      </a>
+    </div>
   </div>
 )
 
@@ -377,7 +435,8 @@ const EthereumPQC: React.FC = () => (
           Ethereum has a structural advantage over Bitcoin and Solana: smart accounts can deploy
           prototype PQ signature verifiers today without a hard fork using its Account Abstraction
           infrastructure (subject to gas costs and audit maturity; no mainnet PQ precompile is
-          live). A protocol-level replacement is on the long-term roadmap.
+          live). A protocol-level replacement is planned, with the Ethereum Foundation now targeting
+          the first half of 2027.
         </p>
       </div>
     </div>
@@ -470,12 +529,15 @@ const EthereumPQC: React.FC = () => (
       </a>
     </div>
 
-    {/* Long-term protocol — Vitalik's Feb 2026 Roadmap */}
+    {/* Long-term protocol — Ethereum Foundation post-quantum plan */}
     <div className="glass-panel p-4 border-l-4 border-l-accent">
-      <h4 className="type-block-title mb-2">Vitalik&apos;s PQ Defense Roadmap (Feb 2026)</h4>
+      <h4 className="type-block-title mb-2">
+        The Ethereum Foundation&apos;s Post-Quantum Plan (as of 11 December 2026)
+      </h4>
       <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-        In February 2026, Vitalik Buterin published a detailed roadmap identifying four
-        quantum-vulnerable components and proposing specific solutions for each:
+        The Ethereum Foundation&apos;s post-quantum team keeps a living plan at pq.ethereum.org. Its
+        target for Ethereum&apos;s post-quantum transition is now the first half of 2027. The plan
+        replaces each elliptic-curve component with a hash-based one:
       </p>
       <div className="space-y-2 text-xs">
         <div className="flex items-start gap-2">
@@ -483,8 +545,12 @@ const EthereumPQC: React.FC = () => (
             1
           </span>
           <span className="text-muted-foreground">
-            <strong className="text-foreground">BLS consensus signatures</strong> — replace with the
-            hash-based leanXMSS scheme, using the leanVM zkVM for SNARK-based signature aggregation
+            <strong className="text-foreground">Validator signatures (BLS)</strong>: on the test
+            networks pq-devnet-1 and pq-devnet-2, validators already sign with hash-based XMSS in
+            place of BLS, and the leanVM zkVM aggregates their signatures into one proof. Validators
+            would register leanXMSS keys alongside their BLS keys through EIP-8483, scheduled for
+            the Hegotá upgrade; registering activates nothing on its own. Two consensus designs are
+            still open: PQ Gasper (EIP-8530) and PQ Orbit.
           </span>
         </div>
         <div className="flex items-start gap-2">
@@ -492,8 +558,14 @@ const EthereumPQC: React.FC = () => (
             2
           </span>
           <span className="text-muted-foreground">
-            <strong className="text-foreground">KZG data availability</strong> — transition to
-            STARK-based systems with one-dimensional sampling via PeerDAS
+            <strong className="text-foreground">User accounts (ECDSA)</strong>: accounts would sign
+            with leanSPHINCS, a stateless hash-based signature in the SPHINCS+ family, inside
+            EIP-8141 frame transactions. leanSPHINCS has a 36 B public key and a 5,646 B signature,
+            uses Keccak, and its EVM verifier costs at most 82,952 gas to execute in a warm call
+            (2,500 more when cold), while the calldata floor of 390,040 gas after Glamsterdam
+            absorbs that execution cost. It uses its own construction (WOTS+C one-time signatures
+            and an 18+5+5 hypertree), so it is not a FIPS 205 SLH-DSA parameter set, and its authors
+            say it is under audit and not for production use.
           </span>
         </div>
         <div className="flex items-start gap-2">
@@ -501,10 +573,9 @@ const EthereumPQC: React.FC = () => (
             3
           </span>
           <span className="text-muted-foreground">
-            <strong className="text-foreground">EOA ECDSA wallets</strong> — EIP-8141 native account
-            abstraction enabling PQ signature migration (the ~200k hash-based-signature figure is
-            unverified and illustrative; no implementation-specific gas benchmark is established
-            here)
+            <strong className="text-foreground">Blob data commitments (KZG)</strong>: leanDA would
+            replace the elliptic-curve KZG commitments used for blobs today with hash-based
+            commitments for data availability sampling.
           </span>
         </div>
         <div className="flex items-start gap-2">
@@ -512,28 +583,36 @@ const EthereumPQC: React.FC = () => (
             4
           </span>
           <span className="text-muted-foreground">
-            <strong className="text-foreground">ZK proofs (Groth16)</strong> — recursive STARK
-            aggregation at the mempool layer, batching verification across transactions
+            <strong className="text-foreground">Retiring ECDSA</strong>: EIP-7851 is the current
+            candidate for retiring an account&apos;s ECDSA key, and the plan&apos;s end state,
+            &ldquo;post-quantum by default&rdquo;, retires ECDSA. Until then, post-quantum smart
+            accounts through ERC-4337 are in active development.
           </span>
         </div>
       </div>
       <p className="text-xs text-muted-foreground mt-3">
-        EIP-8141 would give accounts signature agility: individual accounts could switch to a
-        post-quantum signature scheme without waiting for the entire protocol to change. It was
-        being considered for the{' '}
-        <strong className="text-foreground">Hegotá upgrade in the second half of 2026</strong>, and
-        the Lean Ethereum roadmap targets completion of core post-quantum infrastructure by
-        approximately 2029 (ethereum.org roadmap, page updated 2026-09-08). STARK-based and
-        lattice-based commitments are the two leading candidates to replace KZG commitments.
+        Upgrade timing in the plan: Glamsterdam is pencilled in for mainnet on 26 January 2027 and
+        carries no post-quantum work; the Foundation favours the Hegotá upgrade on mainnet in the
+        first quarter of 2027, with EIP-8483 scheduled for it; the Izar upgrade (first half of 2027)
+        would bring leanSPHINCS aggregation and leanDA. These are plans and targets, not adopted
+        rules, and the page changes often.
       </p>
       <div className="flex flex-wrap gap-2 mt-3">
         <a
-          href="https://www.coindesk.com/tech/2026/02/26/vitalik-buterin-unveils-ethereum-roadmap-to-counter-quantum-computing-threat/"
+          href="https://pq.ethereum.org/plan/"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
         >
-          CoinDesk coverage <ExternalLink size={11} />
+          Ethereum Foundation PQ plan <ExternalLink size={11} />
+        </a>
+        <a
+          href="https://github.com/ethereum/lean-sphincs"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+        >
+          leanSPHINCS specification <ExternalLink size={11} />
         </a>
         <a
           href="https://ethresear.ch/t/tasklist-for-post-quantum-eth/21296"
@@ -602,9 +681,97 @@ const SolanaHardProblem: React.FC = () => (
       </p>
     </div>
 
+    {/* Announced plan */}
+    <div className="glass-panel p-4 border-l-4 border-l-success">
+      <h4 className="type-block-title mb-2">Solana&apos;s Announced Plan (3 December 2026)</h4>
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        The Solana Foundation has announced a target of 31 March 2027 for holders to be able to
+        secure their assets on mainnet with post-quantum cryptography, and the end of 2027 for
+        post-quantum consensus. Core developers are pursuing two changes:
+      </p>
+      <ul className="text-xs text-muted-foreground space-y-2 mt-3">
+        <li className="flex items-start gap-1.5">
+          <ArrowRight size={12} className="text-primary mt-0.5 shrink-0" />
+          <span>
+            <strong className="text-foreground">Recovery keys</strong>: a new native program
+            (planned for the first quarter of 2027) where users pre-register backup keys under
+            several post-quantum signature schemes. If one scheme breaks, the network stops
+            accepting it and moves to a key the user still holds. Exchanges and custodians are asked
+            to plan backup-key registration for the accounts they manage.
+          </span>
+        </li>
+        <li className="flex items-start gap-1.5">
+          <ArrowRight size={12} className="text-primary mt-0.5 shrink-0" />
+          <span>
+            <strong className="text-foreground">Quantumglow</strong>: an upgrade to the Alpenglow
+            consensus that replaces BLS12-381 with a custom hash-based signature called Ax, in the
+            same family as XMSS, targeted for the end of 2027.
+          </span>
+        </li>
+      </ul>
+      <div className="overflow-x-auto mt-3">
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="text-left p-2 font-semibold text-foreground">
+                Scheme for the recovery-key program
+              </th>
+              <th className="text-left p-2 font-semibold text-foreground">Basis</th>
+              <th className="text-right p-2 font-semibold text-foreground">Public key</th>
+              <th className="text-right p-2 font-semibold text-foreground">Signature</th>
+            </tr>
+          </thead>
+          <tbody className="text-muted-foreground">
+            <tr className="border-b border-border/50">
+              <td className="p-2 font-medium text-foreground">Falcon-512 (FN-DSA)</td>
+              <td className="p-2">Lattice</td>
+              <td className="p-2 text-right font-mono">897 B</td>
+              <td className="p-2 text-right font-mono">666 B</td>
+            </tr>
+            <tr className="border-b border-border/50">
+              <td className="p-2 font-medium text-foreground">ML-DSA-44</td>
+              <td className="p-2">Lattice</td>
+              <td className="p-2 text-right font-mono">1,312 B</td>
+              <td className="p-2 text-right font-mono">2,420 B</td>
+            </tr>
+            <tr>
+              <td className="p-2 font-medium text-foreground">SLH-DSA-128s</td>
+              <td className="p-2">Hash-based</td>
+              <td className="p-2 text-right font-mono">32 B</td>
+              <td className="p-2 text-right font-mono">7,856 B</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-muted-foreground leading-relaxed mt-3">
+        <strong className="text-foreground">Proving ownership after a break.</strong> Anza&apos;s
+        Ed25519-PoKoS is a zero-knowledge proof of ownership of an Ed25519 key that reveals neither
+        the key nor its secrets and stays usable after a curve break. It covers keys derived from a
+        seed phrase, which is how most wallets create keys (see the HD Wallet flow); a separate path
+        for keys imported without a seed is still to be detailed. Supporting work already done:
+        transaction format v1 went live on 15 September 2026 and raised the maximum transaction size
+        from 1,232 B to 4,096 B, room for post-quantum signatures; and a prototype cluster ran with
+        post-quantum signatures at 18.5k transactions per second on 11 October 2026. Still to come:
+        SIMD-0579, a Keccak-p1600 syscall written in July 2026 and targeted for the first quarter of
+        2027, which the Foundation says halves the cost of post-quantum signatures.
+      </p>
+      <a
+        href="https://solana.com/news/solana-is-going-post-quantum"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-2"
+      >
+        Solana Foundation announcement <ExternalLink size={11} />
+      </a>
+    </div>
+
     {/* Migration steps */}
     <div className="glass-panel p-4">
-      <h4 className="type-block-title mb-3">What a User Migration Would Require</h4>
+      <h4 className="type-block-title mb-3">What a Manual Migration Would Require</h4>
+      <p className="text-xs text-muted-foreground mb-3">
+        For an account with no registered recovery key, moving to a new post-quantum account by hand
+        would take these steps:
+      </p>
       <div className="space-y-3">
         {[
           {
@@ -663,8 +830,9 @@ const SolanaHardProblem: React.FC = () => (
         implementation that runs as an on-chain (SBF) programme. A commenter in the thread says
         Falcon-512 and Hawk-512 verifiers already exist as on-chain programmes and work without
         protocol changes, and that a Keccak-p1600 syscall (no. 563) is planned instead to speed up
-        many such signature schemes. (HAWK has since been withdrawn from the NIST process after a
-        key-recovery attack.) Approaches that have been discussed include:
+        many such signature schemes; the Foundation&apos;s December plan lists the Keccak-p1600
+        syscall as SIMD-0579, written in July 2026. (HAWK has since been withdrawn from the NIST
+        process after a key-recovery attack.) Approaches that have been discussed include:
       </p>
       <ul className="text-xs text-muted-foreground space-y-2">
         <li className="flex items-start gap-1.5">
@@ -732,7 +900,9 @@ const SolanaHardProblem: React.FC = () => (
           <tr className="border-b border-border/50">
             <td className="p-3 font-medium text-foreground">AA migration path?</td>
             <td className="p-3 text-status-success font-medium">Yes — ERC-4337 live today</td>
-            <td className="p-3">No direct equivalent</td>
+            <td className="p-3">
+              No direct equivalent; a recovery-key native program is planned for Q1 2027
+            </td>
           </tr>
           <tr className="border-b border-border/50">
             <td className="p-3 font-medium text-foreground">PQC usable today?</td>
@@ -750,16 +920,20 @@ const SolanaHardProblem: React.FC = () => (
             <td className="p-3 font-medium text-foreground">Official PQC proposal?</td>
             <td className="p-3 text-status-success font-medium">
               ERC-4337 &amp; EIP-7702 live (algorithm-agnostic); EIP-8141 native AA draft; PQ
-              precompile EIPs drafts
+              precompile EIPs drafts; Ethereum Foundation plan targets the first half of 2027
             </td>
             <td className="p-3 text-status-warning">
-              SIMD-0461 (Falcon verification syscall) closed by its author in June 2026
+              Solana Foundation plan (Dec 2026): recovery keys by 31 March 2027, SIMD-0579,
+              Quantumglow consensus by end of 2027; SIMD-0461 (Falcon syscall) closed in June 2026
             </td>
           </tr>
           <tr>
             <td className="p-3 font-medium text-foreground">Migration complexity</td>
             <td className="p-3 text-status-warning">Medium</td>
-            <td className="p-3 text-destructive font-medium">Very High</td>
+            <td className="p-3 text-destructive font-medium">
+              Very High without a recovery key; pre-registered recovery keys (any holder) and
+              Ed25519-PoKoS proofs (seed-derived keys) are meant to lower it
+            </td>
           </tr>
         </tbody>
       </table>
@@ -769,9 +943,10 @@ const SolanaHardProblem: React.FC = () => (
       <p className="text-xs text-muted-foreground leading-relaxed italic">
         <strong className="text-foreground not-italic">Key takeaway:</strong> Solana&apos;s quantum
         risk is structurally higher than Ethereum&apos;s. Every account&apos;s public key is
-        permanently and irrevocably on-chain from the moment of first use. Without protocol-level
-        PQC support and broad wallet support, the window to migrate safely is shrinking with each
-        passing year.
+        permanently and irrevocably on-chain from the moment of first use. The announced answer is
+        to let holders pre-register post-quantum recovery keys and, for seed-derived keys, prove
+        ownership with a zero-knowledge proof even after Ed25519 is broken. Until that program ships
+        (target Q1 2027) and wallets and custodians support it, the exposure remains.
       </p>
     </div>
   </div>
