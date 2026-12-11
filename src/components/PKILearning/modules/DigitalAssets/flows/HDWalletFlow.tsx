@@ -35,6 +35,7 @@ import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { HDWalletFlowDiagram } from '../components/CryptoFlowDiagram'
 import { AlertTriangle } from 'lucide-react'
 import { Bip32VectorCheck } from './Bip32VectorCheck'
+import { Erc8517SeedCheck } from './Erc8517SeedCheck'
 
 function derivePathWasm(
   M: SoftHSMModule,
@@ -359,6 +360,12 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
             value: 'Account Abstraction + PQC',
             description:
               'EIP-7932 (Draft) proposes a registry and precompile for alternative signature algorithms on native accounts and needs a hard fork; ERC-4337 smart-contract wallets can already verify other signature schemes in contract code.',
+          },
+          {
+            label: 'Post-quantum seed derivation',
+            value: 'ERC-8517 (Draft) for validators',
+            description:
+              'Because the seed is symmetric, the same mnemonic can also seed post-quantum keys. ERC-8517 (Draft) derives Ethereum validator leanXMSS and VRF seeds with the SLIP-0010 hardened step under its own master-key string, then HKDF-Expand. It covers validator and builder seeds only, not ML-DSA, Falcon or SLH-DSA keys for user wallets.',
           },
           {
             label: 'HNDL Threat',
@@ -708,9 +715,10 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         '   This summary does not assess seed entropy or handling and cannot establish mnemonic or seed security. Derived EC keys remain a separate quantum-risk consideration.\n\n' +
         'Migration Path:\n' +
         '  • Bitcoin: BIP-360 (P2MR) removes the key-spend path;\n' +
-        '    PQ signatures are a separate, not yet specified proposal.\n' +
-        '  • Ethereum: EIP-7932 (Draft) proposes a registry of signature algorithms for native accounts (hard fork); ERC-4337 smart accounts can verify other schemes in contract code.\n' +
-        '  • Both require protocol-level changes (soft-fork or hard-fork).\n\n' +
+        '    PQ signatures are a separate proposal; SHRINCS is a draft hash-based candidate.\n' +
+        '  • Ethereum: EIP-7932 (Draft) proposes a registry of signature algorithms for native accounts (hard fork); ERC-4337 smart accounts can verify other schemes in contract code; the Ethereum Foundation plan targets the first half of 2027.\n' +
+        '  • Solana: a planned native program (target Q1 2027) lets holders pre-register post-quantum recovery keys.\n' +
+        '  • All three require protocol-level changes (soft-fork or hard-fork).\n\n' +
         'HNDL Risk (Harvest Now, Decrypt Later):\n' +
         '  • Public keys are permanently on-chain.\n' +
         "  • Addresses that haven't spent (keys unexposed) are safer.\n" +
@@ -745,6 +753,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
       </div>
 
       <Bip32VectorCheck hsm={hsm} />
+      <Erc8517SeedCheck />
 
       <StepWizard
         steps={steps}

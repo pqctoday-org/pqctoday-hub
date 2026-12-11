@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'digital-assets',
   version: '1.0.1',
   lastReviewed: '2026-08-10',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-11',
 
   standards: [
     getStandard('RFC-8032'),
@@ -70,7 +70,7 @@ export const content: ModuleContent = {
 
   narratives: {
     keyConcepts:
-      'Elliptic curve cryptography: secp256k1 (Bitcoin, Ethereum) uses ECDSA, which needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979; reuse leaks the key); Ed25519 (Solana) uses EdDSA, which derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defences. Address derivation pipelines: Bitcoin applies SHA-256 then RIPEMD-160 then Base58Check encoding; Ethereum applies Keccak-256 and takes the last 20 B with EIP-55 checksum; Solana directly Base58-encodes the 32 B Ed25519 public key.',
+      "Elliptic curve cryptography: secp256k1 (Bitcoin, Ethereum) uses ECDSA, which needs a unique, unpredictable nonce per signature (random, or derived per RFC 6979; reuse leaks the key); Ed25519 (Solana) uses EdDSA, which derives the nonce from the key and message (RFC 8032), so a weak RNG at signing cannot repeat a nonce, though implementations still need side-channel defences. Address derivation pipelines: Bitcoin applies SHA-256 then RIPEMD-160 then Base58Check encoding; Ethereum applies Keccak-256 and takes the last 20 B with EIP-55 checksum; Solana directly Base58-encodes the 32 B Ed25519 public key. Announced post-quantum plans (as of December 2026): Bitcoin's draft BIP-360 (P2MR) removes the key-spend path, and SHRINCS is a draft hash-based signature scheme proposed for Bitcoin; the Ethereum Foundation targets the first half of 2027, with hash-based XMSS for validators and leanSPHINCS for accounts inside EIP-8141 frame transactions; Solana targets 31 March 2027 for pre-registered post-quantum recovery keys (Falcon-512, ML-DSA-44, SLH-DSA-128s) and Ed25519-PoKoS ownership proofs for seed-derived keys. ERC-8517 (Draft) derives Ethereum validator post-quantum seeds (leanXMSS and VRF) from a BIP-39 mnemonic using the SLIP-0010 hardened step under its own master-key string, then HKDF-Expand (RFC 5869).",
     workshopSummary:
       'Bitcoin Flow: Generate a secp256k1 key pair inside SoftHSMv3 via PKCS#11 C_GenerateKeyPair, derive a Bitcoin address through the SHA-256/RIPEMD-160/Base58Check pipeline, format a transaction, sign it with CKM_ECDSA (raw ECDSA via C_Sign), and verify the signature. Ethereum Flow: Generate secp256k1 keys, derive an Ethereum address via Keccak-256 with EIP-55 checksumming, create and sign a transaction with recovery parameter, and verify. HD Wallet Flow (5-step): Generate a 24-word BIP39 mnemonic, derive the 512-bit PBKDF2 seed, demonstrate hardened vs non-hardened BIP32 derivation with a live KAT (including Ed25519 hardened-only enforcement), derive Bitcoin/Ethereum/Solana addresses with an inline BIP44 derivation tree visualization, and assess the quantum threat surface of the HD wallet stack.',
     relatedStandards:
