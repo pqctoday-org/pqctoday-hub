@@ -1625,4 +1625,194 @@ export const CITY_STORIES: CityStory[] = [
     ],
     useCaseId: 'leg-pdf-signing',
   },
+  {
+    id: 'bank-ai',
+    title: 'A cloned voice moves the savings',
+    kind: 'ai',
+    steps: [
+      {
+        phase: 'normal',
+        title: 'I send money from my account',
+        text: 'The bank checks that it is really me, then signs the transfer and sends it to the person I chose.',
+        image: 'bank-ai-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'The voice on the phone is not mine',
+        text: "A caller uses AI to sound like me and asks for a large transfer. The voice fools the bank's phone check, staff approve it, and the bank signs it with its real key.",
+        image: 'bank-ai-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The money arrives',
+        text: 'The attacker made my voice from a short recording. The signed transfer reaches an account they control, and the signature on it is genuine.',
+        image: 'bank-ai-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'My savings are gone',
+        text: 'I open my banking app to check my balance. My savings are empty, and the bank has to work out how a call it trusted was false.',
+        image: 'bank-ai-impact.webp',
+      },
+    ],
+    buildingId: 'bank',
+    cause:
+      "AI imitates the customer's voice to pass a phone check, so the bank approves a transfer and signs it with its genuine key.",
+    gain: {
+      actor: 'Fraudster',
+      gain: "They drain the customer's savings into an account they control before the fraud is spotted.",
+    },
+  },
+  {
+    id: 'hospital-ai',
+    title: "A change made in the nurse's name",
+    kind: 'ai',
+    steps: [
+      {
+        phase: 'normal',
+        title: 'My chart is up to date',
+        text: 'A nurse signs in and records my medicine. The record shows who wrote each entry and when.',
+        image: 'hospital-ai-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'Someone else uses her login',
+        text: 'Using a fake IT message written with AI, an insider tricks the nurse into entering her login and uses it to change my chart.',
+        image: 'hospital-ai-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The blame lands on a colleague',
+        text: "The insider's own action is now filed under the nurse's name. The audit trail looks complete, but it points at the wrong person.",
+        image: 'hospital-ai-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'The care team stops to check',
+        text: 'Two entries about my medicine disagree. My treatment waits while staff confirm by hand what I should be given.',
+        image: 'hospital-ai-impact.webp',
+      },
+    ],
+    buildingId: 'hospital-pharmacy',
+    cause:
+      "AI helps an insider write a convincing fake IT message to steal a clinician's login, so a chart is altered under that clinician's name.",
+    gain: {
+      actor: 'Insider',
+      gain: 'They hide their own unauthorised action by pinning it on a colleague.',
+    },
+  },
+  {
+    id: 'nuclear-ai',
+    title: 'A changed inspection report passes',
+    kind: 'ai',
+    steps: [
+      {
+        phase: 'normal',
+        title: 'Inspection records match',
+        text: "An engineer signs an inspection report. The plant's reporting app checks the signature, the unit and the date before filing it.",
+        image: 'nuclear-ai-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'The app skips the real check',
+        text: "AI helps an attacker find a flaw in the reporting app's signature check. A changed report is filed as if the engineer had signed it.",
+        image: 'nuclear-ai-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The record can no longer be relied on',
+        text: "The attacker's changed report sits in the files marked valid. The signature mathematics was never broken: the app failed to check it properly.",
+        image: 'nuclear-ai-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Maintenance is put on hold',
+        text: 'The plant cannot rely on what was recorded as done. Engineers repeat inspections while planned work waits.',
+        image: 'nuclear-ai-impact.webp',
+      },
+    ],
+    useCaseId: 'energy-nuclear',
+    cause:
+      'AI finds a flaw in how the reporting app checks signatures, so a changed maintenance report is accepted as valid.',
+    gain: {
+      actor: 'Saboteur',
+      gain: 'They force costly safety audits and disrupt planned plant maintenance.',
+    },
+  },
+  {
+    id: 'passport-ai',
+    title: 'A false identity passes the gate',
+    kind: 'ai',
+    steps: [
+      {
+        phase: 'normal',
+        title: 'My passport is checked',
+        text: "The gate reads my passport chip, checks the issuer's signature on my details and photo, and matches my face. The gate opens.",
+        image: 'passport-ai-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: 'The signing server is misused',
+        text: 'An attacker uses AI to find a flaw in the issuing server and makes it sign forged passport chip data with a genuine document signer key.',
+        image: 'passport-ai-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'A new identity, correctly signed',
+        text: 'The attacker signs identity data for someone who does not exist. A gate that checks the signature has no reason to doubt it.',
+        image: 'passport-ai-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Those passports are rejected',
+        text: 'Once the breach is found, the country revokes that document signer certificate. Gates reject passports signed with it, and officers must check those travellers by hand.',
+        image: 'passport-ai-impact.webp',
+      },
+    ],
+    buildingId: 'passport-office-border-gate',
+    cause:
+      'AI helps an attacker break into an issuing server and misuse its document signer key to sign forged identity data.',
+    gain: {
+      actor: 'State intelligence service',
+      gain: 'They move agents across borders on travel documents that look valid.',
+    },
+  },
+  {
+    id: 'till-ai',
+    title: "Fake refunds paid from someone else's shop",
+    kind: 'ai',
+    steps: [
+      {
+        phase: 'normal',
+        title: 'I tap to pay',
+        text: "The till's card terminal proves which shop it belongs to. The sale is approved and my receipt matches the amount.",
+        image: 'till-ai-normal.webp',
+      },
+      {
+        phase: 'breach',
+        title: "The terminal's key is copied",
+        text: "AI helps an attacker find a flaw in a poorly protected terminal's software and copy its authentication key. A second device can now pose as that till.",
+        image: 'till-ai-breach.webp',
+      },
+      {
+        phase: 'attacker',
+        title: 'The copy is accepted',
+        text: "The payment processor accepts the attacker's device as the shop's terminal, and fake refunds are paid out to the attacker's cards.",
+        image: 'till-ai-attacker.webp',
+      },
+      {
+        phase: 'impact',
+        title: 'Refunds nobody gave',
+        text: "The shopkeeper finds refunds that never happened. The processor revokes the terminal's key and blocks its ID, so customers must pay another way until a replacement arrives.",
+        image: 'till-ai-impact.webp',
+      },
+    ],
+    buildingId: 'shop-till-card',
+    cause:
+      'AI helps an attacker find a software flaw in a poorly protected card terminal, copy its authentication key, and pose as that terminal.',
+    gain: {
+      actor: 'Criminal group',
+      gain: "They send fake card refunds from another merchant's account to their own cards.",
+    },
+  },
 ]

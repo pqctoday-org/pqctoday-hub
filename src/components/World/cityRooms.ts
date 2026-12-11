@@ -286,7 +286,7 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
     ai: {
       indicator: 'False identity data accepted',
       impact:
-        "AI helps an attacker steal the document signer's private key from a server to sign altered identity data. An automated check records the wrong identity.",
+        'AI helps an attacker break into an issuing server and misuse its document signer key to sign altered identity data. An automated check records the wrong identity.',
       gain: {
         actor: 'State intelligence service',
         gain: 'They move agents across borders using valid-looking travel credentials.',
@@ -502,10 +502,10 @@ export const CITY_ROOMS: Record<string, CityRoom> = {
     ai: {
       indicator: 'False terminal accepted',
       impact:
-        "AI helps an attacker extract a terminal's private key from a poorly protected device so the acquirer accepts it. Transactions are attributed to the wrong merchant.",
+        "AI helps an attacker copy a poorly protected terminal's authentication key so the acquirer accepts a second device. False refunds are paid from the merchant's account.",
       gain: {
         actor: 'Criminal group',
-        gain: "They route fake card sales through another merchant's account and pocket the payouts.",
+        gain: "They send fake card refunds from another merchant's account to their own cards.",
       },
     },
   },
