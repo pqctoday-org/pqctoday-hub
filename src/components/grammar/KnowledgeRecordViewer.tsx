@@ -30,6 +30,7 @@ import {
   type ViewerNavigation,
   type ViewerRecord,
 } from './RecordViewer'
+import { askAboutRecord, readerNameLookup } from './askAboutRecord'
 import { goPath } from './url/recordUrl'
 
 /** What a page may add to the generic viewer for one record. */
@@ -266,7 +267,19 @@ export function KnowledgeRecordViewer({
       record={missing ? null : record}
       relations={loaded ? relationTableOf(loaded.reader) : undefined}
       onClose={onClose}
-      onAskAssistant={() => ask(extras?.assistantQuestion ?? record?.title ?? tag ?? '')}
+      onAskAssistant={() => {
+        const question = extras?.assistantQuestion ?? record?.title ?? tag ?? ''
+        ask(
+          rec && loaded
+            ? askAboutRecord(
+                question,
+                [rec.label, record?.title],
+                rec.id,
+                readerNameLookup(loaded.reader)
+              )
+            : question
+        )
+      }}
       onSave={onSave}
       navigation={navigation}
       openSource={openSource}

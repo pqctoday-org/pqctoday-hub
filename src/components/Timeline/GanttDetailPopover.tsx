@@ -14,6 +14,7 @@ import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { Button } from '@/components/ui/button'
 import { periodLabel } from '@/utils/timelinePeriod'
 import { TimelineEventViewer } from './TimelineEventViewer'
+import { ganttPhaseAssistantQuestion } from './timelineAssistantQuestions'
 
 interface GanttDetailPopoverProps {
   isOpen: boolean
@@ -93,11 +94,7 @@ export const GanttDetailPopover = ({
           related: [],
         }}
         onClose={onClose}
-        onAskAssistant={() =>
-          ask(
-            `How did the "${phase.title}" ${phase.phase} phase (${periodLabel(phase.startYear, phase.endYear, phase.openEnded)}) advance PQC adoption?${phase.description ? ` Context: ${phase.description}` : ''}`
-          )
-        }
+        onAskAssistant={() => ask(ganttPhaseAssistantQuestion(phase))}
         onCopyLink={() => {
           navigator.clipboard
             ?.writeText(window.location.href)

@@ -23,6 +23,7 @@ import { MandatePill, TimelineRecordFacts } from './TimelineRecordFacts'
 import { TimelineEvidenceBadge } from './TimelineEvidenceBadge'
 import { DocumentAnalysis } from '../common/DocumentAnalysis'
 import { getTimelineEnrichment, hasSubstantiveEnrichment } from '@/data/timelineEnrichmentData'
+import { timelineEventAssistantQuestion } from './timelineAssistantQuestions'
 
 export interface TimelineEventViewerProps {
   event: TimelineEvent
@@ -185,7 +186,7 @@ export function TimelineEventViewer({
       <RecordViewer
         record={record}
         onClose={onClose}
-        onAskAssistant={() => ask(x.assistantQuestion ?? event.title)}
+        onAskAssistant={() => ask(x.assistantQuestion ?? timelineEventAssistantQuestion(event))}
         onCopyLink={() => {
           navigator.clipboard
             ?.writeText(`${window.location.origin}${pageUrl}`)
