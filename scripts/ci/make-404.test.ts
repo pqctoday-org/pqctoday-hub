@@ -41,6 +41,10 @@ function run(index: string | null) {
     out: `${r.stdout ?? ''}${r.stderr ?? ''}${r.error?.message ?? ''}`,
     page: existsSync(out404) ? readFileSync(out404, 'utf8') : null,
     index: index !== null ? readFileSync(path.join(cwd, 'dist/index.html'), 'utf8') : null,
+    shell: (file: string) => {
+      const f = path.join(cwd, 'dist', file)
+      return existsSync(f) ? readFileSync(f, 'utf8') : null
+    },
   }
 }
 
@@ -66,4 +70,31 @@ describe('make-404: exit codes', () => {
     expect(r.code).toBe(2)
     expect(r.out).toContain('run `vite build` first')
   }, 60_000)
+})
+
+describe('make-404: the start page for /world (4.238.1, /world answered 404)', () => {
+  it('writes dist/world/index.html and dist/world.html: the app starts, without the home page', () => {
+    const r = run(INDEX)
+    expect(r.code).toBe(0)
+    for (const file of ['world/index.html', 'world.html']) {
+      const page = r.shell(file)
+      expect(page, file).not.toBeNull()
+      expect(page).toContain('<title>World | PQC Today</title>')
+      expect(page).toContain('src="/assets/index-0001.js"')
+      expect(page).toContain('<div id="root"></div>')
+      expect(page).not.toContain('canonical')
+      expect(page).not.toContain('<h1>Home</h1>')
+      expect(page).not.toContain('noindex')
+    }
+  }, 60_000)
+
+  it('lists only addresses that are a public/ folder and have no saved page of their own', async () => {
+    const { APP_SHELL_ROUTES } = await import('../lib/appShellPage')
+    const { ROUTE_META } = await import('../../src/seo/routeMeta')
+    expect(APP_SHELL_ROUTES.map((r) => r.route)).toContain('/world')
+    for (const { route } of APP_SHELL_ROUTES) {
+      expect(existsSync(path.join(ROOT, 'public', route.slice(1))), route).toBe(true)
+      expect(ROUTE_META, route).not.toHaveProperty(route)
+    }
+  })
 })
