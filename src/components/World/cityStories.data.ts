@@ -399,6 +399,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'Years of patient records are read',
     kind: 'quantum',
     useCaseId: 'hlth-ehr',
+    recordId: 'CISA-Insight-PQC-Critical-Infrastructure-2022',
     cause:
       'A future quantum computer recovers the private keys of recorded exchanges, letting the attacker decrypt patient records captured years ago.',
     gain: {
@@ -671,6 +672,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: "One broken wrapping key opens a tenant's data",
     kind: 'quantum',
     useCaseId: 'cloud-kms',
+    recordId: 'CSA-PQ-Key-Management-Root-2026',
     cause:
       'A future quantum computer recovers the RSA private key used for key wrapping, letting the attacker unwrap a captured encryption key.',
     gain: {
@@ -1272,6 +1274,7 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
     title: 'A forged contract carries a genuine-looking signature',
     kind: 'quantum',
     useCaseId: 'leg-pdf-signing',
+    recordId: 'ETSI-TR-119-476',
     cause:
       "A future quantum computer recovers the signer's private key, letting the attacker forge a signed document that looks genuine.",
     gain: {

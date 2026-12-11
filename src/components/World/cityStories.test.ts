@@ -38,13 +38,14 @@ const CITES_ITS_SOURCE = new Map([
   ],
 ])
 
-/** Waiting for a Library row or a saved copy of their source. Shrinks only. */
-const AWAITING_A_RECORD = new Set([
-  'diploma',
-  'charging',
-  'pdf_archive',
-  'ehr_exchange',
-  'cloud_kms',
+/** Waiting for a saved copy of their source. Shrinks only. */
+const AWAITING_A_RECORD = new Set(['diploma', 'charging'])
+
+/** Library rows added on a separate branch of this release. Empty this map once they are here. */
+const ROW_LANDING_SEPARATELY = new Map([
+  ['cloud_kms', 'CSA-PQ-Key-Management-Root-2026'],
+  ['pdf_archive', 'ETSI-TR-119-476'],
+  ['ehr_exchange', 'CISA-Insight-PQC-Critical-Infrastructure-2022'],
 ])
 
 describe('city stories', () => {
@@ -97,6 +98,8 @@ describe('city stories', () => {
         expect(s.citedSource.savedOn, s.id).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       } else if (AWAITING_A_RECORD.has(s.id))
         expect(s.recordId, `${s.id}: now has a record`).toBeFalsy()
+      else if (ROW_LANDING_SEPARATELY.has(s.id))
+        expect(s.recordId, s.id).toBe(ROW_LANDING_SEPARATELY.get(s.id))
       else if (s.kind === 'ai') expect(library.has(s.recordId ?? ''), s.id).toBe(true)
       else expect(threats.has(s.recordId ?? '') || library.has(s.recordId ?? ''), s.id).toBe(true)
       if (s.kind !== 'ai' && s.useCaseId)
