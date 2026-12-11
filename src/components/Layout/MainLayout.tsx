@@ -551,8 +551,11 @@ export const MainLayout = () => {
     return () => document.removeEventListener('keydown', handler)
   }, [openPalette])
 
-  // Build timestamp - set at compile time
+  // Build timestamp - set at compile time ("Dec 11, 2026, 8:27 AM CST").
+  // The rail is 168px wide: show the date only ("Dec 11, 2026") and keep the
+  // full timestamp in the tooltip and on the About page.
   const buildTime = __BUILD_TIMESTAMP__
+  const buildDate = buildTime.match(/^\w{3} \d{1,2}, \d{4}/)?.[0] ?? buildTime
 
   // ── Rail sections (persona-journeys A-grade redesign, 2026-08-01) ─────────
   // FOR YOU / MORE are derived from PERSONA_NAV_PATHS via a pure, unit-tested
@@ -886,7 +889,9 @@ export const MainLayout = () => {
               <BrandLogo variant="emblem" size={32} decorative />
               <span className="font-display type-block-title text-heading">PQC Today</span>
             </span>
-            <span className="type-eyebrow text-muted-foreground truncate">{buildTime}</span>
+            <span className="type-eyebrow text-muted-foreground truncate" title={buildTime}>
+              {buildDate}
+            </span>
           </Link>
         </div>
 
