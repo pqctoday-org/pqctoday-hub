@@ -2653,7 +2653,13 @@
       "sizeBytes": 584296,
       "contentType": "application/pdf",
       "sha256": "82977138bd85ee75a109bb5b381f29f4532ac42f4319211ec8847695094eeeea",
-      "downloadedAt": "2026-12-11T03:07:26.820505+00:00"
+      "downloadedAt": "2026-12-11T03:07:26.820505+00:00",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "stampedAt": "2026-12-11T03:19:59.333037+00:00",
+      "admittedBy": "evidence admission (existing copy)",
+      "identity": "MATCH",
+      "admittedAt": "2026-12-11T03:07:26.820505+00:00"
     },
     {
       "threatId": "GOVID-002",
@@ -2666,7 +2672,13 @@
       "sizeBytes": 1333779,
       "contentType": "application/pdf",
       "sha256": "caf78aff74ed6104ef4b994b7a97252b4da5bbd3a14a59231f1abab7be79372b",
-      "downloadedAt": "2026-12-11T03:07:37.476748+00:00"
+      "downloadedAt": "2026-12-11T03:07:37.476748+00:00",
+      "artefact": "SOURCE",
+      "unified": "current",
+      "stampedAt": "2026-12-11T03:20:00.259409+00:00",
+      "admittedBy": "evidence admission (existing copy)",
+      "identity": "MATCH",
+      "admittedAt": "2026-12-11T03:07:37.476748+00:00"
     }
   ],
   "archivedEntries": [],
