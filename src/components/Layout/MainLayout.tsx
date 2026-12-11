@@ -73,6 +73,9 @@ import { BUILD_COMMIT, shortCommit, sourceCodeUrl } from '@/utils/sourceLink'
 // eager payload (19.64 -> 19.66 MB) for a feature that render-guards itself
 // off. `!isMobileShell` bails before React ever needs these — the
 // `<Suspense fallback={null}>` around each usage never has anything to show.
+/** The page shown as the desktop rail's first row, above Home (owner, 2026-12-11). */
+const RAIL_TOP_PATH = '/world'
+
 const MobileHeader = React.lazy(() =>
   import('../Mobile/shell/MobileHeader').then((m) => ({ default: m.MobileHeader }))
 )
@@ -899,7 +902,16 @@ export const MainLayout = () => {
           className="flex-1 overflow-y-auto px-2 py-2 flex flex-col gap-0.5"
           aria-label="Primary navigation"
         >
-          {/* Home leads the rail — always the first row, orientation anchor.
+          {/* World leads the desktop rail (owner, 2026-12-11: "above home"), for every role. It is
+              taken out of the Reference group and the no-role list below so it never shows twice;
+              the mobile shell keeps its own placement. */}
+          <RailRow
+            path={RAIL_TOP_PATH}
+            label={labelFor(RAIL_TOP_PATH)}
+            active={isPathActive(RAIL_TOP_PATH)}
+            treatment={isPathActive(RAIL_TOP_PATH) ? 'active' : 'plain'}
+          />
+          {/* Home follows World — orientation anchor.
               FOR YOU follows immediately after (2026-08-01 reorder: it's
               contextual to the selected role, so it's the primary thing, not
               an afterthought below the other generic global pages). */}
@@ -979,7 +991,7 @@ export const MainLayout = () => {
                 </span>
               )}
               {more
-                .filter((path) => path !== '/revisions')
+                .filter((path) => path !== '/revisions' && path !== RAIL_TOP_PATH)
                 .map((path) => (
                   <RailRow
                     key={path}
@@ -996,7 +1008,9 @@ export const MainLayout = () => {
             // promoted to its own row directly under Home; it is deliberately
             // absent now, since it renders unconditionally above and a second
             // entry here would duplicate it.
-            const displayPaths = computeGroupDisplayPaths(group, forYou)
+            const displayPaths = computeGroupDisplayPaths(group, forYou).filter(
+              (path) => path !== RAIL_TOP_PATH
+            )
             const groupHasActiveRoute = displayPaths.some((path) => isPathActive(path))
             const groupExpanded = groupHasActiveRoute || !collapsedForYouGroups.has(group.id)
             const groupContentId = `for-you-group-${group.id}`
