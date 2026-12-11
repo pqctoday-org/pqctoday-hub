@@ -19,6 +19,21 @@ import {
   timelineEventPageUrl,
   transformToGanttData,
 } from '@/data/timelineData'
+import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
+import {
+  hndlQuestion,
+  priorityIndexQuestion,
+  recommendedActionsQuestion,
+} from '@/components/Report/sections/reportAssistantQuestions'
+import { revisionHistoryQuestion } from '@/components/ui/revisionAssistantQuestions'
+import { complianceFrameworks } from '@/data/complianceData'
+import { threatsData } from '@/data/threatsData'
+import {
+  LANDING_QUESTION,
+  frameworkQuestion,
+  moduleQuestion,
+  threatQuestion,
+} from '@/utils/askAssistantQuestions'
 import { askFromPage, knowledgeReader } from './askFromPage'
 
 /**
@@ -129,4 +144,62 @@ describe('Certificate viewer', () => {
       expect(got.anchor && reader.get(got.anchor)?.family, question).toBe('vendor')
     }
   )
+})
+
+describe('Learn, Migrate, Compliance, Threats and landing buttons', () => {
+  const held = (tag: string) => reader.get(tag)?.status === 'active'
+  it('the landing button asks for the concept', () => {
+    const got = askFromPage(LANDING_QUESTION, '/')
+    expect([got.intent, got.anchor]).toEqual(['concept', 'GL:post-quantum-cryptography'])
+  })
+  it.each(['PQC 101', 'Hybrid Cryptography'])('Learn module %s', (title) => {
+    const entry = Object.entries(MODULE_CATALOG).find(([, m]) => m.title.startsWith(title))
+    expect(entry, title).toBeDefined()
+    const tag = reader.core.records.find(
+      (r) => r.type === 'module' && r.link === `/learn/${entry![0]}`
+    )?.id
+    const question = moduleQuestion(entry![1].title)
+    const got = askFromPage(question, '/learn')
+    expect([got.intent, got.anchor], question).toEqual(['learning', tag])
+  })
+  it.each(
+    threatsData
+      .filter((t) => held(`THR:${t.threatId}`))
+      .slice(0, 3)
+      .map((t) => t.threatId)
+  )('threat %s', (id) => {
+    const got = askFromPage(threatQuestion(id), `/threats?open=THR:${id}`)
+    expect([got.intent, got.anchor]).toEqual(['name', `THR:${id}`])
+  })
+  it.each(['EU-CRA'])('framework %s', (id) => {
+    const f = complianceFrameworks.find((x) => x.id === id)
+    expect(f, id).toBeDefined()
+    const question = frameworkQuestion(f!.label)
+    const got = askFromPage(question, `/compliance?open=CMP:${id}`)
+    expect(got.anchor, question).toBe(`CMP:${id}`)
+  })
+})
+
+describe('Readiness Report and revision buttons', () => {
+  it('the HNDL windows ask about the threat', () => {
+    const got = askFromPage(hndlQuestion(), '/report')
+    expect([got.intent, got.anchor]).toEqual(['risk', 'GL:harvest-now-decrypt-later'])
+  })
+  it('the priority index opens the Risk Assessment card', () => {
+    const got = askFromPage(priorityIndexQuestion(), '/report')
+    expect([got.intent, got.anchor]).toEqual(['name', 'TOOL:assess'])
+  })
+  it('recommended actions ask how to start', () => {
+    const got = askFromPage(recommendedActionsQuestion('Healthcare'), '/report')
+    expect([got.intent, got.anchor]).toEqual(['planning', 'TOOL:assess'])
+  })
+  it('a framework revision history asks about the framework', () => {
+    const question = revisionHistoryQuestion(
+      'compliance',
+      'EU-CRA',
+      String(record('CMP:EU-CRA').label)
+    )
+    const got = askFromPage(question, '/compliance?framework=EU-CRA')
+    expect([got.intent, got.anchor], question).toEqual(['rules', 'CMP:EU-CRA'])
+  })
 })
