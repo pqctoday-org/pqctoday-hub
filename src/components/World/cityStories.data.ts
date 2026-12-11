@@ -951,45 +951,46 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
   },
   {
     id: 'diploma',
-    title: 'My job application shows the wrong qualification',
+    title: 'A forged degree passes the check',
     kind: 'quantum',
     useCaseId: 'edu-credentials',
+    citedSource: {
+      url: 'https://w3c.github.io/vc-forgery-defense/',
+      savedOn: '2026-12-10',
+    },
     cause:
-      "A future quantum computer recovers the university's ECDSA private signing key, letting an attacker sign a fake diploma that passes checks.",
+      'A powerful quantum computer breaks the signature that secures a digital degree, so a forged one can pass the signature check.',
     gain: {
-      actor: 'Fraudster',
-      gain: 'They hold a fake degree that passes employer checks and can block or steal a job offer.',
+      actor: 'Forger',
+      gain: 'Credentials that pass signature verification alone.',
     },
     steps: [
       {
         phase: 'normal',
-        title: 'I submit my digital diploma',
-        text: "My employer can verify the university's signature and see the qualification I earned.",
-        image: 'diploma-normal.webp',
+        title: 'My degree is signed',
+        text: 'A university issues a degree as a digital credential protected by a digital signature.',
       },
       {
         phase: 'breach',
-        title: 'The remote lab breaks the university’s legacy signing protection',
-        text: 'The attacker gains the ability to sign a false diploma that appears to come from the university.',
-        image: 'diploma-key-break.webp',
-      },
-      {
-        phase: 'breach',
-        title: 'The attacker substitutes a false award',
-        text: 'From another location, the attacker uses compromised signing trust to submit a false award. The employer’s online signature check accepts it.',
-        image: 'diploma-breach.webp',
+        title: 'The signature can be broken',
+        text: 'A powerful quantum computer could break the digital signatures that secure those credentials.',
       },
       {
         phase: 'attacker',
-        title: 'Submitting a forged university diploma',
-        text: "The fraudster signs a false degree with the recovered key and sends it to the hiring portal. The employer's check accepts it, and the real applicant's start date is put on hold.",
-        image: 'diploma-attacker.webp',
+        title: 'Credentials are forged',
+        text: 'The attacker then forges credentials.',
       },
       {
         phase: 'impact',
-        title: 'My start date is pending',
-        text: 'Thursday morning in my kitchen, I read that my start date is on hold while the hiring team confirms the award I earned.',
-        image: 'diploma-impact.webp',
+        title: 'The check cannot tell',
+        text: 'The signature check alone cannot tell the fakes from genuine degrees.',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'A list of issued credentials can be signed with a quantum-resistant signature.',
+        role: 'developer',
+        lesson: 'digital-id',
       },
     ],
   },
@@ -1078,6 +1079,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'The money can be lost',
         text: 'In one real case, the 2016 attack on Bangladesh Bank, the bank lost 81 million dollars.',
         image: 'instant_payment-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The bank restricts outgoing transactions as tightly as its business allows, which leaves less room to send fraudulent transfers.',
+        role: 'ops',
       },
     ],
   },
@@ -1213,6 +1220,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         text: 'The card and personal details captured on that page are now with the criminals.',
         image: 'retail_checkout-impact.webp',
       },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The shop makes sure only authorised, unaltered scripts run on its payment page and watches that page for tampering.',
+        role: 'developer',
+      },
     ],
   },
   {
@@ -1301,6 +1314,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         text: 'Thousands of units have to be found and seized, and patients are told to check what they were given.',
         image: 'pharma_trace-impact.webp',
       },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'In the EU each medicine pack has its own barcode and serial number in a shared system; scanned fakes showed up as inactive.',
+        role: 'ops',
+      },
     ],
   },
   {
@@ -1342,6 +1361,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'The messages are exposed',
         text: 'Messages on the phone are exposed, and the encryption never had to be broken.',
         image: 'private_messaging-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'On an iPhone, Lockdown Mode limits or switches off features that attackers could use to get into the phone.',
+        role: 'curious',
       },
     ],
   },
@@ -1560,6 +1585,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         text: 'At the automated gate the second person can pass as the holder. More than a thousand morphed documents have already been found in the European Union.',
         image: 'passport-ai-impact.webp',
       },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The passport photo is taken live in front of a trusted attendant, which helps stop a blended photo getting into the system.',
+        role: 'architect',
+      },
     ],
   },
   {
@@ -1598,6 +1629,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'The data is in their hands',
         text: "Private data from the organisation's servers is in the attacker's hands.",
         image: 'server-ai-impact.webp',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The operator uses phishing-resistant sign-in, removes old sign-in methods and splits up the network to limit the damage.',
+        role: 'ops',
       },
     ],
   },
@@ -1681,6 +1718,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'Other people are impersonated',
         text: 'The attacker passed as several of them, to get digital signatures for later fraud. The attacker was exposed when the digital mask slipped for a moment.',
       },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The certificate issuer uses tools that detect AI-altered faces and block injected, artificially generated video during the identity check.',
+        role: 'architect',
+      },
     ],
   },
   {
@@ -1717,6 +1760,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         phase: 'impact',
         title: "Citizens' details are taken",
         text: 'Names, phone numbers and home addresses are now with the attackers.',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The agency knows what it exposes to the internet and patches those systems fast enough to keep pace with AI agents.',
+        role: 'ops',
       },
     ],
   },
@@ -1755,6 +1804,12 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         title: 'A demand for money',
         text: 'At least 17 organisations were targeted, including in healthcare. Some ransom demands passed $500,000.',
       },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The hospital uses phishing-resistant sign-in and watches outgoing network traffic for data leaving.',
+        role: 'ops',
+      },
     ],
   },
   {
@@ -1792,6 +1847,147 @@ export const CITY_STORIES: Omit<CityStory, 'quantumAttack'>[] = [
         phase: 'impact',
         title: 'Their customers are hit too',
         text: "Data belonging to roughly 200 of the provider's customer organisations is taken.",
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The provider gives every account the least access it needs and sets its defences as if attackers are already inside.',
+        role: 'architect',
+      },
+    ],
+  },
+  {
+    id: 'airport-q',
+    title: 'A faked aircraft identity',
+    kind: 'quantum',
+    buildingId: 'airport',
+    citedSource: {
+      url: 'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
+      savedOn: '2026-12-10',
+    },
+    cause:
+      'A powerful quantum computer breaks the classical cryptography air traffic data would rely on, so an aircraft identity could be forged.',
+    gain: {
+      actor: 'Attacker',
+      gain: 'Passes as an aircraft that they are not.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'My flight reports where it is',
+        text: 'At the airport, aircraft broadcast their identity and position, and controllers and pilots swap digital text messages.',
+      },
+      {
+        phase: 'breach',
+        title: 'The protection can be broken',
+        text: 'A powerful quantum computer would break the classical cryptography this traffic would rely on.',
+      },
+      {
+        phase: 'attacker',
+        title: 'An identity is faked',
+        text: "An attacker with one could fake an aircraft's identity.",
+      },
+      {
+        phase: 'impact',
+        title: 'The whole network is at risk',
+        text: 'That could compromise the whole air traffic network.',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'The FAA says any transition plan must move the signature that authenticates aircraft position broadcasts to post-quantum cryptography.',
+        role: 'architect',
+        lesson: 'aerospace-pqc',
+      },
+    ],
+  },
+  {
+    id: 'port-q',
+    title: 'A forged trade signature',
+    kind: 'quantum',
+    buildingId: 'container-port',
+    citedSource: {
+      url: 'https://ieeexplore.ieee.org/document/9965491/',
+      savedOn: '2026-12-10',
+    },
+    cause:
+      'A large enough quantum computer breaks the digital signatures on electronic trade documents, so signatures can be faked.',
+    gain: {
+      actor: 'Attacker',
+      gain: 'Fake signatures on electronic trade documents.',
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'The cargo document is signed',
+        text: 'Cargo moves through the port on an electronic bill of lading that can be checked and used to pass on title.',
+      },
+      {
+        phase: 'breach',
+        title: 'The signature can be broken',
+        text: 'A large enough quantum computer would compromise the digital signatures that show such electronic documents are valid.',
+      },
+      {
+        phase: 'attacker',
+        title: 'Fake signatures are made',
+        text: 'An attacker with one could easily generate fake digital signatures.',
+      },
+      {
+        phase: 'impact',
+        title: 'The signature proves nothing',
+        text: 'Electronic transactions could then lose their guarantee of being authentic and impossible to disown.',
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'Electronic documents need a standard quantum-resistant digital signature.',
+        role: 'architect',
+        lesson: 'trust-services-pqc',
+      },
+    ],
+  },
+  {
+    id: 'satellite-q',
+    title: 'A false update for a satellite',
+    kind: 'quantum',
+    buildingId: 'launch-site',
+    citedSource: {
+      url: 'https://indico.esa.int/event/528/attachments/5988/10187/A_Preliminary_Study_of_PQC_Implementations_for_Satellite_Communication_Networks.pdf',
+      savedOn: '2026-12-10',
+    },
+    cause:
+      "A large enough quantum computer breaks the signature on a satellite's software updates, so harmful code could pass as genuine.",
+    gain: {
+      actor: 'Attacker',
+      gain: "Harmful code that can corrupt the satellite's operations.",
+    },
+    steps: [
+      {
+        phase: 'normal',
+        title: 'The satellite takes an update',
+        text: 'After launch, a satellite gets software updates over the air and checks a digital signature before running the new code.',
+      },
+      {
+        phase: 'breach',
+        title: "Today's signatures would not hold",
+        text: "A large enough quantum computer would make today's RSA and elliptic-curve signatures insecure.",
+      },
+      {
+        phase: 'attacker',
+        title: 'Harmful code looks genuine',
+        text: 'If such signatures could be forged, an attacker could send malicious code that looks like a genuine update.',
+      },
+      {
+        phase: 'impact',
+        title: "The satellite's work is corrupted",
+        text: "Malicious software on board can corrupt the satellite's operations.",
+      },
+      {
+        phase: 'fix',
+        title: 'What protects it',
+        text: 'New algorithms are used together with the conventional ones, as hybrid signatures.',
+        role: 'developer',
+        lesson: 'code-signing',
       },
     ],
   },

@@ -17,6 +17,16 @@ const buildings = new Set(CITY_BUILDINGS.map((b) => b.id))
 
 /** Their source gets no record: the story cites it itself (owner, 10 Dec). Only these may. */
 const CITES_ITS_SOURCE = new Map([
+  ['diploma', 'https://w3c.github.io/vc-forgery-defense/'],
+  [
+    'satellite-q',
+    'https://indico.esa.int/event/528/attachments/5988/10187/A_Preliminary_Study_of_PQC_Implementations_for_Satellite_Communication_Networks.pdf',
+  ],
+  ['port-q', 'https://ieeexplore.ieee.org/document/9965491/'],
+  [
+    'airport-q',
+    'https://sam.gov/api/prod/opps/v3/opportunities/resources/files/036a3ef22f4f43589f8edad59e3a8943/download',
+  ],
   ['software-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
   ['hospital-ai', 'https://www.anthropic.com/news/detecting-countering-misuse-aug-2025'],
   ['government-ai', 'https://www.anthropic.com/threat-intelligence-report-september-2026'],
@@ -54,10 +64,14 @@ const AWAITING_PICTURES = new Set([
   'government-ai',
   'hospital-ai',
   'software-ai',
+  'airport-q',
+  'port-q',
+  'satellite-q',
+  'diploma',
 ])
 
 /** Waiting for a saved copy of their source. Shrinks only. */
-const AWAITING_A_RECORD = new Set(['diploma', 'charging'])
+const AWAITING_A_RECORD = new Set(['charging'])
 
 /** Library rows added on a separate branch of this release. Empty this map once they are here. */
 const ROW_LANDING_SEPARATELY = new Map([
@@ -140,8 +154,8 @@ describe('city stories', () => {
   })
 
   it('head no step with a figure: numbers belong to the text that quotes its record', () => {
-    // The two held stories keep their old wording until their sources are saved.
-    for (const s of CITY_STORIES.filter((x) => x.id !== 'charging' && x.id !== 'diploma'))
+    // The held story keeps its old wording until its source is saved.
+    for (const s of CITY_STORIES.filter((x) => x.id !== 'charging'))
       for (const x of s.steps) expect(x.title.replace(/\b5G\b/, ''), s.id).not.toMatch(/\d|\$/)
   })
 
