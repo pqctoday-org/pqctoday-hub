@@ -7,6 +7,7 @@
 import { hmac } from '@noble/hashes/hmac.js'
 import { expand } from '@noble/hashes/hkdf.js'
 import { sha256, sha512 } from '@noble/hashes/sha2.js'
+import { formatBytes } from '@/lib/format'
 
 export const ERC8517 = {
   MASTER_KEY_DOMAIN: 'Ethereum PQ seed',
@@ -54,7 +55,7 @@ export function deriveErc8517(
   account: number
 ): Erc8517Result {
   if (seed.length < 16 || seed.length > 64) {
-    throw new Error('ERC-8517 needs a seed of 16 to 64 bytes.')
+    throw new Error(`ERC-8517 needs a seed of ${formatBytes(16)} to ${formatBytes(64)}.`)
   }
   checkIndex('Chain ID', chainId, 1)
   checkIndex('Account', account, 0)

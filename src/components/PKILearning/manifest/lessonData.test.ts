@@ -204,6 +204,10 @@ describe('the move changed nothing a page shows', () => {
     'trust-services-pqc',
   ]
 
+  // Lessons whose content changed in 4.239 (post-quantum updates for digital assets and the
+  // ERC-8517 custody note, one recorded update each).
+  const REVISED_IN_4239 = ['custody-pqc-migration', 'digital-assets']
+
   const now = captureLessonFacts()
   const before = golden as unknown as Record<string, unknown>
   const expectedFacts = (key: string): unknown => {
@@ -223,6 +227,7 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4231) expected[id] += 1
       for (const id of REVISED_IN_4235) expected[id] += 1
       for (const id of REVISED_IN_4236) expected[id] += 1
+      for (const id of REVISED_IN_4239) expected[id] += 1
     }
     return expected
   }

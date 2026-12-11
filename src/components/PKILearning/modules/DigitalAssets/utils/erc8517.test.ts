@@ -87,8 +87,8 @@ describe('ERC-8517 seed derivation matches the published test cases', () => {
   })
 
   it('refuses out-of-range seeds, chain IDs and accounts', () => {
-    expect(() => deriveErc8517(new Uint8Array(15), 1, 'validator', 0)).toThrow(/16 to 64/)
-    expect(() => deriveErc8517(new Uint8Array(65), 1, 'validator', 0)).toThrow(/16 to 64/)
+    expect(() => deriveErc8517(new Uint8Array(15), 1, 'validator', 0)).toThrow('16 B to 64 B')
+    expect(() => deriveErc8517(new Uint8Array(65), 1, 'validator', 0)).toThrow('16 B to 64 B')
     expect(() => deriveErc8517(seed, 0, 'validator', 0)).toThrow(/Chain ID/)
     expect(() => deriveErc8517(seed, 2 ** 31, 'validator', 0)).toThrow(/Chain ID/)
     expect(() => deriveErc8517(seed, 1, 'validator', 2 ** 31)).toThrow(/Account/)

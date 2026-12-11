@@ -901,30 +901,31 @@ const SolanaHardProblem: React.FC = () => (
             <td className="p-3 font-medium text-foreground">AA migration path?</td>
             <td className="p-3 text-status-success font-medium">Yes — ERC-4337 live today</td>
             <td className="p-3">
-              No direct equivalent; a recovery-key native program is planned for Q1 2027
+              No direct equivalent. A recovery-key native program is planned for Q1 2027.
             </td>
           </tr>
           <tr className="border-b border-border/50">
             <td className="p-3 font-medium text-foreground">PQC usable today?</td>
             <td className="p-3 text-status-success font-medium">
               Custom validation via smart accounts (prototype PQ verifiers; no mainnet PQ precompile
-              yet)
+              yet).
             </td>
             <td className="p-3">
-              Reported: Falcon-512 and Hawk-512 verifiers run as on-chain programmes without
-              protocol changes (SIMD-0461 thread); HAWK was withdrawn from the NIST process in July
-              2026
+              Reported in the SIMD-0461 thread: Falcon-512 and Hawk-512 verifiers run as on-chain
+              programmes without protocol changes. HAWK has since been withdrawn by its submission
+              team from NIST&apos;s additional-signatures process.
             </td>
           </tr>
           <tr className="border-b border-border/50">
             <td className="p-3 font-medium text-foreground">Official PQC proposal?</td>
             <td className="p-3 text-status-success font-medium">
               ERC-4337 &amp; EIP-7702 live (algorithm-agnostic); EIP-8141 native AA draft; PQ
-              precompile EIPs drafts; Ethereum Foundation plan targets the first half of 2027
+              precompile EIPs drafts. The Ethereum Foundation plan targets the first half of 2027.
             </td>
             <td className="p-3 text-status-warning">
-              Solana Foundation plan (Dec 2026): recovery keys by 31 March 2027, SIMD-0579,
-              Quantumglow consensus by end of 2027; SIMD-0461 (Falcon syscall) closed in June 2026
+              Solana Foundation plan (December 2026): recovery keys by 31 March 2027, SIMD-0579, and
+              Quantumglow consensus by the end of 2027. SIMD-0461 (Falcon syscall) closed in June
+              2026.
             </td>
           </tr>
           <tr>
@@ -932,7 +933,7 @@ const SolanaHardProblem: React.FC = () => (
             <td className="p-3 text-status-warning">Medium</td>
             <td className="p-3 text-destructive font-medium">
               Very High without a recovery key; pre-registered recovery keys (any holder) and
-              Ed25519-PoKoS proofs (seed-derived keys) are meant to lower it
+              Ed25519-PoKoS proofs (seed-derived keys) are meant to lower it.
             </td>
           </tr>
         </tbody>

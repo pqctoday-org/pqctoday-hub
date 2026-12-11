@@ -15,6 +15,16 @@ export interface IncidentalAlgorithmDecision {
  */
 export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, IncidentalAlgorithmDecision> =
   {
+    'hd-wallet:ML-DSA': {
+      coverage: 'teaches',
+      reason:
+        'Comparison text: the quantum-exposure table and summary name ML-DSA as a post-quantum signature option; the workshop derives secp256k1 and Ed25519 keys and addresses only.',
+    },
+    'hd-wallet:XMSS': {
+      coverage: 'models',
+      reason:
+        'The ERC-8517 seed check runs the draft derivation that outputs a 32-byte leanXMSS key seed; the workshop never generates an XMSS key or signs with one.',
+    },
     'cacp-kmip:SLH-DSA': {
       coverage: 'models',
       reason: 'Policy/capability modelling, not an advertised operation in this tool.',
