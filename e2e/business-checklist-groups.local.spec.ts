@@ -2,6 +2,10 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures/blockAnalytics'
 
+// How long each probe waits for the group after a click. Under the parallel local tier the step's
+// group can take longer than 1.5 s to render, so a short probe stepped past it.
+const REVEAL_PROBE_MS = 6000
+
 /**
  * A checklist group can sit in a closed accordion item (the checklist tools) or on a later step
  * (the guided planners): open items and visit steps until the named group is on the page.
@@ -10,7 +14,7 @@ async function revealGroup(page: Page, label: string) {
   const group = page.getByRole('group', { name: label, exact: true }).first()
   const shown = () =>
     group
-      .waitFor({ state: 'visible', timeout: 1500 })
+      .waitFor({ state: 'visible', timeout: REVEAL_PROBE_MS })
       .then(() => true)
       .catch(() => false)
   if (await shown()) return
