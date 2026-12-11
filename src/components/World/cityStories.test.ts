@@ -65,20 +65,7 @@ const CITES_ITS_SOURCE = new Map([
 ])
 
 /** Pictures not drawn or not yet seen by the owner. Empty before the release. */
-const AWAITING_PICTURES = new Set([
-  'medical_device',
-  'national_eid',
-  'ehr_exchange',
-  'bank_archive',
-  'v2x',
-  'cloud_kms',
-  'tpm_attest',
-  'pdf_archive',
-  'hospital-ai',
-  'software-ai',
-  'port-q',
-  'satellite-q',
-])
+const AWAITING_PICTURES = new Set<string>([])
 
 /** Waiting for a saved copy of their source. Shrinks only. */
 const AWAITING_A_RECORD = new Set(['charging'])
