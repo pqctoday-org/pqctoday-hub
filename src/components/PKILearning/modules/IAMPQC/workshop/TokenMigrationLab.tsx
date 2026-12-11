@@ -545,7 +545,13 @@ export const TokenMigrationLab: React.FC = () => {
         {/* Header Panel */}
         <div className="glass-panel p-4">
           <div className="type-eyebrow text-primary mb-2">Header (alg field)</div>
-          <pre className="type-code font-mono text-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre">
+          <pre
+            className="type-code font-mono text-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre"
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; making it focusable is axe's documented fix for `scrollable-region-focusable` (same pattern as KmsPqcIntroduction.tsx).
+            tabIndex={0}
+            role="region"
+            aria-label="JWT header"
+          >
             {JWT_HEADERS[selectedAlgorithm]}
           </pre>
           <div className="mt-2 type-small text-muted-foreground">
@@ -557,7 +563,13 @@ export const TokenMigrationLab: React.FC = () => {
         {/* Payload Panel */}
         <div className="glass-panel p-4">
           <div className="type-eyebrow text-secondary mb-2">Payload (unchanged)</div>
-          <pre className="type-code font-mono text-muted-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre">
+          <pre
+            className="type-code font-mono text-muted-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre"
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; making it focusable is axe's documented fix for `scrollable-region-focusable` (same pattern as KmsPqcIntroduction.tsx).
+            tabIndex={0}
+            role="region"
+            aria-label="JWT payload"
+          >
             {JWT_PAYLOAD}
           </pre>
           <div className="mt-2 type-small text-muted-foreground">
@@ -827,7 +839,13 @@ export const TokenMigrationLab: React.FC = () => {
             JWKS Endpoint Response{' '}
             <span className="text-muted-foreground font-normal">(GET /.well-known/jwks.json)</span>
           </div>
-          <pre className="type-code font-mono text-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre">
+          <pre
+            className="type-code font-mono text-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre"
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; making it focusable is axe's documented fix for `scrollable-region-focusable` (same pattern as KmsPqcIntroduction.tsx).
+            tabIndex={0}
+            role="region"
+            aria-label="JWKS endpoint response"
+          >
             {JWKS_EXAMPLES[selectedAlgorithm]}
           </pre>
           {isQuantumSafe && (

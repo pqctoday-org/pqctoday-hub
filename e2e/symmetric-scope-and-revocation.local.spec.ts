@@ -77,8 +77,12 @@ for (const width of [1280, 390]) {
   }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/business/tools/crqc-scenario')
+    // 497880f56: the entries are behind an Expander button now, named by its title.
     await page
-      .getByText('Inspect symmetric, hash and post-quantum entries', { exact: true })
+      .getByRole('button', {
+        name: 'Inspect symmetric, hash and post-quantum entries',
+        exact: true,
+      })
       .press('Enter')
     await expect(page.getByText(/AES-128 key search as its Category 1 reference/)).toBeVisible()
     await expect(page.getByText(/Category 2 to 256-bit hash collision search/)).toBeVisible()
