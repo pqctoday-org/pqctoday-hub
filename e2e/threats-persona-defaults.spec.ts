@@ -50,7 +50,7 @@ test('executive persona does not imply an industry on /threats', async ({ page }
   // Your Exposure is a closed section after the list (owner decision 53); its row counts what is
   // in scope (every threat, since no sector is implied) and opens to the scope prompt.
   const exposure = page.locator('[data-closed-section="your-exposure"]')
-  await expect(exposure.getByText('75 in scope', { exact: true })).toBeVisible()
+  await expect(exposure.getByText('78 in scope', { exact: true })).toBeVisible()
   await exposure.getByRole('button', { name: /^Your Exposure/ }).click()
   await expect(page.getByRole('group', { name: /Complete your scope/i })).toContainText(
     /Still unknown: sector/i
@@ -102,7 +102,7 @@ test('phone Threats runner stays within the viewport and exposes progressive sea
     await expect(
       page.locator('[data-filter-part]').getByRole('button', { name: /Filters/ })
     ).toBeVisible()
-    await expect(page.getByText(/^Showing 1–25 of 75/)).toBeVisible()
+    await expect(page.getByText(/^Showing 1–25 of 78/)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Show 25 more' })).toBeVisible()
 
     const overflow = await page.evaluate(() => ({
