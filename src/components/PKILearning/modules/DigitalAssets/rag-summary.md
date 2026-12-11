@@ -9,6 +9,8 @@ The Blockchain Cryptography module teaches the cryptographic primitives underpin
 - Digital signatures: ECDSA produces (r, s) signatures; EdDSA produces (R, s) signatures; Ethereum ECDSA includes a recovery parameter (v) per EIP-155 allowing public key recovery from signatures alone
 - Hierarchical Deterministic (HD) wallets: BIP-39 converts entropy to a 24-word mnemonic; BIP-32 defines tree derivation; BIP-44 standardizes derivation paths (Bitcoin m/44'/0'/0'/0/0, Ethereum m/44'/60'/0'/0/0); Solana uses SLIP-0010 with all-hardened segments because Ed25519 does not support non-hardened derivation
 - Quantum threats: all blockchain elliptic curve algorithms (secp256k1 ECDSA, Ed25519 EdDSA, ECDH in HD wallets) are vulnerable to Shor's algorithm; hash functions (SHA-256, Keccak-256, RIPEMD-160) remain quantum-resistant against Grover's algorithm
+- Announced post-quantum plans (as of December 2026): Bitcoin's draft BIP-360 (P2MR) removes the key-spend path, and SHRINCS is a draft hash-based signature scheme proposed for Bitcoin; the Ethereum Foundation targets the first half of 2027, with hash-based XMSS for validators and leanSPHINCS for accounts inside EIP-8141 frame transactions; Solana targets 31 March 2027 for pre-registered post-quantum recovery keys (Falcon-512, ML-DSA-44, SLH-DSA-128s) and Ed25519-PoKoS ownership proofs for seed-derived keys
+- ERC-8517 (Draft) derives Ethereum validator post-quantum seeds (leanXMSS and VRF) from a BIP-39 mnemonic using the SLIP-0010 hardened step under its own master-key string, then HKDF-Expand (RFC 5869)
 - PQC migration challenges for blockchains: immutable ledger history, larger post-quantum signatures and public keys, consensus protocol changes required, and backward compatibility with existing address formats
 
 ## Workshop Activities
@@ -16,7 +18,7 @@ The Blockchain Cryptography module teaches the cryptographic primitives underpin
 - **Bitcoin Flow**: Generate a secp256k1 key pair inside SoftHSMv3 via PKCS#11 C_GenerateKeyPair (CKM_EC_KEY_PAIR_GEN), derive a Bitcoin address through the SHA-256/RIPEMD-160/Base58Check pipeline, format a transaction, sign it with CKM_ECDSA (raw pre-hashed ECDSA via C_Sign), and verify the signature with C_Verify
 - **Ethereum Flow**: Generate secp256k1 keys, derive an Ethereum address via Keccak-256 with EIP-55 checksumming, create and sign a transaction with recovery parameter, and verify
 - **Solana Flow**: Generate an Ed25519 key pair, derive a Solana address (direct Base58 encoding of the public key), sign a message with EdDSA, and verify
-- **HD Wallet Flow**: Generate a BIP-39 mnemonic, derive a master seed, walk the BIP-32/BIP-44 derivation tree for Bitcoin/Ethereum/Solana, and inspect child key relationships
+- **HD Wallet Flow**: Generate a BIP-39 mnemonic, derive a master seed, walk the BIP-32/BIP-44 derivation tree for Bitcoin/Ethereum/Solana, and inspect child key relationships, then derive ERC-8517 post-quantum validator seeds from the ERC's public test mnemonic and compare them with its published test cases
 - **PQC Defense Flow**: Explore post-quantum migration proposals and initiatives for blockchain ecosystems, comparing classical and PQC signature sizes and their impact on block capacity
 
 ## Related Standards

@@ -31,8 +31,9 @@ describe('Ethereum migration gas boundaries', () => {
       )
     ).toBeVisible()
     expect(
-      screen.getByText(/~200k hash-based-signature figure is unverified and illustrative/)
+      screen.getByText(/EVM verifier costs at most 82,952 gas to execute in a warm call/)
     ).toBeVisible()
+    expect(screen.queryByText(/~200k hash-based-signature figure/)).toBeNull()
     expect(screen.queryByText(/vs ~21k for ECDSA/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }))
     screen.getByRole('heading', { name: /Part 2: Bitcoin/ })
