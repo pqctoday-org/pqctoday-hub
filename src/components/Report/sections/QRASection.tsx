@@ -29,6 +29,7 @@ import {
   Users,
 } from 'lucide-react'
 import { CollapsibleSection } from './reportContentShared'
+import { qraActionQuestion } from './reportAssistantQuestions'
 import { Chip, DataTable, RecordViewer, StatTiles, goPath } from '@/components/grammar'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -268,7 +269,7 @@ function Backlog({ items }: { items: QRABacklogItem[] }) {
             header: 'Owner',
             render: (item) => (
               // The owner picker is its own control: it must not also open the row.
-              // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops the row's open from firing; the dropdown inside is the control
+              // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- stops the row's open from firing; the dropdown inside is the control
               <span onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                 <FilterDropdown
                   items={ROLE_OPTION_ORDER.map((roleId) => ({
@@ -310,7 +311,7 @@ function Backlog({ items }: { items: QRABacklogItem[] }) {
             : null
         }
         onClose={() => setOpenTag(null)}
-        onAskAssistant={() => open && askAssistant(open.action)}
+        onAskAssistant={() => open && askAssistant(qraActionQuestion(open.phase))}
         onCopyLink={(tag) => {
           void navigator.clipboard?.writeText(`${window.location.origin}${goPath(tag)}`)
         }}

@@ -16,6 +16,7 @@ import {
 import clsx from 'clsx'
 import type { AlgorithmMigration, MigrationEffortItem } from '../../../hooks/assessmentTypes'
 import { AskAssistantButton } from '../../ui/AskAssistantButton'
+import { algorithmMigrationQuestion } from './reportAssistantQuestions'
 import {
   CollapsibleSection,
   complexityConfig,
@@ -43,7 +44,7 @@ export const AlgorithmMigrationSection = ({
     infoTip="algorithmMigration"
     headerExtra={
       <AskAssistantButton
-        question={`What are the recommended PQC algorithm migrations for ${industry}?`}
+        question={algorithmMigrationQuestion(industry)}
         className="print:hidden"
       />
     }
