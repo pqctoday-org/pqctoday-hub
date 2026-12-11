@@ -6,6 +6,7 @@ import { CRYPTO_MECHANISMS, type MechanismKind } from '@/data/cryptoMechanisms'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS, type RoomOutcome } from './cityRooms'
+import { GLOBE_LAYER_OUTCOMES, type GlobeOutcome } from './globeLayerOutcomes'
 import { buildingThreats, threatHeadline, threatsUrl } from './cityThreats'
 import { isQuantumBroken } from './worldCrypto'
 import { landscapeHref, nextSteps } from './worldNext'
@@ -105,6 +106,21 @@ export const GLOBE_LAYER_LINKS: Record<string, LayerLink> = {
   'passenger-rail': { building: 'train-station-railway' },
   'commercial-shipping': { building: 'container-port' },
   'commercial-ports': { building: 'container-port' },
+  'car-makers-charging': {
+    building: 'street-car',
+    pick: ['auto-secure-boot', 'auto-ev-charging', 'auto-telematics', 'auto-digital-key'],
+  },
+  'device-makers': {
+    building: 'smart-home-factory-floor',
+    pick: ['iot-firmware', 'iot-provisioning', 'iot-matter-attestation'],
+  },
+  'broadcasters-studios': { building: 'cinema-broadcaster' },
+  'identity-issuers': {
+    building: 'passport-office-border-gate',
+    pick: ['id-emrtd-passport', 'id-national-eid', 'id-mobile-driving-licence'],
+  },
+  insurers: { building: 'insurance-office' },
+  'trust-service-providers': { building: 'notary-law-office' },
   'food-supply': {
     building: 'container-port',
     pick: ['supply-ebl', 'supply-customs'],
@@ -255,8 +271,9 @@ export interface GlobeLayerCrypto {
   /** All of that building's records on the Threats page. */
   threatsTotal: number
   threatsHref?: string
-  normal?: RoomOutcome
-  quantum?: RoomOutcome
+  /** The City room's outcomes, or the Globe's own scene for this kind of site (with its sources). */
+  normal?: RoomOutcome | GlobeOutcome
+  quantum?: RoomOutcome | GlobeOutcome
   ai?: RoomOutcome
 }
 
@@ -305,6 +322,8 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
     ).length
     const room = link.room === null ? undefined : CITY_ROOMS[link.room ?? b.rooms[0]]
     // eslint-disable-next-line security/detect-object-injection
+    const own = GLOBE_LAYER_OUTCOMES[layer]
+    // eslint-disable-next-line security/detect-object-injection
     out[layer] = {
       building: { id: b.id, name: b.name },
       uses: cases.slice(0, 4).map((u) => ({
@@ -332,8 +351,8 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
       })),
       threatsTotal: records.length,
       threatsHref: mainIndustry ? threatsUrl(mainIndustry) : undefined,
-      normal: room?.normal,
-      quantum: room?.quantum,
+      normal: own?.normal ?? room?.normal,
+      quantum: own?.quantum ?? room?.quantum,
       ai: room?.ai,
     }
   }
