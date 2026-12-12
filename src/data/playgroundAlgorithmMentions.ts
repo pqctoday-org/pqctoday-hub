@@ -97,6 +97,11 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
       reason:
         'Reached only through the Learn lesson code the tool imports to show each step frame; the tool generates and enrolls ML-DSA and ML-KEM keys only.',
     },
+    'pki-enrollment:LMS': {
+      coverage: 'teaches',
+      reason:
+        'Reached only through imported Learn lesson and certificate reference text; the enrollment tool generates and enrolls ML-DSA and ML-KEM keys only.',
+    },
     'pki-workshop:ML-KEM': {
       coverage: 'teaches',
       reason: 'PQC migration context; the workshop does not issue a KEM certificate operation.',
@@ -104,6 +109,16 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
     'pki-workshop:SLH-DSA': {
       coverage: 'teaches',
       reason: 'Certificate-family comparison context; not a selectable issuer operation.',
+    },
+    'pki-workshop:LMS': {
+      coverage: 'teaches',
+      reason:
+        'Certificate-family comparison and reference context only; the PKI workshop does not execute LMS signing.',
+    },
+    'digital-id:LMS': {
+      coverage: 'teaches',
+      reason:
+        'Signature-family comparison and reference context only; the Digital ID workshop does not execute LMS signing.',
     },
     'hybrid-certs:ML-KEM': {
       coverage: 'teaches',

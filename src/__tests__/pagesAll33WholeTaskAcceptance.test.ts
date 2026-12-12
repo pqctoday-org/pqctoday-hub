@@ -1163,11 +1163,15 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
           'landscape',
           'protocols',
           'glossary',
+          'world',
+          'ai',
+          'quantum',
+          'tools',
         ] as DataFoundationKey[]
       ).map((k) => [k, 10])
     ) as Record<DataFoundationKey, number>
     const foundationRows = buildDataFoundation(dummyFoundation)
-    expect(foundationRows.length).toBe(16)
+    expect(foundationRows.length).toBe(20)
 
     recordReceipt({
       id: 'about',

@@ -283,13 +283,10 @@ export const REMEDIATION_CHECKS: ReadonlyMap<string, RemediationFollowUp> = new 
     {
       prompt:
         'When budgeting TLS 1.3 key-share size for ML-KEM-768 vs. X25519, roughly how much larger is the ML-KEM-768 public key?',
-      options: [
-        'About 37x larger (1,184 bytes vs. 32 bytes).',
-        'About 2x larger (64 bytes vs. 32 bytes).',
-      ],
+      options: ['About 37x larger (1,184 B vs. 32 B).', 'About 2x larger (64 B vs. 32 B).'],
       correctIndex: 0,
       explanation:
-        'ML-KEM-768 encapsulation keys are exactly 1,184 bytes (compared with 32 bytes for X25519), which affects handshake packet sizing.',
+        'ML-KEM-768 encapsulation keys are exactly 1,184 B (compared with 32 B for X25519), which affects handshake packet sizing.',
     },
   ],
   [
@@ -299,11 +296,11 @@ export const REMEDIATION_CHECKS: ReadonlyMap<string, RemediationFollowUp> = new 
         'An application upgrades from ML-KEM-512 to ML-KEM-1024. Must it resize the buffer holding the derived shared secret?',
       options: [
         'No — all three ML-KEM parameter sets output a fixed 32-byte shared secret (though public key and ciphertext buffers must grow).',
-        'Yes — the shared secret doubles from 32 bytes to 64 bytes.',
+        'Yes — the shared secret doubles from 32 B to 64 B.',
       ],
       correctIndex: 0,
       explanation:
-        'FIPS 203 fixes the ML-KEM shared secret at 32 bytes across ML-KEM-512, 768, and 1024.',
+        'FIPS 203 fixes the ML-KEM shared secret at 32 B across ML-KEM-512, 768, and 1024.',
     },
   ],
   [
@@ -435,7 +432,7 @@ export const REMEDIATION_CHECKS: ReadonlyMap<string, RemediationFollowUp> = new 
       prompt:
         'After enabling `X25519MLKEM768` on an internet-facing load balancer, some corporate users report TLS timeouts. What should operations inspect first?',
       options: [
-        'Middleboxes or firewalls dropping fragmented/oversized ~1.2 KB ClientHello packets.',
+        'Middleboxes or firewalls dropping fragmented/oversized ~1.2 KiB ClientHello packets.',
         'AES-256-GCM record decryption bugs in modern browsers.',
       ],
       correctIndex: 0,
