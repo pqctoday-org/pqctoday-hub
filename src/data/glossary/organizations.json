@@ -324,16 +324,6 @@
     "category": "organization"
   },
   {
-    "id": "cc",
-    "term": "CC",
-    "acronym": "Common Criteria",
-    "definition": "International standard (ISO/IEC 15408) for security-product evaluation. National schemes (BSI Germany, ANSSI France, NIAP US, the Canadian Common Criteria Scheme, etc.) oversee evaluation and certification; the CCRA lets participants recognise certificates authorised by Certificate Authorising Participants, within its scope (collaborative Protection Profiles, or EAL 1 to 2 with ALC_FLR). In the EU, the EUCC (Implementing Regulation (EU) 2024/482, applicable from 27 February 2025) builds on the SOG-IS mutual recognition agreement.",
-    "complexity": "intermediate",
-    "category": "organization",
-    "relatedModule": "/learn/cc-eucc-certification",
-    "place": "PQC-REGION-GLOBAL"
-  },
-  {
     "id": "csa",
     "term": "CSA",
     "acronym": "Cyber Security Agency of Singapore",
@@ -343,17 +333,6 @@
     "relatedModule": "/learn/standards-bodies",
     "place": "SG",
     "industries": "Critical Infrastructure / Energy; Government & Defense"
-  },
-  {
-    "id": "itsm-cccs",
-    "term": "ITSM (CCCS)",
-    "acronym": "Information Technology Security Management series",
-    "definition": "CCCS Canada's technical-guidance document series (ITSM.40.xxx, ITSAP.xx.xxx). The PQC-relevant entry today is ITSAP.00.017 — Preparing your organization for the quantum threat to cryptography.",
-    "complexity": "intermediate",
-    "category": "organization",
-    "relatedModule": "/learn/standards-bodies",
-    "place": "CA",
-    "industries": "Cross-Industry"
   },
   {
     "id": "mas",
@@ -414,7 +393,7 @@
     "term": "ISO",
     "acronym": "ISO",
     "definition": "International Organization for Standardization, a Geneva-based body that develops and publishes international standards.",
-    "technicalNote": "Develops cryptographic standards jointly with IEC through ISO/IEC JTC 1 (already in this glossary).",
+    "technicalNote": "Develops cryptographic standards jointly with IEC through ISO/IEC JTC 1 (SC 27).",
     "relatedModule": "/learn/standards-bodies",
     "complexity": "beginner",
     "category": "organization",
@@ -437,7 +416,7 @@
     "id": "ieee",
     "term": "IEEE",
     "acronym": "IEEE",
-    "definition": "Institute of Electrical and Electronics Engineers, a professional association that publishes technical standards — including IEEE 1609.2 (vehicular communications) and IEEE 2030.5 (smart grid), both already in this glossary — now being updated for PQC.",
+    "definition": "Institute of Electrical and Electronics Engineers, a professional association that publishes technical standards — including IEEE 1609.2 (vehicular communications) and IEEE 2030.5 (smart grid) — now being updated for PQC.",
     "relatedModule": "/learn/standards-bodies",
     "complexity": "beginner",
     "category": "organization",
@@ -448,7 +427,7 @@
     "term": "OMB",
     "acronym": "OMB",
     "definition": "Office of Management and Budget, the U.S. executive-branch office that issues implementation guidance directing federal agencies on PQC migration planning and budgeting.",
-    "technicalNote": "Issued M-23-02 (2022, cryptographic inventories) and M-26-15 (2026, the operative PQC migration schedule under EO 14412), both already in this glossary.",
+    "technicalNote": "Issued M-23-02 (2022, cryptographic inventories) and M-26-15 (2026, the operative PQC migration schedule under EO 14412).",
     "relatedModule": "/timeline",
     "complexity": "intermediate",
     "category": "organization",
@@ -472,7 +451,7 @@
     "id": "oasis",
     "term": "OASIS",
     "acronym": "OASIS",
-    "definition": "Organization for the Advancement of Structured Information Standards, a nonprofit consortium that develops open standards — including KMIP, already in this glossary, which now extends to PQC key types.",
+    "definition": "Organization for the Advancement of Structured Information Standards, a nonprofit consortium that develops open standards — including PKCS#11 and KMIP — now extending to PQC algorithms and key types.",
     "relatedModule": "/migrate",
     "complexity": "intermediate",
     "category": "organization",
@@ -482,7 +461,7 @@
     "id": "niap",
     "term": "NIAP",
     "acronym": "NIAP",
-    "definition": "National Information Assurance Partnership, the U.S. Common Criteria certification body operated jointly by NSA and NIST; issues CC certificates recognized under the CCRA (both already in this glossary).",
+    "definition": "National Information Assurance Partnership, the U.S. Common Criteria certification body operated jointly by NSA and NIST; issues Common Criteria certificates recognized under the CCRA.",
     "relatedModule": "/compliance",
     "complexity": "intermediate",
     "category": "organization",
@@ -549,5 +528,24 @@
     "complexity": "intermediate",
     "category": "organization",
     "industries": "Cloud Computing / Data Centers"
+  },
+  {
+    "id": "lamps",
+    "term": "LAMPS",
+    "acronym": "Limited Additional Mechanisms for PKIX and SMIME",
+    "definition": "Limited Additional Mechanisms for PKIX and SMIME — the IETF working group producing post-quantum and composite cryptographic specifications for X.509 certificates, CMS, and S/MIME, including RFC 9881/9882 (ML-DSA), RFC 9629 (KEM in CMS), and RFC 10073 (composite ML-DSA).",
+    "relatedModule": "/learn/email-signing",
+    "complexity": "advanced",
+    "category": "organization"
+  },
+  {
+    "id": "cavp",
+    "term": "CAVP",
+    "acronym": "CAVP",
+    "definition": "Cryptographic Algorithm Validation Program — the NIST/CCCS program that validates implementations of Approved algorithms and their components. Testing runs black-box through NIST's ACVTS, which speaks the ACVP protocol; implementations that complete it get an algorithm validation certificate on the CAVP validation list. Algorithm validation is a prerequisite of FIPS 140-3 module validation under CMVP.",
+    "technicalNote": "Source: NIST CAVP project page (csrc.nist.gov/projects/cryptographic-algorithm-validation-program): an algorithm is listed on a module certificate as an Approved security function only after it completes the algorithm validation process. ACVP sub-specifications and ACVTS testing exist for ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205). Only the ACVTS production environment, used by accredited labs, creates CAVP certificates; passing public sample vectors does not.",
+    "relatedModule": "/learn/hsm-pqc",
+    "complexity": "advanced",
+    "category": "organization"
   }
 ]

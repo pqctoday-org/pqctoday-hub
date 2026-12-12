@@ -22,10 +22,11 @@
     "id": "public-key-infrastructure",
     "term": "Public Key Infrastructure",
     "acronym": "PKI",
-    "definition": "The system of Certificate Authorities, digital certificates, and registration authorities that manages public keys and enables secure communication.",
+    "definition": "Framework of Certificate Authorities, Registration Authorities, policies, and processes that issues, distributes, validates, and revokes digital certificates to bind public keys to identities.",
     "relatedModule": "/learn/pki-workshop",
     "complexity": "beginner",
-    "category": "protocol"
+    "category": "protocol",
+    "technicalNote": "PQC migration of PKI requires updated certificate profiles (e.g., ML-DSA per RFC 9881 or composite ML-DSA per RFC 10073), CA hierarchy planning, larger certificate chains, and automated renewal."
   },
   {
     "id": "certificate-signing-request",
@@ -49,8 +50,8 @@
     "id": "key-encapsulation-mechanism",
     "term": "Key Encapsulation Mechanism",
     "acronym": "KEM",
-    "definition": "A method to securely establish a shared secret key between two parties. The PQC replacement for traditional key exchange.",
-    "technicalNote": "Unlike Diffie-Hellman, KEMs work via encapsulation (encrypt a random secret with a public key) and decapsulation (decrypt with the private key).",
+    "definition": "A cryptographic primitive that produces a ciphertext encapsulating a fresh shared secret under the recipient's public key, which the recipient recovers via decapsulation with their private key. ML-KEM (FIPS 203) is the NIST-standardized PQC KEM replacing classical Diffie-Hellman key exchange.",
+    "technicalNote": "Unlike Diffie-Hellman, a KEM does not encrypt arbitrary plaintext or wrap a chosen key directly; protocols feed the derived shared secret into a KDF (e.g., HKDF or SP 800-56C) to derive symmetric encryption or key-wrapping keys. Classical examples include RSA-KEM and DHKEM.",
     "relatedModule": "/playground",
     "complexity": "intermediate",
     "category": "protocol",
@@ -307,7 +308,7 @@
     "term": "MACsec",
     "acronym": "MACsec",
     "definition": "IEEE 802.1AE Media Access Control Security, providing Layer 2 encryption for Ethernet frames. Used to secure LAN traffic between switches and endpoints.",
-    "technicalNote": "MACsec relies on AES-GCM (quantum-safe) for encryption but uses ECDH/ECDSA for key agreement, requiring PQC migration for the key exchange.",
+    "technicalNote": "MACsec encrypts Layer 2 frames with AES-GCM (often AES-GCM-128 by default, with AES-GCM-256 optional; symmetric key strength depends on key length and attack model rather than Shor's algorithm), while key agreement and MACsec Key Agreement (MKA) rely on pre-shared keys or EAP/TLS handshakes that require PQC migration where RSA/ECC is used.",
     "relatedModule": "/migrate?domain=network",
     "complexity": "advanced",
     "category": "protocol"
@@ -317,7 +318,7 @@
     "term": "KMIP",
     "acronym": "KMIP",
     "definition": "Key Management Interoperability Protocol, an OASIS standard for communication between key management systems and cryptographic clients.",
-    "technicalNote": "KMIP 2.1+ includes support for post-quantum key types and algorithms.",
+    "technicalNote": "KMIP v2.1 (OASIS Standard, June 2021) covers classical key lifecycle operations; post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA) and first-class hybrid KEMs (X25519MLKEM768, SecP256r1MLKEM768) are specified in OASIS KMIP 3.0 Committee Specification Draft 02 (May 2026).",
     "relatedModule": "/migrate?domain=kms",
     "complexity": "advanced",
     "category": "protocol",
@@ -338,7 +339,7 @@
     "term": "JWT",
     "acronym": "JWT",
     "definition": "JSON Web Token, a compact token format for securely transmitting claims between parties. Widely used in API authentication and OAuth 2.0.",
-    "technicalNote": "JWTs typically use RSA or ECDSA signatures which are quantum-vulnerable. PQC JWT support (ML-DSA) is being standardized via JOSE working group.",
+    "technicalNote": "JWTs typically use RSA or ECDSA signatures which are quantum-vulnerable. ML-DSA algorithm identifiers for JOSE/JWT are published in RFC 9964; check library and relying-party support before enabling.",
     "relatedModule": "/learn/api-security-jwt",
     "complexity": "intermediate",
     "category": "protocol",
@@ -378,7 +379,7 @@
     "term": "OpenID Connect",
     "acronym": "OIDC",
     "definition": "An identity layer built on OAuth 2.0 that provides authentication via ID tokens (JWTs). Widely used for single sign-on across web and mobile applications.",
-    "technicalNote": "OIDC ID tokens are signed JWTs. PQC migration requires authorization servers to sign ID tokens with ML-DSA and clients to verify PQC signatures. JWKS endpoints must serve PQC public keys.",
+    "technicalNote": "OIDC ID tokens are signed JWTs. RFC 9964 registers ML-DSA-44/65/87 algorithm identifiers for JOSE/JWT. ID tokens signed with ML-DSA-65 are roughly 3–4 KB versus under 1 KB for RS256/ES256, so HTTP header and cookie limits may need adjustment, and JWKS endpoints (/.well-known/openid-configuration) must publish ML-DSA public keys.",
     "relatedModule": "/learn/iam-pqc",
     "complexity": "intermediate",
     "category": "protocol"
@@ -723,15 +724,6 @@
     "industries": "Automotive / Connected Vehicles"
   },
   {
-    "id": "rfc-9794",
-    "term": "RFC 9794",
-    "definition": "IETF Informational RFC (June 2025) that defines terminology for post-quantum/traditional (PQ/T) hybrid schemes, so that protocols, standards and organisations use the word \"hybrid\" consistently. It is a reference terminology guide and does not set protocol rules.",
-    "technicalNote": "Defines terms such as PQ/T hybrid scheme, PQ/T hybrid KEM, PQ/T hybrid digital signature, PQ/T hybrid composite scheme, PQ/T hybrid combiner, PQ/T parallel PKI and multi-certificate authentication. Its Security Considerations section says the document itself does not have a security impact on Internet protocols and that the security considerations for each hybrid protocol belong in that protocol's own specification (for TLS 1.3 key exchange, RFC 9954). A test rule such as \"both components must complete, no silent downgrade\" is test practice, not an RFC 9794 requirement.",
-    "relatedModule": "/learn/hybrid-crypto",
-    "complexity": "advanced",
-    "category": "protocol"
-  },
-  {
     "id": "ike-sa-init",
     "term": "IKE_SA_INIT",
     "definition": "The initial phase of the IKEv2 protocol. It negotiates cryptographic algorithms, exchanges nonces, and performs a Diffie-Hellman exchange.",
@@ -827,7 +819,7 @@
     "id": "registration-authority",
     "term": "Registration Authority",
     "acronym": "RA",
-    "definition": "The entity in a PKI that verifies a certificate applicant's identity and authorizes issuance, then forwards the approved request to the Certificate Authority (already in this glossary) for signing.",
+    "definition": "The entity in a PKI that verifies a certificate applicant's identity and authorizes issuance, then forwards the approved request to the Certificate Authority for signing.",
     "technicalNote": "Separating the RA and CA roles lets an organization outsource identity vetting while keeping signing authority centralized.",
     "relatedModule": "/learn/pki-enrollment-protocols",
     "complexity": "beginner",
@@ -838,7 +830,7 @@
     "term": "OAuth",
     "acronym": "OAuth 2.0",
     "definition": "An authorization framework (RFC 6749) that lets an application obtain limited access to a resource on a user's behalf via short-lived tokens, without handling the user's credentials directly.",
-    "technicalNote": "OpenID Connect, already in this glossary, is an identity layer built on top of OAuth 2.0.",
+    "technicalNote": "OpenID Connect (OIDC) is an identity layer built on top of OAuth 2.0.",
     "relatedModule": "/learn/api-security-jwt",
     "complexity": "intermediate",
     "category": "protocol"
@@ -848,20 +840,11 @@
     "term": "COSE",
     "acronym": "CBOR Object Signing and Encryption",
     "definition": "The binary, CBOR-based counterpart to JOSE, used where compact encoding matters — IoT, constrained devices, WebAuthn/FIDO2 attestation.",
-    "technicalNote": "The IETF COSE and JOSE working groups are standardizing the same ML-DSA/ML-KEM/SLH-DSA algorithm identifiers across both formats.",
+    "technicalNote": "ML-DSA algorithm identifiers for both COSE and JOSE are published in RFC 9964; identifiers for other post-quantum algorithms (such as SLH-DSA and ML-KEM) are specified in separate IETF documents whose status should be checked.",
     "relatedModule": "/learn/iot-pqc",
     "complexity": "advanced",
     "category": "protocol",
     "industries": "Internet of Things (IoT)"
-  },
-  {
-    "id": "lamps",
-    "term": "LAMPS",
-    "acronym": "Limited Additional Mechanisms for PKIX and SMIME",
-    "definition": "The IETF working group producing PQC and composite-signature specifications for X.509 certificates, CMS, and S/MIME — including the composite ML-DSA drafts this hub's own email-signing workshop implements.",
-    "relatedModule": "/learn/email-signing",
-    "complexity": "advanced",
-    "category": "protocol"
   },
   {
     "id": "vpn",

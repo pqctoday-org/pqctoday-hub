@@ -50,12 +50,30 @@ export const loadGlossary = async (): Promise<GlossaryTerm[]> => {
   return _allTermsCache
 }
 
-/** Load one glossary term by its permanent id. */
+/**
+ * Retired duplicate glossary IDs mapped to their canonical replacement ID so
+ * existing deep links and external references continue to resolve cleanly.
+ */
+const RETIRED_GLOSSARY_ID_ALIASES = new Map<string, string>([
+  ['cc', 'common-criteria'],
+  ['digital-signature', 'digital-signatures'],
+  ['ecc', 'elliptic-curve-cryptography'],
+  ['eidas-2-0', 'eidas'],
+  ['kem', 'key-encapsulation-mechanism'],
+  ['lms-hss', 'lms'],
+  ['nis2', 'nis2-directive'],
+  ['oidc', 'openid-connect'],
+  ['pki', 'public-key-infrastructure'],
+  ['wots', 'winternitz-one-time-signature'],
+])
+
+/** Load one glossary term by its permanent id (or retired alias). */
 export const loadGlossaryTermById = async (id: string): Promise<GlossaryTerm | undefined> => {
   if (!_termsByIdCache) {
     _termsByIdCache = new Map((await loadGlossary()).map((term) => [term.id, term]))
   }
-  return _termsByIdCache.get(id)
+  const canonicalId = RETIRED_GLOSSARY_ID_ALIASES.get(id) ?? id
+  return _termsByIdCache.get(canonicalId)
 }
 
 /** Load a single category of glossary terms. */
