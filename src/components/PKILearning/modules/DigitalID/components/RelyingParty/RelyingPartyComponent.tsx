@@ -11,9 +11,8 @@ import {
   sampleHolderMatchesIssuer,
 } from '../../utils/samplePresentation'
 import type { CryptoProvider } from '../../utils/crypto-provider'
-import { OpenSSLCryptoProvider } from '../../utils/openssl-crypto-provider'
-import { SoftHSMCryptoProvider, isHsmBackedKey } from '../../utils/hsm-crypto-provider'
-import { DualCryptoProvider } from '../../utils/dual-crypto-provider'
+import { isHsmBackedKey } from '../../utils/hsm-crypto-provider'
+import { cryptoProviderFor } from '../../utils/provider-for-key'
 import type { UseHSMResult, HsmKey } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
@@ -70,18 +69,8 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
   const { logs, opensslLogs, activeLogTab, setActiveLogTab, addLog, addOpenSSLLog } =
     useDigitalIDLogs()
 
-  const getCryptoProvider = (): CryptoProvider => {
-    const ossl = new OpenSSLCryptoProvider()
-    if (hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current) {
-      const hsmProvider = new SoftHSMCryptoProvider(
-        hsm.moduleRef.current,
-        hsm.hSessionRef.current,
-        { addKey: hsm.addKey }
-      )
-      return new DualCryptoProvider(hsmProvider, ossl)
-    }
-    return ossl
-  }
+  // A step that signs with a wallet key uses the provider that made that key (see cryptoProviderFor).
+  const getCryptoProvider = (key?: CryptoKey): CryptoProvider => cryptoProviderFor(hsm, key)
 
   /** The SD-JWT credential this presentation will disclose from, if any. */
   const sdJwtCred = wallet.credentials.find(
@@ -179,7 +168,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
         hsm.addStepLog('🔐 Generate Key Binding Proof (Presentation)')
       }
 
-      const provider = getCryptoProvider()
+      const provider = getCryptoProvider(availableKey)
       const nonce = crypto.randomUUID()
       let signature: string
       let payload: string
@@ -247,7 +236,7 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
     addLog('Checking the sample presentation...')
     try {
       if (!presentationData) throw new Error('No complete sample presentation is available.')
-      const provider = getCryptoProvider()
+      const provider = getCryptoProvider(presentationData.key)
       const expectedAudience = verifyOtherAudience ? OTHER_AUDIENCE : BANK_AUDIENCE
       let diplomaClaims: string[] = []
       if (presentationData.issuerJwt) {
