@@ -7,15 +7,20 @@ import { useMemo, useState } from 'react'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
 import {
-  QUANTUM_AREAS,
   QUANTUM_DOCUMENTS,
   QUANTUM_REVIEWED_FINDINGS,
+  normalizeQuantumArea,
   type QuantumArea,
   type QuantumDirection,
+  type QuantumDocument,
   type QuantumSide,
   type QuantumTopic,
 } from '@/data/quantumReferencesData'
-import type { QuantumAnswer, QuantumDocExtraction } from '@/data/quantumFindingTypes'
+import {
+  buildQuantumCoverage,
+  type QuantumAnswer,
+  type QuantumDocExtraction,
+} from '@/data/quantumFindingTypes'
 import {
   Chip,
   FacetColumn,
@@ -25,16 +30,14 @@ import {
   PageHeader,
   RecordList,
   RecordStrip,
-  RecordViewer,
   StatTiles,
   type FacetColumnGroup,
   type ShapeSection,
-  type ViewerRecord,
 } from '@/components/grammar'
 import { formatLibDate } from '@/components/Library/redesign/libraryPills'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { logSourceOpened } from '@/utils/analytics'
-import { QuantumDocExtractionView, TOPIC_LABEL, directionCount } from './QuantumDocExtractionView'
+import { TOPIC_LABEL, directionCount } from './QuantumDocExtractionView'
+import { QuantumRecordViewer } from './QuantumRecordViewer'
 
 const DIRECTION_LABEL: Record<QuantumDirection, string> = {
   progress: 'Progress',
@@ -77,35 +80,46 @@ const idOf = (r: Row) => r.tag.slice(3)
 
 const isAnswer = (a: unknown): a is QuantumAnswer =>
   typeof a === 'object' && a !== null && typeof (a as QuantumAnswer).question === 'number'
-const isArea = (v: string): v is QuantumArea => (QUANTUM_AREAS as readonly string[]).includes(v)
 
-/** A document's reviewed findings in the record viewer's shape; undefined while none is reviewed. */
-function reviewedOf(id: string): QuantumDocExtraction | undefined {
-  const fs = QUANTUM_REVIEWED_FINDINGS.filter((f) => f.referenceId === id)
-  if (fs.length === 0) return undefined
+/** A document's reviewed findings, standard and guidance in the record viewer's shape; undefined while none is reviewed. */
+function reviewedOf(doc: QuantumDocument): QuantumDocExtraction | undefined {
+  const fs = QUANTUM_REVIEWED_FINDINGS.filter((f) => f.referenceId === doc.referenceId)
+  const hasDocReview = Boolean(doc.standard?.specifies) || doc.guidance.length > 0
+  if (fs.length === 0 && !hasDocReview) return undefined
+  const findings = fs.map((f) => ({
+    topic: f.topic,
+    side: f.side,
+    direction: f.direction,
+    technology: normalizeQuantumArea(f.technology),
+    shown: f.shown,
+    when: f.date,
+    organisation: f.organisation,
+    status: f.claimStatus,
+    claimSource: f.claimSource,
+    physicalQubits: f.physicalQubits,
+    logicalQubits: f.logicalQubits,
+    errorRate: f.errorRate,
+    algorithmThreatened: f.algorithmThreatened,
+    resourcesNeeded: f.resourcesNeeded,
+    crqcExpected: f.crqcExpected,
+    quotes: f.quotes,
+    answers: f.answers.filter(isAnswer),
+    reviewedBy: f.reviewedBy,
+    reviewedAt: f.reviewedAt,
+  }))
   return {
-    docId: id,
-    summary: '',
-    date: '',
-    topics: fs.map((f) => f.topic).filter((t, i, all) => all.indexOf(t) === i),
-    findings: fs.map((f) => ({
-      topic: f.topic,
-      side: f.side,
-      direction: f.direction,
-      technology: isArea(f.technology) ? f.technology : undefined,
-      shown: f.shown,
-      when: f.date,
-      organisation: f.organisation,
-      status: f.claimStatus,
-      claimSource: f.claimSource,
-      quotes: f.quotes,
-      answers: f.answers.filter(isAnswer),
-    })),
-    guidance: [],
-    coverage: [],
+    docId: doc.referenceId,
+    summary: doc.summary,
+    date: doc.date,
+    topics: findings.map((f) => f.topic).filter((t, i, all) => all.indexOf(t) === i),
+    findings,
+    standard: doc.standard,
+    guidance: doc.guidance,
+    coverage: buildQuantumCoverage(findings),
   }
 }
-const REVIEWED = new Map(QUANTUM_DOCUMENTS.map((d) => [d.referenceId, reviewedOf(d.referenceId)]))
+const DOCS_BY_ID = new Map(QUANTUM_DOCUMENTS.map((d) => [d.referenceId, d]))
+const REVIEWED = new Map(QUANTUM_DOCUMENTS.map((d) => [d.referenceId, reviewedOf(d)]))
 const extractionOf = (tag: string) => REVIEWED.get(tag.slice(3))
 /** The reviewed findings' progress axes join the ones set when the document was moved. */
 const withTopics = (mine: QuantumTopic[], id: string) =>
@@ -156,7 +170,18 @@ export function QuantumView() {
           (extractionOf(r.tag)?.findings ?? []).some((f) => f.direction === d)
         )) &&
       (query.trim() === '' ||
-        `${r.title} ${r.publisher} ${r.tag}`.toLowerCase().includes(query.trim().toLowerCase()))
+        [
+          r.title,
+          r.publisher,
+          r.tag,
+          r.summary,
+          AREA_LABEL[r.area],
+          ...r.topics.map((t) => TOPIC_LABEL[t]),
+          ...(extractionOf(r.tag)?.findings.map((f) => f.shown) ?? []),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()))
   )
   const toggle =
     <T,>(set: React.Dispatch<React.SetStateAction<T[]>>, v: T) =>
@@ -362,78 +387,17 @@ export function QuantumView() {
   ]
 
   const openRow = rows.find((r) => r.tag === openTag)
+  const openDoc = openRow ? (DOCS_BY_ID.get(idOf(openRow)) ?? null) : null
   const openX = openRow ? extractionOf(openRow.tag) : undefined
-  const record: ViewerRecord | null = openRow
-    ? {
-        tag: openRow.tag,
-        typeLabel: openRow.kind,
-        status: openX
-          ? { family: 'source', word: 'Reviewed' }
-          : { family: 'source', word: 'Not yet reviewed' },
-        title: openRow.title,
-        issuedBy: openRow.publisher,
-        date: openRow.date ? formatLibDate(openRow.date) : 'date not recorded',
-        summary: openRow.summary || 'No summary recorded.',
-        facts: [
-          {
-            key: 'topics',
-            label: 'Progress axes',
-            value: openRow.topics.length
-              ? openRow.topics.map((t) => TOPIC_LABEL[t]).join(', ')
-              : 'None stated',
-          },
-          {
-            key: 'side',
-            label: 'Side',
-            value: openRow.sides.map((x) => SIDE_LABEL[x]).join(', '),
-          },
-          { key: 'area', label: 'Technology', value: AREA_LABEL[openRow.area] },
-          { key: 'kept', label: 'Kept in', value: 'Quantum references' },
-          {
-            key: 'origin',
-            label: 'Origin',
-            value: openRow.reference
-              ? 'Reference work for this page'
-              : 'Moved from the Library, same id',
-          },
-          {
-            key: 'findings',
-            label: 'Findings',
-            value: openX
-              ? `${openX.findings.length} reviewed: ${directionCount(openX, 'progress')} progress, ${directionCount(openX, 'limitation')} limitation`
-              : 'None reviewed yet',
-          },
-        ],
-        detail: openX ? <QuantumDocExtractionView extraction={openX} /> : undefined,
-        sourceAndTrust: (
-          <a
-            href={openRow.url}
-            onClick={() =>
-              logSourceOpened('Quantum', openRow.tag.replace(/^QT:/, ''), openRow.kind)
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-            className="type-small font-bold text-primary-legible hover:underline"
-          >
-            Open the source document ›
-          </a>
-        ),
-        related: [],
-        href: openRow.url,
-      }
-    : null
 
   const viewer = (
-    <RecordViewer
-      record={record}
+    <QuantumRecordViewer
+      doc={openDoc}
+      topics={openRow?.topics ?? []}
+      extraction={openX}
       onClose={() => setOpenTag(null)}
-      onAskAssistant={() => openRow && askAssistant(openRow.title)}
-      onCopyLink={(tag) =>
-        void navigator.clipboard
-          ?.writeText(`${window.location.origin}/quantum?id=${encodeURIComponent(tag)}`)
-          .catch(() => undefined)
-      }
-      onOpenRelated={setOpenTag}
+      onAskAssistant={(title) => askAssistant(title)}
+      onOpenTag={setOpenTag}
     />
   )
 

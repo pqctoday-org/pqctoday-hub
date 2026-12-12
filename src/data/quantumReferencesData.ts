@@ -14,6 +14,7 @@
 import { loadLatestCSV, splitSemicolon } from './csvUtils'
 import { filterActive } from './loaderUtils'
 import { parseJsonList, splitBar, type ReferenceOrigin } from './aiReferencesData'
+import type { QuantumGuidance, QuantumStandard } from './quantumFindingTypes'
 
 export const QUANTUM_SIDES = ['threat', 'protection'] as const
 export type QuantumSide = (typeof QUANTUM_SIDES)[number]
@@ -53,6 +54,65 @@ const isTopic = isIn(QUANTUM_TOPICS)
 const isArea = isIn(QUANTUM_AREAS)
 const isDirection = isIn(QUANTUM_DIRECTIONS)
 
+/** Normalize extraction technology labels (e.g. 'quantum-network' -> 'network') to QuantumArea. */
+export function normalizeQuantumArea(value: string): QuantumArea | undefined {
+  const v = value.trim().toLowerCase()
+  if (!v) return undefined
+  if (v === 'quantum-network') return 'network'
+  return isArea(v) ? v : undefined
+}
+
+function parseStandardJson(raw: string | undefined): QuantumStandard | undefined {
+  if (!raw?.trim()) return undefined
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return undefined
+    const specifies = typeof parsed.specifies === 'string' ? parsed.specifies.trim() : ''
+    if (!specifies) return undefined
+    const rawQuotes = Array.isArray(parsed.quotes)
+      ? parsed.quotes
+      : Array.isArray(parsed.supporting_sentences)
+        ? parsed.supporting_sentences
+        : []
+    return {
+      specifies,
+      version: typeof parsed.version === 'string' ? parsed.version.trim() : '',
+      status: typeof parsed.status === 'string' ? parsed.status.trim() : '',
+      quotes: rawQuotes.filter((q): q is string => typeof q === 'string' && q.trim().length > 0),
+    }
+  } catch {
+    return undefined
+  }
+}
+
+function parseGuidanceJson(raw: string | undefined): QuantumGuidance[] {
+  const list = parseJsonList(raw)
+  const out: QuantumGuidance[] = []
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue
+    const obj = item as Record<string, unknown>
+    const whatToDo =
+      typeof obj.whatToDo === 'string'
+        ? obj.whatToDo.trim()
+        : typeof obj.what_to_do === 'string'
+          ? obj.what_to_do.trim()
+          : ''
+    if (!whatToDo) continue
+    const rawQuotes = Array.isArray(obj.quotes)
+      ? obj.quotes
+      : Array.isArray(obj.supporting_sentences)
+        ? obj.supporting_sentences
+        : []
+    out.push({
+      issuer: typeof obj.issuer === 'string' ? obj.issuer.trim() : '',
+      whatToDo,
+      deadline: typeof obj.deadline === 'string' ? obj.deadline.trim() : '',
+      quotes: rawQuotes.filter((q): q is string => typeof q === 'string' && q.trim().length > 0),
+    })
+  }
+  return out
+}
+
 export interface QuantumDocument {
   referenceId: string
   title: string
@@ -75,6 +135,10 @@ export interface QuantumDocument {
   status: string
   deprecatedAt: string
   deprecatedReason: string
+  /** Optional reviewed standard profile (from standard_json column when present). */
+  standard?: QuantumStandard
+  /** Optional reviewed defender guidance (from guidance_json column when present). */
+  guidance: QuantumGuidance[]
 }
 
 export interface QuantumReviewedFinding {
@@ -123,6 +187,8 @@ interface RawDocument {
   status: string
   deprecated_at: string
   deprecated_reason: string
+  standard_json?: string
+  guidance_json?: string
 }
 
 interface RawFinding {
@@ -169,6 +235,8 @@ const DOC_HEADERS: (keyof RawDocument)[] = [
   'status',
   'deprecated_at',
   'deprecated_reason',
+  'standard_json',
+  'guidance_json',
 ]
 
 export function toQuantumDocument(r: RawDocument): QuantumDocument | null {
@@ -195,6 +263,8 @@ export function toQuantumDocument(r: RawDocument): QuantumDocument | null {
     status: r.status?.trim() || 'active',
     deprecatedAt: r.deprecated_at?.trim() ?? '',
     deprecatedReason: r.deprecated_reason?.trim() ?? '',
+    standard: parseStandardJson(r.standard_json),
+    guidance: parseGuidanceJson(r.guidance_json),
   }
 }
 
@@ -212,7 +282,7 @@ export function toQuantumFinding(r: RawFinding): QuantumReviewedFinding | null {
     side,
     direction,
     topic,
-    technology: r.technology?.trim() ?? '',
+    technology: normalizeQuantumArea(r.technology ?? '') ?? r.technology?.trim() ?? '',
     shown: r.what_was_shown?.trim() ?? '',
     date: r.finding_date?.trim() ?? '',
     organisation: r.organisation?.trim() ?? '',
