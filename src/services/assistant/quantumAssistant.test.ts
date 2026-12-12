@@ -12,7 +12,7 @@ const held = (a: AssistantAnswer | undefined): Held => {
 
 function allLinks(res: Held): string[] {
   const out: string[] = []
-  if (res.direct?.link) out.push(res.direct.link)
+  if ('direct' in res && res.direct?.link) out.push(res.direct.link)
   for (const g of res.groups) {
     for (const r of g.rows) out.push(r.link)
   }
