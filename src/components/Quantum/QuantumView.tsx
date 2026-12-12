@@ -4,15 +4,20 @@
 // findings are the Quantum list's own CSVs (src/data/quantumReferencesData.ts); a finding appears
 // here only once it has been reviewed.
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
 import {
   QUANTUM_AREAS,
+  QUANTUM_DIRECTIONS,
   QUANTUM_DOCUMENTS,
   QUANTUM_REVIEWED_FINDINGS,
+  QUANTUM_SIDES,
+  QUANTUM_TOPICS,
+  normalizeQuantumArea,
   type QuantumArea,
   type QuantumDirection,
+  type QuantumDocument,
   type QuantumSide,
   type QuantumTopic,
 } from '@/data/quantumReferencesData'
@@ -21,7 +26,6 @@ import {
   type QuantumAnswer,
   type QuantumDocExtraction,
 } from '@/data/quantumFindingTypes'
-import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import {
   Chip,
   FacetColumn,
@@ -31,17 +35,14 @@ import {
   PageHeader,
   RecordList,
   RecordStrip,
-  RecordViewer,
   StatTiles,
   type FacetColumnGroup,
   type ShapeSection,
-  type ViewerRecord,
 } from '@/components/grammar'
 import { formatLibDate } from '@/components/Library/redesign/libraryPills'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
-import { logSourceOpened } from '@/utils/analytics'
-import { QuantumDocExtractionView, TOPIC_LABEL, directionCount } from './QuantumDocExtractionView'
-import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { TOPIC_LABEL, directionCount } from './QuantumDocExtractionView'
+import { QuantumRecordViewer } from './QuantumRecordViewer'
 
 const DIRECTION_LABEL: Record<QuantumDirection, string> = {
   progress: 'Progress',
@@ -76,7 +77,6 @@ interface Row {
   topics: QuantumTopic[]
   area: QuantumArea
   summary: string
-  moduleIds: string[]
   reference: boolean
   fromLibrary: boolean
 }
@@ -85,50 +85,86 @@ const idOf = (r: Row) => r.tag.slice(3)
 
 const isAnswer = (a: unknown): a is QuantumAnswer =>
   typeof a === 'object' && a !== null && typeof (a as QuantumAnswer).question === 'number'
-const isArea = (v: string): v is QuantumArea => (QUANTUM_AREAS as readonly string[]).includes(v)
 
-/** A document's reviewed findings in the record viewer's shape; undefined while none is reviewed. */
-function reviewedOf(id: string): QuantumDocExtraction | undefined {
-  const fs = QUANTUM_REVIEWED_FINDINGS.filter((f) => f.referenceId === id)
-  if (fs.length === 0) return undefined
+/** A document's reviewed findings, standard and guidance in the record viewer's shape; undefined while none is reviewed. */
+function reviewedOf(doc: QuantumDocument): QuantumDocExtraction | undefined {
+  const fs = QUANTUM_REVIEWED_FINDINGS.filter((f) => f.referenceId === doc.referenceId)
+  const hasDocReview = Boolean(doc.standard?.specifies) || doc.guidance.length > 0
+  if (fs.length === 0 && !hasDocReview) return undefined
   const findings = fs.map((f) => ({
     topic: f.topic,
     side: f.side,
     direction: f.direction,
-    technology: isArea(f.technology) ? f.technology : undefined,
+    technology: normalizeQuantumArea(f.technology),
     shown: f.shown,
     when: f.date,
     organisation: f.organisation,
     status: f.claimStatus,
     claimSource: f.claimSource,
+    physicalQubits: f.physicalQubits,
+    logicalQubits: f.logicalQubits,
+    errorRate: f.errorRate,
+    algorithmThreatened: f.algorithmThreatened,
+    resourcesNeeded: f.resourcesNeeded,
+    crqcExpected: f.crqcExpected,
     quotes: f.quotes,
     answers: f.answers.filter(isAnswer),
+    reviewedBy: f.reviewedBy,
+    reviewedAt: f.reviewedAt,
   }))
-  const latestReview = fs.find((f) => f.reviewedBy || f.reviewedAt)
   return {
-    docId: id,
-    summary: '',
-    date: '',
-    topics: fs.map((f) => f.topic).filter((t, i, all) => all.indexOf(t) === i),
+    docId: doc.referenceId,
+    summary: doc.summary,
+    date: doc.date,
+    topics: findings.map((f) => f.topic).filter((t, i, all) => all.indexOf(t) === i),
     findings,
-    guidance: [],
+    standard: doc.standard,
+    guidance: doc.guidance,
     coverage: buildQuantumCoverage(findings),
-    reviewedBy: latestReview?.reviewedBy || undefined,
-    reviewedAt: latestReview?.reviewedAt || undefined,
   }
 }
-const REVIEWED = new Map(QUANTUM_DOCUMENTS.map((d) => [d.referenceId, reviewedOf(d.referenceId)]))
+const DOCS_BY_ID = new Map(QUANTUM_DOCUMENTS.map((d) => [d.referenceId, d]))
+const REVIEWED = new Map(QUANTUM_DOCUMENTS.map((d) => [d.referenceId, reviewedOf(d)]))
 const extractionOf = (tag: string) => REVIEWED.get(tag.slice(3))
 /** The reviewed findings' progress axes join the ones set when the document was moved. */
 const withTopics = (mine: QuantumTopic[], id: string) =>
   [...mine, ...(REVIEWED.get(id)?.topics ?? [])].filter((t, i, all) => all.indexOf(t) === i)
 
+function parseParamList<T extends string>(
+  raw: string | null,
+  allowed: readonly T[],
+  normalize?: (v: string) => T | undefined
+): T[] {
+  if (!raw) return []
+  const out: T[] = []
+  for (const part of raw.split(',')) {
+    const trimmed = part.trim().toLowerCase()
+    if (!trimmed) continue
+    const val = normalize
+      ? normalize(trimmed)
+      : (allowed as readonly string[]).includes(trimmed)
+        ? (trimmed as T)
+        : undefined
+    if (val && !out.includes(val)) out.push(val)
+  }
+  return out
+}
+
 export function QuantumView() {
   const phone = useIsMobileShell()
-  const [sides, setSides] = useState<QuantumSide[]>([])
-  const [topics, setTopics] = useState<QuantumTopic[]>([])
-  const [areas, setAreas] = useState<QuantumArea[]>([])
-  const [directions, setDirections] = useState<QuantumDirection[]>([])
+  const [searchParams] = useSearchParams()
+  const [sides, setSides] = useState<QuantumSide[]>(() =>
+    parseParamList(searchParams.get('side'), QUANTUM_SIDES)
+  )
+  const [topics, setTopics] = useState<QuantumTopic[]>(() =>
+    parseParamList(searchParams.get('topic'), QUANTUM_TOPICS)
+  )
+  const [areas, setAreas] = useState<QuantumArea[]>(() =>
+    parseParamList(searchParams.get('area'), QUANTUM_AREAS, normalizeQuantumArea)
+  )
+  const [directions, setDirections] = useState<QuantumDirection[]>(() =>
+    parseParamList(searchParams.get('direction'), QUANTUM_DIRECTIONS)
+  )
   const [openTag, setOpenTag] = useOpenDocumentParam()
   const askAssistant = useAskAssistant()
   const [query, setQuery] = useState('')
@@ -148,7 +184,6 @@ export function QuantumView() {
         topics: withTopics(d.topics, d.referenceId),
         area: d.area,
         summary: d.summary,
-        moduleIds: d.moduleIds,
         reference: d.referenceWork,
         fromLibrary: d.origin === 'library',
       }
@@ -169,7 +204,18 @@ export function QuantumView() {
           (extractionOf(r.tag)?.findings ?? []).some((f) => f.direction === d)
         )) &&
       (query.trim() === '' ||
-        `${r.title} ${r.publisher} ${r.tag}`.toLowerCase().includes(query.trim().toLowerCase()))
+        [
+          r.title,
+          r.publisher,
+          r.tag,
+          r.summary,
+          AREA_LABEL[r.area],
+          ...r.topics.map((t) => TOPIC_LABEL[t]),
+          ...(extractionOf(r.tag)?.findings.map((f) => f.shown) ?? []),
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()))
   )
   const toggle =
     <T,>(set: React.Dispatch<React.SetStateAction<T[]>>, v: T) =>
@@ -375,111 +421,17 @@ export function QuantumView() {
   ]
 
   const openRow = rows.find((r) => r.tag === openTag)
+  const openDoc = openRow ? (DOCS_BY_ID.get(idOf(openRow)) ?? null) : null
   const openX = openRow ? extractionOf(openRow.tag) : undefined
-  const openModules = (openRow?.moduleIds ?? [])
-    .map((id) => {
-      // eslint-disable-next-line security/detect-object-injection -- catalog lookup by id
-      const mod = MODULE_CATALOG[id]
-      return mod ? { id, title: mod.title } : null
-    })
-    .filter((m): m is { id: string; title: string } => m !== null)
-  const detailNode =
-    openX || openModules.length > 0 ? (
-      <div className="flex flex-col gap-5">
-        {openX && <QuantumDocExtractionView extraction={openX} />}
-        {openModules.length > 0 && (
-          <section aria-labelledby="quantum-learn-modules" className="flex flex-col gap-2">
-            <h3 id="quantum-learn-modules" className="type-eyebrow text-muted-foreground">
-              Learn modules
-            </h3>
-            <ul className="flex flex-col gap-1">
-              {openModules.map((m) => (
-                <li key={m.id}>
-                  <Link
-                    to={`/learn/${encodeURIComponent(m.id)}`}
-                    className="type-small font-semibold text-primary-legible hover:underline"
-                  >
-                    {m.title} ›
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-    ) : undefined
-  const record: ViewerRecord | null = openRow
-    ? {
-        tag: openRow.tag,
-        typeLabel: openRow.kind,
-        status: openX
-          ? { family: 'source', word: 'Reviewed' }
-          : { family: 'source', word: 'Not yet reviewed' },
-        title: openRow.title,
-        issuedBy: openRow.publisher,
-        date: openRow.date ? formatLibDate(openRow.date) : 'date not recorded',
-        summary: openRow.summary || 'No summary recorded.',
-        facts: [
-          {
-            key: 'topics',
-            label: 'Progress axes',
-            value: openRow.topics.length
-              ? openRow.topics.map((t) => TOPIC_LABEL[t]).join(', ')
-              : 'None stated',
-          },
-          {
-            key: 'side',
-            label: 'Side',
-            value: openRow.sides.map((x) => SIDE_LABEL[x]).join(', '),
-          },
-          { key: 'area', label: 'Technology', value: AREA_LABEL[openRow.area] },
-          { key: 'kept', label: 'Kept in', value: 'Quantum references' },
-          {
-            key: 'origin',
-            label: 'Origin',
-            value: openRow.reference
-              ? 'Reference work for this page'
-              : 'Moved from the Library, same id',
-          },
-          {
-            key: 'findings',
-            label: 'Findings',
-            value: openX
-              ? `${openX.findings.length} reviewed: ${directionCount(openX, 'progress')} progress, ${directionCount(openX, 'limitation')} limitation`
-              : 'None reviewed yet',
-          },
-        ],
-        detail: detailNode,
-        sourceAndTrust: (
-          <a
-            href={openRow.url}
-            onClick={() =>
-              logSourceOpened('Quantum', openRow.tag.replace(/^QT:/, ''), openRow.kind)
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-            className="type-small font-bold text-primary-legible hover:underline"
-          >
-            Open the source document ›
-          </a>
-        ),
-        related: [],
-        href: openRow.url,
-      }
-    : null
 
   const viewer = (
-    <RecordViewer
-      record={record}
-      openSource={openRow?.url ? { href: openRow.url, label: 'Open document' } : undefined}
+    <QuantumRecordViewer
+      doc={openDoc}
+      topics={openRow?.topics ?? []}
+      extraction={openX}
       onClose={() => setOpenTag(null)}
-      onAskAssistant={() => openRow && askAssistant(openRow.title)}
-      onCopyLink={(tag) =>
-        void navigator.clipboard
-          ?.writeText(`${window.location.origin}/quantum?id=${encodeURIComponent(tag)}`)
-          .catch(() => undefined)
-      }
-      onOpenRelated={setOpenTag}
+      onAskAssistant={(title) => askAssistant(title)}
+      onOpenTag={setOpenTag}
     />
   )
 
@@ -490,14 +442,6 @@ export function QuantumView() {
       decision="Your decision: how fast your PQC plan must move, given where quantum computing actually is."
       takeaway="Progress and limits of quantum computing as a threat to today's cryptography, and of quantum technology that protects infrastructure (QKD, QRNG, quantum networks, quantum-based cryptography)."
       count={{ value: rows.length, unit: 'documents' }}
-      actions={
-        <WorldLinkPill
-          to="/world?level=city&mode=quantum"
-          label="See quantum exposure in the World"
-          title="Open the World City in Quantum mode"
-          testId="quantum-world-link"
-        />
-      }
     />
   )
 
