@@ -7,6 +7,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { quizQuestions } from './quizDataLoader'
+import { REMEDIATION_CHECKS } from '@/components/PKILearning/modules/Quiz/components/remediationChecksData'
 
 const CANONICAL_QUIZ_INDUSTRIES = new Set([
   'Finance & Banking',
@@ -127,5 +128,62 @@ describe('Quiz P0 accuracy and distractor fixes', () => {
     const item = q('wgp-013')
     expect(item?.question).not.toMatch(/Q1 2026/i)
     expect(item?.question).toMatch(/Select all that apply/i)
+  })
+})
+
+describe('Quiz Phase 2 & Phase 3 quality ratchets', () => {
+  it('contains zero self-referential "in this module / workshop / lesson" stems', () => {
+    const selfRefRe =
+      /\b(in this module|per this module|this module['’]s|this lesson|the workshop|in the module|per playbook \d+)\b/i
+    const hits = quizQuestions
+      .filter((item) => selfRefRe.test(item.question))
+      .map((item) => item.id)
+    expect(hits).toEqual([])
+  })
+
+  it('contains zero ultra-brief (<80 character) explanations', () => {
+    const hits = quizQuestions
+      .filter((item) => item.explanation.trim().length < 80)
+      .map((item) => `${item.id} (${item.explanation.trim().length})`)
+    expect(hits).toEqual([])
+  })
+
+  it('does not qualify exact standardized FIPS byte sizes with "approximately"', () => {
+    const approxExactRe = /approximately\s+(1,184|1,088|2,420|3,309)\s+bytes/i
+    const hits = quizQuestions
+      .filter((item) => approxExactRe.test(item.explanation))
+      .map((item) => item.id)
+    expect(hits).toEqual([])
+  })
+
+  it('ratchets extreme MC option-length bias (zero >=4.2x, <=280 >=2.2x)', () => {
+    let ge42 = 0
+    let ge22 = 0
+    for (const item of quizQuestions) {
+      if (item.type !== 'multiple-choice' || item.options.length < 2) continue
+      const correct = item.options.find((o) => o.id === item.correctAnswer)
+      if (!correct) continue
+      const others = item.options.filter((o) => o.id !== item.correctAnswer)
+      const avgOther = others.reduce((acc, o) => acc + o.text.trim().length, 0) / others.length
+      const ratio = correct.text.trim().length / Math.max(avgOther, 1)
+      if (ratio >= 4.2) ge42++
+      if (ratio >= 2.2) ge22++
+    }
+    expect(ge42).toBe(0)
+    expect(ge22).toBeLessThanOrEqual(280)
+  })
+
+  it('scales RemediationCheck to >=50 valid transfer checks covering all 8 personas', () => {
+    expect(REMEDIATION_CHECKS.size).toBeGreaterThanOrEqual(50)
+    const byId = new Map(quizQuestions.map((item) => [item.id, item]))
+    const coveredPersonas = new Set<string>()
+    for (const [id, check] of REMEDIATION_CHECKS.entries()) {
+      const parent = byId.get(id)
+      expect(parent, `RemediationCheck id ${id} must exist in quizQuestions`).toBeDefined()
+      expect(check.options.length).toBe(2)
+      expect([0, 1]).toContain(check.correctIndex)
+      for (const p of parent?.personas ?? []) coveredPersonas.add(p)
+    }
+    expect(coveredPersonas.size).toBeGreaterThanOrEqual(8)
   })
 })
