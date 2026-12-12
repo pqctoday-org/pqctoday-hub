@@ -285,11 +285,11 @@ export function cityPieces(): Piece[] {
   }
   pieces.push({ model: 'bus', x: -6, z: GRID_Z[3] + PITCH / 2 + ROAD / 4, turn: 0 })
   pieces.push({ model: 'bus', x: 2, z: GRID_Z[1] + PITCH / 2 - ROAD / 4, turn: Math.PI })
-  // Cargo boats on the river.
+  // Cargo boats on the river in three separated shipping lanes (16 units apart, clear of each other and the launch island).
   for (const [x, z, turn] of [
-    [88, 40, Math.PI / 2],
+    [82, 40, Math.PI / 2],
     [98, -10, -Math.PI / 2],
-    [90, -40, Math.PI / 2],
+    [114, -30, Math.PI / 2],
   ])
     pieces.push({ model: 'boat', x, z, turn, width: 13 })
   // A tree belt along the railway and the town's west edge.
