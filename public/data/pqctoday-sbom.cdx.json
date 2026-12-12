@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:34352365-2991-582a-9698-d112a58c4ce4",
+  "serialNumber": "urn:uuid:0c2bfded-247a-539a-9308-ded1b83b736e",
   "version": 1,
   "metadata": {
     "component": {
@@ -1341,6 +1341,93 @@
         {
           "name": "pqctoday:listed-on-about-page",
           "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@webpqc/mldsa",
+      "version": "0.2.0",
+      "purl": "pkg:npm/%40webpqc/mldsa@0.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ccdf340b55706806b8c71325e21c36cb4d71e46f559221bd9a6cc0db9560af23650e0eb55cbbbee569cb82a3b1518d2979bae36a2b76d6ff23f58de53057448c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:evidence",
+          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
+        },
+        {
+          "name": "pqctoday:listed-on-about-page",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@webpqc/mlkem",
+      "version": "3.1.0",
+      "purl": "pkg:npm/%40webpqc/mlkem@3.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "108b2c4a5cb809fc45bfa32c34a1f6bd3e7aad982b1c723e5ccdd71d895bfaaff73adf1bd37c5f6fa4afc12a643d33e472eb52201a80983de1f9be22acaec8be"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:evidence",
+          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
+        },
+        {
+          "name": "pqctoday:listed-on-about-page",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "@webpqc/slhdsa",
+      "version": "0.2.0",
+      "purl": "pkg:npm/%40webpqc/slhdsa@0.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "955a28bd788a34fa3a3bd121d556cc467d6762ec034af01c47b11a36c6aa0d5c762c1a1246d0437e966638b1841c9040fac920480cbad56198dcfeb2a6f4b21d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "pqctoday:evidence",
+          "value": "bundled into the production build (emitted chunks); version and license from package-lock.json"
+        },
+        {
+          "name": "pqctoday:listed-on-about-page",
+          "value": "true"
         }
       ]
     },
