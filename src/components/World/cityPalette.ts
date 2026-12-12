@@ -73,3 +73,17 @@ export const BUILDING_COLOR = {
   'water-treatment-plant-dam': '#3f8fc0',
   'pqc-today': '#0b5f6f',
 } as const satisfies Record<string, string>
+
+/** Rooftop sector-icon foreground and rim ring colour. */
+export const BADGE_INK = LIGHT_COLOR.sky
+
+/** Commuter train livery colours, reusing the city palette so the train matches its station. */
+export const TRAIN_PALETTE = {
+  body: PALETTE.wall,
+  stripe: BUILDING_COLOR['train-station-railway'],
+  roof: PALETTE.kerb,
+  window: BUILDING_COLOR['pqc-today'],
+  bogie: BUILDING_COLOR['office-tower-every-organisation'],
+  headlight: BUILDING_COLOR['power-plant-substation'],
+  headlightGlow: BUILDING_COLOR['power-plant-substation'],
+} as const
