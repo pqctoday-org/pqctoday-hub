@@ -7,17 +7,19 @@ import { Expander } from '@/components/grammar'
 import { getCurrentVersion } from '@/store/useVersionStore'
 import { buildMissionTags, PRINCIPLES, NOT_ITEMS } from '../aboutData'
 import { CareerJourneySection } from '../CareerJourneySection'
-import { STEP_COMPONENTS } from '@/components/Assess/redesign/stepRegistry'
+import { RENDER_ORDER_FULL, RENDER_ORDER_QUICK } from '@/components/Assess/redesign/assessFlowModel'
 import { MODULE_COUNT, TOOL_COUNT, CATALOG_COUNT, PATENT_COUNT } from '../aboutCounts'
 
-// The Assess step registry, not the raw file count under steps/ — a step file
-// that isn't wired into STEP_COMPONENTS isn't part of the real flow a user sees.
-const STEP_COUNT = Object.keys(STEP_COMPONENTS).length
+// Read from the live Assess wizard render orders (includes industry & country,
+// which STEP_COMPONENTS omits because they use the generic single-choice pane).
+const STEP_COUNT = RENDER_ORDER_FULL.length
+const QUICK_STEP_COUNT = RENDER_ORDER_QUICK.length
 
 const MISSION_TAGS = buildMissionTags({
   moduleCount: MODULE_COUNT,
   toolCount: TOOL_COUNT,
   stepCount: STEP_COUNT,
+  quickStepCount: QUICK_STEP_COUNT,
   catalogCount: CATALOG_COUNT,
   patentCount: PATENT_COUNT,
 })
@@ -88,16 +90,17 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
               transition.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-              We run real cryptographic reference implementations &mdash; including SoftHSMv3, an
-              experimental open source PKCS#11 v3.2 HSM with NIST PQC algorithm support &mdash;
-              directly in your browser. No installation. No cloud account. No data leaving your
+              We run real cryptographic reference implementations &mdash; including SoftHSMv3
+              (PKCS#11 v3.2 HSM), OpenSSL Studio, KMIP/CACP and TPM 2.0 simulators, NIST SP 800-90B
+              entropy testing, and ACVP test vectors &mdash; directly in your browser. No
+              installation. No cloud account. No cryptographic keys or artifacts leaving your
               device.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed mb-2">
               We cover every domain the transition touches: TLS, SSH, email, PKI, HSM key
-              management, 5G authentication, digital identity, blockchain, IoT, and the regulatory
-              frameworks &mdash; NIST, ETSI, DORA, NIS2, NSM-10, ANSSI &mdash; that are setting the
-              deadlines.
+              management, 5G authentication, digital identity, blockchain, IoT, AI security, quantum
+              computing progress, the global PQC World map, and the regulatory frameworks &mdash;
+              NIST, ETSI, DORA, NIS2, NSM-10, ANSSI, BSI &mdash; that are setting the deadlines.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed mb-3">
               Our Command Center provides {TOOL_COUNT} interactive planning tools for executives and
@@ -173,8 +176,8 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed">
               PQCToday is built for all of them. The platform adapts to your role, your industry,
-              your regulatory environment, and your proficiency level &mdash; and it does so without
-              asking you to register, share data, or trust us with anything except your time.
+              your regulatory environment, and your proficiency level &mdash; without asking you to
+              register or create an account.
             </p>
           </div>
 
@@ -203,9 +206,11 @@ export function VisionSection({ defaultExpanded = false }: { defaultExpanded?: b
           <div>
             <h3 className="type-block-title mb-2 text-heading">The timeline is not optional</h3>
             <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-              NIST published its first post-quantum cryptographic standards in 2024. US federal
-              agencies are under NSM-10 migration mandates. European financial institutions face
-              DORA Article 9 cryptographic control requirements. The window for &ldquo;we will think
+              NIST published its first post-quantum cryptographic standards (FIPS 203, 204 and 205)
+              in 2024 and followed with SP 800-227 and HQC selection in 2025. US federal agencies
+              are under NSM-10 and CNSA 2.0 migration milestones, European financial institutions
+              face DORA Article 9 cryptographic control requirements, and EU Member States are
+              executing the Coordinated Implementation Roadmap. The window for &ldquo;we will think
               about it later&rdquo; has closed.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed mb-2">

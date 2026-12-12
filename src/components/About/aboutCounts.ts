@@ -4,8 +4,9 @@ import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistr
 import { patentsData } from '@/data/patentsData'
 import { softwareData } from '@/data/migrateData'
 import { authoritativeSources } from '@/data/authoritativeSourcesData'
+import { libraryData } from '@/data/libraryData'
 import { vendors } from '@/data/vendorData'
-import { LIBRARY_COUNT_ESTIMATE, ALGORITHM_COUNT_ESTIMATE } from '@/data/landingCounts.generated'
+import { ALGORITHM_COUNT_ESTIMATE } from '@/data/landingCounts.generated'
 
 /** The counts the About page states, read from the same registries and data the other pages read. */
 
@@ -17,6 +18,6 @@ export const PATENT_COUNT = patentsData.length
 
 /** The four figures of the About page's "What the hub holds" tiles. */
 export const SOURCE_COUNT = authoritativeSources.length
-export const LIBRARY_COUNT = LIBRARY_COUNT_ESTIMATE
+export const LIBRARY_COUNT = libraryData.length
 export const ALGORITHM_COUNT = ALGORITHM_COUNT_ESTIMATE
 export const VENDOR_COUNT = vendors.length
