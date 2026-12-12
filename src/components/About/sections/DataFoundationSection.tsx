@@ -3,23 +3,27 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Database } from 'lucide-react'
 import { buildDataFoundation, totalModuleMinutes } from '../aboutData'
-import { timelineData } from '@/data/timelineData'
+import { timelineData, timelineMetadata } from '@/data/timelineData'
 import { countSovereignCountries } from '@/data/timelineCountries'
-import { libraryData } from '@/data/libraryData'
+import { libraryData, libraryMetadata } from '@/data/libraryData'
 import { complianceFrameworks, complianceMetadata } from '@/data/complianceData'
-import { softwareData } from '@/data/migrateData'
-import { threatsData } from '@/data/threatsData'
-import { leadersData } from '@/data/leadersData'
+import { softwareData, softwareMetadata } from '@/data/migrateData'
+import { threatsData, threatsMetadata } from '@/data/threatsData'
+import { leadersData, leadersMetadata } from '@/data/leadersData'
 import { quizQuestions } from '@/data/quizDataLoader'
-import { authoritativeSources } from '@/data/authoritativeSourcesData'
-import { patentsData } from '@/data/patentsData'
+import { authoritativeSources, sourcesMetadata } from '@/data/authoritativeSourcesData'
+import { patentsData, patentsMetadata } from '@/data/patentsData'
 import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
 import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
-import { vendors } from '@/data/vendorData'
-import { vendorRoadmaps } from '@/data/vendorRoadmapData'
+import { BUSINESS_TOOLS } from '@/components/BusinessCenter/businessToolsRegistry'
+import { vendors, vendorMetadata } from '@/data/vendorData'
+import { vendorRoadmaps, vendorRoadmapMetadata } from '@/data/vendorRoadmapData'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { glossaryTerms } from '@/data/glossaryData'
+import { shownWorldSites, shownWorldRoutes, worldSources } from '@/data/worldSourcesData'
+import { AI_DOCUMENTS } from '@/data/aiReferencesData'
+import { QUANTUM_DOCUMENTS } from '@/data/quantumReferencesData'
 import { formatDateStamp } from '@/lib/format'
 
 // Excludes the synthetic 'quiz' entry — matches the count Landing already shows.
@@ -46,6 +50,26 @@ const MODULE_MINUTES = totalModuleMinutes(
     .map(([, m]) => m.duration)
 )
 const LANDSCAPE_USE_CASE_COUNT = loadIndustryLandscape().useCases.length
+const LIBRARY_ORG_COUNT = new Set(
+  libraryData.map((r) => r.authorsOrOrganization?.trim()).filter(Boolean)
+).size
+
+function latestCatalogueDate(): Date | null {
+  const candidates = [
+    timelineMetadata?.lastUpdate,
+    libraryMetadata?.lastUpdate,
+    complianceMetadata?.lastUpdate,
+    softwareMetadata?.lastUpdate,
+    threatsMetadata?.lastUpdate,
+    leadersMetadata?.lastUpdate,
+    sourcesMetadata?.lastUpdate,
+    patentsMetadata?.lastUpdate,
+    vendorMetadata?.lastUpdate,
+    vendorRoadmapMetadata?.lastUpdate,
+  ].filter((d): d is Date => d instanceof Date && !Number.isNaN(d.getTime()))
+  if (candidates.length === 0) return null
+  return candidates.reduce((latest, d) => (d > latest ? d : latest))
+}
 
 function formatLastUpdate(date: Date | null | undefined): string | null {
   if (!date) return null
@@ -80,11 +104,19 @@ export function DataFoundationSection() {
       landscape: LANDSCAPE_USE_CASE_COUNT,
       protocols: PROTOCOL_MATRIX.length,
       glossary: glossaryTerms.length,
+      world: shownWorldSites.length,
+      ai: AI_DOCUMENTS.length,
+      quantum: QUANTUM_DOCUMENTS.length,
+      tools: BUSINESS_TOOLS.length,
     },
     {
       timeline: `${TIMELINE_ORG_COUNT} orgs, ${TIMELINE_COUNTRY_COUNT} countries`,
+      ...(LIBRARY_ORG_COUNT > 0
+        ? { library: `${LIBRARY_ORG_COUNT.toLocaleString()} publishers & bodies` }
+        : {}),
       threats: `${THREAT_SECTOR_COUNT} industry sectors`,
       migrate: `${MIGRATE_LAYER_COUNT} infrastructure layers`,
+      world: `${shownWorldRoutes.length} routes, ${worldSources.length.toLocaleString()} sources`,
       ...(MODULE_MINUTES > 0
         ? { modules: `${MODULE_MINUTES.toLocaleString()}+ min of content` }
         : {}),
@@ -96,7 +128,7 @@ export function DataFoundationSection() {
     0
   )
 
-  const complianceLastUpdate = formatLastUpdate(complianceMetadata?.lastUpdate ?? null)
+  const latestUpdate = formatLastUpdate(latestCatalogueDate())
 
   return (
     <motion.div
@@ -134,9 +166,9 @@ export function DataFoundationSection() {
           <span className="text-sm text-muted-foreground">total curated records</span>
         </div>
         <span className="text-xs text-muted-foreground">
-          {complianceLastUpdate
-            ? `Compliance data last updated ${complianceLastUpdate}`
-            : 'Compliance data freshness unavailable'}
+          {latestUpdate
+            ? `Catalogue data last updated ${latestUpdate}`
+            : 'Catalogue data freshness unavailable'}
         </span>
       </div>
     </motion.div>

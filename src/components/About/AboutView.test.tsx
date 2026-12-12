@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { AboutView } from './AboutView'
 import { SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT } from './aboutCounts'
+import { usePersonaStore } from '@/store/usePersonaStore'
 import '@testing-library/jest-dom'
 
 // Mock dependencies
@@ -17,6 +18,16 @@ const mockUseIsMobileShell = vi.hoisted(() => vi.fn(() => false))
 vi.mock('@/hooks/useIsMobileShell', () => ({
   useIsMobileShell: mockUseIsMobileShell,
 }))
+
+// Keep DataFoundationSection's async algorithm loader deterministic without
+// post-render act(...) warnings in synchronous tests.
+vi.mock('@/data/pqcAlgorithmsData', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/data/pqcAlgorithmsData')>()
+  return {
+    ...actual,
+    loadPQCAlgorithmsData: () => new Promise(() => {}),
+  }
+})
 
 // Mock Framer Motion
 vi.mock('framer-motion', () => ({
@@ -135,6 +146,64 @@ describe('AboutView', () => {
 
     expect(screen.getAllByText('Platform Data').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Curated datasets powering every page').length).toBeGreaterThan(0)
+    expect(screen.getByText('PQC World Sites')).toBeInTheDocument()
+    expect(screen.getByText('AI Security References')).toBeInTheDocument()
+    expect(screen.getByText('Quantum Computing Papers')).toBeInTheDocument()
+    expect(screen.getByText('Business Planning Tools')).toBeInTheDocument()
+    expect(screen.getByText(/Catalogue data last updated/)).toBeInTheDocument()
+  })
+
+  it('places ExecutiveAboutSummary before the prose sections for executives', () => {
+    const prev = usePersonaStore.getState().selectedPersona
+    usePersonaStore.setState({ selectedPersona: 'executive' })
+    try {
+      render(
+        <MemoryRouter>
+          <AboutView />
+        </MemoryRouter>
+      )
+      const execHeading = screen.getByRole('heading', { name: /For risk & governance leaders/i })
+      const visionSection = document.getElementById('about-vision')!
+      expect(
+        execHeading.compareDocumentPosition(visionSection) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+    } finally {
+      usePersonaStore.setState({ selectedPersona: prev })
+    }
+  })
+
+  it('auto-opens Trust Engine and Enterprise sections when navigated to via hash link', () => {
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/about#about-trust-engine']}>
+        <AboutView />
+      </MemoryRouter>
+    )
+    expect(screen.getByText(/How a record actually gets updated/i)).toBeInTheDocument()
+    unmount()
+
+    render(
+      <MemoryRouter initialEntries={['/about#about-enterprise']}>
+        <AboutView />
+      </MemoryRouter>
+    )
+    expect(screen.getByText(/Sandbox — Advanced Scenario Testing/i)).toBeInTheDocument()
+  })
+
+  it('links to /faq in related cards and /revisions inside Content Audit Trail', () => {
+    render(
+      <MemoryRouter>
+        <AboutView />
+      </MemoryRouter>
+    )
+    expect(screen.getByRole('link', { name: /Open Frequently asked questions/i })).toHaveAttribute(
+      'href',
+      '/faq'
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Content Audit Trail/i }))
+    expect(screen.getByRole('link', { name: /Open full revisions page/i })).toHaveAttribute(
+      'href',
+      '/revisions'
+    )
   })
 
   it('verifies License section link', () => {

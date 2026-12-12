@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { useState } from 'react'
 import { Mail, Container, AppWindow } from 'lucide-react'
 import { ClosedSection } from '@/components/grammar'
 import { SANDBOX_ACCESS_URL } from '@/components/Playground/cryptoLabMeta'
@@ -12,9 +13,16 @@ import {
 
 const EMBEDDING_MODE_REQUEST_URL = `${SANDBOX_ACCESS_URL}&title=%5BEmbedding+Mode%5D+`
 
-export function EnterpriseSection() {
+export function EnterpriseSection({ openFromLink = false }: { openFromLink?: boolean }) {
+  const [isOpen, setIsOpen] = useState(openFromLink)
+  const [prevOpenFromLink, setPrevOpenFromLink] = useState(openFromLink)
+  if (openFromLink !== prevOpenFromLink) {
+    setPrevOpenFromLink(openFromLink)
+    if (openFromLink) setIsOpen(true)
+  }
+
   return (
-    <ClosedSection id="enterprise" title="Enterprise">
+    <ClosedSection id="enterprise" title="Enterprise" open={isOpen} onOpenChange={setIsOpen}>
       <div className="prose prose-invert max-w-none space-y-8">
         {/* Sandbox section */}
         <div>
