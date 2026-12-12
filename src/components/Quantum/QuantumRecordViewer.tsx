@@ -145,6 +145,15 @@ export function QuantumRecordViewer({
           <DocumentAnalysis enrichment={enrichment} />
         </Section>
       )}
+      {!hasExtraction && !enrichment && (
+        <p
+          data-testid="extraction-pending-note"
+          className="rounded-xl border border-border bg-muted/40 px-3 py-2 type-small text-muted-foreground"
+        >
+          Reviewed findings are not yet published for this document. Use Open document to read the
+          source directly.
+        </p>
+      )}
       {learnModules.length > 0 && (
         <Section
           title={`Learn modules that use this document (${learnModules.length})`}
@@ -212,7 +221,7 @@ export function QuantumRecordViewer({
         date: doc.date ? formatLibDate(doc.date) : 'date not recorded',
         summary: doc.summary || 'No summary recorded.',
         facts,
-        detail: hasExtraction || enrichment || learnModules.length > 0 ? detail : undefined,
+        detail,
         sourceAndTrust: <QuantumSourceAndTrust doc={doc} />,
         related: related.items ?? undefined,
         href: doc.url,

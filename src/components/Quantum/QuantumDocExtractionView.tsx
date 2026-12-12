@@ -71,7 +71,7 @@ function MilestoneFigures({ finding }: { finding: QuantumFinding }) {
   return (
     <dl
       data-testid="finding-milestones"
-      className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 rounded border border-border/60 bg-muted/30 px-2.5 py-1.5 type-small"
+      className="mt-1 grid grid-cols-1 gap-x-3 gap-y-1.5 rounded border border-border/60 bg-muted/30 px-2.5 py-1.5 sm:grid-cols-[auto_1fr] type-small"
     >
       {items.map((item) => (
         <div key={item.label} className="contents">
@@ -183,7 +183,10 @@ export function QuantumDocExtractionView({ extraction }: { extraction: QuantumDo
                 <p className="type-small font-semibold text-muted-foreground">{b.title}</p>
                 <ol className="flex flex-col gap-3">
                   {fs.map((f, i) => (
-                    <li key={i} className="flex flex-col gap-1">
+                    <li
+                      key={i}
+                      className="flex flex-col gap-1 rounded-xl border border-border bg-background/50 p-2.5"
+                    >
                       <p className="font-semibold text-card-foreground">{f.shown}</p>
                       <p className="type-small text-muted-foreground">
                         {[

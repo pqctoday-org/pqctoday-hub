@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Part H: the one record viewer (UX grammar v2.1, section 3.1, V1 to V9). One right-hand drawer
- * for every record type; on a phone a bottom sheet of min(40dvh, 340px) with the title row and
+ * for every record type; on a phone a bottom sheet of min(78dvh, 680px) with the title row and
  * the actions pinned. It replaces the nine viewer patterns; the page lanes switch to it one by one.
  *
  * Enter on a focused row opens it (RecordRow, DataTable). Esc closes it and returns focus to the
@@ -108,7 +108,13 @@ export interface RecordViewerProps {
   className?: string
 }
 
-const CAP = 'min(40dvh,340px)'
+const CAP = 'min(78dvh,680px)'
+
+function isPhoneViewport(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 767px)').matches
+    : false
+}
 
 /** One sentence and "…" for long free text. */
 export function firstSentence(text: string): string {
@@ -170,7 +176,7 @@ export function RecordViewer({
 
   const actions = (
     <div
-      className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-3"
+      className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 py-3 max-md:gap-1.5 max-md:py-2 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       data-slot="V9"
     >
       {openSource && (
@@ -277,7 +283,11 @@ export function RecordViewer({
     >
       {/* Title row never scrolls away; the actions are pinned at the bottom.
           R-Order / V6-4 ladder: ① Title + status chip first; metadata (type, ID, issuer, dates) moves last. */}
-      <div className="shrink-0 px-4 pb-1 pt-3.5" data-slot="title-row">
+      <div className="shrink-0 px-4 pb-1 pt-3.5 max-md:pt-2" data-slot="title-row">
+        <div
+          className="mx-auto mb-2 h-1 w-10 rounded-full bg-border md:hidden"
+          aria-hidden="true"
+        />
         <div className="flex items-start gap-2">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-slot="V1">
             <Heading level={2} className="type-section-title" data-slot="V2">
@@ -359,7 +369,7 @@ export function RecordViewer({
               title="Key facts"
               level="evidence"
               count={R.facts.length}
-              defaultOpen
+              defaultOpen={!(isPhoneViewport() && Boolean(R.detail))}
             >
               <dl
                 data-slot="V5"

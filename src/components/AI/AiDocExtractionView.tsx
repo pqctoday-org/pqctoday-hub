@@ -79,7 +79,7 @@ function CryptoRubric({ rubric }: { rubric?: AiCryptoRubric }) {
   if (entries.length === 0) return null
   return (
     <Expander compact title="Cryptography assessment">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 type-small">
+      <dl className="grid grid-cols-1 gap-x-3 gap-y-1.5 sm:grid-cols-[auto_1fr] type-small">
         {entries.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="font-semibold text-muted-foreground">{RUBRIC_LABEL[k] ?? words(k)}</dt>
@@ -128,7 +128,10 @@ export function AiDocExtractionView({ extraction }: { extraction: AiDocExtractio
         </h3>
         <ol className="flex flex-col gap-3">
           {extraction.findings.map((f, i) => (
-            <li key={i} className="flex flex-col gap-0.5">
+            <li
+              key={i}
+              className="flex flex-col gap-1 rounded-xl border border-border bg-background/50 p-2.5"
+            >
               <p className="font-semibold text-card-foreground">{f.shown}</p>
               {f.result && f.result.toLowerCase() !== 'no number' && (
                 <p className="type-small">{f.result}</p>
