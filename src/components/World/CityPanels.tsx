@@ -621,6 +621,7 @@ export function BuildingPanel({
   openStory,
   onOpenGlobe,
   onClose,
+  embedded = false,
   children,
 }: {
   building: CityBuilding
@@ -642,32 +643,23 @@ export function BuildingPanel({
   /** Opens the Globe on this building's real-world sites; absent when it has none there. */
   onOpenGlobe?: () => void
   onClose: () => void
+  /** Render inline inside a MobileSheet without the floating desktop chrome. */
+  embedded?: boolean
   children?: React.ReactNode
 }) {
   const tower = building.id === 'pqc-today'
   const { protectedCount, testing } = protection(cases)
   const brokenCount = cases.filter(broken).length
-  return (
-    <aside
-      className="glass-panel absolute bottom-3 right-3 top-3 z-20 flex w-[min(390px,92vw)] flex-col overflow-hidden"
-      aria-label={building.name}
-      data-world-building
-    >
-      <header className="flex items-start justify-between gap-2 border-b-2 border-ink p-3">
-        <div>
-          <h2 className="type-section-title">{building.name}</h2>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <GroupChip group={building.group} />
-          </div>
+  const body = (
+    <>
+      {embedded && (
+        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+          <GroupChip group={building.group} />
         </div>
-        <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close">
-          <X className="h-4 w-4" aria-hidden />
-        </Button>
-      </header>
-      <div className="flex-1 overflow-y-auto p-3">
-        {children ?? (
-          <>
-            <PlacePicture building={building} />
+      )}
+      {children ?? (
+        <>
+          <PlacePicture building={building} />
             {tower ? (
               <p className="mb-3 text-sm text-foreground">
                 The PQC team: eight roles that plan and run the move to post-quantum cryptography.
@@ -764,7 +756,27 @@ export function BuildingPanel({
             )}
           </>
         )}
-      </div>
+    </>
+  )
+  if (embedded) return <div data-world-building>{body}</div>
+  return (
+    <aside
+      className="glass-panel absolute bottom-3 right-3 top-3 z-20 flex w-[min(390px,92vw)] flex-col overflow-hidden"
+      aria-label={building.name}
+      data-world-building
+    >
+      <header className="flex items-start justify-between gap-2 border-b-2 border-ink p-3">
+        <div>
+          <h2 className="type-section-title">{building.name}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <GroupChip group={building.group} />
+          </div>
+        </div>
+        <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close">
+          <X className="h-4 w-4" aria-hidden />
+        </Button>
+      </header>
+      <div className="flex-1 overflow-y-auto p-3">{body}</div>
     </aside>
   )
 }
@@ -1059,12 +1071,15 @@ export function StoryViewer({
   useCase,
   mode,
   onClose,
+  fullScreen = false,
 }: {
   story: CityStory
   /** The service the story shows, when it shows one: its record says how far the fix has come. */
   useCase?: IndustryUseCase
   mode: BreakMode
   onClose: () => void
+  /** Full-viewport swipeable overlay for phone screens. */
+  fullScreen?: boolean
 }) {
   // A story with its own fifth step says what protects it there; the others read it off the record.
   const fix =
@@ -1081,6 +1096,7 @@ export function StoryViewer({
   const step = story.steps[i]
   const last = story.steps.length - 1
   const panel = useReadingPanel(onClose)
+  const touchStartX = useRef<number | null>(null)
   useEffect(() => {
     // The arrow keys step the story while focus is in it; the page keeps them everywhere else.
     const onKey = (e: KeyboardEvent) => {
@@ -1104,7 +1120,23 @@ export function StoryViewer({
       tabIndex={-1}
       aria-label={story.title}
       data-world-story
-      className={READING_PANEL}
+      onTouchStart={(e) => {
+        touchStartX.current = e.touches[0]?.clientX ?? null
+      }}
+      onTouchEnd={(e) => {
+        const startX = touchStartX.current
+        touchStartX.current = null
+        const endX = e.changedTouches[0]?.clientX
+        if (startX === null || endX === undefined) return
+        const delta = endX - startX
+        if (delta <= -45) setI((n) => Math.min(last, n + 1))
+        else if (delta >= 45) setI((n) => Math.max(0, n - 1))
+      }}
+      className={
+        fullScreen
+          ? 'fixed inset-0 z-dialog flex flex-col bg-card pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]'
+          : READING_PANEL
+      }
     >
       <div className="flex min-h-0 flex-1 flex-col">
         <header className="flex items-start justify-between gap-2 border-b-2 border-ink p-3">
@@ -1511,18 +1543,21 @@ const EXPLAINER_PANEL =
 export function AiExplainer({
   onClose,
   hidden = false,
+  embedded = false,
 }: {
   onClose: () => void
   hidden?: boolean
+  embedded?: boolean
 }) {
-  const ref = useReadingPanel(onClose, !hidden)
+  const ref = useReadingPanel(onClose, !hidden && !embedded)
+  const Tag = embedded ? 'div' : 'aside'
   return (
-    <aside
-      ref={ref}
-      tabIndex={-1}
+    <Tag
+      ref={ref as never}
+      tabIndex={embedded ? undefined : -1}
       hidden={hidden}
-      className={EXPLAINER_PANEL}
-      aria-label="How an AI-assisted attack gets past cryptography"
+      className={embedded ? 'text-sm' : EXPLAINER_PANEL}
+      aria-label={embedded ? undefined : 'How an AI-assisted attack gets past cryptography'}
     >
       <p className="font-display text-base font-semibold text-heading">
         AI does not break the mathematics
@@ -1552,25 +1587,28 @@ export function AiExplainer({
       <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
         Got it
       </Button>
-    </aside>
+    </Tag>
   )
 }
 
 export function QuantumExplainer({
   onClose,
   hidden = false,
+  embedded = false,
 }: {
   onClose: () => void
   hidden?: boolean
+  embedded?: boolean
 }) {
-  const ref = useReadingPanel(onClose, !hidden)
+  const ref = useReadingPanel(onClose, !hidden && !embedded)
+  const Tag = embedded ? 'div' : 'aside'
   return (
-    <aside
-      ref={ref}
-      tabIndex={-1}
+    <Tag
+      ref={ref as never}
+      tabIndex={embedded ? undefined : -1}
       hidden={hidden}
-      className={EXPLAINER_PANEL}
-      aria-label="How a quantum computer breaks cryptography"
+      className={embedded ? 'text-sm' : EXPLAINER_PANEL}
+      aria-label={embedded ? undefined : 'How a quantum computer breaks cryptography'}
     >
       <p className="font-display text-base font-semibold text-heading">
         Two ways a quantum computer hurts you
@@ -1615,6 +1653,6 @@ export function QuantumExplainer({
       <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
         Got it
       </Button>
-    </aside>
+    </Tag>
   )
 }

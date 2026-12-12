@@ -24,6 +24,9 @@ import type { BreakMode } from './worldCrypto'
 import { useWorldScreen } from './worldScreen'
 
 const CityView = lazy(() => import('./CityView').then((m) => ({ default: m.CityView })))
+const MobileWorldView = lazy(() =>
+  import('./mobile/MobileWorldView').then((m) => ({ default: m.MobileWorldView }))
+)
 
 // The Globe page in its embedded form: no masthead, its filters inside its own Layers panel.
 // The page is self-contained (its data, models and pictures are inside it) and ships with the Hub.
@@ -98,17 +101,20 @@ function globeWindow(
   }
 }
 
-/** Phones get a short note instead of the 3D World; tablets, computers and unfolded foldables get the World. */
+/** Phones get the illustrated 2D MobileWorldView; tablets, computers and unfolded foldables get the 3D World. */
 export function WorldView() {
   const fits = useWorldScreen()
   if (!fits)
     return (
-      <div className="mx-auto max-w-md px-6 py-16 text-center">
-        <h1 className="type-section-title">The World needs a larger screen</h1>
-        <p className="mt-3 text-muted-foreground">
-          Open it on a tablet or a computer. On a foldable phone, unfold it.
-        </p>
-      </div>
+      <Suspense
+        fallback={
+          <div className="flex min-h-[50dvh] items-center justify-center text-sm text-muted-foreground">
+            Loading World…
+          </div>
+        }
+      >
+        <MobileWorldView />
+      </Suspense>
     )
   return <WorldScene />
 }

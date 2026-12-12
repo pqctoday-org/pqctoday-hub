@@ -6,22 +6,20 @@
 //
 // Memory: this file is its own lazily loaded chunk, and everything it creates on the GPU (geometries,
 // materials, textures, the WebGL context) is released when the city is left.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import emblemUrl from '@/assets/brand-emblem.png'
 import { Button } from '@/components/ui/button'
-import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { makeBuildingBadgeCanvas } from './cityIcons'
 import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE, TRAIN_PALETTE } from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
-import { buildingThreats, type BuildingThreats } from './cityThreats'
-import { certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
+import { hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
-import { criticalTour, notToured } from './cityTour'
 import { globeLayersOf } from './globeCrypto'
+import { useCityFacts } from './useCityFacts'
 import { isQuantumExposed, type BreakMode } from './worldCrypto'
 import {
   AIRPORT_ROAD_X,
@@ -55,9 +53,6 @@ export type { BreakMode } from './worldCrypto'
 
 /** Runtime models of the city's buildings and street furniture. */
 const MODEL_DIR = '/models/world/city/'
-
-const NAME = new Map(ALL_BUILDINGS.map((b) => [b.id, b.name]))
-const nameOf = (id: string) => NAME.get(id) ?? id
 
 const EXPLAINER_KEY = {
   quantum: 'world-city-quantum-explainer-seen',
@@ -142,36 +137,7 @@ export function CityView({
     if (storyId) logWorldStoryOpened(storyId)
   }, [storyId])
 
-  const useCases = useMemo(() => {
-    const map = new Map<string, IndustryUseCase>()
-    for (const u of loadIndustryLandscape().useCases) map.set(u.useCaseId, u)
-    return map
-  }, [])
-
-  const casesOf = useCallback(
-    (b: CityBuilding) =>
-      b.useCaseIds.map((id) => useCases.get(id)).filter((u): u is IndustryUseCase => !!u),
-    [useCases]
-  )
-
-  // Everything the cards and colours show, computed once from the records.
-  const facts = useMemo(() => {
-    const threats = new Map<string, BuildingThreats>()
-    const exposure = new Map<string, number>()
-    for (const b of ALL_BUILDINGS) {
-      const cases = casesOf(b)
-      threats.set(b.id, buildingThreats(b, cases))
-      exposure.set(b.id, cases.length ? cases.filter(isQuantumExposed).length / cases.length : 0)
-    }
-    const links = cityLinks(CITY_BUILDINGS, casesOf)
-    const certificates = certificateBuildings(CITY_BUILDINGS, casesOf).length
-    const records = new Map(
-      [...threats].map(([id, bt]) => [id, bt.industries.flatMap((i) => [...i.attacks, ...i.other])])
-    )
-    const tourStops = criticalTour(ALL_BUILDINGS, records)
-    const tourLeftOut = notToured(tourStops, records).length
-    return { threats, exposure, links, certificates, tourStops, tourLeftOut }
-  }, [casesOf])
+  const { useCases, casesOf, facts, nameOf } = useCityFacts()
 
   // Buildings whose links are drawn: all (switch on), the selected one, or the tour's stops at its end.
   const tourStops = facts.tourStops
