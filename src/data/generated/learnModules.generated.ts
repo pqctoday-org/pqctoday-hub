@@ -4841,7 +4841,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'X25519'],
     taxonomyStandards: ['FIPS 203', 'FIPS 204', 'FIPS 205', 'RFC 10024'],
-    contentVersion: 1,
+    contentVersion: 2,
     workInProgress: true,
     seoTitle:
       'Web Crypto & PQC: Post-Quantum Algorithms in Browsers and JavaScript Runtimes | PQC Today',

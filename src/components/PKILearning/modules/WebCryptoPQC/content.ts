@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'web-crypto-pqc',
   version: '0.1.0',
   // lastReviewed is left unset: it is written together with the module's review record.
-  lastEdited: '2026-12-11',
+  lastEdited: '2026-12-12',
 
   standards: [
     getStandard('Modern-Algorithms-in-the-Web-Cryptography-API-WICG-draft'),
