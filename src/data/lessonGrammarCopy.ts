@@ -826,6 +826,20 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
         'Audit your primary language runtimes to confirm minimum versions supporting FIPS 203/204/205 providers and wrap direct primitive calls behind an internal interface.',
     },
   },
+  'web-crypto-pqc': {
+    decision:
+      'Your decision: when a web app can use the browser or runtime Web Cryptography API for ML-KEM and ML-DSA, and when it needs a pinned, test-vector-checked JavaScript fallback.',
+    takeaway:
+      'Native Web Crypto support for ML-KEM and ML-DSA is arriving runtime by runtime, so detect it at run time, fall back to a pinned library that passes the same known-answer tests, and keep keys and sizes inside your protocol budget.',
+    nextAction: {
+      hubStep: {
+        label: 'Check your runtime in the workshop',
+        href: '/learn/web-crypto-pqc?tab=workshop',
+      },
+      ownToolsStep:
+        'List every browser and server runtime your web app supports, record which ones expose ML-KEM or ML-DSA natively, and pin the fallback library version for the rest.',
+    },
+  },
   'database-encryption-pqc': {
     decision:
       'Your decision: how to protect long-lived database backups and TDE key hierarchies with ML-KEM/hybrid key wrapping without disrupting live query performance.',

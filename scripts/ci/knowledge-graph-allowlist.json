@@ -6,29 +6,14 @@
   "records": {
     "unlinked": {
       "ALG:sntrup761": "Algorithm entry that no lesson or other entry links yet.",
-      "SRC:bearer": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:ccadb-public-discussion-group": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:dajiaji": "Trusted source added in release 4.239 with a new Migrate tool; the entries that rely on it do not link it yet.",
       "SRC:electronic-code-of-federal-reg": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:elkan-electronic": "Trusted source added in release 4.239 with a new Migrate tool; the entries that rely on it do not link it yet.",
-      "SRC:encryption-consulting": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:frodokem-edu-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:google-pay-developer-documenta": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:govinfo-u-s-government-publish": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:jfsp": "Trusted source added in release 4.239 with a new Migrate tool; the entries that rely on it do not link it yet.",
       "SRC:microsoft-edge-blog": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:mukul975-cybersecurity-skills-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:national-cyber-security-centre": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:pqc-posture-scanner-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:pqc-posture-skill-project": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:quantakrypto": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:quantum-dice": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:quside": "Trusted source added in this release; the entries that rely on it do not link it yet.",
       "SRC:swiss-federal-office-for-cyber": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:the-tcpdump-group": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:u-s-government-accountability": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:venari-security": "Trusted source added in this release; the entries that rely on it do not link it yet.",
-      "SRC:zerocbom-project": "Trusted source added in this release; the entries that rely on it do not link it yet."
+      "SRC:u-s-government-accountability": "Trusted source added in this release; the entries that rely on it do not link it yet."
     },
     "algorithms_without_lab": {
       "ALG:ecdsa-aacs-160": "No Playground tool runs this algorithm yet.",
@@ -63,15 +48,7 @@
       "PRD:pqc-posture-Claude-Code-skill": "Product added in this release; it links only to its maker so far.",
       "VND-637": "Maker of a product added in this release; it links only to that product so far.",
       "PRD:quantakrypto-pqc-tools": "Product added in this release; it links only to its maker so far.",
-      "VND-633": "Maker of a product added in this release; it links only to that product so far.",
-      "PRD:tcpdump": "Product added in this release; it links only to its maker so far.",
-      "VND-628": "Maker of a product added in this release; it links only to that product so far.",
-      "PRD:qrp-mcp": "Product added in release 4.239; it links only to its maker so far.",
-      "VND-638": "Maker of a product added in release 4.239; it links only to that product so far.",
-      "PRD:pqc-monitor": "Product added in release 4.239; it links only to its maker so far.",
-      "VND-640": "Maker of a product added in release 4.239; it links only to that product so far.",
-      "PRD:webpqc": "Product added in release 4.239; it links only to its maker so far.",
-      "VND-639": "Maker of a product added in release 4.239; it links only to that product so far."
+      "VND-633": "Maker of a product added in this release; it links only to that product so far."
     }
   }
 }

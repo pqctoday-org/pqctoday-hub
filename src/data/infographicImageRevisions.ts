@@ -66,4 +66,5 @@ export const INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'platform-eng-pqc': '831aa12e7ad810e2',
   'pqc-grc': '8e0345fff430888f',
   'standards-bodies': '78f071df336a5ab3',
+  'web-crypto-pqc': '275f585ea9462c77',
 }

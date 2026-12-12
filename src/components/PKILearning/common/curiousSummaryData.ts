@@ -70,6 +70,8 @@ const CURIOUS_INFOGRAPHIC_ALT_TEXT: Record<string, string> = {
     'A bar comparison showing a classical ECDSA signature as a small block next to a much larger ML-DSA-44 signature block, both measured against a dashed line marking the DNS UDP size limit; alongside it, a resolver icon labeled Cloudflare 1.1.1.1 checking a green checkmark against a signed test-zone icon labeled dnstest.dev, with a roadmap timeline below leading toward a 2029 target.',
   'media-drm-pqc':
     "Six panels on content protection read as written: a compromised padlock beside a row of identical padlocks; the AACS key ladder from Device Keys through a Processing Key to a Media Key; the CI Plus signature, key negotiation and scrambler primitives; the hybrid key agreement mechanisms of RFC 10024; the signature algorithms C2PA 2.4 allows; and NIST's 2030 and 2035 dates, which the media documents do not set.",
+  'web-crypto-pqc':
+    'Six panels: hybrid ML-KEM key exchange already in TLS 1.3, with RFC 10024 defining X25519MLKEM768, Firefox 132 adding mlkem768x25519, Chrome 131 replacing Kyber with ML-KEM and Apple OS 26 offering hybrid key exchange; the Web Cryptography API as a 2017 W3C Recommendation, a 2025 Level 2 First Public Working Draft and the Modern Algorithms WICG draft, which is not on the W3C Standards Track; a table of ML-KEM, ML-DSA and SLH-DSA support in Chrome 155 beta, Node.js 24.7.0, Deno 2.9 and Bun 1.4; native first, asking supports() and using crypto.subtle when offered, otherwise a pinned TypeScript fallback; proving the fallback with NIST ACVP and Wycheproof vectors byte for byte, since a round trip proves nothing; and the sizes of an ML-KEM-768 public key (1,184 bytes), an ML-DSA-65 signature (3,309 bytes) and an SLH-DSA-SHAKE-128f signature (17,088 bytes) against the 4,096 bytes a cookie is guaranteed.',
   'pqc-algorithms':
     'Six panels: key encapsulation (FIPS 203) establishes a shared secret key over a public channel and digital signatures (FIPS 204) detect changes and authenticate the signer; the mathematical families, module lattices for ML-KEM and ML-DSA, hash functions for SLH-DSA and error-correcting codes for HQC; a table of the ML-KEM parameter sets with their security categories, encapsulation key and ciphertext sizes; KeyGen, Encaps and Decaps in order; the ML-DSA-44, ML-DSA-65 and ML-DSA-87 signature sizes; and HQC as a planned backup, SLH-DSA relying only on hash functions, and a FALCON-derived signature standard in development.',
   'software-supply-chain-pqc':
@@ -162,6 +164,7 @@ const DIR_TO_MODULE_ID: Record<string, string> = {
   PQCCandidates: 'pqc-candidates',
   VerificationClosure: 'verification-closure',
   MediaDrmPQC: 'media-drm-pqc',
+  WebCryptoPQC: 'web-crypto-pqc',
   // Folder names whose lowercase form is not the module id: without an entry the
   // module's Visual tab shows no summary and no infographic.
   TrustServicesPQC: 'trust-services-pqc',
