@@ -31,16 +31,18 @@ for (const width of [1280, 390]) {
     // The planner shows one step at a time: the service models and the asset classes are on different steps.
     // c158762c9 (28 Nov): the guided planner opens blank, so the reader picks the starting choices too.
     await reveal(page, caas)
-    await page
-      .getByRole('group', { name: 'Cloud providers', exact: true })
-      .getByRole('checkbox', { name: 'AWS', exact: true })
-      .check()
+    const providers = page.getByRole('group', { name: 'Cloud providers', exact: true })
+    // The blank start: no provider, service model or asset class is chosen yet.
+    await expect(providers.getByRole('checkbox', { checked: true })).toHaveCount(0)
+    await expect(models.getByRole('checkbox', { checked: true })).toHaveCount(0)
+    await providers.getByRole('checkbox', { name: 'AWS', exact: true }).check()
     await models.getByRole('checkbox', { name: 'IaaS', exact: true }).check()
     await models.getByRole('checkbox', { name: 'PaaS', exact: true }).check()
     await caas.check()
     await faas.check()
     const keys = assets.getByRole('checkbox', { name: /Customer-managed keys/ })
     await reveal(page, keys)
+    await expect(assets.getByRole('checkbox', { checked: true })).toHaveCount(0)
     await assets.getByRole('checkbox', { name: /TLS termination/ }).check()
     await assets.getByRole('checkbox', { name: /KMS-backed keys/ }).check()
     await keys.check()
