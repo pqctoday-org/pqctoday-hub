@@ -118,3 +118,70 @@ describe('Curious Explorer definitions are stored once, on the main terms', () =
     }
   })
 })
+
+describe('glossary quality guards (duplicates, editorial meta-text, retired aliases)', () => {
+  const ALLOWED_HOMONYM_ACRONYMS = new Set(['der', 'csa'])
+
+  it('has no acronym colliding with another term name except allowlisted homonyms', () => {
+    const fullRawTerms = [
+      ...algorithms,
+      ...protocols,
+      ...standards,
+      ...concepts,
+      ...organizations,
+    ] as { id: string; term: string; acronym?: string }[]
+    const byName = new Map(fullRawTerms.map((t) => [t.term.trim().toLowerCase(), t.id]))
+    const collisions: string[] = []
+    for (const t of fullRawTerms) {
+      const acr = (t.acronym ?? '').trim().toLowerCase()
+      if (!acr || ALLOWED_HOMONYM_ACRONYMS.has(acr)) continue
+      const hitId = byName.get(acr)
+      if (hitId && hitId !== t.id) {
+        collisions.push(`${t.id} (acronym ${t.acronym}) collides with ${hitId}`)
+      }
+    }
+    expect(collisions).toEqual([])
+  })
+
+  it('contains no leaked internal editorial meta-text in definitions or technicalNotes', () => {
+    const fullRawTerms = [
+      ...algorithms,
+      ...protocols,
+      ...standards,
+      ...concepts,
+      ...organizations,
+    ] as { id: string; definition: string; technicalNote?: string }[]
+    const forbidden = /already in this glossary|this entry previously/i
+    const leaks = fullRawTerms
+      .filter((t) => forbidden.test(`${t.definition} ${t.technicalNote ?? ''}`))
+      .map((t) => t.id)
+    expect(leaks).toEqual([])
+  })
+
+  it('gives every main glossary term a non-empty relatedModule link', () => {
+    const fullRawTerms = [
+      ...algorithms,
+      ...protocols,
+      ...standards,
+      ...concepts,
+      ...organizations,
+    ] as { id: string; relatedModule?: string }[]
+    const missing = fullRawTerms.filter((t) => !(t.relatedModule ?? '').trim()).map((t) => t.id)
+    expect(missing).toEqual([])
+  })
+
+  it('resolves retired duplicate glossary IDs to their canonical entries', async () => {
+    await expect(loadGlossaryTermById('ecc')).resolves.toMatchObject({
+      id: 'elliptic-curve-cryptography',
+    })
+    await expect(loadGlossaryTermById('pki')).resolves.toMatchObject({
+      id: 'public-key-infrastructure',
+    })
+    await expect(loadGlossaryTermById('kem')).resolves.toMatchObject({
+      id: 'key-encapsulation-mechanism',
+    })
+    await expect(loadGlossaryTermById('digital-signature')).resolves.toMatchObject({
+      id: 'digital-signatures',
+    })
+  })
+})

@@ -28,7 +28,8 @@ describe('Glossary modal access', () => {
     await waitFor(() => expect(search).toHaveFocus(), SLOW)
     expect(document.body.style.overflow).toBe('hidden')
     fireEvent.change(search, { target: { value: 'X25519MLKEM768' } })
-    const last = await within(dialog).findByRole('link', { name: 'Related module →' })
+    const links = await within(dialog).findAllByRole('link', { name: 'Related module →' })
+    const last = links[links.length - 1]
     last.focus()
     fireEvent.keyDown(last, { key: 'Tab' })
     expect(within(dialog).getByRole('button', { name: 'Close glossary' })).toHaveFocus()

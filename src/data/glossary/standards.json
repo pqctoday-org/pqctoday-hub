@@ -66,7 +66,7 @@
     "term": "Common Criteria",
     "acronym": "CC",
     "definition": "An international standard (ISO/IEC 15408) for evaluating the security properties of IT products, used globally for government procurement.",
-    "technicalNote": "The Common Criteria Recognition Arrangement (CCRA) is an arrangement between government participants: national Certification Bodies (e.g., BSI for Germany, ANSSI for France, NIAP for the US) authorise CC certificates, and other participants plan to recognise them within the arrangement's scope (collaborative Protection Profiles, or assurance up to EAL 2). Recognition is not an endorsement or guarantee of a product. EUCC is a separate EU scheme based on the Common Criteria, adopted under the Cybersecurity Act.",
+    "technicalNote": "National schemes (BSI Germany, ANSSI France, NIAP US, Canadian Common Criteria Scheme, etc.) oversee evaluation and certification. Under the CCRA, participating countries recognize certificates within scope (collaborative Protection Profiles, or assurance up to EAL 2 with ALC_FLR). In the EU, the EUCC (Implementing Regulation (EU) 2024/482, applicable from 27 February 2025) builds on SOG-IS and Common Criteria under the EU Cybersecurity Act.",
     "relatedModule": "/learn/cc-eucc-certification",
     "complexity": "intermediate",
     "category": "standard",
@@ -85,16 +85,6 @@
     "industries": "Cross-Industry"
   },
   {
-    "id": "eidas-2-0",
-    "term": "eIDAS 2.0",
-    "definition": "The EU regulation establishing a framework for electronic identification and trust services, including the European Digital Identity Wallet.",
-    "relatedModule": "/learn/digital-id",
-    "complexity": "intermediate",
-    "category": "standard",
-    "industries": "Government Identity & Travel Documents; Legal / Notary / eSignature",
-    "place": "PQC-REGION-EU"
-  },
-  {
     "id": "nis2-directive",
     "term": "NIS2 Directive",
     "definition": "The EU Network and Information Security Directive 2 (Directive (EU) 2022/2555). Article 21 requires essential and important entities to take appropriate and proportionate cybersecurity risk-management measures, including policies and procedures on the use of cryptography and, where appropriate, encryption. Member States had to adopt national measures by 17 October 2024 and apply them from 18 October 2024; what applies to a given entity depends on national law.",
@@ -103,7 +93,8 @@
     "complexity": "intermediate",
     "category": "standard",
     "place": "PQC-REGION-EU",
-    "industries": "Cross-Industry"
+    "industries": "Cross-Industry",
+    "acronym": "NIS2"
   },
   {
     "id": "pkcs-12",
@@ -507,16 +498,6 @@
     "industries": "IT Industry / Software"
   },
   {
-    "id": "cavp",
-    "term": "CAVP",
-    "acronym": "CAVP",
-    "definition": "Cryptographic Algorithm Validation Program — the NIST/CCCS program that validates implementations of Approved algorithms and their components. Testing runs black-box through NIST's ACVTS, which speaks the ACVP protocol; implementations that complete it get an algorithm validation certificate on the CAVP validation list. Algorithm validation is a prerequisite of FIPS 140-3 module validation under CMVP.",
-    "technicalNote": "Source: NIST CAVP project page (csrc.nist.gov/projects/cryptographic-algorithm-validation-program): an algorithm is listed on a module certificate as an Approved security function only after it completes the algorithm validation process. ACVP sub-specifications and ACVTS testing exist for ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205). Only the ACVTS production environment, used by accredited labs, creates CAVP certificates; passing public sample vectors does not.",
-    "relatedModule": "/learn/hsm-pqc",
-    "complexity": "advanced",
-    "category": "standard"
-  },
-  {
     "id": "nerc-cip",
     "term": "NERC CIP",
     "acronym": "NERC CIP",
@@ -690,7 +671,7 @@
     "id": "ieee-1609-2",
     "term": "IEEE 1609.2",
     "definition": "The security standard for Wireless Access in Vehicular Environments (WAVE), defining V2X message signing, certificate formats, and the Security Credential Management System (SCMS) for pseudonym certificate issuance.",
-    "technicalNote": "IEEE 1609.2 currently mandates ECDSA P-256 for V2X message signing and ECIES for encryption. A PQC amendment (expected 2025-2026) will add ML-DSA and ML-KEM support. The SCMS uses butterfly key expansion to generate millions of unlinkable pseudonym certificates — this mechanism must be adapted for PQC key sizes.",
+    "technicalNote": "IEEE 1609.2 currently mandates ECDSA P-256 for V2X message signing and ECIES for encryption. An active IEEE 1609.2 amendment is in progress to add ML-DSA and ML-KEM support. The SCMS uses butterfly key expansion to generate millions of unlinkable pseudonym certificates — this mechanism must be adapted for PQC key sizes.",
     "relatedModule": "/learn/automotive-pqc",
     "complexity": "advanced",
     "category": "standard",
@@ -730,17 +711,6 @@
     "module_ids": "crypto-agility"
   },
   {
-    "id": "nis2",
-    "term": "NIS2",
-    "acronym": "Network and Information Security Directive 2",
-    "definition": "EU directive (2022/2555) requiring enhanced cybersecurity controls across critical-infrastructure sectors. Transposition deadline October 2024; enforcement ongoing across member states. Mandates appropriate cryptographic measures without naming PQC explicitly.",
-    "complexity": "intermediate",
-    "category": "standard",
-    "relatedModule": "/learn/data-asset-sensitivity",
-    "industries": "Critical Infrastructure / Energy",
-    "place": "PQC-REGION-EU"
-  },
-  {
     "id": "eidas",
     "term": "eIDAS",
     "acronym": "electronic IDentification, Authentication and trust Services",
@@ -776,7 +746,7 @@
     "id": "iso-iec-27001",
     "term": "ISO/IEC 27001",
     "acronym": "Information Security Management Systems",
-    "definition": "International standard specifying requirements for an Information Security Management System (ISMS). Annex A.10 covers cryptography. Does not mandate PQC directly but the control framework drives PQC adoption.",
+    "definition": "International standard specifying requirements for an Information Security Management System (ISMS). In ISO/IEC 27001:2022, Annex A.8.24 ('Use of cryptography', replacing Annex A.10 from the 2013 edition) requires rules for the effective use of cryptography and key management. It does not mandate PQC directly, but its risk-based control framework drives PQC adoption.",
     "complexity": "beginner",
     "category": "standard",
     "relatedModule": "/learn/compliance-strategy",
@@ -861,7 +831,7 @@
     "id": "cnsa-1-0",
     "term": "CNSA 1.0",
     "definition": "NSA's original Commercial National Security Algorithm Suite (2015), specifying classical algorithms — RSA-3072, ECDH/ECDSA P-384, SHA-384, AES-256 — for protecting National Security Systems.",
-    "technicalNote": "Superseded by CNSA 2.0 (2022, already in this glossary), which adds PQC algorithms and sets adoption timelines.",
+    "technicalNote": "Superseded by CNSA 2.0 (2022), which adds PQC algorithms and sets adoption timelines for National Security Systems.",
     "relatedModule": "/timeline",
     "complexity": "intermediate",
     "category": "standard",
@@ -944,8 +914,8 @@
   {
     "id": "nist-ir-8413",
     "term": "NIST IR 8413",
-    "definition": "Status Report on the Third Round of the NIST PQC Standardization Process (July 2022), announcing the selection of ML-KEM, ML-DSA, and FN-DSA for standardization and continued fourth-round evaluation of alternate KEMs (BIKE, Classic McEliece, HQC, SIKE).",
-    "technicalNote": "SIKE was withdrawn after a 2022 cryptanalytic break; HQC was later selected via NIST IR 8545, already in this glossary.",
+    "definition": "Status Report on the Third Round of the NIST PQC Standardization Process (July 2022), announcing the selection of ML-KEM (Kyber), ML-DSA (Dilithium), FN-DSA (Falcon), and SLH-DSA (SPHINCS+) for standardization, alongside fourth-round evaluation of alternate KEMs (BIKE, Classic McEliece, HQC, SIKE).",
+    "technicalNote": "SIKE was withdrawn after a 2022 cryptanalytic break; HQC was later selected in March 2025 via NIST IR 8545.",
     "relatedModule": "/library",
     "complexity": "intermediate",
     "category": "standard",
@@ -975,6 +945,167 @@
     "definition": "The standard syntax for encoding a private key, optionally password-encrypted, independent of its algorithm — the format OpenSSL's genpkey produces for RSA, ECDSA, and PQC key types alike.",
     "relatedModule": "/openssl",
     "complexity": "intermediate",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-9794",
+    "term": "RFC 9794",
+    "definition": "IETF Informational RFC (June 2025) that defines terminology for post-quantum/traditional (PQ/T) hybrid schemes, so that protocols, standards and organisations use the word \"hybrid\" consistently. It is a reference terminology guide and does not set protocol rules.",
+    "technicalNote": "Defines terms such as PQ/T hybrid scheme, PQ/T hybrid KEM, PQ/T hybrid digital signature, PQ/T hybrid composite scheme, PQ/T hybrid combiner, PQ/T parallel PKI and multi-certificate authentication. Its Security Considerations section says the document itself does not have a security impact on Internet protocols and that the security considerations for each hybrid protocol belong in that protocol's own specification (for TLS 1.3 key exchange, RFC 9954). A test rule such as \"both components must complete, no silent downgrade\" is test practice, not an RFC 9794 requirement.",
+    "relatedModule": "/learn/hybrid-crypto",
+    "complexity": "advanced",
+    "category": "standard"
+  },
+  {
+    "id": "itsm-cccs",
+    "term": "ITSM (CCCS)",
+    "acronym": "Information Technology Security Management series",
+    "definition": "CCCS Canada's technical-guidance document series (ITSM.40.xxx, ITSAP.xx.xxx). The PQC-relevant entry today is ITSAP.00.017 — Preparing your organization for the quantum threat to cryptography.",
+    "complexity": "intermediate",
+    "category": "standard",
+    "relatedModule": "/learn/standards-bodies",
+    "place": "CA",
+    "industries": "Cross-Industry"
+  },
+  {
+    "id": "omb-m-26-15",
+    "term": "OMB M-26-15",
+    "definition": "U.S. Office of Management and Budget memorandum (June 2026) implementing Executive Order 14412 for federal civilian agencies. Requires PQC Migration Plans and sets transition phases, including adopting PQC key establishment by 31 December 2030 and digital signatures by 31 December 2031 for High Value Assets and high-impact systems.",
+    "technicalNote": "Applies to non-national-security federal agencies (National Security Systems follow CNSA 2.0 under CNSS policy). Directs agencies to engage FedRAMP-authorized cloud providers on PQC responsibilities and lists quantum-vulnerable algorithms including RSA, ECDSA, EdDSA, DH, ECDH, and DSA.",
+    "relatedModule": "/library?ref=OMB-M-26-15",
+    "module_ids": "compliance-strategy",
+    "complexity": "intermediate",
+    "category": "standard"
+  },
+  {
+    "id": "eo-14412",
+    "term": "EO 14412",
+    "acronym": "Executive Order 14412",
+    "definition": "U.S. Executive Order 'Securing the Nation Against Advanced Cryptographic Attacks' (22 June 2026), superseding EO 14144 and EO 14306 to establish binding federal civilian PQC migration deadlines and agency accountability.",
+    "technicalNote": "Implemented via OMB Memorandum M-26-15; sets concrete milestones for FIPS 203 (ML-KEM) key establishment by 31 December 2030 and FIPS 204 (ML-DSA) digital signatures by 31 December 2031 for High Value Assets.",
+    "relatedModule": "/library?ref=EO-2026-06-22-Securing-the-Nation",
+    "module_ids": "compliance-strategy",
+    "complexity": "intermediate",
+    "category": "standard"
+  },
+  {
+    "id": "nist-ir-8610",
+    "term": "NIST IR 8610",
+    "definition": "Status Report on the Second Round of the Additional Digital Signature Schemes for the NIST PQC Standardization Process (May 2026), closing Round 2 and advancing nine candidates to Round 3 to diversify NIST's signature portfolio beyond structured lattices.",
+    "technicalNote": "Supersedes NIST IR 8528. Advanced FAEST, MQOM, SDitH (MPC-in-the-Head), UOV, MAYO, QR-UOV, SNOVA (multivariate), SQIsign (isogeny), and HAWK (lattice; withdrawn by its team on 29 July 2026, leaving eight candidates).",
+    "relatedModule": "/library?ref=NIST%20IR%208610",
+    "module_ids": "pqc-candidates",
+    "complexity": "intermediate",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-9846",
+    "term": "RFC 9846",
+    "definition": "IETF Proposed Standard (July 2026) re-specifying the Transport Layer Security (TLS) Protocol Version 1.3 and obsoleting RFC 8446 by consolidating errata and clarifications under the same TLS 1.3 protocol version.",
+    "technicalNote": "Does not itself define PQC key exchange, but serves as the base TLS 1.3 specification upon which hybrid key exchange (RFC 9954 and RFC 10024) operates.",
+    "relatedModule": "/library?ref=RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1",
+    "module_ids": "tls-basics",
+    "complexity": "intermediate",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-9954",
+    "term": "RFC 9954",
+    "definition": "IETF Informational RFC (July 2026) defining the concatenation-based framework for post-quantum/traditional hybrid key exchange in TLS 1.3.",
+    "technicalNote": "Specifies how a traditional ECDHE key share and a post-quantum KEM key share are concatenated in TLS 1.3 key_share extensions and combined through the TLS 1.3 key schedule.",
+    "relatedModule": "/library?ref=RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3",
+    "module_ids": "hybrid-crypto",
+    "complexity": "advanced",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-10024",
+    "term": "RFC 10024",
+    "definition": "IETF Proposed Standard (August 2026) specifying post-quantum/traditional hybrid ECDHE-MLKEM key agreement groups for TLS 1.3: X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024.",
+    "technicalNote": "Registers the IANA TLS Supported Groups code points used by modern browsers, CDNs, and TLS libraries for hybrid post-quantum key establishment.",
+    "relatedModule": "/library?ref=RFC-10024",
+    "module_ids": "tls-basics",
+    "complexity": "intermediate",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-9964",
+    "term": "RFC 9964",
+    "definition": "IETF standard registering ML-DSA (FIPS 204) digital signature algorithm identifiers (ML-DSA-44, ML-DSA-65, ML-DSA-87) for JOSE (JWS/JWT) and COSE.",
+    "technicalNote": "Enables post-quantum signing of OIDC ID tokens, OAuth access tokens, DPoP proofs, and CBOR-encoded credentials across interoperable JOSE and COSE implementations.",
+    "relatedModule": "/library?ref=RFC-9964",
+    "module_ids": "iam-pqc",
+    "complexity": "intermediate",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-10073",
+    "term": "RFC 10073",
+    "definition": "IETF Standards Track specification defining Composite ML-DSA digital signature algorithms for X.509 certificates, CRLs, and PKIX, combining an ML-DSA signature with a traditional RSA, ECDSA, or EdDSA signature under a single composite OID.",
+    "technicalNote": "Both component verifications must succeed for a composite signature to verify; legacy verifiers that do not recognize the composite OID cannot validate the certificate.",
+    "relatedModule": "/library?ref=RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra",
+    "module_ids": "hybrid-crypto",
+    "complexity": "advanced",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-9810",
+    "term": "RFC 9810",
+    "definition": "IETF standard updating the Certificate Management Protocol (CMP) with support for modern and post-quantum cryptographic algorithms, key encapsulation, and certificate lifecycle operations.",
+    "technicalNote": "Extends RFC 4210 so automated enterprise and 3GPP PKI enrollment workflows can request and manage ML-DSA and ML-KEM certificates.",
+    "relatedModule": "/library?ref=RFC%209810",
+    "module_ids": "pki-workshop",
+    "complexity": "advanced",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-9814",
+    "term": "RFC 9814",
+    "definition": "IETF Proposed Standard defining how to use Stateless Hash-Based Digital Signature Algorithm (SLH-DSA, FIPS 205) signatures in the Cryptographic Message Syntax (CMS).",
+    "technicalNote": "Provides a conservative, hash-only post-quantum signature option for long-lived S/MIME messages, code signing, and archived CMS SignedData structures.",
+    "relatedModule": "/library?ref=RFC%209814",
+    "module_ids": "email-signing",
+    "complexity": "advanced",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-9708",
+    "term": "RFC 9708",
+    "definition": "IETF Standards Track specification defining how to use the Hierarchical Signature System / Leighton-Micali Signature (HSS/LMS) stateful hash-based signature algorithm in Cryptographic Message Syntax (CMS).",
+    "technicalNote": "Complements RFC 8554 and NIST SP 800-208 for CMS-based firmware and software signing workflows.",
+    "relatedModule": "/library?ref=RFC%209708",
+    "module_ids": "stateful-signatures",
+    "complexity": "advanced",
+    "category": "standard"
+  },
+  {
+    "id": "rfc-9802",
+    "term": "RFC 9802",
+    "definition": "IETF Proposed Standard specifying the use of HSS/LMS and XMSS/XMSS^MT stateful hash-based signature algorithms in X.509 Public Key Infrastructure (PKIX) certificates and CRLs.",
+    "technicalNote": "Defines algorithm identifiers and public-key encodings for issuing X.509 certificates signed with or containing stateful hash-based keys.",
+    "relatedModule": "/library?ref=RFC%209802",
+    "module_ids": "stateful-signatures",
+    "complexity": "advanced",
+    "category": "standard"
+  },
+  {
+    "id": "iso-iec-14888-4",
+    "term": "ISO/IEC 14888-4:2024",
+    "definition": "International standard specifying stateful hash-based digital signature mechanisms (XMSS, XMSS^MT, LMS, and HSS) for global interoperability alongside NIST SP 800-208 and RFC 8391/8554.",
+    "technicalNote": "Part 4 of the ISO/IEC 14888 digital signatures with appendix series; establishes normative requirements for state management and parameter sets.",
+    "relatedModule": "/library?ref=ISO/IEC%2014888-4%3A2024",
+    "module_ids": "stateful-signatures",
+    "complexity": "intermediate",
+    "category": "standard"
+  },
+  {
+    "id": "etsi-ts-103-744",
+    "term": "ETSI TS 103 744",
+    "definition": "ETSI Technical Specification defining quantum-safe hybrid key exchange constructions (including CatKDF and CasKDF combiners) that combine classical and post-quantum key establishment mechanisms.",
+    "technicalNote": "Widely referenced in European PQC transition guidance alongside ETSI TR 103 619 for migration strategies.",
+    "relatedModule": "/library?ref=ETSI%20TS%20103%20744",
+    "module_ids": "hybrid-crypto",
+    "complexity": "advanced",
     "category": "standard"
   }
 ]
