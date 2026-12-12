@@ -129,6 +129,7 @@ import {
   CKM_SHA3_256,
   CKM_SHA3_256_HMAC,
 } from '@/wasm/softhsm'
+import { hsmHoldsKey } from '@/utils/hsmKeyRouting'
 
 // C_GetAttributeValue is intentionally excluded — it floods the log with internal
 // attribute probes that make the actual crypto operations hard to read.
@@ -667,7 +668,10 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           result = osslResult
         }
       } else if (stepData.id === 'gen_ephemeral_key') {
-        const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
+        // The HSM makes the ephemeral key only when it also holds the home-network key. If that
+        // key was made in software before the HSM was ready, an HSM ephemeral key would replace
+        // the public key the software path derives with (see hsmKeyRouting).
+        const hsmActive = hsmHoldsKey(hsm, hsmHandlesRef.current.hnPubHandle)
         let hsmResult = ''
         if (hsmActive && profile === 'C' && pqcMode === 'pure') {
           hsmResult =
