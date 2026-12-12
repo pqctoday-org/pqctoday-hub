@@ -7,6 +7,7 @@ import { normalizeQuantumArea, QUANTUM_DOCUMENTS } from '@/data/quantumReference
 import { libraryEnrichments } from '@/data/libraryEnrichmentData'
 import { QuantumDocExtractionView } from './QuantumDocExtractionView'
 import { QuantumRecordViewer } from './QuantumRecordViewer'
+import { QuantumView } from './QuantumView'
 
 const SAMPLE_EXTRACTION: QuantumDocExtraction = (() => {
   const findings: QuantumDocExtraction['findings'] = [
@@ -148,5 +149,15 @@ describe('QuantumRecordViewer', () => {
     expect(
       extractionEl.compareDocumentPosition(analysisEl) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
+  })
+
+  it('initializes QuantumView filters from URL query params (?side=protection&area=qkd)', () => {
+    render(
+      <MemoryRouter initialEntries={['/quantum?side=protection&area=qkd']}>
+        <QuantumView />
+      </MemoryRouter>
+    )
+    expect(screen.getAllByText('Protection').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('QKD').length).toBeGreaterThan(0)
   })
 })

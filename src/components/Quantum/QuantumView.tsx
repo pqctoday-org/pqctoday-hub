@@ -4,11 +4,16 @@
 // findings are the Quantum list's own CSVs (src/data/quantumReferencesData.ts); a finding appears
 // here only once it has been reviewed.
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
 import {
+  QUANTUM_AREAS,
+  QUANTUM_DIRECTIONS,
   QUANTUM_DOCUMENTS,
   QUANTUM_REVIEWED_FINDINGS,
+  QUANTUM_SIDES,
+  QUANTUM_TOPICS,
   normalizeQuantumArea,
   type QuantumArea,
   type QuantumDirection,
@@ -125,12 +130,41 @@ const extractionOf = (tag: string) => REVIEWED.get(tag.slice(3))
 const withTopics = (mine: QuantumTopic[], id: string) =>
   [...mine, ...(REVIEWED.get(id)?.topics ?? [])].filter((t, i, all) => all.indexOf(t) === i)
 
+function parseParamList<T extends string>(
+  raw: string | null,
+  allowed: readonly T[],
+  normalize?: (v: string) => T | undefined
+): T[] {
+  if (!raw) return []
+  const out: T[] = []
+  for (const part of raw.split(',')) {
+    const trimmed = part.trim().toLowerCase()
+    if (!trimmed) continue
+    const val = normalize
+      ? normalize(trimmed)
+      : (allowed as readonly string[]).includes(trimmed)
+        ? (trimmed as T)
+        : undefined
+    if (val && !out.includes(val)) out.push(val)
+  }
+  return out
+}
+
 export function QuantumView() {
   const phone = useIsMobileShell()
-  const [sides, setSides] = useState<QuantumSide[]>([])
-  const [topics, setTopics] = useState<QuantumTopic[]>([])
-  const [areas, setAreas] = useState<QuantumArea[]>([])
-  const [directions, setDirections] = useState<QuantumDirection[]>([])
+  const [searchParams] = useSearchParams()
+  const [sides, setSides] = useState<QuantumSide[]>(() =>
+    parseParamList(searchParams.get('side'), QUANTUM_SIDES)
+  )
+  const [topics, setTopics] = useState<QuantumTopic[]>(() =>
+    parseParamList(searchParams.get('topic'), QUANTUM_TOPICS)
+  )
+  const [areas, setAreas] = useState<QuantumArea[]>(() =>
+    parseParamList(searchParams.get('area'), QUANTUM_AREAS, normalizeQuantumArea)
+  )
+  const [directions, setDirections] = useState<QuantumDirection[]>(() =>
+    parseParamList(searchParams.get('direction'), QUANTUM_DIRECTIONS)
+  )
   const [openTag, setOpenTag] = useOpenDocumentParam()
   const askAssistant = useAskAssistant()
   const [query, setQuery] = useState('')
