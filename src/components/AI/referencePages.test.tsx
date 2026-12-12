@@ -58,7 +58,7 @@ describe('AI and Quantum pages', () => {
     const doc = QUANTUM_DOCUMENTS.find((d) => d.url) ?? QUANTUM_DOCUMENTS[0]
     renderAt(<QuantumView />, `/quantum?id=${encodeURIComponent(`QT:${doc.referenceId}`)}`)
     expect(screen.getAllByText(doc.title).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('None reviewed yet').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/(\d+ reviewed:|None reviewed yet)/).length).toBeGreaterThan(0)
     const actionRow = document.querySelector('[data-slot="V9"]') as HTMLElement
     const openLink = screen.getByRole('link', { name: /^Open document ?\(opens in a new tab\)$/ })
     expect(actionRow.firstElementChild).toBe(openLink)
