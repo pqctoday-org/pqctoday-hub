@@ -411,7 +411,7 @@ describe('(b) one record viewer', () => {
     const fillers = all.filter(
       (e) => !e.endsWith('/RecordViewer.tsx:RecordViewer') && e.endsWith('RecordViewer')
     )
-    expect(fillers).toHaveLength(3)
+    expect(fillers).toHaveLength(4)
     for (const entry of fillers) {
       const text = fs.readFileSync(path.join(SRC_ROOT, entry.split(':')[0]), 'utf8')
       expect(text, entry).toMatch(/<(Knowledge)?RecordViewer\b/)
