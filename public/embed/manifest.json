@@ -575,6 +575,12 @@
         "title": "Web Gateway PQC",
         "difficulty": "intermediate",
         "duration": "65 min"
+      },
+      {
+        "id": "web-crypto-pqc",
+        "title": "Web Crypto & PQC",
+        "difficulty": "intermediate",
+        "duration": "45 min"
       }
     ],
     "playgroundTools": [

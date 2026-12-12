@@ -77,6 +77,7 @@ export const LEARN_PHASES: Record<string, PhaseResource> = {
   'code-signing': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   'api-security-jwt': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   'crypto-dev-apis': { phasesServed: ['foundations'], legs: ['learn', 'reference'] },
+  'web-crypto-pqc': { phasesServed: ['foundations'], legs: ['learn', 'practice', 'reference'] },
   'web-gateway-pqc': { phasesServed: ['p6'], legs: ['learn', 'reference'] },
   'iot-pqc': { phasesServed: ['p5'], legs: ['learn', 'reference'] },
   'software-supply-chain-pqc': { phasesServed: ['p5'], legs: ['learn', 'reference'] },

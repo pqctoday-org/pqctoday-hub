@@ -645,6 +645,18 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     evidenceRequired:
       'Unit test suite pass log, SAST/Semgrep scan showing zero hardcoded classical primitives, and memory-sanitizer report.',
   },
+  'web-crypto-pqc': {
+    roleFocus: 'Web Developers, Front-End Security Engineers & AppSec Reviewers',
+    productionCapabilities: [
+      'Feature detection of ML-KEM and ML-DSA in the Web Cryptography API of each supported browser and server runtime, with a recorded result per runtime rather than a user-agent guess.',
+      'A JavaScript fallback for runtimes without native support, installed at an exact version and checked against the same known-answer test vectors as the native path.',
+      'A size budget for public keys, ciphertexts and signatures in every place they travel (HTTP headers, cookies, tokens, storage), checked before the change ships.',
+    ],
+    evaluationMethod:
+      'Run the same encapsulate/decapsulate and sign/verify test vectors through the native path and the fallback in each supported runtime, and compare outputs byte for byte; measure each artefact against the size limits of the place it is stored or sent.',
+    evidenceRequired:
+      'Per-runtime feature-detection results, the lockfile entry pinning the fallback version, the known-answer test log for both paths, and the size-budget check.',
+  },
   'platform-eng-pqc': {
     roleFocus: 'Platform Engineers, Kubernetes Administrators & SREs',
     productionCapabilities: [

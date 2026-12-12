@@ -215,7 +215,26 @@ describe('the move changed nothing a page shows', () => {
     'skills-team-structure',
   ]
 
-  const now = captureLessonFacts()
+  // Lessons added after the move (none of them is in the pre-move snapshot). They are left out of
+  // these comparisons; their facts come from their own data row, checked by the tests above and below.
+  const ADDED_AFTER_MOVE = ['web-crypto-pqc']
+  const isAdded = (v: unknown): boolean =>
+    typeof v === 'string'
+      ? ADDED_AFTER_MOVE.includes(v) || ADDED_AFTER_MOVE.some((id) => v === `/learn/${id}`)
+      : typeof v === 'object' &&
+        v !== null &&
+        ['id', 'moduleId'].some((k) => isAdded((v as Record<string, unknown>)[k]))
+  const withoutAdded = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.filter((x) => !isAdded(x)).map(withoutAdded)
+    if (typeof v === 'object' && v !== null)
+      return Object.fromEntries(
+        Object.entries(v as Record<string, unknown>)
+          .filter(([k]) => !isAdded(k))
+          .map(([k, x]) => [k, withoutAdded(x)])
+      )
+    return v
+  }
+  const now = withoutAdded(captureLessonFacts()) as ReturnType<typeof captureLessonFacts>
   const before = golden as unknown as Record<string, unknown>
   const expectedFacts = (key: string): unknown => {
     const expected = structuredClone(before[key]) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -320,7 +339,7 @@ describe('the move changed nothing a page shows', () => {
   })
 
   it('route level and minutes come from the data file', () => {
-    const routes = now.routeMeta as Record<
+    const routes = captureLessonFacts().routeMeta as Record<
       string,
       { structuredData?: { educationalLevel: string; timeRequired: string } }
     >
