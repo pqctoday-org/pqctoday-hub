@@ -38,4 +38,5 @@ export const INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'custody-pqc-migration': '1ba3f4fa78d67651',
   'custody-governance': '158f8e7be1435b6a',
   'ai-crypto-attacks': '65fca6185663857a',
+  'web-crypto-pqc': '275f585ea9462c77',
 }
