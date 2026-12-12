@@ -14,6 +14,7 @@ import emblemUrl from '@/assets/brand-emblem.png'
 import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
+import { makeBuildingBadgeCanvas } from './cityIcons'
 import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE } from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
@@ -255,7 +256,17 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
       PALETTE.ground,
       0.2
     )
-    flat(120, landD + 60, SHORE_X + 60, (LAND.minZ + LAND.maxZ) / 2, -0.6, PALETTE.water, 0.4)
+    const WATER_Y = -0.2
+    const waterW = 56
+    flat(
+      waterW,
+      landD,
+      SHORE_X + waterW / 2,
+      (LAND.minZ + LAND.maxZ) / 2,
+      WATER_Y - 0.4,
+      PALETTE.water,
+      0.4
+    )
     flat(1.2, landD, SHORE_X, (LAND.minZ + LAND.maxZ) / 2, -0.2, PALETTE.kerb, 0.35) // quay wall
     const launch = ALL_BUILDINGS.find((b) => b.id === 'launch-site')
     if (launch) {
@@ -354,6 +365,14 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
       const to = airport.z - airportLot.d / 2
       flat(ROAD, to - from, AIRPORT_ROAD_X, (from + to) / 2, 0, PALETTE.road, 0.04)
     }
+    // Train station access road from the town's south street across the railway to the station lot.
+    const station = ALL_BUILDINGS.find((b) => b.id === 'train-station-railway')
+    const stationLot = lots.find((l) => l.buildingId === 'train-station-railway')
+    if (station && stationLot) {
+      const from = gz1
+      const to = station.z - stationLot.d / 2
+      flat(ROAD, to - from, station.x, (from + to) / 2, 0, PALETTE.road, 0.04)
+    }
 
     // Buildings you can open: a soft pad under each one carries the break colour, and a ring in
     // its group's colour says whether it is everyday life, behind the scenes or shared.
@@ -362,7 +381,21 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
     const fadeable = new Map<string, THREE.Material[]>()
     const groups = new Map<string, THREE.Group>()
     const rings = new Map<string, THREE.Mesh>()
-    let logo: THREE.Object3D | null = null
+    const spinners: THREE.Object3D[] = []
+
+    // Commuter train gliding along the railway and pausing at the station.
+    const train = buildTrain()
+    const stationX = station?.x ?? 40
+    train.position.set(stationX, 0.32, RAIL_Z)
+    train.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        o.castShadow = true
+        o.receiveShadow = true
+        o.userData.buildingId = 'train-station-railway'
+        pickables.push(o)
+      }
+    })
+    scene.add(train)
 
     for (const b of ALL_BUILDINGS) {
       const g = new THREE.Group()
@@ -406,7 +439,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
         pivot.position.set(0, 30, 0)
         pivot.add(disc)
         g.add(pivot)
-        logo = pivot
+        spinners.push(pivot)
       }
       g.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) {
@@ -495,8 +528,14 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
       holder.add(copy)
       return holder
     }
-    for (const b of ALL_BUILDINGS) {
+    const badgeRimGeo = new THREE.CylinderGeometry(1.9, 1.9, 0.24, 32)
+    badgeRimGeo.rotateX(Math.PI / 2)
+    const badgeFaceGeo = new THREE.CircleGeometry(1.88, 32)
+    const badgeMastGeo = new THREE.CylinderGeometry(0.11, 0.11, 1.4, 8)
+    for (const [bIdx, b] of ALL_BUILDINGS.entries()) {
       const n = b.models.length
+      let remaining = n
+      const holders: THREE.Object3D[] = []
       b.models.forEach((name, i) => {
         model(name)
           .then((src) => {
@@ -504,10 +543,77 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
             if (!alive || !g) return
             const holder = place(src, b.size / n)
             holder.position.x = (i - (n - 1) / 2) * (b.size / n)
+            if (b.id === 'container-port') {
+              // Turn the port so its quayside sits on the west (land) side and its ship lies in the
+              // east river, drop its diorama plinth/basin, and seat its waterline on WATER_Y and its
+              // quay edge flush with SHORE_X.
+              holder.rotation.y = Math.PI / 2
+              holder.position.set(0, 0, 0)
+              holder.updateMatrixWorld(true)
+              let waterTop: number | null = null
+              let quayEdgeX: number | null = null
+              holder.traverse((o) => {
+                const key = o.name.replace(/_/g, ' ')
+                if (key === 'Harbour water') {
+                  waterTop = new THREE.Box3().setFromObject(o).max.y
+                  o.visible = false
+                } else if (key === 'Port plinth' || key.startsWith('Harbour water ripple')) {
+                  o.visible = false
+                } else if (key === 'Quay retaining edge') {
+                  quayEdgeX = new THREE.Box3().setFromObject(o).max.x
+                }
+              })
+              if (quayEdgeX !== null) holder.position.x = SHORE_X - b.x - quayEdgeX
+              if (waterTop !== null) holder.position.y = WATER_Y - waterTop
+            } else if (b.id === 'train-station-railway') {
+              // Keep the station building and canopy only: strip the built-in diorama plinth,
+              // rails, sleepers and static train car (x < -0.54 in model space), face the boarding
+              // canopy north, and seat its front edge flush against the city railway at RAIL_Z.
+              const dropMats = new Set(['#6b7a88', '#8a6f57', '#4b9a8c', '#d6e2e8'])
+              holder.traverse((o) => {
+                const mesh = o as THREE.Mesh
+                if (!mesh.isMesh) return
+                const matName = ((mesh.material as THREE.Material)?.name ?? '').toLowerCase()
+                if (dropMats.has(matName)) {
+                  mesh.visible = false
+                  return
+                }
+                const geo = mesh.geometry.clone()
+                const pos = geo.getAttribute('position')
+                if (pos) {
+                  const idx = geo.getIndex()
+                  const keep: number[] = []
+                  const triCount = idx ? idx.count / 3 : pos.count / 3
+                  for (let t = 0; t < triCount; t++) {
+                    const a = idx ? idx.getX(t * 3) : t * 3
+                    const b0 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1
+                    const c0 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2
+                    const cx = (pos.getX(a) + pos.getX(b0) + pos.getX(c0)) / 3
+                    if (cx >= -0.54) keep.push(a, b0, c0)
+                  }
+                  geo.setIndex(keep)
+                  geo.computeBoundingBox()
+                  geo.computeBoundingSphere()
+                }
+                mesh.geometry = geo
+              })
+              holder.rotation.y = Math.PI
+              holder.position.set(0, 0, 0)
+              holder.updateMatrixWorld(true)
+              const stationBox = new THREE.Box3()
+              holder.traverse((o) => {
+                const mesh = o as THREE.Mesh
+                if (mesh.isMesh && mesh.visible) stationBox.expandByObject(mesh)
+              })
+              if (!stationBox.isEmpty()) {
+                holder.position.z = RAIL_Z + 1.5 - b.z - stationBox.min.z
+                holder.position.y = KERB - stationBox.min.y
+              }
+            }
             const own = fadeable.get(b.id) ?? []
             holder.traverse((o) => {
               const mesh = o as THREE.Mesh
-              if (!mesh.isMesh) return
+              if (!mesh.isMesh || !mesh.visible) return
               // Each building gets its own materials so it can fade without fading the houses.
               mesh.material = Array.isArray(mesh.material)
                 ? mesh.material.map((m) => m.clone())
@@ -519,6 +625,45 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
               pickables.push(mesh)
             })
             g.add(holder)
+            holders.push(holder)
+            remaining -= 1
+            if (remaining === 0 && b.id !== 'pqc-today') {
+              // Mount a gently spinning rooftop icon medallion above the building so each sector
+              // is recognizable at a glance from any camera angle.
+              const bounds = new THREE.Box3()
+              for (const h of holders) {
+                h.updateMatrixWorld(true)
+                bounds.expandByObject(h)
+              }
+              const cx = (bounds.min.x + bounds.max.x) / 2 - g.position.x
+              const cz = (bounds.min.z + bounds.max.z) / 2 - g.position.z
+              const roofY = Math.max(bounds.max.y - g.position.y, 4)
+              const tex = new THREE.CanvasTexture(makeBuildingBadgeCanvas(b.id, b.color))
+              tex.colorSpace = THREE.SRGBColorSpace
+              tex.anisotropy = 4
+              const rimMat = new THREE.MeshStandardMaterial({ color: b.color })
+              const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 })
+              const mast = new THREE.Mesh(badgeMastGeo, rimMat)
+              mast.position.set(cx, roofY + 0.6, cz)
+              const pivot = new THREE.Group()
+              pivot.position.set(cx, roofY + 3.0, cz)
+              pivot.rotation.y = (bIdx * 0.65) % (Math.PI * 2)
+              const rimMesh = new THREE.Mesh(badgeRimGeo, rimMat)
+              const frontFace = new THREE.Mesh(badgeFaceGeo, faceMat)
+              frontFace.position.z = 0.13
+              const backFace = new THREE.Mesh(badgeFaceGeo, faceMat)
+              backFace.position.z = -0.13
+              backFace.rotation.y = Math.PI
+              pivot.add(rimMesh, frontFace, backFace)
+              for (const m of [mast, rimMesh, frontFace, backFace]) {
+                m.castShadow = true
+                m.userData.buildingId = b.id
+                pickables.push(m)
+              }
+              own.push(rimMat, faceMat)
+              g.add(mast, pivot)
+              spinners.push(pivot)
+            }
             applyView()
           })
           .catch(() => {
@@ -678,9 +823,33 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
     ro.observe(mount)
 
     let frame = 0
+    const trainMinX = railFrom + 14
+    const trainMaxX = railTo - 14
+    const trainStart = performance.now()
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick)
-      if (logo && !reducedMotion && !document.hidden) logo.rotation.y += 0.012
+      if (!reducedMotion && !document.hidden) {
+        for (const s of spinners) s.rotation.y += 0.01
+        // Smooth shuttle along the railway with a gentle stop beside the train station.
+        const cycle = ((now - trainStart) / 26000) % 1
+        let tx = stationX
+        if (cycle < 0.1) {
+          tx = stationX
+        } else if (cycle < 0.5) {
+          const u = (cycle - 0.1) / 0.4
+          const ease = u * u * (3 - 2 * u)
+          tx = stationX + (trainMinX - stationX) * ease
+        } else if (cycle < 0.85) {
+          const u = (cycle - 0.5) / 0.35
+          const ease = u * u * (3 - 2 * u)
+          tx = trainMinX + (trainMaxX - trainMinX) * ease
+        } else {
+          const u = (cycle - 0.85) / 0.15
+          const ease = u * u * (3 - 2 * u)
+          tx = trainMaxX + (stationX - trainMaxX) * ease
+        }
+        train.position.x = tx
+      }
       if (flight) {
         const k = Math.min(1, (now - flight.start) / flight.ms)
         const e = k * k * (3 - 2 * k)
@@ -911,4 +1080,80 @@ function buildTower(g: THREE.Group, b: CityBuilding) {
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.5, 12), trim)
   mast.position.set(0, 26.2, 0)
   g.add(mast)
+}
+
+/** Stylized electric passenger train (locomotive + 3 carriages) that runs along RAIL_Z. */
+function buildTrain(): THREE.Group {
+  const train = new THREE.Group()
+  const bodyMat = new THREE.MeshStandardMaterial({ color: '#eef3f6', roughness: 0.45 })
+  const stripeMat = new THREE.MeshStandardMaterial({ color: '#3b7ea1', roughness: 0.4 })
+  const roofMat = new THREE.MeshStandardMaterial({ color: '#c4d3dd', roughness: 0.5 })
+  const windowMat = new THREE.MeshStandardMaterial({ color: '#243b53', roughness: 0.2 })
+  const bogieMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.7 })
+  const lightMat = new THREE.MeshStandardMaterial({
+    color: '#fef08a',
+    emissive: '#facc15',
+    emissiveIntensity: 0.5,
+  })
+
+  const carLen = 4.6
+  const gap = 0.35
+  const carCount = 4
+  const totalLen = carCount * carLen + (carCount - 1) * gap
+  const startX = -totalLen / 2 + carLen / 2
+
+  for (let i = 0; i < carCount; i++) {
+    const cx = startX + i * (carLen + gap)
+    const car = new THREE.Group()
+    car.position.x = cx
+
+    // Undercarriage / bogies
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(carLen - 0.4, 0.45, 1.5), bogieMat)
+    chassis.position.y = 0.22
+    car.add(chassis)
+
+    // Main body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(carLen, 1.55, 1.85), bodyMat)
+    body.position.y = 1.2
+    car.add(body)
+
+    // Blue livery stripe
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(carLen + 0.04, 0.3, 1.9), stripeMat)
+    stripe.position.y = 0.72
+    car.add(stripe)
+
+    // Dark window band
+    const windows = new THREE.Mesh(new THREE.BoxGeometry(carLen - 0.5, 0.52, 1.9), windowMat)
+    windows.position.y = 1.38
+    car.add(windows)
+
+    // Roof cap
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(carLen - 0.2, 0.24, 1.55), roofMat)
+    roof.position.y = 2.08
+    car.add(roof)
+
+    // Coupler between cars
+    if (i < carCount - 1) {
+      const coupler = new THREE.Mesh(new THREE.BoxGeometry(gap + 0.2, 0.8, 1.1), bogieMat)
+      coupler.position.set(carLen / 2 + gap / 2, 1.0, 0)
+      car.add(coupler)
+    }
+
+    // Streamlined cab nose & headlights on both ends
+    if (i === 0 || i === carCount - 1) {
+      const dir = i === 0 ? -1 : 1
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.25, 1.72), stripeMat)
+      nose.position.set(dir * (carLen / 2 + 0.28), 1.05, 0)
+      car.add(nose)
+      for (const dz of [-0.5, 0.5]) {
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.24), lightMat)
+        lamp.position.set(dir * (carLen / 2 + 0.62), 0.78, dz)
+        car.add(lamp)
+      }
+    }
+
+    train.add(car)
+  }
+
+  return train
 }

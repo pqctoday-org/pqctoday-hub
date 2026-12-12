@@ -46,7 +46,7 @@ const MAP = [
   'S B M B B B B B',
   'S R B B D B B I',
   'S B B B B B I B',
-  'K S M B B K I -',
+  'K S M B M K I -',
 ]
 const FILL: Record<string, FillKind> = {
   S: 'suburb',
@@ -70,8 +70,9 @@ const GROUND: Record<FillKind, Lot['ground']> = {
 /** Sites larger than one block: their lot spans what they need. */
 const SPECIAL_LOTS: Record<string, { w: number; d: number }> = {
   'power-plant-substation': { w: PITCH + LOT, d: LOT },
-  'container-port': { w: 26, d: LOT },
+  'container-port': { w: 21, d: LOT },
   airport: { w: 44, d: 26 },
+  'train-station-railway': { w: 18, d: 11 },
   'launch-site': { w: 20, d: 20 },
 }
 
@@ -293,7 +294,7 @@ export function cityPieces(): Piece[] {
     pieces.push({ model: 'boat', x, z, turn, width: 13 })
   // A tree belt along the railway and the town's west edge.
   for (let x = LAND.minX + 6; x < SHORE_X - 20; x += 7)
-    if (Math.abs(x) > 12 && Math.abs(x - AIRPORT_ROAD_X) > 6)
+    if (Math.abs(x - 40) > 12 && Math.abs(x - AIRPORT_ROAD_X) > 6)
       pieces.push({ model: 'tree', x, z: RAIL_Z - 4.5, turn: rand() * 6 })
   for (let z = LAND.minZ + 8; z < RAIL_Z - 6; z += 8)
     pieces.push({ model: 'tree-pine', x: GRID_X[0] - PITCH / 2 - 5, z, turn: rand() * 6 })
