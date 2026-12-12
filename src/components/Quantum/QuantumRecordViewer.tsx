@@ -222,7 +222,7 @@ export function QuantumRecordViewer({
   const openFeedback = (kind: 'endorse' | 'flag') => (tag: string) => {
     if (!doc) return
     const params = {
-      category: 'library-document' as const,
+      category: 'library-resource-endorsement' as const,
       title: `${kind === 'endorse' ? 'Endorse' : 'Flag'}: ${doc.title}`,
       resourceType: doc.kind,
       resourceId: tag,
