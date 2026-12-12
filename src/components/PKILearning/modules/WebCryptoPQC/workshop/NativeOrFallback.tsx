@@ -7,9 +7,9 @@ import { fallbackPath, nativeAvailable, nativePath, runVectors, type VectorTally
 
 type Runs = { native: VectorTally[] | null; fallback: VectorTally[] }
 
-const cell = (t: VectorTally | undefined) =>
+const cell = (t: VectorTally | undefined, missing: string) =>
   !t ? (
-    <span className="text-muted-foreground">Not run: no native support here</span>
+    <span className="text-muted-foreground">{missing}</span>
   ) : (
     <span className={t.failed === 0 ? 'text-status-success' : 'text-status-error font-medium'}>
       {t.passed} of {t.passed + t.failed} match
@@ -74,13 +74,22 @@ export const NativeOrFallback: FC = () => {
             caption="Test vector results for each path"
             head={['Vector set', 'Native Web Cryptography API', 'JavaScript fallback (@webpqc)']}
             strongFirstColumn
-            rows={runs.fallback.map((f, i) => [f.label, cell(runs.native?.[i]), cell(f)])}
+            rows={runs.fallback.map((f, i) => [
+              f.label,
+              cell(
+                runs.native?.[i],
+                runs.native
+                  ? 'Fallback only: no runtime checked for this lesson offers SLH-DSA natively'
+                  : 'Not run: no native support here'
+              ),
+              cell(f, ''),
+            ])}
             testId="vector-results-table"
           />
           <p className="text-sm text-foreground" data-testid="vector-verdict">
             {allPass(runs.fallback) && (runs.native === null || allPass(runs.native))
               ? runs.native
-                ? 'Both paths give the same answers as the published vectors, byte for byte, so either can serve the app.'
+                ? 'For ML-KEM-768 and ML-DSA-65 both paths give the same answers as the published vectors, byte for byte, so either can serve the app. SLH-DSA-SHAKE-128f ran on the fallback only, and it matched too.'
                 : 'The fallback gives the same answers as the published vectors, byte for byte. Open this step in a browser with native support to compare the two.'
               : 'At least one case did not match. A path that fails a published vector must not be used.'}
           </p>

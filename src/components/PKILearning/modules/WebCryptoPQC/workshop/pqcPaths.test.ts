@@ -16,12 +16,18 @@ const EXPECTED = [
   ['ML-DSA-65 key generation (NIST ACVP)', 1],
   ['ML-DSA-65 verification (Wycheproof)', 210],
 ] as const
+/** SLH-DSA-SHAKE-128f, fallback only: the bundled ACVP files' pure-interface cases for that set. */
+const EXPECTED_SLH = [
+  ['SLH-DSA-SHAKE-128f key generation (NIST ACVP)', 2],
+  ['SLH-DSA-SHAKE-128f deterministic signing (NIST ACVP)', 1],
+  ['SLH-DSA-SHAKE-128f verification (NIST ACVP)', 1],
+] as const
 
 describe('JavaScript fallback (@webpqc)', () => {
-  it('passes every bundled ML-KEM-768 and ML-DSA-65 vector', async () => {
+  it('passes every bundled ML-KEM-768, ML-DSA-65 and SLH-DSA-SHAKE-128f vector', async () => {
     const tallies = await runVectors(fallbackPath)
     expect(tallies.map((t) => [t.label, t.passed, t.failed, t.failedIds])).toEqual(
-      EXPECTED.map(([label, n]) => [label, n, 0, []])
+      [...EXPECTED, ...EXPECTED_SLH].map(([label, n]) => [label, n, 0, []])
     )
   }, 120_000)
 

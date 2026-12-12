@@ -13,6 +13,7 @@ import {
   DSA_NAME,
   KEM_NAME,
   PROBE_GROUPS,
+  SLH_NAME,
   VECTOR_FILES,
   type ProbeGroup,
 } from '../data/workshopData'
@@ -128,6 +129,25 @@ export interface PqcPath {
     message: Uint8Array,
     signature: Uint8Array
   ) => Promise<boolean>
+  /** SLH-DSA-SHAKE-128f, where this path offers it (FIPS 205 key formats). */
+  slh?: SlhOps
+}
+
+export interface SlhOps {
+  /** Key pair from SK.seed || SK.prf || PK.seed (48 bytes). */
+  fromSeed: (seed: Uint8Array) => Promise<{ publicKey: Uint8Array; secretKey: Uint8Array }>
+  /** Deterministic signing: the randomiser is PK.seed, as FIPS 205 defines for that variant. */
+  signDeterministic: (
+    secretKey: Uint8Array,
+    message: Uint8Array,
+    context: Uint8Array
+  ) => Promise<Uint8Array>
+  verify: (
+    publicKey: Uint8Array,
+    message: Uint8Array,
+    signature: Uint8Array,
+    context: Uint8Array
+  ) => Promise<boolean>
 }
 
 /** Whether this runtime has the native methods both algorithms of the step need. */
@@ -220,6 +240,9 @@ export function rawFromSpki(spki: Uint8Array): Uint8Array | null {
 const JS_ONLY = { useWebCrypto: false } as const
 const webpqcKem = () => import('@webpqc/mlkem')
 const webpqcDsa = () => import('@webpqc/mldsa')
+const webpqcSlh = () => import('@webpqc/slhdsa')
+/** SLH-DSA-SHAKE-128f: n = 16 bytes. */
+const SLH_N = 16
 
 export const fallbackPath: PqcPath = {
   id: 'fallback',
@@ -263,6 +286,26 @@ export const fallbackPath: PqcPath = {
       return false
     }
   },
+  slh: {
+    async fromSeed(seed) {
+      const [publicKey, secretKey] = await (await webpqcSlh()).deriveSlhDsaShake128fKeyPair(seed)
+      return { publicKey, secretKey }
+    },
+    async signDeterministic(secretKey, message, context) {
+      const signer = await (await webpqcSlh()).createSlhDsaShake128fSigner(secretKey, JS_ONLY)
+      // FIPS 205 secret key: SK.seed || SK.prf || PK.seed || PK.root
+      const pkSeed = secretKey.slice(2 * SLH_N, 3 * SLH_N)
+      return signer.sign(message, { context, seed: pkSeed })
+    },
+    async verify(publicKey, message, signature, context) {
+      try {
+        const v = await (await webpqcSlh()).createSlhDsaShake128fVerifier(publicKey, JS_ONLY)
+        return await v.verify(signature, message, { context })
+      } catch {
+        return false
+      }
+    },
+  },
 }
 
 /* ------------------------------------------------------------------ the vectors */
@@ -279,6 +322,7 @@ export interface VectorTally {
 type Json = Record<string, unknown>
 interface Group {
   parameterSet?: string
+  preHash?: string
   publicKeyDer?: string
   tests: Json[]
 }
@@ -388,5 +432,50 @@ export async function runVectors(
     }
   }
   out.push(sv)
+
+  if (path.slh) out.push(...(await runSlhVectors(path.slh, load)))
   return out
+}
+
+/** The bundled NIST ACVP cases for SLH-DSA-SHAKE-128f with the pure (non-prehash) interface. */
+async function runSlhVectors(slh: SlhOps, load: VectorLoader): Promise<VectorTally[]> {
+  const hex = (v: unknown) => hexToBytes(typeof v === 'string' ? v : '')
+  const pick = async (file: string) =>
+    (await load(file)).testGroups.filter(
+      (g) => g.parameterSet === SLH_NAME && (g.preHash ?? 'pure') === 'pure'
+    )
+
+  const kg = tally(VECTOR_FILES.slhKeygen, `${SLH_NAME} key generation (NIST ACVP)`)
+  for (const g of await pick(VECTOR_FILES.slhKeygen))
+    for (const t of g.tests) {
+      let ok = false
+      try {
+        const k = await slh.fromSeed(hex(`${t.skSeed}${t.skPrf}${t.pkSeed}`))
+        ok = sameBytes(k.publicKey, hex(t.pk)) && sameBytes(k.secretKey, hex(t.sk))
+      } catch {
+        ok = false
+      }
+      record(kg, ok, t.tcId)
+    }
+
+  const sg = tally(VECTOR_FILES.slhSigGen, `${SLH_NAME} deterministic signing (NIST ACVP)`)
+  for (const g of await pick(VECTOR_FILES.slhSigGen))
+    for (const t of g.tests) {
+      let ok = false
+      try {
+        const sig = await slh.signDeterministic(hex(t.sk), hex(t.message), hex(t.context))
+        ok = sameBytes(sig, hex(t.signature))
+      } catch {
+        ok = false
+      }
+      record(sg, ok, t.tcId)
+    }
+
+  const sv = tally(VECTOR_FILES.slhSigVer, `${SLH_NAME} verification (NIST ACVP)`)
+  for (const g of await pick(VECTOR_FILES.slhSigVer))
+    for (const t of g.tests) {
+      const v = await slh.verify(hex(t.pk), hex(t.message), hex(t.signature), hex(t.context))
+      record(sv, v === t.testPassed, t.tcId)
+    }
+  return [kg, sg, sv]
 }

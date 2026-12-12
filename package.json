@@ -170,6 +170,7 @@
     "@types/papaparse": "^5.5.2",
     "@webpqc/mldsa": "0.2.0",
     "@webpqc/mlkem": "3.1.0",
+    "@webpqc/slhdsa": "0.2.0",
     "@xyflow/react": "^12.12.0",
     "cborg": "^5.1.11",
     "class-variance-authority": "^0.7.1",

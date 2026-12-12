@@ -45,7 +45,7 @@ export const SizeCheck: FC = () => {
       <p className="text-sm text-foreground" data-testid="size-check-summary">
         {over.length === 0
           ? 'Every object fits in one cookie on its own, but little room is left for anything else.'
-          : `${over.map((r) => `An ${r.algorithm} ${r.object.toLowerCase()}`).join(' and ')} does not fit in one cookie even on its own. Keep such values on the server, or send them in a request body rather than a cookie.`}
+          : `${over.map((r, i) => `${i ? 'an' : 'An'} ${r.algorithm} ${r.object.toLowerCase()}`).join(' and ')} ${over.length === 1 ? 'does' : 'do'} not fit in one cookie even on ${over.length === 1 ? 'its' : 'their'} own. Keep such values on the server, or send them in a request body rather than a cookie.`}
       </p>
     </section>
   )

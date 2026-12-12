@@ -37,11 +37,11 @@ const PARTS: WorkshopPart[] = [
     id: 'native-or-fallback',
     title: 'Step 2: Native or Fallback, Same Result',
     description:
-      'Run ML-KEM-768 and ML-DSA-65 through the native API where it exists and through a JavaScript fallback otherwise, and check both against published test vectors.',
+      'Run ML-KEM-768 and ML-DSA-65 through the native API where it exists and through a JavaScript fallback otherwise, plus SLH-DSA-SHAKE-128f on the fallback, and check every result against published test vectors.',
     icon: Scale,
     frame: {
       shows:
-        'Whether the native API and a JavaScript library return exactly the outputs published in the NIST and Wycheproof test vectors for ML-KEM-768 and ML-DSA-65, case by case.',
+        'Whether the native API and a JavaScript library return exactly the outputs published in the NIST and Wycheproof test vectors for ML-KEM-768 and ML-DSA-65, and the library alone for SLH-DSA-SHAKE-128f, case by case.',
       limits:
         'Matching the vectors shows the outputs are correct. It says nothing about timing side channels, key storage or how well the library is maintained, which need their own review.',
       withYourTools:

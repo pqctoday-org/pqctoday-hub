@@ -43,6 +43,11 @@ export type ProbeGroup = (typeof PROBE_GROUPS)[number]
 /** The two algorithms the native-or-fallback step runs. */
 export const KEM_NAME = 'ML-KEM-768'
 export const DSA_NAME = 'ML-DSA-65'
+/**
+ * The SLH-DSA parameter set the fallback also runs. The pinned @webpqc/slhdsa implements the
+ * SHAKE sets only; no runtime checked so far offers SLH-DSA natively, so it runs on the fallback.
+ */
+export const SLH_NAME = 'SLH-DSA-SHAKE-128f'
 
 /**
  * The published vectors each path must match. Every file carries a `_provenance` block (source
@@ -54,6 +59,9 @@ export const VECTOR_FILES = {
   kemDecaps: 'wycheproof_mlkem_768_test.json',
   dsaKeygen: 'mldsa_keygen_test.json',
   dsaVerify: 'wycheproof_mldsa_65_verify_test.json',
+  slhKeygen: 'slhdsa_keygen_test.json',
+  slhSigGen: 'slhdsa_siggen_det_test.json',
+  slhSigVer: 'slhdsa_sigver_shake_test.json',
 } as const
 
 /** The cookie limit both cookie documents name, in bytes. */
@@ -70,6 +78,7 @@ export interface SizeRow {
 
 const kem = getAlgorithm(KEM_NAME)
 const dsa = getAlgorithm(DSA_NAME)
+const slh = getAlgorithm(SLH_NAME)
 
 /** The objects a web app would store or send, with their FIPS sizes from the registry. */
 export const SIZE_ROWS: readonly SizeRow[] = [
@@ -77,4 +86,6 @@ export const SIZE_ROWS: readonly SizeRow[] = [
   { algorithm: KEM_NAME, object: 'Ciphertext', bytes: kem.signatureOrCiphertextBytes },
   { algorithm: DSA_NAME, object: 'Public key', bytes: dsa.publicKeyBytes },
   { algorithm: DSA_NAME, object: 'Signature', bytes: dsa.signatureOrCiphertextBytes },
+  { algorithm: SLH_NAME, object: 'Public key', bytes: slh.publicKeyBytes },
+  { algorithm: SLH_NAME, object: 'Signature', bytes: slh.signatureOrCiphertextBytes },
 ]

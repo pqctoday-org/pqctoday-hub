@@ -31,6 +31,9 @@ describe('Step 2: NativeOrFallback', () => {
       ['ML-KEM-768 decapsulation (Wycheproof)', 201],
       ['ML-DSA-65 key generation (NIST ACVP)', 1],
       ['ML-DSA-65 verification (Wycheproof)', 210],
+      ['SLH-DSA-SHAKE-128f key generation (NIST ACVP)', 2],
+      ['SLH-DSA-SHAKE-128f deterministic signing (NIST ACVP)', 1],
+      ['SLH-DSA-SHAKE-128f verification (NIST ACVP)', 1],
     ] as const) {
       const row = within(table).getByText(label).closest('tr')!
       expect(row).toHaveTextContent(`${n} of ${n} match`)
@@ -43,15 +46,19 @@ describe('Step 3: SizeCheck', () => {
   it('shows the FIPS sizes and flags the ML-DSA-65 signature as too large for one cookie', () => {
     render(<SizeCheck />)
     const table = screen.getByTestId('size-check-table-table')
-    const sig = within(table).getByText('Signature').closest('tr')!
+    const sig = within(table).getAllByText('Signature')[0].closest('tr')!
     expect(sig).toHaveTextContent('3,309 B')
     expect(sig).toHaveTextContent('4,412 B')
     expect(sig).toHaveTextContent('No')
     const ek = within(table).getByText('Encapsulation (public) key').closest('tr')!
     expect(ek).toHaveTextContent('1,184 B')
     expect(ek).toHaveTextContent('Yes')
+    const slhSig = within(table).getAllByText('Signature')[1].closest('tr')!
+    expect(slhSig).toHaveTextContent('SLH-DSA-SHAKE-128f')
+    expect(slhSig).toHaveTextContent('17,088 B')
+    expect(slhSig).toHaveTextContent('No')
     expect(screen.getByTestId('size-check-summary')).toHaveTextContent(
-      'An ML-DSA-65 signature does not fit in one cookie'
+      'An ML-DSA-65 signature and an SLH-DSA-SHAKE-128f signature do not fit in one cookie'
     )
   })
 })
