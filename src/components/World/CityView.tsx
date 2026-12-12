@@ -749,8 +749,8 @@ export function CityView({
     const roadMaxX = GRID_X[GRID_X.length - 1] + PITCH / 2 - 2
     const roadMinZ = GRID_Z[0] - PITCH / 2 + 2
     const roadMaxZ = GRID_Z[GRID_Z.length - 1] + PITCH / 2 - 2
-    const riverMinZ = LAND.minZ + 12
-    const riverMaxZ = LAND.maxZ - 12
+    const riverMinZ = -42
+    const riverMaxZ = LAND.maxZ - 14
 
     // The ordinary city: each kind of piece is one instanced draw, however many stand in the town.
     const byModel = new Map<string, ReturnType<typeof cityPieces>>()
@@ -1049,8 +1049,15 @@ export function CityView({
             let z = p.z
             let roll = 0
             if (group.kind === 'boat') {
-              const dz = -Math.sin(p.turn)
-              z = wrapRange(p.z + dz * p.speed * elapsedSec, riverMinZ, riverMaxZ)
+              // Smooth shuttle along the open river channel (z in [-42, 74]), well south of the launch-site island (z = -70).
+              const midZ = (riverMinZ + riverMaxZ) / 2
+              const ampZ = (riverMaxZ - riverMinZ) / 2
+              const omega = p.speed / ampZ
+              const dir = Math.sin(p.turn) >= 0 ? -1 : 1
+              const angle = elapsedSec * omega * dir + p.phase
+              z = midZ + Math.sin(angle) * ampZ
+              const vz = Math.cos(angle) * dir
+              p.turn = vz >= 0 ? -Math.PI / 2 : Math.PI / 2
               y = p.y + 0.08 * Math.sin(elapsedSec * 1.8 + p.phase)
               roll = 0.03 * Math.cos(elapsedSec * 1.3 + p.phase)
             } else {
