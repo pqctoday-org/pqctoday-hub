@@ -152,7 +152,7 @@ export const PERSONA_LENS_REGISTRY: Record<string, PersonaLensEntry> = {
     lens: 'deliberately-none',
     onScreenNotice: 'src/components/Layout/railNav.ts',
     canonicalDoor: '/world',
-    note: "On every role's rail (Reference group). The same Globe and City for every role; World never reads the active role.",
+    note: "On every role's rail (Reference group). The same Globe and City for every role; when a role is active, service cards add a 'For your role' next-step link.",
   },
   '/openssl': {
     lens: 'deliberately-none',

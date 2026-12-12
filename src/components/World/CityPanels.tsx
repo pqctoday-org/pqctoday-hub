@@ -4,7 +4,8 @@
 // the first-time explainer of the two quantum attack types.
 import { useEffect, useRef, useState } from 'react'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
-import { Expander } from '@/components/grammar'
+import { Expander, LearningFrame } from '@/components/grammar'
+import { usePersonaStore } from '@/store/usePersonaStore'
 import { Link, useSearchParams } from 'react-router'
 import {
   ArrowUpRight,
@@ -61,10 +62,13 @@ import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats
 import {
   AI_LESSONS,
   QUANTUM_LESSON,
+  buildingAiReferences,
   learnLink,
   nextSteps,
   paramHref,
   protocolHref,
+  roleNextStep,
+  learningFrameForUseCase,
   type NextLink,
 } from './worldNext'
 
@@ -98,12 +102,12 @@ function AttackKinds({ decryptLater, forgeLater }: { decryptLater: boolean; forg
   return (
     <span className="inline-flex flex-wrap gap-1">
       {decryptLater && (
-        <span className={chip} title={ATTACK_KIND_TEXT.decryptLater.text}>
+        <span className={chip}>
           <Eye className="h-3.5 w-3.5" aria-hidden /> {ATTACK_KIND_TEXT.decryptLater.label}
         </span>
       )}
       {forgeLater && (
-        <span className={chip} title={ATTACK_KIND_TEXT.forgeLater.text}>
+        <span className={chip}>
           <PenLine className="h-3.5 w-3.5" aria-hidden /> {ATTACK_KIND_TEXT.forgeLater.label}
         </span>
       )}
@@ -164,10 +168,7 @@ const STAKE_ROWS: { mode: BreakMode; label: string }[] = [
 function AttackKindTag({ kind }: { kind: 'decryptLater' | 'forgeLater' }) {
   const k = ATTACK_KIND_TEXT[kind]
   return (
-    <span
-      className="type-chip mb-0.5 mr-1 inline-block rounded-full border border-ink bg-muted px-1.5 text-foreground"
-      title={k.text}
-    >
+    <span className="type-chip mb-0.5 mr-1 inline-block rounded-full border border-ink bg-muted px-1.5 text-foreground">
       {k.label}
     </span>
   )
@@ -697,14 +698,7 @@ export function BuildingPanel({
                 openStory={openStory}
               />
             )}
-            {mode === 'ai' && !tower && (
-              <p className="mb-3 text-xs text-fg2">
-                The Threats page has no AI-attack records yet, so this view shows stories only.{' '}
-                <Link to="/ai" className="text-primary hover:underline">
-                  AI &amp; cryptography references
-                </Link>
-              </p>
-            )}
+            {mode === 'ai' && !tower && <AiReferencesSection cases={cases} />}
             <AtStake building={building} mode={mode} />
             {onOpenGlobe && (
               <Button
@@ -826,10 +820,13 @@ export function NextStepsBlock({
   heading?: 'h3' | 'h4'
 }) {
   const n = nextSteps(useCase)
+  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const forRole = roleNextStep(selectedPersona)
   return (
     <section className="mt-3" aria-label="What to do next">
       <Heading className={eyebrow}>What to do next</Heading>
       <ul className="grid gap-1">
+        {forRole && <NextLinkItem link={forRole} kind="For your role" />}
         {n.learn && <NextLinkItem link={n.learn} kind="Learn" />}
         {n.tools.map((t) => (
           <NextLinkItem key={t.href} link={t} kind="Try it" />
@@ -838,6 +835,35 @@ export function NextStepsBlock({
         {n.source && <NextLinkItem link={n.source} kind="Source" />}
         <NextLinkItem link={n.record} kind="Record" />
       </ul>
+    </section>
+  )
+}
+
+/** Reviewed Hub AI & cryptography references matched to a building's services. */
+function AiReferencesSection({ cases }: { cases: IndustryUseCase[] }) {
+  const refs = buildingAiReferences(cases)
+  return (
+    <section className="mb-3" aria-label="AI and cryptography references">
+      <h3 className={eyebrow}>On the AI &amp; Cryptography page</h3>
+      {refs.length > 0 && (
+        <ul className="grid gap-1">
+          {refs.map((r) => (
+            <li key={r.referenceId} className="text-sm">
+              <Link to={r.href} className="text-primary hover:underline">
+                {r.title}
+              </Link>
+              {r.publisher && <span className="text-xs text-fg2"> · {r.publisher}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-1.5 text-xs text-fg2">
+        Stories below are illustrative; see all reviewed sources on{' '}
+        <Link to="/ai" className="text-primary hover:underline">
+          AI &amp; cryptography references
+        </Link>
+        .
+      </p>
     </section>
   )
 }
@@ -990,6 +1016,7 @@ export function UseCaseCard({
             ? 'Moved to post-quantum cryptography in production. “Cryptography today” lists what it replaces.'
             : `No public-key cryptography is listed here that a quantum computer breaks. ${WHAT_STILL_HOLDS}`}
       </p>
+      <LearningFrame {...learningFrameForUseCase(u, broken)} className="mt-3" />
       {mode === 'quantum' && minor && (minor.attacks.length > 0 || minor.other.length > 0) && (
         <section className="mt-3">
           <h4 className={eyebrow}>On the Threats page ({minor.industry})</h4>
@@ -1084,13 +1111,9 @@ export function StoryViewer({
           <div>
             <div className="flex flex-wrap gap-1.5">
               <span className={storyLabel}>Illustrative story</span>
-              <span className={chip} title={STORY_KIND_HINT[story.kind]}>
-                {STORY_KIND_LABEL[story.kind]}
-              </span>
+              <span className={chip}>{STORY_KIND_LABEL[story.kind]}</span>
               {story.quantumAttack && (
-                <span className={chip} title={ATTACK_KIND_TEXT[story.quantumAttack].text}>
-                  {ATTACK_KIND_TEXT[story.quantumAttack].label}
-                </span>
+                <span className={chip}>{ATTACK_KIND_TEXT[story.quantumAttack].label}</span>
               )}
             </div>
             <h2 className="type-section-title mt-1">{story.title}</h2>
@@ -1299,7 +1322,15 @@ export function TourCard({
           </p>
           <p className="mt-1 text-sm text-fg2">
             The lines show which shared services these buildings rely on. Switch on “Quantum breaks
-            it” to see which ones a quantum computer would expose.
+            it” to see which ones a quantum computer would expose, or take the next step:{' '}
+            <Link to="/assess" className="text-primary hover:underline">
+              Assess your readiness
+            </Link>{' '}
+            ·{' '}
+            <Link to="/learn" className="text-primary hover:underline">
+              Continue in Learn
+            </Link>
+            .
           </p>
         </>
       )}

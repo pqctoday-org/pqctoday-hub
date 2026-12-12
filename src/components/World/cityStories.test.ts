@@ -187,13 +187,13 @@ describe('city stories', () => {
       expect(s.gain?.gain, s.id).toBeTruthy()
       const at = s.steps.findIndex((x) => x.phase === 'attacker')
       expect(at, s.id).toBe(s.steps.findIndex((x) => x.phase === 'impact') - 1)
-      // The fix, when there is one, is the last step and names who works on it.
-      s.steps.forEach((x, i) => {
-        if (x.phase !== 'fix') return
-        expect(i, s.id).toBe(s.steps.length - 1)
-        expect(x.role, s.id).toBeTruthy()
-        if (x.lesson) expect(learnLink(x.lesson), `${s.id} ${x.lesson}`).toBeTruthy()
-      })
+      // Every active story ends with a fix step naming who works on it and a valid Hub lesson.
+      const fixStep = s.steps.find((x) => x.phase === 'fix')
+      expect(fixStep, `${s.id} missing fix step`).toBeDefined()
+      expect(s.steps.indexOf(fixStep!), s.id).toBe(s.steps.length - 1)
+      expect(fixStep?.role, s.id).toBeTruthy()
+      expect(fixStep?.lesson, `${s.id} missing lesson on fix step`).toBeTruthy()
+      expect(learnLink(fixStep!.lesson!), `${s.id} ${fixStep!.lesson}`).toBeTruthy()
     }
   })
 

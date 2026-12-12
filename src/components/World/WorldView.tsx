@@ -12,6 +12,7 @@
 // scene when left; the Globe frame is mounted only while the Globe is shown.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { ChoiceChips, RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { logWorldGlobeSiteOpened } from '@/utils/analytics'
@@ -96,13 +97,6 @@ function globeWindow(
     return null
   }
 }
-
-const pill = (active: boolean) =>
-  `h-auto justify-start rounded-full px-3 py-1 text-left text-sm font-semibold transition-colors ${
-    active
-      ? 'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground'
-      : 'text-foreground hover:bg-muted'
-  }`
 
 /** Phones get a short note instead of the 3D World; tablets, computers and unfolded foldables get the World. */
 export function WorldView() {
@@ -506,16 +500,17 @@ function WorldScene() {
           className="glass-panel absolute left-4 top-1/2 z-40 flex max-h-[calc(100%-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto p-2"
         >
           {LEVELS.map((l) => (
-            <Button
-              variant="ghost"
+            <RoleButton
               key={l.id}
+              emphasis={level === l.id ? 'primary' : 'quiet'}
+              dense
               type="button"
-              className={pill(level === l.id)}
+              className="justify-start"
               aria-current={level === l.id ? 'step' : undefined}
               onClick={() => goLevel(l.id)}
             >
               {l.label}
-            </Button>
+            </RoleButton>
           ))}
         </nav>
       )}
@@ -542,24 +537,13 @@ function WorldScene() {
       )}
 
       {!rawRoom && (
-        <div
-          role="radiogroup"
-          aria-label="What if the cryptography breaks?"
-          className="glass-panel absolute left-1/2 top-3 z-40 flex -translate-x-1/2 gap-1 p-1"
-        >
-          {BREAK_MODES.map((m) => (
-            <Button
-              variant="ghost"
-              key={m.id}
-              type="button"
-              role="radio"
-              aria-checked={mode === m.id}
-              className={pill(mode === m.id)}
-              onClick={() => setMode(m.id)}
-            >
-              {m.label}
-            </Button>
-          ))}
+        <div className="glass-panel absolute left-1/2 top-3 z-40 -translate-x-1/2 p-1">
+          <ChoiceChips
+            label="What if the cryptography breaks?"
+            options={BREAK_MODES.map((m) => ({ value: m.id, label: m.label }))}
+            value={mode}
+            onChange={(v) => setMode(v as BreakMode)}
+          />
         </div>
       )}
     </div>
