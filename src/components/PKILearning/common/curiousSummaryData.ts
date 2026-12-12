@@ -5,7 +5,10 @@
  * (handoff 6.2): In simple terms, What this is about, Why it matters, The key takeaway, What's
  * happening. Read by ModuleVisualTab (the Visual tab).
  */
-import { INFOGRAPHIC_IMAGE_REVISIONS } from '@/data/infographicImageRevisions'
+import {
+  INFOGRAPHIC_IMAGE_REVISIONS,
+  NONTECH_INFOGRAPHIC_IMAGE_REVISIONS,
+} from '@/data/infographicImageRevisions'
 
 /**
  * Eagerly load all curious-summary.md files at bundle time.
@@ -223,9 +226,19 @@ export function curiousSummaryText(moduleId: string, curious: boolean): string |
 export const infographicAltText = (moduleId: string): string =>
   CURIOUS_INFOGRAPHIC_ALT_TEXT[moduleId] || `Infographic in simple terms for ${moduleId}` // eslint-disable-line security/detect-object-injection
 
+export type PosterVariant = 'technical' | 'plain-language'
+
+/** Whether a dedicated plain-language (Executive / GRC / Curious) poster exists for this module. */
+export const hasNonTechInfographic = (moduleId: string): boolean =>
+  Object.prototype.hasOwnProperty.call(NONTECH_INFOGRAPHIC_IMAGE_REVISIONS, moduleId)
+
 /** The address of a module's infographic, with the revision that busts the image cache when the picture changes. */
-export function infographicSrc(moduleId: string): string {
+export function infographicSrc(moduleId: string, variant: PosterVariant = 'technical'): string {
   // Changed visuals need a new URL because image-cache is CacheFirst.
+  if (variant === 'plain-language' && hasNonTechInfographic(moduleId)) {
+    const ntRevision = NONTECH_INFOGRAPHIC_IMAGE_REVISIONS[moduleId] // eslint-disable-line security/detect-object-injection
+    return `/images/infographics/pqcnontech_${moduleId}.png?v=${ntRevision}`
+  }
   const revision =
     INFOGRAPHIC_IMAGE_REVISIONS[moduleId] ?? // eslint-disable-line security/detect-object-injection
     (moduleId === 'ai-security-pqc'
