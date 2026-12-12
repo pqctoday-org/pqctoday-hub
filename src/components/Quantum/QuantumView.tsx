@@ -4,6 +4,7 @@
 // findings are the Quantum list's own CSVs (src/data/quantumReferencesData.ts); a finding appears
 // here only once it has been reviewed.
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
 import {
@@ -15,7 +16,12 @@ import {
   type QuantumSide,
   type QuantumTopic,
 } from '@/data/quantumReferencesData'
-import type { QuantumAnswer, QuantumDocExtraction } from '@/data/quantumFindingTypes'
+import {
+  buildQuantumCoverage,
+  type QuantumAnswer,
+  type QuantumDocExtraction,
+} from '@/data/quantumFindingTypes'
+import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import {
   Chip,
   FacetColumn,
@@ -69,6 +75,7 @@ interface Row {
   topics: QuantumTopic[]
   area: QuantumArea
   summary: string
+  moduleIds: string[]
   reference: boolean
   fromLibrary: boolean
 }
@@ -83,26 +90,30 @@ const isArea = (v: string): v is QuantumArea => (QUANTUM_AREAS as readonly strin
 function reviewedOf(id: string): QuantumDocExtraction | undefined {
   const fs = QUANTUM_REVIEWED_FINDINGS.filter((f) => f.referenceId === id)
   if (fs.length === 0) return undefined
+  const findings = fs.map((f) => ({
+    topic: f.topic,
+    side: f.side,
+    direction: f.direction,
+    technology: isArea(f.technology) ? f.technology : undefined,
+    shown: f.shown,
+    when: f.date,
+    organisation: f.organisation,
+    status: f.claimStatus,
+    claimSource: f.claimSource,
+    quotes: f.quotes,
+    answers: f.answers.filter(isAnswer),
+  }))
+  const latestReview = fs.find((f) => f.reviewedBy || f.reviewedAt)
   return {
     docId: id,
     summary: '',
     date: '',
     topics: fs.map((f) => f.topic).filter((t, i, all) => all.indexOf(t) === i),
-    findings: fs.map((f) => ({
-      topic: f.topic,
-      side: f.side,
-      direction: f.direction,
-      technology: isArea(f.technology) ? f.technology : undefined,
-      shown: f.shown,
-      when: f.date,
-      organisation: f.organisation,
-      status: f.claimStatus,
-      claimSource: f.claimSource,
-      quotes: f.quotes,
-      answers: f.answers.filter(isAnswer),
-    })),
+    findings,
     guidance: [],
-    coverage: [],
+    coverage: buildQuantumCoverage(findings),
+    reviewedBy: latestReview?.reviewedBy || undefined,
+    reviewedAt: latestReview?.reviewedAt || undefined,
   }
 }
 const REVIEWED = new Map(QUANTUM_DOCUMENTS.map((d) => [d.referenceId, reviewedOf(d.referenceId)]))
@@ -136,6 +147,7 @@ export function QuantumView() {
         topics: withTopics(d.topics, d.referenceId),
         area: d.area,
         summary: d.summary,
+        moduleIds: d.moduleIds,
         reference: d.referenceWork,
         fromLibrary: d.origin === 'library',
       }
@@ -363,6 +375,38 @@ export function QuantumView() {
 
   const openRow = rows.find((r) => r.tag === openTag)
   const openX = openRow ? extractionOf(openRow.tag) : undefined
+  const openModules = (openRow?.moduleIds ?? [])
+    .map((id) => {
+      // eslint-disable-next-line security/detect-object-injection -- catalog lookup by id
+      const mod = MODULE_CATALOG[id]
+      return mod ? { id, title: mod.title } : null
+    })
+    .filter((m): m is { id: string; title: string } => m !== null)
+  const detailNode =
+    openX || openModules.length > 0 ? (
+      <div className="flex flex-col gap-5">
+        {openX && <QuantumDocExtractionView extraction={openX} />}
+        {openModules.length > 0 && (
+          <section aria-labelledby="quantum-learn-modules" className="flex flex-col gap-2">
+            <h3 id="quantum-learn-modules" className="type-eyebrow text-muted-foreground">
+              Learn modules
+            </h3>
+            <ul className="flex flex-col gap-1">
+              {openModules.map((m) => (
+                <li key={m.id}>
+                  <Link
+                    to={`/learn/${encodeURIComponent(m.id)}`}
+                    className="type-small font-semibold text-primary-legible hover:underline"
+                  >
+                    {m.title} ›
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    ) : undefined
   const record: ViewerRecord | null = openRow
     ? {
         tag: openRow.tag,
@@ -404,7 +448,7 @@ export function QuantumView() {
               : 'None reviewed yet',
           },
         ],
-        detail: openX ? <QuantumDocExtractionView extraction={openX} /> : undefined,
+        detail: detailNode,
         sourceAndTrust: (
           <a
             href={openRow.url}
@@ -426,6 +470,7 @@ export function QuantumView() {
   const viewer = (
     <RecordViewer
       record={record}
+      openSource={openRow?.url ? { href: openRow.url, label: 'Open document' } : undefined}
       onClose={() => setOpenTag(null)}
       onAskAssistant={() => openRow && askAssistant(openRow.title)}
       onCopyLink={(tag) =>

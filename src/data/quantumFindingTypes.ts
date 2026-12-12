@@ -62,4 +62,48 @@ export interface QuantumDocExtraction {
   standard?: QuantumStandard
   guidance: QuantumGuidance[]
   coverage: QuantumCoverage[]
+  reviewedBy?: string
+  reviewedAt?: string
+}
+
+/** Canonical Quantum finding questions (Groups A–D, matching the enrichment rubric). */
+export const QUANTUM_FINDING_QUESTIONS: readonly {
+  number: number
+  group: 'A' | 'B' | 'C' | 'D'
+  question: string
+}[] = [
+  { number: 1, group: 'A', question: 'What was built or demonstrated?' },
+  { number: 2, group: 'A', question: 'Which qubit technology?' },
+  { number: 3, group: 'A', question: 'How many physical qubits?' },
+  { number: 4, group: 'A', question: 'How many logical qubits, and at what logical error rate?' },
+  { number: 5, group: 'A', question: 'What gate fidelity or error rate is reported?' },
+  { number: 6, group: 'A', question: 'Is it demonstrated, or a roadmap target?' },
+  { number: 7, group: 'B', question: 'Which algorithm does it threaten?' },
+  { number: 8, group: 'B', question: 'What resources does it say are needed to break it?' },
+  { number: 9, group: 'B', question: 'Does it change an earlier estimate, and by how much?' },
+  { number: 10, group: 'B', question: 'When does it expect a CRQC?' },
+  {
+    number: 11,
+    group: 'C',
+    question: 'What QKD, QRNG, quantum network or quantum-based cryptography system is deployed or tested?',
+  },
+  { number: 12, group: 'C', question: 'Over what distance or at what rate?' },
+  { number: 13, group: 'C', question: 'Was a weakness or attack on it shown?' },
+  {
+    number: 14,
+    group: 'C',
+    question: 'Is it certified, validated or standardised, and against what?',
+  },
+  { number: 15, group: 'D', question: 'What limitation or barrier does it state?' },
+  { number: 16, group: 'D', question: 'Is the claim independently confirmed?' },
+  { number: 17, group: 'D', question: 'Who made the claim?' },
+]
+
+/** Build question coverage counts from a document's reviewed findings. */
+export function buildQuantumCoverage(findings: QuantumFinding[]): QuantumCoverage[] {
+  return QUANTUM_FINDING_QUESTIONS.map((q) => ({
+    ...q,
+    answeredBy: findings.filter((f) => f.answers.some((a) => a.question === q.number && a.answer))
+      .length,
+  }))
 }

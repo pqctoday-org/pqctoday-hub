@@ -56,6 +56,10 @@ export interface AiReviewedFinding {
   models: string[]
   /** The answers to the questions, as written at review: [{ question, choice, answer, quotes }]. */
   answers: unknown[]
+  /** Optional cryptography rubric object for cryptography findings. */
+  rubric: Record<string, string> | null
+  /** Optional defender guidance items (Question 22): [{ issuer, whatToDo, deadline, quotes }]. */
+  guidance: unknown[]
   quotes: string[]
   reviewedBy: string
   reviewedAt: string
@@ -91,6 +95,8 @@ interface RawFinding {
   evidence_kind: string
   models: string
   answers_json: string
+  rubric_json?: string
+  guidance_json?: string
   supporting_sentences: string
   reviewed_by: string
   reviewed_at: string
@@ -133,6 +139,22 @@ export function parseJsonList(v: string | undefined): unknown[] {
   }
 }
 
+/** A JSON object cell of string values; anything else reads as null. */
+export function parseJsonObject(v: string | undefined): Record<string, string> | null {
+  if (!v?.trim()) return null
+  try {
+    const parsed: unknown = JSON.parse(v)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    const out: Record<string, string> = {}
+    for (const [k, val] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof val === 'string' && val.trim()) out[k] = val.trim()
+    }
+    return Object.keys(out).length > 0 ? out : null
+  } catch {
+    return null
+  }
+}
+
 export function toAiDocument(r: RawDocument): AiDocument | null {
   const referenceId = r.reference_id?.trim()
   if (!referenceId) return null
@@ -170,6 +192,8 @@ export function toAiFinding(r: RawFinding): AiReviewedFinding | null {
     evidenceKind: r.evidence_kind?.trim() ?? '',
     models: splitSemicolon(r.models),
     answers: parseJsonList(r.answers_json),
+    rubric: parseJsonObject(r.rubric_json),
+    guidance: parseJsonList(r.guidance_json),
     quotes: splitBar(r.supporting_sentences),
     reviewedBy: r.reviewed_by?.trim() ?? '',
     reviewedAt: r.reviewed_at?.trim() ?? '',
