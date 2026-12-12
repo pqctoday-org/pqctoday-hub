@@ -4,10 +4,17 @@
 // the AI list's own CSVs (src/data/aiReferencesData.ts); a finding appears here only once it has
 // been reviewed.
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
 import { AI_DOCUMENTS, AI_REVIEWED_FINDINGS, type AiTag } from '@/data/aiReferencesData'
-import type { AiAnswer, AiDocExtraction } from '@/data/aiFindingTypes'
+import {
+  buildAiCoverage,
+  type AiAnswer,
+  type AiDocExtraction,
+  type AiGuidance,
+} from '@/data/aiFindingTypes'
+import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import {
   Chip,
   FacetColumn,
@@ -52,33 +59,62 @@ interface Row {
   kind: string
   tags: AiTag[]
   summary: string
+  moduleIds: string[]
   fromLibrary: boolean
 }
 
 const isAnswer = (a: unknown): a is AiAnswer =>
   typeof a === 'object' && a !== null && typeof (a as AiAnswer).question === 'number'
 
+const isGuidance = (g: unknown): g is AiGuidance =>
+  typeof g === 'object' &&
+  g !== null &&
+  typeof (g as AiGuidance).whatToDo === 'string' &&
+  (g as AiGuidance).whatToDo.trim() !== ''
+
 /** A document's reviewed findings in the record viewer's shape; undefined while none is reviewed. */
 function reviewedOf(id: string): AiDocExtraction | undefined {
   const fs = AI_REVIEWED_FINDINGS.filter((f) => f.referenceId === id)
   if (fs.length === 0) return undefined
+  const findings = fs.map((f) => ({
+    topic: f.topic,
+    claimSource: f.claimSource,
+    area: '',
+    shown: f.shown,
+    models: f.models,
+    evidence: f.evidenceKind,
+    result: f.result,
+    conditions: f.conditions,
+    quotes: f.quotes,
+    answers: f.answers.filter(isAnswer),
+    rubric: f.rubric ?? undefined,
+  }))
+  const seenGuidance = new Set<string>()
+  const guidance: AiGuidance[] = []
+  for (const f of fs) {
+    for (const g of f.guidance) {
+      if (!isGuidance(g)) continue
+      const key = `${g.issuer ?? ''}|${g.whatToDo}`
+      if (seenGuidance.has(key)) continue
+      seenGuidance.add(key)
+      guidance.push({
+        issuer: g.issuer ?? '',
+        whatToDo: g.whatToDo,
+        deadline: g.deadline ?? 'not stated',
+        quotes: Array.isArray(g.quotes) ? g.quotes : [],
+      })
+    }
+  }
+  const latestReview = fs.find((f) => f.reviewedBy || f.reviewedAt)
   return {
     docId: id,
     summary: '',
     tags: fs.map((f) => f.topic).filter((t, i, all) => all.indexOf(t) === i),
-    findings: fs.map((f) => ({
-      topic: f.topic,
-      claimSource: f.claimSource,
-      area: '',
-      shown: f.shown,
-      models: f.models,
-      evidence: f.evidenceKind,
-      result: f.result,
-      conditions: f.conditions,
-      quotes: f.quotes,
-      answers: f.answers.filter(isAnswer),
-    })),
-    coverage: [],
+    findings,
+    guidance,
+    coverage: buildAiCoverage(findings),
+    reviewedBy: latestReview?.reviewedBy || undefined,
+    reviewedAt: latestReview?.reviewedAt || undefined,
   }
 }
 const REVIEWED = new Map(AI_DOCUMENTS.map((d) => [d.referenceId, reviewedOf(d.referenceId)]))
@@ -104,6 +140,7 @@ export function AiView() {
         kind: d.kind,
         tags: d.tags,
         summary: d.summary,
+        moduleIds: d.moduleIds,
         fromLibrary: d.origin === 'library',
       })).sort((a, b) => parseDate(b.date) - parseDate(a.date)),
     []
@@ -275,6 +312,38 @@ export function AiView() {
 
   const openRow = rows.find((r) => r.tag === openTag)
   const openX = openRow ? reviewedFor(openRow.tag) : undefined
+  const openModules = (openRow?.moduleIds ?? [])
+    .map((id) => {
+      // eslint-disable-next-line security/detect-object-injection -- catalog lookup by id
+      const mod = MODULE_CATALOG[id]
+      return mod ? { id, title: mod.title } : null
+    })
+    .filter((m): m is { id: string; title: string } => m !== null)
+  const detailNode =
+    openX || openModules.length > 0 ? (
+      <div className="flex flex-col gap-5">
+        {openX && <AiDocExtractionView extraction={openX} />}
+        {openModules.length > 0 && (
+          <section aria-labelledby="ai-learn-modules" className="flex flex-col gap-2">
+            <h3 id="ai-learn-modules" className="type-eyebrow text-muted-foreground">
+              Learn modules
+            </h3>
+            <ul className="flex flex-col gap-1">
+              {openModules.map((m) => (
+                <li key={m.id}>
+                  <Link
+                    to={`/learn/${encodeURIComponent(m.id)}`}
+                    className="type-small font-semibold text-primary-legible hover:underline"
+                  >
+                    {m.title} ›
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    ) : undefined
   const record: ViewerRecord | null = openRow
     ? {
         tag: openRow.tag,
@@ -304,7 +373,7 @@ export function AiView() {
             value: openX ? `${openX.findings.length} reviewed` : 'None reviewed yet',
           },
         ],
-        detail: openX ? <AiDocExtractionView extraction={openX} /> : undefined,
+        detail: detailNode,
         sourceAndTrust: (
           <a
             href={openRow.url}
@@ -324,6 +393,7 @@ export function AiView() {
   const viewer = (
     <RecordViewer
       record={record}
+      openSource={openRow?.url ? { href: openRow.url, label: 'Open document' } : undefined}
       onClose={() => setOpenTag(null)}
       onAskAssistant={() => openRow && askAssistant(openRow.title)}
       onCopyLink={(tag) =>
