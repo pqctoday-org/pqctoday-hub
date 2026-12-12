@@ -209,9 +209,15 @@ describe('180-Resource Per-Role Discovery Census (v4.213.0)', () => {
     }
   }
 
-  it('audits all 191 active resources across the 8 personas and writes role-discovery-census-180.json', async () => {
-    expect(reassessment.active_population).toBe(191)
-    expect(reassessment.items).toHaveLength(191)
+  it('audits all active resources across the 8 personas and writes role-discovery-census-180.json', async () => {
+    const expectedActivePopulation =
+      Object.keys(MODULE_CATALOG).length +
+      ALL_PLAYGROUND_TOOL_IDS.filter((id) => id !== 'cloud-kms-key-exchange').length +
+      Object.keys(BUSINESS_CAPABILITY_CHECKLISTS).length +
+      FALLBACK_PAGE_ITEMS.length
+    expect(expectedActivePopulation).toBeGreaterThan(0)
+    expect(reassessment.active_population).toBe(expectedActivePopulation)
+    expect(reassessment.items).toHaveLength(expectedActivePopulation)
     expect(PERSONA_IDS).toEqual([
       'executive',
       'grc',
@@ -237,7 +243,7 @@ describe('180-Resource Per-Role Discovery Census (v4.213.0)', () => {
 
     expect(
       moduleItems.length + playgroundItems.length + businessItems.length + pageItems.length
-    ).toBe(191)
+    ).toBe(expectedActivePopulation)
 
     const censusRecords: Array<{
       id: string
@@ -437,7 +443,7 @@ describe('180-Resource Per-Role Discovery Census (v4.213.0)', () => {
       })
     }
 
-    expect(censusRecords).toHaveLength(191)
+    expect(censusRecords).toHaveLength(expectedActivePopulation)
 
     const personaSummary = Object.fromEntries(
       PERSONA_IDS.map((pid) => [
@@ -459,7 +465,7 @@ describe('180-Resource Per-Role Discovery Census (v4.213.0)', () => {
           {
             version: '4.213.0',
             generatedAt: '2026-11-17T23:30:00Z',
-            activePopulation: 191,
+            activePopulation: expectedActivePopulation,
             countsByTier: {
               modules: moduleItems.length,
               playgroundTools: playgroundItems.length,

@@ -4,7 +4,7 @@
   "source_url": "https://www.rfc-editor.org/rfc/rfc7515.txt",
   "source_sha256": "ecbf84674118e62526511c1237e1deaa86aada86d25b247623a2a7e04ae62e40",
   "retrieved_at": "2026-10-01",
-  "fetched_with": "pqctoday-priv/scripts/fetch_resilient.py (fetch_bytes_resilient)",
+  "fetched_with": "Hub evidence fetch, 2026-10-01",
   "vectors": [
     {
       "label": "RFC 7515 Appendix A.3 ES256 JWS",

@@ -6565,7 +6565,7 @@
         "revision": "draft-ietf-cose-sphincs-plus-10",
         "verification": {
           "date": "2026-10-01",
-          "method": "Fetched 2026-10-01 with pqctoday-priv/scripts/fetch_resilient.py (fetch_bytes_resilient); the archived text is hashed below. Appendix B unwrapped per RFC 8792; the AKP public key re-derives from the private key with FIPS 205 keygen, and each COSE_Sign1 signature verifies under it.",
+          "method": "Hub evidence fetch, 2026-10-01; the archived text is hashed below. Appendix B unwrapped per RFC 8792; the AKP public key re-derives from the private key with FIPS 205 keygen, and each COSE_Sign1 signature verifies under it.",
           "result": "match",
           "evidence": [
             {
@@ -6662,7 +6662,7 @@
         "revision": "RFC 7515",
         "verification": {
           "date": "2026-10-01",
-          "method": "Fetched 2026-10-01 with pqctoday-priv/scripts/fetch_resilient.py (fetch_bytes_resilient); the archived text is hashed below. The JWK x, y, d and the three compact-serialization segments were each found verbatim in the RFC text.",
+          "method": "Hub evidence fetch, 2026-10-01; the archived text is hashed below. The JWK x, y, d and the three compact-serialization segments were each found verbatim in the RFC text.",
           "result": "match",
           "evidence": [
             {
@@ -19193,7 +19193,7 @@
         "revision": "draft-irtf-cfrg-concrete-hybrid-kems (repository commit e76e1939)",
         "verification": {
           "date": "2026-10-01",
-          "method": "Fetched 2026-10-01 with pqctoday-priv/scripts/fetch_resilient.py from github.com/cfrg/draft-irtf-cfrg-concrete-hybrid-kems at commit e76e1939fb5bec71d3d6c206de20ca2c008f1f80. Byte-identical to pqctoday-hsm rust/kat/hpke/cfrg-concrete-hybrid-kems-test-vectors.json (rust/kat/hpke/PROVENANCE.md). An independent Node reference model (noble hybrids) reproduced all 30 vectors before any engine code existed.",
+          "method": "Hub evidence fetch, 2026-10-01 from github.com/cfrg/draft-irtf-cfrg-concrete-hybrid-kems at commit e76e1939fb5bec71d3d6c206de20ca2c008f1f80. Byte-identical to pqctoday-hsm rust/kat/hpke/cfrg-concrete-hybrid-kems-test-vectors.json (rust/kat/hpke/PROVENANCE.md). An independent Node reference model (noble hybrids) reproduced all 30 vectors before any engine code existed.",
           "result": "match",
           "evidence": [
             {

@@ -792,7 +792,10 @@ export const KmipPipelineBuilder: React.FC<KmipPipelineBuilderProps> = ({ engine
         </p>
       )}
       {runError && (!attempt || attemptIsCurrent) && (
-        <div className="px-4 py-2.5 text-xs font-mono text-status-error bg-status-error/5 border-b border-destructive/25">
+        <div
+          role="alert"
+          className="px-4 py-2.5 text-xs font-mono text-status-error bg-status-error/5 border-b border-destructive/25"
+        >
           ✗ {runError}
         </div>
       )}

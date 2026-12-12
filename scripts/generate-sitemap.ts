@@ -220,10 +220,24 @@ if (process.argv.includes('--check')) {
   }
   console.log(`✅ sitemap.xml covers all ${want.size} indexable routes.`)
 } else {
-  writeFileSync(OUT, xml, 'utf-8')
+  let existing = ''
+  try {
+    existing = readFileSync(OUT, 'utf-8')
+  } catch {
+    // file does not exist yet
+  }
   const newest = entries
     .map((e) => e.lastmod)
     .sort()
     .at(-1)
-  console.log(`✅ Wrote ${entries.length} routes to public/sitemap.xml (newest lastmod ${newest}).`)
+  if (existing === xml) {
+    console.log(
+      `✅ public/sitemap.xml already up to date (${entries.length} routes, newest lastmod ${newest}).`
+    )
+  } else {
+    writeFileSync(OUT, xml, 'utf-8')
+    console.log(
+      `✅ Wrote ${entries.length} routes to public/sitemap.xml (newest lastmod ${newest}).`
+    )
+  }
 }
