@@ -33,6 +33,7 @@ export const FAQ_ESTIMATE_QUESTIONS: readonly string[] = [
   'What is a CRQC and when might one exist?',
   "What is Mosca's Theorem?",
   'What is the difference between physical and logical qubits?',
+  'How does PQC affect healthcare data?',
 ]
 
 /** The question's address: the slug of its words (?q=<slug>, handoff 3.2). */

@@ -44,6 +44,10 @@ const VALID_NON_LEARN_ROUTES = new Set<string>([
   '/patents',
   '/revisions',
   '/simulation',
+  '/ai',
+  '/quantum',
+  '/world',
+  '/navigate',
 ])
 
 describe('FAQ_DATA deep links', () => {
@@ -368,25 +372,47 @@ describe('library and protocol-stack answers', () => {
     // The answer spells the count out; a tenth track means the answer needs rewording.
     expect(MODULE_TRACKS).toHaveLength(9)
     expect(answer).toContain('nine tracks')
-    expect(answer).toContain('85 interactive learning modules')
+    expect(answer).toContain('86 interactive learning modules')
+    expect(answer).toContain('1,313-question adaptive quiz')
   })
 
-  it('reflects expanded Hub platform counts and links all four v4.217.0 Learn modules', () => {
+  it('reflects 4.240+ Hub platform counts and links all key Hub surfaces', () => {
     const biz = answerOf('What is the Business Center (GRC Command Center)?')
     expect(biz).toContain('37 planning and governance tools')
     const pg = answerOf('Can I test PQC algorithms in my browser?')
-    expect(pg).toContain('34 interactive')
+    expect(pg).toContain('35 interactive')
     const lib = answerOf('What is the PQC Reference Library?')
-    expect(lib).toContain('over 1,500')
+    expect(lib).toContain('over 1,600')
+    const quiz = answerOf('How does the adaptive PQC Quiz work?')
+    expect(quiz).toContain('1,313')
+
+    const migrate = answerOf('What is the Migration Workbench?')
+    for (const tab of [
+      'Replace what you own',
+      'Plan & sequence',
+      'Vendor roadmaps',
+      'Migration services',
+      'Evidence gaps',
+      'Vulnerabilities',
+    ]) {
+      expect(migrate).toContain(tab)
+    }
+    expect(migrate).not.toContain('"Vendor risk"')
 
     const deepLinks = new Set(FAQ_DATA.flatMap((c) => c.items).map((i) => i.deepLink.split('?')[0]))
     expect(deepLinks.has('/learn/cert-quantum-impact')).toBe(true)
     expect(deepLinks.has('/learn/cloud-pqc')).toBe(true)
     expect(deepLinks.has('/learn/pqc-implementation-security')).toBe(true)
     expect(deepLinks.has('/learn/energy-utilities-pqc')).toBe(true)
+    expect(deepLinks.has('/learn/web-crypto-pqc')).toBe(true)
     expect(deepLinks.has('/explore')).toBe(true)
     expect(deepLinks.has('/revisions')).toBe(true)
     expect(deepLinks.has('/learn/quiz')).toBe(true)
+    expect(deepLinks.has('/ai')).toBe(true)
+    expect(deepLinks.has('/world')).toBe(true)
+    expect(deepLinks.has('/leaders')).toBe(true)
+    expect(deepLinks.has('/navigate')).toBe(true)
+    expect(deepLinks.has('/report')).toBe(true)
   })
 })
 
@@ -402,5 +428,33 @@ describe('FAQ: ANSSI position', () => {
     expect(item!.answer).toContain('mandatory only inside the regulated perimeter')
     expect(item!.answer).toContain('hash-based signatures (SLH-DSA, XMSS, LMS) are the exception')
     expect(item!.answer).not.toMatch(/requires hybrid|most aggressive European timelines/)
+  })
+
+  it('keeps the timeline deadline comparison aligned with ANSSI regulated-perimeter scope', () => {
+    const timelineAnswer = answerOf('Which country has the most aggressive PQC deadline?')
+    expect(timelineAnswer).toContain('regulated perimeter')
+    expect(timelineAnswer).not.toMatch(/mandating hybrid deployment as an immediate transitional/)
+  })
+})
+
+describe('FAQ: educational scope and 4.240+ completeness', () => {
+  it('frames Assess PDF and Config Generator as educational artifacts, not production/audit sign-off', () => {
+    const pdf = answerOf('Can the assessment report be exported as PDF?')
+    expect(pdf).not.toMatch(/designed for board-level and audit presentations/i)
+    expect(pdf).toMatch(/not.*audit|rather than verified audit/i)
+    const cfg = answerOf('What is the PQC Configuration Generator?')
+    expect(cfg).not.toMatch(/ready-to-use server configuration snippets/i)
+    expect(cfg).toMatch(/educational example/i)
+  })
+
+  it('covers HQC, EO 14412 / OMB M-26-15, and Docker Sandbox scenarios', () => {
+    const hqc = answerOf('What is HQC, and how do Classic McEliece and FrodoKEM fit in?')
+    expect(hqc).toContain('11 March 2025')
+    expect(hqc).toContain('HQC-128')
+    const eo = answerOf('What are Executive Order 14412 and OMB M-26-15?')
+    expect(eo).toContain('2030')
+    expect(eo).toContain('2031')
+    const sbx = answerOf('What are the local Docker Sandbox scenarios?')
+    expect(sbx).toContain('23 Docker-backed')
   })
 })
