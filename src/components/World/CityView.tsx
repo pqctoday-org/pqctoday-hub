@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE } from './cityPalette'
+import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
 import { certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
@@ -119,6 +120,15 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
     reportedRef.current = selectedId
     onSelectBuilding?.(selectedId)
   }, [selectedId, onSelectBuilding])
+
+  // Measurement: each building and story the visitor opens, however they got to it.
+  useEffect(() => {
+    if (selectedId) logWorldBuildingOpened(selectedId)
+  }, [selectedId])
+  const storyId = story?.id
+  useEffect(() => {
+    if (storyId) logWorldStoryOpened(storyId)
+  }, [storyId])
 
   const useCases = useMemo(() => {
     const map = new Map<string, IndustryUseCase>()

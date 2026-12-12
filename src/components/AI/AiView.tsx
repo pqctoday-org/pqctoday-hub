@@ -25,6 +25,7 @@ import {
 } from '@/components/grammar'
 import { formatLibDate } from '@/components/Library/redesign/libraryPills'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { logSourceOpened } from '@/utils/analytics'
 import { AiDocExtractionView, relayedCount } from './AiDocExtractionView'
 
 const TAG_LABEL: Record<AiTag, string> = {
@@ -307,6 +308,7 @@ export function AiView() {
         sourceAndTrust: (
           <a
             href={openRow.url}
+            onClick={() => logSourceOpened('AI', openRow.tag.replace(/^AI:/, ''), openRow.kind)}
             target="_blank"
             rel="noopener noreferrer"
             className="type-small font-bold text-primary-legible hover:underline"

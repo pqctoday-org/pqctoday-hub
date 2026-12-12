@@ -33,6 +33,7 @@ import type { BreakMode } from './CityView'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from './cityBuildings'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
 import { CITY_ROOMS, type AttackerGain, type CityRoom } from './cityRooms'
+import { logWorldRoomOpened } from '@/utils/analytics'
 import { placePicture, roomPicture } from './cityPlaces'
 import {
   ATTACK_KIND_TEXT,
@@ -290,7 +291,12 @@ function AtStake({ building, mode }: { building: CityBuilding; mode: BreakMode }
               <RolePath id={id} />
             </div>
           ) : (
-            <Expander key={`${id}-${i === open}`} title={room.title} defaultOpen={i === open}>
+            <Expander
+              key={`${id}-${i === open}`}
+              title={room.title}
+              defaultOpen={i === open}
+              onOpenChange={(open) => open && logWorldRoomOpened(id)}
+            >
               {tower ? (
                 <RoleRows id={id} room={room} />
               ) : (
