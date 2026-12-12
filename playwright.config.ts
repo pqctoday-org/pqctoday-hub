@@ -215,7 +215,8 @@ export default defineConfig({
       expect: { timeout: 30_000 },
     },
     // LOCAL-SW tier: the local specs that need the service worker, so they run against the production
-    // build (`vite preview`, not E2E_SERVER=dev). Chained after `local` in test:e2e:local-tier.
+    // build (`vite preview`, not E2E_SERVER=dev). Runs after `local` in test:e2e:local-tier even when
+    // `local` fails, so one local failure never hides these results; the tier fails if either fails.
     {
       name: 'local-sw',
       use: {

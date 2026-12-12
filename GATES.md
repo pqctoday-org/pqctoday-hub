@@ -222,6 +222,11 @@ the workflow stops invoking it.
 
 ## Before a release — `npm run gate:release`
 
+`gate:load` (since 4.240, before anything else: samples `ps` for `GATE_LOAD_WINDOW` seconds, default 60;
+lists the competing Node, Playwright, vitest, Python and grep jobs with their nice values; and warns loudly about
+any process outside the gate, or any one process group's worker pool, that used more than half a CPU core for the
+whole window. `GATE_LOAD_STRICT=1` refuses to start the gate instead. `GATE_LOCK_FILE` names the machine's lock file
+for the record. It never kills or renices anything: the renice line it prints is for a human, on exact pids) +
 `gate:leak` (since 4.207: GitHub's leak-guard checks, run first and blocking —
 the whole tracked tree against `scripts/ci/leak-baseline-source.json`, and the
 added lines and commit messages of `origin/main...HEAD`; the range step is
@@ -235,9 +240,10 @@ production build — the round-9 lesson: 15 browser regressions shipped through
 `gate:leak:dist` (since 4.207: the built `dist/` against
 `scripts/ci/leak-baseline-dist.json`, the same scan GitHub's CI build job and the
 deploy run, so a finding in the built site shows up before the push) +
-`test:e2e:local-tier` (`E2E_SERVER=dev playwright test --project=local` — the 18
-`*.local.spec.ts` specs, which both CI projects exclude and which no gate ran
-before 2026-09-26) (`gate:cacp` and `sync:wasm:check` are manual-only since 2026-09-27, H2), then the receipt `.gate-ok-<sha>` so the
+`test:e2e:local-tier` (`E2E_SERVER=dev playwright test --project=local`, then the
+`local-sw` project against the production build for the specs that need the service
+worker; both always run, and the tier fails if either fails — the `*.local.spec.ts`
+specs, which both CI projects exclude and which no gate ran before 2026-09-26) (`gate:cacp` and `sync:wasm:check` are manual-only since 2026-09-27, H2), then the receipt `.gate-ok-<sha>` so the
 pre-push hook does not repeat it.
 
 **Sitemap dates, before signing.** Each route's `<lastmod>` in `public/sitemap.xml` is the date of the
@@ -254,6 +260,22 @@ not against a `vite preview` bundle. So this step does not itself need the build
 — it sits on `gate:release` rather than pre-push for time, not for the build:
 `--project=local` is 18 specs of WASM/crypto/WebGL work, which is minutes, and
 pre-push already carries the full unit suite plus `test:local`.
+
+### Release helpers around `gate:release`
+
+- `npm run gate:release-rehearsal -- <port> [log-dir]` runs `gate:release`'s steps one by one
+  (with `gate:local` and `gate:e2e` opened up), keeps going past a failure and times each step,
+  so one run shows every failure. It writes no receipt: a rehearsal is not a gate run. Set the
+  `PKCS11_EXAMPLE_*` variables that `test:local` needs first. Exit 0 only when every step passed.
+- `npm run gate:pictures-regate -- <gated-sha> [port]` is the pictures-only re-gate. Run at a new
+  head that differs from a head that passed the full `gate:release` only in City story or room
+  pictures (each a 960x640 WebP of at most 150,000 bytes, new or replacing one), the image fields
+  naming pictures added in that diff, new room-picture names and stories removed from the
+  awaiting-pictures list once all their pictures are in. `scripts/ci/pictures-regate-delta.ts`
+  checks that (exit 3 = anything else, run the full gate; 4 = a bad picture); then it runs the City
+  unit tests, `gate:leak`, `build`, `check:sbom-bundle`, `gate:leak:dist` and the `local-sw` City
+  e2e spec. `DRYRUN=1` stops after the delta check. The release's remaining checks on the new
+  head still follow.
 
 ## Conference/release freeze — `npm run release:freeze` (plan J-4)
 
