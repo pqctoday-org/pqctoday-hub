@@ -11,6 +11,10 @@ const records = [
   rec('CMP:CNSA-2', '/compliance?framework=CNSA-2'),
   rec('PAGE:library', '/library'),
   rec('LIB:FIPS-203', '/library?ref=FIPS-203'),
+  rec('PAGE:ai', '/ai'),
+  rec('LIB:AI-0001', '/ai?id=AI:AI-0001'),
+  rec('PAGE:quantum', '/quantum'),
+  rec('LIB:QT-0001', '/quantum?id=QT:QT-0001'),
 ]
 const reader: PageLookup = {
   get: (tag) => records.find((r) => r.id === tag),
@@ -54,5 +58,12 @@ describe('the tag of the page the learner is on', () => {
   })
   it('still reads a record address (?ref=)', () => {
     expect(pageTagFor('/library?ref=FIPS-203', reader)).toBe('LIB:FIPS-203')
+  })
+  it('reads an open AI or Quantum document (?id=AI:<ref> / ?id=QT:<ref>) as its model record', () => {
+    expect(pageTagFor('/ai?id=AI:AI-0001', reader)).toBe('LIB:AI-0001')
+    expect(pageTagFor('/ai?topic=threat&id=AI%3AAI-0001', reader)).toBe('LIB:AI-0001')
+    expect(pageTagFor('/quantum?id=QT:QT-0001', reader)).toBe('LIB:QT-0001')
+    expect(pageTagFor('/ai?id=AI:NOPE', reader)).toBe('PAGE:ai')
+    expect(pageTagFor('/quantum?id=QT:NOPE', reader)).toBe('PAGE:quantum')
   })
 })
