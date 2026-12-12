@@ -290,13 +290,7 @@
     "components/PKILearning/modules/TrustServicesPQC/workshop/SupersessionExplorer.tsx": 4,
     "components/PKILearning/modules/VerificationClosure/workshop/ClosureHandoverRegister.tsx": 4,
     "components/PKILearning/modules/VerificationClosure/workshop/CoveragePlanner.tsx": 4,
-    "components/PKILearning/modules/VerificationClosure/workshop/DecommissionChecklist.tsx": 2,
-    "components/PKILearning/modules/WebGatewayPQC/workshop/CertRotationPlanner.tsx": 2,
-    "components/PKILearning/modules/WebGatewayPQC/workshop/GatewayTlsLegs.tsx": 1,
-    "components/PKILearning/modules/WebGatewayPQC/workshop/HandshakeBudgetCalculator.tsx": 4,
-    "components/PKILearning/modules/WebGatewayPQC/workshop/TLSTerminationPatterns.tsx": 3,
-    "components/PKILearning/modules/WebGatewayPQC/workshop/TopologyBuilder.tsx": 1,
-    "components/PKILearning/modules/WebGatewayPQC/workshop/VendorReadinessMatrix.tsx": 3
+    "components/PKILearning/modules/VerificationClosure/workshop/DecommissionChecklist.tsx": 2
   },
   "legacyButtonClasses": {
     "components/PKILearning/modules/AICryptoAttacks/components/AICryptoAttacksExercises.tsx": 2,
@@ -552,10 +546,7 @@
     "components/PKILearning/modules/VPNSSHModule/simulate/LiveSshHandshakeRunner.tsx": 1,
     "components/PKILearning/modules/VPNSSHModule/simulate/SSHKeyExchangeSimulator.tsx": 1,
     "components/PKILearning/modules/VendorRisk/components/InfrastructureSelector.tsx": 1,
-    "components/PKILearning/modules/VendorRisk/components/Introduction.tsx": 1,
-    "components/PKILearning/modules/WebGatewayPQC/components/WebGatewayIntroduction.tsx": 1,
-    "components/PKILearning/modules/WebGatewayPQC/workshop/TopologyBuilder.tsx": 1,
-    "components/PKILearning/modules/WebGatewayPQC/workshop/VendorReadinessMatrix.tsx": 1
+    "components/PKILearning/modules/VendorRisk/components/Introduction.tsx": 1
   },
   "handRolledChips": {
     "components/Algorithms/ParameterLens.tsx": 1,

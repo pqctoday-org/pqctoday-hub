@@ -55,7 +55,7 @@ export const INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'ops-quantum-impact': 'a9dcf172c1704897',
   'research-quantum-impact': '57779853ec05b4a0',
   sbom: 'a37c420004fa2bfa',
-  'web-gateway-pqc': 'e35c3a21e0ed21a4',
+  'web-gateway-pqc': '97f079093a2a7a11',
   cbom: '909ccb87e1452962',
   'confidential-computing': '1aa7d6bde1142631',
   'digital-id': '4076cfc4cffa8fa6',
@@ -66,5 +66,5 @@ export const INFOGRAPHIC_IMAGE_REVISIONS: Record<string, string> = {
   'platform-eng-pqc': '831aa12e7ad810e2',
   'pqc-grc': '8e0345fff430888f',
   'standards-bodies': '78f071df336a5ab3',
-  'web-crypto-pqc': '32968426296db292',
+  'web-crypto-pqc': '4c91b6122f7b2b08',
 }

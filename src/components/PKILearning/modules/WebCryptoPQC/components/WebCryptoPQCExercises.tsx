@@ -57,7 +57,7 @@ export const WebCryptoPQCExercises: FC<WebCryptoPQCExercisesProps> = ({ onNaviga
   const navigate = useNavigate()
   return (
     <div className="space-y-6 w-full">
-      <div className="glass-panel p-6">
+      <div className="rounded-lg border border-border bg-card p-6">
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="type-body text-muted-foreground">
           Each exercise opens one workshop step in your own browser: what it offers natively,
@@ -110,7 +110,7 @@ export const WebCryptoPQCExercises: FC<WebCryptoPQCExercisesProps> = ({ onNaviga
           </div>
           <RoleButton
             emphasis="secondary"
-            onClick={() => navigate('/learn/quiz')}
+            onClick={() => navigate('/learn/quiz?category=web-crypto-pqc')}
             className="gap-2"
           >
             Take Quiz <ArrowRight size={14} aria-hidden="true" />
