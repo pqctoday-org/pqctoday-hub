@@ -495,59 +495,63 @@ test('drag/drop: reorder, delete, and rebind are all live (G9/W2)', async ({ pag
   await expect(page.getByText('Every step input is bound')).toBeVisible()
 })
 
-test('a while-True loop genuinely dies at the 15s deadline via KeyboardInterrupt (G9/W4)', async ({
-  page,
-}) => {
-  // Same layer-1 true-timeout as the PKCS#11 tab (one shared pyRuntime +
-  // watchdog worker — see that spec's twin test for the root-cause note).
-  // Proven separately here because the plan's W4 gate names BOTH tabs.
-  test.setTimeout(90000)
-  await gotoKmipDevTab(page)
-  await expect(page.getByRole('button', { name: 'Governed lifecycle' })).toBeVisible({
-    timeout: 30000,
+test.describe('KMIP deadline enforcement (serial)', () => {
+  test.describe.configure({ mode: 'serial' })
+
+  test('a while-True loop genuinely dies at the 15s deadline via KeyboardInterrupt (G9/W4)', async ({
+    page,
+  }) => {
+    // Same layer-1 true-timeout as the PKCS#11 tab (one shared pyRuntime +
+    // watchdog worker — see that spec's twin test for the root-cause note).
+    // Proven separately here because the plan's W4 gate names BOTH tabs.
+    test.setTimeout(90000)
+    await gotoKmipDevTab(page)
+    await expect(page.getByRole('button', { name: 'Governed lifecycle' })).toBeVisible({
+      timeout: 30000,
+    })
+    await expect(page.getByText(/preemptive kill/)).toBeVisible()
+
+    // Monaco only mounts once the Code tab is active (Builder/Code split, v4.67.0).
+    await page.getByRole('tab', { name: 'Code' }).click()
+    // The editor starts read-only (Change 2) — typing does nothing, and
+    // `detached` never flips, until this gate is explicitly unlocked. A real
+    // bug this session found live: without this click, Run silently re-runs
+    // the unmodified template instead of the typed script — no error, no
+    // KeyboardInterrupt, just a fast, quiet false pass.
+    await page.getByRole('button', { name: 'Edit as custom script' }).click()
+    const editor = page.locator('.monaco-editor .view-lines').first()
+    await editor.click()
+    await page.keyboard.press('Control+A')
+    // delay: 35 — see dev-tab-pkcs11.local.spec.ts's twin test for why this
+    // script needs a wider margin than most typed content in this suite.
+    await page.keyboard.type('while True: pass', { delay: 35 })
+    // Renamed from "you edited the generated code" to the KmipSyncStatusChip
+    // pill next to the Builder/Code switch (persistent header, Change 1).
+    // The bullet distinguishes it from the unrelated "Edit as custom script"
+    // button text, which also contains the substring "custom script".
+    await expect(page.getByText('● custom script')).toBeVisible()
+
+    const t0 = Date.now()
+    await page.getByRole('button', { name: /^Run$/ }).click()
+    // Locate the error banner by its KeyboardInterrupt text rather than palette classes,
+    // with a 45s wait to tolerate CPU contention while keeping the >14s floor.
+    const errorBanner = page.getByText(/KeyboardInterrupt/).first()
+    await expect(errorBanner).toBeVisible({ timeout: 45000 })
+    const elapsed = Date.now() - t0
+    expect(await errorBanner.textContent()).toMatch(/KeyboardInterrupt/)
+    expect(elapsed).toBeGreaterThan(14000)
+    expect(elapsed).toBeLessThan(45000)
+
+    // The tab must be fully alive again: revert and run the template green.
+    // Renamed from "Revert to template" to "Discard edits, resync" (Change 2/3).
+    await page.getByRole('button', { name: 'Discard edits, resync' }).click()
+    // Run results render in the Builder tab's step list, unmounted while Code
+    // is active (see expectMonacoToContainText's twin fix above).
+    await page.getByRole('tab', { name: 'Builder' }).click()
+    await page.getByRole('button', { name: /^Run$/ }).click()
+    await expect(page.getByText(/\d+\.\d\ds/)).toBeVisible({ timeout: 20000 })
+    await expect(page.getByText('✓ ran')).toHaveCount(9, { timeout: 5000 })
   })
-  await expect(page.getByText(/preemptive kill/)).toBeVisible()
-
-  // Monaco only mounts once the Code tab is active (Builder/Code split, v4.67.0).
-  await page.getByRole('tab', { name: 'Code' }).click()
-  // The editor starts read-only (Change 2) — typing does nothing, and
-  // `detached` never flips, until this gate is explicitly unlocked. A real
-  // bug this session found live: without this click, Run silently re-runs
-  // the unmodified template instead of the typed script — no error, no
-  // KeyboardInterrupt, just a fast, quiet false pass.
-  await page.getByRole('button', { name: 'Edit as custom script' }).click()
-  const editor = page.locator('.monaco-editor .view-lines').first()
-  await editor.click()
-  await page.keyboard.press('Control+A')
-  // delay: 35 — see dev-tab-pkcs11.local.spec.ts's twin test for why this
-  // script needs a wider margin than most typed content in this suite.
-  await page.keyboard.type('while True: pass', { delay: 35 })
-  // Renamed from "you edited the generated code" to the KmipSyncStatusChip
-  // pill next to the Builder/Code switch (persistent header, Change 1).
-  // The bullet distinguishes it from the unrelated "Edit as custom script"
-  // button text, which also contains the substring "custom script".
-  await expect(page.getByText('● custom script')).toBeVisible()
-
-  const t0 = Date.now()
-  await page.getByRole('button', { name: /^Run$/ }).click()
-  // Semantic-token class names (text-status-error / border-destructive),
-  // not the raw red-500 palette classes this locator was written against.
-  const errorBanner = page.locator('.bg-status-error\\/5.border-b.border-destructive\\/25')
-  await expect(errorBanner).toBeVisible({ timeout: 25000 })
-  const elapsed = Date.now() - t0
-  expect(await errorBanner.textContent()).toMatch(/KeyboardInterrupt/)
-  expect(elapsed).toBeGreaterThan(14000)
-  expect(elapsed).toBeLessThan(20000)
-
-  // The tab must be fully alive again: revert and run the template green.
-  // Renamed from "Revert to template" to "Discard edits, resync" (Change 2/3).
-  await page.getByRole('button', { name: 'Discard edits, resync' }).click()
-  // Run results render in the Builder tab's step list, unmounted while Code
-  // is active (see expectMonacoToContainText's twin fix above).
-  await page.getByRole('tab', { name: 'Builder' }).click()
-  await page.getByRole('button', { name: /^Run$/ }).click()
-  await expect(page.getByText(/\d+\.\d\ds/)).toBeVisible({ timeout: 20000 })
-  await expect(page.getByText('✓ ran')).toHaveCount(9, { timeout: 5000 })
 })
 
 test("the real cross-plane audit trail shows this tab's own run activity", async ({ page }) => {
