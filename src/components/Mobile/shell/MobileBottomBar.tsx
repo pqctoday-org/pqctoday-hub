@@ -45,7 +45,7 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
         role="navigation"
         aria-label="Main navigation"
         data-mobile-bottom-bar
-        className="fixed inset-x-0 bottom-0 z-nav flex items-stretch gap-1 border-t border-border bg-card px-2 pt-1.5"
+        className="fixed inset-x-0 bottom-0 z-nav flex items-stretch gap-0 border-t border-border bg-card px-0.5 pt-1.5"
         style={{
           height: 'var(--mobile-nav-height)',
           paddingBottom: 'max(4px, env(safe-area-inset-bottom))',
@@ -59,7 +59,7 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
           aria-current={isActive('/') ? 'page' : undefined}
         >
           <Home size={20} aria-hidden="true" />
-          <span className="type-small font-bold">Home</span>
+          <span className="type-small max-w-full truncate font-bold">Home</span>
         </Button>
         <Button
           type="button"
@@ -69,7 +69,7 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
           aria-current={isActive('/world') ? 'page' : undefined}
         >
           <Globe size={20} aria-hidden="true" />
-          <span className="type-small font-bold">World</span>
+          <span className="type-small max-w-full truncate font-bold">World</span>
         </Button>
         <Button
           type="button"
@@ -79,7 +79,7 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
           aria-current={isActive('/learn') ? 'page' : undefined}
         >
           <GraduationCap size={20} aria-hidden="true" />
-          <span className="type-small font-bold">Learn</span>
+          <span className="type-small max-w-full truncate font-bold">Learn</span>
         </Button>
         {GROUP_TABS.map(({ id, label, icon: Icon }) => (
           <Button
@@ -92,7 +92,7 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
             aria-haspopup="dialog"
           >
             <Icon size={20} aria-hidden="true" />
-            <span className="type-small font-bold">{label}</span>
+            <span className="type-small max-w-full truncate font-bold">{label}</span>
           </Button>
         ))}
       </nav>
