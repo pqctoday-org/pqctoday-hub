@@ -404,6 +404,7 @@ describe('(b) one record viewer', () => {
       'components/Assistant/RecordViewer.tsx:RecordViewer',
       'components/Library/LibraryRecordViewer.tsx:LibraryRecordViewer',
       'components/Migrate/Workbench/MigrateRecordViewer.tsx:MigrateRecordViewer',
+      'components/Quantum/QuantumRecordViewer.tsx:QuantumRecordViewer',
       'components/grammar/KnowledgeRecordViewer.tsx:KnowledgeRecordViewer',
       'components/grammar/RecordViewer.tsx:RecordViewer',
     ])
