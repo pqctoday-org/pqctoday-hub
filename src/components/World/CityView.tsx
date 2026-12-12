@@ -14,7 +14,14 @@ import emblemUrl from '@/assets/brand-emblem.png'
 import { Button } from '@/components/ui/button'
 import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { makeBuildingBadgeCanvas } from './cityIcons'
-import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE, PLANE_PALETTE, TRAIN_PALETTE } from './cityPalette'
+import {
+  BUILDING_COLOR,
+  GROUP_RING_COLOR,
+  LIGHT_COLOR,
+  PALETTE,
+  PLANE_PALETTE,
+  TRAIN_PALETTE,
+} from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
@@ -684,8 +691,19 @@ export function CityView({
               const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 })
               const mast = new THREE.Mesh(badgeMastGeo, rimMat)
               mast.position.set(cx, roofY + 0.6, cz)
+              const landmark = buildRooftopLandmark(b.id)
+              if (landmark) {
+                landmark.position.set(cx, roofY, cz)
+                landmark.traverse((lo) => {
+                  if ((lo as THREE.Mesh).isMesh) {
+                    lo.userData.buildingId = b.id
+                    pickables.push(lo)
+                  }
+                })
+                g.add(landmark)
+              }
               const pivot = new THREE.Group()
-              pivot.position.set(cx, roofY + 3.0, cz)
+              pivot.position.set(cx, roofY + (landmark ? 3.8 : 3.0), cz)
               pivot.rotation.y = (bIdx * 0.65) % (Math.PI * 2)
               const rimMesh = new THREE.Mesh(badgeRimGeo, rimMat)
               const frontFace = new THREE.Mesh(badgeFaceGeo, faceMat)
@@ -950,47 +968,76 @@ export function CityView({
         }
         train.position.x = tx
 
-        // Airliner takeoff roll, banked bay circuit, and smooth landing on the airport runway.
-        const pCycle = ((now - trainStart) / 32000) % 1
+        // Airliner: C1-continuous takeoff, south-bay circuit (z >= runwayZ, clear of all towers),
+        // descending glideslope, flare, touchdown on west runway, and decelerating rollout.
+        const pCycle = ((now - trainStart) / 36000) % 1
         const startX = runwayX - 24
-        const liftoffX = runwayX + 22
-        if (pCycle < 0.1) {
+        const climbEndX = runwayX + 52
+        const approachStartX = runwayX - 74
+        const touchX = runwayX - 40
+        const turnR = 26
+        const cruiseY = runwayY + 28
+        const baseY = runwayY + 16
+        if (pCycle < 0.08) {
           plane.position.set(startX, runwayY, runwayZ)
           plane.rotation.set(0, 0, 0)
-        } else if (pCycle < 0.28) {
-          const u = (pCycle - 0.1) / 0.18
-          const accel = u * u
-          const px = startX + (liftoffX - startX) * accel
-          const climb = u > 0.55 ? (u - 0.55) / 0.45 : 0
-          const py = runwayY + 14 * climb * climb
+        } else if (pCycle < 0.24) {
+          // Takeoff roll along runway -> smooth liftoff & climb-out east.
+          const u = (pCycle - 0.08) / 0.16
+          const px = startX + (climbEndX - startX) * (u * u)
+          const climbU = u > 0.42 ? (u - 0.42) / 0.58 : 0
+          const climbEase = climbU * climbU * (3 - 2 * climbU)
+          const py = runwayY + (cruiseY - runwayY) * climbEase
+          const pitch = Math.sin(climbU * Math.PI) * 0.24
           plane.position.set(px, py, runwayZ)
-          plane.rotation.set(0, 0, climb * 0.22)
-        } else if (pCycle < 0.78) {
-          const u = (pCycle - 0.28) / 0.5
-          // Wide elliptical loop over the bay & south-east edge, returning aligned west of runway.
-          const theta = -Math.PI / 2 + u * Math.PI * 2
-          const cx = runwayX + 28
-          const cz = runwayZ - 58
-          const rx = 68
-          const rz = 58
-          const px = cx + Math.cos(theta) * rx
-          const pz = cz + Math.sin(theta) * rz
-          const dx = -Math.sin(theta) * rx
-          const dz = Math.cos(theta) * rz
-          const py = runwayY + 14 + 4 * Math.sin(u * Math.PI)
+          plane.rotation.set(0, 0, pitch)
+        } else if (pCycle < 0.4) {
+          // Right 180-degree crosswind turn south over the open bay.
+          const u = (pCycle - 0.24) / 0.16
+          const theta = -Math.PI / 2 + u * Math.PI
+          const px = climbEndX + Math.cos(theta) * turnR
+          const pz = runwayZ + turnR + Math.sin(theta) * turnR
+          const dx = -Math.sin(theta)
+          const dz = Math.cos(theta)
+          plane.position.set(px, cruiseY, pz)
+          plane.rotation.set(0.28 * Math.sin(u * Math.PI), Math.atan2(-dz, dx), 0)
+        } else if (pCycle < 0.58) {
+          // South downwind leg heading west, well south of the town (z = runwayZ + 52).
+          const u = (pCycle - 0.4) / 0.18
+          const px = climbEndX + (approachStartX - climbEndX) * u
+          plane.position.set(px, cruiseY, runwayZ + 2 * turnR)
+          plane.rotation.set(0, Math.PI, 0)
+        } else if (pCycle < 0.74) {
+          // Right 180-degree base-to-final turn, descending smoothly toward glideslope.
+          const u = (pCycle - 0.58) / 0.16
+          const theta = Math.PI / 2 + u * Math.PI
+          const px = approachStartX + Math.cos(theta) * turnR
+          const pz = runwayZ + turnR + Math.sin(theta) * turnR
+          const dx = -Math.sin(theta)
+          const dz = Math.cos(theta)
+          const desc = u * u * (3 - 2 * u)
+          const py = cruiseY + (baseY - cruiseY) * desc
           plane.position.set(px, py, pz)
-          plane.rotation.set(0.22, Math.atan2(-dz, dx), 0)
-        } else if (pCycle < 0.94) {
-          const u = (pCycle - 0.78) / 0.16
-          const ease = 1 - (1 - u) * (1 - u)
-          const approachX = runwayX - 66
-          const px = approachX + (startX - approachX) * ease
-          const py = runwayY + 14 * (1 - ease)
+          plane.rotation.set(
+            0.26 * Math.sin(u * Math.PI),
+            Math.atan2(-dz, dx),
+            -0.06 * Math.sin(u * Math.PI)
+          )
+        } else if (pCycle < 0.9) {
+          // Aligned final approach glideslope + gentle flare onto west runway threshold.
+          const u = (pCycle - 0.74) / 0.16
+          const px = approachStartX + (touchX - approachStartX) * u
+          const py = runwayY + (baseY - runwayY) * Math.pow(1 - u, 1.6)
+          const flare = u > 0.75 ? ((u - 0.75) / 0.25) * 0.12 : -0.1 * (1 - u)
           plane.position.set(px, py, runwayZ)
-          plane.rotation.set(0, 0, -0.14 * (1 - ease))
+          plane.rotation.set(0, 0, flare)
         } else {
-          plane.position.set(startX, runwayY, runwayZ)
-          plane.rotation.set(0, 0, 0)
+          // Smooth decelerating landing rollout back to the departure point.
+          const u = (pCycle - 0.9) / 0.1
+          const decel = 1 - (1 - u) * (1 - u)
+          const px = touchX + (startX - touchX) * decel
+          plane.position.set(px, runwayY, runwayZ)
+          plane.rotation.set(0, 0, 0.06 * (1 - decel))
         }
 
         // Street cars, buses, and river cargo boats (in-place InstancedMesh transform updates).
@@ -1399,4 +1446,137 @@ function buildPlane(): THREE.Group {
   plane.add(hStab)
 
   return plane
+}
+
+/** Distinct procedural rooftop landmarks so lookalike buildings are recognizable at a glance. */
+function buildRooftopLandmark(buildingId: string): THREE.Group | null {
+  const g = new THREE.Group()
+  const wallMat = new THREE.MeshStandardMaterial({ color: PALETTE.wall, roughness: 0.45 })
+  const steelMat = new THREE.MeshStandardMaterial({ color: PALETTE.steel, roughness: 0.45 })
+  const kerbMat = new THREE.MeshStandardMaterial({ color: PALETTE.kerb, roughness: 0.55 })
+
+  switch (buildingId) {
+    case 'hospital-pharmacy': {
+      // Bold red cross sign mounted on a crisp white rooftop plinth.
+      const redMat = new THREE.MeshStandardMaterial({
+        color: BUILDING_COLOR['hospital-pharmacy'],
+        roughness: 0.35,
+      })
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.35, 2.6), wallMat)
+      plinth.position.set(0, 0.18, 0)
+      const barA = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.4, 0.62), redMat)
+      barA.position.set(0, 0.52, 0)
+      const barB = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.4, 2.0), redMat)
+      barB.position.set(0, 0.52, 0)
+      g.add(plinth, barA, barB)
+      return g
+    }
+    case 'telecom-mast-exchange': {
+      // Tall comms spire + angled parabolic satellite dish.
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: BUILDING_COLOR['telecom-mast-exchange'],
+        roughness: 0.35,
+      })
+      const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.18, 3.2, 8), steelMat)
+      spire.position.set(-0.9, 1.6, -0.6)
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.1), accentMat)
+      cross.position.set(-0.9, 2.6, -0.6)
+      const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.2, 0.45, 14), wallMat)
+      dish.position.set(1.0, 0.85, 0.6)
+      dish.rotation.set(0.55, 0, -0.45)
+      const feed = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.7, 8), accentMat)
+      feed.position.set(1.25, 1.15, 0.85)
+      feed.rotation.set(0.55, 0, -0.45)
+      g.add(spire, cross, dish, feed)
+      return g
+    }
+    case 'power-plant-substation': {
+      // Twin cooling vents + angled solar panel strip.
+      const solarMat = new THREE.MeshStandardMaterial({
+        color: BUILDING_COLOR['pqc-today'],
+        roughness: 0.25,
+      })
+      const trimMat = new THREE.MeshStandardMaterial({
+        color: BUILDING_COLOR['power-plant-substation'],
+        roughness: 0.4,
+      })
+      for (const sx of [-1.2, 0.2]) {
+        const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 1.4, 12), kerbMat)
+        vent.position.set(sx, 0.7, -0.8)
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.14, 12), trimMat)
+        rim.position.set(sx, 1.42, -0.8)
+        g.add(vent, rim)
+      }
+      const solar = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.1, 1.25), solarMat)
+      solar.position.set(0.4, 0.55, 1.1)
+      solar.rotation.x = 0.35
+      g.add(solar)
+      return g
+    }
+    case 'data-centre': {
+      // Bank of rooftop HVAC chillers + status bar.
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: BUILDING_COLOR['data-centre'],
+        roughness: 0.35,
+      })
+      for (const sx of [-1.2, 0, 1.2]) {
+        const chiller = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.65, 1.5), steelMat)
+        chiller.position.set(sx, 0.33, -0.6)
+        g.add(chiller)
+      }
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.16, 0.28), accentMat)
+      strip.position.set(0, 0.74, -0.6)
+      g.add(strip)
+      return g
+    }
+    case 'bank': {
+      // Classical vault dome + trim ring.
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: BUILDING_COLOR['power-plant-substation'],
+        roughness: 0.3,
+      })
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.45, 0.4, 16), wallMat)
+      base.position.set(0, 0.2, 0)
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(1.15, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+        goldMat
+      )
+      dome.position.set(0, 0.38, 0)
+      g.add(base, dome)
+      return g
+    }
+    case 'government-defence-building': {
+      // Civic dome + flagpole mast.
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: BUILDING_COLOR['government-defence-building'],
+        roughness: 0.4,
+      })
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(1.2, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+        wallMat
+      )
+      dome.position.set(0, 0.1, 0)
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.5, 8), steelMat)
+      pole.position.set(1.4, 1.25, 0.8)
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.45, 0.06), accentMat)
+      flag.position.set(1.82, 2.2, 0.8)
+      g.add(dome, pole, flag)
+      return g
+    }
+    case 'water-treatment-plant-dam': {
+      // Circular rooftop water clarifier basin.
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: BUILDING_COLOR['water-treatment-plant-dam'],
+        roughness: 0.2,
+      })
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.5, 0.55, 16), kerbMat)
+      tank.position.set(0, 0.28, 0)
+      const water = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.1, 16), waterMat)
+      water.position.set(0, 0.55, 0)
+      g.add(tank, water)
+      return g
+    }
+    default:
+      return null
+  }
 }

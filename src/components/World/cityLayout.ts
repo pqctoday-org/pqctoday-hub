@@ -271,7 +271,7 @@ export function cityPieces(): Piece[] {
   for (const st of cityStreets()) {
     const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1)
     const along = st.x1 === st.x2 ? 'z' : 'x'
-    const count = rand() < 0.35 ? 0 : rand() < 0.7 ? 1 : 2
+    const count = rand() < 0.78 ? 0 : 1
     for (let i = 0; i < count; i++) {
       const t = 0.2 + rand() * 0.6
       const dir = rand() < 0.5 ? 1 : -1
