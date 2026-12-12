@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { KnowledgeCore, KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
-import { buildEngineInput, stripRecordKey } from './buildEngine'
+import { buildEngineInput, groupOf, stripRecordKey } from './buildEngine'
 import { deduplicateGroupsByLink } from './engineHost'
 import { assistantGoLink, type AssistantGroup, type AssistantRow } from './contract'
 
@@ -237,5 +237,15 @@ describe('deduplicateGroupsByLink at card assembly', () => {
 
     const deduped = deduplicateGroupsByLink(groups, new Set(['/algorithms?highlight=ml-kem']))
     expect(deduped[0].rows.map((r) => [r.tag, r.link])).toEqual([['LM-046', '/learn/5g-security']])
+  })
+})
+
+describe('groupOf collection classification', () => {
+  it('places AI and Quantum documents/standards in References while keeping collection pages in Data pages', () => {
+    expect(groupOf('/ai?id=AI%3AAI-0001', 'document')).toBe('References')
+    expect(groupOf('/quantum?id=QT%3AQT-0001', 'document')).toBe('References')
+    expect(groupOf('/quantum?id=QT%3AETSI-GS-QKD-002', 'standard')).toBe('References')
+    expect(groupOf('/ai', 'page')).toBe('Data pages')
+    expect(groupOf('/quantum', 'page')).toBe('Data pages')
   })
 })

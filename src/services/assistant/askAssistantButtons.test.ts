@@ -203,3 +203,21 @@ describe('Readiness Report and revision buttons', () => {
     expect([got.intent, got.anchor], question).toEqual(['rules', 'CMP:EU-CRA'])
   })
 })
+
+describe('AI and Quantum details views', () => {
+  it.each([
+    ['LIB:AI-0001', '/ai?id=AI%3AAI-0001'],
+    ['LIB:AI-0002', '/ai?id=AI%3AAI-0002'],
+    ['LIB:QT-0001', '/quantum?id=QT%3AQT-0001'],
+    ['LIB:ETSI-GS-QKD-002', '/quantum?id=QT%3AETSI-GS-QKD-002'],
+    // Colliding title disambiguated via askAboutRecord
+    ['LIB:Singapore-NQSN-Plus', '/quantum?id=QT%3ASingapore-NQSN-Plus'],
+  ])('%s from %s', (tag, page) => {
+    const rec = record(tag)
+    const title = String(rec.label)
+    const question = exactly(title, title, tag)
+    const got = askFromPage(question, page)
+    expect(got.pageTag).toBe(tag)
+    expect([got.intent, got.anchor], question).toEqual(['name', tag])
+  })
+})

@@ -7,6 +7,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
+import { askAboutRecord, readerNameLookup } from '@/components/grammar/askAboutRecord'
+import { loadedKnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import { DocumentAnalysis } from '@/components/common/DocumentAnalysis'
 import { libraryEnrichments } from '@/data/libraryEnrichmentData'
 import { AI_DOCUMENTS, AI_REVIEWED_FINDINGS, type AiTag } from '@/data/aiReferencesData'
@@ -417,7 +419,15 @@ export function AiView() {
       record={record}
       openSource={openRow?.url ? { href: openRow.url, label: 'Open document' } : undefined}
       onClose={() => setOpenTag(null)}
-      onAskAssistant={() => openRow && askAssistant(openRow.title)}
+      onAskAssistant={() => {
+        if (!openRow) return
+        const reader = loadedKnowledgeReader()
+        const tag = `LIB:${openRow.tag.replace(/^AI:/, '')}`
+        const q = reader
+          ? askAboutRecord(openRow.title, [openRow.title], tag, readerNameLookup(reader))
+          : openRow.title
+        askAssistant(q)
+      }}
       onCopyLink={(tag) =>
         void navigator.clipboard
           ?.writeText(`${window.location.origin}/ai?id=${encodeURIComponent(tag)}`)

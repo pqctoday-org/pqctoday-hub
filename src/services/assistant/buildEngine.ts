@@ -145,7 +145,12 @@ export function groupOf(link: string, type = ''): string {
   if (type === 'step' || type === 'exercise') return 'Tools' // a lesson's workshop step or practice exercises are hands-on: they sit with the tools, not the lessons
   if (path.startsWith('/learn')) return 'Learn'
   if (TOOL_PATHS.some((p) => path.startsWith(p))) return 'Tools'
-  if (path.startsWith('/library') || link.startsWith('http')) return 'References'
+  if (
+    path.startsWith('/library') ||
+    ((path === '/ai' || path === '/quantum') && type !== 'page') ||
+    link.startsWith('http')
+  )
+    return 'References'
   return 'Data pages'
 }
 
