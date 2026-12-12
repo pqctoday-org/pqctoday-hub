@@ -351,6 +351,18 @@ export const SBOM_GROUPS: readonly SbomGroup[] = [
         name: '@noble/post-quantum (ML-DSA-65 attestation)',
         pkg: '@noble/post-quantum',
       },
+      {
+        name: '@webpqc/mlkem (ML-KEM fallback for the Web Crypto & PQC workshop)',
+        pkg: '@webpqc/mlkem',
+      },
+      {
+        name: '@webpqc/mldsa (ML-DSA fallback for the Web Crypto & PQC workshop)',
+        pkg: '@webpqc/mldsa',
+      },
+      {
+        name: '@webpqc/slhdsa (SLH-DSA fallback for the Web Crypto & PQC workshop)',
+        pkg: '@webpqc/slhdsa',
+      },
       { name: 'hpke (HPKE for the JWE workshop)', pkg: 'hpke' },
       { name: '@peculiar/x509', pkg: '@peculiar/x509' },
       { name: '@scure/bip32', pkg: '@scure/bip32' },
