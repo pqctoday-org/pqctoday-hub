@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useState, type FC } from 'react'
 import { Play } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { fallbackPath, nativeAvailable, nativePath, runVectors, type VectorTally } from './pqcPaths'
 
@@ -55,19 +55,19 @@ export const NativeOrFallback: FC = () => {
   const allPass = (ts: VectorTally[] | null) => !!ts && ts.every((t) => t.failed === 0)
 
   return (
-    <section className="glass-panel p-6 space-y-4" data-testid="webcrypto-native-or-fallback">
-      <p className="text-sm text-foreground" data-testid="native-status">
+    <div className="space-y-4" data-testid="webcrypto-native-or-fallback">
+      <p className="type-body text-foreground" data-testid="native-status">
         {native === null
           ? 'Checking whether this browser offers ML-KEM-768 and ML-DSA-65 natively…'
           : native
             ? 'This browser offers ML-KEM-768 and ML-DSA-65 natively, so a web app would use the native path and keep the fallback for other browsers.'
             : 'This browser does not offer ML-KEM-768 and ML-DSA-65 natively, so a web app would use the JavaScript fallback here.'}
       </p>
-      <Button type="button" variant="gradient" onClick={run} disabled={running || native === null}>
-        <Play size={16} className="mr-2" />
+      <RoleButton emphasis="primary" onClick={run} disabled={running || native === null}>
+        <Play size={16} className="mr-2" aria-hidden="true" />
         {running ? 'Running the vectors…' : 'Run the test vectors'}
-      </Button>
-      {error ? <p className="text-sm text-status-error">{error}</p> : null}
+      </RoleButton>
+      {error ? <p className="type-body text-status-error">{error}</p> : null}
       {runs ? (
         <>
           <ResponsiveTable
@@ -86,7 +86,7 @@ export const NativeOrFallback: FC = () => {
             ])}
             testId="vector-results-table"
           />
-          <p className="text-sm text-foreground" data-testid="vector-verdict">
+          <p className="type-body text-foreground" data-testid="vector-verdict">
             {allPass(runs.fallback) && (runs.native === null || allPass(runs.native))
               ? runs.native
                 ? 'For ML-KEM-768 and ML-DSA-65 both paths give the same answers as the published vectors, byte for byte, so either can serve the app. SLH-DSA-SHAKE-128f ran on the fallback only, and it matched too.'
@@ -95,6 +95,6 @@ export const NativeOrFallback: FC = () => {
           </p>
         </>
       ) : null}
-    </section>
+    </div>
   )
 }

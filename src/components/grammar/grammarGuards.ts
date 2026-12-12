@@ -744,6 +744,75 @@ export function nativeSelectFindings(file: string): Finding[] {
   return out
 }
 
+// --- (a4) Learn module visual-grammar ratchets (added 4.240) ---------------------------------
+
+/** A `glass-panel` inside a Learn workshop step file: ModuleShell already provides the outer workshop card (R-Density). */
+export function workshopOuterGlassPanelFindings(file: string): Finding[] {
+  const r = rel(file)
+  if (!/^components\/PKILearning\/modules\/[^/]+\/workshop\/.*\.tsx$/.test(r)) return []
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    const el = jsxTagAndClass(node, sf)
+    if (el && GLASS_PANEL.test(el.cls)) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: r, line: line + 1, text: `<${el.tag} glass-panel> inside workshop step` })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+const LEGACY_BTN_CLASS = /\bbtn-(?:primary|secondary)\b/
+
+/** Legacy `.btn-primary` / `.btn-secondary` classes or `<Button variant="gradient">` in Learn modules: use `<RoleButton>`. */
+export function legacyButtonClassFindings(file: string): Finding[] {
+  const r = rel(file)
+  if (!r.startsWith('components/PKILearning/modules/') || !file.endsWith('.tsx')) return []
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(sf)
+      for (const attr of node.attributes.properties) {
+        if (!ts.isJsxAttribute(attr)) continue
+        const name = attr.name.getText(sf)
+        const val = attr.initializer?.getText(sf) ?? ''
+        if (name === 'className' && LEGACY_BTN_CLASS.test(val)) {
+          const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+          out.push({ file: r, line: line + 1, text: `<${tag} legacy btn-primary/btn-secondary>` })
+        } else if (tag === 'Button' && name === 'variant' && /['"]gradient['"]/.test(val)) {
+          const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+          out.push({ file: r, line: line + 1, text: '<Button variant="gradient">' })
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
+/** A hand-rolled `<span className="... type-chip ...">` outside the grammar: use `<Chip>` or `<TagChip>`. */
+export function handRolledChipFindings(file: string): Finding[] {
+  const sf = parseTsx(file)
+  if (!sf) return []
+  const out: Finding[] = []
+  const visit = (node: ts.Node) => {
+    const el = jsxTagAndClass(node, sf)
+    if (el && el.tag === 'span' && /\btype-chip\b/.test(el.cls)) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
+      out.push({ file: rel(file), line: line + 1, text: '<span type-chip> (use Chip or TagChip)' })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
+
 // --- (b) one record viewer -------------------------------------------------------------------
 
 const VIEWER_NAME = /(RecordViewer|RecordDrawer|RecordDetailDrawer|RecordDetailPanel)$/

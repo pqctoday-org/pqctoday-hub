@@ -29,6 +29,9 @@ import {
   handEyebrowFindings,
   learnRawInModulesFindings,
   nativeSelectFindings,
+  workshopOuterGlassPanelFindings,
+  legacyButtonClassFindings,
+  handRolledChipFindings,
 } from './grammarGuards'
 
 const BASELINE = path.join(GRAMMAR_DIR, 'grammarGuards.baseline.json')
@@ -47,6 +50,9 @@ type Baseline = {
   workshopStepsWithoutFrame?: Record<string, number>
   pixelTextSizes?: Record<string, number>
   handEyebrows?: Record<string, number>
+  workshopOuterGlassPanels?: Record<string, number>
+  legacyButtonClasses?: Record<string, number>
+  handRolledChips?: Record<string, number>
 }
 
 const grammarFiles = sourceFiles(GRAMMAR_DIR)
@@ -85,6 +91,9 @@ describe('(a) no hard-coded colours or heading sizes', () => {
       const workshopStepsWithoutFrame: Record<string, number> = {}
       const pixelTextSizes: Record<string, number> = {}
       const handEyebrows: Record<string, number> = {}
+      const workshopOuterGlassPanels: Record<string, number> = {}
+      const legacyButtonClasses: Record<string, number> = {}
+      const handRolledChips: Record<string, number> = {}
       for (const f of outsideFiles) {
         const c = colourFindings(f)
         const h = headingSizeFindings(f)
@@ -100,6 +109,9 @@ describe('(a) no hard-coded colours or heading sizes', () => {
         const fr = workshopStepWithoutFrameFindings(f)
         const px = pixelTextSizeFindings(f)
         const eb = handEyebrowFindings(f)
+        const wg = workshopOuterGlassPanelFindings(f)
+        const lb = legacyButtonClassFindings(f)
+        const hc = handRolledChipFindings(f)
         if (c.length) colours[c[0].file] = c.length
         if (h.length) headings[h[0].file] = h.length
         if (d.length) rawDetails[d[0].file] = d.length
@@ -114,6 +126,9 @@ describe('(a) no hard-coded colours or heading sizes', () => {
         if (fr.length) workshopStepsWithoutFrame[fr[0].file] = fr.length
         if (px.length) pixelTextSizes[px[0].file] = px.length
         if (eb.length) handEyebrows[eb[0].file] = eb.length
+        if (wg.length) workshopOuterGlassPanels[wg[0].file] = wg.length
+        if (lb.length) legacyButtonClasses[lb[0].file] = lb.length
+        if (hc.length) handRolledChips[hc[0].file] = hc.length
       }
       if (process.env.UPDATE_GRAMMAR_BASELINE) {
         fs.writeFileSync(
@@ -134,6 +149,9 @@ describe('(a) no hard-coded colours or heading sizes', () => {
               workshopStepsWithoutFrame,
               pixelTextSizes,
               handEyebrows,
+              workshopOuterGlassPanels,
+              legacyButtonClasses,
+              handRolledChips,
             },
             null,
             2
@@ -242,6 +260,21 @@ describe('(a) no hard-coded colours or heading sizes', () => {
           'handEyebrows',
           handEyebrows,
           'a hand-made eyebrow (uppercase + tracking) added: use type-eyebrow or type-chip',
+        ],
+        [
+          'workshopOuterGlassPanels',
+          workshopOuterGlassPanels,
+          'glass-panel added inside a Learn workshop step: ModuleShell already provides the outer workshop card (R-Density)',
+        ],
+        [
+          'legacyButtonClasses',
+          legacyButtonClasses,
+          'legacy btn-primary/btn-secondary or <Button variant="gradient"> added in a Learn module: use <RoleButton> from @/components/grammar',
+        ],
+        [
+          'handRolledChips',
+          handRolledChips,
+          'hand-rolled <span type-chip> added outside the grammar: use <Chip> or <TagChip> from @/components/grammar',
         ],
       ] as const) {
         expect(base[key], `the ${key} ratchet must stay in the baseline`).toBeDefined()

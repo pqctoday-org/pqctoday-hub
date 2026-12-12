@@ -20,7 +20,7 @@ import manifest from './manifest'
 const PARTS: WorkshopPart[] = [
   {
     id: 'feature-detection',
-    title: 'Step 1: Check Your Runtime',
+    title: 'Check Your Runtime',
     description:
       'Probe your own browser for the post-quantum algorithms of the Modern Algorithms draft and see which it offers natively.',
     icon: Radar,
@@ -35,7 +35,7 @@ const PARTS: WorkshopPart[] = [
   },
   {
     id: 'native-or-fallback',
-    title: 'Step 2: Native or Fallback, Same Result',
+    title: 'Native or Fallback, Same Result',
     description:
       'Run ML-KEM-768 and ML-DSA-65 through the native API where it exists and through a JavaScript fallback otherwise, plus SLH-DSA-SHAKE-128f on the fallback, and check every result against published test vectors.',
     icon: Scale,
@@ -50,7 +50,7 @@ const PARTS: WorkshopPart[] = [
   },
   {
     id: 'size-check',
-    title: 'Step 3: Size Check',
+    title: 'Size Check',
     description:
       'Compare post-quantum key, ciphertext and signature sizes with the limits web apps run into, such as the cookie size limit.',
     icon: Gauge,
