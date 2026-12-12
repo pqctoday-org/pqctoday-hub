@@ -61,10 +61,14 @@ describe('patentsData — lifecycle (patents_09172026.csv prunes the out-of-scop
     // document names (CKKS, BFV, FHE, LWE/RLWE, eAES) and so are in scope,
     // and two reviewed corrections set a patent's agility mode away from
     // hybrid (20260088970, 12537684), which takes it out: 18 - 7 + 2 = 13.
-    expect(patentsData.length).toBe(732)
+    // 2026-12-11: 60 US patents and applications published August to December
+    // 2026 are added (732 + 60). 53 are in scope; 7 name no PQC algorithm and
+    // are neither hybrid nor PQC-only, and each says why it is quantum-safe
+    // (six QKD, one symmetric strength): 719 + 53 = 772, 13 + 7 = 20 outside.
+    expect(patentsData.length).toBe(792)
     const inScope = patentsData.filter(isPqcPatent)
-    expect(inScope.length).toBe(719)
-    expect(patentsData.length - inScope.length).toBe(13)
+    expect(inScope.length).toBe(772)
+    expect(patentsData.length - inScope.length).toBe(20)
   })
 })
 
