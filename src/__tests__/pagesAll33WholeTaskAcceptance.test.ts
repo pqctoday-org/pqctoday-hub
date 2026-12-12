@@ -381,7 +381,8 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
     const missionTags = buildMissionTags({
       moduleCount: moduleIds.length,
       toolCount: BUSINESS_TOOLS.length,
-      stepCount: 14,
+      stepCount: 13,
+      quickStepCount: 4,
       catalogCount: softwareData.length,
       patentCount: patentsData.length,
     })
