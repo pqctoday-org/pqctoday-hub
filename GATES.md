@@ -235,9 +235,10 @@ production build — the round-9 lesson: 15 browser regressions shipped through
 `gate:leak:dist` (since 4.207: the built `dist/` against
 `scripts/ci/leak-baseline-dist.json`, the same scan GitHub's CI build job and the
 deploy run, so a finding in the built site shows up before the push) +
-`test:e2e:local-tier` (`E2E_SERVER=dev playwright test --project=local` — the 18
-`*.local.spec.ts` specs, which both CI projects exclude and which no gate ran
-before 2026-09-26) (`gate:cacp` and `sync:wasm:check` are manual-only since 2026-09-27, H2), then the receipt `.gate-ok-<sha>` so the
+`test:e2e:local-tier` (`E2E_SERVER=dev playwright test --project=local`, then the
+`local-sw` project against the production build for the specs that need the service
+worker; both always run, and the tier fails if either fails — the `*.local.spec.ts`
+specs, which both CI projects exclude and which no gate ran before 2026-09-26) (`gate:cacp` and `sync:wasm:check` are manual-only since 2026-09-27, H2), then the receipt `.gate-ok-<sha>` so the
 pre-push hook does not repeat it.
 
 **Sitemap dates, before signing.** Each route's `<lastmod>` in `public/sitemap.xml` is the date of the
