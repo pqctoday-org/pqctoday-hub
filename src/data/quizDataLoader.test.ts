@@ -531,12 +531,11 @@ describe('quizQuestions (loaded CSV)', () => {
     }
   })
 
-  it('hpqc-003 and hpqc-012 are reachable via both healthcare and pharma', () => {
+  it('hpqc-003 and hpqc-012 are reachable via the canonical Healthcare industry filter', () => {
     for (const id of ['hpqc-003', 'hpqc-012']) {
       const q = quizQuestions.find((x) => x.id === id)
       expect(q, id).toBeDefined()
-      expect(q?.industries).toContain('healthcare')
-      expect(q?.industries).toContain('pharma')
+      expect(q?.industries).toContain('Healthcare')
     }
   })
 })
