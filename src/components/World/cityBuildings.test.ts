@@ -4,6 +4,7 @@ import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import fs from 'node:fs'
 import path from 'node:path'
 import { CITY_BUILDINGS, CITY_GROUPS, GROUP_SWATCH, PQC_TODAY_TOWER } from './cityBuildings'
+import { BUILDING_ICONS } from './cityIcons'
 import { GROUP_RING_COLOR } from './cityPalette'
 
 const ALL = [...CITY_BUILDINGS, PQC_TODAY_TOWER]
@@ -42,5 +43,9 @@ describe('city buildings', () => {
       const m = css.match(new RegExp(`${token}:\\s*([^;]+);`))
       expect(m?.[1].trim().toLowerCase(), token).toBe(GROUP_RING_COLOR[g.id].toLowerCase())
     }
+  })
+
+  it('gives every interactive city building a rooftop icon', () => {
+    for (const b of CITY_BUILDINGS) expect(BUILDING_ICONS[b.id], b.id).toBeTypeOf('function')
   })
 })
