@@ -32,8 +32,10 @@ function latestCsvRows(prefix: string): Record<string, string>[] {
 }
 
 const libraryRows = latestCsvRows('library')
+const quantumRows = latestCsvRows('quantum_documents')
 const registryRows = latestCsvRows('trusted_sources')
 const libraryById = new Map(libraryRows.map((r) => [r.reference_id, r]))
+const quantumById = new Map(quantumRows.map((r) => [r.reference_id, r]))
 const registryById = new Map(registryRows.map((r) => [r.source_id, r]))
 const isActive = (r: Record<string, string>) => (r.status?.trim() || 'active') === 'active'
 const libraryLinks = (id: string) =>
@@ -328,16 +330,26 @@ describe('Library publishers: registry', () => {
     expect(pick('wikipedia')?.trust_tier).toBe('4_Contextual')
   })
 
-  it('links every new publisher to at least one Library entry', () => {
+  it('links every new publisher to at least one Library or Quantum entry', () => {
     for (const [id] of NEW_PUBLISHERS) {
       const links = (xrefsBySource.get(id) ?? []).filter((x) => x.resourceType === 'library')
-      expect(links.length, `${id} has no Library link`).toBeGreaterThan(0)
+      const quantumMatches = quantumRows.filter((r) => r.trusted_source_id === id)
+      expect(
+        links.length + quantumMatches.length,
+        `${id} has no Library or Quantum link`
+      ).toBeGreaterThan(0)
     }
   })
 })
 
 describe('Library publishers: entries linked to the wrong publisher', () => {
   it.each(CORRECTED_LINKS)('%s links to %s and the Library column agrees', (id, publisher) => {
+    const qRow = quantumById.get(id)
+    const libRow = libraryById.get(id)
+    if (qRow && (!libRow || !isActive(libRow))) {
+      expect(qRow.trusted_source_id).toBe(publisher)
+      return
+    }
     const links = libraryLinks(id)
     expect(links).toHaveLength(1)
     expect(links[0].sourceId).toBe(publisher)

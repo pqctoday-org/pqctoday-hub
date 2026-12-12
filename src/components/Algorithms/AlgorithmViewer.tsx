@@ -34,6 +34,9 @@ import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { classifyCnsa20 } from './cnsa20'
 import { tierChip } from './algorithmChips'
 import { StandardSizeBudget } from './StandardSizeBudget'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { worldMechanismForAlgorithm } from '@/components/World/worldCoverage'
+import { worldMechanismHref } from '@/components/World/worldHref'
 
 /** The knowledge-file tag of an algorithm. */
 export const algorithmTag = (algo: Pick<AlgorithmDetail, 'id'>) => `ALG:${algo.id}`
@@ -103,6 +106,7 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
     cnsa.status === 'required' || cnsa.status === 'approved-limited' || cnsa.status === 'excluded'
   const xrefs = resolveAlgoXrefs(algo.name)
   const hasImplementations = xrefs.length > 0
+  const worldMechanism = worldMechanismForAlgorithm(algo.name, algo.cryptoFamily)
   return {
     status: tierChip(algo.statusTier),
     sourceHref: algo.statusUrl || undefined,
@@ -219,6 +223,16 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
               reviewed. That is not evidence that none exists.
             </Expander>
           </>
+        )}
+        {worldMechanism && (
+          <div>
+            <WorldLinkPill
+              to={worldMechanismHref(worldMechanism)}
+              label={`See ${worldMechanism} in the World`}
+              title={`Open the City building that uses ${worldMechanism}`}
+              testId="algorithm-world-link"
+            />
+          </div>
         )}
         <AlgoCtaStrip algoName={algo.name} trailing={<AlgorithmCheckButton algorithm={algo} />} />
       </div>

@@ -30,7 +30,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
     )
   return (
     <div className="space-y-6" data-testid="measured-handshake-calculator">
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-lg border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Measured Handshake Comparison</h3>
         <p className="text-sm">
           Choose a retained sample, inspect every message, then compare a certificate-only
@@ -66,7 +66,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           />
         </div>
       </section>
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-lg border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Certificate alternatives</h3>
         <p className="text-xs text-muted-foreground" data-testid="handshake-mitigations-note">
           {HANDSHAKE_MITIGATIONS_NOTE}
@@ -171,7 +171,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           Export comparison JSON
         </a>
       </section>
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-lg border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Transport and connection reuse</h3>
         <label className="flex items-center gap-2 max-md:min-h-touch">
           <input
@@ -191,7 +191,7 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           reuse must be established separately.
         </p>
       </section>
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-lg border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Resumption and MTC: different comparison boundaries</h3>
         <p className="text-sm">
           The selected capture has {result.authenticationComponentBytes.toLocaleString()} B of

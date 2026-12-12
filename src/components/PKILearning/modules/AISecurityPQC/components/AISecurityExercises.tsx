@@ -167,7 +167,7 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
           </div>
           <Button
             variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
+            onClick={() => navigate('/learn/quiz?category=ai-security-pqc')}
             className="max-md:min-h-touch flex items-center gap-2 px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors text-sm text-foreground"
           >
             Take Quiz <ArrowRight size={14} />

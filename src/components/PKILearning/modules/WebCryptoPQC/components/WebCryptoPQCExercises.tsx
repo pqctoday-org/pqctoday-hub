@@ -2,7 +2,7 @@
 import type { FC } from 'react'
 import { ArrowRight, BookOpen, Play } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { RoleButton, TagChip } from '@/components/grammar'
 import { formatBytes } from '@/lib/format/units'
 import { COOKIE_LIMIT_BYTES, SIZE_ROWS, base64urlLength } from '../data/workshopData'
 
@@ -57,9 +57,9 @@ export const WebCryptoPQCExercises: FC<WebCryptoPQCExercisesProps> = ({ onNaviga
   const navigate = useNavigate()
   return (
     <div className="space-y-6 w-full">
-      <div className="glass-panel p-6">
+      <div className="rounded-lg border border-border bg-card p-6">
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="type-body text-muted-foreground">
           Each exercise opens one workshop step in your own browser: what it offers natively,
           whether both paths give the published answers, and which post-quantum values outgrow a
           cookie.
@@ -68,50 +68,53 @@ export const WebCryptoPQCExercises: FC<WebCryptoPQCExercisesProps> = ({ onNaviga
 
       <div className="space-y-4">
         {EXERCISES.map((e) => (
-          <div key={e.id} className="glass-panel p-5" data-testid={`exercise-${e.id}`}>
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-2">
+          <article
+            key={e.id}
+            className="rounded-lg border border-border bg-card p-5"
+            data-exercise-card
+            data-testid={`exercise-${e.id}`}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 mb-2">
                   <h3 className="type-block-title">{e.title}</h3>
-                  <span className="type-chip px-2 py-0.5 rounded border font-bold bg-primary/20 text-primary border-primary/50">
-                    {e.badge}
-                  </span>
+                  <TagChip>{e.badge}</TagChip>
                 </div>
-                <p className="text-sm text-foreground/80 mb-2">{e.description}</p>
-                <p className="text-xs text-muted-foreground">
-                  <strong>What to observe:</strong> {e.observe}
+                <p className="type-body text-foreground/90 mb-2">{e.description}</p>
+                <p className="type-small text-muted-foreground">
+                  <strong className="text-foreground">What to observe:</strong> {e.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <RoleButton
+                emphasis="primary"
                 onClick={() => onNavigateToWorkshop(e.step)}
-                className="max-md:min-h-touch btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="shrink-0 gap-2"
               >
-                <Play size={14} fill="currentColor" /> Open the step
-              </Button>
+                <Play size={14} fill="currentColor" aria-hidden="true" /> Open the step
+              </RoleButton>
             </div>
-          </div>
+          </article>
         ))}
       </div>
 
-      <div className="glass-panel p-6 border-primary/20">
-        <div className="flex items-center justify-between gap-4">
+      <div className="rounded-lg border border-border bg-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <BookOpen size={24} className="text-primary" />
+            <BookOpen size={24} className="text-primary shrink-0" aria-hidden="true" />
             <div>
               <h3 className="type-block-title">Test Your Knowledge</h3>
-              <p className="text-sm text-muted-foreground">
+              <p className="type-body text-muted-foreground">
                 The PQC quiz has questions on the Modern Algorithms draft, fallbacks and web sizes.
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
-            className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2"
+          <RoleButton
+            emphasis="secondary"
+            onClick={() => navigate('/learn/quiz?category=web-crypto-pqc')}
+            className="gap-2"
           >
-            Take Quiz <ArrowRight size={14} />
-          </Button>
+            Take Quiz <ArrowRight size={14} aria-hidden="true" />
+          </RoleButton>
         </div>
       </div>
     </div>

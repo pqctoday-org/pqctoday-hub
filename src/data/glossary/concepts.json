@@ -50,14 +50,6 @@
     "category": "concept"
   },
   {
-    "id": "digital-signature",
-    "term": "Digital Signature",
-    "definition": "A mathematical scheme that proves the authenticity and integrity of a digital message or document, analogous to a handwritten signature.",
-    "relatedModule": "/learn/pki-workshop",
-    "complexity": "beginner",
-    "category": "concept"
-  },
-  {
     "id": "public-key",
     "term": "Public Key",
     "definition": "A cryptographic key that can be shared openly. Used to encrypt data or verify digital signatures.",
@@ -273,7 +265,6 @@
   {
     "id": "ntru-lattice",
     "term": "NTRU Lattice",
-    "acronym": "NTRU",
     "definition": "A lattice-based cryptographic family using polynomial rings, providing the mathematical basis for FN-DSA (Falcon). One of the earliest PQC proposals (1996).",
     "relatedModule": "/algorithms?highlight=FN-DSA,NTRU%2B",
     "complexity": "advanced",
@@ -314,7 +305,7 @@
     "id": "alt-sig-certificate",
     "term": "Alt-Sig Certificate",
     "definition": "A single classical X.509 certificate with PQC key and signature embedded in X.509 extensions: SubjectAltPublicKeyInfo (2.5.29.72), AltSignatureAlgorithm (2.5.29.73), and AltSignatureValue (2.5.29.74). Informally called the \"Catalyst\" approach (NSA). Legacy validators ignore the unknown extensions; PQC-aware verifiers check both signatures.",
-    "technicalNote": "Defined by ITU-T X.509 (2019) §9.8 — NOT by an IETF draft. (This entry previously credited draft-ietf-lamps-cert-binding-for-multi-auth, which is a different mechanism and is itself expired.) Distinct from Related Certificates (RFC 9763), which uses two separate certificates bound by a hash; Alt-Sig keeps everything in one certificate. Verified against OpenSSL 3.6.3: it validates the classical signature and ignores the alt-signature extensions entirely, which is what gives backward compatibility — and also means a legacy validator provides NO quantum protection even though it reports success.",
+    "technicalNote": "Defined by ITU-T X.509 (2019) §9.8 (not an IETF draft). Distinct from Related Certificates (RFC 9763), which binds two separate certificates by hash; Alt-Sig keeps everything in one certificate. Verified against OpenSSL 3.6.3: a legacy validator checks the classical signature and ignores the alt-signature extensions, giving backward compatibility — which also means a legacy validator provides no quantum protection even though it reports success.",
     "relatedModule": "/learn/hybrid-crypto",
     "complexity": "intermediate",
     "category": "concept"
@@ -2379,17 +2370,6 @@
     "industries": "IT Industry / Software"
   },
   {
-    "id": "oidc",
-    "term": "OIDC",
-    "acronym": "OIDC",
-    "definition": "OpenID Connect — an identity layer built on top of OAuth 2.0 that allows clients to verify user identity based on authentication performed by an authorization server. Issues ID tokens (JWTs) containing user identity claims.",
-    "technicalNote": "OIDC PQC migration: JWTs are signed using JOSE algorithms (RS256, ES256, EdDSA). JOSE PQC draft (IETF draft-ietf-jose-pqc-signatures) adds ML-DSA-44/65/87 as alg values. ID tokens signed with ML-DSA-65 are ~3KB vs ~1KB for RS256 — HTTP header size limits may need adjustment. OIDC discovery document (/.well-known/openid-configuration) JWKS endpoint must expose ML-DSA public keys.",
-    "relatedModule": "/learn/iam-pqc",
-    "complexity": "intermediate",
-    "category": "concept",
-    "industries": "IT Industry / Software"
-  },
-  {
     "id": "kerberos",
     "term": "Kerberos",
     "definition": "A network authentication protocol that uses symmetric key cryptography and a trusted third party (Key Distribution Center) to authenticate service requests. The dominant authentication protocol in Microsoft Active Directory environments.",
@@ -2769,15 +2749,6 @@
     "industries": "IT Industry / Software"
   },
   {
-    "id": "kem",
-    "term": "KEM",
-    "acronym": "Key Encapsulation Mechanism",
-    "definition": "Cryptographic primitive that produces a ciphertext encapsulating a fresh shared secret under the recipient's public key. ML-KEM (FIPS 203) is the NIST-standardised PQC KEM; classical examples include RSA-KEM and DHKEM.",
-    "complexity": "intermediate",
-    "category": "concept",
-    "relatedModule": "/learn/hybrid-crypto"
-  },
-  {
     "id": "kdf",
     "term": "KDF",
     "acronym": "Key Derivation Function",
@@ -2785,15 +2756,6 @@
     "complexity": "intermediate",
     "category": "concept",
     "relatedModule": "/learn/tls-basics"
-  },
-  {
-    "id": "pki",
-    "term": "PKI",
-    "acronym": "Public Key Infrastructure",
-    "definition": "Framework of policies, processes, and components that issues, distributes, validates, and revokes digital certificates. PQC migration of PKI requires new certificate, CRL/OCSP, and timestamp signature algorithms (e.g. ML-DSA).",
-    "complexity": "beginner",
-    "category": "concept",
-    "relatedModule": "/learn/pki-workshop"
   },
   {
     "id": "mpc-in-the-head",
@@ -3210,7 +3172,7 @@
     "id": "composite-signature",
     "term": "Composite Signature",
     "definition": "A signature format that combines a post-quantum signature (e.g. ML-DSA) with a traditional signature (e.g. ECDSA or Ed25519) into one value that verifies as a unit. A well-constructed composite stays unforgeable as long as at least one component does, but what that protects against depends on which component is broken and on the attacker (classical or quantum).",
-    "technicalNote": "Distinct from a Composite Certificate, which is the X.509 container that can carry a composite signature. Specified in the IETF LAMPS working group's composite ML-DSA Internet-Draft. It gives no backward compatibility: only upgraded verifiers understand its algorithm identifiers.",
+    "technicalNote": "Distinct from a Composite Certificate, which is the X.509 container that can carry a composite signature. Composite ML-DSA signatures for X.509/PKIX are specified in RFC 10073. They give no backward compatibility: only upgraded verifiers understand their algorithm identifiers.",
     "relatedModule": "/learn/hybrid-crypto",
     "complexity": "advanced",
     "category": "concept"
@@ -3245,7 +3207,7 @@
     "id": "quantum-supremacy",
     "term": "Quantum Supremacy",
     "definition": "A milestone at which a quantum computer performs a specific computation infeasible for any classical computer in a practical time, regardless of whether that computation is useful.",
-    "technicalNote": "Largely superseded in current usage by the more application-relevant term Quantum Advantage, also in this glossary.",
+    "technicalNote": "Largely superseded in current usage by the more application-relevant term Quantum Advantage.",
     "relatedModule": "/learn/quantum-threats",
     "complexity": "intermediate",
     "category": "concept"
@@ -3391,7 +3353,7 @@
     "plainDefinition": "A type of math puzzle based on plotting points in a massive grid, used to build safe encryption.",
     "complexity": "beginner",
     "category": "concept",
-    "module_ids": "pqc-101"
+    "relatedModule": "/learn/pqc-101"
   },
   {
     "id": "hash-based",
@@ -3400,16 +3362,16 @@
     "plainDefinition": "Digital signatures built from hash functions. They help check who signed data and whether it changed; they do not hide the data.",
     "complexity": "beginner",
     "category": "concept",
-    "module_ids": "pqc-algorithms"
+    "relatedModule": "/learn/pqc-algorithms"
   },
   {
     "id": "digital-signatures",
     "term": "Digital Signatures",
-    "definition": "Mathematical stamps that prove a message or file genuinely came from a specific person or server.",
+    "definition": "Mathematical schemes that prove the authenticity and integrity of a digital message, file, or certificate, analogous to a tamper-evident stamp. Classical RSA and ECDSA signatures are broken by Shor's algorithm and are being replaced by PQC schemes such as ML-DSA (FIPS 204) and SLH-DSA (FIPS 205).",
     "plainDefinition": "Mathematical stamps that prove a message or file genuinely came from a specific person or server.",
     "complexity": "beginner",
     "category": "concept",
-    "module_ids": "pqc-101"
+    "relatedModule": "/learn/pki-workshop"
   },
   {
     "id": "quantum-computer",
@@ -3418,7 +3380,7 @@
     "plainDefinition": "A new type of computer that uses quantum physics. For certain specific problems it can be far faster than a standard computer, but it is not faster at everything.",
     "complexity": "beginner",
     "category": "concept",
-    "module_ids": "pqc-101"
+    "relatedModule": "/learn/pqc-101"
   },
   {
     "id": "classical-cryptography",
@@ -3427,6 +3389,382 @@
     "plainDefinition": "The traditional math-based encryption we use today, like RSA or ECC.",
     "complexity": "beginner",
     "category": "concept",
-    "module_ids": "pqc-101"
+    "relatedModule": "/learn/pqc-101"
+  },
+  {
+    "id": "ml-assisted-side-channel-attack",
+    "term": "ML-Assisted Side-Channel Attack",
+    "definition": "A physical cryptanalysis technique that trains machine-learning models (such as deep neural networks) on power, timing, or electromagnetic traces to recover secret keys from cryptographic implementations—including lattice-based PQC schemes—with far fewer traces than classical template attacks.",
+    "technicalNote": "Defensive countermeasures include masking, shuffling, constant-time execution, and verifying hardware implementations against profiled deep-learning leakage tests.",
+    "relatedModule": "/learn/ai-crypto-attacks",
+    "complexity": "advanced",
+    "category": "concept"
+  },
+  {
+    "id": "cryptographic-module-boundary",
+    "term": "Cryptographic Module Boundary",
+    "definition": "The explicitly defined physical and logical perimeter enclosing all hardware, software, and firmware components of a cryptographic module evaluated under FIPS 140-3 (CMVP) or Common Criteria.",
+    "technicalNote": "Adding a PQC library outside the validated module boundary does not make an application FIPS-validated; the PQC algorithms must execute inside a validated boundary and appear on the module's CMVP certificate.",
+    "relatedModule": "/learn/cert-quantum-impact",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "external-key-manager",
+    "term": "External Key Manager",
+    "acronym": "EKM",
+    "definition": "A cloud encryption architecture in which customer-managed cryptographic keys remain inside an external HSM or KMS controlled by the customer, outside the cloud provider's infrastructure, and are invoked remotely for data-key wrapping.",
+    "technicalNote": "For cloud PQC migration, EKM gives organizations direct control over when ML-KEM/ML-DSA hardware support is introduced, at the trade-off of network latency and availability dependencies.",
+    "relatedModule": "/learn/cloud-pqc",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "cyclonedx-cryptography-registry",
+    "term": "CycloneDX Cryptography Registry",
+    "definition": "A structured catalog of canonical algorithm names, parameter sets, OIDs, and cryptographic primitives used to standardize CycloneDX CBOM entries so tools and organizations classify cryptography consistently.",
+    "technicalNote": "Consistent algorithm identifiers prevent duplicate or unmapped inventory entries when aggregating CBOMs across scanners, build pipelines, and vendor disclosures.",
+    "relatedModule": "/learn/crypto-registry",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "qualified-custodian",
+    "term": "Qualified Custodian",
+    "definition": "A regulated financial institution (such as a chartered bank, trust company, or registered broker-dealer) legally authorized to safeguard client financial or digital assets under segregated key-control and audit requirements.",
+    "technicalNote": "Migrating custodial wallets to post-quantum signatures requires coordinating HSM firmware upgrades, ceremony procedures, multi-party signing policies, and regulatory attestation without interrupting asset availability.",
+    "relatedModule": "/learn/custody-pqc-migration",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "quorum-approval-policy",
+    "term": "Quorum Approval Policy",
+    "definition": "An M-of-N authorization control requiring a threshold number of independent approvers or hardware signing shares to authorize high-value cryptographic operations such as root-key signing, key recovery, or treasury transfers.",
+    "technicalNote": "Protects against single-insider compromise and key theft; during PQC migration, threshold signing or policy-engine HSMs must verify whether M-of-N controls support ML-DSA or rely on HSM-enforced quorum authorization around a single PQC key.",
+    "relatedModule": "/learn/custody-threats-controls",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "pqc-migration-wave",
+    "term": "PQC Migration Wave",
+    "definition": "A sequenced delivery phase in an enterprise PQC migration program that groups systems by HNDL exposure, data-retention lifetime, dependency order, and vendor readiness (for example, external TLS and root PKI before internal legacy apps).",
+    "technicalNote": "Wave planning prevents stalled migrations by separating discovery and inventory, pilot validation, hybrid transition, and final classical algorithm decommissioning.",
+    "relatedModule": "/learn/migration-program",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "cryptographic-skills-matrix",
+    "term": "Cryptographic Skills Matrix",
+    "definition": "A role-based capability map defining the post-quantum cryptography skills required across security architecture, software engineering, PKI operations, procurement, and governance teams during migration.",
+    "technicalNote": "Helps organizations identify training gaps, assign PQC migration ownership across engineering and operations, and plan external specialist support where needed.",
+    "relatedModule": "/learn/skills-team-structure",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "cryptographic-downgrade-detection",
+    "term": "Cryptographic Downgrade Detection",
+    "definition": "Security monitoring in a SOC that inspects TLS, SSH, and IPsec handshake telemetry to detect connections falling back from negotiated post-quantum hybrid groups (such as X25519MLKEM768) to classical-only or weak cipher suites.",
+    "technicalNote": "Distinguishes legitimate legacy-client interoperability from misconfigured middleboxes or active downgrade attacks during hybrid rollout.",
+    "relatedModule": "/learn/soc-implementation-pqc",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "nist-security-category",
+    "term": "NIST Security Category",
+    "definition": "NIST's five-level classification (Categories 1 through 5) comparing the estimated computational resources required to break a PQC algorithm against breaking AES-128 (Cat 1), SHA-256 collision search (Cat 2), AES-192 (Cat 3), SHA-384 collision search (Cat 4), and AES-256 (Cat 5).",
+    "technicalNote": "Security categories are reference attack-cost benchmarks, not exact proven bit-strength guarantees; avoid equating Category 1/3/5 to unconditional '128/192/256-bit quantum security' without stating the underlying attack model.",
+    "relatedModule": "/learn/talking-about-pqc",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "cryptographic-decommissioning",
+    "term": "Cryptographic Decommissioning",
+    "definition": "The final verification and closure stage of a PQC migration in which quantum-vulnerable algorithms (RSA, ECDSA, ECDH, DH) are disabled in configuration, retired keys and certificates are revoked and destroyed, and residual dependencies are confirmed absent.",
+    "technicalNote": "Hybrid deployment alone does not close quantum exposure until classical-only fallbacks and legacy trust anchors are verifiably removed.",
+    "relatedModule": "/learn/verification-closure",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "subtlecrypto",
+    "term": "SubtleCrypto",
+    "definition": "The interface exposed at crypto.subtle in the W3C Web Crypto API that executes asynchronous cryptographic operations (generateKey, encrypt, decrypt, sign, verify, deriveBits, wrapKey) inside secure contexts (HTTPS).",
+    "technicalNote": "Because SubtleCrypto requires secure contexts and enforces strict algorithm/usage policies, web applications adopting PQC must check browser/runtime support for emerging ML-KEM and ML-DSA extensions or isolate WASM PQC implementations carefully.",
+    "relatedModule": "/learn/web-crypto-pqc",
+    "trustedSourceId": "w3c",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "cryptokey",
+    "term": "CryptoKey",
+    "definition": "An opaque Web Crypto API object representing a cryptographic key with fixed algorithm metadata, allowed usages (sign, verify, encrypt, wrapKey), and an extractable boolean controlling whether raw key bytes can be exported to JavaScript.",
+    "technicalNote": "Setting extractable: false keeps private key material opaque to page scripts, reducing XSS key-exfiltration risk compared to pure-JavaScript or WASM key buffers.",
+    "relatedModule": "/learn/web-crypto-pqc",
+    "trustedSourceId": "w3c",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "cryptoki",
+    "term": "Cryptoki",
+    "definition": "Short for 'Cryptographic Token Interface' — the formal name of the OASIS PKCS#11 C API model of slots, tokens, sessions, and cryptographic objects used by applications to talk to HSMs and smart cards.",
+    "technicalNote": "PKCS#11 v3.2 extends Cryptoki with C_EncapsulateKey / C_DecapsulateKey and mechanisms for ML-KEM, ML-DSA, SLH-DSA, and HSS.",
+    "relatedModule": "/learn/hsm-pqc",
+    "trustedSourceId": "oasis",
+    "industries": "Hardware Security Modules",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "nv-index",
+    "term": "NV Index",
+    "acronym": "Non-Volatile Index",
+    "definition": "An addressable slot in a TPM 2.0 chip's internal non-volatile memory used to persist small, tamper-protected records such as Endorsement Key certificates, monotonic counters, and authorization policies.",
+    "technicalNote": "TPM NV storage is strictly limited (often a few kilobytes total), so storing larger ML-DSA/ML-KEM certificates or stateful-signature counters in NV memory requires careful capacity budgeting.",
+    "relatedModule": "/learn/secure-boot-pqc",
+    "industries": "Semiconductors / Secure Elements",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "advanced",
+    "category": "concept"
+  },
+  {
+    "id": "pkcs11-attribute-template",
+    "term": "PKCS#11 Attribute Template",
+    "definition": "An array of CK_ATTRIBUTE type-value pairs passed to PKCS#11 object creation or key-generation calls to enforce hardware key policy (such as CKA_SENSITIVE, CKA_EXTRACTABLE, CKA_TOKEN, and CKA_SIGN).",
+    "technicalNote": "In HSM PQC deployments, templates enforce that ML-KEM decapsulation keys and ML-DSA signing keys remain non-extractable (CKA_EXTRACTABLE = false) and bound to their intended parameter set (CKA_PARAMETER_SET).",
+    "relatedModule": "/learn/hsm-pqc",
+    "trustedSourceId": "oasis",
+    "industries": "Hardware Security Modules",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "advanced",
+    "category": "concept"
+  },
+  {
+    "id": "kmip-managed-object",
+    "term": "KMIP Managed Object",
+    "definition": "Any cryptographic asset stored and governed by a KMIP server—such as a symmetric key, public/private key pair, certificate, split key, or secret data—identified by a Unique Identifier and tracked through formal lifecycle states.",
+    "technicalNote": "KMIP 3.0 CSD02 extends Managed Object attributes and cryptographic algorithms to represent ML-KEM, ML-DSA, SLH-DSA, and hybrid KEM key material.",
+    "relatedModule": "/learn/kms-pqc",
+    "trustedSourceId": "oasis",
+    "industries": "Hardware Security Modules; Cloud Computing / Data Centers",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "neural-cryptanalysis",
+    "term": "Neural Cryptanalysis",
+    "definition": "The use of machine-learning models (such as transformers or neural distinguishers) to assist in cryptanalytic tasks like finding reduced-round cipher distinguishers, tuning lattice-reduction heuristics, or automating vulnerability discovery in cryptographic code.",
+    "technicalNote": "While neural methods have not broken standardized PQC hardness assumptions (ML-LWE/ML-SIS), they accelerate side-channel profiling and implementation bug discovery, making defense-in-depth and constant-time verification essential.",
+    "relatedModule": "/learn/ai-crypto-attacks",
+    "industries": "IT Industry / Software; Education / Research",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "cryptographic-asset-discovery",
+    "term": "Cryptographic Asset Discovery",
+    "definition": "The automated and manual process of scanning source code, binaries, certificates, network traffic, and configurations to locate every algorithm, key, protocol, and library in use as input to a CBOM.",
+    "technicalNote": "Combining static code/binary scanning with passive network TLS/SSH observation catches both compiled dependencies and runtime-negotiated cipher suites.",
+    "relatedModule": "/learn/cbom",
+    "industries": "Cross-Industry",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "itsef",
+    "term": "ITSEF",
+    "acronym": "Information Technology Security Evaluation Facility",
+    "definition": "An accredited independent testing laboratory authorized under Common Criteria or EUCC to evaluate a Target of Evaluation (TOE) against a Protection Profile and Security Target and produce the Evaluation Technical Report.",
+    "technicalNote": "Under EUCC, certification bodies issue 'substantial' or 'high' assurance certificates only after an accredited ITSEF completes the evaluation; lab capacity and PQC test-method maturity directly affect product certification timelines.",
+    "relatedModule": "/learn/cert-quantum-impact",
+    "industries": "Government & Defense; Hardware Security Modules",
+    "place": "PQC-REGION-EU",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "cloud-kms-envelope-encryption",
+    "term": "Cloud KMS Envelope Encryption",
+    "definition": "A cloud encryption pattern in which a fast symmetric Data Encryption Key (DEK) encrypts application data locally and a cloud KMS Key Encryption Key (KEK) wraps the DEK so only the wrapped DEK is stored alongside the ciphertext.",
+    "technicalNote": "Simplifies PQC rotation in cloud workloads: migrating the KEK wrapping mechanism or TLS transport to post-quantum algorithms protects newly generated DEKs without immediately re-encrypting petabytes of AES-256-encrypted objects.",
+    "relatedModule": "/learn/cloud-pqc",
+    "industries": "Cloud Computing / Data Centers",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "cmvp-modules-in-process",
+    "term": "CMVP Modules In Process",
+    "acronym": "MIP",
+    "definition": "The public NIST list tracking cryptographic modules whose FIPS 140-3 test reports have been submitted by an accredited CST lab and are awaiting CMVP review and certificate issuance.",
+    "technicalNote": "Being listed on the MIP list is not a FIPS 140-3 validation; procurement teams should confirm the exact module version, operating environment, and CAVP-validated PQC algorithms on the issued CMVP certificate.",
+    "relatedModule": "/learn/crypto-product-certification",
+    "trustedSourceId": "nist",
+    "industries": "Government & Defense; Hardware Security Modules",
+    "place": "US",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "object-identifier",
+    "term": "Object Identifier",
+    "acronym": "OID",
+    "definition": "A globally unique hierarchical numeric identifier (such as 2.16.840.1.101.3.4.3.18 for ML-DSA-65) assigned by ITU-T/ISO/NIST/IANA to unambiguously name cryptographic algorithms, certificate extensions, and key formats in ASN.1 and X.509.",
+    "technicalNote": "Mismatched draft vs. final OIDs are a common PQC interoperability failure; always verify that libraries, CAs, and CBOM registries reference the finalized FIPS/RFC OIDs.",
+    "relatedModule": "/learn/crypto-registry",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "key-ceremony",
+    "term": "Key Ceremony",
+    "definition": "A formally scripted, witnessed, and audited procedure for generating, backing up, or rotating high-assurance cryptographic keys (such as Root CA or institutional custody master keys) inside an HSM under dual-control or M-of-N quorum oversight.",
+    "technicalNote": "PQC Root CA and custody ceremonies must document HSM firmware version, FIPS 140-3 certificate status, parameter set selection (e.g., ML-DSA-87), and recovery-share verification.",
+    "relatedModule": "/learn/custody-governance",
+    "industries": "Finance & Banking; Cryptocurrency / Blockchain",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "mpc-wallet-custody",
+    "term": "MPC Wallet Custody",
+    "definition": "A digital-asset custody architecture that uses threshold Multi-Party Computation (MPC) to split signing authority across multiple independent key-share holders so no single device ever reconstructs the full private key.",
+    "technicalNote": "Most deployed institutional MPC wallets run threshold ECDSA or EdDSA (quantum-vulnerable); migrating to post-quantum threshold signatures (such as threshold ML-DSA) requires new signing protocols and updated custody security audits.",
+    "relatedModule": "/learn/custody-pqc-migration",
+    "industries": "Finance & Banking; Cryptocurrency / Blockchain",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "cold-storage-air-gap",
+    "term": "Cold Storage Air-Gap",
+    "definition": "A custody control that keeps private signing keys on physically isolated, network-disconnected hardware so transactions must be transferred via auditable media (such as QR codes or signed transfer files) for offline signing.",
+    "technicalNote": "Air-gapping prevents remote key theft, but does not protect exposed public keys on-chain from a future CRQC; PQC migration also affects QR/offline payload sizes because ML-DSA signatures are kilobytes rather than 64 bytes.",
+    "relatedModule": "/learn/custody-threats-controls",
+    "industries": "Finance & Banking; Cryptocurrency / Blockchain",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "dnssec-rrsig",
+    "term": "DNSSEC RRSIG",
+    "definition": "The Resource Record Signature record in DNSSEC that carries a cryptographic signature authenticating a DNS RRset so resolvers can detect spoofed or tampered DNS answers.",
+    "technicalNote": "Classical ECDSA P-256 RRSIG records are 64 bytes and fit easily within UDP 1,232-byte EDNS0 limits; ML-DSA-44 signatures (2,420 bytes) exceed typical UDP packet limits, driving IP fragmentation, TCP fallback, or compact-signature research for DNSSEC.",
+    "relatedModule": "/learn/dnssec-pqc",
+    "industries": "IT Industry / Software; Telecommunications",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "cryptographic-inventory-baseline",
+    "term": "Cryptographic Inventory Baseline",
+    "definition": "The authoritative, versioned snapshot of an organization's quantum-vulnerable systems, algorithms, certificates, keys, and third-party dependencies used to prioritize migration waves and track executive progress.",
+    "technicalNote": "Required as the recurring foundation under OMB M-23-02/M-26-15 and NIST CSWP 39; must be kept current via automated CBOM feeds rather than one-off spreadsheets.",
+    "relatedModule": "/learn/migration-program",
+    "industries": "Cross-Industry",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "cryptographic-risk-register",
+    "term": "Cryptographic Risk Register",
+    "definition": "A governance artifact that logs quantum-vulnerable assets alongside data-retention lifetimes, HNDL exposure windows, regulatory deadlines, compensating controls, risk owners, and target remediation dates.",
+    "technicalNote": "Translates technical CBOM findings into board-level and audit-ready GRC decisions aligned with ISO/IEC 27005 and NIST RMF.",
+    "relatedModule": "/learn/pqc-grc",
+    "industries": "Cross-Industry",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "number-theoretic-transform",
+    "term": "Number Theoretic Transform",
+    "acronym": "NTT",
+    "definition": "A finite-field analogue of the Fast Fourier Transform used by lattice-based PQC schemes (ML-KEM, ML-DSA) to multiply high-degree polynomials in O(n log n) time instead of O(n^2).",
+    "technicalNote": "NTT is the primary computational kernel targeted by SIMD vector instructions (AVX2, NEON), FPGA accelerators, and ASIC crypto engines to achieve high-throughput PQC signing and key encapsulation.",
+    "relatedModule": "/learn/pqc-hw-acceleration",
+    "industries": "Semiconductors / Secure Elements; Hardware Security Modules",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "advanced",
+    "category": "concept"
+  },
+  {
+    "id": "pqc-readiness-champion",
+    "term": "PQC Readiness Champion",
+    "definition": "An embedded engineer or architect within a product or platform team who serves as the liaison to the Crypto Center of Excellence, translating enterprise PQC policies into local CBOM updates, library upgrades, and migration testing.",
+    "technicalNote": "Scales PQC migration across large organizations without creating a bottleneck in a small central cryptography team.",
+    "relatedModule": "/learn/skills-team-structure",
+    "industries": "Cross-Industry",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "tls-handshake-telemetry",
+    "term": "TLS Handshake Telemetry",
+    "definition": "Network-sensor and proxy metadata (such as JA4/JA4S fingerprints, negotiated TLS versions, Supported Groups, and certificate signature algorithms) collected by a SOC to monitor live cryptographic posture across production traffic.",
+    "technicalNote": "Enables security operations teams to verify that X25519MLKEM768 hybrid key exchange is actually negotiated in production and to alert on unexpected fallback to classical-only groups.",
+    "relatedModule": "/learn/soc-implementation-pqc",
+    "industries": "Cross-Industry",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "quantum-readiness-claim",
+    "term": "Quantum Readiness Claim",
+    "definition": "A vendor or organizational statement asserting support for post-quantum cryptography; evaluating it accurately requires checking exact algorithm names, finalized FIPS/RFC versions, hybrid vs. pure modes, protocol coverage, and independent validation status.",
+    "technicalNote": "A marketing label like 'quantum-ready' or 'quantum-safe' proves nothing on its own; distinguish prototype support, key-exchange-only hybrid TLS, full certificate-chain PQC, and FIPS 140-3 CMVP validation.",
+    "relatedModule": "/learn/talking-about-pqc",
+    "industries": "Cross-Industry",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "concept"
+  },
+  {
+    "id": "long-term-validation",
+    "term": "Long-Term Validation",
+    "acronym": "LTV",
+    "definition": "A trust-service signature profile (such as PAdES-LTV, XAdES-LTA, and CAdES-LTA) that embeds signing certificates, revocation data, and chained cryptographic timestamps so a signed document can be verified decades after the original signing certificate expires.",
+    "technicalNote": "For post-quantum resilience, long-term archival signatures must be re-timestamped with quantum-resistant algorithms (such as ML-DSA or SLH-DSA) before classical RSA/ECDSA timestamps become forgeable by a CRQC.",
+    "relatedModule": "/learn/trust-services-pqc",
+    "industries": "Legal / Notary / eSignature; Government Identity & Travel Documents",
+    "place": "PQC-REGION-EU",
+    "complexity": "intermediate",
+    "category": "concept"
+  },
+  {
+    "id": "residual-classical-dependency",
+    "term": "Residual Classical Dependency",
+    "definition": "Any remaining quantum-vulnerable algorithm, fallback cipher suite, legacy trust anchor, or hardcoded RSA/ECC library call left behind after a PQC migration wave that still exposes a system to downgrade or forgery.",
+    "technicalNote": "Decommissioning closure requires verifying via active scanning, telemetry, and configuration audits that residual classical dependencies are eliminated or formally risk-accepted with compensating controls.",
+    "relatedModule": "/learn/verification-closure",
+    "industries": "Cross-Industry",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "concept"
   }
 ]

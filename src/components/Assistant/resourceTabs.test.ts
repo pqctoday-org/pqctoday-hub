@@ -168,6 +168,25 @@ describe('real answers', () => {
     },
     60_000
   )
+
+  it.each([
+    ['What is FIPS 203?', 'LIB:FIPS 203'],
+    ['What is FIPS 204?', 'LIB:FIPS 204'],
+    ['What is FIPS 205?', 'LIB:FIPS 205'],
+  ] as const)(
+    '"%s" puts the named standard %s first in the Library tab without changing cross-group order',
+    async (q, expectedTag) => {
+      const a = (await answer(q)) as AssistantAnswer
+      expect(a.state).not.toBe('data-not-loaded')
+      const built = buildResourceTabs(a as RenderableAnswer)
+      const library = built.tabs.find((t) => t.key === 'library')
+      expect(library?.rows[0]?.tag).toBe(expectedTag)
+      const order = built.tabs.map((t) => GROUP_INDEX(t) * 100 + TAB_ORDER.indexOf(t.key))
+      expect(order).toEqual([...order].sort((x, y) => x - y))
+      if (built.tabs.some((t) => t.key === 'learn')) expect(built.tabs[0].key).toBe('learn')
+    },
+    60_000
+  )
 })
 
 describe('buildResourceTabs', () => {

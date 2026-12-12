@@ -38,6 +38,10 @@ export function quantumMakersCard(): GlobeRecordCard {
         label: 'How close a code-breaking quantum computer is: the Threats page',
         href: '/threats',
       },
+      {
+        label: 'Quantum computing research and references',
+        href: '/quantum',
+      },
     ],
   }
 }

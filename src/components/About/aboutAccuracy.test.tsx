@@ -20,6 +20,7 @@ import { DataPrivacySection } from './sections/DataPrivacySection'
 import { buildDataFoundation, type DataFoundationKey } from './aboutData'
 import { FAQ_DATA, FIPS_206_STATUS } from '@/components/FAQ/faqData'
 import { SBOM_GROUPS } from '@/data/sbomComponents'
+import { RENDER_ORDER_FULL, RENDER_ORDER_QUICK } from '@/components/Assess/redesign/assessFlowModel'
 
 vi.mock('framer-motion', () => ({
   motion: {
@@ -139,6 +140,10 @@ describe('FIPS 206 status', () => {
         'landscape',
         'protocols',
         'glossary',
+        'world',
+        'ai',
+        'quantum',
+        'tools',
       ] as DataFoundationKey[]
     ).map((k) => [k, 1])
   ) as Record<DataFoundationKey, number>
@@ -166,5 +171,19 @@ describe('FIPS 206 status', () => {
     expect(items.length).toBe(2)
     expect(FIPS_206_STATUS).toMatch(/27 October 2026/)
     expect(FIPS_206_STATUS).toMatch(/planned, not published/)
+  })
+})
+
+describe('About page alignment with Hub capabilities', () => {
+  it('Vision reports the full Assess wizard step count (including industry and country)', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <VisionSection defaultExpanded />
+      </MemoryRouter>
+    )
+    const t = text(container)
+    expect(t).toContain(
+      `${RENDER_ORDER_FULL.length}-step risk assessment (${RENDER_ORDER_QUICK.length}-step fast track)`
+    )
   })
 })

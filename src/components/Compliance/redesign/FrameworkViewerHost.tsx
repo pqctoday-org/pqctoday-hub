@@ -42,6 +42,9 @@ import { FrameworkConceptGraphModal } from '../FrameworkConceptGraphModal'
 import { frameworkPageLinks, frameworkTimelineEntries } from '../frameworkLinks'
 import { copyRecordLink, useViewerFeedback } from '../useViewerFeedback'
 import { instrumentReadingNotes } from '../requirements/requirementsModel'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { globeCountryName } from '@/components/World/worldCoverage'
+import { worldGlobeCountryHref } from '@/components/World/worldHref'
 import {
   buildDrawerDetail,
   NO_STRUCTURED_DATE_LABEL,
@@ -479,6 +482,10 @@ function OpenFramework({
     ...(framework.notes ? [{ key: 'notes', value: framework.notes, full: true }] : []),
   ]
 
+  const globeCountry = (framework.countries ?? [])
+    .map((c) => globeCountryName(c))
+    .find((c): c is string => Boolean(c))
+
   const record: ViewerRecord = {
     tag: frameworkTag(framework.id),
     typeLabel: d.pillarLabel,
@@ -501,6 +508,16 @@ function OpenFramework({
         )}
         <FrameworkReadingGuide framework={framework} />
         <FrameworkPages framework={framework} />
+        {globeCountry && (
+          <div>
+            <WorldLinkPill
+              to={worldGlobeCountryHref(globeCountry)}
+              label={`See ${globeCountry} in the World`}
+              title={`Open ${globeCountry} on the World Globe`}
+              testId="compliance-world-link"
+            />
+          </div>
+        )}
         <SourcePassagesDrawer chunkId={`compliance-${framework.id}`} />
         <Cswp39Requirements
           framework={framework}

@@ -169,7 +169,7 @@ export const HealthcarePQCExercises: React.FC<ExercisesProps> = ({
           </div>
           <Button
             variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
+            onClick={() => navigate('/learn/quiz?category=healthcare-pqc')}
             className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />

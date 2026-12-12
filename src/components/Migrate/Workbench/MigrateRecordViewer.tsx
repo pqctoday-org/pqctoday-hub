@@ -25,6 +25,9 @@ import {
 import { VendorRoadmapPanel } from '../VendorRoadmapPanel'
 import { ProductDetail } from './ProductDetail'
 import { productViewerRecord, vendorViewerRecord } from './migrateViewerRecords'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { hasWorldProduct, hasWorldVendor } from '@/components/World/worldCoverage'
+import { worldGlobeVendorHref, worldProductHref } from '@/components/World/worldHref'
 
 const PRODUCT_BY_ID = new Map(softwareData.map((p) => [p.productId, p]))
 
@@ -47,6 +50,15 @@ function recordFor(
       detail: (
         <div className="flex flex-col gap-3">
           {productActions?.(product)}
+          {hasWorldProduct(product.productId) && (
+            <div>
+              <WorldLinkPill
+                to={worldProductHref(product.productId)}
+                title="Open the City building and service that uses this product"
+                testId="migrate-product-world-link"
+              />
+            </div>
+          )}
           <ProductDetail product={product} />
         </div>
       ),
@@ -55,10 +67,21 @@ function recordFor(
   const roadmaps = roadmapByVendorId.get(tag) ?? []
   const analyses = enrichmentByVendorId.get(tag) ?? []
   const website = vendorMap.get(tag)?.website
+  const vendorInWorld = hasWorldVendor(tag)
   return vendorViewerRecord(tag, {
     detail:
-      roadmaps.length > 0 || analyses.length > 0 ? (
+      roadmaps.length > 0 || analyses.length > 0 || vendorInWorld ? (
         <div className="flex flex-col gap-4">
+          {vendorInWorld && (
+            <div>
+              <WorldLinkPill
+                to={worldGlobeVendorHref(tag)}
+                label="See headquarters on the World Globe"
+                title="Open this vendor's site on the World Globe"
+                testId="migrate-vendor-world-link"
+              />
+            </div>
+          )}
           {roadmaps.length > 0 ? (
             roadmaps.map((r) => (
               <VendorRoadmapPanel
@@ -68,8 +91,10 @@ function recordFor(
                 crossSource={crossSourceEnrichmentForRoadmap(r.vendorId, r.roadmapUrl)}
               />
             ))
-          ) : (
+          ) : analyses.length > 0 ? (
             <VendorRoadmapPanel roadmap={undefined} enrichment={analyses[0]} />
+          ) : (
+            <EmptyState thing="roadmaps" reason="not-recorded" />
           )}
         </div>
       ) : (

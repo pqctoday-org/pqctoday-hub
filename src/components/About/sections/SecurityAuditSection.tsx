@@ -28,9 +28,10 @@ export function SecurityAuditSection() {
           <div>
             <p className="text-sm font-semibold text-foreground">Dated review snapshot</p>
             <p className="text-xs text-muted-foreground mt-1">
-              The recorded report describes a production npm dependency scan and static-code review
-              of an earlier application version. It does not establish the current vulnerability
-              status of all dependencies, bundled engines or configurations.
+              The recorded report is a maintainer self-review (not an independent third-party audit)
+              covering a production npm dependency scan and static-code review of an earlier
+              application version. It does not establish the current vulnerability status of all
+              dependencies, bundled engines or configurations.
             </p>
           </div>
         </div>

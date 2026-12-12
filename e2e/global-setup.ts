@@ -1,4 +1,5 @@
 import { chromium, type FullConfig } from '@playwright/test'
+import { findStaleBuildReason } from '../scripts/ci/stale-dist-guard'
 
 /**
  * Warm Vite's dependency optimizer before the e2e run.
@@ -15,6 +16,13 @@ import { chromium, type FullConfig } from '@playwright/test'
  * already-warm server. No-op once the optimizer cache is warm.
  */
 async function globalSetup(config: FullConfig): Promise<void> {
+  if (process.env.E2E_SERVER !== 'dev' && !process.env.CI) {
+    const staleReason = findStaleBuildReason(process.cwd())
+    if (staleReason) {
+      throw new Error(staleReason)
+    }
+  }
+
   const baseURL = config.projects[0]?.use?.baseURL
   if (!baseURL) return
 

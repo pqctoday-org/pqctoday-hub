@@ -46,7 +46,7 @@ const MAP = [
   'S B M B B B B B',
   'S R B B D B B I',
   'S B B B B B I B',
-  'K S M B B K I -',
+  'K S M B M K I -',
 ]
 const FILL: Record<string, FillKind> = {
   S: 'suburb',
@@ -70,8 +70,9 @@ const GROUND: Record<FillKind, Lot['ground']> = {
 /** Sites larger than one block: their lot spans what they need. */
 const SPECIAL_LOTS: Record<string, { w: number; d: number }> = {
   'power-plant-substation': { w: PITCH + LOT, d: LOT },
-  'container-port': { w: 26, d: LOT },
-  airport: { w: 44, d: 26 },
+  'container-port': { w: 21, d: LOT },
+  airport: { w: 108, d: 28 },
+  'train-station-railway': { w: 18, d: 11 },
   'launch-site': { w: 20, d: 20 },
 }
 
@@ -270,7 +271,7 @@ export function cityPieces(): Piece[] {
   for (const st of cityStreets()) {
     const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1)
     const along = st.x1 === st.x2 ? 'z' : 'x'
-    const count = rand() < 0.35 ? 0 : rand() < 0.7 ? 1 : 2
+    const count = rand() < 0.78 ? 0 : 1
     for (let i = 0; i < count; i++) {
       const t = 0.2 + rand() * 0.6
       const dir = rand() < 0.5 ? 1 : -1
@@ -284,16 +285,16 @@ export function cityPieces(): Piece[] {
   }
   pieces.push({ model: 'bus', x: -6, z: GRID_Z[3] + PITCH / 2 + ROAD / 4, turn: 0 })
   pieces.push({ model: 'bus', x: 2, z: GRID_Z[1] + PITCH / 2 - ROAD / 4, turn: Math.PI })
-  // Cargo boats on the river.
+  // Cargo boats on the river in three separated shipping lanes (16 units apart, clear of each other and the launch island).
   for (const [x, z, turn] of [
-    [88, 40, Math.PI / 2],
+    [82, 40, Math.PI / 2],
     [98, -10, -Math.PI / 2],
-    [90, -40, Math.PI / 2],
+    [114, -30, Math.PI / 2],
   ])
     pieces.push({ model: 'boat', x, z, turn, width: 13 })
   // A tree belt along the railway and the town's west edge.
   for (let x = LAND.minX + 6; x < SHORE_X - 20; x += 7)
-    if (Math.abs(x) > 12 && Math.abs(x - AIRPORT_ROAD_X) > 6)
+    if (Math.abs(x - 40) > 12 && Math.abs(x - AIRPORT_ROAD_X) > 6)
       pieces.push({ model: 'tree', x, z: RAIL_Z - 4.5, turn: rand() * 6 })
   for (let z = LAND.minZ + 8; z < RAIL_Z - 6; z += 8)
     pieces.push({ model: 'tree-pine', x: GRID_X[0] - PITCH / 2 - 5, z, turn: rand() * 6 })

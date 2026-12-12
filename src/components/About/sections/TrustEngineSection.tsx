@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Stamp, Flag } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { Stamp, Flag, ArrowRight } from 'lucide-react'
 import { ClosedSection } from '@/components/grammar'
 import { GlobalRevisionsFeed } from '@/components/ui/GlobalRevisionsFeed'
 
@@ -10,6 +12,15 @@ export function RevisionAuditSection() {
       title="Content Audit Trail"
       summary="Every recorded data update, with its reviewer, how it was approved and the records it touched"
     >
+      <div className="mb-3 flex justify-end">
+        <Link
+          to="/revisions"
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+        >
+          Open full revisions page
+          <ArrowRight size={13} aria-hidden="true" />
+        </Link>
+      </div>
       <GlobalRevisionsFeed />
     </ClosedSection>
   )
@@ -27,9 +38,16 @@ export function RevisionAuditSection() {
  * etc. — the About page already runs long, and most users will scan the
  * header and decide whether to expand.
  */
-export function TrustEngineSection() {
+export function TrustEngineSection({ openFromLink = false }: { openFromLink?: boolean }) {
+  const [isOpen, setIsOpen] = useState(openFromLink)
+  const [prevOpenFromLink, setPrevOpenFromLink] = useState(openFromLink)
+  if (openFromLink !== prevOpenFromLink) {
+    setPrevOpenFromLink(openFromLink)
+    if (openFromLink) setIsOpen(true)
+  }
+
   return (
-    <ClosedSection id="trust-engine" title="Trust Engine">
+    <ClosedSection id="trust-engine" title="Trust Engine" open={isOpen} onOpenChange={setIsOpen}>
       <div className="prose prose-invert max-w-none">
         <p className="text-muted-foreground">
           Records on PQC Today carry a <strong className="text-foreground">trust score</strong>, a{' '}

@@ -26,14 +26,7 @@ import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { cn } from '@/lib/utils'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
-import {
-  CardGrid,
-  PageHeader,
-  ProseBlock,
-  ReadingPage,
-  StatTiles,
-  type ShapeSection,
-} from '@/components/grammar'
+import { CardGrid, PageHeader, ProseBlock, ReadingPage, StatTiles } from '@/components/grammar'
 import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT } from './aboutCounts'
 
@@ -112,7 +105,7 @@ export function AboutView() {
       slug: 'trust-engine',
       group: 'Trust & verification',
       heading: 'Trust Engine',
-      node: <TrustEngineSection />,
+      node: <TrustEngineSection openFromLink={hash === '#about-trust-engine'} />,
     },
     {
       slug: 'revision-audit',
@@ -163,7 +156,7 @@ export function AboutView() {
       slug: 'enterprise',
       group: 'Open source & enterprise',
       heading: 'Enterprise',
-      node: <EnterpriseSection />,
+      node: <EnterpriseSection openFromLink={hash === '#about-enterprise'} />,
       show: !isEmbedded,
     },
     {
@@ -207,18 +200,6 @@ export function AboutView() {
     .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group))
   const goTo = (to: string) => () => navigate(to)
 
-  const extraSections: ShapeSection[] =
-    isExecutive && !isEmbedded
-      ? [
-          {
-            id: 'for-leaders',
-            title: 'For risk & governance leaders',
-            summary: 'What the hub does for your program, and how to engage',
-            content: <ExecutiveAboutSummary />,
-          },
-        ]
-      : []
-
   return (
     // The phone shell gives a page no side margin of its own, so the page brings its gutter.
     <div ref={containerRef} className={phoneGutter}>
@@ -236,6 +217,7 @@ export function AboutView() {
         }
         body={
           <div className="flex flex-col gap-6 md:gap-8">
+            {isExecutive && !isEmbedded && <ExecutiveAboutSummary />}
             <StatTiles
               title="What the hub holds"
               aside="from the Hub catalogues"
@@ -268,7 +250,7 @@ export function AboutView() {
                   label: 'vendors',
                   value: VENDOR_COUNT.toLocaleString('en-GB'),
                   action: 'See the list ›',
-                  onSelect: goTo('/migrate?tab=vendor-roadmaps'),
+                  onSelect: goTo('/migrate'),
                 },
               ]}
             />
@@ -287,10 +269,9 @@ export function AboutView() {
             />
           </div>
         }
-        sections={extraSections}
         related={
           <div className="flex flex-col gap-6 md:gap-8">
-            {/* Each card's Open names its card, so the four links are told apart out of context. */}
+            {/* Each card's Open names its card, so the five links are told apart out of context. */}
             <CardGrid
               title="Project sources and policies"
               cards={[
@@ -321,6 +302,15 @@ export function AboutView() {
                   id: 'sponsor',
                   title: 'Sponsorship',
                   action: { label: 'Open', href: '/sponsor', ariaLabel: 'Open Sponsorship' },
+                },
+                {
+                  id: 'faq',
+                  title: 'Frequently asked questions',
+                  action: {
+                    label: 'Open',
+                    href: '/faq',
+                    ariaLabel: 'Open Frequently asked questions',
+                  },
                 },
               ]}
             />

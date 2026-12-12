@@ -7,6 +7,10 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
+import { askAboutRecord, readerNameLookup } from '@/components/grammar/askAboutRecord'
+import { loadedKnowledgeReader } from '@/services/knowledge/knowledgeReader'
+import { DocumentAnalysis } from '@/components/common/DocumentAnalysis'
+import { libraryEnrichments } from '@/data/libraryEnrichmentData'
 import { AI_DOCUMENTS, AI_REVIEWED_FINDINGS, type AiTag } from '@/data/aiReferencesData'
 import {
   buildAiCoverage,
@@ -34,6 +38,7 @@ import { formatLibDate } from '@/components/Library/redesign/libraryPills'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { logSourceOpened } from '@/utils/analytics'
 import { AiDocExtractionView, relayedCount } from './AiDocExtractionView'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
 
 const TAG_LABEL: Record<AiTag, string> = {
   threat: 'Threat',
@@ -312,6 +317,9 @@ export function AiView() {
 
   const openRow = rows.find((r) => r.tag === openTag)
   const openX = openRow ? reviewedFor(openRow.tag) : undefined
+  const openRefId = openRow ? openRow.tag.slice(3) : undefined
+  // eslint-disable-next-line security/detect-object-injection -- catalog lookup by reference id
+  const openEnrichment = openRefId ? libraryEnrichments[openRefId] : undefined
   const openModules = (openRow?.moduleIds ?? [])
     .map((id) => {
       // eslint-disable-next-line security/detect-object-injection -- catalog lookup by id
@@ -319,31 +327,47 @@ export function AiView() {
       return mod ? { id, title: mod.title } : null
     })
     .filter((m): m is { id: string; title: string } => m !== null)
-  const detailNode =
-    openX || openModules.length > 0 ? (
-      <div className="flex flex-col gap-5">
-        {openX && <AiDocExtractionView extraction={openX} />}
-        {openModules.length > 0 && (
-          <section aria-labelledby="ai-learn-modules" className="flex flex-col gap-2">
-            <h3 id="ai-learn-modules" className="type-eyebrow text-muted-foreground">
-              Learn modules
-            </h3>
-            <ul className="flex flex-col gap-1">
-              {openModules.map((m) => (
-                <li key={m.id}>
-                  <Link
-                    to={`/learn/${encodeURIComponent(m.id)}`}
-                    className="type-small font-semibold text-primary-legible hover:underline"
-                  >
-                    {m.title} ›
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-    ) : undefined
+  const detailNode = openRow ? (
+    <div className="flex flex-col gap-5">
+      {openX && <AiDocExtractionView extraction={openX} />}
+      {openEnrichment && (
+        <section aria-labelledby="ai-doc-analysis" className="flex flex-col gap-2">
+          <h3 id="ai-doc-analysis" className="type-eyebrow text-muted-foreground">
+            Document analysis
+          </h3>
+          <DocumentAnalysis enrichment={openEnrichment} />
+        </section>
+      )}
+      {!openX && !openEnrichment && (
+        <p
+          data-testid="extraction-pending-note"
+          className="rounded-xl border border-border bg-muted/40 px-3 py-2 type-small text-muted-foreground"
+        >
+          Reviewed findings are not yet published for this document. Use Open document to read the
+          source directly.
+        </p>
+      )}
+      {openModules.length > 0 && (
+        <section aria-labelledby="ai-learn-modules" className="flex flex-col gap-2">
+          <h3 id="ai-learn-modules" className="type-eyebrow text-muted-foreground">
+            Learn modules
+          </h3>
+          <ul className="flex flex-col gap-1">
+            {openModules.map((m) => (
+              <li key={m.id}>
+                <Link
+                  to={`/learn/${encodeURIComponent(m.id)}`}
+                  className="type-small font-semibold text-primary-legible hover:underline"
+                >
+                  {m.title} ›
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  ) : undefined
   const record: ViewerRecord | null = openRow
     ? {
         tag: openRow.tag,
@@ -395,7 +419,15 @@ export function AiView() {
       record={record}
       openSource={openRow?.url ? { href: openRow.url, label: 'Open document' } : undefined}
       onClose={() => setOpenTag(null)}
-      onAskAssistant={() => openRow && askAssistant(openRow.title)}
+      onAskAssistant={() => {
+        if (!openRow) return
+        const reader = loadedKnowledgeReader()
+        const tag = `LIB:${openRow.tag.replace(/^AI:/, '')}`
+        const q = reader
+          ? askAboutRecord(openRow.title, [openRow.title], tag, readerNameLookup(reader))
+          : openRow.title
+        askAssistant(q)
+      }}
       onCopyLink={(tag) =>
         void navigator.clipboard
           ?.writeText(`${window.location.origin}/ai?id=${encodeURIComponent(tag)}`)
@@ -412,6 +444,14 @@ export function AiView() {
       decision="Your decision: which AI threats and AI defences your PQC plan must account for."
       takeaway="Threats, detection, remediation, protecting AI and governance, newest first."
       count={{ value: rows.length, unit: 'documents' }}
+      actions={
+        <WorldLinkPill
+          to="/world?level=city&mode=ai"
+          label="See AI attacks in the World"
+          title="Open the World City in AI-assisted attack mode"
+          testId="ai-world-link"
+        />
+      }
     />
   )
 

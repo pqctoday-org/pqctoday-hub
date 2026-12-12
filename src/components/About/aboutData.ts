@@ -24,17 +24,20 @@ export function buildMissionTags(counts: {
   moduleCount: number
   toolCount: number
   stepCount: number
+  quickStepCount: number
   catalogCount: number
   patentCount: number
 }): string[] {
   return [
     `${counts.moduleCount} learning modules`,
     `${counts.toolCount} business planning tools`,
-    `${counts.stepCount}-step risk assessment`,
+    `${counts.stepCount}-step risk assessment (${counts.quickStepCount}-step fast track)`,
     `${counts.catalogCount.toLocaleString()} migration catalog products`,
     `${counts.patentCount.toLocaleString()} PQC patents`,
-    'PKCS#11 v3.2 simulator',
+    'PKCS#11 v3.2, KMIP & TPM 2.0 simulators',
+    'OpenSSL Studio & ACVP vectors',
     'FIPS 203 / 204 / 205',
+    'PQC World, AI & Quantum trackers',
     "Assistant that answers from the Hub's own records",
     'No accounts, anonymous usage analytics',
   ]
@@ -103,6 +106,10 @@ export type DataFoundationKey =
   | 'landscape'
   | 'protocols'
   | 'glossary'
+  | 'world'
+  | 'ai'
+  | 'quantum'
+  | 'tools'
 
 export interface DataFoundationRow {
   dataset: string
@@ -118,24 +125,31 @@ export interface DataFoundationRow {
  */
 const DATA_FOUNDATION_META: Record<DataFoundationKey, Omit<DataFoundationRow, 'records'>> = {
   timeline: { dataset: 'Timeline Events', sources: 'Governments and standards bodies' },
-  library: { dataset: 'Library Resources', sources: '30+ standards bodies' },
+  library: { dataset: 'Library Resources', sources: 'Standards bodies & publishers' },
   algorithms: {
     dataset: 'Algorithm Reference',
     sources: 'FIPS 203/204/205 (FIPS 206 in development)',
   },
-  compliance: { dataset: 'Compliance Frameworks', sources: 'NIST, CAVP, CC, ANSSI' },
+  compliance: {
+    dataset: 'Compliance Frameworks',
+    sources: 'NIST, BSI, ANSSI, ETSI, DORA, NIS2 & more',
+  },
   migrate: { dataset: 'Migrate Products', sources: 'Infrastructure layers' },
   threats: { dataset: 'Threat Landscape', sources: 'Industry sectors' },
   leaders: { dataset: 'Industry Leaders', sources: 'Public, Private, Academic' },
   quiz: { dataset: 'Quiz Questions', sources: 'All PQC topic areas' },
   sources: { dataset: 'Authoritative Sources', sources: 'Gov, Academic, Industry' },
   modules: { dataset: 'Learning Modules', sources: 'Hands-on lessons' },
-  patents: { dataset: 'PQC Patents', sources: 'USPTO patents and applications' },
+  patents: { dataset: 'PQC Patents', sources: 'US & global PQC patents and applications' },
   vendors: { dataset: 'Vendors', sources: 'Behind the migrate catalog' },
   roadmaps: { dataset: 'Vendor Roadmaps', sources: 'Public vendor PQC plans' },
   landscape: { dataset: 'Industry Landscape', sources: 'Use cases by industry' },
   protocols: { dataset: 'Protocol Matrix', sources: 'IETF and other protocol work' },
   glossary: { dataset: 'Glossary Terms', sources: 'PQC and crypto vocabulary' },
+  world: { dataset: 'PQC World Sites', sources: 'Routes and verified sources' },
+  ai: { dataset: 'AI Security References', sources: 'AI & PQC guidance and research' },
+  quantum: { dataset: 'Quantum Computing Papers', sources: 'Threat & hardware progress' },
+  tools: { dataset: 'Business Planning Tools', sources: 'Command Center worksheets' },
 }
 
 const DATA_FOUNDATION_ORDER: DataFoundationKey[] = [
@@ -155,6 +169,10 @@ const DATA_FOUNDATION_ORDER: DataFoundationKey[] = [
   'landscape',
   'protocols',
   'glossary',
+  'world',
+  'ai',
+  'quantum',
+  'tools',
 ]
 
 /**

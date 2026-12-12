@@ -5,10 +5,13 @@
  */
 import type { FC, ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowRight, CheckCircle2, Code2, Cpu, Layers, Scale, ShieldCheck } from 'lucide-react'
+import { RoleButton } from '@/components/grammar'
+import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { LearnSection, useActiveLearnPath } from '@/components/PKILearning/common/LearnSection'
+import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
+import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
+import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { formatBytes } from '@/lib/format/units'
 import { COOKIE_LIMIT_BYTES, SIZE_ROWS, base64urlLength } from '../data/workshopData'
 
@@ -28,204 +31,329 @@ const C: FC<{ children: ReactNode }> = ({ children }) => (
 const size = (algorithm: string, object: string) =>
   SIZE_ROWS.find((r) => r.algorithm === algorithm && r.object === object)!.bytes
 
+const WEB_LAYERS = [
+  {
+    eyebrow: 'Layer 1 · Transport',
+    title: 'TLS 1.3 connection',
+    summary:
+      'RFC 10024 defines X25519MLKEM768 for hybrid key agreement in TLS 1.3 — already shipping in Chrome 131, Firefox 132 (mlkem768x25519), and Apple OS 26.',
+  },
+  {
+    eyebrow: 'Layer 2 · Platform API',
+    title: 'Web Cryptography API',
+    summary:
+      'The browser or JavaScript runtime’s native SubtleCrypto interface for hashing, signing, verifying, encrypting, decrypting, and (in Modern Algorithms) KEMs.',
+  },
+  {
+    eyebrow: 'Layer 3 · App code',
+    title: 'Application fallback',
+    summary:
+      'When the platform lacks an algorithm, the application ships a pinned JavaScript implementation verified byte for byte against published test vectors.',
+  },
+] as const
+
+const SPEC_STAGES = [
+  {
+    eyebrow: 'W3C Recommendation · 26 Jan 2017',
+    title: 'Web Cryptography API',
+    detail:
+      'Standard JavaScript API for classical hashing, signatures, and encryption via SubtleCrypto.',
+  },
+  {
+    eyebrow: 'First Public Working Draft · 22 Apr 2025',
+    title: 'Web Cryptography Level 2',
+    detail: 'Follow-on W3C specification updating the core SubtleCrypto interface.',
+  },
+  {
+    eyebrow: 'WICG Draft Report · 23 Oct 2026',
+    title: 'Modern Algorithms',
+    detail:
+      'Not a W3C Standard and not on the Standards Track. Adds ML-KEM, hybrid KEMs, ML-DSA, SLH-DSA, encapsulate/decapsulate methods, getPublicKey, supports(), and raw-seed import.',
+  },
+] as const
+
+const RUNTIME_SUPPORT_ROWS: readonly (readonly [string, string, string, string, string])[] = [
+  ['Chrome 155 beta', 'Browser', '768, 1024 (+ X-Wing)', '44, 65, 87', 'Not listed'],
+  ['Firefox (Mozilla)', 'Browser', 'Neutral position', 'Neutral position', 'Not shipped'],
+  ['Safari (WebKit)', 'Browser', 'Evaluating', 'Evaluating', 'Not shipped'],
+  ['Node.js 24.7.0', 'Server', 'Yes (node:crypto & SubtleCrypto)', 'Yes', 'Not listed'],
+  ['Deno 2.9 (25 Jun 2026)', 'Server', '512, 768, 1024', '44, 65, 87', 'All 12 sets'],
+  ['Bun 1.4 (20 Aug 2026)', 'Server', 'Yes (not 512)', 'Yes', 'No'],
+]
+
 export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
-  useActiveLearnPath()
+  useSectionAnchors()
   const kemEk = size('ML-KEM-768', 'Encapsulation (public) key')
   const kemCt = size('ML-KEM-768', 'Ciphertext')
   const dsaPk = size('ML-DSA-65', 'Public key')
   const dsaSig = size('ML-DSA-65', 'Signature')
 
   return (
-    <div className="w-full space-y-6">
-      <LearnSection
-        sectionId="three-layers-of-pqc-on-the-web"
-        title="Three layers of PQC on the web"
-      >
-        <p className="text-muted-foreground">
+    <div className="w-full space-y-8">
+      <ReaderSection sectionId="three-layers-of-pqc-on-the-web" className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+            <Layers size={22} className="text-primary" aria-hidden="true" />
+          </div>
+          <h2 className="type-section-title">Three layers of PQC on the web</h2>
+        </div>
+        <p className="type-body text-foreground/90">
           Post-quantum cryptography (PQC) reaches web applications through three layers, and each
-          one changes on its own schedule.
+          one changes on its own schedule. Knowing which layer handles each task shows what works
+          without changes to the application and what needs them. This lesson focuses on the second
+          and third layers.
         </p>
-        <p className="text-muted-foreground">
-          The first layer is the connection itself. RFC 10024 defines X25519MLKEM768, which combines
-          X25519 with ML-KEM-768, as a hybrid key agreement for TLS 1.3 (see{' '}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {WEB_LAYERS.map((item) => (
+            <div
+              key={item.title}
+              className="bg-muted/50 rounded-lg p-4 border border-border space-y-1.5"
+            >
+              <div className="type-eyebrow text-primary">{item.eyebrow}</div>
+              <h3 className="type-block-title">{item.title}</h3>
+              <p className="type-small text-muted-foreground">{item.summary}</p>
+            </div>
+          ))}
+        </div>
+
+        <p className="type-body text-foreground/90">
+          For the connection layer, RFC 10024 defines X25519MLKEM768, which combines X25519 with
+          ML-KEM-768, as a hybrid key agreement for TLS 1.3 (see{' '}
           <Lesson to="tls-basics">TLS Basics</Lesson> and{' '}
           <Lesson to="hybrid-crypto">Hybrid Cryptography</Lesson>). Firefox 132 added it under the
-          name mlkem768x25519, and Google announced that Chrome 131 would move Chrome&rsquo;s hybrid
-          key exchange from the earlier Kyber design to ML-KEM. Apple says that in iOS 26, iPadOS
-          26, macOS Tahoe 26 and visionOS 26, TLS connections advertise hybrid, quantum-secure key
-          exchange in TLS 1.3, so servers can select X25519MLKEM768.
+          name mlkem768x25519, Google moved Chrome 131 from the earlier Kyber design to ML-KEM, and
+          Apple advertises hybrid quantum-secure TLS 1.3 key exchange in iOS 26, iPadOS 26, macOS
+          Tahoe 26 and visionOS 26.
         </p>
-        <p className="text-muted-foreground">
-          The second layer is the platform&rsquo;s own programming interface: the Web Cryptography
-          API, which lets web applications hash, sign, verify, encrypt and decrypt.
-        </p>
-        <p className="text-muted-foreground">
-          The third layer is the application&rsquo;s own code. Where the platform lacks an
-          algorithm, an application can ship a JavaScript implementation of it instead.
-        </p>
-        <p className="text-muted-foreground">
-          Knowing which layer handles each task shows what works without changes to the application
-          and what needs them. This lesson is about the second and third layers.
-        </p>
-      </LearnSection>
+      </ReaderSection>
 
-      <LearnSection
-        sectionId="web-cryptography-api-and-modern-algorithms"
-        title="The Web Cryptography API and Modern Algorithms"
-      >
-        <p className="text-muted-foreground">
-          The W3C Web Cryptography API became a W3C Recommendation on 26 January 2017. It describes
-          a JavaScript API for basic cryptographic operations in web applications, such as hashing,
-          signature generation and verification, and encryption and decryption. A follow-on
-          specification, Web Cryptography Level 2, was published as a First Public Working Draft on
-          22 April 2025. Its <C>SubtleCrypto</C> interface provides the methods for low-level
-          primitives and algorithms.
-        </p>
-        <p className="text-muted-foreground">
-          The post-quantum algorithms are specified in a separate document, &ldquo;Modern Algorithms
-          in the Web Cryptography API&rdquo;, a Draft Community Group Report of the W3C Web Platform
-          Incubator Community Group (WICG) dated 23 October 2026. The document states that it is not
-          a W3C Standard and is not on the W3C Standards Track.
-        </p>
-        <p className="text-muted-foreground">
-          It adds ML-KEM, hybrid key encapsulation mechanisms (KEMs), ML-DSA, SLH-DSA and modern
-          symmetric algorithms. It also adds new <C>SubtleCrypto</C> methods: <C>encapsulateKey</C>,{' '}
-          <C>encapsulateBits</C>, <C>decapsulateKey</C>, <C>decapsulateBits</C> and{' '}
-          <C>getPublicKey</C>, and a static <C>supports()</C> method that answers whether the
-          implementation supports a given operation and algorithm. Private ML-KEM and ML-DSA keys
-          are imported as seeds, in the <C>raw-seed</C> format, which the workshop uses on both of
-          its paths.
-        </p>
-      </LearnSection>
+      <ReaderSection sectionId="web-cryptography-api-and-modern-algorithms" className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+            <Code2 size={22} className="text-primary" aria-hidden="true" />
+          </div>
+          <h2 className="type-section-title">The Web Cryptography API and Modern Algorithms</h2>
+        </div>
 
-      <LearnSection
-        sectionId="what-each-runtime-supports-today"
-        title="What each runtime supports today"
-      >
-        <p className="text-muted-foreground">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {SPEC_STAGES.map((spec) => (
+            <div
+              key={spec.title}
+              className="bg-muted/50 rounded-lg p-4 border border-border space-y-1.5"
+            >
+              <div className="type-small text-muted-foreground">{spec.eyebrow}</div>
+              <h3 className="type-block-title">{spec.title}</h3>
+              <p className="type-small text-muted-foreground">{spec.detail}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-1.5">
+          <h3 className="type-block-title">New SubtleCrypto surface in Modern Algorithms</h3>
+          <p className="type-body text-foreground/90">
+            The draft adds <InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>, hybrid key
+            encapsulation mechanisms (KEMs), <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>,{' '}
+            <InlineTooltip term="SLH-DSA">SLH-DSA</InlineTooltip> and modern symmetric algorithms,
+            together with <C>encapsulateKey</C>, <C>encapsulateBits</C>, <C>decapsulateKey</C>,{' '}
+            <C>decapsulateBits</C>, <C>getPublicKey</C>, and a static <C>supports()</C> method.
+            Private ML-KEM and ML-DSA keys are imported as seeds in the <C>raw-seed</C> format,
+            which the workshop uses on both paths.
+          </p>
+        </div>
+      </ReaderSection>
+
+      <ReaderSection sectionId="what-each-runtime-supports-today" className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+            <Cpu size={22} className="text-primary" aria-hidden="true" />
+          </div>
+          <h2 className="type-section-title">What each runtime supports today</h2>
+        </div>
+        <p className="type-body text-foreground/90">
           Native support differs between browsers and between server-side JavaScript runtimes, so an
-          application cannot assume it.
+          application cannot assume it. A published standards position is not evidence that anything
+          has shipped.
         </p>
-        <p className="text-muted-foreground">
-          The Chrome 155 beta announcement lists ML-KEM-768, ML-KEM-1024, ML-DSA-44, ML-DSA-65,
-          ML-DSA-87, ChaCha20-Poly1305 and X-Wing as additions to the Web Cryptography API.
-          Mozilla&rsquo;s standards position on Modern Algorithms is neutral: it says Mozilla has
-          little cause to implement some of these primitives in browsers. WebKit says it is looking
-          at implementing ML-KEM, ML-DSA and SHA-3, which its platforms already support. Neither
-          position is evidence that anything has shipped.
-        </p>
-        <p className="text-muted-foreground">
-          On the server, Node.js 24.7.0 added ML-KEM to <C>node:crypto</C> through new{' '}
-          <C>crypto.encapsulate()</C> and <C>crypto.decapsulate()</C> methods and ML-DSA through the
-          existing <C>crypto.sign()</C> and <C>crypto.verify()</C>. The same release added ML-KEM,
-          ML-DSA, <C>getPublicKey()</C> and <C>SubtleCrypto.supports()</C> to its Web Cryptography
-          API. Deno 2.9 (25 June 2026) implements ML-KEM-512, ML-KEM-768, ML-KEM-1024, ML-DSA-44,
-          ML-DSA-65, ML-DSA-87 and all twelve SLH-DSA parameter sets in <C>crypto.subtle</C>, with
-          the four encapsulate and decapsulate methods. Bun 1.4 (20 August 2026) supports ML-DSA and
-          ML-KEM in <C>crypto.subtle</C> and <C>node:crypto</C>, but not yet ML-KEM-512, SLH-DSA or
-          the <C>node:crypto</C> encapsulate and decapsulate methods.
-        </p>
-        <p className="text-muted-foreground">
-          Step 1 of the workshop asks your own browser the same question, one algorithm name at a
-          time.
-        </p>
-      </LearnSection>
 
-      <LearnSection
-        sectionId="native-first-javascript-fallback"
-        title="Native first, JavaScript fallback: the pattern and its risks"
-      >
-        <p className="text-muted-foreground">
-          With support this uneven, an application can check for the native algorithm first and load
-          a JavaScript implementation only where it is missing. The Modern Algorithms draft&rsquo;s{' '}
-          <C>supports()</C> method is made for that check.
-        </p>
-        <p className="text-muted-foreground">
-          One open-source example is webpqc, a TypeScript project. Its README says it provides
-          packages for FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA), plus
-          experimental ones, that it uses the native implementation when one is available and falls
-          back to TypeScript otherwise, and that it publishes a weekly page measuring native
-          support. The workshop uses its packages as the fallback, pinned to exact versions.
-        </p>
-        <p className="text-muted-foreground">
-          A fallback brings risks of its own. It must be checked byte for byte against published
-          test vectors, such as the NIST ACVP and Wycheproof files, because a round trip through the
-          same code does not prove it is correct. A cryptographic npm package also needs
-          supply-chain checks: exact versions pinned with lockfile integrity,{' '}
-          <C>npm audit signatures</C> for registry signatures and SLSA provenance, and{' '}
-          <C>npm audit</C> for known advisories. Step 2 of the workshop runs both paths through the
-          same vector files.
-        </p>
-      </LearnSection>
+        <ResponsiveTable
+          caption="Published native post-quantum support across browsers and server JavaScript runtimes"
+          head={['Runtime', 'Kind', 'ML-KEM', 'ML-DSA', 'SLH-DSA']}
+          strongFirstColumn
+          rows={RUNTIME_SUPPORT_ROWS.map(([runtime, kind, kem, dsa, slh]) => [
+            runtime,
+            kind,
+            kem,
+            dsa,
+            slh,
+          ])}
+        />
 
-      <LearnSection
-        sectionId="hybrid-kems-hpke-and-tokens"
-        title="Hybrid KEMs, HPKE and tokens in web apps"
-      >
-        <p className="text-muted-foreground">
-          Web applications can also meet post-quantum algorithms inside higher-level formats. X-Wing
-          is a general-purpose hybrid KEM that combines ML-KEM-768 with X25519, specified in an
-          individual Internet-Draft for the Crypto Forum Research Group (CFRG). The{' '}
-          <C>draft-ietf-hpke-pq</C> draft specifies post-quantum and hybrid algorithms for Hybrid
-          Public Key Encryption (HPKE). For signed tokens, RFC 9964 registers ML-DSA for JOSE and
-          COSE (see <Lesson to="api-security-jwt">API Security &amp; JWT</Lesson>).
+        <p className="type-small text-muted-foreground">
+          Node.js 24.7.0 also exposes <C>crypto.encapsulate()</C>, <C>crypto.decapsulate()</C>,{' '}
+          <C>getPublicKey()</C> and <C>SubtleCrypto.supports()</C>. Step 1 of the workshop asks your
+          own browser the same question, one algorithm name at a time.
         </p>
-        <p className="text-muted-foreground">
-          Sizes shape how an application stores and sends these values. For ML-KEM-768 the
-          encapsulation key is {formatBytes(kemEk)} and the ciphertext {formatBytes(kemCt)}, which
-          becomes {base64urlLength(kemCt).toLocaleString('en-US')} characters of base64url text. For
-          ML-DSA-65 the public key is {formatBytes(dsaPk)} and the signature {formatBytes(dsaSig)},
-          which becomes {base64urlLength(dsaSig).toLocaleString('en-US')} characters.
-        </p>
-        <p className="text-muted-foreground">
-          That matters for cookies. RFC 6265 says general-use user agents should support at least{' '}
-          {formatBytes(COOKIE_LIMIT_BYTES)} per cookie, counting its name, value and attributes. The
-          rfc6265bis draft goes further: a cookie whose name and value together exceed{' '}
-          {formatBytes(COOKIE_LIMIT_BYTES)} is ignored. Step 3 of the workshop sets each size
-          against that limit.
-        </p>
-      </LearnSection>
+      </ReaderSection>
 
-      <LearnSection sectionId="planning-a-web-pqc-change" title="Planning a web PQC change">
-        <p className="text-muted-foreground">
+      <ReaderSection sectionId="native-first-javascript-fallback" className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+            <ShieldCheck size={22} className="text-primary" aria-hidden="true" />
+          </div>
+          <h2 className="type-section-title">
+            Native first, JavaScript fallback: the pattern and its risks
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
+            <h3 className="type-block-title">The native-first pattern</h3>
+            <p className="type-body text-foreground/90">
+              Check for the native algorithm first using <C>SubtleCrypto.supports()</C> and load a
+              JavaScript implementation only where it is missing.
+            </p>
+            <p className="type-small text-muted-foreground">
+              One open-source example is <C>webpqc</C>, a TypeScript project providing packages for
+              FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA) that calls the native API
+              when available and falls back to TypeScript otherwise. The workshop uses its packages
+              pinned to exact versions.
+            </p>
+          </div>
+
+          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
+            <h3 className="type-block-title">Verification &amp; supply-chain controls</h3>
+            <ul className="list-disc pl-5 space-y-1.5 type-small text-foreground/90">
+              <li>
+                Verify byte for byte against published <strong>NIST ACVP</strong> and{' '}
+                <strong>Wycheproof</strong> test vectors — a self round-trip proves nothing.
+              </li>
+              <li>Pin exact package versions with lockfile integrity hashes.</li>
+              <li>
+                Run <C>npm audit signatures</C> for registry signatures and SLSA provenance, plus{' '}
+                <C>npm audit</C> for known advisories.
+              </li>
+            </ul>
+            <p className="type-small text-muted-foreground">
+              Step 2 of the workshop runs both paths through the same published vector files.
+            </p>
+          </div>
+        </div>
+      </ReaderSection>
+
+      <ReaderSection sectionId="hybrid-kems-hpke-and-tokens" className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+            <Scale size={22} className="text-primary" aria-hidden="true" />
+          </div>
+          <h2 className="type-section-title">Hybrid KEMs, HPKE and tokens in web apps</h2>
+        </div>
+        <p className="type-body text-foreground/90">
+          Web applications also meet post-quantum algorithms inside higher-level formats: X-Wing
+          (ML-KEM-768 + X25519, CFRG individual Internet-Draft), <C>draft-ietf-hpke-pq</C> for
+          Hybrid Public Key Encryption (HPKE), and RFC 9964 registering ML-DSA for JOSE and COSE
+          signed tokens (see <Lesson to="api-security-jwt">API Security &amp; JWT</Lesson>).
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-1">
+            <div className="type-small text-muted-foreground">ML-KEM-768 public key</div>
+            <div className="type-block-title">{formatBytes(kemEk)}</div>
+            <div className="type-small text-muted-foreground">
+              {base64urlLength(kemEk).toLocaleString('en-US')} base64url chars
+            </div>
+          </div>
+          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-1">
+            <div className="type-small text-muted-foreground">ML-KEM-768 ciphertext</div>
+            <div className="type-block-title">{formatBytes(kemCt)}</div>
+            <div className="type-small text-muted-foreground">
+              {base64urlLength(kemCt).toLocaleString('en-US')} base64url chars
+            </div>
+          </div>
+          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-1">
+            <div className="type-small text-muted-foreground">ML-DSA-65 public key</div>
+            <div className="type-block-title">{formatBytes(dsaPk)}</div>
+            <div className="type-small text-muted-foreground">
+              {base64urlLength(dsaPk).toLocaleString('en-US')} base64url chars
+            </div>
+          </div>
+          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-1">
+            <div className="type-small text-muted-foreground">ML-DSA-65 signature</div>
+            <div className="type-block-title text-status-error">{formatBytes(dsaSig)}</div>
+            <div className="type-small text-status-error">
+              {base64urlLength(dsaSig).toLocaleString('en-US')} base64url chars (&gt;{' '}
+              {formatBytes(COOKIE_LIMIT_BYTES)} limit)
+            </div>
+          </div>
+        </div>
+
+        <p className="type-body text-foreground/90">
+          RFC 6265 says general-use user agents should support at least{' '}
+          {formatBytes(COOKIE_LIMIT_BYTES)} per cookie (name, value and attributes), and the{' '}
+          <C>rfc6265bis</C> draft ignores any cookie whose name and value exceed{' '}
+          {formatBytes(COOKIE_LIMIT_BYTES)}. Step 3 of the workshop sets each size against that
+          limit.
+        </p>
+      </ReaderSection>
+
+      <ReaderSection sectionId="planning-a-web-pqc-change" className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+            <CheckCircle2 size={22} className="text-primary" aria-hidden="true" />
+          </div>
+          <h2 className="type-section-title">Planning a web PQC change</h2>
+        </div>
+        <p className="type-body text-foreground/90">
           A plan for a web application separates the connection from the application&rsquo;s own
           cryptography.
         </p>
-        <p className="text-muted-foreground">
-          For the connection, check which hybrid TLS groups your servers, proxies and clients offer;
-          the browser and operating system releases above support X25519MLKEM768.
-        </p>
-        <p className="text-muted-foreground">
-          For application code, start from a cryptographic inventory (see{' '}
-          <Lesson to="cbom">Cryptography Bill of Materials</Lesson>). Server code on Node.js is
-          covered in{' '}
-          <Lesson to="crypto-dev-apis">Cryptographic APIs &amp; Developer Languages</Lesson>.
-        </p>
-        <p className="text-muted-foreground">For browser code:</p>
-        <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-          <li>
-            Check the specification&rsquo;s status: Modern Algorithms is not a W3C Standard and is
-            not on the Standards Track.
-          </li>
-          <li>
-            Check each runtime&rsquo;s support at run time; a published position is not a shipped
-            feature.
-          </li>
-          <li>
-            Test any JavaScript fallback against the NIST ACVP and Wycheproof vectors, and pin it
-            with lockfile integrity, signature and provenance checks and advisory checks.
-          </li>
-          <li>
-            Budget for size: an ML-DSA-65 signature is{' '}
-            {base64urlLength(dsaSig).toLocaleString('en-US')} characters of base64url, more than the{' '}
-            {formatBytes(COOKIE_LIMIT_BYTES)} limit a cookie&rsquo;s name and value share under
-            rfc6265bis.
-          </li>
-        </ul>
-        <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
-          Check your runtime in the Workshop <ArrowRight size={14} className="ml-1" />
-        </Button>
-      </LearnSection>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
+            <h3 className="type-block-title">Connection &amp; server inventory</h3>
+            <ul className="list-disc pl-5 space-y-1.5 type-small text-foreground/90">
+              <li>
+                Check which hybrid TLS groups your servers, proxies and clients offer (
+                <C>X25519MLKEM768</C>).
+              </li>
+              <li>
+                Start application work from a cryptographic inventory (see{' '}
+                <Lesson to="cbom">Cryptography Bill of Materials</Lesson>).
+              </li>
+              <li>
+                Review server-side Node.js APIs in{' '}
+                <Lesson to="crypto-dev-apis">Cryptographic APIs &amp; Developer Languages</Lesson>.
+              </li>
+            </ul>
+          </div>
+
+          <div className="bg-muted/50 rounded-lg p-4 border border-border space-y-2">
+            <h3 className="type-block-title">Browser code checklist</h3>
+            <ul className="list-disc pl-5 space-y-1.5 type-small text-foreground/90">
+              <li>
+                Track specification maturity: Modern Algorithms is not a W3C Standard and is not on
+                the Standards Track.
+              </li>
+              <li>
+                Detect each algorithm at run time; a published vendor position is not a shipped
+                feature.
+              </li>
+              <li>
+                Verify any JS fallback against NIST ACVP &amp; Wycheproof vectors, with lockfile
+                pins, <C>npm audit signatures</C> and <C>npm audit</C>.
+              </li>
+              <li>
+                Budget for size: an ML-DSA-65 signature is{' '}
+                {base64urlLength(dsaSig).toLocaleString('en-US')} base64url chars — above the{' '}
+                {formatBytes(COOKIE_LIMIT_BYTES)} <C>rfc6265bis</C> cookie ceiling.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-1.5">
+          Check your runtime in the Workshop <ArrowRight size={14} aria-hidden="true" />
+        </RoleButton>
+      </ReaderSection>
 
       <ReadingCompleteButton />
     </div>

@@ -234,7 +234,7 @@ export const CertRotationPlanner: React.FC = () => {
       </div>
 
       {/* Migration Timeline (Gantt-like) */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-lg border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2">
           <CalendarDays size={16} className="text-primary" />
           <h3 className="type-block-title">Illustrative Rollout Schedule</h3>
@@ -294,7 +294,10 @@ export const CertRotationPlanner: React.FC = () => {
             </span>
           </div>
         )}
-        <section className="glass-panel space-y-2 p-4" aria-labelledby="gateway-renewal-evidence">
+        <section
+          className="rounded-lg border border-border bg-card space-y-2 p-4"
+          aria-labelledby="gateway-renewal-evidence"
+        >
           <h3 id="gateway-renewal-evidence" className="type-block-title">
             Check the renewal evidence
           </h3>

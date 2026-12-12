@@ -212,7 +212,7 @@ export const TLSTerminationPatterns: React.FC = () => {
                 noContainer
               />
             </div>
-            <div className="glass-panel p-4">
+            <div className="rounded-lg border border-border bg-card p-4">
               <h3 className="type-block-title mb-1">{selectedPattern.name}</h3>
               <p className="text-xs text-muted-foreground mb-3">{selectedPattern.description}</p>
               <PatternFlow pattern={selectedPattern} cryptoMode={cryptoMode} />
@@ -228,7 +228,7 @@ export const TLSTerminationPatterns: React.FC = () => {
                 noContainer
               />
             </div>
-            <div className="glass-panel p-4">
+            <div className="rounded-lg border border-border bg-card p-4">
               <h3 className="type-block-title mb-1">{comparePattern.name}</h3>
               <p className="text-xs text-muted-foreground mb-3">{comparePattern.description}</p>
               <PatternFlow pattern={comparePattern} cryptoMode={cryptoMode} />
@@ -237,7 +237,7 @@ export const TLSTerminationPatterns: React.FC = () => {
         </div>
       ) : (
         <div>
-          <div className="glass-panel p-4">
+          <div className="rounded-lg border border-border bg-card p-4">
             <h3 className="type-block-title mb-1">{selectedPattern.name}</h3>
             <p className="text-sm text-muted-foreground mb-4">{selectedPattern.description}</p>
             <PatternFlow pattern={selectedPattern} cryptoMode={cryptoMode} />

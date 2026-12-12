@@ -152,7 +152,7 @@ export const DataAssetExercises: React.FC<DataAssetExercisesProps> = ({
             </div>
             <Button
               variant="ghost"
-              onClick={() => navigate('/learn/quiz')}
+              onClick={() => navigate('/learn/quiz?category=data-asset-sensitivity')}
               className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
             >
               Take Quiz <ArrowRight size={14} />

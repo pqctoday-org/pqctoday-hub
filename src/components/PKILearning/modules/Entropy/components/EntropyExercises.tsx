@@ -247,7 +247,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
         <p className="text-muted-foreground mb-4">
           Ready to test what you&apos;ve learned about entropy and randomness?
         </p>
-        <Link to="/learn/quiz">
+        <Link to="/learn/quiz?category=entropy-randomness">
           <Button variant="gradient">
             Take the Quiz <ArrowRight size={14} />
           </Button>

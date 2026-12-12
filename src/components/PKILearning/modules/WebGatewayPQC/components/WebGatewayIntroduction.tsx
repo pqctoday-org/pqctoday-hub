@@ -25,6 +25,7 @@ import {
   GATEWAY_FIGURES_NOTE,
 } from '../data/gatewayData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { TERMINATION_POINT_SECTION } from '../data/terminationPointSection'
@@ -503,14 +504,10 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
               Matrix.
             </p>
           </div>
-          <Button
-            variant="gradient"
-            onClick={onNavigateToWorkshop}
-            className="flex items-center gap-2 px-4 py-2 font-medium rounded-lg transition-colors shrink-0"
-          >
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2 shrink-0">
             Start Workshop
-            <ArrowRight size={16} />
-          </Button>
+            <ArrowRight size={16} aria-hidden="true" />
+          </RoleButton>
         </div>
       </div>
 

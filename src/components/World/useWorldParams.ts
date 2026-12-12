@@ -1,0 +1,226 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Shared World URL & deep-link parameter management (?level=, ?building=, ?room=, ?mode=, ?sites=,
+// ?usecase=, ?threat=, ?module=, ?tool=, ?product=, ?ref=, ?protocol=, ?mechanism=).
+// Used by both desktop WorldScene and phone MobileWorldView so every shared link and cross-page
+// deep link resolves identically on all screen sizes.
+import { useCallback, useEffect } from 'react'
+import { useSearchParams } from 'react-router'
+import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { ALL_BUILDINGS } from './cityBuildings'
+import { CITY_ROOMS } from './cityRooms'
+import { globeLayersOf } from './globeCrypto'
+import type { BreakMode } from './worldCrypto'
+
+export type WorldLevel = 'globe' | 'city'
+
+const LEVEL_IDS: readonly string[] = ['globe', 'city']
+const isLevel = (v: string | null): v is WorldLevel => !!v && LEVEL_IDS.includes(v)
+
+export const WORLD_BREAK_MODES: { id: BreakMode; label: string; shortLabel: string }[] = [
+  { id: 'normal', label: 'Protected', shortLabel: 'Protected' },
+  { id: 'quantum', label: 'Quantum breaks it', shortLabel: 'Quantum' },
+  { id: 'ai', label: 'AI-assisted attack', shortLabel: 'AI-assisted' },
+]
+
+const isRoom = (id: string | null): id is string => !!id && Object.hasOwn(CITY_ROOMS, id)
+
+/** The next address keeps the current Protected / Quantum / AI view. */
+export function keepWorldMode(prev: URLSearchParams, next: URLSearchParams): URLSearchParams {
+  const mode = prev.get('mode')
+  if (mode === 'quantum' || mode === 'ai') next.set('mode', mode)
+  return next
+}
+
+export function useWorldParams() {
+  const [params, setParams] = useSearchParams()
+  const rawLevel = params.get('level')
+  const level: WorldLevel = isLevel(rawLevel) ? rawLevel : 'city'
+  const rawBuilding = params.get('building')
+  const buildingId = ALL_BUILDINGS.some((b) => b.id === rawBuilding) ? rawBuilding : null
+  const rawRoom = params.get('room')
+  const roomHome = isRoom(rawRoom)
+    ? ((rawBuilding
+        ? ALL_BUILDINGS.find((b) => b.id === rawBuilding && b.rooms.includes(rawRoom))
+        : undefined) ?? ALL_BUILDINGS.find((b) => b.rooms.includes(rawRoom)))
+    : undefined
+
+  const go = useCallback(
+    (next: { level: WorldLevel; building?: string | null; sites?: string }) => {
+      setParams((prev) => {
+        const p = new URLSearchParams()
+        p.set('level', next.level)
+        if (next.building) p.set('building', next.building)
+        if (next.sites) p.set('sites', next.sites)
+        return keepWorldMode(prev, p)
+      })
+    },
+    [setParams]
+  )
+
+  const selectBuilding = useCallback(
+    (id: string | null) => {
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams({ level: 'city' })
+          if (id) p.set('building', id)
+          return keepWorldMode(prev, p)
+        },
+        { replace: true }
+      )
+    },
+    [setParams]
+  )
+
+  useEffect(() => {
+    if (!rawRoom) return
+    setParams(
+      (prev) => {
+        const p = new URLSearchParams({ level: 'city' })
+        if (roomHome) p.set('building', roomHome.id)
+        return keepWorldMode(prev, p)
+      },
+      { replace: true }
+    )
+  }, [rawRoom, roomHome, setParams])
+
+  // Resolve links from other Hub pages (?usecase=, ?threat=, ?module=, ?tool=, ?product=, ?ref=,
+  // ?protocol=, ?mechanism=) to the City building that holds or cites that resource.
+  const rawUseCase = params.get('usecase')
+  const rawThreat = params.get('threat')
+  const rawModule = params.get('module')
+  const rawTool = params.get('tool')
+  const rawProduct = params.get('product')
+  const rawRef = params.get('ref')
+  const rawProtocol = params.get('protocol')
+  const rawMechanism = params.get('mechanism')
+  const needsUseCaseResolve =
+    !!rawUseCase &&
+    (!buildingId ||
+      !ALL_BUILDINGS.some((b) => b.id === buildingId && b.useCaseIds.includes(rawUseCase)))
+  const needsThreatResolve = !!rawThreat && !buildingId
+  const needsResourceResolve = !!(
+    rawModule ||
+    rawTool ||
+    rawProduct ||
+    rawRef ||
+    rawProtocol ||
+    rawMechanism
+  )
+
+  useEffect(() => {
+    if (!needsUseCaseResolve && !needsThreatResolve && !needsResourceResolve) return
+    let live = true
+    void Promise.all([import('./worldLinks'), import('@/data/threatsData')]).then(
+      ([links, { threatsData }]) => {
+        if (!live) return
+        const useCases = loadIndustryLandscape().useCases
+        let id: string | undefined
+        let uc: string | undefined
+        let targetMode: BreakMode | undefined
+        if (needsUseCaseResolve && rawUseCase) {
+          id = links.buildingForUseCase(rawUseCase)
+          uc = id ? rawUseCase : undefined
+        } else if (needsThreatResolve && rawThreat) {
+          const t = threatsData.find((x) => x.threatId === rawThreat)
+          id = t ? links.buildingForThreat(t, useCases) : undefined
+        } else {
+          const resolved = rawModule
+            ? links.targetForLearnModule(rawModule, useCases)
+            : rawTool
+              ? links.targetForTool(rawTool, useCases)
+              : rawProduct
+                ? links.targetForProduct(rawProduct, useCases)
+                : rawRef
+                  ? links.targetForLibraryRef(rawRef, useCases)
+                  : rawProtocol
+                    ? links.targetForProtocol(rawProtocol, useCases)
+                    : rawMechanism
+                      ? links.targetForMechanism(rawMechanism, useCases)
+                      : undefined
+          id = resolved?.buildingId
+          uc = resolved?.useCaseId
+          targetMode = resolved?.mode
+        }
+        setParams(
+          (prev) => {
+            const p = new URLSearchParams({ level: 'city' })
+            if (id) p.set('building', id)
+            if (uc) p.set('usecase', uc)
+            if (needsThreatResolve && rawThreat && id) p.set('threat', rawThreat)
+            if (targetMode && targetMode !== 'normal') {
+              p.set('mode', targetMode)
+              return p
+            }
+            return keepWorldMode(prev, p)
+          },
+          { replace: true }
+        )
+      }
+    )
+    return () => {
+      live = false
+    }
+  }, [
+    needsUseCaseResolve,
+    needsThreatResolve,
+    needsResourceResolve,
+    rawUseCase,
+    rawThreat,
+    rawModule,
+    rawTool,
+    rawProduct,
+    rawRef,
+    rawProtocol,
+    rawMechanism,
+    setParams,
+  ])
+
+  const rawMode = params.get('mode')
+  const mode: BreakMode = WORLD_BREAK_MODES.some((m) => m.id === rawMode)
+    ? (rawMode as BreakMode)
+    : 'normal'
+
+  const setMode = useCallback(
+    (next: BreakMode) => {
+      if (next === mode) return
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          if (next === 'normal') p.delete('mode')
+          else p.set('mode', next)
+          return p
+        },
+        { replace: true }
+      )
+    },
+    [mode, setParams]
+  )
+
+  const rawSites = params.get('sites')
+  const sitesOf = rawSites && globeLayersOf(rawSites).length ? rawSites : null
+  const activeBuildingId = rawRoom ? (roomHome?.id ?? null) : buildingId
+  const activeUseCaseId =
+    rawUseCase &&
+    activeBuildingId &&
+    ALL_BUILDINGS.some((b) => b.id === activeBuildingId && b.useCaseIds.includes(rawUseCase))
+      ? rawUseCase
+      : null
+  const highlightThreatId = rawThreat && activeBuildingId ? rawThreat : null
+
+  return {
+    params,
+    setParams,
+    level,
+    mode,
+    setMode,
+    buildingId,
+    activeBuildingId,
+    activeUseCaseId,
+    highlightThreatId,
+    rawRoom,
+    roomHome,
+    sitesOf,
+    go,
+    selectBuilding,
+  }
+}

@@ -1,26 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
+import { usePersonaStore } from '../../../store/usePersonaStore'
 import { ModuleVisualTab } from './ModuleVisualTab'
+
+const sha16 = (path: string) =>
+  createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16)
 
 const imageSources = () =>
   screen
     .getAllByRole('img')
     .map((image) => image.getAttribute('src'))
     .filter((src) => src?.startsWith('/images/infographics/'))
+
 const view = (moduleId: string) => (
   <MemoryRouter>
     <ModuleVisualTab moduleId={moduleId} />
   </MemoryRouter>
 )
 
+beforeEach(() => {
+  usePersonaStore.setState({ selectedPersona: null, experienceLevel: null })
+})
+
 describe('corrected AI infographic cache identity', () => {
   it('uses the corrected image revision in the figure and the picture dialog', () => {
+    const rev = sha16('public/images/infographics/pqcstd_ai-security-pqc.png')
+    const corrected = `/images/infographics/pqcstd_ai-security-pqc.png?v=${rev}`
     render(view('ai-security-pqc'))
-    const corrected = '/images/infographics/pqcstd_ai-security-pqc.png?v=65181ab040311ff4'
     expect(imageSources()).toEqual([corrected])
     expect(corrected).not.toBe('/images/infographics/pqcstd_ai-security-pqc.png?v=pqcstd_v4')
     fireEvent.click(screen.getByRole('button', { name: 'Open infographic full size' }))
@@ -30,27 +40,20 @@ describe('corrected AI infographic cache identity', () => {
   })
 
   it('preserves other modules and resets the URL when the module changes', () => {
+    const agilityUrl = `/images/infographics/pqcstd_crypto-agility.png?v=${sha16('public/images/infographics/pqcstd_crypto-agility.png')}`
+    const aiUrl = `/images/infographics/pqcstd_ai-security-pqc.png?v=${sha16('public/images/infographics/pqcstd_ai-security-pqc.png')}`
     const { rerender } = render(view('crypto-agility'))
-    expect(imageSources()).toEqual(
-      Array(1).fill('/images/infographics/pqcstd_crypto-agility.png?v=pqcstd_v4')
-    )
+    expect(imageSources()).toEqual([agilityUrl])
     rerender(view('ai-security-pqc'))
-    expect(imageSources()).toEqual(
-      Array(1).fill('/images/infographics/pqcstd_ai-security-pqc.png?v=65181ab040311ff4')
-    )
+    expect(imageSources()).toEqual([aiUrl])
     rerender(view('crypto-agility'))
-    expect(imageSources()).toEqual(
-      Array(1).fill('/images/infographics/pqcstd_crypto-agility.png?v=pqcstd_v4')
-    )
+    expect(imageSources()).toEqual([agilityUrl])
   })
 })
 
 describe('corrected MTC authentication-component infographic cache identity', () => {
   it('uses the actual corrected bitmap identity in the figure and the picture dialog', () => {
-    const revision = createHash('sha256')
-      .update(readFileSync('public/images/infographics/pqcstd_merkle-tree-certs.png'))
-      .digest('hex')
-      .slice(0, 16)
+    const revision = sha16('public/images/infographics/pqcstd_merkle-tree-certs.png')
     const corrected = `/images/infographics/pqcstd_merkle-tree-certs.png?v=${revision}`
     render(view('merkle-tree-certs'))
     expect(imageSources()).toEqual([corrected])
@@ -61,5 +64,30 @@ describe('corrected MTC authentication-component infographic cache identity', ()
     expect(imageSources()).toEqual([corrected, corrected])
     fireEvent.click(screen.getAllByRole('button', { name: 'Close picture' }).at(-1)!)
     expect(imageSources()).toEqual([corrected])
+  })
+})
+
+describe('dual Technical / Plain-Language poster switcher', () => {
+  it('defaults to Plain-Language for executive, grc, and curious personas and lets any user switch', () => {
+    const techUrl = `/images/infographics/pqcstd_pqc-101.png?v=${sha16('public/images/infographics/pqcstd_pqc-101.png')}`
+    const plainUrl = `/images/infographics/pqcnontech_pqc-101.png?v=${sha16('public/images/infographics/pqcnontech_pqc-101.png')}`
+
+    usePersonaStore.setState({ selectedPersona: 'executive', experienceLevel: null })
+    const { unmount } = render(view('pqc-101'))
+    expect(imageSources()).toEqual([plainUrl])
+    fireEvent.click(screen.getByRole('radio', { name: 'Technical' }))
+    expect(imageSources()).toEqual([techUrl])
+    unmount()
+
+    usePersonaStore.setState({ selectedPersona: 'grc', experienceLevel: null })
+    const { unmount: unmountGrc } = render(view('pqc-101'))
+    expect(imageSources()).toEqual([plainUrl])
+    unmountGrc()
+
+    usePersonaStore.setState({ selectedPersona: 'developer', experienceLevel: 'expert' })
+    render(view('pqc-101'))
+    expect(imageSources()).toEqual([techUrl])
+    fireEvent.click(screen.getByRole('radio', { name: 'Plain-Language' }))
+    expect(imageSources()).toEqual([plainUrl])
   })
 })

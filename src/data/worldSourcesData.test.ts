@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { GLOBE_VENDOR_IDS } from '../components/World/worldCoverage'
 import { GLOBE_LAYER_LINKS } from '@/components/World/globeCrypto'
 import { vendorMap, vendors } from './vendorData'
 import {
@@ -141,5 +144,47 @@ describe('World sources', () => {
     expect(claimFingerprint('a\u001cb')).toBe('28fe5ef6')
     expect(claimFingerprint('\ufeff')).toBe('811c9dc5')
     expect(claimFingerprint('  a   b ')).toBe(claimFingerprint('a b'))
+  })
+
+  it('stay in parity with the built public/world/globe.html bundle and vendor coverage', () => {
+    const html = readFileSync(resolve(process.cwd(), 'public/world/globe.html'), 'utf-8')
+    const match = html.match(
+      /<script type="application\/json" id="world-data">([\s\S]*?)<\/script>/
+    )
+    expect(match).not.toBeNull()
+    const payload = JSON.parse(match![1]) as {
+      nodes: { id: string; hub_links?: { url?: string }[] }[]
+      routes: { id: string }[]
+    }
+    const globeNodeIds = new Set(payload.nodes.map((n) => n.id))
+    const globeRouteIds = new Set(payload.routes.map((r) => r.id))
+
+    const expectedSiteIds = new Set(shownWorldSites.map((s) => s.legacyId || s.siteId))
+    const expectedRouteIds = new Set(shownWorldRoutes.map((r) => r.legacyId || r.routeId))
+    expect([...expectedSiteIds].filter((id) => !globeNodeIds.has(id))).toEqual([])
+    expect([...expectedRouteIds].filter((id) => !globeRouteIds.has(id))).toEqual([])
+
+    for (const s of worldSites) {
+      if (!isWorldRecordShown(s.siteId)) {
+        expect(globeNodeIds.has(s.legacyId || s.siteId), s.siteId).toBe(false)
+      }
+    }
+
+    // Bridge and analytics events expected by WorldView.tsx
+    expect(html).toContain('pqc-world-site-opened')
+    expect(html).toContain('pqc-world-navigate')
+    expect(html).toContain('openCountry')
+    expect(html).toContain('openSite')
+    expect(html).toContain('openVendor')
+
+    // Every Migrate vendor linked in globe.html is listed in GLOBE_VENDOR_IDS (and vice versa)
+    const globeVendorIds = new Set<string>()
+    for (const node of payload.nodes) {
+      for (const link of node.hub_links ?? []) {
+        const m = link.url?.match(/^\/migrate\?vendor=(VND-\d+)$/)
+        if (m) globeVendorIds.add(m[1])
+      }
+    }
+    expect([...globeVendorIds].sort()).toEqual([...GLOBE_VENDOR_IDS].sort())
   })
 })

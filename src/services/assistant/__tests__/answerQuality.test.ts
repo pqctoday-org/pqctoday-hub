@@ -302,8 +302,8 @@ describe('Assistant answer quality', () => {
     vi.unstubAllGlobals()
   })
 
-  it('asks the 210 fixed questions and the 50 held-out ones, and every answer loads', () => {
-    expect(fixed).toHaveLength(210)
+  it('asks the 217 fixed questions and the 50 held-out ones, and every answer loads', () => {
+    expect(fixed).toHaveLength(217)
     expect(blind).toHaveLength(50)
     expect(flagged([...fixed, ...blind], 'DATA_NOT_LOADED')).toEqual([])
   })

@@ -11,7 +11,7 @@ export function isWorldScreen(width: number, height: number): boolean {
 }
 
 const readScreen = () =>
-  typeof window === 'undefined' ? true : isWorldScreen(window.screen.width, window.screen.height)
+  typeof window === 'undefined' ? true : isWorldScreen(window.innerWidth, window.innerHeight)
 
 /** True on a computer, a tablet or an unfolded foldable; updates when the screen changes. */
 export function useWorldScreen(): boolean {

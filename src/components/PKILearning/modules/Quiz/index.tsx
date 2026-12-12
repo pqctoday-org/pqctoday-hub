@@ -208,7 +208,7 @@ export const QuizModule: React.FC = () => {
     checkpointLabel?: string
   } | null
   const urlCategories = useMemo(
-    () => parseCategoryParam(searchParams.get('category')),
+    () => parseCategoryParam(searchParams.get('category') ?? searchParams.get('categories')),
     [searchParams]
   )
 
@@ -235,6 +235,7 @@ export const QuizModule: React.FC = () => {
   }, [storeIndustry, selectedIndustries.length])
   const persona = selectedPersona ? PERSONAS[selectedPersona] : null
   const [view, setView] = useState<'intro' | 'quiz' | 'results'>('intro')
+  const [openFullSetup, setOpenFullSetup] = useState(false)
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([])
   const [completionData, setCompletionData] = useState<QuizCompletionData | null>(null)
   const [lastMode, setLastMode] = useState<QuizMode>('timed')
@@ -423,6 +424,7 @@ export const QuizModule: React.FC = () => {
   }, [handleStart, lastMode, lastCategories, lastTimeMin, lastLimit])
 
   const handleChangeTopics = useCallback(() => {
+    setOpenFullSetup(true)
     setView('intro')
     setCompletionData(null)
   }, [])
@@ -534,6 +536,7 @@ export const QuizModule: React.FC = () => {
 
   const introElement = (
     <QuizIntro
+      key={`${requestedTopics?.join(',') ?? 'plain'}-${openFullSetup ? 'custom' : 'scoped'}`}
       noticeNote={noMatchNotice}
       previousScores={previousScores}
       onStart={handleStart}
@@ -544,7 +547,11 @@ export const QuizModule: React.FC = () => {
         filteredQuestions.filter((q) => q.quizMode === 'quick' || q.quizMode === 'both').length
       }
       categories={filteredCategories}
+      allCategories={QUIZ_CATEGORIES}
       initialCategories={initialCategories}
+      scopedCategories={requestedTopics}
+      checkpointLabel={checkpointState?.checkpointLabel}
+      initialCustomizing={openFullSetup}
       personaLabel={checkpointState?.checkpointLabel ?? persona?.label}
       roleLabel={persona?.label}
       allRoles={allRoles}

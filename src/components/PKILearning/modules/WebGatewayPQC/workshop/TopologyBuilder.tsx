@@ -26,6 +26,7 @@ import {
   type TLSMode,
   type TopologyConnection,
 } from '../data/gatewayData'
+import { RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 
 const ICON_MAP: Record<string, React.FC<{ size?: number; className?: string }>> = {
@@ -247,18 +248,14 @@ export const TopologyBuilder: React.FC = () => {
 
       {/* Analyze Button */}
       {connections.length > 0 && (
-        <Button
-          variant="gradient"
-          onClick={() => setShowAnalysis(true)}
-          className="w-full px-4 py-3 font-medium rounded-lg transition-colors"
-        >
+        <RoleButton emphasis="primary" onClick={() => setShowAnalysis(true)} className="w-full">
           Analyze Topology
-        </Button>
+        </RoleButton>
       )}
 
       {/* Analysis Results */}
       {showAnalysis && (
-        <div className="glass-panel p-6 space-y-4 border-l-4 border-l-primary">
+        <div className="rounded-lg border border-border bg-card p-6 space-y-4">
           <h3 className="type-block-title">Topology Analysis</h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

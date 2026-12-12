@@ -34789,6 +34789,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "keyfactor-agilesec-analytics",
+      "refId": "keyfactor-agilesec-analytics",
+      "file": "keyfactor-agilesec-analytics-c90484ed.html",
+      "sizeBytes": 223323,
+      "content_type": "text/html",
+      "url": "https://www.keyfactor.com/products/cryptographic-discovery-inventory/",
+      "sha256": "53c72d3e0df3171b5f047bd422e085d1ba40070b968d6c8d0a283105123626e7",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-12T15:35:09.777486+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."

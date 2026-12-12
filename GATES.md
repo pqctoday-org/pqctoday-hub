@@ -94,6 +94,8 @@ outside this repository on each PR head before merge. (`gate:cacp` was removed f
 
 The format lint is part of the unit suite (`src/lib/format/formatLint.test.ts`, UX grammar section 2.4). It reads every source file, and fails on text a reader can see that uses an old notation (`32 bytes`, `32B`, `KB`, `[48ms]`, `-$1`, `3yr`, `11/26/2026`, `NaN`, `undefined`), or on a date or time built by hand (`toLocaleDateString`, `Intl.DateTimeFormat` and the like). Use the functions in `src/lib/format/` instead. What is left on purpose is listed per file, rule and reason in `formatLint.baseline.json` (quotations, code listings, test vectors, tool registry entries, things that only look like a size, and "KB" where the source does not say 1,000 or 1,024 bytes); a count may only go down.
 
+The visual-grammar ratchets (`src/components/grammar/grammarGuards.test.ts` and `src/components/grammar/learnWorkshopFrames.test.ts`) are also part of the unit suite and enforce the contract in `src/components/grammar/README.md` (semantic tokens, grammar type styles, disclosure depths, `R-Density` card-in-card prevention including Learn workshop steps, `<RoleButton>`, `<Chip>`/`<TagChip>`, and complete `WorkshopPart.frame` entries). Any new or edited Learn module must pass both suites with zero new baseline entries.
+
 **Page-load budget — report-only.** `e2e/perf-budget.spec.ts` (nightly full suite, `chromium` project) loads `/`, `/learn`, `/migrate`, `/library`, `/threats` and `/report` from the build and prints each page's downloaded JavaScript (decoded KB), DOMContentLoaded, load and LCP, marking a page `OVER` when it passes its budget. It never fails on a budget: runner timing varies. `PERF_BUDGET_ENFORCE=1` makes an over-budget page fail (use on a quiet machine). Production builds also ship only the newest dated library and threats enrichment file (`scripts/lib/newestEnrichmentOnly.ts`, checked at build time; the build log prints one line per family).
 
 `gate-cacp` — **removed 2026-09-27** (owner decision). It gated every hub PR on pqctoday-hsm's state. `npm run gate:cacp` stays available to run by hand.
@@ -246,9 +248,11 @@ worker; both always run, and the tier fails if either fails — the `*.local.spe
 specs, which both CI projects exclude and which no gate ran before 2026-09-26) (`gate:cacp` and `sync:wasm:check` are manual-only since 2026-09-27, H2), then the receipt `.gate-ok-<sha>` so the
 pre-push hook does not repeat it.
 
+**Type-check after folding, before signing.** Run `npm run typecheck` (`NODE_OPTIONS=--max-old-space-size=8192 npx tsc -b`) after folding release branches and before signing. Vitest strips types and does not catch duplicate object keys (TS1117) or project-reference type errors.
+
 **Sitemap dates, before signing.** Each route's `<lastmod>` in `public/sitemap.xml` is the date of the
-last commit that touched the files behind it, and every `npm run build` rewrites the file. Commits made
-after it was last committed (a release's own content commits) move those dates, so the build leaves the
+last commit that touched the files behind it; `npm run build` updates the file only when content dates
+changed. Commits made after it was last committed (a release's own content commits) move those dates, so the build leaves the
 tree dirty and the live sitemap would stay a day behind. Make the build-outputs commit (the sitemap
 included) the last commit before signing. The sitemap is not a signed file, so this needs no re-sign.
 `generate:sitemap:check` compares the URL set only, not the dates, so it does not catch this.

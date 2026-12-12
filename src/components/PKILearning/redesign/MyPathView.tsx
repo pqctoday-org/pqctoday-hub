@@ -36,6 +36,8 @@ import { PILOT_LEARN } from '@/data/pilotGrammarCopy'
 import { usePersonaPathItems } from '../usePersonaPathItems'
 import { computeNextIncompleteModuleId } from '../PersonaPathView'
 import { NewToPqcNote } from '../common/NewToPqcNote'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { worldRoleHref } from '@/components/World/worldHref'
 import {
   CHECKPOINT_PASS_THRESHOLD,
   computePathProgress,
@@ -455,6 +457,16 @@ export const MyPathView = ({
               <p className="type-small text-muted-foreground">
                 The current stage lists its modules below; finished modules show a tick.
               </p>
+              {personaId && (
+                <div>
+                  <WorldLinkPill
+                    to={worldRoleHref(personaId)}
+                    label={`See ${PERSONAS[personaId].label} in the World`}
+                    title="Open this role's room in the World City's PQC Today tower"
+                    testId="learn-persona-world-link"
+                  />
+                </div>
+              )}
               {personaId && pathSkipsPqcBasics(personaId) && <NewToPqcNote />}
             </div>
           </BlockFrame>

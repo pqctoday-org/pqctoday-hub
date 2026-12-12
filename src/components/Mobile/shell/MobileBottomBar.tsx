@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { Home, GraduationCap, ArrowRightLeft, FlaskConical, BookOpen } from 'lucide-react'
+import { Home, Globe, GraduationCap, ArrowRightLeft, FlaskConical, BookOpen } from 'lucide-react'
 import type { PersonaId } from '@/data/learningPersonas'
 import { Button } from '@/components/ui/button'
 import type { ForYouGroupId } from '@/components/Layout/railNav'
@@ -60,6 +60,16 @@ export function MobileBottomBar({ persona }: MobileBottomBarProps) {
         >
           <Home size={20} aria-hidden="true" />
           <span className="type-small font-bold">Home</span>
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => navigate('/world')}
+          className={mobileNavTab({ active: isActive('/world') })}
+          aria-current={isActive('/world') ? 'page' : undefined}
+        >
+          <Globe size={20} aria-hidden="true" />
+          <span className="type-small font-bold">World</span>
         </Button>
         <Button
           type="button"

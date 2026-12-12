@@ -70,6 +70,9 @@ import { additionalEvidenceLabels, evidenceForTool } from '../toolEvidence'
 import { WORKSHOP_TOOLS } from '../workshopRegistry'
 import { FEATURE_PLAYGROUNDS } from '../cryptoLabMeta'
 import { PlaygroundCapabilityBanner } from '../common/PlaygroundCapabilityBanner'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { hasWorldTool } from '@/components/World/worldCoverage'
+import { worldToolHref } from '@/components/World/worldHref'
 import { ToolRunContext, ToolRunsLine } from './ToolRunContext'
 import { toolCheckQuestions } from './toolChecks'
 import { groupPkcs11Calls, pkcs11CallOrigin } from './pkcs11Calls'
@@ -202,6 +205,8 @@ function ToolHeader({
 }: ToolHeaderProps) {
   const { revisions, isLoading, error, retry } = useRevisions()
   const latest = ptId ? byRecord(revisions, 'tool', ptId)[0] : undefined
+  const worldToolId = endorse?.toolId ?? routeKey
+  const showWorldLink = hasWorldTool(worldToolId)
   const details = `**Tool:** ${name}\n**Category:** ${category}`
   return (
     <PageHeader
@@ -235,6 +240,13 @@ function ToolHeader({
               draftedByAi={latest?.authored_by_llm}
               verified={latest?.merge_timestamp}
               sourceHref={latest ? '/revisions' : undefined}
+            />
+          )}
+          {showWorldLink && (
+            <WorldLinkPill
+              to={worldToolHref(worldToolId)}
+              title="Open the City building and service that uses this tool"
+              testId="tool-world-link"
             />
           )}
           {back && (

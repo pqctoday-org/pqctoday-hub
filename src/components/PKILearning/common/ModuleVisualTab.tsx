@@ -11,6 +11,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import {
   CardGrid,
+  ChoiceChips,
   EmptyState,
   ImageLightbox,
   ProvenanceLine,
@@ -21,7 +22,9 @@ import { usePersonaStore } from '../../../store/usePersonaStore'
 import { MODULE_CATALOG } from '../moduleData'
 import {
   INFOGRAPHIC_SAMPLE_ASSUMPTIONS,
+  type PosterVariant,
   curiousSummaryText,
+  hasNonTechInfographic,
   infographicAltText,
   infographicSrc,
   readExplainer,
@@ -53,15 +56,32 @@ interface ModuleVisualTabProps {
   moduleId: string
 }
 
+const POSTER_VARIANT_OPTIONS = [
+  { value: 'technical', label: 'Technical' },
+  { value: 'plain-language', label: 'Plain-Language' },
+]
+
 export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
   const experienceLevel = usePersonaStore((s) => s.experienceLevel)
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const curious = experienceLevel === 'curious' || selectedPersona === 'curious'
+  const defaultPlainLanguage =
+    curious || selectedPersona === 'executive' || selectedPersona === 'grc'
+  const defaultVariant: PosterVariant = defaultPlainLanguage ? 'plain-language' : 'technical'
+  const [override, setOverride] = useState<{ moduleId: string; variant: PosterVariant } | null>(
+    null
+  )
+  const hasDualPoster = hasNonTechInfographic(moduleId)
+  const activeVariant: PosterVariant = hasDualPoster
+    ? override && override.moduleId === moduleId
+      ? override.variant
+      : defaultVariant
+    : 'technical'
   const [open, setOpen] = useState(false)
   // A picture that does not load is left out: the explainer stays, the figure does not show broken.
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
-  const src = infographicSrc(moduleId)
+  const src = infographicSrc(moduleId, activeVariant)
   const text = curiousSummaryText(moduleId, curious)
   if (!text) {
     return <EmptyState thing="visual summary" reason="not-recorded" />
@@ -80,6 +100,17 @@ export const ModuleVisualTab = ({ moduleId }: ModuleVisualTabProps) => {
     >
       {figureShown && (
         <figure className="m-0 self-start rounded-lg border border-border bg-muted/30 p-2 sm:p-3">
+          {hasDualPoster && (
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <ChoiceChips
+                label="Poster style"
+                testId="poster-variant-switch"
+                options={POSTER_VARIANT_OPTIONS}
+                value={activeVariant}
+                onChange={(value) => setOverride({ moduleId, variant: value as PosterVariant })}
+              />
+            </div>
+          )}
           {/* A mouse shortcut to the Open action below: keyboard and assistive technology use that
               button, so the picture is not a second control. Its alt text is read as the figure. */}
           {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}

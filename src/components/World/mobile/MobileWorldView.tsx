@@ -1,0 +1,305 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Phone World UX: hybrid illustrated Atlas default (Places) + opt-in 2D schematic city map (Map)
+// + step-by-step Critical Threats Tour (Tour) + filterable Globe Sites directory (Sites).
+// Lazily loaded by WorldView on phones (< 600px shorter side) so phones never download Three.js
+// or the 4.2 MB globe.html iframe while keeping full URL deep-link parity with desktop.
+import { useEffect, useState } from 'react'
+import { MobileSheet } from '@/components/Mobile/primitives/Sheet'
+import { Button } from '@/components/ui/button'
+import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
+import {
+  AiExplainer,
+  BuildingPanel,
+  QuantumExplainer,
+  StoryViewer,
+  UseCaseCard,
+} from '../CityPanels'
+import { ALL_BUILDINGS, CITY_BUILDINGS } from '../cityBuildings'
+import { hasUnlistedProtocols } from '../cityLinks'
+import { storiesForBuilding, storyForUseCase, type CityStory } from '../cityStories'
+import { globeLayersOf } from '../globeCrypto'
+import { useCityFacts } from '../useCityFacts'
+import { useWorldParams, WORLD_BREAK_MODES } from '../useWorldParams'
+import { isQuantumExposed } from '../worldCrypto'
+import { MobileCityMap } from './MobileCityMap'
+import { MobileWorldPlaces } from './MobileWorldPlaces'
+import { MobileWorldSites } from './MobileWorldSites'
+import { MobileWorldTour } from './MobileWorldTour'
+
+type MobileWorldTab = 'places' | 'map' | 'tour' | 'sites'
+
+const TABS: { id: MobileWorldTab; label: string }[] = [
+  { id: 'places', label: 'Places' },
+  { id: 'map', label: 'Map' },
+  { id: 'tour', label: 'Tour' },
+  { id: 'sites', label: 'Sites' },
+]
+
+export function MobileWorldView() {
+  const {
+    level,
+    mode,
+    setMode,
+    activeBuildingId,
+    activeUseCaseId,
+    highlightThreatId,
+    rawRoom,
+    sitesOf,
+    go,
+    selectBuilding,
+  } = useWorldParams()
+
+  const { useCases, casesOf, facts, nameOf } = useCityFacts()
+
+  const [tab, setTab] = useState<MobileWorldTab>(() =>
+    !rawRoom && level === 'globe' ? 'sites' : 'places'
+  )
+  const [useCaseId, setUseCaseId] = useState<string | null>(activeUseCaseId)
+  const [story, setStory] = useState<CityStory | null>(null)
+  const [explainerOpen, setExplainerOpen] = useState(false)
+
+  // Keep Sites tab synced if URL navigates to ?level=globe or ?sites=
+  useEffect(() => {
+    if (!rawRoom && level === 'globe') setTab('sites')
+  }, [level, rawRoom])
+
+  // Sync deep-linked use case when building or usecase param resolves
+  useEffect(() => {
+    setUseCaseId(activeUseCaseId)
+  }, [activeUseCaseId, activeBuildingId])
+
+  // Analytics parity with desktop CityView
+  useEffect(() => {
+    if (activeBuildingId) logWorldBuildingOpened(activeBuildingId)
+  }, [activeBuildingId])
+
+  const storyId = story?.id
+  useEffect(() => {
+    if (storyId) logWorldStoryOpened(storyId)
+  }, [storyId])
+
+  const selected = activeBuildingId
+    ? ALL_BUILDINGS.find((b) => b.id === activeBuildingId)
+    : undefined
+  const openCase = useCaseId ? useCases.get(useCaseId) : undefined
+
+  const handleOpenBuilding = (id: string) => {
+    setUseCaseId(null)
+    setExplainerOpen(false)
+    selectBuilding(id)
+  }
+
+  const handleCloseSheet = () => {
+    setUseCaseId(null)
+    selectBuilding(null)
+  }
+
+  const handleOpenSitesForBuilding = (buildingId: string) => {
+    setUseCaseId(null)
+    go({ level: 'globe', sites: buildingId })
+    setTab('sites')
+  }
+
+  const handleSelectTab = (next: MobileWorldTab) => {
+    setTab(next)
+    if (next === 'sites' && level !== 'globe') {
+      go({ level: 'globe' })
+    } else if (next !== 'sites' && level === 'globe') {
+      go({ level: 'city' })
+    }
+  }
+
+  const shareUrl = selected
+    ? `/world?level=city&building=${selected.id}${mode !== 'normal' ? `&mode=${mode}` : ''}`
+    : undefined
+
+  return (
+    <div className="flex min-h-full flex-col bg-background" data-mobile-world>
+      <h1 className="sr-only">World: the City and Real-World Sites</h1>
+
+      {/* Sticky 2-row mobile controls: Row 1 = Mode switcher, Row 2 = 4 View tabs */}
+      <div className="sticky top-0 z-20 space-y-2 border-b border-border bg-card px-3 py-2">
+        <div
+          role="radiogroup"
+          aria-label="What if the cryptography breaks?"
+          className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-background p-1"
+        >
+          {WORLD_BREAK_MODES.map((m) => (
+            <Button
+              key={m.id}
+              type="button"
+              role="radio"
+              size="sm"
+              variant={mode === m.id ? 'default' : 'ghost'}
+              aria-checked={mode === m.id}
+              className="h-8 rounded-lg px-2 text-xs font-bold"
+              onClick={() => setMode(m.id)}
+            >
+              {m.shortLabel}
+            </Button>
+          ))}
+        </div>
+
+        {mode !== 'normal' && (
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-fg2">
+            <span>
+              {mode === 'ai'
+                ? 'AI gets around cryptography; it does not break its math.'
+                : 'A future quantum computer breaks public-key cryptography.'}
+            </span>
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto shrink-0 p-0 text-xs font-bold"
+              onClick={() => setExplainerOpen(true)}
+            >
+              How it works
+            </Button>
+          </div>
+        )}
+
+        <div role="tablist" aria-label="World views" className="grid grid-cols-4 gap-1">
+          {TABS.map((t) => (
+            <Button
+              key={t.id}
+              type="button"
+              role="tab"
+              size="sm"
+              variant={tab === t.id ? 'secondary' : 'outline'}
+              aria-selected={tab === t.id}
+              className="h-9 rounded-lg px-2 text-xs font-bold"
+              onClick={() => handleSelectTab(t.id)}
+            >
+              {t.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* Active view */}
+      <div className="flex-1">
+        {tab === 'places' && (
+          <MobileWorldPlaces
+            buildings={ALL_BUILDINGS}
+            mode={mode}
+            casesOf={casesOf}
+            threats={facts.threats}
+            onSelectBuilding={handleOpenBuilding}
+          />
+        )}
+
+        {tab === 'map' && (
+          <MobileCityMap
+            buildings={ALL_BUILDINGS}
+            links={facts.links}
+            exposure={facts.exposure}
+            mode={mode}
+            selectedId={activeBuildingId}
+            onSelectBuilding={handleOpenBuilding}
+          />
+        )}
+
+        {tab === 'tour' && (
+          <MobileWorldTour
+            stops={facts.tourStops}
+            buildings={ALL_BUILDINGS}
+            nameOf={nameOf}
+            leftOut={facts.tourLeftOut}
+            onInspectBuilding={handleOpenBuilding}
+            onOpenStory={setStory}
+            onGoToMap={() => handleSelectTab('map')}
+          />
+        )}
+
+        {tab === 'sites' && (
+          <MobileWorldSites
+            mode={mode}
+            sitesOf={sitesOf}
+            onClearSitesFilter={() => go({ level: 'globe' })}
+            onOpenBuilding={(id) => {
+              setTab('places')
+              go({ level: 'city', building: id })
+            }}
+          />
+        )}
+      </div>
+
+      {/* Building & UseCase MobileSheet (large) */}
+      <MobileSheet
+        open={!!selected && !story}
+        onClose={handleCloseSheet}
+        title={selected?.name}
+        large
+        maxHeightClassName="max-h-[78dvh]"
+        shareUrl={shareUrl}
+        shareTitle={selected ? `World: ${selected.name}` : undefined}
+        testId="mobile-world-building-sheet"
+      >
+        {selected && (
+          <BuildingPanel
+            embedded
+            building={selected}
+            cases={casesOf(selected)}
+            broken={isQuantumExposed}
+            threats={facts.threats.get(selected.id)!}
+            highlightThreatId={highlightThreatId}
+            links={facts.links}
+            nameOf={nameOf}
+            onSelectBuilding={handleOpenBuilding}
+            certificateCount={facts.certificates}
+            totalBuildings={CITY_BUILDINGS.length}
+            unlisted={hasUnlistedProtocols(casesOf(selected))}
+            mode={mode}
+            storyFor={storyForUseCase}
+            buildingStories={storiesForBuilding(selected.id)}
+            openUseCase={setUseCaseId}
+            openStory={setStory}
+            onOpenGlobe={
+              globeLayersOf(selected.id).length
+                ? () => handleOpenSitesForBuilding(selected.id)
+                : undefined
+            }
+            onClose={handleCloseSheet}
+          >
+            {openCase ? (
+              <UseCaseCard
+                useCase={openCase}
+                broken={isQuantumExposed(openCase)}
+                mode={mode}
+                story={storyForUseCase(openCase.useCaseId)}
+                threats={facts.threats.get(selected.id)!}
+                onBack={() => setUseCaseId(null)}
+                openStory={setStory}
+              />
+            ) : undefined}
+          </BuildingPanel>
+        )}
+      </MobileSheet>
+
+      {/* Mode Explainer MobileSheet */}
+      <MobileSheet
+        open={explainerOpen && !selected && !story && mode !== 'normal'}
+        onClose={() => setExplainerOpen(false)}
+        title={mode === 'ai' ? 'AI-assisted attacks' : 'Quantum attacks'}
+        maxHeightClassName="max-h-[72dvh]"
+        testId="mobile-world-explainer-sheet"
+      >
+        {mode === 'quantum' && (
+          <QuantumExplainer embedded onClose={() => setExplainerOpen(false)} />
+        )}
+        {mode === 'ai' && <AiExplainer embedded onClose={() => setExplainerOpen(false)} />}
+      </MobileSheet>
+
+      {/* Full-screen swipeable StoryViewer */}
+      {story && (
+        <StoryViewer
+          fullScreen
+          story={story}
+          useCase={story.useCaseId ? useCases.get(story.useCaseId) : undefined}
+          mode={mode}
+          onClose={() => setStory(null)}
+        />
+      )}
+    </div>
+  )
+}

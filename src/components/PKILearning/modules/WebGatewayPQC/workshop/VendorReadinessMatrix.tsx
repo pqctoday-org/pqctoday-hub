@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react'
 import { CheckCircle2, Clock, XCircle, Copy, Check } from 'lucide-react'
 import { GATEWAY_VENDORS, type GatewayVendor } from '../data/gatewayData'
+import { RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 
 const STATUS_STYLES: Record<
@@ -221,7 +222,7 @@ export const VendorReadinessMatrix: React.FC = () => {
       {selected.length > 0 && (
         <>
           {/* Readiness Score */}
-          <div className="glass-panel p-6 text-center">
+          <div className="rounded-lg border border-border bg-card p-6 text-center">
             <div
               className={`type-stat ${
                 readinessScore >= 80
@@ -289,7 +290,7 @@ export const VendorReadinessMatrix: React.FC = () => {
 
           {/* Gap Analysis */}
           {gapAnalysis.blockers.length > 0 && (
-            <div className="glass-panel p-4 space-y-2 border-l-4 border-l-status-warning">
+            <div className="rounded-lg border border-border bg-card p-4 space-y-2">
               <h3 className="type-block-title">Gap Analysis</h3>
               <p className="text-xs text-muted-foreground">
                 These products are blocking full PQC deployment:
@@ -310,7 +311,7 @@ export const VendorReadinessMatrix: React.FC = () => {
           )}
 
           {/* Recommended Migration Sequence */}
-          <div className="glass-panel p-4 space-y-3">
+          <div className="rounded-lg border border-border bg-card p-4 space-y-3">
             <h3 className="type-block-title">Recommended Migration Sequence</h3>
             <p className="text-xs text-muted-foreground">
               Priority: internet-facing first, then by traffic volume, then FIPS requirements.
@@ -341,23 +342,19 @@ export const VendorReadinessMatrix: React.FC = () => {
           </div>
 
           {/* Export */}
-          <Button
-            variant="gradient"
-            onClick={handleCopy}
-            className="flex items-center gap-2 px-4 py-2 font-medium rounded-lg transition-colors"
-          >
+          <RoleButton emphasis="primary" onClick={handleCopy} className="gap-2">
             {copied ? (
               <>
-                <Check size={16} />
+                <Check size={16} aria-hidden="true" />
                 Copied to Clipboard
               </>
             ) : (
               <>
-                <Copy size={16} />
+                <Copy size={16} aria-hidden="true" />
                 Export as Markdown
               </>
             )}
-          </Button>
+          </RoleButton>
         </>
       )}
 
