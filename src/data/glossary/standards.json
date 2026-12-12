@@ -16,7 +16,8 @@
     "complexity": "intermediate",
     "category": "standard",
     "place": "US",
-    "module_ids": "pqc-algorithms"
+    "module_ids": "pqc-algorithms",
+    "trustedSourceId": "nist"
   },
   {
     "id": "fips-204",
@@ -26,7 +27,8 @@
     "complexity": "intermediate",
     "category": "standard",
     "place": "US",
-    "module_ids": "pqc-algorithms"
+    "module_ids": "pqc-algorithms",
+    "trustedSourceId": "nist"
   },
   {
     "id": "fips-205",
@@ -36,7 +38,8 @@
     "complexity": "intermediate",
     "category": "standard",
     "place": "US",
-    "module_ids": "slh-dsa"
+    "module_ids": "slh-dsa",
+    "trustedSourceId": "nist"
   },
   {
     "id": "fips-140-3",
@@ -47,7 +50,8 @@
     "category": "standard",
     "industries": "Government & Defense",
     "place": "US",
-    "module_ids": "fips-140-3-certification"
+    "module_ids": "fips-140-3-certification",
+    "trustedSourceId": "nist"
   },
   {
     "id": "cnsa-2-0",
@@ -59,7 +63,8 @@
     "category": "standard",
     "industries": "Government & Defense",
     "place": "US",
-    "module_ids": "government-defense-pqc"
+    "module_ids": "government-defense-pqc",
+    "trustedSourceId": "nsa-advisory"
   },
   {
     "id": "common-criteria",
@@ -132,7 +137,8 @@
     "complexity": "intermediate",
     "category": "standard",
     "place": "US",
-    "module_ids": "compliance-strategy"
+    "module_ids": "compliance-strategy",
+    "trustedSourceId": "nist"
   },
   {
     "id": "nist-sp-800-131a",
@@ -143,7 +149,8 @@
     "complexity": "intermediate",
     "category": "standard",
     "industries": "Government & Defense",
-    "place": "US"
+    "place": "US",
+    "trustedSourceId": "nist"
   },
   {
     "id": "nist-sp-800-208",
@@ -153,7 +160,8 @@
     "complexity": "advanced",
     "category": "standard",
     "place": "US",
-    "module_ids": "stateful-signatures"
+    "module_ids": "stateful-signatures",
+    "trustedSourceId": "nist"
   },
   {
     "id": "rfc-9629",
@@ -227,7 +235,8 @@
     "complexity": "advanced",
     "category": "standard",
     "place": "US",
-    "module_ids": "pqc-algorithms"
+    "module_ids": "pqc-algorithms",
+    "trustedSourceId": "nist"
   },
   {
     "id": "nist-ir-8545",
@@ -237,7 +246,8 @@
     "complexity": "advanced",
     "category": "standard",
     "place": "US",
-    "module_ids": "pqc-candidates"
+    "module_ids": "pqc-candidates",
+    "trustedSourceId": "nist"
   },
   {
     "id": "rfc-9370",
@@ -708,7 +718,8 @@
     "category": "standard",
     "industries": "Cross-Industry",
     "place": "US",
-    "module_ids": "crypto-agility"
+    "module_ids": "crypto-agility",
+    "trustedSourceId": "nist"
   },
   {
     "id": "eidas",
@@ -783,7 +794,8 @@
     "complexity": "advanced",
     "category": "standard",
     "place": "US",
-    "module_ids": "pqc-candidates"
+    "module_ids": "pqc-candidates",
+    "trustedSourceId": "nist"
   },
   {
     "id": "ca-b-forum-sc-081v3",
@@ -803,7 +815,8 @@
     "complexity": "intermediate",
     "category": "standard",
     "industries": "Government & Defense",
-    "place": "US"
+    "place": "US",
+    "trustedSourceId": "omb"
   },
   {
     "id": "nsm-10",
@@ -920,7 +933,8 @@
     "complexity": "intermediate",
     "category": "standard",
     "place": "US",
-    "module_ids": "pqc-candidates"
+    "module_ids": "pqc-candidates",
+    "trustedSourceId": "nist"
   },
   {
     "id": "pkcs-1",
@@ -975,7 +989,10 @@
     "relatedModule": "/library?ref=OMB-M-26-15",
     "module_ids": "compliance-strategy",
     "complexity": "intermediate",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "omb",
+    "industries": "Government & Defense",
+    "place": "US"
   },
   {
     "id": "eo-14412",
@@ -986,7 +1003,10 @@
     "relatedModule": "/library?ref=EO-2026-06-22-Securing-the-Nation",
     "module_ids": "compliance-strategy",
     "complexity": "intermediate",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "the-white-house-executive-orde",
+    "industries": "Government & Defense",
+    "place": "US"
   },
   {
     "id": "nist-ir-8610",
@@ -996,7 +1016,10 @@
     "relatedModule": "/library?ref=NIST%20IR%208610",
     "module_ids": "pqc-candidates",
     "complexity": "intermediate",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "nist",
+    "industries": "Cross-Industry",
+    "place": "US"
   },
   {
     "id": "rfc-9846",
@@ -1006,7 +1029,10 @@
     "relatedModule": "/library?ref=RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1",
     "module_ids": "tls-basics",
     "complexity": "intermediate",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "ietf",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "rfc-9954",
@@ -1016,7 +1042,10 @@
     "relatedModule": "/library?ref=RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3",
     "module_ids": "hybrid-crypto",
     "complexity": "advanced",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "ietf",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "rfc-10024",
@@ -1026,7 +1055,10 @@
     "relatedModule": "/library?ref=RFC-10024",
     "module_ids": "tls-basics",
     "complexity": "intermediate",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "ietf",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "rfc-9964",
@@ -1036,7 +1068,10 @@
     "relatedModule": "/library?ref=RFC-9964",
     "module_ids": "iam-pqc",
     "complexity": "intermediate",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "ietf",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "rfc-10073",
@@ -1046,7 +1081,10 @@
     "relatedModule": "/library?ref=RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra",
     "module_ids": "hybrid-crypto",
     "complexity": "advanced",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "ietf",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "rfc-9810",
@@ -1056,7 +1094,10 @@
     "relatedModule": "/library?ref=RFC%209810",
     "module_ids": "pki-workshop",
     "complexity": "advanced",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "ietf",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "rfc-9814",
@@ -1066,7 +1107,10 @@
     "relatedModule": "/library?ref=RFC%209814",
     "module_ids": "email-signing",
     "complexity": "advanced",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "ietf",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "rfc-9708",
@@ -1076,7 +1120,10 @@
     "relatedModule": "/library?ref=RFC%209708",
     "module_ids": "stateful-signatures",
     "complexity": "advanced",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "ietf",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "rfc-9802",
@@ -1086,7 +1133,10 @@
     "relatedModule": "/library?ref=RFC%209802",
     "module_ids": "stateful-signatures",
     "complexity": "advanced",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "ietf",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "iso-iec-14888-4",
@@ -1096,7 +1146,10 @@
     "relatedModule": "/library?ref=ISO/IEC%2014888-4%3A2024",
     "module_ids": "stateful-signatures",
     "complexity": "intermediate",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "iso",
+    "industries": "Cross-Industry",
+    "place": "PQC-REGION-GLOBAL"
   },
   {
     "id": "etsi-ts-103-744",
@@ -1106,6 +1159,9 @@
     "relatedModule": "/library?ref=ETSI%20TS%20103%20744",
     "module_ids": "hybrid-crypto",
     "complexity": "advanced",
-    "category": "standard"
+    "category": "standard",
+    "trustedSourceId": "etsi",
+    "industries": "Telecommunications; IT Industry / Software",
+    "place": "PQC-REGION-EU"
   }
 ]
