@@ -34,7 +34,7 @@ export const RESOURCE_PARAMS: Readonly<Record<string, readonly string[]>> = {
     'transition',
     'standard',
   ],
-  '/timeline': ['event', 'country'],
+  '/timeline': ['event', 'country', 'ev'],
   '/migrate': ['product', 'productIds', 'share', 'vendor', 'open', 'domain'],
   '/leaders': ['leader', 'open'],
   // A record in the knowledge graph (?type=/&sub= spotlight a whole category, not one resource).

@@ -599,6 +599,18 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     evidenceRequired:
       'FHE parameter security-level estimation report, noise-budget test log, and ciphertext serialization benchmark.',
   },
+  'web-crypto-pqc': {
+    roleFocus: 'Front-End and JavaScript Runtime Developers, Web Security Engineers',
+    productionCapabilities: [
+      'Feature detection with `SubtleCrypto.supports()` for `ML-KEM`, `ML-DSA` and `SLH-DSA` before calling `crypto.subtle`, with the result recorded per browser and runtime version.',
+      'A pinned, reviewed JavaScript fallback for runtimes without native support, checked byte for byte against NIST ACVP and Wycheproof vectors and covered by supply-chain checks.',
+      'Size budgets for post-quantum keys, ciphertexts and signatures in tokens, cookies and headers (for example a 3,309 B `ML-DSA-65` signature against a 4,096 B cookie limit).',
+    ],
+    evaluationMethod:
+      'Run the same known-answer vectors through the native path and the fallback in each target browser and runtime, and compare outputs and verification results.',
+    evidenceRequired:
+      'Per-runtime `supports()` results, vector-test logs for both paths, the pinned fallback version with its integrity hash, and measured encoded sizes.',
+  },
   'web-gateway-pqc': {
     roleFocus: 'Edge Network Engineers, CDN Administrators & WAF Architects',
     productionCapabilities: [

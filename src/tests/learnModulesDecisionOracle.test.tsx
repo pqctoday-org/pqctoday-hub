@@ -102,6 +102,7 @@ const EXPECTED_LEARN_MODULE_IDS = [
   'vendor-risk',
   'verification-closure',
   'vpn-ssh-pqc',
+  'web-crypto-pqc',
   'web-gateway-pqc',
 ] as const
 

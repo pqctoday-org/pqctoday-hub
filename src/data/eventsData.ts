@@ -8,6 +8,7 @@
  */
 import { loadLatestCSV } from './csvUtils'
 import { filterActive } from './loaderUtils'
+import { formatDate } from '@/lib/format'
 
 export const EVENT_FORMATS = ['in-person', 'hybrid', 'virtual'] as const
 export type EventFormat = (typeof EVENT_FORMATS)[number]
@@ -178,14 +179,13 @@ export function eventYears(events: PqcEvent[] = EVENTS): string[] {
 
 /** "1–3 Dec 2026", "28 Feb–2 Mar 2026", "14 Apr 2026". */
 export function formatEventDates(start: string, end: string): string {
-  const fmt = (d: string, opts: Intl.DateTimeFormatOptions) =>
-    new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...opts })
-  const full = { day: 'numeric', month: 'short', year: 'numeric' } as const
-  if (!end || end === start) return fmt(start, full)
-  if (start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8))}–${fmt(end, full)}`
-  if (start.slice(0, 4) === end.slice(0, 4))
-    return `${fmt(start, { day: 'numeric', month: 'short' })}–${fmt(end, full)}`
-  return `${fmt(start, full)}–${fmt(end, full)}`
+  const full = (d: string) => formatDate(d, 'day', { relative: false, utc: true })
+  // The same day without its year: "28 Feb" from "28 Feb 2026".
+  const dayMonth = (d: string) => full(d).replace(/ \d{4}$/, '')
+  if (!end || end === start) return full(start)
+  if (start.slice(0, 7) === end.slice(0, 7)) return `${Number(start.slice(8))}–${full(end)}`
+  if (start.slice(0, 4) === end.slice(0, 4)) return `${dayMonth(start)}–${full(end)}`
+  return `${full(start)}–${full(end)}`
 }
 
 export const EVENTS_METADATA = loaded.metadata

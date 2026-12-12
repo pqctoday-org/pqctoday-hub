@@ -263,6 +263,7 @@ export const CITY_BUILDINGS: CityBuilding[] = [
       'it-identity',
       'it-supplychain',
       'it-webpki',
+      'it-web-crypto',
     ],
   },
   {

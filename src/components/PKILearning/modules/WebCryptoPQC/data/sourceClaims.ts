@@ -122,7 +122,7 @@ export const SOURCE_CLAIMS: readonly SourceClaim[] = [
     id: 'C15',
     section: 'hybrid-kems-hpke-and-tokens',
     claim:
-      'RFC 6265: at least 4,096 bytes per cookie; rfc6265bis: name plus value over 4,096 bytes is ignored.',
+      'RFC 6265: at least 4,096 B per cookie; rfc6265bis: name plus value over 4,096 B is ignored.',
     sources: [
       'RFC-6265-HTTP-State-Management-Mechanism',
       'draft-ietf-httpbis-rfc6265bis-Cookies-HTTP-State-Management',
