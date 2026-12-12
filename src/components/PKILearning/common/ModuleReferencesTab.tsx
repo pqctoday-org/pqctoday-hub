@@ -1,7 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Link, useNavigate } from 'react-router'
-import { getLibraryItemsForModule, type LibraryItem } from '@/data/libraryData'
-import { COLLECTION_LABEL, collectionReferencesForModule } from '@/data/referenceCollections'
+import { ExternalLink } from 'lucide-react'
+import {
+  findLibraryItemByRef,
+  getLibraryItemsForModule,
+  type LibraryItem,
+} from '@/data/libraryData'
+import {
+  COLLECTION_LABEL,
+  collectionReferencesForModule,
+  findCollectionReference,
+} from '@/data/referenceCollections'
+import {
+  resolveLibrarySourceAction,
+  type LibrarySourceAction,
+} from '@/components/Library/librarySourceAction'
 import { LIFECYCLE_CHIP_WORD } from '@/utils/libraryLifecycle'
 import {
   MODULE_LAST_REVIEWED,
@@ -13,6 +26,7 @@ import {
   EmptyState,
   ProvenanceLine,
   RelatedPanel,
+  roleButtonClass,
   type RelatedItem,
 } from '@/components/grammar'
 import { formatDate } from '@/lib/format'
@@ -61,6 +75,24 @@ function ReviewedNote({ moduleId }: { moduleId: string }) {
 function libraryType(reader: KnowledgeReader | null, referenceId: string): string {
   const hit = reader?.lookup(`/library?ref=${referenceId}`)
   return hit?.found ? hit.record.type : 'document'
+}
+
+/** Direct link to the official document using the Library's shared source-action wording. */
+function OpenSourceLink({ source }: { source: LibrarySourceAction }) {
+  if (!source.href) return null
+  return (
+    <a
+      href={source.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-slot="open-source"
+      className={roleButtonClass('secondary', true, 'max-md:min-h-touch')}
+    >
+      <ExternalLink size={14} aria-hidden="true" />
+      {source.label}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  )
 }
 
 /** What follows a library reference's title: who issued it, what it is, where it stands. */
@@ -179,6 +211,13 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
   const hrefOf = new Map<string, string>()
   const citedRows: RelatedItem[] = cited.map((std) => {
     hrefOf.set(std.id, std.deepLink)
+    const libItem = findLibraryItemByRef(std.id)
+    const colRef = libItem ? undefined : findCollectionReference(std.id)
+    const source = libItem
+      ? resolveLibrarySourceAction(libItem)
+      : colRef
+        ? resolveLibrarySourceAction({ downloadUrl: colRef.url })
+        : undefined
     return {
       tag: std.id,
       title: std.title || std.id,
@@ -194,21 +233,32 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
           {/* Status is shown deliberately: a learner should see "Planned Standard (not yet
               published)" next to FIPS 206 rather than infer from its absence. */}
           {std.status && <Chip family="category" word={std.status} />}
+          {source && <OpenSourceLink source={source} />}
         </>
       ),
     }
   })
-  const furtherRows: RelatedItem[] = items.map((item) => ({
-    tag: item.referenceId,
-    title: item.documentTitle,
-    type: libraryType(reader, item.referenceId),
-    href: item.downloadUrl,
-    external: true,
-    extra: <ReferenceFacts item={item} />,
-    note: <ReferenceNote item={item} />,
-  }))
+  const furtherRows: RelatedItem[] = items.map((item) => {
+    const libraryHref = `/library?ref=${encodeURIComponent(item.referenceId)}`
+    hrefOf.set(item.referenceId, libraryHref)
+    const source = resolveLibrarySourceAction(item)
+    return {
+      tag: item.referenceId,
+      title: item.documentTitle,
+      type: libraryType(reader, item.referenceId),
+      href: libraryHref,
+      extra: (
+        <>
+          <ReferenceFacts item={item} />
+          <OpenSourceLink source={source} />
+        </>
+      ),
+      note: <ReferenceNote item={item} />,
+    }
+  })
   for (const d of collectionItems) {
     hrefOf.set(d.id, d.pageLink)
+    const source = resolveLibrarySourceAction({ downloadUrl: d.url })
     furtherRows.push({
       tag: d.id,
       title: d.title,
@@ -219,6 +269,7 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
           <span className="type-code text-muted-foreground">{d.id}</span>
           {d.publisher && <span className="type-small text-muted-foreground">{d.publisher}</span>}
           <Chip family="category" word={COLLECTION_LABEL[d.collection]} />
+          <OpenSourceLink source={source} />
         </>
       ),
       note: d.summary ? <span className="block">{d.summary}</span> : undefined,

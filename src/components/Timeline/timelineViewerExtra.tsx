@@ -10,6 +10,7 @@ import * as React from 'react'
 import type { KnowledgeRecord } from '@/services/knowledge/knowledgeTypes'
 import type { ViewerExtra } from '@/components/grammar/KnowledgeRecordViewer'
 import { AccordionGroup, Chip, type AccordionItem, type ChipProps } from '@/components/grammar'
+import { resolveLibrarySourceAction } from '@/components/Library/librarySourceAction'
 import { eventLinkKey, findTimelineEvent, timelineData } from '@/data/timelineData'
 import {
   getTimelineEnrichment,
@@ -150,11 +151,17 @@ export function timelineEventExtra(e: TimelineEvent): ViewerExtra {
     resourceDetails: `**Record:** ${e.title}`,
     pageUrl: '/timeline',
   })
+  const sourceUrl = e.sourceUrl?.trim() || undefined
+  const sourceAction = resolveLibrarySourceAction({ downloadUrl: sourceUrl ?? '' })
+  const openSource = sourceAction.href
+    ? { href: sourceAction.href, label: sourceAction.label }
+    : undefined
   return {
     summary: e.description,
     status: e.reviewStatus ? { family: 'category', word: e.reviewStatus } : undefined,
     chips: chips.length > 0 ? chips : undefined,
-    sourceHref: e.sourceUrl,
+    sourceHref: sourceUrl,
+    openSource,
     omitFacts: ['EndYear', 'Type'],
     facts: [
       { key: 'start', label: 'Start', value: String(e.startYear) },

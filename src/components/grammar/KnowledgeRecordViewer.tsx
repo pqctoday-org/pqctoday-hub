@@ -57,6 +57,8 @@ export interface ViewerExtra {
   /** The Endorse and Flag addresses the page prepared (they carry the record's own details); without them the viewer builds the plain ones. */
   endorseUrl?: string
   flagUrl?: string
+  /** The document itself, when the record has a public link to it: the viewer's first, primary action. */
+  openSource?: { href: string; label: string }
   /** What Ask Assistant sends, when the record's title alone is not the question to ask. */
   assistantQuestion?: string
   /** Own fields of the record the viewer leaves out of the key facts (the page shows its own version). */
@@ -282,7 +284,7 @@ export function KnowledgeRecordViewer({
       }}
       onSave={onSave}
       navigation={navigation}
-      openSource={openSource}
+      openSource={openSource ?? extras?.openSource}
       onCopyLink={copyLink}
       onOpenRelated={(t) => (onOpenRelated ? onOpenRelated(t) : navigate(goPath(t)))}
       onEndorse={feedbackCategory ? feedback('endorse') : undefined}

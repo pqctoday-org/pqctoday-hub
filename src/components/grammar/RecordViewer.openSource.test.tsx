@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { resolveLibrarySourceAction } from '@/components/Library/librarySourceAction'
 import { RecordViewer, type ViewerRecord } from './RecordViewer'
 import { roleButtonClass } from './RoleButton'
 
@@ -53,4 +54,45 @@ describe('RecordViewer: the document itself as the first action', () => {
     expect(copy.className).toContain('bg-primary')
     expect(actionRow().querySelector('[data-slot="open-source"]')).toBeNull()
   })
+
+  it.each([
+    [
+      'free summary for paid standards',
+      {
+        accessType: 'paid' as const,
+        downloadUrl: 'https://iso.org/standard/paid',
+        freeSummaryUrl: 'https://iso.org/standard/summary',
+      },
+      'https://iso.org/standard/summary',
+      'Read free official summary',
+    ],
+    [
+      'publisher access/purchase page when no free summary exists',
+      {
+        accessType: 'paid' as const,
+        downloadUrl: 'https://iso.org/standard/paid',
+      },
+      'https://iso.org/standard/paid',
+      'Open publisher access/purchase page',
+    ],
+  ])(
+    'supports shared Library source-action wording (%s) ahead of Copy link',
+    (_caseName, item, expectedHref, expectedLabel) => {
+      const action = resolveLibrarySourceAction(item)
+      expect(action.href).toBe(expectedHref)
+      expect(action.label).toBe(expectedLabel)
+      renderViewer({ href: action.href!, label: action.label })
+      const link = screen.getByRole('link', { name: /opens in a new tab/ })
+      expect(link).toHaveTextContent(expectedLabel)
+      const copy = screen.getByRole('button', { name: /Copy link/i })
+      expect(actionRow().firstElementChild).toBe(link)
+      expect(Boolean(link.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(
+        true
+      )
+      expect(link).toHaveAttribute('href', expectedHref)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+      expect(copy.className).not.toContain('bg-primary')
+    }
+  )
 })
