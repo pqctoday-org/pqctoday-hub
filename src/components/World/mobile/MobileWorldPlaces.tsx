@@ -84,10 +84,11 @@ export function MobileWorldPlaces({
 
           return (
             <li key={b.id}>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={() => onSelectBuilding(b.id)}
-                className="flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-3 text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="flex h-auto w-full items-start justify-start gap-3 whitespace-normal rounded-2xl border border-border bg-card p-3 text-left font-normal transition-colors hover:border-primary hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {pic ? (
                   <img
@@ -170,7 +171,7 @@ export function MobileWorldPlaces({
                     </p>
                   )}
                 </div>
-              </button>
+              </Button>
             </li>
           )
         })}
