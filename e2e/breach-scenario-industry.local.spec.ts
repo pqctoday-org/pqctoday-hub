@@ -25,12 +25,12 @@ for (const width of [1280, 390]) {
 
     await sector.click()
     await page.getByRole('option', { name: 'Healthcare', exact: true }).click()
-    // Current published catalogue: 19 cross-industry, 1 healthcare, 13 in the telecommunications sector grouping.
+    // Current published catalogue: 19 cross-industry, 1 healthcare, 14 in the telecommunications sector grouping.
     await expect(findings).toContainText('20 high or critical entries that apply to Healthcare')
     await sector.click()
     await page.getByRole('option', { name: 'Telecommunications', exact: true }).click()
     await expect(findings).toContainText(
-      '32 high or critical entries that apply to Telecommunications'
+      '33 high or critical entries that apply to Telecommunications'
     )
 
     const [download] = await Promise.all([
@@ -39,7 +39,7 @@ for (const width of [1280, 390]) {
     ])
     const markdown = await text(await download.createReadStream())
     expect(markdown).toContain('# PQC Breach Scenario — Telecommunications')
-    expect(markdown).toContain('32 high or critical entries that apply to Telecommunications')
+    expect(markdown).toContain('33 high or critical entries that apply to Telecommunications')
     expect(markdown).not.toContain('entries that apply to Healthcare')
   })
 }

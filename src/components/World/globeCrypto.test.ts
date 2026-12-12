@@ -119,17 +119,7 @@ describe('the Globe link to cryptography', () => {
 
   it('gives every City building with a real-world counterpart a way to the Globe', () => {
     const without = CITY_BUILDINGS.filter((b) => !globeLayersOf(b.id).length).map((b) => b.id)
-    // Buildings with no kind of site on the Globe yet.
-    expect(without.sort()).toEqual(
-      [
-        'cinema-broadcaster',
-        'insurance-office',
-        'notary-law-office',
-        'passport-office-border-gate',
-        'smart-home-factory-floor',
-        'street-car',
-      ].sort()
-    )
+    expect(without).toEqual([])
   })
 
   it('counts a drafted standard as not started', () => {

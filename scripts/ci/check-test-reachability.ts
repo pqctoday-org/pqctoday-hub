@@ -232,6 +232,15 @@ export const GATES: Gate[] = [
     wiring: { rootKind: 'package-script', file: 'package.json', script: 'gate:release' },
     project: 'local',
   },
+  {
+    kind: 'playwright',
+    id: 'release:gate:release (playwright local-sw project)',
+    tier: 'local-release',
+    source:
+      'package.json "gate:release": ... && npm run test:e2e:local-tier (= ... && playwright test --project=local-sw, the local specs that need the production build\'s service worker)',
+    wiring: { rootKind: 'package-script', file: 'package.json', script: 'gate:release' },
+    project: 'local-sw',
+  },
 ]
 
 /**
@@ -698,7 +707,7 @@ function reasonFor(file: string): string {
     return 'local-tier unit suite: only vitest.local.config.ts includes it. `gate:release` (via `gate:local`) and `gate:release-local` run `npm run test:local` UNSCOPED (release-only; not invoked by `.husky/pre-push` or GitHub CI), so reaching this branch means vitest.local.config.ts excluded the file too (check its include/exclude rules and filename). Note `gate:cacp` and `gate:pkcs11` are manual-only commands.'
   }
   if (/\.local\.spec\.(ts|tsx)$/.test(file)) {
-    return "local-tier e2e spec: matched only by the playwright `local` project. `gate:release` runs that project via `test:e2e:local-tier` (release-only), so reaching this branch means the `local` project does not match it either — check playwright.config.ts's testMatch ('**/*.local.spec.ts') and testDir."
+    return "local-tier e2e spec: matched only by the playwright `local` or `local-sw` project. `gate:release` runs both via `test:e2e:local-tier` (release-only), so reaching this branch means neither project matches it — check playwright.config.ts's testMatch ('**/*.local.spec.ts'), LOCAL_SW_SPECS and testDir."
   }
   if (file.startsWith('e2e/')) {
     return 'e2e spec matched by no enforced playwright project (not in PR projects, SMOKE_SPECS, or the nightly chromium project).'

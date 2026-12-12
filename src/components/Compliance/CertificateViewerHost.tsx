@@ -29,6 +29,8 @@ import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { buildRecordEndorsementUrl, buildRecordFlagUrl, recordLabel } from './complianceEndorsement'
 import { EnisaCertificateLink } from './EnisaCertificateLink'
 import { certificateTag } from './certRecordLinks'
+import { certificateAssistantQuestion } from './certificateAssistantQuestion'
+import { loadKnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import { copyAddress, useViewerFeedback } from './useViewerFeedback'
 
 interface CertificateViewerHostProps {
@@ -567,11 +569,6 @@ const officialLinkLabel = (record: ComplianceRecord): string =>
           : 'View Official Record Source'
 
 /** The question the Assistant is asked about a record. */
-const askQuestionFor = (record: ComplianceRecord): string =>
-  record.type === 'ESV'
-    ? `What does NIST entropy certificate ${record.id} (${record.productName}${record.vendor ? ` by ${record.vendor}` : ''}) validate, and how do FIPS 140-3 modules rely on an entropy source like it?`
-    : `What PQC compliance requirements does ${record.productName}${record.vendor ? ` by ${record.vendor}` : ''} enforce under ${recordTypeLabel(record.type)}${record.source ? ` (${record.source})` : ''}${record.certificationLevel ? `, level: ${record.certificationLevel}` : ''}?`
-
 /**
  * Opens one certification record (FIPS 140-3, CAVP, ESV, Common Criteria, EUCC, CSPN) in the one
  * record viewer. The type's own detail (what the certificate page states, the PQC evidence, the
@@ -684,7 +681,13 @@ function OpenCertificate({
     <RecordViewer
       record={viewerRecord}
       onClose={onClose}
-      onAskAssistant={() => askAssistant(askQuestionFor(record))}
+      onAskAssistant={() => {
+        const tag = certificateTag(record)
+        void loadKnowledgeReader()
+          .then((reader) => reader.get(tag)?.status === 'active')
+          .catch(() => false)
+          .then((held) => askAssistant(certificateAssistantQuestion(record, held)))
+      }}
       onCopyLink={() => copyAddress(`/compliance?cert=${encodeURIComponent(record.id)}`)}
       onOpenRelated={() => undefined}
       onEndorse={feedback.onEndorse}

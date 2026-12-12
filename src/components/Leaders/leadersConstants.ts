@@ -383,21 +383,10 @@ export const PERSONA_LEADER_GUIDANCE: Record<string, LeaderGuidance[]> = {
   ],
 }
 
-/** The card's "Ask about" question, without "They are  at ." when a row has
- *  no role or organization (7 rows have no role, 1 neither). */
-export function leaderAssistantQuestion(leader: Leader): string {
-  const orgs = leader.organizations.filter((o) => o.trim())
-  const role = leader.title.trim()
-  const who =
-    role && orgs.length > 0
-      ? ` They are ${role} at ${orgs.join(' and ')}.`
-      : role
-        ? ` They are ${role}.`
-        : orgs.length > 0
-          ? ` They work with ${orgs.join(' and ')}.`
-          : ''
-  const background = leader.bio ? ` Background: ${leader.bio}` : ''
-  return `What is ${leader.name}'s role in post-quantum cryptography?${who}${background}`
+/** The card's "Ask about" question, in the Assistant's people format ("Who is Daniel J. Bernstein?"). Measured on
+ *  11 Dec 2026 over every active leader, asked from the person's own page: every answer named that person. */
+export function leaderAssistantQuestion(leader: Pick<Leader, 'name'>): string {
+  return `Who is ${leader.name.trim()}?`
 }
 
 const REMOVAL_TEMPLATE = `**Name:** [Your full name or the name listed on the page]

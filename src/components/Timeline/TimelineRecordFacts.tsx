@@ -115,32 +115,19 @@ export function MandatePill({ value }: { value?: TimelineEvent['mandateType'] })
   )
 }
 
-export function TimelineRecordFacts({ event }: { event: FactsEvent }) {
-  const { revisions } = useRevisions()
-  const [drilldownOpen, setDrilldownOpen] = useState(false)
+/** The documents a record points to, one line per place that holds them (the Library, the AI
+ *  list, the Quantum list). Nothing when the record names none. Shown by every timeline viewer:
+ *  the chart and table pop-ups through TimelineRecordFacts, the /timeline page's own viewer
+ *  through its viewer extra. */
+export function TimelineDocumentLinks({
+  event,
+}: {
+  event: Pick<TimelineEvent, 'libraryRefs' | 'sourceUrl'>
+}) {
   const library = timelineLibraryLinks(event)
-  const compliance = (event.complianceRefs ?? []).filter((id) => frameworkLabel.has(id))
-  const [showAllCompliance, setShowAllCompliance] = useState(false)
-  const shownCompliance = showAllCompliance ? compliance : compliance.slice(0, COMPLIANCE_LIMIT)
-  const recordId = event.eventId || event.title
-
+  if (library.length === 0) return null
   return (
-    <div className="space-y-2 text-xs" data-testid="timeline-record-facts">
-      <div className="flex flex-wrap items-center gap-2">
-        <BindingForcePill value={event.bindingForce} />
-        {event.reviewStatus && (
-          <span className="text-muted-foreground">
-            Status: <span className="text-foreground">{event.reviewStatus}</span>
-          </span>
-        )}
-        <ReviewedBadge
-          domain="timeline"
-          entityId={recordId}
-          showUnreviewed={false}
-          onOpenDrilldown={() => setDrilldownOpen(true)}
-        />
-      </div>
-
+    <div className="space-y-2 text-xs" data-testid="timeline-document-links">
       {[undefined, 'ai', 'quantum'].map((collection) => {
         const refs = library.filter((ref) => ref.collection === collection)
         if (refs.length === 0) return null
@@ -170,6 +157,36 @@ export function TimelineRecordFacts({ event }: { event: FactsEvent }) {
           </div>
         )
       })}
+    </div>
+  )
+}
+
+export function TimelineRecordFacts({ event }: { event: FactsEvent }) {
+  const { revisions } = useRevisions()
+  const [drilldownOpen, setDrilldownOpen] = useState(false)
+  const compliance = (event.complianceRefs ?? []).filter((id) => frameworkLabel.has(id))
+  const [showAllCompliance, setShowAllCompliance] = useState(false)
+  const shownCompliance = showAllCompliance ? compliance : compliance.slice(0, COMPLIANCE_LIMIT)
+  const recordId = event.eventId || event.title
+
+  return (
+    <div className="space-y-2 text-xs" data-testid="timeline-record-facts">
+      <div className="flex flex-wrap items-center gap-2">
+        <BindingForcePill value={event.bindingForce} />
+        {event.reviewStatus && (
+          <span className="text-muted-foreground">
+            Status: <span className="text-foreground">{event.reviewStatus}</span>
+          </span>
+        )}
+        <ReviewedBadge
+          domain="timeline"
+          entityId={recordId}
+          showUnreviewed={false}
+          onOpenDrilldown={() => setDrilldownOpen(true)}
+        />
+      </div>
+
+      <TimelineDocumentLinks event={event} />
 
       {compliance.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

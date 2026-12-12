@@ -4,7 +4,7 @@
 // the test conditions sit behind a "Source sentences" disclosure. Only questions the document
 // addresses are shown; a finding relayed from another source says so.
 import { Expander } from '@/components/grammar'
-import type { AiDocExtraction } from '@/data/aiPrototype'
+import type { AiDocExtraction } from '@/data/aiFindingTypes'
 
 const GROUP_LABEL: Record<string, string> = {
   A: 'Finding weaknesses',

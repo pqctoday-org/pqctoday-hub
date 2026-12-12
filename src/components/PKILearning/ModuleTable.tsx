@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ArrowUpDown, ChevronDown, ChevronRight, ClipboardCheck, Clock } from 'lucide-react'
 import clsx from 'clsx'
 import { useModuleStore } from '../../store/useModuleStore'
+import { moduleQuestion } from '@/utils/askAssistantQuestions'
 import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { Button } from '../ui/button'
 import { TRACK_COLORS, MODULE_STEP_COUNTS } from './moduleData'
@@ -359,9 +360,7 @@ export const ModuleTable = ({
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <AskAssistantButton
-                          question={`Tell me about the ${module.title} module — what will I learn and why does it matter for PQC migration?`}
-                        />
+                        <AskAssistantButton question={moduleQuestion(module.title)} />
                         <Button variant="gradient" size="sm" onClick={() => navigate(module.id)}>
                           {status === 'in-progress' && progressPct > 0
                             ? 'Resume'

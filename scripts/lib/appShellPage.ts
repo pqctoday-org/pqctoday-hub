@@ -14,7 +14,7 @@ import { REMOVED_FROM_HEAD } from './notFoundPage'
  * (src/seo/routeMeta.ts) is saved by the prerender step instead and leaves this list.
  */
 export const APP_SHELL_ROUTES: readonly { route: string; title: string }[] = [
-  { route: '/world', title: 'World | PQC Today' },
+  // 4.239: /world has its own route details now; the prerender step saves its page.
 ]
 
 /** The built start page, without the home page's own title, description, canonical and content. */

@@ -8,6 +8,7 @@ import type { CategoryScores, CategoryDrivers, FrameworkRisk } from '../../../ho
 import { ReportLockedOverlay } from '../redesign/ReportLockedOverlay'
 import { CategoryBreakdownPreviewSkeleton } from '../redesign/ReportKpiStates'
 import { AskAssistantButton } from '../../ui/AskAssistantButton'
+import { priorityIndexQuestion } from './reportAssistantQuestions'
 import { CollapsibleSection } from './reportContentShared'
 
 export const CategoryBreakdown = ({
@@ -107,13 +108,11 @@ export const CategoryBreakdown = ({
 export const RiskBreakdownUnlocked = ({
   scores,
   drivers,
-  riskScore,
-  riskLevel,
-  industry,
   defaultOpen,
 }: {
   scores: CategoryScores
   drivers?: CategoryDrivers
+  /** Still passed by the report; the Ask Assistant question no longer names the score. */
   riskScore: number
   riskLevel: string
   industry: string
@@ -125,10 +124,7 @@ export const RiskBreakdownUnlocked = ({
       drivers={drivers}
       defaultOpen={defaultOpen}
       headerExtra={
-        <AskAssistantButton
-          question={`Explain the educational PQC priority index of ${riskScore}/100 (${riskLevel}) for ${industry}, including its assumptions and limits`}
-          className="print:hidden"
-        />
+        <AskAssistantButton question={priorityIndexQuestion()} className="print:hidden" />
       }
     />
   </div>

@@ -17,6 +17,7 @@ import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
 import { globeCrypto, globeLayersOf, type GlobeLayerCrypto } from './globeCrypto'
+import { globeRecordCards, type GlobeRecordCard } from './globeRecordCards'
 import type { BreakMode } from './worldCrypto'
 import { useWorldScreen } from './worldScreen'
 
@@ -66,7 +67,11 @@ function globePanelOpen(frame: HTMLIFrameElement | null): boolean {
 
 /** What the Globe page accepts from the Hub: the cryptography view, and which kinds of site to show. */
 interface GlobeBridge {
-  set: (view: { mode: BreakMode; layers: Record<string, GlobeLayerCrypto> }) => void
+  set: (view: {
+    mode: BreakMode
+    layers: Record<string, GlobeLayerCrypto>
+    records: Record<string, GlobeRecordCard>
+  }) => void
   showLayers: (keys: string[]) => void
   /** Back to the kinds of site shown at start. */
   showAll: () => void
@@ -92,9 +97,6 @@ const pill = (active: boolean) =>
 /** Phones get a short note instead of the 3D World; tablets, computers and unfolded foldables get the World. */
 export function WorldView() {
   const fits = useWorldScreen()
-  useEffect(() => {
-    document.title = 'World | PQC Today'
-  }, [])
   if (!fits)
     return (
       <div className="mx-auto max-w-md px-6 py-16 text-center">
@@ -256,6 +258,8 @@ function WorldScene() {
   // The Globe reads what cryptography protects from the Hub's own records, and follows the same
   // Protected / Quantum / AI switch as the City.
   const crypto = useMemo(() => globeCrypto(loadIndustryLandscape().useCases), [])
+  // Kinds of site with no City building get a card from the site's own records.
+  const records = useMemo(() => globeRecordCards(), [])
   const rawSites = params.get('sites')
   const sitesOf = rawSites && globeLayersOf(rawSites).length ? rawSites : null
   // What the current Globe page was last given: the view, and the building whose sites it shows.
@@ -284,14 +288,14 @@ function WorldScene() {
         now.sites = sitesOf
       }
       if (now.mode !== mode) {
-        bridge.set({ mode, layers: crypto })
+        bridge.set({ mode, layers: crypto, records })
         now.mode = mode
       }
     }
     sync()
     const timer = window.setInterval(sync, 300)
     return () => window.clearInterval(timer)
-  }, [onGlobe, frameKey, mode, crypto, sitesOf])
+  }, [onGlobe, frameKey, mode, crypto, records, sitesOf])
   // A site's card on the Globe opens its building in the City.
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -319,6 +323,12 @@ function WorldScene() {
       className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden"
       style={height ? { height } : undefined}
     >
+      <h1 className="sr-only">World: the City and the Globe</h1>
+      <p className="sr-only">
+        A City of everyday buildings shows the cryptography behind each building&apos;s services,
+        which of them a quantum computer would break, and how far each has moved to post-quantum
+        algorithms. The Globe maps real infrastructure sites, each with the source it rests on.
+      </p>
       {onGlobe ? (
         <iframe
           key={frameKey}

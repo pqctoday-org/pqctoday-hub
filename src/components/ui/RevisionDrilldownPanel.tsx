@@ -11,6 +11,7 @@ import toast from 'react-hot-toast'
 import { createPortal } from 'react-dom'
 import { GitMerge, Bot } from 'lucide-react'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { revisionHistoryQuestion } from './revisionAssistantQuestions'
 import { byRecord, type RevisionEntry, type FieldChange } from '@/hooks/useRevisions'
 import { BypassChip } from '@/components/ui/BypassChip'
 import { diffList, isListColumn } from '@/utils/listDiff'
@@ -257,7 +258,7 @@ export function RevisionDrilldownPanel({
     <RecordViewer
       record={record}
       onClose={onClose}
-      onAskAssistant={() => ask(`What changed in the revision history of ${entityLabel}?`)}
+      onAskAssistant={() => ask(revisionHistoryQuestion(domain, entityId, entityLabel))}
       onCopyLink={copyLink}
       onOpenRelated={() => {}}
     />,

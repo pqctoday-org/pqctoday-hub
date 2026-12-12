@@ -560,6 +560,17 @@ export const SOURCE_CLAIMS = {
     maturity: 'standard',
     lm045Overlap: 'NEW',
   },
+  'DA-12.6c': {
+    id: 'DA-12.6c',
+    text: 'ERC-8517 (Draft, created 2026-11-24) derives Ethereum validator (leanXMSS and VRF) and builder (leanXMSS only) post-quantum seeds from a BIP-39 seed with the SLIP-0010 hardened step under its own master-key string and HKDF-Expand; it does not cover ML-DSA, Falcon or SLH-DSA keys for user wallets.',
+    sourceId: 'ERC-8517',
+    edition: 'ERC-8517 (Draft, 2026-11-24)',
+    locator: 'Specification: Nodes, Path and Seeds of the keys',
+    maturity: 'draft',
+    lm045Overlap: 'LINK',
+    asOfDate: '2026-12-11',
+    isNegativeOrAnalysis: true,
+  },
   'DA-12.8': {
     id: 'DA-12.8',
     text: 'Hybrid HPKE with post-quantum KEMs (draft-ietf-hpke-pq) provides a KEM-DEM envelope (encapsulation + KDF + AEAD) to replace RSA/ECDH share wrapping for stored backups.',

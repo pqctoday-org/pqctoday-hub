@@ -27,6 +27,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { LEARN_MODULE_COUNT } from '@/components/PKILearning/moduleData'
 const ScoreCard = lazy(() => import('./ScoreCard').then((m) => ({ default: m.ScoreCard })))
 import { OnboardingCTAs } from './OnboardingCTAs'
+import { LANDING_QUESTION } from '@/utils/askAssistantQuestions'
 import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { TransparencyBanner } from './TransparencyBanner'
 import { ReleaseNotice } from './ReleaseNotice'
@@ -405,7 +406,7 @@ export const LandingView = () => {
                   variant="text"
                   label="Ask the PQC Assistant"
                   className="block sm:inline-block"
-                  question="What should I know about post-quantum cryptography?"
+                  question={LANDING_QUESTION}
                 />
                 {isMobileShell && (
                   <RoleButton emphasis="quiet" onClick={() => setHomeRoleSwitchOpen(true)}>

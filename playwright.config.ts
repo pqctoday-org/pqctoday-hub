@@ -130,6 +130,11 @@ const MOBILE_SMOKE_SPECS = [
 
 const EDUCATION_TOOL_PR_SPECS = ['playground-pr.spec.ts', 'business-tools-pr.spec.ts']
 
+// Local-tier specs that need the service worker, which only exists in the production build (the dev
+// server registers none). They run in the `local-sw` project against `vite preview`; every other
+// `*.local.spec.ts` stays on the dev server (`test:e2e:local-tier`).
+const LOCAL_SW_SPECS = ['cache-recovery.local.spec.ts', 'world-views.local.spec.ts']
+
 const useDev = process.env.E2E_SERVER === 'dev' && !process.env.CI
 const serverCommand = useDev
   ? `npm run dev -- --port ${PORT} --strictPort`
@@ -201,11 +206,24 @@ export default defineConfig({
         actionTimeout: 30_000,
       },
       testMatch: ['**/*.local.spec.ts'],
+      testIgnore: LOCAL_SW_SPECS.map((f) => `**/${f}`),
       // The local tier runs on the dev server (`E2E_SERVER=dev`, test:e2e:local-tier),
       // where every page load fetches ~550 unbundled modules: /timeline and
       // /leaders take 6.3–7.6 s to render even warm with one worker (measured
       // 2026-10-28), at or past the 7.5 s default below, and longer with four
       // workers. Give first-render assertions room; what they assert is unchanged.
+      expect: { timeout: 30_000 },
+    },
+    // LOCAL-SW tier: the local specs that need the service worker, so they run against the production
+    // build (`vite preview`, not E2E_SERVER=dev). Chained after `local` in test:e2e:local-tier.
+    {
+      name: 'local-sw',
+      use: {
+        ...devices['Desktop Chrome'],
+        launchOptions: CHROMIUM_LAUNCH_OPTIONS,
+        actionTimeout: 30_000,
+      },
+      testMatch: LOCAL_SW_SPECS.map((f) => `**/${f}`),
       expect: { timeout: 30_000 },
     },
     // MOBILE-SMOKE tier — NEW (2026-08-02), NOT yet CI-gated. Runs the

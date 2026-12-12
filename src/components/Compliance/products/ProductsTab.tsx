@@ -33,6 +33,7 @@ import {
 import { DeepLinkNotice } from '@/components/common/DeepLinkNotice'
 import { useScrollToDeepLinkTarget } from '@/hooks/useScrollToDeepLinkTarget'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { productQuestion } from '@/utils/askAssistantQuestions'
 import { formatDate } from '@/lib/format'
 import { certsByProduct } from '@/data/certificationXrefData'
 import { softwareData } from '@/data/migrateData'
@@ -480,7 +481,7 @@ export function ProductsTab({
         <RecordViewer
           record={viewerRecord}
           onClose={() => onCloseProduct?.()}
-          onAskAssistant={() => openRow && askAssistant(openRow.softwareName)}
+          onAskAssistant={() => openRow && askAssistant(productQuestion(openRow.softwareName))}
           onCopyLink={onCopyLink}
           onSave={toggleMyProduct}
           onOpenRelated={() => undefined}

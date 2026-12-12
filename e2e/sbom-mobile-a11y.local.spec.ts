@@ -49,7 +49,8 @@ test('SBOM lesson and both workshops pass axe and fit desktop and phone viewport
         await expect(
           page.getByRole('heading', { name: /Example mappings for nine minimum elements/ })
         ).toBeVisible()
-        await expect(page.getByText(/does not certify complete CISA conformance/)).toBeVisible()
+        // 6cd662ee4: the step frame now carries the caveat in these words.
+        await expect(page.getByText(/this is not a CISA conformance check/)).toBeVisible()
       }
       if (route.includes('step=1')) {
         await page.getByRole('button', { name: 'npm / Node package' }).click()

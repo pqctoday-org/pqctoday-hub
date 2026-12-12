@@ -329,6 +329,13 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     queryKeys: ['node', 'type', 'sub'],
     description: 'Navigate',
   },
+  {
+    // World: the Globe and the City. `level` picks the view, `building`/`room` open a City place,
+    // `usecase`/`threat` spotlight one, `mode` is Protected/Quantum/AI, `sites` and `role` filter.
+    path: exact('/world'),
+    queryKeys: ['level', 'building', 'room', 'usecase', 'threat', 'mode', 'sites', 'role'],
+    description: 'World',
+  },
 
   // Learn
   {

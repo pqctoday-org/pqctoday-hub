@@ -10,7 +10,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'custody-pqc-migration',
   version: '1.0.0',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-11',
 
   standards: [
     getStandard('ProjectEleven-Quantum-Threat-Blockchains-2026'),
@@ -84,6 +84,7 @@ export const content: ModuleContent = {
     getStandard('IACR-ePrint-2026-813-PQ-PVSS'),
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
+    getStandard('ERC-8517'),
     getStandard('FIPS 205'),
     getStandard('draft-ietf-hpke-pq'),
     getStandard('Trezor-Safe-7-Going-Quantum'),

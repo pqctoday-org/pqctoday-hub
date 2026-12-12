@@ -30,6 +30,7 @@ import {
   type ViewerNavigation,
   type ViewerRecord,
 } from './RecordViewer'
+import { askAboutRecord, readerNameLookup } from './askAboutRecord'
 import { goPath } from './url/recordUrl'
 
 /** What a page may add to the generic viewer for one record. */
@@ -79,6 +80,8 @@ export interface KnowledgeRecordViewerProps {
   /** Save (to My work): shows the Save action when given. */
   onSave?: (tag: string) => void
   navigation?: ViewerNavigation
+  /** The document itself (the Library's public link): the viewer's first, primary action. */
+  openSource?: { href: string; label: string }
 }
 
 /** Fields that stand for the identity line, so the facts list does not repeat them. */
@@ -183,6 +186,7 @@ export function KnowledgeRecordViewer({
   pagePath,
   onSave,
   navigation,
+  openSource,
 }: KnowledgeRecordViewerProps) {
   const navigate = useNavigate()
   const ask = useAskAssistant()
@@ -263,9 +267,22 @@ export function KnowledgeRecordViewer({
       record={missing ? null : record}
       relations={loaded ? relationTableOf(loaded.reader) : undefined}
       onClose={onClose}
-      onAskAssistant={() => ask(extras?.assistantQuestion ?? record?.title ?? tag ?? '')}
+      onAskAssistant={() => {
+        const question = extras?.assistantQuestion ?? record?.title ?? tag ?? ''
+        ask(
+          rec && loaded
+            ? askAboutRecord(
+                question,
+                [rec.label, record?.title],
+                rec.id,
+                readerNameLookup(loaded.reader)
+              )
+            : question
+        )
+      }}
       onSave={onSave}
       navigation={navigation}
+      openSource={openSource}
       onCopyLink={copyLink}
       onOpenRelated={(t) => (onOpenRelated ? onOpenRelated(t) : navigate(goPath(t)))}
       onEndorse={feedbackCategory ? feedback('endorse') : undefined}

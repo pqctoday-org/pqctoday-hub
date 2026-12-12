@@ -16,6 +16,8 @@ import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { conceptXwalkData } from '@/data/conceptXwalkData'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
+import { useAskAssistant } from '@/hooks/useAskAssistant'
+import { revisionAssistantQuestion } from './revisionAssistantQuestions'
 import { PERSONA_REVISION_DOMAINS } from '@/data/personaConfig'
 import { applyPersonaSort } from './applyPersonaSort'
 import { formatDate } from '@/lib/format'
@@ -328,6 +330,15 @@ export function useRevisionLog({
 
   const openRevision =
     visible.find((r) => tagOf(r) === openTag) ?? revisions.find((r) => tagOf(r) === openTag)
+  // Ask Assistant: about the one lesson or tool the open revision changed; otherwise it only opens the chat.
+  const askAssistant = useAskAssistant()
+  const askAboutOpen = () => {
+    const question = openRevision
+      ? revisionAssistantQuestion(openRevision, (id) => getEntityLabels().get(id))
+      : null
+    if (question) askAssistant(question)
+    else useRightPanelStore.getState().open('chat')
+  }
   const viewerRecord: ViewerRecord | null = openRevision
     ? (() => {
         const r = openRevision
@@ -406,6 +417,7 @@ export function useRevisionLog({
     setOpenTag,
     columns,
     viewerRecord,
+    askAboutOpen,
     navigate,
   }
 }
@@ -439,6 +451,7 @@ export function GlobalRevisionsFeed({
     setOpenTag,
     columns,
     viewerRecord,
+    askAboutOpen,
     navigate,
   } = useRevisionLog({ domains, pageSize, entityFilter, domainFilter, urlState })
 
@@ -540,7 +553,7 @@ export function GlobalRevisionsFeed({
       <RecordViewer
         record={viewerRecord}
         onClose={() => setOpenTag(null)}
-        onAskAssistant={() => useRightPanelStore.getState().open('chat')}
+        onAskAssistant={askAboutOpen}
         onCopyLink={(tag) =>
           void navigator.clipboard
             ?.writeText(`${window.location.origin}/revisions?open=${encodeURIComponent(tag)}`)

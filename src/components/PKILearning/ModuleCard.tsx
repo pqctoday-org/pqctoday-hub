@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useModuleStore } from '../../store/useModuleStore'
 import { useBookmarkStore } from '../../store/useBookmarkStore'
+import { moduleQuestion } from '@/utils/askAssistantQuestions'
 import { AskAssistantButton } from '../ui/AskAssistantButton'
 import { EndorseButton } from '../ui/EndorseButton'
 import { FlagButton } from '../ui/FlagButton'
@@ -318,9 +319,7 @@ export const ModuleCard = ({
               resourceLabel={module.title}
               resourceType="Module"
             />
-            <AskAssistantButton
-              question={`Tell me about the ${module.title} module — what will I learn and why does it matter for PQC migration?`}
-            />
+            <AskAssistantButton question={moduleQuestion(module.title)} />
           </div>
           {status === 'completed' ? (
             <CheckCircle className="text-status-success" size={20} aria-hidden="true" />
