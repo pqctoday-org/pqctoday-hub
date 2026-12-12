@@ -113,6 +113,13 @@ export const FAQ_DATA: FAQCategory[] = [
           'LMS (Leighton-Micali Signature) and XMSS (eXtended Merkle Signature Scheme) are stateful hash-based signature schemes standardized in NIST SP 800-208. They are highly efficient but require the signer to maintain reliable state — each private key can only be used a fixed number of times, and reusing a state breaks security. This makes them well-suited for controlled environments like firmware signing where state tracking is manageable. SLH-DSA (FIPS 205), by contrast, is stateless — it derives one-time keys internally and has no reuse risk, making it safer for general-purpose use at the cost of larger signatures. The Reference Library includes SP 800-208 alongside the FIPS 205 specification.',
         deepLink: '/algorithms?highlight=LMS,XMSS,SLH-DSA',
       },
+      {
+        id: 'hqc-and-alternative-kems',
+        question: 'What is HQC, and how do Classic McEliece and FrodoKEM fit in?',
+        answer:
+          'HQC (Hamming Quasi-Cyclic) is a code-based Key Encapsulation Mechanism selected by NIST on 11 March 2025 as a non-lattice backup to ML-KEM, with three parameter sets (HQC-128, HQC-192, and HQC-256) undergoing standardization as a future FIPS. Classic McEliece (a conservative code-based KEM with very large public keys and tiny ciphertexts) and FrodoKEM (a conservative unstructured-lattice KEM) are tracked alongside HQC in the Hub because agencies such as BSI, ANSSI, and ISO evaluate them for high-assurance or algorithm-diversity use cases. The Algorithms page compares their parameter sizes, standardization status, and maturity.',
+        deepLink: '/algorithms?highlight=hqc',
+      },
     ],
   },
 
@@ -268,7 +275,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'Which country has the most aggressive PQC deadline?',
         answer:
-          'France, through ANSSI, has set some of the most aggressive PQC timelines in Europe, requiring PQC support in qualified security products and mandating hybrid deployment as an immediate transitional measure. South Korea (KISA) and the United States (CNSA 2.0 for national security systems) also have aggressive timelines. The Timeline view lets you compare country deadlines side by side.',
+          "Deadlines depend on sector and legal authority rather than a single national cutoff. For regulated perimeters, several authorities set near-term milestones: the United States requires CNSA 2.0-compliant new National Security System acquisitions from 1 January 2027 (and full algorithm use by 31 December 2031); Singapore's CSA lists a 31 March 2027 migration-plan date and 31 December 2031 completion target for Critical Information Infrastructure owners; Australia's ASD ISM states classical public-key algorithms will not be approved beyond 2030; and France's ANSSI aims to add PQC requirements for product qualification from 2027 (while strongly recommending hybrid deployment generally, its guidance is mandatory only inside France's regulated perimeter). South Korea (KISA) also publishes an active national transition roadmap. The Timeline view lets you compare dated source milestones side by side.",
         deepLink: '/timeline',
       },
       {
@@ -390,6 +397,13 @@ export const FAQ_DATA: FAQCategory[] = [
         deepLink: '/compliance?framework=EO-14306-TLS-1-3-AGENCY-SUPPOR',
       },
       {
+        id: 'eo-14412-omb-m-26-15',
+        question: 'What are Executive Order 14412 and OMB M-26-15?',
+        answer:
+          'Executive Order 14412 (June 2026) and Office of Management and Budget Memorandum OMB M-26-15 establish the current binding post-quantum migration deadlines for US federal civilian agencies: post-quantum key establishment by 2030 and post-quantum digital signatures by 2031. They sit alongside — and have a different legal scope from — NSA CNSA 2.0 (which governs National Security Systems on a 2027/2030/2031 schedule) and NIST IR 8547 (which sets 2030 deprecation and 2035 disallowance horizons for NIST standards). The Compliance Tracker catalogs EO 14412 and OMB M-26-15 with their source dates and scope.',
+        deepLink: '/compliance?framework=EO-14412',
+      },
+      {
         question: "What is NERC-CIP's relevance to PQC?",
         answer:
           'NERC-CIP (North American Electric Reliability Corporation — Critical Infrastructure Protection) standards set mandatory security requirements for the bulk electric system, including electronic security perimeters and communications between control centers. The published text of CIP-003-9, CIP-005-7, CIP-007-6, CIP-012-1, CIP-012-2 and CIP-015-1 does not mention quantum computing or PQC and does not name cryptographic algorithms; CIP-012, for example, requires a documented plan to mitigate unauthorized disclosure and modification of real-time assessment and monitoring data in transit between control centers. So none of these adopted standards requires PQC today, and whether later revisions will address it is not settled. Upgrading energy-sector encryption and authentication to quantum-safe algorithms is a readiness recommendation for your own risk planning, and a prediction about future rules should not be read as a current obligation; check NERC for newer versions of these standards. The Compliance Tracker shows energy sector requirements.',
@@ -398,7 +412,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: "What is Common Criteria's role in PQC?",
         answer:
-          'Common Criteria (ISO/IEC 15408) is the international framework for evaluating IT product security, and the Common Criteria Recognition Arrangement (CCRA) supports recognition of certificates among participating nations (check the Common Criteria portal for the current member list). The framework is an evaluation method; which cryptographic mechanisms a certification scheme accepts is set by that scheme. In EU cybersecurity certification (EUCC), for example, the ECCG Agreed Cryptographic Mechanisms document recommends the mechanisms that should preferably be used in ICT products submitted to certification; version 2.0 was adopted in mid-2025 and a version 3 was under public review until the end of July 2026. Whether and when a scheme or protection profile will ask products to demonstrate quantum resilience is a prediction, not a settled requirement, so check the scheme you certify under rather than assuming a general PQC obligation. The Compliance Tracker includes Common Criteria PQC developments.',
+          'Common Criteria (ISO/IEC 15408) is the international framework for evaluating IT product security, and the Common Criteria Recognition Arrangement (CCRA) supports recognition of certificates among participating nations (check the Common Criteria portal for the current member list). The framework is an evaluation method; which cryptographic mechanisms a certification scheme accepts is set by that scheme. In EU cybersecurity certification (EUCC), for example, the ECCG Agreed Cryptographic Mechanisms document recommends the mechanisms that should preferably be used in ICT products submitted to certification; version 2.0 was adopted in mid-2025, and a version 3 draft underwent public review through July 2026 (check ENISA/ECCG for final adoption status). Whether and when a scheme or protection profile will ask products to demonstrate quantum resilience is a prediction, not a settled requirement, so check the scheme you certify under rather than assuming a general PQC obligation. The Compliance Tracker includes Common Criteria PQC developments.',
         deepLink: '/compliance?framework=COMMON-CRITERIA',
       },
       {
@@ -426,13 +440,13 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What are the seven phases of PQC migration?',
         answer:
-          'The PQC migration lifecycle consists of seven phases: Discover (cryptographic inventory), Assess (risk evaluation), Prepare (architecture and planning), Test (validation and interoperability), Deploy/Launch (production rollout), Ramp Up (expand coverage), and Stay Agile (ongoing monitoring and algorithm updates). Each phase has specific deliverables and success criteria. The Migrate catalog organizes products and guidance by migration phase.',
+          'At an operational level, the Migrate catalog tags product actions across seven practical stages: Discover (cryptographic inventory), Assess (risk evaluation), Prepare (architecture and planning), Test (validation and interoperability), Deploy/Launch (production rollout), Ramp Up (expand coverage), and Stay Agile (ongoing monitoring and algorithm updates). For full program governance, the Hub maps those stages onto the Applied Quantum PQC Migration Framework v2.1 nine-phase lifecycle (P0–P7 plus Program Closure, aligned to NIST CSWP 39), which you can practice end to end in the Migration Simulation and Business Center.',
         deepLink: '/migrate',
       },
       {
         question: 'What infrastructure layers does the Migrate catalog cover?',
         answer:
-          'The Migrate catalog covers nine infrastructure layers — Cloud, Network, Application Servers, Libraries, Security Software, Database, Security Stack, OS, and Hardware. Each layer includes products with PQC readiness status and FIPS validation tiers. The catalog also tracks web browser PQC support as a separate category.',
+          'The Migrate catalog organizes products by asset domains — including TLS, VPN, SSH, Email, Messaging, Code Signing, Certificates, HSM, KMS, At-Rest Encryption, Identity, Blockchain, Network, Hardware, Platform, Discovery, and Programs — and tags each record by infrastructure layer (Cloud, Network, Application Servers, Application, Libraries, Security Software, Database, Security Stack, OS & Platform, and Hardware). Each entry records documented PQC support status and linked certification evidence where available.',
         deepLink: '/migrate',
       },
       {
@@ -450,26 +464,26 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'How does the PQC Risk Assessment wizard work?',
         answer:
-          'The PQC Risk Assessment is a 13-step wizard that evaluates your organization across dimensions including industry, country, cryptographic usage, data sensitivity, compliance requirements, migration readiness, infrastructure maturity, and vendor dependencies. It produces a scored report with risk categories, compliance gap analysis, and a prioritized migration roadmap. The report can be exported as a PDF.',
+          'The PQC Risk Assessment is a 13-step wizard (with a 6-step Fast Track option) that evaluates learner-entered inputs across industry, country, cryptographic usage, data sensitivity, compliance frameworks, retention, credential lifetime, migration readiness, scale, agility, infrastructure maturity, and timeline constraints. Answers auto-save in your browser (localStorage) with no account required, producing an educational scored report with a risk tier, compliance gap summary, and prioritized migration roadmap. Because it relies on self-reported inputs rather than scanning your environment, use it for planning and learning — not as an audit or formal risk sign-off.',
         deepLink: '/assess',
       },
       {
         question: 'How many PQC-ready products does the catalog track?',
         answer:
-          'The Migrate catalog tracks hundreds of products across nine infrastructure layers, each assessed for PQC readiness with specific algorithm support details and FIPS validation status. Products range from open-source libraries like OpenSSL and liboqs to commercial HSMs and cloud services from AWS, Azure, and GCP. The catalog is regularly updated as vendors announce new PQC capabilities.',
+          'The Migrate catalog tracks nearly 1,000 active products (985 active records in the current snapshot) across asset domains and infrastructure layers, each documenting PQC support status, algorithm details, and linked FIPS validation records where available. Products range from open-source libraries like OpenSSL and liboqs to commercial HSMs and cloud services from AWS, Azure, and GCP. Treat the catalog as an educational reference and verify current product documentation and CMVP certificates before procurement.',
         deepLink: '/migrate',
       },
       {
         question: 'Can the assessment report be exported as PDF?',
         answer:
-          'Yes, the PQC Risk Assessment report can be printed or saved as a PDF directly from your browser, preserving the full compliance gap analysis, threat landscape visualization, and prioritized migration roadmap. The print layout includes a professional header with your assessment parameters and a methodology explanation. The report is designed for board-level and audit presentations.',
-        deepLink: '/assess',
+          'Yes. The PQC Risk Assessment report can be printed or saved as a PDF directly from your browser, and the Report page (/report) also turns your saved learning inputs into a portable planning artifact with methodology notes, compliance gap context, and a prioritized roadmap. It is useful as a draft discussion document for stakeholder reviews, but it reflects learner-entered assumptions rather than verified audit evidence or formal compliance certification.',
+        deepLink: '/report',
       },
       {
         question: 'What is the Migration Workbench?',
         answer:
-          'The Migrate page is an asset-first workbench: you start from what you actually run, pick quantum-safe replacement products, and assemble a sequenced plan aligned to NIST IR 8547 and CNSA 2.0. Tabs cover "Replace what you own", "Plan & sequence", "Vendor roadmaps", and "Vendor risk". Your selection is saved in your browser, and a Share link lets a colleague open the same plan — they can restore their own selection with one click.',
-        deepLink: '/migrate?tab=plan',
+          'The Migrate page is an asset-first educational workbench: you start from what you run, inspect candidate quantum-safe replacements, and assemble a sequenced plan aligned to NIST IR 8547 and CNSA 2.0. Six tabs cover "Replace what you own", "Plan & sequence", "Vendor roadmaps", "Migration services", "Evidence gaps", and "Vulnerabilities". Your selection is saved in your browser, and a Share link lets a colleague open the same plan — they can restore their own selection with one click.',
+        deepLink: '/migrate?tab=plan-sequence',
       },
       {
         question: 'What is a Cryptography Bill of Materials (CBOM)?',
@@ -678,7 +692,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'How does PQC affect healthcare data?',
         answer:
-          'Healthcare data faces among the highest HNDL risk because biometric records and genomic data have effective confidentiality requirements of 75 years or more — far exceeding the expected time until a CRQC is available. HIPAA security requirements will need to encompass PQC migration, and HL7 FHIR API security needs PQC-capable TLS and token signing. The Healthcare PQC module assesses sector-specific risks and regulatory requirements.',
+          'Healthcare data faces among the highest HNDL risk because biometric records and genomic data have effective confidentiality requirements of 75 years or more — far exceeding most published CRQC arrival scenarios. HIPAA security risk analyses will need to account for long-lived cryptographic exposure, and HL7 FHIR API security needs PQC-capable TLS and token signing. The Healthcare PQC module assesses sector-specific risks and regulatory boundaries.',
         deepLink: '/learn/healthcare-pqc',
       },
       {
@@ -730,7 +744,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'Can I test PQC algorithms in my browser?',
         answer:
-          "Yes. PQC Today's Playground provides 34 interactive WebAssembly and client-side cryptographic tools — including ML-KEM, ML-DSA, SLH-DSA, LMS/HSS, XMSS, dual-engine SoftHSMv3 (C++ and Rust) PKCS#11 v3.2, OpenSSL 3.6.3 WASM, KMIP, TPM 2.0, SP 800-90B entropy assessment, SSH/IKEv2/TLS/HPKE/Hybrid Certs labs, ACVP vector suites, and editable Pyodide (Python 3.14.2) PKCS#11 and KMIP workbenches — without sending keys or sample data to a server. Playground runs teach mechanism behavior, wire framing, and capability requirements using sample keys; they do not substitute for testing or certifying your own CMVP-validated production hardware and software.",
+          "Yes. PQC Today's Playground provides 35 interactive WebAssembly and client-side cryptographic tools — including ML-KEM, ML-DSA, SLH-DSA, LMS/HSS, XMSS, dual-engine SoftHSMv3 (C++ and Rust) PKCS#11 v3.2, OpenSSL 3.6.3 WASM, KMIP, TPM 2.0, SP 800-90B entropy assessment, SSH/IKEv2/TLS/HPKE/Hybrid Certs labs, ACVP vector suites, and editable Pyodide (Python 3.14.2) PKCS#11 and KMIP workbenches — without sending keys or sample data to a server (plus 23 separate local Docker sandbox scenarios for users running the optional sandbox runtime). Playground runs teach mechanism behavior, wire framing, and capability requirements using sample keys; they do not substitute for testing or certifying your own CMVP-validated production hardware and software.",
         deepLink: '/playground',
       },
       {
@@ -742,14 +756,15 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'How many learning modules does PQC Today offer?',
         answer:
-          'PQC Today offers 85 interactive learning modules (plus a 1,178-question adaptive quiz) organized across nine tracks: Foundations, Protocols, Applications, Hardware Infrastructure, Software Infrastructure, Strategy, Industries, Governance & Risk, and Role Guides. Each module includes an introduction with glossary-linked terms, a Storybook Blue visual summary, interactive workshop exercises, role capability checklists, decision scenarios, and Reference Library backlinks. Completing sample exercises builds decision readiness for your role; it does not verify a deployed production system.',
+          'PQC Today offers 86 interactive learning modules (plus a 1,313-question adaptive quiz and a 654-term glossary) organized across nine tracks: Foundations, Protocols, Applications, Hardware Infrastructure, Software Infrastructure, Strategy, Industries, Governance & Risk, and Role Guides. Each module includes an introduction with glossary-linked terms, a Storybook Blue visual summary, interactive workshop exercises, role capability checklists, decision scenarios, and Reference Library backlinks. Completing sample exercises builds decision readiness for your role; it does not verify a deployed production system.',
         deepLink: '/learn',
       },
       {
-        question: 'How does the PQC Risk Assessment work?',
+        id: 'progress-reports-drive-sync',
+        question: 'How does PQC Today save progress, build reports, and handle Google Drive sync?',
         answer:
-          'The PQC Risk Assessment is a 13-step comprehensive wizard (with a 6-step quick path) that evaluates your organization across industry context, country-specific regulations, cryptographic usage patterns, data sensitivity levels, compliance requirements, and infrastructure maturity. It produces a scored report with a risk classification (Critical, High, Moderate, or Low), compliance gap analysis, threat landscape visualization, and a prioritized migration roadmap. The report can be exported as a PDF for stakeholder presentations.',
-        deepLink: '/assess',
+          'By default, all Hub progress — completed lessons, quiz history, Risk Assessment answers, and Migration Workbench selections — stays locally in your browser (localStorage) with no account required. The Report page (/report) compiles your saved learning inputs into a portable planning artifact (not formal audit evidence). If you want to synchronize supported progress across devices, you can explicitly connect optional Google Drive sync; nothing is uploaded unless you opt in. For editorial and governance policies, see Editorial Independence (/editorial-independence) and Terms (/terms).',
+        deepLink: '/report',
       },
       {
         question: 'Is PQC Today open source?',
@@ -760,8 +775,36 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What is the PQC Reference Library?',
         answer:
-          'The PQC Reference Library is a curated collection of over 1,500 standards, RFCs, research papers, certification schemes, and national migration guides relevant to post-quantum cryptography, with cross-references linking related documents to Learn modules, compliance frameworks, and algorithms, plus enrichment summaries and PQC relevance assessments. The Library supports full-text search, topic filtering, and shareable deep links.',
+          'The PQC Reference Library is a curated collection of over 1,600 active standards, RFCs, research papers, certification schemes, and national migration guides relevant to post-quantum cryptography, with cross-references linking related documents to Learn modules, compliance frameworks, and algorithms, plus enrichment summaries and PQC relevance assessments. The Library supports full-text search, topic filtering, and shareable deep links, and sits alongside dedicated AI (/ai) and Quantum (/quantum) research libraries.',
         deepLink: '/library',
+      },
+      {
+        id: 'ai-and-quantum-libraries',
+        question: 'What are the AI (/ai) and Quantum (/quantum) libraries?',
+        answer:
+          'Alongside the main Crypto Reference Library (/library), PQC Today maintains two dedicated research sections: the AI library (/ai) tracks AI-assisted cryptanalysis, AI-security standards, and PQC-for-AI papers, while the Quantum library (/quantum) tracks quantum computing hardware milestones, fault-tolerance papers, and resource-estimation research. Each entry links directly to the primary source document and pairs reviewed summaries with clear scope boundaries.',
+        deepLink: '/ai',
+      },
+      {
+        id: 'world-globe',
+        question: 'What is the 3D World Globe (/world)?',
+        answer:
+          'The World page (/world) is an interactive 3D globe mapping over 650 global PQC-relevant sites, standards bodies, research centers, quantum networks, and regional transition routes across filterable layers. Selecting any site or route opens evidence-linked context and connects directly to related Hub timelines, standards, and learning modules.',
+        deepLink: '/world',
+      },
+      {
+        id: 'leaders-directory',
+        question: 'What is the Community / PQC Leaders directory (/leaders)?',
+        answer:
+          'The Community directory (/leaders) is an evidence-linked catalog of over 360 active researchers, standards contributors, cryptographers, and organizations shaping post-quantum cryptography — linked to the specifications, algorithms, and publications they authored or maintain. It is a reference directory for tracing provenance, not an influence ranking.',
+        deepLink: '/leaders',
+      },
+      {
+        id: 'navigate-page',
+        question: 'What is the Navigate page (/navigate)?',
+        answer:
+          'The Navigate page (/navigate) lets you trace relationships across Hub records — connecting standards, algorithms, threats, compliance frameworks, products, and learning modules — so you can follow how a regulation or algorithm affects the rest of the ecosystem. Graph connections are teaching and discovery aids rather than statements of legal applicability or causal proof.',
+        deepLink: '/navigate',
       },
       {
         question: 'What does the Compliance Tracker show?',
@@ -808,7 +851,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'How does the adaptive PQC Quiz work?',
         answer:
-          'The PQC Quiz draws from a pool of 1,178 scenario- and decision-based questions spanning FIPS 203/204/205, NIST IR 8547, CNSA 2.0 FAQ v2.2, EO 14412 / OMB M-26-15, FIPS 140-3 and EUCC validation, cloud KMS boundaries, side-channel defenses, and sector-specific OT/grid constraints. Learners can take role-scoped Essentials checks or topic-filtered practice sets with detailed source-backed explanations.',
+          'The PQC Quiz draws from a pool of 1,313 scenario- and decision-based questions spanning FIPS 203/204/205, NIST IR 8547, CNSA 2.0 FAQ v2.2, EO 14412 / OMB M-26-15, FIPS 140-3 and EUCC validation, cloud KMS boundaries, side-channel defenses, and sector-specific OT/grid constraints. Learners can take role-scoped Essentials checks or topic-filtered practice sets with detailed source-backed explanations.',
         deepLink: '/learn/quiz',
       },
       {
@@ -943,7 +986,7 @@ export const FAQ_DATA: FAQCategory[] = [
       {
         question: 'What is the PQC Configuration Generator?',
         answer:
-          'The PQC Configuration Generator produces ready-to-use server configuration snippets for deploying hybrid PQC TLS on nginx, Apache, and HAProxy, including the correct cipher suite strings, SSL/TLS protocol versions, and certificate paths. It accounts for your chosen security level and whether you want hybrid or pure PQC mode. The generator is accessible from the TLS Basics workshop tab.',
+          'The PQC Configuration Generator produces educational example server configuration snippets for hybrid PQC TLS on nginx, Apache, and HAProxy — showing supported-groups settings, TLS 1.3 protocol versions, and certificate paths for your chosen security level and hybrid or pure PQC mode. Use the examples to study configuration syntax before authoring, testing, and hardening configs in your own staging and production environments. The generator is accessible from the TLS Basics workshop tab.',
         deepLink: '/learn/tls-basics?tab=workshop',
       },
       {
@@ -965,10 +1008,18 @@ export const FAQ_DATA: FAQCategory[] = [
         deepLink: '/learn/hsm-pqc?tab=workshop',
       },
       {
-        question: 'How do I navigate the PQC Risk Assessment wizard?',
+        id: 'docker-sandbox-scenarios',
+        question: 'What are the local Docker Sandbox scenarios?',
         answer:
-          'The Risk Assessment wizard walks through 13 sequential steps, starting with your industry and country to anchor regulatory context, then progressing through cryptographic usage patterns, data sensitivity levels (you can select multiple), compliance frameworks you must meet, infrastructure maturity, vendor dependencies, and migration timeline constraints. Each step has an informational tooltip explaining why the question matters. Your answers are auto-saved to localStorage so you can pause and resume — no account needed. The final step previews your risk tier before generating the full scored report.',
-        deepLink: '/assess',
+          'Beyond the 35 browser-local Playground tools, PQC Today catalogs 23 Docker-backed sandbox scenarios for testing native OpenSSL, TLS/SSH/IPsec stacks, PKCS#11, and KMIP workflows outside the browser. Sandbox scenarios require running the separate local sandbox runtime on your own machine and are never silently contacted when you browse the public Hub. Like browser tools, sandbox runs use sample keys for learning and interoperability practice — not production deployment.',
+        deepLink: '/playground',
+      },
+      {
+        id: 'web-crypto-pqc-workshop',
+        question: 'What does the Web Crypto & PQC workshop cover?',
+        answer:
+          'The Web Crypto & PQC module explores how browser applications use the standard Web Crypto API alongside JavaScript/TypeScript post-quantum packages for ML-KEM, ML-DSA, and SLH-DSA, including key handling, encapsulation/signing round trips against standard test vectors, and the security boundaries of running cryptography in a browser runtime.',
+        deepLink: '/learn/web-crypto-pqc',
       },
       {
         question: 'What is the Entropy & Randomness module?',
