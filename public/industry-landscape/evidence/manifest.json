@@ -3076,6 +3076,16 @@
       "admittedBy": "evidence admission (existing copy)",
       "identity": "MATCH",
       "admittedAt": "2026-12-08T03:21:14.274252+00:00"
+    },
+    {
+      "refId": "it-web-crypto",
+      "title": "PQC in web applications and JavaScript runtimes",
+      "url": "https://wicg.github.io/webcrypto-modern-algos/",
+      "status": "downloaded",
+      "filename": "it-web-crypto.html",
+      "sizeBytes": 782453,
+      "contentType": "text/html",
+      "sha256": "8bd1913db72efbdae368bd76b7ce73839ae0da1046e8685094385b571fecc78d"
     }
   ],
   "archivedEntries": [
