@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // A document's reviewed findings, as the record viewer's detail panel.
-// Information first: what it found and its answers in plain words. The supporting sentences and
-// the test conditions sit behind a "Source sentences" disclosure. Only questions the document
-// addresses are shown; a finding relayed from another source says so.
+// Information first: what it found, any cryptography assessment, defender guidance, and its
+// answers in plain words. The supporting sentences and test conditions sit behind a "Source
+// sentences" disclosure. Only questions the document addresses are shown; a finding relayed from
+// another source says so.
 import { Expander } from '@/components/grammar'
-import type { AiDocExtraction } from '@/data/aiFindingTypes'
+import type { AiCryptoRubric, AiDocExtraction } from '@/data/aiFindingTypes'
 
 const GROUP_LABEL: Record<string, string> = {
   A: 'Finding weaknesses',
@@ -20,11 +21,30 @@ const TOPIC_LABEL: Record<string, string> = {
   governance: 'Governance',
 }
 
+const RUBRIC_LABEL: Record<string, string> = {
+  discovery: 'Discovery',
+  reproduction: 'Reproduction',
+  successful_exploitation: 'Successful exploitation',
+  ai_causal_role: 'AI causal role',
+  assistance_mode: 'Assistance mode',
+  models_and_tools: 'Models and tools',
+  human_effort: 'Human effort',
+  cost_and_attempts: 'Cost and attempts',
+  success_rate: 'Success rate',
+  target_and_version: 'Target and version',
+  scope_level: 'Scope level',
+  adversary_access: 'Adversary access',
+  production_impact: 'Production impact',
+  as_of_date: 'As-of date',
+}
+
 /** "independent-test" reads "Independent test". */
 const words = (v: string) => {
-  const s = v.replace(/-/g, ' ').trim()
+  const s = v.replace(/[-_]/g, ' ').trim()
   return s ? s[0].toUpperCase() + s.slice(1) : s
 }
+
+const stated = (v: string | undefined) => Boolean(v) && !/^(not stated|none|n\/a)$/i.test(v!.trim())
 
 const isRelayed = (claimSource: string) => claimSource.startsWith('relayed from ')
 
@@ -53,6 +73,24 @@ function Sources({ quotes, conditions }: { quotes: string[]; conditions?: string
   )
 }
 
+function CryptoRubric({ rubric }: { rubric?: AiCryptoRubric }) {
+  if (!rubric) return null
+  const entries = Object.entries(rubric).filter(([, v]) => stated(v))
+  if (entries.length === 0) return null
+  return (
+    <Expander compact title="Cryptography assessment">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 type-small">
+        {entries.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="font-semibold text-muted-foreground">{RUBRIC_LABEL[k] ?? words(k)}</dt>
+            <dd className="text-card-foreground">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </Expander>
+  )
+}
+
 export const answeredCount = (x: AiDocExtraction) =>
   x.coverage.filter((c) => c.answeredBy > 0).length
 export const relayedCount = (x: AiDocExtraction) =>
@@ -73,6 +111,15 @@ export function AiDocExtractionView({ extraction }: { extraction: AiDocExtractio
       ),
     }))
     .filter((c) => c.answers.length > 0)
+
+  const guidance = extraction.guidance ?? []
+  const reviewMeta = [
+    extraction.reviewedBy ? `Reviewed by ${extraction.reviewedBy}` : 'Reviewed findings',
+    extraction.reviewedAt ? `on ${extraction.reviewedAt}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
     <div className="flex flex-col gap-5">
       <section aria-labelledby="ai-findings" className="flex flex-col gap-3">
@@ -96,11 +143,31 @@ export function AiDocExtractionView({ extraction }: { extraction: AiDocExtractio
                   .filter(Boolean)
                   .join(' · ')}
               </p>
+              <CryptoRubric rubric={f.rubric} />
               <Sources quotes={f.quotes} conditions={f.conditions} />
             </li>
           ))}
         </ol>
       </section>
+
+      {guidance.length > 0 && (
+        <section aria-labelledby="ai-guidance" className="flex flex-col gap-2">
+          <h3 id="ai-guidance" className="type-eyebrow text-muted-foreground">
+            What it tells defenders to do
+          </h3>
+          {guidance.map((g, i) => (
+            <div key={i} className="flex flex-col gap-0.5">
+              <p className="text-card-foreground">{g.whatToDo}</p>
+              <p className="type-small text-muted-foreground">
+                {[g.issuer, stated(g.deadline) ? `By: ${g.deadline}` : '']
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+              <Sources quotes={g.quotes} />
+            </div>
+          ))}
+        </section>
+      )}
 
       {answered.length > 0 && (
         <section aria-labelledby="ai-questions" className="flex flex-col gap-3">
@@ -131,7 +198,7 @@ export function AiDocExtractionView({ extraction }: { extraction: AiDocExtractio
       )}
 
       <p className="type-small text-muted-foreground">
-        Proposed, not yet reviewed. Every source sentence was matched word for word in the document.
+        {reviewMeta}. Every source sentence was matched word for word in the document.
       </p>
     </div>
   )

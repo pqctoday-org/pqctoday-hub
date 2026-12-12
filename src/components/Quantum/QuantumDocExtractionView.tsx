@@ -201,7 +201,13 @@ export function QuantumDocExtractionView({ extraction }: { extraction: QuantumDo
       )}
 
       <p className="type-small text-muted-foreground">
-        Proposed, not yet reviewed. Every source sentence was matched word for word in the document.
+        {[
+          extraction.reviewedBy ? `Reviewed by ${extraction.reviewedBy}` : 'Reviewed findings',
+          extraction.reviewedAt ? `on ${extraction.reviewedAt}` : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        . Every source sentence was matched word for word in the document.
       </p>
     </div>
   )
