@@ -1047,6 +1047,7 @@ export function CityView({
             let x = p.x
             let y = p.y
             let z = p.z
+            let turn = p.turn
             let roll = 0
             if (group.kind === 'boat') {
               // Smooth shuttle along the open river channel (z in [-42, 74]), well south of the launch-site island (z = -70).
@@ -1057,7 +1058,7 @@ export function CityView({
               const angle = elapsedSec * omega * dir + p.phase
               z = midZ + Math.sin(angle) * ampZ
               const vz = Math.cos(angle) * dir
-              p.turn = vz >= 0 ? -Math.PI / 2 : Math.PI / 2
+              turn = vz >= 0 ? -Math.PI / 2 : Math.PI / 2
               y = p.y + 0.08 * Math.sin(elapsedSec * 1.8 + p.phase)
               roll = 0.03 * Math.cos(elapsedSec * 1.3 + p.phase)
             } else {
@@ -1070,7 +1071,7 @@ export function CityView({
               }
             }
             scratchT.makeTranslation(x, y, z)
-            scratchR.makeRotationY(p.turn)
+            scratchR.makeRotationY(turn)
             scratchS.makeScale(p.s, p.s * p.tall, p.s)
             scratchM.copy(scratchT).multiply(scratchR)
             if (roll !== 0) {
