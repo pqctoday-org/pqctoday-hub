@@ -434,6 +434,7 @@ export class Answerer {
   pool(reading: Reading & { question: string }, intent: string, extra = 80): Map<string, Item> {
     const cfg = this.cfg(intent)
     const words = this.contentWords(reading)
+    const nameWords = [...new Set(reading.names.flatMap((n) => tokens(n.text)))]
     const hits = this.search.resources(reading.clean, extra)
     const top = hits.length ? hits[0].score : 1.0
     const resScores = this.res.scores(words)
@@ -443,8 +444,21 @@ export class Answerer {
     const readers = cfg.w.reader ? this.readerLinks(reading.question) : new Map<string, number>()
     const links = new Map<string, number>()
     const via = new Map<string, number>()          // the passage each link was found through (its best one)
-    for (const h of hits) if (!links.has(h.link)) { links.set(h.link, h.score / top); via.set(h.link, h.passage) }
-    for (const [ln] of [...resScores.entries()].sort((a, b) => b[1] - a[1]).slice(0, extra)) if (!links.has(ln)) links.set(ln, 0)
+    const sw = [...new Set(words.map((w) => this.res.fix(w)))].sort()
+    const nameWordSet = new Set(nameWords.map((w) => this.res.fix(w)))
+    const isSingleWordTermNoise = (ln: string) => {
+      if (sw.length < PLAIN_MIN_WORDS || named.has(ln)) return false
+      const cand = this.resByLink.get(ln)
+      if (!cand || cand.type !== 'term') return false
+      const candToks = new Set([...tokens(cand.title), ...tokens(cand.extract)].map((w) => this.res.fix(w)))
+      const matched = sw.filter((w) => candToks.has(w))
+      return matched.length < PLAIN_MIN_WORDS && !matched.some((w) => nameWordSet.has(w))
+    }
+    for (const h of hits) if (!links.has(h.link) && !isSingleWordTermNoise(h.link)) { links.set(h.link, h.score / top); via.set(h.link, h.passage) }
+    for (const [ln] of [...resScores.entries()].sort((a, b) => b[1] - a[1]).slice(0, extra)) {
+      if (links.has(ln) || isSingleWordTermNoise(ln)) continue
+      links.set(ln, 0)
+    }
     for (const ln of [...named.keys(), ...follow.keys(), ...readers.keys(), ...(Object.values(cfg.pin) as string[][]).flat()]) if (!links.has(ln)) links.set(ln, 0)
     // a group the intent restricts to a small set of pages (`only`): every page of that set that shares a word with the question is a
     // candidate, not only those among the best matches of the whole Hub
@@ -454,7 +468,6 @@ export class Answerer {
     const asked = cfg.w.asked ? this.askedPages(reading.clean) : new Map<string, number>()
     for (const [ln, share] of asked) if (share > 0 && !links.has(ln)) links.set(ln, 0)
     const pool = new Map<string, Item>()
-    const sw = [...new Set(words.map((w) => this.res.fix(w)))].sort()
     const denom = Math.max(1e-9, sw.reduce((a, w) => a + this.res.idf(w), 0))
     for (const [ln, found] of links) {
       const r = this.resByLink.get(ln)

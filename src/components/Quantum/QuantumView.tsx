@@ -7,6 +7,8 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
+import { askAboutRecord, readerNameLookup } from '@/components/grammar/askAboutRecord'
+import { loadedKnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import {
   QUANTUM_AREAS,
   QUANTUM_DIRECTIONS,
@@ -431,7 +433,14 @@ export function QuantumView() {
       topics={openRow?.topics ?? []}
       extraction={openX}
       onClose={() => setOpenTag(null)}
-      onAskAssistant={(title) => askAssistant(title)}
+      onAskAssistant={(title) => {
+        const reader = loadedKnowledgeReader()
+        const q =
+          openDoc && reader
+            ? askAboutRecord(title, [title], `LIB:${openDoc.referenceId}`, readerNameLookup(reader))
+            : title
+        askAssistant(q)
+      }}
       onOpenTag={setOpenTag}
     />
   )
