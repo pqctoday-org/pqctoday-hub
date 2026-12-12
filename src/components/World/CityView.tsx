@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape, type IndustryUseCase } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { makeBuildingBadgeCanvas } from './cityIcons'
-import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE } from './cityPalette'
+import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE, TRAIN_PALETTE } from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { buildingThreats, type BuildingThreats } from './cityThreats'
 import { certificateBuildings, cityLinks, hasUnlistedProtocols } from './cityLinks'
@@ -566,15 +566,15 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
               if (quayEdgeX !== null) holder.position.x = SHORE_X - b.x - quayEdgeX
               if (waterTop !== null) holder.position.y = WATER_Y - waterTop
             } else if (b.id === 'train-station-railway') {
-              // Keep the station building and canopy only: strip the built-in diorama plinth,
-              // rails, sleepers and static train car (x < -0.54 in model space), face the boarding
-              // canopy north, and seat its front edge flush against the city railway at RAIL_Z.
-              const dropMats = new Set(['#6b7a88', '#8a6f57', '#4b9a8c', '#d6e2e8'])
+              // Keep the station building and canopy only: strip the thin diorama plinth slab and
+              // all built-in rails, sleepers and static train car triangles (x < -0.54 in model
+              // space), face the boarding canopy north, and seat its front edge flush at RAIL_Z.
               holder.traverse((o) => {
                 const mesh = o as THREE.Mesh
                 if (!mesh.isMesh) return
-                const matName = ((mesh.material as THREE.Material)?.name ?? '').toLowerCase()
-                if (dropMats.has(matName)) {
+                mesh.geometry.computeBoundingBox()
+                const gb = mesh.geometry.boundingBox
+                if (gb && gb.min.x < -0.8 && gb.max.z - gb.min.z < 0.12) {
                   mesh.visible = false
                   return
                 }
@@ -590,6 +590,11 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
                     const c0 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2
                     const cx = (pos.getX(a) + pos.getX(b0) + pos.getX(c0)) / 3
                     if (cx >= -0.54) keep.push(a, b0, c0)
+                  }
+                  if (keep.length === 0) {
+                    geo.dispose()
+                    mesh.visible = false
+                    return
                   }
                   geo.setIndex(keep)
                   geo.computeBoundingBox()
@@ -1085,14 +1090,14 @@ function buildTower(g: THREE.Group, b: CityBuilding) {
 /** Stylized electric passenger train (locomotive + 3 carriages) that runs along RAIL_Z. */
 function buildTrain(): THREE.Group {
   const train = new THREE.Group()
-  const bodyMat = new THREE.MeshStandardMaterial({ color: '#eef3f6', roughness: 0.45 })
-  const stripeMat = new THREE.MeshStandardMaterial({ color: '#3b7ea1', roughness: 0.4 })
-  const roofMat = new THREE.MeshStandardMaterial({ color: '#c4d3dd', roughness: 0.5 })
-  const windowMat = new THREE.MeshStandardMaterial({ color: '#243b53', roughness: 0.2 })
-  const bogieMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.7 })
+  const bodyMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.body, roughness: 0.45 })
+  const stripeMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.stripe, roughness: 0.4 })
+  const roofMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.roof, roughness: 0.5 })
+  const windowMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.window, roughness: 0.2 })
+  const bogieMat = new THREE.MeshStandardMaterial({ color: TRAIN_PALETTE.bogie, roughness: 0.7 })
   const lightMat = new THREE.MeshStandardMaterial({
-    color: '#fef08a',
-    emissive: '#facc15',
+    color: TRAIN_PALETTE.headlight,
+    emissive: TRAIN_PALETTE.headlightGlow,
     emissiveIntensity: 0.5,
   })
 

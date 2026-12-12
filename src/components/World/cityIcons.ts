@@ -3,6 +3,8 @@
 // 2D canvas and mapped onto a gently spinning circular rooftop badge so learners can spot sectors
 // at a glance from any camera angle.
 
+import { BADGE_INK } from './cityPalette'
+
 type DrawIcon = (ctx: CanvasRenderingContext2D) => void
 
 /** Icons are drawn in a normalized 100x100 coordinate space centered at (50, 50). */
@@ -410,7 +412,7 @@ export function makeBuildingBadgeCanvas(buildingId: string, color: string): HTML
   ctx.arc(r, r, r - 6, 0, Math.PI * 2)
   ctx.fill()
 
-  ctx.strokeStyle = '#ffffff'
+  ctx.strokeStyle = BADGE_INK
   ctx.lineWidth = 14
   ctx.beginPath()
   ctx.arc(r, r, r - 13, 0, Math.PI * 2)
@@ -422,8 +424,8 @@ export function makeBuildingBadgeCanvas(buildingId: string, color: string): HTML
   const scale = (size - pad * 2) / 100
   ctx.translate(pad, pad)
   ctx.scale(scale, scale)
-  ctx.fillStyle = '#ffffff'
-  ctx.strokeStyle = '#ffffff'
+  ctx.fillStyle = BADGE_INK
+  ctx.strokeStyle = BADGE_INK
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   const draw = BUILDING_ICONS[buildingId]
