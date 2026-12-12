@@ -24,9 +24,9 @@ function renderBar(initialPath = '/') {
 }
 
 describe('MobileBottomBar', () => {
-  it('renders exactly five tabs: Home, Learn, Workflow, Practice, Reference', () => {
+  it('renders the six tabs: Home, World, Learn, Workflow, Practice, Reference', () => {
     renderBar()
-    for (const label of ['Home', 'Learn', 'Workflow', 'Practice', 'Reference']) {
+    for (const label of ['Home', 'World', 'Learn', 'Workflow', 'Practice', 'Reference']) {
       expect(screen.getByRole('button', { name: new RegExp(label) })).toBeInTheDocument()
     }
   })
@@ -34,6 +34,11 @@ describe('MobileBottomBar', () => {
   it('marks Home as the current page at "/"', () => {
     renderBar('/')
     expect(screen.getByRole('button', { name: /Home/ })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('marks World as the current page at "/world"', () => {
+    renderBar('/world')
+    expect(screen.getByRole('button', { name: /World/ })).toHaveAttribute('aria-current', 'page')
   })
 
   it('marks Learn as the current page under /learn/*', () => {

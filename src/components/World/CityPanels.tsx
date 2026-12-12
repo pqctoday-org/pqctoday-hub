@@ -699,7 +699,8 @@ export function BuildingPanel({
                 className="mb-3 w-full justify-start gap-2"
                 onClick={onOpenGlobe}
               >
-                <Globe className="h-4 w-4" aria-hidden /> See sites like this on the Globe
+                <Globe className="h-4 w-4" aria-hidden />{' '}
+                {embedded ? 'See real-world sites like this' : 'See sites like this on the Globe'}
               </Button>
             )}
             {buildingStories.length > 0 && (
