@@ -43,6 +43,7 @@ import { formatLibDate } from '@/components/Library/redesign/libraryPills'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { TOPIC_LABEL, directionCount } from './QuantumDocExtractionView'
 import { QuantumRecordViewer } from './QuantumRecordViewer'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
 
 const DIRECTION_LABEL: Record<QuantumDirection, string> = {
   progress: 'Progress',
@@ -442,6 +443,14 @@ export function QuantumView() {
       decision="Your decision: how fast your PQC plan must move, given where quantum computing actually is."
       takeaway="Progress and limits of quantum computing as a threat to today's cryptography, and of quantum technology that protects infrastructure (QKD, QRNG, quantum networks, quantum-based cryptography)."
       count={{ value: rows.length, unit: 'documents' }}
+      actions={
+        <WorldLinkPill
+          to="/world?level=city&mode=quantum"
+          label="See quantum exposure in the World"
+          title="Open the World City in Quantum mode"
+          testId="quantum-world-link"
+        />
+      }
     />
   )
 
