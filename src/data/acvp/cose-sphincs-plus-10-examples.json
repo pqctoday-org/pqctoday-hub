@@ -4,7 +4,7 @@
   "source_url": "https://www.ietf.org/archive/id/draft-ietf-cose-sphincs-plus-10.txt",
   "source_sha256": "f6b882a07aec9834e02e5bd8b0576a0474e70874582ea120b8aa47c0f82758a5",
   "retrieved_at": "2026-10-01",
-  "fetched_with": "pqctoday-priv/scripts/fetch_resilient.py (fetch_bytes_resilient)",
+  "fetched_with": "Hub evidence fetch, 2026-10-01",
   "vectors": [
     {
       "alg": "SLH-DSA-SHA2-128s",
