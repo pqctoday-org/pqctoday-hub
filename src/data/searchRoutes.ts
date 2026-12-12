@@ -41,6 +41,12 @@ export function chunkToRoute(chunk: SearchChunk): string {
       return ref ? `/quantum?id=${encodeURIComponent(`QT:${ref}`)}` : '/quantum'
     }
 
+    // The Events list (2026-12-11): a section of the Timeline page, opened at the edition.
+    case 'events': {
+      const ev = (metadata?.eventId as string | undefined) ?? ''
+      return ev ? `/timeline?ev=${encodeURIComponent(ev)}` : '/timeline#events'
+    }
+
     case 'compliance': {
       // Framework chunks carry the compliance row id → open its drawer.
       const framework = (metadata?.id as string | undefined) ?? ''
@@ -252,6 +258,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   'governance-maturity': 'Governance Maturity',
   'ai-references': 'AI References',
   'quantum-references': 'Quantum References',
+  events: 'Events',
   patents: 'Patents',
   personas: 'Personas',
   tracks: 'Learning Tracks',

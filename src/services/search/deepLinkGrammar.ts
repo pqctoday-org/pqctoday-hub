@@ -57,8 +57,10 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
   {
     path: exact('/timeline'),
     // `event` = timeline_*.csv event_id (titles still accepted by the page).
+    // `ev` = events_*.csv event_id: opens the PQC events section at that edition.
     queryKeys: [
       'event',
+      'ev',
       'country',
       'region',
       'q',
