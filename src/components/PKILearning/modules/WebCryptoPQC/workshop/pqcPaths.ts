@@ -333,7 +333,19 @@ interface VectorFile {
 /** Loads a vector file from the Hub's own copy (bundled with the page; no network). */
 export type VectorLoader = (file: string) => Promise<VectorFile>
 export const bundledVectors: VectorLoader = async (file) => {
-  const all = import.meta.glob('/src/data/acvp/*.json', { import: 'default' })
+  // Only the files in VECTOR_FILES, so the page bundles no other vector file.
+  const all = import.meta.glob(
+    [
+      '/src/data/acvp/mlkem_keygen_test.json',
+      '/src/data/acvp/wycheproof_mlkem_768_test.json',
+      '/src/data/acvp/mldsa_keygen_test.json',
+      '/src/data/acvp/wycheproof_mldsa_65_verify_test.json',
+      '/src/data/acvp/slhdsa_keygen_test.json',
+      '/src/data/acvp/slhdsa_siggen_det_test.json',
+      '/src/data/acvp/slhdsa_sigver_shake_test.json',
+    ],
+    { import: 'default' }
+  )
   const load = all[`/src/data/acvp/${file}`]
   if (!load) throw new Error(`Vector file ${file} is not bundled.`)
   return (await load()) as VectorFile
