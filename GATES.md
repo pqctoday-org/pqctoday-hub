@@ -222,6 +222,11 @@ the workflow stops invoking it.
 
 ## Before a release — `npm run gate:release`
 
+`gate:load` (since 4.240, before anything else: samples `ps` for `GATE_LOAD_WINDOW` seconds, default 60;
+lists the competing Node, Playwright, vitest, Python and grep jobs with their nice values; and warns loudly about
+any process outside the gate, or any one process group's worker pool, that used more than half a CPU core for the
+whole window. `GATE_LOAD_STRICT=1` refuses to start the gate instead. `GATE_LOCK_FILE` names the machine's lock file
+for the record. It never kills or renices anything: the renice line it prints is for a human, on exact pids) +
 `gate:leak` (since 4.207: GitHub's leak-guard checks, run first and blocking —
 the whole tracked tree against `scripts/ci/leak-baseline-source.json`, and the
 added lines and commit messages of `origin/main...HEAD`; the range step is
