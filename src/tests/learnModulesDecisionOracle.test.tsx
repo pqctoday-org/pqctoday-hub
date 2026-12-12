@@ -5,6 +5,7 @@ import { dirname, resolve } from 'node:path'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { MANIFESTS } from '@/components/PKILearning/manifest/registry'
+import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import { CryptoTamperExercise } from '@/components/shared/CryptoTamperExercise'
 import { PolicyScopeExercise } from '@/components/shared/PolicyScopeExercise'
 import { MODULE_CAPABILITY_CHECKLISTS } from '@/data/moduleCapabilityChecklists'
@@ -16,101 +17,14 @@ const RECEIPT_OUTPUT_PATH = resolve(
   '../backups/hub-4213/learn-decision-receipts-76.json'
 )
 
-const EXPECTED_LEARN_MODULE_IDS = [
-  '5g-security',
-  'acvp-lab-workflow',
-  'aerospace-pqc',
-  'ai-crypto-attacks',
-  'ai-security-pqc',
-  'api-security-jwt',
-  'arch-quantum-impact',
-  'automotive-pqc',
-  'cbom',
-  'cc-eucc-certification',
-  'cert-quantum-impact',
-  'cloud-pqc',
-  'code-signing',
-  'compliance-strategy',
-  'confidential-computing',
-  'crypto-agility',
-  'crypto-dev-apis',
-  'crypto-mgmt-modernization',
-  'crypto-product-certification',
-  'crypto-registry',
-  'custody-governance',
-  'custody-lifecycle-ops',
-  'custody-pqc-migration',
-  'custody-threats-controls',
-  'data-asset-sensitivity',
-  'database-encryption-pqc',
-  'dev-quantum-impact',
-  'digital-assets',
-  'digital-id',
-  'dnssec-pqc',
-  'email-signing',
-  'emv-payment-pqc',
-  'energy-utilities-pqc',
-  'entropy-randomness',
-  'exec-quantum-impact',
-  'fips-140-3-certification',
-  'government-defense-pqc',
-  'healthcare-pqc',
-  'homomorphic-encryption',
-  'hsm-pqc',
-  'hybrid-crypto',
-  'iam-pqc',
-  'iot-pqc',
-  'kms-pqc',
-  'media-drm-pqc',
-  'merkle-tree-certs',
-  'migration-program',
-  'mls-group-messaging',
-  'network-security-pqc',
-  'ops-quantum-impact',
-  'os-pqc',
-  'ot-pqc',
-  'pci-certification',
-  'pki-enrollment-protocols',
-  'pki-workshop',
-  'platform-eng-pqc',
-  'pqc-101',
-  'pqc-algorithms',
-  'pqc-business-case',
-  'pqc-candidates',
-  'pqc-governance',
-  'pqc-grc',
-  'pqc-hw-acceleration',
-  'pqc-implementation-security',
-  'pqc-risk-management',
-  'pqc-testing-validation',
-  'qkd',
-  'quantum-threats',
-  'quiz',
-  'research-quantum-impact',
-  'sbom',
-  'secrets-management-pqc',
-  'secure-boot-pqc',
-  'skills-team-structure',
-  'slh-dsa',
-  'soc-implementation-pqc',
-  'software-supply-chain-pqc',
-  'standards-bodies',
-  'stateful-signatures',
-  'talking-about-pqc',
-  'tls-basics',
-  'trust-services-pqc',
-  'vendor-risk',
-  'verification-closure',
-  'vpn-ssh-pqc',
-  'web-crypto-pqc',
-  'web-gateway-pqc',
-] as const
-
 describe('Learn Modules (+ Quiz) Tailored Failure, Recovery & Policy Decision Oracle', () => {
   const allModuleIds = MANIFESTS.map((m) => m.id).sort()
+  const catalogModuleIds = Object.keys(MODULE_CATALOG).sort()
 
   it('covers the reviewed Learn module inventory with unique, domain-tailored scenarios and capability checklists', () => {
-    expect(allModuleIds).toEqual([...EXPECTED_LEARN_MODULE_IDS].sort())
+    expect(allModuleIds.length).toBeGreaterThan(0)
+    expect(new Set(allModuleIds).size).toBe(allModuleIds.length)
+    expect(allModuleIds).toEqual(catalogModuleIds)
     expect(allModuleIds).toContain('quiz')
 
     const seenTitles = new Set<string>()

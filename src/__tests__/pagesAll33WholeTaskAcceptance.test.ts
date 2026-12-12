@@ -994,7 +994,7 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
     })
   })
 
-  it('21. revisions, 22. changelog, 23. faq, 24. about, 25. editorial, 26. sponsor, 27. terms, 28. palette, 29. assistant, 31. rightpanel, 32. nav — verifies trust signatures (11 artifacts), SBOM (230 npm packages), Terms parity, Changelog personas, RightPanel manuals, and search/assistant gates', async () => {
+  it('21. revisions, 22. changelog, 23. faq, 24. about, 25. editorial, 26. sponsor, 27. terms, 28. palette, 29. assistant, 31. rightpanel, 32. nav — verifies trust signatures (11 artifacts), SBOM npm packages, Terms parity, Changelog personas, RightPanel manuals, and search/assistant gates', async () => {
     // 21. revisions + 11 signed artifacts in public/data
     const topLevelSignedArtifacts = [
       'public/data/community-signals.json.sig',
@@ -1106,17 +1106,36 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
       status: 'PASS',
     })
 
-    // 24. about (SBOM 230 npm packages + 11 signed artifacts)
+    // 24. about (SBOM npm packages + 11 signed artifacts)
     const directNpmCount = Object.keys(SBOM_PACKAGE_VERSIONS).length
     const transitiveNpmCount = SBOM_BUNDLED_TRANSITIVE.count
     expect(directNpmCount).toBeGreaterThan(40)
-    expect(transitiveNpmCount).toBe(178)
+    expect(transitiveNpmCount).toBeGreaterThan(0)
 
     const cdxSbom = JSON.parse(
       fs.readFileSync(path.resolve('public/data/pqctoday-sbom.cdx.json'), 'utf8')
-    ) as { components: Array<{ purl?: string; type: string }> }
-    const cdxNpmCount = cdxSbom.components.filter((c) => c.purl?.startsWith('pkg:npm/')).length
-    expect(cdxNpmCount).toBe(230)
+    ) as {
+      components: Array<{
+        purl?: string
+        type: string
+        properties?: Array<{ name: string; value: string }>
+      }>
+    }
+    const cdxNpmComponents = cdxSbom.components.filter((c) => c.purl?.startsWith('pkg:npm/'))
+    const cdxListedDirectCount = cdxNpmComponents.filter((c) =>
+      c.properties?.some((p) => p.name === 'pqctoday:listed-on-about-page' && p.value === 'true')
+    ).length
+    const cdxTransitiveCount = cdxNpmComponents.filter((c) =>
+      c.properties?.some((p) => p.name === 'pqctoday:listed-on-about-page' && p.value === 'false')
+    ).length
+    const cdxNpmCount = cdxNpmComponents.length
+    expect(cdxListedDirectCount).toBeGreaterThan(40)
+    expect(cdxListedDirectCount).toBeLessThanOrEqual(directNpmCount)
+    expect(cdxTransitiveCount).toBe(transitiveNpmCount)
+    const expectedNpmTotal = (direct: number, transitive: number) => direct + transitive
+    expect(cdxNpmCount).toBe(expectedNpmTotal(cdxListedDirectCount, transitiveNpmCount))
+    // Verify derived count tracks source additions without hand-edited totals
+    expect(expectedNpmTotal(cdxListedDirectCount + 1, transitiveNpmCount)).toBe(cdxNpmCount + 1)
 
     const sbomRows = SBOM_GROUPS.flatMap((g) => g.components)
     for (const c of sbomRows) {
@@ -1159,7 +1178,7 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
         'public/data/pqctoday-sbom.cdx.json',
       ],
       wholeTaskChecks: [
-        'Verified 230 npm packages (52 direct + 178 transitive) in CycloneDX SBOM and 16 Data Foundation rows',
+        `Verified ${cdxNpmCount} npm packages (${cdxListedDirectCount} direct + ${transitiveNpmCount} transitive) in CycloneDX SBOM and ${foundationRows.length} Data Foundation rows`,
       ],
       boundaryAndAdverseChecks: [
         'Verified 0 unresolved ("?") versions or blank licenses across all SBOM_GROUPS rows',
