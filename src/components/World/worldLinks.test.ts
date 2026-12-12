@@ -5,8 +5,40 @@ import { threatsData } from '@/data/threatsData'
 import { CITY_BUILDINGS } from './cityBuildings'
 import { buildingThreats } from './cityThreats'
 import { storyBuilding, storyById, THREAT_STORY } from './cityTour'
-import { worldThreatHref, worldUseCaseHref } from './worldHref'
-import { buildingForThreat, buildingForUseCase } from './worldLinks'
+import {
+  worldGlobeCountryHref,
+  worldGlobeVendorHref,
+  worldLearnHref,
+  worldLibraryHref,
+  worldMechanismHref,
+  worldProductHref,
+  worldProtocolHref,
+  worldRoleHref,
+  worldThreatHref,
+  worldToolHref,
+  worldUseCaseHref,
+} from './worldHref'
+import {
+  buildingForThreat,
+  buildingForUseCase,
+  targetForLearnModule,
+  targetForLibraryRef,
+  targetForMechanism,
+  targetForProduct,
+  targetForProtocol,
+  targetForTool,
+} from './worldLinks'
+import {
+  globeCountryName,
+  hasWorldLibraryRef,
+  hasWorldMechanism,
+  hasWorldModule,
+  hasWorldProduct,
+  hasWorldProtocol,
+  hasWorldTool,
+  hasWorldVendor,
+  worldMechanismForAlgorithm,
+} from './worldCoverage'
 
 const useCases = loadIndustryLandscape().useCases
 const byId = new Map(useCases.map((u) => [u.useCaseId, u]))
@@ -45,5 +77,62 @@ describe('links into the World', () => {
   it('builds addresses that carry only the id', () => {
     expect(worldUseCaseHref('aero-cpdlc')).toBe('/world?level=city&usecase=aero-cpdlc')
     expect(worldThreatHref('AUS-GOV-001')).toBe('/world?level=city&mode=quantum&threat=AUS-GOV-001')
+    expect(worldLearnHref('tls-basics')).toBe('/world?level=city&module=tls-basics')
+    expect(worldRoleHref('executive')).toBe('/world?level=city&building=pqc-today&role=executive')
+    expect(worldToolHref('cacp-kmip')).toBe('/world?level=city&tool=cacp-kmip')
+    expect(worldProductHref('oqs-provider')).toBe('/world?level=city&product=oqs-provider')
+    expect(worldLibraryHref('NIST FIPS 203')).toBe('/world?level=city&ref=NIST%20FIPS%20203')
+    expect(worldProtocolHref('tls-1-3')).toBe('/world?level=city&protocol=tls-1-3')
+    expect(worldMechanismHref('ML-KEM')).toBe('/world?level=city&mechanism=ML-KEM')
+    expect(worldGlobeCountryHref('France')).toBe('/world?level=globe&country=France')
+    expect(worldGlobeVendorHref('VND-007')).toBe('/world?level=globe&vendor=VND-007')
+  })
+
+  it('resolves every covered Learn module, tool, product, library ref, protocol and mechanism to a building', () => {
+    const modules = new Set(useCases.map((u) => u.learnModuleId).filter(Boolean))
+    for (const m of [...modules, 'ai-crypto-attacks', 'ai-security-pqc', 'quantum-threats']) {
+      expect(hasWorldModule(m), m).toBe(true)
+      expect(targetForLearnModule(m, useCases)?.buildingId, m).toBeTruthy()
+    }
+    const tools = new Set(useCases.flatMap((u) => u.playgroundTools))
+    for (const t of tools) {
+      expect(hasWorldTool(t), t).toBe(true)
+      expect(targetForTool(t, useCases)?.buildingId, t).toBeTruthy()
+    }
+    const products = new Set(useCases.flatMap((u) => u.migrateProductRefs))
+    for (const p of products) {
+      expect(hasWorldProduct(p), p).toBe(true)
+      expect(targetForProduct(p, useCases)?.buildingId, p).toBeTruthy()
+    }
+    const refs = new Set(
+      useCases.flatMap((u) => [u.sourceLibraryRef, ...u.mechanismRefs]).filter(Boolean)
+    )
+    for (const r of refs) {
+      expect(hasWorldLibraryRef(r), r).toBe(true)
+      expect(targetForLibraryRef(r, useCases)?.buildingId, r).toBeTruthy()
+    }
+    const protocols = new Set(
+      useCases.flatMap((u) => [...u.protocolsCurrent, ...u.protocolsTarget])
+    )
+    for (const pr of protocols) {
+      expect(hasWorldProtocol(pr), pr).toBe(true)
+      expect(targetForProtocol(pr, useCases)?.buildingId, pr).toBeTruthy()
+    }
+    const mechs = new Set(useCases.flatMap((u) => [...u.classicalMechanisms, ...u.pqcMechanisms]))
+    for (const m of mechs) {
+      expect(hasWorldMechanism(m), m).toBe(true)
+      expect(targetForMechanism(m, useCases)?.buildingId, m).toBeTruthy()
+    }
+  })
+
+  it('normalises Globe country names, vendor ids and algorithm mechanism families', () => {
+    expect(globeCountryName('USA')).toBe('United States')
+    expect(globeCountryName('United States (CNSA)')).toBe('United States')
+    expect(globeCountryName('UK')).toBe('United Kingdom')
+    expect(globeCountryName('Global')).toBeUndefined()
+    expect(hasWorldVendor('VND-007')).toBe(true)
+    expect(hasWorldVendor('VND-999999')).toBe(false)
+    expect(worldMechanismForAlgorithm('ML-KEM-768')).toBe('ML-KEM')
+    expect(worldMechanismForAlgorithm('RSA-2048')).toBe('RSA-sig')
   })
 })

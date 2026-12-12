@@ -21,6 +21,8 @@ import {
   productLabelFromId,
 } from './leadersConstants'
 import { leaderPatentsHref } from './leaderDeepLink'
+import { globeCountryName } from '@/components/World/worldCoverage'
+import { worldGlobeCountryHref } from '@/components/World/worldHref'
 
 export const leaderTag = (l: Leader) => `LDR:${l.leaderId}`
 
@@ -140,6 +142,7 @@ export const LEADER_COLUMNS: DataColumn<Leader>[] = [
 /** The related links the 4.228.2 detail carried, as one part of the viewer. */
 export function LeaderRelatedLinks({ leader }: { leader: Leader }) {
   const timelineCountry = leader.country ? leaderTimelineCountry(leader.country) : null
+  const globeCountry = globeCountryName(leader.country)
   const linkCls = roleButtonClass('secondary', true)
   const hasMigrate = !!leader.migrateCatalogRefs && leader.migrateCatalogRefs.length > 0
   return (
@@ -153,6 +156,16 @@ export function LeaderRelatedLinks({ leader }: { leader: Leader }) {
             title={`View timeline events from ${timelineCountry}`}
           >
             Events from {timelineCountry}
+          </Link>
+        )}
+        {globeCountry && (
+          <Link
+            to={worldGlobeCountryHref(globeCountry)}
+            className={linkCls}
+            data-testid="leader-world-link"
+            title={`Open ${globeCountry} on the World Globe`}
+          >
+            See {globeCountry} in the World
           </Link>
         )}
         <Link

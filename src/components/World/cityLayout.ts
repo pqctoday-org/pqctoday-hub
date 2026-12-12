@@ -71,7 +71,7 @@ const GROUND: Record<FillKind, Lot['ground']> = {
 const SPECIAL_LOTS: Record<string, { w: number; d: number }> = {
   'power-plant-substation': { w: PITCH + LOT, d: LOT },
   'container-port': { w: 26, d: LOT },
-  airport: { w: 44, d: 26 },
+  airport: { w: 108, d: 28 },
   'launch-site': { w: 20, d: 20 },
 }
 
