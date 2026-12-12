@@ -70,12 +70,8 @@ const AWAITING_PICTURES = new Set<string>([])
 /** Waiting for a saved copy of their source. Shrinks only. */
 const AWAITING_A_RECORD = new Set(['charging'])
 
-/** Library rows added on a separate branch of this release. Empty this map once they are here. */
-const ROW_LANDING_SEPARATELY = new Map([
-  ['cloud_kms', 'CSA-PQ-Key-Management-Root-2026'],
-  ['pdf_archive', 'ETSI-TR-119-476'],
-  ['ehr_exchange', 'CISA-Insight-PQC-Critical-Infrastructure-2022'],
-])
+/** Library rows added on a separate branch of a release, by story. Empty once they are in the library data. */
+const ROW_LANDING_SEPARATELY = new Map<string, string>([])
 
 describe('city stories', () => {
   it('belong to a real use case or building, each at most once', () => {

@@ -142,6 +142,13 @@ for (const [family, toolId, prompt, correct] of cases) {
       // The role decision is the last question of the tool's Check yourself card, which shows one
       // question at a time ("Question 2 of 2"). In a full playground the card sits in a closed section.
       const card = page.getByRole('region', { name: 'Check yourself' })
+      if (toolId === 'cacp-kmip') {
+        // A full playground: the card starts closed, behind its "Check yourself" button.
+        await expect(
+          page.getByRole('button', { name: /^Check yourself/, expanded: false }).first()
+        ).toBeAttached()
+        await expect(card).toBeHidden()
+      }
       await reveal(page, card)
       // 8601d4b69 (visual grammar pilot): a full playground draws the card in a closed section,
       // a "Check yourself" button that opens it.
