@@ -24,6 +24,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Probe your own browser for the post-quantum algorithms of the Modern Algorithms draft and see which it offers natively.',
     icon: Radar,
+    frame: {
+      shows:
+        'Which post-quantum algorithm names of the Modern Algorithms draft the browser you are using right now offers through its own Web Cryptography API, and how each answer was obtained.',
+      limits:
+        'The answer is for this browser, this version and this device only. A browser can also offer an algorithm behind a flag or in a later release, so an absent name today is not a permanent no.',
+      withYourTools:
+        'Ship the same check in your app at start-up, before choosing a code path, rather than guessing support from the browser name or version string.',
+    },
   },
   {
     id: 'native-or-fallback',
@@ -31,6 +39,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Run ML-KEM-768 and ML-DSA-65 through the native API where it exists and through a JavaScript fallback otherwise, and check both against published test vectors.',
     icon: Scale,
+    frame: {
+      shows:
+        'Whether the native API and a JavaScript library return exactly the outputs published in the NIST and Wycheproof test vectors for ML-KEM-768 and ML-DSA-65, case by case.',
+      limits:
+        'Matching the vectors shows the outputs are correct. It says nothing about timing side channels, key storage or how well the library is maintained, which need their own review.',
+      withYourTools:
+        'Run the same vector files in your own test suite against the exact library version you pin, and again whenever you upgrade it.',
+    },
   },
   {
     id: 'size-check',
@@ -38,6 +54,14 @@ const PARTS: WorkshopPart[] = [
     description:
       'Compare post-quantum key, ciphertext and signature sizes with the limits web apps run into, such as the cookie size limit.',
     icon: Gauge,
+    frame: {
+      shows:
+        'The size in bytes of each post-quantum key, ciphertext and signature, how long it becomes as base64url text, and whether it fits in one cookie.',
+      limits:
+        'Cookies are only one limit. Header size limits on proxies and servers, token formats and storage quotas differ between products and are not measured here.',
+      withYourTools:
+        'Measure your largest real request and response headers after the change, through every proxy and load balancer in the path.',
+    },
   },
 ]
 
