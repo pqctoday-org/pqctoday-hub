@@ -21,10 +21,20 @@ export function pageTagFor(page: string | null | undefined, reader: PageLookup):
   const [rawPath, query = ''] = pathAndQuery.split('?')
   const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath
   const params = new URLSearchParams(query)
-  // A page with an open record (`/library?open=LIB:<ref>`) is about that record when its value is a tag the model knows.
+  // A page with an open record (`/library?open=LIB:<ref>`, `/ai?id=AI:<ref>`, `/quantum?id=QT:<ref>`)
+  // is about that record when its value is a tag the model knows.
   const open = params.get('open')?.trim()
   const opened = open ? reader.get(open) : undefined
   if (opened) return opened.id
+  const docId = params.get('id')?.trim()
+  if (docId) {
+    const byId =
+      reader.get(docId) ??
+      (docId.startsWith('AI:') || docId.startsWith('QT:')
+        ? reader.get(`LIB:${docId.slice(3)}`)
+        : undefined)
+    if (byId) return byId.id
+  }
   const section = params.get('section')
   const tries = [
     query ? `${path}?${query}` : path,
