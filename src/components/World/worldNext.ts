@@ -34,14 +34,22 @@ export function landscapeHref(useCaseId: string): string {
   return `/algorithms?tab=landscape&usecase=${encodeURIComponent(useCaseId)}`
 }
 
-export function nextSteps(u: IndustryUseCase, maxTools = 2): NextSteps {
-  const tools = u.playgroundTools
-    .filter((id) => TOOL_NAME.has(id))
-    .slice(0, maxTools)
-    .map((id) => ({
+export function protocolHref(protocolId: string): string {
+  return `/algorithms?protocol=${encodeURIComponent(protocolId)}`
+}
+
+export function paramHref(paramKey: string): string {
+  return `/algorithms?param=${encodeURIComponent(paramKey)}`
+}
+
+export function nextSteps(u: IndustryUseCase, maxTools?: number): NextSteps {
+  const matchedTools = u.playgroundTools.filter((id) => TOOL_NAME.has(id))
+  const tools = (maxTools !== undefined ? matchedTools.slice(0, maxTools) : matchedTools).map(
+    (id) => ({
       label: TOOL_NAME.get(id)!,
       href: `/playground/${encodeURIComponent(routeKeyOfTool(id))}`,
-    }))
+    })
+  )
   const refs = u.migrateProductRefs
   return {
     learn: u.learnModuleId ? learnLink(u.learnModuleId) : undefined,

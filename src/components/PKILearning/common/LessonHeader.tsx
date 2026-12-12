@@ -17,6 +17,9 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { LEARN_SECTIONS, MODULE_TO_TRACK } from '../moduleData'
 import { ModuleNoticeLine } from './ModuleNoticeLine'
 import { LESSON_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { hasWorldModule } from '@/components/World/worldCoverage'
+import { worldLearnHref } from '@/components/World/worldHref'
 
 export interface LessonHeaderProps {
   moduleId: string
@@ -129,6 +132,15 @@ export function useLessonHeader({
         summary={grammarCopy ? undefined : description}
         count={
           sections ? { value: sections, unit: sections === 1 ? 'section' : 'sections' } : undefined
+        }
+        actions={
+          hasWorldModule(moduleId) ? (
+            <WorldLinkPill
+              to={worldLearnHref(moduleId)}
+              title="Open the City building that teaches this topic"
+              testId="lesson-world-link"
+            />
+          ) : undefined
         }
         forYou={forYou}
       />

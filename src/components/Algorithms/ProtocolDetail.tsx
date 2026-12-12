@@ -35,6 +35,9 @@ import { resolveToolLink, toolLinkLabel, toolLinkTitle } from './matrixToolLink'
 import { SuccessorButton } from './SuccessorButton'
 import { replacedRows, successorOf } from './protocolMatrixState'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { hasWorldProtocol } from '@/components/World/worldCoverage'
+import { worldProtocolHref } from '@/components/World/worldHref'
 
 interface ProtocolDetailProps {
   protocol: ProtocolMatrixRow
@@ -624,6 +627,17 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
           </div>
         )}
       </section>
+
+      {hasWorldProtocol(protocol.id) && (
+        <div>
+          <WorldLinkPill
+            to={worldProtocolHref(protocol.id)}
+            label={`See ${protocol.name} in the World`}
+            title={`Open the City building whose services run ${protocol.name}`}
+            testId="protocol-world-link"
+          />
+        </div>
+      )}
 
       {/* Sources & further reading — deduped against links shown above */}
       {extraSources.length > 0 && (

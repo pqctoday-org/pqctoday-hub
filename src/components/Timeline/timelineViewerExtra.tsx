@@ -22,6 +22,9 @@ import type { LibraryEnrichment } from '@/data/timelineEnrichmentData'
 import { formatDate } from '@/lib/format'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
 import type { TimelineEvent } from '@/types/timeline'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { globeCountryName } from '@/components/World/worldCoverage'
+import { worldGlobeCountryHref } from '@/components/World/worldHref'
 
 /** The study notes of one record, as closed items; a field the record does not hold is left out. */
 export function readingNoteItems(enrichment: LibraryEnrichment): AccordionItem[] {
@@ -156,6 +159,26 @@ export function timelineEventExtra(e: TimelineEvent): ViewerExtra {
   const openSource = sourceAction.href
     ? { href: sourceAction.href, label: sourceAction.label }
     : undefined
+  const globeCountry = globeCountryName(e.countryName)
+  const worldLink = globeCountry ? (
+    <div>
+      <WorldLinkPill
+        to={worldGlobeCountryHref(globeCountry)}
+        label={`See ${globeCountry} in the World`}
+        title={`Open ${globeCountry} on the World Globe`}
+        testId="timeline-world-link"
+      />
+    </div>
+  ) : null
+  const detail =
+    worldLink && notes ? (
+      <div className="flex flex-col gap-4">
+        {worldLink}
+        {notes}
+      </div>
+    ) : (
+      (worldLink ?? notes ?? undefined)
+    )
   return {
     summary: e.description,
     status: e.reviewStatus ? { family: 'category', word: e.reviewStatus } : undefined,
@@ -179,7 +202,7 @@ export function timelineEventExtra(e: TimelineEvent): ViewerExtra {
         ? [{ key: 'cited', label: 'Cited by frameworks', value: e.complianceRefs.join(', ') }]
         : []),
     ],
-    detail: notes ?? undefined,
+    detail,
     sourceAndTrust: evidenceRow(e) ?? undefined,
     endorseUrl: endorse,
     flagUrl: flag,

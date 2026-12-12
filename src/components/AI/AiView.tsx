@@ -34,6 +34,7 @@ import { formatLibDate } from '@/components/Library/redesign/libraryPills'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { logSourceOpened } from '@/utils/analytics'
 import { AiDocExtractionView, relayedCount } from './AiDocExtractionView'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
 
 const TAG_LABEL: Record<AiTag, string> = {
   threat: 'Threat',
@@ -412,6 +413,14 @@ export function AiView() {
       decision="Your decision: which AI threats and AI defences your PQC plan must account for."
       takeaway="Threats, detection, remediation, protecting AI and governance, newest first."
       count={{ value: rows.length, unit: 'documents' }}
+      actions={
+        <WorldLinkPill
+          to="/world?level=city&mode=ai"
+          label="See AI attacks in the World"
+          title="Open the World City in AI-assisted attack mode"
+          testId="ai-world-link"
+        />
+      }
     />
   )
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { ALL_BUILDINGS } from './cityBuildings'
-import { AIRPORT_ROAD_X, LAND, cityLots, cityPieces, cityStreets } from './cityLayout'
+import { AIRPORT_ROAD_X, LAND, RAIL_Z, cityLots, cityPieces, cityStreets } from './cityLayout'
 
 const overlap = (
   a: { x: number; z: number; w: number; d: number },
@@ -51,8 +51,14 @@ describe('city layout', () => {
       expect(p.x).toBeGreaterThan(LAND.maxX)
   })
 
-  it('centres the airport on the road that leads to it', () => {
-    expect(lots.find((l) => l.buildingId === 'airport')!.x).toBe(AIRPORT_ROAD_X)
+  it('centres the airport on the road that leads to it and keeps its runway on land south of the rail', () => {
+    const airportLot = lots.find((l) => l.buildingId === 'airport')!
+    expect(airportLot.x).toBe(AIRPORT_ROAD_X)
+    expect(airportLot.w).toBeGreaterThanOrEqual(100)
+    expect(airportLot.x - airportLot.w / 2).toBeGreaterThan(LAND.minX)
+    expect(airportLot.x + airportLot.w / 2).toBeLessThan(LAND.maxX)
+    expect(airportLot.z - airportLot.d / 2).toBeGreaterThan(RAIL_Z)
+    expect(airportLot.z + airportLot.d / 2).toBeLessThan(LAND.maxZ)
   })
 
   it('looks the same on every visit', () => {

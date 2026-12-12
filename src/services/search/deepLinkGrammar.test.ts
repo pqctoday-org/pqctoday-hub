@@ -257,7 +257,26 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'sq',
   ],
   '/navigate': ['node', 'type', 'sub'],
-  '/world': ['level', 'building', 'room', 'usecase', 'threat', 'mode', 'sites', 'role'],
+  '/world': [
+    'level',
+    'building',
+    'room',
+    'usecase',
+    'threat',
+    'module',
+    'tool',
+    'product',
+    'ref',
+    'protocol',
+    'mechanism',
+    'mode',
+    'sites',
+    'country',
+    'site',
+    'vendor',
+    'layer',
+    'role',
+  ],
 }
 
 function keysFor(path: string): readonly string[] {

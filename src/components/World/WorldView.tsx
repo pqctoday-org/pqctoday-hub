@@ -11,7 +11,7 @@
 // Memory: only one level lives at a time. The city is a lazily loaded chunk and releases its 3D
 // scene when left; the Globe frame is mounted only while the Globe is shown.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { logWorldGlobeSiteOpened } from '@/utils/analytics'
@@ -79,6 +79,12 @@ interface GlobeBridge {
   showLayers: (keys: string[]) => void
   /** Back to the kinds of site shown at start. */
   showAll: () => void
+  /** Open a country's presence drawer by ISO3 code or country name. */
+  openCountry?: (country: string) => void
+  /** Open a specific site record by id. */
+  openSite?: (siteId: string) => void
+  /** Open a site associated with a Migrate vendor id. */
+  openVendor?: (vendorId: string) => void
 }
 
 function globeWindow(
@@ -114,6 +120,7 @@ export function WorldView() {
 }
 
 function WorldScene() {
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const rawLevel = params.get('level')
   const level: Level = isLevel(rawLevel) ? rawLevel : 'city'
@@ -166,26 +173,73 @@ function WorldScene() {
       { replace: true }
     )
   }, [rawRoom, roomHome, setParams])
-  // A link from the Industry Landscape (?usecase=) or the Threats page (?threat=) opens the City
-  // building that holds that use case or lists that record (worldLinks.ts).
+  // A link from another Hub page (?usecase=, ?threat=, ?module=, ?tool=, ?product=, ?ref=,
+  // ?protocol=, ?mechanism=) opens the City building that holds or cites that resource (worldLinks.ts).
   const rawUseCase = params.get('usecase')
   const rawThreat = params.get('threat')
+  const rawModule = params.get('module')
+  const rawTool = params.get('tool')
+  const rawProduct = params.get('product')
+  const rawRef = params.get('ref')
+  const rawProtocol = params.get('protocol')
+  const rawMechanism = params.get('mechanism')
+  const needsUseCaseResolve =
+    !!rawUseCase &&
+    (!buildingId ||
+      !ALL_BUILDINGS.some((b) => b.id === buildingId && b.useCaseIds.includes(rawUseCase)))
+  const needsThreatResolve = !!rawThreat && !buildingId
+  const needsResourceResolve = !!(
+    rawModule ||
+    rawTool ||
+    rawProduct ||
+    rawRef ||
+    rawProtocol ||
+    rawMechanism
+  )
   useEffect(() => {
-    if (!rawUseCase && !rawThreat) return
+    if (!needsUseCaseResolve && !needsThreatResolve && !needsResourceResolve) return
     let live = true
     void Promise.all([import('./worldLinks'), import('@/data/threatsData')]).then(
       ([links, { threatsData }]) => {
         if (!live) return
-        const t = rawThreat ? threatsData.find((x) => x.threatId === rawThreat) : undefined
-        const id = rawUseCase
-          ? links.buildingForUseCase(rawUseCase)
-          : t
-            ? links.buildingForThreat(t, loadIndustryLandscape().useCases)
-            : undefined
+        const useCases = loadIndustryLandscape().useCases
+        let id: string | undefined
+        let uc: string | undefined
+        let targetMode: BreakMode | undefined
+        if (needsUseCaseResolve && rawUseCase) {
+          id = links.buildingForUseCase(rawUseCase)
+          uc = id ? rawUseCase : undefined
+        } else if (needsThreatResolve && rawThreat) {
+          const t = threatsData.find((x) => x.threatId === rawThreat)
+          id = t ? links.buildingForThreat(t, useCases) : undefined
+        } else {
+          const resolved = rawModule
+            ? links.targetForLearnModule(rawModule, useCases)
+            : rawTool
+              ? links.targetForTool(rawTool, useCases)
+              : rawProduct
+                ? links.targetForProduct(rawProduct, useCases)
+                : rawRef
+                  ? links.targetForLibraryRef(rawRef, useCases)
+                  : rawProtocol
+                    ? links.targetForProtocol(rawProtocol, useCases)
+                    : rawMechanism
+                      ? links.targetForMechanism(rawMechanism, useCases)
+                      : undefined
+          id = resolved?.buildingId
+          uc = resolved?.useCaseId
+          targetMode = resolved?.mode
+        }
         setParams(
           (prev) => {
             const p = new URLSearchParams({ level: 'city' })
             if (id) p.set('building', id)
+            if (uc) p.set('usecase', uc)
+            if (needsThreatResolve && rawThreat && id) p.set('threat', rawThreat)
+            if (targetMode && targetMode !== 'normal') {
+              p.set('mode', targetMode)
+              return p
+            }
             return keepMode(prev, p)
           },
           { replace: true }
@@ -195,7 +249,20 @@ function WorldScene() {
     return () => {
       live = false
     }
-  }, [rawUseCase, rawThreat, setParams])
+  }, [
+    needsUseCaseResolve,
+    needsThreatResolve,
+    needsResourceResolve,
+    rawUseCase,
+    rawThreat,
+    rawModule,
+    rawTool,
+    rawProduct,
+    rawRef,
+    rawProtocol,
+    rawMechanism,
+    setParams,
+  ])
   // Bumped to reload the Globe at its starting view when Globe is chosen again.
   const [frameRun, setFrameRun] = useState(0)
   // The Protected / Quantum / AI view is kept in the address, so a reload or a shared link keeps it.
@@ -266,17 +333,41 @@ function WorldScene() {
   const records = useMemo(() => globeRecordCards(), [])
   const rawSites = params.get('sites')
   const sitesOf = rawSites && globeLayersOf(rawSites).length ? rawSites : null
-  // What the current Globe page was last given: the view, and the building whose sites it shows.
+  const rawCountry = params.get('country')
+  const rawSite = params.get('site')
+  const rawVendor = params.get('vendor')
+  const rawLayer = params.get('layer')
+  // What the current Globe page was last given: the view, and any target building/country/site/vendor/layer.
   // Kept across renders so a mode switch never resets layers the visitor chose.
-  const applied = useRef<{ win: Window | null; mode: BreakMode | null; sites: string | null }>({
+  const applied = useRef<{
+    win: Window | null
+    mode: BreakMode | null
+    sites: string | null
+    country: string | null
+    site: string | null
+    vendor: string | null
+    layer: string | null
+  }>({
     win: null,
     mode: null,
     sites: null,
+    country: null,
+    site: null,
+    vendor: null,
+    layer: null,
   })
   useEffect(() => {
     if (!onGlobe) {
       // Let go of a Globe page that is no longer shown.
-      applied.current = { win: null, mode: null, sites: null }
+      applied.current = {
+        win: null,
+        mode: null,
+        sites: null,
+        country: null,
+        site: null,
+        vendor: null,
+        layer: null,
+      }
       return
     }
     const sync = () => {
@@ -284,23 +375,49 @@ function WorldScene() {
       const bridge = win?.pqcCrypto
       if (!win || !bridge) return
       const last = applied.current
-      if (last.win !== win) applied.current = { win, mode: null, sites: null }
+      if (last.win !== win) {
+        applied.current = {
+          win,
+          mode: null,
+          sites: null,
+          country: null,
+          site: null,
+          vendor: null,
+          layer: null,
+        }
+      }
       const now = applied.current
       if (now.sites !== sitesOf) {
         if (sitesOf) bridge.showLayers(globeLayersOf(sitesOf))
         else if (now.win === last.win && last.sites) bridge.showAll()
         now.sites = sitesOf
       }
+      if (now.layer !== rawLayer) {
+        if (rawLayer) bridge.showLayers([rawLayer])
+        now.layer = rawLayer
+      }
       if (now.mode !== mode) {
         bridge.set({ mode, layers: crypto, records })
         now.mode = mode
+      }
+      if (now.country !== rawCountry) {
+        if (rawCountry) bridge.openCountry?.(rawCountry)
+        now.country = rawCountry
+      }
+      if (now.site !== rawSite) {
+        if (rawSite) bridge.openSite?.(rawSite)
+        now.site = rawSite
+      }
+      if (now.vendor !== rawVendor) {
+        if (rawVendor) bridge.openVendor?.(rawVendor)
+        now.vendor = rawVendor
       }
     }
     sync()
     const timer = window.setInterval(sync, 300)
     return () => window.clearInterval(timer)
-  }, [onGlobe, frameKey, mode, crypto, records, sitesOf])
-  // A site's card on the Globe opens its building in the City.
+  }, [onGlobe, frameKey, mode, crypto, records, sitesOf, rawCountry, rawSite, rawVendor, rawLayer])
+  // A site's card on the Globe opens its building in the City or navigates within the Hub SPA.
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return
@@ -311,9 +428,16 @@ function WorldScene() {
         building?: string
         site?: string
         layer?: string
+        href?: string
       } | null
       if (data?.type === 'pqc-world-site-opened') {
         if (isId(data.site) && isId(data.layer)) logWorldGlobeSiteOpened(data.site, data.layer)
+        return
+      }
+      if (data?.type === 'pqc-world-navigate') {
+        if (typeof data.href === 'string' && /^\/(?![/\\])/.test(data.href)) {
+          navigate(data.href)
+        }
         return
       }
       if (data?.type !== 'pqc-world-open-building') return
@@ -322,7 +446,7 @@ function WorldScene() {
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [go])
+  }, [go, navigate])
 
   const goLevel = (l: Level) => {
     // Globe again restarts it at its starting view; City again closes the open building.
@@ -362,6 +486,14 @@ function WorldScene() {
           <CityView
             mode={mode}
             initialBuildingId={rawRoom ? (roomHome?.id ?? null) : buildingId}
+            initialUseCaseId={
+              buildingId &&
+              rawUseCase &&
+              ALL_BUILDINGS.some((b) => b.id === buildingId && b.useCaseIds.includes(rawUseCase))
+                ? rawUseCase
+                : null
+            }
+            highlightThreatId={buildingId && rawThreat ? rawThreat : null}
             onSelectBuilding={selectBuilding}
             onOpenGlobe={(id) => go({ level: 'globe', sites: id })}
           />

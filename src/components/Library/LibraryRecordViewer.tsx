@@ -48,6 +48,9 @@ import { libraryFreshnessChip, libraryLifecycleChip } from './redesign/libraryCh
 import { documentDatesText, publisherStatusText, trustInfo } from './redesign/libraryPills'
 import { canonicalRegionCodes, regionLabel } from './redesign/libraryRegions'
 import { ruleBasedConfidenceLabel } from './ruleBasedConfidence'
+import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { hasWorldLibraryRef } from '@/components/World/worldCoverage'
+import { worldLibraryHref } from '@/components/World/worldHref'
 
 /** The region codes of a document as names ("US;PQC-REGION-GLOBAL" reads "United States, Global"). */
 function regionText(scope: string | undefined): string | undefined {
@@ -283,6 +286,17 @@ function LibraryDetail({
             {item.applicableIndustries.map((ind) => (
               <Chip key={ind} family="category" word={ind} />
             ))}
+          </div>
+        </Section>
+      )}
+      {hasWorldLibraryRef(item.referenceId) && (
+        <Section title="In the World">
+          <div>
+            <WorldLinkPill
+              to={worldLibraryHref(item.referenceId)}
+              title="Open the City building and service that cites this document"
+              testId="library-world-link"
+            />
           </div>
         </Section>
       )}

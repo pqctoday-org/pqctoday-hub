@@ -58,7 +58,15 @@ import { HOW_THE_FIX_STOPS_IT, isQuantumBroken, WHAT_STILL_HOLDS } from './world
 import { PERSONAS } from '@/data/learningPersonas'
 import { isPersonaId } from '@/data/personaIds'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
-import { AI_LESSONS, QUANTUM_LESSON, learnLink, nextSteps, type NextLink } from './worldNext'
+import {
+  AI_LESSONS,
+  QUANTUM_LESSON,
+  learnLink,
+  nextSteps,
+  paramHref,
+  protocolHref,
+  type NextLink,
+} from './worldNext'
 
 const chip =
   'inline-flex items-center gap-1 rounded-full border-2 border-ink bg-chip px-2 py-0.5 text-xs font-bold text-chip-foreground'
@@ -376,9 +384,31 @@ export function HoverCard({
   )
 }
 
-function ThreatItem({ t, industry }: { t: ThreatData; industry: string }) {
+function ThreatItem({
+  t,
+  industry,
+  highlighted = false,
+  openStory,
+}: {
+  t: ThreatData
+  industry: string
+  highlighted?: boolean
+  openStory?: (s: CityStory) => void
+}) {
+  const itemRef = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (highlighted) itemRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [highlighted])
+  const storyId = THREAT_STORY[t.threatId]
+  const story = storyId ? storyById(storyId) : undefined
   return (
-    <li className="rounded-xl border-2 border-border p-2">
+    <li
+      ref={itemRef}
+      data-threat-id={t.threatId}
+      className={`rounded-xl border-2 p-2 ${
+        highlighted ? 'border-primary bg-primary/10' : 'border-border'
+      }`}
+    >
       <Link
         to={threatsUrl(industry, t.threatId)}
         className="font-semibold text-primary hover:underline"
@@ -391,17 +421,51 @@ function ThreatItem({ t, industry }: { t: ThreatData; industry: string }) {
           decryptLater={t.threatClass === 'hndl' || t.threatClass === 'both'}
           forgeLater={t.threatClass === 'hnfl' || t.threatClass === 'both'}
         />
+        {highlighted && story && openStory && (
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className="ml-auto gap-1"
+            onClick={() => openStory(story)}
+          >
+            <Images className="h-3.5 w-3.5" aria-hidden /> See what happens
+          </Button>
+        )}
       </div>
     </li>
   )
 }
 
-function OtherRecords({ rows, industry }: { rows: ThreatData[]; industry: string }) {
+function OtherRecords({
+  rows,
+  industry,
+  highlightThreatId,
+}: {
+  rows: ThreatData[]
+  industry: string
+  highlightThreatId?: string | null
+}) {
   if (!rows.length) return null
+  const shown = rows.slice(0, 3)
+  if (
+    highlightThreatId &&
+    !shown.some((r) => r.threatId === highlightThreatId) &&
+    rows.some((r) => r.threatId === highlightThreatId)
+  ) {
+    shown.unshift(rows.find((r) => r.threatId === highlightThreatId)!)
+  }
   return (
     <ul className="grid gap-1">
-      {rows.slice(0, 3).map((t) => (
-        <li key={t.threatId} className="text-sm">
+      {shown.map((t) => (
+        <li
+          key={t.threatId}
+          className={`text-sm ${
+            highlightThreatId === t.threatId
+              ? 'rounded-lg border-2 border-primary bg-primary/10 px-2 py-1'
+              : ''
+          }`}
+        >
           <Link to={threatsUrl(industry, t.threatId)} className="text-primary hover:underline">
             {threatHeadline(t)}
           </Link>
@@ -415,7 +479,15 @@ function OtherRecords({ rows, industry }: { rows: ThreatData[]; industry: string
   )
 }
 
-function ThreatsSection({ bt }: { bt: BuildingThreats }) {
+function ThreatsSection({
+  bt,
+  highlightThreatId,
+  openStory,
+}: {
+  bt: BuildingThreats
+  highlightThreatId?: string | null
+  openStory?: (s: CityStory) => void
+}) {
   const main = bt.industries.filter((i) => !i.minor)
   return (
     <section className="mb-3">
@@ -426,14 +498,24 @@ function ThreatsSection({ bt }: { bt: BuildingThreats }) {
           {ind.attacks.length > 0 && (
             <ul className="grid gap-1.5">
               {ind.attacks.map((t) => (
-                <ThreatItem key={t.threatId} t={t} industry={ind.industry} />
+                <ThreatItem
+                  key={t.threatId}
+                  t={t}
+                  industry={ind.industry}
+                  highlighted={highlightThreatId === t.threatId}
+                  openStory={openStory}
+                />
               ))}
             </ul>
           )}
           {ind.other.length > 0 && (
             <div className="mt-2">
               <p className="text-xs font-bold text-fg2">What is being done</p>
-              <OtherRecords rows={ind.other} industry={ind.industry} />
+              <OtherRecords
+                rows={ind.other}
+                industry={ind.industry}
+                highlightThreatId={highlightThreatId}
+              />
             </div>
           )}
         </div>
@@ -459,6 +541,7 @@ function DependencySection({
   building,
   links,
   nameOf,
+  onSelectBuilding,
   certificateCount,
   totalBuildings,
   unlisted,
@@ -466,6 +549,7 @@ function DependencySection({
   building: CityBuilding
   links: CityLink[]
   nameOf: (id: string) => string
+  onSelectBuilding?: (id: string) => void
   certificateCount: number
   totalBuildings: number
   unlisted: boolean
@@ -483,7 +567,18 @@ function DependencySection({
         <ul className="grid gap-0.5 text-sm">
           {out.map((l) => (
             <li key={l.to}>
-              <span className="font-semibold text-foreground">{nameOf(l.to)}</span>
+              {onSelectBuilding ? (
+                <Button
+                  variant="link"
+                  type="button"
+                  className="h-auto p-0 text-sm font-semibold"
+                  onClick={() => onSelectBuilding(l.to)}
+                >
+                  {nameOf(l.to)}
+                </Button>
+              ) : (
+                <span className="font-semibold text-foreground">{nameOf(l.to)}</span>
+              )}
               <span className="text-fg2"> for {l.label}</span>
             </li>
           ))}
@@ -511,8 +606,10 @@ export function BuildingPanel({
   cases,
   broken,
   threats,
+  highlightThreatId,
   links,
   nameOf,
+  onSelectBuilding,
   certificateCount,
   totalBuildings,
   unlisted,
@@ -529,8 +626,10 @@ export function BuildingPanel({
   cases: IndustryUseCase[]
   broken: (u: IndustryUseCase) => boolean
   threats: BuildingThreats
+  highlightThreatId?: string | null
   links: CityLink[]
   nameOf: (id: string) => string
+  onSelectBuilding?: (id: string) => void
   certificateCount: number
   totalBuildings: number
   unlisted: boolean
@@ -591,10 +690,19 @@ export function BuildingPanel({
                 )}
               </section>
             )}
-            {mode === 'quantum' && !tower && <ThreatsSection bt={threats} />}
+            {mode === 'quantum' && !tower && (
+              <ThreatsSection
+                bt={threats}
+                highlightThreatId={highlightThreatId}
+                openStory={openStory}
+              />
+            )}
             {mode === 'ai' && !tower && (
               <p className="mb-3 text-xs text-fg2">
-                The Threats page has no AI-attack records yet, so this view shows stories only.
+                The Threats page has no AI-attack records yet, so this view shows stories only.{' '}
+                <Link to="/ai" className="text-primary hover:underline">
+                  AI &amp; cryptography references
+                </Link>
               </p>
             )}
             <AtStake building={building} mode={mode} />
@@ -628,6 +736,7 @@ export function BuildingPanel({
                 building={building}
                 links={links}
                 nameOf={nameOf}
+                onSelectBuilding={onSelectBuilding}
                 certificateCount={certificateCount}
                 totalBuildings={totalBuildings}
                 unlisted={unlisted}
@@ -778,12 +887,44 @@ function AlgorithmRow({ label, values }: { label: string; values: string[] }) {
 const PROTOCOL_NAMES = new Map(PROTOCOL_MATRIX.map((p) => [p.id, p.name]))
 const protocolName = (id: string) => PROTOCOL_NAMES.get(id) ?? id
 
-function Row({ label, values }: { label: string; values: string[] }) {
-  if (!values.length) return null
+function ProtocolRow({ label, protocolIds }: { label: string; protocolIds: string[] }) {
+  if (!protocolIds.length) return null
   return (
     <div className="mb-1.5">
       <dt className="text-xs font-bold text-fg2">{label}</dt>
-      <dd className="text-sm text-foreground">{values.join(', ')}</dd>
+      <dd className="mt-0.5 flex flex-wrap gap-1 text-sm text-foreground">
+        {protocolIds.map((id) => (
+          <Link
+            key={id}
+            to={protocolHref(id)}
+            className="inline-flex items-center gap-0.5 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-primary hover:border-primary/50 hover:underline"
+          >
+            {protocolName(id)}
+            <ArrowUpRight className="h-3 w-3" aria-hidden />
+          </Link>
+        ))}
+      </dd>
+    </div>
+  )
+}
+
+function ParamRow({ label, params }: { label: string; params: string[] }) {
+  if (!params.length) return null
+  return (
+    <div className="mb-1.5">
+      <dt className="text-xs font-bold text-fg2">{label}</dt>
+      <dd className="mt-0.5 flex flex-wrap gap-1 text-sm text-foreground">
+        {params.map((p) => (
+          <Link
+            key={p}
+            to={paramHref(p)}
+            className="inline-flex items-center gap-0.5 rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium text-primary hover:border-primary/50 hover:underline"
+          >
+            {p}
+            <ArrowUpRight className="h-3 w-3" aria-hidden />
+          </Link>
+        ))}
+      </dd>
     </div>
   )
 }
@@ -833,12 +974,12 @@ export function UseCaseCard({
       )}
       {u.summary && <p className="mb-3 text-sm text-foreground">{u.summary}</p>}
       <dl>
-        <Row label="Protocols today" values={u.protocolsCurrent.map(protocolName)} />
+        <ProtocolRow label="Protocols today" protocolIds={u.protocolsCurrent} />
         <AlgorithmRow label="Cryptography today" values={u.classicalMechanisms} />
-        <Row label="Keys and parameters today" values={u.classicalParameters} />
+        <ParamRow label="Keys and parameters today" params={u.classicalParameters} />
         <AlgorithmRow label="Post-quantum replacement" values={u.pqcMechanisms} />
-        <Row label="Post-quantum parameters" values={u.pqcParameters} />
-        <Row label="Protocols after migration" values={u.protocolsTarget.map(protocolName)} />
+        <ParamRow label="Post-quantum parameters" params={u.pqcParameters} />
+        <ProtocolRow label="Protocols after migration" protocolIds={u.protocolsTarget} />
       </dl>
       <p
         className={`mt-2 rounded-xl border-2 p-2 text-sm ${broken ? 'bg-status-error text-status-error' : 'bg-status-success text-status-success'}`}
@@ -1371,7 +1512,10 @@ export function AiExplainer({
       </ul>
       <p className="mt-2 text-xs text-fg2">
         These are illustrative stories: the Threats page has no AI-attack records yet. Each one
-        names which of the three ways is used and who gains.
+        names which of the three ways is used and who gains.{' '}
+        <Link className="text-primary hover:underline" to="/ai">
+          AI &amp; cryptography references
+        </Link>
       </p>
       <AiLessons />
       <Button variant="gradient" type="button" className="mt-2 w-full" onClick={onClose}>
@@ -1426,6 +1570,10 @@ export function QuantumExplainer({
         When: {FORECAST.label}.{' '}
         <Link className="text-primary hover:underline" to="/threats">
           Forecast and deadlines on the Threats page
+        </Link>{' '}
+        ·{' '}
+        <Link className="text-primary hover:underline" to="/quantum">
+          Quantum computing references
         </Link>
       </p>
       {QUANTUM_LESSON && (

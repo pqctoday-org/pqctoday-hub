@@ -68,13 +68,24 @@ interface Props {
   mode: BreakMode
   /** A building to open on arrival, e.g. from a shared link or browser Back. */
   initialBuildingId?: string | null
+  /** A use case to open inside that building on arrival (e.g. from Industry Landscape). */
+  initialUseCaseId?: string | null
+  /** A threat record to highlight inside that building on arrival (e.g. from Threats). */
+  highlightThreatId?: string | null
   /** Told when the open building changes, so the address can name it. */
   onSelectBuilding?: (id: string | null) => void
   /** Opens the Globe on the real-world sites of a building. */
   onOpenGlobe?: (buildingId: string) => void
 }
 
-export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onOpenGlobe }: Props) {
+export function CityView({
+  mode,
+  initialBuildingId = null,
+  initialUseCaseId = null,
+  highlightThreatId = null,
+  onSelectBuilding,
+  onOpenGlobe,
+}: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
   const modeRef = useRef<BreakMode>(mode)
   const applyModeRef = useRef<((m: BreakMode) => void) | null>(null)
@@ -83,7 +94,7 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(initialBuildingId)
   const arrivalRef = useRef(initialBuildingId)
-  const [useCaseId, setUseCaseId] = useState<string | null>(null)
+  const [useCaseId, setUseCaseId] = useState<string | null>(initialUseCaseId)
   const [story, setStory] = useState<CityStory | null>(null)
   const [filter, setFilter] = useState<GroupFilter>('all')
   const [showLinks, setShowLinks] = useState(false)
@@ -102,13 +113,13 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
   // The address can change while the city stays open (browser Back or Forward, the City button):
   // open the building it names. A change the city reported itself is already shown.
   const [named, setNamed] = useState(initialBuildingId)
+  const [namedUseCase, setNamedUseCase] = useState(initialUseCaseId)
   const reportedRef = useRef(initialBuildingId)
-  if (named !== initialBuildingId) {
+  if (named !== initialBuildingId || namedUseCase !== initialUseCaseId) {
     setNamed(initialBuildingId)
-    if (initialBuildingId !== selectedId) {
-      setSelectedId(initialBuildingId)
-      setUseCaseId(null)
-    }
+    setNamedUseCase(initialUseCaseId)
+    if (initialBuildingId !== selectedId) setSelectedId(initialBuildingId)
+    setUseCaseId(initialUseCaseId)
   }
   useEffect(() => {
     if (initialBuildingId === reportedRef.current) return
@@ -614,6 +625,49 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
                 holder.position.z = RAIL_Z + 1.5 - b.z - stationBox.min.z
                 holder.position.y = KERB - stationBox.min.y
               }
+            } else if (b.id === 'airport') {
+              // Extend the airport model's own plot, apron and runway tarmac seamlessly along X,
+              // move its threshold bars to the new runway ends, and continue the centreline dashes.
+              const stretch = 3.9
+              const modelRoot = holder.children[0]
+              let dashProto: THREE.Mesh | null = null
+              const dashPositions: number[] = []
+              modelRoot?.traverse((o) => {
+                // GLTFLoader sanitizes spaces to underscores in node names.
+                const key = o.name.replace(/_/g, ' ')
+                if (
+                  key === 'Airport plot' ||
+                  key === 'Airfield apron' ||
+                  key === 'Runway asphalt'
+                ) {
+                  o.scale.x *= stretch
+                } else if (key.startsWith('Threshold markings')) {
+                  o.position.x = Math.sign(o.position.x) * 6.25
+                } else if (key.startsWith('Runway centre line')) {
+                  if (!dashProto && (o as THREE.Mesh).isMesh) dashProto = o as THREE.Mesh
+                  dashPositions.push(o.position.x)
+                }
+              })
+              if (dashProto && dashPositions.length >= 2) {
+                const proto = dashProto as THREE.Mesh
+                const parent = proto.parent
+                const sorted = [...dashPositions].sort((a, b) => a - b)
+                const step = sorted[1] - sorted[0] || 0.37
+                const maxOld = sorted[sorted.length - 1]
+                const minOld = sorted[0]
+                if (parent) {
+                  for (let x = maxOld + step; x <= 5.75; x += step) {
+                    const clone = proto.clone()
+                    clone.position.x = x
+                    parent.add(clone)
+                  }
+                  for (let x = minOld - step; x >= -5.75; x -= step) {
+                    const clone = proto.clone()
+                    clone.position.x = x
+                    parent.add(clone)
+                  }
+                }
+              }
             }
             const own = fadeable.get(b.id) ?? []
             holder.traverse((o) => {
@@ -1006,8 +1060,19 @@ export function CityView({ mode, initialBuildingId = null, onSelectBuilding, onO
           cases={casesOf(selected)}
           broken={isQuantumExposed}
           threats={facts.threats.get(selected.id)!}
+          highlightThreatId={highlightThreatId}
           links={facts.links}
           nameOf={nameOf}
+          onSelectBuilding={(id) => {
+            const target = ALL_BUILDINGS.find((x) => x.id === id)
+            setTour(null)
+            setStory(null)
+            if (target && filter !== 'all' && target.group !== filter && target.group !== 'shared')
+              setFilter('all')
+            if (target) flyToRef.current?.(target.x, target.z)
+            setSelectedId(id)
+            setUseCaseId(null)
+          }}
           certificateCount={facts.certificates}
           totalBuildings={CITY_BUILDINGS.length}
           unlisted={hasUnlistedProtocols(casesOf(selected))}
