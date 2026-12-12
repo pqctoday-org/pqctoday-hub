@@ -185,6 +185,7 @@ export function TimelineEventViewer({
     viewer = (
       <RecordViewer
         record={record}
+        openSource={x.openSource}
         onClose={onClose}
         onAskAssistant={() => ask(x.assistantQuestion ?? timelineEventAssistantQuestion(event))}
         onCopyLink={() => {

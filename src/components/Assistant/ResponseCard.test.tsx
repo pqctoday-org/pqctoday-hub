@@ -286,8 +286,14 @@ describe('the source line opens the source', () => {
   it('keeps Copy link beside it, and Copy link still copies the same address', async () => {
     const user = userEvent.setup()
     show(directAnswerCnsa as RenderableAnswer, { onOpenLink: vi.fn() })
+    const sourceLink = screen.getByRole('link', { name: /^From:/ })
+    const copyButton = screen.getByRole('button', { name: 'Copy link to the source: CNSA 2.0' })
+    expect(
+      Boolean(sourceLink.compareDocumentPosition(copyButton) & Node.DOCUMENT_POSITION_FOLLOWING)
+    ).toBe(true)
+    expect(copyButton).toHaveClass('text-xs')
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
-    await user.click(screen.getByRole('button', { name: 'Copy link to the source: CNSA 2.0' }))
+    await user.click(copyButton)
     expect(writeText).toHaveBeenLastCalledWith(`${window.location.origin}/go/CMP:CNSA-2`)
   })
 

@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router'
 import { describe, it, expect, afterEach } from 'vitest'
 import { ModuleReferencesTab } from './ModuleReferencesTab'
 import { MODULE_CITED_STANDARDS } from '@/data/moduleContentRegistry'
-import { getLibraryItemsForModule } from '@/data/libraryData'
+import { findLibraryItemByRef, getLibraryItemsForModule } from '@/data/libraryData'
+import { resolveLibrarySourceAction } from '@/components/Library/librarySourceAction'
 import { findCollectionReference } from '@/data/referenceCollections'
 import { useModuleStore } from '@/store/useModuleStore'
 import { MANIFEST_BY_ID } from '../manifest/registry'
@@ -158,5 +159,35 @@ describe('ModuleReferencesTab — learn-path scoping', () => {
     for (const std of cited) {
       expect(screen.getAllByRole('link', { name: std.title }).length).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('ModuleReferencesTab — official document links', () => {
+  it('renders a new-tab official document link using the shared Library wording for references with a public URL', () => {
+    const moduleId = 'quantum-threats'
+    const cited = MODULE_CITED_STANDARDS[moduleId] ?? []
+    const withSource = cited
+      .map((std) => {
+        const libItem = findLibraryItemByRef(std.id)
+        const colRef = libItem ? undefined : findCollectionReference(std.id)
+        const source = libItem
+          ? resolveLibrarySourceAction(libItem)
+          : colRef
+            ? resolveLibrarySourceAction({ downloadUrl: colRef.url })
+            : undefined
+        return source?.href ? { std, source } : null
+      })
+      .find((entry): entry is NonNullable<typeof entry> => entry !== null)
+    expect(withSource).toBeDefined()
+
+    renderTab(moduleId)
+    const openLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('[data-slot="open-source"]')
+    )
+    const matching = openLinks.find((a) => a.getAttribute('href') === withSource!.source.href)
+    expect(matching).toBeDefined()
+    expect(matching).toHaveAttribute('target', '_blank')
+    expect(matching).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(matching).toHaveTextContent(withSource!.source.label)
   })
 })
