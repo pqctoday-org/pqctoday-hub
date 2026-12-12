@@ -552,6 +552,8 @@ export class Answerer {
     const out: Record<string, Item[]> = {}
     const lead = intents[0]
     const cfg0 = this.cfg(lead)
+    const refNamed = this.namedLinks(reading)
+    const isRefNamed = (ln: string, it?: Item) => Boolean(it?.named) || refNamed.has(ln)
     const hasNamedBtool = [...items.entries()].some(([ln, it]) => Boolean(it.named) && ln.startsWith('/business/tools'))
     const dateYear = (it: Item): number => {
       const matches = `${it.title ?? ''} ${it.extract ?? ''}`.match(/\b(202[4-9]|203\d|204\d)\b/g)
@@ -559,6 +561,10 @@ export class Answerer {
     }
     for (const g of GROUPS) {
       const ranked = [...merged[g].entries()].sort((a, b) => {
+        if (g === 'References') {
+          const namedDiff = Number(isRefNamed(b[0], items.get(b[0]))) - Number(isRefNamed(a[0], items.get(a[0])))
+          if (namedDiff !== 0) return namedDiff
+        }
         if (lead === 'dates' && g === 'Data pages') {
           const rb = round(b[1], 1) - round(a[1], 1)
           if (rb !== 0) return rb
@@ -574,14 +580,28 @@ export class Answerer {
       })
       out[g] = ranked.slice(0, perGroup + more).map(([ln, sc]) => ({ ...items.get(ln)!, score: round(sc, 4) }))
     }
+    let bestLeadGroup: string | null = null
     if (cfg0.lead === 'best') {
       // the group whose first row scores highest leads (read before the plain matches are mixed in: their scores are another scale)
-      let best: string | null = null
-      for (const g of GROUPS) if (out[g].length && (best === null || out[g][0].score > out[best][0].score)) best = g
-      if (best !== null) out[best][0].leads = true
+      for (const g of GROUPS) if (out[g].length && (bestLeadGroup === null || out[g][0].score > out[bestLeadGroup][0].score)) bestLeadGroup = g
+      if (bestLeadGroup !== null) out[bestLeadGroup][0].leads = true
     }
     if (cfg0.journey && reading.names.length) this.journey(reading, out, perGroup)
-    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) this.withFallback(reading, out, perGroup + more, cfg0.only, cfg0.pin)
+    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) {
+      const refNamedOrder = new Map(out.References.filter((x) => isRefNamed(x.link, x)).map((x, i) => [x.link, i]))
+      this.withFallback(reading, out, perGroup + more, cfg0.only, cfg0.pin)
+      // Within References, keep records the question names ahead of unnamed fallback rows, in their ranked order.
+      const refPins = new Set<string>((cfg0.pin?.References ?? []) as string[])
+      const isNamedRef = (x: Item) => !refPins.has(x.link) && isRefNamed(x.link, x)
+      const pinnedRefs = out.References.filter((x) => refPins.has(x.link))
+      const namedRefs = out.References.filter(isNamedRef).sort((a, b) => (refNamedOrder.get(a.link) ?? Infinity) - (refNamedOrder.get(b.link) ?? Infinity))
+      const otherRefs = out.References.filter((x) => !refPins.has(x.link) && !isNamedRef(x))
+      out.References = [...pinnedRefs, ...namedRefs, ...otherRefs]
+      if (bestLeadGroup === 'References' && out.References.length) {
+        for (const row of out.References) delete row.leads
+        out.References[0].leads = true
+      }
+    }
     // quizzes follow the lessons and sections; nothing is added or removed
     const after = this.data.finders.learn_after as string[]
     const quiz = (x: Item) => after.some((p) => String(x.link).startsWith(p))
