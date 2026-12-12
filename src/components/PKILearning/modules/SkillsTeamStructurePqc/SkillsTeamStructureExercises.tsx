@@ -36,7 +36,7 @@ const EXERCISES = [
     scenario:
       'Your CISO wants to outsource the entire migration to a single consultancy for speed. You believe some capabilities must be built internally for lasting value, while others are genuinely scarce and should be borrowed. You have 20 minutes in the next leadership meeting to defend a sourcing model per capability.',
     hint: 'Review the Build/Borrow/Buy guidance in the Learn tab. Argue Build for program management, PKI modernization, and vendor governance (institutional value and outage risk); Buy the discovery tooling but run it internally; and Borrow strategic quantum CTI, which is specialized and scarce.',
-    learnLink: '/learn/skills-team-structure-pqc?tab=learn',
+    learnLink: '/learn/skills-team-structure?tab=learn',
   },
   {
     id: 'champion-rollout',
