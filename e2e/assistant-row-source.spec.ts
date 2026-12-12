@@ -21,6 +21,8 @@ for (const viewport of [
     const answer = await ask(page, drawer, 'What is FIPS 203?')
 
     const library = await openTab(answer, /^Library, \d+ resources?$/)
+    await expect(library).toHaveAttribute('data-tag', 'LIB:FIPS 203')
+    await expect(answer.getByText(/^Library 1 of \d+$/)).toBeVisible()
     await expect(library.getByText('Library document', { exact: true })).toBeVisible()
     await expect(library.getByText('Final Standard', { exact: true })).toBeVisible()
     await expect(library.getByText(/^Source: NIST standard/)).toBeVisible()
@@ -49,6 +51,8 @@ test('named standard leads the Library tab for What is FIPS 204?', async ({ page
   const answer = await ask(page, drawer, 'What is FIPS 204?')
 
   const library = await openTab(answer, /^Library, \d+ resources?$/)
+  await expect(library).toHaveAttribute('data-tag', 'LIB:FIPS 204')
+  await expect(answer.getByText(/^Library 1 of \d+$/)).toBeVisible()
   await expect(library.getByText('Library document', { exact: true })).toBeVisible()
   await expect(library.getByText('Final Standard', { exact: true })).toBeVisible()
   await expect(library.getByText(/^Source: NIST standard/)).toBeVisible()
