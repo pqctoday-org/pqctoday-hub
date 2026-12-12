@@ -4839,8 +4839,8 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     niceOfficialAreasExtra: [],
     niceWorkRoles: ['security-developer', 'software-security-assessor'],
     isCommonGround: false,
-    taxonomyAlgorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'X-Wing'],
-    taxonomyStandards: ['FIPS 203', 'FIPS 204', 'FIPS 205', 'RFC 6265'],
+    taxonomyAlgorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'X25519'],
+    taxonomyStandards: ['FIPS 203', 'FIPS 204', 'FIPS 205', 'RFC 10024'],
     contentVersion: 1,
     workInProgress: true,
     seoTitle:

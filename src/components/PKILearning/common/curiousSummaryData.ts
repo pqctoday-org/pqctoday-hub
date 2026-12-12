@@ -162,6 +162,7 @@ const DIR_TO_MODULE_ID: Record<string, string> = {
   PQCCandidates: 'pqc-candidates',
   VerificationClosure: 'verification-closure',
   MediaDrmPQC: 'media-drm-pqc',
+  WebCryptoPQC: 'web-crypto-pqc',
   // Folder names whose lowercase form is not the module id: without an entry the
   // module's Visual tab shows no summary and no infographic.
   TrustServicesPQC: 'trust-services-pqc',

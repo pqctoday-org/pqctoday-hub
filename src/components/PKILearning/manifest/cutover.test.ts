@@ -785,8 +785,8 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         ],
       },
       'web-crypto-pqc': {
-        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'X-Wing'],
-        standards: ['FIPS 203', 'FIPS 204', 'FIPS 205', 'RFC 6265'],
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'X25519'],
+        standards: ['FIPS 203', 'FIPS 204', 'FIPS 205', 'RFC 10024'],
       },
       'pqc-algorithms': {
         algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'LMS/XMSS', 'HQC', 'Falcon', 'RSA', 'ECDSA'],
