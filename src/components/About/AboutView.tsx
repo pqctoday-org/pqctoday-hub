@@ -26,13 +26,7 @@ import { useScrollToHash } from '@/hooks/useScrollToHash'
 import { cn } from '@/lib/utils'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
-import {
-  CardGrid,
-  PageHeader,
-  ProseBlock,
-  ReadingPage,
-  StatTiles,
-} from '@/components/grammar'
+import { CardGrid, PageHeader, ProseBlock, ReadingPage, StatTiles } from '@/components/grammar'
 import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { SOURCE_COUNT, LIBRARY_COUNT, ALGORITHM_COUNT, VENDOR_COUNT } from './aboutCounts'
 
