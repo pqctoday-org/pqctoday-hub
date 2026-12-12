@@ -9,6 +9,7 @@ export const MODULE_QUIZ_CATEGORY_MAP: Record<string, string> = {
   'custody-pqc-migration': 'digital-assets',
   'custody-governance': 'digital-assets',
   'ai-crypto-attacks': 'ai-crypto-threats',
+  'pki-workshop': 'pki-infrastructure',
 }
 
 /** Resolve a Learn module ID to its quiz category ID (defaults to moduleId). */

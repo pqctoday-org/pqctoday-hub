@@ -181,7 +181,7 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
             </p>
           </div>
           <Link
-            to="/learn/quiz"
+            to="/learn/quiz?category=qkd"
             className="px-4 py-2 bg-gradient-to-r from-secondary to-primary text-primary-foreground font-bold rounded text-sm hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap flex items-center gap-1 shrink-0"
           >
             Take Quiz <ArrowRight size={14} />
