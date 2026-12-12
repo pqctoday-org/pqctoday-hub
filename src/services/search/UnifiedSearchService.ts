@@ -230,6 +230,7 @@ export class UnifiedSearchService {
       library: 1,
       'ai-references': 1,
       'quantum-references': 1,
+      events: 1,
       glossary: 1,
       compliance: 1,
       timeline: 1,

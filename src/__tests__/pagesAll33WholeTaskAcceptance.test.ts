@@ -994,7 +994,7 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
     })
   })
 
-  it('21. revisions, 22. changelog, 23. faq, 24. about, 25. editorial, 26. sponsor, 27. terms, 28. palette, 29. assistant, 31. rightpanel, 32. nav — verifies trust signatures (11 artifacts), SBOM (227 npm packages), Terms parity, Changelog personas, RightPanel manuals, and search/assistant gates', async () => {
+  it('21. revisions, 22. changelog, 23. faq, 24. about, 25. editorial, 26. sponsor, 27. terms, 28. palette, 29. assistant, 31. rightpanel, 32. nav — verifies trust signatures (11 artifacts), SBOM (230 npm packages), Terms parity, Changelog personas, RightPanel manuals, and search/assistant gates', async () => {
     // 21. revisions + 11 signed artifacts in public/data
     const topLevelSignedArtifacts = [
       'public/data/community-signals.json.sig',
@@ -1106,7 +1106,7 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
       status: 'PASS',
     })
 
-    // 24. about (SBOM 227 npm packages + 11 signed artifacts)
+    // 24. about (SBOM 230 npm packages + 11 signed artifacts)
     const directNpmCount = Object.keys(SBOM_PACKAGE_VERSIONS).length
     const transitiveNpmCount = SBOM_BUNDLED_TRANSITIVE.count
     expect(directNpmCount).toBeGreaterThan(40)
@@ -1116,7 +1116,7 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
       fs.readFileSync(path.resolve('public/data/pqctoday-sbom.cdx.json'), 'utf8')
     ) as { components: Array<{ purl?: string; type: string }> }
     const cdxNpmCount = cdxSbom.components.filter((c) => c.purl?.startsWith('pkg:npm/')).length
-    expect(cdxNpmCount).toBe(227)
+    expect(cdxNpmCount).toBe(230)
 
     const sbomRows = SBOM_GROUPS.flatMap((g) => g.components)
     for (const c of sbomRows) {
@@ -1159,7 +1159,7 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
         'public/data/pqctoday-sbom.cdx.json',
       ],
       wholeTaskChecks: [
-        'Verified 227 npm packages (49 direct + 178 transitive) in CycloneDX SBOM and 16 Data Foundation rows',
+        'Verified 230 npm packages (52 direct + 178 transitive) in CycloneDX SBOM and 16 Data Foundation rows',
       ],
       boundaryAndAdverseChecks: [
         'Verified 0 unresolved ("?") versions or blank licenses across all SBOM_GROUPS rows',

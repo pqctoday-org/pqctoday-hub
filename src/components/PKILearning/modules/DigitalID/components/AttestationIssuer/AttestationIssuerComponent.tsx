@@ -11,9 +11,8 @@ import type {
 import { createSDJWT } from '../../utils/sdjwt-utils'
 import { signAndVerifySampleBinding, verifyIssuedSampleJwt } from '../../utils/sampleProof'
 import type { CryptoProvider } from '../../utils/crypto-provider'
-import { OpenSSLCryptoProvider } from '../../utils/openssl-crypto-provider'
-import { SoftHSMCryptoProvider, isHsmBackedKey } from '../../utils/hsm-crypto-provider'
-import { DualCryptoProvider } from '../../utils/dual-crypto-provider'
+import { isHsmBackedKey } from '../../utils/hsm-crypto-provider'
+import { cryptoProviderFor } from '../../utils/provider-for-key'
 import { generateX509Certificate } from '../../utils/x509-utils'
 import type { UseHSMResult, HsmKey } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
@@ -86,18 +85,8 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
   const { logs, opensslLogs, activeLogTab, setActiveLogTab, addLog, addOpenSSLLog } =
     useDigitalIDLogs()
 
-  const getCryptoProvider = (): CryptoProvider => {
-    const ossl = new OpenSSLCryptoProvider()
-    if (hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current) {
-      const hsmProvider = new SoftHSMCryptoProvider(
-        hsm.moduleRef.current,
-        hsm.hSessionRef.current,
-        { addKey: hsm.addKey }
-      )
-      return new DualCryptoProvider(hsmProvider, ossl)
-    }
-    return ossl
-  }
+  // A step that signs with a wallet key uses the provider that made that key (see cryptoProviderFor).
+  const getCryptoProvider = (key?: CryptoKey): CryptoProvider => cryptoProviderFor(hsm, key)
 
   // Check for PID availability
   const pidCredential = wallet.credentials.find((c) => c.type.includes('PersonIdentificationData'))
@@ -149,7 +138,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
     // 2. Sign it with PID key to produce authentic crypto log
     const challengePayload = JSON.stringify({ nonce, aud: 'university' })
 
-    const provider = getCryptoProvider()
+    const provider = getCryptoProvider(pidKey)
     if (isHsmBackedKey(pidKey)) {
       addLog('Key Binding Signature via PKCS#11 HSM (CKM_ECDSA_SHA256)')
     }

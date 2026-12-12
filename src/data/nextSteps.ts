@@ -492,6 +492,11 @@ export const NEXT_STEPS: Record<string, NextStep> = {
     label: 'Produce the artifact: Migration Verification & Closure',
     why: 'This module belongs to the Verification & Closure phase; Migration Verification & Closure produces a deliverable of that phase in the Command Center.',
   },
+  '/learn/web-crypto-pqc': {
+    to: '/learn/web-gateway-pqc',
+    label: 'Next module: Web Gateway PQC',
+    why: 'Web Gateway PQC follows this module in the Software Infrastructure track and covers the TLS side of the same web stack.',
+  },
   '/learn/web-gateway-pqc': {
     to: '/business/tools/infra-modernization-planner',
     label: 'Produce the artifact: Infrastructure Modernization Planner',

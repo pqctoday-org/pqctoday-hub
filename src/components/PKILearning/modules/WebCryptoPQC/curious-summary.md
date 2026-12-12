@@ -1,0 +1,19 @@
+# Web Crypto & PQC — In Simple Terms
+
+## What This Is About
+
+Web pages and web apps use cryptography in two places. One is the secure connection between your browser and a website, which the browser handles. The other is cryptography the web app runs itself, through a set of tools built into the browser called the Web Cryptography API. This lesson is about adding post-quantum algorithms, the kind designed to resist a future quantum computer, to that second place.
+
+## Why It Matters
+
+The post-quantum tools for web apps are still a draft, not a finished standard, and browsers and server platforms support different parts of it today. A web app cannot assume the tools are there. It has to ask, and bring its own code for the browsers that say no.
+
+## The Key Takeaway
+
+Check first, then fall back, and test the fallback. If a web app brings its own post-quantum code, that code must give exactly the answers published in official test files. Getting a message back after locking and unlocking it with the same code does not prove the code is right.
+
+## What's Happening
+
+Secure connections are already moving: browsers and Apple's latest operating systems support a hybrid post-quantum key exchange for them. For the tools inside the browser, Chrome's version 155 beta lists post-quantum algorithms, Mozilla is neutral, and Apple's WebKit team says it is looking at them. Some server-side JavaScript platforms (Node.js, Deno, Bun) already offer several of these algorithms.
+
+Post-quantum keys and signatures are also much bigger than today's. One post-quantum signature is too big to fit in a browser cookie, so web apps may need to store or send such values differently.

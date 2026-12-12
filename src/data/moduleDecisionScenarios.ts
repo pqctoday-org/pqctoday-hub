@@ -1078,6 +1078,28 @@ export const MODULE_DECISION_SCENARIOS: Record<string, ModuleDecisionScenario> =
     productionToolCheck:
       'Validate Ring-LWE parameters (`N`, `q`) against the HomomorphicEncryption.org security tables (`>= 128-bit`) and enforce authenticated PQC transport envelopes.',
   },
+  'web-crypto-pqc': {
+    moduleId: 'web-crypto-pqc',
+    domainTitle: 'Browser and JavaScript Runtime ML-DSA-65 Signatures with a Native-First Fallback',
+    roleDecisionPrompt:
+      'Ask `SubtleCrypto.supports()` whether the runtime offers `ML-DSA-65`, use `crypto.subtle` when it does, and otherwise use a pinned JavaScript fallback that matches the published test vectors.',
+    artifactLabel: 'Fictional web application ML-DSA-65 signature over a request body',
+    algorithmVariant: { operation: 'signature', variant: 65 },
+    validCaseExplanation:
+      'Verifying the intact 3,309 B `ML-DSA-65` signature with `crypto.subtle.verify` (or the pinned fallback) returns `true`, and both paths agree on the same test vector.',
+    adverseFailureExplanation:
+      'Flipping 1 byte of the signature makes verification return `false` on the native path and on the fallback, so the tampered request is rejected.',
+    recoveryActionExplanation:
+      'Re-send the unmodified signed body, and keep the fallback pinned to a reviewed version that passes the NIST ACVP and Wycheproof vectors byte for byte.',
+    transferQuestion: {
+      prompt:
+        'What changes if a site ships the fallback library unpinned from a CDN instead of bundling a reviewed, pinned version?',
+      changedAssumptionOutcome:
+        'A changed or compromised fallback could accept forged signatures without the site noticing, so the supply-chain check, not the algorithm, becomes the weak point.',
+    },
+    productionToolCheck:
+      'In each target browser and runtime, record what `SubtleCrypto.supports()` reports and run the known-answer vectors through both the native path and the fallback.',
+  },
   'web-gateway-pqc': {
     moduleId: 'web-gateway-pqc',
     domainTitle: 'Edge CDN / Reverse Proxy Ingress & Origin TLS 1.3',

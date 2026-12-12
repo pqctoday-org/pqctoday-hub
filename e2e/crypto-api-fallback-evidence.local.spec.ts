@@ -35,6 +35,9 @@ for (const width of [1280, 390]) {
     const success = 'Route the signing request to the approved ML-DSA-65 alternate'
     const denial = 'Reject the signing request under the selected fail-closed policy.'
     // c158762c9 (28 Nov): the guided planner opens blank ("Policy undecided"), so choose the policy first.
+    // The blank start: an empty plan with no Preview lens until the first choice.
+    await expect(page.getByText('No plan yet.', { exact: true })).toBeVisible()
+    await expect(preview).toHaveCount(0)
     await choosePolicy('Use an approved alternate for the same operation and profile')
     await chooseEvidence('ML-DSA-65 signing outside the approved boundary')
     await verifyPreview('The alternate is outside the approved key handling boundary.')

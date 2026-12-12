@@ -49,7 +49,10 @@ function fmtCurrency(n: number): string {
 }
 
 import { ORG_SIZE_TIER_OPTIONS } from '@/data/orgSizeTiers'
-import { BREACH_INDUSTRIES as AVAILABLE_INDUSTRIES } from '@/components/BusinessCenter/lib/breachIndustries'
+import {
+  BREACH_INDUSTRIES as AVAILABLE_INDUSTRIES,
+  breachThreatApplies,
+} from '@/components/BusinessCenter/lib/breachIndustries'
 
 interface BreachScenarioSimulatorProps {
   initialModelInput?: string
@@ -199,7 +202,7 @@ export const BreachScenarioSimulator: React.FC<BreachScenarioSimulatorProps> = (
     const sectorThreats = threatsData.filter(
       (threat) =>
         (threat.criticality === 'Critical' || threat.criticality === 'High') &&
-        matchesIndustry(threat.industry, selectedIndustry)
+        breachThreatApplies(threat.industry, selectedIndustry, matchesIndustry)
     ).length
     items.push(
       `The Hub threat catalogue lists ${sectorThreats} high or critical ${sectorThreats === 1 ? 'entry that applies' : 'entries that apply'} to ${selectedIndustry}, based on the Hub’s sector groups and including cross-industry entries.`

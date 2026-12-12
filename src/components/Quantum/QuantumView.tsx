@@ -33,6 +33,7 @@ import {
 } from '@/components/grammar'
 import { formatLibDate } from '@/components/Library/redesign/libraryPills'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
+import { logSourceOpened } from '@/utils/analytics'
 import { QuantumDocExtractionView, TOPIC_LABEL, directionCount } from './QuantumDocExtractionView'
 
 const DIRECTION_LABEL: Record<QuantumDirection, string> = {
@@ -407,6 +408,9 @@ export function QuantumView() {
         sourceAndTrust: (
           <a
             href={openRow.url}
+            onClick={() =>
+              logSourceOpened('Quantum', openRow.tag.replace(/^QT:/, ''), openRow.kind)
+            }
             target="_blank"
             rel="noopener noreferrer"
             className="type-small font-bold text-primary-legible hover:underline"

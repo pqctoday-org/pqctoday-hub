@@ -141,6 +141,18 @@ const postCutoverAICryptoAttacksCatalog = {
   frameworkPhase: 'foundations',
 }
 
+const postCutoverWebCryptoPqcCatalog = {
+  id: 'web-crypto-pqc',
+  lm_id: 'LM-089',
+  title: 'Web Crypto & PQC',
+  description:
+    'Post-quantum algorithms in browsers and JavaScript runtimes: the Web Cryptography API and its Modern Algorithms draft, what Chrome, Firefox, Safari, Node.js, Deno and Bun support, the native-first pattern with a JavaScript fallback, and how to plan a web PQC change. The workshop checks your own runtime and runs ML-KEM and ML-DSA natively or through a fallback, checked against published test vectors.',
+  duration: '45 min',
+  difficulty: 'intermediate',
+  frameworkPhase: 'foundations',
+  workInProgress: true,
+}
+
 const postCutoverPqcAlgorithmsCatalog = {
   id: 'pqc-algorithms',
   lm_id: 'LM-088',
@@ -320,6 +332,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           'custody-governance': postCutoverCustodyGovernanceCatalog,
           'ai-crypto-attacks': postCutoverAICryptoAttacksCatalog,
           'pqc-algorithms': postCutoverPqcAlgorithmsCatalog,
+          'web-crypto-pqc': postCutoverWebCryptoPqcCatalog,
         })
       )
     )
@@ -338,6 +351,7 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'custody-governance': 1,
       'ai-crypto-attacks': 5,
       'pqc-algorithms': 3,
+      'web-crypto-pqc': 3,
       'tls-basics': 5,
       // 2026-11-27: the MLS workshop is one step per tool (the two tools that sat below the
       // visualizer became steps after the earlier two, whose numbers are unchanged).
@@ -454,6 +468,17 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           { id: 'defences', label: 'Defences, Verification Boundaries & PQC Migration Hygiene' },
           { id: 'takeaways', label: 'Layer Takeaways & Executive Verdict (As-of 2026-12-05)' },
         ],
+        'web-crypto-pqc': [
+          { id: 'three-layers-of-pqc-on-the-web', label: 'Three layers of PQC on the web' },
+          {
+            id: 'web-cryptography-api-and-modern-algorithms',
+            label: 'The Web Cryptography API and Modern Algorithms',
+          },
+          { id: 'what-each-runtime-supports-today', label: 'What each runtime supports today' },
+          { id: 'native-first-javascript-fallback', label: 'Native first, JavaScript fallback' },
+          { id: 'hybrid-kems-hpke-and-tokens', label: 'Hybrid KEMs, HPKE and tokens in web apps' },
+          { id: 'planning-a-web-pqc-change', label: 'Planning a web PQC change' },
+        ],
         'pqc-algorithms': [
           { id: 'two-jobs-new-tools', label: 'Two jobs, new tools' },
           { id: 'the-families-at-a-glance', label: 'The families at a glance' },
@@ -558,6 +583,11 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         { id: 'claim-sorter', label: 'Claim & Rubric Sorter' },
         { id: 'defence-planner', label: 'Layered Defence Planner' },
       ],
+      'web-crypto-pqc': [
+        { id: 'feature-detection', label: 'Check Your Runtime' },
+        { id: 'native-or-fallback', label: 'Native or Fallback, Same Result' },
+        { id: 'size-check', label: 'Size Check' },
+      ],
       'pqc-algorithms': [
         { id: 'ml-kem-round-trip', label: 'ML-KEM Round Trip' },
         { id: 'ml-dsa-sign-verify', label: 'ML-DSA Sign and Verify' },
@@ -597,7 +627,14 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         }
       }
       if (track.track === 'Software Infrastructure') {
-        return { ...track, modules: [...modules, omitDescription(postCutoverCloudPqcCatalog)] }
+        return {
+          ...track,
+          modules: [
+            ...modules,
+            omitDescription(postCutoverCloudPqcCatalog),
+            omitDescription(postCutoverWebCryptoPqcCatalog),
+          ],
+        }
       }
       if (track.track === 'Hardware Infrastructure') {
         return {
@@ -746,6 +783,10 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           'NSA CNSA 2.0',
           'PKCS#11',
         ],
+      },
+      'web-crypto-pqc': {
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'X25519'],
+        standards: ['FIPS 203', 'FIPS 204', 'FIPS 205', 'RFC 10024'],
       },
       'pqc-algorithms': {
         algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'LMS/XMSS', 'HQC', 'Falcon', 'RSA', 'ECDSA'],

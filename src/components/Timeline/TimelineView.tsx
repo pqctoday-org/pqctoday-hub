@@ -103,6 +103,8 @@ import {
   type TimelineSort,
 } from './timelinePresenter'
 import { timelineViewerExtra } from './timelineViewerExtra'
+import { CommunityEvents } from './CommunityEvents'
+import { EVENTS } from '@/data/eventsData'
 import { PERSONAS } from '@/data/learningPersonas'
 import { hasEmphasisPersonaData } from '@/data/emphasisPersonas'
 
@@ -243,6 +245,12 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   const chart = searchParams.get('view') === 'phases' ? 'phases' : 'countries'
 
   // A milestone pick in the address opens the comparison section on arrival.
+  // `?ev=<event_id>` opens the PQC events section at that edition (a search result's link).
+  const eventParam = searchParams.get('ev')
+  const [eventsOpen, setEventsOpen] = useState(() => Boolean(eventParam))
+  useEffect(() => {
+    if (eventParam) setEventsOpen(true)
+  }, [eventParam])
   const [compareOpen, setCompareOpen] = useState(
     () =>
       searchParams.has('milestoneA') ||
@@ -1344,6 +1352,15 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       open: compareOpen,
       onOpenChange: setCompareOpen,
       content: <TimelineMilestoneComparison bare />,
+    },
+    {
+      id: 'events',
+      title: 'PQC events',
+      summary: 'Conferences, workshops and standards meetings, by year',
+      count: EVENTS.length,
+      open: eventsOpen,
+      onOpenChange: setEventsOpen,
+      content: <CommunityEvents focusId={eventParam} />,
     },
   ]
   if (selectedPersona === 'executive')

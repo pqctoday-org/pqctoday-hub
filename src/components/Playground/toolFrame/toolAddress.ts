@@ -52,6 +52,16 @@ export function useToolAddress(allowed: Allowed = {}): {
   const [local, setLocal] = React.useState<Changes>({})
   const addressed = inFrame && router !== null && navigation !== null
   const search = addressed ? router.location.search : ''
+  // The address this tool last asked for, until the router shows a new location. The router
+  // applies a navigation as a deferred update, so under load a second change can arrive while
+  // `router.location` is still the one before the first. Built from that stale location, a change
+  // back to the opening stage looked like "no change" and was dropped (a lost Step click).
+  // It is forgotten only once a newer location is on the page: React can draw the newer location
+  // and set that drawing aside (a demo still loading), and the page keeps the old one meanwhile.
+  const pending = React.useRef<{ from: string; to: string } | null>(null)
+  React.useLayoutEffect(() => {
+    if (pending.current && pending.current.from !== search) pending.current = null
+  }, [search])
   const allowedKey = JSON.stringify(allowed)
   const get = React.useCallback(
     (key: ToolParam) => {
@@ -70,7 +80,8 @@ export function useToolAddress(allowed: Allowed = {}): {
         setLocal((prev) => ({ ...prev, ...changes }))
         return
       }
-      const { pathname, search: current, hash, state } = router.location
+      const { pathname, search: shown, hash, state } = router.location
+      const current = pending.current?.from === shown ? pending.current.to : shown
       const params = new URLSearchParams(current)
       for (const [key, next] of Object.entries(changes)) {
         if (next === undefined || next === '') params.delete(key)
@@ -79,6 +90,7 @@ export function useToolAddress(allowed: Allowed = {}): {
       const nextSearch = params.toString()
       if (nextSearch === current.replace(/^\?/, '')) return
       const to = { pathname, search: nextSearch ? `?${nextSearch}` : '', hash }
+      pending.current = { from: shown, to: to.search }
       const nav = navigation.navigator
       // The route tells a change the tool made itself from a link that arrived: only a link starts the tool over.
       const marked = { ...(state as object | null), [TOOL_CHANGE_MARK]: true }

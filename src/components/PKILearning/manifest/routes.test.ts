@@ -110,6 +110,7 @@ const GOLDEN_ROUTE_PATHS = [
   'vendor-risk',
   'verification-closure',
   'vpn-ssh-pqc',
+  'web-crypto-pqc',
   'web-gateway-pqc',
 ].sort()
 
