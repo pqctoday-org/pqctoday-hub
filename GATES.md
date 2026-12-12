@@ -256,6 +256,22 @@ not against a `vite preview` bundle. So this step does not itself need the build
 `--project=local` is 18 specs of WASM/crypto/WebGL work, which is minutes, and
 pre-push already carries the full unit suite plus `test:local`.
 
+### Release helpers around `gate:release`
+
+- `npm run gate:release-rehearsal -- <port> [log-dir]` runs `gate:release`'s steps one by one
+  (with `gate:local` and `gate:e2e` opened up), keeps going past a failure and times each step,
+  so one run shows every failure. It writes no receipt: a rehearsal is not a gate run. Set the
+  `PKCS11_EXAMPLE_*` variables that `test:local` needs first. Exit 0 only when every step passed.
+- `npm run gate:pictures-regate -- <gated-sha> [port]` is the pictures-only re-gate. Run at a new
+  head that differs from a head that passed the full `gate:release` only in City story or room
+  pictures (each a 960x640 WebP of at most 150,000 bytes, new or replacing one), the image fields
+  naming pictures added in that diff, new room-picture names and stories removed from the
+  awaiting-pictures list once all their pictures are in. `scripts/ci/pictures-regate-delta.ts`
+  checks that (exit 3 = anything else, run the full gate; 4 = a bad picture); then it runs the City
+  unit tests, `gate:leak`, `build`, `check:sbom-bundle`, `gate:leak:dist` and the `local-sw` City
+  e2e spec. `DRYRUN=1` stops after the delta check. The release's remaining checks on the new
+  head still follow.
+
 ## Conference/release freeze — `npm run release:freeze` (plan J-4)
 
 Dry run by default (prints the manifest, writes nothing). `npm run release:freeze -- --write --label <label> --presentation <deck dir>` writes `evidence/release-freeze/<label>.freeze.json`: hub commit + describe + version, every vendored WASM bundle's hsm commit and file SHA-256s, the engine artifacts the coverage matrix was built from, the release evidence report and its inputs, the frozen cross-target runs, and the deck files + deck-check result. Refused on a dirty tree, a failing release-evidence check or deck check (the release-evidence check runs outside this repository and is supplied with `--evidence-checker <module>`; without it the check counts as failed), an artifact that no longer matches its inventory hash, or an existing file. `npm run release:freeze -- --check evidence/release-freeze/<label>.freeze.json` fails when any frozen artifact, report figure, report input or evidence run changed, and lists the commits made since the freeze (J-4: blocker fixes only). Recording a review after the freeze does not break it: the freeze binds the report's figure sections, not its review status.

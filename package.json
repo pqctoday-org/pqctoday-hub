@@ -96,6 +96,8 @@
     "gate:release-local": "npm run test:local",
     "gate:e2e": "npm run build && npm run check:sbom-bundle && npm run test:e2e:ci-full",
     "test:e2e:local-tier": "E2E_SERVER=dev playwright test --project=local; a=$?; playwright test --project=local-sw; b=$?; test $a -eq 0 && test $b -eq 0",
+    "gate:pictures-regate": "tsx scripts/ci/pictures-regate.ts",
+    "gate:release-rehearsal": "tsx scripts/ci/release-rehearsal.ts",
     "gate:release": "npm run gate:leak && npm run gate:local && npm run verify:engines:release && npm run gate:e2e && npm run gate:leak:dist && npm run test:e2e:local-tier && npm run gate:receipt",
     "gate:leak": "git fetch --quiet origin main && tsx scripts/ci/leak-guard.ts --tree . --tracked --baseline scripts/ci/leak-baseline-source.json --mode enforce && tsx scripts/ci/leak-guard.ts --range origin/main...HEAD --mode enforce",
     "gate:leak:dist": "tsx scripts/ci/leak-guard.ts --tree dist --baseline scripts/ci/leak-baseline-dist.json --mode enforce",
