@@ -173,7 +173,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
           </div>
           <Button
             variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
+            onClick={() => navigate('/learn/quiz?category=email-signing')}
             className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2"
           >
             Take Quiz <ArrowRight size={14} />

@@ -183,7 +183,7 @@ export const EMVPaymentExercises: React.FC<ExercisesProps> = ({
           </div>
           <Button
             variant="ghost"
-            onClick={() => navigate('/learn/quiz')}
+            onClick={() => navigate('/learn/quiz?category=emv-payment-pqc')}
             className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2"
           >
             Take Quiz <ArrowRight size={14} />

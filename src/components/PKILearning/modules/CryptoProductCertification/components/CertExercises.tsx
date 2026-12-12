@@ -84,7 +84,10 @@ export const CertExercises = ({ exercises, hasPaths, onOpenStep }: CertExercises
               </p>
             </div>
           </div>
-          <Button variant="outline" onClick={() => navigate('/learn/quiz')}>
+          <Button
+            variant="outline"
+            onClick={() => navigate('/learn/quiz?category=crypto-product-certification')}
+          >
             Take Quiz <ArrowRight size={14} className="ml-2" aria-hidden="true" />
           </Button>
         </div>

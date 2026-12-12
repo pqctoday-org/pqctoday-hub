@@ -38,7 +38,9 @@ for (const viewport of [
       localStorage.setItem('pqc-feature-mobile-shell', '0')
     })
     await page.goto('/learn/quiz?category=pqc-fundamentals')
-    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible({
+      timeout: 15_000,
+    })
     await startQuizFromSetup(page)
 
     const fullQuiz = page.getByRole('button', { name: /^Full quiz/i })
