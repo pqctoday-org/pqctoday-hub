@@ -249,8 +249,8 @@ pre-push hook does not repeat it.
 **Type-check after folding, before signing.** Run `npm run typecheck` (`NODE_OPTIONS=--max-old-space-size=8192 npx tsc -b`) after folding release branches and before signing. Vitest strips types and does not catch duplicate object keys (TS1117) or project-reference type errors.
 
 **Sitemap dates, before signing.** Each route's `<lastmod>` in `public/sitemap.xml` is the date of the
-last commit that touched the files behind it, and every `npm run build` rewrites the file. Commits made
-after it was last committed (a release's own content commits) move those dates, so the build leaves the
+last commit that touched the files behind it; `npm run build` updates the file only when content dates
+changed. Commits made after it was last committed (a release's own content commits) move those dates, so the build leaves the
 tree dirty and the live sitemap would stay a day behind. Make the build-outputs commit (the sitemap
 included) the last commit before signing. The sitemap is not a signed file, so this needs no re-sign.
 `generate:sitemap:check` compares the URL set only, not the dates, so it does not catch this.

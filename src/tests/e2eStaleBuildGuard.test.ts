@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { findStaleBuildReason } from '../../e2e/global-setup'
+import { findStaleBuildReason } from '../../scripts/ci/stale-dist-guard'
 
 describe('e2e stale dist/ build guard', () => {
   const tempDirs: string[] = []

@@ -535,12 +535,12 @@ test.describe('KMIP deadline enforcement (serial)', () => {
     await page.getByRole('button', { name: /^Run$/ }).click()
     // Locate the error banner by its KeyboardInterrupt text rather than palette classes,
     // with a 45s wait to tolerate CPU contention while keeping the >14s floor.
-    const errorBanner = page.getByText(/KeyboardInterrupt/).first()
+    const errorBanner = page.getByRole('alert').filter({ hasText: /KeyboardInterrupt/ })
     await expect(errorBanner).toBeVisible({ timeout: 45000 })
     const elapsed = Date.now() - t0
     expect(await errorBanner.textContent()).toMatch(/KeyboardInterrupt/)
     expect(elapsed).toBeGreaterThan(14000)
-    expect(elapsed).toBeLessThan(45000)
+    expect(elapsed).toBeLessThan(35000)
 
     // The tab must be fully alive again: revert and run the template green.
     // Renamed from "Revert to template" to "Discard edits, resync" (Change 2/3).

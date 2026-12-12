@@ -1,54 +1,5 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import { chromium, type FullConfig } from '@playwright/test'
-
-function newestMtimeInDir(dir: string, skipSubdir?: string): { mtimeMs: number; file: string } {
-  let newest = { mtimeMs: 0, file: '' }
-  if (!fs.existsSync(dir)) return newest
-
-  const stack = [dir]
-  while (stack.length > 0) {
-    const current = stack.pop()!
-    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
-      const full = path.join(current, entry.name)
-      if (entry.isDirectory()) {
-        if (entry.name === 'node_modules' || entry.name === '.git') continue
-        if (skipSubdir && full === skipSubdir) continue
-        stack.push(full)
-      } else if (entry.isFile()) {
-        const { mtimeMs } = fs.statSync(full)
-        if (mtimeMs > newest.mtimeMs) {
-          newest = { mtimeMs, file: full }
-        }
-      }
-    }
-  }
-  return newest
-}
-
-/**
- * Checks whether `dist/` is missing or older than `public/data/*` or `src/`.
- * Returns a human-readable error message when stale, or `null` when fresh.
- */
-export function findStaleBuildReason(repoRoot: string): string | null {
-  const distIndex = path.join(repoRoot, 'dist', 'index.html')
-  if (!fs.existsSync(distIndex)) {
-    return 'dist/index.html is missing — rebuild or set E2E_SERVER=dev'
-  }
-  const distMtime = fs.statSync(distIndex).mtimeMs
-  const roots = [
-    { dir: path.join(repoRoot, 'public', 'data') },
-    { dir: path.join(repoRoot, 'src'), skip: path.join(repoRoot, 'src', 'data', 'archive') },
-  ]
-  for (const { dir, skip } of roots) {
-    const newest = newestMtimeInDir(dir, skip)
-    if (newest.mtimeMs > distMtime) {
-      const rel = path.relative(repoRoot, newest.file)
-      return `dist/ is older than ${rel} — rebuild or set E2E_SERVER=dev`
-    }
-  }
-  return null
-}
+import { findStaleBuildReason } from '../scripts/ci/stale-dist-guard'
 
 /**
  * Warm Vite's dependency optimizer before the e2e run.
