@@ -855,5 +855,30 @@
     "relatedModule": "/learn/vpn-ssh-pqc",
     "complexity": "beginner",
     "category": "protocol"
+  },
+  {
+    "id": "web-crypto-api",
+    "term": "Web Crypto API",
+    "definition": "The W3C browser and JavaScript runtime standard providing low-level cryptographic primitives (hashing, symmetric encryption, digital signatures, key agreement, and key derivation) via window.crypto and SubtleCrypto.",
+    "technicalNote": "Standard Web Crypto currently exposes classical asymmetric algorithms (RSA, ECDSA, ECDH, Ed25519, X25519); post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA) are being specified in W3C Web Cryptography extensions and prototyped via WebAssembly or runtime-specific APIs.",
+    "relatedModule": "/learn/web-crypto-pqc",
+    "trustedSourceId": "w3c",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "protocol"
+  },
+  {
+    "id": "ttlv",
+    "term": "TTLV",
+    "acronym": "Tag-Type-Length-Value",
+    "definition": "The canonical binary wire encoding defined by OASIS KMIP, where every protocol field is serialized as a 3-byte Tag, 1-byte Type, 4-byte Length, and an 8-byte-padded Value payload.",
+    "technicalNote": "TTLV's explicit 4-byte length field handles kilobyte-sized post-quantum public keys, ciphertexts, and signatures cleanly, though message buffer limits and batch sizes must be sized for larger ML-DSA and ML-KEM objects.",
+    "relatedModule": "/learn/kms-pqc",
+    "trustedSourceId": "oasis",
+    "industries": "Hardware Security Modules; IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "protocol"
   }
 ]

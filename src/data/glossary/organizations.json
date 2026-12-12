@@ -21,7 +21,8 @@
     "category": "organization",
     "industries": "Government & Defense",
     "place": "US",
-    "module_ids": "standards-bodies"
+    "module_ids": "standards-bodies",
+    "trustedSourceId": "nist"
   },
   {
     "id": "etsi",
@@ -33,7 +34,8 @@
     "category": "organization",
     "place": "PQC-REGION-EUROPE",
     "industries": "Telecommunications",
-    "module_ids": "standards-bodies"
+    "module_ids": "standards-bodies",
+    "trustedSourceId": "etsi"
   },
   {
     "id": "ietf",
@@ -43,7 +45,8 @@
     "relatedModule": "/library",
     "complexity": "intermediate",
     "category": "organization",
-    "module_ids": "standards-bodies"
+    "module_ids": "standards-bodies",
+    "trustedSourceId": "ietf"
   },
   {
     "id": "anssi",
@@ -77,7 +80,8 @@
     "relatedModule": "/learn/standards-bodies",
     "complexity": "intermediate",
     "category": "organization",
-    "industries": "Telecommunications"
+    "industries": "Telecommunications",
+    "trustedSourceId": "3gpp"
   },
   {
     "id": "nsa",
@@ -89,7 +93,8 @@
     "category": "organization",
     "industries": "Government & Defense",
     "place": "US",
-    "module_ids": "standards-bodies"
+    "module_ids": "standards-bodies",
+    "trustedSourceId": "nsa-advisory"
   },
   {
     "id": "cisa",
@@ -169,7 +174,8 @@
     "category": "organization",
     "industries": "IT Industry / Software",
     "place": "PQC-REGION-GLOBAL",
-    "module_ids": "standards-bodies"
+    "module_ids": "standards-bodies",
+    "trustedSourceId": "iso-iec-sc27"
   },
   {
     "id": "euroqci",
@@ -256,7 +262,8 @@
     "complexity": "intermediate",
     "category": "organization",
     "place": "KR",
-    "module_ids": "standards-bodies"
+    "module_ids": "standards-bodies",
+    "trustedSourceId": "kpqc"
   },
   {
     "id": "itu-t",
@@ -302,7 +309,8 @@
     "complexity": "advanced",
     "category": "organization",
     "place": "CN",
-    "module_ids": "standards-bodies"
+    "module_ids": "standards-bodies",
+    "trustedSourceId": "cacr-china"
   },
   {
     "id": "ietf-plants-working-group",
@@ -398,7 +406,8 @@
     "complexity": "beginner",
     "category": "organization",
     "place": "PQC-REGION-GLOBAL",
-    "industries": "Cross-Industry"
+    "industries": "Cross-Industry",
+    "trustedSourceId": "iso"
   },
   {
     "id": "iec",
@@ -433,7 +442,8 @@
     "category": "organization",
     "industries": "Government & Defense",
     "place": "US",
-    "module_ids": "government-defense-pqc"
+    "module_ids": "government-defense-pqc",
+    "trustedSourceId": "omb"
   },
   {
     "id": "dod",
@@ -455,7 +465,8 @@
     "relatedModule": "/migrate",
     "complexity": "intermediate",
     "category": "organization",
-    "module_ids": "standards-bodies"
+    "module_ids": "standards-bodies",
+    "trustedSourceId": "oasis"
   },
   {
     "id": "niap",
@@ -477,7 +488,8 @@
     "relatedModule": "/learn/digital-id",
     "complexity": "intermediate",
     "category": "organization",
-    "industries": "IT Industry / Software"
+    "industries": "IT Industry / Software",
+    "trustedSourceId": "w3c"
   },
   {
     "id": "owasp",
@@ -546,6 +558,137 @@
     "technicalNote": "Source: NIST CAVP project page (csrc.nist.gov/projects/cryptographic-algorithm-validation-program): an algorithm is listed on a module certificate as an Approved security function only after it completes the algorithm validation process. ACVP sub-specifications and ACVTS testing exist for ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205). Only the ACVTS production environment, used by accredited labs, creates CAVP certificates; passing public sample vectors does not.",
     "relatedModule": "/learn/hsm-pqc",
     "complexity": "advanced",
+    "category": "organization"
+  },
+  {
+    "id": "hkma",
+    "term": "HKMA",
+    "acronym": "Hong Kong Monetary Authority",
+    "definition": "Hong Kong's central banking institution and banking regulator. Publishes cybersecurity and post-quantum cryptography readiness guidance for authorized financial institutions in Hong Kong.",
+    "technicalNote": "Coordinates financial-sector quantum-readiness assessments, cryptographic inventory expectations, and migration roadmaps alongside regional regulators such as MAS.",
+    "relatedModule": "/timeline",
+    "module_ids": "compliance-strategy",
+    "trustedSourceId": "hkma",
+    "industries": "Finance & Banking",
+    "place": "HK",
+    "complexity": "intermediate",
+    "category": "organization"
+  },
+  {
+    "id": "3gpp-sa3",
+    "term": "3GPP SA3",
+    "definition": "3GPP Service and System Aspects Working Group 3 (Security) — the technical working group responsible for defining security and privacy architectures for 5G and 6G mobile networks, including TS 33.501.",
+    "technicalNote": "Leads study items on quantum-resistant subscriber identity concealment (SUCI), 5G-AKA authentication, and 256-bit symmetric algorithm profiles for 5G-Advanced and 6G.",
+    "relatedModule": "/learn/5g-security",
+    "trustedSourceId": "3gpp",
+    "industries": "Telecommunications",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
+    "category": "organization"
+  },
+  {
+    "id": "nukib",
+    "term": "NUKIB",
+    "acronym": "National Cyber and Information Security Agency (Czechia)",
+    "definition": "The Czech Republic's national cybersecurity authority (Národní úřad pro kybernetickou a informační bezpečnost), issuing national cryptographic recommendations and EU-aligned PQC migration guidance.",
+    "technicalNote": "Publishes minimum cryptographic requirements and contributes to the EU NIS Cooperation Group's coordinated PQC implementation roadmap.",
+    "relatedModule": "/timeline",
+    "module_ids": "compliance-strategy",
+    "trustedSourceId": "nukib",
+    "industries": "Government & Defense",
+    "place": "CZ",
+    "complexity": "intermediate",
+    "category": "organization"
+  },
+  {
+    "id": "gcsb-ncsc-nz",
+    "term": "GCSB / NCSC (New Zealand)",
+    "definition": "New Zealand's Government Communications Security Bureau and its National Cyber Security Centre, which maintain the New Zealand Information Security Manual (NZISM) and national cryptographic transition guidance.",
+    "technicalNote": "NZISM sets approved cryptographic algorithms and PQC transition expectations for New Zealand government agencies and critical infrastructure operators.",
+    "relatedModule": "/timeline",
+    "module_ids": "compliance-strategy",
+    "trustedSourceId": "nzism",
+    "industries": "Government & Defense",
+    "place": "NZ",
+    "complexity": "intermediate",
+    "category": "organization"
+  },
+  {
+    "id": "nacsa",
+    "term": "NACSA",
+    "acronym": "National Cyber Security Agency (Malaysia)",
+    "definition": "Malaysia's national cybersecurity agency under the National Security Council, coordinating national cyber defense, critical infrastructure protection, and Malaysia's post-quantum cryptography readiness initiatives.",
+    "relatedModule": "/timeline",
+    "module_ids": "compliance-strategy",
+    "trustedSourceId": "nacsa-malaysia",
+    "industries": "Government & Defense",
+    "place": "MY",
+    "complexity": "intermediate",
+    "category": "organization"
+  },
+  {
+    "id": "ccn",
+    "term": "CCN",
+    "acronym": "Centro Criptológico Nacional",
+    "definition": "Spain's National Cryptologic Centre (part of the CNI), which certifies cryptographic products, operates Spain's Common Criteria body (OC-CCN), and publishes CCN-STIC cryptographic guidance including PQC transition recommendations.",
+    "relatedModule": "/timeline",
+    "module_ids": "compliance-strategy",
+    "trustedSourceId": "ccn-spain",
+    "industries": "Government & Defense",
+    "place": "ES",
+    "complexity": "intermediate",
+    "category": "organization"
+  },
+  {
+    "id": "incd",
+    "term": "INCD",
+    "acronym": "Israel National Cyber Directorate",
+    "definition": "Israel's national agency responsible for civilian cyberspace defense, issuing threat advisories and post-quantum cryptography preparation guidance for national infrastructure and regulated sectors.",
+    "relatedModule": "/timeline",
+    "module_ids": "compliance-strategy",
+    "trustedSourceId": "incd-israel",
+    "industries": "Government & Defense",
+    "place": "IL",
+    "complexity": "intermediate",
+    "category": "organization"
+  },
+  {
+    "id": "pki-consortium",
+    "term": "PKI Consortium",
+    "definition": "An international non-profit association of Certificate Authorities, vendors, and enterprises focused on advancing Public Key Infrastructure standards, interoperability, and post-quantum cryptography readiness.",
+    "technicalNote": "Publishes the Post-Quantum Cryptography Maturity Model (PQMM) and hosts the annual PQC Conference bringing together standards bodies, CAs, and enterprise architects.",
+    "relatedModule": "/learn/pki-workshop",
+    "trustedSourceId": "pki-consortium",
+    "industries": "IT Industry / Software",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "beginner",
+    "category": "organization"
+  },
+  {
+    "id": "european-commission",
+    "term": "European Commission",
+    "definition": "The executive body of the European Union, which proposes EU cybersecurity legislation (NIS2, CRA, eIDAS 2.0, DORA) and issued the April 2024 Recommendation on a Coordinated Implementation Roadmap for the transition to Post-Quantum Cryptography.",
+    "technicalNote": "Works with Member States through the NIS Cooperation Group and ENISA to harmonize PQC migration milestones across EU critical infrastructure.",
+    "relatedModule": "/timeline",
+    "module_ids": "compliance-strategy",
+    "trustedSourceId": "ec",
+    "industries": "Government & Defense",
+    "place": "PQC-REGION-EU",
+    "complexity": "beginner",
+    "category": "organization"
+  },
+  {
+    "id": "g7-ceg",
+    "term": "G7 CEG",
+    "acronym": "G7 Cyber Expert Group",
+    "definition": "The Group of Seven's financial-sector cybersecurity working group, co-chaired by finance ministries and central banks. Published the 2024 G7 Public Statement on Planning for the Opportunities and Risks of Quantum Computing.",
+    "technicalNote": "Urges financial authorities and institutions to inventory quantum-vulnerable cryptography, assess HNDL exposure, and coordinate cross-border PQC migration plans.",
+    "relatedModule": "/timeline",
+    "module_ids": "compliance-strategy",
+    "trustedSourceId": "g7-ceg",
+    "industries": "Finance & Banking",
+    "place": "PQC-REGION-GLOBAL",
+    "complexity": "intermediate",
     "category": "organization"
   }
 ]
