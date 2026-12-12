@@ -248,11 +248,7 @@ export const TopologyBuilder: React.FC = () => {
 
       {/* Analyze Button */}
       {connections.length > 0 && (
-        <RoleButton
-          emphasis="primary"
-          onClick={() => setShowAnalysis(true)}
-          className="w-full"
-        >
+        <RoleButton emphasis="primary" onClick={() => setShowAnalysis(true)} className="w-full">
           Analyze Topology
         </RoleButton>
       )}

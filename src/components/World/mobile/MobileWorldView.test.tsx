@@ -88,7 +88,9 @@ describe('MobileWorldView (phone World UX)', () => {
     await screen.findByRole('tablist', { name: 'World views' })
 
     fireEvent.click(screen.getByRole('tab', { name: 'Tour' }))
-    expect(screen.getByRole('img', { name: /Route progress through the city/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('img', { name: /Route progress through the city/i })
+    ).toBeInTheDocument()
     expect(screen.getAllByText(/Stop 1 of/i).length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole('button', { name: /Next stop/i }))

@@ -5,12 +5,7 @@ import { useState } from 'react'
 import { ChevronRight, Eye, PenLine, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
-import {
-  CITY_GROUPS,
-  GROUP_SWATCH,
-  type CityBuilding,
-  type CityGroup,
-} from '../cityBuildings'
+import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from '../cityBuildings'
 import { placePicture } from '../cityPlaces'
 import { CITY_ROOMS } from '../cityRooms'
 import { ATTACK_KIND_TEXT, type BuildingThreats } from '../cityThreats'

@@ -284,7 +284,9 @@ export function MobileWorldView() {
         maxHeightClassName="max-h-[72dvh]"
         testId="mobile-world-explainer-sheet"
       >
-        {mode === 'quantum' && <QuantumExplainer embedded onClose={() => setExplainerOpen(false)} />}
+        {mode === 'quantum' && (
+          <QuantumExplainer embedded onClose={() => setExplainerOpen(false)} />
+        )}
         {mode === 'ai' && <AiExplainer embedded onClose={() => setExplainerOpen(false)} />}
       </MobileSheet>
 

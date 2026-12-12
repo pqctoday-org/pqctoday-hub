@@ -45,7 +45,10 @@ export function MobileWorldSites({
   const layers = useMemo(() => globeCrypto(loadIndustryLandscape().useCases), [])
   const records = useMemo(() => globeRecordCards(), [])
 
-  const allowedLayerKeys = useMemo(() => (sitesOf ? new Set(globeLayersOf(sitesOf)) : null), [sitesOf])
+  const allowedLayerKeys = useMemo(
+    () => (sitesOf ? new Set(globeLayersOf(sitesOf)) : null),
+    [sitesOf]
+  )
 
   const layerEntries = useMemo(() => {
     const all = Object.entries(layers)
@@ -86,10 +89,7 @@ export function MobileWorldSites({
         {layerEntries.map(([key, layer]) => {
           const outcome = outcomeText(layer, mode)
           return (
-            <li
-              key={key}
-              className="space-y-2 rounded-2xl border border-border bg-card p-3"
-            >
+            <li key={key} className="space-y-2 rounded-2xl border border-border bg-card p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="type-block-title text-foreground">{formatLayerTitle(key)}</h2>
@@ -152,10 +152,7 @@ export function MobileWorldSites({
         })}
 
         {recordEntries.map(([key, card]) => (
-          <li
-            key={key}
-            className="space-y-2 rounded-2xl border border-border bg-card p-3"
-          >
+          <li key={key} className="space-y-2 rounded-2xl border border-border bg-card p-3">
             <div className="flex items-start justify-between gap-2">
               <h2 className="type-block-title text-foreground">{card.title}</h2>
               <span className="shrink-0 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">

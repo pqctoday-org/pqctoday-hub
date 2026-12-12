@@ -660,103 +660,103 @@ export function BuildingPanel({
       {children ?? (
         <>
           <PlacePicture building={building} />
-            {tower ? (
-              <p className="mb-3 text-sm text-foreground">
-                The PQC team: eight roles that plan and run the move to post-quantum cryptography.
-                {mode === 'quantum' &&
-                  ' This building holds no service of its own, so it stays protected here: it teaches how to protect the others.'}
+          {tower ? (
+            <p className="mb-3 text-sm text-foreground">
+              The PQC team: eight roles that plan and run the move to post-quantum cryptography.
+              {mode === 'quantum' &&
+                ' This building holds no service of its own, so it stays protected here: it teaches how to protect the others.'}
+            </p>
+          ) : (
+            <section className="mb-3">
+              <p className="text-sm text-foreground">
+                {cases.length} services protected by cryptography.{' '}
+                <span className="font-semibold text-status-success">
+                  {protectedCount} already post-quantum
+                </span>
+                {testing > 0 && <span className="text-fg2">, {testing} being tested</span>}.
               </p>
-            ) : (
-              <section className="mb-3">
-                <p className="text-sm text-foreground">
-                  {cases.length} services protected by cryptography.{' '}
-                  <span className="font-semibold text-status-success">
-                    {protectedCount} already post-quantum
-                  </span>
-                  {testing > 0 && <span className="text-fg2">, {testing} being tested</span>}.
+              {mode === 'quantum' && (
+                <p className="mt-1 text-sm font-semibold text-status-error">
+                  A quantum computer breaks the public-key cryptography in {brokenCount} of{' '}
+                  {cases.length}.
                 </p>
-                {mode === 'quantum' && (
-                  <p className="mt-1 text-sm font-semibold text-status-error">
-                    A quantum computer breaks the public-key cryptography in {brokenCount} of{' '}
-                    {cases.length}.
-                  </p>
-                )}
-              </section>
-            )}
-            {mode === 'quantum' && !tower && (
-              <ThreatsSection
-                bt={threats}
-                highlightThreatId={highlightThreatId}
-                openStory={openStory}
-              />
-            )}
-            {mode === 'ai' && !tower && <AiReferencesSection cases={cases} />}
-            <AtStake building={building} mode={mode} />
-            {onOpenGlobe && (
-              <Button
-                variant="outline"
-                type="button"
-                className="mb-3 w-full justify-start gap-2"
-                onClick={onOpenGlobe}
-              >
-                <Globe className="h-4 w-4" aria-hidden />{' '}
-                {embedded ? 'See real-world sites like this' : 'See sites like this on the Globe'}
-              </Button>
-            )}
-            {buildingStories.length > 0 && (
-              <section className="mb-3">
-                {buildingStories.map((s) => (
-                  <Button
-                    key={s.id}
-                    variant="outline"
-                    type="button"
-                    className="w-full justify-start gap-2"
-                    onClick={() => openStory(s)}
-                  >
-                    <Images className="h-4 w-4" aria-hidden /> See what happens: {s.title}
-                  </Button>
+              )}
+            </section>
+          )}
+          {mode === 'quantum' && !tower && (
+            <ThreatsSection
+              bt={threats}
+              highlightThreatId={highlightThreatId}
+              openStory={openStory}
+            />
+          )}
+          {mode === 'ai' && !tower && <AiReferencesSection cases={cases} />}
+          <AtStake building={building} mode={mode} />
+          {onOpenGlobe && (
+            <Button
+              variant="outline"
+              type="button"
+              className="mb-3 w-full justify-start gap-2"
+              onClick={onOpenGlobe}
+            >
+              <Globe className="h-4 w-4" aria-hidden />{' '}
+              {embedded ? 'See real-world sites like this' : 'See sites like this on the Globe'}
+            </Button>
+          )}
+          {buildingStories.length > 0 && (
+            <section className="mb-3">
+              {buildingStories.map((s) => (
+                <Button
+                  key={s.id}
+                  variant="outline"
+                  type="button"
+                  className="w-full justify-start gap-2"
+                  onClick={() => openStory(s)}
+                >
+                  <Images className="h-4 w-4" aria-hidden /> See what happens: {s.title}
+                </Button>
+              ))}
+            </section>
+          )}
+          {!tower && (
+            <DependencySection
+              building={building}
+              links={links}
+              nameOf={nameOf}
+              onSelectBuilding={onSelectBuilding}
+              certificateCount={certificateCount}
+              totalBuildings={totalBuildings}
+              unlisted={unlisted}
+            />
+          )}
+          {cases.length > 0 && (
+            <section>
+              <h3 className={eyebrow}>Services</h3>
+              <ul className="grid gap-0.5">
+                {cases.map((u) => (
+                  <li key={u.useCaseId}>
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal px-2 py-1.5 text-left text-sm"
+                      onClick={() => openUseCase(u.useCaseId)}
+                    >
+                      <UseCaseMark u={u} broken={mode === 'quantum' && broken(u)} />
+                      <span className="text-foreground">{u.useCaseLabel}</span>
+                      {storyFor(u.useCaseId) && (
+                        <Images
+                          className="ml-auto h-4 w-4 shrink-0 text-fg2"
+                          aria-label="Has a picture story"
+                        />
+                      )}
+                    </Button>
+                  </li>
                 ))}
-              </section>
-            )}
-            {!tower && (
-              <DependencySection
-                building={building}
-                links={links}
-                nameOf={nameOf}
-                onSelectBuilding={onSelectBuilding}
-                certificateCount={certificateCount}
-                totalBuildings={totalBuildings}
-                unlisted={unlisted}
-              />
-            )}
-            {cases.length > 0 && (
-              <section>
-                <h3 className={eyebrow}>Services</h3>
-                <ul className="grid gap-0.5">
-                  {cases.map((u) => (
-                    <li key={u.useCaseId}>
-                      <Button
-                        variant="ghost"
-                        type="button"
-                        className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal px-2 py-1.5 text-left text-sm"
-                        onClick={() => openUseCase(u.useCaseId)}
-                      >
-                        <UseCaseMark u={u} broken={mode === 'quantum' && broken(u)} />
-                        <span className="text-foreground">{u.useCaseLabel}</span>
-                        {storyFor(u.useCaseId) && (
-                          <Images
-                            className="ml-auto h-4 w-4 shrink-0 text-fg2"
-                            aria-label="Has a picture story"
-                          />
-                        )}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </>
-        )}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
     </>
   )
   if (embedded) return <div data-world-building>{body}</div>

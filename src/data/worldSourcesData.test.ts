@@ -148,7 +148,9 @@ describe('World sources', () => {
 
   it('stay in parity with the built public/world/globe.html bundle and vendor coverage', () => {
     const html = readFileSync(resolve(process.cwd(), 'public/world/globe.html'), 'utf-8')
-    const match = html.match(/<script type="application\/json" id="world-data">([\s\S]*?)<\/script>/)
+    const match = html.match(
+      /<script type="application\/json" id="world-data">([\s\S]*?)<\/script>/
+    )
     expect(match).not.toBeNull()
     const payload = JSON.parse(match![1]) as {
       nodes: { id: string; hub_links?: { url?: string }[] }[]

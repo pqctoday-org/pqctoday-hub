@@ -90,10 +90,7 @@ export interface UseCaseLearningFrame {
 }
 
 /** R-Frame content grounded in the use case's actual protocols, mechanisms, and migration status. */
-export function learningFrameForUseCase(
-  u: IndustryUseCase,
-  broken: boolean
-): UseCaseLearningFrame {
+export function learningFrameForUseCase(u: IndustryUseCase, broken: boolean): UseCaseLearningFrame {
   const classical = u.classicalMechanisms.length
     ? u.classicalMechanisms.join(', ')
     : 'its recorded cryptographic controls'

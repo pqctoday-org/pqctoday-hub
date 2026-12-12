@@ -128,10 +128,7 @@ export const WebCryptoPQCIntroduction: FC<Props> = ({ onNavigateToWorkshop }) =>
         </p>
       </ReaderSection>
 
-      <ReaderSection
-        sectionId="web-cryptography-api-and-modern-algorithms"
-        className="space-y-4"
-      >
+      <ReaderSection sectionId="web-cryptography-api-and-modern-algorithms" className="space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10 shrink-0">
             <Code2 size={22} className="text-primary" aria-hidden="true" />

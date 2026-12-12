@@ -504,11 +504,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
               Matrix.
             </p>
           </div>
-          <RoleButton
-            emphasis="primary"
-            onClick={onNavigateToWorkshop}
-            className="gap-2 shrink-0"
-          >
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2 shrink-0">
             Start Workshop
             <ArrowRight size={16} aria-hidden="true" />
           </RoleButton>
