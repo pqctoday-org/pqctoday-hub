@@ -239,14 +239,14 @@ export function ModuleReferencesTab({ moduleId }: ModuleReferencesTabProps) {
     }
   })
   const furtherRows: RelatedItem[] = items.map((item) => {
+    const libraryHref = `/library?ref=${encodeURIComponent(item.referenceId)}`
+    hrefOf.set(item.referenceId, libraryHref)
     const source = resolveLibrarySourceAction(item)
     return {
       tag: item.referenceId,
       title: item.documentTitle,
       type: libraryType(reader, item.referenceId),
-      href: source.href,
-      external: Boolean(source.href),
-      inert: !source.href,
+      href: libraryHref,
       extra: (
         <>
           <ReferenceFacts item={item} />

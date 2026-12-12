@@ -151,7 +151,8 @@ export function timelineEventExtra(e: TimelineEvent): ViewerExtra {
     resourceDetails: `**Record:** ${e.title}`,
     pageUrl: '/timeline',
   })
-  const sourceAction = resolveLibrarySourceAction({ downloadUrl: e.sourceUrl?.trim() ?? '' })
+  const sourceUrl = e.sourceUrl?.trim() || undefined
+  const sourceAction = resolveLibrarySourceAction({ downloadUrl: sourceUrl ?? '' })
   const openSource = sourceAction.href
     ? { href: sourceAction.href, label: sourceAction.label }
     : undefined
@@ -159,7 +160,7 @@ export function timelineEventExtra(e: TimelineEvent): ViewerExtra {
     summary: e.description,
     status: e.reviewStatus ? { family: 'category', word: e.reviewStatus } : undefined,
     chips: chips.length > 0 ? chips : undefined,
-    sourceHref: e.sourceUrl,
+    sourceHref: sourceUrl,
     openSource,
     omitFacts: ['EndYear', 'Type'],
     facts: [

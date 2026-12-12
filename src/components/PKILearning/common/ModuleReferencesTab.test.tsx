@@ -189,5 +189,20 @@ describe('ModuleReferencesTab — official document links', () => {
     expect(matching).toHaveAttribute('target', '_blank')
     expect(matching).toHaveAttribute('rel', 'noopener noreferrer')
     expect(matching).toHaveTextContent(withSource!.source.label)
+    // OpenSourceLink is rendered as a sibling in RelatedPanel, never nested inside another anchor.
+    for (const link of openLinks) {
+      expect(link.parentElement?.closest('a')).toBeNull()
+    }
+    // Each further-reading row links its title internally to the Hub and exposes at most one
+    // external link per official URL (no duplicate links for keyboard/screen-reader users).
+    const rows = Array.from(document.querySelectorAll<HTMLLIElement>('[data-related-tab] > li'))
+    for (const row of rows) {
+      const openLink = row.querySelector<HTMLAnchorElement>('[data-slot="open-source"]')
+      if (!openLink) continue
+      const sameHrefLinks = Array.from(row.querySelectorAll<HTMLAnchorElement>('a')).filter(
+        (a) => a.getAttribute('href') === openLink.getAttribute('href')
+      )
+      expect(sameHrefLinks).toHaveLength(1)
+    }
   })
 })
