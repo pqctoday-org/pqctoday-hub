@@ -14,7 +14,7 @@ import emblemUrl from '@/assets/brand-emblem.png'
 import { Button } from '@/components/ui/button'
 import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { makeBuildingBadgeCanvas } from './cityIcons'
-import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE, TRAIN_PALETTE } from './cityPalette'
+import { GROUP_RING_COLOR, LIGHT_COLOR, PALETTE, PLANE_PALETTE, TRAIN_PALETTE } from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import { hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
@@ -374,6 +374,20 @@ export function CityView({
     })
     scene.add(train)
 
+    // Stylized airliner operating from the extended airport runway (clickable to open Airport).
+    const plane = buildPlane()
+    const runwayX = airport?.x ?? -30
+    const runwayZ = airport?.z ?? 72
+    const runwayY = KERB + 0.75
+    plane.position.set(runwayX - 24, runwayY, runwayZ)
+    plane.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        o.userData.buildingId = 'airport'
+        pickables.push(o)
+      }
+    })
+    scene.add(plane)
+
     for (const b of ALL_BUILDINGS) {
       const g = new THREE.Group()
       g.position.set(b.x, 0, b.z)
@@ -696,6 +710,30 @@ export function CityView({
           })
       })
     }
+    // Dynamic vehicle instances (street cars, buses, river boats) updated in place with zero extra draw calls.
+    type MovingInstanced = {
+      kind: 'road' | 'boat'
+      pieces: {
+        x: number
+        z: number
+        turn: number
+        y: number
+        s: number
+        tall: number
+        speed: number
+        phase: number
+      }[]
+      centre: THREE.Matrix4
+      meshes: { inst: THREE.InstancedMesh; world: THREE.Matrix4 }[]
+    }
+    const movingVehicles: MovingInstanced[] = []
+    const roadMinX = GRID_X[0] - PITCH / 2 + 2
+    const roadMaxX = GRID_X[GRID_X.length - 1] + PITCH / 2 - 2
+    const roadMinZ = GRID_Z[0] - PITCH / 2 + 2
+    const roadMaxZ = GRID_Z[GRID_Z.length - 1] + PITCH / 2 - 2
+    const riverMinZ = LAND.minZ + 12
+    const riverMaxZ = LAND.maxZ - 12
+
     // The ordinary city: each kind of piece is one instanced draw, however many stand in the town.
     const byModel = new Map<string, ReturnType<typeof cityPieces>>()
     for (const p of cityPieces()) byModel.set(p.model, [...(byModel.get(p.model) ?? []), p])
@@ -709,6 +747,9 @@ export function CityView({
           const c = box.getCenter(new THREE.Vector3())
           const centre = new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z)
           const onRoad = name.startsWith('car') || name === 'bus' || name === 'boat'
+          const isMovingRoad =
+            name === 'car-a' || name === 'car-b' || name === 'car-c' || name === 'bus'
+          const isMovingBoat = name === 'boat'
           const instances = pieces.map((p) => {
             const s = p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE
             const y = name === 'boat' ? -0.3 : onRoad ? 0.04 : KERB
@@ -718,6 +759,7 @@ export function CityView({
               .multiply(new THREE.Matrix4().makeScale(s, s * (p.tall ?? 1), s))
               .multiply(centre)
           })
+          const created: { inst: THREE.InstancedMesh; world: THREE.Matrix4 }[] = []
           src.traverse((o) => {
             const mesh = o as THREE.Mesh
             if (!mesh.isMesh) return
@@ -726,7 +768,29 @@ export function CityView({
             inst.castShadow = true
             inst.receiveShadow = true
             scene.add(inst)
+            created.push({ inst, world: mesh.matrixWorld.clone() })
           })
+          if ((isMovingRoad || isMovingBoat) && created.length > 0) {
+            movingVehicles.push({
+              kind: isMovingBoat ? 'boat' : 'road',
+              centre,
+              meshes: created,
+              pieces: pieces.map((p, i) => ({
+                x: p.x,
+                z: p.z,
+                turn: p.turn,
+                y: isMovingBoat ? -0.3 : 0.04,
+                s: p.width ? p.width / Math.max(size.x, size.z, 0.01) : KIT_SCALE,
+                tall: p.tall ?? 1,
+                speed: isMovingBoat
+                  ? 2.6 + (i % 3) * 0.5
+                  : name === 'bus'
+                    ? 4.2
+                    : 5.5 + (i % 4) * 0.9,
+                phase: i * 1.7,
+              })),
+            })
+          }
         })
         .catch(() => {})
     }
@@ -851,9 +915,20 @@ export function CityView({
     const trainMinX = railFrom + 14
     const trainMaxX = railTo - 14
     const trainStart = performance.now()
+    const scratchT = new THREE.Matrix4()
+    const scratchR = new THREE.Matrix4()
+    const scratchZ = new THREE.Matrix4()
+    const scratchS = new THREE.Matrix4()
+    const scratchM = new THREE.Matrix4()
+    const scratchOut = new THREE.Matrix4()
+    const wrapRange = (v: number, min: number, max: number) => {
+      const span = max - min
+      return ((((v - min) % span) + span) % span) + min
+    }
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick)
       if (!reducedMotion && !document.hidden) {
+        const elapsedSec = (now - trainStart) / 1000
         for (const s of spinners) s.rotation.y += 0.01
         // Smooth shuttle along the railway with a gentle stop beside the train station.
         const cycle = ((now - trainStart) / 26000) % 1
@@ -874,6 +949,88 @@ export function CityView({
           tx = trainMaxX + (stationX - trainMaxX) * ease
         }
         train.position.x = tx
+
+        // Airliner takeoff roll, banked bay circuit, and smooth landing on the airport runway.
+        const pCycle = ((now - trainStart) / 32000) % 1
+        const startX = runwayX - 24
+        const liftoffX = runwayX + 22
+        if (pCycle < 0.1) {
+          plane.position.set(startX, runwayY, runwayZ)
+          plane.rotation.set(0, 0, 0)
+        } else if (pCycle < 0.28) {
+          const u = (pCycle - 0.1) / 0.18
+          const accel = u * u
+          const px = startX + (liftoffX - startX) * accel
+          const climb = u > 0.55 ? (u - 0.55) / 0.45 : 0
+          const py = runwayY + 14 * climb * climb
+          plane.position.set(px, py, runwayZ)
+          plane.rotation.set(0, 0, climb * 0.22)
+        } else if (pCycle < 0.78) {
+          const u = (pCycle - 0.28) / 0.5
+          // Wide elliptical loop over the bay & south-east edge, returning aligned west of runway.
+          const theta = -Math.PI / 2 + u * Math.PI * 2
+          const cx = runwayX + 28
+          const cz = runwayZ - 58
+          const rx = 68
+          const rz = 58
+          const px = cx + Math.cos(theta) * rx
+          const pz = cz + Math.sin(theta) * rz
+          const dx = -Math.sin(theta) * rx
+          const dz = Math.cos(theta) * rz
+          const py = runwayY + 14 + 4 * Math.sin(u * Math.PI)
+          plane.position.set(px, py, pz)
+          plane.rotation.set(0.22, Math.atan2(-dz, dx), 0)
+        } else if (pCycle < 0.94) {
+          const u = (pCycle - 0.78) / 0.16
+          const ease = 1 - (1 - u) * (1 - u)
+          const approachX = runwayX - 66
+          const px = approachX + (startX - approachX) * ease
+          const py = runwayY + 14 * (1 - ease)
+          plane.position.set(px, py, runwayZ)
+          plane.rotation.set(0, 0, -0.14 * (1 - ease))
+        } else {
+          plane.position.set(startX, runwayY, runwayZ)
+          plane.rotation.set(0, 0, 0)
+        }
+
+        // Street cars, buses, and river cargo boats (in-place InstancedMesh transform updates).
+        for (const group of movingVehicles) {
+          for (let i = 0; i < group.pieces.length; i++) {
+            const p = group.pieces[i]
+            let x = p.x
+            let y = p.y
+            let z = p.z
+            let roll = 0
+            if (group.kind === 'boat') {
+              const dz = -Math.sin(p.turn)
+              z = wrapRange(p.z + dz * p.speed * elapsedSec, riverMinZ, riverMaxZ)
+              y = p.y + 0.08 * Math.sin(elapsedSec * 1.8 + p.phase)
+              roll = 0.03 * Math.cos(elapsedSec * 1.3 + p.phase)
+            } else {
+              const dx = Math.cos(p.turn)
+              const dz = -Math.sin(p.turn)
+              if (Math.abs(dx) > 0.5) {
+                x = wrapRange(p.x + dx * p.speed * elapsedSec, roadMinX, roadMaxX)
+              } else {
+                z = wrapRange(p.z + dz * p.speed * elapsedSec, roadMinZ, roadMaxZ)
+              }
+            }
+            scratchT.makeTranslation(x, y, z)
+            scratchR.makeRotationY(p.turn)
+            scratchS.makeScale(p.s, p.s * p.tall, p.s)
+            scratchM.copy(scratchT).multiply(scratchR)
+            if (roll !== 0) {
+              scratchZ.makeRotationZ(roll)
+              scratchM.multiply(scratchZ)
+            }
+            scratchM.multiply(scratchS).multiply(group.centre)
+            for (const m of group.meshes) {
+              scratchOut.copy(scratchM).multiply(m.world)
+              m.inst.setMatrixAt(i, scratchOut)
+            }
+          }
+          for (const m of group.meshes) m.inst.instanceMatrix.needsUpdate = true
+        }
       }
       if (flight) {
         const k = Math.min(1, (now - flight.start) / flight.ms)
@@ -1192,4 +1349,54 @@ function buildTrain(): THREE.Group {
   }
 
   return train
+}
+
+/** Stylized commercial airliner (aligned along +X) operating from the airport runway. */
+function buildPlane(): THREE.Group {
+  const plane = new THREE.Group()
+  const bodyMat = new THREE.MeshStandardMaterial({ color: PLANE_PALETTE.body, roughness: 0.35 })
+  const wingMat = new THREE.MeshStandardMaterial({ color: PLANE_PALETTE.wing, roughness: 0.45 })
+  const tailMat = new THREE.MeshStandardMaterial({ color: PLANE_PALETTE.tail, roughness: 0.4 })
+  const cockpitMat = new THREE.MeshStandardMaterial({
+    color: PLANE_PALETTE.cockpit,
+    roughness: 0.2,
+  })
+  const engineMat = new THREE.MeshStandardMaterial({ color: PLANE_PALETTE.engine, roughness: 0.5 })
+
+  // Fuselage (cylinder rotated along +X + nose cone)
+  const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.42, 4.4, 12), bodyMat)
+  fuselage.rotation.z = Math.PI / 2
+  plane.add(fuselage)
+
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.15, 12), bodyMat)
+  nose.rotation.z = -Math.PI / 2
+  nose.position.set(2.77, 0, 0)
+  plane.add(nose)
+
+  const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.24, 0.58), cockpitMat)
+  cockpit.position.set(2.1, 0.24, 0)
+  plane.add(cockpit)
+
+  // Main wing + twin under-wing engines
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.12, 5.4), wingMat)
+  wing.position.set(0.15, -0.06, 0)
+  plane.add(wing)
+
+  for (const sz of [-1.2, 1.2]) {
+    const engine = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.85, 10), engineMat)
+    engine.rotation.z = Math.PI / 2
+    engine.position.set(0.25, -0.28, sz)
+    plane.add(engine)
+  }
+
+  // Tail fin + horizontal stabilizer
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.14), tailMat)
+  fin.position.set(-1.95, 0.68, 0)
+  plane.add(fin)
+
+  const hStab = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.1, 2.1), tailMat)
+  hStab.position.set(-2.0, 0.12, 0)
+  plane.add(hStab)
+
+  return plane
 }
