@@ -29,8 +29,10 @@ for (const width of [1280, 390]) {
     await expect(findings).toContainText('20 high or critical entries that apply to Healthcare')
     await sector.click()
     await page.getByRole('option', { name: 'Telecommunications', exact: true }).click()
+    // 32: SEMI-001 (SIM and UICC cards) counts only under its own sector in this tool (11 Dec 2026),
+    // though the site's sector groups put Semiconductors / Secure Elements with Telecommunications.
     await expect(findings).toContainText(
-      '33 high or critical entries that apply to Telecommunications'
+      '32 high or critical entries that apply to Telecommunications'
     )
 
     const [download] = await Promise.all([
@@ -39,7 +41,7 @@ for (const width of [1280, 390]) {
     ])
     const markdown = await text(await download.createReadStream())
     expect(markdown).toContain('# PQC Breach Scenario — Telecommunications')
-    expect(markdown).toContain('33 high or critical entries that apply to Telecommunications')
+    expect(markdown).toContain('32 high or critical entries that apply to Telecommunications')
     expect(markdown).not.toContain('entries that apply to Healthcare')
   })
 }
