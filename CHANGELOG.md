@@ -29,6 +29,35 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.240.0] - 2026-12-12
+
+A new Web Crypto & PQC lesson, the year's PQC events on the Timeline, 60 new patents, more 2026 AI and quantum milestones, and refreshed illustrations across the World and Learn.
+
+### Added
+
+- **New lesson: Web Crypto & PQC** [view:/learn/web-crypto-pqc] [view:/learn] [persona:developer] [persona:architect] [persona:researcher]: six reading sections on post-quantum algorithms in browsers and JavaScript runtimes, a hands-on workshop that runs ML-KEM, ML-DSA and SLH-DSA in your browser (using its built-in support where it has it, and a JavaScript fallback where it does not), guided exercises and ten quiz questions. The lesson cites 12 new Library documents.
+- **PQC events on the Timeline** [view:/timeline] [persona:executive] [persona:grc] [persona:curious]: 13 conferences and events of 2026, including FIPS 'n' Chips 2026 in Austin (26 and 27 October).
+- **More 2026 AI and quantum milestones** [view:/ai] [view:/quantum] [persona:executive] [persona:researcher] [persona:curious]: 21 new AI entries and 5 new quantum computing entries from 2026, each linked to the Learn lessons that explain them.
+
+### Changed
+
+- **Refreshed illustrations on the World and in Learn** [view:/world] [view:/learn] [persona:executive] [persona:curious]: refreshed the World's 216 story panels and 69 place and room illustrations so each scene matches its story, in one consistent style without allegories; updated 42 Learn lesson posters.
+
+### Fixed
+
+- **Digital ID signs and verifies with the key's own provider** [view:/learn/digital-id] [persona:developer] [persona:architect]: signing and verifying in the Digital ID workshop now use whichever provider holds the key.
+- **5G SUCI and Solana workshops use the HSM only for keys it holds** [view:/learn/5g-security] [view:/learn/digital-assets] [persona:developer] [persona:ops]: the 5G SUCI step now encrypts the subscriber number and computes its check value with the derived keys only, as the standard describes.
+- **Playground steps stay where you put them** [view:/playground] [persona:developer]: a step chosen before the previous one has appeared now stays selected.
+- **FAQ search keeps what you typed** [view:/faq] [persona:curious]: opening a question no longer clears a search you have just typed.
+- **Breach scenario counts SIM card threats once** [view:/business/tools] [persona:grc] [persona:executive]: the SIM and UICC threat now counts only under its own sector.
+- **Skills and team structure exercise opens its lesson** [view:/learn/skills-team-structure] [persona:executive]: the exercise link now goes to the right lesson.
+
+### Data
+
+- **60 new post-quantum patents** [view:/patents] [persona:researcher] [persona:grc]: US patents and applications published from August to December 2026.
+- **Google Cloud CDN's post-quantum support** [view:/migrate] [persona:architect] [persona:ops]: the product entry now describes its post-quantum support, with sources.
+- **New trusted sources for browser cryptography** [view:/library] [persona:researcher] [persona:developer]: WICG, Chrome for Developers, Chrome Releases, Apple Support, the Mozilla and WebKit standards positions, Node.js, Deno and Bun.
+
 ## [4.239.0] - 2026-12-11
 
 The World grows: six new kinds of place on the Globe, City stories that each retell a documented threat and show what protects against it, and new reading on protecting AI.
