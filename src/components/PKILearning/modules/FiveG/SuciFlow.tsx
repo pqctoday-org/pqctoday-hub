@@ -129,6 +129,7 @@ import {
   CKM_SHA3_256,
   CKM_SHA3_256_HMAC,
 } from '@/wasm/softhsm'
+import { hsmHoldsKey, hsmSessionOpen } from '@/utils/hsmKeyRouting'
 
 // C_GetAttributeValue is intentionally excluded — it floods the log with internal
 // attribute probes that make the actual crypto operations hard to read.
@@ -493,16 +494,17 @@ const Z = zKemBytes`,
           result = res.output
         }
       } else if (stepData.id === 'encrypt_msin') {
-        const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
+        // The HSM encrypts only with the K_enc its own derive_keys step made. When K_enc came
+        // from software (the HSM was not ready yet), the step stays in software: an HSM result
+        // from another key would replace the software ciphertext.
+        const kEncRaw = hsmHandlesRef.current.kEncBytes
+        const hsmActive = hsmSessionOpen(hsm) && kEncRaw !== undefined
         let hsmResult = ''
         if (hsmActive) {
           const M = hsm.moduleRef.current!
           const hSession = hsm.hSessionRef.current!
-          const kEncRaw = hsmHandlesRef.current.kEncBytes
           const keyBits = profile === 'C' ? 256 : 128
-          const keyBytes = kEncRaw
-            ? kEncRaw.slice(0, keyBits / 8)
-            : crypto.getRandomValues(new Uint8Array(keyBits / 8))
+          const keyBytes = kEncRaw.slice(0, keyBits / 8)
           // encrypt=true, decrypt=true, wrap=false, unwrap=false, derive=false, extractable=true
           const aesHandle = hsm_importAESKey(
             M,
@@ -541,7 +543,7 @@ const Z = zKemBytes`,
             .map((b: number) => b.toString(16).padStart(2, '0'))
             .join('')
             .toUpperCase()
-          const keySource = kEncRaw ? 'K_enc from ANSI X9.63-KDF' : 'random (run derive_keys first)'
+          const keySource = 'K_enc from ANSI X9.63-KDF'
           hsmResult = `MSIN digits:    ${msinDigits}
 MSIN BCD:       ${msinBcdHex} (${msinBcd.length} B, nibble-swapped per TS 23.003)
 Algorithm:      AES-${keyBits}-CTR | IV: ${Array.from(zeroIv)
@@ -574,15 +576,15 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           result = osslResult
         }
       } else if (stepData.id === 'compute_mac') {
-        const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
+        // As in encrypt_msin: the HSM computes the MAC only with its own K_mac.
+        const kMacRaw = hsmHandlesRef.current.kMacBytes
+        const hsmActive = hsmSessionOpen(hsm) && kMacRaw !== undefined
         let hsmResult = ''
         let hsmMacBytes: Uint8Array | undefined
         if (hsmActive) {
           const M = hsm.moduleRef.current!
           const hSession = hsm.hSessionRef.current!
-          const kMacRaw = hsmHandlesRef.current.kMacBytes
-          const macKeyBytes = kMacRaw ?? crypto.getRandomValues(new Uint8Array(32))
-          const hmacHandle = hsm_importHMACKey(M, hSession, macKeyBytes)
+          const hmacHandle = hsm_importHMACKey(M, hSession, kMacRaw)
           hsm.registerKey(M, hSession, {
             handle: hmacHandle,
             label: profile === 'C' ? 'MAC Key (HMAC-SHA3-256)' : 'MAC Key (HMAC-SHA256)',
@@ -604,11 +606,8 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           const macHex = Array.from(mac)
             .map((b) => b.toString(16).padStart(2, '0'))
             .join('')
-          const macKeySource = kMacRaw
-            ? profile === 'C'
-              ? 'K_mac from ANSI X9.63-KDF (SHA3-256)'
-              : 'K_mac from ANSI X9.63-KDF'
-            : 'ephemeral key (run derive_keys first)'
+          const macKeySource =
+            profile === 'C' ? 'K_mac from ANSI X9.63-KDF (SHA3-256)' : 'K_mac from ANSI X9.63-KDF'
           hsmResult = `Key source: ${macKeySource}\nMAC input: ${macInput.length} B\nMAC tag (hex): ${macHex}\n\nMAC computed via SoftHSM3 WASM. (Completed)\n\nDetailed C-level traces are captured in the PKCS#11 Call Log.`
         }
 
@@ -667,7 +666,10 @@ Detailed C-level traces are captured in the PKCS#11 Call Log.`
           result = osslResult
         }
       } else if (stepData.id === 'gen_ephemeral_key') {
-        const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
+        // The HSM makes the ephemeral key only when it also holds the home-network key. If that
+        // key was made in software before the HSM was ready, an HSM ephemeral key would replace
+        // the public key the software path derives with (see hsmKeyRouting).
+        const hsmActive = hsmHoldsKey(hsm, hsmHandlesRef.current.hnPubHandle)
         let hsmResult = ''
         if (hsmActive && profile === 'C' && pqcMode === 'pure') {
           hsmResult =

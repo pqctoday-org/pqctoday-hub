@@ -14,6 +14,7 @@ import { useKeyGeneration } from '../hooks/useKeyGeneration'
 import { useArtifactManagement } from '../hooks/useArtifactManagement'
 import { hsm_generateEdDSAKeyPair, hsm_eddsaSign, hsm_eddsaVerify } from '@/wasm/softhsm/classical'
 import { hsm_getPublicKeyInfo } from '@/wasm/softhsm/objects'
+import { hsmHoldsKey } from '@/utils/hsmKeyRouting'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
 import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
@@ -613,13 +614,13 @@ const isValid = hsm_eddsaVerify(
     } else if (step.id === 'pubkey') {
       if (!keyGen.publicKeyHex) throw new Error('Public key not found')
 
-      const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
-      if (hsmActive && hsmHandlesRef.current?.srcPubHandle) {
+      const srcPubHandle = hsmHandlesRef.current.srcPubHandle
+      if (srcPubHandle !== undefined && hsmHoldsKey(hsm, srcPubHandle)) {
         hsm.addStepLog('Step 2 — Extract Public Key (C_GetAttributeValue)')
         try {
           const M = hsm.moduleRef.current!
           const hSession = hsm.hSessionRef.current!
-          const spki = hsm_getPublicKeyInfo(M, hSession, hsmHandlesRef.current.srcPubHandle)
+          const spki = hsm_getPublicKeyInfo(M, hSession, srcPubHandle)
           const rawPubKey = spki.slice(-32)
           hsmPubKeyBytesRef.current = rawPubKey
           const hsmPubHex = bytesToHex(rawPubKey)
@@ -775,7 +776,9 @@ Note: Address derived from the HSM Ed25519 public key.`
       const transFilename =
         artifacts.filenames.trans || artifacts.saveTransaction('solana', msgBytes)
 
-      const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
+      // The HSM signs only a source key it made; a key made in software before the HSM
+      // was ready stays in software (see hsmKeyRouting).
+      const hsmActive = hsmHoldsKey(hsm, hsmHandlesRef.current.srcPrivHandle)
       if (hsmActive) {
         hsm.addStepLog('Step 8 — Sign Message (C_SignInit + C_Sign)')
         try {
@@ -830,7 +833,7 @@ Note: Address derived from the HSM Ed25519 public key.`
       const isAltered = verificationCase !== 'original'
       const rejected = `Altered sample ${verificationCase} rejected as expected.`
 
-      const hsmActive = hsm.isReady && hsm.moduleRef.current && hsm.hSessionRef.current
+      const hsmActive = hsmHoldsKey(hsm, hsmHandlesRef.current.srcPubHandle)
       if (hsmActive) {
         hsm.addStepLog('Step 9 — Verify Signature (C_VerifyInit + C_Verify)')
         try {
