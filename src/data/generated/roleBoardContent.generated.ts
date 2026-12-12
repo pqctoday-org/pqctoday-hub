@@ -1007,7 +1007,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1086,7 +1086,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1163,7 +1163,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1248,7 +1248,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1326,7 +1326,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1402,7 +1402,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
         ],
         trackTitle:
-          'Then, the background: 6 hours 59 minutes of essentials, not the full 42½ hours.',
+          'Then, the background: 6 hours 59 minutes of essentials, not the full 43¼ hours.',
 
         trackChips: [
           'PQC 101',
@@ -1478,8 +1478,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle:
-          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1556,8 +1555,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle:
-          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1648,8 +1646,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle:
-          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1736,8 +1733,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle:
-          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1820,8 +1816,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle:
-          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
 
         trackChips: [
           'PQC 101',
@@ -1903,8 +1898,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           { title: string; body: string; href?: string },
           { title: string; body: string; href?: string },
         ],
-        trackTitle:
-          'Then, the background: 8 hours 1 minutes of essentials, not the full 54¼ hours.',
+        trackTitle: 'Then, the background: 8 hours 1 minutes of essentials, not the full 55 hours.',
 
         trackChips: [
           'PQC 101',
