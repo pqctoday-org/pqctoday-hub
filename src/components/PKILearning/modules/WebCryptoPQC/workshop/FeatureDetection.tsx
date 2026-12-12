@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, type FC } from 'react'
 import { Radar } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { PROBE_GROUPS } from '../data/workshopData'
 import { probeGroup, type ProbeResult, type Support } from './pqcPaths'
@@ -33,8 +33,8 @@ export const FeatureDetection: FC = () => {
   const offered = results?.filter((x) => x.r.support === 'yes').length ?? 0
 
   return (
-    <section className="glass-panel p-6 space-y-4" data-testid="webcrypto-feature-detection">
-      <p className="text-sm text-muted-foreground">
+    <div className="space-y-4" data-testid="webcrypto-feature-detection">
+      <p className="type-body text-muted-foreground">
         The check runs in this page only. It asks{' '}
         {hasSupports() ? (
           <code className="type-code">SubtleCrypto.supports()</code>
@@ -46,13 +46,13 @@ export const FeatureDetection: FC = () => {
         )}{' '}
         and records the answer. Nothing is sent anywhere.
       </p>
-      <Button type="button" variant="gradient" onClick={run} disabled={running}>
-        <Radar size={16} className="mr-2" />
+      <RoleButton emphasis="primary" onClick={run} disabled={running}>
+        <Radar size={16} className="mr-2" aria-hidden="true" />
         {running ? 'Checking…' : results ? 'Check again' : 'Check this browser'}
-      </Button>
+      </RoleButton>
       {results ? (
         <>
-          <p className="text-sm text-foreground" data-testid="feature-detection-summary">
+          <p className="type-body text-foreground" data-testid="feature-detection-summary">
             {offered} of {results.length} algorithm names are offered natively here.
             {offered === 0
               ? ' A web app on this browser needs the JavaScript fallback for all of them.'
@@ -76,6 +76,6 @@ export const FeatureDetection: FC = () => {
           />
         </>
       ) : null}
-    </section>
+    </div>
   )
 }

@@ -12,8 +12,8 @@ export const SizeCheck: FC = () => {
   })
   const over = rows.filter((r) => !r.fits)
   return (
-    <section className="glass-panel p-6 space-y-4" data-testid="webcrypto-size-check">
-      <p className="text-sm text-muted-foreground">
+    <div className="space-y-4" data-testid="webcrypto-size-check">
+      <p className="type-body text-muted-foreground">
         A cookie carries text, so a binary value must be encoded first. Base64url, shown here, makes
         it about a third larger. Both cookie documents name {formatBytes(COOKIE_LIMIT_BYTES)} for
         one cookie, and that includes its name.
@@ -42,11 +42,11 @@ export const SizeCheck: FC = () => {
         ])}
         testId="size-check-table"
       />
-      <p className="text-sm text-foreground" data-testid="size-check-summary">
+      <p className="type-body text-foreground" data-testid="size-check-summary">
         {over.length === 0
           ? 'Every object fits in one cookie on its own, but little room is left for anything else.'
           : `${over.map((r, i) => `${i ? 'an' : 'An'} ${r.algorithm} ${r.object.toLowerCase()}`).join(' and ')} ${over.length === 1 ? 'does' : 'do'} not fit in one cookie even on ${over.length === 1 ? 'its' : 'their'} own. Keep such values on the server, or send them in a request body rather than a cookie.`}
       </p>
-    </section>
+    </div>
   )
 }
