@@ -1,5 +1,5 @@
 # Check types
-npx tsc --noEmit
+NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=8192" npx tsc --noEmit
 
 # Run lint-staged
 npx lint-staged
