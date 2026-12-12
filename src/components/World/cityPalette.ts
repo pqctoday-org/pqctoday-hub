@@ -87,12 +87,3 @@ export const TRAIN_PALETTE = {
   headlight: BUILDING_COLOR['power-plant-substation'],
   headlightGlow: BUILDING_COLOR['power-plant-substation'],
 } as const
-
-/** Stylized airliner livery colours, reusing the city palette so the plane matches its airport. */
-export const PLANE_PALETTE = {
-  body: PALETTE.wall,
-  wing: PALETTE.kerb,
-  tail: BUILDING_COLOR.airport,
-  cockpit: BUILDING_COLOR['pqc-today'],
-  engine: PALETTE.steel,
-} as const

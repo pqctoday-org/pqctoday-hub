@@ -19,7 +19,6 @@ import {
   GROUP_RING_COLOR,
   LIGHT_COLOR,
   PALETTE,
-  PLANE_PALETTE,
   TRAIN_PALETTE,
 } from './cityPalette'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
@@ -380,20 +379,6 @@ export function CityView({
       }
     })
     scene.add(train)
-
-    // Stylized airliner operating from the extended airport runway (clickable to open Airport).
-    const plane = buildPlane()
-    const runwayX = airport?.x ?? -30
-    const runwayZ = airport?.z ?? 72
-    const runwayY = KERB + 0.75
-    plane.position.set(runwayX - 24, runwayY, runwayZ)
-    plane.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) {
-        o.userData.buildingId = 'airport'
-        pickables.push(o)
-      }
-    })
-    scene.add(plane)
 
     for (const b of ALL_BUILDINGS) {
       const g = new THREE.Group()
@@ -968,78 +953,6 @@ export function CityView({
         }
         train.position.x = tx
 
-        // Airliner: C1-continuous takeoff, south-bay circuit (z >= runwayZ, clear of all towers),
-        // descending glideslope, flare, touchdown on west runway, and decelerating rollout.
-        const pCycle = ((now - trainStart) / 36000) % 1
-        const startX = runwayX - 24
-        const climbEndX = runwayX + 52
-        const approachStartX = runwayX - 74
-        const touchX = runwayX - 40
-        const turnR = 26
-        const cruiseY = runwayY + 28
-        const baseY = runwayY + 16
-        if (pCycle < 0.08) {
-          plane.position.set(startX, runwayY, runwayZ)
-          plane.rotation.set(0, 0, 0)
-        } else if (pCycle < 0.24) {
-          // Takeoff roll along runway -> smooth liftoff & climb-out east.
-          const u = (pCycle - 0.08) / 0.16
-          const px = startX + (climbEndX - startX) * (u * u)
-          const climbU = u > 0.42 ? (u - 0.42) / 0.58 : 0
-          const climbEase = climbU * climbU * (3 - 2 * climbU)
-          const py = runwayY + (cruiseY - runwayY) * climbEase
-          const pitch = Math.sin(climbU * Math.PI) * 0.24
-          plane.position.set(px, py, runwayZ)
-          plane.rotation.set(0, 0, pitch)
-        } else if (pCycle < 0.4) {
-          // Right 180-degree crosswind turn south over the open bay.
-          const u = (pCycle - 0.24) / 0.16
-          const theta = -Math.PI / 2 + u * Math.PI
-          const px = climbEndX + Math.cos(theta) * turnR
-          const pz = runwayZ + turnR + Math.sin(theta) * turnR
-          const dx = -Math.sin(theta)
-          const dz = Math.cos(theta)
-          plane.position.set(px, cruiseY, pz)
-          plane.rotation.set(0.28 * Math.sin(u * Math.PI), Math.atan2(-dz, dx), 0)
-        } else if (pCycle < 0.58) {
-          // South downwind leg heading west, well south of the town (z = runwayZ + 52).
-          const u = (pCycle - 0.4) / 0.18
-          const px = climbEndX + (approachStartX - climbEndX) * u
-          plane.position.set(px, cruiseY, runwayZ + 2 * turnR)
-          plane.rotation.set(0, Math.PI, 0)
-        } else if (pCycle < 0.74) {
-          // Right 180-degree base-to-final turn, descending smoothly toward glideslope.
-          const u = (pCycle - 0.58) / 0.16
-          const theta = Math.PI / 2 + u * Math.PI
-          const px = approachStartX + Math.cos(theta) * turnR
-          const pz = runwayZ + turnR + Math.sin(theta) * turnR
-          const dx = -Math.sin(theta)
-          const dz = Math.cos(theta)
-          const desc = u * u * (3 - 2 * u)
-          const py = cruiseY + (baseY - cruiseY) * desc
-          plane.position.set(px, py, pz)
-          plane.rotation.set(
-            0.26 * Math.sin(u * Math.PI),
-            Math.atan2(-dz, dx),
-            -0.06 * Math.sin(u * Math.PI)
-          )
-        } else if (pCycle < 0.9) {
-          // Aligned final approach glideslope + gentle flare onto west runway threshold.
-          const u = (pCycle - 0.74) / 0.16
-          const px = approachStartX + (touchX - approachStartX) * u
-          const py = runwayY + (baseY - runwayY) * Math.pow(1 - u, 1.6)
-          const flare = u > 0.75 ? ((u - 0.75) / 0.25) * 0.12 : -0.1 * (1 - u)
-          plane.position.set(px, py, runwayZ)
-          plane.rotation.set(0, 0, flare)
-        } else {
-          // Smooth decelerating landing rollout back to the departure point.
-          const u = (pCycle - 0.9) / 0.1
-          const decel = 1 - (1 - u) * (1 - u)
-          const px = touchX + (startX - touchX) * decel
-          plane.position.set(px, runwayY, runwayZ)
-          plane.rotation.set(0, 0, 0.06 * (1 - decel))
-        }
-
         // Street cars, buses, and river cargo boats (in-place InstancedMesh transform updates).
         for (const group of movingVehicles) {
           for (let i = 0; i < group.pieces.length; i++) {
@@ -1404,56 +1317,6 @@ function buildTrain(): THREE.Group {
   }
 
   return train
-}
-
-/** Stylized commercial airliner (aligned along +X) operating from the airport runway. */
-function buildPlane(): THREE.Group {
-  const plane = new THREE.Group()
-  const bodyMat = new THREE.MeshStandardMaterial({ color: PLANE_PALETTE.body, roughness: 0.35 })
-  const wingMat = new THREE.MeshStandardMaterial({ color: PLANE_PALETTE.wing, roughness: 0.45 })
-  const tailMat = new THREE.MeshStandardMaterial({ color: PLANE_PALETTE.tail, roughness: 0.4 })
-  const cockpitMat = new THREE.MeshStandardMaterial({
-    color: PLANE_PALETTE.cockpit,
-    roughness: 0.2,
-  })
-  const engineMat = new THREE.MeshStandardMaterial({ color: PLANE_PALETTE.engine, roughness: 0.5 })
-
-  // Fuselage (cylinder rotated along +X + nose cone)
-  const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.42, 4.4, 12), bodyMat)
-  fuselage.rotation.z = Math.PI / 2
-  plane.add(fuselage)
-
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.15, 12), bodyMat)
-  nose.rotation.z = -Math.PI / 2
-  nose.position.set(2.77, 0, 0)
-  plane.add(nose)
-
-  const cockpit = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.24, 0.58), cockpitMat)
-  cockpit.position.set(2.1, 0.24, 0)
-  plane.add(cockpit)
-
-  // Main wing + twin under-wing engines
-  const wing = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.12, 5.4), wingMat)
-  wing.position.set(0.15, -0.06, 0)
-  plane.add(wing)
-
-  for (const sz of [-1.2, 1.2]) {
-    const engine = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.85, 10), engineMat)
-    engine.rotation.z = Math.PI / 2
-    engine.position.set(0.25, -0.28, sz)
-    plane.add(engine)
-  }
-
-  // Tail fin + horizontal stabilizer
-  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.14), tailMat)
-  fin.position.set(-1.95, 0.68, 0)
-  plane.add(fin)
-
-  const hStab = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.1, 2.1), tailMat)
-  hStab.position.set(-2.0, 0.12, 0)
-  plane.add(hStab)
-
-  return plane
 }
 
 /** Distinct procedural rooftop landmarks so lookalike buildings are recognizable at a glance. */
