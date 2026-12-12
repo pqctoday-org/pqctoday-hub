@@ -559,6 +559,10 @@ export class Answerer {
     }
     for (const g of GROUPS) {
       const ranked = [...merged[g].entries()].sort((a, b) => {
+        if (g === 'References') {
+          const namedDiff = Number(Boolean(items.get(b[0])?.named)) - Number(Boolean(items.get(a[0])?.named))
+          if (namedDiff !== 0) return namedDiff
+        }
         if (lead === 'dates' && g === 'Data pages') {
           const rb = round(b[1], 1) - round(a[1], 1)
           if (rb !== 0) return rb
@@ -581,7 +585,18 @@ export class Answerer {
       if (best !== null) out[best][0].leads = true
     }
     if (cfg0.journey && reading.names.length) this.journey(reading, out, perGroup)
-    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) this.withFallback(reading, out, perGroup + more, cfg0.only, cfg0.pin)
+    if ((reading.confidence ?? 1.0) < STRONG && !reading.forced) {
+      const refNamedOrder = new Map(out.References.filter((x) => x.named).map((x, i) => [x.link, i]))
+      this.withFallback(reading, out, perGroup + more, cfg0.only, cfg0.pin)
+      // Within References, keep records the question names ahead of unnamed fallback rows, in their ranked order.
+      const refPins = new Set<string>((cfg0.pin.References ?? []) as string[])
+      const refNamed = this.namedLinks(reading)
+      const isRefNamed = (x: Item) => !refPins.has(x.link) && (Boolean(x.named) || refNamed.has(x.link))
+      const pinnedRefs = out.References.filter((x) => refPins.has(x.link))
+      const namedRefs = out.References.filter(isRefNamed).sort((a, b) => (refNamedOrder.get(a.link) ?? 999) - (refNamedOrder.get(b.link) ?? 999))
+      const otherRefs = out.References.filter((x) => !refPins.has(x.link) && !isRefNamed(x))
+      out.References = [...pinnedRefs, ...namedRefs, ...otherRefs]
+    }
     // quizzes follow the lessons and sections; nothing is added or removed
     const after = this.data.finders.learn_after as string[]
     const quiz = (x: Item) => after.some((p) => String(x.link).startsWith(p))

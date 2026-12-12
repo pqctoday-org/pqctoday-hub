@@ -24,7 +24,7 @@ for (const viewport of [
     await expect(library.getByText('Library document', { exact: true })).toBeVisible()
     await expect(library.getByText('Final Standard', { exact: true })).toBeVisible()
     await expect(library.getByText(/^Source: NIST standard/)).toBeVisible()
-    await expect(library.getByText(/^LIB:/)).toBeVisible()
+    await expect(library.getByText('LIB:FIPS 203', { exact: true })).toBeVisible()
 
     const glossary = await openTab(answer, /^Glossary, \d+ resources?$/)
     await expect(glossary.getByText('Glossary term', { exact: true })).toBeVisible()
@@ -40,3 +40,17 @@ for (const viewport of [
     await expect(trusted.getByRole('button', { name: /^Copy link: / })).toBeVisible()
   })
 }
+
+test('named standard leads the Library tab for What is FIPS 204?', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await seedHub(page)
+  await page.goto('/learn')
+  const drawer = await openDrawer(page)
+  const answer = await ask(page, drawer, 'What is FIPS 204?')
+
+  const library = await openTab(answer, /^Library, \d+ resources?$/)
+  await expect(library.getByText('Library document', { exact: true })).toBeVisible()
+  await expect(library.getByText('Final Standard', { exact: true })).toBeVisible()
+  await expect(library.getByText(/^Source: NIST standard/)).toBeVisible()
+  await expect(library.getByText('LIB:FIPS 204', { exact: true })).toBeVisible()
+})
