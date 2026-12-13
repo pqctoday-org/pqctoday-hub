@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "publicationId": "03e3a444e6899fcb8f44f9166bd76b066d38733fb4da5953b8d2c1b527b21e23",
-  "generatedAt": "2026-12-13T17:15:21+00:00",
+  "publicationId": "e4899e0f8fea16a527b942c846cac2703faa772c12541b942293d78f6bccf8ac",
+  "generatedAt": "2026-12-13T18:54:09+00:00",
   "scope": {
     "fips": "FIPS 140-3 only (NIST CMVP)",
     "cavp": "NIST CAVP validations for ML-KEM, ML-DSA, SLH-DSA, LMS",
@@ -51,9 +51,7 @@
     }
   },
   "exclusions": {
-    "byReason": {
-      "not-on-cc-portal-lists": 4
-    }
+    "byReason": {}
   },
   "fieldSources": {
     "fips": {

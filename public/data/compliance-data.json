@@ -407874,7 +407874,7 @@
     "cmvpStatus": "Active",
     "cmvpHistoricalReason": null,
     "cmvpApprovedAlgorithms": null,
-    "cmvpDetailsFetchedAt": "2026-11-19T02:42:14+00:00",
+    "cmvpDetailsFetchedAt": "2026-12-13T18:52:45+00:00",
     "status": "Active",
     "link": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5590",
     "date": "2026-11-17",
@@ -407887,7 +407887,9 @@
       }
     ],
     "certificationLevel": "FIPS 140-3 L1",
-    "pqcCoverage": ""
+    "pqcCoverage": "",
+    "productName": "",
+    "vendor": ""
   },
   {
     "id": "5591",
