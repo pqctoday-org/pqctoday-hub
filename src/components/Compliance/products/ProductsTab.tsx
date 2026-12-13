@@ -46,6 +46,7 @@ import {
   buildProductRows,
   isPqcCertificate,
   latestCertDate,
+  matchesProductSearch,
   pqcEvidenceKind,
   pqcEvidenceLabel,
   productKey,
@@ -170,7 +171,7 @@ export function ProductsTab({
     (skip === 'register' ||
       certType === 'all' ||
       r.schemes.some((sc) => matchesCertType({ type: sc.scheme }, certType))) &&
-    (!needle || `${r.softwareName} ${productVendors(r).join(' ')}`.toLowerCase().includes(needle))
+    matchesProductSearch(r, needle)
   const visible = useMemo(
     () => rows.filter((r) => matches(r)),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- matches reads exactly these
@@ -381,6 +382,19 @@ export function ProductsTab({
             ),
           },
         ]),
+    ...(registerCount('eucc') === 0
+      ? [
+          {
+            id: 'eucc-note',
+            title: 'EUCC (ENISA): 0',
+            children: (
+              <p className="type-small text-muted-foreground">
+                EUCC scheme launched in 2025; no ENISA PQC certificates published yet.
+              </p>
+            ),
+          },
+        ]
+      : []),
   ]
 
   const tiles = (
@@ -431,25 +445,38 @@ export function ProductsTab({
     <ComplianceTabFrame
       chrome={chrome}
       notice={
-        notice ? (
-          <div data-notice>
-            <DeepLinkNotice
-              kind={notice.kind}
-              message={notice.message}
-              onUndo={
-                notice.kind === 'widened'
-                  ? () => {
-                      setShowAll(notice.before.showAll)
-                      setPqcOnly(notice.before.pqcOnly)
-                      setNotice(null)
-                    }
-                  : undefined
-              }
-              onDismiss={() => {
-                if (notice.kind === 'not-found') onCloseProduct?.()
-                setNotice(null)
-              }}
-            />
+        notice || (certType === 'eucc' && visible.length === 0) ? (
+          <div className="flex flex-col gap-2">
+            {notice && (
+              <div data-notice>
+                <DeepLinkNotice
+                  kind={notice.kind}
+                  message={notice.message}
+                  onUndo={
+                    notice.kind === 'widened'
+                      ? () => {
+                          setShowAll(notice.before.showAll)
+                          setPqcOnly(notice.before.pqcOnly)
+                          setNotice(null)
+                        }
+                      : undefined
+                  }
+                  onDismiss={() => {
+                    if (notice.kind === 'not-found') onCloseProduct?.()
+                    setNotice(null)
+                  }}
+                />
+              </div>
+            )}
+            {certType === 'eucc' && visible.length === 0 && (
+              <p
+                data-testid="eucc-zero-note"
+                className="type-small rounded-xl border border-border bg-muted/40 px-3 py-2 text-muted-foreground"
+              >
+                EUCC (ENISA): 0 — the EUCC scheme launched in 2025; no ENISA PQC certificates have
+                been published yet.
+              </p>
+            )}
           </div>
         ) : undefined
       }

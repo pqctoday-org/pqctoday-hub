@@ -244,3 +244,45 @@ export function latestCertDate(row: Pick<ProductCertification, 'certificates'>):
   const dates = row.certificates.map((c) => c.certDate.trim()).filter(Boolean)
   return dates.length > 0 ? dates.reduce((a, b) => (a > b ? a : b)) : null
 }
+
+/**
+ * Scheme and authority aliases indexed for product search so queries like
+ * "FIPS 140-3", "CMVP", "ACVP", "CAVP", "Common Criteria", "BSI", "ANSSI",
+ * or "EUCC" match products holding certificates under those schemes.
+ */
+const SCHEME_SEARCH_ALIASES: Record<string, string> = {
+  'FIPS 140-3': 'FIPS 140-3 CMVP NIST',
+  ACVP: 'ACVP CAVP NIST CAVP',
+  'Common Criteria': 'Common Criteria CC',
+  EUCC: 'EUCC ENISA Common Criteria',
+  CSPN: 'CSPN ANSSI',
+  ESV: 'ESV Entropy SP 800-90B NIST',
+}
+
+/**
+ * Builds the lowercased searchable text for a product row: product name,
+ * certificate holders, certificate IDs/products, certification schemes + aliases,
+ * and recorded PQC algorithm names (excluding "No PQC mechanisms detected").
+ */
+export function productSearchText(row: ProductCertification): string {
+  const parts: string[] = [row.softwareName, ...productVendors(row)]
+  for (const cert of row.certificates) {
+    parts.push(cert.certType)
+    const aliases = SCHEME_SEARCH_ALIASES[cert.certType]
+    if (aliases) parts.push(aliases)
+    if (cert.certId) parts.push(cert.certId)
+    if (cert.certProduct) parts.push(cert.certProduct)
+    if (cert.certificationLevel) parts.push(cert.certificationLevel)
+    if (pqcEvidenceKind(cert) !== 'none' && cert.pqcAlgorithms) {
+      parts.push(cert.pqcAlgorithms)
+    }
+  }
+  return parts.join(' ').toLowerCase()
+}
+
+/** Case-insensitive substring match against product name, vendors, schemes, and PQC algorithms. */
+export function matchesProductSearch(row: ProductCertification, query: string): boolean {
+  const needle = query.trim().toLowerCase()
+  if (!needle) return true
+  return productSearchText(row).includes(needle)
+}

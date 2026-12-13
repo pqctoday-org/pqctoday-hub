@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Bookmark } from 'lucide-react'
-import { useLocation, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import {
   draftThreatIndustries,
   knownThreatIndustries,
@@ -167,6 +167,30 @@ const lensProtocols = lensProtocolsFor(threatsData)
 /** The Threats industry for records that apply to every sector. */
 const CROSS_INDUSTRY = 'Cross-Industry'
 const CROSS_INDUSTRY_COUNT = threatsData.filter((t) => t.industry === CROSS_INDUSTRY).length
+
+const RECORD_TYPE_BREAKDOWN = (() => {
+  let scenarios = 0
+  let guidance = 0
+  let policyStandards = 0
+  let other = 0
+  for (const t of threatsData) {
+    const rt = getThreatRecordType(t)
+    if (rt === 'threat scenario') scenarios += 1
+    else if (rt === 'educational guidance') guidance += 1
+    else if (rt === 'policy/deadline signal' || rt === 'standards/adoption milestone') {
+      policyStandards += 1
+    } else {
+      other += 1
+    }
+  }
+  const parts = [
+    `${scenarios} threat scenarios`,
+    `${guidance} educational guidance`,
+    `${policyStandards} policy & standards`,
+    ...(other > 0 ? [`${other} other`] : []),
+  ]
+  return `${threatsData.length.toLocaleString('en-GB')} catalog records (${parts.join(' · ')})`
+})()
 
 /** The notice for an `?industry=` value naming sectors the page knows but
  *  has no published threat for (every record drafted, awaiting a source);
@@ -1215,7 +1239,10 @@ export const ThreatsDashboard: React.FC<{
     {
       key: 'tier',
       header: 'Tier',
-      render: (t) => <Chip family="category" word={tierOf(t).short} />,
+      render: (t) => {
+        const def = tierOf(t)
+        return <Chip family="category" word={def.short} title={`${def.label}: ${def.blurb}`} />
+      },
       phoneText: (t) => tierOf(t).short,
     },
     {
@@ -1369,39 +1396,75 @@ export const ThreatsDashboard: React.FC<{
     </>
   )
   const clearAction = activeFilterWords ? clearAllFilters : undefined
-  const listBlock =
-    viewMode === 'table' ? (
-      <DataTable
-        title="All threats"
-        hideTitle={false}
-        aside={listTools}
-        columns={threatColumns}
-        rows={filteredAndSortedData}
-        getTag={(t) => t.threatId}
-        onOpen={openByTag}
-        openTag={openTag}
-        pageSize={25}
-        rowAttrs={threatRowAttrs}
-        emptyThing="threats"
-        activeFilter={activeFilterWords || undefined}
-        onClearFilters={clearAction}
-      />
-    ) : (
-      <RecordList
-        title="All threats"
-        hideTitle={false}
-        aside={listTools}
-        rows={filteredAndSortedData}
-        total={filteredAndSortedData.length}
-        groupBy={sortField === 'industry' ? (threat) => threat.industry : undefined}
-        toRow={richRow}
-        onOpen={openByTag}
-        openTag={openTag}
-        emptyThing="threats"
-        activeFilter={activeFilterWords || undefined}
-        onClearFilters={clearAction}
-      />
-    )
+  const tierLegend = (
+    <p
+      data-testid="tier-column-legend"
+      className="type-small text-muted-foreground"
+    >
+      <span className="font-semibold text-foreground">Tier legend:</span>{' '}
+      <span title={SHOR_TIER_DEFS.imminent.blurb}>
+        <strong>Lower resource</strong> = Shor-breakable within ≤6,200 logical qubits (resource
+        band, not an arrival forecast)
+      </span>
+      {' · '}
+      <span title={SHOR_TIER_DEFS.unknown.blurb}>
+        <strong>Unscored</strong> = no recognized algorithm token to grade (review manually)
+      </span>
+    </p>
+  )
+  const listBlock = (
+    <div className="flex flex-col gap-2">
+      {!simEmbed && (
+        <div
+          data-testid="implementation-attacks-callout"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2"
+        >
+          <span className="type-small text-muted-foreground">
+            Looking for PQC side-channel, fault-injection, or timing vulnerabilities?
+          </span>
+          <Link
+            to="/algorithms?tab=validation&section=attacks"
+            className="type-small font-semibold text-primary-legible underline underline-offset-2"
+          >
+            Explore 14 implementation attack profiles →
+          </Link>
+        </div>
+      )}
+      {tierLegend}
+      {viewMode === 'table' ? (
+        <DataTable
+          title="All catalog records"
+          hideTitle={false}
+          aside={listTools}
+          columns={threatColumns}
+          rows={filteredAndSortedData}
+          getTag={(t) => t.threatId}
+          onOpen={openByTag}
+          openTag={openTag}
+          pageSize={25}
+          rowAttrs={threatRowAttrs}
+          emptyThing="threats"
+          activeFilter={activeFilterWords || undefined}
+          onClearFilters={clearAction}
+        />
+      ) : (
+        <RecordList
+          title="All catalog records"
+          hideTitle={false}
+          aside={listTools}
+          rows={filteredAndSortedData}
+          total={filteredAndSortedData.length}
+          groupBy={sortField === 'industry' ? (threat) => threat.industry : undefined}
+          toRow={richRow}
+          onOpen={openByTag}
+          openTag={openTag}
+          emptyThing="threats"
+          activeFilter={activeFilterWords || undefined}
+          onClearFilters={clearAction}
+        />
+      )}
+    </div>
+  )
 
   // ── Threats by industry: the largest eight, every bar a filter; Show as table has all of them ──
   const industryRows = [...facetCounts.byIndustry.entries()]
@@ -1968,7 +2031,7 @@ export const ThreatsDashboard: React.FC<{
     <StatTiles
       title="At a glance"
       hideTitle={false}
-      aside={`${threatsData.length.toLocaleString('en-GB')} threats in the knowledge file`}
+      aside={RECORD_TYPE_BREAKDOWN}
       phoneLayout="two-column-actions"
       tiles={glanceTiles}
     />

@@ -22,6 +22,7 @@ import {
 } from '@/components/grammar'
 import { LibraryRecordViewer } from '@/components/Library/LibraryRecordViewer'
 import { ApplicabilityPanel } from '@/components/applicability/ApplicabilityPanel'
+import { ProfileEditor } from '@/components/applicability/parts/ProfileEditor'
 import { findLibraryItemByRef, type LibraryItem } from '@/data/libraryData'
 import { PERSONAS } from '@/data/learningPersonas'
 import type { ThreatData } from '@/data/threatsData'
@@ -41,7 +42,7 @@ import { CertEngineerSchemesView } from './CertEngineerSchemesView'
 import { DeveloperImplementationView } from './DeveloperImplementationView'
 import { OpsRotationView } from './OpsRotationView'
 import { CuriousOrientationView } from './CuriousOrientationView'
-import { applicableInTierOrder } from './forYouSelection'
+import { applicableInTierOrder, rankGlobalForYou } from './forYouSelection'
 import { applyRoleOrder, roleNoteFor } from '../obligations/roleLens'
 import {
   buildRegister,
@@ -133,7 +134,7 @@ export function ForYouTab({
   }
 
   const applicable = useApplicabilityWithPaths()
-  const { isEmpty, frameworks, library, threats, timeline, droppedCounts } = applicable
+  const { profile, isEmpty, frameworks, library, threats, timeline, droppedCounts } = applicable
   const hidden = (domain: 'frameworks' | 'library' | 'threats' | 'timeline') =>
     Object.values(droppedCounts[domain]).reduce((a, b) => a + b, 0)
 
@@ -177,7 +178,8 @@ export function ForYouTab({
         milestones: milestonesFor(r.item),
         scoped: true,
       }))
-  const ordered = roleOrdered ? applyRoleOrder(listed, persona) : listed
+  const roleSorted = roleOrdered ? applyRoleOrder(listed, persona) : listed
+  const ordered = !profile.country ? rankGlobalForYou(roleSorted) : roleSorted
 
   const tiles = isEmpty ? undefined : (
     <StatTiles
@@ -214,32 +216,43 @@ export function ForYouTab({
   )
 
   const main = (
-    <RecordList
-      title="Standards to read first"
-      hideTitle={false}
-      aside={roleOrdered && persona ? `for the ${PERSONAS[persona].label} role` : undefined}
-      rows={ordered}
-      total={ordered.length}
-      toRow={(row) => ({
-        tag: frameworkTag(row.framework.id),
-        title: row.framework.label,
-        ...frameworkRichRow(row.framework, {
-          saved: myFrameworks.includes(row.framework.id),
-          onToggleSaved: toggleMyFramework,
-          row,
-          roleNote: roleOrdered ? roleNoteFor(row, persona) : null,
-        }),
-      })}
-      onOpen={(tag) => {
-        const row = ordered.find((r) => frameworkTag(r.framework.id) === tag)
-        if (row) onOpenFramework(row.framework)
-      }}
-      openTag={openFrameworkId ? frameworkTag(openFrameworkId) : null}
-      emptyThing="standards"
-    />
+    <div className="flex flex-col gap-4">
+      <div data-testid="for-you-scope-selector">
+        <ProfileEditor
+          profile={profile}
+          message={
+            isEmpty
+              ? 'Select your industry and country to narrow these standards to your scope, or browse foundational global PQC standards below.'
+              : 'Filter by industry and country to narrow the standards and deadlines below.'
+          }
+        />
+      </div>
+      <RecordList
+        title="Standards to read first"
+        hideTitle={false}
+        aside={roleOrdered && persona ? `for the ${PERSONAS[persona].label} role` : undefined}
+        rows={ordered}
+        total={ordered.length}
+        toRow={(row) => ({
+          tag: frameworkTag(row.framework.id),
+          title: row.framework.label,
+          ...frameworkRichRow(row.framework, {
+            saved: myFrameworks.includes(row.framework.id),
+            onToggleSaved: toggleMyFramework,
+            row,
+            roleNote: roleOrdered ? roleNoteFor(row, persona) : null,
+          }),
+        })}
+        onOpen={(tag) => {
+          const row = ordered.find((r) => frameworkTag(r.framework.id) === tag)
+          if (row) onOpenFramework(row.framework)
+        }}
+        openTag={openFrameworkId ? frameworkTag(openFrameworkId) : null}
+        emptyThing="standards"
+      />
+    </div>
   )
 
-  // The role's view holds the ask for an industry and country, so it is open while none is chosen.
   const sections: ShapeSection[] = [
     {
       id: 'your-view',

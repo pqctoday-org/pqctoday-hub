@@ -15,7 +15,7 @@ import {
   RoleButton,
   type DataColumn,
 } from '@/components/grammar'
-import { MissingAwareText } from '@/components/ui/NeedsDataCue'
+import { SpacedMissingAwareText } from './MissingValueCue'
 import { TrustScoreBadge } from '../ui/TrustScoreBadge'
 import {
   type AlgorithmDetail,
@@ -153,7 +153,7 @@ export function AlgorithmComparisonPanel({
                       ✓
                     </span>
                   )}
-                  <MissingAwareText text={text} />
+                  <SpacedMissingAwareText text={text} />
                 </>
               )
             return [field.key, node]
