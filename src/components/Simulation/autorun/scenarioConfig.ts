@@ -105,7 +105,7 @@ export function getScenario(country: string): SimScenario {
   const m = TIMELINE_COUNTRY_MILESTONES[code] ?? {}
   const fallbackDeadline = TIMELINE_COUNTRY_DEADLINE_YEAR[code] ?? PROGRAM_END_YEAR
   const hndlCritical = m['hndl-critical'] ?? fallbackDeadline
-  const tnflCritical = m['tnfl-critical'] ?? hndlCritical + 1
+  const tnflCritical = Math.min(PROGRAM_END_YEAR, m['tnfl-critical'] ?? hndlCritical + 1)
   const hndlGeneral = Math.min(PROGRAM_END_YEAR, hndlCritical + GENERAL_HNDL_LAG)
   const tnflGeneral = PROGRAM_END_YEAR
   const governanceYear =

@@ -29,6 +29,7 @@ const manifest: ModuleManifest = {
     step: 'ml-kem-round-trip',
     text: 'Open ML-KEM Round Trip, generate a key pair, encapsulate and decapsulate, then change one byte of the ciphertext and decapsulate again.',
   },
+  embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.PQCAlgorithmsModule })),
 }
 

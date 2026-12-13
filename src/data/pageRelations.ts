@@ -40,11 +40,13 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
     P('/assess', 'Assess', 'Change an answer and the report re-computes'),
     P('/business', 'Command Center', 'The tools that turn each recommendation into a deliverable'),
     P('/migrate', 'Migrate', 'The product catalogue the migration recommendations draw on'),
+    P('/simulation', 'Simulation', 'Walk a reference migration programme using your assessment'),
   ],
   '/learn': [
     P('/playground', 'Playground', 'The hands-on tools the modules link to'),
     L('quiz', 'Questions per module category, with answers'),
     P('/explore', 'Explore', 'The same topics organised by question instead of by track'),
+    P('/simulation', 'Simulation', 'Practise the full migration lifecycle across phases and gates'),
   ],
   '/playground': [
     P('/learn', 'Learn', 'Every tool practises a module; the modules explain the why'),
@@ -152,6 +154,7 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
     P('/learn', 'Learn', 'The modules each topic card points at'),
     P('/assess', 'Assess', 'A score and a first stop in a few minutes'),
     P('/faq', 'FAQ', 'Short answers with a link to the module that explains each'),
+    P('/simulation', 'Simulation', 'Experience an end-to-end PQC migration programme'),
   ],
   '/revisions': [
     P('/changelog', 'Changelog', 'What each release changed'),
