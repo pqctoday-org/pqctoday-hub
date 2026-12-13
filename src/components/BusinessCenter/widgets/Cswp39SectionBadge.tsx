@@ -81,7 +81,7 @@ export function Cswp39SectionBadge({ sectionRef, subSection }: Cswp39SectionBadg
       {open && parent && (
         <span
           role="tooltip"
-          className="absolute left-0 top-full mt-1 z-50 w-72 p-3 bg-background text-left glass-panel rounded-2xl"
+          className="absolute left-0 top-full mt-1 z-50 w-72 p-3 bg-background text-left rounded-2xl border border-border bg-card rounded-2xl"
         >
           <span className="type-eyebrow block font-bold text-muted-foreground mb-1">
             NIST CSWP.39 {parent.ref}

@@ -384,7 +384,7 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
         </div>
       </header>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Planning horizon</h3>
         <div className="block">
           <label htmlFor="refresh-horizon" className="text-xs font-medium text-muted-foreground">
@@ -422,7 +422,7 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
         )}
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">
           Refresh programs · {rowCount} program{rowCount === 1 ? '' : 's'}
         </h3>

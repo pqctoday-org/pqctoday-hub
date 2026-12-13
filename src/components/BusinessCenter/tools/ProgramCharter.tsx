@@ -357,7 +357,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
         </div>
       </header>
 
-      <section className="glass-panel rounded-2xl p-3">
+      <section className="rounded-2xl border border-border bg-card rounded-2xl p-3">
         <div className="flex items-start gap-2 text-xs text-foreground/80">
           <Info size={14} className="text-primary shrink-0 mt-0.5" />
           <div className="space-y-1">
@@ -388,7 +388,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Program</h3>
         <div className="block">
           <label
@@ -407,7 +407,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Purpose &amp; scope</h3>
         <div className="block">
           <label htmlFor="charter-purpose" className="text-xs font-medium text-muted-foreground">
@@ -452,7 +452,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Executive sponsorship</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="block">
@@ -530,7 +530,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">
           Steering Committee · {seatCount} seat{seatCount === 1 ? '' : 's'}
         </h3>
@@ -601,7 +601,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Budget commitment</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="block">
@@ -668,7 +668,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">
           Workstreams (optional) · {WORKSTREAMS.filter((w) => state.workstreams[w.id]).length}{' '}
           selected

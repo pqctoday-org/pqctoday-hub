@@ -29,7 +29,7 @@ describe('MitigationWire', () => {
     renderWire()
     // Both bookmarks appear, with the same neutral label.
     expect(screen.getByRole('button', { name: 'entropy' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'tls-simulator' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'TLS 1.3 Simulator' })).toBeInTheDocument()
     expect(screen.getByText(/Bookmarked playground tools \(2\) — prototypes/)).toBeInTheDocument()
     expect(screen.getByText(/not a list of mitigation products/i)).toBeInTheDocument()
     expect(screen.getByText(/a bookmark does not make a tool a gateway/i)).toBeInTheDocument()

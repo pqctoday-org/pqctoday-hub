@@ -15,7 +15,10 @@ import { useNavigate } from 'react-router'
 import { ArrowRight, Wrench } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
+import { WORKSHOP_TOOLS } from '@/components/Playground/workshopRegistry'
 import type { BusinessMetrics } from '../../hooks/useBusinessMetrics'
+
+const WORKSHOP_TOOL_NAME = new Map(WORKSHOP_TOOLS.map((t) => [t.id, t.name]))
 
 export interface MitigationWireProps {
   metrics: BusinessMetrics
@@ -68,7 +71,7 @@ export const MitigationWire: React.FC<MitigationWireProps> = () => {
       <div className="flex flex-wrap gap-1.5">
         {myPlaygroundTools.slice(0, 12).map((id) => (
           <RoleButton dense key={id} onClick={() => navigate(`/playground/${id}`)}>
-            {id}
+            {WORKSHOP_TOOL_NAME.get(id) ?? id}
           </RoleButton>
         ))}
         {myPlaygroundTools.length > 12 && (

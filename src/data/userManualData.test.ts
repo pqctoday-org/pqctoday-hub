@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
 import { pageManuals, type PageId } from './userManualData'
+import { ROUTE_PAGE_ID, pageIdForNestedRoute } from './routePageMeta'
+import { INDEX_CATEGORIES } from '@/components/Playground/cryptoLabMeta'
 import { STEP_META, TRACK_INFO } from '@/components/Assess/redesign/assessFlowModel'
 import { DOMAIN_META } from '@/components/Assess/redesign/tones'
 import { REPORT_SECTION_LABELS } from './reportSectionToCswp39'
@@ -147,5 +149,91 @@ describe('the Migration Workbench guide describes the catalogue without a produc
     expect(text).not.toMatch(/\d+\+\s*PQC-ready/)
     expect(text).not.toMatch(/PQC-ready software products/)
     expect(text).toContain('each with its own PQC status')
+  })
+})
+
+describe('Page Guide route coverage and completeness', () => {
+  it('maps every PageId in pageManuals to at least one route in ROUTE_PAGE_ID', () => {
+    const mapped = new Set(Object.values(ROUTE_PAGE_ID))
+    for (const id of Object.keys(pageManuals) as PageId[]) {
+      expect(mapped.has(id), `orphaned manual "${id}"`).toBe(true)
+    }
+  })
+
+  it('resolves nested Learn, Playground, and Business Tools routes to their parent guide', () => {
+    expect(pageIdForNestedRoute('/learn/pqc-101')).toBe('learn')
+    expect(pageIdForNestedRoute('/playground/hsm')).toBe('playground')
+    expect(pageIdForNestedRoute('/playground/docker')).toBe('playground')
+    expect(pageIdForNestedRoute('/business/tools/roi')).toBe('business-center')
+  })
+
+  it('gives every guide at least one related Hub link', () => {
+    for (const [id, manual] of Object.entries(pageManuals)) {
+      expect(manual.relatedLinks?.length ?? 0, `relatedLinks for "${id}"`).toBeGreaterThan(0)
+    }
+  })
+})
+
+describe('Page Guide accuracy guards across redesigned pages', () => {
+  it('Compliance describes the six current views and drops Eight Views', () => {
+    const text = guideText('compliance')
+    expect(text).toMatch(/six views/i)
+    expect(text).not.toMatch(/eight views/i)
+    for (const label of [
+      'Rules & standards',
+      'Sources & practices',
+      'Certified products',
+      'Progress & landscape',
+      'For you',
+      'CSWP.39 agility',
+    ]) {
+      expect(text, `Compliance tab "${label}"`).toContain(label)
+    }
+  })
+
+  it('Playground matches the live index category count and includes Developer Sandbox', () => {
+    const text = guideText('playground')
+    expect(text).toContain(`${INDEX_CATEGORIES.length} index categories`)
+    expect(text).toContain('/playground/docker')
+    expect(text).not.toMatch(/7 categories/i)
+  })
+
+  it('OpenSSL Studio covers Learn, Explore, and Workbench tabs', () => {
+    const text = guideText('openssl-studio')
+    for (const tab of ['Learn', 'Explore', 'Workbench']) {
+      expect(text, `OpenSSL tab "${tab}"`).toContain(tab)
+    }
+  })
+
+  it('Library describes Rows, Cards, and Table views without stale Tree Table copy', () => {
+    const text = guideText('library')
+    expect(text).toContain('Rows')
+    expect(text).toContain('Cards')
+    expect(text).toContain('Table')
+    expect(text).not.toContain('Tree Table')
+    expect(text).not.toContain('Show all documents')
+  })
+
+  it('Community (Leaders) describes all four views', () => {
+    const text = guideText('leaders')
+    for (const view of ['Rows', 'Cards', 'Table', 'By sector']) {
+      expect(text, `Leaders view "${view}"`).toContain(view)
+    }
+  })
+
+  it('Threats describes the Record Viewer and canonical params', () => {
+    const text = guideText('threats')
+    expect(text).toContain('Record Viewer')
+    expect(text).toContain('?severity=')
+    expect(text).toContain('?open=')
+    expect(text).not.toMatch(/Click any threat card to expand/i)
+  })
+
+  it('Learn no longer promises pop-up achievement toasts (R-Restraint)', () => {
+    expect(guideText('learn')).not.toMatch(/toast appears when you unlock/i)
+  })
+
+  it('Command Center guide also documents Business Tools (/business/tools)', () => {
+    expect(guideText('business-center')).toContain('/business/tools')
   })
 })

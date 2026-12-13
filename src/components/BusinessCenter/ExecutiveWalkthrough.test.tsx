@@ -43,9 +43,7 @@ describe('ExecutiveWalkthrough', () => {
   it('jumps to the zone map from the walkthrough text, and leaves the walkthrough in place', () => {
     const onJump = vi.fn()
     renderWalkthrough(onJump)
-    fireEvent.click(
-      screen.getByRole('button', { name: 'jump straight to the full zone map below' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'jump straight to the full zone map' }))
     expect(onJump).toHaveBeenCalledTimes(1)
     expect(useCommandCenterOnboardingStore.getState().hasSeenExecWalkthrough).toBe(false)
   })
