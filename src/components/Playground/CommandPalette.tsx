@@ -83,7 +83,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const playgroundMatches = useMemo(() => {
     if (!ql) return PALETTE_PLAYGROUNDS
     const hit = (hay: string) => terms.some((term) => hay.toLowerCase().includes(term))
-    return PALETTE_PLAYGROUNDS.filter((p) => hit(p.title) || hit(p.description) || hit(p.tag))
+    return PALETTE_PLAYGROUNDS.filter(
+      (p) =>
+        hit(p.title) ||
+        hit(p.description) ||
+        hit(p.tag) ||
+        (p.keywords?.some((k) => hit(k)) ?? false)
+    )
   }, [ql, terms])
 
   const toolMatches = useMemo(() => {

@@ -125,7 +125,7 @@ function WorldScene() {
   const [frameRun, setFrameRun] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
-  const boxRef = useRef<HTMLDivElement>(null)
+  const boxRef = useRef<HTMLElement>(null)
   // The header's height changes with the banner and the screen width, so the view is sized from
   // where it actually starts rather than from a fixed allowance; it then never scrolls its page.
   const [height, setHeight] = useState<number | null>(null)
@@ -321,7 +321,7 @@ function WorldScene() {
   }
 
   return (
-    <div
+    <main
       ref={boxRef}
       className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden"
       style={height ? { height } : undefined}
@@ -366,7 +366,7 @@ function WorldScene() {
       {!globePanel ? (
         <nav
           aria-label="World levels"
-          className="glass-panel absolute left-4 top-1/2 z-40 flex max-h-[calc(100%-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto p-2"
+          className="glass-panel absolute left-3 top-3 z-40 flex items-center gap-1 p-1"
         >
           {LEVELS.map((l) => (
             <RoleButton
@@ -436,6 +436,6 @@ function WorldScene() {
           />
         </div>
       )}
-    </div>
+    </main>
   )
 }

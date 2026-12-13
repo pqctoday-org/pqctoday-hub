@@ -548,4 +548,22 @@ describe('Playground index: category filter and counts from the route table', ()
     )!
     expect(screen.getByText(long.description)).toBeInTheDocument()
   })
+
+  it.each(['KAT', 'ACVP', 'validation'])(
+    'surfaces PKCS#11 HSM full playground when searching "%s"',
+    (query) => {
+      renderWorkbench(`/playground?q=${encodeURIComponent(query)}`)
+      const card = document.querySelector('[data-feature-playground="/playground/hsm"]')
+      expect(card).not.toBeNull()
+      expect(screen.getByText('PKCS#11 HSM')).toBeInTheDocument()
+      expect(screen.queryByText('0 tools')).not.toBeInTheDocument()
+    }
+  )
+
+  it('aligns the Full playgrounds badge count with the rendered card count', () => {
+    renderWorkbench('/playground?kind=full')
+    const cards = document.querySelectorAll('[data-feature-playground]')
+    expect(cards).toHaveLength(4)
+    expect(screen.getByText('4 full playgrounds')).toBeInTheDocument()
+  })
 })

@@ -1332,8 +1332,16 @@ export function CityView({
         />
       )}
       {!explainer && (
-        <div className="pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5">
-          <p className="glass-panel pointer-events-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
+        <div
+          data-testid="city-context-banner"
+          data-building-open={selected ? 'true' : 'false'}
+          className={
+            selected
+              ? 'pointer-events-none absolute left-16 right-[calc(min(390px,92vw)+1.5rem)] top-16 z-30 flex flex-col items-center gap-1.5'
+              : 'pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5'
+          }
+        >
+          <p className="glass-panel pointer-events-auto flex max-w-[740px] flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
             {mode === 'normal' ? (
               <>
                 <span>
@@ -1439,7 +1447,7 @@ export function CityView({
       )}
       {!webglFallback && (
         <div
-          className="glass-panel absolute left-4 top-[calc(50%+4.5rem)] z-30 flex flex-col gap-1 p-1"
+          className="glass-panel absolute left-3 top-[4.25rem] z-30 flex flex-col gap-1 p-1"
           role="group"
           aria-label="Camera controls"
         >

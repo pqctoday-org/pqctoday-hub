@@ -681,7 +681,9 @@ export function PatentsViewRedesign({
       }
     })
   const tabs: PageTab[] = patentsTabs.map((tab) =>
-    tab.slug === 'explore' ? { ...tab, count: exploreResults.length } : tab
+    tab.slug === 'explore'
+      ? { ...tab, label: `${tab.label} (${exploreResults.length.toLocaleString('en-GB')})` }
+      : tab
   )
   const tiles = [
     {
