@@ -7,6 +7,8 @@
  */
 import { Link } from 'react-router'
 import { Lock, ArrowRight } from 'lucide-react'
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 
 interface ReportUpgradeNudgeProps {
   /** Suppress on shared read-only reports — a recipient shouldn't finish someone else's assessment. */
@@ -27,7 +29,7 @@ export function ReportUpgradeNudge({ shared = false }: ReportUpgradeNudgeProps) 
       </span>
       <Link
         to="/assess?mode=comprehensive"
-        className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-warning px-3.5 py-1.5 type-small font-bold text-warning-foreground hover:opacity-90"
+        className={cn(roleButtonClass('primary', true), 'ml-auto shrink-0')}
       >
         Unlock full report — ~5 min
         <ArrowRight size={13} aria-hidden="true" />

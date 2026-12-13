@@ -53,7 +53,7 @@ const EXTRA_TOC_AFTER: Partial<Record<ReportSectionId, TocExtra[]>> = {
   riskScore: [
     {
       id: 'report-section-qra',
-      label: 'Quantum Readiness Assessment',
+      label: 'Quantum Readiness Learning Worksheet',
       hideWhenShared: true,
       phase: 'p3',
     },
@@ -109,7 +109,11 @@ function rendersBaseSection(id: ReportSectionId, ctx: TocContext): boolean {
     case 'hndlHnfl':
       return !!(result.hndlRiskWindow || result.tnflRiskWindow)
     case 'algorithmMigration':
-      return result.algorithmMigrations.length > 0
+      return (
+        !result.recommendedActions.some((action) =>
+          action.drivers?.includes('currentCrypto:unknown')
+        ) && result.algorithmMigrations.length > 0
+      )
     case 'complianceImpact':
       return result.complianceImpacts.length > 0 || (result.omittedCompliance?.length ?? 0) > 0
     default:

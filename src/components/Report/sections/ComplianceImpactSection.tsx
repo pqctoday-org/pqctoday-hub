@@ -199,9 +199,9 @@ export const ComplianceImpactSection = ({
                     to={`/library?ref=${encodeURIComponent(ref)}`}
                     key={ref}
                     className="inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium hover:bg-primary/20 transition-colors"
-                    title={`View ${ref} in Library`}
+                    aria-label={`View ${ref} in Library`}
                   >
-                    <BookOpen size={8} />
+                    <BookOpen size={8} aria-hidden="true" />
                     {ref}
                   </Link>
                 ))}
@@ -211,9 +211,9 @@ export const ComplianceImpactSection = ({
                     to={`/timeline?country=${encodeURIComponent(ref.split(':')[0].trim())}`}
                     key={ref}
                     className="inline-flex items-center gap-1 type-small px-1.5 py-0.5 rounded bg-accent/10 text-accent font-medium hover:bg-accent/20 transition-colors"
-                    title={`${ref} in Timeline`}
+                    aria-label={`${ref} in Timeline`}
                   >
-                    <Calendar size={8} />
+                    <Calendar size={8} aria-hidden="true" />
                     {ref}
                   </Link>
                 ))}

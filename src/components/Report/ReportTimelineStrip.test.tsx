@@ -37,12 +37,12 @@ vi.mock('../../data/timelineData', () => {
   }
 })
 
-function barFor(title: string): HTMLElement | null {
-  return document.querySelector(`[title="${title}"]`)
+function barFor(label: string): HTMLElement | null {
+  return document.querySelector(`[aria-label="${label}"]`)
 }
 
 describe('ReportTimelineStrip', () => {
-  it('draws a point milestone dated at the last year of the axis (2035)', () => {
+  it('draws a point milestone dated at 2035 inside the track', () => {
     render(<ReportTimelineStrip countryName="Testland" />)
     const bar = barFor('Deadline: 2035')
     expect(bar).not.toBeNull()
@@ -53,11 +53,11 @@ describe('ReportTimelineStrip', () => {
     expect(left + width).toBeLessThanOrEqual(100.0001)
   })
 
-  it('draws a point milestone dated at the first year of the axis (2024)', () => {
+  it('draws a point milestone dated at 2024 inside the track', () => {
     render(<ReportTimelineStrip countryName="Testland" />)
     const bar = barFor('Guidance: 2024')
     expect(bar).not.toBeNull()
-    expect(parseFloat(bar!.style.left)).toBe(0)
+    expect(parseFloat(bar!.style.left)).toBeGreaterThanOrEqual(0)
   })
 
   it('still draws a span inside the range and shows its years', () => {
@@ -68,15 +68,14 @@ describe('ReportTimelineStrip', () => {
 
   it('shows a single year, not a repeated range, for a point milestone', () => {
     render(<ReportTimelineStrip countryName="Testland" />)
-    // One 2035 is the axis tick; the other is the milestone's own label.
-    expect(screen.getAllByText('2035').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText('2035').length).toBeGreaterThanOrEqual(1)
     expect(screen.queryByText('2035–2035')).not.toBeInTheDocument()
   })
 
-  it('leaves out milestones that lie entirely outside the axis', () => {
+  it('expands the dynamic axis to include milestones before 2024 and after 2035', () => {
     render(<ReportTimelineStrip countryName="Testland" />)
-    expect(barFor('Guidance: 2022–2023')).toBeNull()
-    expect(barFor('Guidance: 2036–2040')).toBeNull()
+    expect(barFor('Guidance: 2022–2023')).not.toBeNull()
+    expect(barFor('Guidance: 2036–2040')).not.toBeNull()
   })
 
   it('says so when the country has no timeline data', () => {

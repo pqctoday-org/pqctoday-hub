@@ -63,12 +63,16 @@ export function ReportSummary({
   const [tierNumber, tierName] = tier.label.split(' — ')
   const total = TRACK_INFO.comprehensive.count
 
+  const vulnerableCount = result.algorithmMigrations.filter(
+    (a) => a.quantumVulnerable !== false
+  ).length
+
   const tiles = [
     {
       id: 'tier',
       value: tierNumber,
       label: tierName ?? tier.label,
-      action: 'See the list ›',
+      action: 'See priority index ›',
       onSelect: () => reveal('riskScore'),
     },
     ...(profile
@@ -77,23 +81,23 @@ export function ReportSummary({
             id: 'answers',
             value: `${answersGiven(profile)} / ${total}`,
             label: 'answers given',
-            action: 'See the list ›',
+            action: 'See answers ›',
             onSelect: () => reveal('assessmentProfile'),
           },
           {
             id: 'type',
             value: comprehensive ? 'Full' : 'Fast',
             label: 'report type',
-            action: 'See the list ›',
+            action: 'See profile ›',
             onSelect: () => reveal('assessmentProfile'),
           },
         ]
       : []),
     {
       id: 'algorithms',
-      value: String(result.algorithmMigrations.length),
+      value: String(vulnerableCount),
       label: 'quantum-vulnerable algorithms found',
-      action: 'See the list ›',
+      action: 'See algorithms ›',
       onSelect: () => reveal('algorithmMigration'),
     },
   ]
@@ -147,7 +151,7 @@ export function ReportSummary({
           cards={actionCards}
         />
       )}
-      <ReportCswp39Nav />
+      <ReportCswp39Nav reveal={reveal} />
       {!comprehensive && (
         <BlockFrame
           title="Prioritised backlog"

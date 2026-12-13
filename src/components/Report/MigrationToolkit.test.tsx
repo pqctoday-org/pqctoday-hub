@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 
@@ -72,7 +72,11 @@ const toolkit = (props: ToolkitProps) => (
 
 const renderToolkit = (props: ToolkitProps) => render(toolkit(props))
 
-const listedProducts = () => screen.queryAllByText(/^Product /).map((el) => el.textContent)
+const listedProducts = () =>
+  screen
+    .queryAllByRole('table')
+    .flatMap((table) => within(table).queryAllByText(/^Product /))
+    .map((el) => el.textContent)
 
 describe('MigrationToolkit selection basis', () => {
   beforeEach(() => {
@@ -208,19 +212,21 @@ describe('MigrationToolkit support label', () => {
       withSupport('yes-1', 'Yes (ML-KEM)'),
     ]
     renderToolkit({ infrastructure: ['Hardware'], industry: '' })
-    const label = screen.getByText('PSK')
+    const table = within(screen.getByRole('table'))
+    const label = table.getByText('PSK')
     expect(label).toHaveClass('text-info-legible')
     expect(label).not.toHaveClass('text-warning')
-    expect(label).toHaveAttribute('title', expect.stringMatching(/pre-shared key/))
+    expect(label).toHaveAttribute('aria-label', expect.stringMatching(/pre-shared key/))
     // The other tiers keep their colours and labels.
-    expect(screen.getByText('Partial')).toHaveClass('text-warning')
-    expect(screen.getByText('Yes')).toHaveClass('text-success-legible')
+    expect(table.getByText('Partial')).toHaveClass('text-warning')
+    expect(table.getByText('Yes')).toHaveClass('text-success-legible')
   })
 
   it('shows the label "PSK" even when the support text carries more after the prefix', () => {
     state.software = [withSupport('psk-2', 'PSK only - no post-quantum algorithm')]
     renderToolkit({ infrastructure: ['Hardware'], industry: '' })
-    expect(screen.getByText('PSK')).toHaveClass('text-info-legible')
+    const table = within(screen.getByRole('table'))
+    expect(table.getByText('PSK')).toHaveClass('text-info-legible')
     expect(screen.queryByText(/no post-quantum algorithm/)).not.toBeInTheDocument()
   })
 })

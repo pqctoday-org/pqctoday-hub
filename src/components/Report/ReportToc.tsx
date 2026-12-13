@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 
 export interface TocSection {
@@ -54,38 +54,33 @@ export function ReportToc({ sections, onExpandAll, onCollapseAll }: ReportTocPro
       {/* Desktop sticky rail */}
       <aside className="hidden lg:flex flex-col w-44 xl:w-52 shrink-0 sticky top-4 self-start max-h-[calc(100dvh-6rem)] overflow-y-auto print:hidden">
         <div className="flex gap-1 mb-3">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
+          <RoleButton
+            emphasis="quiet"
+            dense
             onClick={onExpandAll}
-            title="Expand all sections"
-            className="flex-1 h-7 type-small px-1.5 text-muted-foreground hover:text-foreground border border-border hover:border-input"
+            className="flex-1 px-1.5 type-small text-muted-foreground hover:text-foreground border border-border"
           >
-            <ChevronsUpDown className="h-3 w-3 mr-1" />
+            <ChevronsUpDown className="h-3 w-3 mr-1" aria-hidden="true" />
             Expand all
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
+          </RoleButton>
+          <RoleButton
+            emphasis="quiet"
+            dense
             onClick={onCollapseAll}
-            title="Collapse all sections"
-            className="flex-1 h-7 type-small px-1.5 text-muted-foreground hover:text-foreground border border-border hover:border-input"
+            className="flex-1 px-1.5 type-small text-muted-foreground hover:text-foreground border border-border"
           >
-            <ChevronsDownUp className="h-3 w-3 mr-1" />
+            <ChevronsDownUp className="h-3 w-3 mr-1" aria-hidden="true" />
             Collapse
-          </Button>
+          </RoleButton>
         </div>
 
         <nav aria-label="Report sections">
           <ul className="space-y-0.5">
             {sections.map(({ id, label }) => (
               <li key={id}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
+                <RoleButton
+                  emphasis="quiet"
+                  dense
                   onClick={() => scrollTo(id)}
                   data-workshop-target={`report-toc-${id.replace(/^report-section-/, '')}`}
                   className={`w-full h-auto py-1.5 px-2 text-left justify-start type-small leading-snug whitespace-normal transition-colors ${
@@ -98,7 +93,7 @@ export function ReportToc({ sections, onExpandAll, onCollapseAll }: ReportTocPro
                     <span className="mr-1.5 inline-block w-1 h-1 rounded-full bg-primary shrink-0 mt-0.5" />
                   )}
                   {label}
-                </Button>
+                </RoleButton>
               </li>
             ))}
           </ul>
@@ -125,26 +120,24 @@ export function ReportToc({ sections, onExpandAll, onCollapseAll }: ReportTocPro
           noContainer
           className="flex-1 min-w-0"
         />
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
+        <RoleButton
+          emphasis="quiet"
+          dense
           onClick={onExpandAll}
-          className="min-h-touch md:min-h-0 md:h-7 text-xs px-2 border border-border text-muted-foreground hover:text-foreground"
+          className="min-h-touch md:min-h-0 type-small px-2 border border-border text-muted-foreground hover:text-foreground"
         >
-          <ChevronsUpDown className="h-3 w-3 mr-1" />
+          <ChevronsUpDown className="h-3 w-3 mr-1" aria-hidden="true" />
           Expand
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
+        </RoleButton>
+        <RoleButton
+          emphasis="quiet"
+          dense
           onClick={onCollapseAll}
-          className="min-h-touch md:min-h-0 md:h-7 text-xs px-2 border border-border text-muted-foreground hover:text-foreground"
+          className="min-h-touch md:min-h-0 type-small px-2 border border-border text-muted-foreground hover:text-foreground"
         >
-          <ChevronsDownUp className="h-3 w-3 mr-1" />
+          <ChevronsDownUp className="h-3 w-3 mr-1" aria-hidden="true" />
           Collapse
-        </Button>
+        </RoleButton>
       </div>
     </>
   )
