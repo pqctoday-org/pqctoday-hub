@@ -109,4 +109,41 @@ describe('MobileWorldView (phone World UX)', () => {
       expect(screen.queryByText(/Showing sites like/i)).not.toBeInTheDocument()
     })
   })
+
+  it('honors Globe ?country= deep link with individual sites and Hub links', async () => {
+    renderMobileWorld('/world?level=globe&country=France')
+    await screen.findByRole('tablist', { name: 'World views' })
+
+    expect(screen.getByRole('tab', { name: 'Sites' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByTestId('mobile-world-sites-filter-banner')).toHaveTextContent(
+      /Showing sites in France/i
+    )
+    expect(screen.getByTestId('mobile-world-individual-sites')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Timeline' })).toHaveAttribute(
+      'href',
+      '/timeline?country=France'
+    )
+    expect(screen.getByRole('link', { name: 'Compliance' })).toHaveAttribute(
+      'href',
+      '/compliance?country=France'
+    )
+  })
+
+  it('honors Globe ?vendor= and ?layer= deep links with canonical layer labels', async () => {
+    const { unmount } = renderMobileWorld('/world?level=globe&vendor=VND-007')
+    await screen.findByRole('tablist', { name: 'World views' })
+    expect(screen.getByTestId('mobile-world-sites-filter-banner')).toHaveTextContent(
+      /Showing sites for/i
+    )
+    expect(screen.getByRole('link', { name: 'Open vendor in Migrate' })).toHaveAttribute(
+      'href',
+      '/migrate?vendor=VND-007'
+    )
+    unmount()
+
+    renderMobileWorld('/world?level=globe&layer=migrate-hq')
+    await screen.findByRole('tablist', { name: 'World views' })
+    expect(screen.getByTestId('mobile-world-sites-filter-banner')).toBeInTheDocument()
+    expect(screen.queryByText('Migrate Hq')).not.toBeInTheDocument()
+  })
 })

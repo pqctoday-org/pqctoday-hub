@@ -10,16 +10,17 @@
 //
 // Memory: only one level lives at a time. The city is a lazily loaded chunk and releases its 3D
 // scene when left; the Globe frame is mounted only while the Globe is shown.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { ChoiceChips, RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
+import { worldLayers } from '@/data/worldSourcesData'
 import { logWorldGlobeSiteOpened } from '@/utils/analytics'
 import { ALL_BUILDINGS } from './cityBuildings'
-import { CITY_ROOMS } from './cityRooms'
 import { globeCrypto, globeLayersOf, type GlobeLayerCrypto } from './globeCrypto'
 import { globeRecordCards, type GlobeRecordCard } from './globeRecordCards'
+import { useWorldParams, WORLD_BREAK_MODES, type WorldLevel } from './useWorldParams'
 import type { BreakMode } from './worldCrypto'
 import { useWorldScreen } from './worldScreen'
 
@@ -32,20 +33,9 @@ const MobileWorldView = lazy(() =>
 // The page is self-contained (its data, models and pictures are inside it) and ships with the Hub.
 const GLOBE_PAGE = '/world/globe.html?embed=descent'
 
-type Level = 'globe' | 'city'
-// The World opens on the City; older links to the removed Deep Space and Sky levels do too.
-const LEVEL_IDS: readonly string[] = ['globe', 'city']
-const isLevel = (v: string | null): v is Level => !!v && LEVEL_IDS.includes(v)
-
-const LEVELS: { id: Level; label: string }[] = [
+const LEVELS: { id: WorldLevel; label: string }[] = [
   { id: 'globe', label: 'Globe' },
   { id: 'city', label: 'City' },
-]
-
-const BREAK_MODES: { id: BreakMode; label: string }[] = [
-  { id: 'normal', label: 'Protected' },
-  { id: 'quantum', label: 'Quantum breaks it' },
-  { id: 'ai', label: 'AI-assisted attack' },
 ]
 
 // The globe runs in its own frame, so its Layers and Map records panels cannot
@@ -53,17 +43,8 @@ const BREAK_MODES: { id: BreakMode; label: string }[] = [
 const OPEN_PANEL_SELECTOR =
   '#toggle-layers[aria-expanded="true"], #toggle-records[aria-expanded="true"]'
 
-/** The next address keeps the current Protected / Quantum / AI view. */
-function keepMode(prev: URLSearchParams, next: URLSearchParams): URLSearchParams {
-  const mode = prev.get('mode')
-  if (mode === 'quantum' || mode === 'ai') next.set('mode', mode)
-  return next
-}
-
 /** The Globe's ids are short slugs; anything else in a message is not counted. */
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9-]{1,200}$/.test(v)
-
-const isRoom = (id: string | null): id is string => !!id && Object.hasOwn(CITY_ROOMS, id)
 
 function globePanelOpen(frame: HTMLIFrameElement | null): boolean {
   try {
@@ -121,170 +102,25 @@ export function WorldView() {
 
 function WorldScene() {
   const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
-  const rawLevel = params.get('level')
-  const level: Level = isLevel(rawLevel) ? rawLevel : 'city'
-  const rawBuilding = params.get('building')
-  const buildingId = ALL_BUILDINGS.some((b) => b.id === rawBuilding) ? rawBuilding : null
-  // An older link to a room opens the building it belongs to, where the room is drawn.
-  const rawRoom = params.get('room')
-  const roomHome = isRoom(rawRoom)
-    ? ((rawBuilding
-        ? ALL_BUILDINGS.find((b) => b.id === rawBuilding && b.rooms.includes(rawRoom))
-        : undefined) ?? ALL_BUILDINGS.find((b) => b.rooms.includes(rawRoom)))
-    : undefined
-  // Every change is a new history entry, so browser Back steps back through the World.
-  const go = useCallback(
-    (next: { level: Level; building?: string | null; sites?: string }) => {
-      setParams((prev) => {
-        const p = new URLSearchParams()
-        p.set('level', next.level)
-        if (next.building) p.set('building', next.building)
-        // The Globe opened from a City building shows that building's real-world sites.
-        if (next.sites) p.set('sites', next.sites)
-        return keepMode(prev, p)
-      })
-    },
-    [setParams]
-  )
-  // The building open in the city is kept in the address without adding a history entry, so a
-  // reload or a shared link reopens it.
-  const selectBuilding = useCallback(
-    (id: string | null) => {
-      setParams(
-        (prev) => {
-          const p = new URLSearchParams({ level: 'city' })
-          if (id) p.set('building', id)
-          return keepMode(prev, p)
-        },
-        { replace: true }
-      )
-    },
-    [setParams]
-  )
-  useEffect(() => {
-    if (!rawRoom) return
-    setParams(
-      (prev) => {
-        const p = new URLSearchParams({ level: 'city' })
-        if (roomHome) p.set('building', roomHome.id)
-        return keepMode(prev, p)
-      },
-      { replace: true }
-    )
-  }, [rawRoom, roomHome, setParams])
-  // A link from another Hub page (?usecase=, ?threat=, ?module=, ?tool=, ?product=, ?ref=,
-  // ?protocol=, ?mechanism=) opens the City building that holds or cites that resource (worldLinks.ts).
-  const rawUseCase = params.get('usecase')
-  const rawThreat = params.get('threat')
-  const rawModule = params.get('module')
-  const rawTool = params.get('tool')
-  const rawProduct = params.get('product')
-  const rawRef = params.get('ref')
-  const rawProtocol = params.get('protocol')
-  const rawMechanism = params.get('mechanism')
-  const needsUseCaseResolve =
-    !!rawUseCase &&
-    (!buildingId ||
-      !ALL_BUILDINGS.some((b) => b.id === buildingId && b.useCaseIds.includes(rawUseCase)))
-  const needsThreatResolve = !!rawThreat && !buildingId
-  const needsResourceResolve = !!(
-    rawModule ||
-    rawTool ||
-    rawProduct ||
-    rawRef ||
-    rawProtocol ||
-    rawMechanism
-  )
-  useEffect(() => {
-    if (!needsUseCaseResolve && !needsThreatResolve && !needsResourceResolve) return
-    let live = true
-    void Promise.all([import('./worldLinks'), import('@/data/threatsData')]).then(
-      ([links, { threatsData }]) => {
-        if (!live) return
-        const useCases = loadIndustryLandscape().useCases
-        let id: string | undefined
-        let uc: string | undefined
-        let targetMode: BreakMode | undefined
-        if (needsUseCaseResolve && rawUseCase) {
-          id = links.buildingForUseCase(rawUseCase)
-          uc = id ? rawUseCase : undefined
-        } else if (needsThreatResolve && rawThreat) {
-          const t = threatsData.find((x) => x.threatId === rawThreat)
-          id = t ? links.buildingForThreat(t, useCases) : undefined
-        } else {
-          const resolved = rawModule
-            ? links.targetForLearnModule(rawModule, useCases)
-            : rawTool
-              ? links.targetForTool(rawTool, useCases)
-              : rawProduct
-                ? links.targetForProduct(rawProduct, useCases)
-                : rawRef
-                  ? links.targetForLibraryRef(rawRef, useCases)
-                  : rawProtocol
-                    ? links.targetForProtocol(rawProtocol, useCases)
-                    : rawMechanism
-                      ? links.targetForMechanism(rawMechanism, useCases)
-                      : undefined
-          id = resolved?.buildingId
-          uc = resolved?.useCaseId
-          targetMode = resolved?.mode
-        }
-        setParams(
-          (prev) => {
-            const p = new URLSearchParams({ level: 'city' })
-            if (id) p.set('building', id)
-            if (uc) p.set('usecase', uc)
-            if (needsThreatResolve && rawThreat && id) p.set('threat', rawThreat)
-            if (targetMode && targetMode !== 'normal') {
-              p.set('mode', targetMode)
-              return p
-            }
-            return keepMode(prev, p)
-          },
-          { replace: true }
-        )
-      }
-    )
-    return () => {
-      live = false
-    }
-  }, [
-    needsUseCaseResolve,
-    needsThreatResolve,
-    needsResourceResolve,
-    rawUseCase,
-    rawThreat,
-    rawModule,
-    rawTool,
-    rawProduct,
-    rawRef,
-    rawProtocol,
-    rawMechanism,
-    setParams,
-  ])
+  const {
+    level,
+    mode,
+    setMode,
+    buildingId,
+    activeBuildingId,
+    activeUseCaseId,
+    highlightThreatId,
+    rawRoom,
+    sitesOf,
+    rawCountry,
+    rawSite,
+    rawVendor,
+    rawLayer,
+    go,
+    selectBuilding,
+  } = useWorldParams()
   // Bumped to reload the Globe at its starting view when Globe is chosen again.
   const [frameRun, setFrameRun] = useState(0)
-  // The Protected / Quantum / AI view is kept in the address, so a reload or a shared link keeps it.
-  const rawMode = params.get('mode')
-  const mode: BreakMode = BREAK_MODES.some((m) => m.id === rawMode)
-    ? (rawMode as BreakMode)
-    : 'normal'
-  const setMode = useCallback(
-    (next: BreakMode) => {
-      if (next === mode) return
-      setParams(
-        (prev) => {
-          const p = new URLSearchParams(prev)
-          if (next === 'normal') p.delete('mode')
-          else p.set('mode', next)
-          return p
-        },
-        { replace: true }
-      )
-    },
-    [mode, setParams]
-  )
   const [panelOpen, setPanelOpen] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
@@ -318,8 +154,27 @@ function WorldScene() {
   const frameKey = `globe-${frameRun}`
   useEffect(() => {
     if (!onGlobe) return
-    const timer = window.setInterval(() => setPanelOpen(globePanelOpen(frameRef.current)), 250)
+    const syncTheme = () => {
+      try {
+        const doc = frameRef.current?.contentDocument
+        if (!doc) return
+        doc.documentElement.classList.toggle(
+          'dark',
+          document.documentElement.classList.contains('dark')
+        )
+      } catch {
+        // Ignore cross-origin or unmounted frame access
+      }
+    }
+    syncTheme()
+    const observer = new MutationObserver(syncTheme)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    const timer = window.setInterval(() => {
+      setPanelOpen(globePanelOpen(frameRef.current))
+      syncTheme()
+    }, 250)
     return () => {
+      observer.disconnect()
       window.clearInterval(timer)
       setPanelOpen(false)
     }
@@ -331,12 +186,10 @@ function WorldScene() {
   const crypto = useMemo(() => globeCrypto(loadIndustryLandscape().useCases), [])
   // Kinds of site with no City building get a card from the site's own records.
   const records = useMemo(() => globeRecordCards(), [])
-  const rawSites = params.get('sites')
-  const sitesOf = rawSites && globeLayersOf(rawSites).length ? rawSites : null
-  const rawCountry = params.get('country')
-  const rawSite = params.get('site')
-  const rawVendor = params.get('vendor')
-  const rawLayer = params.get('layer')
+  const layerLabel = useMemo(
+    () => (rawLayer ? (worldLayers.find((l) => l.layerId === rawLayer)?.label ?? rawLayer) : null),
+    [rawLayer]
+  )
   // What the current Globe page was last given: the view, and any target building/country/site/vendor/layer.
   // Kept across renders so a mode switch never resets layers the visitor chose.
   const applied = useRef<{
@@ -394,6 +247,7 @@ function WorldScene() {
       }
       if (now.layer !== rawLayer) {
         if (rawLayer) bridge.showLayers([rawLayer])
+        else if (now.win === last.win && last.layer && !sitesOf) bridge.showAll()
         now.layer = rawLayer
       }
       if (now.mode !== mode) {
@@ -448,9 +302,9 @@ function WorldScene() {
     return () => window.removeEventListener('message', onMessage)
   }, [go, navigate])
 
-  const goLevel = (l: Level) => {
+  const goLevel = (l: WorldLevel) => {
     // Globe again restarts it at its starting view; City again closes the open building.
-    if (l === 'globe' && onGlobe && !sitesOf) setFrameRun((n) => n + 1)
+    if (l === 'globe' && onGlobe && !sitesOf && !rawLayer) setFrameRun((n) => n + 1)
     else if (!(l === 'city' && level === 'city' && !buildingId)) go({ level: l })
   }
 
@@ -485,15 +339,9 @@ function WorldScene() {
         >
           <CityView
             mode={mode}
-            initialBuildingId={rawRoom ? (roomHome?.id ?? null) : buildingId}
-            initialUseCaseId={
-              buildingId &&
-              rawUseCase &&
-              ALL_BUILDINGS.some((b) => b.id === buildingId && b.useCaseIds.includes(rawUseCase))
-                ? rawUseCase
-                : null
-            }
-            highlightThreatId={buildingId && rawThreat ? rawThreat : null}
+            initialBuildingId={activeBuildingId}
+            initialUseCaseId={activeUseCaseId}
+            highlightThreatId={highlightThreatId}
             onSelectBuilding={selectBuilding}
             onOpenGlobe={(id) => go({ level: 'globe', sites: id })}
           />
@@ -528,9 +376,11 @@ function WorldScene() {
         </p>
       )}
 
-      {onGlobe && sitesOf && !globePanel && (
+      {onGlobe && (sitesOf || rawLayer) && !globePanel && (
         <p className="glass-panel absolute bottom-20 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 px-3 py-1.5 text-xs text-fg2">
-          Showing sites like the {ALL_BUILDINGS.find((b) => b.id === sitesOf)?.name}.
+          {sitesOf
+            ? `Showing sites like the ${ALL_BUILDINGS.find((b) => b.id === sitesOf)?.name}.`
+            : `Showing layer: ${layerLabel}.`}
           <Button
             variant="link"
             type="button"
@@ -546,7 +396,7 @@ function WorldScene() {
         <div className="glass-panel absolute left-1/2 top-3 z-40 -translate-x-1/2 p-1">
           <ChoiceChips
             label="What if the cryptography breaks?"
-            options={BREAK_MODES.map((m) => ({ value: m.id, label: m.label }))}
+            options={WORLD_BREAK_MODES.map((m) => ({ value: m.id, label: m.label }))}
             value={mode}
             onChange={(v) => setMode(v as BreakMode)}
           />
