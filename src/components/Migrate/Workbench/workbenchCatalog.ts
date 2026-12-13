@@ -16,7 +16,7 @@ import { PQC_STATUS_RANK, productPqcStatus } from './productStatus'
 const INDEX = new Map<DomainId, SoftwareItem[]>()
 
 for (const item of softwareData) {
-  const domain = classifyProductDomain(item.categoryName, item.infrastructureLayer)
+  const domain = classifyProductDomain(item.categoryName, item.infrastructureLayer, item)
   if (!domain) continue // coverage test forbids this for active rows
   const list = INDEX.get(domain)
   if (list) list.push(item)
@@ -53,7 +53,7 @@ export const allCatalogProducts: SoftwareItem[] = sortProducts([...INDEX.values(
 
 /** The domain a product is filed under (null when none: the coverage test forbids that for active rows). */
 export const domainOfProduct = (p: SoftwareItem): DomainId | null =>
-  classifyProductDomain(p.categoryName, p.infrastructureLayer)
+  classifyProductDomain(p.categoryName, p.infrastructureLayer, p)
 
 /** Products whose domain === the given domain id (already status-sorted). */
 export function productsForDomain(domain: DomainId): SoftwareItem[] {
@@ -352,7 +352,7 @@ export function migrateLinkKey(get: (key: string) => string | null): string {
 }
 
 const productDomain = (p: SoftwareItem) =>
-  classifyProductDomain(p.categoryName, p.infrastructureLayer)
+  classifyProductDomain(p.categoryName, p.infrastructureLayer, p)
 
 /** The domain at least half of `items` classify into, else null. */
 function majorityDomain(items: SoftwareItem[]): DomainId | null {

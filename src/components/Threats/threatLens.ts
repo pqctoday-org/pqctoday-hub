@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The Threats lens (part D): the NICE area and the proficiency a threat is read for, taken from the
- * lessons the record is linked to (`related_modules`). A threat with no lesson has neither, so
- * choosing one of them leaves it out; nothing is guessed in. Geography has no values on a threat
- * (the `country` column is not filled yet), so it shows as Not mapped.
+ * The Threats lens (part D): the NICE area, proficiency (taken from the lessons the record is
+ * linked to via `related_modules`) and geography (`country` column). A threat with no value for a
+ * chosen dimension is left out; nothing is guessed in.
  */
 import type { ThreatItem } from '@/data/threatsData'
 import { LEARN_MODULES } from '@/data/generated/learnModules.generated'
 import { NICE_COMPETENCY_AREAS } from '@/data/niceFramework'
 
-export type ThreatLensKey = 'nice' | 'prof'
-export const THREAT_LENS_PARAMS: ThreatLensKey[] = ['nice', 'prof']
+export type ThreatLensKey = 'nice' | 'prof' | 'country'
+export const THREAT_LENS_PARAMS: ThreatLensKey[] = ['nice', 'prof', 'country']
 
 const PROFICIENCY_LABEL: Record<string, string> = {
   awareness: 'Awareness',
@@ -24,10 +23,14 @@ const labelOf = {
   nice: (id: string) =>
     (NICE_COMPETENCY_AREAS as Record<string, { title: string }>)[id]?.title ?? id,
   prof: (id: string) => PROFICIENCY_LABEL[id] ?? id,
+  country: (id: string) => id,
 }
 
-/** The ids of one lens dimension for a threat, from the lessons it is linked to. */
+/** The ids of one lens dimension for a threat. */
 export function threatLensIds(threat: ThreatItem, key: ThreatLensKey): string[] {
+  if (key === 'country') {
+    return threat.country ? [threat.country] : []
+  }
   const out = new Set<string>()
   for (const mid of threat.relatedModules ?? []) {
     const m = MODULE_BY_ID.get(mid)

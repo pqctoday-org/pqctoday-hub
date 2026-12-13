@@ -203,6 +203,9 @@ export interface ComplianceMetaPartition {
 }
 
 /** Sidecar describing a compliance-data.json publication. */
+export type SortDirection = 'asc' | 'desc'
+export type SortColumn = keyof ComplianceRecord
+
 export interface ComplianceMeta {
   schemaVersion: number
   /** sha256 of the compliance-data.json this sidecar describes. */

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Phone Atlas view for the World: illustrated cards for every City building, filtered by group
 // and reacting live to the Protected / Quantum / AI mode switch.
-import { useState } from 'react'
-import { ChevronRight, Eye, PenLine, ShieldCheck } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ChevronRight, Eye, PenLine, Search, ShieldCheck, X } from 'lucide-react'
+import { FacetPill } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { CITY_GROUPS, GROUP_SWATCH, type CityBuilding, type CityGroup } from '../cityBuildings'
@@ -10,6 +11,7 @@ import { placePicture } from '../cityPlaces'
 import { CITY_ROOMS } from '../cityRooms'
 import { ATTACK_KIND_TEXT, type BuildingThreats } from '../cityThreats'
 import { isQuantumExposed, type BreakMode } from '../worldCrypto'
+import { buildWorldSearchIndex, filterWorldSearch } from '../worldSearch'
 
 type PlaceFilter = 'all' | CityGroup
 
@@ -18,6 +20,10 @@ interface MobileWorldPlacesProps {
   mode: BreakMode
   casesOf: (b: CityBuilding) => IndustryUseCase[]
   threats: Map<string, BuildingThreats>
+  highlightIds?: ReadonlySet<string> | null
+  roleLabel?: string | null
+  roleFilter?: boolean
+  onToggleRoleFilter?: () => void
   onSelectBuilding: (id: string) => void
 }
 
@@ -30,18 +36,64 @@ export function MobileWorldPlaces({
   mode,
   casesOf,
   threats,
+  highlightIds = null,
+  roleLabel,
+  roleFilter,
+  onToggleRoleFilter,
   onSelectBuilding,
 }: MobileWorldPlacesProps) {
   const [group, setGroup] = useState<PlaceFilter>('all')
+  const [query, setQuery] = useState('')
 
-  const filtered = group === 'all' ? buildings : buildings.filter((b) => b.group === group)
+  const searchIndex = useMemo(() => buildWorldSearchIndex(buildings, casesOf), [buildings, casesOf])
+  const searchBuildingIds = useMemo(() => {
+    if (!query.trim()) return null
+    const matches = filterWorldSearch(searchIndex, query, 50)
+    return new Set(matches.flatMap((m) => m.buildingIds))
+  }, [searchIndex, query])
+
+  const filtered = useMemo(() => {
+    return buildings.filter((b) => {
+      if (group !== 'all' && b.group !== group) return false
+      if (highlightIds && !highlightIds.has(b.id)) return false
+      if (searchBuildingIds && !searchBuildingIds.has(b.id)) return false
+      return true
+    })
+  }, [buildings, group, highlightIds, searchBuildingIds])
 
   return (
     <div className="space-y-3 p-3 pb-24" data-mobile-world-places>
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg2"
+          aria-hidden
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search places, services, TLS, RSA, ML-KEM…"
+          aria-label="Search places, services, protocols, or algorithms"
+          className="min-h-touch w-full rounded-xl border border-border bg-card pl-9 pr-9 text-sm text-foreground placeholder:text-fg2 focus-visible:outline-2 focus-visible:outline-primary"
+        />
+        {query && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Clear search"
+            className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+            onClick={() => setQuery('')}
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </Button>
+        )}
+      </div>
+
       <div
         role="group"
         aria-label="Filter places by group"
-        className="flex gap-1.5 overflow-x-auto pb-0.5"
+        className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
       >
         <Button
           type="button"
@@ -51,8 +103,17 @@ export function MobileWorldPlaces({
           aria-pressed={group === 'all'}
           onClick={() => setGroup('all')}
         >
-          All ({buildings.length})
+          All ({filtered.length})
         </Button>
+        {roleLabel && onToggleRoleFilter && (
+          <div className="shrink-0">
+            <FacetPill
+              label={`For ${roleLabel}`}
+              pressed={!!roleFilter}
+              onToggle={onToggleRoleFilter}
+            />
+          </div>
+        )}
         {CITY_GROUPS.map((g) => (
           <Button
             key={g.id}

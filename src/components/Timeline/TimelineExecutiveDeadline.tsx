@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Link, useLocation } from 'react-router'
 import { CalendarClock, ArrowRight } from 'lucide-react'
-import { buttonVariants } from '@/components/ui/button-variants'
+import { roleButtonClass } from '@/components/grammar'
 import { filterGanttView, deadlineYear } from '@/data/timelineViewFilter'
 import { TIMELINE_COUNTRY_DEADLINE_MANDATE_BY_NAME } from '@/data/timelineFacts.generated'
 import type { GanttCountryData, TimelineEvent } from '@/types/timeline'
@@ -75,6 +75,7 @@ interface Props {
   searchText?: string
   phaseFilter?: string
   eventTypeFilter?: string
+  industryFilter?: string
   myCountries?: string[]
   showOnlyMyCountries?: boolean
   semanticHits?: readonly string[] | null
@@ -83,9 +84,9 @@ interface Props {
 }
 
 /**
- * Executive-only readout above the analyst Gantt: answers "what is my nearest
- * binding milestone, and what do I do about it" before the chart. Rendered only
- * for the executive persona (caller gates it), so other roles see the page as-is.
+ * Executive-only readout in a closed section under the Timeline chart: answers "what is my nearest
+ * binding milestone, and what do I do about it". Rendered only for the executive persona (caller
+ * gates it), so other roles see the page as-is.
  */
 export function TimelineExecutiveDeadline({
   ganttData,
@@ -95,6 +96,7 @@ export function TimelineExecutiveDeadline({
   searchText = '',
   phaseFilter = 'All',
   eventTypeFilter = 'All',
+  industryFilter = 'All',
   myCountries = [],
   showOnlyMyCountries = false,
   semanticHits = null,
@@ -109,6 +111,7 @@ export function TimelineExecutiveDeadline({
     semanticHits,
     phase: phaseFilter,
     etype: eventTypeFilter,
+    industry: industryFilter,
     onlyMyCountries: showOnlyMyCountries,
     myCountries,
   })
@@ -136,10 +139,12 @@ export function TimelineExecutiveDeadline({
     <div className={bare ? undefined : 'mt-3 rounded-lg border border-primary/30 bg-primary/5 p-4'}>
       <div className="flex items-start gap-3">
         <CalendarClock size={18} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="flex-1 text-sm">
-          <p className="font-semibold text-foreground mb-1">
-            Nearest confirmed-binding milestone in this view
-          </p>
+        <div className="flex-1 type-body">
+          {!bare && (
+            <p className="font-semibold text-foreground mb-1">
+              Nearest confirmed-binding milestone in this view
+            </p>
+          )}
           {next ? (
             <p className="text-muted-foreground leading-relaxed mb-2">
               {scope.charAt(0).toUpperCase() + scope.slice(1)}, the soonest enforceable milestone in
@@ -150,7 +155,7 @@ export function TimelineExecutiveDeadline({
                 : yearsOut !== null
                   ? ` — about ${yearsOut} year${yearsOut === 1 ? '' : 's'} out`
                   : ''}
-              ). The colored bars below group published phases; this country-level record does not
+              ). The colored bars above group published phases; this country-level record does not
               determine whether the milestone applies to your organization. Check the cited source
               for sector, system, and procurement scope.
             </p>
@@ -170,34 +175,16 @@ export function TimelineExecutiveDeadline({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Link
-              to="/migrate?tab=plan"
-              className={buttonVariants({
-                variant: 'gradient',
-                size: 'sm',
-                className: 'h-7 px-2 text-xs gap-1',
-              })}
-            >
+            <Link to="/migrate?tab=plan" className={roleButtonClass('primary', true)}>
               Build your migration plan
               <ArrowRight size={12} aria-hidden="true" />
             </Link>
-            <Link
-              to="/compliance"
-              className={buttonVariants({
-                variant: 'outline',
-                size: 'sm',
-                className: 'h-7 px-2 text-xs',
-              })}
-            >
+            <Link to="/compliance" className={roleButtonClass('secondary', true)}>
               Learn how scope is assessed →
             </Link>
             <Link
               to={`/timeline?${deadlinesSearch}`}
-              className={buttonVariants({
-                variant: 'outline',
-                size: 'sm',
-                className: 'h-7 px-2 text-xs',
-              })}
+              className={roleButtonClass('secondary', true)}
             >
               Show all deadlines
             </Link>

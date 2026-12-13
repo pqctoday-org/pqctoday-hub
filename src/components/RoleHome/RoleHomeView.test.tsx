@@ -139,4 +139,12 @@ describe('RoleHomeView', () => {
     expect(onSkip).toHaveBeenCalledTimes(1)
     expect(onSelectPersona).not.toHaveBeenCalled()
   })
+
+  it('offers an Explore PQC World bridge linking to /world', () => {
+    render(<RoleHomeView onSelectPersona={vi.fn()} onSkip={vi.fn()} />)
+    const worldLink = screen.getByRole('link', {
+      name: 'Explore PQC World — interactive globe and city map',
+    })
+    expect(worldLink).toHaveAttribute('href', '/world')
+  })
 })

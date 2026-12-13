@@ -18,6 +18,7 @@ interface MobileCityMapProps {
   exposure: Map<string, number>
   mode: BreakMode
   selectedId: string | null
+  highlightIds?: ReadonlySet<string> | null
   onSelectBuilding: (id: string) => void
 }
 
@@ -54,6 +55,7 @@ export function MobileCityMap({
   exposure,
   mode,
   selectedId,
+  highlightIds = null,
   onSelectBuilding,
 }: MobileCityMapProps) {
   const [group, setGroup] = useState<MapFilter>('all')
@@ -62,13 +64,13 @@ export function MobileCityMap({
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const dragRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null)
 
-  const visible = useMemo(
-    () =>
+  const visible = useMemo(() => {
+    const byGroup =
       group === 'all'
         ? buildings
-        : buildings.filter((b) => b.group === group || b.group === 'shared'),
-    [buildings, group]
-  )
+        : buildings.filter((b) => b.group === group || b.group === 'shared')
+    return highlightIds ? byGroup.filter((b) => highlightIds.has(b.id)) : byGroup
+  }, [buildings, group, highlightIds])
   const visibleIds = useMemo(() => new Set(visible.map((b) => b.id)), [visible])
   const byId = useMemo(() => new Map(buildings.map((b) => [b.id, b])), [buildings])
 

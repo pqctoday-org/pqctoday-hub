@@ -4029,6 +4029,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'PKCS#11 v3.2 reached full OASIS Standard 2026-06-03; ML-KEM mechanisms (CKM_ML_KEM)',
         note: 'The published PKCS#11 v3.2 API defines ML-KEM-512/768/1024 via CKM_ML_KEM + C_EncapsulateKey / C_DecapsulateKey. Vendor API availability is documented below; those release references do not establish production deployment.',
+        lastReviewed: '2026-12-13',
         refs: [
           {
             kind: 'spec',
@@ -4049,6 +4050,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'PKCS#11 v3.2 reached full OASIS Standard 2026-06-03; ML-DSA + SLH-DSA mechanisms (CKM_ML_DSA, CKM_SLH_DSA)',
         note: 'The published PKCS#11 v3.2 API defines ML-DSA-44/65/87 (incl. HashML-DSA) + SLH-DSA via CKM_ML_DSA / CKM_SLH_DSA. Vendor API availability is documented below with its mechanism/version scope; it is separate from production deployment.',
+        lastReviewed: '2026-12-13',
         refs: [
           {
             kind: 'spec',
@@ -4156,6 +4158,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'OASIS Committee Specification Draft CSD02 (2026-05-07) — ML-KEM algorithm enumerations + native Encapsulate/Decapsulate operations',
         note: 'ML-KEM-512/768/1024 managed-object algorithm enumerations and the Encapsulate/Decapsulate operations are both defined natively in CSD02 (§6.1.15/§6.1.22, §11.12) — pqctoday-kmip implements the published set directly, no extension needed.',
+        lastReviewed: '2026-12-13',
         deploymentPosture: 'pilot',
         refs: [
           {
@@ -4173,6 +4176,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'OASIS Committee Specification Draft CSD02 (2026-05-07) — first-class hybrid KEM algorithm values',
         note: 'X25519MLKEM768 (0x5C) and SecP256r1MLKEM768 (0x5D) are first-class CryptographicAlgorithm values in CSD02 §11.12 — one managed object per hybrid pair, ordinary Encapsulate/Decapsulate, combiner runs inside the engine. Profiles CSD02 §3.3.3 separately mandates a third group, SecP384r1MLKEM1024, as a required TLS key-exchange group for the KMIP transport itself — the Specification still assigns it no managed-object codepoint, so the two documents are currently out of step on that one algorithm.',
+        lastReviewed: '2026-12-13',
         deploymentPosture: 'pilot',
         refs: [
           {
@@ -4190,6 +4194,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stageNote:
           'OASIS CSD02 (2026-05-07) — ML-DSA algorithm enumeration used by KMIP’s existing Sign / SignatureVerify operations',
         note: 'ML-DSA-44/65/87 managed objects use the pre-existing KMIP Sign / SignatureVerify operations once the ML-DSA algorithm enum value is present — CSD02 adds the enum (plus 15 pre-hash Hash-ML-DSA-*/Hash-SLH-DSA-* variants, §11.12 Table 552), not new operations.',
+        lastReviewed: '2026-12-13',
         deploymentPosture: 'pilot',
         refs: [
           {

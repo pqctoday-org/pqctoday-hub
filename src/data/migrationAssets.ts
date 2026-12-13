@@ -27,7 +27,17 @@ import type { PersonaId } from './learningPersonas'
 
 /** "Replace what you run" assets — a concrete crypto function a user operates. */
 export type ReplaceAssetId =
-  'tls' | 'vpn' | 'ssh' | 'email' | 'msg' | 'codesign' | 'certs' | 'hsm' | 'kms' | 'atrest'
+  | 'tls'
+  | 'endpoints'
+  | 'vpn'
+  | 'ssh'
+  | 'email'
+  | 'msg'
+  | 'codesign'
+  | 'certs'
+  | 'hsm'
+  | 'kms'
+  | 'atrest'
 
 /**
  * Foundation / cross-cutting buckets. These catch the ~70% of the catalog that
@@ -86,6 +96,7 @@ export interface DomainMeta {
 
 export const DOMAINS: Record<DomainId, DomainMeta> = {
   tls: { id: 'tls', label: 'TLS key exchange', kind: 'replace' },
+  endpoints: { id: 'endpoints', label: 'Browsers & client endpoints', kind: 'replace' },
   vpn: { id: 'vpn', label: 'IPsec / IKEv2 VPN', kind: 'replace' },
   ssh: { id: 'ssh', label: 'SSH remote access', kind: 'replace' },
   email: { id: 'email', label: 'Secure email', kind: 'replace' },
@@ -138,6 +149,18 @@ export const REPLACE_ASSETS: ReplaceAsset[] = [
     hndl: true,
     note: 'A current general-purpose path is hybrid X25519 + ML-KEM-768 where both endpoints support a standardized profile. Treat this as an implementation example, not a universal setting: test clients and middleboxes, document fallback policy, and verify the profile your authority or sector requires. CNSA 2.0 uses ML-KEM-1024 for NSS, not this example parameter set.',
     focusPersonas: ['architect', 'executive', 'grc'],
+  },
+  {
+    id: 'endpoints',
+    label: 'Browsers & client endpoints',
+    where: 'Web browsers, desktop & mobile operating systems',
+    classical: 'X25519 / RSA TLS clients',
+    target: 'Hybrid ML-KEM TLS + managed endpoint policies',
+    decision: 'dropin',
+    wave: 1,
+    hndl: true,
+    note: 'Modern web browsers and client operating systems are often the first side of a TLS connection to enable hybrid ML-KEM key exchange by default. Inventory managed browser and OS versions and enterprise policies, test against internal proxies and TLS-inspecting middleboxes, and assess public or private certificate verification separately from key exchange.',
+    focusPersonas: ['architect', 'ops', 'executive'],
   },
   {
     id: 'vpn',
@@ -261,6 +284,7 @@ export const REPLACE_ASSETS: ReplaceAsset[] = [
 
 const MATCH_RULES: ReadonlyArray<readonly [DomainId, readonly string[]]> = [
   ['tls', ['tls', 'ssl']],
+  ['endpoints', ['web browser', 'browser']],
   ['vpn', ['vpn', 'ipsec', 'secure tunnel']],
   ['ssh', ['ssh', 'remote access', 'vdi']],
   ['email', ['email', 'collaboration']],
@@ -357,8 +381,6 @@ const MATCH_RULES: ReadonlyArray<readonly [DomainId, readonly string[]]> = [
       'operating system',
       'application server',
       'web server',
-      'web browser',
-      'browser',
       'container',
       'orchestration',
       'service mesh',
@@ -439,16 +461,48 @@ const LAYER_FALLBACK: ReadonlyArray<readonly [string, DomainId]> = [
   ['application', 'platform'],
 ]
 
+export interface ProductDomainContext {
+  softwareName?: string
+  productId?: string
+}
+
+const CLIENT_OS_PATTERNS = [
+  /\bwindows\s+(?:10|11)\b/,
+  /\bmacos\b/,
+  /\bios\b/,
+  /\bipados\b/,
+  /\bandroid\b/,
+  /\bchromeos\b/,
+]
+
+function isClientOperatingSystem(product?: ProductDomainContext): boolean {
+  if (!product) return false
+  const text = `${product.softwareName ?? ''} ${product.productId ?? ''}`.toLowerCase()
+  if (/\bserver\b/.test(text)) return false
+  return CLIENT_OS_PATTERNS.some((re) => re.test(text))
+}
+
 /**
  * Map a catalog product to a single domain. Returns `null` only if no rule
  * matches — which the coverage test forbids for any active catalog row.
  */
 export function classifyProductDomain(
   categoryName: string,
-  infrastructureLayer: string
+  infrastructureLayer: string,
+  product?: ProductDomainContext
 ): DomainId | null {
   const cat = (categoryName || '').toLowerCase()
   const layer = (infrastructureLayer || '').toLowerCase()
+  // Desktop and mobile client operating systems join Web Browsers under
+  // 'endpoints'; server, hypervisor, container and embedded OSes stay in 'platform'.
+  if (
+    cat.includes('operating system') &&
+    !cat.includes('network operating system') &&
+    !cat.includes('real-time operating system') &&
+    isClientOperatingSystem(product)
+  ) {
+    return 'endpoints'
+  }
   // Application and media delivery platforms may enter before layer placement.
   if (
     cat === 'learning management systems' ||

@@ -110,10 +110,12 @@ function checkParams(path: string, params: URLSearchParams): DeepLinkResolution 
     const TIMELINE_PARAMS = new Set([
       'country',
       'region',
+      'industry',
       'q',
       'tier',
       'cat',
       'event',
+      'open',
       'phase',
       'deadlines',
       'etype',

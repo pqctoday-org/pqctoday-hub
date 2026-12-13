@@ -193,7 +193,6 @@ function DimensionPanel({ label, status }: DimensionPanelProps) {
         <span className="type-eyebrow font-extrabold text-heading">{label}</span>
         <span
           className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${toneClass}`}
-          title={status.stageNote ?? status.note}
         >
           {stageLabel ? (
             <>
@@ -213,6 +212,11 @@ function DimensionPanel({ label, status }: DimensionPanelProps) {
       )}
       {status.note && (
         <p className="text-xs text-muted-foreground leading-relaxed">{status.note}</p>
+      )}
+      {status.lastReviewed && (
+        <p className="mt-1.5 type-small text-muted-foreground">
+          Last reviewed: <span className="tabular-nums">{status.lastReviewed}</span>
+        </p>
       )}
       {status.refs && status.refs.length > 0 && (
         <div className="mt-2 flex flex-col gap-1.5">
@@ -448,10 +452,7 @@ export function ProtocolDetail({ protocol, onSelectProtocol }: ProtocolDetailPro
               </span>
             )}
             {protocol.inheritedBy && protocol.inheritedBy.length > 0 && (
-              <span
-                className="inline-flex items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 type-small text-accent-legible"
-                title={`Same PQC posture also covers: ${protocol.inheritedBy.join(', ')}`}
-              >
+              <span className="inline-flex items-center gap-1 rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 type-small text-accent-legible">
                 <GitBranch size={11} />
                 inherited by: {protocol.inheritedBy.join(', ')}
               </span>
@@ -676,9 +677,14 @@ export function protocolViewerExtra(
     resourceDetails: details,
     pageUrl: `/algorithms?tab=support&protocol=${encodeURIComponent(protocol.id)}`,
   }
+  const primaryDocUrl =
+    protocol.latestRelease.find((d) => d.url)?.url ??
+    protocol.latestDraft.find((d) => d.url)?.url ??
+    protocol.sources?.find((s) => s.url)?.url
   return {
     summary: protocol.description,
     detail: <ProtocolDetail protocol={protocol} onSelectProtocol={onSelectProtocol} />,
+    openSource: primaryDocUrl ? { href: primaryDocUrl, label: 'Open document' } : undefined,
     endorseUrl: buildEndorsementUrl({
       ...base,
       title: `Endorse: ${protocol.name} protocol support`,

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { lazy, Suspense, useState, useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import toast from 'react-hot-toast'
 import {
   CardGrid,
@@ -12,6 +12,7 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
+import { PILOT_HOME } from '@/data/pilotGrammarCopy'
 import type { PersonaId } from '@/data/learningPersonas'
 import {
   ALGORITHM_COUNT_ESTIMATE,
@@ -51,40 +52,6 @@ const MobileHomeBoard = lazy(() =>
   }))
 )
 import { MobileRoleSelection } from '@/components/Mobile/shell/MobileRoleSelection'
-
-const PERSONA_HERO_CTA: Record<
-  string,
-  { primary: { label: string; path: string }; secondary: { label: string; path: string } }
-> = {
-  executive: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Open Command Center', path: '/business' },
-  },
-  developer: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Playground', path: '/playground' },
-  },
-  architect: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Timeline', path: '/timeline' },
-  },
-  researcher: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Algorithms', path: '/algorithms?tab=detailed-comparison' },
-  },
-  'cert-engineer': {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Validation', path: '/algorithms?tab=validation' },
-  },
-  ops: {
-    primary: { label: 'Start the Journey', path: '/learn' },
-    secondary: { label: 'Jump to Migration Workbench', path: '/migrate' },
-  },
-  curious: {
-    primary: { label: 'Start Learning', path: '/learn' },
-    secondary: { label: 'What Is the Quantum Threat?', path: '/learn/pqc-101' },
-  },
-}
 
 // Persona-specific second-line urgency framing under the hero copy. Speaks to
 // each role's natural worry: deadlines for execs, library choices for devs,
@@ -195,14 +162,16 @@ function homeExtras(persona: PersonaId | null, region: Region | null) {
     {
       id: 'start',
       title: 'Where would you like to start?',
-      summary: 'A guided tour, the workshops, or the learning modules',
-      count: 3,
+      summary: 'A guided tour, the workshops, the learning modules, or the interactive World map',
+      count: 4,
+      level: 'related',
       content: <OnboardingCTAs persona={persona} region={region} />,
     },
     {
       id: 'journey',
       title: 'Learning journey',
       summary: 'Your belt, your score and how scoring works',
+      level: 'related',
       content: (
         <Suspense fallback={null}>
           <ScoreCard />
@@ -214,6 +183,7 @@ function homeExtras(persona: PersonaId | null, region: Region | null) {
       title: 'Backup & Restore progress',
       summary: 'Export or import your saved progress',
       count: 2,
+      level: 'details',
       content: <BackupRestoreCards />,
     },
   ]
@@ -260,6 +230,7 @@ export const LandingView = () => {
   // `useIsBelowLgViewport` is the SAME breakpoint MainLayout.tsx's rail uses
   // (`hidden lg:flex` / `lg:hidden`) so the two components can never disagree
   // about which viewport width means "mobile" here — see the hook's own docs.
+  const navigate = useNavigate()
   const isBelowLg = useIsBelowLgViewport()
   const isMobileShell = useIsMobileShell()
   const [homeRoleSwitchOpen, setHomeRoleSwitchOpen] = useState(false)
@@ -272,10 +243,9 @@ export const LandingView = () => {
     [moduleModules]
   )
 
-  // Context-aware hero CTA — evolves based on user progress
+  // Context-aware hero CTA for the unfiltered "Show me everything" landing view
   const heroCta = useMemo(() => {
-    // eslint-disable-next-line security/detect-object-injection
-    const base = (selectedPersona && PERSONA_HERO_CTA[selectedPersona]) || DEFAULT_HERO_CTA
+    const base = DEFAULT_HERO_CTA
     if (assessmentStatus === 'complete') {
       return {
         primary: { label: 'View Your Report', path: '/report' },
@@ -289,7 +259,7 @@ export const LandingView = () => {
       }
     }
     return base
-  }, [selectedPersona, hasLearningProgress, assessmentStatus])
+  }, [hasLearningProgress, assessmentStatus])
 
   // Seeded from build-time counts (src/data/landingCounts.generated.ts) so the
   // hero counters render exact numbers on first paint without downloading 5+ MB
@@ -335,6 +305,10 @@ export const LandingView = () => {
           logPersonaSelected(id, 'picker')
         }}
         onSkip={skipPersonalization}
+        onExploreWorld={() => {
+          logEvent('Landing', 'Home to World Bridge', 'role-home')
+          navigate('/world?mode=quantum')
+        }}
       />
     )
   }
@@ -378,6 +352,8 @@ export const LandingView = () => {
             eyebrow="Prepare for the Quantum Era"
             title="The quantum era is here."
             titleClassName="type-hero"
+            decision={PILOT_HOME.decision}
+            takeaway={PILOT_HOME.takeaway}
             summary="Quantum computers will break today's encryption. This free platform walks you from understanding the threat to deploying quantum-resistant cryptography — step by step."
             forYou={forYou}
             actions={
@@ -402,6 +378,13 @@ export const LandingView = () => {
                 >
                   {heroCta.secondary.label}
                 </Link>
+                <Link
+                  to="/world?mode=quantum"
+                  onClick={() => logEvent('Landing', 'Home to World Bridge', 'unfiltered')}
+                  className={roleButtonClass('secondary')}
+                >
+                  Explore the World
+                </Link>
                 <AskAssistantButton
                   variant="text"
                   label="Ask the PQC Assistant"
@@ -424,10 +407,30 @@ export const LandingView = () => {
             hideTitle={false}
             aside="The Hub in numbers"
             tiles={[
-              { id: 'algorithms', label: 'Algorithms', value: count(algorithmCount) },
-              { id: 'events', label: 'Timeline events', value: count(timelineEventCount) },
-              { id: 'library', label: 'Library documents', value: count(libraryCount) },
-              { id: 'modules', label: 'Learning modules', value: String(LEARN_MODULE_COUNT) },
+              {
+                id: 'algorithms',
+                label: 'Algorithms',
+                value: count(algorithmCount),
+                href: '/algorithms',
+              },
+              {
+                id: 'events',
+                label: 'Timeline events',
+                value: count(timelineEventCount),
+                href: '/timeline',
+              },
+              {
+                id: 'library',
+                label: 'Library documents',
+                value: count(libraryCount),
+                href: '/library',
+              },
+              {
+                id: 'modules',
+                label: 'Learning modules',
+                value: String(LEARN_MODULE_COUNT),
+                href: '/learn',
+              },
             ]}
           />
         }

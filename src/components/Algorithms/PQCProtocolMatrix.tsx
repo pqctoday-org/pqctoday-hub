@@ -37,6 +37,7 @@ import {
   CardGrid,
   Chip,
   DataTable,
+  Expander,
   FacetColumn,
   FilterRow,
   LensBar,
@@ -1393,52 +1394,18 @@ function StageLegend() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 type-small">
         <span className="text-muted-foreground">IETF stage</span>
-        <div className="inline-flex overflow-hidden rounded-md border border-border type-small tabular-nums">
-          <span className="bg-muted px-1.5 py-0.5 text-muted-foreground" title="0 — no PQC track">
-            0
-          </span>
-          <span
-            className="bg-status-error/15 px-1.5 py-0.5 text-status-error"
-            title="1 — problem identified, no WG draft"
-          >
-            1
-          </span>
-          <span
-            className="bg-status-warning/10 px-1.5 py-0.5 text-status-warning"
-            title="2 — experimental / non-IETF"
-          >
-            2
-          </span>
-          <span
-            className="bg-status-warning/20 px-1.5 py-0.5 text-status-warning"
-            title="3 — Individual Internet-Draft"
-          >
-            3
-          </span>
-          <span
-            className="bg-primary/10 px-1.5 py-0.5 text-primary"
-            title="4 — WG document / WG Last Call"
-          >
-            4
-          </span>
-          <span
-            className="bg-primary/20 px-1.5 py-0.5 text-primary"
-            title="5 — IETF Last Call (whole-IETF community review)"
-          >
-            5
-          </span>
-          <span
-            className="bg-status-success/15 px-1.5 py-0.5 text-status-success"
-            title="6 — IESG review (telechat) / approved · RFC Editor queue"
-          >
-            6
-          </span>
-          <span
-            className="bg-status-success/30 px-1.5 py-0.5 text-status-success"
-            title="7 — RFC published / final spec"
-          >
-            7
-          </span>
+        <div
+          className="inline-flex overflow-hidden rounded-md border border-border type-small tabular-nums"
+          aria-label="IETF maturity stages 0 through 7"
+        >
+          <span className="bg-muted px-1.5 py-0.5 text-muted-foreground">0</span>
+          <span className="bg-status-error/15 px-1.5 py-0.5 text-status-error">1</span>
+          <span className="bg-status-warning/10 px-1.5 py-0.5 text-status-warning">2</span>
+          <span className="bg-status-warning/20 px-1.5 py-0.5 text-status-warning">3</span>
+          <span className="bg-primary/10 px-1.5 py-0.5 text-primary">4</span>
+          <span className="bg-primary/20 px-1.5 py-0.5 text-primary">5</span>
+          <span className="bg-status-success/15 px-1.5 py-0.5 text-status-success">6</span>
+          <span className="bg-status-success/30 px-1.5 py-0.5 text-status-success">7</span>
         </div>
         <span className="text-muted-foreground">0 None → 7 RFC</span>
         <span className="ml-2 text-muted-foreground">Coarse fallback</span>
@@ -1458,6 +1425,42 @@ function StageLegend() {
           — N/A
         </span>
       </div>
+      <Expander compact title="What stages 0–7 mean">
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2 type-small text-muted-foreground">
+          <div>
+            <dt className="inline font-semibold text-foreground">0:</dt>{' '}
+            <dd className="inline">No PQC track</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">1:</dt>{' '}
+            <dd className="inline">Problem identified, no WG draft</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">2:</dt>{' '}
+            <dd className="inline">Experimental / non-IETF</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">3:</dt>{' '}
+            <dd className="inline">Individual Internet-Draft</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">4:</dt>{' '}
+            <dd className="inline">WG document / WG Last Call</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">5:</dt>{' '}
+            <dd className="inline">IETF Last Call (whole-IETF community review)</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">6:</dt>{' '}
+            <dd className="inline">IESG review (telechat) / approved · RFC Editor queue</dd>
+          </div>
+          <div>
+            <dt className="inline font-semibold text-foreground">7:</dt>{' '}
+            <dd className="inline">RFC published / final spec</dd>
+          </div>
+        </dl>
+      </Expander>
       <div className="flex flex-col gap-1.5 text-xs text-muted-foreground">
         <p className="font-semibold text-foreground">
           PQC Today&apos;s IETF maturity synthesis — earliest → latest

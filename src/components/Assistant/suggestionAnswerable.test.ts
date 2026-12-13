@@ -267,9 +267,9 @@ describe('every suggested question can be answered from the Hub', () => {
         const a = await answer(main.question)
         asked[kind.relation] = (asked[kind.relation] ?? 0) + 1
         const got = a.state === 'direct' ? a.direct.value : null
-        // a name two records share is answered by asking which, never by guessing
+        // a name two records share (same type or across types, e.g. source + vendor) is answered by asking which, never by guessing
         const twins = core.records.filter(
-          (r) => r.label === rec.label && r.type === rec.type && active(r.id)
+          (r) => r.label === rec.label && active(r.id)
         ).length
         if (got !== kind.expected(id) && !(got === null && twins > 1))
           bad.push(`${main.question} -> ${got} (expected ${kind.expected(id)})`)

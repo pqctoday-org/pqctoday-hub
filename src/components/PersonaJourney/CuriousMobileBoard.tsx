@@ -5,7 +5,7 @@ import { Search, Menu, X, Bot, Map, HelpCircle, type LucideIcon } from 'lucide-r
 import { Button } from '@/components/ui/button'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Input } from '@/components/ui/input'
-import { ChoiceChips } from '@/components/grammar'
+import { Chip, ChoiceChips } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useCommandPaletteStore } from '@/store/useCommandPaletteStore'
@@ -258,11 +258,8 @@ export function CuriousMobileBoard({ variantId, onSelectVariant }: CuriousMobile
             punchline all come from the active board, so each option gets its
             own card rather than every option showing the HNDL one. */}
         <section data-testid="hndl-card" className={cn('glass-panel mt-6 p-4', tone.panel)}>
-          <span
-            data-testid="side-card-provenance"
-            className="type-chip mb-2 inline-flex w-fit items-center rounded-full border border-border bg-background/60 px-2 py-0.5 font-extrabold text-heading"
-          >
-            {PROVENANCE_LABEL[board.sideCard.provenance]}
+          <span data-testid="side-card-provenance" className="mb-2 inline-flex w-fit">
+            <Chip family="category" word={PROVENANCE_LABEL[board.sideCard.provenance]} />
           </span>
           <p className={cn('type-eyebrow font-bold', tone.label)}>{board.sideCard.title}</p>
 

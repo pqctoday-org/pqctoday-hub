@@ -180,6 +180,28 @@ describe('PersonaBoardView', () => {
     expect(seenLocations.at(-1)).toBe(PERSONA_JOURNEY_BOARD.executive.ctaPrimaryHref)
   })
 
+  it('places the selected step action directly in main before the learning modules closed section', () => {
+    render(
+      <MemoryRouter>
+        <PersonaBoardView personaId="developer" variantId="sizing" />
+      </MemoryRouter>
+    )
+    const sizing = resolveRoleBoardVariant('developer', 'sizing').board
+    const actionPanel = screen.getByTestId('step-action-panel')
+    const modulesSection = document.querySelector(
+      '[data-closed-section="role-modules"]'
+    ) as HTMLElement
+
+    expect(modulesSection).not.toBeNull()
+    // The selected step's primary CTA sits inside main (visible without expanding any section)
+    expect(within(actionPanel).getByRole('button', { name: sizing.ctaPrimary })).toBeInTheDocument()
+    // The static learning modules sit collapsed after main
+    expect(modulesSection).toHaveAttribute('data-open', 'false')
+    expect(
+      actionPanel.compareDocumentPosition(modulesSection) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+  })
+
   // 2026-08-01 bug fix: trackChips were plain <li>s with no link at all
   // ("link to learn modules are still not wired"). Each chip is positionally
   // 1:1 with the persona's real essentials module id (drift-guarded in

@@ -42,6 +42,7 @@ import {
   Info,
   CheckSquare,
   Package,
+  Monitor,
   Link2,
   Lock,
   Network,
@@ -247,6 +248,7 @@ const DOMAIN_ORDER = Object.keys(DOMAINS) as DomainId[]
  *  deliberately presentation-free). */
 const DOMAIN_ICONS: Record<DomainId, typeof Package> = {
   tls: Lock,
+  endpoints: Monitor,
   vpn: Network,
   ssh: Terminal,
   email: Mail,
@@ -276,6 +278,7 @@ const DOMAIN_ICONS: Record<DomainId, typeof Package> = {
  */
 export const DOMAIN_THREAT_KEYWORDS: Record<DomainId, readonly string[]> = {
   tls: ['tls', 'ssl', 'https', 'web traffic', 'session encryption'],
+  endpoints: ['browser', 'chrome', 'firefox', 'safari', 'endpoint', 'workstation', 'mobile os'],
   vpn: ['vpn', 'ipsec', 'ikev2', 'tunnel'],
   ssh: ['ssh', 'remote access'],
   email: ['email', 's/mime', 'mail encryption'],

@@ -8,6 +8,7 @@ import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { productsForDomain, productsForVendor } from './workbenchCatalog'
 import { Button } from '../../ui/button'
 import { retiredProductSuccessors, softwareData } from '@/data/migrateData'
+import { REPLACE_ASSETS } from '@/data/migrationAssets'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 
@@ -118,7 +119,7 @@ describe('MigrationWorkbench (integration)', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Plan & sequence/i }))
     expect(screen.getByText(/Planning coverage, not readiness/)).toBeInTheDocument()
     expect(screen.getByText(/^0% have a catalog example selected/)).toBeInTheDocument()
-    expect(screen.getByText('1 / 10')).toBeInTheDocument()
+    expect(screen.getByText(`1 / ${REPLACE_ASSETS.length}`)).toBeInTheDocument()
     expect(useMigrateSelectionStore.getState().plan).toContain('tls')
   })
 

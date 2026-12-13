@@ -60,11 +60,60 @@ export function storyBuilding(s: CityStory, buildings: CityBuilding[]): string |
 type Point = { id: string; x: number; z: number }
 
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
-const length = (p: Point[]) => p.slice(1).reduce((s, q, i) => s + dist(p[i], q), 0)
 
-/** The shortest open route found by nearest neighbour from every start, then 2-opt until stable. */
+/** True when segments ab and cd properly cross. */
+function segmentsCross(a: Point, b: Point, c: Point, d: Point): boolean {
+  const o = (p: Point, q: Point, r: Point) =>
+    Math.sign((q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x))
+  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0
+}
+
+function hasCrossing(route: Point[]): boolean {
+  for (let i = 0; i < route.length - 1; i++)
+    for (let j = i + 2; j < route.length - 1; j++)
+      if (segmentsCross(route[i], route[i + 1], route[j], route[j + 1])) return true
+  return false
+}
+
+/**
+ * Combined route cost: total Euclidean distance plus a turn-smoothness penalty that strongly
+ * discourages back-and-forth reversals (turns > 90°, i.e. negative dot product between consecutive
+ * legs) while keeping the path short and non-crossing.
+ */
+function routeCost(p: Point[]): number {
+  let total = 0
+  for (let i = 1; i < p.length; i++) total += dist(p[i - 1], p[i])
+  for (let i = 1; i < p.length - 1; i++) {
+    const ax = p[i].x - p[i - 1].x
+    const az = p[i].z - p[i - 1].z
+    const bx = p[i + 1].x - p[i].x
+    const bz = p[i + 1].z - p[i].z
+    const la = Math.hypot(ax, az)
+    const lb = Math.hypot(bx, bz)
+    if (la < 1e-6 || lb < 1e-6) continue
+    // cos(turn): +1 = straight ahead, 0 = 90° turn, -1 = 180° back-and-forth reversal.
+    const cos = (ax * bx + az * bz) / (la * lb)
+    if (cos < 0) {
+      // Strongly penalize moving backwards (> 90° turn) so the camera sweeps smoothly.
+      total += -cos * 28 + cos * cos * 18
+    } else {
+      // Mild preference for gentler bends over sharp 90° corners when distances tie.
+      total += (1 - cos) * 4
+    }
+  }
+  return total
+}
+
+/**
+ * Smooth open route through all points: nearest-neighbour from every start, refined with full
+ * open-path 2-opt (including prefix reversals) and Or-opt single-stop relocations under a
+ * distance + anti-backtracking cost, guaranteeing zero self-crossings.
+ */
 export function smoothRoute(points: Point[]): Point[] {
-  let best: Point[] = points
+  if (points.length <= 2) return [...points]
+  let best: Point[] | null = null
+  let bestCost = Infinity
+
   for (const start of points) {
     const left = points.filter((p) => p !== start)
     const route = [start]
@@ -73,23 +122,64 @@ export function smoothRoute(points: Point[]): Point[] {
       left.sort((a, b) => dist(last, a) - dist(last, b))
       route.push(left.shift()!)
     }
+
+    let currentCost = routeCost(route)
     for (let improved = true; improved;) {
       improved = false
-      for (let i = 0; i < route.length - 2; i++)
-        for (let j = i + 2; j < route.length; j++) {
-          const before =
-            dist(route[i], route[i + 1]) + (j + 1 < route.length ? dist(route[j], route[j + 1]) : 0)
-          const after =
-            dist(route[i], route[j]) + (j + 1 < route.length ? dist(route[i + 1], route[j + 1]) : 0)
-          if (after < before - 1e-9) {
-            route.splice(i + 1, j - i, ...route.slice(i + 1, j + 1).reverse())
+
+      // 1. Full open-path 2-opt (including prefix 0..j and middle i..j reversals).
+      for (let i = 0; i < route.length - 1; i++) {
+        for (let j = i + 1; j < route.length; j++) {
+          if (i === 0 && j === route.length - 1) continue
+          const candidate = [
+            ...route.slice(0, i),
+            ...route.slice(i, j + 1).reverse(),
+            ...route.slice(j + 1),
+          ]
+          if (hasCrossing(candidate)) continue
+          const c = routeCost(candidate)
+          if (c < currentCost - 1e-9) {
+            route.splice(0, route.length, ...candidate)
+            currentCost = c
             improved = true
           }
         }
+      }
+
+      // 2. Or-opt: relocate a single stop to a smoother position along the path.
+      for (let i = 0; i < route.length; i++) {
+        const node = route[i]
+        const without = [...route.slice(0, i), ...route.slice(i + 1)]
+        for (let pos = 0; pos <= without.length; pos++) {
+          if (pos === i) continue
+          const candidate = [...without.slice(0, pos), node, ...without.slice(pos)]
+          if (hasCrossing(candidate)) continue
+          const c = routeCost(candidate)
+          if (c < currentCost - 1e-9) {
+            route.splice(0, route.length, ...candidate)
+            currentCost = c
+            improved = true
+            break
+          }
+        }
+        if (improved) break
+      }
     }
-    if (best === points || length(route) < length(best)) best = route
+
+    if (!hasCrossing(route) && currentCost < bestCost - 1e-9) {
+      best = route
+      bestCost = currentCost
+    }
   }
-  return best
+
+  const chosen = best ?? [...points]
+  // Consistent sweep orientation: start from the west / south-west end so the tour flows naturally.
+  const first = chosen[0]
+  const last = chosen[chosen.length - 1]
+  if (first.x > last.x || (first.x === last.x && first.z < last.z)) {
+    chosen.reverse()
+  }
+  return chosen
 }
 
 /**

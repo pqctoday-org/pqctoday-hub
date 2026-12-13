@@ -16,6 +16,15 @@ export function buildingNameOf(id: string): string {
   return NAME_MAP.get(id) ?? id
 }
 
+export interface CitySummaryCounts {
+  totalServices: number
+  exposedServices: number
+  productionPqcServices: number
+  hndlBuildings: number
+  hnflBuildings: number
+  pqcBuildings: number
+}
+
 export interface CityFacts {
   threats: Map<string, BuildingThreats>
   exposure: Map<string, number>
@@ -23,6 +32,7 @@ export interface CityFacts {
   certificates: number
   tourStops: TourStop[]
   tourLeftOut: number
+  summary: CitySummaryCounts
 }
 
 export function useCityFacts() {
@@ -41,10 +51,25 @@ export function useCityFacts() {
   const facts = useMemo<CityFacts>(() => {
     const threats = new Map<string, BuildingThreats>()
     const exposure = new Map<string, number>()
+    let totalServices = 0
+    let exposedServices = 0
+    let productionPqcServices = 0
+    let hndlBuildings = 0
+    let hnflBuildings = 0
+    let pqcBuildings = 0
     for (const b of ALL_BUILDINGS) {
       const cases = casesOf(b)
-      threats.set(b.id, buildingThreats(b, cases))
-      exposure.set(b.id, cases.length ? cases.filter(isQuantumExposed).length / cases.length : 0)
+      const bt = buildingThreats(b, cases)
+      threats.set(b.id, bt)
+      const brokenCount = cases.filter(isQuantumExposed).length
+      const prodCount = cases.filter((u) => u.migrationStatus === 'production').length
+      exposure.set(b.id, cases.length ? brokenCount / cases.length : 0)
+      totalServices += cases.length
+      exposedServices += brokenCount
+      productionPqcServices += prodCount
+      if (bt.decryptLater) hndlBuildings += 1
+      if (bt.forgeLater) hnflBuildings += 1
+      if (prodCount > 0) pqcBuildings += 1
     }
     const links = cityLinks(CITY_BUILDINGS, casesOf)
     const certificates = certificateBuildings(CITY_BUILDINGS, casesOf).length
@@ -53,7 +78,15 @@ export function useCityFacts() {
     )
     const tourStops = criticalTour(ALL_BUILDINGS, records)
     const tourLeftOut = notToured(tourStops, records).length
-    return { threats, exposure, links, certificates, tourStops, tourLeftOut }
+    const summary: CitySummaryCounts = {
+      totalServices,
+      exposedServices,
+      productionPqcServices,
+      hndlBuildings,
+      hnflBuildings,
+      pqcBuildings,
+    }
+    return { threats, exposure, links, certificates, tourStops, tourLeftOut, summary }
   }, [casesOf])
 
   return { useCases, casesOf, facts, nameOf: buildingNameOf }

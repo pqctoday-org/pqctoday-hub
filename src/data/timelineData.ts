@@ -137,6 +137,8 @@ interface RawTimelineRow {
   // which previously had no ID column to key on for this source.
   event_id?: string
   emphasis_personas?: string
+  industries?: string
+  module_ids?: string
   // Date this specific row was last human-verified against its primary source
   // (added 2026-07-16, same remediation) — distinct from `SourceDate` (the
   // source document's own publication date). Blank means "never row-verified",
@@ -411,6 +413,8 @@ export function parseTimelineCSV(
       bindingForce: (row.binding_force?.trim() as TimelineEvent['bindingForce']) || undefined,
       libraryRefs: splitList(row.library_refs),
       relatedStandards: splitList(row.related_standards),
+      industries: splitList(row.industries),
+      moduleIds: splitList(row.module_ids),
       sourceClass: (row.source_class?.trim() as TimelineEvent['sourceClass']) || undefined,
       complianceRefs: [],
       xwalkEdgeIds: [],

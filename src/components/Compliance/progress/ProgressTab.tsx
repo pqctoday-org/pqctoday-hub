@@ -124,14 +124,7 @@ export function ProgressTab({
     const chip = bindingChipFor(entry.framework.bindingStatus, inScopeIds.has(entry.framework.id))
     const meta = bindingChipMeta(chip)
     return (
-      <span
-        data-testid="progress-binding-chip"
-        title={
-          entry.framework.bindingBasis
-            ? `${meta.description}. Basis: ${entry.framework.bindingBasis}`
-            : meta.description
-        }
-      >
+      <span data-testid="progress-binding-chip">
         <Chip family="category" word={meta.chip} />
       </span>
     )

@@ -23,7 +23,7 @@ import {
 describe('migrationAssets coverage', () => {
   it('classifies every active catalog product to a domain (no orphans)', () => {
     const orphans = softwareData.filter(
-      (item) => classifyProductDomain(item.categoryName, item.infrastructureLayer) === null
+      (item) => classifyProductDomain(item.categoryName, item.infrastructureLayer, item) === null
     )
     const sample = orphans
       .slice(0, 20)
@@ -37,7 +37,7 @@ describe('migrationAssets coverage', () => {
 
   it('every classified domain is a registered domain', () => {
     for (const item of softwareData) {
-      const d = classifyProductDomain(item.categoryName, item.infrastructureLayer)
+      const d = classifyProductDomain(item.categoryName, item.infrastructureLayer, item)
       // d is a validated DomainId (or null); DOMAINS is a typed Record.
       // eslint-disable-next-line security/detect-object-injection
       if (d) expect(DOMAINS[d]).toBeDefined()
@@ -49,7 +49,7 @@ describe('migrationAssets coverage', () => {
     // contextual catalog (only `email` is allowed to be a deliberate gap).
     const counts = new Map<DomainId, number>()
     for (const item of softwareData) {
-      const d = classifyProductDomain(item.categoryName, item.infrastructureLayer)
+      const d = classifyProductDomain(item.categoryName, item.infrastructureLayer, item)
       if (d) counts.set(d, (counts.get(d) ?? 0) + 1)
     }
     const emptyReplaceAssets = REPLACE_ASSETS.filter((a) => (counts.get(a.id) ?? 0) === 0).map(
@@ -71,6 +71,7 @@ describe('migrationAssets coverage', () => {
   it('classifier maps representative categories as expected', () => {
     const cases: ReadonlyArray<[string, string, DomainId]> = [
       ['TLS/SSL Implementation Software', 'AppServers', 'tls'],
+      ['Web Browsers', 'AppServers', 'endpoints'],
       ['VPN and IPsec Software', 'Network', 'vpn'],
       ['SSH Implementation Software', 'SecSoftware', 'ssh'],
       ['Code Signing and Software Integrity', 'DevSecOps', 'codesign'],
@@ -97,5 +98,50 @@ describe('migrationAssets coverage', () => {
     for (const [cat, layer, expected] of cases) {
       expect(classifyProductDomain(cat, layer), `${cat}`).toBe(expected)
     }
+  })
+
+  it('routes web browsers and client OSes to endpoints while keeping server OSes in platform', () => {
+    expect(
+      classifyProductDomain('Web Browsers', 'AppServers', {
+        productId: 'google-chrome',
+        softwareName: 'Google Chrome',
+      })
+    ).toBe('endpoints')
+    expect(
+      classifyProductDomain('Operating Systems', 'OS', {
+        productId: 'chromeos',
+        softwareName: 'ChromeOS',
+      })
+    ).toBe('endpoints')
+    expect(
+      classifyProductDomain('Operating Systems', 'OS', {
+        productId: 'windows-11',
+        softwareName: 'Windows 11',
+      })
+    ).toBe('endpoints')
+    expect(
+      classifyProductDomain('Operating Systems', 'OS', {
+        productId: 'ios-26-macos-26',
+        softwareName: 'iOS 26 / macOS 26',
+      })
+    ).toBe('endpoints')
+    expect(
+      classifyProductDomain('Operating Systems', 'OS', {
+        productId: 'android-16',
+        softwareName: 'Android 16',
+      })
+    ).toBe('endpoints')
+    expect(
+      classifyProductDomain('Operating Systems', 'OS', {
+        productId: 'windows-server-2025',
+        softwareName: 'Windows Server 2025',
+      })
+    ).toBe('platform')
+    expect(
+      classifyProductDomain('Operating Systems', 'OS', {
+        productId: 'red-hat-enterprise-linux-9',
+        softwareName: 'Red Hat Enterprise Linux 9',
+      })
+    ).toBe('platform')
   })
 })

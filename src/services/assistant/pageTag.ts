@@ -28,12 +28,36 @@ export function pageTagFor(page: string | null | undefined, reader: PageLookup):
   if (opened) return opened.id
   const docId = params.get('id')?.trim()
   if (docId) {
-    const byId =
-      reader.get(docId) ??
-      (docId.startsWith('AI:') || docId.startsWith('QT:')
-        ? reader.get(`LIB:${docId.slice(3)}`)
-        : undefined)
+    const bare = docId.startsWith('AI:') || docId.startsWith('QT:') ? docId.slice(3) : docId
+    const byId = reader.get(docId) ?? (bare ? reader.get(`LIB:${bare}`) : undefined)
     if (byId) return byId.id
+  }
+  const ref = params.get('ref')?.trim()
+  if (ref) {
+    const byRef =
+      reader.get(ref) ?? reader.get(`LIB:${ref}`) ?? reader.recordAt(`${path}?ref=${ref}`)
+    if (byRef) return byRef.id
+  }
+  const protocol = params.get('protocol')?.trim()
+  if (protocol) {
+    const byProtocol = reader.get(protocol) ?? reader.get(`protocol:${protocol}`)
+    if (byProtocol) return byProtocol.id
+  }
+  const framework = params.get('framework')?.trim()
+  if (framework) {
+    const byFramework =
+      reader.get(framework) ??
+      reader.get(`CMP:${framework}`) ??
+      reader.recordAt(`${path}?framework=${framework}`)
+    if (byFramework) return byFramework.id
+  }
+  const product = params.get('product')?.trim()
+  if (product) {
+    const byProduct =
+      reader.get(product) ??
+      reader.get(`PRD:${product}`) ??
+      reader.recordAt(`${path}?product=${product}`)
+    if (byProduct) return byProduct.id
   }
   const section = params.get('section')
   const tries = [

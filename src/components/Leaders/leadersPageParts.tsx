@@ -145,16 +145,14 @@ export function LeaderRelatedLinks({ leader }: { leader: Leader }) {
   const globeCountry = globeCountryName(leader.country)
   const linkCls = roleButtonClass('secondary', true)
   const hasMigrate = !!leader.migrateCatalogRefs && leader.migrateCatalogRefs.length > 0
+  const showCompliance =
+    leader.category === 'Government' || leader.category === 'Standards' || leader.type === 'Public'
   return (
     <div className="flex flex-col gap-3" data-testid="leader-related">
       <p className="type-eyebrow">Related</p>
       <div className="flex flex-wrap gap-2">
         {timelineCountry && (
-          <Link
-            to={`/timeline?country=${encodeURIComponent(timelineCountry)}`}
-            className={linkCls}
-            title={`View timeline events from ${timelineCountry}`}
-          >
+          <Link to={`/timeline?country=${encodeURIComponent(timelineCountry)}`} className={linkCls}>
             Events from {timelineCountry}
           </Link>
         )}
@@ -163,24 +161,17 @@ export function LeaderRelatedLinks({ leader }: { leader: Leader }) {
             to={worldGlobeCountryHref(globeCountry)}
             className={linkCls}
             data-testid="leader-world-link"
-            title={`Open ${globeCountry} on the World Globe`}
           >
             See {globeCountry} in the World
           </Link>
         )}
-        <Link
-          to="/compliance"
-          className={linkCls}
-          title="Learn how compliance sources and applicability are assessed"
-        >
-          Explore compliance sources
-        </Link>
+        {showCompliance && (
+          <Link to="/compliance" className={linkCls}>
+            Explore compliance sources
+          </Link>
+        )}
         {leader.patentRefs && leader.patentRefs.length > 0 && (
-          <Link
-            to={leaderPatentsHref(leader.patentRefs)}
-            className={linkCls}
-            title={`View ${leader.name}'s patents`}
-          >
+          <Link to={leaderPatentsHref(leader.patentRefs)} className={linkCls}>
             View {leader.patentRefs.length} patent{leader.patentRefs.length === 1 ? '' : 's'}
           </Link>
         )}
@@ -218,7 +209,6 @@ export function LeaderRelatedLinks({ leader }: { leader: Leader }) {
                 key={productId}
                 to={`/migrate?product=${encodeURIComponent(productId)}&tab=replace`}
                 className={linkCls}
-                title={`View ${productId} in the Migrate catalog`}
               >
                 {productLabelFromId(productId)}
               </Link>

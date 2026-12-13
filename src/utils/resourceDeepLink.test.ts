@@ -124,6 +124,7 @@ describe('every grammar key is classified (resource vs view/filter)', () => {
     ],
     '/timeline': [
       'region',
+      'industry',
       'q',
       'cat',
       'tier',

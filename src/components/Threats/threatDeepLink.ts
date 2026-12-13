@@ -27,6 +27,7 @@ export type ThreatExclusion =
   | 'lens'
   | 'nice'
   | 'prof'
+  | 'country'
 
 export interface ThreatScope {
   /** Explicit industries in effect (URL or picked); empty = none picked. */
@@ -42,9 +43,10 @@ export interface ThreatScope {
   /** Caller-evaluated filters that need page state (trust tier, protocol lens). */
   tierExcludes?: boolean
   lensExcludes?: boolean
-  /** The NICE area / proficiency lens pills, evaluated by the caller. */
+  /** The NICE area / proficiency / geography lens pills, evaluated by the caller. */
   niceExcludes?: boolean
   profExcludes?: boolean
+  countryExcludes?: boolean
 }
 
 /** Which active filters hide `threat`. Mirrors the dashboard's filter order. */
@@ -70,6 +72,7 @@ export function threatExclusions(threat: ThreatItem, scope: ThreatScope): Threat
   if (scope.tierExcludes) out.push('tier')
   if (scope.niceExcludes) out.push('nice')
   if (scope.profExcludes) out.push('prof')
+  if (scope.countryExcludes) out.push('country')
   return out
 }
 
@@ -85,6 +88,7 @@ const EXCLUSION_LABELS: Record<ThreatExclusion, string> = {
   lens: 'cleared the protocol lens',
   nice: 'cleared the NICE area lens',
   prof: 'cleared the proficiency lens',
+  country: 'cleared the geography lens',
 }
 
 /** "Filters widened to show FIN-001: added its industry, cleared the search." */

@@ -28,7 +28,7 @@ export function VendorConcentrationRiskPanel({
     if (!openRef) return null
     const product = resolveProductRef(openRef)?.product
     return product
-      ? classifyProductDomain(product.categoryName, product.infrastructureLayer)
+      ? classifyProductDomain(product.categoryName, product.infrastructureLayer, product)
       : resolveDomainRef(openRef)
   }, [openRef])
   const [dismissed, setDismissed] = useState<string | null>(null)

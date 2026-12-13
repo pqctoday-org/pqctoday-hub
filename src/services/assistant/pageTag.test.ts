@@ -56,14 +56,20 @@ describe('the tag of the page the learner is on', () => {
     expect(pageTagFor('/library?open=', reader)).toBe('PAGE:library')
     expect(pageTagFor('/nowhere?open=LIB:NOPE', reader)).toBeNull()
   })
-  it('still reads a record address (?ref=)', () => {
+  it('still reads a record address (?ref=) even alongside other query params', () => {
     expect(pageTagFor('/library?ref=FIPS-203', reader)).toBe('LIB:FIPS-203')
+    expect(pageTagFor('/library?q=kem&ref=FIPS-203', reader)).toBe('LIB:FIPS-203')
   })
-  it('reads an open AI or Quantum document (?id=AI:<ref> / ?id=QT:<ref>) as its model record', () => {
+  it('reads an open AI or Quantum document (?id=AI:<ref>, ?id=QT:<ref>, or bare ref) as its model record', () => {
     expect(pageTagFor('/ai?id=AI:AI-0001', reader)).toBe('LIB:AI-0001')
     expect(pageTagFor('/ai?topic=threat&id=AI%3AAI-0001', reader)).toBe('LIB:AI-0001')
+    expect(pageTagFor('/ai?id=AI-0001', reader)).toBe('LIB:AI-0001')
     expect(pageTagFor('/quantum?id=QT:QT-0001', reader)).toBe('LIB:QT-0001')
+    expect(pageTagFor('/quantum?id=QT-0001', reader)).toBe('LIB:QT-0001')
     expect(pageTagFor('/ai?id=AI:NOPE', reader)).toBe('PAGE:ai')
     expect(pageTagFor('/quantum?id=QT:NOPE', reader)).toBe('PAGE:quantum')
+  })
+  it('reads ?framework= with extra query params as the compliance record', () => {
+    expect(pageTagFor('/compliance?tab=overview&framework=CNSA-2', reader)).toBe('CMP:CNSA-2')
   })
 })

@@ -6,12 +6,16 @@
 //
 // Memory: this file is its own lazily loaded chunk, and everything it creates on the GPU (geometries,
 // materials, textures, the WebGL context) is released when the city is left.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { Minus, Plus, RotateCcw } from 'lucide-react'
 import emblemUrl from '@/assets/brand-emblem.png'
+import { ChoiceChips } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
+import { PERSONAS } from '@/data/learningPersonas'
+import { usePersonaStore } from '@/store/usePersonaStore'
 import { ALL_BUILDINGS, CITY_BUILDINGS, type CityBuilding } from './cityBuildings'
 import { makeBuildingBadgeCanvas } from './cityIcons'
 import {
@@ -26,7 +30,19 @@ import { hasUnlistedProtocols } from './cityLinks'
 import { storiesForBuilding, storyForUseCase, type CityStory } from './cityStories'
 import { globeLayersOf } from './globeCrypto'
 import { useCityFacts } from './useCityFacts'
-import { isQuantumExposed, type BreakMode } from './worldCrypto'
+import {
+  QUANTUM_FOCUS_OPTIONS,
+  isQuantumExposed,
+  matchesQuantumFocus,
+  type BreakMode,
+  type QuantumFocus,
+} from './worldCrypto'
+import { personaBuildingIds, roleDecisionForBuilding } from './worldPersona'
+import { buildWorldSearchIndex, type WorldSearchEntry } from './worldSearch'
+
+const MobileCityMap = lazy(() =>
+  import('./mobile/MobileCityMap').then((m) => ({ default: m.MobileCityMap }))
+)
 import {
   AIRPORT_ROAD_X,
   GRID_X,
@@ -67,6 +83,9 @@ const EXPLAINER_KEY = {
 
 interface Props {
   mode: BreakMode
+  onChangeMode?: (mode: BreakMode) => void
+  quantumFocus?: QuantumFocus
+  onChangeQuantumFocus?: (focus: QuantumFocus) => void
   /** A building to open on arrival, e.g. from a shared link or browser Back. */
   initialBuildingId?: string | null
   /** A use case to open inside that building on arrival (e.g. from Industry Landscape). */
@@ -81,6 +100,9 @@ interface Props {
 
 export function CityView({
   mode,
+  onChangeMode,
+  quantumFocus = 'all',
+  onChangeQuantumFocus,
   initialBuildingId = null,
   initialUseCaseId = null,
   highlightThreatId = null,
@@ -92,15 +114,26 @@ export function CityView({
   const applyModeRef = useRef<((m: BreakMode) => void) | null>(null)
   const applyViewRef = useRef<(() => void) | null>(null)
   const flyToRef = useRef<((x: number, z: number) => void) | null>(null)
+  const cameraActionRef = useRef<{
+    reset: () => void
+    zoom: (factor: number) => void
+  } | null>(null)
+  const [webglFallback, setWebglFallback] = useState(false)
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(initialBuildingId)
   const arrivalRef = useRef(initialBuildingId)
   const [useCaseId, setUseCaseId] = useState<string | null>(initialUseCaseId)
   const [story, setStory] = useState<CityStory | null>(null)
   const [filter, setFilter] = useState<GroupFilter>('all')
+  const [searchHighlight, setSearchHighlight] = useState<{
+    label: string
+    ids: Set<string>
+  } | null>(null)
+  const [roleFilter, setRoleFilter] = useState(false)
   const [showLinks, setShowLinks] = useState(false)
   const [tour, setTour] = useState<number | null>(null)
   const [explainer, setExplainer] = useState(false)
+  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   // Focus goes back to "How it works" when an explainer opened from it closes.
   const howItWorks = useRef<HTMLButtonElement>(null)
   const reopenedByButton = useRef(false)
@@ -145,6 +178,33 @@ export function CityView({
 
   const { useCases, casesOf, facts, nameOf } = useCityFacts()
 
+  const searchEntries = useMemo(() => buildWorldSearchIndex(ALL_BUILDINGS, casesOf), [casesOf])
+  const roleBuildingSet = useMemo(
+    () => (selectedPersona ? personaBuildingIds(selectedPersona, ALL_BUILDINGS, casesOf) : null),
+    [selectedPersona, casesOf]
+  )
+  const roleLabel = selectedPersona ? PERSONAS[selectedPersona].label : null
+
+  // Compose Quantum sub-lens, unified search, and role highlight into one highlighted-building set.
+  const highlightIds = useMemo<ReadonlySet<string> | null>(() => {
+    const sets: ReadonlySet<string>[] = []
+    if (mode === 'quantum' && quantumFocus !== 'all') {
+      sets.push(
+        new Set(
+          ALL_BUILDINGS.filter((b) =>
+            matchesQuantumFocus(casesOf(b), facts.threats.get(b.id), quantumFocus)
+          ).map((b) => b.id)
+        )
+      )
+    }
+    if (searchHighlight) sets.push(searchHighlight.ids)
+    if (roleFilter && roleBuildingSet) sets.push(roleBuildingSet)
+    if (sets.length === 0) return null
+    const [first, ...rest] = sets
+    if (rest.length === 0) return first
+    return new Set([...first].filter((id) => rest.every((s) => s.has(id))))
+  }, [mode, quantumFocus, casesOf, facts.threats, searchHighlight, roleFilter, roleBuildingSet])
+
   // Buildings whose links are drawn: all (switch on), the selected one, or the tour's stops at its end.
   const tourStops = facts.tourStops
   const tourDone = tour !== null && tour >= tourStops.length
@@ -154,25 +214,46 @@ export function CityView({
     return new Set(selectedId ? [selectedId] : [])
   }, [tourDone, tourStops, showLinks, selectedId])
 
-  const viewRef = useRef({ filter, linkedIds, selectedId })
-  viewRef.current = { filter, linkedIds, selectedId }
+  const viewRef = useRef<{
+    filter: GroupFilter
+    linkedIds: Set<string>
+    selectedId: string | null
+    highlightIds: ReadonlySet<string> | null
+    mode: BreakMode
+    quantumFocus: QuantumFocus
+  }>({ filter, linkedIds, selectedId, highlightIds, mode, quantumFocus })
+  viewRef.current = { filter, linkedIds, selectedId, highlightIds, mode, quantumFocus }
 
   useEffect(() => {
     modeRef.current = mode
     applyModeRef.current?.(mode)
+    applyViewRef.current?.()
     setExplainer(mode !== 'normal' && !sessionStorage.getItem(EXPLAINER_KEY[mode]))
   }, [mode])
 
   useEffect(() => {
+    applyModeRef.current?.(mode)
     applyViewRef.current?.()
-  }, [filter, linkedIds, selectedId])
+  }, [filter, linkedIds, selectedId, highlightIds, quantumFocus, mode])
 
   useEffect(() => {
+    if (webglFallback) return
     const mount = mountRef.current
     if (!mount) return
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true })
+    } catch {
+      setWebglFallback(true)
+      return
+    }
+    const onContextLost = (e: Event) => {
+      e.preventDefault()
+      setWebglFallback(true)
+    }
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(mount.clientWidth, mount.clientHeight)
     renderer.shadowMap.enabled = true
@@ -192,6 +273,23 @@ export function CityView({
     controls.minDistance = 25
     controls.maxDistance = 300
     controls.update()
+    cameraActionRef.current = {
+      reset: () => {
+        controls.target.set(-10, 0, -4)
+        camera.position.set(-10, 135, 150)
+        controls.update()
+      },
+      zoom: (factor: number) => {
+        const offset = camera.position.clone().sub(controls.target)
+        const nextLen = Math.min(
+          controls.maxDistance,
+          Math.max(controls.minDistance, offset.length() * factor)
+        )
+        offset.setLength(nextLen)
+        camera.position.copy(controls.target).add(offset)
+        controls.update()
+      },
+    }
 
     scene.add(new THREE.HemisphereLight(LIGHT_COLOR.sky, LIGHT_COLOR.ground, 1.6))
     const sun = new THREE.DirectionalLight(LIGHT_COLOR.sun, 1.6)
@@ -364,6 +462,8 @@ export function CityView({
     const fadeable = new Map<string, THREE.Material[]>()
     const groups = new Map<string, THREE.Group>()
     const rings = new Map<string, THREE.Mesh>()
+    const ringMats = new Map<string, THREE.MeshStandardMaterial>()
+    const badges = new Map<string, THREE.Object3D[]>()
     const spinners: THREE.Object3D[] = []
 
     // Commuter train gliding along the railway and pausing at the station.
@@ -393,6 +493,7 @@ export function CityView({
       ringMesh.position.y = (KERB - 0.04) / 2
       ringMesh.visible = false
       rings.set(b.id, ringMesh)
+      ringMats.set(b.id, ring)
       g.add(ringMesh)
       const accent = new THREE.MeshStandardMaterial({ color: PALETTE.pad })
       accents.set(b.id, accent)
@@ -463,18 +564,64 @@ export function CityView({
       linkLines.push({ from: l.from, to: l.to, mesh, mat })
     }
 
-    // Group filter fades the other groups; links show for the chosen buildings.
+    let hovered: string | null = null
+    // Group filter, Quantum sub-lens, search highlight, and role highlight fade non-matching buildings.
+    const FOCUS_COLOR: Record<Exclude<QuantumFocus, 'all'>, number> = {
+      hndl: 0xdc2626, // vivid crimson — Act now (Decrypt later)
+      hnfl: 0xd97706, // vivid amber — Plan migration (Forge later)
+      pqc: 0x1d724c, // vivid emerald — Already PQC
+    }
     const applyView = () => {
-      const { filter: f, linkedIds: ids, selectedId: sel } = viewRef.current
+      const {
+        filter: f,
+        linkedIds: ids,
+        selectedId: sel,
+        highlightIds: hi,
+        mode: curMode,
+        quantumFocus: qf,
+      } = viewRef.current
+      const activeFocusColor = curMode === 'quantum' && qf !== 'all' ? FOCUS_COLOR[qf] : null
       for (const b of ALL_BUILDINGS) {
-        const faded = f !== 'all' && b.group !== f && b.group !== 'shared'
+        const groupFaded = f !== 'all' && b.group !== f && b.group !== 'shared'
+        const focusFaded = hi !== null && !hi.has(b.id)
+        const faded = groupFaded || focusFaded
+        const highlighted = !faded && hi !== null
+
+        // Neutralize pad colour on faded buildings; boost pad & ring colour on highlighted matches.
+        const accentMat = accents.get(b.id)
+        if (accentMat) {
+          if (faded) {
+            accentMat.color.set(PALETTE.pad)
+          } else if (highlighted && activeFocusColor !== null) {
+            accentMat.color.setHex(activeFocusColor)
+          }
+        }
         const ringMesh = rings.get(b.id)
-        if (ringMesh) ringMesh.visible = f !== 'all' && (b.group === f || b.group === 'shared')
+        const ringMat = ringMats.get(b.id)
+        if (ringMesh && ringMat) {
+          ringMesh.visible =
+            !faded &&
+            ((f !== 'all' && (b.group === f || b.group === 'shared')) || hi !== null)
+          if (highlighted && activeFocusColor !== null) {
+            ringMat.color.setHex(activeFocusColor)
+          } else {
+            ringMat.color.set(GROUP_RING_COLOR[b.group])
+          }
+        }
+        // Hide spinning rooftop badges on faded buildings so matching sectors stand out cleanly.
+        for (const obj of badges.get(b.id) ?? []) {
+          obj.visible = !faded
+        }
+        // Gently elevate highlighted buildings so they pop above the dimmed city.
+        const grp = groups.get(b.id)
+        if (grp && hovered !== b.id) {
+          grp.position.y = highlighted ? 0.5 : 0
+        }
         for (const mat of fadeable.get(b.id) ?? []) {
           if (mat.userData.baseTransparent === undefined)
             mat.userData.baseTransparent = mat.transparent
           mat.transparent = faded || mat.userData.baseTransparent === true
-          mat.opacity = faded ? 0.18 : 1
+          mat.opacity = faded ? 0.1 : 1
           mat.depthWrite = !faded
           mat.needsUpdate = true
         }
@@ -680,9 +827,11 @@ export function CityView({
               if (landmark) {
                 landmark.position.set(cx, roofY, cz)
                 landmark.traverse((lo) => {
-                  if ((lo as THREE.Mesh).isMesh) {
-                    lo.userData.buildingId = b.id
-                    pickables.push(lo)
+                  const lm = lo as THREE.Mesh
+                  if (lm.isMesh) {
+                    lm.userData.buildingId = b.id
+                    pickables.push(lm)
+                    own.push(...(Array.isArray(lm.material) ? lm.material : [lm.material]))
                   }
                 })
                 g.add(landmark)
@@ -704,6 +853,7 @@ export function CityView({
               }
               own.push(rimMat, faceMat)
               g.add(mast, pivot)
+              badges.set(b.id, [mast, pivot])
               spinners.push(pivot)
             }
             applyView()
@@ -828,7 +978,6 @@ export function CityView({
     // Hover and click.
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
-    let hovered: string | null = null
     const pick = (ev: PointerEvent): string | null => {
       const rect = renderer.domElement.getBoundingClientRect()
       pointer.set(
@@ -841,7 +990,10 @@ export function CityView({
     }
     const setLift = (id: string | null, on: boolean) => {
       const g = id ? groups.get(id) : undefined
-      if (g) g.position.y = on ? 0.6 : 0
+      if (!g) return
+      const hi = viewRef.current.highlightIds
+      const baseLift = id && hi !== null && hi.has(id) ? 0.5 : 0
+      g.position.y = on ? baseLift + 0.6 : baseLift
     }
     const onMove = (ev: PointerEvent) => {
       const id = pick(ev)
@@ -1036,10 +1188,12 @@ export function CityView({
       renderer.domElement.removeEventListener('pointerdown', onDown)
       renderer.domElement.removeEventListener('pointerup', onUp)
       renderer.domElement.removeEventListener('pointerleave', onLeave)
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
       controls.dispose()
       applyModeRef.current = null
       applyViewRef.current = null
       flyToRef.current = null
+      cameraActionRef.current = null
       scene.traverse((o) => {
         if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose()
         const mesh = o as THREE.Mesh
@@ -1063,7 +1217,7 @@ export function CityView({
       renderer.forceContextLoss()
       renderer.domElement.remove()
     }
-  }, [facts])
+  }, [facts, webglFallback])
 
   // Tour: each stop glides to its building and opens its panel.
   const goTour = (i: number | null) => {
@@ -1095,9 +1249,78 @@ export function CityView({
     setExplainer(true)
   }
 
+  const handleSelectSearch = (entry: WorldSearchEntry) => {
+    setTour(null)
+    setStory(null)
+    if (entry.kind === 'building' && entry.targetBuildingId) {
+      setSearchHighlight(null)
+      const b = ALL_BUILDINGS.find((x) => x.id === entry.targetBuildingId)
+      if (b && filter !== 'all' && b.group !== filter && b.group !== 'shared') setFilter('all')
+      if (b) flyToRef.current?.(b.x, b.z)
+      setSelectedId(entry.targetBuildingId)
+      setUseCaseId(null)
+      return
+    }
+    if (entry.kind === 'service' && entry.targetBuildingId && entry.targetUseCaseId) {
+      setSearchHighlight(null)
+      const b = ALL_BUILDINGS.find((x) => x.id === entry.targetBuildingId)
+      if (b && filter !== 'all' && b.group !== filter && b.group !== 'shared') setFilter('all')
+      if (b) flyToRef.current?.(b.x, b.z)
+      setSelectedId(entry.targetBuildingId)
+      setUseCaseId(entry.targetUseCaseId)
+      return
+    }
+    // Protocol or Algorithm: highlight every building that uses or migrates to it.
+    setFilter('all')
+    setSearchHighlight({
+      label: `${entry.label} (${entry.buildingIds.length} ${entry.buildingIds.length === 1 ? 'place' : 'places'})`,
+      ids: new Set(entry.buildingIds),
+    })
+    const first = ALL_BUILDINGS.find((x) => x.id === entry.buildingIds[0])
+    if (first) flyToRef.current?.(first.x, first.z)
+  }
+
+  const selectedRolePrompt = selected
+    ? roleDecisionForBuilding(
+        selectedPersona,
+        selected.name,
+        casesOf(selected),
+        facts.threats.get(selected.id),
+        facts.links.filter((l) => l.to === selected.id).length,
+        casesOf(selected).filter(isQuantumExposed).length
+      )
+    : null
+
   return (
     <div className="relative h-full w-full overflow-hidden">
-      <div ref={mountRef} className="absolute inset-0" />
+      {webglFallback ? (
+        <div className="flex h-full flex-col overflow-y-auto bg-background pt-28">
+          <p className="mx-auto mb-2 max-w-xl rounded-xl border border-border bg-card px-3 py-1.5 text-center text-xs text-fg2">
+            3D WebGL view is unavailable on this device — showing the interactive 2D city map.
+          </p>
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
+                Loading 2D city map…
+              </div>
+            }
+          >
+            <MobileCityMap
+              buildings={ALL_BUILDINGS}
+              links={facts.links}
+              exposure={facts.exposure}
+              mode={mode}
+              selectedId={selectedId}
+              onSelectBuilding={(id) => {
+                setSelectedId(id)
+                setUseCaseId(null)
+              }}
+            />
+          </Suspense>
+        </div>
+      ) : (
+        <div ref={mountRef} className="absolute inset-0" />
+      )}
       {hoverBuilding && hover && !story && (
         <HoverCard
           building={hoverBuilding}
@@ -1109,21 +1332,152 @@ export function CityView({
           y={hover.y}
         />
       )}
-      {mode !== 'normal' && !explainer && (
-        <p className="glass-panel absolute left-1/2 top-16 z-30 flex -translate-x-1/2 items-center gap-2 px-3 py-1.5 text-xs text-fg2">
-          {mode === 'ai'
-            ? 'AI-assisted attacks get around cryptography; they do not break its mathematics. These stories are illustrative.'
-            : 'A future quantum computer breaks public-key cryptography.'}
+      {!explainer && (
+        <div className="pointer-events-none absolute left-1/2 top-16 z-30 flex max-w-[min(740px,92vw)] -translate-x-1/2 flex-col items-center gap-1.5">
+          <p className="glass-panel pointer-events-auto flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-1 text-center text-xs text-fg2">
+            {mode === 'normal' ? (
+              <>
+                <span>
+                  <span className="font-semibold text-heading">
+                    See what cryptography protects daily life:
+                  </span>{' '}
+                  {facts.summary.exposedServices} of {facts.summary.totalServices} services rely on
+                  quantum-vulnerable public keys ({facts.summary.productionPqcServices} already
+                  post-quantum).
+                </span>
+                {onChangeMode && (
+                  <Button
+                    variant="link"
+                    type="button"
+                    className="h-auto p-0 text-xs font-bold"
+                    onClick={() => onChangeMode('quantum')}
+                  >
+                    Try Quantum breaks it →
+                  </Button>
+                )}
+              </>
+            ) : mode === 'quantum' ? (
+              <>
+                <span>
+                  <span className="font-semibold text-status-error">
+                    {facts.summary.exposedServices} of {facts.summary.totalServices} services
+                    exposed
+                  </span>{' '}
+                  · {facts.summary.hndlBuildings} sectors face Decrypt Later ·{' '}
+                  {facts.summary.hnflBuildings} face Forge Later.
+                </span>
+                <Button
+                  variant="link"
+                  type="button"
+                  className="h-auto p-0 text-xs font-bold"
+                  ref={howItWorks}
+                  onClick={openExplainer}
+                >
+                  How it works
+                </Button>
+              </>
+            ) : (
+              <>
+                <span>
+                  AI-assisted attacks get around cryptography; they do not break its mathematics.
+                  These stories are illustrative.
+                </span>
+                <Button
+                  variant="link"
+                  type="button"
+                  className="h-auto p-0 text-xs font-bold"
+                  ref={howItWorks}
+                  onClick={openExplainer}
+                >
+                  How it works
+                </Button>
+              </>
+            )}
+          </p>
+          {mode === 'quantum' && onChangeQuantumFocus && (
+            <div className="glass-panel pointer-events-auto flex flex-col items-center gap-1 p-1">
+              <ChoiceChips
+                label="Filter quantum priority"
+                options={QUANTUM_FOCUS_OPTIONS.map((o) => {
+                  const count =
+                    o.id === 'hndl'
+                      ? facts.summary.hndlBuildings
+                      : o.id === 'hnfl'
+                        ? facts.summary.hnflBuildings
+                        : o.id === 'pqc'
+                          ? facts.summary.pqcBuildings
+                          : null
+                  return {
+                    value: o.id,
+                    label: count !== null ? `${o.label} (${count})` : o.label,
+                  }
+                })}
+                value={quantumFocus}
+                onChange={(v) => onChangeQuantumFocus(v as QuantumFocus)}
+              />
+              {quantumFocus !== 'all' && highlightIds && (
+                <p className="flex items-center gap-2 px-2 pb-0.5 text-xs text-fg2">
+                  <span>
+                    Highlighting{' '}
+                    <span className="font-semibold text-foreground">
+                      {highlightIds.size} of {CITY_BUILDINGS.length}
+                    </span>{' '}
+                    places (others dimmed).
+                  </span>
+                  <Button
+                    variant="link"
+                    type="button"
+                    className="h-auto p-0 text-xs font-bold"
+                    onClick={() => onChangeQuantumFocus('all')}
+                  >
+                    Show all
+                  </Button>
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      {!webglFallback && (
+        <div
+          className="glass-panel absolute left-4 top-[calc(50%+4.5rem)] z-30 flex flex-col gap-1 p-1"
+          role="group"
+          aria-label="Camera controls"
+        >
           <Button
-            variant="link"
+            variant="ghost"
+            size="icon"
             type="button"
-            className="h-auto p-0 text-xs"
-            ref={howItWorks}
-            onClick={openExplainer}
+            className="h-8 w-8"
+            aria-label="Zoom in"
+            title="Zoom in"
+            onClick={() => cameraActionRef.current?.zoom(0.8)}
           >
-            How it works
+            <Plus className="h-4 w-4" aria-hidden />
           </Button>
-        </p>
+          <Button
+            variant="ghost"
+            size="icon"
+            type="button"
+            className="h-8 w-8"
+            aria-label="Zoom out"
+            title="Zoom out"
+            onClick={() => cameraActionRef.current?.zoom(1.25)}
+          >
+            <Minus className="h-4 w-4" aria-hidden />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            type="button"
+            className="h-8 w-8"
+            aria-label="Reset camera view"
+            title="Reset view"
+            onClick={() => cameraActionRef.current?.reset()}
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden />
+          </Button>
+        </div>
       )}
       <Legend
         filter={filter}
@@ -1134,11 +1488,19 @@ export function CityView({
         touring={tour !== null}
         buildings={ALL_BUILDINGS}
         selectedId={selectedId}
+        searchEntries={searchEntries}
+        onSelectSearch={handleSelectSearch}
+        activeSearchLabel={searchHighlight?.label ?? null}
+        onClearSearch={() => setSearchHighlight(null)}
+        roleLabel={roleLabel}
+        roleFilter={roleFilter}
+        onToggleRoleFilter={() => setRoleFilter((v) => !v)}
         onGo={(id) => {
           const b = ALL_BUILDINGS.find((x) => x.id === id)
           // Going to a building ends a tour or story, and shows its group if another is filtered.
           setTour(null)
           setStory(null)
+          setSearchHighlight(null)
           if (b && filter !== 'all' && b.group !== filter && b.group !== 'shared') setFilter('all')
           if (b) flyToRef.current?.(b.x, b.z)
           setSelectedId(id)
@@ -1154,6 +1516,7 @@ export function CityView({
           highlightThreatId={highlightThreatId}
           links={facts.links}
           nameOf={nameOf}
+          rolePrompt={selectedRolePrompt}
           onSelectBuilding={(id) => {
             const target = ALL_BUILDINGS.find((x) => x.id === id)
             setTour(null)
@@ -1168,6 +1531,10 @@ export function CityView({
           totalBuildings={CITY_BUILDINGS.length}
           unlisted={hasUnlistedProtocols(casesOf(selected))}
           mode={mode}
+          quantumFocus={quantumFocus}
+          onClearQuantumFocus={
+            onChangeQuantumFocus ? () => onChangeQuantumFocus('all') : undefined
+          }
           storyFor={storyForUseCase}
           buildingStories={storiesForBuilding(selected.id)}
           openUseCase={setUseCaseId}
@@ -1201,11 +1568,13 @@ export function CityView({
           index={tour}
           total={tourStops.length}
           buildingName={stop ? nameOf(stop.buildingId) : undefined}
+          stopNames={tourStops.map((s) => nameOf(s.buildingId))}
           threatCount={tourStops.reduce((n, s) => n + s.threats.length, 0)}
           underwayCount={tourStops.reduce((n, s) => n + s.underway.length, 0)}
           leftOut={facts.tourLeftOut}
           onBack={() => goTour(Math.max(0, tour - 1))}
           onNext={() => goTour(tour + 1)}
+          onSelectStop={(idx) => goTour(idx)}
           onLeave={() => goTour(null)}
           openStory={setStory}
         />

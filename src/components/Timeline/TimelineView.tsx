@@ -21,7 +21,6 @@ import {
   Link2,
   Stamp,
 } from 'lucide-react'
-import toast from 'react-hot-toast'
 import {
   timelineData,
   timelineMetadata,
@@ -181,10 +180,11 @@ function readKind(sp: URLSearchParams): string {
   return KIND_FACETS.find((f) => f.slug === raw)?.label ?? 'All'
 }
 
-/** The list's sort from `?sort=`: newest first unless another known sort is named. */
-function readSort(sp: URLSearchParams): TimelineSort {
-  const raw = sp.get('sort') ?? 'newest'
-  return (TIMELINE_SORTS as readonly string[]).includes(raw) ? (raw as TimelineSort) : 'newest'
+/** The list's sort from `?sort=`: role relevance when a persona is active, else newest first. */
+function readSort(sp: URLSearchParams, defaultSort: TimelineSort = 'newest'): TimelineSort {
+  const raw = sp.get('sort')
+  if (!raw) return defaultSort
+  return (TIMELINE_SORTS as readonly string[]).includes(raw) ? (raw as TimelineSort) : defaultSort
 }
 
 /** The kind of an event, read per record: a lane can hold both kinds, so the group's type is not enough. */
@@ -236,12 +236,23 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   const categoryKey = categoryFilter.join('|')
 
   const knownCountries = useMemo(() => timelineData?.map((d) => d.countryName) ?? [], [])
+  const industryOptions = useMemo(
+    () => Array.from(new Set(ALL_EVENTS.flatMap((e) => e.industries ?? []).filter(Boolean))).sort(),
+    []
+  )
   const countryParam = searchParams.get('country')
   const countryFilter = resolveCountryParam(countryParam, knownCountries).resolved
+  const industryParam = searchParams.get('industry')
+  const industryFilter =
+    industryParam && industryOptions.includes(industryParam) ? industryParam : 'All'
   const searchText = searchParams.get('q') ?? ''
   const kind = readKind(searchParams)
   const viewParams = readGanttViewParams(searchParams)
-  const sort = readSort(searchParams)
+  const defaultSort: TimelineSort =
+    selectedPersona && hasEmphasisPersonaData(ALL_EVENTS, selectedPersona)
+      ? 'roleRelevance'
+      : 'newest'
+  const sort = readSort(searchParams, defaultSort)
   const chart = searchParams.get('view') === 'phases' ? 'phases' : 'countries'
 
   // A milestone pick in the address opens the comparison section on arrival.
@@ -285,11 +296,14 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
     [setSearchParams]
   )
 
-  // A ?country= value the page does not know falls back to All, with a notice.
+  // A ?country= value the page does not know falls back to All, with an inline notice.
   useEffect(() => {
     const { wasUnknown } = resolveCountryParam(countryParam, knownCountries)
     if (wasUnknown && countryParam)
-      toast(`Country "${countryParam}" not found — showing All.`, { icon: '⚠️', duration: 4000 })
+      setNotice({
+        kind: 'not-found',
+        message: `Country "${countryParam}" not found — showing All.`,
+      })
   }, [countryParam, knownCountries])
 
   const setRegion = useCallback(
@@ -312,6 +326,14 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       update((next) => {
         if (country && country !== 'All') next.set('country', country)
         else next.delete('country')
+      }),
+    [update]
+  )
+  const setIndustry = useCallback(
+    (industry: string | null) =>
+      update((next) => {
+        if (industry && industry !== 'All') next.set('industry', industry)
+        else next.delete('industry')
       }),
     [update]
   )
@@ -353,10 +375,10 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
   const setSort = useCallback(
     (s: TimelineSort) =>
       update((next) => {
-        if (s === 'newest') next.delete('sort')
+        if (s === defaultSort) next.delete('sort')
         else next.set('sort', s)
       }),
-    [update]
+    [update, defaultSort]
   )
   const setChart = useCallback(
     (v: string) =>
@@ -381,6 +403,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
         for (const k of [
           'region',
           'country',
+          'industry',
           'q',
           'tier',
           'cat',
@@ -417,10 +440,11 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       semanticHits: semanticTitlesLc,
       phase: viewParams.phase,
       etype: 'All',
+      industry: industryFilter,
       onlyMyCountries: showOnlyMy,
       myCountries,
     }),
-    [searchText, semanticTitlesLc, viewParams.phase, showOnlyMy, myCountries]
+    [searchText, semanticTitlesLc, viewParams.phase, industryFilter, showOnlyMy, myCountries]
   )
   const viewData = useMemo(
     () =>
@@ -481,12 +505,15 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
     const hiddenByKind =
       (kind !== 'All' && kind !== event.type) ||
       (viewParams.phase !== 'All' && viewParams.phase !== event.phase)
+    const hiddenByIndustry =
+      industryFilter !== 'All' && !(event.industries ?? []).includes(industryFilter)
     if (hiddenByCategory) reasons.push('added its category')
     if (hiddenByTier) reasons.push('cleared the trust-tier filter')
     if (hiddenByMine) reasons.push('turned off "My countries only"')
     if (hiddenByPlace) reasons.push(`switched to ${event.countryName}`)
     if (hiddenBySearch) reasons.push('cleared the search')
     if (hiddenByKind) reasons.push('cleared the phase/type filter')
+    if (hiddenByIndustry) reasons.push('cleared the industry filter')
     const before = new URLSearchParams(searchParams)
     if (reasons.length > 0) {
       update((next) => {
@@ -506,6 +533,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
           next.delete('phase')
           next.delete('deadlines')
         }
+        if (hiddenByIndustry) next.delete('industry')
         next.delete('event')
         next.set('open', canonical)
       })
@@ -668,7 +696,6 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Endorse ${name} timeline`}
-              title={`Endorse ${name} timeline`}
               className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
             >
               <Stamp size={14} aria-hidden="true" />
@@ -678,7 +705,6 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Flag ${name} timeline`}
-              title={`Flag ${name} timeline`}
               className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
             >
               <Flag size={14} aria-hidden="true" />
@@ -766,12 +792,11 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
             <Button
               variant="ghost"
               type="button"
-              aria-label="Copy country timeline link"
+              aria-label={copied ? 'Country timeline link copied' : 'Copy country timeline link'}
               onClick={() => {
                 navigator.clipboard?.writeText(
                   `${window.location.origin}/timeline?country=${encodeURIComponent(countryFilter)}`
                 )
-                toast.success('Link copied!')
                 setCopied(true)
                 setTimeout(() => setCopied(false), 2000)
               }}
@@ -782,6 +807,9 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
               ) : (
                 <Link2 size={14} aria-hidden="true" />
               )}
+              <span className="sr-only" role="status" aria-live="polite">
+                {copied ? 'Link copied' : ''}
+              </span>
             </Button>
           )}
           {countryFilter !== 'All' && (
@@ -791,7 +819,6 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Endorse ${countryFilter} timeline`}
-                title={`Endorse ${countryFilter} timeline`}
                 className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
               >
                 <Stamp size={14} aria-hidden="true" />
@@ -801,7 +828,6 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Flag ${countryFilter} timeline`}
-                title={`Flag ${countryFilter} timeline`}
                 className="inline-flex h-6 min-w-6 items-center justify-center rounded-md text-primary-legible hover:bg-muted max-md:h-touch max-md:min-w-touch"
               >
                 <Flag size={14} aria-hidden="true" />
@@ -836,8 +862,27 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
         />
       ),
     },
+    {
+      dimension: 'Industry',
+      available: industryOptions.length > 0,
+      options: industryOptions,
+      value: industryFilter === 'All' ? null : industryFilter,
+      control: (
+        <FilterDropdown
+          pill="Industry"
+          items={[
+            { id: 'All', label: 'All industries' },
+            ...industryOptions.map((ind) => ({ id: ind, label: ind })),
+          ]}
+          selectedId={industryFilter}
+          onSelect={(id) => setIndustry(id === 'All' ? null : id)}
+          defaultLabel="Industry"
+          ariaLabel="Industry"
+          searchable
+        />
+      ),
+    },
     { dimension: 'NICE area', available: false, options: [], value: null },
-    { dimension: 'Industry', available: false, options: [], value: null },
     { dimension: 'Proficiency', available: false, options: [], value: null },
   ]
   const lensBar = <LensBar dimensions={lensDimensions} onChange={() => {}} />
@@ -1009,6 +1054,12 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
       label: `Country: ${countryFilter}`,
       targetId: `timeline-toc-${countryFilter}`,
       onClear: () => setCountry(null),
+    })
+  if (industryFilter !== 'All')
+    activeChips.push({
+      id: 'industry',
+      label: `Industry: ${industryFilter}`,
+      onClear: () => setIndustry(null),
     })
   if (viewParams.phase !== 'All')
     activeChips.push({
@@ -1378,6 +1429,7 @@ export const TimelineView = ({ blockStatus }: TimelineViewProps = {}) => {
           searchText={searchText}
           phaseFilter={viewParams.phase}
           eventTypeFilter={kind !== 'All' ? kind : viewParams.etype}
+          industryFilter={industryFilter}
           semanticHits={semanticTitlesLc}
           myCountries={myCountries}
           showOnlyMyCountries={showOnlyMy}

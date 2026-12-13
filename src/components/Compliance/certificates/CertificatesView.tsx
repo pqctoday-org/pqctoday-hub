@@ -26,7 +26,7 @@ import type { TrustTier } from '@/data/trustScore'
 import { complianceFrameworks } from '@/data/complianceData'
 import { frameworkDateLine } from '@/utils/frameworkDateLine'
 import { ComplianceTabFrame, type ComplianceChrome } from '../ComplianceTabFrame'
-import type { SortColumn } from '../ComplianceTable'
+import type { ComplianceMeta, ComplianceRecord, SortColumn } from '../types'
 import { CertificateViewerHost } from '../CertificateViewerHost'
 import { PqcCertificationTrendChart } from '../PqcCertificationTrendChart'
 import { RecordsGlossaryStrip } from '../redesign/RecordsGlossaryStrip'
@@ -50,7 +50,6 @@ import {
   isPqcApplicable,
   type RecordScope,
 } from '../recordSemantics'
-import type { ComplianceMeta, ComplianceRecord } from '../types'
 
 export type CertSortColumn = 'id' | 'type' | 'productName' | 'vendor' | 'date'
 
@@ -316,11 +315,9 @@ export function CertificatesView(props: CertificatesViewProps) {
         if (!isPqcApplicable(r.type)) return <span className="text-muted-foreground">—</span>
         const names = pqcNames(r.pqcCoverage)
         return names.length > 0 ? (
-          <span title={pqcCoverageSummary(r)} className="type-small">
-            {names.join(', ')}
-          </span>
+          <span className="type-small">{names.join(', ')}</span>
         ) : (
-          <span className="type-small text-muted-foreground" title={pqcCoverageSummary(r)}>
+          <span className="type-small text-muted-foreground">
             {pqcCoverageSummary(r).split(' (')[0]}
           </span>
         )

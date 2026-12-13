@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
 import { Clock, ShieldAlert } from 'lucide-react'
-import { Expander } from '@/components/grammar'
+import { Chip, Expander, Heading, PairedSlider } from '@/components/grammar'
 import { FRAMEWORK_PHASES, type PhaseId } from '@/data/frameworkPhases'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
 
@@ -37,23 +37,23 @@ type Urgency = 'overdue' | 'critical' | 'urgent' | 'planning'
 const URGENCY_CONFIG: Record<Urgency, { label: string; color: string; bg: string }> = {
   overdue: {
     label: 'OVERDUE',
-    color: 'text-destructive',
-    bg: 'bg-destructive/10 border-destructive/20',
+    color: 'text-status-error',
+    bg: 'bg-status-error/10 border-status-error/20',
   },
   critical: {
     label: 'CRITICAL',
-    color: 'text-destructive',
-    bg: 'bg-destructive/10 border-destructive/20',
+    color: 'text-status-error',
+    bg: 'bg-status-error/10 border-status-error/20',
   },
   urgent: {
     label: 'URGENT',
-    color: 'text-warning',
-    bg: 'bg-warning/10 border-warning/20',
+    color: 'text-status-warning',
+    bg: 'bg-status-warning/10 border-status-warning/20',
   },
   planning: {
     label: 'PLANNING',
-    color: 'text-success-legible',
-    bg: 'bg-success/10 border-success/20',
+    color: 'text-status-success',
+    bg: 'bg-status-success/10 border-status-success/20',
   },
 }
 
@@ -146,16 +146,17 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
         <div className="flex min-w-0 flex-1 basis-60 items-start gap-3">
           <ShieldAlert size={20} className="text-primary mt-0.5 shrink-0" aria-hidden="true" />
           <div>
-            <h2
+            <Heading
               id="threat-economics-heading"
-              className="type-section-title flex items-center gap-2"
+              className="type-section-title flex flex-wrap items-center gap-2"
             >
               Threat Economics
-              <span className="type-eyebrow px-1.5 py-0.5 rounded border border-primary/30 bg-primary/10 font-extrabold text-heading">
-                Phase {THREAT_ECONOMICS_PHASE_DEF.number} · {THREAT_ECONOMICS_PHASE_DEF.name}
-              </span>
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
+              <Chip
+                family="category"
+                word={`Phase ${THREAT_ECONOMICS_PHASE_DEF.number} · ${THREAT_ECONOMICS_PHASE_DEF.name}`}
+              />
+            </Heading>
+            <p className="type-small text-muted-foreground mt-0.5">
               Why quantum threats have a clock: the two attacker business models and Mosca&apos;s
               migration deadline.
             </p>
@@ -166,8 +167,10 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
       {/* HNDL vs HNFL framing — always visible */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
         <div className="rounded-2xl border border-border bg-muted/30 p-3">
-          <div className="text-xs font-bold text-foreground">HNDL — Harvest Now, Decrypt Later</div>
-          <p className="text-xs text-muted-foreground mt-1">
+          <div className="type-small font-bold text-foreground">
+            HNDL — Harvest Now, Decrypt Later
+          </div>
+          <p className="type-small text-muted-foreground mt-1">
             Attacker records encrypted traffic today and decrypts it once a CRQC exists. Threatens{' '}
             <strong className="text-foreground">confidentiality</strong>; the clock is your
             data&apos;s secrecy lifetime.
@@ -182,8 +185,10 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
           </a>
         </div>
         <div className="rounded-2xl border border-border bg-muted/30 p-3">
-          <div className="text-xs font-bold text-foreground">HNFL — Harvest Now, Forge Later</div>
-          <p className="text-xs text-muted-foreground mt-1">
+          <div className="type-small font-bold text-foreground">
+            HNFL — Harvest/Tamper Now, Forge Later
+          </div>
+          <p className="type-small text-muted-foreground mt-1">
             Attacker waits for a CRQC, recovers a signing key, then forges signatures on new or old
             messages that verifiers still trusting that key will accept. Threatens{' '}
             <strong className="text-foreground">authenticity</strong>; the clock is your
@@ -203,92 +208,41 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
       >
         <div className="mt-3 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label
-                htmlFor="te-data-lifetime"
-                className="block text-xs font-medium text-foreground mb-1"
-              >
-                Data lifetime (X) <span className="text-muted-foreground">· HNDL</span>
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="te-data-lifetime"
-                  type="range"
-                  min={1}
-                  max={75}
-                  value={dataLifetime}
-                  onChange={(e) => setDataLifetime(Number(e.target.value))}
-                  className="flex-1 accent-primary"
-                />
-                <span className="text-sm font-bold text-primary w-12 text-right">
-                  {dataLifetime}y
-                </span>
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor="te-credential-validity"
-                className="block text-xs font-medium text-foreground mb-1"
-              >
-                Credential validity (X) <span className="text-muted-foreground">· HNFL</span>
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="te-credential-validity"
-                  type="range"
-                  min={1}
-                  max={75}
-                  value={credentialValidity}
-                  onChange={(e) => setCredentialValidity(Number(e.target.value))}
-                  className="flex-1 accent-primary"
-                />
-                <span className="text-sm font-bold text-primary w-12 text-right">
-                  {credentialValidity}y
-                </span>
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor="te-migration-time"
-                className="block text-xs font-medium text-foreground mb-1"
-              >
-                Migration time (Y)
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="te-migration-time"
-                  type="range"
-                  min={1}
-                  max={15}
-                  value={migrationTime}
-                  onChange={(e) => setMigrationTime(Number(e.target.value))}
-                  className="flex-1 accent-warning"
-                />
-                <span className="text-sm font-bold text-warning w-12 text-right">
-                  {migrationTime}y
-                </span>
-              </div>
-            </div>
-            <div>
-              <label
-                htmlFor="te-crqc-year"
-                className="block text-xs font-medium text-foreground mb-1"
-              >
-                CRQC year (Z)
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  id="te-crqc-year"
-                  type="range"
-                  min={2028}
-                  max={2045}
-                  value={crqcYear}
-                  onChange={(e) => setCrqcYear(Number(e.target.value))}
-                  className="flex-1 accent-secondary"
-                />
-                <span className="text-sm font-bold text-secondary w-12 text-right">{crqcYear}</span>
-              </div>
-            </div>
+            <PairedSlider
+              id="te-data-lifetime"
+              label="Data lifetime (X) · HNDL"
+              min={1}
+              max={75}
+              value={dataLifetime}
+              onChange={setDataLifetime}
+              suffix="y"
+            />
+            <PairedSlider
+              id="te-credential-validity"
+              label="Credential validity (X) · HNFL"
+              min={1}
+              max={75}
+              value={credentialValidity}
+              onChange={setCredentialValidity}
+              suffix="y"
+            />
+            <PairedSlider
+              id="te-migration-time"
+              label="Migration time (Y)"
+              min={1}
+              max={15}
+              value={migrationTime}
+              onChange={setMigrationTime}
+              suffix="y"
+            />
+            <PairedSlider
+              id="te-crqc-year"
+              label="CRQC year (Z)"
+              min={2028}
+              max={2045}
+              value={crqcYear}
+              onChange={setCrqcYear}
+            />
           </div>
 
           {/* One deadline row per threat model */}
@@ -300,23 +254,29 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
               const isOverdue = urgencyKey === 'overdue'
               return (
                 <div key={row.key} className={`rounded-lg border p-3 ${urgency.bg}`}>
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <Clock size={13} className={urgency.color} aria-hidden="true" />
-                    <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${urgency.bg} ${urgency.color}`}
-                    >
-                      {urgency.label}
-                    </span>
-                    <span className="text-xs font-bold text-foreground">{row.label}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <Chip
+                      family="severity"
+                      word={
+                        urgencyKey === 'overdue' || urgencyKey === 'critical'
+                          ? 'Critical'
+                          : urgencyKey === 'urgent'
+                            ? 'High'
+                            : 'Low'
+                      }
+                    />
+                    <span className={`type-eyebrow font-bold ${urgency.color}`}>{urgency.label}</span>
+                    <span className="type-small font-bold text-foreground">{row.label}</span>
+                    <span className="type-small text-muted-foreground">
                       {isOverdue ? 'safe-start window' : 'latest safe-start year'}
                     </span>
                     {isExample && (
                       <span
-                        className="ml-auto rounded-full bg-muted px-1.5 py-0.5 type-small font-medium text-muted-foreground"
+                        className="ml-auto"
                         data-testid={`threat-economics-example-${row.key}`}
                       >
-                        Example values — enter yours
+                        <Chip family="category" word="Example values — enter yours" />
                       </span>
                     )}
                   </div>
@@ -332,11 +292,11 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                   ) : (
                     <div className={`type-stat ${urgency.color}`}>{row.deadline}</div>
                   )}
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="type-small text-muted-foreground mt-1">
                     {urgencyMessage(row.deadline, row.atRiskPhrase)}
                   </p>
                   <div className="mt-2 border-t border-border/60 pt-2">
-                    <div className="font-mono text-xs text-foreground">
+                    <div className="type-code text-foreground">
                       {crqcYear} &minus; {row.x} &minus; {migrationTime} = {row.deadline}
                     </div>
                     <div className="type-small text-muted-foreground mt-0.5">
