@@ -116,7 +116,7 @@ export interface DORANis2Result {
 
 export const ESTIMATED_CRQC_YEAR = 2034
 
-export const CURRENT_YEAR = 2026
+export const CURRENT_YEAR = new Date().getFullYear()
 
 export const DEFAULT_SCORING_WEIGHTS: ScoringWeights = {
   sensitivity: 30,
@@ -242,7 +242,7 @@ export const ASSET_TYPES: AssetTypeConfig[] = [
     id: 'data-store',
     label: 'Data Store',
     description: 'Databases, file systems, object storage containing sensitive data',
-    typicalEncryption: ['AES-256-GCM', 'RSA-2048 envelope', 'TLS at rest'],
+    typicalEncryption: ['AES-256-GCM', 'RSA-2048 envelope', 'Storage-layer encryption'],
     defaultSensitivity: 'high',
   },
   {
@@ -356,31 +356,31 @@ export const PQC_ALGORITHM_MAP: Record<SensitivityTier, Record<AssetType, PQCRec
     'data-store': {
       kem: 'ML-KEM-1024 (FIPS 203)',
       signature: 'ML-DSA-87 (FIPS 204)',
-      hybrid: 'X25519+ML-KEM-1024',
+      hybrid: 'SecP384r1MLKEM1024',
       rationale: 'Critical data warrants maximum security (NIST Level 5)',
     },
     'key-material': {
       kem: 'ML-KEM-1024 (FIPS 203)',
-      signature: 'SLH-DSA-256s (FIPS 205)',
-      hybrid: 'X25519+ML-KEM-1024',
+      signature: 'SLH-DSA-SHA2-256s (FIPS 205)',
+      hybrid: 'SecP384r1MLKEM1024',
       rationale:
         'SLH-DSA relies only on hash-function security, a conservative option for a long-lived key that signs rarely (its large signatures and slow signing matter less there). ML-DSA-87 is the alternative, and the choice depends on what the protocol and tools support. SLH-DSA is outside CNSA 2.0, so assets flagged CNSA-2.0 get ML-DSA-87 instead.',
     },
     communication: {
       kem: 'ML-KEM-1024 (FIPS 203)',
       signature: 'ML-DSA-87 (FIPS 204)',
-      hybrid: 'X25519+ML-KEM-1024',
+      hybrid: 'SecP384r1MLKEM1024',
       rationale: 'Highly sensitive channels require NIST Level 5 protection',
     },
     credential: {
       kem: 'ML-KEM-1024 (FIPS 203)',
       signature: 'ML-DSA-87 (FIPS 204)',
-      hybrid: 'X25519+ML-KEM-1024',
+      hybrid: 'SecP384r1MLKEM1024',
       rationale: 'Critical credentials demand highest security level',
     },
     'code-artifact': {
       kem: null,
-      signature: 'SLH-DSA-256s (FIPS 205)',
+      signature: 'SLH-DSA-SHA2-256s (FIPS 205)',
       hybrid: 'ML-DSA-87 + ECDSA P-384',
       rationale:
         'SLH-DSA is stateless and relies only on hash-function security, at the cost of large signatures and slow signing; stateful LMS/XMSS (SP 800-208) are the other hash-based options for firmware. SLH-DSA is outside CNSA 2.0, so assets flagged CNSA-2.0 get ML-DSA-87 instead.',
@@ -454,7 +454,7 @@ export const PQC_ALGORITHM_MAP: Record<SensitivityTier, Record<AssetType, PQCRec
     'data-store': {
       kem: 'ML-KEM-512 (FIPS 203)',
       signature: 'ML-DSA-44 (FIPS 204)',
-      hybrid: 'X25519+ML-KEM-512',
+      hybrid: 'X25519+ML-KEM-768',
       rationale: 'Minimum recommended PQC for any data store — when schedule permits',
     },
     'key-material': {
@@ -466,13 +466,13 @@ export const PQC_ALGORITHM_MAP: Record<SensitivityTier, Record<AssetType, PQCRec
     communication: {
       kem: 'ML-KEM-512 (FIPS 203)',
       signature: 'ML-DSA-44 (FIPS 204)',
-      hybrid: 'X25519+ML-KEM-512',
+      hybrid: 'X25519+ML-KEM-768',
       rationale: 'Lightweight hybrid TLS for non-sensitive channels',
     },
     credential: {
       kem: 'ML-KEM-512 (FIPS 203)',
       signature: 'ML-DSA-44 (FIPS 204)',
-      hybrid: 'X25519+ML-KEM-512',
+      hybrid: 'X25519+ML-KEM-768',
       rationale: 'Minimum PQC for credential systems',
     },
     'code-artifact': {
@@ -782,10 +782,10 @@ export const CONFLICT_SCENARIOS: ConflictScenario[] = [
     id: 'con-02',
     title: 'EU Payment Gateway — Transaction Processing System',
     assetDescription:
-      'A payment gateway operating in the EU processes credit card transactions and is classified as a critical ICT service under DORA. The same system handles cardholder data subject to PCI DSS v4.0.',
+      'A payment gateway operating in the EU processes credit card transactions and is classified as a critical ICT service under DORA. The same system handles cardholder data subject to PCI DSS v4.0.1.',
     conflictingRequirements: [
       {
-        framework: 'PCI DSS v4.0',
+        framework: 'PCI DSS v4.0.1',
         frameworkSays:
           'Requirement 3 covers stored account data: a retention and disposal policy (3.2.1), no storage of sensitive authentication data after authorization (3.3.1), and protection of stored data (3.5 to 3.7).',
         moduleTier: 'high',
@@ -807,7 +807,7 @@ export const CONFLICT_SCENARIOS: ConflictScenario[] = [
     explanation:
       "In this module's reading, the whole payment gateway, not just the cardholder data, is Critical. DORA provides for the designation of third-party ICT providers critical to financial entities after an assessment that takes the specified criteria into account.",
     pqcImplication:
-      'ML-KEM-1024 (FIPS 203) and ML-DSA-87 (FIPS 204) are NIST security category 5 parameter sets. This module recommends them for critical ICT services under DORA; we found no parameter set named in the DORA text. Hybrid with X25519+ML-KEM-1024 for transition.',
+      'ML-KEM-1024 (FIPS 203) and ML-DSA-87 (FIPS 204) are NIST security category 5 parameter sets. This module recommends them for critical ICT services under DORA; we found no parameter set named in the DORA text. Hybrid with SecP384r1MLKEM1024 for transition.',
   },
   {
     id: 'con-03',
@@ -915,7 +915,7 @@ export const CONFLICT_SCENARIOS: ConflictScenario[] = [
     explanation:
       'The asset-type-override rule elevates key material above the data it protects. The energy readings are Low, but the embedded private key is High because: (1) it is key material, (2) it has a 10–15 year lifetime extending past CRQC arrival, and (3) it cannot be rotated without physical device access. The classification of the key is independent of the sensitivity of the data it encrypts.',
     pqcImplication:
-      'ML-KEM-512 (FIPS 203) for key exchange — minimum PQC for device-constrained environments. Consider hardware support requirements (memory, code size and the update path) before specifying.',
+      'ML-KEM-512 (FIPS 203) for key exchange and ML-DSA-44 (FIPS 204) for the device authentication signature — minimum PQC for device-constrained environments. Consider hardware support requirements (memory, code size and the update path) before specifying.',
   },
   {
     id: 'con-06',

@@ -385,8 +385,9 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                       requests your data, the{' '}
                       <InlineTooltip term="EUDI Wallet">EUDI Wallet</InlineTooltip> shows you
                       exactly which attributes are requested. You consent to share only the minimum
-                      required data (aligned with GDPR Art. 5(1)(c)). Attributes not requested are
-                      cryptographically hidden from the verifier.
+                      required data. Whether a request meets GDPR Art. 5(1)(c) depends on what the
+                      verifier asks for and why. Attributes not requested are cryptographically
+                      hidden from the verifier.
                     </p>
                   </div>
                   {/* Steps 3 and 5 guard on a missing PID with an explanatory

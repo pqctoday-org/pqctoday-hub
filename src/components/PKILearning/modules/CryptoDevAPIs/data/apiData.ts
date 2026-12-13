@@ -383,7 +383,7 @@ export const CRYPTO_APIS: CryptoAPI[] = [
     },
     languages: ['Java', 'C#', 'Kotlin', 'F#'],
     standards: [
-      'FIPS 140-2 (BC-FIPS)',
+      'FIPS 140-3 (BC-FIPS)',
       'NIST FIPS 203/204/205',
       'CMS/PKCS#7',
       'PKCS#12',

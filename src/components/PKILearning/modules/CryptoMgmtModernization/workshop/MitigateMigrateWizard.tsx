@@ -80,7 +80,8 @@ const SAMPLE_ASSETS: PlanningAsset[] = [
   {
     name: 'Code signing pipeline (RSA-2048)',
     purpose: 'artifact-signing',
-    description: 'Jenkins + OpenSSL 1.1.1; can upgrade to 3.x with oqs-provider.',
+    description:
+      'Jenkins + OpenSSL 1.1.1; can upgrade to OpenSSL 3.5, which has native ML-KEM, ML-DSA and SLH-DSA.',
   },
 ]
 

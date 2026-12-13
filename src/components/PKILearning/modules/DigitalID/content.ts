@@ -42,12 +42,16 @@ export const content: ModuleContent = {
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('EU-NIS-CG-Roadmap-v1.1'), // m-digital-id: December 2026; m-digital-id: December 2035
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
-    getStandard('Electronic-Signatures-and-Infrastructures-ESI-JAdES-digital'), // m-digital-id: wave 4c
+    getStandard('ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra'),
   ],
 
   algorithms: [
     getAlgorithm('ECDSA P-256'),
+    getAlgorithm('ECDSA P-384'),
+    getAlgorithm('Ed25519'),
+    getAlgorithm('ML-KEM-768'),
     getAlgorithm('ML-DSA-65'),
+    getAlgorithm('ML-DSA-87'),
     getAlgorithm('SLH-DSA-SHA2-128s'),
   ],
 

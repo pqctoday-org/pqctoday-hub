@@ -12,7 +12,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
  * capstone). The anchor product (the fictional Orrin N7 network HSM) and the
  * shared types stay single-sourced in LM-065's data/ folder.
  *
- * Two alternative learn paths: CC evaluation criteria, and EUCC scheme/eIDAS context.
+ * Three learn paths: CC evaluation criteria, EUCC scheme rules, and EUCC with eIDAS context.
  * Depth beyond the timed route is `optional` reference material, excluded
  * from duration and completion. Off-path sections are hidden.
  */

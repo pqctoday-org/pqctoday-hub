@@ -118,7 +118,8 @@ export const AIRCRAFT_TYPES: AircraftType[] = [
 
 /**
  * Determine interoperability status between two aircraft for PQC data links.
- * Returns: 'pqc' if both can do PQC natively, 'gateway' if one needs a gateway, 'legacy' if neither can.
+ * Returns: 'pqc' if both are native, 'gateway' if both are native or retrofit-capable but not both
+ * native, 'legacy' otherwise (including any gateway-only or impossible aircraft).
  */
 export function getInteropStatus(a: AircraftType, b: AircraftType): 'pqc' | 'gateway' | 'legacy' {
   const aCapable = a.pqcUpgradeFeasibility === 'native'

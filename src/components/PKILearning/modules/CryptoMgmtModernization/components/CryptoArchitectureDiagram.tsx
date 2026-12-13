@@ -253,7 +253,7 @@ function buildAssessmentSeed(
       id,
       kind: 'library',
       name: `${t.classical}${t.keySize ? ` (${t.keySize})` : ''} implementation (to identify)`,
-      detail: `Reported algorithm; the library or API implementing it is not identified. Target: ${t.pqc} · ${t.status} · deprecation ${t.deprecationDate || 'TBD'}`,
+      detail: `Reported algorithm; the library or API implementing it is not identified. Target: ${t.pqc} · ${t.status} · deprecation ${t.deprecationDate || 'not set'}`,
       dependsOn: '',
     })
   })

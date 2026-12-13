@@ -372,8 +372,8 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-4">
           While QKD offers unique theoretical security guarantees, it faces significant practical
-          limitations. NIST has expressed skepticism about QKD as a general-purpose solution,
-          recommending PQC for most use cases.
+          limitations. National security agencies (NSA, BSI, ANSSI, NCSC) have expressed skepticism
+          about QKD as a general-purpose solution, recommending PQC for most use cases.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">

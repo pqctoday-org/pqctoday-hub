@@ -280,13 +280,9 @@ const Step2LmsXmss: React.FC = () => (
                 <li>&bull; Max signatures = 2^H (32 to 33M)</li>
                 <li>
                   &bull; Small public key: 24 B plus the hash output length &ndash; 48 B for the
-                  SHA-256/192 sets, 56 B for the SHA-256 sets (RFC 8554, SP 800-208) (not sourced in
-                  the Library)
+                  SHA-256/192 sets, 56 B for the SHA-256 sets (RFC 8554, SP 800-208)
                 </li>
-                <li>
-                  &bull; Signature size: 1.3 &ndash; 9.3 KB depending on H, W (RFC 8554) (not
-                  sourced in the Library)
-                </li>
+                <li>&bull; Signature size: 1.3 &ndash; 9.3 KB depending on H, W (RFC 8554)</li>
               </ul>
             </div>
             <div className="p-3">
@@ -419,7 +415,7 @@ const Step2LmsXmss: React.FC = () => (
                       <InlineTooltip term="Forward Secrecy">Forward Security</InlineTooltip>
                     </td>
                     <td className="py-2 pr-4 text-muted-foreground">No</td>
-                    <td className="py-2 text-muted-foreground">Not sourced in the Library</td>
+                    <td className="py-2 text-muted-foreground">Not covered in this module</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 font-medium text-foreground">Adoption</td>
@@ -447,8 +443,7 @@ const Step2LmsXmss: React.FC = () => (
             <p>
               Both LMS and XMSS are approved by NIST SP 800-208. NSA CNSA 2.0 allows only the
               single-tree LMS and XMSS (HSS and XMSS^MT are not allowed) and prefers LMS with
-              SHA-256/192; BSI TR-02102-1 recommends all SP 800-208 parameter sets of both families
-              (not sourced in the Library).
+              SHA-256/192; BSI TR-02102-1 recommends all SP 800-208 parameter sets of both families.
             </p>
           </div>
         </div>

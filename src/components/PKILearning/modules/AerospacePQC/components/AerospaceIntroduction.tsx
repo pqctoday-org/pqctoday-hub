@@ -186,9 +186,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
-                  <td className="py-2 px-3 font-medium text-foreground">
-                    <InlineTooltip term="ARINC 653">ARINC 664</InlineTooltip> / AFDX
-                  </td>
+                  <td className="py-2 px-3 font-medium text-foreground">ARINC 664 / AFDX</td>
                   <td className="text-right py-2 px-3">Ethernet-class frames</td>
                   <td className="text-right py-2 px-3">3,309 B</td>
                   <td className="text-right py-2 px-3">3</td>
@@ -219,10 +217,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
 
           <p>
             Algorithm selection matters enormously: <strong>LMS (H10/W4)</strong> signatures (2,512
-            B, RFC 8554) are 24% smaller than ML-DSA-65 (3,309 B): 2,512 ÷ 3,309 = 0.76. For
-            bandwidth-constrained aviation links, hash-based stateful signatures may be the only
-            viable PQC option &mdash; but they require secure monotonic counters to prevent state
-            reuse.
+            B, RFC 8554) are 24% smaller than ML-DSA-65 (3,309 B): 2,512 ÷ 3,309 = 0.76, though
+            ML-DSA-44 (2,420 B) is smaller still. On bandwidth-constrained aviation links every PQC
+            signature is large, and stateful hash-based signatures also require secure monotonic
+            counters to prevent state reuse.
           </p>
 
           <p>
@@ -497,7 +495,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             </table>
             <EstimateNote
               className="mt-2"
-              what="the certification cost and duration band per DAL level, and the clean-sheet saving below."
+              what="the certification cost and duration band per DAL level."
               basis="Order-of-magnitude figures from public avionics programme experience; no certification authority publishes a tariff."
             />
           </div>
@@ -517,7 +515,7 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <strong>Clean-sheet vs. retrofit:</strong> A new aircraft program can design PQC in
             before its product is assessed. PQC added to a product already in service is a change to
             that product, and the AMC 20-42 assessment above applies to changes as well as to new
-            products. This module gives no cost comparison of the two routes.
+            products. Workshop Step 3 compares planning cost and timeline ranges for the two routes.
           </p>
         </div>
       </LearnSection>
@@ -539,9 +537,10 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <div className="glass-panel p-4">
               <h3 className="type-block-title mb-2">Military Crypto (ITAR)</h3>
               <p className="text-xs text-muted-foreground mb-2">
-                USML Category XI: PQC-enhanced COMSEC modules, crypto key loaders, and military
-                avionics firmware. Requires State Department license for every foreign transfer
-                &mdash; even to NATO allies.
+                USML Category XIII(b): PQC-enhanced COMSEC modules and related cryptographic
+                equipment. A State Department license is the default for foreign transfers, even to
+                NATO allies; narrow exemptions such as AUKUS (22 CFR 126.7) apply only if every
+                condition is met.
               </p>
               <span className="type-chip px-2 py-0.5 rounded border bg-status-error/15 text-status-error border-status-error/30">
                 Per-Destination License
@@ -641,8 +640,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
             <strong>Mixed-fleet interoperability:</strong> ATC data links must simultaneously serve
             a 2005 E-175 (ACARS-only, no PQC) and a 2030 A350neo (full PQC). The solution is{' '}
             <strong>gateway-mediated PQC</strong>: ground-side appliances that bridge legacy
-            sessions into quantum-safe channels, providing crypto protection even for aircraft that
-            will never receive PQC firmware.
+            sessions into quantum-safe channels on the ground side. A gateway protects the onward
+            ground channel; the unchanged aircraft-to-ground hop stays unprotected until the
+            aircraft itself is upgraded.
           </p>
         </div>
       </LearnSection>

@@ -97,7 +97,7 @@ export const FPKI_PROFILE_PAIR = {
     libraryRef: 'Common-Policy-X-509-Certificate-and-CRL-Profile',
     label: 'Common Policy X.509 Certificate and CRL Profile',
     status: 'Published — current',
-    algorithms: 'RSA, SHA',
+    algorithms: 'RSA, ECDSA, SHA',
     note: 'The profile in force for Federal PKI certificates today.',
   },
   postQuantum: {

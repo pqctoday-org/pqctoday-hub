@@ -38,6 +38,8 @@ export const content: ModuleContent = {
     getAlgorithm('SLH-DSA-SHAKE-128s'),
     getAlgorithm('ML-KEM-768'),
     getAlgorithm('RSA-2048'),
+    getAlgorithm('ECDSA P-256'),
+    getAlgorithm('X25519'),
   ],
 
   deadlines: [

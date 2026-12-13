@@ -908,10 +908,10 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
               costOfInaction < 0 ? (
                 <span className="type-small text-status-warning">
                   Negative: at a {inputs.discountRatePct}% discount rate
-                  {mandate.mandateType !== 'HARD' && ' and with no binding mandate'}, deferring the
-                  migration spend lowers the total expected discounted cost under these assumptions.
-                  That is a financing result, not a safety verdict. Set the discount rate to 0% to
-                  inspect undiscounted modelled dollars; that is not the same as an
+                  {!consequenceIncluded && ' and with no verified consequence included'}, deferring
+                  the migration spend lowers the total expected discounted cost under these
+                  assumptions. That is a financing result, not a safety verdict. Set the discount
+                  rate to 0% to inspect undiscounted modelled dollars; that is not the same as an
                   inflation-adjusted real-dollar analysis.
                 </span>
               ) : undefined,

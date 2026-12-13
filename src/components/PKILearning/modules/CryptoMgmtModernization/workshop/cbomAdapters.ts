@@ -12,7 +12,7 @@ import {
   type FipsStatus,
   type RiskColor,
 } from '../data/cryptoLibraries'
-import type { HsmVendorRecord } from '../data/hsmVendors'
+import { getHsmPqcPosture, type HsmVendorRecord } from '../data/hsmVendors'
 import type { FileArtifactRecord } from '../data/fileArtifacts'
 import {
   cbomBomRef,
@@ -137,7 +137,7 @@ export function hsmToCbomInput(h: HsmVendorRecord): CbomComponentInput {
       { name: 'pqctoday:fipsLevel', value: `Reported level ${h.fipsLevel}` },
       { name: 'pqctoday:fipsStatus', value: h.fipsStatus },
       { name: 'pqctoday:platformBinding', value: h.platformBinding },
-      { name: 'pqctoday:posture', value: h.posture },
+      { name: 'pqctoday:posture', value: getHsmPqcPosture(h) },
       ...(h.cmvpCertNumber
         ? [{ name: 'pqctoday:cmvpEditionScope', value: CMVP_EDITION_SCOPE }]
         : []),

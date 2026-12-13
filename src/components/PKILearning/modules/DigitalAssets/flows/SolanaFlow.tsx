@@ -415,7 +415,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <br />
             <strong>Demo vs Production — What Gets Signed:</strong>{' '}
             <span className="text-status-warning font-medium">
-              This demo signs the JSON representation of the message (UTF-8 bytes).
+              This demo signs the JSON representation of the message (UTF-8 encoded).
             </span>{' '}
             In production, Solana wallets sign the <strong>compact binary wire format</strong> shown
             in step 7 — the same byte sequence that validators receive over the network. The JSON is

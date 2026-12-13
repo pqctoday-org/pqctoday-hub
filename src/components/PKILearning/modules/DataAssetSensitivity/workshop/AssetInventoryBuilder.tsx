@@ -424,15 +424,16 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
             <strong className="text-foreground">HNDL Risk Year</strong> is the threshold year for
             newly captured data: assumed CRQC year (
             <span className="font-mono text-primary">{crqcYear}</span>) − required confidentiality
-            lifetime. This tool uses the retention period as a stand-in for that lifetime. Data
-            captured in year <em>c</em> would still need confidentiality at the CRQC year when{' '}
-            <em>c</em> + lifetime ≥ CRQC year (sample: captured 2027 + 7 years = 2034). Assets
-            showing <span className="text-status-error font-bold">at risk</span> have a threshold
-            year that has already been reached, so data captured today with that lifetime would be
-            exposed if recorded while protected only by quantum-vulnerable key establishment. This
-            tool does not collect when or whether any data was captured, so it cannot show that
-            anything is already in an adversary&apos;s possession. Use the scenario slider above to
-            explore how CRQC timing shifts the threshold.
+            lifetime. This tool uses the selected confidentiality period as that lifetime, falling
+            back to the retention period when none is set; assets marked Not applicable are
+            excluded. Data captured in year <em>c</em> would still need confidentiality at the CRQC
+            year when <em>c</em> + lifetime ≥ CRQC year (sample: captured 2027 + 7 years = 2034).
+            Assets showing <span className="text-status-error font-bold">at risk</span> have a
+            threshold year that has already been reached, so data captured today with that lifetime
+            would be exposed if recorded while protected only by quantum-vulnerable key
+            establishment. This tool does not collect when or whether any data was captured, so it
+            cannot show that anything is already in an adversary&apos;s possession. Use the scenario
+            slider above to explore how CRQC timing shifts the threshold.
           </div>
         )}
       </div>

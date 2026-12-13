@@ -185,7 +185,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
 
       // 2. University (Issuer) generates SD-JWT
       if (hsm.isReady) {
-        hsm.addStepLog('🛡️ The Wallet Instance Attestation (WIA) Key')
+        hsm.addStepLog('🛡️ The Diploma Holder Binding Key')
       }
       const issuerKey = await provider.generateKeyPair('ES384', 'P-384', addOpenSSLLog) // Mock issuer key
 
@@ -318,8 +318,8 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
                 ) : (
                   <div className="space-y-3">
                     <p className="text-sm">
-                      The University requests to view your <strong>Name</strong> and{' '}
-                      <strong>Nationality</strong> from your PID.
+                      The University requests to view your <strong>Family name</strong> and{' '}
+                      <strong>Given name</strong> from your PID.
                     </p>
                     <Button
                       variant="ghost"
@@ -452,7 +452,7 @@ export const AttestationIssuerComponent: React.FC<AttestationIssuerComponentProp
             <Pkcs11LogPanel
               log={hsm.log}
               onClear={hsm.clearLog}
-              title="PKCS#11 Call Log — Attestation Generation (WIA)"
+              title="PKCS#11 Call Log — Diploma Attestation Generation"
               className="mt-4"
               filterFns={['C_GenerateKeyPair', 'C_SignInit', 'C_Sign', 'C_DigestInit', 'C_Digest']}
             />

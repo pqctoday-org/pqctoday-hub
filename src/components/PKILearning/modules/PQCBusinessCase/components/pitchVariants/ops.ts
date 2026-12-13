@@ -46,7 +46,7 @@ export function buildOpsVariant(data: ExecutiveModuleData): PitchVariant {
     },
     {
       id: 'quantum-urgency',
-      title: 'HNDL / HNFL - Window to Act',
+      title: 'HNDL / TNFL - Window to Act',
       description: 'Time-bound risks and what they mean for rollout pacing.',
       fields: [
         {
@@ -153,7 +153,7 @@ export function buildOpsVariant(data: ExecutiveModuleData): PitchVariant {
     md += '## 2. Risk Posture\n\n'
     md += `${get('risk-overview', 'risks')}\n\n`
 
-    md += '## 3. HNDL / HNFL Window\n\n'
+    md += '## 3. HNDL / TNFL Window\n\n'
     md += `${get('quantum-urgency', 'urgency')}\n\n`
 
     md += '## 4. Crypto Inventory\n\n'

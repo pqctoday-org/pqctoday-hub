@@ -116,7 +116,7 @@ export const createMdoc = async (
 
   const msoBytes = encode(mso)
 
-  // 4. Construct EUDI strict COSE_Sign1 IssuerAuth block (RFC 8152)
+  // 4. Construct EUDI strict COSE_Sign1 IssuerAuth block (RFC 9052)
   const protectedHeaderMap = new Map<number, unknown>()
   protectedHeaderMap.set(1, issuerKey.algorithm === 'ES384' ? -35 : -7) // alg header
   const protectedHeaderBytes = encode(protectedHeaderMap)

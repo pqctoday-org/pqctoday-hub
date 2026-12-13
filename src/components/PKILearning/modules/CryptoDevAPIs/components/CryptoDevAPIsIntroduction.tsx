@@ -371,12 +371,12 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                     name: 'Bouncy Castle',
                     lang: 'Java/.NET',
                     use: 'JVM/CLR, widest PQC coverage',
-                    fips: 'Planned',
+                    fips: 'In progress',
                   },
                   {
                     name: 'pqcrypto',
                     lang: 'Rust',
-                    use: 'Compile-time safety, Rust ecosystem',
+                    use: 'Archived PQClean wrappers; prefer maintained crates such as aws-lc-rs',
                     fips: 'Community',
                   },
                   {
@@ -395,7 +395,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                     name: 'Botan',
                     lang: 'C++',
                     use: 'Native PQC since 3.x, modern C++',
-                    fips: 'Planned',
+                    fips: 'None',
                   },
                 ].map((lib) => (
                   <tr key={lib.name} className="border-b border-border hover:bg-muted/20">
@@ -429,7 +429,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 lang: 'Rust',
                 libs: ['RustCrypto', 'ring', 'pqcrypto', 'aws-lc-rs'],
-                pqc: 'pqcrypto crate (compile-time algorithm selection)',
+                pqc: 'aws-lc-rs (ML-KEM), RustCrypto ml-dsa (unaudited); the pqcrypto crates are archived',
                 note: 'Safe Rust enforces memory-safety guarantees at compile time; unsafe blocks and C bindings do not get them, and constant-time behaviour still needs review and testing',
               },
               {
@@ -453,7 +453,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
               {
                 lang: '.NET / C#',
                 libs: ['System.Security.Cryptography', 'Bouncy Castle C#', 'CNG interop'],
-                pqc: '.NET 10 MLKem and MLDsa (SlhDsa experimental); BC C# as an alternative',
+                pqc: '.NET 10 MLKem; MLDsa and SlhDsa are [Experimental]; BC C# as an alternative',
                 note: 'Built-in PQC needs OpenSSL 3.5+ on Linux or a PQC-capable Windows build',
               },
               {
@@ -482,7 +482,7 @@ export const CryptoDevAPIsIntroduction: React.FC = () => {
                       TLS sockets or validate certificates. Pyodide’s browser <code>ssl</code>{' '}
                       module is a stub; see{' '}
                       <a
-                        href="https://pyodide.org/en/314.0.8/usage/wasm-constraints.html"
+                        href="https://pyodide.org/en/stable/usage/wasm-constraints.html"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline text-primary"

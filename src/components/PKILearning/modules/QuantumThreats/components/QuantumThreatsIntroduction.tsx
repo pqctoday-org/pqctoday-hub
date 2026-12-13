@@ -301,7 +301,19 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               },
             ].map((entry) => (
               <div key={entry.org} className="flex items-center gap-3">
-                <div className={`w-2 h-2 rounded-full bg-${entry.color} shrink-0`} />
+                <div
+                  className={`w-2 h-2 rounded-full ${
+                    (
+                      {
+                        primary: 'bg-primary',
+                        destructive: 'bg-destructive',
+                        warning: 'bg-warning',
+                        success: 'bg-success',
+                        secondary: 'bg-secondary',
+                      } as Record<string, string>
+                    )[entry.color]
+                  } shrink-0`}
+                />
                 <div className="flex-1">
                   <span className="text-sm font-medium text-foreground">{entry.org}</span>
                   <span className="text-sm text-muted-foreground"> — {entry.timeline}</span>
@@ -442,7 +454,8 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
             <div className="text-xs font-bold text-foreground mb-1">Why it&apos;s urgent now</div>
             <p className="text-xs text-muted-foreground">
               A Root CA issued today with a 20-year validity period is modeled as trusted through
-              2046. If a CRQC arrives within the planning range this site uses ({crqc.low}&ndash;
+              {new Date().getFullYear() + 20}. If a CRQC arrives within the planning range this site
+              uses ({crqc.low}&ndash;
               {crqc.high}), an attacker could recover its RSA or ECDSA key and issue new
               certificates that appear to chain to that root. Existing certificates are not changed,
               but their history may be harder to establish without durable issuance-time and archive

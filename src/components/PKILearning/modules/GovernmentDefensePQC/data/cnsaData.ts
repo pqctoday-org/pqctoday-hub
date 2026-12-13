@@ -33,7 +33,7 @@ export const SUITE_COMPARISON: SuiteAlgorithm[] = [
   },
   {
     purpose: 'Key establishment',
-    cnsa1: 'ECDH P-384 / RSA-3072',
+    cnsa1: 'ECDH P-384 / DH-3072 / RSA-3072',
     cnsa2: 'ML-KEM-1024 (FIPS 203)',
     rationale:
       'Level-5 parameters only. CNSA 2.0 does not offer the lower ML-KEM parameter sets that FIPS 203 defines — an NSS-specific narrowing of the standard.',
@@ -129,6 +129,6 @@ export const CNSA_HYBRID_OBJECTIONS = [
  */
 export const CNSA_NAMING_DRIFT = {
   advisory2022: ['CRYSTALS-Kyber', 'CRYSTALS-Dilithium'],
-  faq2024: ['ML-KEM-1024', 'ML-DSA-87'],
+  faq2026: ['ML-KEM-1024', 'ML-DSA-87'],
   note: 'The advisory predates FIPS 203/204 final. The two documents name related but not interchangeable algorithms; only ML-KEM and ML-DSA are in CNSA 2.0.',
 }
