@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useMemo, useState } from 'react'
 import { Settings2 } from 'lucide-react'
+import { Chip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { FilterDropdown, type FilterDropdownItem } from '@/components/common/FilterDropdown'
 import { useResearchFieldsStore } from '@/store/useResearchFieldsStore'
@@ -112,12 +113,12 @@ export function ResearcherFieldWatchCard() {
       className="glass-panel flex h-full flex-col gap-3 bg-primary/5 p-5"
       data-testid="field-watch-card"
     >
-      <span className="type-chip inline-flex w-fit items-center rounded-full px-2 py-0.5 font-bold bg-chip text-chip-foreground">
-        Illustrative — this user&rsquo;s inputs
+      <span className="w-fit">
+        <Chip family="category" word="Illustrative — this user's inputs" />
       </span>
 
       <div>
-        <h2 className="type-section-title">{SIDE_CARD.title}</h2>
+        <h3 className="type-block-title">{SIDE_CARD.title}</h3>
         {releaseLabel && (
           <p className="text-xs text-muted-foreground" data-testid="field-watch-window">
             In the {FIELD_WATCH_WINDOW_DAYS} days to {releaseLabel}

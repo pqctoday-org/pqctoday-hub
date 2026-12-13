@@ -4,7 +4,15 @@ import { ResearcherFieldWatchCard } from '@/components/PersonaJourney/Researcher
 import type { PersonaId } from '@/data/learningPersonas'
 import { PERSONAS } from '@/data/learningPersonas'
 import { RESEARCHER_FIELD_WATCH_VARIANT_ID, resolveRoleBoardVariant } from '@/data/personaConfig'
-import { RoleButton, type ShapeSection } from '@/components/grammar'
+import {
+  CardGrid,
+  ListPage,
+  PageHeader,
+  RoleButton,
+  verbLabel,
+  type ShapeSection,
+} from '@/components/grammar'
+import { PILOT_HOME } from '@/data/pilotGrammarCopy'
 import { PersonaBoardView } from '@/components/PersonaJourney/PersonaBoardView'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { REGION_LABELS } from '@/data/regionIndustryOptions'
@@ -75,19 +83,51 @@ export function MobileHomeBoard({
 
 function MobileHomeSkipped({ onOpenRoleSwitch }: { onOpenRoleSwitch: () => void }) {
   return (
-    <div className="flex flex-col items-center gap-4 px-4 pb-4 pt-16 text-center">
-      {/* The page's one h1 (2026-11-14): this screen had none, so "/" on a
-          phone after "Show me everything" had no top-level heading at all. */}
-      <h1 className="type-hero text-foreground">
-        Post-quantum cryptography, explained and provable
-      </h1>
-      <p className="max-w-[280px] type-body leading-relaxed text-muted-foreground">
-        You're seeing everything, unfiltered. Pick a role any time to get a board tuned to what you
-        need.
-      </p>
-      <RoleButton emphasis="primary" onClick={onOpenRoleSwitch}>
-        Pick a role
-      </RoleButton>
+    <div className="px-4 pb-4 pt-4">
+      <ListPage
+        header={
+          <PageHeader
+            title="Post-quantum cryptography, explained and provable"
+            titleClassName="type-hero"
+            decision={PILOT_HOME.decision}
+            takeaway={PILOT_HOME.takeaway}
+            summary="You're seeing everything, unfiltered. Pick a role any time to get a board tuned to what you need."
+            actions={
+              <RoleButton emphasis="primary" onClick={onOpenRoleSwitch}>
+                Pick a role
+              </RoleButton>
+            }
+          />
+        }
+        main={
+          <CardGrid
+            title="Where would you like to start?"
+            hideTitle
+            cards={[
+              {
+                id: 'start-journey',
+                title: 'Start Your Journey',
+                body: 'Jump into the learning modules',
+                action: {
+                  label: verbLabel('open'),
+                  ariaLabel: `${verbLabel('open')} Start Your Journey`,
+                  href: '/learn',
+                },
+              },
+              {
+                id: 'explore-world',
+                title: 'Explore PQC World',
+                body: 'Interactive globe and city map of where cryptography lives across infrastructure',
+                action: {
+                  label: verbLabel('open'),
+                  ariaLabel: `${verbLabel('open')} Explore PQC World`,
+                  href: '/world',
+                },
+              },
+            ]}
+          />
+        }
+      />
     </div>
   )
 }

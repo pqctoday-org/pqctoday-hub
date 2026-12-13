@@ -360,7 +360,7 @@ export function PersonaBoardView({
         </div>
       )}
       {personaId === 'developer' && <DeveloperPythonEntry />}
-      {(decision || phone) && <div className="flex flex-wrap gap-2">{headerActions}</div>}
+      {decision && <div className="flex flex-wrap gap-2">{headerActions}</div>}
       {proofChips}
       {sideCard}
     </div>
@@ -375,13 +375,14 @@ export function PersonaBoardView({
       {stepEvidenceBody}
     </ClosedSection>
   )
-  // On a phone the step's own actions and evidence are the first closed section, under the next
+  // On a phone the step's own evidence sits in the first closed section, under the next
   // step, instead of a second role line in the header (the role row above already names the role).
   if (phone) {
     sections.push({
       id: 'this-step',
       title: 'About this step',
-      summary: 'Step actions and evidence',
+      summary: 'Step context and evidence',
+      level: 'evidence',
       content: stepEvidenceBody,
     })
   }
@@ -390,6 +391,7 @@ export function PersonaBoardView({
     title: board.gridTitle,
     summary: board.gridSub,
     count: board.gridCards.length,
+    level: 'evidence',
     content: (
       <CardGrid
         title={board.gridTitle}
@@ -413,12 +415,61 @@ export function PersonaBoardView({
       />
     ),
   })
+  if (!decision) {
+    sections.push({
+      id: 'role-modules',
+      title: 'Learning modules for your role',
+      summary: 'Background modules tagged for this role, Basics first',
+      count: roleModules.length,
+      level: 'related',
+      content: (
+        <div className="flex flex-col gap-4">
+          <StatTiles
+            title="Your background"
+            className="max-md:[&_ul]:grid-cols-2 max-md:[&_button]:grid max-md:[&_button]:grid-cols-[auto_1fr] max-md:[&_button]:items-baseline max-md:[&_button]:gap-x-2 max-md:[&_[data-tile-action]]:col-span-2 max-md:[&_[data-tile-action]]:inline"
+            hideTitle={false}
+            aside="modules tagged for this role"
+            tiles={[
+              tile('role-modules', 'modules for your role', roleModules.length, null),
+              tile('basics', 'at Basics', atStage('Basics'), 'Basics'),
+              tile('practitioner', 'at Practitioner', atStage('Practitioner'), 'Practitioner'),
+              {
+                id: 'all-modules',
+                label: 'modules in total',
+                value: LEARN_MODULE_COUNT.toLocaleString('en-GB'),
+                action: 'See the list ›',
+                onSelect: () => navigate('/learn?mode=browse'),
+              },
+            ]}
+          />
+          <RecordList
+            title="Start with these"
+            aside="modules for your role, Basics first"
+            rows={listed}
+            initialSize={12}
+            emptyThing="modules"
+            toRow={(m) => ({
+              tag: m.id,
+              title: MODULE_TITLE(m.id),
+              ladderOrder: true,
+              before: <Chip family="category" word="Module" />,
+              meta: [
+                `${m.meta?.stageName ?? ''} · ${MODULE_STEP_COUNTS[m.id] ?? 0} workshop steps`,
+              ],
+            })}
+            onOpen={(id) => navigate(`/learn/${id}`)}
+          />
+        </div>
+      ),
+    })
+  }
   if (relatedLinks.length > 0)
     sections.push({
       id: 'related',
       title: 'Related on this site',
       summary: 'Lessons, Playground tools and Command Center tools for this step',
       count: relatedLinks.length,
+      level: 'related',
       content: (
         <ul className="flex flex-wrap gap-2" aria-label="Related on this site">
           {relatedLinks.map((l) => (
@@ -453,6 +504,7 @@ export function PersonaBoardView({
       title: 'Tools for this role',
       summary: 'Every Playground and Command Center tool the role can reach',
       count: toolCount,
+      level: 'related',
       content: <RoleToolsRow personaId={personaId} />,
     })
   sections.push({
@@ -462,6 +514,7 @@ export function PersonaBoardView({
     summary: decision
       ? `${persona.essentials.length} essentials, ${formatTrackMinutes(persona.essentialsMinutes)}`
       : (board.trackNote ?? 'The essentials for your role; the full path is optional'),
+    level: 'related',
     content: (
       <div
         className="flex flex-col gap-3"
@@ -507,6 +560,7 @@ export function PersonaBoardView({
     title: 'Switch role',
     summary: 'The same board, led by another role',
     count: Object.keys(PERSONAS).length,
+    level: 'metadata',
     content: (
       <RoleCardGrid
         title="Switch role"
@@ -599,83 +653,43 @@ export function PersonaBoardView({
         }
         notice={notice}
         filters={stepChoice}
-        tiles={
-          decision ? undefined : (
-            <StatTiles
-              title="Your background"
-              className="max-md:[&_ul]:grid-cols-2 max-md:[&_button]:grid max-md:[&_button]:grid-cols-[auto_1fr] max-md:[&_button]:items-baseline max-md:[&_button]:gap-x-2 max-md:[&_[data-tile-action]]:col-span-2 max-md:[&_[data-tile-action]]:inline"
-              hideTitle={false}
-              aside="modules tagged for this role"
-              tiles={[
-                tile('role-modules', 'modules for your role', roleModules.length, null),
-                tile('basics', 'at Basics', atStage('Basics'), 'Basics'),
-                tile('practitioner', 'at Practitioner', atStage('Practitioner'), 'Practitioner'),
-                {
-                  id: 'all-modules',
-                  label: 'modules in total',
-                  value: LEARN_MODULE_COUNT.toLocaleString('en-GB'),
-                  action: 'See the list ›',
-                  onSelect: () => navigate('/learn?mode=browse'),
-                },
-              ]}
-            />
-          )
-        }
         main={
           nextStep ?? (
-            <RecordList
-              title="Start with these"
-              aside="modules for your role, Basics first"
-              rows={listed}
-              initialSize={12}
-              emptyThing="modules"
-              toRow={(m) => ({
-                tag: m.id,
-                title: MODULE_TITLE(m.id),
-                ladderOrder: true,
-                before: <Chip family="category" word="Module" />,
-                meta: [
-                  `${m.meta?.stageName ?? ''} · ${MODULE_STEP_COUNTS[m.id] ?? 0} workshop steps`,
-                ],
-              })}
-              onOpen={(id) => navigate(`/learn/${id}`)}
-            />
+            <div className="flex flex-col gap-3" data-testid="step-action-panel">
+              {board.sub && <p className="type-body text-muted-foreground">{board.sub}</p>}
+              <NextAction
+                hubStep={{
+                  label: board.ctaPrimary,
+                  onClick: () => {
+                    logRoleBoardCtaClick(
+                      personaId,
+                      active.id,
+                      'cta_primary_href',
+                      board.ctaPrimaryHref
+                    )
+                    navigate(board.ctaPrimaryHref)
+                  },
+                }}
+                secondaryStep={
+                  board.ctaSecondary && board.ctaSecondaryHref
+                    ? {
+                        label: board.ctaSecondary,
+                        onClick: () => {
+                          logRoleBoardCtaClick(
+                            personaId,
+                            active.id,
+                            'cta_secondary_href',
+                            board.ctaSecondaryHref
+                          )
+                          navigate(board.ctaSecondaryHref)
+                        },
+                      }
+                    : undefined
+                }
+                ownToolsStep={roleCopy?.ownToolsStep ?? ''}
+              />
+            </div>
           )
-        }
-        nextAction={
-          !decision && roleCopy ? (
-            <NextAction
-              hubStep={{
-                label: board.ctaPrimary,
-                onClick: () => {
-                  logRoleBoardCtaClick(
-                    personaId,
-                    active.id,
-                    'cta_primary_href',
-                    board.ctaPrimaryHref
-                  )
-                  navigate(board.ctaPrimaryHref)
-                },
-              }}
-              secondaryStep={
-                board.ctaSecondary && board.ctaSecondaryHref
-                  ? {
-                      label: board.ctaSecondary,
-                      onClick: () => {
-                        logRoleBoardCtaClick(
-                          personaId,
-                          active.id,
-                          'cta_secondary_href',
-                          board.ctaSecondaryHref
-                        )
-                        navigate(board.ctaSecondaryHref)
-                      },
-                    }
-                  : undefined
-              }
-              ownToolsStep={roleCopy.ownToolsStep}
-            />
-          ) : undefined
         }
         sections={sections}
       />

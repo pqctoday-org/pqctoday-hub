@@ -600,8 +600,6 @@
     "components/PKILearning/modules/VPNSSHModule/simulate/ProtocolComparisonTable.tsx": 1,
     "components/PKILearning/modules/VPNSSHModule/simulate/SSHKeyExchangeSimulator.tsx": 1,
     "components/PKILearning/modules/VendorRisk/components/InfrastructureSelector.tsx": 1,
-    "components/PersonaJourney/CuriousMobileBoard.tsx": 1,
-    "components/PersonaJourney/ResearcherFieldWatchCard.tsx": 1,
     "components/Report/sections/VendorRiskSection.tsx": 1,
     "components/Simulation/SimPlayChoiceModal.tsx": 1,
     "components/Simulation/SimulationView.tsx": 2,

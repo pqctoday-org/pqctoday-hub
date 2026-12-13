@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { motion } from 'framer-motion'
 import { ArrowRight, Flame, GraduationCap, Info, Sparkles } from 'lucide-react'
 import { Expander } from '@/components/grammar'
 import { Button } from '../ui/button'
@@ -14,11 +13,6 @@ import { PERSONAS, pathModuleCount, type PersonaId } from '@/data/learningPerson
 import { homeFunnelFor } from '@/data/nextSteps'
 import { logPersonaSelected } from '@/utils/analytics'
 import { AchievementBadgeGrid } from './AchievementBadgeGrid'
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-}
 
 // ── BeltSwatch ──────────────────────────────────────────────────────────────
 
@@ -79,14 +73,12 @@ function BeltProgressBar({
       aria-valuemax={100}
       aria-label={`Progress toward ${nextBelt.name}`}
     >
-      <motion.div
+      <div
         className="h-full rounded-full"
         style={{
+          width: `${progress}%`,
           backgroundColor: belt.name === 'White Belt' ? 'hsl(var(--muted-foreground))' : belt.color,
         }}
-        initial={{ width: 0 }}
-        animate={{ width: `${progress}%` }}
-        transition={{ duration: 0.7, ease: 'easeOut', delay: 0.1 }}
       />
     </div>
   )
@@ -304,16 +296,7 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
 
     if (embedded) return teaserContent
 
-    return (
-      <motion.section
-        initial="hidden"
-        animate="visible"
-        variants={fadeUp}
-        aria-labelledby="scorecard-heading"
-      >
-        {teaserContent}
-      </motion.section>
-    )
+    return <section aria-labelledby="scorecard-heading">{teaserContent}</section>
   }
 
   // ── Active scorecard (compact) ─────────────────────────────────────────────
@@ -442,14 +425,5 @@ function ScoreCardBody({ embedded }: { embedded: boolean }) {
 
   if (embedded) return activeContent
 
-  return (
-    <motion.section
-      initial="hidden"
-      animate="visible"
-      variants={fadeUp}
-      aria-labelledby="scorecard-heading"
-    >
-      {activeContent}
-    </motion.section>
-  )
+  return <section aria-labelledby="scorecard-heading">{activeContent}</section>
 }

@@ -11,6 +11,7 @@ import {
   Server,
   Lightbulb,
   LayoutGrid,
+  Globe,
 } from 'lucide-react'
 import { PERSONAS, type PersonaId, type LearningPersona } from '@/data/learningPersonas'
 import { CardGrid, ListPage, PageHeader, RoleButton, type GridCard } from '@/components/grammar'
@@ -169,23 +170,47 @@ export function RoleCardGrid({
     }
   })
   if (onSkip) {
-    cards.push({
-      id: 'everything',
-      title: 'Show me everything',
-      icon: <LayoutGrid size={18} />,
-      body: (
-        <>
-          <p className="type-small text-muted-foreground">No filtering</p>
-          <p className="mt-2">
-            Not sure which fits, or don't want to commit? See the full catalog, unfiltered.
-          </p>
-          <p className="type-small mt-3 text-muted-foreground">
-            You can pick a role later from any page
-          </p>
-        </>
-      ),
-      action: { label: 'Show me everything', ariaLabel: 'Show me everything', onClick: onSkip },
-    })
+    cards.push(
+      {
+        id: 'explore-world',
+        title: 'Explore PQC World',
+        icon: <Globe size={18} />,
+        body: (
+          <>
+            <p className="type-small text-muted-foreground">Interactive Globe &amp; City</p>
+            <p className="mt-2">
+              See where cryptography sits across global infrastructure and industry buildings — no
+              role required.
+            </p>
+            <p className="type-small mt-3 text-muted-foreground">
+              Visual landscape linked to Hub standards, threats and products
+            </p>
+          </>
+        ),
+        action: {
+          label: 'Explore World',
+          ariaLabel: 'Explore PQC World — interactive globe and city map',
+          href: '/world',
+        },
+      },
+      {
+        id: 'everything',
+        title: 'Show me everything',
+        icon: <LayoutGrid size={18} />,
+        body: (
+          <>
+            <p className="type-small text-muted-foreground">No filtering</p>
+            <p className="mt-2">
+              Not sure which fits, or don&apos;t want to commit? See the full catalog, unfiltered.
+            </p>
+            <p className="type-small mt-3 text-muted-foreground">
+              You can pick a role later from any page
+            </p>
+          </>
+        ),
+        action: { label: 'Show me everything', ariaLabel: 'Show me everything', onClick: onSkip },
+      }
+    )
   }
   return <CardGrid title={title} hideTitle={hideTitle} aside={aside} cards={cards} />
 }

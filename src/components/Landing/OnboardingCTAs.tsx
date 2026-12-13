@@ -150,6 +150,17 @@ export const OnboardingCTAs = ({ persona, region }: OnboardingCTAsProps) => {
         onClick: () => navigate(startCta.to),
       },
     },
+    // CTA 4: Bridge to the interactive World view (/world)
+    {
+      id: 'explore-world',
+      title: 'Explore PQC World',
+      body: 'Interactive globe and city map of where cryptography lives across infrastructure',
+      action: {
+        label: verbLabel('open'),
+        ariaLabel: `${verbLabel('open')} Explore PQC World`,
+        onClick: () => navigate('/world'),
+      },
+    },
   ]
 
   return <CardGrid title="Where would you like to start?" hideTitle cards={cards} />
