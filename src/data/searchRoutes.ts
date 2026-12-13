@@ -19,6 +19,31 @@ export function chunkToRoute(chunk: SearchChunk): string {
       : '/algorithms?tab=support'
   }
 
+  // Glossary hits: open the global Glossary drawer on the exact term via
+  // `?glossary=<term>` (GLOBAL_QUERY_KEYS) while preserving the chunk's
+  // related page deepLink when available.
+  if (source === 'glossary') {
+    const base = deepLink && deepLink.startsWith('/') ? deepLink : '/learn/pqc-101'
+    if (chunk.title && !/[?&]glossary=/.test(base)) {
+      const sep = base.includes('?') ? '&' : '?'
+      return `${base}${sep}glossary=${encodeURIComponent(chunk.title)}`
+    }
+    return base
+  }
+
+  // Changelog hits: attach `#v<version>` anchor when the chunk carries a
+  // version and only has a bare `/changelog` deepLink so the release section
+  // auto-opens on deep link.
+  if (source === 'changelog') {
+    const base = deepLink && deepLink.startsWith('/') ? deepLink : '/changelog'
+    const rawVersion = (metadata?.version as string | undefined)?.trim()
+    if (rawVersion && !base.includes('#')) {
+      const clean = rawVersion.replace(/^v/i, '')
+      return `${base}#v${encodeURIComponent(clean)}`
+    }
+    return base
+  }
+
   // Use explicit deepLink when available and well-formed
   if (deepLink && deepLink.startsWith('/')) return deepLink
 
@@ -217,6 +242,14 @@ export function chunkToRoute(chunk: SearchChunk): string {
       return toolId ? `/business/tools/${encodeURIComponent(toolId)}` : '/business/tools'
     }
 
+    case 'capability-checklist': {
+      const mod = (metadata?.moduleId as string | undefined) ?? ''
+      if (mod) return `/learn/${encodeURIComponent(mod)}`
+      const toolId = (metadata?.toolId as string | undefined) ?? ''
+      if (toolId) return `/business/tools/${encodeURIComponent(toolId)}`
+      return '/learn'
+    }
+
     default:
       return '/'
   }
@@ -274,6 +307,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   'regulatory-timeline': 'Regulatory Timeline',
   'standard-algo-xref': 'Standards Map',
   'vendor-roadmap': 'Vendor Roadmaps',
+  'capability-checklist': 'Tool Capabilities',
   // WS6a (2026-08-02) — the tools themselves, not their guide prose. Before
   // this, `playground-guide` and `business-center` were the only tool-adjacent
   // sources, so no individual tool was ever a search result. Populated from

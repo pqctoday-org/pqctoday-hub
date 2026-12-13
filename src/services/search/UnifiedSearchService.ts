@@ -114,6 +114,28 @@ function toPaletteResult({ r, chunk, score }: RankedHit): PaletteResult {
   }
 }
 
+/**
+ * Map `trusted-sources` chunk `metadata.trustTier` (from trusted_sources_*.csv:
+ * `1_Authoritative`, `2_Core`, `3_Supporting`, `4_Contextual`) onto the shared
+ * `TrustTier` ladder so Authoritative / Core sources get their proper ranking
+ * boost and remain visible when "Authoritative only" is enabled.
+ */
+export function trustedSourceTier(raw: unknown): TrustTier | null {
+  if (typeof raw !== 'string') return null
+  switch (raw.trim()) {
+    case '1_Authoritative':
+      return 'Authoritative'
+    case '2_Core':
+      return 'High'
+    case '3_Supporting':
+      return 'Moderate'
+    case '4_Contextual':
+      return 'Low'
+    default:
+      return null
+  }
+}
+
 export class UnifiedSearchService {
   private static instance: UnifiedSearchService | null = null
 
@@ -469,15 +491,46 @@ export class UnifiedSearchService {
     return { results, hidden }
   }
 
-  /** MiniSearch hits re-scored by trust tier and sorted best-first (no filtering). */
+  /** MiniSearch hits (+ exact entityIndex matches) re-scored by trust tier and sorted best-first. */
   private rankPalette(query: string): RankedHit[] {
     const raw = this._index!.search(query)
-    const rescored = raw.map((r) => {
+    const seen = new Set<string>()
+    const rescored: RankedHit[] = raw.map((r) => {
+      seen.add(r.id)
       const chunk = this._corpusById.get(r.id)
       const tier = chunk ? this.resolveTier(chunk) : null
       const multiplier = trustTierMultiplier(tier)
       return { r, chunk, tier, score: r.score * multiplier }
     })
+
+    // Supplement with exact entityIndex hits (metadata keys like vendorId,
+    // patentNumber, sourceId, toolId, refId, acronym) that MiniSearch missed
+    // because MiniSearch only indexes title/content/category.
+    const exactKey = query.trim().toLowerCase()
+    const entityIds = exactKey ? this._entityIndex.get(exactKey) : undefined
+    if (entityIds && entityIds.length > 0) {
+      for (const id of entityIds) {
+        if (seen.has(id)) continue
+        const chunk = this._corpusById.get(id)
+        if (!chunk) continue
+        seen.add(id)
+        const tier = this.resolveTier(chunk)
+        const multiplier = trustTierMultiplier(tier)
+        rescored.push({
+          r: {
+            id: chunk.id,
+            score: 10,
+            terms: [exactKey],
+            queryTerms: [exactKey],
+            match: { [exactKey]: ['metadata'] },
+          } as MiniSearchResult,
+          chunk,
+          tier,
+          score: 10 * multiplier,
+        })
+      }
+    }
+
     rescored.sort((a, b) => b.score - a.score)
     return rescored
   }
@@ -528,6 +581,9 @@ export class UnifiedSearchService {
   }
 
   private resolveTier(chunk: RAGChunk): TrustTier | null {
+    if (chunk.source === 'trusted-sources') {
+      return trustedSourceTier((chunk.metadata as Record<string, unknown> | undefined)?.trustTier)
+    }
     const ref = chunkToResource(chunk)
     if (!ref) return null
     return getTrustScore(ref.resourceType, ref.resourceId)?.tier ?? null

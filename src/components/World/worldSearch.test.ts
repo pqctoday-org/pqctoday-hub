@@ -28,4 +28,9 @@ describe('worldSearch', () => {
     const tls = filterWorldSearch(index, 'TLS')
     expect(tls.some((e) => e.kind === 'protocol' && e.buildingIds.length > 0)).toBe(true)
   })
+
+  it('supports multi-word non-contiguous queries via matchesAllWords', () => {
+    const hits = filterWorldSearch(index, 'bank services')
+    expect(hits.some((e) => e.kind === 'building' && e.targetBuildingId === 'bank')).toBe(true)
+  })
 })
