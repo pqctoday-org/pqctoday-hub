@@ -10,7 +10,7 @@ import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 import { ALL_BUILDINGS } from './cityBuildings'
 import { CITY_ROOMS } from './cityRooms'
 import { globeLayersOf } from './globeCrypto'
-import type { BreakMode } from './worldCrypto'
+import { QUANTUM_FOCUS_OPTIONS, type BreakMode, type QuantumFocus } from './worldCrypto'
 
 export type WorldLevel = 'globe' | 'city'
 
@@ -193,6 +193,28 @@ export function useWorldParams() {
     ? (rawMode as BreakMode)
     : 'normal'
 
+  const rawFocus = params.get('focus')
+  const quantumFocus: QuantumFocus =
+    mode === 'quantum' && QUANTUM_FOCUS_OPTIONS.some((f) => f.id === rawFocus)
+      ? (rawFocus as QuantumFocus)
+      : 'all'
+
+  const setQuantumFocus = useCallback(
+    (next: QuantumFocus) => {
+      if (next === quantumFocus) return
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams(prev)
+          if (next === 'all') p.delete('focus')
+          else p.set('focus', next)
+          return p
+        },
+        { replace: true }
+      )
+    },
+    [quantumFocus, setParams]
+  )
+
   const setMode = useCallback(
     (next: BreakMode) => {
       if (next === mode) return
@@ -201,6 +223,7 @@ export function useWorldParams() {
           const p = new URLSearchParams(prev)
           if (next === 'normal') p.delete('mode')
           else p.set('mode', next)
+          if (next !== 'quantum') p.delete('focus')
           return p
         },
         { replace: true }
@@ -230,6 +253,8 @@ export function useWorldParams() {
     level,
     mode,
     setMode,
+    quantumFocus,
+    setQuantumFocus,
     buildingId,
     activeBuildingId,
     activeUseCaseId,

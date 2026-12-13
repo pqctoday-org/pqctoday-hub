@@ -117,6 +117,59 @@ export function learningFrameForUseCase(u: IndustryUseCase, broken: boolean): Us
   return { shows, limits, withYourTools }
 }
 
+/** Concise R-Ladder Level 1 decision takeaway grounded in a building's actual services, threats, and blast radius. */
+export function buildingDecisionTakeaway(
+  buildingName: string,
+  cases: readonly IndustryUseCase[],
+  threats: { decryptLater: boolean; forgeLater: boolean; hasCritical: boolean } | undefined,
+  inboundCount: number,
+  brokenCount: number,
+  mode: 'normal' | 'quantum' | 'ai'
+): string {
+  if (cases.length === 0) {
+    return 'Choose a role below to see its PQC migration responsibilities and learning path.'
+  }
+  if (mode === 'ai') {
+    return `AI does not break ${buildingName.toLowerCase()} cryptography mathematically — prioritize key protection, software-flaw audits, and human approval checks.`
+  }
+  if (inboundCount >= 5) {
+    return `High blast radius: ${inboundCount} other city sectors depend on ${buildingName}. Plan PQC migration here early so downstream services are not blocked.`
+  }
+  if (threats?.decryptLater && threats.forgeLater) {
+    return `Act now on long-lived confidentiality (Decrypt later) while scheduling signature/identity cutover (Forge later) across ${brokenCount} exposed service${brokenCount === 1 ? '' : 's'}.`
+  }
+  if (threats?.decryptLater) {
+    return `Act now: long-lived data here is exposed to Record now, read later — prioritize PQC key exchange and archive protection first.`
+  }
+  if (threats?.forgeLater) {
+    return `Plan migration: authenticity and signatures here are exposed to Fake a signature later — map signing keys, firmware, and trust anchors before CRQC arrival.`
+  }
+  if (brokenCount === 0) {
+    return `No quantum-broken public-key services remain unmigrated in this sector's Hub records; verify production negotiation and key-size hygiene.`
+  }
+  return `${brokenCount} of ${cases.length} recorded services rely on quantum-vulnerable public-key cryptography — inventory where these protocols run in your estate.`
+}
+
+/** R-Frame content at building level grounded in its actual protocols, mechanisms, and migration statuses. */
+export function learningFrameForBuilding(
+  buildingName: string,
+  cases: readonly IndustryUseCase[],
+  brokenCount: number
+): UseCaseLearningFrame {
+  const prodCount = cases.filter((u) => u.migrationStatus === 'production').length
+  const protocols = [...new Set(cases.flatMap((u) => u.protocolsCurrent))].slice(0, 4)
+  const pqcMechs = [...new Set(cases.flatMap((u) => u.pqcMechanisms))].slice(0, 4)
+
+  const shows = `Aggregates ${cases.length} published industry service record${cases.length === 1 ? '' : 's'} for ${buildingName}: ${brokenCount} still exposed to a future quantum computer and ${prodCount} already post-quantum in production.`
+  const limits =
+    'Represents typical sector services from published standards and Hub records. It does not inspect your organisation’s deployed infrastructure, vendor versions, or compliance scope.'
+  const withYourTools = protocols.length
+    ? `Use your own CBOM or network discovery tools to locate ${protocols.join(', ')} in your estate, and ask vendors for concrete ${pqcMechs.length ? pqcMechs.join(', ') : 'PQC'} roadmap dates and test interoperability.`
+    : `Inventory the systems and vendors delivering ${buildingName.toLowerCase()} services in your estate, and request concrete ${pqcMechs.length ? pqcMechs.join(', ') : 'post-quantum'} migration timelines and test plans.`
+
+  return { shows, limits, withYourTools }
+}
+
 const ROLE_NEXT_DESTINATIONS: Record<PersonaId, NextLink> = {
   executive: { label: 'Business Center & board planning', href: '/business' },
   grc: { label: 'Compliance frameworks & deadlines', href: '/compliance' },

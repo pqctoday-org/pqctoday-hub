@@ -111,6 +111,21 @@ describe('critical threats tour', () => {
         expect(crosses(p[i], p[i + 1], p[j], p[j + 1]), `${i}-${j}`).toBe(false)
   })
 
+  it('avoids sharp back-and-forth hairpin reversals along the tour', () => {
+    const p = tour.map((s) => at(s.buildingId))
+    let hairpins = 0
+    for (let i = 1; i < p.length - 1; i++) {
+      const ax = p[i].x - p[i - 1].x
+      const az = p[i].z - p[i - 1].z
+      const bx = p[i + 1].x - p[i].x
+      const bz = p[i + 1].z - p[i].z
+      const cos = (ax * bx + az * bz) / (Math.hypot(ax, az) * Math.hypot(bx, bz))
+      // cos < -0.866 corresponds to a sharp >150° U-turn back-and-forth jump
+      if (cos < -0.866) hairpins += 1
+    }
+    expect(hairpins).toBe(0)
+  })
+
   it('finds the short way round a simple square', () => {
     const pts = [
       { id: 'a', x: 0, z: 0 },

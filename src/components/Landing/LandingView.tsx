@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { lazy, Suspense, useState, useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import toast from 'react-hot-toast'
 import {
   CardGrid,
@@ -260,6 +260,7 @@ export const LandingView = () => {
   // `useIsBelowLgViewport` is the SAME breakpoint MainLayout.tsx's rail uses
   // (`hidden lg:flex` / `lg:hidden`) so the two components can never disagree
   // about which viewport width means "mobile" here — see the hook's own docs.
+  const navigate = useNavigate()
   const isBelowLg = useIsBelowLgViewport()
   const isMobileShell = useIsMobileShell()
   const [homeRoleSwitchOpen, setHomeRoleSwitchOpen] = useState(false)
@@ -335,6 +336,10 @@ export const LandingView = () => {
           logPersonaSelected(id, 'picker')
         }}
         onSkip={skipPersonalization}
+        onExploreWorld={() => {
+          logEvent('Landing', 'Home to World Bridge', 'role-home')
+          navigate('/world?mode=quantum')
+        }}
       />
     )
   }
@@ -401,6 +406,13 @@ export const LandingView = () => {
                   data-workshop-target="landing-cta-secondary"
                 >
                   {heroCta.secondary.label}
+                </Link>
+                <Link
+                  to="/world?mode=quantum"
+                  onClick={() => logEvent('Landing', 'Home to World Bridge', 'unfiltered')}
+                  className={roleButtonClass('secondary')}
+                >
+                  Explore the World
                 </Link>
                 <AskAssistantButton
                   variant="text"
