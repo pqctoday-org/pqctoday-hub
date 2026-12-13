@@ -178,8 +178,8 @@ export const CostModelExplorer: React.FC<{
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) {
-      setRevealed(rawSamples.length)
-      return
+      const t = setTimeout(() => setRevealed(rawSamples.length), 0)
+      return () => clearTimeout(t)
     }
     const timer = setInterval(() => {
       setRevealed((count) => (count === null ? null : Math.min(rawSamples.length, count + BATCH)))
