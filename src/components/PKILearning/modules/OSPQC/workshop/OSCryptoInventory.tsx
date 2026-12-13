@@ -43,7 +43,7 @@ const CRYPTO_COMPONENTS: CryptoComponent[] = [
     quantumRisk: 'critical',
     migrationEffort: 'medium',
     notes:
-      'Host keys authenticate servers and are a future impersonation risk; classical session key exchange creates the harvest-now-decrypt-later risk. ML-DSA-65 host keys are named ssh-mldsa-65 in the Internet-Draft draft-sfluhrer-ssh-mldsa-06 (this lesson writes ssh-mldsa65 for short); an Internet-Draft is not a standard. Key exchange uses the mlkem768x25519-sha256 hybrid — supported since OpenSSH 9.9 and the default since OpenSSH 10.0.',
+      'Host keys authenticate servers and are a future impersonation risk; classical session key exchange creates the harvest-now-decrypt-later risk. ML-DSA-65 host keys are named ssh-mldsa-65 in the Internet-Draft draft-sfluhrer-ssh-mldsa-08 (this lesson writes ssh-mldsa65 for short); an Internet-Draft is not a standard. Key exchange uses the mlkem768x25519-sha256 hybrid — supported since OpenSSH 9.9 and the default since OpenSSH 10.0.',
   },
   {
     id: 'package-manager',
@@ -357,8 +357,9 @@ export const OSCryptoInventory: React.FC = () => {
             fix via openssl.cnf / crypto-policies
           </li>
           <li>
-            <strong className="text-foreground">SSH Daemon</strong> — HNDL target; migrate host keys
-            when ssh-mldsa65 reaches production
+            <strong className="text-foreground">SSH Daemon</strong> — key exchange is the HNDL
+            control (hybrid ML-KEM is already available); migrate host keys once a client-supported
+            ML-DSA host key type is available
           </li>
           <li>
             <strong className="text-foreground">Certificate Store</strong> — add PQC trust anchors

@@ -47,14 +47,14 @@ import {
 // ── Introduction Component ───────────────────────────────────────────────
 
 interface EMVPaymentIntroductionProps {
-  onNavigateToWorkshop: () => void
+  onNavigateToWorkshop: (step?: number) => void
 }
 
 export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
   onNavigateToWorkshop,
 }) => {
   // Records `?path=` when a learner arrives from the Industry Landscape, so
-  // this module completes on their path's sections rather than all eleven.
+  // this module completes on their path's sections rather than all twelve.
   useActiveLearnPath()
 
   const reviewedNetworks = PAYMENT_NETWORKS.filter((n) => n.officialSources.length > 0).length
@@ -503,7 +503,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
             unilaterally. This is why the sector publishes jointly rather than per-bank.
           </p>
         </div>
-        <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
+        <Button variant="outline" onClick={() => onNavigateToWorkshop(6)} className="text-sm">
           Model settlement exposure in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>
       </LearnSection>
@@ -799,7 +799,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
         </div>
       </LearnSection>
 
-      {/* ── Section 8: PQC Migration Landscape ── */}
+      {/* ── Section 12: PQC Migration Landscape ── */}
       <LearnSection
         sectionId="migration-landscape"
         title="12. PQC Migration Landscape"
@@ -899,7 +899,7 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
       </LearnSection>
 
       <div className="flex items-center justify-start">
-        <Button variant="gradient" onClick={onNavigateToWorkshop}>
+        <Button variant="gradient" onClick={() => onNavigateToWorkshop()}>
           <ShieldCheck size={16} className="mr-2" />
           Start Workshop
         </Button>

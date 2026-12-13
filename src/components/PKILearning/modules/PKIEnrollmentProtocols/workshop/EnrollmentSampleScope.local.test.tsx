@@ -148,7 +148,7 @@ describe('enrollment sample scope labels', () => {
       )
       expect(await screen.findByText('Separate certificate output.')).toBeInTheDocument()
       expect(screen.getByText(/ECDSA-P256 subject/)).toBeInTheDocument()
-      expect(screen.getByText(/ML-DSA-65 subject/)).toBeInTheDocument()
+      expect(screen.getByText(/Post-quantum subject/)).toBeInTheDocument()
       if (!prior)
         expect(
           screen.getByText('Not run yet — complete Step 2 to populate this side.')

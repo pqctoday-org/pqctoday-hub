@@ -139,7 +139,6 @@ export const TLSInspectionLab: React.FC = () => {
 
   const stats = useMemo(() => {
     const certOverheadKB = selectedAlgo.chainSizeKB - baseline.chainSizeKB
-    const inspectionFeasible = !selectedAlgo.inspectionFriendly && inspectionMode === 'inspect'
     // Illustrative chain volume for one handshake on each of two termination legs.
     // Chain values are decimal KB; no connection rate/time window is supplied.
     const inspectionChainVolumeMB =
@@ -147,7 +146,6 @@ export const TLSInspectionLab: React.FC = () => {
 
     return {
       certOverheadKB: parseFloat(certOverheadKB.toFixed(1)),
-      inspectionFeasible,
       inspectionChainVolumeMB: parseFloat(inspectionChainVolumeMB.toFixed(1)),
     }
   }, [selectedAlgo, inspectionMode, connectionCount, baseline])

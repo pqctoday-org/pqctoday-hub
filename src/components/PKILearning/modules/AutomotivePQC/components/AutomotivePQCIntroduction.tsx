@@ -269,8 +269,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="py-2 px-3 font-medium text-foreground">Ultrasonic</td>
-                  <td className="text-right py-2 px-3">0.1 MB/s</td>
-                  <td className="text-right py-2 px-3">~40 readings</td>
+                  <td className="text-right py-2 px-3">0.01 MB/s</td>
+                  <td className="text-right py-2 px-3">~10 readings</td>
                   <td className="py-2 px-3">
                     <span className="text-status-success font-medium">Feasible</span>
                   </td>
@@ -532,8 +532,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </p>
               <p className="text-xs text-muted-foreground mb-2">
                 Embedded HSM in the central gateway or zone controller. Handles OTA verification,
-                inter-domain authentication, and diagnostic session security. Typically built on
-                Infineon SLI 97 or NXP SE050.
+                inter-domain authentication, and diagnostic session security. Usually a hardware
+                security module inside the gateway SoC (see the vendors below).
               </p>
               <p className="type-small text-muted-foreground">
                 <strong>Vendors:</strong> Infineon AURIX TC4x, NXP S32G, Renesas R-Car S4
@@ -578,8 +578,8 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
                 <strong>Vendors:</strong> Infineon SLB 9672, STMicro ST33, Nuvoton NPCT7xx
               </p>
               <p className="type-small text-foreground mt-1 flex items-center gap-1">
-                <Minus size={10} className="text-status-warning" /> PQC TPM profiles under TCG
-                development
+                <Minus size={10} className="text-status-warning" /> TCG TPM 2.0 v185 (March 2026)
+                adds ML-KEM and ML-DSA
               </p>
             </div>
           </div>
@@ -623,8 +623,6 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </ul>
             </div>
           </div>
-
-          <TimingBudgetExample />
 
           <p>
             Cross-reference the{' '}
@@ -746,12 +744,12 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
           <p>
             V2X pseudonym certificates are the automotive industry&rsquo;s primary privacy
             mechanism. IEEE 1609.2 mandates that vehicles rotate through pools of short-lived
-            pseudonym certificates (typically 20&ndash;40 active at once) to prevent long-term The{' '}
-            <strong>butterfly key expansion</strong> protocol generates pseudonym keys from a single
-            seed, allowing the SCMS to issue thousands of certificates without knowing the private
-            keys. Transitioning butterfly key expansion from ECDSA to PQC requires careful redesign:
-            ML-DSA public keys are over 20x larger (1,312 B vs 64 B), and the expansion protocol
-            must be adapted for lattice-based algebra.
+            pseudonym certificates (typically 20&ndash;40 active at once) to prevent long-term
+            tracking. The <strong>butterfly key expansion</strong> protocol generates pseudonym keys
+            from a single seed, allowing the SCMS to issue thousands of certificates without knowing
+            the private keys. Transitioning butterfly key expansion from ECDSA to PQC requires
+            careful redesign: ML-DSA public keys are over 20x larger (1,312 B vs 64 B), and the
+            expansion protocol must be adapted for lattice-based algebra.
           </p>
 
           <p>
@@ -907,8 +905,6 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </p>
             </div>
           </div>
-
-          <TimingBudgetExample />
 
           <p>
             Cross-reference the{' '}
@@ -1214,8 +1210,6 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
               </p>
             </div>
           </div>
-
-          <TimingBudgetExample />
 
           <p>
             Cross-reference the{' '}

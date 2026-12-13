@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
+import { useExecutiveModuleData } from '@/hooks/useExecutiveModuleData'
+import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
 import { costingInputsForSector } from '@/components/Simulation/autorun/financialScenario'
@@ -46,6 +48,9 @@ export const CostModelExplorer: React.FC<{
   initialAssumptions?: Record<string, number>
 }> = ({ initialModelInput, initialAssumptions }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
+  const { industry, myProducts } = useExecutiveModuleData()
+  const assessmentStatus = useAssessmentStore((s) => s.assessmentStatus)
+  const cryptoAgility = useAssessmentStore((s) => s.cryptoAgility)
   // Restore the last-saved scenario so the tool round-trips instead of
   // resetting to defaults on every visit.
   const storedInputs = useSavedArtifactInputs<CostModelInputs>('cost-model-comparison')
@@ -59,6 +64,7 @@ export const CostModelExplorer: React.FC<{
           itBudgetAnnual: 50_000_000,
           complexity: 1.0,
           horizonYears: 5,
+          industry: industry || undefined,
           ...initialAssumptions,
         })
   )
@@ -167,6 +173,14 @@ export const CostModelExplorer: React.FC<{
   // ── Animated Monte-Carlo detail ──────────────────────────────────────────
   useEffect(() => {
     if (!running) return
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) {
+      const t = setTimeout(() => setRevealed(rawSamples.length), 0)
+      return () => clearTimeout(t)
+    }
     const timer = setInterval(() => {
       setRevealed((count) => (count === null ? null : Math.min(rawSamples.length, count + BATCH)))
     }, FRAME_MS)
@@ -210,13 +224,27 @@ export const CostModelExplorer: React.FC<{
     setRevealed(null)
   }
 
+  const seedFromAssessmentInputs = (): CostModelInputs => {
+    if (assessmentStatus === 'complete' || industry || myProducts.length > 0) {
+      const complexity =
+        cryptoAgility === 'hardcoded' ? 1.5 : cryptoAgility === 'fully-abstracted' ? 0.7 : 1.0
+      return {
+        systems: myProducts.length > 0 ? Math.max(10, myProducts.length * 10) : 250,
+        itBudgetAnnual: 50_000_000,
+        complexity,
+        horizonYears: 5,
+        industry: industry || undefined,
+      }
+    }
+    return costingInputsForSector(useSimulationStore.getState().sector)
+  }
+
   return (
     <div className="space-y-6">
       <ToolStartBar
         loadSample={() => startWith(SAMPLE_INPUTS)}
-        seedFromAssessment={() =>
-          startWith(costingInputsForSector(useSimulationStore.getState().sector))
-        }
+        seedFromAssessment={() => startWith(seedFromAssessmentInputs())}
+        seedNote="Uses your assessment industry and crypto-agility posture (and /migrate product count if selected)."
       />
       {savedInputs && (
         <PreFilledBanner
@@ -238,10 +266,10 @@ export const CostModelExplorer: React.FC<{
 
       {/* Shared scenario inputs */}
       <div className="glass-panel p-4">
-        <div className="flex items-center gap-2 mb-4 type-block-title">
+        <h3 className="flex items-center gap-2 mb-4 type-block-title">
           <Sliders size={16} className="text-primary" />
           Your scenario
-        </div>
+        </h3>
         <SetupSheet
           count={4}
           current={`${inputs.systems} systems · ${formatMoney(inputs.itBudgetAnnual)}`}

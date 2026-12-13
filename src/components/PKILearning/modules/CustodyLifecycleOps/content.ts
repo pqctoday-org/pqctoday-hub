@@ -68,12 +68,7 @@ export const content: ModuleContent = {
     getStandard('Decommission-and-Disposal-nShield-Docs'),
   ],
 
-  algorithms: [
-    getAlgorithm('ECDSA P-256'),
-    getAlgorithm('Ed25519'),
-    getAlgorithm('ML-DSA-65'),
-    getAlgorithm('ML-KEM-768'),
-  ],
+  algorithms: [getAlgorithm('ECDSA secp256k1'), getAlgorithm('ML-DSA-65')],
 
   deadlines: [],
 

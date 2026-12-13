@@ -289,7 +289,7 @@ export const STACK_RECOMMENDATIONS: {
     language: 'Go',
     api: 'crypto/mlkem, crypto/tls (+ circl)',
     recommendation:
-      'crypto/tls negotiates X25519MLKEM768 by default (Go 1.24+); crypto/mldsa arrives in Go 1.27. circl adds SLH-DSA and other hybrids',
+      'crypto/tls negotiates X25519MLKEM768 by default (Go 1.24+); crypto/mldsa arrived in Go 1.27 (August 2026). circl adds SLH-DSA and other hybrids',
     patterns: ['hybrid-composite', 'algorithm-negotiation'],
   },
   {

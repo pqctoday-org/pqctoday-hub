@@ -147,7 +147,7 @@ export const RAD_HARD_PROCESSORS: RadHardProcessor[] = [
       xmss: false,
     },
     notes:
-      'Ultra-low-power rad-hard MCU for CubeSats and sensors. Target processor for the wolfBoot PQC secure bootloader (using ML-DSA/LMS firmware signatures).',
+      "Ultra-low-power rad-hard MCU for CubeSats and sensors. Target processor for the wolfBoot PQC secure bootloader (using ML-DSA/LMS firmware signatures). The RAM size and PQC capability flags in this entry are the module's planning assumptions: with about 256 KiB RAM, only LMS verification is treated as fitting.",
   },
   {
     id: 'samrh71f20',

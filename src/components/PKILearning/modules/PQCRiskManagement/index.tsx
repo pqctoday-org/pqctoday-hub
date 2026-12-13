@@ -125,7 +125,11 @@ export const PQCRiskManagementModule: FC = () => {
             return <RiskHeatmapGenerator key={`heatmap-${configKey}`} riskEntries={riskEntries} />
           case 3:
             return (
-              <ComplianceGapAnalysis key={`compliance-${configKey}`} riskEntries={riskEntries} />
+              <ComplianceGapAnalysis
+                key={`compliance-${configKey}`}
+                riskEntries={riskEntries}
+                scenarioCrqcYear={scenarioCrqcYear}
+              />
             )
           default:
             return null

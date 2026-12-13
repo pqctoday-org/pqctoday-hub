@@ -53,9 +53,9 @@ const PARTS = [
   },
   {
     id: 'ct-log',
-    title: 'Step 5: CT Log',
+    title: 'Step 5: Issuance Log Simulator',
     description:
-      'Simulate a Certificate Transparency log with ML-DSA-65 signing via SoftHSMv3 (NIST Level 3, configurable), consistency proofs, and misissuance detection.',
+      'Simulate an MTC issuance log where the CA and an external cosigner sign subtrees (ML-DSA-65 via SoftHSMv3, configurable), with consistency proofs and misissuance detection.',
     icon: FileCheck,
   },
 ]

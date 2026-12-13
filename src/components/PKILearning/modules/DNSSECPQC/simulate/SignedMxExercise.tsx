@@ -73,7 +73,7 @@ export function SignedMxExercise() {
         reachability separately. A truncated answer alone cannot establish whether the signature is
         valid.
       </p>
-      <a className="text-primary underline" href={fixture.source}>
+      <a className="text-primary underline" href={fixture.source} target="_blank" rel="noreferrer">
         Published MX test vector, section 6
       </a>
     </section>

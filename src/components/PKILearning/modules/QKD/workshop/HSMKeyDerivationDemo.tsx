@@ -243,8 +243,8 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
           hsm.registerKey(M, hSession, {
             handle,
             label: 'QKD Imported Master Secret',
-            family: 'ml-kem',
-            role: 'private',
+            family: 'kdf',
+            role: 'secret',
             generatedAt: formatSessionTime(new Date()),
           })
           if (!active()) throw new Error('Sample HSM session changed; repeat import.')

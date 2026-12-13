@@ -170,7 +170,7 @@ describe('KmsPqcIntroduction: corrected module statements', () => {
   it('sources the interim key-wrapping statement to the framework and says where it applies', () => {
     const text = lessonText()
     expect(text).toMatch(
-      /For HSMs that cannot yet be upgraded, the Applied Quantum framework \(v2\.1\) suggests PQC key-wrapping around classical HSM operations as interim protection/
+      /For HSMs that cannot yet be upgraded, the Applied Quantum framework \(v3\.0\) suggests PQC key-wrapping around classical HSM operations as interim protection/
     )
   })
 

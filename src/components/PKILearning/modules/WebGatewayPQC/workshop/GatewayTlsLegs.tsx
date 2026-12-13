@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useRef, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 import {
   certificateTlsConfig,
@@ -161,9 +161,9 @@ export function GatewayTlsLegs() {
           Gateway permits classical fallback on the origin leg
         </label>
       </fieldset>
-      <Button disabled={running} onClick={() => void run()}>
+      <RoleButton emphasis="primary" disabled={running} onClick={() => void run()}>
         Run both TLS handshakes
-      </Button>
+      </RoleButton>
       {error && <p role="alert">{error}</p>}
       <p role="status" aria-label="Gateway TLS decision" className="text-sm font-semibold">
         {running

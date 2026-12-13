@@ -12,7 +12,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
  * capstone). The anchor product (the fictional Orrin N7 network HSM) and the
  * shared types stay single-sourced in LM-065's data/ folder.
  *
- * Two alternative learn paths: CC evaluation criteria, and EUCC scheme/eIDAS context.
+ * Three learn paths: CC evaluation criteria, EUCC scheme rules, and EUCC with eIDAS context.
  * Depth beyond the timed route is `optional` reference material, excluded
  * from duration and completion. Off-path sections are hidden.
  */
@@ -84,6 +84,8 @@ const manifest: ModuleManifest = {
     'CCMC-2023-04-001-CC2022-Transition-Policy': ['cc'],
     'CCDB-014-Assurance-Continuity-v3-1': ['cc'],
     'CCMC-011-CCRA-EUCC-Coexistence': ['cc', 'eucc-eidas'],
+    'SOGIS-Certificate-Issuance-Ceased-2026': ['cc', 'eucc-eidas'],
+    'EIDAS-REG-910-2014': ['eucc-eidas'],
     'COMMON-CRITERIA': ['cc'],
     'CC-2022-PART2': ['cc'],
     'CC-2022-PART3': ['cc'],

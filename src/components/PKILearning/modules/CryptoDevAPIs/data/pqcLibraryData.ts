@@ -270,7 +270,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     license: 'Public domain / MIT (per algorithm)',
     yearStarted: 2018,
     description:
-      'Clean, portable, auditable C implementations of PQC algorithms. Designed as a reference — no external dependencies, minimal build system, consistent coding style. Used as the upstream source for pqcrypto (Rust) and partially by liboqs.',
+      'Clean, portable, auditable C implementations of PQC algorithms. Designed as a reference — no external dependencies, minimal build system, consistent coding style. Used as the upstream source for pqcrypto (Rust) and partially by liboqs. The repository has been archived read-only since 4 August 2026.',
     algorithmSupport: {
       mlKem: true,
       mlDsa: true,
@@ -313,6 +313,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
       'Academic rigor — close to NIST specification',
     ],
     limitations: [
+      'Archived read-only since 4 August 2026 — no further fixes',
       'Not a usable library — no unified API, no build system',
       'Requires integration effort to use in production',
       'No key serialization or high-level abstractions',
@@ -323,7 +324,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
       algorithmBreadth: 8,
       performance: 5,
       fipsMaturity: 1,
-      communityMaintenance: 7,
+      communityMaintenance: 1,
       languageBindings: 3,
     },
     repositoryUrl: 'https://github.com/PQClean/PQClean',
@@ -421,14 +422,14 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     },
     fipsStatus: 'validated',
     fipsDetails:
-      'BoringCrypto holds FIPS 140-3 certificate #5244 (Level 1, 18 Apr 2026) with no PQC algorithm approved. Used by Google Cloud and Go crypto/tls. BoringCrypto entries on the CMVP Modules-in-Process list are not evidence of the outcome (checked 2026-09-24).',
+      'BoringCrypto holds FIPS 140-3 certificate #5244 (Level 1, 18 Apr 2026) with no PQC algorithm approved. Used by Google Cloud and, in GOEXPERIMENT=boringcrypto builds, by Go. BoringCrypto entries on the CMVP Modules-in-Process list are not evidence of the outcome (checked 2026-09-24).',
     platforms: ['Linux', 'macOS', 'Windows', 'Android', 'iOS', 'Fuchsia'],
     performanceTier: 'optimized',
     performanceNotes:
       "Extremely optimized for Google's use cases. AVX2/NEON assembly for critical paths. ML-KEM key exchange adds <1ms to Chrome TLS handshake.",
     bindings: [
       'C (native)',
-      'Go (crypto/tls uses BoringCrypto)',
+      'Go (GOEXPERIMENT=boringcrypto builds)',
       'Rust (ring crate wraps BoringSSL)',
     ],
     dependencies: [],
@@ -437,9 +438,9 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     strengths: [
       'Battle-tested at Google scale (billions of TLS connections/day)',
       'First to deploy ML-KEM in production (Chrome)',
-      'FIPS 140-2 validated (BoringCrypto module)',
+      'FIPS 140-3 validated (BoringCrypto module, certificate #5244)',
       'Minimal API surface — less room for misuse',
-      'Powers Go crypto/tls and ring (Rust) indirectly',
+      'Underlies ring (Rust) and Go boringcrypto builds',
     ],
     limitations: [
       'No stable API — not intended for external consumption',
@@ -467,7 +468,7 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
     license: 'GPLv3 (open source) / Commercial',
     yearStarted: 2006,
     description:
-      'Lightweight embedded TLS and crypto library optimized for constrained devices. Dual-licensed (GPLv3 + commercial). FIPS 140-2/3 validated wolfCrypt module. PQC support through native wolfCrypt implementations (wolfSSL 5.9.4 removed the liboqs dependency).',
+      'Lightweight embedded TLS and crypto library optimized for constrained devices. Dual-licensed (GPLv3 + commercial). FIPS 140-2/3 validated wolfCrypt module. PQC support through native wolfCrypt implementations (wolfSSL 5.9.4 replaced its liboqs-based Falcon wrapper with a native implementation and dropped that liboqs dependency).',
     algorithmSupport: {
       mlKem: true,
       mlDsa: true,
@@ -499,7 +500,8 @@ export const PQC_LIBRARIES: PQCLibrary[] = [
       {
         target: 'liboqs',
         relationship: 'uses',
-        description: 'Optional liboqs integration for broader PQC algorithm support',
+        description:
+          'Optional liboqs integration for broader PQC algorithm support; the Falcon wrapper no longer needs it as of 5.9.4',
       },
     ],
     keyDifferentiator: 'The embedded/IoT PQC choice — smallest footprint with FIPS validation',

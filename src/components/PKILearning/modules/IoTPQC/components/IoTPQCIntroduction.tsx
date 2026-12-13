@@ -498,8 +498,12 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           </Callout>
         </div>
         <p>
-          <strong>Device identity</strong> — and NIST SP 1800-36B describes birth credentials such
-          as the IDevID as permanent.
+          <strong>Device identity</strong> — a manufacturer provisions a birth credential, typically
+          an IEEE 802.1AR IDevID (a stable identity signed by the manufacturer CA), and the operator
+          later issues a locally significant LDevID for operation. NIST SP 1800-36B describes birth
+          credentials such as the IDevID as permanent. Onboarding protocols differ: EST-coaps (RFC
+          9148) enrols over CoAP, while FIDO Device Onboard (FDO) does not use TLS or DTLS for
+          client authentication.
         </p>
       </Section>
 
@@ -515,7 +519,8 @@ export const IoTPQCIntroduction: React.FC<IoTPQCIntroductionProps> = ({ onNaviga
           head-end HSM. In the step 5 default — {n(F.fleet.fleetSize)} smart meters, ML-KEM-768, an
           illustrative {n(F.fleet.hsmOpsPerSec)} operations/s HSM — a cell finishes its radio
           exchange in about {F.fleet.networkMinutesPerCell} minutes while the HSM needs about{' '}
-          {F.fleet.hsmHours} hours: the HSM, not the radio, sets the pace (model estimate).
+          {F.fleet.hsmHours} hours: the HSM, not the radio, sets the pace in this model (an
+          incomplete comparison that leaves out signature bytes).
         </p>
         <p>
           Smart-meter data is a harvest-now-decrypt-later target (not sourced in the Library):

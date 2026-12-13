@@ -14,7 +14,10 @@ export const SubstationMtuBudget: React.FC = () => {
     GRID_CRYPTO_MECHANISMS.find((m) => m.id === selectedMechId) ?? GRID_CRYPTO_MECHANISMS[0]
 
   const totalFrameBytes = link.headerOverheadBytes + appPayloadBytes + mech.wirePayloadBytes
-  const fragmentsRequired = Math.ceil(totalFrameBytes / link.mtuBytes)
+  const usablePayloadBytes = Math.max(1, link.mtuBytes - link.headerOverheadBytes)
+  const fragmentsRequired = Math.ceil(
+    (appPayloadBytes + mech.wirePayloadBytes) / usablePayloadBytes
+  )
   const serializationMs = Number(
     (((totalFrameBytes * 8) / (link.throughputKbps * 1000)) * 1000).toFixed(2)
   )
@@ -51,6 +54,14 @@ export const SubstationMtuBudget: React.FC = () => {
         tone: 'border-status-warning/50 bg-status-warning/10 text-status-warning',
         icon: <AlertTriangle size={17} className="shrink-0" />,
         guidance: `${mech.label} requires ${fragmentsRequired} frames (${totalFrameBytes.toLocaleString()} B vs. ${link.mtuBytes.toLocaleString()} B MTU). Acceptable for infrequent control-plane session setup (TLS 1.3 / IKEv2 with RFC 7383 fragmentation) on IP links, but avoid per-message use on constrained ${link.name} links.`,
+      }
+    }
+    if (mech.category === 'pqc-kem' && link.id === 'goose-l2') {
+      return {
+        status: 'CAUTION — Key Exchange Is Not a Per-Frame Authenticator',
+        tone: 'border-status-warning/50 bg-status-warning/10 text-status-warning',
+        icon: <AlertTriangle size={17} className="shrink-0" />,
+        guidance: `${mech.label} fits the byte budget but is a key-encapsulation mechanism, not a per-frame message authenticator. Use it for out-of-band key distribution (GDOI / TLS) and keep a symmetric MAC such as HMAC-SHA-256 on each GOOSE/SV frame.`,
       }
     }
     return {

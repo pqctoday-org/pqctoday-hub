@@ -9,7 +9,7 @@ import {
   useToolUrlParamOrLocal,
 } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { ExportableArtifact } from '../../../common/executive'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
@@ -403,9 +403,16 @@ function VendorWorksheet({
     if (cellParam !== key) setExpandedDim(dimId)
   }
 
+  // Selection last synced into checks/sliders; pre-seeded when saved inputs were restored so the
+  // first run does not wipe them.
+  const selectionKey = `${selectedItems.map(productKey).join('|')}#${myProducts.join('|')}`
+  const syncedSelectionKey = useRef<string | null>(savedInputs ? selectionKey : null)
+
   // Auto-initialize checked products when selectedItems change
   useEffect(() => {
     if (selectedItems.length === 0) return
+    if (syncedSelectionKey.current === selectionKey) return
+    syncedSelectionKey.current = selectionKey
     // Guarded derived-state sync: this effect re-runs only when selectedItems/myProducts
     // change (not on every render) and uses functional updaters, so the cascading-render
     // this rule guards against cannot occur here. Scoped to the two initialization setstates.
@@ -438,7 +445,7 @@ function VendorWorksheet({
       return next
     })
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [selectedItems, myProducts])
+  }, [selectedItems, myProducts, selectionKey])
 
   // Compute score for a dimension; null = not assessed (left out of the weighted total)
   const getScore = useCallback(
@@ -633,8 +640,8 @@ function VendorWorksheet({
             </>
           ) : (
             <>
-              Use the sliders to set each score. Select your infrastructure in Step 1 for
-              product-level scoring.
+              Use the sliders to set each score. Select your infrastructure on /migrate (or Step 1
+              in the Learn workshop) for product-level scoring.
             </>
           )}
         </p>
@@ -649,7 +656,7 @@ function VendorWorksheet({
               for (const d of DIMENSIONS) next[d.id] = !allSliders
               setUseSlider(next)
             }}
-            className="text-xs h-7 px-2.5 shrink-0"
+            className="text-xs h-7 max-md:min-h-touch px-2.5 shrink-0"
           >
             {DIMENSIONS.every((d) => useSlider[d.id]) ? (
               <>
@@ -1065,8 +1072,8 @@ function VendorWorksheet({
         <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/30 rounded-lg p-3 border border-border">
           <Info size={14} className="mt-0.5 shrink-0" />
           <span>
-            Using manual slider scoring. Select your infrastructure in Step 1 to enable
-            product-level scoring.
+            Using manual slider scoring. Select your infrastructure on /migrate (or Step 1 in the
+            Learn workshop) to enable product-level scoring.
           </span>
         </div>
       )}

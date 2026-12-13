@@ -849,8 +849,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               <strong className="text-foreground">Auth and AuthPSK are RFC 9180 only.</strong> The
               successor draft does not specify them. It reserves their mode values (0x02 and 0x03)
               and does not deprecate them, so existing RFC 9180 deployments can keep using them as
-              that RFC describes. The workshop below still offers all four modes so you can compare
-              them, and labels the two RFC 9180-only modes.
+              that RFC describes. The workshop below offers only Base and PSK, since all its KEMs
+              are PQ or hybrid and none of them has an AuthEncap/AuthDecap interface.
             </p>
             <p className="type-small text-muted-foreground italic">
               The MLKEM768-X25519/P256 and MLKEM1024-P384 hybrid KEMs are not defined by
@@ -895,8 +895,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               >
                 Try it in the Step 3 workshop
               </Button>{' '}
-              — every KEM/KDF/AEAD/mode combination above is selectable, and the classical DHKEM
-              path is cross-checked byte-for-byte against RFC 9180 Appendix A.
+              — every ML-KEM and hybrid KEM suite above is selectable with Base or PSK, and the
+              classical DHKEM path is cross-checked byte-for-byte against RFC 9180 Appendix A.
             </p>
           </div>
         </div>
@@ -1433,7 +1433,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           <p className="text-xs text-muted-foreground">
             <strong>Deployment guidance:</strong> This module&apos;s advice: Pure PQC (ML-DSA) is
             ready today (RFC 9881; the workshop is tested with OpenSSL 3.6.3). Pure SLH-DSA is also
-            ready (RFC 9909). Composite requires both parties to support the draft spec &mdash; best
+            ready (RFC 9909). Composite (RFC 10073) requires both parties to support it &mdash; best
             suited to closed PKI. Alt-Sig works with legacy verifiers via extensions. Related Certs
             (RFC 9763) keeps the classical certificate fully usable on its own. Watchlist: FN-DSA
             (planned FIPS 206, not yet final) has an IETF certificate draft whose OIDs are still

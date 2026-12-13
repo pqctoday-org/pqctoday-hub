@@ -4,7 +4,9 @@ import {
   Chip,
   DOWNLOAD_FORMAT_LABELS,
   StatTiles,
+  TagChip,
   useToolUrlParamOrLocal,
+  type ChipTone,
 } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
@@ -40,7 +42,6 @@ import {
   Info,
   CheckSquare,
   Package,
-  GitMerge,
   Link2,
   Lock,
   Network,
@@ -135,23 +136,15 @@ export function resolveProductNames(keys: string[]): SoftwareItem[] {
 
 function renderPqcBadge(support: string) {
   const lower = (support || '').toLowerCase()
-  let badgeClass: string
+  let tone: ChipTone = 'critical'
   if (lower.startsWith('yes')) {
-    badgeClass = 'bg-status-success text-status-success'
+    tone = 'ok'
   } else if (lower.startsWith('partial') || lower.startsWith('limited')) {
-    badgeClass = 'bg-status-warning text-status-warning'
+    tone = 'warn'
   } else if (lower.startsWith('planned') || lower.startsWith('in progress')) {
-    badgeClass = 'bg-primary/10 text-primary border-primary/20'
-  } else {
-    badgeClass = 'bg-destructive/10 text-status-error border-destructive/20'
+    tone = 'info'
   }
-  return (
-    <span
-      className={`inline-flex items-center type-chip px-1.5 py-0.5 rounded-full border ${badgeClass}`}
-    >
-      {support || 'Unknown'}
-    </span>
-  )
+  return <Chip family="category" word={support || 'Unknown'} tone={tone} />
 }
 
 /** The per-product badge: only a structured hybrid entry earns one. */
@@ -159,9 +152,11 @@ function hybridBadge(item: SoftwareItem): React.ReactNode {
   const level = hybridSupportLevel(item)
   if (level !== 'yes' && level !== 'partial') return undefined
   return (
-    <span className="inline-flex items-center gap-1 type-chip px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-      <GitMerge size={9} /> {level === 'yes' ? 'Hybrid' : 'Hybrid (experimental)'}
-    </span>
+    <Chip
+      family="category"
+      word={level === 'yes' ? 'Hybrid' : 'Hybrid (experimental)'}
+      tone="info"
+    />
   )
 }
 
@@ -623,13 +618,6 @@ export function matrixRiskLevel(score: number): 'Critical' | 'High' | 'Medium' |
   return 'Low'
 }
 
-function matrixBadgeClasses(score: number): string {
-  if (score >= 20) return 'bg-status-error/10 text-status-error border-status-error/20'
-  if (score >= 12) return 'bg-status-warning/10 text-status-warning border-status-warning/20'
-  if (score >= 6) return 'bg-primary/10 text-primary border-primary/20'
-  return 'bg-status-success/10 text-status-success border-status-success/20'
-}
-
 export interface DomainMatrixEntry {
   domainId: DomainId
   label: string
@@ -810,7 +798,7 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     md += `_Not personalized: select an industry/country in ${industryContextHint} to compute Impact from real threat data. Migration Gap alone is shown per domain above._\n\n`
   } else {
     md +=
-      '_Migration Gap derives from the share of each domain not yet PQC-ready. Impact is the severity-weighted count of this industry\'s supply-chain-relevant threats naming each domain (Critical 4, High 3, Medium 2, Low 1), banded 1-5 at the quartiles of the real threat corpus — an absolute measure that does not shift when other domains are added or removed, and an independent signal from the separately-authored threats catalog, not the catalog\'s own `pqcMigrationPriority` field (shown separately above as "Priority"). Both are heuristics, not validated risk measurements — see the methodology note above the grid._\n\n'
+      '_Migration Gap derives from the share of each domain not yet PQC-ready. Impact is the severity-weighted count of this industry\'s threats naming each domain (Critical 4, High 3, Medium-High 2.5, Medium 2, Low 1), banded 1-5 at the 25th/50th/75th/90th percentiles of the real threat corpus — an absolute measure that does not shift when other domains are added or removed, and an independent signal from the separately-authored threats catalog, not the catalog\'s own `pqcMigrationPriority` field (shown separately above as "Priority"). Both are heuristics, not validated risk measurements — see the methodology note above the grid._\n\n'
     md += '| Domain | Migration Gap (1-5) | Impact (1-5) | Score | Level |\n|---|---|---|---|---|\n'
     for (const entry of [...matrixEntries].sort((a, b) => b.score - a.score)) {
       md += `| ${entry.label} | ${entry.likelihood} | ${entry.impact} | ${entry.score} | ${matrixRiskLevel(entry.score)} |\n`
@@ -966,7 +954,7 @@ const DependencyRelationCard: React.FC<{ rel: DependencyRelation }> = ({ rel }) 
             key={d.productId}
             size="sm"
             aria-expanded={expanded?.productId === d.productId}
-            className={`whitespace-normal text-left h-auto max-md:min-h-touch rounded-full px-2 py-0.5 max-md:py-1.5 type-chip ${
+            className={`whitespace-normal text-left h-auto max-md:min-h-touch rounded-full px-2 py-0.5 max-md:py-1.5 type-small ${
               expanded?.productId === d.productId
                 ? 'border-primary text-primary bg-background'
                 : 'border-border text-muted-foreground bg-background'
@@ -1057,12 +1045,8 @@ function SupplyChainWorksheet({
     [myProducts]
   )
 
-  // FIXED 2026-07-16 (migrate-process remediation Phase 5, U6): this
-  // component's "personalize with an industry/country" empty states said
-  // "Step 1" unconditionally — correct in its home (the Learn-module vendor-
-  // risk wizard, which has one), a dead-end reference on /migrate (variant
-  // 'flat'), where there is no "Step 1" at all.
-  const industryContextHint = variant === 'flat' ? 'the Assess page' : 'Step 1'
+  // Industry/country context is set on the Assess page; Step 1 only lists products.
+  const industryContextHint = 'the Assess page'
 
   // CSWP.39 §5.3 educational extensions: CBOM by asset class + pipeline metadata.
   const savedInputs = useSavedArtifactInputs<SavedSupplyChainInputs>(
@@ -1317,12 +1301,7 @@ function SupplyChainWorksheet({
           </div>
           <div className="flex flex-wrap gap-1.5">
             {selectedItems.map((item) => (
-              <span
-                key={item.productId}
-                className="type-chip px-2 py-0.5 rounded-full bg-background border border-border text-muted-foreground"
-              >
-                {item.softwareName}
-              </span>
+              <TagChip key={item.productId}>{item.softwareName}</TagChip>
             ))}
           </div>
         </div>
@@ -1331,7 +1310,7 @@ function SupplyChainWorksheet({
           <Info size={14} className="mt-0.5 shrink-0" />
           <span>
             Showing all catalog products. Select your infrastructure in{' '}
-            {variant === 'flat' ? 'the Replace tab' : 'Step 1'} for personalized results.
+            {variant === 'flat' ? 'the Replace tab' : '/migrate'} for personalized results.
           </span>
         </div>
       )}
@@ -1378,19 +1357,13 @@ function SupplyChainWorksheet({
                         {score === null ? 'Not assessed' : `${score}/100`}
                       </td>
                       <td className="py-1.5 px-2 text-center">
-                        <span
-                          className={`type-chip px-1.5 py-0.5 rounded-full border ${
-                            score === null
-                              ? 'bg-muted text-muted-foreground border-border'
-                              : isLow
-                                ? 'bg-destructive/10 text-status-error border-destructive/20'
-                                : isHigh
-                                  ? 'bg-status-success/10 text-status-success border-status-success/20'
-                                  : 'bg-status-warning/10 text-status-warning border-status-warning/20'
-                          }`}
-                        >
-                          {score === null ? '—' : isLow ? 'Low' : isHigh ? 'High' : 'Medium'}
-                        </span>
+                        <Chip
+                          family="category"
+                          word={score === null ? '—' : isLow ? 'Low' : isHigh ? 'High' : 'Medium'}
+                          tone={
+                            score === null ? 'mute' : isLow ? 'critical' : isHigh ? 'ok' : 'warn'
+                          }
+                        />
                       </td>
                     </tr>
                   )
@@ -1414,12 +1387,12 @@ function SupplyChainWorksheet({
         <p className="text-xs text-muted-foreground mb-3">
           Each migration domain plotted by <strong>migration gap</strong> (share of the domain not
           yet PQC-ready) × <strong>impact</strong> (the severity-weighted count of this
-          industry&apos;s supply-chain-relevant threats naming this domain — Critical threats weigh
-          4, High 3, Medium 2, Low 1). Impact is an <em>absolute</em> measure: it does not change
-          when other domains are added or removed, and its 1–5 bands are set at the quartiles of the
-          real threat corpus, so a level-5 domain sits in its top decile. Both axes are heuristics
-          derived from real catalog/threat data, not a validated risk-probability estimate — click a
-          cell to jump to the domain(s) it represents below.
+          industry&apos;s threats naming this domain — Critical threats weigh 4, High 3, Medium-High
+          2.5, Medium 2, Low 1). Impact is an <em>absolute</em> measure: it does not change when
+          other domains are added or removed, and its 1–5 bands are set at the 25th, 50th, 75th and
+          90th percentiles of the real threat corpus, so a level-5 domain sits in its top decile.
+          Both axes are heuristics derived from real catalog/threat data, not a validated
+          risk-probability estimate — click a cell to jump to the domain(s) it represents below.
         </p>
         {!hasIndustryContext ? (
           <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
@@ -1512,12 +1485,7 @@ function SupplyChainWorksheet({
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {noRiskDomains.map((s) => (
-                      <span
-                        key={s.domainId}
-                        className="type-chip rounded-full border border-border bg-background px-2 py-0.5 text-muted-foreground"
-                      >
-                        {DOMAINS[s.domainId]?.label ?? s.domainId}
-                      </span>
+                      <TagChip key={s.domainId}>{DOMAINS[s.domainId]?.label ?? s.domainId}</TagChip>
                     ))}
                   </div>
                 </div>
@@ -1561,21 +1529,26 @@ function SupplyChainWorksheet({
           const Icon = DOMAIN_ICONS[stat.domainId] ?? Package
           const label = DOMAINS[stat.domainId]?.label ?? stat.domainId
 
+          const riskLevel = matrixRiskLevel(stat.riskScore ?? 0)
+          const riskTone: ChipTone =
+            riskLevel === 'Critical'
+              ? 'critical'
+              : riskLevel === 'High'
+                ? 'high'
+                : riskLevel === 'Medium'
+                  ? 'medium'
+                  : 'low'
           const riskBadge =
             stat.impact === null ? (
-              <span className="type-chip px-2 py-0.5 rounded-full border shrink-0 bg-muted/50 text-muted-foreground border-border">
-                Gap-only (no Impact yet)
-              </span>
+              <Chip family="category" word="Gap-only (no Impact yet)" tone="mute" />
             ) : stat.likelihood === 0 || stat.impact === 0 ? (
-              <span className="type-chip px-2 py-0.5 rounded-full border shrink-0 bg-muted text-muted-foreground border-border">
-                No scored gap / matched threat
-              </span>
+              <Chip family="category" word="No scored gap / matched threat" tone="mute" />
             ) : (
-              <span
-                className={`type-chip px-2 py-0.5 rounded-full border shrink-0 ${matrixBadgeClasses(stat.riskScore ?? 0)}`}
-              >
-                {matrixRiskLevel(stat.riskScore ?? 0)} risk ({stat.riskScore})
-              </span>
+              <Chip
+                family="category"
+                word={`${riskLevel} risk (${stat.riskScore})`}
+                tone={riskTone}
+              />
             )
 
           return (
@@ -1610,9 +1583,7 @@ function SupplyChainWorksheet({
                   </p>
                 </div>
                 {stat.criticalHigh > 0 && (
-                  <span className="type-chip px-2 py-0.5 rounded-full border shrink-0 bg-status-warning/10 text-status-warning border-status-warning/20">
-                    {stat.criticalHigh} priority
-                  </span>
+                  <Chip family="category" word={`${stat.criticalHigh} priority`} tone="warn" />
                 )}
                 {riskBadge}
               </div>

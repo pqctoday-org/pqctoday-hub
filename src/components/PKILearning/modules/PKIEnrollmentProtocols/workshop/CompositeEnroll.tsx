@@ -190,7 +190,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
         <div className="rounded border border-status-warning/30 bg-status-warning/10 p-3 text-sm text-status-warning flex items-start gap-2">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>
-            Run <strong>Step 2 (CMP Initial Request)</strong> first to also see the ML-DSA-65 leg
+            Run <strong>Step 2 (CMP Initial Request)</strong> first to also see the post-quantum leg
             side-by-side. The ECDSA leg works standalone.
           </span>
         </div>
@@ -214,7 +214,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
             {/* PQC leg */}
             <div className="rounded border border-primary/30 bg-primary/5 p-3">
               <h4 className="type-block-title flex items-center gap-2 mb-2">
-                <FileText size={14} className="text-primary" /> ML-DSA-65 subject — sample ML-DSA
+                <FileText size={14} className="text-primary" /> Post-quantum subject — sample ML-DSA
                 issuer
               </h4>
               {result.mlDsaCertText ? (

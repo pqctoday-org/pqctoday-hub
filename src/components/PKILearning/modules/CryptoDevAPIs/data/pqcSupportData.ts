@@ -484,7 +484,7 @@ export const PQC_ALGORITHMS = [
   { id: 'slh-dsa', label: 'SLH-DSA', family: 'Signature', fips: 'FIPS 205' },
   { id: 'fn-dsa', label: 'FN-DSA (Falcon)', family: 'Signature', fips: 'Draft' },
   { id: 'lms-xmss', label: 'LMS/XMSS', family: 'Hash-based Sig', fips: 'SP 800-208' },
-  { id: 'hqc', label: 'HQC', family: 'KEM', fips: 'Round 4' },
+  { id: 'hqc', label: 'HQC', family: 'KEM', fips: 'Selected 2025' },
   { id: 'mceliece', label: 'Classic McEliece', family: 'KEM', fips: 'Round 4' },
 ] as const
 
@@ -572,7 +572,8 @@ const OTHER_CELLS: PQCSupportCell[] = [
     algorithmId: 'mceliece',
     status: 'third-party-only',
     version: 'BC 1.71+ (BCPQC provider)',
-    notes: 'Not in the JDK; via the Bouncy Castle BCPQC provider',
+    notes:
+      'Not in the JDK; via the Bouncy Castle BCPQC provider, where BC Java 1.87 deprecates it and says it is no longer believed safe to use',
   },
 
   // OpenSSL — algorithms outside FIPS 203/204/205

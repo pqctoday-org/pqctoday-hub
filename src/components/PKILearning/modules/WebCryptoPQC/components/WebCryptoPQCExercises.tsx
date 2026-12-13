@@ -39,7 +39,7 @@ const EXERCISES: Exercise[] = [
       'Open Native or Fallback, Same Result and run the test vectors. If your browser offers ML-KEM-768 and ML-DSA-65 natively, compare the two columns row by row.',
     badge: 'Vectors',
     observe:
-      'A path counts only when every case matches the vector file byte for byte, including the cases Wycheproof marks invalid. The SLH-DSA rows run on the fallback only, because no runtime checked for this lesson offers SLH-DSA natively.',
+      'A path counts only when every case matches the vector file byte for byte, including the cases Wycheproof marks invalid. The SLH-DSA rows run on the fallback only, because no browser checked for this lesson offers SLH-DSA natively.',
     step: 1,
   },
   {

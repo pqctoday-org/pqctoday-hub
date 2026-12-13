@@ -69,10 +69,15 @@ export const MediaDrmPQCModule: FC = () => (
       />
     )}
     workshopParts={PARTS}
-    renderWorkshopStep={(index, configKey) => {
+    renderWorkshopStep={(index, configKey, config) => {
       switch (index) {
         case 0:
-          return <KeyLadderExplorer key={`ladder-${configKey}`} />
+          return (
+            <KeyLadderExplorer
+              key={`ladder-${configKey}`}
+              initialScheme={config?.scheme === 'CI Plus' ? 'CI Plus' : 'AACS'}
+            />
+          )
         case 1:
           return <SpecVsQuantum key={`spec-${configKey}`} />
         case 2:

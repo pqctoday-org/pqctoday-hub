@@ -4,7 +4,6 @@ import { CheckYourself, RoleButton, type CheckQuestion } from '@/components/gram
 import { toCheckQuestion } from '../../common/quizCheckQuestion'
 import { useQuizState } from './hooks/useQuizState'
 import type { QuizQuestion, QuizScoreSummary } from './types'
-import { logQuizAnswer } from '@/utils/analytics'
 
 export interface QuizCompletionData {
   summary: QuizScoreSummary
@@ -102,15 +101,6 @@ export const QuizWizard: React.FC<QuizWizardProps> = ({ questions, onComplete, o
     selectAnswer(q.id, q.correctIds !== undefined ? ids : ids[0])
 
   const handleCheck = () => {
-    const answer = state.answers[currentQuestion.id]
-    if (answer !== undefined) {
-      const correct =
-        currentQuestion.type === 'multi-select'
-          ? [...(currentQuestion.correctAnswer as string[])].sort().join('|') ===
-            [...(answer as string[])].sort().join('|')
-          : answer === currentQuestion.correctAnswer
-      logQuizAnswer(currentQuestion.id, correct)
-    }
     submitAnswer()
   }
 

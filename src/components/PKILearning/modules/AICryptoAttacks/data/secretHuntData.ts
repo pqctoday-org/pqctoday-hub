@@ -43,7 +43,7 @@ export const SAMPLE_REPO_FILES: readonly RepoSecretArtifact[] = [
   },
   {
     id: 'git-history',
-    path: '.git/COMMIT_EDITMSG (rev 4f9a21c)',
+    path: 'git show 4f9a21c (repository history)',
     locationClass: 'commit-history',
     label: 'Historical Git Commit',
     snippet: [

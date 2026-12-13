@@ -223,7 +223,7 @@ describe('Applicable laws and standards control', () => {
     expect(within(table).getByRole('columnheader', { name: 'Laws and standards' })).toBeVisible()
     expect(cellsOf('Plain asset').map((c) => c.textContent)).toContain('Not stated')
     expect(cellsOf(DEFAULT_ASSETS[0].name).map((c) => c.textContent)).toContain(
-      'GDPR, PCI DSS v4.0'
+      'GDPR, PCI DSS v4.0.1'
     )
   })
 })

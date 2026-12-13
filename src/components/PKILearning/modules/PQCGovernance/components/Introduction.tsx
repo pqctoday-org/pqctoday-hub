@@ -612,7 +612,7 @@ const Step2ModelsEscalationKpis: React.FC = () => (
                 },
                 {
                   k: 'Crypto-agility',
-                  v: 'Mandatory for all systems deployed from Q3 2026 onward.',
+                  v: 'Mandatory for all systems deployed after the policy effective date.',
                 },
               ].map((x, i) => (
                 <div

@@ -36,14 +36,14 @@ export const content: ModuleContent = {
     // archived".
     // As of 2026-11-18, both IKEv2 documents are Active Internet-Drafts submitted to IESG
     // and listed in the RFC Editor queue, awaiting a first editor. pqc-auth is at -12
-    // (updated 2026-11-03) and mlkem at -09 (latest revision 2026-07-05). The library ID below still carries the
-    // older pqc-auth revision until the library row is refreshed; it links to the
+    // (updated 2026-11-03) and mlkem at -09 (latest revision 2026-07-05). The library entry links to the
     // Datatracker page, which always shows the latest revision.
     getStandard('draft-ietf-ipsecme-ikev2-pqc-auth-12'),
     getStandard('draft-ietf-ipsecme-ikev2-mlkem-09'),
     // RFC 9329 (obsoletes RFC 8229): the reliable-transport route the limits section names
     getStandard('RFC-9329'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
+    getStandard('RFC 10042'), // SSH mlkem768x25519-sha256 (sshConstants.ts)
     getStandard('OpenSSH-9-9'), // Historical source for ML-KEM key exchange introduction
     getStandard('OpenSSH-Post-Quantum-Cryptography'), // Current PQ status; release notes qualify role/version support
     getStandard('Multiple-Authentication-Exchanges-in-the-Internet-Key-Exchan'), // pt-vpn-sim: RFC 4739
@@ -65,7 +65,7 @@ export const content: ModuleContent = {
     ikeClassicalSize: "1,400 B (this workshop's sample handshake)",
     ikeHybridSize: "3,784 B (this workshop's sample handshake)",
     wireGuardIncrease:
-      "about 11x with Rosenpass (WireGuard's 240 B handshake plus Rosenpass's 2,464 B)",
+      "about 10x with Rosenpass (Rosenpass's 2,464 B of messages against WireGuard's 240 B handshake)",
     sshClassicalSize: "984 B (this workshop's sample handshake)",
     sshHybridSize: "3,296 B (this workshop's sample handshake)",
   },

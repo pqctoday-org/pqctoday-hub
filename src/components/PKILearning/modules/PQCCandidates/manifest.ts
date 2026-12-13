@@ -4,7 +4,7 @@ import type { ModuleManifest } from '@/components/PKILearning/manifest/types'
 const manifest: ModuleManifest = {
   id: 'pqc-candidates',
   whyThisMatters:
-    "ML-KEM, ML-DSA, and SLH-DSA are the algorithms you'll actually deploy; choosing the wrong one means migrating twice.",
+    "NIST's signature on-ramp is still open: knowing which candidates have been attacked, reparameterised or withdrawn tells you which ones to track, and which to avoid betting a migration on.",
   learnSections: [
     { id: 'rolling-process', label: 'Standardisation is a rolling process' },
     { id: 'validation', label: 'How candidates are validated' },

@@ -124,7 +124,7 @@ export const ANTI_PATTERNS = [
     id: 'hardcoded-buffers',
     label: 'Hardcoded Buffer & Schema Sizes',
     description:
-      'Allocating fixed-size memory buffers or database columns (e.g., VARCHAR(256)) based on classical key sizes. PQC keys are significantly larger (1-20KB) and will cause buffer overflows or DB truncation errors.',
+      'Allocating fixed-size memory buffers or database columns (e.g., VARCHAR(256)) based on classical key sizes. PQC keys and signatures are significantly larger (ML-KEM-768 public keys are 1,184 B; ML-DSA-65 signatures are 3,309 B) and will cause buffer overflows or DB truncation errors.',
     example:
       '// PQC keys require 1000+ bytes!\nchar publicKey[256]; \nSQL: CREATE TABLE users (key VARCHAR(256))',
     severity: 'critical' as const,

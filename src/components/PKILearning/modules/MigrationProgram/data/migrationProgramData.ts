@@ -175,7 +175,7 @@ export const STAKEHOLDER_ROLES: StakeholderRole[] = [
     messagingFocus:
       'Risk and compliance posture — frame PQC migration as a business continuity and regulatory obligation, not a technology project.',
     reportingCadence: 'Quarterly executive summary (1 page + dashboard)',
-    escalationTrigger: 'Example trigger: compliance deadline at risk or budget variance >20%',
+    escalationTrigger: 'Example trigger: compliance deadline at risk or budget variance >10%',
   },
   {
     id: 'technical-leadership',

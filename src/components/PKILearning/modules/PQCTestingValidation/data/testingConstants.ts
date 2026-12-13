@@ -352,7 +352,7 @@ export const SCAN_RESULTS: Record<string, ScanResult> = {
     keyExchange: 'sntrup761x25519-sha512@openssh.com',
     cipherSuite: 'chacha20-poly1305@openssh.com',
     certAlgorithm: 'Ed25519 host key',
-    certKeySize: 255,
+    certKeySize: 256,
     pqcSupport: 'hybrid',
     hybridAlgorithm: 'sntrup761+X25519',
     vulnerabilities: [
@@ -451,6 +451,7 @@ export interface BenchmarkResult {
 // that baseline with its 32-byte X25519 share replaced by the 1,216-byte X25519MLKEM768 client
 // share (1,184-byte ML-KEM-768 encapsulation key + 32-byte X25519 share; RFC 10024 section 4.1):
 // 320 - 32 + 1,216 = 1,504 bytes, which is above the 1,460-byte Ethernet MSS on every network.
+// Pure ML-KEM-768 sends only the 1,184-byte share: 320 - 32 + 1,184 = 1,472 bytes.
 export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, BenchmarkResult>> = {
   classical: {
     lan: {
@@ -516,7 +517,7 @@ export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, Benchma
       keyGenMs: 0.8,
       saSetupMs: 380,
       certSizeKb: 17.2,
-      clientHelloBytes: 1536,
+      clientHelloBytes: 1472,
       fragmentation: true,
       throughputPct: 88,
     },
@@ -525,7 +526,7 @@ export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, Benchma
       keyGenMs: 0.8,
       saSetupMs: 12626,
       certSizeKb: 17.2,
-      clientHelloBytes: 1536,
+      clientHelloBytes: 1472,
       fragmentation: true,
       throughputPct: 79,
     },
@@ -534,7 +535,7 @@ export const BENCHMARK_DATA: Record<AlgorithmSet, Record<NetworkProfile, Benchma
       keyGenMs: 0.8,
       saSetupMs: 95000,
       certSizeKb: 17.2,
-      clientHelloBytes: 1536,
+      clientHelloBytes: 1472,
       fragmentation: true,
       throughputPct: 51,
     },

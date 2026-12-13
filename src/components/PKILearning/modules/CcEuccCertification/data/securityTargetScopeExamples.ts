@@ -185,18 +185,18 @@ export const SECURITY_TARGET_SCOPE_EXAMPLES: readonly SecurityTargetScopeExample
     id: 'cisco-nexus-9000-st',
     category: 'network-encryptor',
     product: 'Cisco Nexus 9000 Series Switches (NX-OS 10.4)',
-    stVersion: 'ST v1.1 (EUCC / cPP_ND_V2.2E)',
+    stVersion: 'ST v1.1 (EUCC / cPP_ND_V3.0E)',
     source: 'https://www.commoncriteriaportal.org/cc/index.cfm',
     pages: '6, 15 and 38',
     claim:
-      'The collaborative Protection Profile for Network Devices (NDcPP v2.2e) evaluation of NX-OS establishes line-rate MACsec PQC key agreement across all switch ports.',
+      'The collaborative Protection Profile for Network Devices (NDcPP v3.0e) evaluation of NX-OS establishes line-rate MACsec PQC key agreement across all switch ports.',
     verdict: 'not-supported',
     supportedClaim:
-      'The evaluation establishes conformance to NDcPP v2.2e for management-plane SSH/TLS session security, administrator authentication, and trusted update verification.',
+      'The evaluation establishes conformance to NDcPP v3.0e for management-plane SSH/TLS session security, administrator authentication, and trusted update verification.',
     contradictedClaim:
-      'Claiming an NDcPP v2.2e management-plane certificate validates data-plane MACsec post-quantum key exchange (MKA/EAP-TLS with ML-KEM).',
+      'Claiming an NDcPP v3.0e management-plane certificate validates data-plane MACsec post-quantum key exchange (MKA/EAP-TLS with ML-KEM).',
     explanation:
-      'NDcPP v2.2e scopes the TOE to secure device administration and control-plane channels unless an additional MACsec or IPsec Extended Package (EP) / PP-Module is explicitly included in the conformance claim.',
+      'NDcPP v3.0e scopes the TOE to secure device administration and control-plane channels unless an additional MACsec or IPsec Extended Package (EP) / PP-Module is explicitly included in the conformance claim.',
     auditorTakeaway:
       'Check which Protection Profile and PP-Modules (e.g., PP-Module for MACsec or VPN Gateways) are listed in the ST conformance section before accepting a network switch certificate for data-plane encryption.',
   },

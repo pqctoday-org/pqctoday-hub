@@ -24,12 +24,12 @@ const manifest: ModuleManifest = {
     { id: 'simulate', label: 'TLS Handshake Simulation' },
     { id: 'config', label: 'Configure TLS Parameters' },
     { id: 'comparison', label: 'Cipher Suite Comparison' },
-    { id: 'hsm-demo', label: 'HSM-Backed TLS Server' },
+    { id: 'hsm-demo', label: 'Captured CertificateVerify Check' },
     { id: 'downgrade', label: 'Quantum Downgrade Attack' },
   ],
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
-    step: 'simulate',
+    step: 'config',
     text: 'Set the client and server panels — identity certificates and key exchange groups — then press Start Full Interaction: the handshake runs and a summary plus the negotiated results appear below.',
   },
   embeddable: true,

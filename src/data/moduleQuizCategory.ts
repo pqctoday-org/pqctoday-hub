@@ -4,6 +4,8 @@
  * shared or domain-grouped quiz category (instead of a 1:1 category ID).
  */
 export const MODULE_QUIZ_CATEGORY_MAP: Record<string, string> = {
+  'pqc-101': 'pqc-fundamentals',
+  'pqc-algorithms': 'algorithm-families',
   'custody-threats-controls': 'digital-assets',
   'custody-lifecycle-ops': 'digital-assets',
   'custody-pqc-migration': 'digital-assets',

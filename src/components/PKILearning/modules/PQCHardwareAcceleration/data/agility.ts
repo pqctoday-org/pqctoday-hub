@@ -165,7 +165,7 @@ export const CAPACITY_LIMIT = {
     { name: 'ML-DSA profile (2 signers + monitor)', luts: 94_630, bram: 137 },
     {
       name: 'SLH-DSA profile (4 Keccak lanes + monitor)',
-      luts: 64_600,
+      luts: 64_582,
       bram: null as number | null,
     },
   ],

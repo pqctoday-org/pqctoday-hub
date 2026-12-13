@@ -303,8 +303,26 @@ export function renderContractPreview(
 
   // CBOM
   const cbom = data['cbom-delivery'] || {}
+  const deliveryFrequencyLabels: Record<string, string> = {
+    'per-release': 'per major release',
+    quarterly: 'quarterly',
+    'semi-annual': 'semi-annually',
+    annual: 'annually',
+  }
+  const formatLabels: Record<string, string> = {
+    'cyclonedx-1.7': 'CycloneDX 1.7',
+    'cyclonedx-1.6': 'CycloneDX 1.6',
+    'spdx-3.0': 'SPDX 3.0',
+    custom: 'vendor-specific (with schema mapping)',
+  }
+  const deliveryFreqText =
+    deliveryFrequencyLabels[cbom['delivery-frequency'] as string] ||
+    (cbom['delivery-frequency'] as string) ||
+    '[FREQUENCY]'
+  const formatText =
+    formatLabels[cbom['format'] as string] || (cbom['format'] as string) || '[FORMAT]'
   md += '## ARTICLE 3. CRYPTOGRAPHIC BILL OF MATERIALS\n\n'
-  md += `**3.1** Vendor shall deliver a Cryptographic Bill of Materials (CBOM) **${cbom['delivery-frequency'] || '[FREQUENCY]'}** in **${cbom['format'] || '[FORMAT]'}** format.\n\n`
+  md += `**3.1** Vendor shall deliver a Cryptographic Bill of Materials (CBOM) **${deliveryFreqText}** in **${formatText}** format.\n\n`
 
   const scope = Array.isArray(cbom['scope']) ? cbom['scope'] : []
   if (scope.length > 0) {
@@ -327,8 +345,18 @@ export function renderContractPreview(
 
   // Change Notification
   const change = data['change-notification'] || {}
+  const noticePeriodLabels: Record<string, string> = {
+    '30-days': '30 days',
+    '60-days': '60 days',
+    '90-days': '90 days',
+    '180-days': '180 days',
+  }
+  const noticeText =
+    noticePeriodLabels[change['notice-period'] as string] ||
+    (change['notice-period'] as string) ||
+    '[PERIOD]'
   md += '## ARTICLE 4. CRYPTOGRAPHIC CHANGE NOTIFICATION\n\n'
-  md += `**4.1** Vendor shall provide a minimum of **${change['notice-period'] || '[PERIOD]'}** advance written notice before any change to cryptographic implementations.\n\n`
+  md += `**4.1** Vendor shall provide a minimum of **${noticeText}** advance written notice before any change to cryptographic implementations.\n\n`
 
   if (change['approval-process']) {
     md += `**4.2 Approval Process:** ${change['approval-process']}\n\n`
@@ -353,8 +381,18 @@ export function renderContractPreview(
 
   // Audit Rights
   const audit = data['audit-rights'] || {}
+  const auditFrequencyLabels: Record<string, string> = {
+    annual: 'annually',
+    'semi-annual': 'semi-annually',
+    'on-demand': 'on-demand (with reasonable notice)',
+    incident: 'on a post-incident basis',
+  }
+  const auditFreqText =
+    auditFrequencyLabels[audit['audit-frequency'] as string] ||
+    (audit['audit-frequency'] as string) ||
+    '[FREQUENCY]'
   md += '## ARTICLE 5. AUDIT RIGHTS\n\n'
-  md += `**5.1** Buyer reserves the right to audit Vendor cryptographic practices **${audit['audit-frequency'] || '[FREQUENCY]'}**.\n\n`
+  md += `**5.1** Buyer reserves the right to audit Vendor cryptographic practices **${auditFreqText}**.\n\n`
 
   const auditScope = Array.isArray(audit['audit-scope']) ? audit['audit-scope'] : []
   if (auditScope.length > 0) {
@@ -481,19 +519,27 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
   const showHighSeverityHint = vendorDependency === 'heavy-vendor' || vendorDependency === 'mixed'
 
   const lowReadinessVendors = scorecardOutput?.lowReadinessVendors ?? []
+  const SUPPORTED_DEADLINE_YEARS = new Set(['2027', '2030', '2031', '2035'])
+  const seededDeadline =
+    migrationDeadlineYear && SUPPORTED_DEADLINE_YEARS.has(String(migrationDeadlineYear))
+      ? String(migrationDeadlineYear)
+      : undefined
+  const initialData =
+    savedFormData ??
+    (seededDeadline ? { 'pqc-timeline': { 'deadline-year': seededDeadline } } : undefined)
 
   return (
     <div className="space-y-6">
-      {seedSources.length > 0 && (
+      {seededDeadline && (
         <PreFilledBanner
-          sources={seedSources}
-          summary={`Contract scope informed by ${seedSources.join(' + ')}.`}
+          sources={[`deadline ${seededDeadline} from /timeline`]}
+          summary={`PQC Compliance Deadline Year pre-filled to ${seededDeadline} from /timeline.${seedSources.length > 0 ? ` Scope context: ${seedSources.join(' + ')}.` : ''}`}
         />
       )}
       {lowReadinessVendors.length > 0 && (
         <PreFilledBanner
-          sources={['your Step 2 scorecard']}
-          summary={`Pre-filled with ${lowReadinessVendors.length} low-readiness vendor${lowReadinessVendors.length !== 1 ? 's' : ''} from Step 2: ${lowReadinessVendors.join(', ')}. Prioritize these vendors in your contract clauses.`}
+          sources={['your Vendor Scorecard']}
+          summary={`Low-readiness vendor${lowReadinessVendors.length !== 1 ? 's' : ''} flagged by your Vendor Scorecard: ${lowReadinessVendors.join(', ')}. Prioritize these vendors in your contract clauses.`}
         />
       )}
       {showHighSeverityHint && (
@@ -515,12 +561,12 @@ export const ContractClauseGenerator: React.FC<ContractClauseGeneratorProps> = (
       </div>
 
       <ArtifactBuilder
-        hasDocumentSeed={seedSources.length > 0}
+        hasDocumentSeed={Boolean(seededDeadline)}
         title="PQC Vendor Contract Requirements"
         description="Generated contract clauses for vendor PQC compliance."
         sections={CONTRACT_SECTIONS}
         demoFill={CONTRACT_DEMO_FILL}
-        initialData={savedFormData}
+        initialData={initialData}
         onExport={handleExport}
         exportFilename="pqc-vendor-contract"
         exportFormats={['markdown', 'pdf']}

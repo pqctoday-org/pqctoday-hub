@@ -249,7 +249,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           </div>
         </div>
         <p className="text-xs text-muted-foreground mt-2">
-          These exact secrets are visible in the Simulate tab after running a handshake.
+          These exact secrets are visible in the Workshop tab after running a handshake.
         </p>
         <div className="mt-4">
           <h3 className="type-block-title mb-1">Session Resumption &amp; PSK</h3>

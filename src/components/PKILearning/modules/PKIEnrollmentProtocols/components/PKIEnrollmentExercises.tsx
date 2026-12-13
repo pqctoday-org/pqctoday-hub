@@ -44,9 +44,9 @@ const SCENARIOS: Scenario[] = [
     step: 3,
     stepLabel: 'Open Step 4',
     prompt:
-      'In Step 4 (ML-KEM certificate key update), run the authorized key update first to trace how a separate ML-DSA-65 signing identity authorizes the renewal, the CA returns an encrypted certificate, and the client confirms its hash. Then switch the scenario selector to negative cases to identify the failure tests you should run against your production CA.',
+      'In Step 4 (ML-KEM certificate key update), run the authorized key update first to trace how a separate ML-DSA-65 signing identity authorizes the renewal, the CA returns an encrypted certificate, and the client confirms its hash. Then switch the prior-certificate authorization selector to the different prior enrollment case to see the rejection, and use it to identify the failure tests you should run against your production CA.',
     selfCheck:
-      'In the authorized run, proof of possession of the new ML-KEM-768 private key is established when the client decrypts the returned certificate and confirms its hash in certConf. Negative cases (such as an unauthorized signer or altered encrypted certificate) must fail closed before issuance completes. Because this step runs against a local sample server, repeat these positive and negative tests with openssl cmp -cmd kur against your own staging CA.',
+      "In the authorized run, proof of possession of the new ML-KEM-768 private key is established when the client decrypts the returned certificate and confirms its hash in certConf. Negative cases (the sample's different prior enrollment, and in your own tests an unauthorized signer or altered encrypted certificate) must fail closed before issuance completes. Because this step runs against a local sample server, repeat these positive and negative tests with openssl cmp -cmd kur against your own staging CA.",
   },
   {
     id: 'parallel-vs-composite-chains',

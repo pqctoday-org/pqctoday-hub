@@ -105,7 +105,7 @@ export const BoardPitchBuilder: React.FC<BoardPitchBuilderProps> = ({
         if (effectiveBreachOutput && s.id === 'quantum-urgency' && f.id === 'urgency') {
           return {
             ...f,
-            defaultValue: `Classical breach cost: ${formatCurrency(effectiveBreachOutput.classicalCostUSD)} | Quantum-enabled breach cost: ${formatCurrency(effectiveBreachOutput.quantumCostUSD)} | Delta: ${formatCurrency(effectiveBreachOutput.deltaUSD)}\n\n${f.defaultValue}`,
+            defaultValue: `Classical breach cost: ${formatCurrency(effectiveBreachOutput.classicalCostUSD)} | Quantum-enabled breach cost: ${formatCurrency(effectiveBreachOutput.quantumCostUSD)} | Delta: ${formatCurrency(effectiveBreachOutput.deltaUSD)} | CRQC scenario weight: ${Math.round(effectiveBreachOutput.pCrqc * 100)}% | Probability-weighted annual loss: ${formatCurrency(effectiveBreachOutput.quantumALEUSD)}\n\n${f.defaultValue}`,
           }
         }
         if (effectiveRoiOutput && s.id === 'budget' && f.id === 'amount') {

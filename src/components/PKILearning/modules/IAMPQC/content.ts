@@ -58,6 +58,7 @@ export const content: ModuleContent = {
     getAlgorithm('ML-DSA-87'),
     getAlgorithm('ML-KEM-768'),
     getAlgorithm('RSA-2048'),
+    getAlgorithm('SLH-DSA-SHA2-128s'),
     getAlgorithm('X25519'),
   ],
 
@@ -85,7 +86,7 @@ export const content: ModuleContent = {
     keyConcepts:
       'JWT, SAML, OIDC token signing migration to ML-DSA (FIPS 204). Active Directory, LDAP, Kerberos quantum vulnerabilities and quantum risk scores. IAM vendor roadmaps: Okta, Microsoft Entra, PingFederate, ForgeRock, CyberArk, HashiCorp Vault, Keycloak. Zero trust identity architecture with PQC across five pillars. HNDL risk applies to recorded channels and key-establishment exchanges such as TLS (RFC 10024 hybrid key agreement) and PKINIT; quantum-vulnerable token signatures create a forgery risk, not an HNDL risk for the token itself.',
     workshopSummary:
-      'IAM Crypto Inventory — audit 8 components by quantum risk level and migration priority. Token Migration Lab — compare RS256/ES256 vs ML-DSA-44/65/87 signature sizes and header changes. Directory Services Analyzer — AD/LDAP/Azure AD quantum risk scoring and attack scenario analysis. Vendor Readiness Scorer — score IAM vendors across token signing, MFA, API security, roadmap dimensions. Zero Trust Identity Architect — assign migration years to 5 identity pillars and generate a phased roadmap. Identity Proxy — simulate translating PQC SAML assertions to classical RSA for legacy apps.',
+      "IAM Crypto Inventory — audit 8 components by quantum risk level and migration priority. Token Migration Lab — compare RS256/ES256 vs ML-DSA-44/65/87 signature sizes and header changes. Directory Services Analyzer — AD/LDAP/Azure AD quantum risk scoring and attack scenario analysis. Vendor Readiness Scorer — review IAM vendors' catalogue-derived PQC status and notes on token signing, MFA, API security and roadmap. Zero Trust Identity Architect — assign migration years to 5 identity pillars and generate a phased roadmap. Identity Proxy — simulate translating PQC SAML assertions to classical RSA for legacy apps.",
   },
 }
 

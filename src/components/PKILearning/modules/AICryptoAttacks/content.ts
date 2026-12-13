@@ -121,7 +121,7 @@ export const content: ModuleContent = {
     {
       year: 2035,
       label: 'NIST IR 8547 disallowance & NSM-10 quantum-resistance goal',
-      source: 'NSA CNSA 2.0',
+      source: 'NIST IR 8547',
     },
   ],
 

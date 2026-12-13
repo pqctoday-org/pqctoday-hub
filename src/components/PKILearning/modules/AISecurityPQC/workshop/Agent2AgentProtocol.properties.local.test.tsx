@@ -53,7 +53,7 @@ describe('selected agent security properties', () => {
 
   it('does not invent a category for an unspecified SLH-DSA parameter set', () => {
     render(<Agent2AgentProtocol />)
-    select('Signing:', 'SLH-DSA')
+    select('Signing:', 'SLH-DSA (128s sizes assumed)')
     expect(
       screen.getByText('SLH-DSA: category not assessed without a parameter set')
     ).toBeInTheDocument()

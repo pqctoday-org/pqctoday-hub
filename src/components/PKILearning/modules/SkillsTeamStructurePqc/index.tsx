@@ -36,7 +36,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'The six platform areas are fixed in the module’s data file. The page checks only that a name is entered and that the boxes are ticked; it cannot confirm that any training, briefing or sign-off took place.',
       withYourTools:
-        'Put your real platform teams into the roster, tick each commitment only when there is a record for it, such as an attendance list or a design-review sign-off, and export the Markdown into your program file.',
+        'Practise with sample names for the six fixed platform areas, then decide which of the four commitments your own program would need a record for, such as an attendance list or a design-review sign-off, and keep your live roster in your own program-management system.',
     },
   },
 ]

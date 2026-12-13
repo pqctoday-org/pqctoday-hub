@@ -2,7 +2,7 @@
 /* eslint-disable security/detect-object-injection */
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
-import { Chip, EvidenceChip, PairedSlider, StatTiles } from '@/components/grammar'
+import { Chip, EvidenceChip, PairedSlider, RoleButton, StatTiles } from '@/components/grammar'
 import React, { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -460,15 +460,16 @@ export const ManagementToolsAudit: React.FC = () => {
                       aria-label={`Category rating for ${tool.name}`}
                     >
                       {([0, 1, 2, 3] as CoverageLevel[]).map((l) => (
-                        <Button
+                        <RoleButton
                           key={l}
-                          variant={lvl === l ? 'gradient' : 'outline'}
+                          emphasis={lvl === l ? 'primary' : 'secondary'}
+                          dense
                           aria-pressed={lvl === l}
                           onClick={() => setLevel(tool.id, l)}
-                          className="max-md:min-h-touch flex-1 py-0.5 type-small font-bold h-7 min-w-0"
+                          className="max-md:min-h-touch flex-1 min-w-0 justify-center"
                         >
                           {LEVEL_LABELS[l]}
-                        </Button>
+                        </RoleButton>
                       ))}
                     </div>
                   </div>

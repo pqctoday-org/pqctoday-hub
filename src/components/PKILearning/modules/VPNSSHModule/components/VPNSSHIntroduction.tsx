@@ -290,8 +290,8 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            SSH hybrid KEX works by concatenating the classical and PQC public keys in
-            SSH_MSG_KEX_ECDH_INIT, and concatenating the classical share and KEM ciphertext in
+            SSH hybrid KEX works by concatenating the PQC and classical public keys (PQC first) in
+            SSH_MSG_KEX_ECDH_INIT, and concatenating the KEM ciphertext and classical share in
             SSH_MSG_KEX_ECDH_REPLY. The shared secret is derived from both components.
           </p>
         </div>
@@ -408,14 +408,15 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             </table>
           </div>
           <p className="text-xs text-muted-foreground">
-            Sizes are this workshop&apos;s message model, not packet captures. WireGuard is not in
-            the table: adding post-quantum protection with Rosenpass means four extra Rosenpass
-            messages, InitHello 1,092 B, RespHello 1,132 B, InitConf 176 B and EmptyData 64 B, 2,464
-            B in total (Rosenpass white paper, Figure 2). The paper gives no comparison with
-            WireGuard&apos;s own handshake, so none is stated here. Rosenpass&apos;s large McEliece
-            public keys are exchanged out of band, not in the handshake. IKEv2 handles fragmentation
-            explicitly (RFC 7383) over UDP, but only for encrypted messages, so it cannot help
-            IKE_SA_INIT. SSH handles larger payloads natively because it relies on TCP transport.
+            Sizes are this workshop&apos;s message model, not packet captures; Step 3 uses measured
+            SSH and TLS captures, so its totals differ. WireGuard is not in the table: adding
+            post-quantum protection with Rosenpass means four extra Rosenpass messages, InitHello
+            1,092 B, RespHello 1,132 B, InitConf 176 B and EmptyData 64 B, 2,464 B in total
+            (Rosenpass white paper, Figure 2). The paper gives no comparison with WireGuard&apos;s
+            own handshake, so none is stated here. Rosenpass&apos;s large McEliece public keys are
+            exchanged out of band, not in the handshake. IKEv2 handles fragmentation explicitly (RFC
+            7383) over UDP, but only for encrypted messages, so it cannot help IKE_SA_INIT. SSH
+            handles larger payloads natively because it relies on TCP transport.
           </p>
         </div>
       </section>
@@ -455,9 +456,9 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             <div className="p-3">
               <div className="text-xs font-bold text-foreground mb-1">SSH Host &amp; User Auth</div>
               <p className="text-xs text-muted-foreground">
-                SSH requires PQC host keys (server identity) and user keys (UserAuth). While OpenSSH
-                9.9 supports ML-KEM, standardizing ML-DSA keys for host and user authentication is
-                still an active effort.
+                SSH requires PQC host keys (server identity) and user keys (UserAuth). OpenSSH 9.9
+                added ML-KEM key exchange; OpenSSH 10.6 added the hybrid ssh-mldsa44-ed25519
+                signature algorithm, while standardizing ML-DSA keys is still an active effort.
               </p>
             </div>
           </div>

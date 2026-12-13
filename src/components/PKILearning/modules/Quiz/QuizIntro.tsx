@@ -176,7 +176,11 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
     0
   )
   const isQuickPool = timeMinutes <= QUICK_POOL_THRESHOLD_MIN
-  const activePoolSize = isQuickPool ? quickPoolSize || 0 : totalPoolSize || 0
+  const activePoolSize = selectedCategories.length
+    ? availableCount
+    : isQuickPool
+      ? quickPoolSize || 0
+      : totalPoolSize || 0
 
   useEffect(() => {
     if (!dropHiddenTopicsAfterScopeChange.current) return

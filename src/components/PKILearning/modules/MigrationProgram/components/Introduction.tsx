@@ -262,7 +262,7 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
       </div>
       <div className="space-y-4 text-sm text-foreground/80">
         <p>
-          This workshop provides three interactive tools that produce real, exportable artifacts for
+          This workshop provides four interactive tools that produce real, exportable artifacts for
           your PQC migration program:
         </p>
         <div className="space-y-2">
@@ -283,6 +283,12 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
               n: 3,
               t: 'KPI Tracker Template',
               d: 'Build a planning scorecard from reviewed organizational values. Vendor measures use explicitly selected products; compliance closure and pace need your input. Missing values remain unscored.',
+              icon: Target,
+            },
+            {
+              n: 4,
+              t: 'Deployment Playbook',
+              d: 'Work through pre-deployment checks, hybrid mode, canary and progressive rollout, validation, and rollback runbooks for your cutover.',
               icon: Target,
             },
           ].map((step) => {
@@ -315,7 +321,8 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
         Start Workshop <ArrowRight size={18} />
       </Button>
       <p className="text-xs text-muted-foreground mt-2">
-        Build a migration roadmap, plan stakeholder communications, and design a KPI tracker.
+        Build a migration roadmap, plan stakeholder communications, design a KPI tracker, and
+        prepare a deployment playbook.
       </p>
     </div>
   </div>

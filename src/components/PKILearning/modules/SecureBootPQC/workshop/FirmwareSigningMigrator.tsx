@@ -640,6 +640,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
     setPqcSigSize(0)
     setPqcCmsDer(null)
     setPqcVerified(null)
+    setTamperResult(null)
   }, [pqcAlgo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Reset classical key state when algorithm changes — stale handles cause WASM errors.
@@ -2213,7 +2214,7 @@ export const FirmwareSigningMigrator: React.FC<{ initialStep?: number }> = ({
                   <span className="font-mono">
                     openssl req -new -x509 -key privkey.pem -out cert.pem \<br />
                     &nbsp;&nbsp;-subj &quot;/CN=PQC-SecureBoot-2026/O=Org&quot; \<br />
-                    &nbsp;&nbsp;-days 3650 -sha256
+                    &nbsp;&nbsp;-days 3650
                   </span>
                   <br />
                   <span className="type-small">

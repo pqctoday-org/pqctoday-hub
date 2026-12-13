@@ -46,7 +46,7 @@ export function buildDeveloperVariant(data: ExecutiveModuleData): PitchVariant {
     },
     {
       id: 'quantum-urgency',
-      title: 'HNDL / HNFL - Time Pressure',
+      title: 'HNDL / TNFL - Time Pressure',
       description: 'Why the migration clock is ticking, with windows quantified.',
       fields: [
         {
@@ -154,7 +154,7 @@ export function buildDeveloperVariant(data: ExecutiveModuleData): PitchVariant {
     md += '## 2. Risk Posture\n\n'
     md += `${get('risk-overview', 'risks')}\n\n`
 
-    md += '## 3. HNDL / HNFL Urgency\n\n'
+    md += '## 3. HNDL / TNFL Urgency\n\n'
     md += `${get('quantum-urgency', 'urgency')}\n\n`
 
     md += '## 4. Crypto Inventory\n\n'

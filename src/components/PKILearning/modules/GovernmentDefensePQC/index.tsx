@@ -44,7 +44,7 @@ const PARTS: WorkshopPart[] = [
     id: 'fpki-profile-pair',
     frame: {
       shows:
-        'Two Federal PKI Common Policy certificate profiles side by side, the published RSA and SHA profile and the 21 April 2026 draft that profiles ML-DSA and ML-KEM certificates for CITE testing, each linked to its library record.',
+        'Two Federal PKI Common Policy certificate profiles side by side, the published RSA, ECDSA and SHA profile and the 21 April 2026 draft that profiles ML-DSA and ML-KEM certificates for CITE testing, each linked to its library record.',
       limits:
         'It is two fixed cards with a status, an algorithm line and a note, and it does not parse or validate a certificate against either profile. The draft status is the one recorded on 21 April 2026 and may have moved since.',
       withYourTools:
@@ -61,7 +61,9 @@ export const GovernmentDefensePQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     description="CNSA 2.0 and its dated mandates, National Security Systems and CSfC, Federal PKI and the draft post-quantum certificate profile, and the procurement rules that push all of it down the supply chain."
-    learn={(api) => <GovernmentDefenseIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    learn={(api) => (
+      <GovernmentDefenseIntroduction onNavigateToWorkshop={() => api.goToWorkshop(1)} />
+    )}
     exercises={(api) => (
       <GovernmentDefenseExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />
     )}

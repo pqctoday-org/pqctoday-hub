@@ -152,11 +152,12 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
         <h3 className="type-block-title">Workshop tools</h3>
         <p className="text-sm text-muted-foreground">
           The Workshop tab drives real cryptographic operations in your browser using OpenSSL 3.6
-          WASM and our softHSM v3 (PKCS#11 v3.2). You'll:
+          WASM. Keys live in WASM memory, not in a hardware module. You'll:
         </p>
         <ul className="text-sm text-muted-foreground space-y-1 list-disc ml-5">
           <li>
-            Generate an ML-DSA-65 keypair (or ML-KEM-768) via OpenSSL <code>genpkey</code>
+            Generate an ML-DSA or ML-KEM keypair at the parameter set you choose via OpenSSL{' '}
+            <code>genpkey</code>
           </li>
           <li>Send a real CMP Initial Request to an in-WASM mock CA</li>
           <li>
@@ -165,6 +166,10 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
           <li>
             Update an ML-KEM certificate with a signed CMP key update request, recover the encrypted
             certificate and confirm its hash
+          </li>
+          <li>
+            Issue a separate ECDSA P-256 certificate in parallel under the same ML-DSA CA (not a
+            composite certificate)
           </li>
           <li>Decode and chain-verify the issued certificate</li>
         </ul>

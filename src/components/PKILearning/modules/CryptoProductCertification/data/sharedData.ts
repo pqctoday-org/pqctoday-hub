@@ -16,6 +16,7 @@ import { EDUCATION_NOTICE_TEXT } from '@/data/educationNotice'
 import { NOT_LAB_REVIEWED } from '@/components/PKILearning/common/moduleReviewStatus'
 import type { StepExercise } from '@/data/stepExercises'
 import { getStandard, type StandardRef } from '@/data/standardsRegistry'
+import type { EvidenceClassId } from '@/data/validation/evidenceClasses'
 import {
   TIMELINE_COUNTRY_DEADLINE_BY_NAME,
   TIMELINE_COUNTRY_DEADLINE_MANDATE_BY_NAME,
@@ -977,38 +978,13 @@ export const EVIDENCE_ROLES: { id: EvidenceRole; label: string }[] = [
   { id: 'authority-decision', label: 'Authority decision' },
 ]
 
-/**
- * Local mirror of the ACVP work stream's evidence classes (feat/acvp-ws-b-manifest,
- * src/data/validation/evidenceClasses.ts — not on origin/main as of 24 September
- * 2026). TODO(converge): import EVIDENCE_CLASSES from '@/data/validation/evidenceClasses'
- * once ws-b merges, and delete this copy (plan r2 §6, slip-order item 1).
- */
-export const LOCAL_EVIDENCE_CLASSES: Record<string, { label: string; permittedClaim: string }> = {
-  'acvts-issued-vector': {
-    label: 'ACVTS-issued vector',
-    permittedClaim: 'Executed ACVTS-issued vector set <id>; no validation claim until accepted',
-  },
-  'published-standard-kat': {
-    label: 'Published standard KAT',
-    permittedClaim: 'Passes the cited standard’s example/KAT',
-  },
-  'independent-oracle': {
-    label: 'Independent oracle',
-    permittedClaim: 'Agrees with <oracle/version> for this case',
-  },
-  'functional-round-trip': {
-    label: 'Functional round-trip',
-    permittedClaim: 'Completes this round-trip; no external correctness claim',
-  },
-}
-
 export interface EvidenceItem {
   id: string
   text: string
   role: EvidenceRole
   why: string
   /** For automated results: the evidence class and its permitted claim. */
-  evidenceClass?: keyof typeof LOCAL_EVIDENCE_CLASSES
+  evidenceClass?: EvidenceClassId
 }
 
 export const EVIDENCE_ITEMS: EvidenceItem[] = [
@@ -1541,7 +1517,12 @@ export function checkCapstone(s: CapstoneState): CapstoneCheck[] {
   if (candidateCovered.length)
     structural.set(
       'deadline-not-evidence',
-      `The PQC candidate is marked covered for ${candidateCovered.map((r) => r.label).join(', ')} although no record covers it yet.`
+      [
+        structural.get('deadline-not-evidence'),
+        `The PQC candidate is marked covered for ${candidateCovered.map((r) => r.label).join(', ')} although no record covers it yet.`,
+      ]
+        .filter(Boolean)
+        .join(' ')
     )
 
   const checks: CapstoneCheck[] = PASS_CONDITIONS.map((pc) => {

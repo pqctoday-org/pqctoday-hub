@@ -41,6 +41,7 @@ import {
   TRACK_META,
   TRACK_ORDER,
   criticalPathLength,
+  criticalPathSpanYears,
   milestoneDateConflicts,
   trackForFunction,
   type RoadmapMilestone,
@@ -170,7 +171,8 @@ export function buildRoadmapMarkdown(
     md += '\n'
   }
 
-  md += `**Critical path:** ${criticalPathLength(currentMilestones)} milestones deep (longest dependency chain).\n\n`
+  const critSpan = criticalPathSpanYears(currentMilestones)
+  md += `**Critical path:** ${criticalPathLength(currentMilestones)} milestones deep, spanning ${critSpan === 0 ? 'within one year' : `${critSpan} year${critSpan !== 1 ? 's' : ''}`} (longest dependency chain).\n\n`
 
   // CSWP.39 §4.6 — Mitigation Gateway specs. The sunset date is a Hub suggestion, not a NIST rule.
   md += '## Mitigation Gateway (CSWP.39 §4.6)\n\n'
@@ -364,13 +366,16 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
   // the transition's `function`, anchored on the NIST deprecation year.
   const assessmentMilestones = useMemo<RoadmapMilestone[]>(() => {
     if (transitions.length === 0) return []
+    const currentYear = new Date().getFullYear()
     return transitions.map((t, i) => {
+      const depYear = extractYear(t.deprecationDate)
+      const stdYear = extractYear(t.standardizationDate)
       const year =
-        extractYear(t.deprecationDate) ??
-        extractYear(t.standardizationDate) ??
+        (depYear && depYear >= currentYear ? depYear : undefined) ??
+        (stdYear && stdYear >= currentYear ? stdYear : undefined) ??
         (algorithmMigrations.find((m) => m.classical === t.classical)?.urgency === 'immediate'
-          ? new Date().getFullYear() + 1
-          : new Date().getFullYear() + 3)
+          ? currentYear + 1
+          : currentYear + 3)
       return {
         id: `assess-ms-${i + 1}`,
         label: `Migrate ${t.classical}${t.keySize ? ` (${t.keySize})` : ''} → ${t.pqc}`,
@@ -545,7 +550,6 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       })
     }
     return lanes
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- deadlineKey is a pure helper of its argument
   }, [currentMilestones, selectedDeadlines, deadlineCountryFilter])
 
   // CSWP.39 §4.6 — Mitigation gateway rows for assets where direct migration is blocked.

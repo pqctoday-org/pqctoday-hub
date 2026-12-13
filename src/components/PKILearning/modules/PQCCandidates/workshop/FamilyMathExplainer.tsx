@@ -403,7 +403,7 @@ const MpcithVisual: React.FC = () => {
           Signing simulates all N parties locally and commits to each computation. The Fiat-Shamir
           challenge then chooses which N−1 to open; the unopened party hides the secret. Verifier
           replays the opened parties and checks every commitment. This is the classic picture; the
-          round-two candidates use refinements of it (FAEST uses VOLE-in-the-Head, MQOM uses
+          third-round candidates use refinements of it (FAEST uses VOLE-in-the-Head, MQOM uses
           Threshold-Computation-in-the-Head). The commitments are built from symmetric primitives,
           but the hard problem differs by candidate: AES for FAEST, the multivariate-quadratic (MQ)
           problem for MQOM and syndrome decoding for SDitH. MQOM’s ROM and QROM security proofs

@@ -23,7 +23,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
   const MTU_BYTES = 1440 // Typical MSS/Payload size per TCP segment
   const INIT_CWND = 10 // TCP Initial Congestion Window (10 segments)
 
-  const { requiredSegments, requiresExtraRTT, packets } = calculateTelemetryImpact(
+  const { requiredSegments, requiresExtraRTT, rttPenalty, packets } = calculateTelemetryImpact(
     profile.payloadBytes,
     MTU_BYTES,
     INIT_CWND
@@ -74,7 +74,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
           <div>
             <h4 className="type-eyebrow mb-2">Network Constants</h4>
             <ul className="type-code text-muted-foreground space-y-1 font-mono">
-              <li>TCP MTU: {MTU_BYTES} Bytes</li>
+              <li>TCP MSS: {MTU_BYTES} Bytes</li>
               <li>initcwnd: {INIT_CWND} Segments</li>
               <li>Max initial burst: {(MTU_BYTES * INIT_CWND).toLocaleString()} Bytes</li>
             </ul>
@@ -197,7 +197,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
               >
                 <span className="text-xs block mb-1">Added Latency Penalty</span>
                 <span className="type-stat text-current">
-                  {requiresExtraRTT ? '+1 RTT' : '0 RTT'}
+                  {requiresExtraRTT ? `+${rttPenalty} RTT` : '0 RTT'}
                 </span>
               </div>
             </div>

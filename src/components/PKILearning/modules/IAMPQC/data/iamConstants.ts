@@ -179,7 +179,7 @@ export const IAM_PROTOCOLS: IAMProtocol[] = [
     name: 'SAML 2.0 XML-DSig',
     tokenType: 'SAML',
     signingAlgorithm: 'RSA-SHA256',
-    pqcReplacement: 'ML-DSA-65 via XML-DSig v2.0 profile',
+    pqcReplacement: 'ML-DSA-65 (illustrative target; verify XML-DSig support in your IdP and SP)',
     signatureSize: { classical: 256, pqc: 3309 },
     quantumRisk: 'critical',
     notes: 'SAML assertions are XML; base64-encoded PQC signatures increase payload significantly',
@@ -261,7 +261,8 @@ export const DIRECTORY_SERVICES: DirectoryService[] = [
     id: 'azure-ad',
     name: 'Microsoft Entra ID (Azure AD)',
     protocols: ['OIDC', 'SAML 2.0', 'OAuth 2.0', 'WS-Federation', 'LDAPS (Entra DS)'],
-    keyExchangeAlgorithm: 'RSA-2048 / ECDSA P-256 for token signing',
+    keyExchangeAlgorithm:
+      'ECDH for TLS key exchange; RSA-2048 / ECDSA P-256 for token signing (a signature, not a key exchange)',
     authAlgorithm: 'RS256 / ES256 JWT signing; ECDH for MSAL TLS',
     quantumScore: 8,
     vulnerabilities: [
@@ -336,7 +337,7 @@ export const ZERO_TRUST_LAYERS: ZeroTrustLayer[] = [
       'SLH-DSA or ML-DSA for tamper-evident log signing; existing HMAC chains may be sufficient',
     migrationComplexity: 'low',
     description:
-      'Audit log signing ensures non-repudiation. SLH-DSA stateless signatures are well-suited for high-volume log signing. HMAC-based integrity chains (256-bit) are already quantum-safe.',
+      'Audit log signing ensures non-repudiation. SLH-DSA signatures are large and slow to generate, so they suit low-frequency signing such as periodic log-root anchoring rather than per-entry signing at high volume. HMAC-based integrity chains (256-bit) are already quantum-safe.',
   },
 ]
 

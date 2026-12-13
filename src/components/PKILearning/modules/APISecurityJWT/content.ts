@@ -15,6 +15,7 @@ export const content: ModuleContent = {
   standards: [
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
+    getStandard('FIPS 205'),
     getStandard('RFC 6749'),
     getStandard('RFC 7515'),
     getStandard('RFC 7516'),
@@ -56,6 +57,7 @@ export const content: ModuleContent = {
   algorithms: [
     getAlgorithm('ECDSA P-256'),
     getAlgorithm('Ed25519'),
+    getAlgorithm('X25519'),
     getAlgorithm('ML-DSA-44'),
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('ML-DSA-87'),

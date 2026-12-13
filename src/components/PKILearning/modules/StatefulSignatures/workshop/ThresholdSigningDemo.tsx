@@ -460,7 +460,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                       Single Signer
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      One device crash or bug → same OTS leaf reused → private key exposed.
+                      One device crash or bug → same OTS leaf reused → forgery becomes feasible.
                       Catastrophic.
                     </p>
                   </div>

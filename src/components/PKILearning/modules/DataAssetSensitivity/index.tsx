@@ -171,7 +171,7 @@ export const DataAssetSensitivityModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     title="Data &amp; Asset Sensitivity Assessment"
-    description="Classify your data assets, map compliance obligations across GDPR, HIPAA, NIS2, and CNSA 2.0, then generate a prioritized PQC migration list using NIST RMF, ISO 27005, FAIR, and DORA methodologies."
+    description="Classify your data assets, map compliance obligations across GDPR, HIPAA, NIS2, and CNSA 2.0, then generate a prioritized PQC migration list from a weighted sensitivity, retention, compliance, and HNDL-window score."
     learn={(api) => <DataAssetIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (
       <DataAssetExercises

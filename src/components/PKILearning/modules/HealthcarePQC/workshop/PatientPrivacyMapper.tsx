@@ -176,7 +176,7 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
                   <div className="min-w-0">
                     <span className="text-xs font-medium text-foreground">{factor}</span>
                     <div className="type-small text-muted-foreground">
-                      {sourceProfiles.map((p) => p.name).join(' &bull; ')}
+                      {sourceProfiles.map((p) => p.name).join(' \u2022 ')}
                     </div>
                   </div>
                 </div>

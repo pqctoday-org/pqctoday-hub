@@ -550,7 +550,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
                 size="sm"
                 onClick={() => toggleSeat(id)}
                 aria-pressed={on}
-                className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
+                className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                   on
                     ? 'border-primary/40 bg-primary/10 text-primary'
                     : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -586,7 +586,7 @@ export const ProgramCharter: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
                     size="sm"
                     onClick={() => set(key, c)}
                     aria-pressed={state[key] === c}
-                    className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
+                    className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                       state[key] === c
                         ? 'border-primary/40 bg-primary/10 text-primary'
                         : 'border-border text-muted-foreground hover:bg-muted/50'

@@ -66,8 +66,8 @@ export const VendorComparison: React.FC = () => {
       <div>
         <h3 className="type-section-title mb-2">HSM Vendor Comparison Matrix</h3>
         <p className="text-sm text-muted-foreground">
-          Compare 9 HSM vendors by PQC maturity, algorithm support, and FIPS validation status.
-          Click a row to expand vendor details.
+          Compare 9 HSM vendors by PQC support status, algorithm support, and FIPS validation. Click
+          a row to expand vendor details.
         </p>
       </div>
 

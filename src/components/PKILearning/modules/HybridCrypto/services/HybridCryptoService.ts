@@ -505,9 +505,9 @@ export class HybridCryptoService {
       const pqcSecretBytes = new Uint8Array(
         (encapResult.sharedSecretHex.match(/.{2}/g) || []).map((b) => parseInt(b, 16))
       )
-      const combined = new Uint8Array(classicalSecret.length + pqcSecretBytes.length)
-      combined.set(classicalSecret)
-      combined.set(pqcSecretBytes, classicalSecret.length)
+      const combined = new Uint8Array(pqcSecretBytes.length + classicalSecret.length)
+      combined.set(pqcSecretBytes)
+      combined.set(classicalSecret, pqcSecretBytes.length)
       const hybridSecret = await hkdfExtract(new Uint8Array(0), combined, 'SHA-256')
       const hkdfMs = performance.now() - hkdfStart
 

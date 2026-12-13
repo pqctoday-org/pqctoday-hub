@@ -72,9 +72,9 @@ export const PAGE_RELATIONS: Record<string, RelatedEntry[]> = {
     P('/playground', 'Playground', 'The rest of the hands-on tools'),
   ],
   '/playground/docker': [
-    P('/playground', 'Playground', 'The browser tools and sandbox scenarios in one catalogue'),
-    P('/playground/hsm', 'PKCS#11 HSM', 'Run PKCS#11 v3.2 operations directly in your browser'),
-    P('/openssl', 'OpenSSL Studio', 'Run OpenSSL 3.6 commands in WebAssembly without Docker'),
+    P('/playground', 'Playground', 'Browse all browser and Docker sandbox scenarios'),
+    P('/playground/hsm', 'PKCS#11 HSM', 'Run PKCS#11 v3.2 operations directly in the browser'),
+    P('/migrate', 'Migrate', 'Catalog of real-world PQC-ready tools and libraries'),
   ],
   '/openssl': [
     P('/playground/openssl-studio', 'OpenSSL Studio tool', 'The same studio inside the Playground'),

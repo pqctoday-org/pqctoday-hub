@@ -151,7 +151,7 @@ const HYBRID_APPROACH: HybridApproach = {
   description:
     'On a TPM built to a library version earlier than 185, ML-DSA is not available inside the TPM, so the practical short-term solution is a hybrid binding: use the TPM RSA AIK to attest the binding of an ML-DSA software signing key. This adds a quantum-safe signature while keeping hardware-backed proof of authenticity.',
   steps: [
-    'Generate ML-DSA-65 key pair in software (using OpenSSL 3.3+ with ML-DSA provider)',
+    'Generate ML-DSA-65 key pair in software (using OpenSSL 3.5 or later, which has native ML-DSA)',
     'Use TPM AIK to sign a "key binding attestation" containing the ML-DSA-65 public key + TPM platform state',
     'Issue a certificate binding the ML-DSA public key to the device identity (signed by Privacy CA)',
     'For attestation: produce both a TPM RSA quote (hardware proof) and ML-DSA signature (quantum-safe)',

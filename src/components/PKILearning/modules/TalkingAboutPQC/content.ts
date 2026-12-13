@@ -4,7 +4,7 @@
  *
  * Every date here is read from regulatoryTimelines.ts rather than retyped, so
  * this module cannot drift from the Timeline and the other role guides.
- * Status facts were checked 2026-10-01: FIPS 203/204/205 final (13 Aug 2024);
+ * Status facts as of the last review: FIPS 203/204/205 final (13 Aug 2024);
  * NIST IR 8547 final, 27 October 2026 (csrc.nist.gov/pubs/ir/8547/final);
  * FIPS 206 not yet published. ETSI is cited for its "quantum-safe" wording
  * (GR QSC 001; TS 103 774's library row is deprecated).
@@ -13,6 +13,7 @@ import type { ModuleContent } from '@/types/ModuleContentTypes'
 import { CNSA_2_0, EO_14412, NIST_DEPRECATION } from '@/data/regulatoryTimelines'
 import { CNSA_PHASE_OUT_LABEL } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 import { getStandard } from '@/data/standardsRegistry'
+import { getAlgorithm } from '@/data/algorithmProperties'
 
 export const content: ModuleContent = {
   moduleId: 'talking-about-pqc',
@@ -37,7 +38,7 @@ export const content: ModuleContent = {
     getStandard('ETSI-GR-QSC-001'),
   ],
 
-  algorithms: [],
+  algorithms: [getAlgorithm('ML-KEM-768')],
 
   deadlines: [
     { label: 'FIPS 203, 204 and 205 published', year: 2024, source: 'NIST' },

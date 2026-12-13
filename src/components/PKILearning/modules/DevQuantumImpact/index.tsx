@@ -62,7 +62,7 @@ const PARTS: WorkshopPart[] = [
     id: 'self-assessment',
     title: 'Step 4: Skill Self-Assessment',
     description:
-      'Score your current PQC readiness across nine developer competencies to identify where to focus first.',
+      'Check nine statements about the code you write to see how exposed it is to the quantum transition and where to focus first.',
     icon: ClipboardCheck,
     frame: {
       shows:

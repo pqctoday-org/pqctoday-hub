@@ -101,6 +101,8 @@ const TOOL_TYPE = (tool: string): 'open-source' | 'commercial' => {
     'PQC Network Scanner',
     'PQC-LEO',
     'OQS Test Server',
+    'OpenSSL (oqs-provider)',
+    'OQS Demo CA',
     'ChipWhisperer',
     'OQS-Envoy',
     'SCANOSS',

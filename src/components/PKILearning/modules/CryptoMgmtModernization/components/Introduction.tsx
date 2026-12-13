@@ -237,6 +237,12 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                 detail: 'Classify data assets by sensitivity; drive inventory prioritisation.',
                 pillar: 'Inventory',
               },
+              {
+                name: 'Configuration management (policy-as-code / CLM)',
+                detail:
+                  'Push approved algorithms and certificate renewals to systems automatically.',
+                pillar: 'Lifecycle',
+              },
             ].map(({ name, detail, pillar }) => (
               <div key={name} className="p-3">
                 <div className="text-xs font-bold text-foreground mb-1">{name}</div>
@@ -1125,7 +1131,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            Four frameworks independently converge on the same progression arc — from unstructured,
+            Three frameworks independently converge on the same progression arc — from unstructured,
             ad-hoc crypto practices to continuous, executive-reported quantum readiness. The table
             aligns them by readiness band so you can map your organization across models used by
             different stakeholders and regulators.

@@ -276,13 +276,13 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       },
       {
         name: 'BC-FIPS',
-        description: 'FIPS 140-2 certified Bouncy Castle variant',
+        description: 'FIPS 140-3 validated (interim) Bouncy Castle variant',
         pqcSupport: true,
       },
       { name: 'Conscrypt', description: "Google's OpenSSL-backed JCA provider", pqcSupport: false },
       {
         name: 'Amazon Corretto Crypto Provider',
-        description: "AWS's OpenSSL-backed JCA provider",
+        description: "AWS's AWS-LC-backed JCA provider",
         pqcSupport: true,
       },
     ],
@@ -357,7 +357,8 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       },
       {
         name: 'pqcrypto (pip)',
-        description: 'Python wrappers for PQClean implementations',
+        description:
+          'Python wrappers for PQClean implementations (PQClean is archived; prefer maintained libraries)',
         pqcSupport: true,
       },
     ],
@@ -522,7 +523,7 @@ export const DEV_LANGUAGES: DevLanguage[] = [
       'NativeAOT for high-performance crypto services',
     ],
     cons: [
-      'Built-in PQC needs .NET 10 plus OpenSSL 3.5+ (Linux) or a PQC-capable Windows build; SlhDsa is still [Experimental] (SYSLIB5006)',
+      'Built-in PQC needs .NET 10 plus OpenSSL 3.5+ (Linux) or a PQC-capable Windows build; MLDsa and SlhDsa are still [Experimental] (SYSLIB5006)',
       'Cross-platform crypto behavior differs (CNG on Windows vs OpenSSL on Linux)',
       'Smaller open-source crypto ecosystem than Java',
       'GC pause during key operations (mitigated by Span<T>)',

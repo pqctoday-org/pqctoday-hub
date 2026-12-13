@@ -61,7 +61,16 @@ export const content: ModuleContent = {
   ],
 
   deadlines: [
-    // No regulatory deadlines detected — add manually if needed
+    {
+      label: 'NIST IR 8547: quantum-vulnerable public-key cryptography deprecated after 2030',
+      year: 2030,
+      source: 'NIST IR 8547',
+    },
+    {
+      label: 'NIST IR 8547: quantum-vulnerable public-key cryptography disallowed after 2035',
+      year: 2035,
+      source: 'NIST IR 8547',
+    },
   ],
 
   narratives: {
@@ -70,7 +79,7 @@ export const content: ModuleContent = {
     keyConcepts:
       'Biometric data profiles and irreplaceability: Healthcare holds uniquely irreplaceable biometric data — unlike passwords, biometrics cannot be rotated when compromised. PQC protection priority is driven by replaceability and lifetime sensitivity: Fingerprint (512 B template, irreplaceable — unique ridge patterns, recommend ML-KEM-768 + ML-DSA-65). Iris (256 B template, irreplaceable — stable for life, unique per person, ML-KEM-768 + ML-DSA-65).',
     workshopSummary:
-      'BiometricVaultAssessor — Inventory biometric data types by replaceability tier, template size, and storage system; map each to recommended ML-KEM/ML-DSA variant; calculate vault re-keying scope and estimated data re-encryption time for a hospital network with 500K patient records.',
+      'BiometricVaultAssessor — Inventory biometric data types by replaceability tier, template size, and storage system; map each to recommended ML-KEM/ML-DSA variant; calculate harvest-now-decrypt-later exposure from record count, template size and a selectable CRQC year. PharmaIPCalculator — compare key-protection paths and the value tied to the vulnerable path for fictional compounds. PatientPrivacyMapper — map HNDL windows for pediatric, genomic and other patient data categories. DeviceSafetySimulator — evaluate attack scenarios and PQC feasibility on constrained medical devices. HospitalMigrationPlanner — prioritise seven hospital layers, estimate illustrative budgets and compare against compliance milestones.',
     relatedStandards:
       'HIPAA Security Rule (45 CFR Part 164) — encryption of electronic PHI as an addressable specification, and administrative safeguards. GDPR Articles 9, 17, 32 — Special category data, Right to Erasure, technical security measures. FDA Cybersecurity in Medical Devices guidance (current edition 3 February 2026, first issued September 2023) — nonbinding recommendations for the cybersecurity information in premarket submissions, including a cybersecurity management plan for vulnerabilities found after release; FD&C Act section 524B sets the mandatory cybersecurity documentation for cyber devices. IEC 62443-4-2 — Security for Industrial Automation and Control Systems: Component Requirements. HL7 FHIR R4/R5 — Fast Healthcare Interoperability Resources (API security). TLS 1.3 (RFC 9846) and hybrid ML-KEM key agreement for TLS 1.3 (RFC 10024) — telehealth and FHIR API transport. ONC health IT certification criteria § 170.315(d)(7)–(d)(9) — encryption, integrity and trusted connection for certified EHR software; they name no post-quantum algorithm.',
   },

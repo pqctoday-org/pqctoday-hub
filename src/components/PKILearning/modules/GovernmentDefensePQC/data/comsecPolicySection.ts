@@ -4,7 +4,7 @@ import type { SourcedSectionData } from '@/components/PKILearning/common/Sourced
 /** Every sentence reports what the named Library document says, at the place given. */
 export const COMSEC_POLICY_SECTION: SourcedSectionData = {
   id: 'comsec-policy',
-  title: 'Communications Security Policies and Procedures',
+  title: '6. Communications Security Policies and Procedures',
   lead: 'This section introduces communications security (COMSEC) policies and procedures for government and defence security staff. Understanding this topic matters for daily key management and product acquisition during the transition to post-quantum cryptography.',
   nice: [
     {

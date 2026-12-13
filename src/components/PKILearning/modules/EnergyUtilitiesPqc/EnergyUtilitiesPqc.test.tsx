@@ -33,7 +33,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     expect(content.lastReviewed).toBeUndefined()
     expect(content.lastEdited).toBe('2026-11-28')
     expect(content.standards.length).toBeGreaterThanOrEqual(20)
-    expect(content.algorithms.length).toBe(6)
+    expect(content.algorithms.length).toBe(7)
   })
 
   it('renders the gradient header, description, all 6 tabs, and all 4 Learn sections', () => {

@@ -24,6 +24,7 @@ export const content: ModuleContent = {
     // and the accuracy spot-check samples this list by even stride, so ordering it
     // by relevance is what puts its actual sources in front of the checker.
     getStandard('OMB-M-23-02'),
+    getStandard('OMB-M-26-15'),
     getStandard('NIST IR 8547'),
     getStandard('NSA CNSA 2.0'),
     getStandard('NIST SP 800-53'),

@@ -569,46 +569,46 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
           <div className="space-y-2">
             {[
               {
-                layer: '1. Patient Portal & Web',
+                layer: '1. Patient Portal & Telehealth',
                 desc: 'TLS termination, OAuth/OIDC tokens, session cookies',
-                priority: 'Highest',
+                priority: 'Critical',
                 color: 'bg-status-error/10 border-status-error/20',
               },
               {
-                layer: '2. EHR / EMR Systems',
+                layer: '2. Clinical Workstations & EHR',
                 desc: 'HL7v2 MLLP, FHIR REST APIs, database encryption at rest',
-                priority: 'High',
-                color: 'bg-status-error/10 border-status-error/20',
-              },
-              {
-                layer: '3. Clinical Applications',
-                desc: 'CPOE, pharmacy, lab systems, clinical decision support',
                 priority: 'High',
                 color: 'bg-status-warning/10 border-status-warning/20',
               },
               {
-                layer: '4. Medical Imaging (PACS/DICOM)',
+                layer: '3. Medical Imaging (PACS/DICOM)',
                 desc: 'DICOM TLS, image integrity signatures, archive encryption',
+                priority: 'High',
+                color: 'bg-status-warning/10 border-status-warning/20',
+              },
+              {
+                layer: '4. Laboratory Information Systems',
+                desc: 'Lab orders and results, instrument interfaces, HL7 v2 and FHIR exchange',
                 priority: 'Medium',
                 color: 'bg-status-warning/10 border-status-warning/20',
               },
               {
-                layer: '5. Medical Devices & IoMT',
+                layer: '5. Pharmacy Systems',
+                desc: 'Medication dispensing, controlled substance tracking, e-prescribing',
+                priority: 'Medium',
+                color: 'bg-status-warning/10 border-status-warning/20',
+              },
+              {
+                layer: '6. Medical Devices & IoMT',
                 desc: 'Firmware signing, device authentication, telemetry encryption',
                 priority: 'Critical',
                 color: 'bg-status-error/10 border-status-error/20',
               },
               {
-                layer: '6. Research & Genomics',
+                layer: '7. Research & Genomics Infrastructure',
                 desc: 'Genomic data encryption, clinical trial databases, research collaboration',
                 priority: 'Critical',
                 color: 'bg-status-error/10 border-status-error/20',
-              },
-              {
-                layer: '7. Administrative & Billing',
-                desc: 'Claims processing (X12/EDI), payment systems, HR/credentialing',
-                priority: 'Medium',
-                color: 'bg-status-warning/10 border-status-warning/20',
               },
             ].map((item) => (
               <div key={item.layer} className={`rounded-lg p-3 border ${item.color}`}>

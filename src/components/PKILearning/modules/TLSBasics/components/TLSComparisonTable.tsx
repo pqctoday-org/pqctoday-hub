@@ -20,11 +20,16 @@ const ALGO_DISPLAY: Record<string, string> = {
   ed25519: 'Ed25519',
   X25519MLKEM768: 'X25519+ML-KEM-768',
   SecP256r1MLKEM768: 'P-256+ML-KEM-768',
+  SecP384r1MLKEM1024: 'P-384+ML-KEM-1024',
+  MLKEM512: 'ML-KEM-512',
+  MLKEM768: 'ML-KEM-768',
+  MLKEM1024: 'ML-KEM-1024',
   'ML-KEM-512': 'ML-KEM-512',
   'ML-KEM-768': 'ML-KEM-768',
   'ML-KEM-1024': 'ML-KEM-1024',
   TLS_AES_256_GCM_SHA384: 'AES-256-GCM-SHA384',
   TLS_AES_128_GCM_SHA256: 'AES-128-GCM-SHA256',
+  TLS_AES_128_CCM_SHA256: 'AES-128-CCM-SHA256',
   TLS_CHACHA20_POLY1305_SHA256: 'ChaCha20-Poly1305',
 }
 const fmt = (name: string) => ALGO_DISPLAY[name] ?? name
@@ -157,9 +162,7 @@ export const TLSComparisonTable: React.FC = () => {
                   </span>
                 </td>
                 <td className="px-3 py-2 font-mono border-r border-border">
-                  <span
-                    className={run.keyExchange.includes('ML-KEM') ? 'text-success font-bold' : ''}
-                  >
+                  <span className={/ML-?KEM/.test(run.keyExchange) ? 'text-success font-bold' : ''}>
                     {fmt(run.keyExchange)}
                   </span>
                 </td>

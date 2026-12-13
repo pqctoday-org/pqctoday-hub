@@ -38,8 +38,10 @@ export const content: ModuleContent = {
   ],
 
   algorithms: [
+    getAlgorithm('ML-KEM-512'),
     getAlgorithm('ML-KEM-768'),
     getAlgorithm('ML-KEM-1024'),
+    getAlgorithm('ML-DSA-44'),
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('ML-DSA-87'),
     getAlgorithm('SLH-DSA-SHA2-128s'),

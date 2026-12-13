@@ -272,7 +272,7 @@ function RiskMatrixHeatmap() {
       <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border/50">
         <div className="flex items-center gap-1.5 type-small">
           <div className="w-3 h-3 rounded bg-status-success/20 border border-status-success/30" />
-          <span className="text-muted-foreground">Feasible (within budget)</span>
+          <span className="text-muted-foreground">Within budget</span>
         </div>
         <div className="flex items-center gap-1.5 type-small">
           <div className="w-3 h-3 rounded bg-status-warning/20 border border-status-warning/30" />

@@ -303,7 +303,8 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     quantumAttack: 'none',
     estimatedQubits: null,
     status: 'safe',
-    notes: 'NIST Level 1. Compact lattice-based signature (NTRU lattice).',
+    notes:
+      'NIST Level 1. Compact lattice-based signature (NTRU lattice). FIPS 206 (FN-DSA) is still under development: as of September 2026 it is listed in neither final nor public-draft status, so check NIST’s publication record before relying on it.',
   },
   {
     name: 'HQC-128',

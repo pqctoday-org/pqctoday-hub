@@ -52,7 +52,8 @@ export const PAYMENT_NETWORKS: PaymentNetwork[] = [
       ],
     },
     pqcPosture: 'published-guidance',
-    pqcStance: '',
+    pqcStance:
+      'Published guidance only: Visa Research lists quantum-safe payments as a focus area, and its stablecoin guidance calls for cryptographic inventory, agile key management, standards coordination and non-production testing. No card-network rollout commitment has been published.',
     pqcInitiatives: [
       'Visa Research lists quantum-safe payments as a Quantum Security focus area',
       'The guidance calls for cryptographic inventory, algorithm evaluation, agile key management, standards coordination and non-production testing',

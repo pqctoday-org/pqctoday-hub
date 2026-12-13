@@ -113,7 +113,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
       badge: 'Hybrid',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
-        'Record the handshake bytes and check the "vs #1" column in the Comparison Table — this shows the percentage increase from the ML-KEM key share (1,184 B, FIPS 203). The Key Exchange badge will show the hybrid group name. Forward secrecy note: because ML-KEM keys are generated fresh per handshake, compromising the server\'s long-term RSA signing key later cannot decrypt past sessions.',
+        'Record the handshake bytes and check the "vs baseline" column in the Comparison Table — this shows the percentage increase from the ML-KEM key share (1,184 B, FIPS 203). The Key Exchange badge will show the hybrid group name. Forward secrecy note: because ML-KEM keys are generated fresh per handshake, compromising the server\'s long-term RSA signing key later cannot decrypt past sessions.',
       apply: () => {
         setClientConfig({
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
@@ -307,7 +307,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
       id: 'cipher-negotiation',
       title: '9. Cipher Suite Negotiation',
       description:
-        'The client offers all five TLS 1.3 cipher suites; the server accepts only TLS_AES_128_GCM_SHA256. Observe which cipher is selected and why. Then swap the scenario to understand server-preference ordering.',
+        'The client offers the four TLS 1.3 cipher suites the simulator supports; the server accepts only TLS_AES_128_GCM_SHA256. Observe which cipher is selected and why. Then swap the scenario to understand server-preference ordering.',
       badge: 'Negotiation',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
@@ -319,7 +319,6 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
             'TLS_AES_128_GCM_SHA256',
             'TLS_CHACHA20_POLY1305_SHA256',
             'TLS_AES_128_CCM_SHA256',
-            'TLS_AES_128_CCM_8_SHA256',
           ],
           groups: ['X25519'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
@@ -470,7 +469,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
                       {
                         grp: 'X25519MLKEM768 (hybrid)',
                         level: 'L3',
-                        share: '~1,216 + 1,120 B',
+                        share: '1,216 + 1,120 B',
                         dep: 'Chrome, Firefox',
                       },
                     ].map((row, i) => (
@@ -528,7 +527,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
               <div>
                 <h3 className="type-block-title">Test Your Knowledge</h3>
                 <p className="text-sm text-muted-foreground">
-                  Take the Protocol Integration quiz to test what you&apos;ve learned.
+                  Take the TLS Basics quiz to test what you&apos;ve learned.
                 </p>
               </div>
             </div>

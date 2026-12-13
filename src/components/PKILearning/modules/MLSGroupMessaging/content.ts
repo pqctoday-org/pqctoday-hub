@@ -29,6 +29,7 @@ export const content: ModuleContent = {
     getAlgorithm('X25519'),
     getAlgorithm('Ed25519'),
     getAlgorithm('ML-KEM-768'),
+    getAlgorithm('ML-DSA-44'),
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('ML-DSA-87'),
   ],
@@ -91,7 +92,7 @@ export const LEARN_CHAPTERS: LearnChapter[] = [
     id: 'provider-architecture',
     title: 'How our HSM provider plugs into OpenMLS',
     body: [
-      'OpenMLS — the only production-grade open-source MLS implementation in active use — talks to crypto through a single trait, `OpenMlsCrypto`. The trait has ~15 functions: hash, HMAC, HKDF extract/expand, AEAD seal/open, signature key generation, sign, verify, HPKE seal/open/setup/derive.',
+      'OpenMLS, the open-source Rust MLS implementation our provider targets, talks to crypto through a single trait, `OpenMlsCrypto`. The trait has ~15 functions: hash, HMAC, HKDF extract/expand, AEAD seal/open, signature key generation, sign, verify, HPKE seal/open/setup/derive.',
       'Our `openmls_pqctoday_crypto` Rust crate (in `pqctoday-hsm/openmls-provider/`) implements that trait by routing each operation through PKCS#11 v3.2 against softhsmv3. Signature keys generate as token objects with `CKA_SENSITIVE=TRUE` and `CKA_EXTRACTABLE=FALSE`; what OpenMLS stores as the "private key" is an opaque `HsmKeyHandle` blob, not raw key material, so raw private-key bytes are not returned to OpenMLS through this interface. In this sample the token is a software module loaded into the same process, so the key bytes still exist in that process\'s memory; a production HSM has to demonstrate tamper resistance, isolation from the host and assurance separately.',
       'HPKE for the X25519 + SHA-256 + AES-128-GCM suite runs end-to-end through the HSM: ECDH via `CKM_ECDH1_DERIVE`, HKDF via PKCS#11 HMAC, AEAD via `CKM_AES_GCM`. Wire-interop with `hpke-rs` (the reference) is verified in both directions by integration tests.',
     ],

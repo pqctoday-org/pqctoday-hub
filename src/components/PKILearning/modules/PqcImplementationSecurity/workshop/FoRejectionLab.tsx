@@ -145,7 +145,7 @@ export const FoRejectionLab: React.FC = () => {
       <div className="glass-panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="type-block-title">
-            ML-KEM-768 Decapsulation Trace (FIPS 203 Algorithm 18)
+            ML-KEM-768 Decapsulation Trace (FIPS 203 Algorithms 21 and 18)
           </h3>
           <div
             role="group"

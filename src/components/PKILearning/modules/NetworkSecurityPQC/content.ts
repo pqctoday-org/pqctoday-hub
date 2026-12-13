@@ -6,6 +6,8 @@ import type { ModuleContent } from '@/types/ModuleContentTypes'
 import { CNSA_2_0 } from '@/data/regulatoryTimelines'
 import {
   CNSA_2022_PREFERRED_LABEL,
+  CNSA_ACQUISITION_LABEL,
+  CNSA_MANDATE_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 import { getAlgorithm } from '@/data/algorithmProperties'
@@ -51,6 +53,11 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('NIST-SP-800-38A-Recommendation-for-Block-Cipher-Modes-of-Ope'),
+    getStandard('RFC-9242'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('NIST-SP-800-34-R1'),
+    getStandard('ETSI-TR-103-966'),
+    getStandard('ETSI-TR-104-016'),
   ],
 
   algorithms: [
@@ -72,7 +79,13 @@ export const content: ModuleContent = {
       year: CNSA_2_0.softwarePreferred,
       source: 'CNSA 2.0',
     },
+    {
+      label: CNSA_ACQUISITION_LABEL,
+      year: CNSA_2_0.networkingRequired,
+      source: 'CNSA 2.0',
+    },
     { label: CNSA_PHASE_OUT_LABEL, year: CNSA_2_0.softwareExclusive, source: 'CNSA 2.0' },
+    { label: CNSA_MANDATE_LABEL, year: CNSA_2_0.networkingExclusive, source: 'CNSA 2.0' },
   ],
 
   narratives: {

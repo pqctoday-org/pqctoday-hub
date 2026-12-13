@@ -152,7 +152,7 @@ export const FiveGExercises: React.FC<FiveGExercisesProps> = ({
             <div>
               <h3 className="type-block-title">Test Your Knowledge</h3>
               <p className="text-sm text-muted-foreground">
-                Take the Protocol Integration quiz to test what you&apos;ve learned.
+                Take the 5G Security quiz to test what you&apos;ve learned.
               </p>
             </div>
           </div>

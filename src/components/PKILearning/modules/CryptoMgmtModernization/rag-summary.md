@@ -17,7 +17,7 @@ schedule or never?"
    The schedule applies to publicly trusted TLS server certificates under the Baseline Requirements, not to
    private PKI, device, code-signing or document-signing certificates, which follow their own policies. Manual CLM
    becomes mathematically impossible at this cadence.
-2. **FIPS 140-3 Level 3 validation drift**. Every CMVP certificate is bound to a specific
+2. **FIPS 140-3 validation drift**. Every CMVP certificate is bound to a specific
    version, firmware, and platform. The FIPS 140-3 Implementation Guidance added self-test
    requirements for ML-KEM/ML-DSA/SLH-DSA in August 2024 and, in September 2025, let their
    key-generation tests check against the private key only. The CMVP

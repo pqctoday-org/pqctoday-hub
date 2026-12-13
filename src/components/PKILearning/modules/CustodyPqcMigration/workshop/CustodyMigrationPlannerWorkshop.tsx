@@ -303,8 +303,9 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
               </div>
             ) : (
               <div className="p-3 rounded-lg bg-status-success/10 border border-status-success/40 text-xs text-status-success font-medium">
-                No critical sequencing mistakes flagged: HNDL channels/backups are in Phase 1 and
-                chain-controlled drafts are tracked in Phase 2.
+                None of the four sequencing checks fired (BIP-360 sweep timing, share backups, MPC
+                channels, threshold ML-DSA). Compare the remaining components with the exact-match
+                count above.
               </div>
             )}
           </div>

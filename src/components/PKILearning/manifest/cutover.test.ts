@@ -504,6 +504,15 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'pqc-grc': readerSections4229['pqc-grc'].map((s) =>
         s.id === 'resources' ? { ...s, optional: true } : s
       ),
+      'pqc-testing-validation': (() => {
+        const secs = readerSections4229['pqc-testing-validation']
+        const idx = secs.findIndex((s) => s.id === 'system-integration')
+        return [
+          ...secs.slice(0, idx),
+          { id: 'capacity-verification', label: 'Capacity Planning & Handshake Verification' },
+          ...secs.slice(idx),
+        ]
+      })(),
     })
   })
   it('WORKSHOP_STEPS', () => {
@@ -593,9 +602,19 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         { id: 'ml-dsa-sign-verify', label: 'ML-DSA Sign and Verify' },
         { id: 'size-comparator', label: 'Size Comparator' },
       ],
+      // 2026-12-13: 4.242 Learn audit clarified workshop step labels in compliance-strategy & tls-basics.
+      'compliance-strategy': golden.WORKSHOP_STEPS['compliance-strategy'].map((s) =>
+        s.id === 'audit-readiness'
+          ? { ...s, label: 'Audit Planning Topics' }
+          : s.id === 'regulatory-gap-assessment'
+            ? { ...s, label: 'Regulatory Gap Case' }
+            : s
+      ),
       // 2026-11-26: the downgrade scenario became the last step (earlier step numbers unchanged).
       'tls-basics': [
-        ...golden.WORKSHOP_STEPS['tls-basics'],
+        ...golden.WORKSHOP_STEPS['tls-basics'].map((s) =>
+          s.id === 'hsm-demo' ? { ...s, label: 'Captured CertificateVerify Check' } : s
+        ),
         { id: 'downgrade', label: 'Quantum Downgrade Attack' },
       ],
       'mls-group-messaging': [

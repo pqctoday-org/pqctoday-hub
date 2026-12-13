@@ -146,7 +146,8 @@ export const OT_PROTOCOLS: OTProtocol[] = [
     timingRequirement: null,
     description:
       'Client/server protocol for SCADA polling, control and configuration of IEDs over the station bus.',
-    standardStatus: '',
+    standardStatus:
+      'Security profile is IEC 62351-3 (TLS) and -4; no post-quantum option in the documents we hold.',
     cryptoLayers: [
       {
         layerName: 'TLS key exchange',

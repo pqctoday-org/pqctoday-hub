@@ -79,7 +79,7 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
       message[message.length - 1] ^= 0x01
       const verified = ml_dsa65.verify(sig.signature, message, sig.publicKey)
       setSig({ ...sig, tampered: { message, verified } })
-      onComplete()
+      if (kem.received) onComplete()
     })
 
   const sameSecret =

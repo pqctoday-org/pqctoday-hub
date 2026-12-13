@@ -12,7 +12,6 @@ export interface SampleComponent {
   license: string
   purl: string
   hash: string
-  dependsOn?: string
 }
 
 export const SAMPLE_COMPONENTS: SampleComponent[] = [
@@ -24,7 +23,6 @@ export const SAMPLE_COMPONENTS: SampleComponent[] = [
     license: 'MIT',
     purl: 'pkg:npm/express@4.19.2',
     hash: 'sha256:3af12b8b2e...',
-    dependsOn: 'payments-service',
   },
   {
     id: 'pkg-pg',
@@ -34,7 +32,6 @@ export const SAMPLE_COMPONENTS: SampleComponent[] = [
     license: 'MIT',
     purl: 'pkg:npm/pg@8.11.5',
     hash: 'sha256:9d4e6f11a0...',
-    dependsOn: 'payments-service',
   },
   {
     id: 'pkg-openssl',
@@ -44,7 +41,6 @@ export const SAMPLE_COMPONENTS: SampleComponent[] = [
     license: 'Apache-2.0',
     purl: 'pkg:generic/openssl@3.0.13',
     hash: 'sha256:1a2e7d4c88...',
-    dependsOn: 'express',
   },
 ]
 

@@ -5,6 +5,8 @@
 import type { ModuleContent } from '@/types/ModuleContentTypes'
 import { getAlgorithm } from '@/data/algorithmProperties'
 import { getStandard } from '@/data/standardsRegistry'
+import { CNSA_2_0 } from '@/data/regulatoryTimelines'
+import { CNSA_PHASE_OUT_LABEL } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 
 export const content: ModuleContent = {
   moduleId: 'government-defense-pqc',
@@ -45,6 +47,8 @@ export const content: ModuleContent = {
   algorithms: [
     getAlgorithm('ECDH P-384'),
     getAlgorithm('ECDSA P-384'),
+    getAlgorithm('LMS-SHA256 (H20/W8)'),
+    getAlgorithm('XMSS-SHA2_20'),
     getAlgorithm('ML-DSA-87'),
     getAlgorithm('ML-KEM-1024'),
     getAlgorithm('RSA-3072'),
@@ -55,6 +59,21 @@ export const content: ModuleContent = {
     // CNSSP 15 for National Security Systems — see cnsaData.ts CNSA_MILESTONES
     // for the full text. Federal civilian high value assets and high impact
     // systems have their own dates under Executive Order 14412 (mandateData.ts).
+    {
+      label: 'CNSA 2.0 algorithms required in all new NSS acquisitions',
+      year: CNSA_2_0.networkingRequired,
+      source: 'CNSA 2.0',
+    },
+    {
+      label: CNSA_PHASE_OUT_LABEL,
+      year: CNSA_2_0.softwareExclusive,
+      source: 'CNSA 2.0',
+    },
+    {
+      label: 'CNSA 2.0 algorithms mandated for use in NSS, unless otherwise noted',
+      year: CNSA_2_0.networkingExclusive,
+      source: 'CNSA 2.0',
+    },
   ],
 
   narratives: {

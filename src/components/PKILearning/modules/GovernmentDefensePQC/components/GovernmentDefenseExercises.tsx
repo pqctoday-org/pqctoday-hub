@@ -54,7 +54,7 @@ const SCENARIOS: Scenario[] = [
     step: 2,
     stepLabel: 'Open Step 3',
     prompt:
-      'In the Federal PKI Profile Pair, compare the published classical Common Policy X.509 profile (RSA, SHA) against the 21 April 2026 draft PQC profile (ML-DSA, ML-KEM for CITE testing). Decide what language belongs in a binding supplier contract today versus what belongs in a test or roadmap clause.',
+      'In the Federal PKI Profile Pair, compare the published classical Common Policy X.509 profile (RSA, ECDSA, SHA) against the 21 April 2026 draft PQC profile (ML-DSA, ML-KEM for CITE testing). Decide what language belongs in a binding supplier contract today versus what belongs in a test or roadmap clause.',
     selfCheck:
       'Published does not mean bindable: the PQC profile is a draft created for CITE testing and signals direction without yet being a final requirement to enforce in procurement. Use the published profile for current compliance clauses, track the draft for lab interoperability pilots, and inspect your own PKI certificates with openssl x509 -in cert.pem -noout -text to confirm deployed key types and signature algorithms.',
   },

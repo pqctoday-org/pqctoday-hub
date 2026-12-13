@@ -23,6 +23,8 @@ export interface CostModelInputs {
   complexity: number
   /** Planning horizon in years. */
   horizonYears: number
+  /** Optional industry key for the ALE reference baseline (defaults to Other). */
+  industry?: string
 }
 
 /**
@@ -53,7 +55,7 @@ export const SIM_CONSTANTS = {
    *  defaults as the Breach Scenario Simulator and Cost of Inaction Analyzer. */
   aleYearsOfData: 5,
   aleHndlFactorPct: 30,
-  aleAsOfYear: 2026,
+  aleAsOfYear: new Date().getFullYear(),
 } as const
 
 /** Parametric / budget-anchored: a share of the multi-year IT budget. */
@@ -133,14 +135,18 @@ export function aleReference(inp: CostModelInputs): number {
   // `breachScale`, damped (sub-linear) — ten times the systems is not ten
   // times the breach. (Audit 2026-08-10, W2-1.)
   const breachScale = Math.max(0.5, Math.sqrt(Math.max(1, inp.systems) / 100) * inp.complexity)
+  const baseline =
+    (inp.industry && inp.industry in INDUSTRY_BREACH_BASELINES
+      ? INDUSTRY_BREACH_BASELINES[inp.industry as keyof typeof INDUSTRY_BREACH_BASELINES]
+      : undefined) ?? SIM_CONSTANTS.breachBaseline
   const costs = computeBreachCosts({
-    baseline: SIM_CONSTANTS.breachBaseline,
+    baseline,
     breachScale,
     yearsOfData: SIM_CONSTANTS.aleYearsOfData,
     hndlFactorPct: SIM_CONSTANTS.aleHndlFactorPct,
     annualBreachProbPct: SIM_CONSTANTS.annualBreachProb * 100,
     dataSensitivityClass: 'general-pii',
-    asOfYear: SIM_CONSTANTS.aleAsOfYear,
+    asOfYear: new Date().getFullYear(),
     planningHorizonYears: Math.max(1, inp.horizonYears),
     discountRateAnnual: 0,
   })

@@ -146,6 +146,15 @@ export const TransitionPlanner = () => {
           .map((id) => (
             <ClaimLine key={id} id={id} />
           ))}
+        {option === 'composite' && !algorithmId.startsWith('ML-DSA') ? (
+          <ReadingNote>
+            <p>
+              The composite source line above covers composite ML-DSA only. It does not describe a
+              composite with {a.label}, so the sizes shown for this choice are not a specified
+              composite.
+            </p>
+          </ReadingNote>
+        ) : null}
         <ReadingNote>
           <p>
             {verifier === 'rom'

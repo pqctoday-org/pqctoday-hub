@@ -1,12 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/**
- * File owners while the lesson is built (4.240):
- *   index.tsx, manifest.ts, workshop/*, *.workshop*.test.ts(x), data/workshopData.ts ... workshop lead
- *   components/WebCryptoPQCIntroduction.tsx, data/lessonOutline.ts, data/sourceClaims.ts,
- *   content.ts, rag-summary.md, curious-summary.md ............................ prose
- *   components/WebCryptoPQCExercises.tsx, quiz rows ............................ quiz
- *   poster files .............................................................. poster
- */
+/** Web Cryptography API and post-quantum cryptography: Learn module entry point. */
 import type { FC } from 'react'
 import { Gauge, Radar, Scale } from 'lucide-react'
 import { WebCryptoPQCIntroduction } from './components/WebCryptoPQCIntroduction'

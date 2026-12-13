@@ -52,7 +52,7 @@ const EXERCISES = [
     prompt:
       'Your manufacturing firm depends on 80+ third-party software vendors for industrial control systems. Many have not published PQC roadmaps. You need a program management approach that tracks vendor readiness, sets contractual PQC milestones, and handles the risk of vendors who miss deadlines. Design the stakeholder communication and KPI strategy.',
     workshopHint:
-      'Start with the Stakeholder Comms Planner (Step 2) to build a vendor communication cadence and escalation criteria. Use the KPI Tracker (Step 3) to weight vendor readiness assessment. The Deployment Playbook (Step 4) includes contingency runbooks for vendor substitution scenarios.',
+      'Start with the Stakeholder Comms Planner (Step 2) to build a vendor communication cadence and escalation criteria. Use the KPI Tracker (Step 3) to weight vendor readiness assessment. The Deployment Playbook (Step 4) covers rollback and escalation paths you can adapt when a vendor misses a milestone.',
     selfCheck:
       'Check that your plan tiers the 80+ vendors by operational criticality and data/safety exposure, pairs contractual PQC disclosure milestones with verifiable evidence (not just roadmap promises), and defines compensating controls or substitution runbooks for lagging ICS vendors.',
   },

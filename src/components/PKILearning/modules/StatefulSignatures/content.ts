@@ -51,6 +51,8 @@ export const content: ModuleContent = {
     getAlgorithm('LMS-SHA256 (H20/W8)'),
     getAlgorithm('XMSS-SHA2_20'),
     getAlgorithm('SLH-DSA-SHA2-128s'), // For comparison
+    getAlgorithm('ML-DSA-65'),
+    getAlgorithm('ML-DSA-87'),
   ],
 
   deadlines: [

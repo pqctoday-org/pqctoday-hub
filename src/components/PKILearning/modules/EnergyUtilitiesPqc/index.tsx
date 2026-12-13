@@ -51,7 +51,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'Whether a 15 to 25 year IED, RTU, smart-meter or DER asset deployed on a given year outlives the Mosca window, and so needs interim gateway or symmetric-key controls instead of waiting for a hardware refresh.',
       limits:
-        'The deploy year, asset lifetime, confidentiality period and migration lead time are sample inputs you can change, while the 2026 baseline year is fixed, and the CRQC horizon is a planning assumption, not a prediction. Test several horizons, because the result moves with each.',
+        'The deploy year, asset lifetime, confidentiality period and migration lead time are sample inputs you can change, while the baseline is the current calendar year, and the CRQC horizon is a planning assumption, not a prediction. Test several horizons, because the result moves with each.',
       withYourTools:
         'Replace the sample values with the install dates, vendor support end dates and data retention periods from your own asset register, and run the 2030, 2035 and 2040 horizons.',
     },

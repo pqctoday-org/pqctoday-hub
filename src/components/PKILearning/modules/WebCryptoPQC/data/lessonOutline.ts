@@ -1,3 +1,3 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Owner while the lesson is built: prose.
+// Intentionally empty: the lesson outline lives in the introduction component.
 export {}

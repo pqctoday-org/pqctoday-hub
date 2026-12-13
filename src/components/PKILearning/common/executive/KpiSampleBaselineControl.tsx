@@ -22,7 +22,7 @@ export const KpiSampleBaselineControl: React.FC<KpiSampleBaselineControlProps> =
 }) => (
   <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
     {/* The KPIs the reader does not type in come from their own data; clearing the sample shows them again. */}
-    <ToolStartBar seedFromAssessment={onClear} />
+    <ToolStartBar loadSample={onLoad} seedFromAssessment={onClear} />
     <div className="flex flex-wrap items-center gap-2">
       {loaded ? (
         <Button type="button" variant="outline" size="sm" onClick={onClear}>

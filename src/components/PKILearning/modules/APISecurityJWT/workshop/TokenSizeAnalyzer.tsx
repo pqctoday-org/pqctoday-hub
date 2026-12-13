@@ -455,10 +455,10 @@ export const TokenSizeAnalyzer: React.FC = () => {
       <div className="bg-muted/50 rounded-lg p-4 border border-border">
         <p className="text-xs text-muted-foreground">
           <strong>Key takeaway:</strong> SLH-DSA-SHA2-128s has the smallest key (32 B) but the
-          largest signature (~7,856 B). ML-DSA-65 is the recommended balance for most API use cases:
-          NIST Level 3 security with a 3,309 B signature. For APIs with strict header size
-          constraints, consider reference tokens (opaque strings) with server-side introspection
-          instead of self-contained JWTs.
+          largest signature (~7,856 B). ML-DSA-65 is this module's default example, a mid-size
+          trade-off: NIST Level 3 security with a 3,309 B signature. For APIs with strict header
+          size constraints, consider reference tokens (opaque strings) with server-side
+          introspection instead of self-contained JWTs.
         </p>
       </div>
     </div>

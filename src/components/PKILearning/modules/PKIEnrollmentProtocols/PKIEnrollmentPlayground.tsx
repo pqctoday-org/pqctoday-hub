@@ -41,7 +41,7 @@ export const PKIEnrollmentPlayground: React.FC = () => {
             paragraph, so colour alone is not a sufficient affordance
             (axe link-in-text-block / WCAG 1.4.1). */}
         <Link to="/learn/pki-enrollment-protocols?tab=workshop" className="text-primary underline">
-          Open the full module for composite enrollment and cert inspection steps.
+          Open the full module for parallel certificate issuance and cert inspection steps.
         </Link>
       </div>
 
@@ -64,7 +64,7 @@ export const PKIEnrollmentPlayground: React.FC = () => {
       </section>
 
       <section hidden={step !== 1} className="space-y-3">
-        <h2 className="type-section-title">Step 2 — CMP Initial Request (ML-DSA signed)</h2>
+        <h2 className="type-section-title">Step 2 — CMP Initial Request</h2>
         <CmpInitialReq eeKeyPem={eeKeyPem} eeKeyAlgorithm={eeKeyAlgorithm} />
         <StepFrame id="cmp-ir" />
       </section>

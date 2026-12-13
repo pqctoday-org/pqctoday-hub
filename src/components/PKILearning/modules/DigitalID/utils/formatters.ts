@@ -15,16 +15,6 @@ const base64urlEncode = (data: Uint8Array): string => {
 }
 
 /**
- * Browser-compatible base64url decoding
- */
-const base64urlDecode = (base64url: string): Uint8Array => {
-  const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/')
-  const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=')
-  const binary = atob(padded)
-  return new Uint8Array(binary.split('').map((c) => c.charCodeAt(0)))
-}
-
-/**
  * Browser-compatible base64 encoding
  */
 const base64Encode = (data: Uint8Array): string => {
@@ -94,9 +84,6 @@ export const formatPublicKeyAsJWK = async (
 export const createSHA256Hash = async (data: Uint8Array): Promise<Uint8Array> => {
   const filename = `hash_${Math.random().toString(36).substring(7)}.bin`
   try {
-    await openSSLService.execute(`openssl dgst -sha256 -binary ${filename}`, [
-      { name: filename, data },
-    ])
     // OpenSSL dgst -binary sends output to stdout? No.
     // openssl dgst -sha256 -binary file
     // Output: binary bytes to stdout.
@@ -185,7 +172,8 @@ export const createDisclosure = (salt: string, claimName: string, claimValue: un
  * Returns Base64URL(SHA-256(disclosure))
  */
 export const hashDisclosure = (disclosure: string): string => {
-  const disclosureBytes = base64urlDecode(disclosure)
+  // RFC 9901: hash the US-ASCII bytes of the base64url-encoded disclosure string
+  const disclosureBytes = new TextEncoder().encode(disclosure)
   const hash = sha256(disclosureBytes)
   return base64urlEncode(hash)
 }

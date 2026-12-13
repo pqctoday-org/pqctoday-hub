@@ -69,6 +69,7 @@ export const HomomorphicEncryptionModule: FC = () => {
       learn={(api) => (
         <Introduction
           onNavigateToWorkshop={api.goToWorkshop}
+          showAdvancedViews={activePath === 'hsm-custody'}
           onOpenLifecycleView={(view, family) => {
             // switch to the Workshop tab, then land on the step and pass the view through
             const step = LIFECYCLE_STEP[family] // eslint-disable-line security/detect-object-injection

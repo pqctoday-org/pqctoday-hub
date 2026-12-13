@@ -21,7 +21,7 @@ const EXERCISES: { prompt: string; selfCheck: string; step: number; cta: string 
     prompt:
       'A team needs a CBOM but is standardised on SPDX for SBOMs. Walk the trade-off and reach a recommendation.',
     selfCheck:
-      'A sound recommendation notes that CycloneDX natively models cryptographic assets (algorithms, key sizes, certificates, protocols) via its CBOM schema, whereas SPDX 2.x lacks native crypto-asset fields. Keeping SPDX for license/SBOM compliance while emitting CycloneDX CBOMs (or adopting dual-format generation linked by purl) avoids blocking crypto inventory.',
+      'A sound recommendation notes that CycloneDX natively models cryptographic assets (algorithms, key sizes, certificates, protocols) via its CBOM schema, whereas released SPDX 3.0.1 has no dedicated crypto-asset model. Keeping SPDX for license/SBOM compliance while emitting CycloneDX CBOMs (or adopting dual-format generation linked by purl) avoids blocking crypto inventory.',
     step: 1,
     cta: 'Use the Format Chooser',
   },

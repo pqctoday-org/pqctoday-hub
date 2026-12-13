@@ -46,7 +46,7 @@ const SECTIONS: Omit<SectionSpec, 'render'>[] = [
     id: 'matrix-audit',
     title: 'Step 6 — JOSE Protocol Matrix Audit',
     description:
-      'Live KAT suite validating RFC 9964 Appendix A.1 vectors and composite pinned snapshots',
+      'Live KAT suite validating RFC 9964 Appendix A.1 vectors and the published composite and HPKE draft examples',
   },
   {
     id: 'attack-lab',

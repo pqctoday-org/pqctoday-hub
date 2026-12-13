@@ -215,7 +215,7 @@ export const SAMPLE_CBOM: CBOMEntry[] = [
     component: 'Full-Disk Encryption (BitLocker / FileVault / LUKS)',
     location: 'Volume master key protection',
     algorithm: 'AES-256-XTS',
-    keySize: 256,
+    keySize: 512,
     usage: 'Symmetric encryption of storage volumes at rest',
     quantumStatus: 'safe',
     recommendation:

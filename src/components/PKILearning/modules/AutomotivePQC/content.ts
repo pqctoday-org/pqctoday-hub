@@ -71,6 +71,11 @@ export const content: ModuleContent = {
     getStandard('NIST SP 800-208'),
     getStandard('AUTOSAR-CP-SWS-CryptoDriver-R23-11'),
     getStandard('RFC-10024'),
+    getStandard('NIST IR 8547'),
+    getStandard('NIST SP 800-37'),
+    getStandard('US-CISA-PQC-OT-2024'),
+    getStandard('RFC 9019'),
+    getStandard('ETSI-TS-103-097-V2-2-1-ITS-Security-Header-and-Certificate-Formats'),
     getStandard('PKI-Consortium-Post-Quantum-Cryptography-Conference-2025-Kua'),
   ],
 
@@ -103,7 +108,7 @@ export const content: ModuleContent = {
 
   narratives: {
     overview:
-      'Advanced-level module (80 min, 6 workshop steps) covering post-quantum cryptography migration for the automotive industry — an ecosystem with stringent functional safety requirements (ISO 26262), 15-year vehicle lifetimes that exceed the projected quantum threat window, complex in-vehicle network topologies, and a global OTA update infrastructure that is itself a primary attack surface.',
+      'Advanced-level module (85 min, 6 workshop steps) covering post-quantum cryptography migration for the automotive industry — an ecosystem with stringent functional safety requirements (ISO 26262), 15-year vehicle lifetimes that exceed the projected quantum threat window, complex in-vehicle network topologies, and a global OTA update infrastructure that is itself a primary attack surface.',
     keyConcepts:
       'Vehicle electrical architecture evolution: Domain-based architecture (separate ECUs per domain: powertrain, chassis, ADAS, body, infotainment, connectivity, each with domain controller) vs. zonal architecture (physical zones with high-performance central compute nodes — HPCs — aggregating control from multiple domains). ADAS zone is the most security-critical domain in both architectures; zonal HPCs introduce new PQC upgrade points at zone boundaries.',
     workshopSummary:

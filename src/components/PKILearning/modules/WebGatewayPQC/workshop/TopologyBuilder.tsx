@@ -94,8 +94,22 @@ export const TopologyBuilder: React.FC = () => {
   }
 
   const handleRemoveComponent = (componentId: string) => {
+    const idx = selectedComponents.findIndex((c) => c.id === componentId)
+    const before = idx > 0 ? selectedComponents[idx - 1] : undefined
+    const after = idx >= 0 ? selectedComponents[idx + 1] : undefined
     setSelectedComponents((prev) => prev.filter((c) => c.id !== componentId))
-    setConnections((prev) => prev.filter((c) => c.from !== componentId && c.to !== componentId))
+    setConnections((prev) => {
+      const incoming = prev.find((c) => c.to === componentId)
+      const kept = prev.filter((c) => c.from !== componentId && c.to !== componentId)
+      if (!before || !after) return kept
+      const bridge = {
+        from: before.id,
+        to: after.id,
+        mode: incoming?.mode ?? 'classical-tls13',
+      } as (typeof prev)[number]
+      kept.splice(idx - 1, 0, bridge)
+      return kept
+    })
     setShowAnalysis(false)
   }
 
@@ -191,6 +205,8 @@ export const TopologyBuilder: React.FC = () => {
                           items={tlsModeItems}
                           selectedId={conn.mode}
                           onSelect={(id) => handleConnectionModeChange(idx, id as TLSMode)}
+                          ariaLabel="Connection mode"
+                          hideDefaultOption
                           noContainer
                         />
                       </div>

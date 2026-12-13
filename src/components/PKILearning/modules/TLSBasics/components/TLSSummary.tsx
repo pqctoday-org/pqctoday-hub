@@ -167,9 +167,9 @@ export const TLSSummary: React.FC<TLSSummaryProps> = ({ events, status, mTLSEnab
                     <p className="font-medium">The TLS handshake failed.</p>
                     {certError ? (
                       <p className="mt-1 text-status-error">
-                        Certificate verification error — the server&apos;s certificate could not be
-                        validated. Make sure the Trusted Root CA in the client panel matches the CA
-                        that signed the server certificate.
+                        {certError.side === 'server'
+                          ? 'Certificate verification error — the client certificate could not be validated by the server. Make sure the Trusted Root CA in the server panel matches the CA that signed the client certificate.'
+                          : 'Certificate verification error — the server certificate could not be validated. Make sure the Trusted Root CA in the client panel matches the CA that signed the server certificate.'}
                       </p>
                     ) : noGroupMatch ? (
                       <p className="mt-1 text-status-error">

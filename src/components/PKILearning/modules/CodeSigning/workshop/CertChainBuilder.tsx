@@ -12,6 +12,7 @@ interface GeneratedCert extends CertTemplate {
   publicKeyHex: string
   signatureHex: string
   fingerprint: string
+  subjectKeyId: string
   /** Algorithm of the issuer's key: the key that made this certificate's signature. */
   signatureAlgorithm: string
   /** Size of that signature, set by the issuer's algorithm and not by the subject's key. */
@@ -63,6 +64,7 @@ function generateCertificates(): GeneratedCert[] {
       signatureSize: issuer.sigSize,
       signatureHex: generateHex(issuer.sigSize),
       fingerprint: generateHex(32),
+      subjectKeyId: generateHex(20).match(/.{2}/g)?.join(':') ?? '',
     }
   })
 }
@@ -321,7 +323,7 @@ export const CertChainBuilder: React.FC = () => {
                           )}
                           <div className="ml-4">
                             <span className="text-muted-foreground">Subject Key Identifier:</span>{' '}
-                            {generateHex(20).match(/.{2}/g)?.join(':')}
+                            {cert.subjectKeyId}
                           </div>
                           <div className="mt-2">
                             <span className="text-muted-foreground">Signature:</span>{' '}

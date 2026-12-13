@@ -432,7 +432,7 @@ export const REMEDIATION_CHECKS: ReadonlyMap<string, RemediationFollowUp> = new 
       prompt:
         'After enabling `X25519MLKEM768` on an internet-facing load balancer, some corporate users report TLS timeouts. What should operations inspect first?',
       options: [
-        'Middleboxes or firewalls dropping fragmented/oversized ~1.2 KiB ClientHello packets.',
+        'Middleboxes or firewalls dropping fragmented/oversized ClientHello packets carrying the ~1.2 KiB hybrid key share.',
         'AES-256-GCM record decryption bugs in modern browsers.',
       ],
       correctIndex: 0,
@@ -501,7 +501,7 @@ export const REMEDIATION_CHECKS: ReadonlyMap<string, RemediationFollowUp> = new 
       prompt:
         'Why does RFC 9858 introduce 192-bit (24-byte) truncated-hash LMS parameter sets alongside 256-bit sets?',
       options: [
-        'They cut LMS signature size by roughly 35–40% (e.g., 1,776 B to 1,144 B for h=20, w=8) while retaining strong post-quantum security.',
+        'They cut LMS signature size by roughly 35–40% (e.g., 1,772 B to 1,140 B for h=20, w=8) while retaining strong post-quantum security.',
         'They eliminate the requirement to track stateful one-time-signature indices.',
       ],
       correctIndex: 0,

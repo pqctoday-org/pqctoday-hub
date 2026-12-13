@@ -80,11 +80,11 @@ controller:
     tool: 'terraform',
     title: 'Terraform: ACM Certificate Key Algorithm',
     vulnerability:
-      'AWS ACM certificates provisioned by Terraform default to RSA-2048 or EC_prime256v1 (ECDSA P-256). All TLS sessions to ACM-fronted endpoints are HNDL targets.',
+      'AWS ACM certificates provisioned by Terraform default to RSA-2048 or EC_prime256v1 (ECDSA P-256). The certificate key is an authentication risk; HNDL exposure comes from the TLS key exchange on ACM-fronted endpoints.',
     algorithm: 'ecdsa',
     pqcAlgorithm: 'ml-dsa',
     impact:
-      'All load balancer and CloudFront TLS sessions use ACM certs. HNDL adversaries recording this traffic gain access to API responses, auth tokens, and payload data.',
+      'All load balancer and CloudFront TLS sessions use ACM certs. Their key exchange, not the certificate key, is what HNDL adversaries target to read recorded API responses, auth tokens, and payload data.',
     vulnerableConfig: `resource "aws_acm_certificate" "api" {
   domain_name       = "api.example.com"
   validation_method = "DNS"

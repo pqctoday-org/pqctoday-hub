@@ -66,7 +66,7 @@ const PARTS: WorkshopPart[] = [
     icon: BarChart2,
     frame: {
       shows:
-        'How TLS handshake time, IKEv2 SA setup, leaf certificate size, ClientHello size and sustained throughput compare for classical, hybrid and pure-PQC choices on LAN, enterprise WAN and satellite round-trip times, plus classical-versus-hybrid HTTP and VPN tables that the environment and traffic settings adjust.',
+        'How TLS handshake time, IKEv2 SA setup, certificate size, ClientHello size and sustained throughput compare for classical, hybrid and pure-PQC choices on LAN, enterprise WAN and satellite round-trip times, plus classical-versus-hybrid HTTP and VPN tables that the environment and traffic settings adjust.',
       limits:
         "Nothing is benchmarked here. The network-profile figures are this module's planning assumptions, the HTTP and VPN tables are stored examples attributed to a vendor white paper and not checked by this site, and the environment and traffic controls apply fixed multipliers rather than a load or queue model.",
       withYourTools:

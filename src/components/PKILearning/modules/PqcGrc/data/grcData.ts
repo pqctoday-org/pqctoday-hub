@@ -204,7 +204,7 @@ export const KRIS: Kri[] = [
     level: 'operational',
     cadence: 'Weekly',
     answers: 'Is governance drifting?',
-    threshold: 'Any exception > 6 months without a remediation plan triggers escalation.',
+    threshold: 'Any exception > 6 months old, or without a remediation plan, triggers escalation.',
     audience: 'GRC',
   },
   {
@@ -265,7 +265,7 @@ export const RISK_TOLERANCES: RiskTolerance[] = [
     id: 'crypto-agility',
     dimension: 'Crypto-agility tolerance',
     statement:
-      'All newly deployed systems from Q3 2026 onward must implement crypto-agile ' +
+      'All newly deployed systems from the policy effective date onward must implement crypto-agile ' +
       'architecture as a mandatory design requirement.',
     target: 'No exceptions without Steering Committee approval and a remediation plan.',
   },

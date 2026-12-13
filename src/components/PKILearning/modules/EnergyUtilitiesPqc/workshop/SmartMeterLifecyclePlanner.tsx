@@ -4,7 +4,7 @@ import { Clock, AlertTriangle, CheckCircle2, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FIELD_ASSET_PROFILES } from '../data/energyGridData'
 
-const CURRENT_YEAR = 2026
+const CURRENT_YEAR = new Date().getFullYear()
 
 export const SmartMeterLifecyclePlanner: React.FC = () => {
   const [selectedAssetId, setSelectedAssetId] = useState<string>('smart-meter')

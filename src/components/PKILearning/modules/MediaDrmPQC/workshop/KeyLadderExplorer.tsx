@@ -31,8 +31,12 @@ const KIND_LABEL: Record<LadderRung['kind'], string> = {
   hash: 'hash',
 }
 
-export const KeyLadderExplorer = () => {
-  const [scheme, setScheme] = useState<LadderRung['scheme']>('AACS')
+export const KeyLadderExplorer = ({
+  initialScheme = 'AACS',
+}: {
+  initialScheme?: LadderRung['scheme']
+}) => {
+  const [scheme, setScheme] = useState<LadderRung['scheme']>(initialScheme)
   const rungs = useMemo(() => RUNGS_BY_SCHEME(scheme), [scheme])
   const [selectedId, setSelectedId] = useState<string>(rungs[0].id)
   const selected = rungs.find((r) => r.id === selectedId) ?? rungs[0]

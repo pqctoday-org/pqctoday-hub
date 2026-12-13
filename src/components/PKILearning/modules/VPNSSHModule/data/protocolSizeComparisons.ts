@@ -49,7 +49,7 @@ export const PROTOCOL_SIZE_DATA: ProtocolSizeEntry[] = [
     mode: 'classical',
     modeLabel: 'ECP-256',
     kexAlgorithm: 'ECDH ECP-256 (DH Group 19)',
-    authAlgorithm: 'RSA-2048 / ECDSA-P256',
+    authAlgorithm: 'Pre-shared key (no CERT payload)',
     handshakeBytes: 1400,
     roundTrips: 2,
     publicKeyBytes: 64, // RFC 5903 ECP-256 public value (x || y)
@@ -61,7 +61,7 @@ export const PROTOCOL_SIZE_DATA: ProtocolSizeEntry[] = [
     mode: 'hybrid',
     modeLabel: 'ECP-256 + ML-KEM-768',
     kexAlgorithm: 'ECDH (IKE_SA_INIT) + ML-KEM-768 (Additional KE 1)',
-    authAlgorithm: 'RSA-2048 / ECDSA-P256',
+    authAlgorithm: 'Pre-shared key (no CERT payload)',
     handshakeBytes: 3784,
     roundTrips: 3,
     publicKeyBytes: 1248,
@@ -264,7 +264,7 @@ export const PROTOCOL_FEATURE_COMPARISON: ProtocolFeature[] = [
   {
     feature: 'PQC Auth Status',
     ikev2: 'draft-ietf-ipsecme-ikev2-pqc-auth (ML-DSA, SLH-DSA; RFC Editor queue)',
-    ssh: 'No PQC host key standard yet',
+    ssh: 'No PQC host key standard yet; OpenSSH 10.6 added hybrid ssh-mldsa44-ed25519',
     wireguard: 'Rosenpass authenticates with static Classic McEliece keys',
     tls13: 'draft-ietf-tls-mldsa (ML-DSA certs)',
   },

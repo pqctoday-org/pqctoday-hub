@@ -57,7 +57,8 @@ export const MLDSASignVerify = () => {
 
   useEffect(() => () => removeFiles(OWN_FILES), [])
 
-  const contextOk = isCarriableContext(context) && isCarriableContext(verifyContext)
+  const contextOk = isCarriableContext(context)
+  const verifyContextOk = isCarriableContext(verifyContext)
 
   const guard = async (work: () => Promise<void>) => {
     setBusy(true)
@@ -298,11 +299,17 @@ export const MLDSASignVerify = () => {
           />
         </div>
 
+        {!verifyContextOk ? (
+          <p className="text-xs text-status-error">
+            Use printable characters without quotes or backslashes in a context string.
+          </p>
+        ) : null}
+
         <Button
           type="button"
           variant="outline"
           onClick={verify}
-          disabled={busy || !signed || !contextOk}
+          disabled={busy || !signed || !verifyContextOk}
         >
           3. Verify the signature
         </Button>

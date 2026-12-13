@@ -540,7 +540,20 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <ToolStartBar seedFromAssessment={() => setSeedCleared(false)} />
+      <ToolStartBar
+        loadSample={loadSample}
+        seedFromAssessment={() => {
+          setSeedCleared(false)
+          setDraft((prev) => ({
+            ...prev,
+            context: {
+              ...(prev.context ?? {}),
+              ...(industry && !prev.context?.industry ? { industry } : {}),
+              ...(country && !prev.context?.country ? { country } : {}),
+            },
+          }))
+        }}
+      />
       {sources.length > 0 && (
         <PreFilledBanner
           sources={sources}
@@ -624,7 +637,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
                       <Button
                         variant={inList ? 'secondary' : 'outline'}
                         size="sm"
-                        className="h-7 px-2.5 text-xs"
+                        className="h-7 max-md:min-h-touch px-2.5 text-xs"
                         aria-pressed={inList}
                         disabled={starred}
                         title={

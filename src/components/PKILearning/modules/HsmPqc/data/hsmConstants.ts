@@ -174,7 +174,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     mechanismCode: '0x000003b0',
     description: 'PBKDF2 key derivation (BIP39 seed generation, PKCS#11 v3.2 §6.37.4)',
     keySize: 'Variable (1–512 B)',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v2.40+',
   },
   {
     id: 'ckm-hkdf-derive',
@@ -214,7 +214,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     description:
       'Cofactor ECDH key agreement — multiplies shared secret by curve cofactor before KDF. Eliminates small-subgroup attacks on non-prime-order curves.',
     keySize: 'EC curve order (P-256/384/521)',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v2.40+',
   },
   // PQC — PKCS#11 v3.2 mechanisms (OASIS Standard, 3 June 2026; pkcs11t.h)
   {
@@ -955,7 +955,7 @@ export const KEY_SIZE_COMPARISONS: KeySizeComparison[] = [
     publicKeyBytes: 256,
     privateKeyBytes: 1192,
     signatureOrCiphertextBytes: 256,
-    nistLevel: 'Level 1 (classical)',
+    nistLevel: 'Below Level 1 (112-bit classical)',
     quantumSafe: false,
   },
   {

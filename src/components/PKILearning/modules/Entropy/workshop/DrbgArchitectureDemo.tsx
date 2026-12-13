@@ -271,9 +271,9 @@ export const DrbgArchitectureDemo: React.FC = () => {
         </p>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Standards status checked 18 November 2026: this exercise implements SP 800-90A Rev. 1,
-          which remains NIST&apos;s final publication; Rev. 2 is still an initial preliminary draft.
-          Final SP 800-90C (2025) describes how DRBG mechanisms from 90A are used with entropy
-          sources from 90B.{' '}
+          which remains NIST&apos;s final publication; Rev. 2 is only a pre-draft call for comments,
+          with no draft text published. Final SP 800-90C (2025) describes how DRBG mechanisms from
+          90A are used with entropy sources from 90B.{' '}
           <a
             href="https://csrc.nist.gov/pubs/sp/800/90/a/r1/final"
             target="_blank"
