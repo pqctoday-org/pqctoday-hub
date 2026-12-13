@@ -409,14 +409,14 @@ export function MobileWorldSites({
                       <p className="text-xs text-fg2">{layerData.building.name}</p>
                     </div>
                     {mode === 'quantum' && layerData.exposed > 0 ? (
-                      <TagChip className="shrink-0 border-chip-critical-border bg-chip-critical-bg text-chip-critical-fg">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-chip-critical-border bg-chip-critical-bg px-2 py-0.5 text-xs font-bold text-chip-critical-fg">
                         {layerData.exposed}/{layerData.total} exposed
-                      </TagChip>
+                      </span>
                     ) : (
-                      <TagChip className="shrink-0 border-chip-ok-border bg-chip-ok-bg text-chip-ok-fg">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-chip-ok-border bg-chip-ok-bg px-2 py-0.5 text-xs font-bold text-chip-ok-fg">
                         <ShieldCheck className="h-3 w-3" aria-hidden />
                         {layerData.migrated}/{layerData.total} PQC
-                      </TagChip>
+                      </span>
                     )}
                   </div>
 
