@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Radar, Clock, ShieldAlert } from 'lucide-react'
 import { Link } from 'react-router'
+import { Chip } from '@/components/grammar'
 import type { ThreatData } from '@/data/threatsData'
 import { getThreatClass } from './threatClassification'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
@@ -133,17 +134,17 @@ export const SectorExposureHero = ({
           {hasScope ? (
             <div className="flex items-baseline gap-2">
               <span className="type-hero-stat text-foreground tabular-nums">{total}</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 threat{total === 1 ? '' : 's'} in the catalog match{' '}
                 <span className="font-semibold text-foreground">{sectorLabel}</span>
               </span>
             </div>
           ) : (
             <div>
-              <p className="text-sm font-semibold text-foreground">
+              <p className="type-body font-semibold text-foreground">
                 Choose a sector to scope this view
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-1 type-small leading-relaxed text-muted-foreground">
                 The full catalog spans {total} records across many sectors. It does not mean every
                 record applies to your organisation.
               </p>
@@ -219,7 +220,7 @@ export const SectorExposureHero = ({
             <Eyebrow>Mosca planning model</Eyebrow>
             <Clock size={14} className="text-muted-foreground" aria-hidden="true" />
           </div>
-          <p className="text-sm font-semibold text-foreground">
+          <p className="type-body font-semibold text-foreground">
             No personal deadline is calculated yet
           </p>
           <p className="mt-2 type-small leading-relaxed text-muted-foreground">
@@ -229,7 +230,7 @@ export const SectorExposureHero = ({
           </p>
           <Link
             to="/business/tools/breach-simulator"
-            className="mt-2 inline-block text-xs text-primary underline"
+            className="mt-2 inline-flex items-center type-small text-primary underline max-md:min-h-touch"
           >
             Open the Mosca calculator
           </Link>
@@ -242,9 +243,7 @@ export const SectorExposureHero = ({
           <div className="mb-1.5 flex items-center justify-between">
             <Eyebrow>{rem < 0 ? 'Your Mosca migration window' : 'Your migration deadline'}</Eyebrow>
             <span className="flex items-center gap-2">
-              <span className="rounded-full bg-muted px-1.5 py-0.5 type-small font-medium text-muted-foreground">
-                Example values
-              </span>
+              <Chip family="category" word="Example values" />
               <span className={`type-eyebrow flex items-center gap-1 font-bold ${urgencyTone}`}>
                 <Clock size={12} aria-hidden="true" />
                 {urgency}
@@ -263,7 +262,7 @@ export const SectorExposureHero = ({
                 <span className={`type-eyebrow font-bold ${urgencyTone}`}>Closed in</span>
                 <span className={`type-hero-stat tabular-nums ${urgencyTone}`}>{deadline}</span>
               </div>
-              <div className={`mt-0.5 text-xs font-semibold ${urgencyTone}`}>
+              <div className={`mt-0.5 type-small font-semibold ${urgencyTone}`}>
                 {Math.abs(rem)} year{Math.abs(rem) === 1 ? '' : 's'} past the safe-start line for{' '}
                 <span className="text-foreground">{sectorLabel}</span>
               </div>
@@ -271,7 +270,7 @@ export const SectorExposureHero = ({
           ) : (
             <div className="flex items-baseline gap-2">
               <span className={`type-hero-stat tabular-nums ${urgencyTone}`}>{deadline}</span>
-              <span className="text-xs text-muted-foreground">
+              <span className="type-small text-muted-foreground">
                 latest safe start for{' '}
                 <span className="font-semibold text-foreground">{sectorLabel}</span>
               </span>
@@ -282,7 +281,10 @@ export const SectorExposureHero = ({
               ? `With these example values the safe-start line has already passed: migration for ${sectorLabel} should already have started, and long-lived data may already be exposed once a CRQC arrives.`
               : `With these example values there are about ${rem} years left before migration must have started.`}{' '}
             The values are this site&apos;s planning estimates, not your figures.{' '}
-            <Link to="/business/tools/breach-simulator" className="text-primary underline">
+            <Link
+              to="/business/tools/breach-simulator"
+              className="inline-flex items-center text-primary underline max-md:min-h-touch"
+            >
               Enter your own data lifetime and migration time
             </Link>
             .

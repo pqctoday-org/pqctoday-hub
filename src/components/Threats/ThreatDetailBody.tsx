@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The dossier of one threat: what the one record viewer shows in its type detail slot (V6). The
- * header, the actions (Copy link, Ask Assistant, Endorse, Flag, Close) and the summary are the
- * viewer's own; this holds what is particular to a threat.
+ * The dossier of one threat: what the one record viewer shows in its type detail slot (V6) and
+ * its Source & trust slot (V7). The header, the actions (Copy link, Ask Assistant, Endorse, Flag,
+ * Close), the summary and NextAction are the viewer's own; this holds what is particular to a
+ * threat.
  */
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import {
   ShieldAlert,
   Lock,
@@ -12,7 +13,6 @@ import {
   ExternalLink,
   BookOpen,
   ShieldCheck,
-  ClipboardCheck,
   ArrowRight,
   BookCheck,
   CalendarCheck,
@@ -25,8 +25,8 @@ import {
   Siren,
   Earth,
 } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
-import { Chip, RoleButton, verbLabel } from '@/components/grammar'
+import { Link } from 'react-router'
+import { Chip, PageTabBar } from '@/components/grammar'
 import type { ThreatItem } from '../../data/threatsData'
 import {
   candidateResponseMaturityText,
@@ -35,7 +35,6 @@ import {
 import { MODULE_CATALOG } from '../PKILearning/moduleData'
 import { threatStandardLinks } from '@/data/threatRelatedStandards'
 import { THREAT_RECORD_TYPE_LABELS, getThreatRecordType } from '@/data/threatRecordTypes'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { ThreatResponsePractice } from '@/components/Threats/ThreatResponsePractice'
 import { getSocUseCases, getIrPlaybooks, getShorTier, SHOR_TIER_DEFS } from './threatClassification'
 import { formatSocCite, SOC_CTI_SECTION, SOC_LEARN_MODULE_HREF } from '@/data/socQuantumPlaybook'
@@ -58,9 +57,9 @@ import { classChipProps, severityChipProps } from './threatGrammar'
 /** An at-risk / PQC field, or an honest "not yet specified" when blank. */
 const SpecifiedOrNot = ({ value }: { value: string }) =>
   value.trim() ? (
-    <p className="text-sm font-mono text-foreground/80 break-words">{value}</p>
+    <p className="type-body font-mono text-foreground/80 break-words">{value}</p>
   ) : (
-    <p className="text-sm italic text-muted-foreground">{NOT_YET_SPECIFIED}</p>
+    <p className="type-body italic text-muted-foreground">{NOT_YET_SPECIFIED}</p>
   )
 
 interface ThreatDetailBodyProps {
@@ -72,12 +71,26 @@ interface ThreatDetailBodyProps {
   onJumpToHorizon?: () => void
 }
 
+const DETAIL_TABS = [
+  { slug: 'detection', label: 'Detection / SOC' },
+  { slug: 'response', label: 'Incident Response' },
+]
+
 export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
   threat,
   detailTab,
   onDetailTabChange,
   onJumpToHorizon,
 }) => {
+  // Support both controlled (?threattab=) and uncontrolled usage (e.g. Compliance For You).
+  const [internalTab, setInternalTab] = useState<ThreatDetailTab>('detection')
+  const activeTab: ThreatDetailTab = detailTab ?? internalTab
+  const handleTabChange = (slug: string) => {
+    const next = slug as ThreatDetailTab
+    if (onDetailTabChange) onDetailTabChange(next)
+    else setInternalTab(next)
+  }
+
   // Implementation-attack surface of the recommended PQC replacement(s) — cross-linked
   // from the single-source attack-profile data (no duplication of the Algorithms tab).
   const replacementAttackProfiles = useMemo(
@@ -85,22 +98,9 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
     [threat.pqcReplacement]
   )
 
-  const sourceCaveat = useMemo(
-    () => getSourceCaveat(threat.threatId, threat.secondarySources),
-    [threat.threatId, threat.secondarySources]
-  )
-  const secondSources = useMemo(
-    () => secondSourceLines(threat.secondarySources),
-    [threat.secondarySources]
-  )
-  const lineage = useMemo(() => getThreatLineage(threat.threatId), [threat.threatId])
-  const claimsLine = claimsCheckedText(lineage)
-  const sourceFacts = sourceFactLines(threat)
-  const navigate = useNavigate()
-
   return (
     <div className="space-y-6" data-testid="threat-detail-body">
-      <p className="text-xs leading-relaxed text-muted-foreground">
+      <p className="type-small leading-relaxed text-muted-foreground">
         <span className="font-semibold text-foreground/80">Why this site priority: </span>
         {sitePriorityRationale(threat)}
       </p>
@@ -108,14 +108,14 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-muted/30 p-4 rounded-lg border border-border/50">
           <h3 className="type-eyebrow text-status-error flex items-center gap-2 mb-2">
-            <Lock size={14} /> At-Risk Cryptography
+            <Lock size={14} aria-hidden="true" /> At-Risk Cryptography
           </h3>
           <SpecifiedOrNot value={threat.cryptoAtRisk} />
         </div>
 
         <div className="bg-primary/10 p-4 rounded-lg border border-primary/20">
           <h3 className="type-eyebrow flex items-center gap-2 font-display text-heading mb-2">
-            <Cpu size={14} /> Candidate response
+            <Cpu size={14} aria-hidden="true" /> Candidate response
           </h3>
           <SpecifiedOrNot value={threat.pqcReplacement} />
           {threat.pqcReplacement.trim() && (
@@ -130,9 +130,10 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
       {replacementAttackProfiles.length > 0 && (
         <div className="bg-status-warning/10 p-4 rounded-lg border border-status-warning/20">
           <h3 className="type-eyebrow text-status-warning flex items-center gap-2 mb-2">
-            <ShieldAlert size={14} /> Implementation pitfalls of the PQC replacement
+            <ShieldAlert size={14} aria-hidden="true" /> Implementation pitfalls of the PQC
+            replacement
           </h3>
-          <p className="text-xs text-muted-foreground mb-3">
+          <p className="type-small text-muted-foreground mb-3">
             Migrating the algorithm isn&apos;t enough — these PQC algorithms have documented
             implementation-level attack surfaces (side-channel, fault injection, RNG). Harden
             against them during rollout.
@@ -141,7 +142,10 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
             {replacementAttackProfiles.map((p) => {
               const evidence = p.attacks.filter((a) => a.status === 'yes').length
               return (
-                <div key={p.algorithm} className="flex items-center justify-between gap-2 text-xs">
+                <div
+                  key={p.algorithm}
+                  className="flex items-center justify-between gap-2 type-small"
+                >
                   <span className="font-medium text-foreground">{p.algorithm}</span>
                   <span className="text-muted-foreground">
                     {evidence} attack {evidence === 1 ? 'category' : 'categories'} with evidence
@@ -158,9 +162,9 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
                 ? `/algorithms?tab=validation&section=attacks&attack=${encodeURIComponent(attackProfileId(replacementAttackProfiles[0]))}`
                 : '/algorithms?tab=validation&section=attacks'
             }
-            className="mt-3 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+            className="mt-3 inline-flex items-center gap-1 type-small text-primary hover:underline max-md:min-h-touch"
           >
-            Full attack profiles &amp; countermeasures <ArrowRight size={12} />
+            Full attack profiles &amp; countermeasures <ArrowRight size={12} aria-hidden="true" />
           </Link>
         </div>
       )}
@@ -176,7 +180,7 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
             <Chip family="category" word={SHOR_TIER_DEFS[getShorTier(threat)].short} />
           </div>
           {/* Shor-resource tier explanation — Threats #4 */}
-          <p className="text-xs text-muted-foreground mt-2">
+          <p className="type-small text-muted-foreground mt-2">
             {SHOR_TIER_DEFS[getShorTier(threat)].blurb}
           </p>
           <p className="mt-1 type-small leading-relaxed text-muted-foreground">
@@ -186,26 +190,146 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
         </div>
       </div>
 
-      {/* Evidence — lineage, not scores (ruling R2 / UX-4). What the
-        reader can check: is the cited document the one this row names,
-        how many of the row's claims it was found to state, which
-        approved second sources state the rest, and when the row was
-        last verified. No extraction-confidence or "accuracy"
-        percentages: those were scores about the extraction, not
-        evidence about the claim. data_quality_notes is NOT rendered —
-        it is the maintenance log, written for maintainers. */}
-      <div className="pt-4 border-t border-border">
+      {/* Detection / SOC + Incident-Response — Threats #3 / #6 */}
+      <div className="pt-4 border-t border-border mt-4">
         <h3 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
-          <ShieldCheck size={14} className="text-primary" /> Evidence
+          <Radar size={14} className="text-primary" aria-hidden="true" /> Educational Detection &amp;
+          Response Examples
         </h3>
+        <PageTabBar
+          tabs={DETAIL_TABS}
+          value={activeTab}
+          onChange={handleTabChange}
+          label="Detection and incident response examples"
+          className="mb-3"
+        />
+
+        {activeTab === 'detection' ? (
+          <div role="tabpanel">
+            <p className="type-small text-muted-foreground mb-3">
+              Site-mapped examples for this threat class, drawn from the self-published Applied
+              Quantum PQC Migration Framework v3.0. Treat them as teaching prompts to adapt and
+              validate, not authoritative control requirements.
+            </p>
+            <ul className="space-y-2.5">
+              {getSocUseCases(threat).map((uc) => (
+                <li key={uc.id} className="bg-muted/30 rounded-lg border border-border/50 p-3">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <Chip family="category" word={uc.code} />
+                    <span className="type-small font-semibold text-foreground">{uc.title}</span>
+                  </div>
+                  <p className="type-small text-muted-foreground">{uc.summary}</p>
+                  <p className="type-small text-muted-foreground mt-1">
+                    Source: {formatSocCite(uc.source)}
+                    {uc.sourceHeading !== uc.title && (
+                      <> (titled &ldquo;{uc.sourceHeading}&rdquo; in v3.0)</>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="type-small text-muted-foreground mt-3">
+              Tracking progress toward a CRQC is threat intelligence, not a detection use case (
+              {SOC_CTI_SECTION.title}, {formatSocCite(SOC_CTI_SECTION.source)}) — see the{' '}
+              <a
+                href="#crqc-threat-horizon"
+                onClick={(e) => {
+                  e.preventDefault()
+                  onJumpToHorizon?.()
+                }}
+                className="text-primary hover:underline"
+              >
+                CRQC Threat Horizon
+              </a>{' '}
+              on this page.
+            </p>
+          </div>
+        ) : (
+          <div role="tabpanel">
+            <p className="type-small text-muted-foreground mb-3">
+              Site-mapped incident-response examples from the same self-published source. Validate
+              triggers, evidence and escalation paths against your own procedures.
+            </p>
+            <ul className="space-y-2.5">
+              {getIrPlaybooks(threat).map((pb) => (
+                <li key={pb.id} className="bg-muted/30 rounded-lg border border-border/50 p-3">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Siren size={14} className="text-status-error shrink-0" aria-hidden="true" />
+                    <span className="type-body font-semibold text-foreground">
+                      Playbook {pb.number}: {pb.title}
+                    </span>
+                  </div>
+                  <p className="type-small text-muted-foreground mb-1">
+                    <span className="font-semibold text-foreground/80">Trigger:</span> {pb.trigger}
+                  </p>
+                  <p className="type-small text-muted-foreground">{pb.summary}</p>
+                  <p className="type-small text-muted-foreground mt-1">
+                    Source: {formatSocCite(pb.source)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <Link
+              to={SOC_LEARN_MODULE_HREF}
+              className="mt-3 inline-flex items-center gap-1.5 type-small font-semibold text-primary hover:underline max-md:min-h-touch"
+            >
+              Learn: SOC Implementation for PQC
+              <ArrowRight size={12} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
+      </div>
+
+      <ThreatResponsePractice threatId={threat.threatId} />
+    </div>
+  )
+}
+
+/**
+ * V7 Source & trust slot for a threat: lineage evidence, source caveat, approved second sources,
+ * and quiet inline reading links (standards, lessons, and the World building) — keeping evidence,
+ * limits, and further reading in ladder order after the technical dossier.
+ */
+export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat }) => {
+  const sourceCaveat = useMemo(
+    () => getSourceCaveat(threat.threatId, threat.secondarySources),
+    [threat.threatId, threat.secondarySources]
+  )
+  const secondSources = useMemo(
+    () => secondSourceLines(threat.secondarySources),
+    [threat.secondarySources]
+  )
+  const lineage = useMemo(() => getThreatLineage(threat.threatId), [threat.threatId])
+  const claimsLine = claimsCheckedText(lineage)
+  const sourceFacts = sourceFactLines(threat)
+  const standards = useMemo(() => threatStandardLinks(threat), [threat])
+  const modules = useMemo(
+    () =>
+      (threat.relatedModules ?? [])
+        .map((slug) => {
+          // eslint-disable-next-line security/detect-object-injection
+          const mod = MODULE_CATALOG[slug]
+          return mod ? { slug, title: mod.title } : null
+        })
+        .filter((m): m is { slug: string; title: string } => m !== null),
+    [threat.relatedModules]
+  )
+
+  return (
+    <div className="mt-2 space-y-4">
+      {/* Evidence — lineage, not scores (ruling R2 / UX-4). */}
+      <div>
+        <h4 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
+          <ShieldCheck size={14} className="text-primary" aria-hidden="true" /> Evidence
+        </h4>
         {threat.sourceUrl ? (
           <a
             href={threat.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-start gap-2 text-primary hover:underline text-sm break-words"
+            className="inline-flex items-start gap-2 text-primary hover:underline type-body break-words"
           >
-            <ExternalLink size={14} className="mt-0.5 shrink-0" />
+            <ExternalLink size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>
               {threat.mainSource || 'View Source'}
               {threat.sourceMirrorOf && (
@@ -214,9 +338,9 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
             </span>
           </a>
         ) : (
-          threat.mainSource && <p className="text-sm text-foreground">{threat.mainSource}</p>
+          threat.mainSource && <p className="type-body text-foreground">{threat.mainSource}</p>
         )}
-        <ul className="mt-2 space-y-1 text-xs text-muted-foreground leading-relaxed">
+        <ul className="mt-2 space-y-1 type-small text-muted-foreground leading-relaxed">
           <li className="flex items-start gap-1.5">
             {lineage.sourceConfirmed ? (
               <CheckCircle2
@@ -252,19 +376,13 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
             </li>
           )}
         </ul>
-        {/* Reader caveat from the claim ledger: the cited document
-            does not itself state this entry's quantum-specific
-            points. Never "the source disagrees" — see
-            threatClaimStatus.ts. */}
         {sourceCaveat && (
-          <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+          <p className="mt-2 type-small text-muted-foreground leading-relaxed">
             {formatSourceCaveat(sourceCaveat)}
           </p>
         )}
-        {/* Approved second sources: an independent document checked
-            word for word to state these claims (review queue). */}
         {secondSources.map((s) => (
-          <p key={s.ref} className="mt-2 text-xs text-muted-foreground leading-relaxed">
+          <p key={s.ref} className="mt-2 type-small text-muted-foreground leading-relaxed">
             <Link
               to={`/library?ref=${encodeURIComponent(s.ref)}`}
               className="text-primary hover:underline"
@@ -275,178 +393,63 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
         ))}
       </div>
 
-      {/* Detection / SOC + Incident-Response — Threats #3 / #6 */}
-      <div className="pt-4 border-t border-border mt-4">
-        <h3 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
-          <Radar size={14} className="text-primary" /> Educational Detection &amp; Response Examples
-        </h3>
-        <Tabs
-          defaultValue="detection"
-          value={detailTab}
-          onValueChange={(v) => onDetailTabChange?.(v as ThreatDetailTab)}
-        >
-          <TabsList>
-            <TabsTrigger value="detection" className="gap-1.5">
-              <Radar size={13} aria-hidden="true" /> Detection / SOC
-            </TabsTrigger>
-            <TabsTrigger value="response" className="gap-1.5">
-              <Siren size={13} aria-hidden="true" /> Incident Response
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="detection">
-            <p className="text-xs text-muted-foreground mb-3">
-              Site-mapped examples for this threat class, drawn from the self-published Applied
-              Quantum PQC Migration Framework v3.0. Treat them as teaching prompts to adapt and
-              validate, not authoritative control requirements.
-            </p>
-            <ul className="space-y-2.5">
-              {getSocUseCases(threat).map((uc) => (
-                <li key={uc.id} className="bg-muted/30 rounded-lg border border-border/50 p-3">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="type-small font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
-                      {uc.code}
-                    </span>
-                    <span className="text-xs font-semibold text-foreground">{uc.title}</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{uc.summary}</p>
-                  <p className="type-small text-muted-foreground mt-1">
-                    Source: {formatSocCite(uc.source)}
-                    {uc.sourceHeading !== uc.title && (
-                      <> (titled &ldquo;{uc.sourceHeading}&rdquo; in v3.0)</>
-                    )}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <p className="type-small text-muted-foreground mt-3">
-              Tracking progress toward a CRQC is threat intelligence, not a detection use case (
-              {SOC_CTI_SECTION.title}, {formatSocCite(SOC_CTI_SECTION.source)}) — see the{' '}
-              <a
-                href="#crqc-threat-horizon"
-                onClick={(e) => {
-                  e.preventDefault()
-                  onJumpToHorizon?.()
-                }}
-                className="text-primary hover:underline"
-              >
-                CRQC Threat Horizon
-              </a>{' '}
-              on this page.
-            </p>
-          </TabsContent>
-
-          <TabsContent value="response">
-            <p className="text-xs text-muted-foreground mb-3">
-              Site-mapped incident-response examples from the same self-published source. Validate
-              triggers, evidence and escalation paths against your own procedures.
-            </p>
-            <ul className="space-y-2.5">
-              {getIrPlaybooks(threat).map((pb) => (
-                <li key={pb.id} className="bg-muted/30 rounded-lg border border-border/50 p-3">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Siren size={14} className="text-status-error shrink-0" />
-                    <span className="text-sm font-semibold text-foreground">
-                      Playbook {pb.number}: {pb.title}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mb-1">
-                    <span className="font-semibold text-foreground/80">Trigger:</span> {pb.trigger}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{pb.summary}</p>
-                  <p className="type-small text-muted-foreground mt-1">
-                    Source: {formatSocCite(pb.source)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <Link
-              to={SOC_LEARN_MODULE_HREF}
-              className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-primary/10 text-primary border border-primary/20 rounded-lg hover:bg-primary/20 transition-colors"
-            >
-              Learn: SOC Implementation for PQC
-              <ArrowRight size={12} />
-            </Link>
-          </TabsContent>
-        </Tabs>
-      </div>
-
-      <ThreatResponsePractice threatId={threat.threatId} />
-      {threatStandardLinks(threat).length > 0 && (
-        <div className="pt-4 border-t border-border mt-4">
-          <h3 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
-            <Library size={14} /> Related standards
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {threatStandardLinks(threat).map((std) => (
-              <Link
-                key={std.id}
-                to={std.deepLink}
-                title={std.title}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs transition-colors bg-chip text-chip-foreground font-bold border-2 border-ink hover:bg-highlight hover:text-heading"
-              >
-                <Library size={11} />
-                {std.id}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-      {threat.relatedModules && threat.relatedModules.length > 0 && (
-        <div className="pt-4 border-t border-border mt-4">
-          <h3 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
-            <BookOpen size={14} /> Learn More
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {threat.relatedModules.map((slug) => {
-              // eslint-disable-next-line security/detect-object-injection
-              const mod = MODULE_CATALOG[slug]
-              if (!mod) return null
-              return (
+      {standards.length > 0 && (
+        <div className="pt-3 border-t border-border">
+          <h4 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
+            <Library size={14} aria-hidden="true" /> Related standards
+          </h4>
+          <ul className="space-y-1">
+            {standards.map((std) => (
+              <li key={std.id} className="type-small">
                 <Link
-                  key={slug}
-                  to={`/learn/${slug}`}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
+                  to={std.deepLink}
+                  className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline max-md:min-h-touch"
                 >
-                  <BookOpen size={11} />
-                  {mod.title}
+                  <Library size={12} className="shrink-0" aria-hidden="true" />
+                  <span>{std.id}</span>
                 </Link>
-              )
-            })}
-          </div>
+                {std.title && std.title !== std.id && (
+                  <span className="text-muted-foreground"> — {std.title}</span>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
-      <div className="pt-4 border-t border-border mt-4">
+
+      {modules.length > 0 && (
+        <div className="pt-3 border-t border-border">
+          <h4 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
+            <BookOpen size={14} aria-hidden="true" /> Learn More
+          </h4>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            {modules.map((mod) => (
+              <li key={mod.slug} className="type-small">
+                <Link
+                  to={`/learn/${mod.slug}`}
+                  className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline max-md:min-h-touch"
+                >
+                  <BookOpen size={12} className="shrink-0" aria-hidden="true" />
+                  <span>{mod.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="pt-3 border-t border-border">
         <Link
           to={worldThreatHref(threat.threatId)}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 type-body font-medium text-primary hover:underline max-md:min-h-touch"
           data-testid="threat-world-link"
         >
-          <Earth size={14} aria-hidden />
+          <Earth size={14} aria-hidden="true" />
           See it in the World
         </Link>
-        <p className="text-xs text-muted-foreground mt-1">
+        <p className="type-small text-muted-foreground mt-0.5">
           Opens the City building that lists this record.
         </p>
-      </div>
-      {/* Run Assessment CTA — part of the scrolling content now (UX-19).
-        It used to sit outside the scroll pane, pinned above the footer,
-        permanently covering ~90px of the dialog on every threat. */}
-      <div className="pt-4 border-t border-border mt-4">
-        <div className="p-4 rounded-lg border border-primary/20 bg-primary/5 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-              <ClipboardCheck size={14} className="text-primary shrink-0" />
-              Does this threat apply to your organization?
-            </p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Run the PQC Risk Assessment to see your exposure score and migration priorities.
-            </p>
-          </div>
-          <RoleButton emphasis="primary" dense onClick={() => navigate('/assess')}>
-            {verbLabel('tryIt')}
-          </RoleButton>
-        </div>
       </div>
     </div>
   )

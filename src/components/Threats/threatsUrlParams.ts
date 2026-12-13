@@ -275,6 +275,7 @@ const DEEP_LINK_PARAMS = [
   'view',
   'threattab',
   'cross',
+  'country',
 ] as const
 
 /** Is this a link into specific Threats content (a threat, a filtered set)?

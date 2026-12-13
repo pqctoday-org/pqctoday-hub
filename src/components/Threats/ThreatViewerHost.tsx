@@ -5,6 +5,7 @@
  * and the actions. Shared by the Threats page and the For You tab of Compliance.
  */
 import { useCallback, useMemo } from 'react'
+import { useNavigate } from 'react-router'
 import { RecordViewer, goPath } from '@/components/grammar'
 import type { ThreatItem } from '@/data/threatsData'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
@@ -13,7 +14,7 @@ import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { useEndorsementStore } from '@/store/useEndorsementStore'
 import { buildEndorsementUrl, buildFlagUrl, logEndorsement } from '@/utils/endorsement'
 import { candidateResponseMaturity } from '@/data/threatEducationalAssessment'
-import { ThreatDetailBody } from './ThreatDetailBody'
+import { ThreatDetailBody, ThreatSourceAndTrust } from './ThreatDetailBody'
 import { buildThreatViewerRecord } from './threatGrammar'
 import type { ThreatDetailTab } from './threatsUrlParams'
 
@@ -41,7 +42,9 @@ export function ThreatViewerHost({
   onDetailTabChange,
   onJumpToHorizon,
 }: ThreatViewerHostProps) {
+  const navigate = useNavigate()
   const askAssistant = useAskAssistant()
+  const myThreats = useBookmarkStore((s) => s.myThreats)
   const toggleMyThreat = useBookmarkStore((s) => s.toggleMyThreat)
   const markEndorsed = useEndorsementStore((s) => s.markEndorsed)
 
@@ -55,7 +58,8 @@ export function ThreatViewerHost({
               detailTab={detailTab}
               onDetailTabChange={onDetailTabChange}
               onJumpToHorizon={onJumpToHorizon}
-            />
+            />,
+            <ThreatSourceAndTrust threat={threat} />
           )
         : null,
     [threat, detailTab, onDetailTabChange, onJumpToHorizon]
@@ -108,6 +112,18 @@ export function ThreatViewerHost({
     )
   }, [threat])
 
+  const onOpenRelated = useCallback(
+    (tag: string) => {
+      navigate(goPath(tag))
+    },
+    [navigate]
+  )
+
+  const openSource =
+    threat?.sourceUrl && threat.sourceUrlQuality !== 'url_needs_review'
+      ? { href: threat.sourceUrl, label: 'Open source' }
+      : undefined
+
   return (
     <RecordViewer
       record={record}
@@ -115,7 +131,9 @@ export function ThreatViewerHost({
       onAskAssistant={onAskAssistant}
       onCopyLink={onCopyLink}
       onSave={toggleMyThreat}
-      onOpenRelated={() => undefined}
+      saved={Boolean(threat && myThreats.includes(threat.threatId))}
+      onOpenRelated={onOpenRelated}
+      openSource={openSource}
       onEndorse={onEndorse}
       onFlag={onFlag}
     />

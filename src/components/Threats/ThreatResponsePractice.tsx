@@ -7,7 +7,7 @@ export function ThreatResponsePractice({ threatId }: { threatId: string }) {
   return (
     <section
       aria-label="Payment signature evidence and practice"
-      className="glass-panel space-y-2 p-3 text-xs"
+      className="glass-panel glass-panel-row space-y-2 p-3 type-small"
     >
       <h3 className="type-block-title">Payment signature evidence and practice</h3>
       <p className="text-muted-foreground">
