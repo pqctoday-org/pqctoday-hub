@@ -3,7 +3,7 @@
 // globeCrypto, standalone Hub record cards from globeRecordCards, and the 633 individual shown
 // sites from worldSourcesData — honoring ?sites=, ?country=, ?vendor=, ?site=, and ?layer=
 // without loading the 3.5 MB 3D Globe iframe on phones.
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Globe, MapPin, Search, ShieldCheck } from 'lucide-react'
 import { RoleButton, SegmentedControl, TagChip } from '@/components/grammar'
@@ -167,19 +167,18 @@ export function MobileWorldSites({
   const records = useMemo(() => globeRecordCards(), [])
 
   const hasSiteLevelFilter = Boolean(country || vendor || site)
-  const [subView, setSubView] = useState<'layers' | 'sites'>(() =>
-    hasSiteLevelFilter ? 'sites' : 'layers'
+  const filterKey = `${country ?? ''}|${vendor ?? ''}|${site ?? ''}`
+  const [viewChoice, setViewChoice] = useState<{ key: string; view: 'layers' | 'sites' } | null>(
+    null
   )
+  const subView: 'layers' | 'sites' =
+    viewChoice && viewChoice.key === filterKey
+      ? viewChoice.view
+      : hasSiteLevelFilter
+        ? 'sites'
+        : 'layers'
   const [query, setQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
-
-  // Switch automatically to individual Sites whenever a country, vendor, or site deep link arrives
-  useEffect(() => {
-    if (country || vendor || site) {
-      setSubView('sites')
-      setVisibleCount(PAGE_SIZE)
-    }
-  }, [country, vendor, site])
 
   const allowedLayerKeys = useMemo(() => {
     if (layer) return new Set([layer])
@@ -205,7 +204,8 @@ export function MobileWorldSites({
       if (vendor && s.vendorId !== vendor) return false
       if (country && !matchesCountry(s, country)) return false
       if (q) {
-        const hay = `${siteDisplayName(s)} ${s.place} ${layerLabel(s.layer)} ${s.claim}`.toLowerCase()
+        const hay =
+          `${siteDisplayName(s)} ${s.place} ${layerLabel(s.layer)} ${s.claim}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
@@ -287,7 +287,10 @@ export function MobileWorldSites({
           ariaLabel="Sites view mode"
           look="tool"
           value={subView}
-          onChange={(v) => setSubView(v as 'layers' | 'sites')}
+          onChange={(v) => {
+            setViewChoice({ key: filterKey, view: v as 'layers' | 'sites' })
+            setVisibleCount(PAGE_SIZE)
+          }}
           options={[
             { value: 'layers', label: `Layers (${layerEntries.length + recordEntries.length})` },
             { value: 'sites', label: `Sites (${filteredSites.length})` },
