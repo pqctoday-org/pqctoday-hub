@@ -5,7 +5,7 @@
  * the user gets a one-paragraph read of what their result MEANS for them before the
  * full report scroll. Persona comes from the global lens (usePersonaStore).
  */
-import { Sparkles } from 'lucide-react'
+import { Chip } from '@/components/grammar'
 import { reportVerdict } from '@/data/reportVerdicts'
 import type { PersonaId } from '@/data/learningPersonas'
 import type { AssessmentResult } from '@/hooks/assessmentTypes'
@@ -18,12 +18,11 @@ interface ReportVerdictBlockProps {
 export function ReportVerdictBlock({ persona, result }: ReportVerdictBlockProps) {
   const verdict = reportVerdict(persona, result)
   return (
-    <div className="glass-panel p-4 print:border-0 print:p-0">
+    <div className="rounded-2xl border border-border bg-card p-4 print:border-0 print:p-0">
       <div className="mb-1.5 flex items-center gap-2">
-        <span className="type-eyebrow font-mono font-extrabold text-heading">Verdict</span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 type-small font-semibold text-secondary print:hidden">
-          <Sparkles size={11} aria-hidden="true" />
-          {verdict.tag}
+        <span className="type-eyebrow font-extrabold text-heading">Verdict</span>
+        <span className="print:hidden">
+          <Chip family="category" word={verdict.tag} />
         </span>
       </div>
       <p className="type-body leading-relaxed text-foreground">{verdict.narrative}</p>

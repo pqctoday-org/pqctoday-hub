@@ -28,7 +28,7 @@ import {
 import type { ReportSectionId, ReportCTA } from '../../data/personaConfig'
 import { PERSONAS, pathModuleCount } from '../../data/learningPersonas'
 import type { PersonaId } from '../../data/learningPersonas'
-import { CardGrid, RoleButton, verbLabel } from '@/components/grammar'
+import { CardGrid, Chip, RoleButton, verbLabel } from '@/components/grammar'
 import { softwareData } from '../../data/migrateData'
 import { productMatchesIndustry } from '../../data/industryMatch'
 import { ASSESS_TO_THREATS_INDUSTRY } from './ReportThreatsAppendix'
@@ -101,7 +101,10 @@ const EMPTY_SUBCATEGORIES: Record<string, string[]> = {}
 
 function SharedNotIncluded({ title, id }: { title: string; id?: string }) {
   return (
-    <section id={id} className="glass-panel p-4 print:break-inside-avoid">
+    <section
+      id={id}
+      className="rounded-2xl border border-border bg-card p-4 print:break-inside-avoid"
+    >
       <h3 className="type-block-title">{title}</h3>
       <p className="mt-2 text-sm text-muted-foreground">
         Not included in this shared assessment. This link contains no saved {title.toLowerCase()}{' '}
@@ -391,16 +394,12 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           <Info size={15} aria-hidden="true" />
                         </RoleButton>
                       </div>
-                      <span
-                        className={clsx(
-                          'inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border mt-2',
-                          isComprehensive
-                            ? 'border-primary/30 bg-primary/10 text-primary'
-                            : 'border-border bg-muted/20 text-muted-foreground'
-                        )}
-                      >
-                        {isComprehensive ? 'Comprehensive Assessment' : 'Quick Assessment'}
-                      </span>
+                      <div className="mt-2">
+                        <Chip
+                          family="category"
+                          word={isComprehensive ? 'Comprehensive Assessment' : 'Quick Assessment'}
+                        />
+                      </div>
                     </div>
 
                     {/* Persona verdict (redesign) — re-leads the result for the active role,
@@ -418,7 +417,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                       clear affordance back to the full report. Hidden in print. */}
                     {activePhaseDef && (
                       <div
-                        className="glass-panel rounded-2xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 print:hidden border-l-4 border-l-primary"
+                        className="rounded-2xl border border-border bg-card p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 print:hidden border-l-4 border-l-primary"
                         data-testid="report-phase-header"
                       >
                         <div className="flex items-start gap-2 text-sm">
@@ -446,7 +445,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
 
                     {/* Summary / full report toggle (shown when persona hides sections) */}
                     {hasSummaryMode && !showFullReport && (
-                      <div className="glass-panel rounded-2xl p-3 flex items-center justify-between print:hidden">
+                      <div className="rounded-2xl border border-border bg-card p-3 flex items-center justify-between print:hidden">
                         <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                           <Briefcase size={14} className="text-primary" />
                           Showing summary view
@@ -457,7 +456,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                       </div>
                     )}
                     {hasSummaryMode && showFullReport && (
-                      <div className="glass-panel rounded-2xl p-3 flex items-center justify-between print:hidden">
+                      <div className="rounded-2xl border border-border bg-card p-3 flex items-center justify-between print:hidden">
                         <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                           <Briefcase size={14} className="text-primary" />
                           Showing full technical report
@@ -798,6 +797,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           title="NICE Framework Workforce Gap Report"
                           icon={<GraduationCap className="text-primary" size={20} />}
                           defaultOpen={false}
+                          infoTip="niceGap"
                         >
                           <NiceGapReportSection result={result} input={getInput()!} />
                         </CollapsibleSection>
@@ -840,7 +840,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                         )
                         if (hidden.length === 0) return null
                         return (
-                          <div className="glass-panel rounded-2xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 print:hidden border-l-4 border-l-muted-foreground/30">
+                          <div className="rounded-2xl border border-border bg-card p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 print:hidden border-l-4 border-l-muted-foreground/30">
                             <div className="text-xs text-muted-foreground leading-relaxed">
                               <span className="font-medium text-foreground">
                                 {hidden.length} section{hidden.length !== 1 ? 's' : ''} hidden
@@ -861,7 +861,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                       workflow, so it must not appear while they're looking at someone
                       else's shared/example report. */}
                     {!shared && !workflowActive && assessmentStatus === 'complete' && (
-                      <div className="glass-panel p-4 print:hidden">
+                      <div className="rounded-2xl border border-border bg-card p-4 print:hidden">
                         <div className="mt-0 pt-0 border-t border-border">
                           <RoleButton emphasis="primary" onClick={startWorkflow}>
                             <Compass size={16} aria-hidden="true" />

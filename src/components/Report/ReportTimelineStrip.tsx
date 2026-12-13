@@ -3,16 +3,20 @@ import React, { useMemo } from 'react'
 import { timelineData, transformToGanttData, phaseColors } from '../../data/timelineData'
 import type { Phase } from '../../data/timelineData'
 
-const START_YEAR = 2024
-const END_YEAR = 2035
-const SPAN = END_YEAR - START_YEAR
+const DEFAULT_START_YEAR = 2024
+const DEFAULT_END_YEAR = 2035
 /** Narrowest bar drawn, so a single-year milestone is still visible. */
 const MIN_BAR_PCT = 1
 
-const TICK_YEARS = [2024, 2026, 2028, 2030, 2032, 2034, 2035]
+function buildTickYears(startYear: number, endYear: number): number[] {
+  const ticks: number[] = []
+  for (let yr = startYear; yr < endYear; yr += 2) ticks.push(yr)
+  if (ticks[ticks.length - 1] !== endYear) ticks.push(endYear)
+  return ticks
+}
 
-function yearToPercent(year: number): number {
-  return ((year - START_YEAR) / SPAN) * 100
+function yearToPercent(year: number, startYear: number, span: number): number {
+  return ((year - startYear) / span) * 100
 }
 
 /** "2035" for a single-year milestone, "2028–2035" for a span. */
@@ -41,15 +45,25 @@ export const ReportTimelineStrip: React.FC<ReportTimelineStripProps> = ({ countr
   }
 
   const { phases } = countryData
+  const startYear = Math.min(
+    DEFAULT_START_YEAR,
+    ...phases.map((p) => p.startYear).filter((y) => Number.isFinite(y))
+  )
+  const endYear = Math.max(
+    DEFAULT_END_YEAR,
+    ...phases.map((p) => p.endYear).filter((y) => Number.isFinite(y))
+  )
+  const span = Math.max(1, endYear - startYear)
+  const tickYears = buildTickYears(startYear, endYear)
 
   return (
     <div className="space-y-3 overflow-x-auto">
       {/* Year scale header */}
       <div className="relative h-5 min-w-[320px]">
-        {TICK_YEARS.map((yr, i) => {
-          const left = yearToPercent(yr)
+        {tickYears.map((yr, i) => {
+          const left = yearToPercent(yr, startYear, span)
           const isFirst = i === 0
-          const isLast = i === TICK_YEARS.length - 1
+          const isLast = i === tickYears.length - 1
           const transform = isFirst
             ? 'translateX(0)'
             : isLast
@@ -73,14 +87,15 @@ export const ReportTimelineStrip: React.FC<ReportTimelineStripProps> = ({ countr
       {/* Phase rows */}
       <div className="space-y-1.5 min-w-[320px]">
         {phases.map((phase, idx) => {
-          const clampedStart = Math.max(START_YEAR, phase.startYear)
-          const clampedEnd = Math.min(END_YEAR, phase.endYear)
-          // The axis is inclusive at both ends: a milestone dated exactly START_YEAR
-          // or END_YEAR sits on the edge of the scale and must still be drawn.
-          if (clampedStart > END_YEAR || clampedEnd < START_YEAR) return null
+          const clampedStart = Math.max(startYear, phase.startYear)
+          const clampedEnd = Math.min(endYear, phase.endYear)
+          if (clampedStart > endYear || clampedEnd < startYear) return null
 
-          const startPct = yearToPercent(clampedStart)
-          const widthPct = Math.max(MIN_BAR_PCT, yearToPercent(clampedEnd) - startPct)
+          const startPct = yearToPercent(clampedStart, startYear, span)
+          const widthPct = Math.max(
+            MIN_BAR_PCT,
+            yearToPercent(clampedEnd, startYear, span) - startPct
+          )
           // Keep the bar inside the track when it sits on the right-hand edge.
           const leftPct = Math.min(startPct, 100 - widthPct)
           const phaseColor =
@@ -106,7 +121,8 @@ export const ReportTimelineStrip: React.FC<ReportTimelineStripProps> = ({ countr
                     backgroundColor: phaseColor,
                     opacity: 0.85,
                   }}
-                  title={`${phase.phase}: ${yearsLabel(phase.startYear, phase.endYear)}`}
+                  role="img"
+                  aria-label={`${phase.phase}: ${yearsLabel(phase.startYear, phase.endYear)}`}
                 />
               </div>
 

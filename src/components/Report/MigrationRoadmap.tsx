@@ -10,7 +10,7 @@ import {
 } from './countryMilestone'
 import { SectionExpandContext } from '@/contexts/sectionExpandContext'
 import type { TimelineMilestone } from '../../hooks/assessmentTypes'
-import { Expander } from '@/components/grammar'
+import { Chip, Expander, TagChip } from '@/components/grammar'
 import { useSectionInfo } from './sections/reportContentShared'
 
 interface MigrationRoadmapProps {
@@ -159,7 +159,6 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
   const isSoft = milestone ? !milestone.binding : false
   const deadlineBadge = milestone ? (
     <span
-      title={milestone.title}
       className={clsx(
         'min-w-0 break-words text-xs font-mono px-2 py-1 rounded border',
         isSoft
@@ -193,7 +192,7 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
   const info = useSectionInfo('migrationRoadmap', { open, reveal: () => setOpen(true) })
 
   return (
-    <div className="glass-panel p-6 print:border print:border-border print:break-inside-auto">
+    <div className="rounded-2xl border border-border bg-card p-6 print:border print:border-border print:break-inside-auto">
       <div className="flex items-start gap-2">
         <Expander
           open={open}
@@ -307,22 +306,14 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
                                 {action.action}
                               </p>
                               {action.cswp39Step && (
-                                <span
-                                  className="type-eyebrow font-semibold px-1.5 py-0.5 rounded shrink-0 bg-muted text-muted-foreground"
-                                  title="CSWP.39 step"
-                                >
-                                  {action.cswp39Step.replace('-', ' ')}
-                                </span>
+                                <TagChip>{action.cswp39Step.replace('-', ' ')}</TagChip>
                               )}
-                              <span
-                                className={clsx(
-                                  'type-eyebrow font-bold px-1.5 py-0.5 rounded shrink-0',
-                                  effortStyle.bg,
-                                  effortStyle.color
-                                )}
-                              >
-                                {effortStyle.label}
-                              </span>
+                              <Chip
+                                family="severity"
+                                word={
+                                  effort === 'high' ? 'High' : effort === 'low' ? 'Low' : 'Medium'
+                                }
+                              />
                             </div>
                           )
                         })
@@ -358,7 +349,14 @@ export const MigrationRoadmap: React.FC<MigrationRoadmapProps> = ({
                   <>
                     <span className="text-muted-foreground/30">|</span>
                     <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <span className="inline-block w-3 h-3 rounded-sm border border-destructive/30 bg-destructive/10" />
+                      <span
+                        className={clsx(
+                          'inline-block w-3 h-3 rounded-sm border',
+                          isSoft
+                            ? 'border-border bg-muted'
+                            : 'border-destructive/30 bg-destructive/10'
+                        )}
+                      />
                       {isSoft ? 'Guidance target' : 'Regulatory deadline'} (
                       {currentYear + ' \u2192 ' + deadlineYear})
                     </span>

@@ -47,7 +47,7 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
       {
         label: 'Quantum Exposure inputs',
         detail:
-          'Algorithms (Step 3), Crypto Use Cases (Step 7), Data Retention (Step 8), Data Sensitivity (Step 4).',
+          'Algorithms (Step 3), Data Sensitivity (Step 4), Crypto Use Cases (Step 6), Data Retention (Step 7).',
       },
       {
         label: 'Migration Complexity inputs',
@@ -82,7 +82,7 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
           'Softer penalties for \u201cI don\u2019t know\u201d on technical questions (crypto agility, infrastructure) because executives delegate these details.',
       },
       {
-        persona: 'Developer / Architect / Researcher / Ops',
+        persona: 'GRC / Developer / Architect / Researcher / Ops / Cert Engineer / Curious',
         effect: 'Standard scoring \u2014 no adjustments.',
       },
     ],
@@ -157,7 +157,7 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
           'Reduced penalties for unknown crypto agility (\u221215%) and unknown infrastructure (\u22123 pts) in Migration Complexity. Reduced penalty for unknown migration status (\u22125 pts) in Org Readiness.',
       },
       {
-        persona: 'Developer / Architect / Researcher / Ops',
+        persona: 'GRC / Developer / Architect / Researcher / Ops / Cert Engineer / Curious',
         effect: 'Standard scoring with no adjustments.',
       },
     ],
@@ -203,6 +203,20 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
         persona: 'Ops',
         effect:
           'Infrastructure and configuration management focus, automation readiness, operational deployment guidance.',
+      },
+      {
+        persona: 'GRC',
+        effect:
+          'Obligations traced to source, evidence gaps named explicitly as gaps (not noncompliance), standard scoring with no unknown-answer softening.',
+      },
+      {
+        persona: 'Cert Engineer',
+        effect:
+          'FIPS 140-3, ACVP/CAVP validation, certificate lifecycle and compliance-testing framing.',
+      },
+      {
+        persona: 'Curious',
+        effect: 'Plain-language introduction to the risks and next learning steps.',
       },
       {
         persona: 'No persona selected',
@@ -462,12 +476,12 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
   migrationToolkit: {
     title: 'Migration Toolkit',
     summary:
-      'Shows products from the Migrate catalog in the infrastructure layers and sub-categories you selected, ordered by migration priority, helping you identify tools for your PQC migration. Your industry does not change the list; if no layer is selected, the whole catalog is listed.',
+      'Shows bookmarked products (when import is enabled) or Migrate catalog products in the infrastructure layers and sub-categories you selected, ordered by migration priority. Your industry does not change the list; if no layer is selected and nothing is bookmarked, the section prompts you to choose infrastructure layers in Step 12.',
     wizardInputs: [
       {
         label: 'Infrastructure (Step 12)',
         detail:
-          'Products are filtered to match your selected infrastructure layers and sub-categories (e.g., TLS libraries, PKI platforms, HSM vendors). With no layer selected, nothing is filtered and the whole catalog is listed.',
+          'Products are filtered to match your selected infrastructure layers and sub-categories (e.g., TLS libraries, PKI platforms, HSM vendors). With no layer selected and no bookmarked products imported, no products are listed until you select layers or browse the Migrate catalog.',
       },
       {
         label: 'Industry (Step 1)',
@@ -476,9 +490,11 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
       },
     ],
     personaEffects: [
-      { persona: 'Executive', effect: 'Section is collapsed by default.' },
-      { persona: 'Ops', effect: 'Section is open by default.' },
-      { persona: 'Developer / Architect / Researcher', effect: 'Section is open by default.' },
+      { persona: 'Executive / GRC / Curious', effect: 'Section is collapsed by default.' },
+      {
+        persona: 'Developer / Architect / Researcher / Ops / Cert Engineer',
+        effect: 'Section is open by default.',
+      },
     ],
     dataSources: [
       'Migrate catalog \u2014 PQC-ready software products with FIPS status, algorithm support, and infrastructure layer classification.',
@@ -593,10 +609,10 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
       },
     ],
     scoringPrinciples: [
-      'Line chart: plots each snapshot\u2019s educational priority index (0\u2013100). Reference lines at 70 and 40 show editorial model-band thresholds, not externally validated risk thresholds.',
-      'Radar chart: overlays your current four category scores (Quantum Exposure, Migration Complexity, Regulatory Pressure, Org Readiness) against the previous assessment\u2019s scores.',
+      'Line chart: plots each snapshot\u2019s educational priority index (0\u2013100). Reference lines show the current Hub model bands: Low \u226425, Medium \u226455, High \u226475, and Critical >75 (not externally validated risk thresholds).',
+      'Radar chart: overlays your current four category values (Quantum Exposure, Migration Complexity, Regulatory Pressure, and Org Readiness Gap = 100 \u2212 readiness, so smaller is better on every spoke) against the previous assessment\u2019s snapshot.',
       'Delta badge: the colored pill under the priority gauge shows the point change since the previous self-assessment (\u2212 green, + red); it reflects answer/model changes, not measured risk reduction.',
-      'The line chart requires at least 2 completed assessments to appear. The radar chart shows from the first assessment onward.',
+      'Both charts appear once at least 2 comprehensive self-assessments are saved; before that, an empty-state callout is shown.',
       'History is preserved when you reset and re-take the assessment so you can compare model snapshots over time.',
     ],
     personaEffects: [
@@ -640,6 +656,69 @@ export const SECTION_INFO: Record<string, SectionInfoEntry> = {
     ],
     dataSources: [
       'Threats database \u2014 industry-specific quantum threat scenarios with affected algorithms and mitigation strategies.',
+    ],
+  },
+
+  qra: {
+    title: 'Quantum Readiness Learning Worksheet',
+    summary:
+      'Organizes your self-reported assessment answers into five planning views: executive summary, answer-derived attention map, program ownership, prioritised backlog with role owners, and regulatory source mapping.',
+    wizardInputs: [
+      {
+        label: 'All completed wizard inputs',
+        detail:
+          'Feeds the priority index, urgency tier, domain attention map (comprehensive track), prioritised backlog, and selected framework mapping.',
+      },
+      {
+        label: 'Program Ownership fields',
+        detail:
+          'Optional browser-local fields for Program Owner, Budget Owner, and Accountable Executive; omitted from shared report links.',
+      },
+    ],
+    dataSources: [
+      'Assessment answers, Hub CRQC illustrative scenario anchors, and selected compliance framework records.',
+    ],
+  },
+
+  frameworkRiskLens: {
+    title: 'Framework Risk Lens (Applied Quantum)',
+    summary:
+      'Summarizes the four Applied Quantum Phase 3 risk dimensions derived alongside the category scores: HNDL, TNFL, Regulatory exposure, and migration Feasibility.',
+    wizardInputs: [
+      {
+        label: 'Comprehensive assessment inputs',
+        detail:
+          'Computed on the full 13-step track from algorithms, retention, credential lifetimes, compliance frameworks, crypto agility, and infrastructure.',
+      },
+    ],
+    scoringPrinciples: [
+      'HNDL, TNFL, and Regulatory are exposure scores (higher = more attention needed); Feasibility measures ease of migration (higher = easier).',
+    ],
+  },
+
+  simulationOutcomes: {
+    title: 'Simulation Outcomes',
+    summary:
+      'Displays the latest Migration Simulation run committed to your Command Center, including phase maturity, transformation objectives, illustrative run grade, and educational closure record.',
+    wizardInputs: [],
+    dataSources: [
+      'Your own committed sim-roadmap artifact stored locally in Command Center — independent of the assessment wizard and omitted from shared links.',
+    ],
+  },
+
+  niceGap: {
+    title: 'NICE Framework Workforce Gap Report',
+    summary:
+      'Maps your self-reported assessment inputs to NIST NICE Framework (SP 800-181 Rev 1, v2.2.0) competency areas, work roles, and a suggested PQC learning sequence.',
+    wizardInputs: [
+      {
+        label: 'All completed wizard inputs',
+        detail:
+          'Drives which competency areas, work-role recommendations, and Hub learning modules are prioritized.',
+      },
+    ],
+    dataSources: [
+      'NIST NICE Framework v2.2.0 competency/work-role catalog and Hub curriculum mapping.',
     ],
   },
 }

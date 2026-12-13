@@ -123,10 +123,7 @@ export const RecommendedActionsSection = ({
               </div>
             )}
             {action.drivers && action.drivers.length > 0 && (
-              <div
-                className="mt-1.5 type-small text-muted-foreground leading-relaxed"
-                title={`Based on your answers: ${action.drivers.map(formatDriver).join('; ')}`}
-              >
+              <div className="mt-1.5 type-small text-muted-foreground leading-relaxed">
                 <span className="font-semibold">Based on your answers: </span>
                 {action.drivers.map(formatDriver).join('; ')}
               </div>

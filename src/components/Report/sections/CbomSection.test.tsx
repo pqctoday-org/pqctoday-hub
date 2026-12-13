@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { buildAssessmentCbom } from '@/services/cbom/assessmentCbom'
@@ -145,11 +145,12 @@ describe('CbomSection', () => {
       },
     ])
     renderSection()
-    expect(screen.getByRole('link', { name: 'FIPS203' })).toHaveAttribute(
+    const table = within(screen.getByRole('table'))
+    expect(table.getByRole('link', { name: 'FIPS203' })).toHaveAttribute(
       'href',
       'https://doi.org/10.6028/NIST.FIPS.203'
     )
-    expect(screen.getByText(/no published standard yet/i)).toBeInTheDocument()
+    expect(table.getByText(/no published standard yet/i)).toBeInTheDocument()
   })
 
   it('shows assessment declarations without labelling them detected, quantum-safe or migrated', () => {
@@ -173,9 +174,10 @@ describe('CbomSection', () => {
     expect(screen.getByText(/3 self-reported algorithm declarations/)).toBeInTheDocument()
     expect(screen.queryByText('Quantum-safe (PQC)')).not.toBeInTheDocument()
     expect(screen.queryByText('Quantum-vulnerable (classical)')).not.toBeInTheDocument()
-    expect(screen.getAllByText('Self-reported')).toHaveLength(3)
-    expect(screen.queryByText('no published standard yet')).not.toBeInTheDocument()
-    expect(screen.getByText('Standard reference not recorded')).toBeInTheDocument()
+    const table = within(screen.getByRole('table'))
+    expect(table.getAllByText('Self-reported')).toHaveLength(3)
+    expect(table.queryByText('no published standard yet')).not.toBeInTheDocument()
+    expect(table.getByText('Standard reference not recorded')).toBeInTheDocument()
     expect(screen.getByText(/crypto-assets declared/)).toBeInTheDocument()
   })
 })

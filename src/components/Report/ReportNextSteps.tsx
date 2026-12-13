@@ -119,8 +119,10 @@ export const ReportNextSteps = ({ result }: { result?: AssessmentResult }) => {
               to={step.to}
               onClick={() => logReportCta(step.key)}
               className={clsx(
-                'glass-panel flex flex-col gap-2 p-4 transition-all duration-200 hover:-translate-y-0.5',
-                primary ? 'border-l-4 border-l-primary' : 'border border-border'
+                'rounded-2xl bg-card flex flex-col gap-2 p-4 transition-colors hover:bg-muted/30',
+                primary
+                  ? 'border border-border border-l-4 border-l-primary'
+                  : 'border border-border'
               )}
             >
               <div className="flex items-center gap-2">
