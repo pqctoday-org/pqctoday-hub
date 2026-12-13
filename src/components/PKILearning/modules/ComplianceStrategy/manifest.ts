@@ -12,9 +12,9 @@ const manifest: ModuleManifest = {
   ],
   workshopSteps: [
     { id: 'jurisdiction-mapper', label: 'Jurisdiction Mapper' },
-    { id: 'audit-readiness', label: 'Audit Readiness' },
+    { id: 'audit-readiness', label: 'Audit Planning Topics' },
     { id: 'compliance-timeline', label: 'Compliance Timeline' },
-    { id: 'regulatory-gap-assessment', label: 'Regulatory Gap Assessment' },
+    { id: 'regulatory-gap-assessment', label: 'Regulatory Gap Case' },
   ],
   startHere: {
     step: 'compliance-timeline',

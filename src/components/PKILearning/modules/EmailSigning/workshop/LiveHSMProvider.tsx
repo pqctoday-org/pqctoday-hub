@@ -183,11 +183,7 @@ export function LiveHSMProvider() {
           >
             pkcs11-provider <ExternalLink size={10} />
           </a>{' '}
-          vendored at{' '}
-          <code className="rounded bg-muted px-1 py-0.5">
-            pqctoday-hsm/src/vendor/pkcs11-provider/
-          </code>
-          .
+          bundled with this workshop build.
         </p>
       </div>
 

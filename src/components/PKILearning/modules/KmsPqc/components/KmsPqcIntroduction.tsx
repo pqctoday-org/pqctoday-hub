@@ -860,7 +860,7 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
               In this module&apos;s design, PQC key backup uses quantum-safe wrapping for the backup
               envelope: ML-KEM wraps the backup keys, with M-of-N key splitting for disaster
               recovery, and backup HSMs run PQC-capable firmware. For HSMs that cannot yet be
-              upgraded, the Applied Quantum framework (v2.1) suggests PQC key-wrapping around
+              upgraded, the Applied Quantum framework (v3.0) suggests PQC key-wrapping around
               classical HSM operations as interim protection.
             </p>
           </div>
@@ -896,20 +896,6 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           </div>
         </div>
       </LearnSection>
-
-      {/* CTA */}
-      <div className="text-center">
-        <Button
-          variant="gradient"
-          onClick={onNavigateToWorkshop}
-          className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
-        >
-          Start Workshop <ArrowRight size={18} />
-        </Button>
-        <p className="text-xs text-muted-foreground mt-2">
-          Design key hierarchies, visualize envelope encryption, and plan PQC rotation strategies.
-        </p>
-      </div>
 
       <LearnSection
         sectionId="cloud-responsibility"
@@ -1032,6 +1018,20 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
         section={KEY_ESCROW_SECTION}
         icon={<Lock size={20} className="text-primary" />}
       />
+
+      {/* CTA */}
+      <div className="text-center">
+        <Button
+          variant="gradient"
+          onClick={onNavigateToWorkshop}
+          className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
+        >
+          Start Workshop <ArrowRight size={18} />
+        </Button>
+        <p className="text-xs text-muted-foreground mt-2">
+          Design key hierarchies, visualize envelope encryption, and plan PQC rotation strategies.
+        </p>
+      </div>
 
       <RecordDecisionLink topic="kms-design" />
       <ReadingCompleteButton />

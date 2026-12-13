@@ -31,7 +31,7 @@ const manifest: ModuleManifest = {
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
     step: 'build-tree',
-    text: 'Load the 8 sample certificates (or add your own subject names) and press Build Merkle Tree: SHA-256 hashes are computed level by level up to a signed root, and hovering any node reveals its full hash.',
+    text: 'Load the 8 sample certificates (or add your own subject names) and press Build Merkle Tree: SHA-256 hashes are computed level by level up to an unsigned root, and tapping or focusing any node reveals its full hash.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.MerkleTreeCertsModule })),

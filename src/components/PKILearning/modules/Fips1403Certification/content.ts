@@ -67,6 +67,7 @@ export const content: ModuleContent = {
     getStandard('PCI-PTS-Listing-Field-Definitions'),
     getStandard('NIST-CMVP-FIPS-140-3-Standards-page'), // second source for claim:5be7a52c8654adee
     getStandard('ISO-IEC-19790-2025'), // second source for claim:e462fd5c6b804f37
+    getStandard('ISO-IEC-24759-2025-Test-requirements-for-cryptographic-modul'),
     // Side-channel and fault attacks section (fips-attack-evidence)
     getStandard('CC-2022-PART3'),
     getStandard('NIST-PQC-Seminar-FaultInjection-Lattice'),

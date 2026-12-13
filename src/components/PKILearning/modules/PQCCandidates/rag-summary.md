@@ -24,7 +24,7 @@ Candidates enter a round, get benchmarked against NIST evaluation criteria (secu
 - **KpqC (Korea)** — the competition concluded in January 2025, selecting NTRU+ and SMAUG-T (KEMs) and AIMer and HAETAE (signatures).
 - **CACR (China)** — national competition selected LAC (lattice KEM, withdrew from NIST), AIGIS (signature), AIGIS-Enc (KEM), SCloud. OSCCA expected to publish PQC-extended SM-series specifications.
 - **CRYPTREC (Japan)** — monitors NIST output; expected to adopt FIPS 203/204/205 in the e-Government Recommended Ciphers List.
-- **ISO/IEC SC 27** — is where adoption of PQC algorithms into ISO/IEC 14888 (signatures) and 18033 (encryption / KEM) would happen; we found no document confirming which algorithms it has adopted so far. The gating step for jurisdictions pinned to ISO rather than FIPS.
+- **ISO/IEC SC 27** — is where adoption of PQC algorithms into ISO/IEC 14888 (signatures) and 18033 (encryption / KEM) would happen; the documents we hold confirm ISO/IEC 14888-4 (June 2024) and Classic McEliece (June 2026), but we found no document listing every algorithm it has adopted so far. The gating step for jurisdictions pinned to ISO rather than FIPS.
 - **IETF (CFRG, pquip, lamps)** — defines codepoints, X.509 bindings, hybrid composite signatures, TLS key-share negotiation.
 - **ETSI Quantum-Safe Cryptography** — European telecom-focused technical reports and migration guidance.
 

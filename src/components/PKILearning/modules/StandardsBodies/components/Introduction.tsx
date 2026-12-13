@@ -424,7 +424,7 @@ const Step3GlobalRegional: React.FC = () => (
             {
               name: 'ISO/IEC JTC 1/SC 27',
               role: 'Information security standards',
-              pqc: 'ISO/IEC 14888-4 (hash-based sigs), ISO/IEC 18033-2 Amd 2 (ML-KEM)',
+              pqc: 'ISO/IEC 14888-4 (hash-based sigs), ISO/IEC 18033-2 Amd 2 (Classic McEliece, FrodoKEM)',
               members: `${SC27_MEMBERS.participating} participating and ${SC27_MEMBERS.observing} observing national bodies (${SC27_MEMBERS.source}, read ${SC27_MEMBERS.readOn})`,
             },
             {
@@ -590,8 +590,8 @@ const Step4AppPagesGuide: React.FC = () => (
                   { fw: 'CNSA 2.0', body: 'NSA', type: 'Government Agency', scope: 'US (NSS)' },
                   {
                     fw: 'NIS2 Directive',
-                    body: 'EU Member States / ENISA',
-                    type: 'Regulatory / Certification',
+                    body: 'EU Member States (national authorities)',
+                    type: 'Regulatory',
                     scope: 'EU',
                   },
                   {
@@ -932,7 +932,7 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
                 n: 4,
                 icon: '🗺️',
                 t: 'Regional Coverage Grid',
-                d: 'Interactive 5-region × 4-type matrix. Click cells to see which bodies operate there.',
+                d: 'Interactive 5-region × 6-type matrix. Click cells to see which bodies operate there.',
               },
               {
                 n: 5,

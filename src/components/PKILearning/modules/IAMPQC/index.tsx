@@ -38,7 +38,7 @@ const PARTS: WorkshopPart[] = [
         'Take one token your IdP issues, measure its full length with printf %s "$TOKEN" | wc -c, and add the ML-DSA-65 signature growth this step reports to estimate its post-quantum size.',
     },
     title: 'Step 2: Token Migration',
-    description: 'Migrate SAML/JWT signing to ML-DSA — compare signature sizes and header changes.',
+    description: 'Migrate JWT signing to ML-DSA — compare signature sizes and header changes.',
     icon: Key,
   },
   {
@@ -67,7 +67,7 @@ const PARTS: WorkshopPart[] = [
         'Ask each IAM vendor you use for a written statement of which token-signing algorithms it can issue today and from which version, and file it next to the status this step shows.',
     },
     title: 'Step 4: Vendor Readiness',
-    description: 'Score Okta, Entra, PingFederate, ForgeRock, and more across PQC dimensions.',
+    description: 'Review Okta, Entra, PingFederate, ForgeRock, and more across PQC dimensions.',
     icon: BarChart3,
   },
   {

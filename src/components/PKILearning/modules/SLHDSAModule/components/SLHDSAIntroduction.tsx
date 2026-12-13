@@ -64,7 +64,12 @@ const Step1Overview: React.FC = () => (
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">
         For the 12 parameter sets in{' '}
-        <a href="https://doi.org/10.6028/NIST.FIPS.205" className="text-primary underline">
+        <a
+          href="https://doi.org/10.6028/NIST.FIPS.205"
+          className="text-primary underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           FIPS 205 §11
         </a>
         , the security claims assume at most 2^64 messages signed with one key pair. This is a limit
@@ -191,7 +196,8 @@ const Step2Internals: React.FC = () => (
         WOTS+ signs a single <em>n</em>-byte hash value by representing it as a sequence of base-
         <em>w</em> digits and computing a hash chain of length up to <em>w</em> for each digit. The
         signer walks <em>down</em> the chain (easy); the verifier walks <em>up</em> (also easy);
-        forging requires inverting the hash (infeasible).
+        forging requires inverting the hash (infeasible). A short checksum, signed with extra hash
+        chains, stops an attacker from advancing chains to forge a digest with larger digits.
       </p>
       <div className="bg-muted/40 rounded-lg p-4 text-xs font-mono space-y-1 text-muted-foreground">
         <div>sk_i → H(sk_i) → H²(sk_i) → … → H^(w−1)(sk_i) = pk_i</div>
@@ -606,7 +612,12 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
         <p className="text-xs text-muted-foreground leading-relaxed">
           Technical note: in deterministic SLH-DSA, opt_rand uses PK.seed, a public value belonging
           to the key, not zeros. See{' '}
-          <a className="text-primary underline" href="https://doi.org/10.6028/NIST.FIPS.205">
+          <a
+            className="text-primary underline"
+            href="https://doi.org/10.6028/NIST.FIPS.205"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             FIPS 205 §9.2
           </a>
           . In the existing demo, select a signing mode and use “Sign twice and compare” to inspect

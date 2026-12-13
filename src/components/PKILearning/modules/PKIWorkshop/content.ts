@@ -55,6 +55,11 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('RFC-9909'),
+    getStandard('RFC 9810'),
+    getStandard('RFC-9964'),
+    getStandard('RFC-7638'),
+    getStandard('RFC-9935'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('Codes-for-the-representation-of-names-of-countries-and-their'), // m-pki-workshop: ISO 3166-1
     getStandard('Electronic-Signatures-and-Infrastructures-ESI-Certificate-Pr'), // m-pki-workshop: ETSI EN 319 412-2

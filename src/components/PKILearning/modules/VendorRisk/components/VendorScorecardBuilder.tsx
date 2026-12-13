@@ -9,7 +9,7 @@ import {
   useToolUrlParamOrLocal,
 } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { ExportableArtifact } from '../../../common/executive'
 import { useModuleStore } from '@/store/useModuleStore'
 import { useSelectedProductIds } from '@/store/useMigrateSelectionStore'
@@ -403,9 +403,16 @@ function VendorWorksheet({
     if (cellParam !== key) setExpandedDim(dimId)
   }
 
+  // Selection last synced into checks/sliders; pre-seeded when saved inputs were restored so the
+  // first run does not wipe them.
+  const selectionKey = `${selectedItems.map(productKey).join('|')}#${myProducts.join('|')}`
+  const syncedSelectionKey = useRef<string | null>(savedInputs ? selectionKey : null)
+
   // Auto-initialize checked products when selectedItems change
   useEffect(() => {
     if (selectedItems.length === 0) return
+    if (syncedSelectionKey.current === selectionKey) return
+    syncedSelectionKey.current = selectionKey
     // Guarded derived-state sync: this effect re-runs only when selectedItems/myProducts
     // change (not on every render) and uses functional updaters, so the cascading-render
     // this rule guards against cannot occur here. Scoped to the two initialization setstates.
@@ -438,7 +445,7 @@ function VendorWorksheet({
       return next
     })
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [selectedItems, myProducts])
+  }, [selectedItems, myProducts, selectionKey])
 
   // Compute score for a dimension; null = not assessed (left out of the weighted total)
   const getScore = useCallback(

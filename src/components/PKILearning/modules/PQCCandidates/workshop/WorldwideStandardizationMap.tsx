@@ -43,7 +43,7 @@ export const WorldwideStandardizationMap: React.FC = () => {
           <Globe size={16} className="text-primary" /> Where the worldwide tracks intersect
         </h3>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          NIST is one of nine bodies on this map. Three modes of relationship matter:{' '}
+          NIST is one of ten bodies on this map. Three modes of relationship matter:{' '}
           <strong className="text-status-warning">Parallel</strong> processes pick their own
           algorithms; <strong className="text-status-success">Aligned</strong> bodies adopt NIST
           outputs as their own standards; <strong className="text-status-info">Overlay</strong>{' '}

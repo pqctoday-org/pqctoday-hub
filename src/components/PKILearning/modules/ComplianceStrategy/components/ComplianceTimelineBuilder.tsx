@@ -514,7 +514,9 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     [externalDeadlines, milestones, scenarioAsOfYear]
   )
 
-  const unknownCount = gapAnalysis.filter((g) => g.status === 'unknown').length
+  const unknownCount = gapAnalysis.filter(
+    (g) => g.status === 'unknown' || g.status === 'at-risk'
+  ).length
 
   // Pinned compliance deadlines for the Gantt chart
   const togglePinned = useCallback((key: string) => {

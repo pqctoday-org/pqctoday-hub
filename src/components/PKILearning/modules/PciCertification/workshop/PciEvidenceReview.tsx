@@ -388,7 +388,7 @@ export const PciEvidenceReview: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
         <p className="text-xs text-muted-foreground">
           The step’s artifact: each claim, your verdict and the document you would check — plus,
-          once checked, the expected answer and why. Paste it into a review ticket or the capstone.
+          once checked, the expected answer and why. Paste it into a review ticket.
         </p>
         <CodeBlock code={memo} language="text" />
       </section>

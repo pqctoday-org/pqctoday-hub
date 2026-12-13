@@ -37,7 +37,7 @@ const PARTS: WorkshopPart[] = [
         'Ask your HSM vendor in writing which firmware and PKCS#11 library versions expose ML-KEM and ML-DSA, and put those next to the versions you run now.',
     },
     title: 'Step 2: Vendor Comparison',
-    description: 'Compare 9 HSM vendors by PQC maturity, algorithms, and FIPS validation.',
+    description: 'Compare 9 HSM vendors by PQC support status, algorithms, and FIPS validation.',
     icon: BarChart3,
   },
   {

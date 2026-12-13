@@ -33,7 +33,7 @@ describe('CloudPqc module (LM-080)', () => {
     expect(content.lastReviewed).toBeUndefined()
     expect(content.lastEdited).toBe('2026-11-28')
     expect(content.standards.length).toBeGreaterThanOrEqual(8)
-    expect(content.algorithms.length).toBe(6)
+    expect(content.algorithms.length).toBe(8)
   })
 
   it('renders the gradient header, description, all 6 tabs, and all 4 Learn sections', () => {

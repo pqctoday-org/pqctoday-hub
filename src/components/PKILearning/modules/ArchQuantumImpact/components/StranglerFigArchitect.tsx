@@ -109,11 +109,12 @@ export const StranglerFigArchitect: React.FC = () => {
         {migrationStep === 2 && (
           <div className="text-center">
             <div className="flex items-center justify-center gap-2 text-success type-block-title mb-2">
-              <CheckCircle2 /> Migration Complete
+              <CheckCircle2 /> PQC Microservice Carved Out
             </div>
             <p className="text-sm text-muted-foreground">
-              The legacy monolith has been successfully "strangled". All new cryptographic traffic
-              is handled by the PQC microservice.
+              The legacy monolith is now running in parallel with the PQC microservice. New
+              cryptographic traffic is handled by the microservice while remaining legacy routes
+              stay on the monolith until they are migrated and it can be retired.
             </p>
             <Button variant="outline" onClick={() => setMigrationStep(0)} className="mt-4">
               Reset Architecture

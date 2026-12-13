@@ -398,10 +398,10 @@ ${finalSharedHex} `
         // For simplicity/simulation: Z = SHA256(Z_kem) to ensure fixed length for existing KDF steps?
         // NIST FIPS 203 output shared secret `ss` is 32 bytes. We can use it directly.
         finalSharedHex = zKemHex
-        outputLog += `Step 2: Shared Secret(Z)
+        outputLog += `Step 3: Shared Secret(Z)
   > Valid PQC Shared Secret Established.
 
-    Step 3: Final Secret(Z):
+    Step 4: Final Secret(Z):
 ${finalSharedHex} `
       }
 
@@ -416,7 +416,7 @@ ${finalSharedHex} `
 
       outputLog += `
 
-[SUCCESS] Hybrid Key Agreement Complete.`
+[SUCCESS] ${pqcMode === 'hybrid' ? 'Hybrid' : 'Pure PQC'} Key Agreement Complete.`
 
       return header + '\n\n' + outputLog
     } catch (e) {

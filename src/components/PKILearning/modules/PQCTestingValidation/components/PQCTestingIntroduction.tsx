@@ -408,8 +408,9 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
             <strong>lower throughput</strong>,{' '}
             <strong>client response times an order of magnitude higher</strong>, and{' '}
             <strong>VPN tunnel setup rates cut to a fraction</strong>. The paper sits behind a
-            registration wall, so its other figures are not reproduced here. Those results represent
-            the floor — enterprise middlebox chains multiply them further.
+            registration wall; the Performance Benchmark Designer reproduces its
+            classical-versus-hybrid HTTP and VPN figures for comparison. Those results represent the
+            floor — enterprise middlebox chains multiply them further.
           </p>
         </div>
 

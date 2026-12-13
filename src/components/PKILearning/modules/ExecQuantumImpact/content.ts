@@ -29,6 +29,8 @@ export const content: ModuleContent = {
     // module already names to a reader. Mechanical since the four-document
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('FIPS 203'),
+    getStandard('FIPS 204'),
+    getStandard('FIPS 205'),
   ],
 
   algorithms: [
@@ -58,7 +60,7 @@ export const content: ModuleContent = {
     overview:
       'The Executive Quantum Impact module equips C-suite leaders, CISOs, and board members with the strategic context and decision-making tools needed to act on the quantum computing threat. It addresses the six most material business risks (HNDL data exposure, regulatory milestones, board oversight, vendor supply chain, competitive disadvantage, and cyber insurance questions), provides a nine-criterion organizational evidence-scope checklist, and walks through building an actionable PQC migration roadmap framed for executive and board oversight.',
     keyConcepts:
-      'Harvest Now, Decrypt Later (HNDL) — adversaries are recording encrypted traffic today to decrypt once a cryptographically relevant quantum computer (CRQC) arrives; data with long confidentiality requirements (health records, IP, state secrets) is already at risk regardless of the CRQC timeline; the HNDL window is the number of years remaining data must stay confidential minus years until a CRQC is available.',
+      'Harvest Now, Decrypt Later (HNDL) — adversaries are recording encrypted traffic today to decrypt once a cryptographically relevant quantum computer (CRQC) arrives; data with long confidentiality requirements (health records, IP, state secrets) is already at risk regardless of the CRQC timeline; the HNDL window is the margin by which data shelf life plus migration duration exceeds the years until a CRQC is available.',
     workshopSummary:
       'The workshop has 4 interactive steps: review executive decision drivers; identify priority learning needs; build a phased action plan; then answer an organizational evidence-scope checklist with Yes, No, or Unknown. The final step reports applicable drivers and unanswered questions rather than claiming to calculate organizational risk.',
     relatedStandards:

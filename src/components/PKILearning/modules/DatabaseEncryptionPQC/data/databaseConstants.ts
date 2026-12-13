@@ -483,7 +483,7 @@ export const QUERYABLE_ENCRYPTION_SCHEMES: QueryableEncryptionScheme[] = [
     id: 'mongodb-fle2',
     name: 'MongoDB FLE 2.0',
     vendor: 'MongoDB',
-    queryTypes: ['equality', 'range', 'prefix'],
+    queryTypes: ['equality', 'range', 'prefix', 'substring'],
     pqcCompatible: false,
     encryptionScheme:
       'Queryable Encryption with deterministic indexes + random encryption for non-indexed fields. Uses HMAC-SHA-256 for equality tokens, AES-CBC for data encryption (not sourced in the Library).',
@@ -496,7 +496,7 @@ export const QUERYABLE_ENCRYPTION_SCHEMES: QueryableEncryptionScheme[] = [
     id: 'sqlserver-ae',
     name: 'SQL Server Always Encrypted',
     vendor: 'Microsoft',
-    queryTypes: ['equality', 'range'],
+    queryTypes: ['equality', 'range', 'prefix', 'substring', 'groupby'],
     pqcCompatible: false,
     encryptionScheme:
       'Column Master Key (CMK) wraps Column Encryption Key (CEK) using RSA-OAEP. With a secure enclave, randomized encryption supports range comparison and pattern matching inside the enclave (not sourced in the Library).',

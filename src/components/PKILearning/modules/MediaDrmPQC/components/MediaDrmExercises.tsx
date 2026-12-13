@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 
 export interface WorkshopConfig {
   step: number
+  scheme?: 'AACS' | 'CI Plus'
 }
 
 interface ExercisesProps {
@@ -39,7 +40,7 @@ export const MediaDrmExercises: React.FC<ExercisesProps> = ({
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
         'Rungs 1 to 4 (Device Keys, Processing Keys, the Media Key, the revocation itself) are built from 128-bit keys and AES-based functions. Rung 5, the signature on the Media Key Block, uses ECDSA, and rung 6, the Bus Key exchange, uses an elliptic-curve exchange signed with ECDSA. The document says the block of a subset-difference system is of the same order in size as a public-key certificate revocation list.',
-      config: { step: 0 },
+      config: { step: 0, scheme: 'AACS' },
     },
     {
       id: 'classify-ci-plus',
@@ -50,7 +51,7 @@ export const MediaDrmExercises: React.FC<ExercisesProps> = ({
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
         'The authentication signatures (RSASSA-PSS) fall under Table 2 and the Diffie-Hellman negotiation under Table 4. DES-56, AES-128 and the hash functions are not signature or key-establishment schemes. The certificate signatures use SHA-1 (Table 9.1 and Annex I of the specification); SHA-256 is used for derived values such as the UCK. The lesson draws no conclusion about the strength of DES-56 or AES-128. NIST withdrew DES (FIPS 46-3) in 2005 for classical-security reasons, so absence from these tables is not a recommendation to use it.',
-      config: { step: 0 },
+      config: { step: 0, scheme: 'CI Plus' },
     },
     {
       id: 'same-sentence-different-claim',
@@ -77,8 +78,11 @@ export const MediaDrmExercises: React.FC<ExercisesProps> = ({
   ]
 
   const handleLoadAndRun = (scenario: Scenario) => {
-    onSetWorkshopConfig?.(scenario.config)
-    onNavigateToWorkshop()
+    if (onSetWorkshopConfig) {
+      onSetWorkshopConfig(scenario.config)
+    } else {
+      onNavigateToWorkshop()
+    }
   }
 
   return (

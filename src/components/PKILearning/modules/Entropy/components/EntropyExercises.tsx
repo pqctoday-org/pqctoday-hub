@@ -133,7 +133,7 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
       id: 'bad-rng-challenge',
       title: '7. Bad RNG Challenge',
       description:
-        'Enable all four sources (Web Crypto, OpenSSL, Math.random, Timestamp LCG), generate, and use Predict Next 4 Bytes to show the LCG is fully predictable. Then press Compare All Tests. Decide what verdict about a generator the visual-check group can support.',
+        'Enable all four sources (Web Crypto, OpenSSL, Math.random, Timestamp LCG), generate, and use Predict Next 4 Bytes to show the LCG is fully predictable. Then press Run output checks. Decide what verdict about a generator the visual-check group can support.',
       badge: 'Security',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       borderColor: 'border-warning',

@@ -187,13 +187,6 @@ export const TLSBasicsModule: React.FC = () => {
       const clientCfg = generateOpenSSLConfig(clientConfig, 'client')
       const serverCfg = generateOpenSSLConfig(serverConfig, 'server')
 
-      console.log('[TLS Debug] Client Config:', clientCfg)
-      console.log('[TLS Debug] Server Config:', serverCfg)
-      console.log(
-        '[TLS Debug] Server CA PEM:',
-        serverCaPem ? serverCaPem.substring(0, 50) + '...' : 'None'
-      )
-
       const resultStr = await openSSLService.simulateTLS(
         clientCfg,
         serverCfg,
@@ -453,9 +446,10 @@ export const TLSBasicsModule: React.FC = () => {
                 Reconstruct the server signed input from the retained TLS 1.3 / SHA-256 / ML-DSA-65
                 sample, then verify its actual signature with the public key from its leaf
                 certificate. Check changed transcript, role context, signature and key cases. This
-                offline captured example is separate from the configurable live handshake above.
-                CertificateVerify authenticates the transcript under the leaf key; it does not
-                establish CA trust, hostname, expiry or certificate policy.
+                offline captured example is separate from the configurable live handshake on the
+                Configure TLS Parameters step. CertificateVerify authenticates the transcript under
+                the leaf key; it does not establish CA trust, hostname, expiry or certificate
+                policy.
               </p>
 
               <p className="text-xs text-muted-foreground">

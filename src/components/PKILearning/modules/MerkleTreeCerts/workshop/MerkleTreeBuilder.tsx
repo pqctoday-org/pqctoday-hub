@@ -235,9 +235,9 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
         <h3 className="type-block-title mb-2">Interactive Merkle Tree Builder</h3>
         <p className="text-sm text-muted-foreground">
           Add certificate leaves, then build the tree to see SHA-256 hashes computed at each level.
-          Tap (or hover, or focus with the keyboard and press Enter) on any node to see its full
-          hash. Any number of leaves works: like an MTC issuance log (RFC 9162), the tree is not
-          padded, so with an odd count the right edge is shorter.
+          Tap (or focus with the keyboard and press Enter) on any node to see its full hash. Any
+          number of leaves works: like an MTC issuance log (RFC 9162), the tree is not padded, so
+          with an odd count the right edge is shorter.
         </p>
       </div>
 

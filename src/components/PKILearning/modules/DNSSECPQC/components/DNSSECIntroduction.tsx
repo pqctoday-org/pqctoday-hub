@@ -251,8 +251,8 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
             <em> proposal</em> for the next algorithm rollover is classical: generate an ECDSA Root
             KSK in <strong>2027</strong> and complete RSA key decommissioning in{' '}
             <strong>2030</strong>; community feedback was invited before operational execution. This
-            is separate from the completed 11 October 2026 RSA-to-RSA rollover to KSK-2024. For a
-            possible later rollover, Verisign&apos;s December 2023 comments say it &ldquo;in the
+            is separate from the RSA-to-RSA rollover to KSK-2024 that began on 11 October 2026. For
+            a possible later rollover, Verisign&apos;s December 2023 comments say it &ldquo;in the
             mid-2030s may well involve the incorporation of post-quantum cryptography&rdquo;, a
             dated, conditional scenario rather than an ICANN/IANA plan or a forecast. Every level of
             the chain needs PQ support before the downgrade-safety design above is fully

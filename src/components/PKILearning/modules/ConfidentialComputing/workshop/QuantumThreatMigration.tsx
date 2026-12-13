@@ -116,7 +116,11 @@ export const QuantumThreatMigration: React.FC = () => {
         ? (all.reduce((sum, v) => sum + v.migrationEffort, 0) / all.length).toFixed(1)
         : '0'
     const firstAction = all.reduce(
-      (best, v) => (v.migrationPriority < best.migrationPriority ? v : best),
+      (best, v) =>
+        v.migrationPriority < best.migrationPriority ||
+        (v.migrationPriority === best.migrationPriority && v.migrationEffort < best.migrationEffort)
+          ? v
+          : best,
       all[0]
     )
     return { criticalCount, immediateCount, avgEffort, firstAction }
@@ -429,7 +433,7 @@ export const QuantumThreatMigration: React.FC = () => {
           {/* Vendor bars */}
           {vendorTimelines.map((entry) => {
             const readyYear = entry.year
-            const currentYear = 2026
+            const currentYear = new Date().getFullYear()
             const planStart = ((currentYear - TIMELINE_START) / TIMELINE_SPAN) * 100
             const planEnd = readyYear ? ((readyYear - TIMELINE_START) / TIMELINE_SPAN) * 100 : 100
             const readyEnd = readyYear

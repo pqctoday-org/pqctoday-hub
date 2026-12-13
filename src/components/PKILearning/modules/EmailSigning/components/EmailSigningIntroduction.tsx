@@ -493,7 +493,7 @@ export const EmailSigningIntroduction: React.FC<EmailSigningIntroductionProps> =
     },
     {
       id: 'cms',
-      label: 'Cert Requirements',
+      label: 'Certificate Migration',
       content: <Step2CertsMigration onNavigateToWorkshop={onNavigateToWorkshop} />,
       steps: true,
     },

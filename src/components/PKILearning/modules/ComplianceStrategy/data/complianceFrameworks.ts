@@ -53,7 +53,7 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'us-alg-1',
         category: 'Algorithm',
         requirement:
-          'Deploy ML-KEM for all new key establishment; plan migration of existing RSA/ECDH systems',
+          'Deploy ML-KEM-1024 for all new key establishment; plan migration of existing RSA/ECDH systems',
         framework: 'CNSA 2.0',
         csvId: 'CNSA-2',
         commonGap: true,
@@ -248,7 +248,7 @@ export const JURISDICTION_FRAMEWORKS: JurisdictionFramework[] = [
         id: 'sg-alg-1',
         category: 'Algorithm',
         requirement:
-          'Monitor MAS advisory on PQC algorithm adoption; align with NIST standards as they are finalized',
+          'Monitor MAS advisory on PQC algorithm adoption; align with the finalized NIST PQC standards (FIPS 203, 204, 205)',
         framework: 'MAS Technology Risk Management',
         commonGap: false,
         effort: 'Medium',

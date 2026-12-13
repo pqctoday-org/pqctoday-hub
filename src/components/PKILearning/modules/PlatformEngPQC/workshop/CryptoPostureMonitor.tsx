@@ -308,7 +308,8 @@ const CapacityTab: React.FC = () => {
             </thead>
             <tbody>
               {SIZE_COMPARISONS.map((s) => {
-                const multiplier = (s.pqcSize / s.classicalSize).toFixed(0)
+                const ratio = s.pqcSize / s.classicalSize
+                const multiplier = ratio < 10 ? String(Number(ratio.toFixed(2))) : ratio.toFixed(0)
                 const isLarge = s.pqcSize / s.classicalSize > 20
                 return (
                   <tr key={s.id} className="border-b border-border last:border-0">

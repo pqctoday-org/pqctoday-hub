@@ -42,7 +42,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
       badge: 'Passive Discovery',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'Modbus TCP appears as plaintext (no encryption at all) — highest risk. TLS 1.2 with CBC mode is present on the historian. DNP3 uses HMAC-SHA-256 (authentication only, no confidentiality). Only one segment uses hybrid TLS. Critical finding: three connections transmitting operational data with zero cryptographic protection.',
+        'Modbus TCP appears as plaintext (no encryption at all) — highest risk. TLS 1.2 with CBC mode is present on the historian. DNP3 uses HMAC-SHA-256 (authentication only, no confidentiality). No hybrid TLS appears on this segment (hybrid flows show up in the datacenter and cloud segments). Critical finding: Modbus TCP carries operational data with no cryptographic protection, and DNP3 gives authentication without confidentiality.',
       productionCheck:
         'Decision & evidence: Keep OT inventory strictly passive (SPAN/TAP), classify unobserved capabilities as "unknown" rather than "unsupported", and corroborate with vendor firmware records before scheduling maintenance-window changes.',
       config: { step: 0 },
@@ -56,7 +56,7 @@ export const PQCTestingExercises: React.FC<PQCTestingExercisesProps> = ({
       badge: 'Active Scanning',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/50',
       observe:
-        'VPN gateway shows DH Group 14 (2048-bit) — quantum-vulnerable and scheduled for NIST deprecation after 2030. RSA-2048 certificate also flags for replacement. SSH bastion uses legacy curve25519 key exchange without hybrid. The cloud proxy is already using X25519+ML-KEM-768 hybrid TLS — ahead of the VPN.',
+        'VPN gateway shows DH Group 14 (2048-bit) — quantum-vulnerable and scheduled for NIST deprecation after 2030. RSA-2048 certificate also flags for replacement. SSH bastion already uses the hybrid sntrup761x25519 key exchange (NTRU, not ML-KEM), while the devbox SSH endpoint uses curve25519 without hybrid. The cloud proxy is already using X25519+ML-KEM-768 hybrid TLS — ahead of the VPN.',
       productionCheck:
         'Decision & evidence: Obtain operations approval before active probing, capture negotiated IKEv2/SSH/TLS parameters per endpoint, and pair scan output with change-controlled firmware upgrade windows.',
       config: { step: 1 },

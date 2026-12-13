@@ -98,7 +98,7 @@ export const OSPQCExercises: React.FC<OSPQCExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master OS-level PQC migration — from crypto component
-          inventory to FIPS compatibility analysis. Each exercise pre-configures the Workshop
+          inventory to FIPS compatibility analysis. Each exercise opens the matching Workshop step
           &mdash; click &quot;Load &amp; Run&quot; to begin.
         </p>
       </div>

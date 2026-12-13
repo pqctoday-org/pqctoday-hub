@@ -26,7 +26,7 @@ const FIPS_PLATFORMS: FIPSPlatform[] = [
     fipsStatus: 'fips-140-3',
     mlKemInFips: 'no',
     mlDsaInFips: 'no',
-    fipsCertDate: '',
+    fipsCertDate: 'CMVP certificate #4857 (FIPS 140-3, Level 1)',
     pqcFipsCertTarget:
       'RHEL 10: a FIPS module that includes ML-KEM and ML-DSA is an expectation in this lesson; no validation date is cited',
     hybridStrategy:
@@ -135,7 +135,7 @@ Enable-TlsEccCurve -Name "X25519_MLKEM768" -Position 0
 # 4. Capture a real connection and read the group the server selected:
 #    Wireshark filter tls.handshake.extensions_key_share_group
 #    The ServerHello key_share names the single group chosen for the
-#    exchange (RFC 8446, section 4.2.8). A ClientHello that merely
+#    exchange (RFC 9846, section 4.2.8). A ClientHello that merely
 #    offers a hybrid group does not show what was negotiated.
 
 # 5. If the capture shows a hybrid group, that still does not make it
@@ -324,7 +324,7 @@ export const FIPSCompatibilityChecker: React.FC = () => {
         title="Platforms"
         hideTitle
         mountClosed={false}
-        defaultOpenId="rhel-fips"
+        defaultOpenId={platforms[0]?.id}
         items={platforms.map((platform) => {
           const mlKemBadge = INCLUSION_BADGE[platform.mlKemInFips]
           const mlDsaBadge = INCLUSION_BADGE[platform.mlDsaInFips]

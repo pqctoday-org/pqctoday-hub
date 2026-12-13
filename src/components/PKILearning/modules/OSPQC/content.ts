@@ -51,6 +51,7 @@ export const content: ModuleContent = {
   algorithms: [
     getAlgorithm('ECDSA P-256'),
     getAlgorithm('Ed25519'),
+    getAlgorithm('ML-DSA-44'),
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('ML-DSA-87'),
     getAlgorithm('ML-KEM-1024'),

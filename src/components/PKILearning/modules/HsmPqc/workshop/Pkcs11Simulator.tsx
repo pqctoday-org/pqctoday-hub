@@ -256,6 +256,8 @@ export const runStep = async (
         '  Sample mechanism flags:',
         ...sample,
         '  Calls: C_GetSessionInfo, C_GetMechanismList and C_GetMechanismInfo',
+        '  Note: the live run shows mechanism discovery; the LMS state query',
+        '  (CKA_HSS_KEYS_REMAINING) appears in the simulated output only.',
       ].join('\n')
     }
 
@@ -733,7 +735,7 @@ export const Pkcs11Simulator: React.FC = () => {
       <KatValidationPanel
         specs={HSMPQC_KAT_SPECS}
         label="HSM PQC Known Answer Tests"
-        authorityNote="PKCS#11 v3.2 · FIPS 203 · FIPS 204 · SP 800-38D"
+        authorityNote="PKCS#11 v3.2 · FIPS 203 · FIPS 204 · SP 800-38D · RFC 3394"
       />
     </div>
   )

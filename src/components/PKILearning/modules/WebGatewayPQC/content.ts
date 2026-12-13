@@ -20,8 +20,7 @@ export const content: ModuleContent = {
     // RFC 9846 (July 2026) is the current TLS 1.3 specification — its header reads
     // "Obsoletes: 5077, 5246, 6961, 7627, 8422, 8446", and the library row for 8446
     // already carried 9846 as its supersession pointer. Repointed 2026-08-22.
-    // In-module prose still cites RFC 8446 sections where it discusses the original,
-    // which stays accurate: TLS 1.3 the protocol is unchanged; the specification moved.
+    // TLS 1.3 the protocol is unchanged; the specification moved.
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('RFC-10024'),
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
@@ -40,6 +39,9 @@ export const content: ModuleContent = {
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('Amazon-CloudFront-launches-TLS-security-policy-with-post-qua'), // m-web-gateway-pqc: 5 September 2025
     getStandard('F5-BIG-IP-v21-1-is-now-generally-available-bringing-PQC-and'), // m-web-gateway-pqc: May 2026
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('Post-Quantum-Cryptography-Recommendations-for-TLS-based-Appl'),
+    getStandard('Layered-Performance-Analysis-of-TLS-1-3-Handshakes-Classical'),
   ],
 
   algorithms: [

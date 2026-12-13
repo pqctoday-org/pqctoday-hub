@@ -36,14 +36,14 @@ The Custody Key Threats & Controls module (35 minutes, intermediate, Industries 
 - **(a)** Share wrapped by HSM at rest, unwrapped into host RAM during signing (weakest; vulnerable to host root; Dfns documents wrapped-key HSM signing as an alternative to MPC).
 - **(b)** Share and policy execute inside HSM boundary via vendor firmware extensions (Entrust CodeSafe / Thales Luna FM; check FIPS 140-3 IG Excluded Components & loading validation).
 - **(c)** Mixed trust domains across custodian HSM, enclave co-signer, and hardware approver device (no single vendor/cloud signs; e.g., Google Cloud Confidential Space + Cloud KMS/HSM reference architecture).
-- **(d)** HSM as ceremony and recovery anchor (operational details in Module A2, optional further reading).
+- **(d)** HSM as ceremony and recovery anchor (operational details in separate custody-operations material, optional further reading).
 - **(e)** Layered on-chain multisig / smart account (`Safe.sol`) combining HSM and MPC owner keys.
 
 ## Workshop Activities
 
 1. **Blind vs Clear Signing (HSM)** — Compare raw `CKM_ECDSA` blind signing, parse-only warnings, and parse-plus-policy blocking on a hidden `delegatecall` payload in browser SoftHSMv3.
 2. **Quorum Approvals (ML-DSA-65 + secp256k1)** — Require 2-of-3 HSM `ML-DSA-65` approvals over decoded payload, nonce, and expiry before `CKM_ECDSA` signing, with tamper, expiry, and replay fault injection.
-3. **Threshold Signing (RFC 9591 FROST)** — Run 3-round DKG and 2-of-3 `secp256k1_FROST` signing in page JS with HSM `ML-DSA-65` party authentication, independent per-party policy refusals, and the §5b host-RAM vs in-HSM conceptual diagram toggle.
+3. **Threshold Signing (RFC 9591 FROST)** — Run 3-round DKG and 2-of-3 `secp256k1_FROST` signing in page JS with HSM `ML-DSA-65` party authentication, independent per-party policy refusals, and the host-RAM vs in-HSM conceptual diagram toggle.
 4. **Control Combination Builder** — Combine HSM, MPC, enclave, trusted display, and timelock controls across three account types to inspect mitigated incidents, Rule G1 assumptions, and residual risks.
 5. **Agent Wallet Scoping** — Configure spend caps, signer allowlists, human approval thresholds, grant TTLs, and key isolation against three agent mistake scenarios.
 

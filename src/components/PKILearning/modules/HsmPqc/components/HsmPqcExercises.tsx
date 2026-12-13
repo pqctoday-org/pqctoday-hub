@@ -58,7 +58,7 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
       id: 'vendor-selection',
       title: '3. Vendor Selection — Given requirements, identify matching vendors',
       description:
-        'Open the Vendor Comparison workshop. Filter vendors by "production" status. For a regulated financial institution requiring FIPS 140-3 Level 3 and ML-KEM + ML-DSA support, identify which vendors meet those criteria. Expand each vendor row to check hybrid support and side-channel countermeasures.',
+        'Open the Vendor Comparison workshop. Filter vendors by "Available" status. For a regulated financial institution requiring FIPS 140-3 Level 3 and ML-KEM + ML-DSA support, identify which vendors meet those criteria. Expand each vendor row to check hybrid support and side-channel countermeasures.',
       badge: 'Vendor',
       badgeColor: 'bg-warning/20 text-warning border-warning/50',
       observe:
@@ -125,7 +125,8 @@ export const HsmPqcExercises: React.FC<HsmPqcExercisesProps> = ({
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand PKCS#11 PQC operations, HSM vendor selection,
           firmware migration planning, and FIPS validation. Each exercise opens the relevant
-          Workshop step with a guided scenario &mdash; click &quot;Load &amp; Run&quot; to begin.
+          Workshop step &mdash; click &quot;Load &amp; Run&quot;, then follow the scenario
+          described.
         </p>
       </div>
 

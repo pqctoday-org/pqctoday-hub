@@ -33,6 +33,7 @@ export const content: ModuleContent = {
     getStandard('RFC-5816-ESSCertIDv2-Update-for-RFC-3161'),
     // Applies EN 319 422 V1.1.1 to qualified time-stamps and replaces its algorithm clauses
     getStandard('CIR-EU-2025-1929-Qualified-Electronic-Time-Stamps'),
+    getStandard('CIR-EU-2025-1943-Qualified-Certificates-Reference-Standards'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('Electronic-Signatures-and-Infrastructures-ESI-Algorithms-and'), // m-trust-services-pqc: ETSI TS 102 176-1
   ],
@@ -43,6 +44,11 @@ export const content: ModuleContent = {
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('ML-DSA-87'),
     getAlgorithm('RSA-3072'),
+    getAlgorithm('RSA-2048'),
+    getAlgorithm('Ed25519'),
+    getAlgorithm('SLH-DSA-SHA2-128s'),
+    getAlgorithm('LMS-SHA256 (H20/W8)'),
+    getAlgorithm('XMSS-SHA2_20'),
   ],
 
   deadlines: [

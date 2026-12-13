@@ -366,7 +366,7 @@ const record = (t: VectorTally, ok: boolean, id: unknown) => {
   }
 }
 
-/** Runs every vector of the four files through one path. */
+/** Runs every vector of the bundled vector files through one path. */
 export async function runVectors(
   path: PqcPath,
   load: VectorLoader = bundledVectors

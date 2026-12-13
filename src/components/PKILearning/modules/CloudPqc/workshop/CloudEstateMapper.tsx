@@ -78,9 +78,11 @@ export const CloudEstateMapper: React.FC = () => {
             id: 'split',
             label: 'Actionable Split',
             value:
-              customerOrSharedCount > 0
-                ? 'Direct TLS/KMS config required'
-                : 'Vendor evidence scope only',
+              inEstateSurfaces.length === 0
+                ? 'No surfaces in scope'
+                : customerOrSharedCount > 0
+                  ? 'Direct TLS/KMS config required'
+                  : 'Vendor evidence scope only',
             hint: 'Provider-controlled layers still require verification evidence',
           },
         ]}

@@ -294,13 +294,12 @@ export function evaluateW10Plan(cfg: W10PlanConfig): W10Evaluation {
     status:
       cfg.mechanism === 'vendor-recovery-kit' ||
       cfg.mechanism === 'miniscript-timelock' ||
-      cfg.mechanism === 'slip39-shares'
+      cfg.mechanism === 'slip39-shares' ||
+      cfg.mechanism === 'smart-account-guardians'
         ? cfg.rehearsedSchedule
           ? 'handled'
           : 'partial'
-        : cfg.mechanism === 'smart-account-guardians'
-          ? 'handled'
-          : 'partial',
+        : 'partial',
     detail:
       cfg.mechanism === 'hsm-quorum-backup'
         ? 'HSM backup cards restore within a compatible HSM security domain; confirm independent hardware availability if the custodian fails (regulatory asset return is covered in Module C, optional further reading).'
@@ -871,7 +870,12 @@ export function evaluateW16Drill(choice: W16Choice): W16Result {
   }
 
   let attackerFootholdRisk = 'Low — clean baseline selected.'
-  if (
+  if (choice.scenarioId === 'poisoned-backup' && choice.backupSource === 'vendor-recovery-kit') {
+    issues.push(
+      'A vendor recovery kit does not provide the known-good pre-incident baseline; restore the clean pre-compromise backup and replay authenticated policy changes.'
+    )
+    attackerFootholdRisk = 'HIGH — no verified clean baseline was restored.'
+  } else if (
     choice.scenarioId === 'poisoned-backup' &&
     choice.backupSource !== 'known-good-pre-incident'
   ) {
@@ -879,7 +883,10 @@ export function evaluateW16Drill(choice: W16Choice): W16Result {
       'Restoring last night’s backup re-introduces the attacker’s rogue approver device and modified allowlist!'
     )
     attackerFootholdRisk = 'HIGH — attacker foothold restored from compromised snapshot.'
-  } else if (choice.scenarioId === 'mpc-vendor-outage' && choice.backupSource === 'latest-backup') {
+  } else if (
+    choice.scenarioId === 'mpc-vendor-outage' &&
+    choice.backupSource !== 'vendor-recovery-kit'
+  ) {
     issues.push(
       'Vendor-hosted backups are unreachable during a vendor outage; use the independent client-held recovery kit.'
     )

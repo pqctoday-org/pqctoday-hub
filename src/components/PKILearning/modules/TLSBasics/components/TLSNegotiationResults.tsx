@@ -16,6 +16,7 @@ import {
   DEFAULT_MLDSA87_SERVER_CERT,
   DEFAULT_MLDSA87_CLIENT_CERT,
 } from '../utils/defaultCertificates'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 
 // Determine identity from certificate PEM (independent per side)
@@ -432,6 +433,20 @@ export const TLSNegotiationResults: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* See also: deployment-context modules */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 type-small text-muted-foreground">
+        <span className="type-eyebrow">See also:</span>
+        <Link to="/learn/web-gateway-pqc" className="text-primary hover:underline">
+          Web Gateway PQC →
+        </Link>
+        <Link to="/learn/network-security-pqc" className="text-primary hover:underline">
+          Network Security PQC →
+        </Link>
+        <Link to="/learn/hsm-pqc" className="text-primary hover:underline">
+          HSM PQC →
+        </Link>
+      </div>
     </div>
   )
 }
@@ -600,20 +615,6 @@ const LogColumn = ({
         ) : (
           <CryptoLogDisplay events={cryptoEvents} title="Crypto Operations" />
         )}
-      </div>
-
-      {/* See also: deployment-context modules */}
-      <div className="mt-3 pt-3 border-t border-border/50 flex flex-wrap items-center gap-x-4 gap-y-1 type-small text-muted-foreground">
-        <span className="type-eyebrow">See also:</span>
-        <a href="/learn/web-gateway-pqc" className="text-primary hover:underline">
-          Web Gateway PQC →
-        </a>
-        <a href="/learn/network-security-pqc" className="text-primary hover:underline">
-          Network Security PQC →
-        </a>
-        <a href="/learn/hsm-pqc" className="text-primary hover:underline">
-          HSM PQC →
-        </a>
       </div>
     </div>
   )

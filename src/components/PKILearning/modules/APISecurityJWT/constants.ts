@@ -4,7 +4,7 @@
 // PQC `alg` codes follow RFC 9964 (ML-DSA for JOSE and COSE, May 2026).
 // SLH-DSA codes follow draft-ietf-cose-sphincs-plus-10 and the composite family
 // draft-ietf-jose-pq-composite-sigs-06. PQC sizes match FIPS 203/204/205; composite
-// sizes use -04's uncompressed ECDSA keys and the maximum DER ECDSA signature.
+// sizes use uncompressed ECDSA keys and the maximum DER ECDSA signature.
 
 export interface JOSEAlgorithm {
   name: string
@@ -346,8 +346,8 @@ export const VULNERABILITY_TABLE: VulnerabilityEntry[] = [
     notes: 'NIST Level 3, lattice-based (FIPS 204)',
   },
   {
-    algorithm: 'ML-KEM-768',
-    jose: 'ML-KEM-768',
+    algorithm: 'ML-KEM-768 (HPKE)',
+    jose: 'HPKE-12',
     type: 'Key Agreement',
     attack: 'None known',
     broken: false,

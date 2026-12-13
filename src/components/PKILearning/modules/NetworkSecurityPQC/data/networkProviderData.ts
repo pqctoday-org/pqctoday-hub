@@ -204,7 +204,7 @@ export const VENDOR_MIGRATION_DATA: VendorMigrationStatus[] = [
   {
     id: 'sophos-xgs',
     vendor: 'Sophos',
-    product: 'XGS Series (SFOS 21.x)',
+    product: 'XGS Series (SFOS 21.5 / 22.0 MR2)',
     tier: 'mid-market',
     catalogName: 'Sophos XGS',
     tlsInspectionPQC: 'not-supported',
@@ -223,7 +223,7 @@ export const VENDOR_MIGRATION_DATA: VendorMigrationStatus[] = [
   {
     id: 'sonicwall',
     vendor: 'SonicWall',
-    product: 'NSa / TZ Series (SonicOS 7.1+)',
+    product: 'NSa / TZ Series (SonicOS 7.x / 8.x)',
     tier: 'mid-market',
     catalogName: 'SonicWall NSa / TZ (SonicOS)',
     tlsInspectionPQC: 'not-supported',
@@ -268,7 +268,6 @@ export const VENDOR_MIGRATION_DATA: VendorMigrationStatus[] = [
     mlDsaStatus: 'not-supported',
     hybridMode: false,
     certSizeLimit: 'No limit (OS-level, no appliance buffer)',
-    roadmapYear: 0,
     hardwareOffload: false,
     fipsCompliant: false,
     upgradeRequired: false,

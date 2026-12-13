@@ -136,7 +136,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               },
               {
                 stage: 'CI/CD Build',
-                assets: 'OIDC JWT tokens (ES256), Vault mTLS sessions (ECDHE), registry auth TLS',
+                assets:
+                  'OIDC JWT tokens (RS256 for GitHub Actions), Vault mTLS sessions (ECDHE), registry auth TLS',
                 risk: 'high',
               },
               {
@@ -273,10 +274,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <ArrowRight size={14} className="text-primary shrink-0 mt-0.5" />
               <span>
                 <strong className="text-foreground">Docker Content Trust (DCT)</strong> — being
-                fully retired with the Notary v1 service (full shutdown 8 December 2026; the
-                upstream Notary v1 codebase is no longer maintained). Docker names Sigstore/Cosign
-                and Notation as the alternatives; its guidance says nothing about post-quantum
-                signatures.
+                fully retired with the Notary v1 service (shutdown date: 8 December 2026, now past;
+                the upstream Notary v1 codebase is no longer maintained). Docker names
+                Sigstore/Cosign and Notation as the alternatives; its guidance says nothing about
+                post-quantum signatures.
               </span>
             </div>
           </div>
@@ -318,7 +319,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               {
                 tool: 'Terraform (AWS ACM)',
                 problem:
-                  'aws_acm_certificate defaults to RSA_2048. All ALB/CloudFront TLS is HNDL-exposed.',
+                  'aws_acm_certificate defaults to RSA_2048. The certificate key is an authentication (forgery) risk; the ALB/CloudFront TLS key exchange is the HNDL target.',
                 fix: 'Enable PQC TLS policy at ALB level for hybrid key exchange (check AWS docs for current policy name).',
               },
               {
@@ -360,9 +361,10 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div className="flex items-start gap-2">
               <ArrowRight size={14} className="text-primary shrink-0 mt-0.5" />
               <span>
-                <strong className="text-foreground">OPA Gatekeeper ConstraintTemplate</strong> —
-                evaluates cert-manager Certificate.spec.privateKey.algorithm; rejects anything that
-                doesn&apos;t start with &quot;ml&quot; or &quot;slh&quot;.
+                <strong className="text-foreground">OPA admission policy (Rego v1)</strong> —
+                evaluates cert-manager Certificate.spec.privateKey.algorithm; rejects anything other
+                than the pinned MLDSA profile in Step 4 (an alpha sample: released cert-manager does
+                not yet accept it).
               </span>
             </div>
             <div className="flex items-start gap-2">
@@ -380,7 +382,8 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   SLSA Build L3 (this module&apos;s projected PQC rule)
                 </strong>{' '}
                 — ML-DSA or SLH-DSA signature on build provenance; SLSA itself names no signature
-                algorithm. Enforce via OPA Deployment annotation check.
+                algorithm. Enforce by verifying the signed attestation itself; a Deployment
+                annotation is not evidence.
               </span>
             </div>
             <div className="flex items-start gap-2">
@@ -525,7 +528,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <strong className="text-foreground">Key insight:</strong> Phases 1 and 2 (Root CA + TLS
             Key Exchange) address HNDL directly and should begin immediately, regardless of your
             CRQC timeline estimate. Even if a CRQC is 15 years away, encrypted traffic recorded
-            today will be decryptable in 2039.
+            today will be decryptable once it arrives.
           </p>
 
           <div className="flex flex-wrap gap-2 mt-2">

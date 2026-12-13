@@ -296,7 +296,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
                         : 'Lower implementation complexity — risk and priority not assessed'
                 return (
                   <tr key={db.id} className="border-b border-border/50">
-                    <td className="py-2 px-2 font-medium text-foreground">{db.vendor}</td>
+                    <td className="py-2 px-2 font-medium text-foreground">{db.dbName}</td>
                     <td className={`py-2 px-2 font-bold ${complexity.color}`}>
                       {complexity.label}
                     </td>

@@ -96,7 +96,7 @@ export const OT_EXERCISES: OTExerciseScenario[] = [
     id: 'roadmap-site-count',
     title: '5. When site count, not technology, sets the finish date',
     description:
-      'Open the Sector Roadmap with its defaults (energy, medium programme, 50 sites, US, planning year 2033), then raise the number of sites to 400.',
+      'Open the Sector Roadmap: it loads with 400 sites (energy, medium programme, US, planning year 2033). Note the finish year, then lower the number of sites to the default 50 and compare.',
     badge: 'Roadmap',
     badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
     observe: `With 50 sites the programme takes ${roadmapDefault.totalMonths} months and ends in ${roadmapDefault.finishYear}, with signing roots done by ${roadmapDefault.signingRootsFinish}. At 400 sites the site rollout alone runs ${roadmapLargeFleet.phases.find((p) => p.id === 'site-rollout')!.durationMonths} months and the programme ends in ${roadmapLargeFleet.finishYear} — ${roadmapLargeFleet.lateCount} phase lands after the 2033 planning year. Signing roots still finish in ${roadmapLargeFleet.signingRootsFinish}, which is why they are scheduled early.`,

@@ -378,8 +378,8 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
       {sharedCerts && sharedCerts.length > 0 ? (
         <div className="bg-primary/5 rounded-lg p-3 border border-primary/20 text-xs text-foreground">
           <ShieldCheck size={12} className="inline mr-1 text-primary" />
-          <strong>Your tree from Step 1 is loaded</strong> ({sharedCerts.length} certificates).
-          Build the tree below to verify proofs against the same certs you built.
+          <strong>Your tree from Step 1 is loaded</strong> ({sharedCerts.length} certificates). Pick
+          a leaf below to verify proofs against the same certs you built.
         </div>
       ) : (
         <div className="bg-muted/50 rounded-lg p-3 border border-border type-small text-muted-foreground">

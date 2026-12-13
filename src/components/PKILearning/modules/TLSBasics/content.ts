@@ -45,6 +45,8 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('RFC-9162'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'), // simulator capabilities note
+    getStandard('RFC 9180'), // HPKE, used by ECH
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('A-Standard-for-the-Transmission-of-IP-Datagrams-over-Etherne'), // m-tls-basics: wave 4c
   ],

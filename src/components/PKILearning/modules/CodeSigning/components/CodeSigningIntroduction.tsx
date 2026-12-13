@@ -468,10 +468,10 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
             <div className="text-xs font-bold text-foreground mb-1">Hybrid Signing</div>
             <p className="text-xs text-muted-foreground">
               <strong>Hybrid signing</strong> (also called composite signing) attaches both a
-              classical and PQC signature to the same artifact. This provides backward compatibility
-              &mdash; older tools verify the classical signature, while PQC-aware tools verify both.
-              Red Hat&apos;s RPM PQC signing uses OpenPGP v6 (RFC 9580, via Sequoia) with the RPM v6
-              package format.
+              classical and PQC signature to the same artifact. Red Hat keeps a separate RSA
+              signature in the package alongside the composite signature, so older tools validate
+              only the RSA signature while PQC-aware tools verify both. Red Hat&apos;s RPM PQC
+              signing uses OpenPGP v6 (RFC 9580, via Sequoia) with the RPM v6 package format.
             </p>
           </div>
         </div>

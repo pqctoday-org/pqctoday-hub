@@ -3,7 +3,7 @@
  * The four mathematical families represented in the NIST signature on-ramp
  * Round 2 → Round 3 selection. Each entry summarises the hardness assumption,
  * the historical pedigree, the case for advancement, and the open concerns
- * flagged by NIST IR 8528.
+ * flagged by NIST IR 8610.
  */
 
 export type FamilyId = 'mpcith' | 'multivariate' | 'isogeny' | 'lattice'

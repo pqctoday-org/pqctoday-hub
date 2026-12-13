@@ -28,7 +28,7 @@ const PARTS: WorkshopPart[] = [
     },
     title: 'Level and boundary planner',
     description:
-      'Plan the FIPS 140-3 security level and module boundary for the appliance and cloud-partition variants of the anchor HSM.',
+      'Plan the FIPS 140-3 security level and module boundary for the anchor HSM across four deployments, then check whether a module record covers a different one.',
     icon: Layers,
   },
   {

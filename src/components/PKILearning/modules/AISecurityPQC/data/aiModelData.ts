@@ -161,7 +161,7 @@ export const DEPLOYMENT_MODES: DeploymentModeProfile[] = [
     encryptionInUse: true,
     maxModelSizeGB: 256,
     pqcConsiderations:
-      'TEE attestation currently uses ECDSA — must migrate to ML-DSA. Memory encryption (AES-128/256) is quantum-resistant but key derivation paths need review.',
+      'TEE attestation currently uses ECDSA — must migrate to ML-DSA. Memory encryption is symmetric, so no known quantum attack breaks it outright (AES-256 keeps the larger Grover margin), but key derivation paths need review.',
   },
   {
     id: 'on-prem-hsm',

@@ -413,7 +413,9 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
                       <span className="type-small text-muted-foreground">{vendor.platform}</span>
                     </div>
                     <div className="type-small text-muted-foreground">
-                      {vendor.notes.substring(0, 120)}...
+                      {vendor.notes.length > 120
+                        ? `${vendor.notes.substring(0, 120)}...`
+                        : vendor.notes}
                     </div>
                   </div>
                   <div className="flex flex-col gap-1 shrink-0">

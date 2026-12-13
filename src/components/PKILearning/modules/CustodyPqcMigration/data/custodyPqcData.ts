@@ -688,7 +688,7 @@ export const HW_CLAIM_CARDS: HwClaimCard[] = [
     correctPart: 'seed-derivation',
     correctMaturity: 'research',
     explanation:
-      'Covers Part 3 (seed & derivation). FIPS 203/204 define seed-to-key expansion, but deriving those seeds from a wallet seed is a proposed construction — no standard PQ HD path exists as of 20 Nov 2026.',
+      'Covers Part 3 (seed & derivation). FIPS 203/204 define seed-to-key expansion, but deriving those seeds from a wallet seed is a proposed construction — no standard PQ HD path for user wallets exists as of 11 Dec 2026 (ERC-8517 is a draft covering validator/builder seeds only).',
     claimId: 'DA-12.6a',
   },
   {

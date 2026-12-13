@@ -45,7 +45,8 @@ export const AI_PIPELINE_PROFILES: AIPipelineProfile[] = [
         pqcAlgorithm: 'SHA-256 (quantum-resistant)',
         quantumVulnerable: false,
         hndlExposure: false,
-        dataAtRisk: 'Dedup indices — Grover reduces collision resistance',
+        dataAtRisk:
+          'Dedup indices — Grover reduces SHA-256 preimage security to ~128 bits; collision resistance is not meaningfully reduced',
         migrationPriority: 1,
       },
       {

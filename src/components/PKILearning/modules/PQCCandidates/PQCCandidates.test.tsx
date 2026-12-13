@@ -89,10 +89,10 @@ describe('candidates.ts data integrity', () => {
     expect(sqi!.signatureBytes).toBe(148)
   })
 
-  it('UOV uses NIST-Ip sizes (raw pk ~66KB, sk ~237KB, sig 96B)', () => {
+  it('UOV uses uov-Is compressed sizes (pk 66,576 B, csk 32 B, sig 96 B)', () => {
     const uov = getCandidate('uov')
-    expect(uov!.publicKeyBytes).toBe(66000)
-    expect(uov!.privateKeyBytes).toBe(237000)
+    expect(uov!.publicKeyBytes).toBe(66576)
+    expect(uov!.privateKeyBytes).toBe(32)
     expect(uov!.signatureBytes).toBe(96)
   })
 })

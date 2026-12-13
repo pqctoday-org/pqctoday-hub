@@ -86,10 +86,20 @@ export const content: ModuleContent = {
       source: 'CNSA 2.0',
     },
     {
+      label: CNSA_PHASE_OUT_LABEL,
+      year: CNSA_2_0.softwareExclusive,
+      source: 'CNSA 2.0',
+    },
+    {
       label:
         'EO 14412: PQC key establishment on U.S. federal high value assets and high impact systems (excluding NSS)',
       year: EO_KEY_ESTABLISHMENT,
       source: 'EO 14412',
+    },
+    {
+      label: 'NIST: deprecate RSA, ECC and DH (all key sizes, 112-bit security and up)',
+      year: NIST_DEPRECATION.deprecateClassical,
+      source: 'NIST IR 8547',
     },
     {
       label: 'EO 14412: PQC digital signatures on the same systems',
@@ -100,11 +110,6 @@ export const content: ModuleContent = {
       label: CNSA_MANDATE_LABEL,
       year: CNSA_2_0.networkingExclusive,
       source: 'CNSA 2.0',
-    },
-    {
-      label: 'NIST: deprecate RSA, ECC and DH (all key sizes, 112-bit security and up)',
-      year: NIST_DEPRECATION.deprecateClassical,
-      source: 'NIST IR 8547',
     },
     {
       label: 'NIST: disallow quantum-vulnerable public-key crypto',
@@ -127,7 +132,7 @@ export const content: ModuleContent = {
     codeFamilyDesc:
       'Based on the hardness of decoding error-correcting codes. Among the oldest PQC proposals with decades of cryptanalysis.',
     symmetricMention:
-      "Symmetric cryptography (like AES-256) is largely unaffected by Shor's algorithm and remains quantum-safe.",
+      "Symmetric cryptography (like AES-256) is not broken by Shor's algorithm; Grover's algorithm gives only a quadratic speedup, so it remains quantum-safe at 256-bit keys.",
     fips206Mention:
       'Note: The upcoming FIPS 206 (FN-DSA) standard will provide an additional lattice-based signature scheme optimized for small signatures — this hub cites the Falcon v1.2 specification until NIST publishes the final text.',
   },

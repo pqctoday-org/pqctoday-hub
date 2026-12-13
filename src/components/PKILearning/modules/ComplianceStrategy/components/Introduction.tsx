@@ -282,16 +282,16 @@ const Step2ApproachAndDeadlines: React.FC = () => (
               source: 'ANSSI',
             },
             {
-              year: '2031',
-              event:
-                'CNSA 2.0 algorithms mandated for NSS unless otherwise noted (FAQ version 2.2); NSM-10 separately targets broader quantum-risk reduction by 2035',
-              source: 'NSA',
-            },
-            {
               year: '2030',
               event:
                 'EO 14412 — federal civilian HVAs and high-impact systems on PQC for key establishment (ML-KEM); a directed FAR rule would require covered contractors to comply with NIST’s FIPS by 31 Dec 2030',
               source: 'EO 14412',
+            },
+            {
+              year: '2031',
+              event:
+                'CNSA 2.0 algorithms mandated for NSS unless otherwise noted (FAQ version 2.2); NSM-10 separately targets broader quantum-risk reduction by 2035',
+              source: 'NSA',
             },
             {
               year: '2031',
@@ -396,8 +396,8 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                   <td className="py-2 px-2">CCCS</td>
                   <td className="py-2 px-2 font-mono text-primary">2026</td>
                   <td className="py-2 px-2">
-                    Federal departments submit PQC migration plans by April 2026; high-priority
-                    systems by 2031; full transition by 2035
+                    Federal departments were to submit PQC migration plans by April 2026;
+                    high-priority systems by 2031; full transition by 2035
                   </td>
                 </tr>
                 <tr className="border-b border-border/50">
@@ -478,8 +478,9 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                   <td className="py-2 px-2">BSI/DLR</td>
                   <td className="py-2 px-2 font-mono text-primary">2030</td>
                   <td className="py-2 px-2">
-                    QUANTITY initiative (March 2025) for quantum cryptanalysis; critical
-                    applications PQC-protected by end of 2030
+                    QUANTITY initiative (March 2025) is quantum cryptanalysis research and sets no
+                    deadline. BSI TR-02102-1 (2026-01) recommends sole classical key agreement only
+                    to the end of 2031 (end of 2030 for very high protection needs)
                   </td>
                 </tr>
                 <tr>
@@ -648,7 +649,7 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            This workshop guides you through building a comprehensive compliance strategy in three
+            This workshop guides you through building a comprehensive compliance strategy in four
             steps:
           </p>
           <div className="space-y-2">
@@ -661,8 +662,8 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
               },
               {
                 n: 2,
-                t: 'Audit Readiness Checklist',
-                d: 'Build a comprehensive audit readiness checklist covering cryptographic inventory, policy, technical controls, vendor management, and documentation.',
+                t: 'Audit Planning Topics',
+                d: 'Select sample audit-planning topics covering cryptographic inventory, policy, technical controls, vendor management, and documentation. Selections do not establish audit readiness.',
                 icon: CheckSquare,
               },
               {
@@ -670,6 +671,12 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
                 t: 'Compliance Timeline Builder',
                 d: 'Overlay regulatory deadlines with your migration milestones. Identify gaps and build a timeline to close them.',
                 icon: CalendarRange,
+              },
+              {
+                n: 4,
+                t: 'Regulatory Gap Case',
+                d: 'Work through a fictional records-service case with editable answers and dependencies. Jurisdiction catalogue topics do not establish compliance.',
+                icon: ShieldCheck,
               },
             ].map((step) => {
               const Icon = step.icon

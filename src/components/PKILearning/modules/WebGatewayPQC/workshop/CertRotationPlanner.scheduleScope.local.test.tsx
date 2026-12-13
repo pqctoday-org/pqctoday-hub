@@ -15,7 +15,7 @@ describe('one illustrative certificate rollout schedule', () => {
     'reconciles the $rollout day option, phase boundaries and planned end',
     ({ label, rollout, total, pilot, ramp, final }) => {
       render(<CertRotationPlanner />)
-      if (rollout !== 90) select('Moderate (90 days)', label)
+      if (rollout !== 90) select('Rollout pace', label)
       expect(screen.getByText(`${rollout}d`)).toBeInTheDocument()
       expect(
         screen.getByText((content) =>
@@ -46,7 +46,7 @@ describe('one illustrative certificate rollout schedule', () => {
     'conserves the $nodes node estate with no negative final batch',
     ({ label, nodes, pilot, next, final }) => {
       render(<CertRotationPlanner />)
-      if (nodes !== 10) select('10 nodes', label)
+      if (nodes !== 10) select('Edge nodes', label)
       expect(pilot + next + final).toBe(nodes) // Independent discrete-allocation examples.
       expect(
         screen.getByText(
@@ -65,10 +65,10 @@ describe('one illustrative certificate rollout schedule', () => {
   )
   it('keeps certificate renewal arithmetic independent of the illustrative rollout duration', () => {
     render(<CertRotationPlanner />)
-    select('10 certs', '1,000 certs')
+    select('Certs per node', '1,000 certs')
     expect(screen.getByText('10,000')).toBeInTheDocument()
     expect(screen.getByText('112')).toBeInTheDocument() // ceil(10000/90).
-    select('90 days', '1 year')
+    select('Validity period', '1 year')
     expect(screen.getByText('28')).toBeInTheDocument() // ceil(10000/365).
     expect(screen.getByText('90d')).toBeInTheDocument()
     expect(screen.getByText(/104 total planned days/)).toBeInTheDocument()

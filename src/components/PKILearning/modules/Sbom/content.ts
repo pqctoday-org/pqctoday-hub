@@ -47,6 +47,11 @@ export const content: ModuleContent = {
       year: 2027,
       source: 'EU Cyber Resilience Act (Regulation EU 2024/2847)',
     },
+    {
+      label: 'CISA to publish minimum CBOM element guidance under EO 14412 (19 Mar 2027)',
+      year: 2027,
+      source: 'Executive Order 14412',
+    },
   ],
 
   narratives: {

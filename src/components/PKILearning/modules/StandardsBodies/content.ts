@@ -28,6 +28,8 @@ export const content: ModuleContent = {
     getStandard('RFC 9882'),
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('RFC-10024'),
+    getStandard('RFC-9958'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
     getStandard('RFC 10082'),
     // DECLARED 2026-08-22 by writeback_module_declarations.py: documents this
@@ -61,9 +63,8 @@ export const content: ModuleContent = {
     getStandard('NSA CNSA 2.0 FAQ'),
     getStandard('NSA CSfC PQC Guidance Addendum'),
     // DECLARED 2026-08-23: this module names "ISO/IEC 15408" to a reader and cited
-    // nothing for it. Capture verified clean (no Obsoleted-by / Withdrawn header)
-    // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
-    // and a misnamed RFC 9700 row earlier the same day.
+    // nothing for it. The library records the 2022 edition as withdrawn on
+    // 19 May 2026 and replaced by ISO/IEC 15408-1:2026.
     getStandard('ISO-IEC-15408-1-2022-Evaluation-criteria-for-IT-security-Com'),
     // DECLARED 2026-08-23: this module names "ISO/IEC 20085" to a reader and cited
     // nothing for it. Capture verified clean (no Obsoleted-by / Withdrawn header)

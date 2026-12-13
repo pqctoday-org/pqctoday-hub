@@ -287,7 +287,15 @@ export const ZTNAPQCDesigner: React.FC = () => {
                   <div className="mt-2 flex items-start gap-1">
                     <Info size={10} className="text-primary shrink-0 mt-0.5" />
                     <p className="type-small text-muted-foreground">
-                      <strong className="text-foreground">Algorithm:</strong> {comp.keyAlgorithm}
+                      <strong className="text-foreground">
+                        {currentApproach === 'pure-pqc'
+                          ? 'Hybrid reference algorithm:'
+                          : 'Algorithm:'}
+                      </strong>{' '}
+                      {comp.keyAlgorithm}
+                      {currentApproach === 'pure-pqc'
+                        ? ' — in Pure PQC, drop the classical component and keep only the ML-KEM / ML-DSA part.'
+                        : ''}
                     </p>
                   </div>
                 )}

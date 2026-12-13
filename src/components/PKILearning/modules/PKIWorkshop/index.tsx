@@ -201,7 +201,8 @@ const ALL_PARTS: WorkshopPart[] = [
   {
     id: 'revoke',
     title: 'Step 5: Revocation (CRL)',
-    description: 'Generate an empty Certificate Revocation List (CRL) for your Root CA.',
+    description:
+      'Queue certificates for revocation and generate a signed Certificate Revocation List (CRL) for your Root CA.',
     icon: XCircle,
     frame: {
       shows:
@@ -277,7 +278,9 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
   const [workshopRevision, setWorkshopRevision] = useState(0)
   const completedSteps = useModuleStore((state) => state.modules[MODULE_ID]?.completedSteps)
   const { skipped, skip } = useSkippedSteps(completedSteps)
-  const earlierStepsRecorded = parts.slice(0, -1).every((part) => completedSteps?.includes(part.id))
+  const earlierStepsRecorded = parts
+    .slice(0, -1)
+    .every((part) => part.id === 'acme' || completedSteps?.includes(part.id))
   const allStepsRecorded = parts.every((part) => completedSteps?.includes(part.id))
 
   const recordStep = (stepIndex: number) => {

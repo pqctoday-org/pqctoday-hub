@@ -64,9 +64,16 @@ export const BiometricVaultAssessor: React.FC = () => {
     return (
       enc.includes('RSA') ||
       enc.includes('ECDH') ||
+      enc.includes('TLS 1.2') ||
       enc.includes('None') ||
       enc.includes('plaintext')
     )
+  }, [profile, selectedEncryption])
+
+  const isUnencrypted = useMemo(() => {
+    // eslint-disable-next-line security/detect-object-injection
+    const enc = profile.commonEncryption[selectedEncryption] || ''
+    return enc.includes('None') || enc.includes('plaintext')
   }, [profile, selectedEncryption])
 
   const totalDataAtRisk = useMemo(() => {
@@ -264,13 +271,26 @@ export const BiometricVaultAssessor: React.FC = () => {
                     {formatBytes(totalDataAtRisk)} of biometric data
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Current encryption (
-                    {/* eslint-disable-next-line security/detect-object-injection */}
-                    {profile.commonEncryption[selectedEncryption]}) is vulnerable to Shor&apos;s
-                    algorithm. Adversaries can harvest encrypted biometric data{' '}
-                    <span className="font-medium text-foreground">today</span> and decrypt it when a
-                    CRQC becomes available (~{crqcYear}). Since biometric data is irrevocable, the
-                    breach window is infinite.
+                    {isUnencrypted ? (
+                      <>
+                        This data is not encrypted, so no quantum computer is needed: anyone who
+                        obtains it can read it{' '}
+                        <span className="font-medium text-foreground">today</span>. Add encryption
+                        first, then plan the PQC migration. Since biometric data is irrevocable, the
+                        breach window is infinite.
+                      </>
+                    ) : (
+                      <>
+                        Current encryption (
+                        {/* eslint-disable-next-line security/detect-object-injection */}
+                        {profile.commonEncryption[selectedEncryption]}) relies on classical
+                        public-key cryptography that Shor&apos;s algorithm breaks. Adversaries can
+                        harvest encrypted biometric data{' '}
+                        <span className="font-medium text-foreground">today</span> and decrypt it
+                        when a CRQC becomes available (~{crqcYear}). Since biometric data is
+                        irrevocable, the breach window is infinite.
+                      </>
+                    )}
                   </p>
                 </>
               ) : (

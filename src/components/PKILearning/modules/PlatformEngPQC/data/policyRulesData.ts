@@ -29,6 +29,8 @@ export const POLICY_RULES: PolicyRule[] = [
     slsaLevel: 3,
     severity: 'error',
     rule: `# Kyverno ClusterPolicy
+# Illustrative target state: current Cosign and Kyverno releases do not
+# document ML-DSA signing or verification.
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -105,14 +107,19 @@ spec:
     rule: `# OPA policy for Flux HelmRelease
 package flux.helmrelease.pqc
 
-violation[{"msg": msg}] {
+# Flux verify providers are cosign or notation; confirm ML-DSA support in the
+# chosen verifier before relying on this rule for algorithm enforcement.
+violation contains {"msg": msg} if {
   input.review.object.kind == "HelmRelease"
-  verify := input.review.object.spec.chart.spec.verify
-  verify.provider != "cosign-pqc"
+  not chart_verification_enabled
   msg := sprintf(
-    "HelmRelease %v must use cosign-pqc ML-DSA provider for chart verification.",
+    "HelmRelease %v must enable chart signature verification.",
     [input.review.object.metadata.name]
   )
+}
+
+chart_verification_enabled if {
+  input.review.object.spec.chart.spec.verify.provider in {"cosign", "notation"}
 }`,
   },
   {

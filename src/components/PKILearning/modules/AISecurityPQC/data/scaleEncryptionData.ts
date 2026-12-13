@@ -29,9 +29,9 @@ export function estimateKMSOpsPerDay(
 
 /** Estimate storage overhead for PQC vs classical (GB) */
 export function estimateStorageOverhead(dekCount: number, modelCount: number): number {
-  // ML-KEM-768 ciphertext: 1088 bytes vs RSA-2048: 256 bytes per DEK
+  // ML-KEM-768 ciphertext 1088 B + 40 B AES-KW wrapped DEK = 1128 B vs RSA-2048: 256 B per DEK
   // ML-DSA-65 signature: 3309 bytes vs ECDSA: 64 bytes per model
-  const dekOverhead = dekCount * (1088 - 256)
+  const dekOverhead = dekCount * (1128 - 256)
   const sigOverhead = modelCount * (3309 - 64)
   return (dekOverhead + sigOverhead) / (1024 * 1024 * 1024) // convert to GB
 }
@@ -128,7 +128,7 @@ export const PRIVACY_TECH_PROFILES: PrivacyTechProfile[] = [
       'Perform computations directly on encrypted data without decryption. Lattice-based FHE schemes (BGV, BFV, CKKS) are believed to resist quantum attacks because they rely on the hardness of lattice problems (FIPS 203 says this of ML-KEM).',
     performanceOverhead: '1,000–10,000x slowdown vs plaintext computation',
     pqcRelevance:
-      'FHE schemes rest on lattice problems of the kind ML-KEM and ML-DSA also use, and lattice-based schemes are believed to resist quantum attacks (FIPS 203 says this of ML-KEM). No migration needed for FHE itself.',
+      'FHE schemes rest on lattice problems of the kind ML-KEM and ML-DSA also use, and lattice-based schemes are believed to resist quantum attacks (FIPS 203 says this of ML-KEM). Whether a given FHE scheme needs migration depends on the scheme and its parameters.',
     quantumSafe: true,
     maturity: 'emerging',
     useCases: [
@@ -161,7 +161,7 @@ export const PRIVACY_TECH_PROFILES: PrivacyTechProfile[] = [
     performanceOverhead:
       'Minimal compute overhead, but reduces model accuracy (privacy-utility tradeoff)',
     pqcRelevance:
-      'DP itself is information-theoretic (not crypto-dependent), so it is quantum-safe. However, DP mechanisms often combine with encrypted aggregation channels that need PQC migration.',
+      'DP is a statistical guarantee rather than a cryptographic scheme, so it does not rest on a quantum-vulnerable assumption. However, DP mechanisms often combine with encrypted aggregation channels that need PQC migration.',
     quantumSafe: true,
     maturity: 'production',
     useCases: [

@@ -46,7 +46,7 @@ const SECTIONS = [
   { id: 'registry-scope', label: "What's Inside" },
   { id: 'registry-pqc', label: 'PQC Coverage' },
   { id: 'registry-independent', label: 'Beyond CBOM' },
-  { id: 'registry-practice', label: 'Using It' },
+  { id: 'registry-practice', label: 'Using It in Practice' },
 ]
 
 const primitiveCount = new Set(ALGORITHM_FAMILIES.flatMap((f) => f.variant.map((v) => v.primitive)))
@@ -72,11 +72,12 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
       <Section id="registry-why" icon={BookOpen} title="Why a registry, not just a spec">
         <p>
           <Badge kind="view" />
-          The same cryptographic mechanism gets a different name from every angle you look at it —{' '}
+          Closely related mechanisms get a different name from every angle you look at them —{' '}
           <code>CKM_ECDSA_SHA256</code> to an HSM, OID <code>1.2.840.10045.4.3.2</code> to a
-          certificate, <code>ES256</code> to a JWT, code point <code>0x0403</code> to TLS 1.3. A
-          CBOM (or any inventory) built from several discovery tools inherits all of these
-          inconsistent names — and nothing lines up until you normalize them.
+          certificate (both ECDSA with SHA-256, curve not fixed), <code>ES256</code> to a JWT, code
+          point <code>0x0403</code> to TLS 1.3 (both pin P-256 as well). A CBOM (or any inventory)
+          built from several discovery tools inherits all of these inconsistent names — and nothing
+          lines up until you normalize them.
         </p>
         <p>
           <Badge kind="std" />
@@ -105,8 +106,8 @@ export const CryptoRegistryIntroduction: FC<Props> = ({ onNavigateToWorkshop }) 
           (NIST, SECG, Brainpool, ANSSI, BLS, GOST, X9.62/X9.63 and more) — each entry records its
           OID where the registry lists one (about half of the 246 curves have none), its algebraic
           form (Weierstrass, Twisted Edwards, Edwards, Montgomery) and cross-referenced aliases, so{' '}
-          <code>P-256</code>, <code>secp256r1</code> and <code>prime256v1</code> are recorded as the
-          same curve.
+          <code>P-256</code>, <code>secp256r1</code> and <code>prime256v1</code> all carry the same
+          OID, <code>1.2.840.10045.3.1.7</code>.
         </p>
         <Button
           variant="outline"

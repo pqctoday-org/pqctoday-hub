@@ -41,6 +41,7 @@ import {
   TRACK_META,
   TRACK_ORDER,
   criticalPathLength,
+  criticalPathSpanYears,
   milestoneDateConflicts,
   trackForFunction,
   type RoadmapMilestone,
@@ -170,7 +171,8 @@ export function buildRoadmapMarkdown(
     md += '\n'
   }
 
-  md += `**Critical path:** ${criticalPathLength(currentMilestones)} milestones deep (longest dependency chain).\n\n`
+  const critSpan = criticalPathSpanYears(currentMilestones)
+  md += `**Critical path:** ${criticalPathLength(currentMilestones)} milestones deep, spanning ${critSpan === 0 ? 'within one year' : `${critSpan} year${critSpan !== 1 ? 's' : ''}`} (longest dependency chain).\n\n`
 
   // CSWP.39 §4.6 — Mitigation Gateway specs. The sunset date is a Hub suggestion, not a NIST rule.
   md += '## Mitigation Gateway (CSWP.39 §4.6)\n\n'
@@ -548,7 +550,6 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
       })
     }
     return lanes
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- deadlineKey is a pure helper of its argument
   }, [currentMilestones, selectedDeadlines, deadlineCountryFilter])
 
   // CSWP.39 §4.6 — Mitigation gateway rows for assets where direct migration is blocked.

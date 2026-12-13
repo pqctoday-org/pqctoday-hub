@@ -158,7 +158,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
                 <AlertTriangle size={16} className="text-status-error shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <div className="text-sm font-bold text-status-error mb-1">
-                    {candidate?.name} is affected by cryptanalysis in this round
+                    {candidate?.name} has catalogued events in this round
                   </div>
                   <div className="space-y-2 mt-2">
                     {affectingEvents.map((evt) => (
@@ -215,7 +215,9 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
             <div className="flex items-center gap-2">
               <Info size={16} className="text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
-                No public events catalogued in this round window yet.
+                {candidate?.status === 'withdrawn'
+                  ? `${candidate.name} was withdrawn in Round 3, so it does not continue into this round. No public events are catalogued in this round window yet.`
+                  : 'No public events catalogued in this round window yet.'}
               </span>
             </div>
           )}

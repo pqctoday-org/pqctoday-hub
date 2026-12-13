@@ -360,7 +360,7 @@ export const PIPELINE_STAGES: PipelineStage[] = [
         keySize: 'P-256 (SPIFFE SVID, 1-hour TTL)',
         quantumVulnerable: true,
         hndlRisk: 'high',
-        pqcReplacement: 'ML-DSA-44 SVID + ML-KEM-512 key exchange',
+        pqcReplacement: 'ML-DSA-44 SVID + X25519MLKEM768 hybrid key exchange',
         pqcAlgorithm: 'ml-dsa',
         exposureWindow:
           '1 hour (short-lived certs, but encrypted payloads may be sensitive for 10+ years)',

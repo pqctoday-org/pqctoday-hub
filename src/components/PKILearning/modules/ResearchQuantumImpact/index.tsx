@@ -52,7 +52,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'A phased research action plan, from this week to six months, with a progress bar that counts the checklist items you tick.',
       limits:
-        'The plan items are general guidance from the module’s data file, not tailored to your institution. Ticks are held only on the open page, so nothing is kept when you leave it.',
+        'The plan items are general guidance from the module’s data file, not tailored to your institution. Your ticks are saved in this browser, so they are still there when you return.',
       withYourTools:
         'Use the Copy button or download the .md file, paste the first-phase items into your group’s task tracker, and name an owner for each one.',
     },
@@ -67,7 +67,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The weighted total of the nine research-specific exposure statements you tick, out of 100, banded as low, moderate or high exposure.',
       limits:
-        'The weights and band cut-offs are fixed numbers in the module’s data file. The score sums the weights of the statements you tick, so it is not a measured risk.',
+        'The weights and band cut-offs are fixed numbers in the module’s data file. The score sums the weights of the statements you tick, so it is not a measured risk. Ticks are held only on the open page, so nothing is kept when you leave it.',
       withYourTools:
         'Go through the same nine statements with the person who manages your group’s data storage, note each one where your answers differ, and check the retention period of those datasets.',
     },

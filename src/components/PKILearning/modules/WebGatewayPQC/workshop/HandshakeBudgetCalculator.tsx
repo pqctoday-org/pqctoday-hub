@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
+import { Link } from 'react-router'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import {
   GATEWAY_BENCHMARKS,
@@ -109,7 +110,14 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         <p className="text-xs text-muted-foreground sm:hidden">
           Swipe the message table to compare captured and variant byte columns.
         </p>
-        <div className="overflow-x-auto" data-testid="handshake-message-table-scroll">
+        <div
+          className="overflow-x-auto"
+          data-testid="handshake-message-table-scroll"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          role="region"
+          aria-label="Handshake message sizes table"
+        >
           <table className="w-full min-w-[540px] text-xs">
             <caption className="text-left font-bold mb-2">
               Seven-message handshake-layer accounting (bytes)
@@ -208,9 +216,9 @@ export const HandshakeBudgetCalculator: React.FC = () => {
           subtree). These include CertificateVerify and their own metadata assumptions, not a
           negotiated whole TLS handshake.
         </p>
-        <a href="/learn/merkle-tree-certs" className="text-primary underline text-sm">
+        <Link to="/learn/merkle-tree-certs" className="text-primary underline text-sm">
           Explore the MTC component model and trust assumptions
-        </a>
+        </Link>
       </section>
       {/* Gateway Capacity Benchmarks */}
       <div className="bg-muted/30 rounded-lg p-4 border border-border">
@@ -218,7 +226,13 @@ export const HandshakeBudgetCalculator: React.FC = () => {
         <p className="text-xs text-muted-foreground mb-3" data-testid="gateway-figures-note">
           {GATEWAY_FIGURES_NOTE}
         </p>
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          role="region"
+          aria-label="Gateway capacity benchmarks table"
+        >
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-muted-foreground">

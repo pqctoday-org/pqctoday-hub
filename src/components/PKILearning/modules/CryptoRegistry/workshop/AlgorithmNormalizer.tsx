@@ -145,7 +145,8 @@ export function AlgorithmNormalizer() {
                 &ldquo;RSA&rdquo; family because it splits signature (RSASSA-PKCS1/PSS) from
                 encryption (RSAES-PKCS1/OAEP) from other uses. A scanner reporting just
                 &ldquo;RSA2048&rdquo; hasn&apos;t told you which one it found; that ambiguity is
-                exactly what a fully-qualified name is supposed to remove.
+                exactly what a fully-qualified name is supposed to remove. This tool matches family
+                names and aliases only: algorithm OIDs and TLS code points are not indexed here.
               </p>
             </div>
           )}

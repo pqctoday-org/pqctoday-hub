@@ -66,7 +66,8 @@ export const VendorMigrationMatrix: React.FC = () => {
     const ga = VENDOR_MIGRATION_DATA.filter((v) => getVendorPqcStatus(v) === 'ga').length
     const beta = VENDOR_MIGRATION_DATA.filter((v) => getVendorPqcStatus(v) === 'beta').length
     const roadmap = VENDOR_MIGRATION_DATA.filter((v) => getVendorPqcStatus(v) === 'roadmap').length
-    return { ga, beta, roadmap, total: VENDOR_MIGRATION_DATA.length }
+    const none = VENDOR_MIGRATION_DATA.filter((v) => getVendorPqcStatus(v) === 'not-planned').length
+    return { ga, beta, roadmap, none, total: VENDOR_MIGRATION_DATA.length }
   }, [])
 
   return (
@@ -80,7 +81,7 @@ export const VendorMigrationMatrix: React.FC = () => {
       </div>
 
       {/* Readiness Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div className="glass-panel p-4 text-center">
           <div className="type-stat text-status-success">{readinessBreakdown.ga}</div>
           <div className="type-small text-muted-foreground">GA Support</div>
@@ -92,6 +93,10 @@ export const VendorMigrationMatrix: React.FC = () => {
         <div className="glass-panel p-4 text-center">
           <div className="type-stat text-status-warning">{readinessBreakdown.roadmap}</div>
           <div className="type-small text-muted-foreground">On Roadmap</div>
+        </div>
+        <div className="rounded-lg border border-border bg-card p-4 text-center">
+          <div className="type-stat text-status-error">{readinessBreakdown.none}</div>
+          <div className="type-small text-muted-foreground">None today</div>
         </div>
       </div>
 

@@ -203,11 +203,12 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     { value: 'ML-DSA-87', label: 'ML-DSA-87 (FIPS 204 — Category 5)' },
     {
       value: 'FN-DSA-512',
-      label: 'FN-DSA-512 (draft, not standardized — compact lattice signatures)',
+      label:
+        'FN-DSA-512 (FIPS 206 in development, not yet standardized — compact lattice signatures)',
     },
     {
       value: 'FN-DSA-1024',
-      label: 'FN-DSA-1024 (draft, not standardized — Category 5)',
+      label: 'FN-DSA-1024 (FIPS 206 in development, not yet standardized — Category 5)',
     },
     { value: 'SLH-DSA-SHA2-128s', label: 'SLH-DSA-SHA2-128s (FIPS 205)' },
     { value: 'SLH-DSA-SHA2-256s', label: 'SLH-DSA-SHA2-256s (FIPS 205)' },
@@ -244,7 +245,7 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     {
       value: 'rsa-lt-3072',
       label:
-        'RSA < 3072 bits (classically secure today; the NIST draft SP 800-131A Rev 3 deprecates signature generation with these keys after 2030; quantum-vulnerable)',
+        'RSA < 3072 bits (RSA-2048 is classically acceptable today, smaller keys are not; the NIST draft SP 800-131A Rev 3 deprecates signature generation with these keys after 2030; quantum-vulnerable)',
     },
   ]
 

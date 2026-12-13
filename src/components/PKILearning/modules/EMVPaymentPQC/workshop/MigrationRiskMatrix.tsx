@@ -469,9 +469,9 @@ export const MigrationRiskMatrix: React.FC = () => {
           {selectedVector.crossModuleRef && (
             <div className="flex items-center gap-1.5 text-xs text-primary">
               <ExternalLink size={12} />
-              <a href={selectedVector.crossModuleRef} className="hover:underline">
+              <Link to={selectedVector.crossModuleRef} className="hover:underline">
                 Related module: {selectedVector.crossModuleRef}
-              </a>
+              </Link>
             </div>
           )}
         </div>
@@ -506,7 +506,11 @@ export const MigrationRiskMatrix: React.FC = () => {
             <div className="w-40 shrink-0" />
             <div className="flex-1 relative h-3">
               {[
-                { year: 2026, label: 'PCI 4.0', color: 'text-status-warning' },
+                {
+                  year: 2025,
+                  label: 'PCI DSS 4.0 in force (Mar 2025)',
+                  color: 'text-status-warning',
+                },
                 { year: 2030, label: 'RSA/ECC deprecated after 2030', color: 'text-status-error' },
                 { year: 2035, label: 'RSA/ECC disallowed after 2035', color: 'text-status-error' },
               ].map((deadline) => {
@@ -526,7 +530,7 @@ export const MigrationRiskMatrix: React.FC = () => {
 
           {/* Component bars */}
           <div className="space-y-1.5">
-            {filteredVectors
+            {[...filteredVectors]
               .sort(
                 (a, b) =>
                   SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity] ||
