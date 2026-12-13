@@ -272,6 +272,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'protocol',
     'mechanism',
     'mode',
+    'focus',
     'sites',
     'country',
     'site',

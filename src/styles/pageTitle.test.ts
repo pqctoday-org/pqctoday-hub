@@ -79,7 +79,7 @@ describe('page-title style', () => {
   // the owner's hero typography while retaining their own published headlines.
   it('uses the hero style on the open phone Home board', () => {
     expect(read('src/components/Mobile/screens/MobileHomeBoard.tsx')).toMatch(
-      /<h1 className="type-hero text-foreground">/
+      /titleClassName="type-hero"/
     )
   })
 

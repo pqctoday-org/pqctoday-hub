@@ -350,6 +350,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'protocol',
       'mechanism',
       'mode',
+      'focus',
       'sites',
       'country',
       'site',

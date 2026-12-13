@@ -338,11 +338,7 @@ function PlacePicture({ building }: { building: CityBuilding }) {
   if (!pic) return null
   return (
     <figure className="-mx-3 -mt-3 mb-2.5 border-b-2 border-ink">
-      <img
-        src={pic.src}
-        alt={pic.alt}
-        className="block max-h-36 w-full object-cover"
-      />
+      <img src={pic.src} alt={pic.alt} className="block max-h-36 w-full object-cover" />
     </figure>
   )
 }
@@ -693,9 +689,7 @@ function ExposureBar({
         {prodPct > 0 && (
           <div className="h-full bg-status-success" style={{ width: `${prodPct}%` }} />
         )}
-        {pilotPct > 0 && (
-          <div className="h-full bg-primary/60" style={{ width: `${pilotPct}%` }} />
-        )}
+        {pilotPct > 0 && <div className="h-full bg-primary/60" style={{ width: `${pilotPct}%` }} />}
         {brokenPct > 0 && (
           <div className="h-full bg-destructive" style={{ width: `${brokenPct}%` }} />
         )}
@@ -786,7 +780,9 @@ export function BuildingPanel({
   }
   const [params] = useSearchParams()
   const hasRoleDeepLink = tower && !!params.get('role')
-  const roomCount = building.rooms.filter((r) => !!(CITY_ROOMS[r]?.normal || CITY_ROOMS[r]?.duties)).length
+  const roomCount = building.rooms.filter(
+    (r) => !!(CITY_ROOMS[r]?.normal || CITY_ROOMS[r]?.duties)
+  ).length
   const body = (
     <>
       {embedded && (
@@ -804,7 +800,9 @@ export function BuildingPanel({
             </p>
             {rolePrompt && !tower && (
               <div className="rounded-xl border border-primary/40 bg-primary/5 px-2.5 py-1.5 text-xs text-foreground">
-                <span className="font-bold text-heading">For your role ({rolePrompt.roleLabel}): </span>
+                <span className="font-bold text-heading">
+                  For your role ({rolePrompt.roleLabel}):{' '}
+                </span>
                 {rolePrompt.decision}{' '}
                 <Link to="/learn" className="font-semibold text-primary hover:underline">
                   Change role
@@ -863,7 +861,9 @@ export function BuildingPanel({
                     onClick={onOpenGlobe}
                   >
                     <Globe className="h-4 w-4 shrink-0" aria-hidden />{' '}
-                    {embedded ? 'See real-world sites like this' : 'See real-world sites on the Globe'}
+                    {embedded
+                      ? 'See real-world sites like this'
+                      : 'See real-world sites on the Globe'}
                   </Button>
                 )}
               </div>
@@ -871,63 +871,65 @@ export function BuildingPanel({
           </section>
 
           {/* R-Ladder Level 2: The answer — Services & Threats / AI refs */}
-          {cases.length > 0 && (() => {
-            const filterPqc = mode === 'quantum' && quantumFocus === 'pqc'
-            const shownCases = filterPqc
-              ? cases.filter((u) => u.migrationStatus === 'production')
-              : cases
-            return (
-              <section className="mb-3">
-                <h3 className={eyebrow}>
-                  Services ({filterPqc ? `${shownCases.length} of ${cases.length}` : cases.length})
-                </h3>
-                {filterPqc && (
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs text-foreground">
-                    <span>
-                      Filtered to <span className="font-bold">Already PQC</span>
-                    </span>
-                    {onClearQuantumFocus && (
-                      <Button
-                        variant="link"
-                        type="button"
-                        className="h-auto p-0 text-xs font-bold"
-                        onClick={onClearQuantumFocus}
-                      >
-                        Show all
-                      </Button>
-                    )}
-                  </div>
-                )}
-                {shownCases.length === 0 ? (
-                  <p className="text-xs text-fg2">
-                    No services in this sector have moved to production PQC yet.
-                  </p>
-                ) : (
-                  <ul className="grid gap-0.5">
-                    {shownCases.map((u) => (
-                      <li key={u.useCaseId}>
+          {cases.length > 0 &&
+            (() => {
+              const filterPqc = mode === 'quantum' && quantumFocus === 'pqc'
+              const shownCases = filterPqc
+                ? cases.filter((u) => u.migrationStatus === 'production')
+                : cases
+              return (
+                <section className="mb-3">
+                  <h3 className={eyebrow}>
+                    Services ({filterPqc ? `${shownCases.length} of ${cases.length}` : cases.length}
+                    )
+                  </h3>
+                  {filterPqc && (
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs text-foreground">
+                      <span>
+                        Filtered to <span className="font-bold">Already PQC</span>
+                      </span>
+                      {onClearQuantumFocus && (
                         <Button
-                          variant="ghost"
+                          variant="link"
                           type="button"
-                          className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal px-2 py-1.5 text-left text-sm"
-                          onClick={() => openUseCase(u.useCaseId)}
+                          className="h-auto p-0 text-xs font-bold"
+                          onClick={onClearQuantumFocus}
                         >
-                          <UseCaseMark u={u} broken={mode === 'quantum' && broken(u)} />
-                          <span className="text-foreground">{u.useCaseLabel}</span>
-                          {visibleStoryFor(u.useCaseId) && (
-                            <Images
-                              className="ml-auto h-4 w-4 shrink-0 text-fg2"
-                              aria-label="Has a picture story"
-                            />
-                          )}
+                          Show all
                         </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            )
-          })()}
+                      )}
+                    </div>
+                  )}
+                  {shownCases.length === 0 ? (
+                    <p className="text-xs text-fg2">
+                      No services in this sector have moved to production PQC yet.
+                    </p>
+                  ) : (
+                    <ul className="grid gap-0.5">
+                      {shownCases.map((u) => (
+                        <li key={u.useCaseId}>
+                          <Button
+                            variant="ghost"
+                            type="button"
+                            className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal px-2 py-1.5 text-left text-sm"
+                            onClick={() => openUseCase(u.useCaseId)}
+                          >
+                            <UseCaseMark u={u} broken={mode === 'quantum' && broken(u)} />
+                            <span className="text-foreground">{u.useCaseLabel}</span>
+                            {visibleStoryFor(u.useCaseId) && (
+                              <Images
+                                className="ml-auto h-4 w-4 shrink-0 text-fg2"
+                                aria-label="Has a picture story"
+                              />
+                            )}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )
+            })()}
           {mode === 'quantum' && !tower && (
             <ThreatsSection
               bt={threats}
@@ -1447,7 +1449,11 @@ export function StoryViewer({
           <Button variant="outline" type="button" disabled={i === 0} onClick={() => setI(i - 1)}>
             <ChevronLeft className="h-4 w-4" aria-hidden /> Back
           </Button>
-          <div className="flex flex-wrap items-center justify-center gap-1" role="group" aria-label="Story phases">
+          <div
+            className="flex flex-wrap items-center justify-center gap-1"
+            role="group"
+            aria-label="Story phases"
+          >
             {story.steps.map((s, n) => {
               const shortPhase: Record<CityStoryStep['phase'], string> = {
                 normal: 'Works',
@@ -1457,20 +1463,21 @@ export function StoryViewer({
                 fix: 'Fix',
               }
               return (
-                <button
+                <Button
                   key={`${s.phase}-${n}`}
+                  variant="ghost"
                   type="button"
                   aria-current={n === i ? 'step' : undefined}
                   aria-label={`Step ${n + 1}: ${phaseLabel[s.phase]}`}
                   onClick={() => setI(n)}
-                  className={`rounded-full border border-ink px-2 py-0.5 text-xs font-bold transition-colors max-md:min-h-touch ${
+                  className={`h-auto rounded-full border border-ink px-2 py-0.5 text-xs font-bold transition-colors max-md:min-h-touch ${
                     n === i
                       ? 'bg-secondary text-secondary-foreground'
                       : 'bg-card text-fg2 hover:bg-muted hover:text-foreground'
                   }`}
                 >
                   {shortPhase[s.phase]}
-                </button>
+                </Button>
               )
             })}
           </div>
@@ -1634,14 +1641,15 @@ export function TourCard({
             const isCurrent = !!stop && n === index
             const isVisited = !stop || n < index
             return (
-              <button
+              <Button
                 key={n}
+                variant="ghost"
                 type="button"
                 aria-current={isCurrent ? 'step' : undefined}
                 aria-label={`Stop ${n + 1}: ${label}`}
                 title={label}
                 onClick={() => onSelectStop(n)}
-                className={`h-6 min-w-6 rounded-full border border-ink px-1.5 text-xs font-bold transition-colors ${
+                className={`h-6 min-w-6 rounded-full border border-ink px-1.5 py-0 text-xs font-bold transition-colors ${
                   isCurrent
                     ? 'bg-primary text-primary-foreground'
                     : isVisited
@@ -1650,7 +1658,7 @@ export function TourCard({
                 }`}
               >
                 {n + 1}
-              </button>
+              </Button>
             )
           })}
         </div>
@@ -1763,7 +1771,12 @@ export function Legend({
       >
         <div className="pt-2">
           {!touring && (
-            <Button variant="gradient" type="button" className="mb-2.5 w-full gap-2" onClick={onTour}>
+            <Button
+              variant="gradient"
+              type="button"
+              className="mb-2.5 w-full gap-2"
+              onClick={onTour}
+            >
               <Footprints className="h-4 w-4" aria-hidden /> Tour the critical threats
             </Button>
           )}
