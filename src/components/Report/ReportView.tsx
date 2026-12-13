@@ -406,23 +406,32 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // decodable shared/example link either (an undecodable token is ignored
   // rather than surfaced as an error — falls through to this same screen).
   if (!result) {
+    const isInProgress = assessmentStatus === 'in-progress'
     const isCurious = selectedPersona === 'curious'
-    const emptyNote = `${
-      isCurious
-        ? 'Curious what a finished report looks like? Browse an example before committing to the assessment, or jump straight in.'
-        : 'Complete the PQC Risk Assessment to generate an educational priority report with transparent assumptions, candidate migration actions and suggested learning steps, or open a worked example first.'
-    } The report turns assessment answers into a learning view of possible cryptographic exposure, candidate priorities, and evidence to investigate. Use the example to understand the model, then complete the assessment when you are ready to explore how different answers change the output.`
+    const emptyNote = isInProgress
+      ? 'Your assessment is in progress with partial answers, but a few more required answers are needed before a priority score can be computed. Resume where you left off to finish your report.'
+      : `${
+          isCurious
+            ? 'Curious what a finished report looks like? Browse an example before committing to the assessment, or jump straight in.'
+            : 'Complete the PQC Risk Assessment to generate an educational priority report with transparent assumptions, candidate migration actions and suggested learning steps, or open a worked example first.'
+        } The report turns assessment answers into a learning view of possible cryptographic exposure, candidate priorities, and evidence to investigate. Use the example to understand the model, then complete the assessment when you are ready to explore how different answers change the output.`
+    const emptyTitle = isInProgress
+      ? 'Assessment in progress — finish a few more questions to view your report.'
+      : 'No report yet.'
+    const emptyAction = isInProgress
+      ? { label: 'Resume assessment →', href: '/assess' }
+      : { label: 'Start assessment', href: '/assess' }
     // Inside the simulation the pane stays headless: the block alone, under an H2.
     if (simEmbed)
       return (
         <div className={phoneGutter}>
           <BlockFrame
-            title="No Report Yet"
+            title={isInProgress ? 'Assessment in progress' : 'No Report Yet'}
             hideTitle={false}
             status="empty"
-            emptyTitle="No report yet."
+            emptyTitle={emptyTitle}
             emptyNote={emptyNote}
-            emptyAction={{ label: 'Start assessment', href: '/assess' }}
+            emptyAction={emptyAction}
           />
         </div>
       )
@@ -454,9 +463,9 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
             title="Your report"
             hideTitle={false}
             status="empty"
-            emptyTitle="No report yet."
+            emptyTitle={emptyTitle}
             emptyNote={emptyNote}
-            emptyAction={{ label: 'Start assessment', href: '/assess' }}
+            emptyAction={emptyAction}
           />
         }
       />
@@ -514,15 +523,19 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         </div>
       )}
       {!sharedView && assessmentStatus === 'in-progress' && (
-        <div data-notice className="type-small flex flex-wrap items-center gap-2">
+        <div
+          data-notice
+          data-testid="report-partial-resume-banner"
+          className="type-small flex flex-wrap items-center gap-2"
+        >
           <AlertCircle size={16} className="shrink-0 text-warning-legible" aria-hidden="true" />
-          <span>Assessment in progress — report reflects your current answers.</span>
+          <span>Assessment in progress — this partial report reflects your current answers.</span>
           <Link
             to="/assess"
             onClick={() => logReportCta('complete-assessment')}
             className="font-semibold text-primary-legible underline underline-offset-2"
           >
-            Complete Assessment
+            Resume assessment →
           </Link>
         </div>
       )}

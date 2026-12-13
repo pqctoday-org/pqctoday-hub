@@ -41,6 +41,7 @@ import {
   storeIndexOf,
   renderOrderFor,
   firstIncompleteStepStoreIndex,
+  hasAnyAnswer,
   resumePosition,
   RENDER_ORDER_QUICK,
   type AssessStepKey,
@@ -205,6 +206,18 @@ export const AssessViewRedesign: React.FC<{
       RENDER_ORDER_QUICK
     )
 
+  // Switch track without falsely marking an untouched 0-answer wizard as "in-progress"
+  // (merely browsing Full Track before answering any question should keep Command Center
+  // at "not-started").
+  const applyModeSelection = (mode: AssessmentMode | null) => {
+    const before = useAssessmentStore.getState()
+    const untouched = before.assessmentStatus === 'not-started' && !hasAnyAnswer(before)
+    setAssessmentMode(mode)
+    if (untouched) {
+      useAssessmentStore.setState({ assessmentStatus: 'not-started' })
+    }
+  }
+
   // ?mode=quick|comprehensive — force track, once. The param is consumed so it
   // cannot override a later track pick or switch the next time the URL changes
   // (the wizard rewrites ?step= on every move).
@@ -213,7 +226,7 @@ export const AssessViewRedesign: React.FC<{
     if (m !== 'quick' && m !== 'comprehensive') return
     const current = useAssessmentStore.getState().assessmentMode
     if (current !== m) {
-      setAssessmentMode(m)
+      applyModeSelection(m)
       if (current === 'quick' && m === 'comprehensive') {
         const landing = upgradeToFullStep()
         if (landing !== null) setStep(landing)
@@ -233,10 +246,16 @@ export const AssessViewRedesign: React.FC<{
   // The page opens on step 1 of Fast track under the Fast / Full tabs (there is no chooser); the
   // reader's own pick of a tab is kept. The role's recommended track is named in the report line.
   const effectiveAssessmentMode: AssessmentMode = assessmentMode ?? 'quick'
-  // Once the reader has answered the first question the track on screen is stored with the answers.
+  // Once the reader has answered the first question, store the active track and mark the
+  // assessment in-progress (never downgrading an already-completed assessment).
   useEffect(() => {
-    if (!assessmentMode && industry) setAssessmentMode('quick')
-  }, [assessmentMode, industry, setAssessmentMode])
+    if (!industry) return
+    if (!assessmentMode && assessmentStatus !== 'complete') {
+      setAssessmentMode('quick')
+    } else if (assessmentStatus === 'not-started') {
+      useAssessmentStore.setState({ assessmentStatus: 'in-progress' })
+    }
+  }, [assessmentMode, assessmentStatus, industry, setAssessmentMode])
 
   // From the second question on, the header is its title line: the question and Continue stay on
   // one screen. The chooser, review and done screens keep the full header.
@@ -250,7 +269,7 @@ export const AssessViewRedesign: React.FC<{
 
   // Back to the start (Retake): no track picked, so the page opens on step 1 again.
   const backToStart = () => {
-    setAssessmentMode(null)
+    applyModeSelection(null)
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev)
@@ -280,7 +299,7 @@ export const AssessViewRedesign: React.FC<{
   const handleSwitchTrack = (mode: AssessmentMode) => {
     if (mode === effectiveAssessmentMode) return
     const curKey = keyAtStoreIndex(effectiveAssessmentMode, currentStep)
-    setAssessmentMode(mode)
+    applyModeSelection(mode)
     const upgradeLanding =
       effectiveAssessmentMode === 'quick' && mode === 'comprehensive' ? upgradeToFullStep() : null
     if (upgradeLanding !== null) {
