@@ -252,7 +252,7 @@ export const PROVIDER_CAPABILITY_MATRIX: ProviderCapabilityRow[] = [
     regionalOrTierCaveat:
       'Not available in the China, Middle East (UAE), and Middle East (Bahrain) Regions. Application code must handle the returned 32 B shared secret safely in memory.',
     verificationCommand:
-      'aws kms create-key --key-spec ML_KEM_768 --key-usage KEY_AGREEMENT --region us-east-1 --dry-run',
+      'aws kms describe-key --key-id <key-arn> --region us-east-1 --query "KeyMetadata.{KeySpec:KeySpec,KeyUsage:KeyUsage}"',
     evidenceToCollect:
       'Regional availability verification, KeySpec audit, and application memory-handling review for Decapsulate callers.',
   },

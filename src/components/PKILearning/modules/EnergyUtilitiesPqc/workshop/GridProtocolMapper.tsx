@@ -61,7 +61,7 @@ export const GridProtocolMapper: React.FC = () => {
           {
             id: 'integrity',
             label: 'Critical Integrity Zones',
-            value: String(inScopeZones.length),
+            value: String(inScopeZones.filter((z) => z.integrityRisk === 'critical').length),
             hint: 'Protection, telecontrol & firmware authenticity',
           },
         ]}

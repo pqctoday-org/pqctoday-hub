@@ -46,6 +46,10 @@ export const content: ModuleContent = {
     // DECLARED 2026-08-23: the module states NCSC-UK's 2028/2031/2035 phased targets to a
     // reader. Verified against this row's own cached PDF before declaring.
     getStandard('UK-NCSC-Migration-Timelines-2025'),
+    getStandard('NSA CNSA 2.0 FAQ'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('OMB-M-26-15'),
+    getStandard('EU-NIS-CG-Roadmap-v1.1'),
   ],
 
   algorithms: [

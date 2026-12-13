@@ -122,8 +122,8 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand S/MIME certificate structure, CMS signing, and
-          KEM-based encryption. Each exercise pre-configures the Workshop &mdash; click &quot;Load
-          &amp; Run&quot; to begin.
+          KEM-based encryption. Each exercise opens the relevant Workshop step &mdash; click
+          &quot;Load &amp; Run&quot; to begin.
         </p>
       </div>
 

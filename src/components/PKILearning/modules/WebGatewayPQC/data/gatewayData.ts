@@ -590,7 +590,7 @@ export const GATEWAY_VENDORS: GatewayVendor[] = [
     pqcStatus: 'production',
     pqcVersion: 'All existing security policies (AWS, 5 September 2025)',
     algorithms: ['X25519MLKEM768'],
-    fipsStatus: 'TBD',
+    fipsStatus: 'Not recorded in this module',
     notes:
       'AWS announced on 5 September 2025 that CloudFront supports hybrid post-quantum key establishment for client-to-edge connections across all existing TLS security policies, enabled by default with no customer configuration (AWS).',
   },

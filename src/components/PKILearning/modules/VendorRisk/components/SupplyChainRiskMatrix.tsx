@@ -42,7 +42,6 @@ import {
   Info,
   CheckSquare,
   Package,
-  GitMerge,
   Link2,
   Lock,
   Network,
@@ -619,13 +618,6 @@ export function matrixRiskLevel(score: number): 'Critical' | 'High' | 'Medium' |
   return 'Low'
 }
 
-function matrixBadgeClasses(score: number): string {
-  if (score >= 20) return 'bg-status-error/10 text-status-error border-status-error/20'
-  if (score >= 12) return 'bg-status-warning/10 text-status-warning border-status-warning/20'
-  if (score >= 6) return 'bg-primary/10 text-primary border-primary/20'
-  return 'bg-status-success/10 text-status-success border-status-success/20'
-}
-
 export interface DomainMatrixEntry {
   domainId: DomainId
   label: string
@@ -806,7 +798,7 @@ export function buildSupplyChainMarkdown(input: SupplyChainMarkdownInput): strin
     md += `_Not personalized: select an industry/country in ${industryContextHint} to compute Impact from real threat data. Migration Gap alone is shown per domain above._\n\n`
   } else {
     md +=
-      '_Migration Gap derives from the share of each domain not yet PQC-ready. Impact is the severity-weighted count of this industry\'s supply-chain-relevant threats naming each domain (Critical 4, High 3, Medium 2, Low 1), banded 1-5 at the quartiles of the real threat corpus — an absolute measure that does not shift when other domains are added or removed, and an independent signal from the separately-authored threats catalog, not the catalog\'s own `pqcMigrationPriority` field (shown separately above as "Priority"). Both are heuristics, not validated risk measurements — see the methodology note above the grid._\n\n'
+      '_Migration Gap derives from the share of each domain not yet PQC-ready. Impact is the severity-weighted count of this industry\'s threats naming each domain (Critical 4, High 3, Medium-High 2.5, Medium 2, Low 1), banded 1-5 at the 25th/50th/75th/90th percentiles of the real threat corpus — an absolute measure that does not shift when other domains are added or removed, and an independent signal from the separately-authored threats catalog, not the catalog\'s own `pqcMigrationPriority` field (shown separately above as "Priority"). Both are heuristics, not validated risk measurements — see the methodology note above the grid._\n\n'
     md += '| Domain | Migration Gap (1-5) | Impact (1-5) | Score | Level |\n|---|---|---|---|---|\n'
     for (const entry of [...matrixEntries].sort((a, b) => b.score - a.score)) {
       md += `| ${entry.label} | ${entry.likelihood} | ${entry.impact} | ${entry.score} | ${matrixRiskLevel(entry.score)} |\n`
@@ -1053,12 +1045,8 @@ function SupplyChainWorksheet({
     [myProducts]
   )
 
-  // FIXED 2026-07-16 (migrate-process remediation Phase 5, U6): this
-  // component's "personalize with an industry/country" empty states said
-  // "Step 1" unconditionally — correct in its home (the Learn-module vendor-
-  // risk wizard, which has one), a dead-end reference on /migrate (variant
-  // 'flat'), where there is no "Step 1" at all.
-  const industryContextHint = variant === 'flat' ? 'the Assess page' : 'Step 1'
+  // Industry/country context is set on the Assess page; Step 1 only lists products.
+  const industryContextHint = 'the Assess page'
 
   // CSWP.39 §5.3 educational extensions: CBOM by asset class + pipeline metadata.
   const savedInputs = useSavedArtifactInputs<SavedSupplyChainInputs>(
@@ -1399,12 +1387,12 @@ function SupplyChainWorksheet({
         <p className="text-xs text-muted-foreground mb-3">
           Each migration domain plotted by <strong>migration gap</strong> (share of the domain not
           yet PQC-ready) × <strong>impact</strong> (the severity-weighted count of this
-          industry&apos;s supply-chain-relevant threats naming this domain — Critical threats weigh
-          4, High 3, Medium 2, Low 1). Impact is an <em>absolute</em> measure: it does not change
-          when other domains are added or removed, and its 1–5 bands are set at the quartiles of the
-          real threat corpus, so a level-5 domain sits in its top decile. Both axes are heuristics
-          derived from real catalog/threat data, not a validated risk-probability estimate — click a
-          cell to jump to the domain(s) it represents below.
+          industry&apos;s threats naming this domain — Critical threats weigh 4, High 3, Medium-High
+          2.5, Medium 2, Low 1). Impact is an <em>absolute</em> measure: it does not change when
+          other domains are added or removed, and its 1–5 bands are set at the 25th, 50th, 75th and
+          90th percentiles of the real threat corpus, so a level-5 domain sits in its top decile.
+          Both axes are heuristics derived from real catalog/threat data, not a validated
+          risk-probability estimate — click a cell to jump to the domain(s) it represents below.
         </p>
         {!hasIndustryContext ? (
           <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">

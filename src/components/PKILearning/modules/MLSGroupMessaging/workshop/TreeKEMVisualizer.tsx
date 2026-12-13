@@ -58,7 +58,7 @@ function buildTree(leaves: number): { nodes: TreeNode[]; treeDepth: number } {
 }
 
 function directPath(leafNodeId: number): number[] {
-  // Path from leaf up to (but not including) the root, in RFC 9420 terms.
+  // Path from the leaf's parent up to and including the root (RFC 9420 section 4.1.2), plus the leaf.
   const path: number[] = []
   let cur = leafNodeId
   while (cur > 0) {
@@ -91,10 +91,12 @@ export const TreeKEMVisualizer: React.FC = () => {
     const newMembers = [...members, newMember]
     setMembers(newMembers)
     setEpoch((e) => e + 1)
-    setLastOp(`Add ${newLabel} → Commit re-keys the new member's direct path`)
+    setLastOp(
+      `Add ${newLabel} → joiner enters via Welcome; if the Commit carries a path, it re-keys the committer's direct path`
+    )
     const { treeDepth: d } = buildTree(newMembers.length)
     const newFirstLeafId = (1 << d) - 1
-    setRekeyedIds(new Set(directPath(newFirstLeafId + newMembers.length - 1)))
+    setRekeyedIds(new Set(directPath(newFirstLeafId)))
   }
 
   const removeMember = () => {
@@ -275,7 +277,7 @@ export const TreeKEMVisualizer: React.FC = () => {
                   >
                     {n.isLeaf
                       ? n.leafIdx !== undefined && n.leafIdx < members.length
-                        ? members[n.leafIdx].label.slice(0, 3)
+                        ? members[n.leafIdx].label.replace(/^Member /, 'M').slice(0, 3)
                         : '∅'
                       : n.id === 0
                         ? 'root'

@@ -47,6 +47,7 @@ export const content: ModuleContent = {
     getAlgorithm('ML-DSA-44'),
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('LMS-SHA256 (H20/W8)'),
+    getAlgorithm('SLH-DSA-SHA2-128s'),
     getAlgorithm('ECDSA P-256'),
     getAlgorithm('RSA-2048'),
   ],

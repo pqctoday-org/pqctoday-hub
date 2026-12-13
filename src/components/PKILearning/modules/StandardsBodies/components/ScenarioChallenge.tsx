@@ -135,13 +135,7 @@ export const ScenarioChallenge: React.FC<ScenarioChallengeProps> = ({
               selectedId={answer.bodyType}
               onSelect={(id) => !isSubmitted && updateAnswer({ bodyType: id })}
               defaultLabel="Select type..."
-              className={
-                isSubmitted
-                  ? answer.bodyType === scenario.correctBodyType
-                    ? 'pointer-events-none opacity-80'
-                    : 'pointer-events-none opacity-80'
-                  : ''
-              }
+              className={isSubmitted ? 'pointer-events-none opacity-80' : ''}
             />
             {isSubmitted && (
               <div className="flex items-center gap-1 text-xs">

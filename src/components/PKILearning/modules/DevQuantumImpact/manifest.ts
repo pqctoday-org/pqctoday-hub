@@ -18,7 +18,7 @@ const manifest: ModuleManifest = {
   ],
   startHere: {
     step: 'self-assessment',
-    text: 'Score yourself on the nine developer competencies in the Skill Self-Assessment: the result says which of the three earlier steps to go back to first.',
+    text: 'Check the nine statements in the Skill Self-Assessment: the exposure band tells you whether to start with a crypto inventory, a hybrid TLS pilot or a dependency review.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.DevQuantumImpactModule })),

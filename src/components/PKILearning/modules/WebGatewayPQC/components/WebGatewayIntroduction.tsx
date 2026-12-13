@@ -32,12 +32,16 @@ import { TERMINATION_POINT_SECTION } from '../data/terminationPointSection'
 
 interface WebGatewayIntroductionProps {
   onNavigateToWorkshop: () => void
+  onOpenWorkshopStep?: (step: number) => void
 }
 
 export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
   onNavigateToWorkshop,
+  onOpenWorkshopStep,
 }) => {
   useSectionAnchors()
+  const openStep = (step: number) => () =>
+    onOpenWorkshopStep ? onOpenWorkshopStep(step) : onNavigateToWorkshop()
 
   const productionVendors = GATEWAY_VENDORS.filter((v) => v.pqcStatus === 'production')
   const plannedVendors = GATEWAY_VENDORS.filter((v) => v.pqcStatus === 'planned')
@@ -106,7 +110,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             Try the{' '}
             <Button
               variant="ghost"
-              onClick={onNavigateToWorkshop}
+              onClick={openStep(0)}
               className="text-primary hover:underline max-md:min-h-touch"
             >
               Topology Builder (Workshop Step 1)
@@ -114,7 +118,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             to construct your gateway architecture and the{' '}
             <Button
               variant="ghost"
-              onClick={onNavigateToWorkshop}
+              onClick={openStep(1)}
               className="text-primary hover:underline max-md:min-h-touch"
             >
               TLS Termination Patterns (Step 2)
@@ -177,7 +181,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             Use the{' '}
             <Button
               variant="ghost"
-              onClick={onNavigateToWorkshop}
+              onClick={openStep(3)}
               className="text-primary hover:underline max-md:min-h-touch"
             >
               Certificate Rotation Planner (Workshop Step 4)
@@ -262,7 +266,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             Try the{' '}
             <Button
               variant="ghost"
-              onClick={onNavigateToWorkshop}
+              onClick={openStep(2)}
               className="text-primary hover:underline max-md:min-h-touch"
             >
               Handshake Budget Calculator (Workshop Step 3)
@@ -481,7 +485,7 @@ export const WebGatewayIntroduction: React.FC<WebGatewayIntroductionProps> = ({
             Use the{' '}
             <Button
               variant="ghost"
-              onClick={onNavigateToWorkshop}
+              onClick={openStep(4)}
               className="text-primary hover:underline max-md:min-h-touch"
             >
               Vendor Readiness Matrix (Workshop Step 5)

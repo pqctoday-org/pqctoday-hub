@@ -106,7 +106,7 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
       badge: 'Telemetry',
       badgeColor: 'bg-accent/20 text-accent border-accent/50',
       observe:
-        'Once a server handshake flight exceeds the initial congestion window (~14.6 KB at 1,460 B MSS), the connection requires an additional round trip. These profiles are illustrative payload models, not measurements of your network.',
+        'Once a server handshake flight exceeds the initial congestion window (~14.4 KB at the 1,440 B segment size used in the analyzer; about 14.6 KB at a 1,460 B MSS), the connection requires an additional round trip. These profiles are illustrative payload models, not measurements of your network.',
       productionCheck:
         'Decision & evidence: Capture actual TLS 1.3 handshake packet traces on high-RTT links in your staging environment to verify segment counts, middlebox fragmentation handling, and whether session resumption or certificate compression reduces added round trips.',
       config: { step: 5 },
@@ -124,7 +124,8 @@ export const NetworkSecurityExercises: React.FC<NetworkSecurityExercisesProps> =
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master PQC migration for network security infrastructure.
-          Each exercise pre-configures the Workshop — click &quot;Load &amp; Run&quot; to begin.
+          Each exercise opens the matching Workshop step — click &quot;Load &amp; Run&quot;, then
+          set the inputs described.
         </p>
       </div>
 

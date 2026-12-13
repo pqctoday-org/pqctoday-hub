@@ -75,7 +75,7 @@ export const AgentAuthDesigner: React.FC = () => {
             <p className="text-foreground font-medium mt-1">
               {agentProfile.typicalCredentialLifetimeHours >= 24
                 ? `${(agentProfile.typicalCredentialLifetimeHours / 24).toFixed(0)} days`
-                : `${agentProfile.typicalCredentialLifetimeHours} hours`}
+                : `${agentProfile.typicalCredentialLifetimeHours} ${agentProfile.typicalCredentialLifetimeHours === 1 ? 'hour' : 'hours'}`}
             </p>
           </div>
           <div className="rounded-lg border border-border bg-card p-3">
@@ -83,7 +83,7 @@ export const AgentAuthDesigner: React.FC = () => {
             <p className="text-foreground font-medium mt-1">{agentProfile.renewalStrategy}</p>
           </div>
           <div className="rounded-lg border border-border bg-card p-3 border-l-4 border-status-warning">
-            <p className="text-muted-foreground">HNDL Exposure</p>
+            <p className="text-muted-foreground">Quantum Exposure</p>
             <p className="text-foreground font-medium mt-1">{agentProfile.hndlExposureNotes}</p>
           </div>
         </div>

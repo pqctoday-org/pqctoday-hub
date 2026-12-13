@@ -72,7 +72,7 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
       badge: 'Integration',
       badgeColor: 'bg-status-success/20 text-status-success border-status-success/50',
       observe:
-        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 B) is ~33x larger than a compressed ECDH P-256 public key (33 B). Migration requires both Intel DCAP PQC update and Luna HSM firmware v7.9+.',
+        'The PQC channel replaces ECDSA P-256 with ML-DSA-65 for attestation and ECDH P-256 with ML-KEM-768 for key exchange. ML-KEM-768 ciphertext (1,088 B) is ~17x larger than an ECDH P-256 public key share (65 B uncompressed, as sent in TLS 1.3). Migration requires both Intel DCAP PQC update and Luna HSM firmware v7.9+.',
       config: { step: 3 },
     },
     {
@@ -110,8 +110,8 @@ export const ConfidentialComputingExercises: React.FC<ExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to explore TEE architectures, attestation flows, memory
-          encryption, TEE-HSM integration, and quantum threat migration. Each exercise
-          pre-configures the Workshop &mdash; click &quot;Load &amp; Run&quot; to begin.
+          encryption, TEE-HSM integration, and quantum threat migration. Each exercise opens the
+          matching Workshop step &mdash; click &quot;Load &amp; Run&quot; to begin.
         </p>
       </div>
 

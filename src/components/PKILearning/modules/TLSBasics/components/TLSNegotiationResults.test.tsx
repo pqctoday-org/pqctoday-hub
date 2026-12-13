@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { TLSNegotiationResults } from './TLSNegotiationResults'
 import { useTLSStore, type TLSConfig } from '@/store/tls-learning.store'
 import {
@@ -52,7 +53,11 @@ function recordedCaTypes(clientCa: string | undefined, serverCa?: string, mutual
     serverConfig: withCa(serverConfig, serverCa, mutual),
     results: structuredClone(SUCCESS),
   })
-  render(<TLSNegotiationResults />)
+  render(
+    <MemoryRouter>
+      <TLSNegotiationResults />
+    </MemoryRouter>
+  )
   const [run] = useTLSStore.getState().runHistory
   return { serverCa: run.serverCaKeyType, clientCa: run.clientCaKeyType }
 }

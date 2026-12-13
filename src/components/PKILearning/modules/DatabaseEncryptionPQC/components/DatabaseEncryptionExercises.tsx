@@ -38,7 +38,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
       badge: 'Layers',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'Oracle supports 3 layers (TDE + Column + Application) while PostgreSQL only has TDE via pg_tde and application-layer encryption. Oracle’s Transparent Data Encryption can use an HSM or external key manager; pg_tde reaches an HSM only through an external key provider such as a KMIP server, and Percona says it does not yet support post-quantum encryption. Where a DEK wrap uses RSA-OAEP, that wrap needs a post-quantum replacement; pg_tde protects its internal keys with a principal key from the key provider.',
+        'Oracle supports 3 layers (TDE + Column + Application) while PostgreSQL also lists 3 (TDE via pg_tde, field-level via pgcrypto, and application-layer encryption). Oracle’s Transparent Data Encryption can use an HSM or external key manager; pg_tde reaches an HSM only through an external key provider such as a KMIP server, and Percona says it does not yet support post-quantum encryption. Where a DEK wrap uses RSA-OAEP, that wrap needs a post-quantum replacement; pg_tde protects its internal keys with a principal key from the key provider.',
       config: { step: 0 },
     },
     {
@@ -82,7 +82,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
       badge: 'Readiness',
       badgeColor: 'bg-destructive/20 text-destructive border-destructive/50',
       observe:
-        'The three Critical inventory items (crypto audit, DEK hierarchy documentation, external KMS) are prerequisites for all technical work. Oracle 23ai and SQL Server are rated "High" complexity — they require firmware upgrades and external KMS setup. MySQL rates "Medium" due to lack of HSM integration.',
+        'The two Critical inventory items (crypto audit, DEK hierarchy documentation) are prerequisites for all technical work. Oracle 23ai and SQL Server are rated "High" complexity — they require firmware upgrades and external KMS setup. MySQL rates "Medium" due to lack of HSM integration.',
       config: { step: 4 },
     },
   ]
@@ -99,7 +99,7 @@ export const DatabaseEncryptionExercises: React.FC<DatabaseEncryptionExercisesPr
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to master database encryption layers, TDE migration
           procedures, BYOK/HYOK key ownership design, and fleet readiness assessment. Each exercise
-          pre-configures the Workshop &mdash; click &ldquo;Load &amp; Run&rdquo; to begin.
+          opens the relevant Workshop step &mdash; click &ldquo;Load &amp; Run&rdquo; to begin.
         </p>
       </div>
 

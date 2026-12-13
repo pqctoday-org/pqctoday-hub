@@ -243,7 +243,13 @@ export const VendorReadinessMatrix: React.FC = () => {
           {/* Detail Table */}
           <div className="bg-muted/30 rounded-lg p-4 border border-border">
             <div className="text-xs font-bold text-foreground mb-3">Assessment Detail</div>
-            <div className="overflow-x-auto">
+            <div
+              className="overflow-x-auto"
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+              tabIndex={0}
+              role="region"
+              aria-label="Assessment detail table"
+            >
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-left text-muted-foreground">
@@ -314,7 +320,8 @@ export const VendorReadinessMatrix: React.FC = () => {
           <div className="rounded-lg border border-border bg-card p-4 space-y-3">
             <h3 className="type-block-title">Recommended Migration Sequence</h3>
             <p className="text-xs text-muted-foreground">
-              Priority: internet-facing first, then by traffic volume, then FIPS requirements.
+              Order: by category (CDN, load balancer, WAF, reverse proxy, API gateway, SASE), with
+              production-ready products first.
             </p>
             <div className="divide-y divide-border">
               {migrationSequence.map((v, idx) => {

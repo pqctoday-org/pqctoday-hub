@@ -19,9 +19,9 @@ const PARTS: WorkshopPart[] = [
     icon: Layers,
     frame: {
       shows:
-        'Which assets in a fictional sample estate each discovery-tool combination would find, which stay hidden, the coverage per layer, and the one scanner that would add the most.',
+        "Which assets in a fictional sample estate each discovery-tool combination would find, which stay hidden, the coverage per layer, and the one scanner that would add the most. Below it, a signing-dependency sample compares a fictional service's baseline ECDSA declaration with a newer ML-DSA library version and downloads the reconciled CycloneDX CBOM.",
       limits:
-        "The estate and each tool's reach are a fixed teaching sample, not a measurement of real products. A real scanner's coverage depends on its version, its configuration and your access.",
+        "The estate and each tool's reach are a fixed teaching sample, not a measurement of real products. A real scanner's coverage depends on its version, its configuration and your access. The reconciliation sample covers one fictional dependency, not a real library's declarations.",
       withYourTools:
         "List the discovery tools you already run, export each one's findings for one system, and count the assets that only one tool, or no tool, reports.",
     },
@@ -58,7 +58,8 @@ const PARTS: WorkshopPart[] = [
   {
     id: 'key-correlator',
     title: 'Step 4: Key Correlator',
-    description: 'Collapse four artifacts into one logical key by SPKI fingerprint.',
+    description:
+      "Collapse one key's findings from several tools into one logical key by SPKI fingerprint.",
     icon: Fingerprint,
     frame: {
       shows:

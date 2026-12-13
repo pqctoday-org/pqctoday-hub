@@ -35,7 +35,7 @@ export const OPS_QUANTUM_EXERCISES: OpsExercise[] = [
   },
   {
     title: 'Scenario: Monitoring Threshold Recalibration',
-    prompt: `Fictional example: your handshake alerts were tuned on classical TLS handshakes. After PQC migration they fire, because handshakes are larger (in the Hub's sample capture ${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} B for ${MEASURED_HANDSHAKE_FACTS.classical.label}, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} for ${MEASURED_HANDSHAKE_FACTS.hybrid.label} and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} for ${MEASURED_HANDSHAKE_FACTS.pqc.label}; no handshake time was measured). Recalibrate monitoring: which metrics need new baselines, how to distinguish PQC-normal from degraded performance, and what new alerts to add.`,
+    prompt: `Fictional example: your handshake alerts were tuned on classical TLS handshakes. After PQC migration they fire, because handshakes are larger (in the Hub's sample capture ${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} B for ${MEASURED_HANDSHAKE_FACTS.classical.label}, ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} B for ${MEASURED_HANDSHAKE_FACTS.hybrid.label} and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} B for ${MEASURED_HANDSHAKE_FACTS.pqc.label}; no handshake time was measured). Recalibrate monitoring: which metrics need new baselines, how to distinguish PQC-normal from degraded performance, and what new alerts to add.`,
     recommendedStep: 0,
     recommendedStepLabel: 'Open Step 1: Why It Matters',
     decisionChecklist: [

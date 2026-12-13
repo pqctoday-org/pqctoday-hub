@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { HandshakeBudgetCalculator } from './HandshakeBudgetCalculator'
 
 describe('actual measured comparison controls and export', () => {
   it('changes profile, certificate alternative and explicit traffic rate while preserving seven rows', () => {
-    render(<HandshakeBudgetCalculator />)
+    render(
+      <MemoryRouter>
+        <HandshakeBudgetCalculator />
+      </MemoryRouter>
+    )
     expect(screen.getByTestId('captured-total')).toHaveTextContent('2,233 B')
     fireEvent.click(screen.getByRole('button', { name: /^Captured profile/ }))
     fireEvent.click(screen.getByRole('option', { name: 'ML-KEM-768 + ML-DSA-65' }))
@@ -31,7 +36,11 @@ describe('actual measured comparison controls and export', () => {
     expect(exported.newConnectionsPerSecond).toBe(1000)
   })
   it('shows the same-key alternative and refuses an unmeasured combination without false savings', () => {
-    render(<HandshakeBudgetCalculator />)
+    render(
+      <MemoryRouter>
+        <HandshakeBudgetCalculator />
+      </MemoryRouter>
+    )
     fireEvent.click(screen.getByRole('checkbox', { name: /Raw public key alternative/ }))
     expect(screen.getByTestId('variant-total')).toHaveTextContent('909 B')
     expect(screen.getByText(/external identity-to-key trust binding/)).toBeInTheDocument()

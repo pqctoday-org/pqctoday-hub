@@ -237,14 +237,14 @@ function buildProvisioningSteps(
         : `${integration.currentSigningAlgo} keypair generation`,
       dataSize: pqcMode
         ? `${mlDsaBytes.publicKey.toLocaleString()} B ${mlDsaSet} public key (FIPS 204)`
-        : '~64 B (ECDSA public key)',
+        : `${formatKeySize(KEY_SIZE_BYTES[integration.currentSigningAlgo])} (${integration.currentSigningAlgo} public key)`,
     },
     {
       title: 'TLS transport to enclave',
       description: `A TLS 1.3 channel is established between the HSM and the TEE using key exchange and mutual authentication.`,
       whyItMatters: pqcMode
         ? "ML-KEM replaces the ECDH key exchange vulnerable to Shor's algorithm. An adversary recording this TLS session today cannot retroactively decrypt it once a CRQC is available (harvest-now-decrypt-later is mitigated). Forward secrecy is preserved per TLS 1.3."
-        : 'ECDH P-256 key exchange is quantum-vulnerable. An adversary recording this session can retroactively decrypt the wrapped key material when a cryptographically-relevant quantum computer (CRQC) is available — a harvest-now-decrypt-later (HNDL) attack.',
+        : 'The classical ECDH key exchange is quantum-vulnerable. An adversary recording this session can retroactively decrypt the wrapped key material when a cryptographically-relevant quantum computer (CRQC) is available — a harvest-now-decrypt-later (HNDL) attack.',
       crypto: `Key exchange: ${kem} | Auth: ${signingAlgo}`,
       dataSize: pqcMode ? '~1.5 KB (ML-KEM ciphertext + cert)' : '~200 B (ECDH ephemeral + cert)',
     },
@@ -266,7 +266,7 @@ function buildProvisioningSteps(
       crypto: 'AES-GCM sealing (hardware-derived key; key size per platform)',
       dataSize: pqcMode
         ? `${mlDsaBytes.privateKey.toLocaleString()} B ${mlDsaSet} private key (FIPS 204)`
-        : '~32 B (unsealed ECDSA private key)',
+        : `~${integration.currentSigningAlgo.includes('P-384') ? 48 : 32} B (unsealed ${integration.currentSigningAlgo} private key)`,
     },
   ]
 }
@@ -796,7 +796,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           title: 'KEK Wraps Provisioning Key (AES-256)',
           pkcs11Call: `C_GenerateKey(CKM_AES_KEY_GEN, 256) × 2\nC_WrapKey(CKM_AES_KEY_WRAP) → ${wrappedKey.length} B`,
           detail: `KEK = 32 B · provisioning key = 32 B · wrapped blob = ${wrappedKey.length} B`,
-          note: "The Key Encryption Key wraps the provisioning key for secure transmission. AES-256 symmetric keys are quantum-safe (Grover's requires 2^128 ops).",
+          note: "The Key Encryption Key wraps the provisioning key for secure transmission. AES-256 keeps a large margin against Grover's algorithm (about 2^128 idealized iterations).",
         })
 
         // Step 4: Sign a statement over a single-use challenge and the SHA-256 of the wrapped blob.
@@ -1059,14 +1059,20 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
               <div className="flex flex-col items-center gap-1 min-w-[120px]">
                 <div className="flex items-center gap-1 type-small text-muted-foreground">
                   <ArrowLeftRight size={10} />
-                  <span>Mutual Attestation</span>
+                  <span>
+                    {integration.mutualAttestation ? 'Mutual Attestation' : 'No mutual attestation'}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1 w-full">
                   <div className="flex-1 border-t-2 border-dashed border-primary/50" />
                   <Lock size={12} className="text-primary shrink-0" />
                   <div className="flex-1 border-t-2 border-dashed border-primary/50" />
                 </div>
-                <span className="type-small font-medium text-foreground">TLS 1.3 Channel</span>
+                <span className="type-small font-medium text-foreground">
+                  {integration.tlsChannelBinding
+                    ? 'TLS 1.3 Channel'
+                    : 'Channel (no TLS attestation binding)'}
+                </span>
                 <span className="type-chip px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {CHANNEL_TYPE_LABELS[integration.channelType] ?? integration.channelType}
                 </span>
@@ -1165,7 +1171,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
               </div>
               <div className="text-center p-2 bg-muted/20 rounded border border-border">
                 <div className="type-small text-muted-foreground mb-0.5">
-                  {pqcMode ? 'PQC Ciphertext' : 'Classical Ciphertext'}
+                  {pqcMode ? 'PQC Ciphertext' : 'Classical Key Share'}
                 </div>
                 <div className="text-sm font-mono font-bold text-foreground">
                   {formatKeySize(
@@ -1246,7 +1252,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                           </div>
                           <EstimateNote
                             className="mt-1"
-                            what="the per-step payload sizes, rounded: an ML-KEM-768 ciphertext plus certificate, and a wrapped or unsealed ML-DSA-65 private key."
+                            what="the per-step payload sizes, rounded: an ML-KEM ciphertext plus certificate, and a wrapped or unsealed ML-DSA private key."
                           />
                         </div>
                       </div>
@@ -1498,13 +1504,15 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             Run TEE-HSM Key Provisioning ({pqcMode ? 'PQC' : 'Classical'})
           </p>
 
-          <SetupSheet
-            count={2}
-            current={
-              expectedSigner === 'staging' ? 'Fictional staging HSM' : 'Fictional provisioning HSM'
-            }
-          >
-            {pqcMode && (
+          {pqcMode && (
+            <SetupSheet
+              count={2}
+              current={
+                expectedSigner === 'staging'
+                  ? 'Fictional staging HSM'
+                  : 'Fictional provisioning HSM'
+              }
+            >
               <div className="space-y-1 text-xs">
                 <div className="block space-y-1">
                   <span className="block font-semibold">Expected sample signer</span>
@@ -1529,9 +1537,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   it can unwrap a key. Both sample identities are local software keys.
                 </p>
               </div>
-            )}
 
-            {pqcMode && (
               <fieldset
                 className="text-xs space-y-1"
                 data-testid="channel-fault"
@@ -1565,8 +1571,8 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   </label>
                 ))}
               </fieldset>
-            )}
-          </SetupSheet>
+            </SetupSheet>
+          )}
 
           <OperationBar
             runningId={liveRunning ? 'provision' : null}
@@ -1775,7 +1781,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
             onClear={hsm.clearLog}
             defaultOpen={false}
             title="PKCS#11 Call Log — TEE-HSM Channel"
-            emptyMessage="Click 'Execute' to run the TEE-HSM key provisioning flow."
+            emptyMessage="Click 'Run provisioning' to run the TEE-HSM key provisioning flow."
             filterFns={TEE_LIVE_OPERATIONS}
           />
 

@@ -136,7 +136,7 @@ export const KmsRotationPlanner: React.FC = () => {
                 },
                 { name: 'Identify 400 asymmetric-public entries (RSA + ECDSA)', status: 'done' },
                 {
-                  name: 'Map KMS provider PQC capabilities (AWS: ML-DSA GA; GCP: signing GA, KEMs at the software level; Azure: planned)',
+                  name: 'Map KMS provider PQC capabilities (AWS: ML-DSA GA, ML-KEM since 26 Oct 2026; GCP: signing GA, KEMs at the software level; Azure: planned)',
                   status: 'in-progress',
                 },
                 {

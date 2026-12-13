@@ -20,7 +20,7 @@ describe('CI Plus classification exercise', () => {
       'The lesson draws no conclusion about the strength of DES-56 or AES-128. NIST withdrew DES (FIPS 46-3) in 2005 for classical-security reasons, so absence from these tables is not a recommendation to use it.'
     )
     fireEvent.click(screen.getAllByRole('button', { name: 'Load & Run' })[1])
-    expect(setConfig).toHaveBeenCalledExactlyOnceWith({ step: 0 })
-    expect(navigate).toHaveBeenCalledOnce()
+    expect(setConfig).toHaveBeenCalledExactlyOnceWith({ step: 0, scheme: 'CI Plus' })
+    expect(navigate).not.toHaveBeenCalled()
   })
 })

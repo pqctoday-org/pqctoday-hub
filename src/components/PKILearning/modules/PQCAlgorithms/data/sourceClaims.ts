@@ -680,21 +680,22 @@ export const SOURCE_CLAIMS = {
     id: 'ALG-G22',
     text: 'The UK NCSC white paper states that it was originally published in November 2023, updated in August 2024, and published on 14 August 2024.',
     sourceId: 'UK-NCSC-PQC-Whitepaper-2024',
-    edition: 'NCSC White Paper — Next Steps in Preparing for Post-Quantum Cryptograp, 2024-08',
+    edition: 'NCSC White Paper — Next Steps in Preparing for Post-Quantum Cryptography, 2024-08',
     locator: 'Document metadata block, page 9',
   },
   'ALG-G15': {
     id: 'ALG-G15',
     text: 'The UK NCSC white paper states that ML-KEM and ML-DSA are suitable for general-purpose use and recommends ML-KEM-768 and ML-DSA-65 for most use cases.',
     sourceId: 'UK-NCSC-PQC-Whitepaper-2024',
-    edition: 'NCSC White Paper — Next Steps in Preparing for Post-Quantum Cryptograp, 2024-08',
+    edition: 'NCSC White Paper — Next Steps in Preparing for Post-Quantum Cryptography, 2024-08',
     locator: 'Choosing algorithms and parameters for your use cases, page 6',
   },
   'ALG-F05': {
     id: 'ALG-F05',
     text: 'RFC 10024 defines three hybrid key agreement mechanisms for TLS 1.3—X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024—that combine post-quantum ML-KEM with ephemeral elliptic curve Diffie-Hellman (ECDHE).',
     sourceId: 'RFC-10024',
-    edition: 'RFC 10024 — Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mecha, 2026-08',
+    edition:
+      'RFC 10024 — Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3, 2026-08',
     locator: 'Abstract (no PDF page markers in source file)',
   },
   'ALG-F10': {

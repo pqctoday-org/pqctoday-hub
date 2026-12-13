@@ -49,6 +49,9 @@ export const content: ModuleContent = {
     getStandard('Fee-Structure'), // m-digital-assets: 5,000
     getStandard('Frame-Transaction'), // m-digital-assets: 8141; m-digital-assets: EIP-8141
     getStandard('Secondary-Signature-Algorithms'), // m-digital-assets: EIP-7932
+    getStandard('RFC-9964'),
+    getStandard('ERC-8517'),
+    getStandard('RFC-5869'),
   ],
 
   algorithms: [

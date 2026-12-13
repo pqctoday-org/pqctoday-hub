@@ -75,7 +75,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       badge: 'PQC',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'The public key grows from 32 B to 1,216 B (32 + 1,184 = 1,216: X25519 + ML-KEM concatenated). The total handshake is approximately 3,296 B — a 3.3x increase. The combined key material is 64 B (the 32 B X25519 secret concatenated with the 32 B ML-KEM secret) before being hashed into the final session key.',
+        'The public key grows from 32 B to 1,216 B (1,184 + 32 = 1,216: ML-KEM-768 public key followed by X25519 public key). The total handshake is approximately 3,296 B — a 3.3x increase. The combined key material is 64 B (the 32 B ML-KEM secret followed by the 32 B X25519 secret) before being hashed into the final session key.',
       config: { step: 1, sshKex: 'mlkem768x25519-sha256' },
     },
     {
@@ -86,7 +86,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       badge: 'Compare',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        "WireGuard has the largest relative size increase (about 11x with Rosenpass: WireGuard's 240 B handshake plus Rosenpass's 2,464 B, in this workshop's model) due to its ultra-compact classical handshake. IKEv2 and SSH handle PQC sizes well through TCP or fragmentation support. TLS 1.3 maintains 1-RTT even with hybrid KEX.",
+        "WireGuard has the largest relative size increase (about 10x with Rosenpass: the table compares Rosenpass's 2,464 B of messages with WireGuard's 240 B handshake) due to its ultra-compact classical handshake. IKEv2 and SSH handle PQC sizes well through TCP or fragmentation support. TLS 1.3 maintains 1-RTT even with hybrid KEX.",
       config: { step: 2 },
     },
   ]

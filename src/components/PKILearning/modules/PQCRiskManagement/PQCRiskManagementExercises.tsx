@@ -13,7 +13,7 @@ const EXERCISES = [
     id: 'fin-hndl',
     title: 'Scenario: Financial Services HNDL',
     prompt:
-      'Assume your bank records TLS sessions that carry wire-transfer records. Assume the legacy connection uses TLS 1.2 RSA key transport (TLS 1.3 does not use RSA key transport; see RFC 8446). Some captured data remains confidential for up to 7 years. Model a CRQC arrival in 2034 as a scenario, not a forecast. Identify which captured sessions could remain sensitive until then, state the assumptions, and recommend a key-establishment migration timeline. Do not treat database-at-rest encryption or all wire records as automatically exposed.',
+      'Assume your bank records TLS sessions that carry wire-transfer records. Assume the legacy connection uses TLS 1.2 RSA key transport (TLS 1.3 does not use RSA key transport; see RFC 9846). Some captured data remains confidential for up to 7 years. Model a CRQC arrival in 2034 as a scenario, not a forecast. Identify which captured sessions could remain sensitive until then, state the assumptions, and recommend a key-establishment migration timeline. Do not treat database-at-rest encryption or all wire records as automatically exposed.',
     workshopStep: 0,
     workshopStepLabel: 'Step 1 — CRQC Scenario Planner',
     decisionRubric: [

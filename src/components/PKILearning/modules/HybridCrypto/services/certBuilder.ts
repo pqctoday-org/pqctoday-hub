@@ -1787,6 +1787,7 @@ export function buildParsedText(
 ): string {
   const info = parseCertificateInfo(der)
   const algLabel = oidToLabel(info.algorithmOID)
+  const pkAlgLabel = info.publicKeyOID ? oidToLabel(info.publicKeyOID) : algLabel
   const formatDate = (d: Date): string => d.toUTCString().replace('GMT', 'GMT').replace(',', '')
   const dnDisplay = subject.split('/').filter(Boolean).join(', ')
 
@@ -1900,19 +1901,19 @@ export function buildParsedText(
     }
     spkiLines.push('        -- verifier MUST validate BOTH components')
   } else if (formatHint === 'alt-sig') {
-    spkiLines.push(`        Public Key Algorithm: ${algLabel}  [primary classical key]`)
-    spkiLines.push(`            Public-Key: (${info.publicKeySizeBytes * 8} bit)`)
+    spkiLines.push(`        Public Key Algorithm: ${pkAlgLabel}  [primary classical key]`)
+    spkiLines.push(`            Public-Key: ${info.publicKeySizeBytes} B`)
     spkiLines.push('        [SubjectAltPublicKeyInfo extension OID 2.5.29.72]')
     spkiLines.push('            Public Key Algorithm: ML-DSA-65  [PQC key in extension]')
     spkiLines.push('            Public-Key: 1952 B')
   } else if (formatHint === 'chameleon') {
-    spkiLines.push(`        Public Key Algorithm: ${algLabel}  [primary PQC key]`)
-    spkiLines.push(`            Public-Key: (${info.publicKeySizeBytes * 8} bit)`)
+    spkiLines.push(`        Public Key Algorithm: ${pkAlgLabel}  [primary PQC key]`)
+    spkiLines.push(`            Public-Key: ${info.publicKeySizeBytes} B`)
     spkiLines.push('        [DeltaCertificateDescriptor extension]')
     spkiLines.push('            Delta key: EC P-256  — 65 B  (classical, in extension)')
   } else {
-    spkiLines.push(`        Public Key Algorithm: ${algLabel}`)
-    spkiLines.push(`            Public-Key: (${info.publicKeySizeBytes * 8} bit)`)
+    spkiLines.push(`        Public Key Algorithm: ${pkAlgLabel}`)
+    spkiLines.push(`            Public-Key: ${info.publicKeySizeBytes} B`)
   }
 
   return [

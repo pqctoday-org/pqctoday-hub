@@ -204,7 +204,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               </p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
-              <div className="text-xs font-bold text-primary mb-1">Step 4: Scope Your Evidence</div>
+              <div className="text-xs font-bold text-primary mb-1">
+                Step 4: Organisational Evidence Scope
+              </div>
               <p className="text-xs text-muted-foreground">
                 Answer Yes, No, or Unknown to identify applicable drivers and evidence requests
                 without turning unanswered questions into a low-risk score.
@@ -220,7 +222,7 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
           <div>
             <h3 className="type-block-title">Ready to assess your quantum exposure?</h3>
             <p className="text-sm text-muted-foreground">
-              The interactive workshop takes about 30 minutes to complete.
+              Move on to the interactive workshop to apply what you have read.
             </p>
           </div>
           <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>

@@ -19,6 +19,8 @@
 import type { OTSector } from './otProtocolData'
 import {
   CNSA_2022_PREFERRED_LABEL,
+  CNSA_ACQUISITION_LABEL,
+  CNSA_MANDATE_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 
@@ -257,8 +259,18 @@ export function milestonesFor(inputs: RoadmapInputs): Milestone[] {
       regime: 'NSA CNSA 2.0',
     })
     m.push({
+      year: 2027,
+      label: CNSA_ACQUISITION_LABEL,
+      regime: 'NSA CNSA 2.0',
+    })
+    m.push({
       year: 2030,
       label: CNSA_PHASE_OUT_LABEL,
+      regime: 'NSA CNSA 2.0',
+    })
+    m.push({
+      year: 2031,
+      label: CNSA_MANDATE_LABEL,
       regime: 'NSA CNSA 2.0',
     })
     if (inputs.sector === 'energy') {

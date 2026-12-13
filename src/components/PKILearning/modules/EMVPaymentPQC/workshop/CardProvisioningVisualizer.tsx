@@ -63,9 +63,9 @@ const ALGORITHM_BUTTON_LABELS: Record<CertChainAlgorithm, string> = {
 /** Color coding for relative chain size: smallest=success, medium=warning, largest=error */
 function sizeRank(algo: CertChainAlgorithm): string {
   switch (algo) {
-    case 'fn-dsa-512':
-      return 'text-status-success'
     case 'rsa-2048':
+      return 'text-status-success'
+    case 'fn-dsa-512':
       return 'text-status-warning'
     case 'ml-dsa-44':
       return 'text-status-error'
@@ -74,9 +74,9 @@ function sizeRank(algo: CertChainAlgorithm): string {
 
 function sizeBgRank(algo: CertChainAlgorithm): string {
   switch (algo) {
-    case 'fn-dsa-512':
-      return 'bg-status-success/20 border-status-success/50'
     case 'rsa-2048':
+      return 'bg-status-success/20 border-status-success/50'
+    case 'fn-dsa-512':
       return 'bg-status-warning/20 border-status-warning/50'
     case 'ml-dsa-44':
       return 'bg-status-error/20 border-status-error/50'

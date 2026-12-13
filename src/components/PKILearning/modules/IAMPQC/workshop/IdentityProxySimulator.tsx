@@ -112,9 +112,9 @@ export const IdentityProxySimulator: React.FC = () => {
           <div>
             <h4 className="type-block-title text-destructive">Authentication Failed</h4>
             <p className="text-sm text-muted-foreground mt-1">
-              The legacy application received an assertion signed with an unknown Object Identifier
-              (OID) for ML-DSA-65. The XML parser crashed, and access was denied. Enable the
-              Identity Proxy to translate the signature.
+              The legacy application received an assertion signed with an ML-DSA-65 signature
+              algorithm it does not recognise. Signature validation failed, and access was denied.
+              Enable the Identity Proxy to translate the signature.
             </p>
           </div>
         </div>

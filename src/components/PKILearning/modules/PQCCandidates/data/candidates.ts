@@ -28,7 +28,7 @@ export interface Candidate {
   hardness: string
   /** One-sentence pitch — why NIST kept this scheme */
   whyAdvanced: string
-  /** Round-2 status flag */
+  /** Lifecycle status flag */
   status: CandidateStatus
   /** Specific concerns flagged by NIST or recent cryptanalysis */
   caveats: string
@@ -66,8 +66,7 @@ export const CANDIDATES: Candidate[] = [
     status: 'stable',
     caveats:
       'NIST explicitly flagged that ROM and QROM security proofs need further maturation. Multiple parameter sets (gf2/gf256 × short/fast); sizes shown are for MQOM2-L1-gf256-short-3r (recommended).',
-    referenceUrl:
-      'https://csrc.nist.gov/projects/pqc-dig-sig/round-2-additional-digital-signature-schemes',
+    referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
   {
     id: 'sdith',
@@ -82,8 +81,7 @@ export const CANDIDATES: Candidate[] = [
     status: 'stable',
     caveats:
       'Typically slower than MQOM and FAEST; sizes only become competitive with careful tuning. Sizes shown are for SDitH2-L1-gf2-short (recommended Cat I variant).',
-    referenceUrl:
-      'https://csrc.nist.gov/projects/pqc-dig-sig/round-2-additional-digital-signature-schemes',
+    referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
 
   // ── Multivariate ───────────────────────────────────────────────────────
@@ -91,17 +89,16 @@ export const CANDIDATES: Candidate[] = [
     id: 'uov',
     name: 'UOV',
     family: 'multivariate',
-    publicKeyBytes: 66000,
-    privateKeyBytes: 237000,
+    publicKeyBytes: 66576,
+    privateKeyBytes: 32,
     signatureBytes: 96,
     hardness: 'Unbalanced Oil and Vinegar (MQ + trapdoor)',
     whyAdvanced:
-      'Smallest signatures in the competition at NIST Category 1 (96 B). Construction dates to 1999 — an old, well-studied design. Raw uov-Ip public key is ~66 KB; compressed pk ~1.2 KB is recommended for deployment.',
+      'Smallest signatures in the competition at NIST Category 1 (96 B). Construction dates to 1999 — an old, well-studied design. Sizes shown are for uov-Is with the compressed public key (66,576 B) and 32 B compressed secret key; the key-size-optimised uov-Ip has a 43,576 B compressed public key and 128 B signatures.',
     status: 'reparameterised',
     caveats:
       '2025 Ran wedge attack + Furue–Ikematsu small-field attack pushed 3 of 4 parameter sets (uov-Ip, uov-III, uov-V) below their security targets. Reparameterisation with odd-characteristic fields restores security.',
-    referenceUrl:
-      'https://csrc.nist.gov/projects/pqc-dig-sig/round-2-additional-digital-signature-schemes',
+    referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
   {
     id: 'mayo',
@@ -116,8 +113,7 @@ export const CANDIDATES: Candidate[] = [
     status: 'shrunk',
     caveats:
       'MAYO-2 lost ~30 bits to the wedge attack at Category 1. Reparameterisation in progress; expected to recover.',
-    referenceUrl:
-      'https://csrc.nist.gov/projects/pqc-dig-sig/round-2-additional-digital-signature-schemes',
+    referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
   {
     id: 'qr-uov',
@@ -132,8 +128,7 @@ export const CANDIDATES: Candidate[] = [
     status: 'stable',
     caveats:
       'Subsequent extensions of the wedge attack to odd characteristic did not reduce security below existing attack complexities, but the analysis remains ongoing.',
-    referenceUrl:
-      'https://csrc.nist.gov/projects/pqc-dig-sig/round-2-additional-digital-signature-schemes',
+    referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
   {
     id: 'snova',
@@ -148,8 +143,7 @@ export const CANDIDATES: Candidate[] = [
     status: 'reparameterised',
     caveats:
       'NIST notes SNOVA has "not reached a stable form" — original parameter sets were hit hardest by the wedge attack, sometimes by a wide margin. Odd-characteristic reparameterisation is the active proposal.',
-    referenceUrl:
-      'https://csrc.nist.gov/projects/pqc-dig-sig/round-2-additional-digital-signature-schemes',
+    referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
 
   // ── Isogeny ────────────────────────────────────────────────────────────
@@ -166,8 +160,7 @@ export const CANDIDATES: Candidate[] = [
     status: 'stable',
     caveats:
       'Cousin scheme SIKE was broken in 2022 by torsion-point exploit — SQIsign does not expose torsion points but the math remains young. Constant-time signing is an open implementation challenge.',
-    referenceUrl:
-      'https://csrc.nist.gov/projects/pqc-dig-sig/round-2-additional-digital-signature-schemes',
+    referenceUrl: 'https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures',
   },
 
   // ── Lattice ────────────────────────────────────────────────────────────

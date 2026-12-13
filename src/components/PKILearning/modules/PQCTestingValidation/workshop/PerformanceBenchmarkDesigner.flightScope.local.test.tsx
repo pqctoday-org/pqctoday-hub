@@ -19,11 +19,11 @@ describe('benchmark metric flight interpretation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Certificate Size' }))
     expect(
       screen.getByText(
-        'Leaf certificate size (affects the Certificate message flight, not ClientHello)'
+        'Modeled certificate size (affects the Certificate message flight, not ClientHello)'
       )
     ).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'ClientHello Size' }))
-    expect(screen.queryByText(/Leaf certificate size/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Modeled certificate size/)).not.toBeInTheDocument()
     expect(screen.getByText(/TLS ClientHello byte count/)).toBeVisible()
   })
 })
@@ -35,7 +35,7 @@ describe('modeled per-direction TCP segment teaching', () => {
     for (const [label, bytes, segments] of [
       ['Classical', 320, 1],
       ['Hybrid PQC', 1504, 2],
-      ['Pure PQC', 1536, 2],
+      ['Pure PQC', 1472, 2],
     ] as const) {
       const note = screen.getByRole('note', { name: `${label} ClientHello segment estimate` })
       expect(note).toHaveTextContent(
@@ -73,7 +73,7 @@ describe('modeled per-direction TCP segment teaching', () => {
     render(<PerformanceBenchmarkDesigner />)
     fireEvent.click(screen.getByRole('button', { name: 'Certificate Size' }))
     const note = screen.getByRole('note', { name: 'Hybrid PQC Certificate flight scope' })
-    expect(note).toHaveTextContent('Server → client: modeled leaf certificate size 4.8KB')
+    expect(note).toHaveTextContent('Server → client: modeled certificate size 4.8KB')
     expect(note).toHaveTextContent('not the complete Certificate message or server flight')
     expect(note).toHaveTextContent('chain, framing and other handshake messages')
     expect(

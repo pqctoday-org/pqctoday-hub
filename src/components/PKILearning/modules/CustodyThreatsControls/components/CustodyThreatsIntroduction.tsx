@@ -259,11 +259,9 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
               individual Internet-Draft (research, no working-group adoption).
             </li>
             <li>
-              <strong className="text-foreground">
-                Module AI (LM-087, optional further reading):
-              </strong>{' '}
-              How these control models limit AI-scaled attacks is taught in depth in Module AI
-              (LM-087); Section 2c and Workshop Step 5 here are complete on their own.
+              <strong className="text-foreground">AI security (optional further reading):</strong>{' '}
+              How these control models limit AI-scaled attacks is taught in depth in the AI security
+              module; Section 2c and Workshop Step 5 here are complete on their own.
             </li>
           </ul>
         </ReadingNote>
@@ -403,8 +401,8 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
             unapproved EIP-7702 authorizations), require quorum approval for container deployments
             and signing-service configuration, and maintain pre-tested on-chain revocation runbooks.{' '}
             <em>
-              (How the internal AI tool pivot relates to AI-scaled attacks is taught in Module AI
-              (LM-087), optional further reading.)
+              (How the internal AI tool pivot relates to AI-scaled attacks is taught in the AI
+              security module, optional further reading.)
             </em>
           </p>
         </div>
@@ -677,19 +675,25 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <ReadingNote title="Further reading across the custody series (optional further reading)">
           <ul className="list-disc pl-5 space-y-1">
             <li>
-              <strong className="text-foreground">Module A2 (optional further reading):</strong>{' '}
-              Variant (d) key generation &amp; refresh (Module A2 §5a), recovery (Module A2 §5f),
-              ceremonies (Module A2 §5g), and backup/DR (Module A2 §5j) are taught operationally in
-              Module A2.
+              <strong className="text-foreground">
+                Custody operations (optional further reading):
+              </strong>{' '}
+              Variant (d) key generation &amp; refresh, recovery, ceremonies, and backup/DR are
+              taught operationally in separate custody-operations material.
             </li>
             <li>
-              <strong className="text-foreground">Module B (optional further reading):</strong>{' '}
-              Post-quantum custody migration and PQC envelope considerations are covered in Module B
-              (&ldquo;Custody PQC Migration&rdquo;).
+              <strong className="text-foreground">
+                Custody PQC migration (optional further reading):
+              </strong>{' '}
+              Post-quantum custody migration and PQC envelope considerations are covered in separate
+              custody PQC migration material.
             </li>
             <li>
-              <strong className="text-foreground">Module C (optional further reading):</strong>{' '}
-              Regulatory custody expectations (SFC, VARA, MAS, FINMA, DORA) are covered in Module C.
+              <strong className="text-foreground">
+                Custody regulation (optional further reading):
+              </strong>{' '}
+              Regulatory custody expectations (SFC, VARA, MAS, FINMA, DORA) are covered in separate
+              regulatory material.
             </li>
           </ul>
         </ReadingNote>
@@ -700,7 +704,7 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
           onClick={() => onNavigateToWorkshop(2)}
           className="text-xs"
         >
-          Run 2-of-3 RFC 9591 FROST &amp; §5b Toggle (Step 3){' '}
+          Run 2-of-3 RFC 9591 FROST &amp; Share-Location Toggle (Step 3){' '}
           <ArrowRight size={14} className="ml-1" />
         </Button>
       </LearnSection>

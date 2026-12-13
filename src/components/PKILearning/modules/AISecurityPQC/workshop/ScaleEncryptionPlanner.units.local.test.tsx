@@ -23,7 +23,7 @@ describe('Scale planner units and explicit preset inputs', () => {
     metric('Estimated DEKs', '100,120')
     metric('Estimated KEKs', '39')
     metric('Modeled KMS operations per day', '10,001,502')
-    metric('Modeled storage delta', '0.077615 GiB')
+    metric('Modeled storage delta', '0.081345 GiB')
   })
   it('loads only explicit startup counts and matches a hand calculation after the missing agent input is supplied', () => {
     render(<ScaleEncryptionPlanner />)
@@ -45,7 +45,7 @@ describe('Scale planner units and explicit preset inputs', () => {
     metric('Illustrative retention window', 'Not assessed')
     set('Agent Count', '50')
     metric('Modeled KMS operations per day', '100,511')
-    metric('Modeled storage delta', '0.000786 GiB')
+    metric('Modeled storage delta', '0.000823 GiB')
   })
   it('never turns parameter billions into a model count or carries missing fields between larger presets', () => {
     render(<ScaleEncryptionPlanner />)

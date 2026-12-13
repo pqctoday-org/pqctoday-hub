@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Structured content for the WebCryptoPQC module. Owner while the lesson is built: prose.
+ * Structured content for the WebCryptoPQC module.
  */
 import type { ModuleContent } from '@/types/ModuleContentTypes'
 import { getAlgorithm } from '@/data/algorithmProperties'
@@ -27,6 +27,7 @@ export const content: ModuleContent = {
     getStandard('draft-ietf-httpbis-rfc6265bis-Cookies-HTTP-State-Management'),
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
+    getStandard('FIPS 205'),
     getStandard('RFC-10024'),
     getStandard('Firefox-132-Release-Notes'),
     getStandard('Google-Security-Blog-A-new-path-for-Kyber-on-the-web'),
@@ -35,7 +36,12 @@ export const content: ModuleContent = {
     getStandard('RFC-9964'),
   ],
 
-  algorithms: [getAlgorithm('ML-KEM-768'), getAlgorithm('ML-DSA-65')],
+  algorithms: [
+    getAlgorithm('ML-KEM-768'),
+    getAlgorithm('ML-DSA-65'),
+    getAlgorithm('SLH-DSA-SHAKE-128f'),
+    getAlgorithm('X25519'),
+  ],
 
   deadlines: [],
 
@@ -47,6 +53,6 @@ export const content: ModuleContent = {
     workshopSummary:
       'Check Your Runtime: ask your own browser which Modern Algorithms names it offers. Native or Fallback, Same Result: run the bundled ML-KEM-768 and ML-DSA-65 vectors through the native API and a pinned JavaScript fallback, and SLH-DSA-SHAKE-128f through the fallback, byte for byte. Size Check: set post-quantum key, ciphertext and signature sizes against the cookie limit.',
     relatedStandards:
-      'W3C Web Cryptography API (2017 Recommendation) and Level 2 (2025 First Public Working Draft); WICG Modern Algorithms in the Web Cryptography API (Draft Community Group Report, 23 Oct 2026); FIPS 203 and FIPS 204; RFC 10024 (hybrid key agreement for TLS 1.3); RFC 6265 and the rfc6265bis draft (cookies); X-Wing, HPKE post-quantum draft and RFC 9964 (ML-DSA for JOSE and COSE).',
+      'W3C Web Cryptography API (2017 Recommendation) and Level 2 (2025 First Public Working Draft); WICG Modern Algorithms in the Web Cryptography API (Draft Community Group Report, 23 Oct 2026); FIPS 203, FIPS 204 and FIPS 205; RFC 10024 (hybrid key agreement for TLS 1.3); RFC 6265 and the rfc6265bis draft (cookies); X-Wing, HPKE post-quantum draft and RFC 9964 (ML-DSA for JOSE and COSE).',
   },
 }

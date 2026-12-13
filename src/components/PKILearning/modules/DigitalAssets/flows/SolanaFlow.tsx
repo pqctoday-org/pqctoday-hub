@@ -415,7 +415,7 @@ const { pubHandle, privHandle } = hsm_generateEdDSAKeyPair(
             <br />
             <strong>Demo vs Production — What Gets Signed:</strong>{' '}
             <span className="text-status-warning font-medium">
-              This demo signs the JSON representation of the message (UTF-8 B).
+              This demo signs the JSON representation of the message (UTF-8 bytes).
             </span>{' '}
             In production, Solana wallets sign the <strong>compact binary wire format</strong> shown
             in step 7 — the same byte sequence that validators receive over the network. The JSON is
@@ -492,9 +492,9 @@ const signature = hsm_eddsaSign(
             on-chain from account creation, making them permanent targets for{' '}
             <CryptoTerm term="hnfl" /> attacks — adversaries harvest public keys today and forge
             signatures after <CryptoTerm term="qday" />. Post-quantum signature standards — ML-DSA
-            (FIPS 204) and SLH-DSA (FIPS 205), with FN-DSA (Falcon, draft FIPS 206) in progress —
-            provide quantum-resistant alternatives to Ed25519; any Ed25519-based blockchain will
-            require a coordinated protocol migration.
+            (FIPS 204) and SLH-DSA (FIPS 205), with FN-DSA (Falcon, FIPS 206 in development) to
+            follow — provide quantum-resistant alternatives to Ed25519; any Ed25519-based blockchain
+            will require a coordinated protocol migration.
             <CryptoTermsNote terms={['shors', 'hnfl', 'qday']} />
           </>
         ),

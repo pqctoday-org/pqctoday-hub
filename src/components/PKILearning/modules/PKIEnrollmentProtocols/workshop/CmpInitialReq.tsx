@@ -274,8 +274,8 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
           <div className="flex items-center gap-2 text-status-success text-sm">
             <CheckCircle2 size={16} />
             <span>
-              <strong>Certificate issued</strong> by the in-process CMP server, chain-validated
-              against the mock CA root.
+              <strong>Certificate issued</strong> by the in-process CMP server under the mock CA
+              root. Chain verification happens in Step 6.
             </span>
           </div>
 

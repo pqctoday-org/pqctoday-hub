@@ -24,7 +24,7 @@ workshop_steps: 5
 ## Workshop
 
 1. PKCS#11 PQC Simulator — 8 operations with classical comparison and on-prem vs cloud notes
-2. Vendor Comparison — Interactive matrix with PQC Maturity Score (0-100)
+2. Vendor Comparison — Interactive matrix with PQC support status filters and per-vendor details
 3. HSM Migration Planner — 4-phase firmware migration wizard
 4. FIPS Validation Tracker — CMVP/CAVP PQC validation status per vendor
 5. HSM Capacity Calculator — Size an HSM fleet across enterprise use cases and compare classical vs next-gen HSM throughput and quantum-crypto impact

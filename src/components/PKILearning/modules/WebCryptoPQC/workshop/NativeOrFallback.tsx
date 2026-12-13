@@ -79,7 +79,7 @@ export const NativeOrFallback: FC = () => {
               cell(
                 runs.native?.[i],
                 runs.native
-                  ? 'Fallback only: no runtime checked for this lesson offers SLH-DSA natively'
+                  ? 'Fallback only: no browser checked for this lesson offers SLH-DSA natively'
                   : 'Not run: no native support here'
               ),
               cell(f, ''),

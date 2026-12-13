@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/* eslint-disable security/detect-object-injection */
+
 import React, { useState, useCallback } from 'react'
 import { Expander } from '@/components/grammar'
 import { Loader2, Play, CheckCircle2, AlertCircle } from 'lucide-react'
@@ -161,8 +161,8 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
       <div>
         <h2 className="type-section-title mb-2">Root CA Key &amp; Certificate Setup</h2>
         <p className="text-sm text-muted-foreground">
-          Generate a classical (ECDSA P-256) and a PQC (ML-DSA-65) root CA. These CAs will be used
-          in the next steps to demonstrate the hybrid certificate formats.
+          Generate a classical (ECDSA P-256) and a PQC (ML-DSA-65) root CA to see how each root of
+          trust is built. The next step builds its own certificates for each hybrid format.
         </p>
       </div>
 
@@ -200,9 +200,9 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
       {classicalCA && pqcCA && !classicalCA.error && !pqcCA.error && (
         <div className="bg-muted/50 rounded-lg p-4 border border-success/20">
           <p className="text-xs text-muted-foreground">
-            <strong className="text-success">Both CAs ready.</strong> You now have the key material
-            needed to explore all hybrid certificate approaches in the next step. The classical CA
-            represents your existing PKI; the PQC CA represents a quantum-resistant root of trust.
+            <strong className="text-success">Both CAs ready.</strong> You have now seen how a
+            classical and a PQC root CA are created. The classical CA represents your existing PKI;
+            the PQC CA represents a quantum-resistant root of trust.
           </p>
         </div>
       )}

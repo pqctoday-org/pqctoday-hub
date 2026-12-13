@@ -197,7 +197,9 @@ export const SSHKeyExchangeSimulator: React.FC<SSHKeyExchangeSimulatorProps> = (
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.sharedSecretBytes}</div>
-              <div className="type-small text-muted-foreground">Shared Secret (B)</div>
+              <div className="type-small text-muted-foreground">
+                {kexConfig?.pqcComponent ? 'Pre-hash Secret (B)' : 'Shared Secret (B)'}
+              </div>
             </div>
             <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">
               <div className="type-stat">{kexSizes.totalHandshakeBytes.toLocaleString()}</div>

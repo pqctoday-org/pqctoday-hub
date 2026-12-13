@@ -14,6 +14,7 @@ import { WhyThisMatters } from '@/components/ui/WhyThisMatters'
  *   2. TreeKEM ratchet-tree visualizer (RFC 9420 direct-path math), with a note on when a
  *      Commit does and does not recover from a compromised member
  *   3. Provider architecture — how openmls_pqctoday_crypto wires PKCS#11 to OpenMLS
+ *   4. Reinitialization check — verify a proposed cipher-suite upgrade via group reinitialization
  */
 export const MLSGroupMessagingPlayground: React.FC = () => (
   <div className="max-w-7xl mx-auto space-y-6">

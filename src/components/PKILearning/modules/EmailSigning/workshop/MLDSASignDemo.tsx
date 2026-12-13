@@ -40,7 +40,7 @@ interface StageResult {
 
 const DEFAULT_PAYLOAD =
   'Hello from the PQC Email & Document Signing Workshop.\n' +
-  'This message was signed in-browser with ML-DSA-65 via OpenSSL 3.6 WASM.\n'
+  'This message was signed in-browser via OpenSSL 3.6 WASM.\n'
 
 const ALG_CHOICES: CmsAlg[] = [
   'ML-DSA-65',
@@ -345,7 +345,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
                 ? useHsm
                   ? 'Private key stays inside softhsmv3; sign routed via pkcs11-provider'
                   : 'Click to route the signing key through softhsmv3 (HSM)'
-                : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands, then re-init in Step 4 above'}
+                : 'HSM provider not initialised; initialise it in the Live HSM Provider step first'}
           </span>
           {composite && (
             <span className="inline-flex items-center gap-1 rounded-md border border-accent/40 bg-accent/10 px-2 py-1 type-small font-medium text-accent">

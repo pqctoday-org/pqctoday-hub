@@ -73,8 +73,8 @@ describe('CustodyGovernance source claims & analysis lineage', () => {
     }
   })
 
-  it('declares valid algorithm entries in content.algorithms', () => {
-    expect(content.algorithms.length).toBeGreaterThan(0)
+  it('declares valid algorithm entries in content.algorithms (algorithm-neutral module)', () => {
+    expect(content.algorithms).toEqual([])
     for (const alg of content.algorithms) {
       expect(getAlgorithm(alg.name)).toBeDefined()
     }

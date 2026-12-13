@@ -38,8 +38,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <InlineTooltip term="X.509">X.509</InlineTooltip> and profiled for the internet in RFC
           5280, PKI enables entities to establish trust through a hierarchy of{' '}
           <InlineTooltip term="Certificate Authority">Certificate Authorities</InlineTooltip> (CAs)
-          that vouch for the binding between a public key and an identity (not sourced in the
-          Library).
+          that vouch for the binding between a public key and an identity.
         </p>
       </section>
 
@@ -285,7 +284,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           Post-quantum signatures are dramatically larger than their classical counterparts:{' '}
           <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signatures are{' '}
           <strong>2,420 B</strong> compared to just <strong>64 B</strong> for ECDSA P-256 &mdash; a{' '}
-          <strong>37&times;</strong> increase. A TLS server using ML-DSA-44 throughout sends its
+          <strong>~38&times;</strong> increase. A TLS server using ML-DSA-44 throughout sends its
           leaf and one intermediate certificate (two public keys and two certificate signatures) and
           signs the handshake once more in CertificateVerify. That is{' '}
           <strong>9,884 B (~9.9 KB)</strong> of keys and signatures in every full handshake, which
@@ -352,9 +351,9 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           server sends a leaf and one intermediate, not the root, whose key is already in the
           client&apos;s trust store; no Certificate Transparency SCTs; certificate names, extensions
           and other encoding overhead are not counted. A standalone MTC (no pre-synced landmark)
-          also carries CA and cosigner signatures. The MTC Size Analysis tool uses a different model
-          (it also counts the root key, SCTs and certificate metadata, but not the CertificateVerify
-          signature), so its figures differ.
+          also carries CA and cosigner signatures. The MTC Size Analysis tool uses the same
+          handshake model (root not sent, CertificateVerify counted) and also adds SCTs and
+          certificate metadata, so its totals are larger.
         </p>
 
         <div className="mb-4">

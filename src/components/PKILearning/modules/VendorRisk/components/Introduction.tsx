@@ -126,7 +126,7 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; Each dimension scored 0&ndash;100</li>
                 <li>&bull; Weights reflect migration impact</li>
-                <li>&bull; FIPS dimension auto-scored from product data</li>
+                <li>&bull; PQC, FIPS and hybrid dimensions auto-scored from product data</li>
                 <li>&bull; Composite score drives risk tier</li>
                 <li>&bull; Exportable for procurement reviews</li>
               </ul>

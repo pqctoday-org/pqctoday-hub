@@ -206,8 +206,8 @@ export const CloudKmsKeyExchange: React.FC = () => {
               result = {
                 flowId: flow.id,
                 observations: observeAwsHybrid(r),
-                sentBytes: r.wrappedBytes,
-                sentLabel: 'AES-KW output (plus the ML-KEM ciphertext and the ECDH public key)',
+                sentBytes: r.mlkemCiphertextBytes + r.ecdhPublicKeyBytes + r.wrappedBytes,
+                sentLabel: 'ML-KEM ciphertext + ECDH public key + AES-KW output',
                 verified: r.matches && r.ecdhSecretsMatch && r.mlkemSecretsMatch,
               }
               break

@@ -180,6 +180,8 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
   // Live HSM mode — parallel PKCS#11 demonstration
   const hsm = useHSM()
   const liveKeyRef = useRef<{ pubHandle: number; privHandle: number } | null>(null)
+  // Algorithm id of a key generated from the dropdown (selectedKeyId becomes 'root-key-…' afterwards)
+  const keyAlgoIdRef = useRef('')
 
   const filterProfileName = React.useCallback((name: string) => name.startsWith('Cert-RootCA'), [])
 
@@ -244,6 +246,7 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
     setSelectedKeyId(id)
     setGeneratedKeyInfo(null)
     liveKeyRef.current = null
+    keyAlgoIdRef.current = ''
     if (!id.startsWith('new-')) return
 
     const algoId = id.replace('new-', '')
@@ -287,6 +290,7 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
 
       setOutput((prev) => prev + 'Root CA private key generated and saved.\n')
       setSelectedKeyId(keyId)
+      keyAlgoIdRef.current = algoId
       setGeneratedKeyInfo({
         id: keyId,
         name: keyName,
@@ -586,7 +590,7 @@ x509_extensions = v3_ca
       // Detect PQC algorithm and add educational note about default_md
       const currentAlgoId = selectedKeyId.startsWith('new-')
         ? selectedKeyId.replace('new-', '')
-        : ''
+        : keyAlgoIdRef.current
       const isPqcAlgo = currentAlgoId.startsWith('mldsa') || currentAlgoId.startsWith('slhdsa')
       if (isPqcAlgo) {
         const algoObj = ALGORITHMS.find((a) => a.id === currentAlgoId)
@@ -730,7 +734,7 @@ x509_extensions = v3_ca
             // Dispatch to the correct signing function based on algorithm
             const currentAlgoId = selectedKeyId.startsWith('new-')
               ? selectedKeyId.replace('new-', '')
-              : ''
+              : keyAlgoIdRef.current
             let sigBytes: Uint8Array
             let mechLabel: string
 

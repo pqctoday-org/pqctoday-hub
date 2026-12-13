@@ -426,10 +426,10 @@ C_GetAttributeValue(
   1
 )
 
-// CRITICAL: State must persist to NVRAM after every sign`,
+// CRITICAL: State must persist to NVRAM before each signature is released`,
     description: 'Check remaining one-time signatures for an LMS/HSS stateful key.',
     detail:
-      'LMS/HSS and XMSS are stateful hash-based schemes: each leaf can only sign ONCE. The HSM must atomically update NVRAM state after every signing operation. Power failure during state update can brick the key. NSA’s CNSA 2.0 FAQ says to implement signing and state management in hardware, such as an HSM, approves only LMS and XMSS for use in NSS, and does not allow the multi-tree HSS and XMSSMT; NIST SP 800-208 requires key and signature generation in hardware cryptographic modules that do not allow secret keying material to be exported. PKCS#11 v3.2 defines CKA_HSS_KEYS_REMAINING for HSS private keys.',
+      'LMS/HSS and XMSS are stateful hash-based schemes: each leaf can only sign ONCE. The HSM must increment and persist the NVRAM state before each signature leaves the module. Power failure during state update can brick the key. NSA’s CNSA 2.0 FAQ says to implement signing and state management in hardware, such as an HSM, approves only LMS and XMSS for use in NSS, and does not allow the multi-tree HSS and XMSSMT; NIST SP 800-208 requires key and signature generation in hardware cryptographic modules that do not allow secret keying material to be exported. PKCS#11 v3.2 defines CKA_HSS_KEYS_REMAINING for HSS private keys.',
     output: `CKR_OK
   Key Type:              CKK_HSS
   Tree Height:           H=20 (1,048,576 total signatures)
@@ -439,7 +439,8 @@ C_GetAttributeValue(
   WARNING:               State loss = key compromise`,
     classicalEquivalent: 'N/A — classical signatures are stateless (unlimited per key)',
     vendorNotes: {
-      onPrem: 'Thales Luna: LMS/HSS with NVRAM state. Entrust: LMS + XMSS. Utimaco: LMS + XMSS',
+      onPrem:
+        'Thales Luna: LMS/HSS with NVRAM state. Entrust: LMS and XMSS not documented in the nShield release notes. Utimaco: LMS + XMSS',
       cloud:
         'No cloud HSM supports stateful signatures — state management too risky for shared infrastructure',
     },

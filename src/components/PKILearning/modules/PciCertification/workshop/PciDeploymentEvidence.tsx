@@ -89,7 +89,7 @@ export function PciDeploymentEvidence({ onResult }: { onResult: (memo: string) =
             />
             Listed hardware and approved mode documented for this site
           </label>
-        ) : (
+        ) : firmware === SAMPLE.proposedFirmware ? null : (
           <label className="flex items-center gap-2 min-h-touch text-sm">
             <input
               type="checkbox"

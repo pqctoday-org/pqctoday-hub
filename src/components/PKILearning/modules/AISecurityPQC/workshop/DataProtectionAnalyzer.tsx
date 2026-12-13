@@ -20,12 +20,13 @@ export const DataProtectionAnalyzer: React.FC = () => {
   )
 
   const stats = useMemo(() => {
-    const vulnerable = profile.stages.filter((s) => s.quantumVulnerable).length
+    const vulnerable =
+      viewMode === 'pqc' ? 0 : profile.stages.filter((s) => s.quantumVulnerable).length
     const hndl = profile.stages.filter((s) => s.hndlExposure).length
     const avgPriority =
       profile.stages.reduce((sum, s) => sum + s.migrationPriority, 0) / profile.stages.length
     return { total: profile.stages.length, vulnerable, hndl, avgPriority }
-  }, [profile])
+  }, [profile, viewMode])
 
   return (
     <div className="space-y-6">

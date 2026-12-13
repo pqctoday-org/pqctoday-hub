@@ -373,11 +373,6 @@ authorityKeyIdentifier = keyid:always
               noContainer
               className="w-full"
             />
-            {selectedReason === 'removeFromCRL' && (
-              <p className="text-xs text-status-warning mt-1">
-                removeFromCRL (8) is only valid in delta CRLs — not applicable in a base CRL.
-              </p>
-            )}
           </div>
 
           <Button

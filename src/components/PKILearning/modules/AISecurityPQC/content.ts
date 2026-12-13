@@ -3,6 +3,7 @@
  * Structured content for the AISecurityPQC module.
  */
 import type { ModuleContent } from '@/types/ModuleContentTypes'
+import { NIST_DEPRECATION } from '@/data/regulatoryTimelines'
 import { getAlgorithm } from '@/data/algorithmProperties'
 import { getStandard } from '@/data/standardsRegistry'
 
@@ -15,6 +16,11 @@ export const content: ModuleContent = {
   standards: [
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
+    getStandard('FIPS 205'),
+    getStandard('NIST SP 800-227'),
+    getStandard('RFC 3394'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('OMB-M-26-15'),
     getStandard('NIST IR 8547'),
     // RFC 9846 (July 2026) is the current TLS 1.3 specification — its header reads
     // "Obsoletes: 5077, 5246, 6961, 7627, 8422, 8446". Repointed off RFC 8446
@@ -53,6 +59,7 @@ export const content: ModuleContent = {
     getAlgorithm('ML-DSA-44'),
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('ML-KEM-1024'),
+    getAlgorithm('ML-KEM-512'),
     getAlgorithm('ML-KEM-768'),
     getAlgorithm('RSA-2048'),
     getAlgorithm('SLH-DSA-SHA2-128s'),
@@ -60,7 +67,17 @@ export const content: ModuleContent = {
   ],
 
   deadlines: [
-    // No regulatory deadlines detected — add manually if needed
+    {
+      label: 'NIST: covered quantum-vulnerable public-key parameters deprecated after 2030',
+      year: NIST_DEPRECATION.deprecateClassical,
+      source: 'NIST IR 8547',
+    },
+    {
+      label:
+        'NIST: covered quantum-vulnerable public-key parameters disallowed after 2035 under NIST standards/guidelines',
+      year: NIST_DEPRECATION.disallowClassical,
+      source: 'NIST IR 8547',
+    },
   ],
 
   narratives: {

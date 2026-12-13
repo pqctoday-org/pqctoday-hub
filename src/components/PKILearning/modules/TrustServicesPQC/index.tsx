@@ -60,7 +60,7 @@ const PARTS: WorkshopPart[] = [
 export const TrustServicesPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
-    description="Qualified signatures, timestamping and proof of existence, long-term validation and re-timestamping, trust service provider conformity, and the ETSI cryptographic suites that just gained post-quantum modes."
+    description="Qualified signatures, timestamping and proof of existence, long-term validation and re-timestamping, trust service provider conformity, and the ETSI cryptographic suites that gained post-quantum modes in June 2026."
     learn={(api) => <TrustServicesIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (
       <TrustServicesExercises onNavigateToWorkshop={(step) => api.goToWorkshop(step ?? 0)} />

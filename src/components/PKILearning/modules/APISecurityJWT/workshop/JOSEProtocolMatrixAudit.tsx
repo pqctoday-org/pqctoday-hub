@@ -747,7 +747,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             current_state_slug: hybridSigDraft?.iesg_state ?? 'draft',
             last_updated: hybridSigDraft?.current_date ?? today,
             notes: [
-              `In-browser ML-DSA-65-Ed25519 composite sign+verify self round-trip ${compositeValid ? 'passed' : 'FAILED'} in ${compositeDurationMs.toFixed(0)}ms (self-consistency; conformance comes from the draft -04 Appendix A.1 KATs).`,
+              `In-browser ML-DSA-65-Ed25519 composite sign+verify self round-trip ${compositeValid ? 'passed' : 'FAILED'} in ${compositeDurationMs.toFixed(0)}ms (self-consistency; conformance comes from the published draft-ietf-jose-pq-composite-sigs-06 Appendix A examples).`,
               `Spec: draft-ietf-jose-pq-composite-sigs-${hybridSigDraft?.current_version ?? '?'} (${hybridSigDraft?.current_date ?? '?'})`,
             ],
           },

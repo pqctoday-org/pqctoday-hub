@@ -292,8 +292,8 @@ export const BodyClassifier: React.FC<BodyClassifierProps> = ({ results, onResul
           </div>
           {correctCount === CLASSIFY_CARDS.length ? (
             <p className="text-sm text-status-success">
-              Excellent! You understand how the three organization types differ. Proceed to Step 2
-              to explore each organization in depth.
+              Excellent! You understand how the six organization types differ. Proceed to Step 2 to
+              explore each organization in depth.
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { SAMPLE_INVENTORY } from '@/data/cryptoEstate'
 
 /**
- * Format Chooser — render a real estate asset as a CycloneDX 1.7 crypto-asset
+ * Format Chooser — render a sample estate asset as a CycloneDX 1.7 crypto-asset
  * vs SPDX, side by side, to show why CycloneDX is the practical CBOM today:
  * SPDX 3.0.1 has no dedicated cryptography object model, so the algorithm /
  * key / quantum fields have nowhere to go. Plus a governance feature matrix.
@@ -98,12 +98,14 @@ function cycloneDX(a: (typeof SAMPLE_INVENTORY)[number]) {
 
 function spdx(a: (typeof SAMPLE_INVENTORY)[number]) {
   return {
-    SPDXID: `SPDXRef-${a.id}`,
+    '@context': 'https://spdx.org/rdf/3.0.1/spdx-context.jsonld',
+    type: 'software_Package',
+    spdxId: `https://example.com/spdx/${a.id}`,
     name: a.name,
     // SPDX 3.0.1 has no cryptographic object model — the algorithm, key,
     // fingerprint and quantum status have no home; at best a free-text comment.
     comment: `crypto (unstructured): ${a.currentAlgorithm}`,
-    primaryPackagePurpose: 'OTHER',
+    software_primaryPurpose: 'other',
   }
 }
 
@@ -112,7 +114,7 @@ const MATRIX: { feature: string; cdx: boolean; spdx: boolean }[] = [
   { feature: 'Algorithm + parameter set + quantum level', cdx: true, spdx: false },
   { feature: 'Certificate / key / protocol asset types', cdx: true, spdx: false },
   { feature: 'Standardized (ECMA-424 / ISO 5962)', cdx: true, spdx: true },
-  { feature: 'Native vulnerability / VEX linkage', cdx: true, spdx: false },
+  { feature: 'Native vulnerability / VEX linkage', cdx: true, spdx: true },
   { feature: 'License-compliance depth', cdx: false, spdx: true },
 ]
 
@@ -128,7 +130,7 @@ export function FormatChooser() {
           <h3 className="type-block-title">CycloneDX vs SPDX for a CBOM</h3>
         </div>
         <p className="text-sm text-muted-foreground">
-          Render a real asset in both formats. SPDX 3.0.1 has no cryptography model — the crypto
+          Render a sample asset in both formats. SPDX 3.0.1 has no cryptography model — the crypto
           fields have nowhere to go.
         </p>
         <p className="mt-2 text-sm text-muted-foreground">

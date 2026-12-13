@@ -131,7 +131,8 @@ export const OPS_GUIDE_DATA: RoleGuideData = {
       id: 'tls-config',
       category: 'Certificate Operations',
       skill: 'PQC TLS Configuration',
-      description: 'Configuring servers, load balancers, and proxies for PQC TLS cipher suites.',
+      description:
+        'Configuring servers, load balancers, and proxies for PQC TLS named groups and signature schemes.',
       targetLevel: 'advanced',
       linkedModules: [
         { id: 'tls-basics', label: 'TLS Basics' },

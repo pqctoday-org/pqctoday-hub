@@ -88,7 +88,12 @@ export const WebGatewayPQCModule: FC = () => (
   <ModuleShell
     manifest={manifest}
     description="PQC deployment at the infrastructure edge — TLS termination patterns, certificate lifecycle at scale, and vendor migration paths."
-    learn={(api) => <WebGatewayIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+    learn={(api) => (
+      <WebGatewayIntroduction
+        onNavigateToWorkshop={api.goToWorkshop}
+        onOpenWorkshopStep={(step) => api.openWorkshopStep(step)}
+      />
+    )}
     exercises={(api) => (
       <WebGatewayExercises
         onNavigateToWorkshop={api.goToWorkshop}

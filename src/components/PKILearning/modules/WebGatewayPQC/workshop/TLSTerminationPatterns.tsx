@@ -146,6 +146,14 @@ export const TLSTerminationPatterns: React.FC = () => {
     label: p.name,
   }))
 
+  const handleSelectedChange = (id: string) => {
+    setSelectedPatternId(id)
+    if (id === comparePatternId) {
+      const other = TERMINATION_PATTERNS.find((p) => p.id !== id)
+      if (other) setComparePatternId(other.id)
+    }
+  }
+
   return (
     <div className="space-y-6">
       <GatewayTlsLegs />
@@ -156,7 +164,9 @@ export const TLSTerminationPatterns: React.FC = () => {
           <FilterDropdown
             items={patternItems}
             selectedId={selectedPatternId}
-            onSelect={setSelectedPatternId}
+            onSelect={handleSelectedChange}
+            ariaLabel="Pattern"
+            hideDefaultOption
             noContainer
           />
         </div>
@@ -208,7 +218,9 @@ export const TLSTerminationPatterns: React.FC = () => {
               <FilterDropdown
                 items={patternItems}
                 selectedId={selectedPatternId}
-                onSelect={setSelectedPatternId}
+                onSelect={handleSelectedChange}
+                ariaLabel="Left pattern"
+                hideDefaultOption
                 noContainer
               />
             </div>
@@ -225,6 +237,8 @@ export const TLSTerminationPatterns: React.FC = () => {
                 items={patternItems.filter((p) => p.id !== selectedPatternId)}
                 selectedId={comparePatternId}
                 onSelect={setComparePatternId}
+                ariaLabel="Right pattern"
+                hideDefaultOption
                 noContainer
               />
             </div>
@@ -255,7 +269,13 @@ export const TLSTerminationPatterns: React.FC = () => {
       {/* Comparison Table */}
       <div className="bg-muted/30 rounded-lg p-4 border border-border">
         <div className="text-xs font-bold text-foreground mb-3">Pattern Comparison Summary</div>
-        <div className="overflow-x-auto">
+        <div
+          className="overflow-x-auto"
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          role="region"
+          aria-label="Pattern comparison table"
+        >
           <table className="w-full text-xs">
             <thead>
               <tr className="text-left text-muted-foreground">

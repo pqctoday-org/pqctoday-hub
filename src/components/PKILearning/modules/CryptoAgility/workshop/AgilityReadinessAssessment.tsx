@@ -406,13 +406,14 @@ export const AgilityReadinessAssessment: React.FC = () => {
           {/* Weakest dimension callout */}
           {isComplete &&
             (() => {
-              const weakest = dimensionScores.reduce((a, b) => (a.score < b.score ? a : b))
+              const weakest = dimensionScores.reduce((a, b) => (a.score <= b.score ? a : b))
               const weakDim = DIMENSIONS.find((d) => d.id === weakest.id)!
               return (
                 <div className="text-xs text-muted-foreground">
                   <span className="font-semibold text-foreground">Focus area: </span>
-                  {weakDim.label} scored lowest ({weakest.score}/{weakest.total} pts). Start your
-                  improvement plan there.
+                  {weakest.score >= weakest.total
+                    ? 'All dimensions scored full marks. Keep re-assessing as your estate changes.'
+                    : `${weakDim.label} scored lowest (${weakest.score}/${weakest.total} pts). Start your improvement plan there.`}
                 </div>
               )
             })()}

@@ -38,9 +38,8 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
 
       <div className="space-y-3">
         {activeCase.steps.map((step) => {
-          const pickedOrder = orders[step.id] ?? step.correctOrder
-          const pickedKeep =
-            keepFlags[step.id] ?? (step.disposition === 'keep' ? 'keep' : 'destroy')
+          const pickedOrder = orders[step.id]
+          const pickedKeep = keepFlags[step.id]
           const expectedKeep = step.disposition === 'keep' ? 'keep' : 'destroy'
           const stepOk = pickedOrder === step.correctOrder && pickedKeep === expectedKeep
 

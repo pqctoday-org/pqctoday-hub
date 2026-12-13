@@ -175,7 +175,7 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           families. One has since left: the HAWK team withdrew it on 29 July 2026 after a new key-
           recovery attack (NIST Round 3 page), leaving eight. Diversity across families is the
           entire point — if lattice math falls, the portfolio survives. The workshop's{' '}
-          <strong>Family Math Explainer</strong> step shows animated visualisations of each
+          <strong>Family Math Explainer</strong> step shows an illustrated diagram of each
           construction.
         </p>
         <div className="space-y-3">

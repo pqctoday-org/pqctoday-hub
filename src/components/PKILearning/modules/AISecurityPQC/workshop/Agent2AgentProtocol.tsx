@@ -27,7 +27,7 @@ const AUTH_ITEMS = [
 const SIGNING_ITEMS = [
   { id: 'ml-dsa-44', label: 'ML-DSA-44' },
   { id: 'ml-dsa-65', label: 'ML-DSA-65' },
-  { id: 'slh-dsa', label: 'SLH-DSA' },
+  { id: 'slh-dsa', label: 'SLH-DSA (128s sizes assumed)' },
   { id: 'none', label: 'None' },
 ]
 
@@ -348,7 +348,7 @@ export const Agent2AgentProtocol: React.FC = () => {
                   <p className="text-muted-foreground">
                     PQC: <span className="text-primary">{pqcBW.toFixed(1)} KiB/s</span>
                   </p>
-                  <p className="text-status-warning font-medium">+{overheadPct.toFixed(0)}%</p>
+                  <p className="text-status-warning font-medium">{`${overheadPct > 0 ? '+' : ''}${overheadPct.toFixed(0)}%`}</p>
                 </div>
               </div>
             )

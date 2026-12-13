@@ -14,6 +14,18 @@ interface KeyColumnProps {
   color: 'blue' | 'purple'
 }
 
+// PEM bodies are base64 DER, so the text never names the algorithm: look for the FIPS 204
+// ML-DSA OIDs (2.16.840.1.101.3.4.3.17 to .19) in the decoded certificate instead.
+const isMlDsaCa = (caPem: string): boolean => {
+  try {
+    const bytes = atob(caPem.replace(/-----(BEGIN|END) CERTIFICATE-----|\s/g, ''))
+    const hex = Array.from(bytes, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
+    return ['11', '12', '13'].some((n) => hex.includes(`6086480165030403${n}`))
+  } catch {
+    return false
+  }
+}
+
 const SECRET_DESCRIPTIONS: Record<string, string> = {
   CLIENT_HANDSHAKE_TRAFFIC_SECRET: 'Encrypts handshake messages sent by the client',
   SERVER_HANDSHAKE_TRAFFIC_SECRET: 'Encrypts handshake messages sent by the server',
@@ -198,9 +210,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                     </Button>
                   </div>
                   <div className="font-mono type-code text-foreground break-all px-1">
-                    {config.certificates.caPem.includes('ML-DSA')
-                      ? 'ML-DSA Root CA'
-                      : 'RSA Root CA'}
+                    {isMlDsaCa(config.certificates.caPem) ? 'ML-DSA Root CA' : 'RSA Root CA'}
                   </div>
                 </div>
               )}

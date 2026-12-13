@@ -61,6 +61,7 @@ function fmtYears(y: number): string {
 export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComplete, initial }) => {
   const [inputs, setInputs] = useState<SigningPlanInputs>({ ...DEFAULT_SIGNING_PLAN, ...initial })
   const result = useMemo(() => planSigning(inputs), [inputs])
+  const stateful = SIGNING_SCHEMES.find((s) => s.id === inputs.scheme)?.stateful ?? true
   const set = <K extends keyof SigningPlanInputs>(k: K, v: SigningPlanInputs[K]) =>
     setInputs((p) => ({ ...p, [k]: v }))
 
@@ -121,6 +122,7 @@ export const FirmwareSigningLab: React.FC<FirmwareSigningLabProps> = ({ onComple
               max={8}
               step={1}
               value={inputs.statePartitions}
+              disabled={!stateful}
               onChange={(e) => set('statePartitions', Number(e.target.value))}
               className="w-full accent-primary max-md:min-h-touch"
             />

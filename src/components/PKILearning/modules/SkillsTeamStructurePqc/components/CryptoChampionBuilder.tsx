@@ -212,7 +212,9 @@ export const CryptoChampionBuilder: React.FC = () => {
         onExport={handleExport}
         wideTable
       >
-        <p className="text-sm text-muted-foreground">Export your champion roster as Markdown.</p>
+        <p className="text-sm text-muted-foreground">
+          Export your champion roster as Markdown or PDF.
+        </p>
       </ExportableArtifact>
     </div>
   )

@@ -25,7 +25,7 @@ const manifest: ModuleManifest = {
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
     step: 'pkcs11-simulator',
-    text: 'Step through the 8 PKCS#11 operations in order: each shows the API call and detail, and Execute Operation reveals the expected output — or live output from the in-browser HSM in Live WASM mode.',
+    text: 'Step through the 8 PKCS#11 operations in order: each shows the API call and detail, and Run step reveals the expected output — or live output from the in-browser HSM in Live WASM mode.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.HsmPqcModule })),

@@ -109,8 +109,9 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
       'PingID MFA — TOTP uses HMAC, a symmetric construction; we found no published Ping Identity date for post-quantum FIDO2 attestation.',
     apiSecurity: 'We found no published Ping Identity date for post-quantum TLS in PingAccess.',
     roadmapYear: null,
-    certifications: ['FIPS 140-2 (select modules)', 'SOC 2 Type II', 'ISO 27001'],
-    notes: '',
+    certifications: ['FIPS 140-3 (Bouncy Castle FIPS)', 'SOC 2 Type II', 'ISO 27001'],
+    notes:
+      'Our product catalogue lists PingFederate 13.0.3 with FIPS 140-3 validation via Bouncy Castle FIPS and records no post-quantum support.',
   },
   {
     id: 'forgerock',
@@ -137,7 +138,7 @@ export const IAM_VENDORS: IAMVendorStatus[] = [
     tokenSigning:
       'IGA workflow tokens — token signing via cloud IdP delegation; we found no published SailPoint PQC date.',
     mfaPqc:
-      'Delegated to integrated IdP (Okta/Entra); SailPoint-native MFA uses TOTP (quantum-safe)',
+      'Delegated to integrated IdP (Okta/Entra); SailPoint-native MFA uses TOTP, an HMAC-based symmetric construction',
     apiSecurity: 'REST API TLS — vendor-managed infrastructure upgrade; no direct PQC timeline',
     roadmapYear: null,
     certifications: ['SOC 2 Type II', 'ISO 27001', 'FedRAMP Moderate'],

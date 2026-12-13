@@ -475,7 +475,10 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
               openId={expandedIdx === null ? null : String(expandedIdx)}
               onOpenChange={(id) => setExpandedIdx(id === null ? null : Number(id))}
               items={issuedCerts.map((cert, idx) => {
-                const proofSize = logLevels ? Math.ceil(Math.log2(logLevels[0].length)) * 32 : 0
+                const proofSize =
+                  logLevels && idx < logLevels[0].length
+                    ? getInclusionProof(logLevels, idx).siblings.length * 32
+                    : 0
                 return {
                   id: String(idx),
                   title: (
@@ -533,7 +536,7 @@ const SubmissionPanel: React.FC<SubmissionPanelProps> = ({
                         </div>
                         <div>
                           <span className="text-muted-foreground">Inclusion proof:</span>{' '}
-                          <span className="text-success">{proofSize} B (log₂N × 32)</span>
+                          <span className="text-success">{proofSize} B (audit path × 32 B)</span>
                         </div>
                       </div>
                       <div>
@@ -583,8 +586,17 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
   const [verified, setVerified] = useState<boolean | null>(null)
   const [consistencySteps, setConsistencySteps] = useState<ConsistencyStep[]>([])
   const [animatedStep, setAnimatedStep] = useState(-1)
+  const runRef = useRef(0)
 
   useEffect(() => {
+    const runs = runRef
+    return () => {
+      runs.current += 1
+    }
+  }, [])
+
+  useEffect(() => {
+    runRef.current += 1
     setProof(null)
     setRfc9162Proof(null)
     setVerified(null)
@@ -597,12 +609,14 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
 
   const handleCompute = useCallback(async () => {
     if (!snapshot || !logLevels) return
+    const run = ++runRef.current
     setIsComputing(true)
     setAnimatedStep(-1)
     try {
       await new Promise((r) => setTimeout(r, 150))
       const p = getConsistencyProof(snapshot.levels, logLevels)
       const rfc = await getConsistencyProofRFC9162(snapshot.levels, logLevels)
+      if (runRef.current !== run) return
       const steps = verifyConsistencyProofSteps(p)
       setProof(p)
       setRfc9162Proof(rfc)
@@ -612,6 +626,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
       for (let i = 0; i < steps.length; i++) {
         setAnimatedStep(i)
         await new Promise((r) => setTimeout(r, 400))
+        if (runRef.current !== run) return
       }
     } finally {
       setIsComputing(false)
@@ -908,7 +923,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
 
       {!snapshot && (
         <div className="text-center py-6 text-muted-foreground text-xs">
-          Submit certs, then freeze a snapshot in the Submission tab.
+          Submit certs in the Issuance tab, then freeze a snapshot here.
         </div>
       )}
     </div>
@@ -999,7 +1014,7 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
   if (logCerts.length < 2) {
     return (
       <div className="text-center py-8 text-muted-foreground text-xs">
-        Submit at least 2 certificates in the Submission tab to enable auditing.
+        Submit at least 2 certificates in the Issuance tab to enable auditing.
       </div>
     )
   }
@@ -1033,16 +1048,18 @@ const AuditPanel: React.FC<AuditPanelProps> = ({ logCerts, signedBatch, onVerify
           <div className="font-mono text-success break-all">
             Root: {truncateHash(signedBatch.root, 24)}
           </div>
-          <div className="font-mono text-foreground mt-1">
-            CA sig:{' '}
-            {truncateHash(
-              Array.from(signedBatch.caSig)
-                .map((b) => b.toString(16).padStart(2, '0'))
-                .join(''),
-              16
-            )}
-            … ({signedBatch.caAlgo}, {signedBatch.caSig.length.toLocaleString()} B)
-          </div>
+          {signedBatch.signatureStatus === 'signed' && (
+            <div className="font-mono text-foreground mt-1">
+              CA sig:{' '}
+              {truncateHash(
+                Array.from(signedBatch.caSig)
+                  .map((b) => b.toString(16).padStart(2, '0'))
+                  .join(''),
+                16
+              )}
+              … ({signedBatch.caAlgo}, {signedBatch.caSig.length.toLocaleString()} B)
+            </div>
+          )}
         </div>
       )}
 

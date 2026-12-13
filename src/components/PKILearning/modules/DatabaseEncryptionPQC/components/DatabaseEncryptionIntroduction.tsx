@@ -156,6 +156,11 @@ const DataAtRestStrategyChooser: React.FC = () => {
           <span className="text-sm font-bold text-foreground">Recommended: {rec.label}</span>
         </div>
         <p className="text-xs text-muted-foreground">{rec.how}</p>
+        <p className="text-xs text-muted-foreground mt-2">
+          {retention === 'long'
+            ? 'Long secrecy lifetime: data stays exposed to harvest-now-decrypt-later, so plan this sooner.'
+            : 'Short secrecy lifetime: the data may lose its value before a quantum attack is practical, so this can follow longer-lived data.'}
+        </p>
       </div>
 
       <p className="type-small text-muted-foreground">
@@ -179,7 +184,7 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
       >
         <p>
           Database encryption is not a single switch &mdash; it is a layered architecture. Each
-          layer addresses a different threat model. From outermost to innermost:
+          layer addresses a different threat model. From innermost to outermost:
         </p>
 
         <div className="space-y-3">

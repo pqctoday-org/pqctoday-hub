@@ -73,19 +73,19 @@ const EXTRA_PLAIN_SOURCES = {
   ptsListing40266: {
     title: 'Approved PTS Devices listing 4-40266 (payShield 10K)',
     publisher: 'PCI SSC',
-    date: 'read 30 October 2026',
+    date: 'captured 24 September 2026',
     url: 'https://listings.pcisecuritystandards.org/popups/pts_device.php?appnum=4-40266',
   },
   ptsListing70041: {
     title: 'Approved PTS Devices listing 4-70041 (Atalla HSM AT1000)',
     publisher: 'PCI SSC',
-    date: 'read 30 October 2026',
+    date: 'captured 24 September 2026',
     url: 'https://listings.pcisecuritystandards.org/popups/pts_device.php?appnum=4-70041',
   },
   ptsListing40069: {
     title: 'Approved PTS Devices listing 4-40069 (payShield 9000)',
     publisher: 'PCI SSC',
-    date: 'read 30 October 2026',
+    date: 'captured 24 September 2026',
     url: 'https://listings.pcisecuritystandards.org/popups/pts_device.php?appnum=4-40069',
   },
 } satisfies Record<string, PlainSource>
@@ -224,7 +224,8 @@ export const PciPtsApproval = () => (
       Everything PCI-specific in this lesson comes from public PCI SSC pages, which are cited next
       to each statement. Where a sentence is this module’s own reading or advice, it says so.
       Documents in the PCI Document Library are named by title and date only; their content is not
-      used here.
+      used here, apart from the workshop device check, which cites the PIN Security v3.1 reporting
+      template.
     </p>
 
     <h3 className="type-block-title">What the approval covers</h3>
@@ -285,8 +286,8 @@ export const PciPtsApproval = () => (
       PCI HSM Security Policy.” <strong>Unrestricted</strong> approval “is valid in any operational
       environment.” The listing states which, under Additional Information.{' '}
       <PciCite refKey="listingFields" label="PTS listing field definitions" />
-      <AsOf /> Two real listings, read on 30 October 2026, show both: payShield 10K (4-40266) reads
-      “Approved usage: Restricted” <PciPlainCite sourceKey="ptsListing40266" /> and Atalla HSM
+      <AsOf /> Two real listings, captured on 24 September 2026, show both: payShield 10K (4-40266)
+      reads “Approved usage: Restricted” <PciPlainCite sourceKey="ptsListing40266" /> and Atalla HSM
       AT1000 (4-70041) reads “Approved usage: Unrestricted”{' '}
       <PciPlainCite sourceKey="ptsListing70041" />. This module’s reading: a restricted approval
       moves a question to the deployment, to be answered where the device is installed.
@@ -492,7 +493,7 @@ export const PciPqcTruth = () => (
     </div>
     <p>
       The absence of a notation is just as narrow. None of the three real HSM listings read for the
-      workshop shows one on 30 October 2026 (4-40266, 4-70041 and 4-40069).{' '}
+      workshop shows one in the 24 September 2026 capture (4-40266, 4-70041 and 4-40069).{' '}
       <PciPlainCite sourceKey="ptsListing40266" /> <PciPlainCite sourceKey="ptsListing70041" />{' '}
       <PciPlainCite sourceKey="ptsListing40069" /> The 4-40069 listing is v1.x, which the PQC
       field’s “v3 and higher” scope does not cover. That describes the listed firmware, not the
@@ -612,7 +613,7 @@ export const PciOperatingStack = () => (
       module does not state it. Read it in the current standard, and check which version applies.
     </p>
     <p>
-      One fact that is not PCI’s may matter when you do: NIST’s CMVP schedule moves all FIPS 140-2
+      One fact that is not PCI’s may matter when you do: NIST’s CMVP schedule moved all FIPS 140-2
       certificates to the Historical List on 21/22 September 2026.{' '}
       <PciCite refKey="fips140Historical" label="NIST CMVP transition" />
     </p>

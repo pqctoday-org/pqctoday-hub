@@ -492,10 +492,10 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
     },
     'hybrid-pure-pqc-kem.pem': {
       title: 'ML-KEM-768 end entity (RFC 9935)',
-      note: 'The subject key is ML-KEM-768 (1,184 B); it encapsulates and decapsulates but cannot sign, so the ML-DSA-65 workshop CA signs the certificate. Critical keyUsage keyEncipherment only (not sourced in the Library).',
+      note: 'The subject key is ML-KEM-768 (1,184 B); it encapsulates and decapsulates but cannot sign, so the ML-DSA-65 workshop CA signs the certificate. Critical keyUsage keyEncipherment only.',
     },
     'hybrid-composite-kem.pem': {
-      title: 'Composite ML-KEM (draft-ietf-lamps-pq-composite-kem-24)',
+      title: 'Composite ML-KEM (draft-ietf-lamps-pq-composite-kem-23)',
       note: 'An ML-KEM-768 + X25519 composite public key under id-MLKEM768-X25519-SHA3-256 (1.3.6.1.5.5.7.6.58), ML-KEM component first, issued by the ML-DSA-65 workshop CA. Encoding only — no encapsulation is performed. OpenSSL 3.6.3 cannot parse the composite key.',
     },
     'hybrid-chameleon.pem': {
@@ -634,7 +634,7 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
   }
 
   const loadExampleCert = () => {
-    // Real self-signed certificate (RSA-2048, SHA-256, CN=example.com) — parses successfully with openssl x509
+    // Real self-signed certificate (RSA-2048, SHA-256, CN=exampleCA, valid 2023-01-01 to 2024-01-01) — parses successfully with openssl x509
     const example = `-----BEGIN CERTIFICATE-----
 MIICpDCCAYwCCQDU+pQ4pHgSpDANBgkqhkiG9w0BAQsFADAUMRIwEAYDVQQDDAle
 eGFtcGxlQ0EwHhcNMjMwMTAxMDAwMDAwWhcNMjQwMTAxMDAwMDAwWjAUMRIwEAYD
@@ -752,9 +752,8 @@ S8Y=
 
         {hybridCertFiles.length === 0 && (
           <p className="mt-3 text-xs text-muted-foreground">
-            Hybrid/PQC certificates are optional — this workshop focuses on classical PKI. To
-            explore the hybrid formats (Pure PQC, Composite, Alt-Sig, Related Certs, KEM
-            certificates), generate them in{' '}
+            Hybrid/PQC certificates are optional. To explore the hybrid formats (Pure PQC,
+            Composite, Alt-Sig, Related Certs, KEM certificates), generate them in{' '}
             <span className="text-primary font-medium">Playground → Hybrid Certs</span>, then return
             here to parse and compare their X.509 structures.
           </p>

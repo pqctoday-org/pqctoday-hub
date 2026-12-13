@@ -166,6 +166,12 @@ export const content: ModuleContent = {
     getStandard('OASIS-PKCS11-TC-v33-Working-Header'),
     getStandard('OASIS-PKCS11-TC-v33-Composite-KEM-Draft'),
     getStandard('OASIS-PKCS11-TC-v33-Composite-Sig-Draft'),
+    getStandard('ETSI-TR-103-965'),
+    getStandard('ML-KEM-Security-Considerations'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('Preventing-Key-Reuse-and-Cross-Key-Forgeries-in-Composite-ML'),
+    getStandard('draft-ietf-ipsecme-ikev2-downgrade-prevention'),
+    getStandard('NIST CSWP 39'),
   ],
 
   algorithms: [
@@ -174,6 +180,11 @@ export const content: ModuleContent = {
     getAlgorithm('X25519'),
     getAlgorithm('ECDSA P-256'),
     getAlgorithm('SLH-DSA-SHA2-128s'),
+    getAlgorithm('ML-KEM-512'),
+    getAlgorithm('ML-KEM-1024'),
+    getAlgorithm('ML-DSA-44'),
+    getAlgorithm('ML-DSA-87'),
+    getAlgorithm('ECDSA P-384'),
   ],
 
   deadlines: [
@@ -194,7 +205,8 @@ export const content: ModuleContent = {
     certFormatExplain:
       'Seven certificate formats make up the main comparison — five that carry signature keys and two that carry KEM (encryption) keys. Signature formats: Pure PQC (ML-DSA, RFC 9881), Pure PQC (SLH-DSA, RFC 9909), Composite (single OID, both-must-verify, RFC 10073), Alt-Sig (a PQC key and signature in X.509 extensions, ITU-T X.509 (2019)), and Related Certificates (RFC 9763: a new certificate carries a hash of an existing one). KEM formats: Pure PQC KEM (ML-KEM, RFC 9935) and Composite KEM (draft-ietf-lamps-pq-composite-kem-23, in the RFC Editor queue). The subject key and the certificate signature are independent: an ML-KEM key cannot sign, so a KEM certificate is always signed by a separate signing-capable CA. Only Alt-Sig and the classical certificate of a Related Certificates pair remain verifiable by a validator that does not understand PQC; composite is not backward compatible. Two Advanced examples sit outside the main comparison: Certificate Discovery (draft-ietf-lamps-certdiscovery-06, an active draft whose OIDs are still TBD, so its encoding is illustrative) and the RFC 9925 unsigned certificate (no issuer signature, never valid in a certification path). Chameleon certificates (an expired individual draft, never adopted by the LAMPS working group) are shown separately as a historical design.',
     compositeSigSize: '~3,379 B (3,309 B ML-DSA-65 + 64 B ECDSA P-256 + 6 B of encoding)',
-    altSigSize: '2,017 B',
+    altSigSize:
+      '~5.3 KB added by the extensions (1,952 B ML-DSA-65 public key + 3,309 B ML-DSA-65 signature, plus encoding)',
     relatedStandards:
       'Planned FIPS 206 (FN-DSA), cited above as a future pure-PQC signature format, remains in development with no published public draft or final text. This hub cites the distinct Falcon v1.2 candidate specification without presenting it as FIPS 206. The LAMPS working group has started draft-ietf-lamps-fn-dsa-certificates for FN-DSA in X.509, but its OIDs are still TBD, so no deployable FN-DSA certificate exists yet.',
     hpkeDefinition:

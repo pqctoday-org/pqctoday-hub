@@ -59,11 +59,11 @@ export const HybridCryptoExercises: React.FC<HybridCryptoExercisesProps> = ({
       id: 'kem-encap-decap',
       title: '3. Hybrid KEM Combiner Round-Trip',
       description:
-        'In Step 2 (Hybrid KEM), run the 7-step X25519 + ML-KEM-768 PKCS#11 combiner workflow to derive a shared 32-byte session key, then compare the HKDF combiner against the X-Wing-style and plain-concatenation combiners.',
+        'In Step 2 (Hybrid KEM), run the 6-step X25519 + ML-KEM-768 PKCS#11 combiner workflow to derive a shared 32-byte session key, then compare the HKDF combiner against the X-Wing-style and plain-concatenation combiners.',
       badge: 'Hybrid KEM',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'The 7-step flow executes X25519 key agreement and ML-KEM-768 encapsulation/decapsulation through PKCS#11 calls and joins both shared secrets with HKDF into one 32-byte session key. Comparing HKDF, X-Wing-style, and plain concatenation shows why deployed combiners bind ciphertexts/public keys and domain labels rather than concatenating raw secrets.',
+        'The 6-step flow executes X25519 key agreement and ML-KEM-768 encapsulation/decapsulation through PKCS#11 calls and joins both shared secrets with HKDF into one 32-byte session key. Comparing HKDF, X-Wing-style, and plain concatenation shows why deployed combiners bind ciphertexts/public keys and domain labels rather than concatenating raw secrets.',
       config: { step: 1 },
     },
     {

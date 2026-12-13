@@ -41,7 +41,8 @@ const METRICS = [
     label: 'Certificate Size',
     unit: 'KB',
     maxVal: 20,
-    description: 'Leaf certificate size (affects the Certificate message flight, not ClientHello)',
+    description:
+      'Modeled certificate size (affects the Certificate message flight, not ClientHello)',
   },
   {
     key: 'clientHelloBytes',
@@ -217,11 +218,11 @@ export const PerformanceBenchmarkDesigner: React.FC = () => {
                   aria-label={`${info.label} Certificate flight scope`}
                   className="text-xs text-muted-foreground"
                 >
-                  Server → client: modeled leaf certificate size {formatVal(raw, metric.unit)} in
-                  this server-authentication example, not the complete Certificate message or server
+                  Server → client: modeled certificate size {formatVal(raw, metric.unit)} in this
+                  server-authentication example, not the complete Certificate message or server
                   flight. The chain, framing and other handshake messages also contribute. Use
                   captured per-direction flight bytes and actual TCP windows to assess segmentation
-                  and RTT; this leaf size does not determine them.
+                  and RTT; this modeled size does not determine them.
                 </p>
               )}
             </div>

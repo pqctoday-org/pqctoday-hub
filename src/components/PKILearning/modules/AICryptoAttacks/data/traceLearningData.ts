@@ -60,7 +60,7 @@ export function generateSyntheticTraceComparison(params: {
   )
 
   let interpretation =
-    'With zero jitter and 1st-order masking, both the fixed-window template indicator and the shift-tolerant classifier indicator separate the synthetic waves easily.'
+    'With little or no jitter and 1st-order masking, both the fixed-window template indicator and the shift-tolerant classifier indicator separate the synthetic waves easily.'
   if (jitter >= 4 && maskingOrder === 1) {
     interpretation =
       'Clock jitter smears fixed time-window alignment, dropping the naive template score while a shift-tolerant feature remains more resilient—illustrating the intuition behind Cagli et al. (AI-4.1).'

@@ -95,10 +95,7 @@ export const ECU_ZONES: ECUZoneConfig[] = [
     primaryBus: 'lin',
     secondaryBus: 'can',
     currentCrypto: ['AES-128 (immobilizer)', 'ECDH P-256 / ECDSA P-256 (CCC Digital Key)'],
-    quantumVulnerablePoints: [
-      'Digital car key (ECDH/ECDSA P-256)',
-      'Immobilizer challenge-response',
-    ],
+    quantumVulnerablePoints: ['Digital car key (ECDH/ECDSA P-256)'],
     pqcRecommendation: {
       kem: 'ML-KEM-768 (BLE/UWB key agreement)',
       signature: 'ML-DSA-44 (key attestation)',
@@ -225,7 +222,7 @@ export const BUS_PROFILES: BusProfile[] = [
     authenticationSupport: 'MACsec (IEEE 802.1AE), TLS/DTLS, IPsec',
     pqcFeasibility: 'good',
     notes:
-      'Standard Ethernet MTU (1500 B) and MACsec support make PQC feasible. ML-KEM-768 encapsulation (1088 B) fits in one frame.',
+      'Standard Ethernet MTU (1500 B) and MACsec support make PQC feasible. ML-KEM-768 ciphertext (1088 B) fits in one frame.',
   },
 ]
 

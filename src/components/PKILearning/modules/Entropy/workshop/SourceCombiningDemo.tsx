@@ -579,6 +579,7 @@ export const SourceCombiningDemo: React.FC = () => {
         useFailedSource,
         combinationMode,
         conditioningMode,
+        seedPath,
         assessment.verdict,
       ])
     : undefined
@@ -880,7 +881,7 @@ export const SourceCombiningDemo: React.FC = () => {
             <>
               <ValueCard
                 label="Assembled input"
-                note="Health-tested samples from Source A and Source B combined using SP 800-90C concatenation."
+                note="Samples from the included source(s), assembled with the combination mode selected above."
                 value={combinedResult}
                 onCopy={copyHex}
               />

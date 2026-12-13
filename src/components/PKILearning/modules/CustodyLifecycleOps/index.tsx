@@ -74,11 +74,11 @@ const PARTS: WorkshopPart[] = [
     id: 'alert-triage',
     title: 'W14: Custody Alert Triage',
     description:
-      'Triage twelve replayed signing-path, HSM, governance, and on-chain events across pre-signing, mempool, and confirmed-chain finality stages.',
+      'Triage twelve replayed signing-path, HSM, governance, and on-chain events across pre-signing and confirmed-chain finality stages.',
     icon: BellRing,
     frame: {
       shows:
-        'How twelve replayed custody events across the pre-signing, mempool and confirmed-chain stages are rated for severity and response, and what a response can still change once a transaction is final.',
+        'How twelve replayed custody events across the pre-signing and confirmed-chain stages are rated for severity and response, and what a response can still change once a transaction is final.',
       limits:
         'The twelve events are authored replays, not live alerts, and the expected severity and response are one reasoned answer that another team may rate differently. Both choices must match to count as exact.',
       withYourTools:

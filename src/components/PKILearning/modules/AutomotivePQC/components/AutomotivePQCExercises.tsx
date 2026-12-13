@@ -56,7 +56,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
       badge: 'Architecture',
       badgeColor: 'bg-primary/20 text-primary border-primary/50',
       observe:
-        'The ADAS zone runs 12+ ECUs on automotive Ethernet with ECDSA P-256 signing \u2014 highest quantum exposure. The body zone uses CAN 2.0 with AES-CMAC (symmetric, quantum-safe). Zonal architecture consolidates 40% fewer ECUs but concentrates crypto risk in zone controllers.',
+        'The ADAS zone runs 12+ ECUs on automotive Ethernet with ECDSA P-256 signing \u2014 highest quantum exposure. The body zone is mostly LIN with a CAN secondary bus: its AES-128 immobilizer is symmetric, but the digital car key uses ECDH/ECDSA P-256 and is quantum-vulnerable. Zonal architecture concentrates crypto risk in zone controllers; in this mapper the style toggle changes only the explanatory note, not the ECU counts or buses.',
       config: { step: 0 },
     },
     {
@@ -64,7 +64,7 @@ export const AutomotivePQCExercises: React.FC<ExercisesProps> = ({
       title:
         '2. LiDAR Signing Throughput Challenge — Compare PQC signing speed for high-bandwidth sensors',
       description:
-        'Enable LiDAR (300 MB/s, 20 Hz) in the Sensor Data Integrity Simulator. Compare ML-DSA-44 vs FN-DSA-512 signing throughput. Determine whether per-frame signing meets the 50ms ADAS latency budget.',
+        'Enable LiDAR (300 MB/s, 20 Hz) in the Sensor Data Integrity Simulator. Compare ML-DSA-44 vs FN-DSA-512 signing throughput. Determine whether per-frame signing meets the 100 ms LiDAR latency budget shown for the sensor.',
       badge: 'Sensor',
       badgeColor: 'bg-secondary/10 text-secondary border-secondary/50',
       observe:
