@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router'
-import { Import, Info } from 'lucide-react'
+import { ArrowRight, Import, Info } from 'lucide-react'
 import { Button } from '../../ui/button'
+import { Heading, PickerField } from '@/components/grammar'
+import { NotSureToggle } from './NotSureToggle'
+import { toggledValue } from './toggledValue'
 import clsx from 'clsx'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { usePersonaStore } from '../../../store/usePersonaStore'
@@ -218,15 +221,15 @@ const Step11Infrastructure = ({
           type="button"
           onClick={() => setImportProductSelection(!importProductSelection)}
           className={clsx(
-            'inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors font-medium whitespace-nowrap shrink-0',
+            'inline-flex items-center gap-1.5 type-small min-h-touch px-3 py-1.5 rounded-lg border transition-colors font-medium whitespace-nowrap shrink-0',
             importProductSelection
               ? 'border-primary bg-primary/10 text-primary'
               : 'border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-primary/30'
           )}
           aria-pressed={importProductSelection}
-          title={
+          aria-label={
             importProductSelection
-              ? 'Syncing with your Migrate page product selections'
+              ? 'Synced with your Migrate page product selections'
               : 'Product import from Migrate page is off'
           }
         >
@@ -244,10 +247,10 @@ const Step11Infrastructure = ({
 
       {!hideHints && <PersonaHint stepKey="infra" />}
 
-      <div className="glass-panel p-4 border-l-4 border-l-warning">
+      <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-warning">
         <div className="flex items-start gap-2">
-          <Info size={16} className="text-warning shrink-0 mt-0.5" />
-          <p className="text-xs text-muted-foreground">
+          <Info size={16} className="text-warning shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="type-small text-muted-foreground">
             <InlineTooltip term="HSM">HSMs</InlineTooltip> and on-premise infrastructure are
             typically the hardest to migrate to <InlineTooltip term="PQC">PQC</InlineTooltip>{' '}
             algorithms.
@@ -256,26 +259,11 @@ const Step11Infrastructure = ({
       </div>
 
       {/* Smart defaults escape hatch */}
-      <Button
-        variant="ghost"
-        aria-pressed={infrastructureUnknown}
-        onClick={() => setInfrastructureUnknown(!infrastructureUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          infrastructureUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
-      {infrastructureUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {industry || 'your industry'}. You can adjust any selection.
-        </p>
-      )}
+      <NotSureToggle
+        pressed={infrastructureUnknown}
+        onToggle={setInfrastructureUnknown}
+        hint={`Recommended for ${industry || 'your industry'}. You can adjust any selection.`}
+      />
 
       {/* Layer cards — multi-select */}
       <div
@@ -328,7 +316,10 @@ const Step11Infrastructure = ({
             if (cats.length === 0) return null
             const selectedCats = infrastructureSubCategories[layerId] ?? []
             return (
-              <div key={layerId} className="glass-panel rounded-2xl p-3 space-y-2">
+              <div
+                key={layerId}
+                className="rounded-xl border border-border bg-muted/10 p-3 space-y-2"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <p className="type-eyebrow font-extrabold text-heading">
                     {layer.label} — sub-categories
@@ -375,7 +366,7 @@ const Step11Infrastructure = ({
                               setInfrastructureSubCategory(layerId, next)
                             }}
                             className={clsx(
-                              'h-auto text-xs px-2.5 py-1 rounded-full border gap-1 shrink-0',
+                              'h-auto min-h-touch type-small px-3 py-1.5 rounded-full border gap-1 shrink-0',
                               isActive
                                 ? 'bg-primary/10 text-primary border-primary/40 font-medium hover:bg-primary/10'
                                 : 'bg-background/30 text-muted-foreground border-border/40 hover:border-border hover:text-foreground hover:bg-transparent'
@@ -408,7 +399,7 @@ const Step11Infrastructure = ({
                             setInfrastructureSubCategory(layerId, next)
                           }}
                           className={clsx(
-                            'h-auto text-xs px-2.5 py-1 rounded-full border gap-1',
+                            'h-auto min-h-touch type-small px-3 py-1.5 rounded-full border gap-1',
                             isActive
                               ? 'bg-primary/10 text-primary border-primary/40 font-medium hover:bg-primary/10'
                               : 'bg-background/30 text-muted-foreground border-border/40 hover:border-border hover:text-foreground hover:bg-transparent'
@@ -429,101 +420,60 @@ const Step11Infrastructure = ({
       {/* ── Crypto Toolchain (libraries + automation) ─────────────────── */}
       <div className="border-t border-border pt-5 mt-2 space-y-4">
         <div>
-          <h4 className="type-block-title">
+          <Heading className="type-block-title">
             Which crypto libraries and automation are in your stack?
-          </h4>
-          <p className="text-xs text-muted-foreground mt-1">
+          </Heading>
+          <p className="type-small text-muted-foreground mt-1">
             Helps tailor library upgrade paths (OpenSSL 3.6, BoringSSL, etc.) and
             certificate-rotation tooling recommendations. Skip if not applicable.
           </p>
         </div>
 
-        <div>
-          <p className="type-eyebrow mb-2 font-extrabold text-heading">Crypto libraries</p>
-          <div className="flex flex-wrap gap-1.5">
-            {CRYPTO_LIBRARY_OPTIONS.map((lib) => {
-              const isActive = cryptoLibraries.includes(lib)
-              return (
-                <Button
-                  key={lib}
-                  variant="ghost"
-                  type="button"
-                  onClick={() => toggleCryptoLibrary(lib)}
-                  aria-pressed={isActive}
-                  className={clsx(
-                    'h-auto text-xs px-2.5 py-1 rounded-full border',
-                    isActive
-                      ? 'bg-primary/10 text-primary border-primary/40 font-medium hover:bg-primary/10'
-                      : 'bg-background/30 text-muted-foreground border-border/40 hover:border-border hover:text-foreground hover:bg-transparent'
-                  )}
-                >
-                  {lib}
-                </Button>
-              )
-            })}
-          </div>
-        </div>
+        <PickerField
+          multi
+          id="assess-crypto-libraries"
+          label="Crypto libraries"
+          options={CRYPTO_LIBRARY_OPTIONS.map((lib) => ({ value: lib, label: lib }))}
+          value={cryptoLibraries}
+          onChange={(next) => {
+            const changed = toggledValue(cryptoLibraries, next)
+            if (changed) toggleCryptoLibrary(changed)
+          }}
+        />
 
-        <div>
-          <p className="type-eyebrow mb-2 font-extrabold text-heading">Crypto / cert automation</p>
-          <div className="flex flex-wrap gap-1.5">
-            {INFRA_AUTOMATION_OPTIONS.map((tool) => {
-              const isActive = infraAutomation.includes(tool)
-              return (
-                <Button
-                  key={tool}
-                  variant="ghost"
-                  type="button"
-                  onClick={() => toggleInfraAutomation(tool)}
-                  aria-pressed={isActive}
-                  className={clsx(
-                    'h-auto text-xs px-2.5 py-1 rounded-full border',
-                    isActive
-                      ? 'bg-primary/10 text-primary border-primary/40 font-medium hover:bg-primary/10'
-                      : 'bg-background/30 text-muted-foreground border-border/40 hover:border-border hover:text-foreground hover:bg-transparent'
-                  )}
-                >
-                  {tool}
-                </Button>
-              )
-            })}
-          </div>
-        </div>
+        <PickerField
+          multi
+          id="assess-infra-automation"
+          label="Crypto / cert automation"
+          options={INFRA_AUTOMATION_OPTIONS.map((tool) => ({ value: tool, label: tool }))}
+          value={infraAutomation}
+          onChange={(next) => {
+            const changed = toggledValue(infraAutomation, next)
+            if (changed) toggleInfraAutomation(changed)
+          }}
+        />
       </div>
 
       {/* ── Vendor Dependency ─────────────────────────────────────────── */}
       <div className="border-t border-border pt-5 mt-2 space-y-3">
         <div>
-          <h4 className="type-block-title">How do you manage cryptographic dependencies?</h4>
+          <Heading className="type-block-title">
+            How do you manage cryptographic dependencies?
+          </Heading>
           {inferredVendorDependency && importProductSelection && (
-            <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-              <Import size={11} />
+            <p className="type-small text-muted-foreground flex items-center gap-1 mt-1">
+              <Import size={11} aria-hidden="true" />
               Auto-deduced from your product selections — adjust if needed.
             </p>
           )}
         </div>
 
         {/* Smart defaults escape hatch */}
-        <Button
-          variant="ghost"
-          aria-pressed={vendorUnknown}
-          onClick={() => setVendorUnknown(!vendorUnknown)}
-          className={clsx(
-            'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-            vendorUnknown
-              ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-              : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-          )}
-          data-workshop-target="assess-not-sure"
-        >
-          <Info size={14} className="shrink-0" />
-          I&apos;m not sure — help me choose
-        </Button>
-        {vendorUnknown && (
-          <p className="text-xs text-muted-foreground italic">
-            Recommended for {industry || 'your industry'}. You can adjust any selection.
-          </p>
-        )}
+        <NotSureToggle
+          pressed={vendorUnknown}
+          onToggle={setVendorUnknown}
+          hint={`Recommended for ${industry || 'your industry'}. You can adjust any selection.`}
+        />
 
         <div className="space-y-2" role="radiogroup" aria-label="Vendor dependency model">
           {VENDOR_OPTIONS.map((opt) => (
@@ -556,6 +506,17 @@ const Step11Infrastructure = ({
             </Button>
           ))}
         </div>
+      </div>
+      <div className="flex justify-end">
+        <Link
+          to="/migrate"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="type-small text-primary hover:underline flex items-center gap-1"
+        >
+          <ArrowRight size={12} aria-hidden="true" />
+          Explore PQC migration catalogue
+        </Link>
       </div>
     </div>
   )

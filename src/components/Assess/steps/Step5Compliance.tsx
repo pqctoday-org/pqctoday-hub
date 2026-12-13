@@ -27,6 +27,7 @@ import {
 import { TIER_STYLES } from '../../applicability/parts/tierStyles'
 import { Button } from '../../ui/button'
 import { Expander } from '@/components/grammar'
+import { NotSureToggle } from './NotSureToggle'
 import { PersonaHint } from './PersonaHint'
 import { useSemanticSearch } from '@/services/search/useSemanticSearch'
 import type { EmbeddedStepProps } from '../redesign/assessFlowModel'
@@ -159,16 +160,16 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
           type="button"
           onClick={() => setImportComplianceSelection(!importComplianceSelection)}
           className={clsx(
-            'inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors font-medium whitespace-nowrap shrink-0',
+            'inline-flex items-center gap-1.5 type-small min-h-touch px-3 py-1.5 rounded-lg border transition-colors font-medium whitespace-nowrap shrink-0',
             importComplianceSelection
               ? 'border-primary bg-primary/10 text-primary'
               : 'border-border bg-muted/30 text-muted-foreground hover:text-foreground hover:border-primary/30'
           )}
           aria-pressed={importComplianceSelection}
-          title={
+          aria-label={
             importComplianceSelection
-              ? 'Syncing with your compliance page selections'
-              : 'Using manual selections for this assessment only'
+              ? 'Synced with your compliance page selections'
+              : 'Import off — using manual selections for this assessment only'
           }
         >
           <Import size={12} />
@@ -183,7 +184,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
       )}
 
       {importComplianceSelection && myFrameworks.length > 0 && (
-        <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-secondary">
+        <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-secondary">
           <div className="flex items-center gap-2">
             <Import size={14} className="text-secondary shrink-0" />
             <p className="text-xs text-muted-foreground">
@@ -200,29 +201,13 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
       {!hideHints && <PersonaHint stepKey="compliance" />}
 
       {/* None apply / I don't know */}
-      <Button
-        variant="ghost"
-        aria-pressed={complianceUnknown}
-        onClick={() => setComplianceUnknown(!complianceUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          complianceUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
+      <NotSureToggle
+        pressed={complianceUnknown}
+        onToggle={setComplianceUnknown}
+        hint={`Recommended for ${industry || 'your industry'}${country && country !== 'Global' ? ` in ${country}` : ''}. You can adjust any selection.`}
+      />
       {complianceUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Recommended for {industry || 'your industry'}
-          {country && country !== 'Global' ? ` in ${country}` : ''}. You can adjust any selection.
-        </p>
-      )}
-      {complianceUnknown && (
-        <p className="text-xs text-muted-foreground italic">
+        <p className="type-small text-muted-foreground italic">
           The framework selections above use assumptions from your current profile. These
           assumptions can affect the modelled score and recommendations; they do not establish which
           obligations apply to an organization. Review the selections and their sources.
@@ -231,7 +216,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
 
       <div className="space-y-5">
         {industry && (
-          <div className="glass-panel rounded-2xl p-3 border-l-4 border-l-primary">
+          <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-primary">
             <div className="flex items-center gap-2">
               <Info size={14} className="text-primary shrink-0" />
               <p className="text-xs text-muted-foreground">
@@ -325,7 +310,7 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
         })}
 
         {/* Free-text business-context disclosure (Phase 3) */}
-        <div className="glass-panel rounded-2xl px-3 py-1">
+        <div className="rounded-xl border border-border bg-muted/10 px-3 py-1">
           <Expander
             open={contextOpen}
             onOpenChange={setContextOpen}
@@ -356,9 +341,13 @@ const Step5Compliance = ({ hideHeading = false, hideHints = false }: EmbeddedSte
                 </p>
               )}
               {semanticContext.mode === 'lexical' && contextText.trim() && (
-                <p className="text-xs text-muted-foreground">
-                  Semantic search unavailable in this session — type a framework name in the page
-                  above instead.
+                <p className="type-small text-muted-foreground">
+                  Semantic search unavailable in this session — select from the frameworks listed
+                  above or open the{' '}
+                  <Link to="/compliance" className="text-primary hover:underline">
+                    Compliance page
+                  </Link>{' '}
+                  to search the full catalogue.
                 </p>
               )}
               {contextSuggestions.length > 0 && (

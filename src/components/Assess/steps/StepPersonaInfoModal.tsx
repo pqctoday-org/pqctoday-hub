@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { ClosedSection } from '@/components/grammar'
+import { Link, useInRouterContext } from 'react-router'
+import { Chip, ClosedSection, Heading } from '@/components/grammar'
 import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
 import {
   Briefcase,
@@ -40,52 +41,45 @@ const PERSONA_META: { id: PersonaId; label: string; icon: LucideIcon }[] = [
 ]
 
 function HintDetail({ hint, label }: { hint: PersonaStepHint; label: string }) {
+  const hasOptionDescs =
+    !!hint.optionDescriptions && Object.keys(hint.optionDescriptions).length > 0
+  const hasRecommended = !!hint.recommendedOptions && hint.recommendedOptions.length > 0
+
   return (
     <div className="space-y-1.5">
-      {hint.title && (
-        <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Title override:</span> &ldquo;{hint.title}
-          &rdquo;
-        </p>
-      )}
-      {hint.description && (
-        <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Description:</span> &ldquo;
-          {hint.description}&rdquo;
-        </p>
-      )}
-      <p className="text-xs text-muted-foreground">
-        <span className="font-medium text-foreground">Hint ({label}):</span> {hint.hint}
+      <p className="type-small text-muted-foreground">
+        <span className="font-medium text-foreground">Role guidance ({label}):</span> {hint.hint}
       </p>
       {hint.hintBeginner && (
-        <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Beginner hint:</span> {hint.hintBeginner}
+        <p className="type-small text-muted-foreground">
+          <span className="font-medium text-foreground">Beginner guidance:</span>{' '}
+          {hint.hintBeginner}
         </p>
       )}
       {hint.hintExpert && (
-        <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Expert hint:</span> {hint.hintExpert}
+        <p className="type-small text-muted-foreground">
+          <span className="font-medium text-foreground">Expert guidance:</span> {hint.hintExpert}
         </p>
       )}
       {hint.suggestUnknown && (
-        <p className="text-xs text-status-info">
-          <CheckCircle size={10} className="inline mr-1" />
+        <p className="type-small text-status-info">
+          <CheckCircle size={10} className="inline mr-1" aria-hidden="true" />
           This question&apos;s guidance suggests considering &ldquo;I don&apos;t know&rdquo;;
           automatic selection follows separate rules for unanswered questions.
         </p>
       )}
-      {hint.recommendedOptions && hint.recommendedOptions.length > 0 && (
-        <p className="text-xs text-muted-foreground">
-          <Sparkles size={10} className="inline mr-1 text-primary" />
-          <span className="font-medium text-foreground">Recommended:</span>{' '}
-          {hint.recommendedOptions.join(', ')}
+      {hasRecommended && (
+        <p className="type-small text-muted-foreground">
+          <Sparkles size={10} className="inline mr-1 text-primary" aria-hidden="true" />
+          <span className="font-medium text-foreground">Recommended option badge:</span>{' '}
+          {hint.recommendedOptions!.join(', ')}
         </p>
       )}
-      {hint.optionDescriptions && Object.keys(hint.optionDescriptions).length > 0 && (
-        <div className="text-xs text-muted-foreground mt-1">
-          <span className="font-medium text-foreground">Option text overrides:</span>
+      {hasOptionDescs && (
+        <div className="type-small text-muted-foreground mt-1">
+          <span className="font-medium text-foreground">Option wording adapted for this role:</span>
           <ul className="ml-4 mt-1 list-disc space-y-0.5">
-            {Object.entries(hint.optionDescriptions).map(([key, desc]) => (
+            {Object.entries(hint.optionDescriptions!).map(([key, desc]) => (
               <li key={key}>
                 <span className="font-medium text-foreground">{key}:</span> {desc}
               </li>
@@ -100,6 +94,7 @@ function HintDetail({ hint, label }: { hint: PersonaStepHint; label: string }) {
 export function StepPersonaInfoModal({ stepKey, open, onClose }: StepPersonaInfoModalProps) {
   useScrollToWhenOpen(open, 'step-personalization')
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const inRouter = useInRouterContext()
 
   if (!stepKey || !open) return null
 
@@ -135,12 +130,13 @@ export function StepPersonaInfoModal({ stepKey, open, onClose }: StepPersonaInfo
     >
       <div className="p-4">
         {/* Explanation */}
-        <p className="text-xs text-muted-foreground leading-relaxed mb-4">
-          Your role, industry, country and proficiency can affect wording, suggested answers and
-          defaults. Some unknown answers are scored differently for executives, so changing role can
-          affect calculated results. Automatic selection is limited to eligible unanswered questions
-          and follows the active question&apos;s role or proficiency rules. Review the answers and
-          assumptions before comparing results.
+        <p className="type-small text-muted-foreground leading-relaxed mb-4">
+          Your role, industry, country and proficiency can affect option wording, recommended
+          badges, CBOM import availability, and smart defaults. Some unknown answers are scored
+          differently for executives, so changing role can affect calculated results. Automatic
+          selection is limited to eligible unanswered questions and follows the active
+          question&apos;s role or proficiency rules. Review the answers and assumptions before
+          comparing results.
         </p>
 
         {/* Persona hints section */}
@@ -161,34 +157,31 @@ export function StepPersonaInfoModal({ stepKey, open, onClose }: StepPersonaInfo
                   key={p.id}
                   className={
                     isActive
-                      ? 'glass-panel glass-panel-row p-3 border-l-4 border-l-primary'
-                      : 'rounded-2xl border border-border p-3'
+                      ? 'rounded-xl border border-primary/40 bg-primary/5 p-3'
+                      : 'rounded-xl border border-border p-3'
                   }
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <PersonaIcon
                       size={14}
+                      aria-hidden="true"
                       className={isActive ? 'text-primary' : 'text-muted-foreground'}
                     />
                     <span
                       className={
                         isActive
-                          ? 'text-sm font-semibold text-primary'
-                          : 'text-sm font-medium text-foreground'
+                          ? 'type-body font-semibold text-primary'
+                          : 'type-body font-medium text-foreground'
                       }
                     >
                       {p.label}
                     </span>
-                    {isActive && (
-                      <span className="type-small font-bold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">
-                        Active
-                      </span>
-                    )}
+                    {isActive && <Chip family="category" word="Active" />}
                   </div>
                   {p.hint ? (
                     <HintDetail hint={p.hint} label={p.label} />
                   ) : (
-                    <p className="text-xs text-muted-foreground italic">
+                    <p className="type-small text-muted-foreground italic">
                       No additional role-specific guidance is listed for this question.
                     </p>
                   )}
@@ -202,8 +195,8 @@ export function StepPersonaInfoModal({ stepKey, open, onClose }: StepPersonaInfo
         {hasContextInfo && (
           <div className="mt-5 pt-4 border-t border-border">
             <div className="flex items-center gap-2 mb-3">
-              <Sparkles size={16} className="text-primary" />
-              <h3 className="type-block-title">How Your Preferences Affect This Step</h3>
+              <Sparkles size={16} className="text-primary" aria-hidden="true" />
+              <Heading className="type-block-title">How Your Preferences Affect This Step</Heading>
             </div>
             <div className="space-y-2.5">
               {contextInfo.industryEffect && (
@@ -239,10 +232,19 @@ export function StepPersonaInfoModal({ stepKey, open, onClose }: StepPersonaInfo
 
         {/* Footer */}
         {!selectedPersona && (
-          <div className="rounded-lg border border-border bg-muted/10 px-4 py-3 mt-4">
-            <p className="text-xs text-muted-foreground text-center leading-relaxed">
-              No persona selected. Choose a persona from the Landing page to tailor questions to
-              your role.
+          <div className="rounded-xl border border-border bg-muted/10 px-4 py-3 mt-4">
+            <p className="type-small text-muted-foreground text-center leading-relaxed">
+              No role selected. Choose a role on{' '}
+              {inRouter ? (
+                <Link to="/" className="text-primary hover:underline">
+                  Home
+                </Link>
+              ) : (
+                <a href="/" className="text-primary hover:underline">
+                  Home
+                </a>
+              )}{' '}
+              to tailor option wording and defaults to your role.
             </p>
           </div>
         )}
