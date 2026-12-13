@@ -619,13 +619,15 @@ describe('ThreatsDashboard', () => {
   })
 
   describe('Geography lens (?country=)', () => {
-    it('narrows the list by ?country= and shows the active Geography filter pill', () => {
+    it('narrows the list by ?country= and shows the active Geography filter pill without touching ?prof=', () => {
       render(
         <MemoryRouter initialEntries={['/threats?country=United%20States']}>
           <ThreatsDashboard />
         </MemoryRouter>
       )
       expect(screen.getAllByText(/Geography: United States/).length).toBeGreaterThan(0)
+      expect(screen.queryByText(/Proficiency:/)).not.toBeInTheDocument()
+      expect(screen.getByText(/No threats/i)).toBeInTheDocument()
     })
   })
 

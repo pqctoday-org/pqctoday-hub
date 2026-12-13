@@ -54,6 +54,7 @@ export function ThreatViewerHost({
         ? buildThreatViewerRecord(
             threat,
             <ThreatDetailBody
+              key={threat.threatId}
               threat={threat}
               detailTab={detailTab}
               onDetailTabChange={onDetailTabChange}
@@ -121,7 +122,7 @@ export function ThreatViewerHost({
 
   const openSource =
     threat?.sourceUrl && threat.sourceUrlQuality !== 'url_needs_review'
-      ? { href: threat.sourceUrl, label: 'Open source' }
+      ? { href: threat.sourceUrl, label: 'Open cited source' }
       : undefined
 
   return (

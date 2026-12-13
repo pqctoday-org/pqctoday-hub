@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
+import { useBookmarkStore } from '@/store/useBookmarkStore'
 import type { ThreatItem } from '@/data/threatsData'
 import { MANIFESTS } from '@/components/PKILearning/manifest/registry'
 import { SOC_LEARN_MODULE_HREF, SOC_LEARN_MODULE_ID } from '@/data/socQuantumPlaybook'
@@ -318,17 +319,18 @@ describe('ThreatViewerHost — actions and CTA (UX-19)', () => {
     expect(screen.queryByText('Title taken from the summary.')).not.toBeInTheDocument()
   })
 
-  it('renders NextAction linking to /assess in V-next and Evidence in V7 Source & trust', () => {
-    const { container } = renderDialog(threat({}))
-    const nextSlot = container.querySelector('[data-slot="V-next"]') as HTMLElement
-    expect(nextSlot).toBeInTheDocument()
-    expect(within(nextSlot).getByRole('link', { name: /Run the PQC Risk Assessment/i })).toHaveAttribute(
+  beforeEach(() => {
+    useBookmarkStore.setState({ myThreats: [] })
+  })
+
+  it('renders NextAction linking to /assess and Evidence inside Source & trust', () => {
+    renderDialog(threat({}))
+    expect(screen.getByRole('link', { name: /Run the PQC Risk Assessment/i })).toHaveAttribute(
       'href',
       '/assess'
     )
-    const sourceSlot = container.querySelector('[data-slot="V7"]') as HTMLElement
-    expect(sourceSlot).toBeInTheDocument()
-    expect(within(sourceSlot).getByText('Evidence')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Source & trust/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Evidence/i })).toBeInTheDocument()
   })
 
   it('reflects bookmark state on the Save button and skips openSource for url_needs_review', () => {
@@ -339,7 +341,7 @@ describe('ThreatViewerHost — actions and CTA (UX-19)', () => {
         sourceUrlQuality: 'url_needs_review',
       })
     )
-    expect(screen.queryByRole('link', { name: /Open source/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Open cited source/i })).not.toBeInTheDocument()
     const saveBtn = screen.getByRole('button', { name: /Save/i })
     expect(saveBtn).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(saveBtn)

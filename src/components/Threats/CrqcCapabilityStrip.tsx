@@ -7,6 +7,7 @@ import {
   Heading,
   HeadingLevelBelow,
   StatTiles,
+  nextHeadingLevel,
   useHeadingLevel,
   type StatTile,
 } from '@/components/grammar'
@@ -274,6 +275,8 @@ const GROUP_TITLE_CLASS = 'type-eyebrow mb-2'
  * the earlier statement one step away); an estimate without one shows only its line.
  */
 function EstimateList({ title, items }: { title: string; items: CRQCEstimate[] }) {
+  const level = useHeadingLevel()
+  const cardLevel = nextHeadingLevel(level)
   if (items.length === 0) return null
   const rows = items.map((e) => ({ e, claim: claimFor(e) }))
   return (
@@ -299,7 +302,7 @@ function EstimateList({ title, items }: { title: string; items: CRQCEstimate[] }
                 {e.confidence}
               </span>
             </div>
-            {claim && <ClaimCard claim={claim} headingLevel={4} />}
+            {claim && <ClaimCard claim={claim} headingLevel={cardLevel} />}
           </li>
         ))}
       </ul>
@@ -313,11 +316,13 @@ function EstimateList({ title, items }: { title: string; items: CRQCEstimate[] }
  * without it the page keeps the paragraph it had.
  */
 function ResourceEstimates({ claim }: { claim: OpenClaim | undefined }) {
+  const level = useHeadingLevel()
+  const cardLevel = nextHeadingLevel(level)
   if (claim) {
     return (
       <div data-testid="crqc-resource-estimates">
         <Heading className={GROUP_TITLE_CLASS}>Resource estimates, not arrival dates.</Heading>
-        <ClaimCard claim={claim} headingLevel={4} />
+        <ClaimCard claim={claim} headingLevel={cardLevel} />
         <p className="type-small text-muted-foreground leading-relaxed mt-2">
           No reliable estimate of when such a machine could exist is established.
         </p>
@@ -346,6 +351,8 @@ function ResourceEstimates({ claim }: { claim: OpenClaim | undefined }) {
 
 /** Open questions that have no estimate row above, each as a claim card. */
 function OpenQuestions({ claims }: { claims: readonly OpenClaim[] }) {
+  const level = useHeadingLevel()
+  const cardLevel = nextHeadingLevel(level)
   if (claims.length === 0) return null
   return (
     <div data-testid="crqc-other-open-questions">
@@ -353,7 +360,7 @@ function OpenQuestions({ claims }: { claims: readonly OpenClaim[] }) {
       <ul className="space-y-3">
         {claims.map((c) => (
           <li key={c.id}>
-            <ClaimCard claim={c} headingLevel={4} />
+            <ClaimCard claim={c} headingLevel={cardLevel} />
           </li>
         ))}
       </ul>

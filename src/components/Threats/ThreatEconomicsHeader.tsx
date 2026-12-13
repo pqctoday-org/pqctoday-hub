@@ -256,11 +256,17 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                 <div key={row.key} className={`rounded-lg border p-3 ${urgency.bg}`}>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <Clock size={13} className={urgency.color} aria-hidden="true" />
-                    <span
-                      className={`type-small px-1.5 py-0.5 rounded border font-bold ${urgency.bg} ${urgency.color}`}
-                    >
-                      {urgency.label}
-                    </span>
+                    <Chip
+                      family="severity"
+                      word={
+                        urgencyKey === 'overdue' || urgencyKey === 'critical'
+                          ? 'Critical'
+                          : urgencyKey === 'urgent'
+                            ? 'High'
+                            : 'Low'
+                      }
+                    />
+                    <span className={`type-eyebrow font-bold ${urgency.color}`}>{urgency.label}</span>
                     <span className="type-small font-bold text-foreground">{row.label}</span>
                     <span className="type-small text-muted-foreground">
                       {isOverdue ? 'safe-start window' : 'latest safe-start year'}

@@ -26,7 +26,7 @@ import {
   Earth,
 } from 'lucide-react'
 import { Link } from 'react-router'
-import { Chip, PageTabBar } from '@/components/grammar'
+import { Chip, Heading, HeadingLevelBelow, PageTabBar, useHeadingLevel } from '@/components/grammar'
 import type { ThreatItem } from '../../data/threatsData'
 import {
   candidateResponseMaturityText,
@@ -84,10 +84,11 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
 }) => {
   // Support both controlled (?threattab=) and uncontrolled usage (e.g. Compliance For You).
   const [internalTab, setInternalTab] = useState<ThreatDetailTab>('detection')
-  const activeTab: ThreatDetailTab = detailTab ?? internalTab
+  const controlled = detailTab !== undefined && onDetailTabChange !== undefined
+  const activeTab: ThreatDetailTab = controlled ? detailTab : internalTab
   const handleTabChange = (slug: string) => {
     const next = slug as ThreatDetailTab
-    if (onDetailTabChange) onDetailTabChange(next)
+    if (controlled) onDetailTabChange(next)
     else setInternalTab(next)
   }
 
@@ -107,16 +108,16 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-muted/30 p-4 rounded-lg border border-border/50">
-          <h3 className="type-eyebrow text-status-error flex items-center gap-2 mb-2">
+          <Heading className="type-eyebrow text-status-error flex items-center gap-2 mb-2">
             <Lock size={14} aria-hidden="true" /> At-Risk Cryptography
-          </h3>
+          </Heading>
           <SpecifiedOrNot value={threat.cryptoAtRisk} />
         </div>
 
         <div className="bg-primary/10 p-4 rounded-lg border border-primary/20">
-          <h3 className="type-eyebrow flex items-center gap-2 font-display text-heading mb-2">
+          <Heading className="type-eyebrow flex items-center gap-2 font-display text-heading mb-2">
             <Cpu size={14} aria-hidden="true" /> Candidate response
-          </h3>
+          </Heading>
           <SpecifiedOrNot value={threat.pqcReplacement} />
           {threat.pqcReplacement.trim() && (
             <p className="mt-1 type-small text-muted-foreground">
@@ -129,10 +130,10 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
 
       {replacementAttackProfiles.length > 0 && (
         <div className="bg-status-warning/10 p-4 rounded-lg border border-status-warning/20">
-          <h3 className="type-eyebrow text-status-warning flex items-center gap-2 mb-2">
+          <Heading className="type-eyebrow text-status-warning flex items-center gap-2 mb-2">
             <ShieldAlert size={14} aria-hidden="true" /> Implementation pitfalls of the PQC
             replacement
-          </h3>
+          </Heading>
           <p className="type-small text-muted-foreground mb-3">
             Migrating the algorithm isn&apos;t enough — these PQC algorithms have documented
             implementation-level attack surfaces (side-channel, fault injection, RNG). Harden
@@ -171,7 +172,9 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
 
       <div className="grid grid-cols-1 gap-4">
         <div>
-          <h3 className="type-eyebrow text-muted-foreground mb-2">Site teaching priority</h3>
+          <Heading className="type-eyebrow text-muted-foreground mb-2">
+            Site teaching priority
+          </Heading>
           <div className="flex flex-wrap items-center gap-2">
             <Chip family="category" word={THREAT_RECORD_TYPE_LABELS[getThreatRecordType(threat)]} />
             <Chip {...severityChipProps(threat.criticality)} />
@@ -192,20 +195,27 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
 
       {/* Detection / SOC + Incident-Response — Threats #3 / #6 */}
       <div className="pt-4 border-t border-border mt-4">
-        <h3 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
+        <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
           <Radar size={14} className="text-primary" aria-hidden="true" /> Educational Detection &amp;
           Response Examples
-        </h3>
+        </Heading>
         <PageTabBar
           tabs={DETAIL_TABS}
           value={activeTab}
           onChange={handleTabChange}
           label="Detection and incident response examples"
+          tabId={(slug) => `threat-detail-tab-${slug}`}
+          panelId={(slug) => `threat-detail-panel-${slug}`}
           className="mb-3"
         />
 
         {activeTab === 'detection' ? (
-          <div role="tabpanel">
+          <div
+            role="tabpanel"
+            id="threat-detail-panel-detection"
+            aria-labelledby="threat-detail-tab-detection"
+            tabIndex={0}
+          >
             <p className="type-small text-muted-foreground mb-3">
               Site-mapped examples for this threat class, drawn from the self-published Applied
               Quantum PQC Migration Framework v3.0. Treat them as teaching prompts to adapt and
@@ -245,7 +255,12 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
             </p>
           </div>
         ) : (
-          <div role="tabpanel">
+          <div
+            role="tabpanel"
+            id="threat-detail-panel-response"
+            aria-labelledby="threat-detail-tab-response"
+            tabIndex={0}
+          >
             <p className="type-small text-muted-foreground mb-3">
               Site-mapped incident-response examples from the same self-published source. Validate
               triggers, evidence and escalation paths against your own procedures.
@@ -291,6 +306,7 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
  * limits, and further reading in ladder order after the technical dossier.
  */
 export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat }) => {
+  const headingLevel = useHeadingLevel()
   const sourceCaveat = useMemo(
     () => getSourceCaveat(threat.threatId, threat.secondarySources),
     [threat.threatId, threat.secondarySources]
@@ -316,12 +332,13 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
   )
 
   return (
-    <div className="mt-2 space-y-4">
-      {/* Evidence — lineage, not scores (ruling R2 / UX-4). */}
-      <div>
-        <h4 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
-          <ShieldCheck size={14} className="text-primary" aria-hidden="true" /> Evidence
-        </h4>
+    <HeadingLevelBelow level={headingLevel}>
+      <div className="mt-2 space-y-4">
+        {/* Evidence — lineage, not scores (ruling R2 / UX-4). */}
+        <div>
+          <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
+            <ShieldCheck size={14} className="text-primary" aria-hidden="true" /> Evidence
+          </Heading>
         {threat.sourceUrl ? (
           <a
             href={threat.sourceUrl}
@@ -395,9 +412,9 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
 
       {standards.length > 0 && (
         <div className="pt-3 border-t border-border">
-          <h4 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
+          <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
             <Library size={14} aria-hidden="true" /> Related standards
-          </h4>
+          </Heading>
           <ul className="space-y-1">
             {standards.map((std) => (
               <li key={std.id} className="type-small">
@@ -419,9 +436,9 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
 
       {modules.length > 0 && (
         <div className="pt-3 border-t border-border">
-          <h4 className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
+          <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
             <BookOpen size={14} aria-hidden="true" /> Learn More
-          </h4>
+          </Heading>
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {modules.map((mod) => (
               <li key={mod.slug} className="type-small">
@@ -452,5 +469,6 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
         </p>
       </div>
     </div>
+    </HeadingLevelBelow>
   )
 }

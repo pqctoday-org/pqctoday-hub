@@ -1453,11 +1453,14 @@ export const ThreatsDashboard: React.FC<{
   )
 
   // ── Lens (D): NICE area, Role, Industry, Geography, Proficiency ──
-  const lensChoices = {
-    nice: threatLensOptions(threatsData, 'nice'),
-    prof: threatLensOptions(threatsData, 'prof'),
-    country: threatLensOptions(threatsData, 'country'),
-  }
+  const lensChoices = useMemo(
+    () => ({
+      nice: threatLensOptions(threatsData, 'nice'),
+      prof: threatLensOptions(threatsData, 'prof'),
+      country: threatLensOptions(threatsData, 'country'),
+    }),
+    []
+  )
   const lensDimension = (key: 'nice' | 'prof' | 'country', chosen: string | null) => {
     // eslint-disable-next-line security/detect-object-injection -- key is one of the three lens keys
     const choices = lensChoices[key]
