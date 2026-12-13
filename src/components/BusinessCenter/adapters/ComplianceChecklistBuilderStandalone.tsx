@@ -637,7 +637,7 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
                       <Button
                         variant={inList ? 'secondary' : 'outline'}
                         size="sm"
-                        className="h-7 px-2.5 text-xs"
+                        className="h-7 max-md:min-h-touch px-2.5 text-xs"
                         aria-pressed={inList}
                         disabled={starred}
                         title={

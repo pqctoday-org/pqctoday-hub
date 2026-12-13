@@ -633,8 +633,8 @@ function VendorWorksheet({
             </>
           ) : (
             <>
-              Use the sliders to set each score. Select your infrastructure in Step 1 for
-              product-level scoring.
+              Use the sliders to set each score. Select your infrastructure on /migrate (or Step 1
+              in the Learn workshop) for product-level scoring.
             </>
           )}
         </p>
@@ -649,7 +649,7 @@ function VendorWorksheet({
               for (const d of DIMENSIONS) next[d.id] = !allSliders
               setUseSlider(next)
             }}
-            className="text-xs h-7 px-2.5 shrink-0"
+            className="text-xs h-7 max-md:min-h-touch px-2.5 shrink-0"
           >
             {DIMENSIONS.every((d) => useSlider[d.id]) ? (
               <>
@@ -1065,8 +1065,8 @@ function VendorWorksheet({
         <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/30 rounded-lg p-3 border border-border">
           <Info size={14} className="mt-0.5 shrink-0" />
           <span>
-            Using manual slider scoring. Select your infrastructure in Step 1 to enable
-            product-level scoring.
+            Using manual slider scoring. Select your infrastructure on /migrate (or Step 1 in the
+            Learn workshop) to enable product-level scoring.
           </span>
         </div>
       )}
