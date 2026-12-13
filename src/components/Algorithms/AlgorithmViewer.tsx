@@ -154,17 +154,19 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
     detail: (
       <div className="flex flex-col gap-3">
         {advisory && (
-          <p className="type-small">
-            <a
-              href={advisory.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 text-primary-legible"
-              title={advisory.note}
-            >
-              {advisory.label}
-            </a>
-          </p>
+          <div className="flex flex-col gap-1">
+            <p className="type-small">
+              <a
+                href={advisory.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 text-primary-legible font-semibold"
+              >
+                {advisory.label}
+              </a>
+            </p>
+            {advisory.note && <p className="type-small text-muted-foreground">{advisory.note}</p>}
+          </div>
         )}
         <StandardSizeBudget algorithm={algo} />
         <FieldTable
