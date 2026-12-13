@@ -225,7 +225,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
         id: entry.id || `ossl-${idx}`,
         label: entry.command,
         status: 'ok' as const,
-        durationMs: entry.executionTimeMs,
+        durationMs: entry.executionTime,
         at: idx,
       })),
     [structuredLogs]
