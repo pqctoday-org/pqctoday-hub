@@ -560,7 +560,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                     size="sm"
                     onClick={() => removeRecord(r.id)}
                     aria-label="Remove record"
-                    className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
+                    className="h-8 w-8 max-md:min-h-touch max-md:min-w-touch p-0 text-muted-foreground hover:text-destructive"
                   >
                     ×
                   </Button>
@@ -601,7 +601,6 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                       <label
                         htmlFor={`${r.id}-${f.key}`}
                         className="type-small font-medium text-muted-foreground"
-                        title={f.hint}
                       >
                         {f.label}
                       </label>
@@ -631,7 +630,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           variant="ghost"
           size="sm"
           onClick={addRecord}
-          className="h-7 px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
+          className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
         >
           + Add system
         </Button>
@@ -728,7 +727,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
                 size="sm"
                 onClick={() => removeDecommission(d.id)}
                 aria-label="Remove material"
-                className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive justify-self-end"
+                className="h-8 w-8 max-md:min-h-touch max-md:min-w-touch p-0 text-muted-foreground hover:text-destructive justify-self-end"
               >
                 ×
               </Button>
@@ -740,7 +739,7 @@ export const MigrationVerification: React.FC<{ hideHeader?: boolean }> = ({
           variant="ghost"
           size="sm"
           onClick={addDecommission}
-          className="h-7 px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
+          className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
         >
           + Add material
         </Button>

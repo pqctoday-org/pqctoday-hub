@@ -432,7 +432,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                         size="sm"
                         onClick={() => setStore(row.id, { sensitivity: opt })}
                         aria-pressed={on}
-                        className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
+                        className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                           on
                             ? 'border-primary/40 bg-primary/10 text-primary'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -469,7 +469,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                         size="sm"
                         onClick={() => setStore(row.id, { strategy: opt })}
                         aria-pressed={on}
-                        className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
+                        className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                           on
                             ? 'border-primary/40 bg-primary/10 text-primary'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -500,7 +500,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                   variant="ghost"
                   size="sm"
                   onClick={() => removeStore(row.id)}
-                  className="h-7 px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
+                  className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
                 >
                   Remove
                 </Button>
