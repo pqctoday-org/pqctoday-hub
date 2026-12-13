@@ -314,6 +314,17 @@ export const PILOT_SITE_PAGES = {
       'Your decision: how to sequence governance, discovery, mitigation and vendor workstreams across a PQC programme.',
     takeaway:
       'Organised around the NIST CSWP.39 Fig 3 Crypto Agility Strategic Plan; use it as an educational reference to shape your own off-platform programme.',
+    learningFrame: {
+      establishes:
+        'A worked-example programme structure mapped to NIST CSWP.39 Fig 3 zones, linking your saved Hub drafts, risk inputs and tracked obligations.',
+      doesNot:
+        'Act as a production GRC console, verify deployed systems, or replace organizational approvals and audit evidence.',
+    },
+    nextAction: {
+      hubStep: { label: 'Browse all Business tools', href: '/business/tools' },
+      ownToolsStep:
+        'Transfer your exported drafts into your internal programme tracker and assign real system owners and review dates.',
+    },
   },
   explore: {
     decision: 'Your decision: which post-quantum topic to explore first, with no prior background.',

@@ -67,9 +67,12 @@ export const ManagementToolsWire: React.FC<ManagementToolsWireProps> = ({ metric
       href: '/assess',
     },
     {
-      label: 'FIPS-validated products',
+      label: 'FIPS 140-3 validated in your stack',
       value: metrics.fipsBreakdown.validated,
-      hint: 'From the migrate catalog (validated CMVP)',
+      hint:
+        metrics.bookmarkedProducts.length === 0
+          ? 'Bookmark products on /migrate to check CMVP status'
+          : 'Of your bookmarked products (FIPS 140-3 certificate)',
       href: '/migrate',
     },
   ]

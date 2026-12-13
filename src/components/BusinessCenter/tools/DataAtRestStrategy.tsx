@@ -319,7 +319,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
         </div>
       </header>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">
           Data stores · {storeCount} store{storeCount === 1 ? '' : 's'}
         </h3>

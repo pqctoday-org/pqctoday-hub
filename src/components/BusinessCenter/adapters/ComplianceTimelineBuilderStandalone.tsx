@@ -169,7 +169,7 @@ export function ComplianceTimelineBuilderStandalone() {
       )}
 
       {pqcImpacts.length > 0 && (
-        <div className="glass-panel rounded-2xl p-3 border-l-4">
+        <div className="rounded-2xl border border-border bg-card rounded-2xl p-3 border-l-4">
           <div className="text-xs font-semibold text-foreground mb-1.5">
             Frameworks requiring PQC (from your assessment)
           </div>
@@ -238,7 +238,7 @@ export function ComplianceTimelineBuilderStandalone() {
         </div>
       )}
 
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Globe size={16} className="text-primary" />
           <h2 className="type-section-title">Select jurisdictions</h2>

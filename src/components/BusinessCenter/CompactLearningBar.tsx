@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useNavigate } from 'react-router'
 import { GraduationCap, ExternalLink, Bookmark } from 'lucide-react'
-import { Expander } from '@/components/grammar'
-import { Button } from '@/components/ui/button'
+import { Expander, RoleButton } from '@/components/grammar'
 import type { ModuleProgressInfo } from './hooks/useBusinessMetrics'
 import { useBookmarkStore } from '@/store/useBookmarkStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -68,15 +67,14 @@ export function CompactLearningBar({
           const mod = MODULE_CATALOG[id]
           if (!mod) return null
           return (
-            <Button
+            <RoleButton
               key={id}
-              variant="outline"
-              size="sm"
-              className="h-7 px-2 type-small"
+              emphasis="secondary"
+              dense
               onClick={() => navigate(`/learn/${id}`)}
             >
               {mod.title}
-            </Button>
+            </RoleButton>
           )
         })}
         {myLearnModules.length > 6 && (
@@ -89,15 +87,15 @@ export function CompactLearningBar({
   )
 
   const ctaButton = (
-    <Button
-      variant={allNotStarted ? 'gradient' : 'outline'}
-      size="sm"
+    <RoleButton
+      emphasis={allNotStarted ? 'primary' : 'secondary'}
+      dense
       className="shrink-0"
       onClick={() => navigate(nextModule ? `/learn/${nextModule.id}` : fallbackTo)}
     >
       {allNotStarted ? 'Start Learning' : completedCount === totalCount ? 'Review' : 'Continue'}
-      <ExternalLink size={12} className="ml-1" />
-    </Button>
+      <ExternalLink size={12} aria-hidden="true" />
+    </RoleButton>
   )
 
   if (defaultCollapsed) {
@@ -105,7 +103,7 @@ export function CompactLearningBar({
     // Expander title so the section is legible even closed; only the bookmarks
     // row, progress bar, and CTA are behind the toggle (no duplicated text).
     return (
-      <Expander title={header} className="glass-panel border-b-0 px-4 py-1">
+      <Expander title={header} className="rounded-2xl border border-border bg-card px-4 py-1">
         <div className="pb-1 space-y-3">
           {bookmarksRow}
           <div className="flex items-center gap-4">
@@ -125,7 +123,7 @@ export function CompactLearningBar({
   }
 
   return (
-    <div className="glass-panel p-4 space-y-3">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
       {bookmarksRow}
       <div className="flex items-center gap-4">
         <GraduationCap size={20} className="text-primary shrink-0" />

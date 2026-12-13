@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { PersonaBlock } from '@/components/shared/PersonaBlock'
 import { personaBlocksFor } from '@/data/personaBlocks'
 import { nextStepFor } from '@/data/nextSteps'
@@ -55,12 +55,6 @@ import {
 import { WorkedExampleText } from './lib/workedExampleText'
 import { businessToolRelations } from '@/data/toolRelations'
 import { getBusinessCapabilityChecklist } from '@/data/businessCapabilityChecklists'
-
-const PolicyScopeExercise = lazy(() =>
-  import('@/components/shared/PolicyScopeExercise').then((m) => ({
-    default: m.PolicyScopeExercise,
-  }))
-)
 
 const AUDIENCE_WORD = {
   business: 'Business',
@@ -347,17 +341,6 @@ function BusinessToolWorkspace({ toolId }: { toolId: string | undefined }) {
             </Link>
           </p>
         </div>
-      ),
-    },
-    {
-      id: 'practice-exercise',
-      level: 'evidence',
-      title: 'Practice exercise',
-      summary: 'Policy scope, algorithm use and retention risk, on a fictional scenario',
-      content: (
-        <Suspense fallback={null}>
-          <PolicyScopeExercise moduleId={undefined} bare />
-        </Suspense>
       ),
     },
     {

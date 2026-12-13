@@ -27,7 +27,74 @@ function ExternalSourceLink({ url, label }: { url: string; label: string }) {
   )
 }
 
-export function CryptoAgilityDefinitions() {
+export function CryptoAgilityDefinitions({ bare = false }: { bare?: boolean } = {}) {
+  const content = (
+    <div className={bare ? 'space-y-4' : 'pb-1 space-y-4 border-t border-border pt-4'}>
+      {/* Primary NIST CSWP 39 definition - highlighted */}
+      <section
+        className="rounded-md border border-primary/40 bg-primary/5 p-3 space-y-1.5"
+        aria-label="Primary definition from NIST CSWP 39"
+      >
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="type-eyebrow font-semibold text-primary">
+            Primary: {CSWP39_PRIMARY_DEFINITION.source}
+          </div>
+          {CSWP39_PRIMARY_DEFINITION.url && (
+            <ExternalSourceLink url={CSWP39_PRIMARY_DEFINITION.url} label="View source" />
+          )}
+        </div>
+        <p className="text-sm text-foreground leading-relaxed">
+          {CSWP39_PRIMARY_DEFINITION.definition}
+        </p>
+        <p className="type-small text-muted-foreground">{CSWP39_PRIMARY_DEFINITION.citation}</p>
+      </section>
+
+      {/* Alternative definitions */}
+      <section className="space-y-3" aria-label="Alternative definitions from other literature">
+        <div className="type-eyebrow font-semibold text-muted-foreground">
+          Alternative definitions (CSWP 39 Appendix B)
+        </div>
+        <ul className="space-y-3">
+          {CSWP39_APPENDIX_B_DEFINITIONS.map((entry) => (
+            <li
+              key={entry.source}
+              className="rounded-2xl border border-border bg-muted/40 p-3 space-y-1.5"
+            >
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="text-xs font-semibold text-foreground">{entry.source}</div>
+                {entry.url && <ExternalSourceLink url={entry.url} label="View source" />}
+              </div>
+              <p className="text-sm text-foreground leading-relaxed">{entry.definition}</p>
+              <p className="type-small text-muted-foreground">{entry.citation}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section
+        className="bg-card border border-border rounded-2xl space-y-2 p-3"
+        aria-label="Hub teaching synthesis"
+      >
+        <h3 className="type-block-title">{CSWP39_RELATED_TEACHING_SYNTHESIS.title}</h3>
+        <p className="text-sm text-foreground leading-relaxed">
+          {CSWP39_RELATED_TEACHING_SYNTHESIS.text}
+        </p>
+        <p className="type-small text-muted-foreground">
+          {CSWP39_RELATED_TEACHING_SYNTHESIS.citation}
+        </p>
+        <ul className="space-y-1">
+          {CSWP39_RELATED_TEACHING_SYNTHESIS.relatedResources.map((resource) => (
+            <li key={resource.url}>
+              <ExternalSourceLink url={resource.url} label={resource.label} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )
+
+  if (bare) return content
+
   return (
     <Expander
       title={
@@ -44,70 +111,9 @@ export function CryptoAgilityDefinitions() {
           </div>
         </div>
       }
-      className="glass-panel border-b-0 px-4 py-1"
+      className="rounded-2xl border border-border bg-card px-4 py-1"
     >
-      <div className="pb-1 space-y-4 border-t border-border pt-4">
-        {/* Primary NIST CSWP 39 definition - highlighted */}
-        <section
-          className="rounded-md border border-primary/40 bg-primary/5 p-3 space-y-1.5"
-          aria-label="Primary definition from NIST CSWP 39"
-        >
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="type-eyebrow font-semibold text-primary">
-              Primary: {CSWP39_PRIMARY_DEFINITION.source}
-            </div>
-            {CSWP39_PRIMARY_DEFINITION.url && (
-              <ExternalSourceLink url={CSWP39_PRIMARY_DEFINITION.url} label="View source" />
-            )}
-          </div>
-          <p className="text-sm text-foreground leading-relaxed">
-            {CSWP39_PRIMARY_DEFINITION.definition}
-          </p>
-          <p className="type-small text-muted-foreground">{CSWP39_PRIMARY_DEFINITION.citation}</p>
-        </section>
-
-        {/* Alternative definitions */}
-        <section className="space-y-3" aria-label="Alternative definitions from other literature">
-          <div className="type-eyebrow font-semibold text-muted-foreground">
-            Alternative definitions (CSWP 39 Appendix B)
-          </div>
-          <ul className="space-y-3">
-            {CSWP39_APPENDIX_B_DEFINITIONS.map((entry) => (
-              <li
-                key={entry.source}
-                className="rounded-2xl border border-border bg-muted/40 p-3 space-y-1.5"
-              >
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="text-xs font-semibold text-foreground">{entry.source}</div>
-                  {entry.url && <ExternalSourceLink url={entry.url} label="View source" />}
-                </div>
-                <p className="text-sm text-foreground leading-relaxed">{entry.definition}</p>
-                <p className="type-small text-muted-foreground">{entry.citation}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section
-          className="bg-card border border-border rounded-2xl space-y-2 p-3"
-          aria-label="Hub teaching synthesis"
-        >
-          <h3 className="type-block-title">{CSWP39_RELATED_TEACHING_SYNTHESIS.title}</h3>
-          <p className="text-sm text-foreground leading-relaxed">
-            {CSWP39_RELATED_TEACHING_SYNTHESIS.text}
-          </p>
-          <p className="type-small text-muted-foreground">
-            {CSWP39_RELATED_TEACHING_SYNTHESIS.citation}
-          </p>
-          <ul className="space-y-1">
-            {CSWP39_RELATED_TEACHING_SYNTHESIS.relatedResources.map((resource) => (
-              <li key={resource.url}>
-                <ExternalSourceLink url={resource.url} label={resource.label} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      {content}
     </Expander>
   )
 }

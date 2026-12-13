@@ -9,9 +9,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { FileDown, FileText, Loader2, PackageCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { AccordionGroup, Heading } from '@/components/grammar'
+import {
+  AccordionGroup,
+  Heading,
+  RoleButton,
+  TagChip,
+  roleButtonClass,
+} from '@/components/grammar'
 import { useModuleStore } from '@/store/useModuleStore'
 import { bundleFilename, downloadBlob } from '@/services/exportBundle'
 import {
@@ -50,9 +55,6 @@ const EDITOR_FOR_TYPE: Partial<Record<ExecutiveDocument['type'], Editor>> = {
   'architecture-decision-record': 'decisions',
   'architecture-test-plan': 'tests',
 }
-
-const chipCls =
-  'inline-flex rounded-full border border-border px-2.5 py-0.5 type-small text-muted-foreground hover:border-primary/60 hover:text-foreground'
 
 const isTopic = (v: string | null): v is DecisionTopic =>
   !!v && DECISION_TEMPLATES.some((t) => t.topic === v)
@@ -157,22 +159,19 @@ export function ArchitecturePackPanel({ hideHeading }: { hideHeading?: boolean }
           {preview.missing.map((m) => (
             <li key={m.type}>
               {m.toolPath === ARCHITECTURE_PACK_PANEL_PATH && EDITOR_FOR_TYPE[m.type] ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`${chipCls} h-auto`}
+                <RoleButton
+                  emphasis="quiet"
+                  dense
                   onClick={() => setOpen(EDITOR_FOR_TYPE[m.type] ?? null)}
                 >
                   {m.label}
-                </Button>
+                </RoleButton>
               ) : m.toolPath ? (
-                <Link to={m.toolPath} className={chipCls}>
+                <Link to={m.toolPath} className={roleButtonClass('quiet', true)}>
                   {m.label}
                 </Link>
               ) : (
-                <span className="inline-flex rounded-full border border-border px-2.5 py-0.5 type-small text-muted-foreground">
-                  {m.label}
-                </span>
+                <TagChip label={m.label} />
               )}
             </li>
           ))}
@@ -218,28 +217,34 @@ export function ArchitecturePackPanel({ hideHeading }: { hideHeading?: boolean }
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        <RoleButton
+          emphasis="secondary"
+          dense
           onClick={run('md')}
           disabled={busy !== null}
           data-testid="architecture-pack-md"
         >
-          {busy === 'md' ? <Loader2 size={14} className="animate-spin" /> : <FileText size={14} />}
+          {busy === 'md' ? (
+            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <FileText size={14} aria-hidden="true" />
+          )}
           Download Markdown
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-1.5"
+        </RoleButton>
+        <RoleButton
+          emphasis="secondary"
+          dense
           onClick={run('pdf')}
           disabled={busy !== null}
           data-testid="architecture-pack-pdf"
         >
-          {busy === 'pdf' ? <Loader2 size={14} className="animate-spin" /> : <FileDown size={14} />}
+          {busy === 'pdf' ? (
+            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <FileDown size={14} aria-hidden="true" />
+          )}
           Download PDF
-        </Button>
+        </RoleButton>
       </div>
       {error && <p className="mt-2 type-small text-status-error">{error}</p>}
     </section>
