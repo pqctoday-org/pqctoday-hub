@@ -4,6 +4,7 @@ import { Check, Plus } from 'lucide-react'
 import { Chip, Eyebrow, StatusChip, StoryButton } from '@/components/storybook'
 import { cn } from '@/lib/utils'
 import type { AssistantRow } from '@/services/assistant/contract'
+import { formatCitationLabel } from '@/services/assistant/citationLabels'
 import { isReferenceSaved, saveReference } from '@/services/assistant/drawerSaves'
 import { useFocusedObjective, useIsDone } from '@/hooks/useJourney'
 import { useJourneyStore } from '@/store/useJourneyStore'
@@ -270,9 +271,10 @@ export function ResourceStepper({
           )}
           <Eyebrow
             as="p"
+            data-citation-tag={row.tag}
             className="break-all font-mono type-code normal-case tracking-normal text-muted-foreground"
           >
-            {row.tag}
+            {formatCitationLabel(row.tag)}
           </Eyebrow>
         </div>
         {/* Not `sticky`: the nearest scrolling ancestor is the conversation list, so a sticky bar floated over the text whenever that list was shorter than the card. The bar is already below the text area, which scrolls on its own. */}
