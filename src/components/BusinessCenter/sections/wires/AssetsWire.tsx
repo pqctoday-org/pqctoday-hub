@@ -8,7 +8,7 @@
  * Empty-state points the user back to /migrate.
  */
 import React, { useMemo } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ArrowRight, Boxes, Package } from 'lucide-react'
 import { Chip, RoleButton } from '@/components/grammar'
 import type { SoftwareItem } from '@/types/MigrateTypes'
@@ -31,20 +31,17 @@ function ProductRow({ product }: ProductRowProps) {
   // "No" or FIPS 140-2 / "Trusted" value gets no badge.
   const fips = productFipsBadge(product)
   return (
-    <div className="flex items-center gap-2 p-2 rounded border border-border bg-card/50">
-      <Package size={14} className="text-muted-foreground shrink-0" />
+    <Link
+      to={`/migrate?open=${encodeURIComponent(product.productId)}`}
+      className="flex items-center gap-2 p-2 rounded-lg border border-border bg-card/50 hover:border-primary/40 transition-colors"
+    >
+      <Package size={14} className="text-muted-foreground shrink-0" aria-hidden="true" />
       <span className="text-sm text-foreground truncate flex-1 min-w-0">
         {product.softwareName}
       </span>
-      {fips && (
-        <Chip family="category" word={fips.label} title={`FIPS: ${product.fipsValidated}`} />
-      )}
-      <Chip
-        family="support"
-        word={productSupportWord(product)}
-        title={product.pqcSupport || undefined}
-      />
-    </div>
+      {fips && <Chip family="category" word={fips.label} />}
+      <Chip family="support" word={productSupportWord(product)} />
+    </Link>
   )
 }
 
@@ -78,7 +75,7 @@ export const AssetsWire: React.FC<AssetsWireProps> = ({ metrics }) => {
 
   if (products.length === 0) {
     return (
-      <div className="glass-panel border-dashed p-4 space-y-3">
+      <div className="rounded-2xl border border-dashed border-border bg-card p-4 space-y-3">
         <div className="flex items-start gap-3">
           <Boxes size={20} className="text-muted-foreground shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">

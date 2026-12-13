@@ -318,7 +318,7 @@ const SEED = {
   seat: 'executive',
   sel: 'p0' as PhaseId,
   edgeDecisions: {} as Record<string, 'hybrid' | 'pure'>,
-  year: 2026,
+  year: 2027,
   q: 1,
   crqcShift: 0,
   // W4.8: a run starts with an EMPTY history. This used to seed three

@@ -30,10 +30,12 @@ import {
 import { buildReportToc } from './reportTocModel'
 import { usePhaseFilter } from '@/hooks/usePhaseFilter'
 import {
+  LearningFrame,
   ListPage,
   NoticeLine,
   PageHeader,
   BlockFrame,
+  TagChip,
   type ShapeSection,
 } from '@/components/grammar'
 import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
@@ -72,18 +74,7 @@ function MaturityTierChip() {
   if (!tier) return null
   return (
     <div className="mb-4 -mt-2 flex justify-center sm:justify-start">
-      <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-chip text-chip-foreground font-bold">
-        <span
-          aria-hidden="true"
-          className="inline-block w-2 h-2 rounded-full"
-          style={{
-            backgroundColor:
-              belt.name === 'White Belt' ? 'hsl(var(--muted-foreground))' : belt.color,
-          }}
-        />
-        <span className="text-foreground font-medium">{tier}</span>
-        <span className="text-muted-foreground">· {belt.name}</span>
-      </span>
+      <TagChip>{`${tier} · ${belt.name}`}</TagChip>
     </div>
   )
 }
@@ -365,9 +356,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   if (!sharedView && !sharedLinkPending && reportLogEntries.at(-1)?.status === 'error') {
     return (
       <div className={phoneGutter}>
-        {!simEmbed && (
-          <PageHeader eyebrow="Report" title="PQC Assessment Report" titleClassName="page-title" />
-        )}
+        {!simEmbed && <PageHeader title="PQC Assessment Report" titleClassName="page-title" />}
         <BlockFrame
           title="Assessment report"
           status="error"
@@ -658,6 +647,14 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         </>
       }
       notice={notice}
+      learningFrame={
+        <LearningFrame
+          variant="light"
+          label="What this report establishes"
+          establishes="An educational priority index, candidate algorithm transitions, and evidence-gathering prompts derived from your self-reported answers and stated defaults."
+          doesNot="Scan deployed systems, verify cryptographic implementations, determine legal compliance, or substitute for an organization-specific engineering and legal review."
+        />
+      }
       filters={filters}
       tiles={<ReportSummary result={result} shared={isShared} reveal={reveal} part="tiles" />}
       main={

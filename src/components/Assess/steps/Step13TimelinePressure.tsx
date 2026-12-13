@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 
-import { Info } from 'lucide-react'
+import { ArrowRight, Info } from 'lucide-react'
+import { Link, useInRouterContext } from 'react-router'
 
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 
 import { timelineData, transformToGanttData } from '../../../data/timelineData'
 import { COUNTRY_PLANNING_MANDATE } from '../../../hooks/assessmentData'
 
-import { Chip, WizardOptions, type WizardOption } from '@/components/grammar'
+import { TagChip, WizardOptions, type WizardOption } from '@/components/grammar'
 import { NotSureToggle } from './NotSureToggle'
 
 import { PersonaHint } from './PersonaHint'
@@ -20,6 +21,7 @@ const Step13TimelinePressure = ({
   hideHeading = false,
   hideHints = false,
 }: EmbeddedStepProps = {}) => {
+  const inRouter = useInRouterContext()
   const {
     country,
     timelinePressure,
@@ -53,7 +55,7 @@ const Step13TimelinePressure = ({
     {
       value: 'within-2-3y' as const,
       label: 'Regulatory Deadline Within 2-3 Years',
-      description: 'Our compliance framework requires PQC adoption by 2028-2029.',
+      description: `Our compliance framework requires PQC adoption by ${CURRENT_YEAR + 2}–${CURRENT_YEAR + 3}.`,
     },
     {
       value: 'internal-deadline' as const,
@@ -116,7 +118,7 @@ const Step13TimelinePressure = ({
       {hasCountryDeadlines ? (
         <>
           {unknownButton}
-          <div className="glass-panel p-4 border-l-4 border-l-primary mb-2">
+          <div className="rounded-xl border border-border bg-muted/10 p-3 border-l-4 border-l-primary mb-2">
             <div className="flex items-start gap-2">
               <Info size={16} className="text-primary shrink-0 mt-0.5" />
               <p className="type-small text-muted-foreground">
@@ -155,14 +157,11 @@ const Step13TimelinePressure = ({
               value: milestoneValue(phase.title),
               label: phase.title,
               badge: (
-                <Chip
-                  family="category"
-                  word={
-                    phase.startYear === phase.endYear
-                      ? String(phase.endYear)
-                      : `${phase.startYear}–${phase.endYear}`
-                  }
-                />
+                <TagChip>
+                  {phase.startYear === phase.endYear
+                    ? String(phase.endYear)
+                    : `${phase.startYear}–${phase.endYear}`}
+                </TagChip>
               ),
               description: phase.description || undefined,
             }))}
@@ -199,6 +198,29 @@ const Step13TimelinePressure = ({
           />
         </>
       )}
+      <div className="flex justify-end">
+        {inRouter ? (
+          <Link
+            to="/timeline"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="type-small text-primary hover:underline flex items-center gap-1"
+          >
+            <ArrowRight size={12} aria-hidden="true" />
+            Explore regulatory timelines
+          </Link>
+        ) : (
+          <a
+            href="/timeline"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="type-small text-primary hover:underline flex items-center gap-1"
+          >
+            <ArrowRight size={12} aria-hidden="true" />
+            Explore regulatory timelines
+          </a>
+        )}
+      </div>
     </div>
   )
 }

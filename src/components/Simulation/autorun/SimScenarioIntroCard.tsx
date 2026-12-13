@@ -58,10 +58,10 @@ export function SimScenarioIntroCard({
           <Button
             type="button"
             variant="ghost"
+            size="icon"
             onClick={onDismiss}
             aria-label="Close and pause"
-            title="Close and pause — Resume or Stop from the play bar"
-            className="absolute right-3 top-3 h-auto rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="absolute right-2 top-2 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X size={16} aria-hidden="true" />
           </Button>

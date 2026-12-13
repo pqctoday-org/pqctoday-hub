@@ -655,9 +655,7 @@ describe('BusinessCenterView empty profile with zone links', () => {
 
     // The walkthrough is a closed section ("Board pack in 3 steps"): open it, then jump.
     fireEvent.click(screen.getByRole('button', { name: /Board pack in 3 steps/ }))
-    fireEvent.click(
-      screen.getByRole('button', { name: 'jump straight to the full zone map below' })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'jump straight to the full zone map' }))
 
     expect(screen.queryByText(WELCOME)).not.toBeInTheDocument()
     // The executive's lens zone (Governance) is the one on show.

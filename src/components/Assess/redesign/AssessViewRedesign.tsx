@@ -9,8 +9,7 @@
 // complete/phase banners, persona seeding, analytics, CSWP-3.9 badge). A
 // completed assessment does NOT auto-redirect — the user decides.
 //
-// This is the DEFAULT /assess route; the previous page is preserved at
-// /assess/legacy.
+// This is the DEFAULT /assess route.
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { RotateCcw, PlayCircle, FileBarChart, X, LayoutDashboard } from 'lucide-react'
@@ -306,20 +305,18 @@ export const AssessViewRedesign: React.FC<{
   // Generate from review → mark complete + show the done screen (the upsell
   // lives there). The report is opened from the done screen's button.
   const generate = () => {
-    // Snapshot the live CSV facts for every selected framework so the Report
+    // Snapshot the live CSV facts for every assessed framework so the Report
     // can later detect if a deadline or label changed after this assessment.
-    const snapshots = myFrameworks.flatMap((id) => {
-      const fw = complianceFrameworks.find((f) => f.id === id)
-      if (!fw) return []
-      return [
-        {
-          id: fw.id,
-          label: fw.label,
-          deadline: fw.deadline,
-          deadlineYear: fw.deadlineYear ?? undefined,
-        },
-      ]
-    })
+    const { importComplianceSelection, complianceRequirements } = useAssessmentStore.getState()
+    const assessedFrameworks = importComplianceSelection
+      ? complianceFrameworks.filter((f) => myFrameworks.includes(f.id))
+      : complianceFrameworks.filter((f) => complianceRequirements.includes(f.label))
+    const snapshots = assessedFrameworks.map((fw) => ({
+      id: fw.id,
+      label: fw.label,
+      deadline: fw.deadline,
+      deadlineYear: fw.deadlineYear ?? undefined,
+    }))
     snapshotFrameworks(snapshots)
     markComplete()
     logAssessComplete(selectedPersona ?? 'unknown')
@@ -421,17 +418,20 @@ export const AssessViewRedesign: React.FC<{
           Assess a documented example organisation instead — every question pre-answered, and the
           report says on its face that it came from a reference estate.
         </p>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-2 flex flex-col gap-2">
           {REFERENCE_ESTATES.map((estate) => (
-            <RoleButton
+            <div
               key={estate.id}
-              emphasis="secondary"
-              dense
-              onClick={() => handleStartScenario(estate.id)}
-              title={estate.basis}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/10 p-3"
             >
-              {estate.label}
-            </RoleButton>
+              <div className="min-w-0 flex-1">
+                <p className="type-small font-semibold text-foreground">{estate.label}</p>
+                <p className="type-small text-muted-foreground">{estate.summary}</p>
+              </div>
+              <RoleButton emphasis="secondary" dense onClick={() => handleStartScenario(estate.id)}>
+                {estate.label}
+              </RoleButton>
+            </div>
           ))}
         </div>
       </>
@@ -500,7 +500,7 @@ export const AssessViewRedesign: React.FC<{
       )}
       {showCompleteNote && (
         <NoticeLine
-          text="Your assessment is complete. Edit any answer below to update it, view your educational report, or open the Business Center to explore next steps."
+          text="Your assessment is complete. Edit any answer below to update it, view your educational report, or open the Command Center to explore next steps."
           actions={
             <>
               <RoleButton emphasis="quiet" dense onClick={() => navigate('/report')}>

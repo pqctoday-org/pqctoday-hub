@@ -17,6 +17,13 @@ export const VERTICAL_BY_SECTOR: Record<string, string[]> = {
   // ot-pqc is cross-sector since the 2026-10-01 IoT/OT split (energy, water, rail,
   // manufacturing, buildings), so it is no longer hidden outside the energy sector.
   'digital-assets': ['financial'],
+  'energy-utilities-pqc': ['energy'],
+  'custody-threats-controls': ['financial'],
+  'custody-lifecycle-ops': ['financial'],
+  'custody-pqc-migration': ['financial'],
+  'custody-governance': ['financial'],
+  'media-drm-pqc': ['retail', 'telecom'],
+  'trust-services-pqc': ['financial', 'government'],
   'automotive-pqc': [], // no sim sector → never relevant
   'aerospace-pqc': [],
   'government-defense-pqc': ['government'],
@@ -37,6 +44,7 @@ export const PERSONA_MODULE: Record<string, string> = {
   'arch-quantum-impact': 'architect',
   'ops-quantum-impact': 'ops',
   'research-quantum-impact': 'researcher',
+  'cert-quantum-impact': 'cert-engineer',
 }
 
 /** Is this resource relevant to the scenario's sector + seat? */

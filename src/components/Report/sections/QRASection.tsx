@@ -30,7 +30,7 @@ import {
 } from 'lucide-react'
 import { CollapsibleSection } from './reportContentShared'
 import { qraActionQuestion } from './reportAssistantQuestions'
-import { Chip, DataTable, RecordViewer, StatTiles, goPath } from '@/components/grammar'
+import { Chip, DataTable, RecordViewer, StatTiles } from '@/components/grammar'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { buildQRA } from '@/hooks/assessment'
@@ -132,9 +132,10 @@ function Heatmap({ cells }: { cells: QRAHeatmapCell[] }) {
           <div key={cell.domain}>
             <div className="flex items-center justify-between mb-1">
               <span className="text-sm text-muted-foreground">{cell.label}</span>
-              <span className={clsx('text-xs font-semibold px-2 py-0.5 rounded-full', style.chip)}>
-                {BAND_LABEL[cell.band]}
-              </span>
+              <Chip
+                family="severity"
+                word={BAND_LABEL[cell.band] as 'Low' | 'Medium' | 'High' | 'Critical'}
+              />
             </div>
             <div className="w-full h-2.5 rounded-full bg-border overflow-hidden">
               <div
@@ -312,8 +313,10 @@ function Backlog({ items }: { items: QRABacklogItem[] }) {
         }
         onClose={() => setOpenTag(null)}
         onAskAssistant={() => open && askAssistant(qraActionQuestion(open.phase))}
-        onCopyLink={(tag) => {
-          void navigator.clipboard?.writeText(`${window.location.origin}${goPath(tag)}`)
+        onCopyLink={() => {
+          void navigator.clipboard?.writeText(
+            `${window.location.origin}${window.location.pathname}${window.location.search}#report-section-qra`
+          )
         }}
         onOpenRelated={() => {}}
       />
@@ -393,45 +396,29 @@ function ComplianceMapping({ rows }: { rows: ReturnType<typeof buildQRA>['compli
     )
   }
   const badge = (requiresPQC: boolean | null) => {
-    if (requiresPQC === true)
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-destructive/10 text-destructive text-xs font-semibold">
-          Source states PQC required
-        </span>
-      )
-    if (requiresPQC === false)
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-xs">
-          No PQC mandate yet
-        </span>
-      )
-    return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-muted text-muted-foreground text-xs">
-        Unknown
-      </span>
-    )
+    if (requiresPQC === true) return <Chip family="category" word="Source states PQC required" />
+    if (requiresPQC === false) return <Chip family="category" word="No PQC mandate yet" />
+    return <Chip family="category" word="Unknown" />
   }
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm border-collapse">
-        <thead>
-          <tr className="border-b border-border text-left">
-            <th className="py-2 pr-3 font-medium text-muted-foreground">Framework</th>
-            <th className="py-2 pr-3 font-medium text-muted-foreground w-40">PQC Obligation</th>
-            <th className="py-2 pr-3 font-medium text-muted-foreground w-48">Deadline</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.framework} className="border-b border-border/60 align-top">
-              <td className="py-2 pr-3 text-foreground font-medium">{r.framework}</td>
-              <td className="py-2 pr-3">{badge(r.requiresPQC)}</td>
-              <td className="py-2 pr-3 text-muted-foreground text-xs">{r.deadline}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <DataTable
+      title="Compliance mapping"
+      hideTitle
+      rows={rows}
+      printAll
+      getTag={(r) => r.framework}
+      emptyThing="selected compliance frameworks"
+      columns={[
+        { key: 'framework', header: 'Framework', phone: 'title' },
+        {
+          key: 'requiresPQC',
+          header: 'PQC Obligation',
+          phone: 'status',
+          render: (r) => badge(r.requiresPQC),
+        },
+        { key: 'deadline', header: 'Deadline', phone: 'meta' },
+      ]}
+    />
   )
 }
 
@@ -454,6 +441,7 @@ export function QRASection({
         icon={<FileCheck2 className="text-primary" size={20} />}
         defaultOpen={defaultOpen}
         className="border-l-4 border-l-primary"
+        infoTip="qra"
       >
         <div className="space-y-6">
           <section aria-labelledby="qra-exec">

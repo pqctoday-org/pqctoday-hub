@@ -41,10 +41,12 @@ describe('simEvents', () => {
 
     it('every derived info-pool library event cites a title that is genuinely still in libraryData', () => {
       const titles = new Set(libraryData.map((i) => i.documentTitle))
-      const derivedInfoEvents = SIM_EVENT_POOL.info.filter((t) => t.startsWith('NIST publishes "'))
+      const derivedInfoEvents = SIM_EVENT_POOL.info.filter((t) =>
+        t.startsWith('NIST guidance checkpoint: review "')
+      )
       expect(derivedInfoEvents.length).toBeGreaterThan(0)
       for (const txt of derivedInfoEvents) {
-        const m = txt.match(/^NIST publishes "(.+)" \(/)
+        const m = txt.match(/^NIST guidance checkpoint: review "(.+)" \(/)
         expect(m, txt).not.toBeNull()
         expect(titles.has(m![1]), `stale title in: ${txt}`).toBe(true)
       }

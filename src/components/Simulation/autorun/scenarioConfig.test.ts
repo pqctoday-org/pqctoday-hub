@@ -57,4 +57,19 @@ describe('scenarioConfig', () => {
       expect(std.TNFL).not.toMatch(/required|mandatory/i)
     }
   })
+
+  it('keeps all four track years monotonic and within programEndYear across all 11 archetypes', () => {
+    for (const code of ['US', 'EU', 'GB', 'DE', 'FR', 'AU', 'CA', 'JP', 'KR', 'SG', 'IN']) {
+      const s = getScenario(code)
+      const years = s.tracks.map((t) => t.year)
+      expect(years, `${code} tracks should be non-decreasing`).toEqual(
+        [...years].sort((a, b) => a - b)
+      )
+      for (const y of years) {
+        expect(y, `${code} track year ${y} exceeds programEndYear`).toBeLessThanOrEqual(
+          s.programEndYear
+        )
+      }
+    }
+  })
 })

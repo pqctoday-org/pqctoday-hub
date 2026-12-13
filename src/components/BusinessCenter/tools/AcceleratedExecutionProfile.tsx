@@ -244,7 +244,7 @@ export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = (
         </div>
       </header>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">1. Trigger conditions · {triggerCount} selected</h3>
         <p className="text-xs text-muted-foreground">
           Pick the conditions that would activate the accelerated profile, or add your own.
@@ -285,7 +285,7 @@ export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = (
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">2. Compressed sequence</h3>
         <div className="block">
           <label
@@ -305,7 +305,7 @@ export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = (
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3" aria-labelledby="aep-schedule-check">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-labelledby="aep-schedule-check">
         <h3 id="aep-schedule-check" className="type-block-title">
           Check the shortened schedule
         </h3>
@@ -342,7 +342,7 @@ export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = (
         </p>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">3. Pre-approved risk acceptances</h3>
         <div className="block">
           <label
@@ -362,7 +362,7 @@ export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = (
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">4. Emergency resource request</h3>
         <div className="block">
           <label
@@ -382,7 +382,7 @@ export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = (
         </div>
       </section>
 
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">5. Activation authority</h3>
         <div className="block">
           <label

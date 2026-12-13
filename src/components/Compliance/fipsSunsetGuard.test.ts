@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import {
-  applyRecordScope,
-  isCurrentRecord,
-  isFipsSunsetPassed,
-} from './recordSemantics'
+import { applyRecordScope, isCurrentRecord, isFipsSunsetPassed } from './recordSemantics'
 import type { ComplianceRecord } from './types'
 
 function fipsRecord(overrides: Partial<ComplianceRecord> = {}): ComplianceRecord {

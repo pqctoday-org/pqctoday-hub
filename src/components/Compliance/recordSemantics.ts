@@ -94,7 +94,8 @@ export function statusBadgeClass(status: unknown): string {
 export type RecordScope = 'current' | 'all'
 
 export function applyRecordScope<
-  T extends Pick<ComplianceRecord, 'status'> & Partial<Pick<ComplianceRecord, 'type' | 'sunsetDate'>>,
+  T extends Pick<ComplianceRecord, 'status'> &
+    Partial<Pick<ComplianceRecord, 'type' | 'sunsetDate'>>,
 >(records: readonly T[], scope: RecordScope): T[] {
   return scope === 'all' ? [...records] : records.filter((r) => isCurrentRecord(r))
 }

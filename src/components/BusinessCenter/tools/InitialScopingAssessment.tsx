@@ -272,7 +272,7 @@ export function buildMarkdown(s: ScopingState, industry: string): string {
 /** Collapsible "how this data is sourced" panel. */
 function DataSourcesPanel() {
   return (
-    <div className="glass-panel px-3 py-1">
+    <div className="rounded-2xl border border-border bg-card px-3 py-1">
       <Expander
         className="border-b-0"
         title={
@@ -578,7 +578,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
 
       <DataSourcesPanel />
 
-      <section aria-labelledby="scoping-systems" className="glass-panel p-4 space-y-3">
+      <section aria-labelledby="scoping-systems" className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 id="scoping-systems" className="type-block-title">
             Systems under review
@@ -753,7 +753,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
         </section>
       </section>
 
-      <section className="glass-panel p-4 space-y-2">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <label
           htmlFor="scoping-estate-instances"
           className="text-sm font-semibold text-foreground block"
@@ -820,7 +820,7 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
         </Expander>
       </section>
 
-      <section className="glass-panel p-4 space-y-2">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <RowList
           label={`Top vendor dependencies`}
           rows={state.vendors}

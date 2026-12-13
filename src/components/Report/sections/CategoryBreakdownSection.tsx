@@ -151,6 +151,7 @@ export const FrameworkRiskLensSection = ({ frameworkRisk }: { frameworkRisk: Fra
     title="Framework Risk Lens (Applied Quantum)"
     icon={<ShieldAlert className="text-primary" size={20} />}
     defaultOpen={false}
+    infoTip="frameworkRiskLens"
   >
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {(

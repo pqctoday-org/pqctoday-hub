@@ -385,12 +385,7 @@ function WorldScene() {
         </nav>
       ) : (
         <div className="glass-panel absolute bottom-3 left-3 z-40 p-1">
-          <RoleButton
-            emphasis="secondary"
-            dense
-            type="button"
-            onClick={() => goLevel('city')}
-          >
+          <RoleButton emphasis="secondary" dense type="button" onClick={() => goLevel('city')}>
             ← Back to City
           </RoleButton>
         </div>

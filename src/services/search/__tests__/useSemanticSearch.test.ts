@@ -231,4 +231,35 @@ describe('useSemanticSearch', () => {
     await waitFor(() => expect(result.current.mode).toBe('lexical'))
     expect(result.current.hits).toEqual([])
   })
+
+  it('initializes UnifiedSearchService on cold start when corpus is not yet loaded', async () => {
+    UnifiedSearchService.resetInstance()
+    const svc = UnifiedSearchService.getInstance()
+    expect(svc.isReady).toBe(false)
+    const initSpy = vi.spyOn(svc, 'initialize').mockImplementation(async () => {
+      svc.initializeWithCorpus([
+        {
+          id: 'library-COLD',
+          source: 'library',
+          title: 'Cold Start Doc',
+          content: 'cold start',
+          metadata: { referenceId: 'COLD-1' },
+        } as unknown as RAGChunk,
+      ])
+    })
+    injectTestRuntime({
+      vectors: pack([vec([1, 0, 0, 0])]),
+      meta: makeMeta(['library-COLD'], 4),
+      encoder: async () => ({ data: vec([1, 0, 0, 0]) }),
+    })
+
+    const { result } = renderHook(() => useSemanticSearch('library', 'cold start'))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
+    await waitFor(() => expect(result.current.mode).toBe('semantic'))
+    expect(initSpy).toHaveBeenCalledTimes(1)
+    expect(result.current.hits).toEqual([{ id: 'COLD-1', score: expect.any(Number) }])
+    initSpy.mockRestore()
+  })
 })

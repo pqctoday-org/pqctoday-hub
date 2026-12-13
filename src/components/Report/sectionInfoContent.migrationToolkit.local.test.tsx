@@ -5,8 +5,8 @@ import { SectionInfoModal } from './SectionInfoModal'
 import { SECTION_INFO } from './sectionInfoContent'
 
 // The Migration Toolkit list is chosen by infrastructure layer and sub-category
-// only; the visitor's industry never filters it, and with no layer selected the
-// whole catalog is listed.
+// only; the visitor's industry never filters it, and with no layer selected (and
+// no bookmarked products imported) it prompts to select layers in Step 12.
 describe('Migration Toolkit explanation matches how the list is built', () => {
   const entry = SECTION_INFO.migrationToolkit
 
@@ -15,8 +15,9 @@ describe('Migration Toolkit explanation matches how the list is built', () => {
       'in the infrastructure layers and sub-categories you selected, ordered by migration priority'
     )
     expect(entry.summary).toContain('Your industry does not change the list')
-    expect(entry.summary).toContain('if no layer is selected, the whole catalog is listed')
+    expect(entry.summary).toContain('prompts you to choose infrastructure layers in Step 12')
     expect(entry.summary).not.toMatch(/match your infrastructure and industry/)
+    expect(entry.summary).not.toMatch(/whole catalog is listed/)
   })
 
   it('states that the industry answer does not filter the list', () => {
@@ -27,12 +28,12 @@ describe('Migration Toolkit explanation matches how the list is built', () => {
     expect(industry?.detail).not.toMatch(/further filtered/)
   })
 
-  it('states that no selected layer means no filtering', () => {
+  it('states that no selected layer prompts the user instead of listing the whole catalog', () => {
     const infrastructure = entry.wizardInputs.find(
       (input) => input.label === 'Infrastructure (Step 12)'
     )
     expect(infrastructure?.detail).toMatch(
-      /With no layer selected, nothing is filtered and the whole catalog is listed\.$/
+      /no products are listed until you select layers or browse the Migrate catalog\.$/
     )
   })
 

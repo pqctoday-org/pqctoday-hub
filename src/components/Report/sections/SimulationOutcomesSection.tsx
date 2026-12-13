@@ -97,6 +97,7 @@ export function SimulationOutcomesSection({ defaultOpen = false }: { defaultOpen
       title="Simulation Outcomes"
       icon={<PlayCircle className="text-primary" size={20} />}
       defaultOpen={defaultOpen}
+      infoTip="simulationOutcomes"
     >
       {!r ? (
         <div className="space-y-4">

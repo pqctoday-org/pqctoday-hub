@@ -6,7 +6,9 @@ import { Download, Layers, PlayCircle, ShieldCheck, BookOpen, X } from 'lucide-r
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { artifactArchive } from './lib/artifactArchive'
 import {
+  LearningFrame,
   ListPage,
+  NextAction,
   NoticeLine,
   PageHeader,
   PageSection,
@@ -21,7 +23,6 @@ import { HubLensRow } from '@/components/shared/HubLensRow'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { PreviewBanner } from '@/components/common/PreviewBanner'
-import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { logEvent, personaLabel } from '@/utils/analytics'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -279,22 +280,22 @@ function PhaseToolsView({ onClearPhase }: { onClearPhase: () => void }) {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="type-eyebrow font-semibold text-primary mb-1">Phase view</div>
           <h2 className="type-section-title">{phaseLabel}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">{phase.tagline}</p>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
+        <RoleButton
+          emphasis="quiet"
+          dense
           onClick={onClearPhase}
-          className="shrink-0 h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
+          className="shrink-0"
           aria-label="Clear phase filter"
         >
-          <X size={14} />
+          <X size={14} aria-hidden="true" />
           Clear phase
-        </Button>
+        </RoleButton>
       </div>
 
       <div className="flex items-center gap-2">
@@ -304,7 +305,7 @@ function PhaseToolsView({ onClearPhase }: { onClearPhase: () => void }) {
       </div>
 
       {phaseTools.length === 0 ? (
-        <div className="glass-panel p-6 text-sm text-muted-foreground text-center">
+        <div className="rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground text-center">
           No business tools are tagged for this phase yet.
         </div>
       ) : (
@@ -762,13 +763,13 @@ export function BusinessCenterView() {
   )
 
   // Role packs and the rest of the page, as named closed sections after the plan (decision 115).
-  const learningModules =
-    selectedPersona === 'grc' ? metrics.grcModuleProgress : metrics.execModuleProgress
+  const learningModules = metrics.roleModuleProgress
   const sections: ShapeSection[] = [
     ...(selectedPersona === 'architect' && !packInZone
       ? [
           {
             id: 'architecture-pack',
+            level: 'evidence' as const,
             title: ARCHITECTURE_PACK_TITLE,
             summary: 'The architect’s review document, collected from your saved sections',
             content: <ArchitecturePackPanel hideHeading />,
@@ -779,9 +780,10 @@ export function BusinessCenterView() {
       ? [
           {
             id: 'operations-pack',
+            level: 'evidence' as const,
             title: 'Operations pack',
             summary: 'The operations review document, collected from your saved sections',
-            content: <OperationsPackPanel />,
+            content: <OperationsPackPanel hideHeading />,
           },
         ]
       : []),
@@ -789,6 +791,7 @@ export function BusinessCenterView() {
       ? [
           {
             id: 'evidence-bundle',
+            level: 'evidence' as const,
             title: 'Evidence bundle and research workspace',
             summary: 'Bundle the sources you saved and keep your research notes',
             content: (
@@ -804,9 +807,10 @@ export function BusinessCenterView() {
       ? [
           {
             id: 'board-pack-steps',
+            level: 'details' as const,
             title: 'Board pack in 3 steps',
             summary: 'A first-look shortcut for executives; shown until you dismiss it',
-            content: <ExecutiveWalkthrough onJumpToZoneMap={requestZoneMap} />,
+            content: <ExecutiveWalkthrough hideHeading onJumpToZoneMap={requestZoneMap} />,
           },
         ]
       : []),
@@ -815,6 +819,7 @@ export function BusinessCenterView() {
       : [
           {
             id: 'applies-to-you',
+            level: 'details' as const,
             title: 'What applies to your profile',
             summary: 'Industry, country and the frameworks that set the priorities in the plan',
             content: <ApplicabilityPanel variant="summary-card" />,
@@ -823,31 +828,34 @@ export function BusinessCenterView() {
             ? [
                 {
                   id: 'document-sections',
+                  level: 'related' as const,
                   title: 'NIST CSWP.39 by document section',
                   summary: 'Jump to §3, §4, §5 and §6 of the document',
-                  content: <CSWP39SectionsNav onZoneSelect={handleZoneSelect} />,
+                  content: <CSWP39SectionsNav bare onZoneSelect={handleZoneSelect} />,
                 },
               ]
             : []),
           {
             id: 'learning-path',
-            title: selectedPersona === 'grc' ? 'GRC Learning Path' : 'Executive Learning Path',
+            level: 'related' as const,
+            title: metrics.roleLearningPathTitle,
             summary: 'How far you are through the learning that goes with this plan',
             count: `${learningModules.filter((module) => module.status === 'completed').length}/${learningModules.length} modules`,
             content: (
               <CompactLearningBar
                 modules={learningModules}
-                pathTitle={selectedPersona === 'grc' ? 'GRC Learning Path' : undefined}
-                fallbackTo={selectedPersona === 'grc' ? '/learn/pqc-grc' : undefined}
+                pathTitle={metrics.roleLearningPathTitle}
+                fallbackTo={metrics.roleLearningFallbackTo}
                 defaultCollapsed={false}
               />
             ),
           },
           {
             id: 'crypto-agility-definitions',
+            level: 'limits' as const,
             title: 'How does NIST CSWP 39 define crypto agility?',
             summary: 'The primary definition and the alternatives from Appendix B',
-            content: <CryptoAgilityDefinitions />,
+            content: <CryptoAgilityDefinitions bare />,
           },
         ]),
   ]
@@ -858,6 +866,13 @@ export function BusinessCenterView() {
         className="max-w-7xl mx-auto px-4 sm:px-6 py-6"
         header={header}
         notice={notice}
+        learningFrame={
+          <LearningFrame
+            variant="light"
+            establishes={PILOT_SITE_PAGES.commandCenter.learningFrame.establishes}
+            doesNot={PILOT_SITE_PAGES.commandCenter.learningFrame.doesNot}
+          />
+        }
         filters={filters}
         tiles={welcome || activePhase ? undefined : tiles}
         main={
@@ -868,6 +883,12 @@ export function BusinessCenterView() {
           >
             {main}
           </BlockBoundary>
+        }
+        nextAction={
+          <NextAction
+            hubStep={PILOT_SITE_PAGES.commandCenter.nextAction.hubStep}
+            ownToolsStep={PILOT_SITE_PAGES.commandCenter.nextAction.ownToolsStep}
+          />
         }
         sections={sections}
       />

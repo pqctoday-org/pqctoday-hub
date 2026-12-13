@@ -189,7 +189,7 @@ export const SkillsTeamPlan: React.FC<{
           the same headline shown in the export.
         </p>
       </header>
-      <section className="glass-panel p-4 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <SetupSheet
           count={3}
           current={`${state.estateInstances ? `${state.estateInstances} instances` : 'Not recorded'} · ${state.sizingPhase === 'early' ? 'Year 1–2' : 'Production rollout'}`}
@@ -322,7 +322,7 @@ export const SkillsTeamPlan: React.FC<{
           </>
         )}
       />
-      <section className="glass-panel p-4 text-xs text-muted-foreground">
+      <section className="rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground">
         <h3 className="type-block-title">Where this sizing comes from</h3>
         <p>
           Reference:{' '}

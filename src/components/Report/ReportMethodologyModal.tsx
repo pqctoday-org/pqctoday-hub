@@ -216,6 +216,19 @@ export function ReportMethodologyModal({ isOpen, onClose }: ReportMethodologyMod
                   <span className="font-medium text-foreground">Researcher</span> &mdash; scoring
                   formula, category weights, HNDL/HNFL math, NIST standard references
                 </li>
+                <li>
+                  <span className="font-medium text-foreground">IT Ops / DevOps</span> &mdash;
+                  infrastructure and configuration focus, automation readiness, engineering
+                  migration plan export
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">Cert Engineer</span> &mdash; FIPS
+                  140-3, ACVP/CAVP validation, and certificate lifecycle framing
+                </li>
+                <li>
+                  <span className="font-medium text-foreground">Curious</span> &mdash;
+                  plain-language introduction to risks and suggested learning steps
+                </li>
               </ul>
               <p className="text-xs text-muted-foreground leading-relaxed mt-2">
                 An <span className="font-medium text-foreground">Assessment Profile</span> summary

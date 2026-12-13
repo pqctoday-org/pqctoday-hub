@@ -58,7 +58,7 @@ describe('OperationsPackPanel', () => {
 
   it('saves the scope and counts it as present', () => {
     renderPanel()
-    fireEvent.click(screen.getByTestId('operations-pack-open-scope'))
+    fireEvent.click(screen.getByRole('button', { name: 'Scope' }))
     fireEvent.change(screen.getByLabelText('Systems and protocols in scope'), {
       target: { value: 'Edge TLS on nginx 1.27' },
     })
@@ -73,7 +73,7 @@ describe('OperationsPackPanel', () => {
 
   it('seeds the test plan from the shared checklist lines tagged for operations', () => {
     renderPanel()
-    fireEvent.click(screen.getByTestId('operations-pack-open-tests'))
+    fireEvent.click(screen.getByRole('button', { name: 'Test plan' }))
     fireEvent.click(screen.getByTestId('ops-test-plan-save'))
     const [plan] = opsDocs()
     expect(plan.type).toBe('ops-test-plan')

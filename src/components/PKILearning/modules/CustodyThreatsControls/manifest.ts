@@ -27,6 +27,7 @@ const manifest: ModuleManifest = {
     step: 'blind-vs-clear',
     text: 'Open Blind vs Clear Signing, sign a sample transfer hash with CKM_ECDSA, then swap the hidden payload for a delegatecall upgrade to see why parsing without a policy check refuses nothing.',
   },
+  embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.CustodyThreatsControlsModule })),
 }
 

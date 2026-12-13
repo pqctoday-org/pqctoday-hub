@@ -19,6 +19,7 @@ import { Link } from 'react-router'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Trophy, ShieldCheck, LayoutDashboard, CalendarClock, Users, FileDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { LearningFrame, RoleButton } from '@/components/grammar'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Expander } from '@/components/grammar'
 import { cn } from '@/lib/utils'
@@ -246,6 +247,17 @@ export function SimRunComplete({
               sponsor's view: it left an architect without technical evidence,
               an operator without a cadence and a newcomer without a plain
               explanation. Sponsorship and assurance are stated separately. */}
+          <LearningFrame
+            className="mb-4 text-left"
+            shows={`How ${seat} decisions across phases and turns affect sample readiness, risk exposure, and milestone dates.`}
+            limits={
+              claimsFullFrameworkMaturity
+                ? `This run models a fictional organisation through ${programEndYear}; it does not verify live systems or certify regulatory compliance.`
+                : 'This run reflects the exercises currently included in the simulation — it does not verify live systems or certify production readiness.'
+            }
+            withYourTools={`${debrief.nextAction} Evidence to collect: ${debrief.evidenceObligation}`}
+          />
+
           <div className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-left">
             <div className="type-eyebrow mb-1.5 font-mono text-sim-micro font-bold text-primary">
               Your debrief · {seat}
@@ -354,15 +366,15 @@ export function SimRunComplete({
             )}
           </div>
 
-          <Button
+          <RoleButton
             ref={primaryRef}
             type="button"
-            variant="gradient"
+            emphasis="primary"
             onClick={onClose}
             className="w-full"
           >
             Back to the board
-          </Button>
+          </RoleButton>
         </motion.div>
       </motion.div>
     </AnimatePresence>

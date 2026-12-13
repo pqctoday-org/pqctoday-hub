@@ -176,10 +176,7 @@ const FipsDetails = ({ record, entropy }: { record: ComplianceRecord; entropy: E
         <Field label="Status">
           {record.cmvpStatus || record.status || 'Not stated'}
           {isFipsSunsetPassed(record) && (
-            <span
-              className="block text-xs text-muted-foreground"
-              data-testid="fips-sunset-passed"
-            >
+            <span className="block text-xs text-muted-foreground" data-testid="fips-sunset-passed">
               {SUNSET_PASSED_LABEL}
             </span>
           )}

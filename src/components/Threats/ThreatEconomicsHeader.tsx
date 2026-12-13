@@ -266,16 +266,15 @@ export const ThreatEconomicsHeader: React.FC<{ defaultExpanded?: boolean }> = ({
                             : 'Low'
                       }
                     />
-                    <span className={`type-eyebrow font-bold ${urgency.color}`}>{urgency.label}</span>
+                    <span className={`type-eyebrow font-bold ${urgency.color}`}>
+                      {urgency.label}
+                    </span>
                     <span className="type-small font-bold text-foreground">{row.label}</span>
                     <span className="type-small text-muted-foreground">
                       {isOverdue ? 'safe-start window' : 'latest safe-start year'}
                     </span>
                     {isExample && (
-                      <span
-                        className="ml-auto"
-                        data-testid={`threat-economics-example-${row.key}`}
-                      >
+                      <span className="ml-auto" data-testid={`threat-economics-example-${row.key}`}>
                         <Chip family="category" word="Example values — enter yours" />
                       </span>
                     )}

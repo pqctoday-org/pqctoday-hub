@@ -25,6 +25,7 @@ const manifest: ModuleManifest = {
     step: 'feature-detection',
     text: 'Open Check Your Runtime to see which post-quantum algorithms your own browser offers through the Web Cryptography API.',
   },
+  embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.WebCryptoPQCModule })),
 }
 

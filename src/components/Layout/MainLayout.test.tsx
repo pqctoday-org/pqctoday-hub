@@ -45,6 +45,7 @@ function renderLayout(initialEntry = '/', reportElement: ReactNode = <TestReport
           <Route path="/explore" element={<TestExplore />} />
           <Route path="/compliance" element={<TestCompliance />} />
           <Route path="/navigate" element={<div>Navigate Canvas</div>} />
+          <Route path="/terms" element={<div>Terms</div>} />
           <Route path="/report" element={reportElement} />
         </Route>
       </Routes>
@@ -131,7 +132,7 @@ describe('MainLayout top bar: the Assistant drawer and Bookmarks', () => {
       sourcesDataSource: undefined,
     })
     useRightPanelStore.setState({ isOpen: true, activeTab: 'guide' })
-    renderLayout('/about')
+    renderLayout('/terms')
     await waitFor(() => expect(useRightPanelStore.getState().isOpen).toBe(false), { timeout: 5000 })
     const bar = screen.getByRole('banner')
     expect(within(bar).queryByRole('button', { name: 'Sources' })).toBeNull()

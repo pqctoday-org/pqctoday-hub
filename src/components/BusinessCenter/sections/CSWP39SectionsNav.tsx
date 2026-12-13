@@ -8,82 +8,88 @@
  * having to navigate through the 5-step process.
  */
 import { ExternalLink } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { ClosedSection } from '@/components/grammar'
+import { ClosedSection, RoleButton } from '@/components/grammar'
 import { CSWP39_SECTIONS, CSWP39_SOURCE_METADATA } from '@/components/Compliance/cswp39Data'
 import { CSWP39_ZONE_DETAILS, type ZoneId } from '@/data/cswp39ZoneData'
 
 export interface CSWP39SectionsNavProps {
   /** Called when the user clicks a related-zone chip. Should expand that zone. */
   onZoneSelect: (zone: ZoneId) => void
+  /** Render without the outer ClosedSection when already inside a page ClosedSection. */
+  bare?: boolean
 }
 
-export function CSWP39SectionsNav({ onZoneSelect }: CSWP39SectionsNavProps) {
+export function CSWP39SectionsNav({ onZoneSelect, bare = false }: CSWP39SectionsNavProps) {
+  const body = (
+    <div className="space-y-3">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-xs text-muted-foreground">
+          Authoritative section structure of {CSWP39_SOURCE_METADATA.documentLabel} (published{' '}
+          {CSWP39_SOURCE_METADATA.publicationDate}). Use these anchors when an auditor cites a
+          specific §-number — each links to the related zones in this Command Center.
+        </p>
+        <a
+          href={CSWP39_SOURCE_METADATA.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+        >
+          Open PDF <ExternalLink size={12} />
+        </a>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {CSWP39_SECTIONS.map((section) => (
+          <div key={section.id} className="rounded-2xl border border-border p-3 bg-card">
+            <div className="flex items-baseline gap-2">
+              <span className="text-sm font-bold text-primary">{section.ref}</span>
+              <h4 className="type-block-title">{section.title}</h4>
+            </div>
+            <p className="text-xs text-muted-foreground mt-1.5">{section.summary}</p>
+
+            <div className="mt-2 space-y-0.5">
+              {section.subSections.map((sub) => (
+                <div key={sub.ref} className="type-small text-muted-foreground/90">
+                  <span className="font-mono text-muted-foreground">{sub.ref}</span> {sub.title}
+                </div>
+              ))}
+            </div>
+
+            {section.relatedZoneIds.length > 0 && (
+              <div className="mt-3 pt-2 border-t border-border/50">
+                <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
+                  Related zones
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {section.relatedZoneIds.map((zone) => (
+                    <RoleButton
+                      key={zone}
+                      emphasis="secondary"
+                      dense
+                      onClick={() => onZoneSelect(zone)}
+                    >
+                      {/* eslint-disable-next-line security/detect-object-injection */}
+                      {CSWP39_ZONE_DETAILS[zone].title}
+                    </RoleButton>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+
+  if (bare) return body
+
   return (
     <ClosedSection
       id="cswp39-sections-nav"
       title="NIST CSWP.39 — by document section"
       summary="§3 · §4 · §5 · §6"
     >
-      <div className="space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <p className="text-xs text-muted-foreground">
-            Authoritative section structure of {CSWP39_SOURCE_METADATA.documentLabel} (published{' '}
-            {CSWP39_SOURCE_METADATA.publicationDate}). Use these anchors when an auditor cites a
-            specific §-number — each links to the related zones in this Command Center.
-          </p>
-          <a
-            href={CSWP39_SOURCE_METADATA.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-primary hover:underline inline-flex items-center gap-1 shrink-0"
-          >
-            Open PDF <ExternalLink size={12} />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {CSWP39_SECTIONS.map((section) => (
-            <div key={section.id} className="rounded-2xl border border-border p-3 bg-background/40">
-              <div className="flex items-baseline gap-2">
-                <span className="text-sm font-bold text-primary">{section.ref}</span>
-                <h4 className="type-block-title">{section.title}</h4>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1.5">{section.summary}</p>
-
-              <div className="mt-2 space-y-0.5">
-                {section.subSections.map((sub) => (
-                  <div key={sub.ref} className="type-small text-muted-foreground/90">
-                    <span className="font-mono text-muted-foreground">{sub.ref}</span> {sub.title}
-                  </div>
-                ))}
-              </div>
-
-              {section.relatedZoneIds.length > 0 && (
-                <div className="mt-3 pt-2 border-t border-border/50">
-                  <div className="type-eyebrow font-semibold text-muted-foreground mb-1.5">
-                    Related zones
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {section.relatedZoneIds.map((zone) => (
-                      <Button
-                        key={zone}
-                        variant="outline"
-                        size="sm"
-                        className="h-6 px-2 type-small"
-                        onClick={() => onZoneSelect(zone)}
-                      >
-                        {/* eslint-disable-next-line security/detect-object-injection */}
-                        {CSWP39_ZONE_DETAILS[zone].title}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+      {body}
     </ClosedSection>
   )
 }

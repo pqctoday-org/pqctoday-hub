@@ -7,12 +7,14 @@ import { FileBarChart, RotateCcw } from 'lucide-react'
 import {
   CardGrid,
   Chip,
+  LearningFrame,
   PageSection,
   RoleButton,
   StepPage,
   type GridCard,
   type ShapeSection,
 } from '@/components/grammar'
+import { PILOT_ASSESS } from '@/data/pilotGrammarCopy'
 import { FAST_LOCKED_COUNT } from './reportContract'
 import { RENDER_ORDER_QUICK, RENDER_ORDER_FULL, type AssessTrack } from './assessFlowModel'
 import { useAssessmentResultStore } from '../../../store/useAssessmentResultStore'
@@ -109,22 +111,24 @@ export const AssessDone: React.FC<AssessDoneProps> = ({
   const sections: ShapeSection[] = [
     {
       id: 'diagnostics',
+      level: 'evidence',
       title: 'Diagnostic preview — sequencing & maturity',
       summary: 'What the assessment already computes, before you open the report',
       content: (
         <div className="flex flex-col gap-3">
           <div>
-            <p className="type-eyebrow">Indicative program maturity</p>
+            <p className="type-eyebrow">Indicative program maturity (Hub simulation)</p>
             <p className="type-body font-semibold">
               Level {maturity.overall} — {maturityLevel.name}
             </p>
             <p className="type-small text-muted-foreground">
-              {maturityLevel.description}. Indicative from this assessment alone — completing it
-              establishes awareness (Level 1); higher levels are only ever earned by playing the{' '}
+              {maturityLevel.description}. Indicative Hub milestone only — completing this
+              self-assessment records Level 1 awareness; Levels 2–5 in the Hub track practice inside
+              the{' '}
               <RoleButton emphasis="quiet" dense onClick={onPlaySimulation}>
                 PQC migration simulation
-              </RoleButton>
-              .
+              </RoleButton>{' '}
+              and do not certify real-world organizational maturity.
             </p>
           </div>
           {twoTrack && (
@@ -167,6 +171,15 @@ export const AssessDone: React.FC<AssessDoneProps> = ({
               View my risk report
             </RoleButton>
           </div>
+          <LearningFrame
+            shows={
+              isFast
+                ? 'A fast-track prioritization model derived from your 6 self-reported inputs and stated defaults, highlighting exposure drivers, compliance milestones, and next Hub steps.'
+                : 'A full prioritization model derived from your 13 self-reported inputs and stated defaults, including per-domain scores, HNDL/HNFL risk windows, and an illustrative roadmap.'
+            }
+            limits="Does not scan your network, audit your cryptographic libraries, verify FIPS 140-3 validation, or establish legal compliance for any deployed system."
+            withYourTools={PILOT_ASSESS.nextActionOwnTools}
+          />
         </PageSection>
       }
       sections={sections}

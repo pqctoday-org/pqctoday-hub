@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { roleButtonClass } from '@/components/grammar'
+import { Chip, RoleButton, TagChip, roleButtonClass } from '@/components/grammar'
 import { cn } from '@/lib/utils'
 import React, { useMemo, useCallback } from 'react'
 import {
@@ -13,38 +13,22 @@ import {
 import { Link } from 'react-router'
 import { generateNiceGapReport } from '@/utils/niceGapReport'
 import { NICE_COMPETENCY_AREAS, CA_TO_NFCOM, NF_COMPETENCY_AREAS } from '@/data/niceFramework'
+import { MODULE_CATALOG } from '@/components/PKILearning/moduleData'
 import type { AssessmentResult, AssessmentInput } from '@/hooks/assessmentTypes'
-import type { NiceCompetencyAreaId } from '@/data/niceFramework'
-import { Button } from '../ui/button'
+
+function moduleTitle(moduleId: string): string {
+  // eslint-disable-next-line security/detect-object-injection
+  return MODULE_CATALOG[moduleId]?.title ?? moduleId
+}
 
 // ---------------------------------------------------------------------------
 // Tier badge
 // ---------------------------------------------------------------------------
-const TIER_CONFIG = {
-  awareness: {
-    label: 'Awareness',
-    className: 'bg-primary/10 text-primary border border-primary/20',
-  },
-  practitioner: {
-    label: 'Practitioner',
-    className: 'bg-warning/10 text-warning border border-warning/20',
-  },
-  expert: {
-    label: 'Expert',
-    className: 'bg-destructive/10 text-destructive border border-destructive/20',
-  },
-}
-
-const CA_COLORS: Partial<Record<NiceCompetencyAreaId, string>> = {
-  'CA-CRYPTO': 'bg-primary/10 text-primary',
-  'CA-RISK': 'bg-warning/10 text-warning',
-  'CA-GOVCOMP': 'bg-destructive/10 text-destructive',
-  'CA-NETDEF': 'bg-success/10 text-success-legible',
-  'CA-IDENT': 'bg-primary/15 text-primary',
-  'CA-DATASEC': 'bg-warning/15 text-warning',
-  'CA-SYSARCH': 'bg-muted-foreground/15 text-muted-foreground',
-  'CA-SECPROG': 'bg-success/15 text-success-legible',
-}
+const TIER_LABEL = {
+  awareness: 'Awareness',
+  practitioner: 'Practitioner',
+  expert: 'Expert',
+} as const
 
 // ---------------------------------------------------------------------------
 // Props
@@ -80,26 +64,22 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <p className="text-sm text-muted-foreground">
-            Mapped to <span className="font-medium text-foreground">NICE Framework</span> (NIST SP
-            800-181 Rev 1, Components v2.2.0) · Self-attested,{' '}
+            Mapped to{' '}
             <a
               href="https://www.nist.gov/nice/framework"
               target="_blank"
               rel="noopener noreferrer"
               className={roleButtonClass('quiet', true)}
             >
-              pqctoday.org
-            </a>
+              NIST NICE Framework
+            </a>{' '}
+            (NIST SP 800-181 Rev 1, Components v2.2.0) · Self-attested via pqctoday.org
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={handleExport}
-          className="gap-2 text-sm print:hidden shrink-0"
-        >
-          <Download size={14} />
+        <RoleButton onClick={handleExport} className="print:hidden shrink-0">
+          <Download size={14} aria-hidden="true" />
           Export JSON
-        </Button>
+        </RoleButton>
       </div>
 
       {/* Section A: Competency Gaps */}
@@ -110,34 +90,21 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
         </h3>
         <div className="space-y-3">
           {report.competencyGaps.map((gap) => {
-            const tierCfg = TIER_CONFIG[gap.targetTier]
-            const caColor = CA_COLORS[gap.competencyAreaId] ?? 'bg-muted text-foreground'
+            const tierLabel = TIER_LABEL[gap.targetTier]
             const ca = NICE_COMPETENCY_AREAS[gap.competencyAreaId]
+            const nf = CA_TO_NFCOM[gap.competencyAreaId]
             return (
-              <div key={gap.competencyAreaId} className="glass-panel p-4 space-y-2">
+              <div
+                key={gap.competencyAreaId}
+                className="rounded-xl border border-border bg-card p-4 space-y-2"
+              >
                 <div className="flex items-start justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-xs font-mono px-2 py-0.5 rounded ${caColor}`}>
-                      {gap.competencyAreaId}
-                    </span>
+                    <TagChip>{gap.competencyAreaId}</TagChip>
                     <span className="text-sm font-medium text-foreground">{gap.title}</span>
-                    {(() => {
-                      const nf = CA_TO_NFCOM[gap.competencyAreaId]
-                      return nf ? (
-                        <span
-                          className="type-code font-mono px-1.5 py-0.5 rounded border border-status-info/30 bg-status-info/10 text-status-info"
-                          title={`Official NICE v2.2.0 competency area: ${NF_COMPETENCY_AREAS[nf].title}`}
-                        >
-                          NICE {nf}
-                        </span>
-                      ) : null
-                    })()}
+                    {nf && <TagChip>{`NICE ${nf} · ${NF_COMPETENCY_AREAS[nf].title}`}</TagChip>}
                   </div>
-                  <span
-                    className={`text-xs px-2 py-0.5 rounded-full font-medium ${tierCfg.className}`}
-                  >
-                    {tierCfg.label}
-                  </span>
+                  <Chip family="category" word={tierLabel} />
                 </div>
                 <p className="text-xs text-muted-foreground">{gap.rationale}</p>
                 {gap.recommendedModules.length > 0 && (
@@ -148,8 +115,8 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
                         to={`/learn/${moduleId}`}
                         className={roleButtonClass('quiet', true)}
                       >
-                        <BookOpen size={10} />
-                        {moduleId}
+                        <BookOpen size={10} aria-hidden="true" />
+                        {moduleTitle(moduleId)}
                       </Link>
                     ))}
                   </div>
@@ -180,7 +147,10 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {report.workRoleRecommendations.map((role) => (
-              <div key={role.workRoleId} className="glass-panel p-4 space-y-1.5">
+              <div
+                key={role.workRoleId}
+                className="rounded-xl border border-border bg-card p-4 space-y-1.5"
+              >
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono text-muted-foreground">{role.niceCode}</span>
                   <span className="text-sm font-medium text-foreground">{role.title}</span>
@@ -196,7 +166,7 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
                   <div className="flex flex-wrap gap-1 pt-1">
                     {role.onboardingModules.slice(0, 3).map((m) => (
                       <Link key={m} to={`/learn/${m}`} className={roleButtonClass('quiet', true)}>
-                        {m}
+                        {moduleTitle(m)}
                       </Link>
                     ))}
                   </div>
@@ -216,20 +186,19 @@ export const NiceGapReportSection: React.FC<NiceGapReportSectionProps> = ({ resu
           </h3>
           <div className="space-y-1.5">
             {report.learningSequence.slice(0, 8).map((step, idx) => {
-              const caColor = CA_COLORS[step.competencyAreaId] ?? 'bg-muted text-foreground'
               return (
                 <Link
                   key={step.moduleId}
                   to={`/learn/${step.moduleId}`}
-                  className="glass-panel rounded-2xl flex items-center gap-3 px-3 py-2.5 hover:bg-muted/30 transition-colors group"
+                  className="rounded-xl border border-border bg-card flex items-center gap-3 px-3 py-2.5 hover:bg-muted/30 transition-colors group"
                 >
                   <span className="text-xs font-mono text-muted-foreground w-5 shrink-0 text-right">
                     {idx + 1}
                   </span>
-                  <span className={`text-xs px-1.5 py-0.5 rounded font-mono shrink-0 ${caColor}`}>
-                    {step.competencyAreaId}
+                  <TagChip>{step.competencyAreaId}</TagChip>
+                  <span className="text-sm text-foreground flex-1 truncate">
+                    {moduleTitle(step.moduleId)}
                   </span>
-                  <span className="text-sm text-foreground flex-1 truncate">{step.moduleId}</span>
                   <ChevronRight
                     size={14}
                     className="text-muted-foreground/40 group-hover:text-muted-foreground transition-colors shrink-0"

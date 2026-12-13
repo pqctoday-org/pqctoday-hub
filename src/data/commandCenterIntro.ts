@@ -194,7 +194,7 @@ const CERT_ENGINEER_INTRO: CommandCenterIntro = {
 // mapped to an existing tool. The architecture pack above the intro collects
 // the answers into one document.
 const ARCHITECT_INTRO: CommandCenterIntro = {
-  lede: 'An architecture review asks four questions: what depends on what, which transition mode applies where, who holds which key, and whether the design works. The architecture pack above collects your answers into one document.',
+  lede: 'An architecture review asks four questions: what depends on what, which transition mode applies where, who holds which key, and whether the design works. The architecture pack below collects your answers into one document.',
   showGuidedOverview: false,
   questions: [
     {
@@ -229,7 +229,7 @@ const ARCHITECT_INTRO: CommandCenterIntro = {
 // running a program, so neither the board questions nor the executive overview
 // apply.
 const RESEARCHER_INTRO: CommandCenterIntro = {
-  lede: 'Checking a post-quantum claim comes down to four questions: what changed, whether it reproduces, how firm the threat estimate is, and who holds the patents. Start with whichever you need first. The evidence bundle above collects your bookmarked sources and saved runs into one citable zip.',
+  lede: 'Checking a post-quantum claim comes down to four questions: what changed, whether it reproduces, how firm the threat estimate is, and who holds the patents. Start with whichever you need first. The evidence bundle below collects your bookmarked sources and saved runs into one citable zip.',
   showGuidedOverview: false,
   questions: [
     {

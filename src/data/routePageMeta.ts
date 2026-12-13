@@ -29,9 +29,13 @@ export const ROUTE_VIEW_TYPE: Partial<Record<string, ViewType>> = {
 }
 
 export const ROUTE_PAGE_ID: Partial<Record<string, PageId>> = {
+  '/': 'home',
+  '/world': 'world',
   '/timeline': 'timeline',
   '/algorithms': 'algorithms',
   '/library': 'library',
+  '/ai': 'ai',
+  '/quantum': 'quantum',
   '/playground': 'playground',
   '/openssl': 'openssl-studio',
   '/threats': 'threats',
@@ -48,17 +52,27 @@ export const ROUTE_PAGE_ID: Partial<Record<string, PageId>> = {
   '/business/tools': 'business-center',
   '/learn': 'learn',
   '/navigate': 'navigate',
+  '/explore': 'explore',
+  '/revisions': 'revisions',
+  '/about': 'about',
+  '/faq': 'faq',
   '/changelog': 'changelog',
+  '/simulation': 'simulation',
 }
 
 /**
  * Prefix fallback for `ROUTE_PAGE_ID`, which is an exact-path table. Nested
- * routes inherit their section's user-manual page — `/learn/pqc-101` and
- * `/learn/quiz` both document under `learn`. Deliberately a small explicit
- * list, not a generic "first path segment" rule: only sections whose nested
- * routes genuinely share one manual entry belong here.
+ * routes inherit their section's user-manual page — `/learn/pqc-101`,
+ * `/playground/hsm`, and `/business/tools/roi` all resolve to their parent
+ * section guide. Deliberately a small explicit list, not a generic "first path
+ * segment" rule: only sections whose nested routes genuinely share one manual
+ * entry belong here.
  */
-export const NESTED_ROUTE_PAGE_ID: ReadonlyArray<readonly [string, PageId]> = [['/learn/', 'learn']]
+export const NESTED_ROUTE_PAGE_ID: ReadonlyArray<readonly [string, PageId]> = [
+  ['/learn/', 'learn'],
+  ['/playground/', 'playground'],
+  ['/business/tools/', 'business-center'],
+]
 
 export const pageIdForNestedRoute = (pathname: string): PageId | undefined =>
   NESTED_ROUTE_PAGE_ID.find(([prefix]) => pathname.startsWith(prefix))?.[1]

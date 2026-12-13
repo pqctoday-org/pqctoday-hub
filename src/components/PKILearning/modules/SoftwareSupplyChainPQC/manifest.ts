@@ -21,6 +21,7 @@ const manifest: ModuleManifest = {
     step: 'roles-and-thresholds',
     text: 'Open Roles and Thresholds, choose how many keys each update role has and how many an attacker holds, and see which roles the attacker can sign for on their own.',
   },
+  embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.SoftwareSupplyChainPQCModule })),
 }
 

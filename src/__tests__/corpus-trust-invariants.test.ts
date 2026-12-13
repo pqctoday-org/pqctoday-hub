@@ -122,6 +122,9 @@ const TIER_NOT_APPLICABLE: ReadonlySet<string> = new Set([
   // scoreable resource; trust flows through the docs it references.
   'softhsmv3',
   'capability-checklist',
+  // 2026-12-13: Calendar events (events_*.csv) indexed into Global Search —
+  // event schedule entries rather than trust-scored documents.
+  'events',
 ])
 
 /**

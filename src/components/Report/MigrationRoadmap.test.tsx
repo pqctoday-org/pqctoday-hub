@@ -54,10 +54,9 @@ describe('MigrationRoadmap deadline', () => {
   it('plots the milestone the assessment named, labelled as selected', () => {
     render(roadmap({ id: later.title, authority: '', year: later.endYear }))
     // The badge renders twice: once on screen, once for print.
-    for (const badge of screen.getAllByTitle(later.title)) {
-      expect(badge.textContent).toContain(`${later.endYear}`)
-      expect(badge.textContent).toMatch(/selected/)
-    }
+    const escaped = later.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const matches = screen.getAllByText(new RegExp(`selected.*${later.endYear}.*${escaped}`))
+    expect(matches.length).toBeGreaterThan(0)
   })
 
   it('falls back to the next milestone when the saved one is not in the timeline', () => {

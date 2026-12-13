@@ -3,6 +3,7 @@
 // Pure functions derived directly from ALL_BUILDINGS, IndustryUseCase records, and PROTOCOL_MATRIX.
 import type { IndustryUseCase } from '@/data/industryLandscapeData'
 import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
+import { matchesAllWords } from '@/utils/searchMatch'
 import type { CityBuilding } from './cityBuildings'
 
 export type WorldSearchKind = 'building' | 'service' | 'protocol' | 'algorithm'
@@ -68,7 +69,9 @@ export function buildWorldSearchIndex(
     }
   }
 
-  for (const [protoId, bIds] of [...byProtocol.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+  for (const [protoId, bIds] of [...byProtocol.entries()].sort((a, b) =>
+    a[0].localeCompare(b[0])
+  )) {
     const label = PROTOCOL_NAMES.get(protoId) ?? protoId
     entries.push({
       id: `protocol:${protoId}`,
@@ -92,7 +95,7 @@ export function buildWorldSearchIndex(
   return entries
 }
 
-/** Case-insensitive substring match returning buildings, protocols, algorithms, then services. */
+/** Multi-word case-insensitive match returning buildings, protocols, algorithms, then services. */
 export function filterWorldSearch(
   entries: readonly WorldSearchEntry[],
   rawQuery: string,
@@ -107,7 +110,7 @@ export function filterWorldSearch(
     service: 3,
   }
   return entries
-    .filter((e) => e.label.toLowerCase().includes(q) || e.detail.toLowerCase().includes(q))
+    .filter((e) => matchesAllWords([e.label, e.detail], rawQuery))
     .sort((a, b) => {
       const aStarts = a.label.toLowerCase().startsWith(q) ? 0 : 1
       const bStarts = b.label.toLowerCase().startsWith(q) ? 0 : 1

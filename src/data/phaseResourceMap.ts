@@ -253,7 +253,7 @@ export const REFERENCE_PHASES: Record<string, ReferenceResource> = {
   },
   timeline: { phasesServed: ['p3', 'p4'], legs: ['reference'], deepUrl: '/timeline' },
   compliance: {
-    phasesServed: ['foundations', 'p3', 'p4', 'p7'],
+    phasesServed: ['foundations', 'p3', 'p4', 'p7', 'verify-close'],
     legs: ['reference', 'output'],
     deepUrl: '/compliance',
   },
@@ -276,7 +276,11 @@ export const REFERENCE_PHASES: Record<string, ReferenceResource> = {
     legs: ['practice', 'output'],
     deepUrl: '/assess',
   },
-  report: { phasesServed: ['foundations', 'p3', 'p4'], legs: ['output'], deepUrl: '/report' },
+  report: {
+    phasesServed: ['foundations', 'p3', 'p4', 'verify-close'],
+    legs: ['output'],
+    deepUrl: '/report',
+  },
   // 09-28 content integration (WP-E / Q3, Q5): optional references. The
   // landscape link is narrowed to the run's sector by resLinks().
   'industry-landscape': {
@@ -292,6 +296,11 @@ export const REFERENCE_PHASES: Record<string, ReferenceResource> = {
   leaders: { phasesServed: ['p0', 'p7'], legs: ['reference'], deepUrl: '/leaders' },
   patents: { phasesServed: ['p7'], legs: ['reference'], deepUrl: '/patents' },
   explore: { phasesServed: ['foundations'], legs: ['reference'], deepUrl: '/explore' },
+  'migration-verification': {
+    phasesServed: ['verify-close'],
+    legs: ['reference', 'practice'],
+    deepUrl: '/business/tools/migration-verification',
+  },
 }
 
 export type ResourceKind = 'learn' | 'business' | 'playground' | 'reference'

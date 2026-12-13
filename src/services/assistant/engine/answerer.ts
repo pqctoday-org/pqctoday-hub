@@ -336,7 +336,7 @@ export class Answerer {
   recordsOfLink(link: string): string[] { return this.recOfKey.get(this.linkKey(link)) ?? [] }
   rec(id: string): Rec { return this.strict.records.get(id)! }
   answerRaw(q: string): Result { let r = this.raw.get(q); if (!r) { r = this.strict.answer(q); this.raw.set(q, r) } return r }
-  tagOf(id: string): string { const r = this.strict.records.get(id); return r && r.type === 'tool' && r.link ? 'TOOL:' + r.link.replace(/\/+$/, '').split('/').pop() : id }
+  tagOf(id: string): string { const r = this.strict.records.get(id); return r && r.type === 'tool' && !id.startsWith('TOOL:') && r.link ? 'TOOL:' + r.link.replace(/\/+$/, '').split('/').pop() : id }
   tagForLink(link: string): string {
     const ids = this.recOfLink.get(link) ?? this.resByLink.get(link)?.record_ids ?? []
     if (ids.length) return this.tagOf(ids[0])

@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useMemo } from 'react'
 
-import { AlertTriangle, ArrowRight, Info } from 'lucide-react'
-
-import { Button } from '../../ui/button'
+import { AlertTriangle, ArrowRight } from 'lucide-react'
 
 import { PickerField } from '@/components/grammar'
+import { NotSureToggle } from './NotSureToggle'
 import { toggledValue } from './toggledValue'
-
-import clsx from 'clsx'
 
 import { Link } from 'react-router'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
@@ -88,34 +85,14 @@ const Step3Crypto = ({ hideHeading = false, hideHints = false }: EmbeddedStepPro
       {!hideHints && <PersonaHint stepKey="crypto" />}
 
       {/* Smart defaults escape hatch */}
-      <Button
-        variant="ghost"
-        aria-pressed={cryptoUnknown}
-        onClick={() => setCryptoUnknown(!cryptoUnknown)}
-        className={clsx(
-          'w-full h-auto p-3 justify-start gap-2 whitespace-normal border',
-          cryptoUnknown
-            ? 'border-muted-foreground bg-muted/20 text-foreground hover:bg-muted/20'
-            : 'border-dashed border-muted-foreground/40 text-muted-foreground hover:border-muted-foreground/60 hover:text-foreground hover:bg-transparent'
-        )}
-        data-workshop-target="assess-not-sure"
-      >
-        <Info size={14} className="shrink-0" />
-        I&apos;m not sure — help me choose
-      </Button>
-      {cryptoUnknown && (
-        <p className="text-xs text-muted-foreground italic">
-          Your inventory is recorded as unknown. The report uses conservative exposure assumptions
-          and recommends identifying which algorithms your services and dependencies actually use.
-        </p>
-      )}
+      <NotSureToggle
+        pressed={cryptoUnknown}
+        onToggle={setCryptoUnknown}
+        hint="Your inventory is recorded as unknown. The report uses conservative exposure assumptions and recommends identifying which algorithms your services and dependencies actually use."
+      />
 
-      {/* B+ remediation 4.4 (2026-08-10): a developer can usually produce this
-          answer as a file, and the repo already emits the format. Offered to
-          developers only — every other role is more likely to be describing an
-          estate than exporting one, and an import control they cannot use is
-          the kind of dead offer this programme has been removing. */}
-      {persona === 'developer' && (
+      {/* CBOM import — available to technical roles who routinely produce or inspect a CycloneDX CBOM. */}
+      {(persona === 'developer' || persona === 'architect' || persona === 'ops') && (
         <CbomImportPanel
           options={cbomOptions}
           selected={currentCrypto}
@@ -156,7 +133,7 @@ const Step3Crypto = ({ hideHeading = false, hideHints = false }: EmbeddedStepPro
               if (algos.length === 0) return null
               const inCategory = currentCrypto.filter((k) => algos.some((a) => a.storedKey === k))
               return (
-                <div key={cat.id} className="glass-panel rounded-2xl p-3">
+                <div key={cat.id} className="rounded-xl border border-border bg-muted/10 p-3">
                   <PickerField
                     multi
                     id={`assess-crypto-${cat.id}`}

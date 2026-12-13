@@ -653,7 +653,11 @@ export function buildDimensions(
         { readinessTotal: number; count: number }
       >()
       for (const product of data.myProducts) {
-        const domain = classifyProductDomain(product.categoryName, product.infrastructureLayer, product)
+        const domain = classifyProductDomain(
+          product.categoryName,
+          product.infrastructureLayer,
+          product
+        )
         if (!domain) continue
         const current = selectedByDomain.get(domain) ?? { readinessTotal: 0, count: 0 }
         current.readinessTotal += pqcReadinessTier(product)

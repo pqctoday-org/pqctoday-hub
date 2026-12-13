@@ -76,7 +76,43 @@ describe("ReportSummary (the mockup's four blocks)", () => {
     expect(tiles.getByText('answers given')).toBeInTheDocument()
     expect(tiles.getByText('Fast')).toBeInTheDocument()
     expect(tiles.getByText('quantum-vulnerable algorithms found')).toBeInTheDocument()
-    expect(tiles.getAllByText('See the list ›')).toHaveLength(4)
+    expect(tiles.getByText('See priority index ›')).toBeInTheDocument()
+    expect(tiles.getByText('See answers ›')).toBeInTheDocument()
+    expect(tiles.getByText('See profile ›')).toBeInTheDocument()
+    expect(tiles.getByText('See algorithms ›')).toBeInTheDocument()
+  })
+
+  it('counts only quantum-vulnerable algorithms in the At a glance tile', () => {
+    renderSummary(
+      result({
+        algorithmMigrations: [
+          {
+            classical: 'RSA-2048',
+            quantumVulnerable: true,
+            replacement: 'ML-KEM-768',
+            urgency: 'immediate',
+            notes: '',
+          },
+          {
+            classical: 'AES-256',
+            quantumVulnerable: false,
+            replacement: 'No change',
+            urgency: 'long-term',
+            notes: '',
+          },
+          {
+            classical: 'SHA-256',
+            quantumVulnerable: false,
+            replacement: 'No change',
+            urgency: 'long-term',
+            notes: '',
+          },
+        ],
+      })
+    )
+    const tiles = within(screen.getByRole('region', { name: 'At a glance' }))
+    expect(tiles.getByText('1')).toBeInTheDocument()
+    expect(tiles.getByText('quantum-vulnerable algorithms found')).toBeInTheDocument()
   })
 
   it('counts a "not sure" as an answer and a blank optional step as none', () => {

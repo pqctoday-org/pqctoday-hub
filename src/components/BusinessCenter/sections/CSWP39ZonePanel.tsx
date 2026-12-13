@@ -186,7 +186,7 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
   )
 
   return (
-    <div id={`zone-${zone}`} className="glass-panel p-4 border-2 border-border">
+    <div id={`zone-${zone}`} className="rounded-2xl border-2 border-border bg-card p-4">
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -302,8 +302,7 @@ export const CSWP39ZonePanel: React.FC<CSWP39ZonePanelProps> = ({
             </div>
           ) : !wireFor[zone] ? (
             <div className="text-xs text-muted-foreground italic">
-              No tools wired into this zone yet. PKILearning workshop builders for{' '}
-              {detail.title.toLowerCase()} will land in a follow-up.
+              No artifacts are mapped to {detail.title.toLowerCase()} yet.
             </div>
           ) : null}
         </div>

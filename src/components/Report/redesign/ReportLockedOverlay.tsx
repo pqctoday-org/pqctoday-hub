@@ -8,6 +8,8 @@
  */
 import { Link } from 'react-router'
 import { Lock, ArrowRight } from 'lucide-react'
+import { roleButtonClass } from '@/components/grammar'
+import { cn } from '@/lib/utils'
 
 interface ReportLockedOverlayProps {
   /** Headline reason, e.g. "Per-domain scores need the full assessment". */
@@ -48,7 +50,7 @@ export function ReportLockedOverlay({
         {!shared && (
           <Link
             to="/assess?mode=comprehensive"
-            className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-warning px-4 py-2 type-body font-bold text-warning-foreground hover:opacity-90 print:hidden"
+            className={cn(roleButtonClass('primary', true), 'mt-1 print:hidden')}
           >
             Unlock — ~5 min
             <ArrowRight size={14} aria-hidden="true" />

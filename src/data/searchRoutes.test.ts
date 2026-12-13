@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { chunkToRoute } from './searchRoutes'
+import { chunkToRoute, SOURCE_LABELS } from './searchRoutes'
 import { validateDeepLink } from '@/services/search/deepLinkGrammar'
 import type { SearchChunk } from '@/services/search/SearchIndex'
 
@@ -113,5 +113,30 @@ describe('chunkToRoute', () => {
       const url = chunkToRoute(c)
       expect(validateDeepLink(url), url).toBeNull()
     }
+  })
+
+  it('appends ?glossary=<term> on glossary hits and #v<version> on changelog hits', () => {
+    const gl = chunkToRoute(
+      chunk({ source: 'glossary', title: 'ML-KEM', deepLink: '/algorithms?algo=ml-kem-768' })
+    )
+    expect(gl).toBe('/algorithms?algo=ml-kem-768&glossary=ML-KEM')
+    expect(validateDeepLink(gl)).toBeNull()
+
+    const glPlain = chunkToRoute(chunk({ source: 'glossary', title: 'Purdue Model' }))
+    expect(glPlain).toBe('/learn/pqc-101?glossary=Purdue%20Model')
+    expect(validateDeepLink(glPlain)).toBeNull()
+
+    const cl = chunkToRoute(
+      chunk({ source: 'changelog', deepLink: '/changelog', metadata: { version: '4.243.0' } })
+    )
+    expect(cl).toBe('/changelog#v4.243.0')
+    expect(validateDeepLink(cl)).toBeNull()
+  })
+
+  it('maps capability-checklist to a human label and fallback route', () => {
+    expect(SOURCE_LABELS['capability-checklist']).toBe('Tool Capabilities')
+    expect(
+      chunkToRoute(chunk({ source: 'capability-checklist', metadata: { moduleId: 'cloud-pqc' } }))
+    ).toBe('/learn/cloud-pqc')
   })
 })

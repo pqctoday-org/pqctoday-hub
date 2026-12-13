@@ -112,32 +112,34 @@ export function ArtifactCard({ document, onView, onEdit, onDelete, onRename }: A
           />
         </div>
       </div>
-      <div className="flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-1 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity">
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 max-md:h-touch max-md:w-touch"
+          className="h-touch w-touch md:h-8 md:w-8 p-0"
           onClick={() => onView(document)}
           data-workshop-target={`business-artifact-${document.type}-view`}
           aria-label="View artifact"
         >
-          <Eye size={14} />
+          <Eye size={14} aria-hidden="true" />
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 max-md:h-touch max-md:w-touch"
+          className="h-touch w-touch md:h-8 md:w-8 p-0"
           onClick={() => onEdit(document)}
+          aria-label="Edit artifact"
         >
-          <Pencil size={14} />
+          <Pencil size={14} aria-hidden="true" />
         </Button>
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 w-7 p-0 max-md:h-touch max-md:w-touch text-destructive hover:text-destructive"
+          className="h-touch w-touch md:h-8 md:w-8 p-0 text-destructive hover:text-destructive"
           onClick={() => onDelete(document)}
+          aria-label="Delete artifact"
         >
-          <Trash2 size={14} />
+          <Trash2 size={14} aria-hidden="true" />
         </Button>
       </div>
     </div>

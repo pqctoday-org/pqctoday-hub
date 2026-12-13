@@ -5,10 +5,8 @@
 // is answered). Above the options sit the optional mark, one line on
 // what the answer changes, and the single assist strip; after the buttons, Copy link, Start over and
 // Skip step. The step bodies keep their own option grids, escape hatches and import toggles.
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Info, ArrowRight } from 'lucide-react'
-import toast from 'react-hot-toast'
-import { Button } from '../../ui/button'
 import { Chip, RoleButton, WizardStep, verbLabel } from '@/components/grammar'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { logAssessReset } from '../../../utils/analytics'
@@ -44,6 +42,13 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
   // (which differs from it on the full track).
   const storeStep = useAssessmentStore((s) => s.currentStep)
   const [infoOpen, setInfoOpen] = useState(false)
+  const [linkCopied, setLinkCopied] = useState(false)
+
+  useEffect(() => {
+    if (!linkCopied) return
+    const timer = window.setTimeout(() => setLinkCopied(false), 3500)
+    return () => window.clearTimeout(timer)
+  }, [linkCopied])
 
   const meta = STEP_META[activeKey]
   const cswp = ASSESS_STEP_TO_CSWP39[activeKey]
@@ -55,8 +60,8 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
     const url = new URL(window.location.href)
     // ?step=<n> is 1-based (the address contract); the store counts from 0.
     url.searchParams.set('step', String(storeStep + 1))
-    navigator.clipboard.writeText(url.toString())
-    toast.success('Resume link copied — your answers are saved on this device')
+    void navigator.clipboard.writeText(url.toString())
+    setLinkCopied(true)
   }
 
   const StepBody = single
@@ -117,15 +122,15 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
                 <div className="min-w-0 flex-1">
                   <AssessAssistStrip key={activeKey} why={meta.why} lead={meta.subtitle} />
                 </div>
-                <Button
-                  variant="ghost"
+                <RoleButton
+                  emphasis="quiet"
+                  dense
                   onClick={() => setInfoOpen(true)}
-                  className="h-auto min-h-touch min-w-touch shrink-0 rounded-lg p-1.5 text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                  className="min-h-touch min-w-touch shrink-0"
                   aria-label="How this step is personalized"
-                  title="How this step is personalized"
                 >
-                  <Info size={14} />
-                </Button>
+                  <Info size={14} aria-hidden="true" />
+                </RoleButton>
               </div>
             </div>
           }
@@ -154,13 +159,16 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
             ) : undefined
           }
           endActions={
-            <RoleButton
-              emphasis="quiet"
-              onClick={saveLink}
-              title="Copy a link to resume from this step"
-            >
-              {verbLabel('saveLink')}
-            </RoleButton>
+            <span className="inline-flex items-center gap-2">
+              <RoleButton emphasis="quiet" onClick={saveLink}>
+                {verbLabel('saveLink')}
+              </RoleButton>
+              {linkCopied && (
+                <span role="status" aria-live="polite" className="type-small text-chip-ok-fg">
+                  Link copied
+                </span>
+              )}
+            </span>
           }
           footerActions={
             <>
@@ -170,7 +178,6 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
                   logAssessReset()
                   reset()
                 }}
-                title="Clear all answers and start over"
               >
                 {verbLabel('startOver')}
               </RoleButton>

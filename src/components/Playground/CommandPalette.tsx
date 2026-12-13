@@ -11,6 +11,7 @@ import FocusLock from 'react-focus-lock'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { Search, Zap, Container, CornerDownLeft, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { RoleButton } from '@/components/grammar'
 import { Button } from '../ui/button'
 import type { WorkshopTool } from './workshopRegistry'
 import { VERBS, type VerbId, verbsFor, runFor, expandSearchQuery } from './cryptoLabTaxonomy'
@@ -143,7 +144,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-start justify-center bg-scrim/60 px-4 pt-[12vh]">
+    <div className="fixed inset-0 z-dialog flex items-start justify-center bg-scrim/60 px-4 pt-[12vh]">
       <Button
         variant="ghost"
         onClick={onClose}
@@ -156,7 +157,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Command palette"
-          className="glass-panel relative w-[640px] max-w-full overflow-hidden"
+          className="relative w-[640px] max-w-full overflow-hidden rounded-2xl border-2 border-ink bg-card shadow-lg"
         >
           {/* Search row */}
           <div className="flex items-center gap-2.5 border-b border-border px-4">
@@ -168,16 +169,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               onKeyDown={onInputKeyDown}
               placeholder="Run a tool, algorithm or task…"
               aria-label="Search the Crypto Lab"
-              className="h-12 flex-1 bg-transparent type-body text-foreground placeholder:text-muted-foreground focus:outline-none"
+              className="h-12 flex-1 bg-transparent type-field text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
-            <Button
-              variant="ghost"
+            <RoleButton
+              emphasis="quiet"
+              dense
               onClick={onClose}
               aria-label="Close"
-              className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+              className="max-md:h-touch max-md:w-touch md:h-8 md:w-8 p-0 text-muted-foreground hover:text-foreground"
             >
               <X className="w-4 h-4" aria-hidden="true" />
-            </Button>
+            </RoleButton>
           </div>
 
           <div

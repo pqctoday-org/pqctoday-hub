@@ -85,11 +85,13 @@ describe('QRASection', () => {
 
   it('renders the five framework section headings', () => {
     renderQRA()
-    expect(screen.getByText(/Executive Summary/i)).toBeInTheDocument()
-    expect(screen.getByText('Answer-derived attention map')).toBeInTheDocument()
-    expect(screen.getByText('Prioritised Backlog')).toBeInTheDocument()
-    expect(screen.getByText('Requirements to verify')).toBeInTheDocument()
-    expect(screen.getByText('Selected source mapping')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Executive Summary/i })).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Answer-derived attention map' })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Prioritised Backlog' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Requirements to verify' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Selected source mapping' })).toBeInTheDocument()
   })
 
   it('shows the exec-summary headline numbers', () => {
@@ -154,8 +156,8 @@ describe('QRASection', () => {
 
   it('maps all compliance frameworks with obligation badges', () => {
     renderQRA()
-    expect(screen.getByText('Source states PQC required')).toBeInTheDocument()
-    expect(screen.getByText('No PQC mandate yet')).toBeInTheDocument()
+    expect(screen.getAllByText('Source states PQC required').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText('No PQC mandate yet').length).toBeGreaterThanOrEqual(1)
   })
 
   it('keeps the heatmap locked on a quick assessment even though coarse scores exist', () => {

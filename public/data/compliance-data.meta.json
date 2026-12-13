@@ -1,50 +1,53 @@
 {
   "schemaVersion": 1,
-  "publicationId": "21a8e43d3b06b2486c68877528ce85d08e07f968864d366f68b63264896ee172",
-  "generatedAt": "2026-11-12T08:30:14+00:00",
+  "publicationId": "e4899e0f8fea16a527b942c846cac2703faa772c12541b942293d78f6bccf8ac",
+  "generatedAt": "2026-12-13T18:54:09+00:00",
   "scope": {
     "fips": "FIPS 140-3 only (NIST CMVP)",
     "cavp": "NIST CAVP validations for ML-KEM, ML-DSA, SLH-DSA, LMS",
     "esv": "NIST CMVP Entropy Source Validation certificates (SP 800-90B)",
     "cc": "Common Criteria Portal certified + archived lists, ANSSI (CC and CSPN), ENISA EUCC",
-    "excluded": ["FIPS 140-2", "national programmes other than those listed"]
+    "excluded": [
+      "FIPS 140-2",
+      "national programmes other than those listed"
+    ]
   },
   "partitions": {
     "fips": {
       "label": "NIST CMVP \u2014 FIPS 140-3",
       "sourceUrl": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules/search/all?searchMode=Advanced&Standard=FIPS+140-3&ValidationStatus=Active",
-      "retrievedAt": "2026-11-12T08:30:14+00:00",
-      "count": 831
+      "retrievedAt": "2026-12-13T13:43:08+00:00",
+      "count": 870
     },
     "cavp": {
       "label": "NIST CAVP \u2014 ML-KEM, ML-DSA, SLH-DSA, LMS",
       "sourceUrl": "https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/validation-search",
-      "retrievedAt": "2026-11-12T08:40:30+00:00",
-      "count": 341
+      "retrievedAt": "2026-12-13T13:53:36+00:00",
+      "count": 354
     },
     "esv": {
       "label": "NIST CMVP \u2014 Entropy Source Validations",
       "sourceUrl": "https://csrc.nist.gov/projects/cryptographic-module-validation-program/entropy-validations/search",
-      "retrievedAt": "2026-11-12T08:51:14+00:00",
-      "count": 363
+      "retrievedAt": "2026-12-13T15:49:18+00:00",
+      "count": 368
     },
     "cc": {
       "label": "Common Criteria Portal",
       "sourceUrl": "https://www.commoncriteriaportal.org/products/",
-      "retrievedAt": "2026-11-12T08:55:40+00:00",
-      "count": 906
+      "retrievedAt": "2026-12-13T15:53:39+00:00",
+      "count": 882
     },
     "anssi": {
       "label": "ANSSI (CC and CSPN)",
       "sourceUrl": "https://messervices.cyber.gouv.fr/visas/catalogue-produits-services-profils-de-protection-sites-certifies-qualifies-agrees-anssi.pdf",
-      "retrievedAt": "2026-11-12T08:55:48+00:00",
+      "retrievedAt": "2026-12-13T15:53:47+00:00",
       "count": 191
     },
     "eucc": {
       "label": "ENISA EUCC",
       "sourceUrl": "https://certification.enisa.europa.eu/certificates_en",
-      "retrievedAt": "2026-11-12T08:56:02+00:00",
-      "count": 122
+      "retrievedAt": "2026-12-13T15:53:54+00:00",
+      "count": 155
     }
   },
   "exclusions": {
