@@ -34804,6 +34804,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "Google-Cloud-Load-Balancing",
+      "refId": "Google-Cloud-Load-Balancing",
+      "file": "Google-Cloud-Load-Balancing-c51589e1-e9ee75b8.html",
+      "sizeBytes": 192687,
+      "content_type": "text/html",
+      "url": "https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls",
+      "sha256": "e9ee75b812d14e45e81207eaac1725152516455eea89de392e91a57aa062170a",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-13T04:48:41.595463+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
