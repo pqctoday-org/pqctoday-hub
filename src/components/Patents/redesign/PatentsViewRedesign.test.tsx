@@ -66,7 +66,7 @@ describe('PatentsViewRedesign', () => {
     expect(screen.getByText(`${pqcCount.toLocaleString('en-GB')} PQC patents`)).toBeInTheDocument()
     expect(
       screen.getByRole('tab', {
-        name: new RegExp(`^Explore\\s*${pqcCount.toLocaleString('en-GB')}$`),
+        name: `Explore (${pqcCount.toLocaleString('en-GB')})`,
       })
     ).toBeInTheDocument()
     fireEvent.click(corpusPill())
@@ -76,13 +76,13 @@ describe('PatentsViewRedesign', () => {
     ).toBeInTheDocument()
   })
 
-  it('the Explore tab label carries the count of the patents in scope', () => {
+  it('the Explore tab label carries the spaced parenthesised count of the patents in scope', () => {
     renderView()
-    expect(
-      screen.getByRole('tab', {
-        name: new RegExp(`^Explore\\s*${pqcCount.toLocaleString('en-GB')}$`),
-      })
-    ).toBeInTheDocument()
+    const exploreTab = screen.getByRole('tab', {
+      name: `Explore (${pqcCount.toLocaleString('en-GB')})`,
+    })
+    expect(exploreTab).toBeInTheDocument()
+    expect(exploreTab.textContent).toBe(`Explore (${pqcCount.toLocaleString('en-GB')})`)
   })
 
   it.each(['/patents', '/patents?tab=explore', '/patents?tab=search'])(

@@ -153,7 +153,7 @@ export function MobileWorldView() {
     : undefined
 
   return (
-    <div className="flex min-h-full flex-col bg-background" data-mobile-world>
+    <main className="flex min-h-full flex-col bg-background" data-mobile-world>
       <h1 className="sr-only">World: the City and Real-World Sites</h1>
 
       {/* Sticky 2-row mobile controls: Row 1 = Mode switcher, Row 2 = 4 View tabs */}
@@ -374,6 +374,6 @@ export function MobileWorldView() {
           onClose={() => setStory(null)}
         />
       )}
-    </div>
+    </main>
   )
 }

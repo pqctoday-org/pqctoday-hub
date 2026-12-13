@@ -2355,7 +2355,7 @@ export function ForceClusterView() {
     // On a phone the header used to leave the graph a strip about 55px tall.
     // The column scrolls itself (CANVAS_PAGE_COLUMN): its box ends above the
     // phone's bottom bar, so the stage's bottom controls stay reachable.
-    <div className={cn(CANVAS_PAGE_COLUMN, 'bg-background')}>
+    <main className={cn(CANVAS_PAGE_COLUMN, 'bg-background')}>
       {/* A compact header above the canvas (decision 98): the page name and the record count
           are visible, and the graph keeps the rest of the screen. */}
       <div className="shrink-0 px-3 pb-2 pt-3 sm:px-4">
@@ -2935,6 +2935,6 @@ export function ForceClusterView() {
           <TourCaption node={tourCaptionNode} panelOpen={!!selectedNode} />
         )}
       </div>
-    </div>
+    </main>
   )
 }
