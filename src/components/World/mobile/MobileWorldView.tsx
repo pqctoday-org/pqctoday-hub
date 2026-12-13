@@ -4,6 +4,7 @@
 // Lazily loaded by WorldView on phones (< 600px shorter side) so phones never download Three.js
 // or the 4.2 MB globe.html iframe while keeping full URL deep-link parity with desktop.
 import { useEffect, useState } from 'react'
+import { ChoiceChips, RoleButton } from '@/components/grammar'
 import { MobileSheet } from '@/components/Mobile/primitives/Sheet'
 import { Button } from '@/components/ui/button'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
@@ -45,6 +46,10 @@ export function MobileWorldView() {
     highlightThreatId,
     rawRoom,
     sitesOf,
+    rawCountry,
+    rawSite,
+    rawVendor,
+    rawLayer,
     go,
     selectBuilding,
   } = useWorldParams()
@@ -119,26 +124,13 @@ export function MobileWorldView() {
 
       {/* Sticky 2-row mobile controls: Row 1 = Mode switcher, Row 2 = 4 View tabs */}
       <div className="sticky top-0 z-20 space-y-2 border-b border-border bg-card px-3 py-2">
-        <div
-          role="radiogroup"
-          aria-label="What if the cryptography breaks?"
-          className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-background p-1"
-        >
-          {WORLD_BREAK_MODES.map((m) => (
-            <Button
-              key={m.id}
-              type="button"
-              role="radio"
-              size="sm"
-              variant={mode === m.id ? 'default' : 'ghost'}
-              aria-checked={mode === m.id}
-              className="h-8 rounded-lg px-2 text-xs font-bold"
-              onClick={() => setMode(m.id)}
-            >
-              {m.shortLabel}
-            </Button>
-          ))}
-        </div>
+        <ChoiceChips
+          label="What if the cryptography breaks?"
+          options={WORLD_BREAK_MODES.map((m) => ({ value: m.id, label: m.shortLabel }))}
+          value={mode}
+          onChange={(v) => setMode(v as typeof mode)}
+          className="justify-between"
+        />
 
         {mode !== 'normal' && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-fg2">
@@ -160,18 +152,18 @@ export function MobileWorldView() {
 
         <div role="tablist" aria-label="World views" className="grid grid-cols-4 gap-1">
           {TABS.map((t) => (
-            <Button
+            <RoleButton
               key={t.id}
               type="button"
               role="tab"
-              size="sm"
-              variant={tab === t.id ? 'secondary' : 'outline'}
+              dense
+              emphasis={tab === t.id ? 'primary' : 'quiet'}
               aria-selected={tab === t.id}
-              className="h-9 rounded-lg px-2 text-xs font-bold"
+              className="justify-center"
               onClick={() => handleSelectTab(t.id)}
             >
               {t.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </div>
@@ -215,6 +207,10 @@ export function MobileWorldView() {
           <MobileWorldSites
             mode={mode}
             sitesOf={sitesOf}
+            country={rawCountry}
+            vendor={rawVendor}
+            site={rawSite}
+            layer={rawLayer}
             onClearSitesFilter={() => go({ level: 'globe' })}
             onOpenBuilding={(id) => {
               setTab('places')

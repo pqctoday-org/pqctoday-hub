@@ -245,6 +245,10 @@ export interface GlobeUse {
   href: string
   /** The lesson its record names, when the site has it. */
   learn?: { label: string; href: string }
+  /** Hands-on Playground / Sandbox tools linked to this use case. */
+  tools?: { label: string; href: string }[]
+  /** Authoritative source document in the Hub Library. */
+  source?: { label: string; href: string }
   today: string[]
   fix: string[]
   status: string
@@ -326,16 +330,21 @@ export function globeCrypto(useCases: IndustryUseCase[]): Record<string, GlobeLa
     // eslint-disable-next-line security/detect-object-injection
     out[layer] = {
       building: { id: b.id, name: b.name },
-      uses: cases.slice(0, 4).map((u) => ({
-        id: u.useCaseId,
-        label: u.useCaseLabel,
-        href: landscapeHref(u.useCaseId),
-        learn: nextSteps(u).learn,
-        today: u.classicalMechanisms.map(mechanism),
-        fix: u.pqcMechanisms.map(mechanism),
-        status: isQuantumBroken(u) ? MIGRATION[u.migrationStatus] : NOTHING_TO_REPLACE,
-        exposed: isQuantumBroken(u),
-      })),
+      uses: cases.slice(0, 4).map((u) => {
+        const steps = nextSteps(u, 2)
+        return {
+          id: u.useCaseId,
+          label: u.useCaseLabel,
+          href: landscapeHref(u.useCaseId),
+          learn: steps.learn,
+          tools: steps.tools.length ? steps.tools : undefined,
+          source: steps.source,
+          today: u.classicalMechanisms.map(mechanism),
+          fix: u.pqcMechanisms.map(mechanism),
+          status: isQuantumBroken(u) ? MIGRATION[u.migrationStatus] : NOTHING_TO_REPLACE,
+          exposed: isQuantumBroken(u),
+        }
+      }),
       note: link.note,
       total: cases.length,
       exposed: exposed.length,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Shared World URL & deep-link parameter management (?level=, ?building=, ?room=, ?mode=, ?sites=,
-// ?usecase=, ?threat=, ?module=, ?tool=, ?product=, ?ref=, ?protocol=, ?mechanism=).
+// ?country=, ?site=, ?vendor=, ?layer=, ?usecase=, ?threat=, ?module=, ?tool=, ?product=, ?ref=,
+// ?protocol=, ?mechanism=).
 // Used by both desktop WorldScene and phone MobileWorldView so every shared link and cross-page
 // deep link resolves identically on all screen sizes.
 import { useCallback, useEffect } from 'react'
@@ -45,12 +46,24 @@ export function useWorldParams() {
     : undefined
 
   const go = useCallback(
-    (next: { level: WorldLevel; building?: string | null; sites?: string }) => {
+    (next: {
+      level: WorldLevel
+      building?: string | null
+      sites?: string
+      country?: string
+      site?: string
+      vendor?: string
+      layer?: string
+    }) => {
       setParams((prev) => {
         const p = new URLSearchParams()
         p.set('level', next.level)
         if (next.building) p.set('building', next.building)
         if (next.sites) p.set('sites', next.sites)
+        if (next.country) p.set('country', next.country)
+        if (next.site) p.set('site', next.site)
+        if (next.vendor) p.set('vendor', next.vendor)
+        if (next.layer) p.set('layer', next.layer)
         return keepWorldMode(prev, p)
       })
     },
@@ -198,6 +211,10 @@ export function useWorldParams() {
 
   const rawSites = params.get('sites')
   const sitesOf = rawSites && globeLayersOf(rawSites).length ? rawSites : null
+  const rawCountry = params.get('country')
+  const rawSite = params.get('site')
+  const rawVendor = params.get('vendor')
+  const rawLayer = params.get('layer')
   const activeBuildingId = rawRoom ? (roomHome?.id ?? null) : buildingId
   const activeUseCaseId =
     rawUseCase &&
@@ -220,6 +237,10 @@ export function useWorldParams() {
     rawRoom,
     roomHome,
     sitesOf,
+    rawCountry,
+    rawSite,
+    rawVendor,
+    rawLayer,
     go,
     selectBuilding,
   }
