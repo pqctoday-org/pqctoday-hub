@@ -107,7 +107,7 @@ export function NavigateSearch({
               setQuery('')
             }
           }}
-          className="h-8 w-full bg-transparent text-xs text-foreground placeholder:text-muted-foreground focus:outline-none"
+          className="max-md:min-h-touch md:h-9 w-full bg-transparent type-field text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
       </div>
       {/* Read out as the result count changes, so a screen-reader user hears the matches. */}
@@ -115,7 +115,7 @@ export function NavigateSearch({
         {open ? `${results.length} matching record${results.length === 1 ? '' : 's'}` : ''}
       </p>
       {open && results.length === 0 && (
-        <p className="mt-1 px-2 py-1 text-xs text-muted-foreground">No record matches.</p>
+        <p className="mt-1 px-2 py-1 type-small text-muted-foreground">No record matches.</p>
       )}
       {open && results.length > 0 && (
         <ul
@@ -136,7 +136,7 @@ export function NavigateSearch({
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => pick(i)}
               onMouseEnter={() => setActive(i)}
-              className={`flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs ${
+              className={`flex cursor-pointer items-center gap-2 rounded px-2 py-1 max-md:min-h-touch type-small ${
                 i === active ? 'bg-muted text-foreground' : 'text-foreground'
               }`}
             >

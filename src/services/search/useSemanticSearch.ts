@@ -118,6 +118,10 @@ function hitToResourceId(chunk: RAGChunk | undefined): string | null {
     const v = (chunk.metadata as { patentNumber?: string } | undefined)?.patentNumber
     return v ?? chunk.title
   }
+  if (chunk.source === 'assessment') {
+    const m = chunk.metadata as { id?: string; questionId?: string } | undefined
+    return m?.id ?? m?.questionId ?? chunk.id
+  }
   return null
 }
 
@@ -164,11 +168,14 @@ export function useSemanticSearch(
     const timer = setTimeout(async () => {
       setLoading(true)
       try {
-        // Kick off runtime init lazily if not ready (no-op if already ready).
-        // initEmbeddingRuntime throws/rejects on failure → we catch below
-        // and fall back to 'lexical'.
-        if (!isEmbeddingRuntimeReady()) {
-          await initEmbeddingRuntime()
+        // Ensure the shared corpus singleton is initialized BEFORE loading the
+        // heavy embedding runtime. Previously, visitors who typed in an in-page
+        // search box without opening ⌘K first downloaded embeddings.bin + the
+        // ONNX model and then silently fell back to 'lexical' because
+        // `UnifiedSearchService.isReady` was still false.
+        const svc = UnifiedSearchService.getInstance()
+        if (!svc.isReady) {
+          await svc.initialize()
         }
         if (cancelled || myRun !== runId.current) return
         const candidateIds = candidateChunkIds(sources)
@@ -177,12 +184,18 @@ export function useSemanticSearch(
           setHits([])
           return
         }
+        // Kick off runtime init lazily if not ready (no-op if already ready).
+        // initEmbeddingRuntime throws/rejects on failure → we catch below
+        // and fall back to 'lexical'.
+        if (!isEmbeddingRuntimeReady()) {
+          await initEmbeddingRuntime()
+        }
+        if (cancelled || myRun !== runId.current) return
         const cosineHits = await cosineSearch(trimmed, {
           candidateIds,
           k: limit,
         })
         if (cancelled || myRun !== runId.current) return
-        const svc = UnifiedSearchService.getInstance()
         const ranked: SemanticHit[] = []
         const seen = new Set<string>()
         for (const h of cosineHits) {

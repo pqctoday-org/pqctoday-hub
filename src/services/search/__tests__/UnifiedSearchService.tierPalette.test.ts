@@ -8,7 +8,7 @@
  * tiers.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { UnifiedSearchService } from '../UnifiedSearchService'
+import { UnifiedSearchService, trustedSourceTier } from '../UnifiedSearchService'
 import { getScoresForType } from '@/data/trustScore'
 import type { RAGChunk } from '@/types/ChatTypes'
 
@@ -113,5 +113,64 @@ describe('searchPalette — authoritativeOnly toggle (§14.3 step 5)', () => {
 
     const restricted = svc.searchPalette(token, { authoritativeOnly: true })
     expect(restricted).toHaveLength(0)
+  })
+
+  it('keeps 1_Authoritative and 2_Core trusted-sources visible under authoritativeOnly', () => {
+    expect(trustedSourceTier('1_Authoritative')).toBe('Authoritative')
+    expect(trustedSourceTier('2_Core')).toBe('High')
+    expect(trustedSourceTier('3_Supporting')).toBe('Moderate')
+    expect(trustedSourceTier('4_Contextual')).toBe('Low')
+    expect(trustedSourceTier('unknown')).toBeNull()
+
+    const token = 'TRUSTEDSOURCEAUTHZZZ'
+    const corpus: RAGChunk[] = [
+      {
+        id: 'ts-auth',
+        source: 'trusted-sources',
+        title: 'NIST',
+        content: `${token} standards body`,
+        category: 'trusted-sources',
+        metadata: { sourceId: 'nist', trustTier: '1_Authoritative' },
+      },
+      {
+        id: 'ts-core',
+        source: 'trusted-sources',
+        title: 'IETF',
+        content: `${token} standards body`,
+        category: 'trusted-sources',
+        metadata: { sourceId: 'ietf', trustTier: '2_Core' },
+      },
+      {
+        id: 'ts-supp',
+        source: 'trusted-sources',
+        title: 'Supporting Org',
+        content: `${token} supporting`,
+        category: 'trusted-sources',
+        metadata: { sourceId: 'supp', trustTier: '3_Supporting' },
+      },
+    ]
+    const svc = UnifiedSearchService.getInstance()
+    svc.initializeWithCorpus(corpus)
+
+    const restricted = svc.searchPalette(token, { authoritativeOnly: true })
+    expect(restricted.map((r) => r.id)).toEqual(['ts-auth', 'ts-core'])
+  })
+
+  it('supplements MiniSearch with exact entityIndex metadata lookups (e.g. vendorId)', () => {
+    const corpus: RAGChunk[] = [
+      {
+        id: 'vnd-1',
+        source: 'vendors',
+        title: 'Acme Quantum Corp',
+        content: 'Post-quantum hardware security modules',
+        category: 'vendors',
+        metadata: { vendorId: 'VND-999' },
+      },
+    ]
+    const svc = UnifiedSearchService.getInstance()
+    svc.initializeWithCorpus(corpus)
+
+    const hits = svc.searchPalette('VND-999')
+    expect(hits.map((r) => r.id)).toEqual(['vnd-1'])
   })
 })
