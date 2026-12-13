@@ -196,10 +196,12 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'france-anssi-initial-pqc-position-paper': ['France:ANSSI — Initial PQC Position Paper'],
   'france-anssi-ipsec-dr-referential-update-planned': [
+    'France:ANSSI — ANSSI-PA-120 v1.0 IPsec PQC Implementation Guide for DR Systems Published (PQ Key Exchange)',
     'France:ANSSI — IPsec DR Referential Update (Planned)',
   ],
   'france-anssi-pg-083-cryptographic-guide-update-planned': [
     'France:ANSSI — PG-083 Cryptographic Guide Update (Planned)',
+    'France:ANSSI — PG-083 v3.00 Cryptographic Mechanisms Guide Published (Quantum Threat Addressed)',
   ],
   'france-anssi-phase-1-pre-quantum-security': ['France:ANSSI — Phase 1 - Pre-Quantum Security'],
   'france-anssi-phase-2-hybridization-required': [
@@ -263,6 +265,7 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   ],
   'global-3gpp-sa3-release-20-pqc-cryptographic-profiles-target': [
     'Global:3GPP SA3 — Release 20 PQC Cryptographic Profiles Target (TS 33.210 and TS 33.310, SA#114)',
+    'Global:3GPP SA3 — Release 20 PQC Migration Work Item Approved (SP-260663: PQCMigration_Ph1-SEC, TS 33.210/33.310)',
   ],
   'global-3gpp-sa3-tr-33-703-v20-0-0-published-study-on-transit': [
     'Global:3GPP SA3 — TR 33.703 V20.0.0 Published (Study on Transitioning to PQC in 3GPP)',
