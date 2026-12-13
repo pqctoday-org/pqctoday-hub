@@ -390,6 +390,9 @@ function BrowseTable({
                 cnsa.status === 'excluded') && (
                 <Chip family="category" word={cnsa.label} title={cnsa.rationale} />
               )}
+              {a.cryptoFamily === 'Symmetric' && (
+                <Chip family="category" word="Symmetric (non-PQC)" />
+              )}
               {a.hasResearchGap && (
                 <Chip
                   family="category"

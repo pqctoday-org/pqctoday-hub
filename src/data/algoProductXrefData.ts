@@ -53,15 +53,18 @@ const { data: allXrefs, metadata } = loadLatestCSV<RawXrefRow, AlgoProductXref>(
 export const algoProductXrefs: AlgoProductXref[] = allXrefs
 
 /**
- * Lookup map: algorithmName → AlgoProductXref[]
+ * Lookup map: baseAlgoName(algorithmName) → AlgoProductXref[]
  * O(1) access for the modal — built once at module load.
+ * Keyed by baseAlgoName so parenthetical parameter suffixes (e.g. "LMS-SHA256 (H20/W8)")
+ * match resolveAlgoXrefs's lookup normalisation.
  */
 export const implsByAlgorithm: Map<string, AlgoProductXref[]> = allXrefs.reduce((map, xref) => {
-  const existing = map.get(xref.algorithmName)
+  const key = baseAlgoName(xref.algorithmName)
+  const existing = map.get(key)
   if (existing) {
     existing.push(xref)
   } else {
-    map.set(xref.algorithmName, [xref])
+    map.set(key, [xref])
   }
   return map
 }, new Map<string, AlgoProductXref[]>())

@@ -9,7 +9,7 @@
  */
 import { useState } from 'react'
 import { Ruler } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { ClaimLine } from '../components/ClaimLine'
 import { SIZE_COLUMNS, sizeRows, type SizeColumn } from '../data/workshopData'
 
@@ -22,7 +22,7 @@ export const SizeComparator = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Ruler size={20} className="text-primary" />
@@ -76,15 +76,14 @@ export const SizeComparator = () => {
           <p className="text-xs text-muted-foreground">Show bars for</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Bar column">
             {SIZE_COLUMNS.map((c) => (
-              <Button
+              <RoleButton
                 key={c.id}
-                type="button"
-                variant={column === c.id ? 'gradient' : 'outline'}
+                dense
+                emphasis={column === c.id ? 'primary' : 'secondary'}
                 onClick={() => setColumn(c.id)}
-                className="text-xs"
               >
                 {c.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -107,7 +106,7 @@ export const SizeComparator = () => {
         </ul>
       </section>
 
-      <section className="glass-panel p-6 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
         <h3 className="type-block-title">Where the sizes are stated</h3>
         <p className="text-sm text-muted-foreground">
           Compare the ML-KEM and ML-DSA rows with these sentences.
