@@ -89,7 +89,7 @@ const PARTS: WorkshopPart[] = [
 export const QKDModule: FC = () => (
   <ModuleShell
     manifest={manifest}
-    description="Explore QKD fundamentals, BB84 protocol simulation, classical post-processing, and global deployment landscape."
+    description="Explore QKD fundamentals, BB84 protocol simulation, classical post-processing, global deployments, QKD with classical protocols, and HSM key derivation."
     learn={(api) => <QKDIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => (
       <QKDExercises

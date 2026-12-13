@@ -367,7 +367,7 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
                 {state.isSecure ? (
                   <>
                     <Shield size={12} className="text-success" />
-                    <span className="text-xs text-success font-medium">Key is secure</span>
+                    <span className="text-xs text-success font-medium">QBER below threshold</span>
                   </>
                 ) : (
                   <>

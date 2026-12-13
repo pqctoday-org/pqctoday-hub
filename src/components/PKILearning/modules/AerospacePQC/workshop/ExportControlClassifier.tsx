@@ -101,9 +101,18 @@ export const ExportControlClassifier: React.FC = () => {
           <Globe size={16} className="text-primary" />
           <h3 className="type-block-title">Export to {destination.country}</h3>
           <span
-            className={`ml-auto px-3 py-1 rounded-full type-chip border ${LICENSE_EASE_COLORS[destination.licenseEase]}`}
+            className={`ml-auto px-3 py-1 rounded-full type-chip border ${LICENSE_EASE_COLORS[product.id === 'military-crypto-unit' && destination.licenseEase === 'streamlined' ? 'standard' : destination.licenseEase]}`}
           >
-            {destination.licenseEase.charAt(0).toUpperCase() + destination.licenseEase.slice(1)}
+            {(product.id === 'military-crypto-unit' && destination.licenseEase === 'streamlined'
+              ? 'standard'
+              : destination.licenseEase
+            )
+              .charAt(0)
+              .toUpperCase() +
+              (product.id === 'military-crypto-unit' && destination.licenseEase === 'streamlined'
+                ? 'standard'
+                : destination.licenseEase
+              ).slice(1)}
           </span>
         </div>
 
@@ -177,9 +186,11 @@ export const ExportControlClassifier: React.FC = () => {
                   <td className="py-2 px-3 text-muted-foreground">{dest.alliance}</td>
                   <td className="text-center py-2 px-3">
                     <span
-                      className={`px-2 py-0.5 rounded type-chip border ${LICENSE_EASE_COLORS[dest.licenseEase]}`}
+                      className={`px-2 py-0.5 rounded type-chip border ${LICENSE_EASE_COLORS[product.id === 'military-crypto-unit' && dest.licenseEase === 'streamlined' ? 'standard' : dest.licenseEase]}`}
                     >
-                      {dest.licenseEase}
+                      {product.id === 'military-crypto-unit' && dest.licenseEase === 'streamlined'
+                        ? 'standard'
+                        : dest.licenseEase}
                     </span>
                   </td>
                   <td className={`py-2 px-3 text-xs ${r.verdictColor}`}>{r.verdict}</td>

@@ -16,7 +16,7 @@
 export type FipsStatus =
   | 'active' // validated cert currently active
   | 'active-pqc' // active cert covers FIPS 203/204/205
-  | 'historical' // cert expired/superseded but still usable per SP 800-131B
+  | 'historical' // cert expired/superseded but still usable per SP 800-131A
   | 'revoked' // cert revoked
   | 'in-mip' // module in Modules-in-Process queue
   | 'not-validated' // no CMVP validation

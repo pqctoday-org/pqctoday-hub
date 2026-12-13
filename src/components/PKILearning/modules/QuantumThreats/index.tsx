@@ -89,7 +89,7 @@ export const PARTS: WorkshopPart[] = [
       shows:
         'Whether a signing credential issued today is still valid in the chosen CRQC year, and the re-issuance deadline before it. Unlike HNDL, it needs no traffic interception, since signed artifacts such as certificate chains and firmware images are often public, so RSA and ECDSA signers must move to ML-DSA or SLH-DSA before a CRQC can recover the classical key.',
       limits:
-        'The CRQC year is a scenario input, not an arrival prediction, and it starts at a hard-coded 2035. The credential test only compares the expiry year, without checking timestamps, revocation or archived signatures; long-term validation of old signatures also needs trusted timestamps and archived certificate status, and the cited secp256k1 estimate gives no TLS handshake attack time or arrival date.',
+        'The CRQC year is a scenario input, not an arrival prediction, and it starts at the planning year of this site’s CRQC planning range. The credential test only compares the expiry year, without checking timestamps, revocation or archived signatures; long-term validation of old signatures also needs trusted timestamps and archived certificate status, and the cited secp256k1 estimate gives no TLS handshake attack time or arrival date.',
       withYourTools:
         'List your signing certificates, run openssl x509 -in cert.pem -noout -enddate on each, and mark every certificate whose notAfter date falls after the CRQC year you chose.',
     },
@@ -140,7 +140,8 @@ export const QuantumThreatsModule: FC = () => (
     )}
     workshopParts={PARTS}
     renderWorkshopStep={(index, configKey, config) => {
-      const c = config as { algorithmA?: string; algorithmB?: string } | undefined
+      const c = config as
+        { algorithmA?: string; algorithmB?: string; dataLifetime?: number } | undefined
       switch (index) {
         case 0:
           return (
@@ -160,7 +161,7 @@ export const QuantumThreatsModule: FC = () => (
             />
           )
         case 3:
-          return <HNDLTimeline />
+          return <HNDLTimeline key={`hndl-${configKey}`} initialDataLifetime={c?.dataLifetime} />
         case 4:
           return <HNFLTimeline />
         case 5:

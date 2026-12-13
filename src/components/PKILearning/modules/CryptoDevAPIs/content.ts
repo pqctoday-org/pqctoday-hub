@@ -68,6 +68,10 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('RFC-9763'),
+    getStandard('PKCS11-V32-OS-OASIS'),
+    getStandard('RFC-7512-The-PKCS-11-URI-Scheme'),
+    getStandard('OpenJDK-JEP-496-ML-KEM'),
+    getStandard('OpenJDK-JEP-497-ML-DSA'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('Announcing-NET-10'), // m-crypto-dev-apis: November 2025
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
@@ -83,6 +87,10 @@ export const content: ModuleContent = {
     getAlgorithm('ML-DSA-65'),
     getAlgorithm('ML-KEM-512'),
     getAlgorithm('ML-KEM-768'),
+    getAlgorithm('ML-KEM-1024'),
+    getAlgorithm('ML-DSA-87'),
+    getAlgorithm('RSA-3072'),
+    getAlgorithm('ECDSA P-256'),
     getAlgorithm('RSA-2048'),
     getAlgorithm('SLH-DSA-SHA2-128s'),
     getAlgorithm('X25519'),
@@ -99,7 +107,7 @@ export const content: ModuleContent = {
 
   narratives: {
     overview:
-      'Intermediate-level module (80 min, 8 workshop steps) covering post-quantum cryptography integration across the major cryptographic APIs and programming language ecosystems — JCA/JCE, OpenSSL EVP, PKCS#11 v3.2, Windows CNG, and language-specific PQC libraries. Teaches developers how to migrate production cryptographic code to PQC without vendor lock-in, using crypto agility patterns.',
+      'Intermediate-level module (8 workshop steps) covering post-quantum cryptography integration across the major cryptographic APIs and programming language ecosystems — JCA/JCE, OpenSSL EVP, PKCS#11 v3.2, Windows CNG, and language-specific PQC libraries. Teaches developers how to migrate production cryptographic code to PQC without vendor lock-in, using crypto agility patterns.',
     keyConcepts:
       'JCA/JCE (Java Cryptography Architecture / Extension): Provider-based architecture — Security.addProvider() inserts pluggable crypto backends. JDK 24+ includes ML-KEM (JEP 496, javax.crypto.KEM) and ML-DSA (JEP 497, Signature "ML-DSA") in the default providers; Oracle JDK 25 has them, and Oracle backported them to JDK 21.0.13 and 17.0.21 in October 2026. Oracle’s latest security updates on 17 November 2026 are JDK 25.0.5.1, 21.0.13.1, 17.0.21.1, 11.0.33.1 and 8u513; install the latest update in the chosen JDK line. Oracle JDK 11 and 8 are planned to receive PQC backports in the second half of 2027. On a JDK without the algorithms, or for SLH-DSA, register a current Bouncy Castle JCA provider (BC or BCFIPS); 1.79 is the historical ML-KEM/ML-DSA feature floor, not a recommendation to run that old release. Bouncy Castle Java 1.87 (11 November 2026) deprecates Classic McEliece and says it is no longer believed safe to use. Algorithm strings: "ML-KEM" / "ML-DSA" families with parameter sets such as "ML-KEM-768", "ML-DSA-65".',
     workshopSummary:

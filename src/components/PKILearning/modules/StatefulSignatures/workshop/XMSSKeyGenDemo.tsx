@@ -637,12 +637,14 @@ export const XMSSKeyGenDemo: React.FC<XMSSKeyGenDemoProps> = ({ hsm: hsmProp, in
                   body:
                     xmssHash === 'SHA-256'
                       ? 'SHA-256: RFC 8391 says XMSS does not rely on the collision resistance of the hash functions it uses. Standard choice; NIST FIPS 180-4 compliant. The XMSS-SHA2_h_256 sets are approved in SP 800-208.'
-                      : 'SHAKE128 XOF per the RFC 8391 XMSS-SHAKE_h_256 sets — same sizes as SHA-256. Note: SP 800-208’s SHAKE sets are the separate XMSS-SHAKE256_h_192/256 sets, which use SHAKE256.',
+                      : xmssHash === 'SHAKE256'
+                        ? 'SHAKE256 per the SP 800-208 XMSS-SHAKE256_h_256 sets (approved; the n=24 XMSS-SHAKE256_h_192 sets are also approved).'
+                        : 'SHAKE128 XOF per the RFC 8391 XMSS-SHAKE_h_256 sets — same sizes as SHA-256. Note: SP 800-208’s SHAKE sets are the separate XMSS-SHAKE256_h_192/256 sets, which use SHAKE256.',
                 },
                 {
                   label: 'n = 32 B (fixed)',
                   value: 'n=32 → 256-bit output',
-                  body: 'SP 800-208 §5 approves only 256-bit (n=32) XMSS sets. RFC 8391 also defines n=64 (512-bit) variants (e.g. XMSS-SHA2_10_512), but these are NOT included in NIST SP 800-208 and are not implemented here. No m selector needed.',
+                  body: 'SP 800-208 §5 approves 256-bit (n=32) and 192-bit (n=24) XMSS sets; this demo offers only the n=32 sets. RFC 8391 also defines n=64 (512-bit) variants (e.g. XMSS-SHA2_10_512), but these are NOT included in NIST SP 800-208 and are not implemented here. No m selector needed.',
                 },
                 {
                   label: 'H — Tree Height',

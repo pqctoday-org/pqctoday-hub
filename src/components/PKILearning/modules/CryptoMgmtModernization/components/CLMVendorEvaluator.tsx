@@ -100,12 +100,12 @@ export const CLMVendorEvaluator: React.FC = () => {
             </div>
             <p className="text-sm text-muted-foreground mb-4">
               Can the vendor issue and parse composite signatures (the IETF LAMPS composite ML-DSA
-              specification; check its current status) where a traditional signature and an ML-DSA
-              signature reside in the same X.509 structure?
+              specification, RFC 10073) where a traditional signature and an ML-DSA signature reside
+              in the same X.509 structure?
             </p>
             {vendor.hybrid ? (
               <div className="flex items-center gap-2 text-success font-medium text-sm">
-                <CheckCircle2 size={16} /> Draft Supported
+                <CheckCircle2 size={16} /> Supported
               </div>
             ) : (
               <div className="flex items-center gap-2 text-warning font-medium text-sm">

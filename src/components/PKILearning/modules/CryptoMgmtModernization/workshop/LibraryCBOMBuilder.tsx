@@ -269,6 +269,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       pqcSupport: row.pqcSupport,
       posture: row.posture,
       notes: row.notes,
+      eolDate: row.eolDate,
     }))
     onCbomExport(items)
   }, [cbomSlice, parsedSbom.valid, onCbomExport])

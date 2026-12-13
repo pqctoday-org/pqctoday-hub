@@ -24,11 +24,11 @@ const SCENARIOS: Scenario[] = [
     id: 'wallet-key-audit',
     title: '1. Wallet Cryptographic Key Audit',
     description:
-      'Open the EUDI Wallet (Step 1) and examine the key store. How many keys does María hold? Identify the key algorithm and purpose for each key slot. Consider: which keys are used for credential binding vs. device authentication, and what PQC replacements exist for each.',
+      'Issue a PID (Step 2) and a University Diploma (Step 3), then open the EUDI Wallet (Step 1) and examine the key store. How many keys does María hold? Identify the key algorithm and purpose for each key slot. Consider: which keys are used for credential binding vs. device authentication, and what PQC replacements exist for each.',
     badge: 'Key Management',
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     observe:
-      'The wallet uses ECDSA P-256 for credential binding — the same key is used to sign presentation proofs sent to relying parties. Once a CRQC exists, an attacker could recover the ECDSA P-256 private key from the public key and forge presentation proofs (an active impersonation and forgery risk rather than harvest-now-decrypt-later of encrypted data). ML-DSA-65 (FIPS 204) is the parameter set this module standardises on for wallet device keys: BSI TR-02102-1 recommends the hedged variant of ML-DSA with all parameter sets at NIST security categories 3 and 5.',
+      'The wallet holds ECDSA keys (P-256 and P-384/ES384 in this simulation); the diploma holder key signs the presentation proofs sent to relying parties. Once a CRQC exists, an attacker could recover an ECDSA private key from its public key and forge presentation proofs (an active impersonation and forgery risk rather than harvest-now-decrypt-later of encrypted data). ML-DSA-65 (FIPS 204) is the parameter set this module standardises on for wallet device keys: BSI TR-02102-1 recommends the hedged variant of ML-DSA with all parameter sets at NIST security categories 3 and 5.',
     stepIndex: 0,
   },
   {

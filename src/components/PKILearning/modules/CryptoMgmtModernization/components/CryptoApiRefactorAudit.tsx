@@ -123,7 +123,7 @@ const LANGUAGE_CHECKLISTS: Record<string, string[]> = {
   Go: [
     'Grep for `crypto/rsa`, `crypto/ecdsa`, `crypto/ed25519` direct imports outside the facade package',
     'Replace `rsa.SignPKCS1v15` / `ecdsa.Sign` call sites with a `crypto.Signer` interface dispatched via the facade',
-    'For PQC: use Go 1.24+ native `crypto/mlkem` (ML-KEM-768 / ML-KEM-1024; `crypto/tls` supports `X25519MLKEM768`) for KEM, and wire an ML-DSA provider (e.g. CIRCL, liboqs-go) behind the same `crypto.Signer` / KEM interfaces',
+    'For PQC: use Go 1.24+ native `crypto/mlkem` (ML-KEM-768 / ML-KEM-1024; `crypto/tls` supports `X25519MLKEM768`) for KEM, and wire an ML-DSA provider (e.g. CIRCL; liboqs-go is prototyping-only) behind the same `crypto.Signer` / KEM interfaces',
     'Add a `golangci-lint` forbidigo rule banning direct `crypto/rsa` and `crypto/ecdsa` imports outside `internal/cryptofacade/`',
   ],
   Java: [
@@ -147,13 +147,13 @@ const LANGUAGE_CHECKLISTS: Record<string, string[]> = {
   Python: [
     'Grep for `cryptography.hazmat.primitives.asymmetric.rsa`, `...asymmetric.ec`, `...asymmetric.ed25519` direct imports',
     'Replace `rsa.generate_private_key(...)` with `cryptofacade.generate_key(algorithm=cfg.algorithm)`',
-    'For PQC use `pqcrypto` (PyPI) or the `liboqs-python` binding; both expose ML-KEM and ML-DSA',
+    'For PQC use `pqcrypto` (PyPI) or the `liboqs-python` binding (liboqs is for prototyping, not production); both expose ML-KEM and ML-DSA',
     'Add a `flake8-tidy-imports` rule banning direct `cryptography.hazmat.primitives.asymmetric.*` imports outside the facade package',
   ],
   Rust: [
     'Grep for direct `rsa`, `ed25519-dalek`, `p256`, `k256` crate references outside the facade module',
     'Define a `Signer` / `Verifier` / `Encapsulator` trait set and dispatch via `Box<dyn Signer>` trait objects',
-    'For PQC use the `pqcrypto-mldsa`, `pqcrypto-mlkem`, or `liboqs-rust` crates behind the trait set',
+    'For PQC use the `pqcrypto-mldsa`, `pqcrypto-mlkem`, or `liboqs-rust` (prototyping only) crates behind the trait set',
     'Add a clippy lint or a custom build-time check banning the underlying crates outside the facade crate',
   ],
   C: [
@@ -796,9 +796,9 @@ export const CryptoApiRefactorAudit: React.FC<{ hideHeader?: boolean }> = ({
           <div>
             <h2 className="type-section-title">Crypto API Refactor Audit</h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Architect + senior-developer decision tool from NIST CSWP 39 Section 4.1 - Using an API
-              in a Crypto Library Application. Grades the application's current crypto-agility state
-              and emits a phased refactor checklist with language-specific call-site guidance.
+              Architect + senior-developer decision tool from NIST CSWP 39 Section 4.1 - Using an
+              API in a Crypto Library Application. Grades the application's current crypto-agility
+              state and emits a phased refactor checklist with language-specific call-site guidance.
             </p>
           </div>
         </div>

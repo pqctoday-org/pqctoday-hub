@@ -260,8 +260,8 @@ const H4 = ({ children }: { children: ReactNode }) => (
 
 /**
  * A panel that stays closed until the reader opens it. The visible summary sits outside it, in the
- * caller. A native <details>: it opens with Enter or Space, announces its state to screen readers
- * and needs no script. The same form as the optional history note in `cc-continuity`.
+ * caller. Built on the shared Expander: it opens with Enter or Space and announces its state to
+ * screen readers. The same form as the optional history note in `cc-continuity`.
  */
 const Disclosure = ({
   label,
@@ -838,7 +838,7 @@ export const CcLifecycle = () => (
         id="CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme"
         label="CIR (EU) 2024/482 (consolidated to 2025-12-29)"
       />
-      , <SourceCite id="CCDB-014-Assurance-Continuity-v3-1" />,{' '}
+      , <SourceCite id="CCDB-014-Assurance-Continuity-v3-1" label="CCDB-015 v3.1" />,{' '}
       <SourceCite id="CC-2022-CEM" label="CEM:2022" />;{' '}
       <SourceCite id="CCMC-011-CCRA-EUCC-Coexistence" label="CCMC-011 v1.0 (19 March 2025)" />;{' '}
       <SourceCite id="SOGIS-Certificate-Issuance-Ceased-2026" label="SOG-IS notice" />.
@@ -957,7 +957,7 @@ export const CcContinuity = () => (
     </Callout>
 
     <Sources>
-      <SourceCite id="CCDB-014-Assurance-Continuity-v3-1" />,{' '}
+      <SourceCite id="CCDB-014-Assurance-Continuity-v3-1" label="CCDB-015 v3.1" />,{' '}
       <SourceCite id="ANSSI-CC-PP-2016-05-M01" />.
     </Sources>
   </Section>
@@ -1211,7 +1211,7 @@ export const EuccScheme = () => (
       1; package “EAL1 augmented with ALC_FLR.2 and ASE_SPD.1”; the collaborative PP for network
       devices v3.0e; CC 3.1 Revision 5 (allowed until 31 December 2027); ITSEF SGS Brightsight; CB
       TrustCB B.V., a commercial body authorised by the Dutch RDI; five-year validity. The Decode
-      the certificate claim step on the Common Criteria path decodes it in full.
+      the certificate claim step on the Common Criteria and EUCC paths decodes it in full.
     </P>
 
     <Sources>
@@ -1370,6 +1370,8 @@ export const EidasChain = () => (
       <a
         className="text-primary underline"
         href="https://eidas.ec.europa.eu/efda/browse/notification/alternative-process"
+        target="_blank"
+        rel="noopener noreferrer"
       >
         notified alternative assessment processes
       </a>
@@ -1693,7 +1695,7 @@ export const PpSecurityIc = () => (
       </Callout>
     </PathScopedContent>
     <PathScopedContent paths={['eucc', 'eucc-eidas']}>
-      <Callout tone="key" title="On the EUCC & eIDAS path">
+      <Callout tone="key" title="On the EUCC paths">
         <p>
           A chip certified to this PP falls in the Annex I technical domain “smart cards and similar
           devices”, which is how it can reach AVA_VAN.5 under EUCC without being an Annex II PP. CIR

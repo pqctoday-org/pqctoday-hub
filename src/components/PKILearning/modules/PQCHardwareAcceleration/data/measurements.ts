@@ -392,7 +392,7 @@ export const FPGA_BUILDS: FpgaBuild[] = [
   },
   {
     name: 'SLH-DSA hashsig, 4 Keccak lanes',
-    luts: 64600,
+    luts: 64582,
     mhz: 240,
     note: '55% of LUTs. 250 MHz missed timing by 0.010 ns, so it ships at 240 MHz.',
   },

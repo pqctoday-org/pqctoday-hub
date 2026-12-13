@@ -42,7 +42,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     deadlineYear: 2030,
     pqcMandatoryNow: true,
     relevantArticles: ['CNSA 2.0 Timeline', 'NSA Advisory MFQ-U-OO-815099-23'],
-    url: 'https://media.defense.gov/2022/Sep/07/2003071834/-1/-1/0/CSA_CNSA_2.0_ALGORITHMS_.PDF',
+    url: 'https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF',
   },
   {
     id: 'NIST-IR-8547',
@@ -126,8 +126,8 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
   {
     id: 'PCI-DSS',
     csvId: 'PCI-DSS',
-    name: 'PCI DSS v4.0',
-    fullName: 'Payment Card Industry Data Security Standard v4.0',
+    name: 'PCI DSS v4.0.1',
+    fullName: 'Payment Card Industry Data Security Standard v4.0.1',
     region: 'Industry-Specific',
     scope: 'Any entity that stores, processes, or transmits cardholder data',
     pqcRequirement:
@@ -162,7 +162,7 @@ export const COMPLIANCE_MANDATES: ComplianceMandate[] = [
     region: 'Industry-Specific',
     scope: 'Personal information of California residents',
     pqcRequirement:
-      'Reasonable security measures implied by statute. FTC guidance on "reasonable security" will evolve as NIST standards finalize.',
+      'Reasonable security measures implied by statute. FTC guidance on "reasonable security" may evolve as the finalized NIST PQC standards (FIPS 203, 204, 205) are adopted.',
     hardDeadline: null,
     deadlineYear: null,
     pqcMandatoryNow: false,

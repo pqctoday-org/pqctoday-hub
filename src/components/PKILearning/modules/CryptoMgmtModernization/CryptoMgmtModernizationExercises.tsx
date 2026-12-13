@@ -104,7 +104,7 @@ const EXERCISES = [
     badgeColor: 'bg-primary/20 text-primary border-primary/50',
     scenario:
       'Your organization is issuing an RFP for a Certificate Lifecycle Management platform that must handle both 47-day public TLS renewals and future ML-DSA/hybrid certificate issuance. Define the non-negotiable technical capabilities and proof-of-concept tests.',
-    hint: 'Use Step 9 (CLM Vendor Evaluator) to practice weighting fictional platform profiles on ACME/EST/CMP automation, HSM orchestration, hybrid certificate profiles, and CBOM/observability export. In production procurement, verify each vendor claim in a staging lab rather than accepting roadmap slides.',
+    hint: 'Use Step 9 (CLM Vendor Evaluator) to practice reading fictional platform profiles against ACME/EST automation, HSM-based ML-DSA key generation, and hybrid certificate support. In production procurement, also test CMP and CBOM/observability export, and verify each vendor claim in a staging lab rather than accepting roadmap slides.',
     step: 8,
   },
 ]

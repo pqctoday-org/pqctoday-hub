@@ -307,7 +307,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
             onClear={hsm.clearLog}
             defaultOpen={true}
             title="PKCS#11 Call Log — Full Session Lifecycle"
-            emptyMessage="Click 'Execute' to run the PKCS#11 lifecycle demo."
+            emptyMessage="Click 'Run session demo' to run the PKCS#11 lifecycle demo."
             filterFns={PKCS11_LIVE_OPERATIONS}
           />
           {hsm.keys.length > 0 && (

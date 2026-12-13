@@ -45,12 +45,17 @@ export const content: ModuleContent = {
     // The "What the lab tests" panel quotes these two; declared so a reader can open them.
     getStandard('NIST-FIPS140-3-IG-PQC'),
     getStandard('NSA CNSA 2.0 FAQ'),
+    getStandard('PKCS11-V32-OS-OASIS'),
+    getStandard('BSI TR-02102-1'),
+    getStandard('RFC-9591-The-Flexible-Round-Optimized-Schnorr-Threshold-FROS'),
   ],
 
   algorithms: [
     getAlgorithm('LMS-SHA256 (H20/W8)'),
     getAlgorithm('XMSS-SHA2_20'),
     getAlgorithm('SLH-DSA-SHA2-128s'), // For comparison
+    getAlgorithm('ML-DSA-65'),
+    getAlgorithm('ML-DSA-87'),
   ],
 
   deadlines: [

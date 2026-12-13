@@ -64,24 +64,23 @@ function clampWeights(
   const others = (Object.keys(newWeights) as (keyof ScoringWeights)[]).filter((k) => k !== changed)
   const remaining = 100 - value
   const currentOthersTotal = others.reduce((sum, k) => sum + weights[k], 0)
-  if (currentOthersTotal === 0) {
-    const each = Math.floor(remaining / others.length)
-    others.forEach((k, i) => {
-      newWeights[k] = i === others.length - 1 ? remaining - each * (others.length - 1) : each
-    })
-  } else {
-    let distributed = 0
-    others.forEach((k, i) => {
-      if (i === others.length - 1) {
-        newWeights[k] = remaining - distributed
-      } else {
-        const ratio = weights[k] / currentOthersTotal
-        const scaled = Math.round(ratio * remaining)
-        newWeights[k] = scaled
-        distributed += scaled
-      }
-    })
+  // Distribute in 5-point units so every other weight stays a multiple of 5 and at least 5.
+  const unit = 5
+  const spare = Math.max(0, Math.floor(remaining / unit) - others.length)
+  const raw = others.map((k) =>
+    currentOthersTotal === 0 ? spare / others.length : (weights[k] / currentOthersTotal) * spare
+  )
+  const units = raw.map((r) => Math.floor(r))
+  let left = spare - units.reduce((sum, n) => sum + n, 0)
+  const order = raw.map((r, i) => ({ i, frac: r - units[i] })).sort((a, b) => b.frac - a.frac)
+  for (const { i } of order) {
+    if (left <= 0) break
+    units[i] += 1
+    left -= 1
   }
+  others.forEach((k, i) => {
+    newWeights[k] = (units[i] + 1) * unit
+  })
   return newWeights
 }
 

@@ -9,6 +9,7 @@ export interface WorkshopConfig {
   step: number
   algorithmA?: string
   algorithmB?: string
+  dataLifetime?: number
 }
 
 interface QuantumThreatsExercisesProps {
@@ -76,7 +77,7 @@ export const QuantumThreatsExercises: React.FC<QuantumThreatsExercisesProps> = (
       badge: 'HNDL',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe: `With 50-year data sensitivity, a 5-year migration time, and a CRQC planning scenario set to ${crqc.planningYear} (the midpoint of this site's ${crqc.low}–${crqc.high} planning range), the modeled migration deadline is ${crqc.planningYear - 50 - 5}. This scenario highlights records intercepted today from sessions that rely on vulnerable classical key establishment; it is not an arrival forecast and does not mean every healthcare record is exposed.`,
-      config: { step: 3 },
+      config: { step: 3, dataLifetime: 50 },
     },
     {
       id: 'hnfl-root-ca',

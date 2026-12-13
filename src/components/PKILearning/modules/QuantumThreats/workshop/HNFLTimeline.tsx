@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { CRQC_ESTIMATES, CRQC_ESTIMATE_KIND_LABELS } from '../data/quantumConstants'
+import {
+  CRQC_ESTIMATES,
+  CRQC_ESTIMATE_KIND_LABELS,
+  getCrqcForecast,
+} from '../data/quantumConstants'
 import { Button } from '@/components/ui/button'
 import { EstimateClaims } from '@/components/common/EstimateClaims'
 
@@ -9,7 +13,7 @@ const CURRENT_YEAR = new Date().getFullYear()
 export const HNFLTimeline: React.FC = () => {
   const [credentialValidity, setCredentialValidity] = useState(20)
   const [reissuanceTime, setReissuanceTime] = useState(5)
-  const [crqcYear, setCrqcYear] = useState(2035)
+  const [crqcYear, setCrqcYear] = useState(() => getCrqcForecast().planningYear)
 
   // Re-issuance must complete before CRQC arrives
   const reissuanceDeadline = useMemo(() => crqcYear - reissuanceTime, [crqcYear, reissuanceTime])

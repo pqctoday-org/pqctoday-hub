@@ -234,7 +234,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
           </ul>
           <p className="text-xs text-muted-foreground">
             Workshop step 2 explains each one in plain English, with a worked Montgomery example you
-            can check by hand and an animated NTT butterfly network.
+            can check by hand and an NTT butterfly network diagram.
           </p>
         </div>
       </section>

@@ -67,7 +67,7 @@ export const FHE_PROMISE_ROWS: FhePromiseRow[] = [
   {
     expectation: 'The data is protected',
     sourcesShow:
-      'Whoever holds the secret key, or may ask for decryptions, decides who sees results (section 8).',
+      'Whoever holds the secret key, or may ask for decryptions, decides who sees results (section 9).',
   },
   {
     expectation: 'It runs at a usable speed',

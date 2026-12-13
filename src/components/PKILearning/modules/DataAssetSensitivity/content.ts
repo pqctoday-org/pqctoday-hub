@@ -82,6 +82,7 @@ export const content: ModuleContent = {
     getAlgorithm('ML-KEM-1024'),
     getAlgorithm('ML-KEM-512'),
     getAlgorithm('ML-KEM-768'),
+    getAlgorithm('SLH-DSA-SHA2-256s'),
     getAlgorithm('RSA-2048'),
     getAlgorithm('RSA-3072'),
     getAlgorithm('RSA-4096'),
@@ -94,11 +95,21 @@ export const content: ModuleContent = {
       year: CNSA_2_0.softwarePreferred,
       source: 'CNSA 2.0',
     },
+    {
+      label: 'CNSA 2.0: new NSS acquisitions must be CNSA 2.0 compliant',
+      year: CNSA_2_0.networkingRequired,
+      source: 'CNSA 2.0',
+    },
     { label: CNSA_PHASE_OUT_LABEL, year: CNSA_2_0.softwareExclusive, source: 'CNSA 2.0' },
     {
       label: 'NIST: deprecate RSA, ECC and DH (all key sizes, 112-bit security and up)',
       year: NIST_DEPRECATION.deprecateClassical,
       source: 'NIST IR 8547',
+    },
+    {
+      label: 'CNSA 2.0: algorithms mandated for NSS unless otherwise noted',
+      year: CNSA_2_0.fullEnforcement,
+      source: 'CNSA 2.0',
     },
     {
       label: 'NIST: disallow all classical public-key crypto',
