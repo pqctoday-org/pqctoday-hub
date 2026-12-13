@@ -541,6 +541,12 @@
     --graph-patent: 245 55% 38%;
     --graph-leader: 10 60% 36%;
     --graph-vendor: 180 60% 30%;
+    --graph-module: 218 72% 38%;
+    --graph-tool: 24 78% 34%;
+    --graph-certification: 142 58% 28%;
+    --graph-threat: 0 72% 40%;
+    --graph-timeline: 192 68% 30%;
+    --graph-governance: 262 52% 40%;
     --stack-mix-base: white;
 
     /* Storybook Blue tokens (light): outline, heading, offset edge, selected fill and border, chip, ribbon, caution. */
@@ -679,6 +685,12 @@
     --graph-patent: 245 85% 76%;
     --graph-leader: 10 85% 68%;
     --graph-vendor: 180 75% 60%;
+    --graph-module: 218 88% 72%;
+    --graph-tool: 24 90% 64%;
+    --graph-certification: 142 68% 58%;
+    --graph-threat: 0 86% 68%;
+    --graph-timeline: 192 80% 62%;
+    --graph-governance: 262 82% 75%;
 
     /* Storybook Blue tokens (dark, proposed). */
     --ink: 196.2 19.8% 63.3%; /* #8FAAB4 */
