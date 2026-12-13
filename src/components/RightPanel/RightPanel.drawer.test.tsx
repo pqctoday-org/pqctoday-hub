@@ -36,10 +36,11 @@ const mount = () =>
   )
 
 describe('drawer on the default path', () => {
-  it('is a region named Assistant beside the page: no tabs and no expand or minimise buttons, and a visible Close', async () => {
+  it('is a non-modal dialog named Assistant beside the page: no tabs and no expand or minimise buttons, and a visible Close', async () => {
     mount()
-    const region = screen.getByRole('region', { name: 'Assistant' })
+    const region = screen.getByRole('dialog', { name: 'Assistant' })
     expect(region).toHaveAttribute('data-assistant-layout', 'docked')
+    expect(region).not.toHaveAttribute('aria-modal', 'true')
     // the window is 1024 px wide here, so the automatic width is the narrower one
     expect(region).toHaveStyle({ width: '400px' })
     expect(screen.queryByRole('tab')).toBeNull()
@@ -53,7 +54,7 @@ describe('drawer on the default path', () => {
 
   it('is not modal on the desktop, and a full-screen modal sheet with Close first on the phone', async () => {
     const { unmount } = mount()
-    expect(screen.getByRole('region', { name: 'Assistant' })).not.toHaveAttribute(
+    expect(screen.getByRole('dialog', { name: 'Assistant' })).not.toHaveAttribute(
       'aria-modal',
       'true'
     )
@@ -89,9 +90,22 @@ describe('drawer on the default path', () => {
   it('shows Bookmarks in the same slot, with no Assistant objective area', async () => {
     useRightPanelStore.setState({ isOpen: true, activeTab: 'bookmarks' })
     mount()
-    expect(screen.getByRole('region', { name: 'Bookmarks' })).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: 'Bookmarks' })
+    expect(dialog).toBeInTheDocument()
+    expect(dialog).not.toHaveAttribute('aria-modal', 'true')
     expect(await screen.findByText('Saved items')).toBeInTheDocument()
     expect(screen.queryByText('No objective yet')).toBeNull()
+  })
+
+  it.each([
+    ['faq', 'FAQ'],
+    ['guide', 'Page guide'],
+  ] as const)('renders %s drawer as a non-modal dialog labelled %s', (tab, name) => {
+    useRightPanelStore.setState({ isOpen: true, activeTab: tab })
+    mount()
+    const dialog = screen.getByRole('dialog', { name })
+    expect(dialog).toBeInTheDocument()
+    expect(dialog).not.toHaveAttribute('aria-modal', 'true')
   })
 })
 
@@ -122,7 +136,7 @@ describe('the docked drawer and a dialog the page opens', () => {
 
   it('steps behind the page dialog while it is open and comes back when it closes', async () => {
     mount()
-    const region = screen.getByRole('region', { name: 'Assistant' })
+    const region = screen.getByRole('dialog', { name: 'Assistant' })
     expect(region).toHaveClass('z-panel')
     expect(region).not.toHaveClass('z-panel-behind')
 
@@ -167,7 +181,7 @@ describe('the docked drawer and the record viewer', () => {
 
   it('steps behind a viewer that opens while it shows (a record opened from an answer) and comes back when it closes', async () => {
     mount()
-    const region = screen.getByRole('region', { name: 'Assistant' })
+    const region = screen.getByRole('dialog', { name: 'Assistant' })
     expect(region).toHaveClass('z-panel')
 
     const viewer = addViewer()
@@ -183,7 +197,7 @@ describe('the docked drawer and the record viewer', () => {
     const first = addViewer()
     mount()
     act(() => useRightPanelStore.setState({ isOpen: true, activeTab: 'chat' }))
-    const region = screen.getByRole('region', { name: 'Assistant' })
+    const region = screen.getByRole('dialog', { name: 'Assistant' })
     await new Promise((r) => setTimeout(r, 50))
     expect(region).toHaveClass('z-panel')
     expect(region).not.toHaveClass('z-panel-behind')

@@ -247,6 +247,7 @@ export {
   type FieldRow,
   type FieldTableProps,
 } from './FieldTable'
+export { InlineCodeText, renderInlineCode } from './InlineCodeText'
 
 export {
   NumberedProse,

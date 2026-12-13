@@ -2,15 +2,19 @@
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- a focusable separator is the WAI-ARIA window splitter: an interactive widget, not a static element */
 import { useCallback, useEffect, useRef } from 'react'
 import { ASSISTANT_WIDTH_KEY_STEP } from '@/store/useAssistantWidthStore'
-import { COPY } from '../Assistant/copy'
 import { useAssistantWidth } from '../Assistant/useAssistantLayout'
+
+export interface AssistantResizeHandleProps {
+  /** Accessible name for the resize separator (e.g., "Resize Assistant" or "Resize Page guide"). */
+  label: string
+}
 
 /**
  * The drag handle on the docked drawer's left edge. Dragging left makes the drawer wider.
  * Arrow keys move the edge by 20 px (Left: wider, Right: narrower); a double click goes back to the
  * automatic width. The width is remembered on this device.
  */
-export function AssistantResizeHandle() {
+export function AssistantResizeHandle({ label }: AssistantResizeHandleProps) {
   const { width, min, max, setWidth, reset } = useAssistantWidth()
   const drag = useRef<{
     startX: number
@@ -79,7 +83,7 @@ export function AssistantResizeHandle() {
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label={COPY.resize}
+      aria-label={label}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={width}

@@ -69,4 +69,30 @@ describe('AssessQuestionPane resume link', () => {
     renderFullTrack(`/assess?step=${stepParam}`)
     expect(screen.getByRole('heading', { name: question })).toBeInTheDocument()
   })
+
+  it('shows a selectable manual-copy fallback when clipboard.writeText throws NotAllowedError', async () => {
+    const user = userEvent.setup()
+    const deniedWrite = vi
+      .fn()
+      .mockRejectedValue(new DOMException('Write permission denied.', 'NotAllowedError'))
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: deniedWrite },
+      configurable: true,
+    })
+    const originalExecCommand = document.execCommand
+    document.execCommand = vi.fn().mockReturnValue(false)
+    try {
+      useAssessmentStore.getState().setStep(0)
+      renderFullTrack()
+      await user.click(screen.getByRole('button', { name: 'Save link' }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(/copy the link below manually/i)
+      const fallbackInput = screen.getByRole('textbox', {
+        name: /resume link to copy manually/i,
+      }) as HTMLInputElement
+      expect(fallbackInput.value).toContain('step=1')
+      expect(screen.queryByText('Link copied')).not.toBeInTheDocument()
+    } finally {
+      document.execCommand = originalExecCommand
+    }
+  })
 })

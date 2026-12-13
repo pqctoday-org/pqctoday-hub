@@ -53,4 +53,28 @@ describe('ShareButton portal mode (inside an overlay)', () => {
     expect(outside).not.toHaveBeenCalled()
     document.removeEventListener('mousedown', outside)
   })
+
+  it('keeps the menu open with a manual-copy fallback when clipboard.writeText throws NotAllowedError', async () => {
+    const deniedWrite = vi
+      .fn()
+      .mockRejectedValue(new DOMException('Write permission denied.', 'NotAllowedError'))
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: deniedWrite },
+      configurable: true,
+    })
+    const originalExecCommand = document.execCommand
+    document.execCommand = vi.fn().mockReturnValue(false)
+    try {
+      render(<ShareButton title="FIPS 203" url="/library?ref=FIPS%20203" portal />)
+      fireEvent.click(screen.getByRole('button', { name: 'Share FIPS 203' }))
+      fireEvent.click(screen.getByRole('button', { name: /Copy link/ }))
+      expect(await screen.findByRole('alert')).toBeTruthy()
+      const input = screen.getByRole('textbox', {
+        name: /share link to copy manually/i,
+      }) as HTMLInputElement
+      expect(input.value).toContain('/library?ref=FIPS%20203')
+    } finally {
+      document.execCommand = originalExecCommand
+    }
+  })
 })

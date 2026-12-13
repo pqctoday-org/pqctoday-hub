@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { Expander } from '@/components/grammar'
+import { Expander, renderInlineCode } from '@/components/grammar'
 import { getBusinessCapabilityChecklist } from '@/data/businessCapabilityChecklists'
 
 export interface BusinessCapabilityFooterProps {
@@ -59,16 +59,18 @@ function body(spec: NonNullable<ReturnType<typeof getBusinessCapabilityChecklist
         </p>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-xs sm:text-sm">
           {spec.requiredCapabilities.map((cap, idx) => (
-            <li key={idx}>{cap}</li>
+            <li key={idx}>{renderInlineCode(cap)}</li>
           ))}
         </ul>
       </div>
       <p className="text-xs sm:text-sm leading-relaxed">
         <span className="font-semibold text-foreground">How to evaluate in production:</span>{' '}
-        {spec.evaluationCriteria}
+        {renderInlineCode(spec.evaluationCriteria)}
       </p>
 
-      <p className="text-xs italic text-muted-foreground">{spec.sampleVsProductionBoundary}</p>
+      <p className="text-xs italic text-muted-foreground">
+        {renderInlineCode(spec.sampleVsProductionBoundary)}
+      </p>
     </div>
   )
 }
