@@ -166,12 +166,11 @@ export function RoadmapsTab({
 
   // A second chip says what the vendor's row rests on: a published roadmap, or only the analysis of
   // other sources. A vendor with neither (listed because the reader chose its products) has no chip.
-  const basisOf = (e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null =>
-    roadmapByVendorId.has(e.vendorId)
-      ? 'Published roadmap'
-      : enrichmentByVendorId.has(e.vendorId)
-        ? 'Enrichment only'
-        : null
+  const basisOf = (e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null => {
+    const roadmaps = roadmapByVendorId.get(e.vendorId) ?? []
+    if (roadmaps.some((r) => r.roadmapType !== 'no_public_roadmap')) return 'Published roadmap'
+    return enrichmentByVendorId.has(e.vendorId) ? 'Enrichment only' : null
+  }
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()

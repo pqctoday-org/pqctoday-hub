@@ -101,7 +101,9 @@ const schemeText = (row: ProductCertification) =>
 const evidenceText = (row: ProductCertification) =>
   row.coverage === 'mixed'
     ? `${row.pqcCount} PQC · ${row.classicalCount} classical`
-    : COVERAGE_LABEL[row.coverage]
+    : row.coverage === 'none' && row.evaluatedClaimCount > 0
+      ? 'Evaluated claim (not ACVP/CMVP)'
+      : COVERAGE_LABEL[row.coverage]
 
 const evidenceColor = {
   pqc: 'text-success-legible',
@@ -514,7 +516,7 @@ function productViewerRecord(row: ProductCertification): ViewerRecord {
     },
     facts: [
       { key: 'certification', value: schemeText(row) },
-      { key: 'coverage', value: COVERAGE_LABEL[row.coverage] },
+      { key: 'coverage', value: evidenceText(row) },
       ...(item?.fipsStatus ? [{ key: 'fips_status', value: item.fipsStatus }] : []),
       ...(item ? productIndustryFacts(item) : []),
     ],

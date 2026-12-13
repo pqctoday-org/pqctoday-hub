@@ -1106,7 +1106,7 @@ export const MainLayout = () => {
                       const treatment = getRowTreatment(selectedPersona, path, active)
                       const title =
                         treatment === 'featured'
-                          ? 'Executive Overview — a guided, ~20-minute walk through the program (EXEC_TOUR_STAGES)'
+                          ? 'Executive Overview — a guided walk through the program'
                           : treatment === 'marked'
                             ? `${labelFor(path)} — in progress, not yet fully tailored to this role`
                             : undefined
