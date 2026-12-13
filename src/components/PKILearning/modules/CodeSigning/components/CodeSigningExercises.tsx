@@ -54,7 +54,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
     },
     {
       id: 'rpm-size-compare',
-      title: '3. Compare signature sizes: ECDSA vs ML-DSA-87 for RPM packages',
+      title: '3. Compare signature sizes: RSA-4096 vs ML-DSA-87 for RPM packages',
       description:
         'In the Package Signing workshop, toggle between Classical (RSA-4096), PQC (ML-DSA-87), and Hybrid (ML-DSA-87+Ed448) modes. Compare the RPM signature header sizes and observe the size of the hybrid signature that RPM 6 adds alongside the RSA signature.',
       badge: 'Packages',
@@ -71,7 +71,7 @@ export const CodeSigningExercises: React.FC<CodeSigningExercisesProps> = ({
       badge: 'Sigstore',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'The key advantage of Sigstore is that developers have no long-term artifact-signing private keys to manage, rotate, or protect. The ephemeral keypair — ECDSA P-256 in Fulcio today, with ML-DSA-65 as the post-quantum upgrade — lives for ~20 minutes, and the transparency log (Rekor) serves as the permanent verification anchor.',
+        'The key advantage of Sigstore is that developers have no long-term artifact-signing private keys to manage, rotate, or protect. The ephemeral keypair — ECDSA P-256 in Fulcio today, with ML-DSA-65 as the post-quantum upgrade — lives for ~10 minutes, and the transparency log (Rekor) serves as the permanent verification anchor.',
       config: { step: 3 },
     },
     {

@@ -161,7 +161,7 @@ export const SOURCING_STRATEGIES: SourcingStrategyData[] = [
         impact: 'high',
       },
       {
-        text: 'Validated module may be available and can reduce your certification effort; the CMVP certificate covers the named module, its approved algorithms and its listed configuration, not your application or integration (FIPS 140-2 certificates move to the Historical list after 21 September 2026)',
+        text: 'Validated module may be available and can reduce your certification effort; the CMVP certificate covers the named module, its approved algorithms and its listed configuration, not your application or integration (FIPS 140-2 certificates moved to the Historical list after 21 September 2026)',
         impact: 'high',
       },
       {

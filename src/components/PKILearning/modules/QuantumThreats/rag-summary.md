@@ -22,7 +22,7 @@ The workshop has 7 interactive steps:
 
 1. **Security Level Degradation** — visualize how quantum attacks reduce the effective security level of classical algorithms, with configurable algorithm selection
 2. **Algorithm Vulnerability Matrix** — comprehensive comparison grid of all algorithms versus quantum attack types
-3. **Key Size Analyzer** — side-by-side comparison of two algorithms showing key sizes, ciphertext sizes, and security parameters
+3. **Key Size Analyzer** — side-by-side comparison of two algorithms showing logical-qubit estimates, security status, and notes
 4. **HNDL Timeline Calculator** — input your data sensitivity period, migration time, and CRQC estimate to calculate your migration deadline using Mosca's Theorem
 5. **HNFL Risk Calculator** — calculate when signing credentials must be rotated to PQC based on credential validity periods and CRQC projections
 6. **Trajectory to Q-Day** — compare logical-qubit trajectories against published, model-specific RSA and elliptic-curve resource estimates

@@ -3,7 +3,7 @@
  * Structured content for the IoT & Embedded Device PQC module (LM-074).
  * Rewritten 2026-10-01 for the IoT/OT split: OT, rail, V2X and secure-boot
  * references moved with their sections; every id below exists in the latest
- * library CSV (library_10012026_r63.csv) as a reference_id.
+ * library CSV (library_12112026_r23.csv) as a reference_id.
  */
 import type { ModuleContent } from '@/types/ModuleContentTypes'
 import { CNSA_2_0 } from '@/data/regulatoryTimelines'
@@ -45,6 +45,7 @@ export const content: ModuleContent = {
     getStandard('draft-ietf-uta-tls13-iot-profile'),
     getStandard('RFC 9528'),
     getStandard('RFC-8613'),
+    getStandard('RFC 9053'),
     getStandard('draft-ietf-lake-pqsuites'),
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('RFC-10024'),

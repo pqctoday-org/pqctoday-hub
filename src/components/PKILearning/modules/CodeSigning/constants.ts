@@ -45,13 +45,13 @@ export const PACKAGE_MANAGERS: PackageManager[] = [
   {
     name: 'APK (Alpine)',
     sigAlg: 'RSA-2048',
-    pqcStatus: 'No PQC signing information in the documents we hold',
+    pqcStatus: 'No PQC signing rollout documented yet; classical signatures only',
     adopted: false,
   },
   {
     name: 'dpkg (Debian)',
     sigAlg: 'RSA/SHA-256',
-    pqcStatus: 'No PQC signing information in the documents we hold',
+    pqcStatus: 'No PQC signing rollout documented yet; classical signatures only',
     adopted: false,
   },
   {
@@ -71,7 +71,7 @@ export const PACKAGE_MANAGERS: PackageManager[] = [
   {
     name: 'Maven Central',
     sigAlg: 'RSA/SHA-256',
-    pqcStatus: 'No PQC signing information in the documents we hold',
+    pqcStatus: 'No PQC signing rollout documented yet; classical signatures only',
     adopted: false,
   },
 ]

@@ -49,7 +49,7 @@ const PARTS: WorkshopPart[] = [
     id: 'threshold-signing',
     title: 'Step 3: Threshold Signing (RFC 9591 FROST)',
     description:
-      'Execute 3-round DKG and 2-of-3 secp256k1_FROST signing with independent per-party policies, HSM ML-DSA-65 authentication, and the §5b host-RAM vs in-HSM conceptual toggle.',
+      'Execute 3-round DKG and 2-of-3 secp256k1_FROST signing with independent per-party policies, HSM ML-DSA-65 authentication, and the host-RAM vs in-HSM conceptual toggle.',
     icon: KeyRound,
     frame: {
       shows:

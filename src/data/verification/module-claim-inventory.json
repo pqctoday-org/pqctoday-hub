@@ -1612,7 +1612,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 76,
+      "line": 75,
       "field": "publicKeyBytes",
       "value": 70,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1622,7 +1622,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 77,
+      "line": 76,
       "field": "privateKeyBytes",
       "value": 163,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1632,7 +1632,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 78,
+      "line": 77,
       "field": "signatureBytes",
       "value": 3705,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1642,9 +1642,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 94,
+      "line": 92,
       "field": "publicKeyBytes",
-      "value": 66000,
+      "value": 66576,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["UOV", "uov"],
       "parameters": [],
@@ -1652,9 +1652,9 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 95,
+      "line": 93,
       "field": "privateKeyBytes",
-      "value": 237000,
+      "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
       "labels": ["UOV", "uov"],
       "parameters": [],
@@ -1662,7 +1662,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 96,
+      "line": 94,
       "field": "signatureBytes",
       "value": 96,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1672,7 +1672,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 110,
+      "line": 107,
       "field": "publicKeyBytes",
       "value": 1168,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1682,7 +1682,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 111,
+      "line": 108,
       "field": "privateKeyBytes",
       "value": 24,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1692,7 +1692,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 112,
+      "line": 109,
       "field": "signatureBytes",
       "value": 321,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1702,7 +1702,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 126,
+      "line": 122,
       "field": "publicKeyBytes",
       "value": 24255,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1712,7 +1712,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 127,
+      "line": 123,
       "field": "privateKeyBytes",
       "value": 32,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1722,7 +1722,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 128,
+      "line": 124,
       "field": "signatureBytes",
       "value": 200,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1732,7 +1732,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 142,
+      "line": 137,
       "field": "publicKeyBytes",
       "value": 1016,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1742,7 +1742,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 143,
+      "line": 138,
       "field": "privateKeyBytes",
       "value": 48,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1752,7 +1752,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 144,
+      "line": 139,
       "field": "signatureBytes",
       "value": 248,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1762,7 +1762,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 160,
+      "line": 154,
       "field": "publicKeyBytes",
       "value": 65,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1772,7 +1772,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 161,
+      "line": 155,
       "field": "privateKeyBytes",
       "value": 353,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1782,7 +1782,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 162,
+      "line": 156,
       "field": "signatureBytes",
       "value": 148,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1792,7 +1792,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 178,
+      "line": 171,
       "field": "publicKeyBytes",
       "value": 1024,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1802,7 +1802,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 179,
+      "line": 172,
       "field": "privateKeyBytes",
       "value": 2480,
       "units": "bytes (field-name claim; encoding scope requires review)",
@@ -1812,7 +1812,7 @@
     },
     {
       "file": "src/components/PKILearning/modules/PQCCandidates/data/candidates.ts",
-      "line": 180,
+      "line": 173,
       "field": "signatureBytes",
       "value": 555,
       "units": "bytes (field-name claim; encoding scope requires review)",

@@ -96,8 +96,7 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-57-Pt1-R6'),
     // CMVP implementation guidance for ML-KEM and hybrid schemes in the approved mode.
     getStandard('NIST-FIPS140-3-IG-PQC'),
-    // Interim PQC key-wrapping around classical HSM operations (v2.1).
-    getStandard('AQ-PQC-Migration-Framework-v2.1-2026'),
+    // Interim PQC key-wrapping around classical HSM operations (v3.0; v2.1 is superseded).
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('kms-pqc'),
   ],

@@ -681,13 +681,12 @@ export async function sidfDecrypt(ctx: FiveGService, profile: 'A' | 'B' | 'C') {
    > Ephemeral PubKey: ${usedMnPub}
    > Encrypted MSIN: ${usedCiphertext}
 
-2. Deriving Shared Secret (ECDH)...
-   Using: HN_PrivKey + Eph_PubKey
-   > C_DeriveKey(CKM_ECDH1_DERIVE)
-   > Shared Secret (Z) Recovered:
+2. Shared Secret (ECDH), reused from the earlier derivation step...
+   Equivalent to: HN_PrivKey + Eph_PubKey
+   > Shared Secret (Z) from session state:
    ${usedSharedSecret}
 
-3. Deriving Keys (ANSI X9.63-KDF, SHA-256)...
+3. Keys (ANSI X9.63-KDF, SHA-256), reused from session state...
    > K_enc: ${usedKenc}
    > K_mac: ${usedKmac}
 

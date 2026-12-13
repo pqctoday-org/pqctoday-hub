@@ -19,7 +19,7 @@ const MIGRATION_STEPS: MigrationStep[] = [
     id: 1,
     title: 'Generate ML-DSA-65 Host Key',
     description:
-      'Generate a new ML-DSA-65 (ssh-mldsa65) host key. ssh-mldsa65 is the shorthand this lesson uses for the key type that the Internet-Draft draft-sfluhrer-ssh-mldsa-06 names ssh-mldsa-65; an Internet-Draft is not a standard. The OpenSSH 10.4 and 10.6 release notes mention the composite ssh-mldsa44-ed25519 key type and do not mention a pure ML-DSA-65 host key, so treat the commands below as an illustration of the workflow (OpenSSH 10.0, released April 2025, already defaults to ML-KEM hybrid key exchange, and its release notes do not mention ML-DSA host keys).',
+      'Generate a new ML-DSA-65 (ssh-mldsa65) host key. ssh-mldsa65 is the shorthand this lesson uses for the key type that the Internet-Draft draft-sfluhrer-ssh-mldsa-08 names ssh-mldsa-65; an Internet-Draft is not a standard. The OpenSSH 10.4 and 10.6 release notes mention the composite ssh-mldsa44-ed25519 key type and do not mention a pure ML-DSA-65 host key, so treat the commands below as an illustration of the workflow (OpenSSH 10.0, released April 2025, already defaults to ML-KEM hybrid key exchange, and its release notes do not mention ML-DSA host keys).',
     command: `# On the SSH server (illustrative command):
 sudo ssh-keygen -t mldsa65 -f /etc/ssh/ssh_host_mldsa65_key -N ""
 
@@ -84,7 +84,7 @@ ssh-keyscan -t mldsa65 server.example.com >> ~/.ssh/known_hosts
 # Option 3: Fleet management — distribute known_hosts via Ansible:
 # ansible-playbook update-known-hosts.yml -e "new_fp=SHA256:AbCdEfGh..."`,
     output: `# Known_hosts entry format for ML-DSA-65:
-server.example.com ssh-mldsa65-ed25519 AAAAB3Nza...7Kp2Q== (composite key: 1,952-octet ML-DSA-65 public key plus 32-octet Ed25519 public key)
+server.example.com ssh-mldsa65 AAAAB3Nza...7Kp2Q== (illustrative; ML-DSA-65 public key, 1,952 octets)
 # Compare to Ed25519 entry (32 B):
 server.example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... (32 B)`,
   },
@@ -119,7 +119,7 @@ ssh -o "HostKeyAlgorithms=ssh-mldsa65,ssh-ed25519" admin@server.example.com`,
 
 const SSH_CLIENT_COMPAT = [
   {
-    client: 'OpenSSH 10.0+ (current stable, ML-KEM default)',
+    client: 'OpenSSH 10.0+ (ML-KEM default; composite ssh-mldsa44-ed25519 from 10.6)',
     mlDsaHostKey: 'planned',
     mlKemKex: 'yes',
     status: 'stable',
@@ -223,9 +223,8 @@ export const SSHHostKeyMigrator: React.FC = () => {
         <div className="mt-3 p-3 bg-status-info/5 rounded border border-status-info/20">
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Draft status:</strong> The Internet-Draft{' '}
-            <span className="font-mono text-primary">draft-sfluhrer-ssh-mldsa-06</span> (7 April
-            2026) names the key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87. The SSHM working
-            group draft{' '}
+            <span className="font-mono text-primary">draft-sfluhrer-ssh-mldsa-08</span> names the
+            key types ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87. The SSHM working group draft{' '}
             <span className="font-mono text-primary">draft-ietf-sshm-composite-sigs-00</span> (21
             August 2026, Intended Status: Standards Track) specifies the composite types
             ssh-mldsa44-ed25519 and ssh-mldsa87-p384, and OpenSSH 10.6 enables ssh-mldsa44-ed25519.

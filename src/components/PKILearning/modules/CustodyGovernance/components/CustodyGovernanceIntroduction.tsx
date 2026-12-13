@@ -163,7 +163,9 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
               <p className="text-sm text-muted-foreground">
                 Use these six evaluation patterns to test a vendor’s &ldquo;policy enforced in
                 hardware&rdquo; claim. Each pattern states a strong answer, acceptable alternatives,
-                residual risks, and the Rule G1 authority check — never a one-size-fits-all mandate.
+                residual risks, and the Rule G1 authority check (who can change the enforcing
+                policy, code or configuration, and what quorum gates that change) — never a
+                one-size-fits-all mandate.
               </p>
             </div>
           </div>
@@ -174,7 +176,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             <ReaderSubsection
               key={pair[0].id}
               subsectionId={`question-${pair[0].id}`}
-              title={pair[0].title}
+              title={pair.map((q) => q.title).join(' & ')}
             >
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {pair.map((q) => (
@@ -250,7 +252,10 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
           </div>
 
           {/* Core regulatory source cards, by jurisdiction */}
-          <ReaderSubsection subsectionId="regulatory-sources-eu-mica" title="EU · MiCA">
+          <ReaderSubsection
+            subsectionId="regulatory-sources-eu-mica"
+            title="EU · MiCA, DORA & ESMA/EBA"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <ClaimLine id="DA-18.1" chip="EU · MiCA" />
               <ClaimLine id="DA-18.2a" chip="EU · DORA" />
@@ -261,7 +266,10 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
             </div>
           </ReaderSubsection>
 
-          <ReaderSubsection subsectionId="regulatory-sources-hk-sfc-vatp" title="HK · SFC VATP">
+          <ReaderSubsection
+            subsectionId="regulatory-sources-hk-sfc-vatp"
+            title="HK · SFC & Dubai · VARA"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <ClaimLine id="DA-18.3" chip="HK · SFC VATP" />
               <ClaimLine id="DA-18.7d" chip="HK · SFC 25EC44" />
@@ -272,7 +280,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
 
           <ReaderSubsection
             subsectionId="regulatory-sources-ny-23-nycrr-500"
-            title="NY · 23 NYCRR 500"
+            title="NY · NYDFS & SG · MAS"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <ClaimLine id="DA-18.5" chip="NY · 23 NYCRR 500" />
@@ -286,7 +294,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
 
           <ReaderSubsection
             subsectionId="regulatory-sources-jp-payment-services-act"
-            title="JP · Payment Services Act"
+            title="JP · PSA & CH · FINMA"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <ClaimLine id="DA-18.10a" chip="JP · Payment Services Act" />
@@ -299,7 +307,7 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
 
           <ReaderSubsection
             subsectionId="regulatory-sources-international-iosco"
-            title="International · IOSCO"
+            title="IOSCO & CCSS v9.0"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <ClaimLine id="DA-18.12" chip="International · IOSCO" />

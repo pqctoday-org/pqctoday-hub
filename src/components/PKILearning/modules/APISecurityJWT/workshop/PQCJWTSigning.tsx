@@ -666,8 +666,8 @@ export const PQCJWTSigning: React.FC = () => {
 
       <KatValidationPanel
         specs={JWT_KAT_SPECS}
-        label="API Security JWT Known Answer Tests"
-        authorityNote="RFC 9964 · FIPS 203 · FIPS 204"
+        label="API Security JWT Primitive Checks"
+        authorityNote="Functional round-trips (FIPS 203 · FIPS 204) and HMAC checks (FIPS 198-1)"
       />
     </div>
   )

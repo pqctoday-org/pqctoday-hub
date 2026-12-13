@@ -29,11 +29,11 @@ const PARTS: WorkshopPart[] = [
     id: 'provenance-chain-check',
     title: 'Step 2: Provenance Chain Check',
     description:
-      'Trace one artifact from build to verification: pick the signature algorithm and the encoding, see which documents specify that pair, and mark the verification checks the SLSA page lists.',
+      "Trace one artifact from build to verification: pick the signature algorithm, see which documents specify it in each ecosystem's encoding, and mark the verification checks the SLSA page lists.",
     icon: FileSearch,
     frame: {
       shows:
-        'Which cited documents say something about the signature algorithm and encoding you pick for each ecosystem, and which of the three SLSA verification checks you mark as performed.',
+        "Which cited documents say something about the signature algorithm you pick in each ecosystem's encoding, and which of the three SLSA verification checks you mark as performed.",
       limits:
         'A missing sentence means this lesson holds no sentence on that pair, not that none exists. The step rates no algorithm and does not say which one to use.',
       withYourTools:

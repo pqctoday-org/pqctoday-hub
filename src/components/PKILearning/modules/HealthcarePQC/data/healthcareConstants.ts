@@ -24,7 +24,7 @@ export const BIOMETRIC_PROFILES: BiometricDataProfile[] = [
     id: 'fingerprint',
     name: 'Fingerprint Template',
     description:
-      'Minutiae-based representation of fingerprint ridge patterns (ISO/IEC 19794-2). Used in hospital staff authentication, patient ID, and national health registries (not sourced in the Library).',
+      'Minutiae-based representation of fingerprint ridge patterns (ISO/IEC 19794-2). Used in hospital staff authentication, patient ID, and national health registries.',
     templateSizeBytes: 512,
     storageLocations: ['Hospital DB', 'National ID Registry', 'Smart Card', 'Cloud IAM'],
     revocability: 'irreplaceable',
@@ -476,7 +476,7 @@ export const MEDICAL_DEVICE_CATALOG: MedicalDeviceProfile[] = [
         algorithm: 'ML-KEM-512',
         feasible: true,
         rationale:
-          'BLE pairing can use ML-KEM-512 for key exchange. Cortex-M4 has sufficient RAM (256 KB) and compute (not sourced in the Library).',
+          "BLE pairing can use ML-KEM-512 for key exchange. This module's model assumes the Cortex-M4 has sufficient RAM (256 KB) and compute (a planning assumption, not a measurement).",
       },
       {
         algorithm: 'ML-DSA-44',
@@ -907,12 +907,6 @@ export const PRIORITY_COLORS: Record<string, string> = {
 }
 
 // ── Calculation Helpers ──────────────────────────────────────────────────
-
-export function computeCrqcProbability(year: number, crqcYear: number): number {
-  if (year <= crqcYear) return 1
-  const diff = year - crqcYear
-  return Math.max(0, 1 - diff * 0.15)
-}
 
 export function scoreMigrationPriority(layer: HospitalLayerConfig): number {
   const sensitivityScore = { critical: 3, high: 2, medium: 1 }[layer.dataSensitivity]

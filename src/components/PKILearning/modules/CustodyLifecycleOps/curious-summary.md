@@ -14,4 +14,4 @@ Every lifecycle stage — generation, refresh, recovery, monitoring, access cont
 
 ## What's Happening
 
-In the seven interactive workshops, you classify twelve custody items between revoke, rotate, reshare, and sweep; stress-test recovery and inheritance plans against five real disruptions; audit a key-ceremony script for eight planted defects; triage twelve custody alerts across pre-signing, mempool, and confirmed stages; spot eight effective-permission conflicts in a custody access matrix; run three disaster-recovery drills; and sequence safe key decommissioning.
+In the seven interactive workshops, you classify twelve custody items between revoke, rotate, reshare, and sweep; stress-test recovery and inheritance plans against five real disruptions; audit a key-ceremony script for eight planted defects; triage twelve custody alerts across pre-signing and confirmed-chain stages; spot eight effective-permission conflicts in a custody access matrix; run three disaster-recovery drills; and sequence safe key decommissioning.

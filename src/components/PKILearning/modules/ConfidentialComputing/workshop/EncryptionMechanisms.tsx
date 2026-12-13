@@ -120,7 +120,9 @@ export const EncryptionMechanisms: React.FC = () => {
                       {engine.algorithm}
                     </span>
                     <span className="type-code px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono">
-                      {engine.keyWidth}-bit
+                      {engine.quantumImpact === 'none'
+                        ? 'not documented'
+                        : `${engine.keyWidth}-bit`}
                     </span>
                     <span className={`type-chip px-1.5 py-0.5 rounded border ${badge.className}`}>
                       {badge.label}

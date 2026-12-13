@@ -270,10 +270,10 @@ export const SIZE_COMPARISONS: PQCSizeComparison[] = [
     id: 'sbom-attestation',
     component: 'SBOM Attestation (DSSE)',
     classicalAlgo: 'ECDSA P-256 signature',
-    classicalSize: 256,
+    classicalSize: 64,
     pqcAlgo: 'SLH-DSA-128f signature',
     pqcSize: 17088,
-    hybridSize: 17344,
+    hybridSize: 17152,
     unit: 'bytes',
     notes:
       'SLH-DSA-128f preferred for SBOMs (stateless, long-lived). Signature is 267× larger than ECDSA P-256. Acceptable since SBOMs are read rarely.',

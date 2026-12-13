@@ -553,7 +553,7 @@ export const FheProgramsBox: React.FC = () => (
       </table>
     </div>
     <p className="text-xs text-muted-foreground">
-      The workshop step &ldquo;FHE concepts, hands-on&rdquo; lets you try these rules on small
+      The workshop step &ldquo;Step 1: FHE concepts lab&rdquo; lets you try these rules on small
       examples.
     </p>
   </div>

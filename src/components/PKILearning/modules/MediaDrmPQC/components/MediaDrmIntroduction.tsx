@@ -20,7 +20,7 @@ import { C2PA_ALLOWED, C2PA_EDITION, C2PA_FACTS, COSE_PQ_DOCUMENTS } from '../da
 import { LINKS } from '../data/leverData'
 
 interface Props {
-  onNavigateToWorkshop: () => void
+  onNavigateToWorkshop: (step?: number) => void
 }
 
 const RungTable: React.FC<{ scheme: LadderRung['scheme'] }> = ({ scheme }) => (
@@ -147,7 +147,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
           </p>
         </div>
 
-        <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
+        <Button variant="outline" onClick={() => onNavigateToWorkshop()} className="text-sm">
           Walk the ladder in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>
       </LearnSection>
@@ -380,7 +380,7 @@ export const MediaDrmIntroduction: React.FC<Props> = ({ onNavigateToWorkshop }) 
           NIST table lists that kind of primitive, and who the documents say can change or revoke
           something.
         </p>
-        <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
+        <Button variant="outline" onClick={() => onNavigateToWorkshop(1)} className="text-sm">
           Compare the editions in the Workshop <ArrowRight size={14} className="ml-1" />
         </Button>
       </LearnSection>

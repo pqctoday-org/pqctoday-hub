@@ -114,7 +114,7 @@ export const OS_VENDORS: OSVendorStatus[] = [
     fipsMode: 'fips-140-3',
     sshPqcStatus: 'No production PQC SSH; tracking OpenSSH experimental branch',
     pkgSigningPqc:
-      'APT signing uses OpenPGP; ML-DSA APT signing (DEP-18) remains under discussion upstream',
+      'APT signing uses OpenPGP; this lesson cites no Ubuntu ML-DSA APT signing plan or date',
     roadmapYear: '2026-04 (26.04 LTS release)',
     mlKemSupport:
       'ML-KEM hybrid TLS: OpenSSL 3.5 native (Ubuntu 26.04 LTS). No oqsprovider package in the Ubuntu archive for 24.04 or 26.04.',
@@ -149,7 +149,8 @@ export const OS_VENDORS: OSVendorStatus[] = [
     catalogName: 'Debian 13 (Trixie)',
     fipsMode: 'not-supported',
     sshPqcStatus: 'No production PQC SSH; experimental package tracking OpenSSH PQC branch',
-    pkgSigningPqc: 'DEP-18 proposal for ML-DSA APT signing; not yet scheduled',
+    pkgSigningPqc:
+      'APT signing uses OpenPGP; this lesson cites no Debian ML-DSA signing plan or date',
     roadmapYear: '2025-08 (Trixie release)',
     mlKemSupport:
       'ML-KEM built-in via OpenSSL 3.5 in Debian 13 (Trixie); Debian 12 (Bookworm) ships OpenSSL 3.0.x (no built-in PQC)',

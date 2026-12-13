@@ -12,13 +12,13 @@ import { SAMPLE_INVENTORY, type ToolId } from '@/data/cryptoEstate'
  * logical keys. Built over the shared @/data/cryptoEstate.
  */
 
-// The identifier each tool assigns to the same key — deliberately all different.
+// The local label each tool uses for the same key — a different kind per tool.
 function assignedId(tool: ToolId, algo: string): { system: string; id: string } {
   switch (tool) {
     case 'hsm-query':
       return { system: 'HSM (PKCS#11)', id: 'CKA_ID 0x9f…2a' }
     case 'clm':
-      return { system: 'Certificate (X.509)', id: 'SKI / thumbprint c4…' }
+      return { system: 'Certificate (X.509)', id: 'serialNumber 05:3a…' }
     case 'vuln-scanner':
       return {
         system: 'Network scan',
@@ -110,7 +110,7 @@ export function KeyCorrelator() {
             </div>
           ))}
           <p className="text-xs text-muted-foreground">
-            {findings.length} rows, {findings.length} different identifiers — looks like{' '}
+            {findings.length} rows, each tool with its own kind of identifier — looks like{' '}
             {findings.length} keys.
           </p>
         </div>

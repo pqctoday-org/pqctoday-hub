@@ -20,6 +20,7 @@ interface RiskEntry {
 }
 interface ComplianceGapAnalysisProps {
   riskEntries: RiskEntry[]
+  scenarioCrqcYear?: number | null
 }
 
 const CLASSICAL_PATTERNS = [
@@ -36,7 +37,8 @@ const CLASSICAL_PATTERNS = [
   'p-384',
   'p-521',
   'secp',
-  'aes-128',
+  'aes',
+  'sha-',
   'des',
   '3des',
 ]
@@ -60,12 +62,15 @@ const MILESTONES = [
 ]
 const NAME_LABELS = {
   pqc: 'PQC-name pattern',
-  classical: 'Classical/symmetric name pattern',
+  classical: 'Classical, symmetric or hash name pattern',
   unknown: 'Name not classified',
 }
 
-export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({ riskEntries }) => {
-  const [crqcYear, setCrqcYear] = useState(2035)
+export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({
+  riskEntries,
+  scenarioCrqcYear,
+}) => {
+  const [crqcYear, setCrqcYear] = useState(Math.min(2045, Math.max(2028, scenarioCrqcYear ?? 2035)))
   const [expandedRow, setExpandedRow] = useState<string | null>(null)
   const rows = riskEntries.map((entry) => ({
     entry,
@@ -115,6 +120,11 @@ export const ComplianceGapAnalysis: React.FC<ComplianceGapAnalysisProps> = ({ ri
         <p className="text-xs text-muted-foreground">
           This selected year is an illustrative assumption, not a forecast or migration deadline. It
           does not determine framework applicability.
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Reference years on or before the assumed year:{' '}
+          {MILESTONES.filter((m) => m.year <= crqcYear).length} of {MILESTONES.length}. This is a
+          date comparison only.
         </p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

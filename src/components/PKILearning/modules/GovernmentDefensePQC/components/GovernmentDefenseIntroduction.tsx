@@ -85,7 +85,7 @@ export const GovernmentDefenseIntroduction: React.FC<Props> = ({ onNavigateToWor
           <p className="text-sm text-muted-foreground">
             The 2022 advisory names {CNSA_NAMING_DRIFT.advisory2022.join(' and ')}, the proposals
             submitted to NIST. The October 2026 FAQ (Ver. 2.2) names{' '}
-            {CNSA_NAMING_DRIFT.faq2024.join(' and ')}, the standardized algorithms those proposals
+            {CNSA_NAMING_DRIFT.faq2026.join(' and ')}, the standardized algorithms those proposals
             became. They are related, not interchangeable labels: the CRYSTALS algorithms went
             through small tweaks by their designers and NIST before FIPS 203 and 204 were published,
             and the FAQ says only ML-KEM and ML-DSA are in CNSA 2.0, so anything called

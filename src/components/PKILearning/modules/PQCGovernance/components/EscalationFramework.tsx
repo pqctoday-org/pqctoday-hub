@@ -178,13 +178,13 @@ export const EscalationFramework: React.FC = () => {
                     <div>
                       <p className="type-eyebrow text-muted-foreground mb-1">Resolution SLA</p>
                       <p className="text-sm font-medium text-foreground">
-                        {tier.resolutionTimelineDays} calendar days
+                        {tier.resolutionTimelineDays} business days
                       </p>
                     </div>
                     <div>
                       <p className="type-eyebrow text-muted-foreground mb-1">Escalates To</p>
                       <p className="text-sm font-medium text-foreground">
-                        {tier.escalatesTo ?? 'Board of Directors (final)'}
+                        {tier.escalatesTo ?? 'None — terminal tier'}
                       </p>
                     </div>
                   </div>

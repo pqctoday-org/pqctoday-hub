@@ -94,7 +94,7 @@ function recommendSig(inputs: MTIInputs): { mti: string; alternates: string[]; r
   // Embedded/IoT + low-RAM -> stateless hash-based first
   if (isEmbeddedAudience(audience, inputs.hardwareConstraints)) {
     return {
-      mti: 'SLH-DSA-SHAKE-128s (FIPS 205, stateless)',
+      mti: 'SLH-DSA-SHA2-128s (FIPS 205, stateless)',
       alternates: ['ML-DSA-44'],
       rationale:
         'Stateless hash-based signatures need no state tracking, so key reuse from mishandled state is not a risk; ML-DSA-44 is a lattice-based alternative.',
@@ -239,12 +239,12 @@ const PROTOCOL_MTI_NOTES: Record<string, string> = {
     'IKEv2: carry ML-KEM via RFC 9370 (Multiple Key Exchanges) as an additional key-exchange transform alongside the classical DH group.',
   'IPsec ESP':
     'IPsec ESP protects data with symmetric crypto (AES-256 is quantum-resistant) - the PQC change lives in the IKEv2 key exchange that derives ESP keys, not ESP itself.',
-  SSH: 'SSH: use a hybrid KEX such as sntrup761x25519-sha512 today, moving to mlkem768x25519 as it standardises.',
+  SSH: 'SSH: prefer the ML-KEM hybrid key exchange mlkem768x25519-sha256 (or sntrup761x25519-sha512 only where older peers lack ML-KEM support).',
   'S/MIME':
     'S/MIME: signing uses the signature MTI (or RFC 10082 composite ML-DSA during hybrid transition); for encrypted mail carry the KEM via KEMRecipientInfo (RFC 9629).',
   CMS: 'CMS: use KEMRecipientInfo (RFC 9629) for KEM-based content encryption; signatures via the signature MTI (or RFC 10082 composite ML-DSA during hybrid transition).',
   'JOSE/COSE':
-    'JOSE/COSE: ML-DSA / SLH-DSA algorithm registrations are still in progress - pin the MTI in your application profile until registered.',
+    'JOSE/COSE: ML-DSA is standardized in RFC 9964 (May 2026); SLH-DSA algorithm registrations remain an Internet-Draft, so pin SLH-DSA in your application profile until registered.',
   'custom-binary':
     'Custom protocol: you own negotiation - pin the MTI explicitly, version your cipher list, and integrity-protect negotiation to prevent downgrade.',
   'custom-text':
@@ -281,7 +281,7 @@ function computeWatchOuts(
   // Protocol-specific carriage note — the `protocol` input shapes HOW the MTI is negotiated.
   if (inputs.protocol === 'SSH' && inFipsPosture) {
     out.push(
-      `SSH: sntrup761x25519-sha512 uses sntrup761, which no FIPS covers, so it is outside the "${postureLabel(inputs.standardsPosture)}" posture. Use an ML-KEM-based hybrid key exchange (mlkem768x25519) once your SSH implementation offers it, and check whether the certificate of the module that performs it covers the combination.`
+      `SSH: sntrup761x25519-sha512 uses sntrup761, which no FIPS covers, so it is outside the "${postureLabel(inputs.standardsPosture)}" posture. Use the ML-KEM hybrid key exchange (mlkem768x25519-sha256), and check whether the certificate of the module that performs it covers the combination.`
     )
   } else {
     const protocolNote = PROTOCOL_MTI_NOTES[inputs.protocol]
@@ -536,7 +536,6 @@ const SECTIONS: ArtifactSection[] = [
         label: 'Compliance deadline',
         type: 'select',
         options: [
-          { value: '2025', label: '2025' },
           { value: '2027', label: '2027' },
           { value: '2030', label: '2030' },
           { value: '2033', label: '2033' },
@@ -562,7 +561,7 @@ const SECTIONS: ArtifactSection[] = [
           { value: 'ietf-drafts-permitted', label: 'IETF drafts permitted' },
           {
             value: 'nist-alternates-permitted',
-            label: 'NIST alternates permitted (FrodoKEM / HQC / Falcon)',
+            label: 'NIST alternates permitted (FrodoKEM / HQC / FN-DSA (Falcon))',
           },
           { value: 'all-of-the-above', label: 'All of the above' },
         ],
@@ -838,7 +837,7 @@ const MTI_DEMO_FILL: Record<string, Record<string, string | string[]>> = {
   standardsConstraints: { standardsPosture: 'fips-validated-only' },
 }
 
-export const MTINegotiator: React.FC = () => {
+export const MTINegotiator: React.FC<{ hideHeader?: boolean }> = ({ hideHeader = false }) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
 
   // Read half of WS6's autosave: ArtifactBuilder now writes a draft on every
@@ -869,17 +868,19 @@ export const MTINegotiator: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
-        <Scale size={20} className="text-status-info mt-0.5 shrink-0" />
-        <div>
-          <h2 className="type-section-title">Mandatory-to-Implement (MTI) Negotiator</h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            Protocol-designer + architect decision tool from NIST CSWP 39 Section 3.1.1 -
-            Mandatory-to-Implement Algorithms. Picks a balanced MTI per cryptographic role
-            (signature / KEM / hash) and emits an editable recommendation document.
-          </p>
+      {!hideHeader && (
+        <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
+          <Scale size={20} className="text-status-info mt-0.5 shrink-0" />
+          <div>
+            <h2 className="type-section-title">Mandatory-to-Implement (MTI) Negotiator</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Protocol-designer + architect decision tool from NIST CSWP 39 Section 3.1.1 -
+              Mandatory-to-Implement Algorithms. Picks a balanced MTI per cryptographic role
+              (signature / KEM / hash) and emits an editable recommendation document.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div className="glass-panel p-3 flex items-start gap-2">

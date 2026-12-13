@@ -38,7 +38,7 @@ export function buildW1Payload(kind: PayloadKind): W1TransactionPayload {
       valueEth: '12.50',
       // 4-byte selector a9059cbb (ERC-20 / standard transfer) + padded params
       calldataHex:
-        '0xa9059cbb0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d0000000000000000000000000000000000000000000000000ad78ebc5ac620000',
+        '0xa9059cbb0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d000000000000000000000000000000000000000000000000ad78ebc5ac620000',
     }
   }
   return {
@@ -594,6 +594,10 @@ export function evaluateAgentScope(cfg: AgentScopeConfig): AgentMistakeOutcome[]
     inBoundarySigner && cfg.dailyCapUsd <= 2000 && cfg.perTxCapUsd <= 500 && ttlBounded
 
   const lookalikeStopped = inBoundarySigner && cfg.allowlistEnforcedInSigner
+  const runawayTrigger =
+    cfg.perTxCapUsd < 400
+      ? `on the first attempt by the $${cfg.perTxCapUsd} per-tx cap`
+      : `after daily cap ($${cfg.dailyCapUsd}) is reached`
 
   return [
     {
@@ -613,7 +617,7 @@ export function evaluateAgentScope(cfg: AgentScopeConfig): AgentMistakeOutcome[]
         'Agent retries a $400 payment 25 times in 10 minutes ($10,000 total) against an allowlisted vendor.',
       stopped: runawayLoopStopped,
       outcome: runawayLoopStopped
-        ? `BLOCKED after daily cap ($${cfg.dailyCapUsd}) is reached inside the signer; short ${cfg.credentialTtlMinutes}m grant TTL limits blast window.`
+        ? `BLOCKED ${runawayTrigger} inside the signer; short ${cfg.credentialTtlMinutes}m grant TTL limits blast window.`
         : 'EXCESS LOSS: daily cap > $2,000, per-tx cap > $500, TTL > 60m, or host-held keys allow sustained automated draining.',
     },
     {

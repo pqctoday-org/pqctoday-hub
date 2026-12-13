@@ -33,7 +33,7 @@ export const TIMING_LEAK_PATTERNS: TimingLeakPattern[] = [
     vulnerableCode: `// Vulnerable C pattern during ML-KEM message decoding / compression
 // On many x86, ARM, and RISC-V cores, integer division latency depends on operand magnitude.
 uint16_t compress_1_vuln(uint16_t coeff) {
-  uint32_t t = ((uint32_t)coeff << 1) + 1665;
+  uint32_t t = ((uint32_t)coeff << 1) + 1664;
   return (uint16_t)((t / 3329) & 1); // LEAK: secret-dependent dividend in hardware DIV
 }`,
     fixedTitle: 'Constant-Time: Barrett multiply-shift reduction (no division instruction)',
@@ -172,7 +172,7 @@ int16_t decode_secret_ct(uint8_t secret_nibble) {
   int16_t acc = 0;
   for (uint8_t i = 0; i < 16; i++) {
     uint32_t eq = (uint32_t)(i ^ idx);
-    int16_t mask = (int16_t)(~((eq | (~eq + 1u)) >> 31) + 1u); // -1 if i == idx, else 0
+    int16_t mask = (int16_t)(((eq | (~eq + 1u)) >> 31) - 1u); // -1 if i == idx, else 0
     acc |= (int16_t)(NOISE_LUT[i] & mask);
   }
   return acc;

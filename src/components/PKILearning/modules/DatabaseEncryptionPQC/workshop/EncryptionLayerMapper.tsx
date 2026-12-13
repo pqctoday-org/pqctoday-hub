@@ -47,7 +47,7 @@ const LAYER_INFO: LayerInfo[] = [
     classicalAlgorithm:
       'MongoDB FLE 2.0: HMAC-SHA-256 tokens + AES-CBC. SQL Server AE: RSA-OAEP (CMK) + AES-256 (CEK).',
     pqcUpgradePath:
-      'CMK/DEK wrapping: replace RSA-OAEP with ML-KEM-1024 (cloud KMS upgrade required). Token MAC: upgrade to HMAC-SHA3-256. Range query schemes under PQC standardization review.',
+      'CMK/DEK wrapping: replace RSA-OAEP with ML-KEM-1024 (cloud KMS upgrade required). Token MAC: HMAC-SHA-256 is already quantum-safe, so no change is needed. Range query schemes under PQC standardization review.',
     depth: 'Upper-middle',
   },
   {

@@ -832,7 +832,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               step: 1,
               title: 'TPM RSA AIK signs quote (hardware-backed proof)',
               detail:
-                "The TPM's RSA-2048 AIK produces a quote over PCR values — this proves hardware integrity but is quantum-vulnerable for long-lived secrets.",
+                "The TPM's RSA-2048 AIK produces a quote over PCR values — this proves hardware integrity, but the quantum risk is a forged quote, not an exposed secret.",
             },
             {
               step: 2,

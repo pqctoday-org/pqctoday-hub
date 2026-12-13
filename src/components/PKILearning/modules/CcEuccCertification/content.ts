@@ -91,11 +91,19 @@ export const content: ModuleContent = {
     getStandard('NIAP-TD1011-DSC-v2-1-Endorsement'),
     getStandard('NIAP-Announcements-Policy-33-Technical-Decisions-Notice'),
     getStandard('EUCC-Guidelines-on-Cryptography'), // second source for claim:48f91fd0621d1352
+    getStandard('SOGIS-Certificate-Issuance-Ceased-2026'),
   ],
 
   // The anchor product's change (build spec §5): adding ML-KEM and ML-DSA. The
   // parameter sets are the ones EUCC ACM v2 recommends (plan r2 §5, Path C).
-  algorithms: [getAlgorithm('ML-KEM-768'), getAlgorithm('ML-DSA-65')],
+  algorithms: [
+    getAlgorithm('ML-KEM-768'),
+    getAlgorithm('ML-DSA-65'),
+    getAlgorithm('ML-KEM-1024'),
+    getAlgorithm('ML-DSA-87'),
+    getAlgorithm('LMS-SHA256 (H20/W8)'),
+    getAlgorithm('XMSS-SHA2_20'),
+  ],
 
   deadlines: [
     // Deliberately empty. Market/policy deadlines are read at runtime from the

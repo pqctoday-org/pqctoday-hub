@@ -45,7 +45,7 @@ export const KEM_NAME = 'ML-KEM-768'
 export const DSA_NAME = 'ML-DSA-65'
 /**
  * The SLH-DSA parameter set the fallback also runs. The pinned @webpqc/slhdsa implements the
- * SHAKE sets only; no runtime checked so far offers SLH-DSA natively, so it runs on the fallback.
+ * SHAKE sets only; no browser checked so far offers SLH-DSA natively, so it runs on the fallback.
  */
 export const SLH_NAME = 'SLH-DSA-SHAKE-128f'
 

@@ -338,8 +338,11 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           <Link to="/learn/kms-pqc" className="text-primary hover:underline">
             KMS &amp; PQC Key Management (LM-016)
           </Link>
-          ; AI-agent wallet scoping is taught in Module A1 (LM-083) &sect;2c / W6 (optional further
-          reading).
+          ; AI-agent wallet scoping is taught in{' '}
+          <Link to="/learn/custody-threats-controls" className="text-primary hover:underline">
+            Custody Threats &amp; Controls (LM-083)
+          </Link>{' '}
+          (optional further reading).
         </p>
 
         <ClaimLine id="AI-5.1" chip="Formal Model Checking (Not AI)" />
@@ -450,7 +453,11 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
             zeroization still need separate verification. Keep high-value signing and wrapping keys
             non-exportable inside HSM/KMS boundaries (noting that cloud KMS decrypts plaintext data
             keys for callers and enclave keys exist in executing memory). AI-agent wallet scoping is
-            taught only in Module A1 (LM-083) &sect;2c / W6 (optional further reading).
+            taught only in{' '}
+            <Link to="/learn/custody-threats-controls" className="text-primary hover:underline">
+              Custody Threats &amp; Controls (LM-083)
+            </Link>{' '}
+            (optional further reading).
           </p>
           <ClaimLine id="AI-7.5" chip="Formal Verification Scope (libcrux)" />
           <ClaimLine id="AI-7.8" chip="AI-Written Machine-Checked Proofs (Lean 4)" />

@@ -101,9 +101,9 @@ const kMac = [...block1.slice(16), ...block2.slice(0, 16)];`,
       code: `// SoftHSMv3 WASM: C_Encrypt (AES-128-CTR)
 // TS 33.501 Annex C.3.4 profiles use AES-128 in CTR mode with the ICB taken from the KDF output;
 // this demo uses a zero IV instead
-const iv = new Uint8Array(16) // zero IV (demo choice) — all 16 bytes = 0x00
+const zeroIv = new Uint8Array(16) // zero IV (demo choice) — all 16 bytes = 0x00
 const ciphertext = hsm_aesEncrypt(
-  hsmd, sessionHandle, hKenc, msinBcd, iv, 'ctr'
+  hsmd, sessionHandle, hKenc, msinBcd, 'ctr', zeroIv
 );`,
       output: `[USIM] Encrypting MSIN...\n[USIM] Ciphertext: 0x4f8a2b1c9d... (5 B)`,
     },
@@ -149,13 +149,13 @@ const macTagFull = hsm_hmac(
         },
         {
           label: 'SUCI (Output)',
-          value: 'suci-0-310-260-1-1-{rawX25519EphPub(32 B)}-{ciphertext}-{mac}',
+          value: 'suci-0-310-260-0-1-1-{rawX25519EphPub(32 B)}-{ciphertext}-{mac}',
           description:
             'Concealed Identifier. Scheme ID: 1 = Profile A. The ephemeral public key is a raw 32 B X25519 scalar — Montgomery curves do not use compressed/uncompressed encoding; the key is always 32 B in both internal ECDH use and over-the-air transmission.',
         },
         {
           label: 'SUCI Hex',
-          value: '737563692d302d3331302d3236302d322d31...',
+          value: '737563692d302d3331302d3236302d302d312d312d...',
           description: 'Partial Raw Hex of SUCI.',
         },
       ],
@@ -184,7 +184,7 @@ const suciB = {
   ciphertext: encryptedMSIN,
   macTag: macTag
 };`,
-      output: `[USIM] SUCI-0-310-260-{1|2}-1-{ephPub}-0x4f8a...-0xa1b2...`,
+      output: `[USIM] SUCI-0-310-260-0-{1|2}-1-{ephPub}-0x4f8a...-0xa1b2...`,
     },
     {
       id: 'sidf_decryption',
@@ -319,9 +319,9 @@ const kMac = [...block1.slice(16), ...block2.slice(0, 16)];`,
       code: `// SoftHSMv3 WASM: C_Encrypt (AES-128-CTR)
 // TS 33.501 Annex C.3.4 profiles use AES-128 in CTR mode with the ICB taken from the KDF output;
 // this demo uses a zero IV instead
-const iv = new Uint8Array(16) // zero IV (demo choice) — all 16 bytes = 0x00
+const zeroIv = new Uint8Array(16) // zero IV (demo choice) — all 16 bytes = 0x00
 const ciphertext = hsm_aesEncrypt(
-  hsmd, sessionHandle, hKenc, msinBcd, iv, 'ctr'
+  hsmd, sessionHandle, hKenc, msinBcd, 'ctr', zeroIv
 );`,
       output: `[USIM] Encrypting MSIN...\n[USIM] Ciphertext: 0x4f8a2b1c9d... (5 B)`,
     },
@@ -367,13 +367,13 @@ const macTagFull = hsm_hmac(
         },
         {
           label: 'SUCI (Output)',
-          value: 'suci-0-310-260-2-1-{compressedEphPub(33 B)}-{ciphertext}-{mac}',
+          value: 'suci-0-310-260-0-2-1-{compressedEphPub(33 B)}-{ciphertext}-{mac}',
           description:
             "Concealed Identifier. Scheme ID: 2 = Profile B (P-256). The ephemeral public key in the SUCI is COMPRESSED (33 B: 02/03 prefix + x-coord). In the TS 33.501 Annex C.4.4.1 vectors the KDF SharedInfo is this same compressed key; this workshop's ECDH step works on the 65 B uncompressed form. SIDF decompresses by solving y²=x³-3x+b (mod p).",
         },
         {
           label: 'SUCI Hex',
-          value: '737563692d302d3331302d3236302d322d31...',
+          value: '737563692d302d3331302d3236302d302d322d312d...',
           description: 'Partial Raw Hex of SUCI.',
         },
       ],
@@ -407,7 +407,7 @@ const suci = {
   ciphertext: encryptedMSIN,
   macTag: macTag
 };`,
-      output: `[USIM] SUCI-0-310-260-2-1-{compressedEphPub}-0x4f8a...-0xa1b2...`,
+      output: `[USIM] SUCI-0-310-260-0-2-1-{compressedEphPub}-0x4f8a...-0xa1b2...`,
     },
     {
       id: 'sidf_decryption',
@@ -580,7 +580,7 @@ mac_key = block2  # 256-bit HMAC-SHA3-256 key (full block2)`,
 // Profile C here uses AES-256-CTR with zero IV (this project's choice; TS 33.501
 // Annex C uses AES-128-CTR for Profiles A and B)
 const ciphertext = hsm_aesEncrypt(
-  hsmd, sessionHandle, hKenc, Buffer.from(msin), iv, 'ctr'
+  hsmd, sessionHandle, hKenc, msinBcd, 'ctr', zeroIv
 );`,
       output: `[USIM] Encrypting MSIN (AES-256)...\n[USIM] Ciphertext: 0x...`,
     },

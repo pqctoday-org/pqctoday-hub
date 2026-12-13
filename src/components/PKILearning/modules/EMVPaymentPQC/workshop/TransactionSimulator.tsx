@@ -475,7 +475,7 @@ export const TransactionSimulator: React.FC = () => {
       <KatValidationPanel
         specs={EMV_KAT_SPECS}
         label="EMV Payment PQC Known Answer Tests"
-        authorityNote="EMVCo · FIPS 204 · FIPS 186-5 · SP 800-38D"
+        authorityNote="EMVCo · FIPS 204 · FIPS 186-5 · SP 800-38D · SP 800-38B"
       />
     </div>
   )

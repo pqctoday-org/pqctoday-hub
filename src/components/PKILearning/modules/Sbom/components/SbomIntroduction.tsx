@@ -140,7 +140,7 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           <Badge kind="std" />
           The seven elements above remained the baseline for about five years while SBOM tooling
           matured well past what they were designed for. The 2026 update adds{' '}
-          <strong>ten new required elements</strong>: seven at the document level (
+          <strong>ten new elements</strong>: seven at the document level (
           <strong>SBOM Author Signature</strong>, <strong>SBOM Data Format Name</strong>,{' '}
           <strong>SBOM Data Format Version</strong>, <strong>SBOM Tool Name</strong>,{' '}
           <strong>SBOM Tool Version</strong>, <strong>SBOM Version</strong>, and{' '}
@@ -176,7 +176,7 @@ export const SbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
             onClick={() => onNavigateToWorkshop?.(1)}
             className="border-primary text-primary hover:bg-primary/10"
           >
-            See the full per-tool breakdown →
+            See the tool references by artifact type →
           </Button>
         </div>
       </Section>

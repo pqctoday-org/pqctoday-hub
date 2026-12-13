@@ -270,6 +270,8 @@ export function CertificateTlsExercise() {
         <a
           className="text-primary underline"
           href="https://datatracker.ietf.org/doc/draft-ietf-tls-composite-mldsa/"
+          target="_blank"
+          rel="noopener noreferrer"
         >
           TLS working group’s Composite ML-DSA draft
         </a>{' '}
@@ -280,6 +282,8 @@ export function CertificateTlsExercise() {
         <a
           className="text-primary underline"
           href="https://www.rfc-editor.org/rfc/rfc9935.html#section-5"
+          target="_blank"
+          rel="noopener noreferrer"
         >
           RFC 9935
         </a>{' '}
@@ -287,6 +291,8 @@ export function CertificateTlsExercise() {
         <a
           className="text-primary underline"
           href="https://www.ietf.org/ietf-ftp/rfc/rfc9846.html#section-4.5.2"
+          target="_blank"
+          rel="noopener noreferrer"
         >
           CertificateVerify
         </a>{' '}

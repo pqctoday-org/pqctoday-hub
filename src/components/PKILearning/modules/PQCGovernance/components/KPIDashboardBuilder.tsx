@@ -141,6 +141,7 @@ export function buildKpiDashboardMarkdown(
     '| KPI | Score | Weight | Target | Value origin | Period | Sample owner | Sample reference | Learner-recorded review label |\n'
   md +=
     '|-----|-------|--------|--------|--------------|--------|-------|----------|--------------|\n'
+  const measurementNotes: string[] = []
   for (const d of dimensions) {
     const observation = observations[d.id]
     const lineage = ` | ${kpiValueOriginLabel(valueOrigins?.[d.id] ?? (touchedIds === undefined ? 'unrecorded' : currentKpiValueOrigin(d, touchedIds.has(d.id))), d.disabled)} | ${observation?.reportingPeriod || 'not provided'} | ${observation?.owner || 'not provided'} | ${observation?.evidenceReference || 'not provided'} | ${observation?.verificationState ?? 'not-verified'} |`
@@ -151,13 +152,22 @@ export function buildKpiDashboardMarkdown(
     const value = scores[d.id] ?? d.autoScore
     if (d.reportingOnly) {
       md += `| ${d.label} | ${reportingOnlyScoreCell(value, isPending(d))} | 0% | —${lineage}\n`
-      md += `\nRaw measure: ${observation?.numerator || 'not provided'} / ${observation?.denominator || 'not provided'} ${observation?.unit || ''}; scope: ${observation?.scope?.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ') || 'Unknown'}; as of ${observation?.asOfDate || 'not provided'}.\n`
+      measurementNotes.push(
+        `- **${d.label}** — Raw measure: ${observation?.numerator || 'not provided'} / ${observation?.denominator || 'not provided'} ${observation?.unit || ''}; scope: ${observation?.scope?.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ') || 'Unknown'}; as of ${observation?.asOfDate || 'not provided'}.`
+      )
       continue
     }
     md += `| ${d.label} | ${value === undefined ? '_not yet scored_' : isPending(d) ? `${value}/100 — not assessed for current use` : `${value}/100`} | ${Math.round(ew(d) * 100)}% | ${d.target ?? '—'}${lineage}\n`
-    md += `\nRaw measure: ${observation?.numerator || 'not provided'} / ${observation?.denominator || 'not provided'} ${observation?.unit || ''}; as of ${observation?.asOfDate || 'not provided'}.\n`
+    measurementNotes.push(
+      `- **${d.label}** — Raw measure: ${observation?.numerator || 'not provided'} / ${observation?.denominator || 'not provided'} ${observation?.unit || ''}; as of ${observation?.asOfDate || 'not provided'}.`
+    )
     const coverageText = inventoryCoverageText(d.id, observation)
-    if (coverageText) md += `\nInventory coverage from sample counts: ${coverageText}\n`
+    if (coverageText) {
+      measurementNotes.push(`  - Inventory coverage from sample counts: ${coverageText}`)
+    }
+  }
+  if (measurementNotes.length > 0) {
+    md += '\n### Measurement Notes\n\n' + measurementNotes.join('\n') + '\n'
   }
 
   // Honest methodology — the weighted-average score the dashboard computes.

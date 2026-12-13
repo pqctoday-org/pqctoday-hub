@@ -97,7 +97,7 @@ const HSM_LIMITS_ENGINE_DECRYPT =
 
 /** Next to the evidence badges of the CKKS decrypt steps. */
 const CKKS_DECRYPT_EVIDENCE =
-  'Functional, not a security claim: the board decrypted and released the result under policy, which shows the mechanism works. It does not show resistance to the decryption-oracle limitation (Learn, section 8).'
+  'Functional, not a security claim: the board decrypted and released the result under policy, which shows the mechanism works. It does not show resistance to the decryption-oracle limitation (Learn, section 9).'
 
 /**
  * What the pqctoday-hsm engine can do for a step today. First checked against the

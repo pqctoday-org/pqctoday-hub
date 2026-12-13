@@ -50,9 +50,9 @@ export function buildExecutiveVariant(data: ExecutiveModuleData): PitchVariant {
     },
     {
       id: 'quantum-urgency',
-      title: 'Quantum Urgency - HNDL / HNFL',
+      title: 'Quantum Urgency - HNDL / TNFL',
       description:
-        'Time-bound risks: long-retention data (HNDL) and long-lived signing credentials (HNFL).',
+        'Time-bound risks: long-retention data (HNDL) and long-lived signing credentials (TNFL).',
       fields: [
         {
           id: 'urgency',
@@ -180,7 +180,7 @@ export function buildExecutiveVariant(data: ExecutiveModuleData): PitchVariant {
     md += '## 2. Risk Overview\n\n'
     md += `${get('risk-overview', 'risks')}\n\n`
 
-    md += '## 3. Quantum Urgency - HNDL / HNFL\n\n'
+    md += '## 3. Quantum Urgency - HNDL / TNFL\n\n'
     md += `${get('quantum-urgency', 'urgency')}\n\n`
 
     md += '## 4. Crypto Inventory\n\n'

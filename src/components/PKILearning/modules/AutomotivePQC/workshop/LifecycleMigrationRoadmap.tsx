@@ -36,7 +36,7 @@ import { Expander } from '@/components/grammar'
 // Constants
 // ---------------------------------------------------------------------------
 
-const REGION_KEYS: RegulationRegion[] = ['eu', 'us', 'china', 'japan', 'korea']
+const REGION_KEYS: RegulationRegion[] = ['eu', 'us', 'china', 'japan']
 
 const RELEVANCE_STYLES: Record<
   AutomotiveComplianceMilestone['pqcRelevance'],
@@ -58,7 +58,7 @@ function getPqcSupportColor(pqcSupport: string): string {
   const lower = pqcSupport.toLowerCase()
   if (lower.startsWith('available')) return HSM_PQC_STYLES.available
   if (lower.startsWith('limited')) return HSM_PQC_STYLES.limited
-  if (lower.startsWith('not')) return HSM_PQC_STYLES.not
+  if (lower.startsWith('not') || lower.startsWith('no ')) return HSM_PQC_STYLES.not
   return HSM_PQC_STYLES.planned
 }
 
@@ -221,6 +221,7 @@ const TimelineVisualization: React.FC<{
         {result.phases.map((phase, i) => {
           const left = Math.max(0, yearToPercent(phase.startYear))
           const width = yearToPercent(phase.endYear) - yearToPercent(phase.startYear)
+          if (width <= 0) return null
           return (
             <div
               key={i}
@@ -466,7 +467,7 @@ const HSMTierCard: React.FC<{ tier: AutomotiveHSMTier }> = ({ tier }) => (
         <span className="text-muted-foreground">FIPS Level</span>
         <div className="font-mono text-foreground">{tier.fipsLevel}</div>
       </div>
-      <div className="col-span-2">
+      <div className="sm:col-span-2">
         <span className="text-muted-foreground">PQC Support</span>
         <div className={`font-medium ${getPqcSupportColor(tier.pqcSupport)}`}>
           {tier.pqcSupport}

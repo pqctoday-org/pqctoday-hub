@@ -371,7 +371,7 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
             'RSA or ECDH wrapping, and ECDSA authentication, of shares in transit or storage (if used)',
           ],
           quantumAttack:
-            'Cold wallet keys are the highest-value targets and have the longest lifetimes (years). HNDL risk: if public keys are ever exposed, a future quantum computer can derive the private key at leisure. Shamir shares are a separate question: any set of shares below the threshold leaves the secret completely undetermined (Shamir, 1979), so splitting a backup does not itself need a lattice scheme. What a quantum attacker can break is the ECDSA key once it is used or rebuilt, and any share that is wrapped, transported or authenticated with RSA, ECDH or ECDSA.',
+            'Cold wallet keys are the highest-value targets and have the longest lifetimes (years). HNFL (harvest now, forge later) risk: if public keys are ever exposed, a future quantum computer can derive the private key at leisure. Shamir shares are a separate question: any set of shares below the threshold leaves the secret completely undetermined (Shamir, 1979), so splitting a backup does not itself need a lattice scheme. What a quantum attacker can break is the ECDSA key once it is used or rebuilt, and any share that is wrapped, transported or authenticated with RSA, ECDH or ECDSA.',
           pqcCountermeasures: [
             'Dual-algorithm key ceremonies (generate both ECDSA + ML-DSA)',
             'Keep Shamir splitting for backing up a secret; protect and authenticate the shares with post-quantum-capable wrapping and custodian authentication',
@@ -489,7 +489,7 @@ export const ARCHITECTURE_LAYERS: ArchitectureLayer[] = [
           threatLevel: 'critical',
           vulnerableAlgorithms: ['ECDSA root keys', 'RSA root wrapping keys'],
           quantumAttack:
-            'Key ceremonies generate the most valuable, longest-lived keys in the entire platform. These keys have maximum HNDL exposure — if a public key is ever recorded, it can be attacked decades later.',
+            'Key ceremonies generate the most valuable, longest-lived keys in the entire platform. These keys have maximum HNFL (harvest now, forge later) exposure — if a public key is ever recorded, it can be attacked decades later.',
           pqcCountermeasures: [
             'Dual-algorithm ceremonies: generate both classical + PQC key pairs',
             'PQC-native root key generation (ML-DSA-87 for signing, ML-KEM-1024 for wrapping)',

@@ -418,10 +418,10 @@ export const FpgaLimitsLab: React.FC = () => {
         </div>
       </section>
 
-      {/* E — circuit sizes */}
+      {/* D — circuit sizes */}
       <section className="glass-panel p-5 space-y-4">
         <h3 className="type-block-title flex items-center gap-2">
-          <Ruler size={18} className="text-status-success" /> E · How big is each accelerator? Our
+          <Ruler size={18} className="text-status-success" /> D · How big is each accelerator? Our
           KV260 builds
         </h3>
         <div className="space-y-2">
@@ -474,10 +474,10 @@ export const FpgaLimitsLab: React.FC = () => {
         </ul>
       </section>
 
-      {/* F — multi-core */}
+      {/* E — multi-core */}
       <section className="glass-panel p-5 space-y-4">
         <h3 className="type-block-title flex items-center gap-2">
-          <Cpu size={18} className="text-status-success" /> F · Serving several CPU cores: duplicate
+          <Cpu size={18} className="text-status-success" /> E · Serving several CPU cores: duplicate
           or share?
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -494,10 +494,10 @@ export const FpgaLimitsLab: React.FC = () => {
         </p>
       </section>
 
-      {/* D — reprogramming */}
+      {/* F — reprogramming */}
       <section className="glass-panel p-5 space-y-4">
         <h3 className="type-block-title flex items-center gap-2">
-          <RefreshCcw size={18} className="text-status-success" /> D · Three ways to reprogram the
+          <RefreshCcw size={18} className="text-status-success" /> F · Three ways to reprogram the
           fabric
         </h3>
         <MotionConfig reducedMotion="user">

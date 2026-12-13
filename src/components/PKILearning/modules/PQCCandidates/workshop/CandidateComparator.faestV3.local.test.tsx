@@ -79,7 +79,7 @@ describe('FAEST v3.0 paired size example', () => {
     const before = {
       mqom: [80, 128, 3540],
       sdith: [70, 163, 3705],
-      uov: [66000, 237000, 96],
+      uov: [66576, 32, 96],
       mayo: [1168, 24, 321],
       'qr-uov': [24255, 32, 200],
       snova: [1016, 48, 248],

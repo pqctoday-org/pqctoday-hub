@@ -106,6 +106,7 @@ export const KriCascadeBuilder: React.FC = () => {
   const exportMarkdown = useMemo(() => {
     let md = '# PQC GRC — KRI Cascade Dashboard\n\n'
     md += `Generated: ${formatDateStamp(new Date())}\n\n`
+    md += 'Educational sample; statuses are values set by hand, not data from any system.\n\n'
     for (const lvl of LEVEL_ORDER) {
       const meta = KRI_LEVELS[lvl]
       md += `## ${meta.label} (${meta.cadence})\n\n`
@@ -251,7 +252,7 @@ export const KriCascadeBuilder: React.FC = () => {
         wideTable
       >
         <p className="text-sm text-muted-foreground">
-          Export the three-level cascade as a board-ready dashboard and save it to your learning
+          Export the three-level cascade as a sample dashboard and save it to your learning
           portfolio.
         </p>
       </ExportableArtifact>

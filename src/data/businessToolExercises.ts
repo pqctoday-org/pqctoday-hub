@@ -195,7 +195,7 @@ export const BUSINESS_TOOL_EXERCISES: Record<string, StepExercise[]> = {
         'Architect excludes manual KPIs',
       ],
       answer: 0,
-      why: 'The values stay the same; the Weight column changes with the lens, so the weighted average moves (48 to 37 with the sample baseline).',
+      why: 'The values stay the same; the Weight column changes with the lens, so the weighted average moves (48 to 42 with the sample baseline).',
     },
   ],
   'vendor-scorecard': [

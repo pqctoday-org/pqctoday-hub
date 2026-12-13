@@ -865,7 +865,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                 },
                 {
                   label: 'H — Tree Height',
-                  value: `H${lmsHeight} → 2^${lmsHeight} = ${formatSignatureCount(maxSigs)} sigs`,
+                  value: `H${heightLabels.join('/H')} → 2^${totalHeightSum} = ${formatSignatureCount(maxSigs)} sigs`,
                   body: `Each leaf is one LMOTS one-time key. Keygen time ≈ O(2^H) — estimated: ${keygenNote}. H≥20 is impractical for demo purposes.`,
                 },
                 {
@@ -873,12 +873,12 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
                   value: `W${lmsW} → ${cfg.p} chains/sig · ≤${Math.pow(2, lmsW) - 1} hashes/chain`,
                   body:
                     lmsW === 1
-                      ? 'W1: 265 chains (N32), 1 hash step per chain iteration. Fastest signing — each chain completes in a single hash — but the largest signature (~8.5 KB of chain values per RFC 8554). Choose W1 only when sign latency is the bottleneck and bandwidth is plentiful.'
+                      ? `W1: ${pByW[1]} chains (N${lmsM}), 1 hash step per chain iteration. Fastest signing — each chain completes in a single hash — but the largest signature (~${((pByW[1] * lmsM) / 1000).toFixed(1)} KB of chain values per RFC 8554). Choose W1 only when sign latency is the bottleneck and bandwidth is plentiful.`
                       : lmsW === 2
-                        ? 'W2: 133 chains (N32), ≤3 hash steps per chain. Halves the chain count vs W1 at only 3× more work per chain. Useful middle ground when moderate size savings are needed without the full cost of W4.'
+                        ? `W2: ${pByW[2]} chains (N${lmsM}), ≤3 hash steps per chain. Halves the chain count vs W1 at only 3× more work per chain. Useful middle ground when moderate size savings are needed without the full cost of W4.`
                         : lmsW === 4
-                          ? 'W4: 67 chains (N32), ≤15 hash steps per chain. Cuts the LM-OTS signature to 2,180 B (N32) at a middle-of-the-range hash cost — between W1 (largest, cheapest) and W8 (smallest, costliest).'
-                          : 'W8: 34 chains (N32), ≤255 hash steps per chain. Smallest LM-OTS output (1,124 B per RFC 8554) at about 33× the chain hashing of W1 (34 × 255 + 1 against 265 × 1 + 1 hashes, RFC 8554 §4.1). Best for bandwidth-constrained channels (IoT, firmware update protocols) where signing throughput is not critical.',
+                          ? `W4: ${pByW[4]} chains (N${lmsM}), ≤15 hash steps per chain. Cuts the LM-OTS signature to ${(4 + lmsM + pByW[4] * lmsM).toLocaleString()} B (N${lmsM}) at a middle-of-the-range hash cost — between W1 (largest, cheapest) and W8 (smallest, costliest).`
+                          : `W8: ${pByW[8]} chains (N${lmsM}), ≤255 hash steps per chain. Smallest LM-OTS output (${(4 + lmsM + pByW[8] * lmsM).toLocaleString()} B per RFC 8554) at about 33× the chain hashing of W1 (${pByW[8]} × 255 + 1 against ${pByW[1]} × 1 + 1 hashes, RFC 8554 §4.1). Best for bandwidth-constrained channels (IoT, firmware update protocols) where signing throughput is not critical.`,
                 },
                 {
                   label: 'Selected Parameter Set',
@@ -1380,11 +1380,14 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
             <div className="space-y-2">
               {[
                 { label: 'Scheme', value: pkcs11Name },
-                { label: 'Tree Height', value: `H=${lmsHeight}` },
+                { label: 'Tree Height', value: `H=${heightLabels.join('/')}` },
                 { label: 'Max Signatures', value: formatSignatureCount(maxSigs) },
                 {
                   label: 'State Storage',
-                  value: '4 B (monotonic leaf index counter)',
+                  value:
+                    hssLevels === 1
+                      ? '4 B (monotonic leaf index counter)'
+                      : `${4 * hssLevels} B (4 B leaf index per level)`,
                 },
               ].map((row) => (
                 <div key={row.label} className="flex justify-between text-xs">

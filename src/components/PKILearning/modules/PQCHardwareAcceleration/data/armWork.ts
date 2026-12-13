@@ -155,7 +155,7 @@ export const ARM_WORK: ArmWork[] = [
     model: 'isa',
     mechanism: 'Rust keccak crate “asm” feature — tested as an A/B build, not yet in the engine',
     measured:
-      'M4 Pro: SHAKE 1.17–1.20×, SLH-DSA-SHAKE-128s sign 14.5 → 17.5/s (1.19×), SHA3-256 digest 1.14–1.15×; SHA-2 controls 1.00×. A55/A53 lack the instructions, so no effect there',
+      'M4 Pro: SHAKE 1.17–1.20×, SLH-DSA-SHAKE-128s sign 14.5 → 17.25/s (1.19×), SHA3-256 digest 1.14–1.15×; SHA-2 controls 1.00×. A55/A53 lack the instructions, so no effect there',
     where: 'M4 Pro A-B-A-B, 2026-09-27 (M5 Max partial run agrees: 1.17–1.22×)',
     status: 'planned',
     ref: 'A/B build of hsm 476f97d1',

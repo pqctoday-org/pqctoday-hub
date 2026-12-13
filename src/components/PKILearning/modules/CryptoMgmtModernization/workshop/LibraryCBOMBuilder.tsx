@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { DOWNLOAD_FORMAT_LABELS, StatTiles } from '@/components/grammar'
+import { Chip, DOWNLOAD_FORMAT_LABELS, StatTiles, type ChipTone } from '@/components/grammar'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { FlaskConical } from 'lucide-react'
@@ -58,14 +58,14 @@ const FIPS_LABEL: Record<FipsStatus, string> = {
   unknown: 'Unknown',
 }
 
-const FIPS_COLOR: Record<FipsStatus, string> = {
-  active: 'bg-status-success/15 text-status-success border-status-success/30',
-  'active-pqc': 'bg-status-success/20 text-status-success border-status-success/40',
-  historical: 'bg-status-warning/15 text-status-warning border-status-warning/30',
-  revoked: 'bg-status-error/15 text-status-error border-status-error/30',
-  'in-mip': 'bg-status-info/15 text-status-info border-status-info/30',
-  'not-validated': 'bg-muted text-muted-foreground border-border',
-  unknown: 'bg-muted text-muted-foreground border-border border-dashed',
+const FIPS_TONE: Record<FipsStatus, ChipTone> = {
+  active: 'ok',
+  'active-pqc': 'ok',
+  historical: 'warn',
+  revoked: 'critical',
+  'in-mip': 'info',
+  'not-validated': 'mute',
+  unknown: 'mute',
 }
 
 const ESV_LABEL: Record<EsvStatus, string> = {
@@ -77,13 +77,13 @@ const ESV_LABEL: Record<EsvStatus, string> = {
   unknown: 'Unknown',
 }
 
-const ESV_COLOR: Record<EsvStatus, string> = {
-  active: 'bg-status-success/15 text-status-success border-status-success/30',
-  historical: 'bg-status-warning/15 text-status-warning border-status-warning/30',
-  revoked: 'bg-status-error/15 text-status-error border-status-error/30',
-  'in-mip': 'bg-status-info/15 text-status-info border-status-info/30',
-  'not-validated': 'bg-muted text-muted-foreground border-border',
-  unknown: 'bg-muted text-muted-foreground border-border border-dashed',
+const ESV_TONE: Record<EsvStatus, ChipTone> = {
+  active: 'ok',
+  historical: 'warn',
+  revoked: 'critical',
+  'in-mip': 'info',
+  'not-validated': 'mute',
+  unknown: 'mute',
 }
 
 /** The status as the Markdown export prints it: the other values keep their catalogue ids. */
@@ -269,6 +269,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       pqcSupport: row.pqcSupport,
       posture: row.posture,
       notes: row.notes,
+      eolDate: row.eolDate,
     }))
     onCbomExport(items)
   }, [cbomSlice, parsedSbom.valid, onCbomExport])
@@ -296,8 +297,8 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
    *  the Markdown export, this is a real machine-readable artifact downstream
    *  tooling (Dependency-Track, scanners, auditors) can ingest. */
   const assessmentCbom = useMemo(
-    () => buildAssessmentCbom(assessmentTransitions),
-    [assessmentTransitions]
+    () => buildAssessmentCbom(assessmentTransitions, myProducts),
+    [assessmentTransitions, myProducts]
   )
   const cycloneDxJson = useMemo(() => {
     if (mode === 'assessment') return assessmentCbom.json
@@ -595,6 +596,33 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
               CBOM — match each row to actual library / HSM owners on your team.
             </p>
           </div>
+          {myProducts.length > 0 && (
+            <div className="overflow-x-auto bg-muted/40 rounded-lg p-3 border border-border">
+              <h3 className="type-block-title mb-2">
+                Selected products from /migrate ({myProducts.length})
+              </h3>
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-muted/60 text-left">
+                    <th className="p-2 font-bold">Product</th>
+                    <th className="p-2 font-bold">Category</th>
+                    <th className="p-2 font-bold">Catalogue PQC support</th>
+                    <th className="p-2 font-bold">Catalogue FIPS status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {myProducts.map((p) => (
+                    <tr key={p.softwareName} className="border-t border-border align-top">
+                      <td className="p-2 font-bold text-foreground">{p.softwareName}</td>
+                      <td className="p-2 text-muted-foreground">{p.categoryName || '—'}</td>
+                      <td className="p-2 text-muted-foreground">{p.pqcSupport || '—'}</td>
+                      <td className="p-2 text-muted-foreground">{p.fipsValidated || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -714,26 +742,24 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                         <td className="p-2">{row.version}</td>
                         <td className="p-2">
                           {isPastEol(row) ? (
-                            <span className="inline-block rounded px-1.5 py-0.5 type-chip border bg-status-error/15 text-status-error border-status-error/30">
-                              {eolLabel(row)}
-                            </span>
+                            <Chip family="category" word={eolLabel(row)} tone="critical" />
                           ) : (
                             <span className="text-muted-foreground">{eolLabel(row)}</span>
                           )}
                         </td>
                         <td className="p-2">
-                          <span
-                            className={`inline-block rounded px-1.5 py-0.5 type-chip border ${FIPS_COLOR[row.fipsStatus]}`}
-                          >
-                            {FIPS_LABEL[row.fipsStatus]}
-                          </span>
+                          <Chip
+                            family="category"
+                            word={FIPS_LABEL[row.fipsStatus]}
+                            tone={FIPS_TONE[row.fipsStatus]}
+                          />
                         </td>
                         <td className="p-2">
-                          <span
-                            className={`inline-block rounded px-1.5 py-0.5 type-chip border ${ESV_COLOR[row.esvStatus]}`}
-                          >
-                            {ESV_LABEL[row.esvStatus]}
-                          </span>
+                          <Chip
+                            family="category"
+                            word={ESV_LABEL[row.esvStatus]}
+                            tone={ESV_TONE[row.esvStatus]}
+                          />
                         </td>
                         <td className="p-2 text-muted-foreground">{row.pqcSupport}</td>
                         <td className="p-2">
@@ -800,11 +826,11 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                   <td className="p-2 font-mono">{lib.latestVersion}</td>
                   <td className="p-2 text-muted-foreground">{lib.eolDate ?? 'active'}</td>
                   <td className="p-2">
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${FIPS_COLOR[lib.fipsStatus]}`}
-                    >
-                      {FIPS_LABEL[lib.fipsStatus]}
-                    </span>
+                    <Chip
+                      family="category"
+                      word={FIPS_LABEL[lib.fipsStatus]}
+                      tone={FIPS_TONE[lib.fipsStatus]}
+                    />
                     {lib.cmvpCertNumber && (
                       <div className="type-small text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
                         <span>{lib.cmvpCertNumber}</span>
@@ -816,11 +842,11 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                     )}
                   </td>
                   <td className="p-2">
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${ESV_COLOR[lib.esvStatus]}`}
-                    >
-                      {ESV_LABEL[lib.esvStatus]}
-                    </span>
+                    <Chip
+                      family="category"
+                      word={ESV_LABEL[lib.esvStatus]}
+                      tone={ESV_TONE[lib.esvStatus]}
+                    />
                   </td>
                   <td className="p-2 text-muted-foreground max-w-[220px]">{lib.pqcSupport}</td>
                   <td className="p-2 text-center">{lib.openCveHigh}</td>
@@ -870,11 +896,11 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                     <SampleDataBadge tooltip="Firmware revision is an illustrative sample. Verify against the vendor's product page." />
                   </td>
                   <td className="p-2">
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${FIPS_COLOR[h.fipsStatus]}`}
-                    >
-                      L{h.fipsLevel} · {FIPS_LABEL[h.fipsStatus]}
-                    </span>
+                    <Chip
+                      family="category"
+                      word={`L${h.fipsLevel} · ${FIPS_LABEL[h.fipsStatus]}`}
+                      tone={FIPS_TONE[h.fipsStatus]}
+                    />
                     {h.cmvpCertNumber && (
                       <div className="type-small text-muted-foreground mt-1 flex items-center gap-1 flex-wrap">
                         <span>{h.cmvpCertNumber}</span>
@@ -884,11 +910,11 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
                     )}
                   </td>
                   <td className="p-2">
-                    <span
-                      className={`inline-block rounded px-1.5 py-0.5 type-chip border ${ESV_COLOR[h.esvStatus]}`}
-                    >
-                      {ESV_LABEL[h.esvStatus]}
-                    </span>
+                    <Chip
+                      family="category"
+                      word={ESV_LABEL[h.esvStatus]}
+                      tone={ESV_TONE[h.esvStatus]}
+                    />
                   </td>
                   <td className="p-2 text-muted-foreground max-w-[360px]">
                     <HsmCapabilityEvidence softwareName={h.catalogName} />
@@ -971,7 +997,7 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
       )}
 
       {/* Machine-readable CycloneDX 1.7 export */}
-      <div className="glass-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-lg border border-border bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           The Download menu offers a schema-valid{' '}
           <span className="font-medium text-foreground">CycloneDX 1.7 (ECMA-424)</span> CBOM of the

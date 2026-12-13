@@ -446,7 +446,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                         {engine.algorithm.split('(')[0].trim()}
                       </td>
                       <td className="p-2 text-center text-xs text-foreground">
-                        {engine.keyWidth}-bit
+                        {engine.quantumImpact === 'none'
+                          ? 'not documented'
+                          : `${engine.keyWidth}-bit`}
                       </td>
                       <td className="p-2 text-xs text-muted-foreground">{engine.integrityKind}</td>
                       <td className="p-2 text-center">

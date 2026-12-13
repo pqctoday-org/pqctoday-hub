@@ -24,7 +24,20 @@ export const content: ModuleContent = {
     getStandard('NIST-FIPS140-3-IG-PQC'),
     getStandard('NSA CNSA 2.0 FAQ'),
   ],
-  algorithms: [getAlgorithm('SLH-DSA-SHA2-128s'), getAlgorithm('SLH-DSA-SHAKE-256f')],
+  algorithms: [
+    getAlgorithm('SLH-DSA-SHA2-128s'),
+    getAlgorithm('SLH-DSA-SHA2-128f'),
+    getAlgorithm('SLH-DSA-SHA2-192s'),
+    getAlgorithm('SLH-DSA-SHA2-192f'),
+    getAlgorithm('SLH-DSA-SHA2-256s'),
+    getAlgorithm('SLH-DSA-SHA2-256f'),
+    getAlgorithm('SLH-DSA-SHAKE-128s'),
+    getAlgorithm('SLH-DSA-SHAKE-128f'),
+    getAlgorithm('SLH-DSA-SHAKE-192s'),
+    getAlgorithm('SLH-DSA-SHAKE-192f'),
+    getAlgorithm('SLH-DSA-SHAKE-256s'),
+    getAlgorithm('SLH-DSA-SHAKE-256f'),
+  ],
   deadlines: [],
 
   narratives: {

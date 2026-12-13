@@ -437,6 +437,17 @@ describe('the move changed nothing a page shows', () => {
         }
       }
     }
+    if (key === 'workshopTools') {
+      for (const tool of snapshot as { id: string; category: string; moduleLink: string }[]) {
+        // 4.242.0: sandbox scenarios wire moduleLink from tools_*.csv (`record.module`), and
+        // sbx-hsm-perf-bench moves from Protocol Simulations to HSM / PKCS#11.
+        if (tool.id.startsWith(SANDBOX_TOOL_PREFIX)) {
+          const rec = TOOL_RECORD_BY_ID[tool.id]
+          if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
+        }
+        if (tool.id === 'sbx-hsm-perf-bench') tool.category = 'HSM / PKCS#11'
+      }
+    }
     if (key === 'businessTools') {
       const live = new Map(
         (now.businessTools as { id: string; outputKind: string; archetype: string }[]).map(
@@ -492,6 +503,17 @@ describe('the move changed nothing a page shows', () => {
           'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports. Choose this over KPI Dashboard Builder when you want roadmap start-year context and your assessment planning index alongside your scores.',
         seo: 'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports.',
       },
+    }
+    if (key === 'workshopTools') {
+      for (const tool of snapshot as { id: string; category: string; moduleLink: string }[]) {
+        // 4.242.0: sandbox scenarios wire moduleLink from tools_*.csv (`record.module`), and
+        // sbx-hsm-perf-bench moves from Protocol Simulations to HSM / PKCS#11.
+        if (tool.id.startsWith(SANDBOX_TOOL_PREFIX)) {
+          const rec = TOOL_RECORD_BY_ID[tool.id]
+          if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
+        }
+        if (tool.id === 'sbx-hsm-perf-bench') tool.category = 'HSM / PKCS#11'
+      }
     }
     if (key === 'businessTools') {
       for (const tool of snapshot as { id: string; description: string; category: string }[]) {

@@ -70,15 +70,17 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
 
   // eslint-disable-next-line security/detect-object-injection
   const solarMultiplier = SOLAR_ACTIVITY_MULTIPLIER[solarActivity] ?? 1
-  const effectiveSeuRate = orbit.seuRatePerBitDay * solarMultiplier
+  const effectiveSeuRate =
+    solarActivity === 'maximum' ? orbit.seuRateSolarMax : orbit.seuRatePerBitDay * solarMultiplier
 
   const analysis = useMemo(() => {
     const rttMs = orbit.typicalRTTms
     const handshakeClassicalMs = HANDSHAKE_ROUNDS * rttMs
     const handshakePqcMs = HANDSHAKE_ROUNDS * rttMs
 
-    const classicalHandshakeBytes = (X25519_PUBKEY + X25519_CIPHERTEXT) * HANDSHAKE_ROUNDS
-    const pqcHandshakeBytes = (ML_KEM_768_PUBKEY + ML_KEM_768_CIPHERTEXT) * HANDSHAKE_ROUNDS
+    const classicalHandshakeBytes = X25519_PUBKEY + X25519_CIPHERTEXT
+    const pqcHandshakeBytes =
+      X25519_PUBKEY + X25519_CIPHERTEXT + ML_KEM_768_PUBKEY + ML_KEM_768_CIPHERTEXT
 
     const dataRateBps = dataRateMbps * 1_000_000
     const classicalOverheadPct = (classicalHandshakeBytes / (dataRateBps / 8)) * 100
@@ -270,7 +272,9 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
 
       {/* Bandwidth Impact Visualization */}
       <div className="glass-panel p-4 space-y-3">
-        <h3 className="type-block-title">Bandwidth Consumption: Handshake Overhead</h3>
+        <h3 className="type-block-title">
+          Bandwidth Consumption: Handshake Overhead (% of one second of link capacity)
+        </h3>
         <div className="space-y-3">
           <div className="space-y-1">
             <div className="flex justify-between text-xs">

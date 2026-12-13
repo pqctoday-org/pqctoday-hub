@@ -37,7 +37,8 @@ const USE_CASES = [
   {
     id: 'archival',
     label: 'Archival / batch verification',
-    pickerHint: 'Combined size matters less than verification cost — not yet modeled here',
+    pickerHint:
+      'Verification cost matters most here but is not modelled; the pick is by combined key + signature size only',
     score: (pk: number, sig: number) => pk + sig,
     lowerIsBetter: true,
   },
@@ -100,6 +101,8 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
       return useCase.lowerIsBetter ? (score < bestScore ? c : best) : score > bestScore ? c : best
     }, pool[0])
   }, [useCase])
+
+  const focus = CANDIDATES.find((c) => c.id === initialCandidateId)
 
   const toggleSort = (key: SortKey) => {
     if (key === sortKey) setSortDir(sortDir === 'asc' ? 'desc' : 'asc')
@@ -195,6 +198,9 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
                   onClick={() => toggleSort('signature')}
                   align="right"
                 />
+                <th className="type-eyebrow px-3 py-2 text-right text-muted-foreground">
+                  Private key (B)
+                </th>
                 <SortHeader
                   label="Combined (B)"
                   active={sortKey === 'combined'}
@@ -234,6 +240,9 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
                     <td className="px-3 py-2 text-right font-mono text-xs text-foreground/80">
                       {c.signatureBytes.toLocaleString()}
                     </td>
+                    <td className="px-3 py-2 text-right font-mono text-xs text-foreground/80">
+                      {c.privateKeyBytes.toLocaleString()}
+                    </td>
                     <td className="px-3 py-2 text-right font-mono text-xs font-bold text-foreground">
                       {(c.publicKeyBytes + c.signatureBytes).toLocaleString()}
                     </td>
@@ -270,6 +279,14 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
           <div className="type-eyebrow text-status-warning mb-1">Caveats</div>
           <p className="text-xs text-foreground/85 leading-relaxed">{winner.caveats}</p>
         </div>
+        {focus && focus.id !== winner.id && (
+          <div className="rounded-md border border-border bg-card/40 p-3">
+            <div className="type-eyebrow text-muted-foreground mb-1">
+              Selected candidate: {focus.name}
+            </div>
+            <p className="text-xs text-foreground/85 leading-relaxed">{focus.caveats}</p>
+          </div>
+        )}
       </div>
     </div>
   )

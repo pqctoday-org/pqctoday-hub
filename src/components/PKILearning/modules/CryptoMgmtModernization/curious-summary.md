@@ -52,7 +52,7 @@ then wrap it in an annual Plan-Do-Check-Act cycle for strategy and budget.
 - Score your own organization on a maturity radar
 - Walk sample assets through the 6-stage loop
 - Map an SBOM into a crypto-focused CBOM
-- Track FIPS 140-3 Level 3 status for both libraries and HSMs
+- Track FIPS 140-3 validation status for both libraries and HSMs
 - Model ROI with and without a quantum threat
 - Pick the KPIs your board needs to see
 - Audit management-tool coverage, prioritise CBOM risks, and decide between migration and a compensating gateway

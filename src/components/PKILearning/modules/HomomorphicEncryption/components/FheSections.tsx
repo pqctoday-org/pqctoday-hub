@@ -813,15 +813,15 @@ const LifecycleLinks: React.FC<{
     <div className="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label={label}>
       <span className="type-small text-muted-foreground">Try it in the workshop:</span>
       <Button size="sm" variant="outline" onClick={() => open(view, 'concepts')}>
-        Interactive view (step 2) <ArrowRight size={12} className="ml-1" />
+        Interactive view (step 1) <ArrowRight size={12} className="ml-1" />
       </Button>
       <Button size="sm" variant="outline" onClick={() => open(view, 'flows')}>
-        Flow diagram (step 1) <ArrowRight size={12} className="ml-1" />
+        Flow diagram (step 2) <ArrowRight size={12} className="ml-1" />
       </Button>
     </div>
   ) : null
 
-/** Learn section 8: the HSM as FHE key custodian, its decryption policy and the decryption-oracle limitation. */
+/** Learn section 9: the HSM as FHE key custodian, its decryption policy and the decryption-oracle limitation. */
 export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleView }> = ({
   onOpenLifecycleView,
 }) => (
@@ -1368,10 +1368,12 @@ export const FheCustodySection: React.FC<{ onOpenLifecycleView?: OpenLifecycleVi
   </div>
 )
 
-/** Learn section 9: open-source implementations of the draft schemes. */
-export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLifecycleView }> = ({
-  onOpenLifecycleView,
-}) => (
+/** Learn section 8: open-source implementations of the draft schemes. */
+export const FheImplementationsSection: React.FC<{
+  onOpenLifecycleView?: OpenLifecycleView
+  /** The rotation and shared-decryption cards exist only on the advanced path. */
+  showAdvancedViews?: boolean
+}> = ({ onOpenLifecycleView, showAdvancedViews = true }) => (
   <div className="space-y-6 text-sm text-foreground/80">
     <KeyTakeaways items={TAKEAWAYS.implementations} />
 
@@ -1475,7 +1477,7 @@ export const FheImplementationsSection: React.FC<{ onOpenLifecycleView?: OpenLif
         Our own two Lattigo reference runs, key rotation without decryption and 2-of-2 shared
         decryption, are interactive in the workshop, with their measured numbers.
       </p>
-      {onOpenLifecycleView && (
+      {onOpenLifecycleView && showAdvancedViews && (
         <div
           className="flex flex-wrap gap-2"
           role="group"

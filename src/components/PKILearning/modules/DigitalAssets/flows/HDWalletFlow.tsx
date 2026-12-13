@@ -368,8 +368,8 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
               'Because the seed is symmetric, the same mnemonic can also seed post-quantum keys. ERC-8517 (Draft) derives Ethereum validator leanXMSS and VRF seeds with the SLIP-0010 hardened step under its own master-key string, then HKDF-Expand. It covers validator and builder seeds only, not ML-DSA, Falcon or SLH-DSA keys for user wallets.',
           },
           {
-            label: 'HNDL Threat',
-            value: '⚠ Harvest Now, Decrypt Later',
+            label: 'HNFL Threat',
+            value: '⚠ Harvest Now, Forge Later',
             description:
               'Public keys are permanently recorded on-chain. Adversaries can harvest them today and forge signatures once a CRQC is available. Addresses that have never spent funds (keys not yet revealed) are safer.',
           },
@@ -719,7 +719,7 @@ export const HDWalletFlow: React.FC<HDWalletFlowProps> = ({ onBack, onComplete }
         '  • Ethereum: EIP-7932 (Draft) proposes a registry of signature algorithms for native accounts (hard fork); ERC-4337 smart accounts can verify other schemes in contract code; the Ethereum Foundation plan targets the first half of 2027.\n' +
         '  • Solana: a planned native program (target Q1 2027) lets holders pre-register post-quantum recovery keys.\n' +
         '  • All three require protocol-level changes (soft-fork or hard-fork).\n\n' +
-        'HNDL Risk (Harvest Now, Decrypt Later):\n' +
+        'HNFL Risk (Harvest Now, Forge Later):\n' +
         '  • Public keys are permanently on-chain.\n' +
         "  • Addresses that haven't spent (keys unexposed) are safer.\n" +
         '  • Reusing addresses exposes the public key — increases risk.'

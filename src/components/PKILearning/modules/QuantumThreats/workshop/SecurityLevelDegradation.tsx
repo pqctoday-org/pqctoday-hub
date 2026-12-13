@@ -228,7 +228,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
             {algorithmData.category === 'asymmetric' &&
               algorithmData.quantumAttack === 'shor' &&
               algorithmData.estimatedQubits !== null &&
-              algorithmData.estimatedQubits <= 1200 && (
+              algorithmData.name === 'ECDSA secp256k1' && (
                 <p className="type-small text-muted-foreground mt-1">
                   Qubit estimate revised per{' '}
                   <a

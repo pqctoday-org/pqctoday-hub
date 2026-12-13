@@ -58,7 +58,7 @@ The table below is the module's stored illustrative performance model (the Perfo
 | TLS handshake (WAN)                 | 68ms      | 82ms (+21%)  | 95ms (+40%)        |
 | IKEv2 SA setup (WAN)                | 240ms     | 380ms (+58%) | 12,626ms (+5,161%) |
 | Certificate size                    | 1.2KB     | 4.8KB        | 17.2KB             |
-| ClientHello size                    | 320 B     | ~1,504 B     | 1,536 B            |
+| ClientHello size                    | 320 B     | ~1,504 B     | 1,472 B            |
 | Throughput (WAN)                    | 100%      | 87%          | 79%                |
 
 In this model, IKEv2 SA setup on WAN rises from 240ms to 12,626ms for pure PQC (about 52.6×) and to 380ms for hybrid (about 1.6×); pure-PQC TLS is about 1.4× on WAN. These modeled ratios are a reason to benchmark hybrid and pure-PQC VPN configurations on your own gateways; they do not establish a general rule, and RFC 9794 defines hybrid terminology without mandating hybrid deployment.

@@ -253,7 +253,7 @@ function buildAssessmentSeed(
       id,
       kind: 'library',
       name: `${t.classical}${t.keySize ? ` (${t.keySize})` : ''} implementation (to identify)`,
-      detail: `Reported algorithm; the library or API implementing it is not identified. Target: ${t.pqc} · ${t.status} · deprecation ${t.deprecationDate || 'TBD'}`,
+      detail: `Reported algorithm; the library or API implementing it is not identified. Target: ${t.pqc} · ${t.status} · deprecation ${t.deprecationDate || 'not set'}`,
       dependsOn: '',
     })
   })
@@ -287,7 +287,9 @@ function buildAssessmentSeed(
   return out
 }
 
-export const CryptoArchitectureDiagram: React.FC = () => {
+export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const { addExecutiveDocument } = useModuleStore()
   const { input } = useAssessmentSnapshot()
   const transitions = useAlgorithmTransitionsForAssessment()
@@ -462,21 +464,23 @@ export const CryptoArchitectureDiagram: React.FC = () => {
   return (
     <div className="min-w-0 w-full max-w-full space-y-6">
       <ScenarioComparison reportId="architecture" report={markdown} />
-      <div className="flex items-start gap-3">
-        <Network size={24} className="text-primary mt-1 shrink-0" />
-        <div>
-          <h2 className="type-section-title">Crypto Architecture Diagram</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Capture every cryptographic component (apps, libraries, HSMs, protocols, key stores,
-            CAs) and the dependencies between them. The artifact stores both the structured table
-            and a Mermaid graph that renders inside the Command Center viewer — the diagram below
-            updates live as you edit.
-          </p>
-          <p className="text-xs text-muted-foreground mt-2">
-            Aligned with NIST CSWP.39 §5.4 — Cryptographic Architecture.
-          </p>
+      {!hideHeader && (
+        <div className="flex items-start gap-3">
+          <Network size={24} className="text-primary mt-1 shrink-0" />
+          <div>
+            <h2 className="type-section-title">Crypto Architecture Diagram</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Capture every cryptographic component (apps, libraries, HSMs, protocols, key stores,
+              CAs) and the dependencies between them. The artifact stores both the structured table
+              and a Mermaid graph that renders inside the Command Center viewer — the diagram below
+              updates live as you edit.
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              Aligned with NIST CSWP.39 §5.4 — Cryptographic Architecture.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <ToolStartBar
         loadSample={() => {

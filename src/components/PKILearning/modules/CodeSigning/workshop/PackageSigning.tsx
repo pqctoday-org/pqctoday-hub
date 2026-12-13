@@ -43,14 +43,14 @@ export const PackageSigning: React.FC = () => {
             'Generating ML-DSA-87 signature over digest...',
             'Generating Ed448 signature over digest...',
             'Building composite signature header...',
-            'Attaching RPM signature tags (RPMSIGTAG_PQC)...',
+            'Attaching OpenPGP v6 signature tags...',
             'Writing signed RPM header...',
           ]
         : selectedMode === 'pqc'
           ? [
               'Computing SHA-256 digest of RPM payload...',
               'Generating ML-DSA-87 signature over digest...',
-              'Attaching RPM signature tag (RPMSIGTAG_PQC)...',
+              'Attaching OpenPGP v6 signature tag...',
               'Writing signed RPM header...',
             ]
           : [
@@ -192,14 +192,14 @@ export const PackageSigning: React.FC = () => {
                   'Generating ML-DSA-87 signature over digest...',
                   'Generating Ed448 signature over digest...',
                   'Building composite signature header...',
-                  'Attaching RPM signature tags (RPMSIGTAG_PQC)...',
+                  'Attaching OpenPGP v6 signature tags...',
                   'Writing signed RPM header...',
                 ]
               : selectedMode === 'pqc'
                 ? [
                     'Computing SHA-256 digest of RPM payload...',
                     'Generating ML-DSA-87 signature over digest...',
-                    'Attaching RPM signature tag (RPMSIGTAG_PQC)...',
+                    'Attaching OpenPGP v6 signature tag...',
                     'Writing signed RPM header...',
                   ]
                 : [
@@ -269,8 +269,8 @@ export const PackageSigning: React.FC = () => {
                   # rpm --query --qf &apos;%&#123;SIGPGP&#125;\n&apos;
                 </div>
                 <div>
-                  <span className="text-primary">Header Tag:</span> RPMSIGTAG_
-                  {selectedMode === 'classical' ? 'RSA' : 'PQC'}
+                  <span className="text-primary">Header Tag:</span>{' '}
+                  {selectedMode === 'classical' ? 'RPMSIGTAG_RSA' : 'OpenPGP v6 signature tag'}
                 </div>
                 <div>
                   <span className="text-primary">Algorithm:</span> {signingResult.mode.algorithm}

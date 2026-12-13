@@ -200,12 +200,12 @@ export const PqcImpact = () => (
       October 2026); these are vendor views, not PCI requirements.
     </p>
 
-    <Callout tone="warning" title="Two things that are not true yet">
+    <Callout tone="warning" title="One thing that is not true yet">
       <p>
         Executive Order 14412 has <strong>not</strong> changed the CMVP: §6(b) gives NIST 180 days
         to revise the program’s processes, which falls around 19 December 2026 (
         <SourceLink source={SHARED_SOURCES.eo14412} label="EO 14412" />
-        The standard itself is unchanged: NIST's CMVP page lists FIPS 140-3 as published in March
+        ). The standard itself is unchanged: NIST's CMVP page lists FIPS 140-3 as published in March
         2019, and the order concerns the validation process, which it directs NIST to speed up.
       </p>
     </Callout>
@@ -255,9 +255,9 @@ export const PqcImpact = () => (
       Hash-based signatures are the exception almost everywhere: they may stand alone.
     </p>
     <p className="text-xs text-muted-foreground">
-      How to build a hybrid signature is being standardised now: IETF Composite ML-DSA (ML-DSA
-      paired with RSA, ECDSA, Ed25519 or Ed448) is approved and awaiting RFC publication (
-      <SourceLink source={SHARED_SOURCES.compositeMlDsa} label="draft -19" />; tracked in ENISA’s{' '}
+      How to build a hybrid signature has now been standardised: IETF Composite ML-DSA (ML-DSA
+      paired with RSA, ECDSA, Ed25519 or Ed448) was published as RFC 10073 in November 2026 (
+      <SourceLink source={SHARED_SOURCES.compositeMlDsa} label="RFC 10073" />; tracked in ENISA’s{' '}
       <SourceLink source={SHARED_SOURCES.enisaHybrid} label="hybridisation status report" />
       ). Neither the FIPS 140-3 Implementation Guidance nor the ECCG mechanisms (v2 or the v3 draft)
       names it yet. Re-check before relying on this table.

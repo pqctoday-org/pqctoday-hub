@@ -210,12 +210,13 @@ export const TeamSizingCalculator: React.FC = () => {
           min="1"
           step="1"
           value={context.estateInstances}
-          onChange={(event) => updateContext({ estateInstances: event.target.value })}
+          onChange={(event) => updateContext({ estateInstances: event.target.value }, true)}
         />
         <div role="radiogroup" aria-label="Program phase" className="flex flex-wrap gap-2">
           <Button
             role="radio"
             aria-checked={context.sizingPhase === 'early'}
+            className={context.sizingPhase === 'early' ? 'ring-2 ring-primary' : 'opacity-70'}
             onClick={() => updateContext({ sizingPhase: 'early' })}
           >
             First two years (1 / 500)
@@ -223,6 +224,7 @@ export const TeamSizingCalculator: React.FC = () => {
           <Button
             role="radio"
             aria-checked={context.sizingPhase === 'production'}
+            className={context.sizingPhase === 'production' ? 'ring-2 ring-primary' : 'opacity-70'}
             onClick={() => updateContext({ sizingPhase: 'production' })}
           >
             Production rollout (1 / 1000)
@@ -232,6 +234,7 @@ export const TeamSizingCalculator: React.FC = () => {
           role="switch"
           aria-label="OT in scope"
           aria-checked={context.otInScope}
+          className={context.otInScope ? 'ring-2 ring-primary' : 'opacity-70'}
           onClick={() => updateContext({ otInScope: !context.otInScope })}
         >
           {context.otInScope ? 'OT included in delivery pool' : 'No OT systems'}

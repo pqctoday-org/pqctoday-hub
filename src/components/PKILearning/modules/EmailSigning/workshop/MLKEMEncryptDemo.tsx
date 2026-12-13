@@ -386,7 +386,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
           <span className="type-small text-muted-foreground">
             {providerReady
               ? 'Recipient key stays inside softhsmv3; decapsulate routed via pkcs11-provider'
-              : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands'}
+              : 'HSM provider not initialised; initialise it in the Live HSM Provider step first'}
           </span>
           <Button onClick={run} disabled={busy} variant="default" size="sm" className="gap-1.5">
             {busy ? (

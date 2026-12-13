@@ -82,7 +82,7 @@ function getPriorityLevel(score: number): 'critical' | 'high' | 'medium' {
 
 function getPhase(score: number): number {
   if (score >= 11) return 1
-  if (score >= 8) return 2
+  if (score >= 10) return 2
   return 3
 }
 
@@ -322,7 +322,7 @@ export const HospitalMigrationPlanner: React.FC = () => {
       <ClosedSection
         id="hospital-timeline"
         title="Compliance Milestone Timeline"
-        summary="Key regulatory deadlines from 2025 to 2031"
+        summary="Key regulatory deadlines from 2023 to 2031"
         open={expandedSections.timeline}
         onOpenChange={() => toggleSection('timeline')}
       >

@@ -158,7 +158,7 @@ export const ADVERSARY_MODEL: AdversaryRow[] = [
     capability: 'Compromises different MPC share holders sequentially across signing epochs.',
     breaksIfAssumedAbsent: 'Static shares across long lifetimes without refresh or rotation.',
     primaryMitigations:
-      'Share refresh / resharing across isolated hosts (operations taught in Module A2 §5a, optional further reading).',
+      'Share refresh / resharing across isolated hosts (operations taught in separate custody-operations material, optional further reading).',
     claimIds: ['DA-3.10', 'DA-10.5'],
   },
   {
@@ -215,7 +215,7 @@ export const ADVERSARY_MODEL: AdversaryRow[] = [
     breaksIfAssumedAbsent:
       'Weak recovery quorum, unguarded exportable keys, or single-key proxy admin.',
     primaryMitigations:
-      'Quorum-gated recovery & rule-change policies; non-exportable HSM keys (details in Module A2 §5f, optional further reading).',
+      'Quorum-gated recovery & rule-change policies; non-exportable HSM keys (details in separate custody-operations material, optional further reading).',
     claimIds: ['DA-1.3b', 'DA-2.2b', 'DA-3.8b', 'DA-10.2'],
   },
 ]
@@ -393,7 +393,7 @@ export const MPC_HSM_VARIANTS: MpcHsmVariant[] = [
     whereShareUsed:
       'Active shares in designated signing HSMs/enclaves; backup shares sealed under offline HSM ceremony keys.',
     wherePolicyChecked:
-      'Ceremony/recovery policy enforced by HSM quorum rules (operations taught in Module A2 §5a, §5f, §5g, §5j — optional further reading).',
+      'Ceremony/recovery policy enforced by HSM quorum rules (operations taught in separate custody-operations material — optional further reading).',
     compromisedNodeGets:
       'Encrypted share backups only (useless without HSM recovery quorum); live active node share at most.',
     stolenHsmCredGets:

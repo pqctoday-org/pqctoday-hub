@@ -7,6 +7,8 @@ import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { askAboutRecord, readerNameLookup } from '@/components/grammar/askAboutRecord'
 import { loadedKnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import {
@@ -156,6 +158,7 @@ function parseParamList<T extends string>(
 
 export function QuantumView() {
   const phone = useIsMobileShell()
+  const phoneGutter = usePhoneGutter()
   const [searchParams] = useSearchParams()
   const [sides, setSides] = useState<QuantumSide[]>(() =>
     parseParamList(searchParams.get('side'), QUANTUM_SIDES)
@@ -474,7 +477,7 @@ export function QuantumView() {
 
   return (
     <ListPage
-      className="pb-24"
+      className={cn('pb-24', phoneGutter)}
       header={header}
       notice={
         <NoticeLine

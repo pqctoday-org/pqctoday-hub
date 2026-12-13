@@ -75,7 +75,7 @@ export const HealthcarePQCExercises: React.FC<ExercisesProps> = ({
       title:
         '4. Pacemaker Attack Simulation — Evaluate PQC feasibility on constrained medical devices',
       description:
-        'Select the Cardiac Pacemaker in the Device Safety Simulator. Review the Command Injection attack scenario. Check which PQC algorithms are feasible on Cortex-M0+.',
+        'Select the Cardiac Pacemaker in the Device Safety Simulator. Review the Firmware Forgery attack scenario. Check which PQC algorithms are feasible on Cortex-M0+.',
       badge: 'Device Safety',
       badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
       observe:

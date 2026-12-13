@@ -353,7 +353,7 @@ export const ContainerSigningMigration: React.FC = () => {
           relying on that target. For new deployments choose an OCI-native tool (Notation or cosign)
           and keep the signing key in a place where the algorithm can be swapped later. Avoid DCT
           (Docker Content Trust): it and the Notary v1 service are being retired, with full shutdown
-          on 8 December 2026.
+          on 8 December 2026 (now past; verify the current service status).
         </p>
       </div>
 

@@ -18,7 +18,7 @@ The Vendor & Supply Chain Risk module teaches executives how to assess, score, a
 The workshop has 4 interactive steps:
 
 1. **Infrastructure Selector** — select the products in your infrastructure from the migration catalog to scope your vendor portfolio
-2. **Vendor Scorecard Builder** — interactive scorecard with 6 weighted slider dimensions; FIPS validation auto-scored from migration catalog data; saves assessment as executive document
+2. **Vendor Scorecard Builder** — interactive scorecard with 6 weighted slider dimensions; PQC algorithm support, FIPS validation and hybrid mode support auto-scored from migration catalog data; saves assessment as executive document
 3. **Contract Clause Generator** — 5-section artifact builder producing legal-style contract articles (PQC Timeline, FIPS Validation, CBOM Delivery, Crypto Change Notification, Audit Rights) with customizable parameters
 4. **Supply Chain Risk Matrix** — heatmap visualization showing vendor PQC readiness across infrastructure layers; cells display count ratios with percentage-based color coding; includes per-layer detail table
 

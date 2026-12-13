@@ -203,11 +203,12 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     { value: 'ML-DSA-87', label: 'ML-DSA-87 (FIPS 204 — Category 5)' },
     {
       value: 'FN-DSA-512',
-      label: 'FN-DSA-512 (draft, not standardized — compact lattice signatures)',
+      label:
+        'FN-DSA-512 (FIPS 206 in development, not yet standardized — compact lattice signatures)',
     },
     {
       value: 'FN-DSA-1024',
-      label: 'FN-DSA-1024 (draft, not standardized — Category 5)',
+      label: 'FN-DSA-1024 (FIPS 206 in development, not yet standardized — Category 5)',
     },
     { value: 'SLH-DSA-SHA2-128s', label: 'SLH-DSA-SHA2-128s (FIPS 205)' },
     { value: 'SLH-DSA-SHA2-256s', label: 'SLH-DSA-SHA2-256s (FIPS 205)' },
@@ -244,7 +245,7 @@ function cryptoAlgorithmSections(args: BuildArgs): ArtifactSection[] {
     {
       value: 'rsa-lt-3072',
       label:
-        'RSA < 3072 bits (classically secure today; the NIST draft SP 800-131A Rev 3 deprecates signature generation with these keys after 2030; quantum-vulnerable)',
+        'RSA < 3072 bits (RSA-2048 is classically acceptable today, smaller keys are not; the NIST draft SP 800-131A Rev 3 deprecates signature generation with these keys after 2030; quantum-vulnerable)',
     },
   ]
 
@@ -633,26 +634,76 @@ export function renderPolicyPreview(
   md += `**Applicable Frameworks:** ${frameworks.length > 0 ? frameworks.join(', ') : 'None selected'}\n\n`
   md += `Generated: ${formatDateStamp(new Date())}\n\n---\n\n`
 
+  const templateSections = [
+    ...buildSections({
+      policyType,
+      country: '',
+      industry: '',
+      frameworkNames: [],
+      deadlineYear: null,
+      dataSensitivity: [],
+      cryptoAgility: '',
+      simplified: false,
+    }),
+    ...buildSections({
+      policyType,
+      country: '',
+      industry: '',
+      frameworkNames: [],
+      deadlineYear: null,
+      dataSensitivity: [],
+      cryptoAgility: '',
+      simplified: true,
+    }),
+  ]
+  const sectionMap = new Map<string, ArtifactSection>()
+  for (const s of templateSections) {
+    const existing = sectionMap.get(s.id)
+    if (!existing) {
+      sectionMap.set(s.id, s)
+    } else {
+      const mergedFields = [...existing.fields]
+      for (const f of s.fields) {
+        const ef = mergedFields.find((x) => x.id === f.id)
+        if (!ef) {
+          mergedFields.push(f)
+        } else if (f.options && ef.options) {
+          const seen = new Set(ef.options.map((o) => o.value))
+          ef.options = [...ef.options, ...f.options.filter((o) => !seen.has(o.value))]
+        }
+      }
+      sectionMap.set(s.id, { ...existing, fields: mergedFields })
+    }
+  }
+
   const sectionKeys = Object.keys(data).filter((k) => k !== 'general')
   for (const sectionId of sectionKeys) {
     const sectionData = data[sectionId]
-    const title = sectionId
-      .split('-')
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ')
-
-    md += `## ${title}\n\n`
-
-    for (const [fieldId, value] of Object.entries(sectionData)) {
-      const fieldLabel = fieldId
+    const sectionDef = sectionMap.get(sectionId)
+    const title =
+      sectionDef?.title ??
+      sectionId
         .split('-')
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ')
 
+    md += `## ${title}\n\n`
+
+    for (const [fieldId, value] of Object.entries(sectionData)) {
+      const fieldDef = sectionDef?.fields.find((f) => f.id === fieldId)
+      const fieldLabel =
+        fieldDef?.label ??
+        fieldId
+          .split('-')
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' ')
+      const optionLabel = (raw: string) =>
+        fieldDef?.options?.find((o) => o.value === raw)?.label ?? raw
+
       if (Array.isArray(value)) {
         md += `### ${fieldLabel}\n\n`
         for (const item of value) {
-          md += `- [x] ${item}\n`
+          md += `- [x] ${optionLabel(item)}\n`
         }
         md += '\n'
       } else if (value) {
@@ -665,8 +716,8 @@ export function renderPolicyPreview(
                   '1-year': '1 year',
                   '2-years': '2 years',
                 } as const
-              )[value as '90-days' | '180-days' | '1-year' | '2-years'] ?? value)
-            : value
+              )[value as '90-days' | '180-days' | '1-year' | '2-years'] ?? optionLabel(value))
+            : optionLabel(value)
         md += `**${fieldLabel}:** ${displayValue}\n\n`
       }
     }

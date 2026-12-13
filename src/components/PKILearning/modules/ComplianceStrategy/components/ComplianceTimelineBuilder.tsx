@@ -2,7 +2,10 @@
 /* eslint-disable security/detect-object-injection */
 import {
   BLANK_DOWNLOADS,
+  Chip,
   RecordExportBar,
+  RoleButton,
+  TagChip,
   TimelineLanes,
   type LaneItem,
   type TimelineLane,
@@ -48,6 +51,7 @@ import type { ComplianceGanttRow, UserMilestone, ComplianceDeadline } from './Co
 import type { TimelinePhase, TimelineEvent, EventType } from '@/types/timeline'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { JURISDICTIONS } from '../data/jurisdictions'
+import { JURISDICTIONS_LEGACY } from '@/data/jurisdictionsData'
 import { formatDateStamp } from '@/lib/format'
 
 // ---------------------------------------------------------------------------
@@ -163,7 +167,7 @@ interface GapItem {
 export function computeGapAnalysis(
   frameworkDeadlines: ExternalDeadline[],
   milestones: UserMilestone[],
-  scenarioAsOfYear: number | null = 2026
+  scenarioAsOfYear: number | null = new Date().getFullYear()
 ): GapItem[] {
   return frameworkDeadlines.map((d) => ({
     key: d.key,
@@ -178,9 +182,10 @@ export function computeGapAnalysis(
 // Jurisdiction mapping
 // ---------------------------------------------------------------------------
 
-const JURISDICTION_COUNTRY_NAMES: Record<string, string[]> = Object.fromEntries(
-  JURISDICTIONS.map((j) => [j.id, j.countryNames])
-)
+const JURISDICTION_COUNTRY_NAMES: Record<string, string[]> = {
+  ...Object.fromEntries(JURISDICTIONS_LEGACY.map((j) => [j.id, j.countryNames])),
+  ...Object.fromEntries(JURISDICTIONS.map((j) => [j.id, j.countryNames])),
+}
 
 const MILESTONE_CATEGORIES = ['Assessment', 'Remediation', 'Certification', 'Reporting', 'Renewal']
 
@@ -314,13 +319,14 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
   const [milestones, setMilestones] = useState<UserMilestone[]>(
     restoreMilestoneList(savedInputs?.milestones)
   )
+  const currentYear = new Date().getFullYear()
   const [scenarioAsOfYear, setScenarioAsOfYear] = useState<number | null>(
     savedInputs && Object.hasOwn(savedInputs, 'scenarioAsOfYear')
       ? (savedInputs.scenarioAsOfYear ?? null)
-      : 2026
+      : currentYear
   )
   const [newLabel, setNewLabel] = useState('')
-  const [newYear, setNewYear] = useState(2026)
+  const [newYear, setNewYear] = useState(currentYear)
   const [newCategory, setNewCategory] = useState(MILESTONE_CATEGORIES[0])
   // Obligations the learner links while creating the milestone. Linking stays
   // explicit (unrelated activities get no credit), but it no longer has to be
@@ -508,7 +514,9 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
     [externalDeadlines, milestones, scenarioAsOfYear]
   )
 
-  const unknownCount = gapAnalysis.filter((g) => g.status === 'unknown').length
+  const unknownCount = gapAnalysis.filter(
+    (g) => g.status === 'unknown' || g.status === 'at-risk'
+  ).length
 
   // Pinned compliance deadlines for the Gantt chart
   const togglePinned = useCallback((key: string) => {
@@ -825,10 +833,10 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
               items={MILESTONE_CATEGORIES.map((c) => ({ id: c, label: c }))}
             />
           </div>
-          <Button variant="gradient" size="sm" onClick={addMilestone} disabled={!newLabel.trim()}>
+          <RoleButton emphasis="primary" dense onClick={addMilestone} disabled={!newLabel.trim()}>
             <Plus size={14} />
             <span className="ml-1">Add</span>
-          </Button>
+          </RoleButton>
         </div>
         {externalDeadlines.length > 0 ? (
           <fieldset className="mt-3 min-w-0 space-y-1.5">
@@ -886,11 +894,7 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                   >
                     {m.label}
                   </span>
-                  {m.category && (
-                    <span className="type-chip px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                      {m.category}
-                    </span>
-                  )}
+                  {m.category && <TagChip>{m.category}</TagChip>}
                 </div>
                 <div className="flex items-center gap-1">
                   <Button
@@ -1073,19 +1077,17 @@ export const ComplianceTimelineBuilder: React.FC<ComplianceTimelineBuilderProps>
                       </span>
                       <span className="flex flex-wrap items-center gap-3">
                         <span className="text-sm font-mono text-primary">{item.deadlineYear}</span>
-                        <span
-                          className={`type-chip px-2 py-0.5 rounded ${
+                        <Chip
+                          family="category"
+                          word={item.alignmentLabel}
+                          tone={
                             item.status === 'unknown'
-                              ? 'bg-muted text-muted-foreground'
+                              ? 'mute'
                               : item.status === 'at-risk'
-                                ? 'bg-status-error/20 text-status-error'
-                                : item.status === 'completed'
-                                  ? 'bg-status-success/20 text-status-success'
-                                  : 'bg-status-success/10 text-status-success'
-                          }`}
-                        >
-                          {item.alignmentLabel}
-                        </span>
+                                ? 'critical'
+                                : 'ok'
+                          }
+                        />
                       </span>
                     </span>
                   ),

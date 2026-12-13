@@ -54,7 +54,9 @@ describe('PQC Network Testing & Validation: sourced performance figures', () => 
   it('does not say the paper figures are all withheld right after giving the 48x figure', () => {
     const text = openLesson()
     expect(text).toContain('web pages loading 48× slower')
-    expect(text).toContain('so its other figures are not reproduced here')
+    expect(text).toContain(
+      'the Performance Benchmark Designer reproduces its classical-versus-hybrid HTTP and VPN figures for comparison'
+    )
     expect(text).not.toContain('the exact figures are not reproduced here')
   })
 })

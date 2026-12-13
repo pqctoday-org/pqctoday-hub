@@ -87,7 +87,7 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
       badge: 'Capacity',
       badgeColor: 'bg-status-info/20 text-status-info border-status-info/50',
       observe:
-        "For 500 certificates, the module's illustrative sizes of 3 KB and 14 KB per key-and-certificate pair give about 1.5 MB and 7 MB, or 4.7×. This is a sample byte estimate, not measured etcd usage. In etcd v3.5, the backend quota starts at 2 GiB unless configured otherwise; the documentation suggests 8 GiB as an upper size for normal environments, not the default. Assess the configured quota, existing objects, retained history and operational headroom before drawing a capacity conclusion. The sample alone does not establish whether storage should change a migration plan. The 12 ms and 28 ms handshake values are also illustrative; test the intended configuration and workload with production tools.",
+        "For 500 certificates, the module's illustrative sizes of 3 KB and 14 KB per key-and-certificate pair give about 1.46 MiB and 6.84 MiB, or 4.7×. This is a sample byte estimate, not measured etcd usage. In etcd v3.5, the backend quota starts at 2 GiB unless configured otherwise; the documentation suggests 8 GiB as an upper size for normal environments, not the default. Assess the configured quota, existing objects, retained history and operational headroom before drawing a capacity conclusion. The sample alone does not establish whether storage should change a migration plan. The 12 ms and 28 ms handshake values are also illustrative; test the intended configuration and workload with production tools.",
       config: { step: 4 },
     },
     {

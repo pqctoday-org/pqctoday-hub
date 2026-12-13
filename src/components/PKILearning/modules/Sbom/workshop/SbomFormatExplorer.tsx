@@ -39,21 +39,23 @@ function spdx(c: SampleComponent) {
     versionInfo: c.version,
     supplier: `Organization: ${c.supplier}`,
     licenseDeclared: c.license,
-    externalRefs: [{ referenceType: 'purl', referenceLocator: c.purl }],
+    externalRefs: [
+      { referenceCategory: 'PACKAGE-MANAGER', referenceType: 'purl', referenceLocator: c.purl },
+    ],
     checksums: [{ algorithm: 'SHA256', checksumValue: c.hash.replace('sha256:', '') }],
   }
 }
 
 const ELEMENT_MAP: { element: string; cdx: string; spdx: string; addedIn2026?: boolean }[] = [
-  { element: 'Supplier Name', cdx: 'component.supplier.name', spdx: 'PackageSupplier' },
-  { element: 'Component Name', cdx: 'component.name', spdx: 'PackageName' },
-  { element: 'Version of the Component', cdx: 'component.version', spdx: 'PackageVersionInfo' },
-  { element: 'Other Unique Identifiers', cdx: 'component.purl', spdx: 'ExternalRef (purl)' },
-  { element: 'Dependency Relationship', cdx: 'dependencies[]', spdx: 'Relationship' },
-  { element: 'Author of SBOM Data', cdx: 'metadata.authors[]', spdx: 'CreationInfo.Creator' },
-  { element: 'Timestamp', cdx: 'metadata.timestamp', spdx: 'CreationInfo.Created' },
+  { element: 'Supplier Name', cdx: 'component.supplier.name', spdx: 'supplier' },
+  { element: 'Component Name', cdx: 'component.name', spdx: 'name' },
+  { element: 'Version of the Component', cdx: 'component.version', spdx: 'versionInfo' },
+  { element: 'Other Unique Identifiers', cdx: 'component.purl', spdx: 'externalRefs[] (purl)' },
+  { element: 'Dependency Relationship', cdx: 'dependencies[]', spdx: 'relationships[]' },
+  { element: 'Author of SBOM Data', cdx: 'metadata.authors[]', spdx: 'creationInfo.creators' },
+  { element: 'Timestamp', cdx: 'metadata.timestamp', spdx: 'creationInfo.created' },
   {
-    element: 'Component Hash',
+    element: 'Component Hash (algorithm + value)',
     cdx: 'component.hashes[]',
     spdx: 'checksums[]',
     addedIn2026: true,
@@ -147,7 +149,8 @@ export function SbomFormatExplorer() {
             {SBOM_DOCUMENT_META.createdBy}, {SBOM_DOCUMENT_META.created}
           </code>
           . The two <span className="text-status-info">2026</span>-tagged rows show fields the 2026
-          update newly requires.
+          update adds. Element names follow the 2021 baseline; CISA&apos;s Appendix B renames four
+          of them (see the 2026 update section).
         </p>
       </div>
     </div>

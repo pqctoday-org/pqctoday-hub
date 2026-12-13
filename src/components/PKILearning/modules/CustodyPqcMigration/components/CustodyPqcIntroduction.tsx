@@ -30,11 +30,11 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
           <Link to="/learn/digital-assets" className="text-primary hover:underline">
             Digital Assets (LM-045)
           </Link>{' '}
-          and Module A1 (Custody Key Threats &amp; Controls). This module links LM-045 for chain
-          primitives, BIP-360/ERC-4337/Solana mechanics, and HD wallet fundamentals rather than
-          repeating them, focusing strictly on what a cryptographically relevant quantum computer
-          (CRQC) changes across HSMs, MPC, enclaves, seed backups, hardware wallets, and smart
-          accounts.
+          , Module A1 (Custody Key Threats &amp; Controls) and Module A2 (Custody Lifecycle &amp;
+          Operations). This module links LM-045 for chain primitives, BIP-360/ERC-4337/Solana
+          mechanics, and HD wallet fundamentals rather than repeating them, focusing strictly on
+          what a cryptographically relevant quantum computer (CRQC) changes across HSMs, MPC,
+          enclaves, seed backups, hardware wallets, and smart accounts.
         </p>
         <ReadingNote title="Rule G1 (authority assumptions) & educational scope">
           <p>

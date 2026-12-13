@@ -169,9 +169,10 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
       >
         <p>
           <Badge kind="view" />
-          Framework v2.1 Activity 1.3 defines <strong>13 mandatory fields</strong> per cryptographic
-          instance. Recording them consistently is what turns a raw discovery export into a
-          queryable, risk-rankable backlog that Phase 3 can score and Phase 4 can sequence.
+          Applied Quantum PQC Migration Framework v2.1 (Activity 1.3) defines{' '}
+          <strong>13 mandatory fields</strong> per cryptographic instance. Recording them
+          consistently is what turns a raw discovery export into a queryable, risk-rankable backlog
+          that Phase 3 can score and Phase 4 can sequence.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {[
@@ -249,9 +250,9 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         <p>
           <Badge kind="view" />
           Discovery finds <em>artifacts</em>; risk needs <em>context</em>. Attach to each key what
-          it protects (+ confidentiality horizon = the HNDL input), its purpose (Track A vs B),
-          location, owner, vendor-dependency, and active-vs-dormant. That enrichment turns an
-          inventory into a risk-rankable backlog.
+          it protects (+ confidentiality horizon = the HNDL input), its purpose (Track A,
+          cryptographic usage, vs Track B, data classification), location, owner, vendor-dependency,
+          and active-vs-dormant. That enrichment turns an inventory into a risk-rankable backlog.
         </p>
         <p>
           <Badge kind="std" />
@@ -325,12 +326,12 @@ export const CbomIntroduction: FC<Props> = ({ onNavigateToWorkshop }) => {
           </a>
           , and{' '}
           <a
-            href="https://www.rfc-editor.org/rfc/rfc8446.html#section-4.2.3"
+            href="https://www.rfc-editor.org/rfc/rfc9846.html"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:underline"
           >
-            RFC 8446 TLS signature schemes
+            RFC 9846 TLS signature schemes
           </a>
           .
         </p>

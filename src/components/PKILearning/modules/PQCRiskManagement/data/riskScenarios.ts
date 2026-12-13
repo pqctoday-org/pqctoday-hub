@@ -3,8 +3,7 @@
  * Pre-built risk register seed scenarios for PQC Risk Management.
  *
  * These fictional sets provide adjustable teaching inputs for each example use case; they do not assert real deployments or measured industry risk.
- * Used by RiskRegisterBuilder's "Load Example" feature and by PQCRiskManagementExercises
- * as reference answers.
+ * Currently referenced only by the module's tests; no component loads these sets yet.
  */
 
 export interface RiskEntry {

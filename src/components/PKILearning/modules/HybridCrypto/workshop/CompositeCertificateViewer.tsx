@@ -521,11 +521,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
                       <td className="p-2 text-muted-foreground">Standardized</td>
                       {results.map((r) => (
                         <td key={r.algorithmLabel} className="p-2 text-center">
-                          {r.formatType === 'composite' ? (
-                            <span className="text-warning font-bold text-xs">Draft</span>
-                          ) : (
-                            <span className="text-success font-bold text-xs">Yes</span>
-                          )}
+                          <span className="text-success font-bold text-xs">Yes</span>
                         </td>
                       ))}
                     </tr>
@@ -580,11 +576,12 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
         </div>
         <div className="bg-muted/50 rounded-lg p-4 border border-border">
           <p className="text-xs text-muted-foreground">
-            <strong>Parallel/Alt-Sig approach:</strong> A third option not generated here — uses PQC
-            as the primary signatureAlgorithm plus the classical key/sig in X.509 extension fields
-            AltSignatureAlgorithm (OID 2.5.29.73) and AltSignatureValue (OID 2.5.29.74). Legacy
-            verifiers that do not understand these extensions will still validate the primary PQC
-            signature, making this the most backward-compatible hybrid approach.
+            <strong>Parallel/Alt-Sig approach:</strong> A third option not generated here — keeps a
+            classical primary signatureAlgorithm and puts the PQC key and signature in X.509
+            extension fields SubjectAltPublicKeyInfo (OID 2.5.29.72), AltSignatureAlgorithm (OID
+            2.5.29.73) and AltSignatureValue (OID 2.5.29.74). Legacy verifiers that do not
+            understand these extensions still validate the primary classical signature, making this
+            the most backward-compatible hybrid approach.
           </p>
         </div>
       </div>

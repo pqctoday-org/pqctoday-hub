@@ -8,7 +8,7 @@
  * ML-DSA. The rubric scores FIT, never height: a level above what the threat
  * model needs is marked over-specified, not rewarded.
  *
- * Output: an inspectable plain-text plan the learner copies into the capstone.
+ * Output: an inspectable plain-text plan the learner copies to keep.
  */
 import { useMemo, useState, type FC, type ReactNode } from 'react'
 import {
@@ -547,7 +547,7 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
 
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="type-block-title">Your plan (copy it into the capstone)</h3>
+          <h3 className="type-block-title">Your plan (copy it to keep)</h3>
           <CopyButton text={planText} label="Copy plan" />
         </div>
         <CodeBlock

@@ -1162,8 +1162,9 @@ export function StatefulSignaturesDemo() {
                         </Link>
                       </li>
                       <li>
-                        <strong>Cryptographic Base:</strong> Relies on <em>Collision Resistance</em>{' '}
-                        of the underlying hash function (e.g., SHA-256).
+                        <strong>Cryptographic Base:</strong> Relies on{' '}
+                        <em>Second-Preimage Resistance</em> of the underlying hash function (e.g.,
+                        SHA-256).
                       </li>
                       <li>
                         <strong>Hashing Design:</strong> Standard, straightforward Merkle tree
@@ -1262,7 +1263,7 @@ export function StatefulSignaturesDemo() {
                           [
                             'State storage',
                             '4 B (current index) per level = 4×L bytes total',
-                            '4 B for the global leaf index',
+                            '⌈h/8⌉ B for the global leaf index (RFC 8391): 4 B up to h=32, 5 B at h=40, 8 B at h=60',
                           ],
                         ].map(([prop, hss, xmssmt]) => (
                           <tr key={prop}>
@@ -1388,8 +1389,8 @@ export function StatefulSignaturesDemo() {
                 <div>
                   <h2 className="type-section-title mb-1">Known Answer Tests</h2>
                   <p className="text-sm text-muted-foreground">
-                    Verify the WASM PKCS#11 engine against RFC reference test vectors. Select a
-                    scheme, then run the KAT. The PKCS#11 call trace appears below.
+                    Verify the WASM PKCS#11 engine against known answers. Select a scheme, then run
+                    the KAT. The PKCS#11 call trace appears below.
                   </p>
                 </div>
 
@@ -1525,7 +1526,8 @@ export function StatefulSignaturesDemo() {
                                 : 'Fail',
                             check: 'XMSS key generation from a known seed, then verify',
                             algorithm: 'XMSS-SHA2_10_256',
-                            source: 'NIST SP 800-208 / RFC 8391',
+                            source:
+                              'Zero-seed golden public-key self-check (parameter set: RFC 8391)',
                             sourceHref: 'https://www.rfc-editor.org/rfc/rfc8391',
                             detail: xmssKatStatus,
                           },

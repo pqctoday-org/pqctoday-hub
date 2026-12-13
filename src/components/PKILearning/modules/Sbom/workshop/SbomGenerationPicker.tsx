@@ -158,7 +158,7 @@ export function SbomGenerationPicker() {
         <p className="text-xs text-muted-foreground leading-relaxed">{scenario.note}</p>
       </div>
       <p className="type-small text-muted-foreground">
-        Required fields:{' '}
+        Reference:{' '}
         <a
           href="https://www.cisa.gov/sites/default/files/2026-07/2026_cisa_sbom_minimum_elements_508c.pdf"
           target="_blank"

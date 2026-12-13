@@ -134,7 +134,7 @@ export const SSH_HANDSHAKE_STEPS: SSHHandshakeStep[] = [
     label: 'SSH_MSG_KEX_ECDH_INIT',
     direction: 'client',
     description:
-      'Client sends its ephemeral public key (or hybrid public key: classical + PQC concatenated).',
+      'Client sends its ephemeral public key (or hybrid public key: PQC key first, then classical, concatenated).',
   },
   {
     id: 'kex-dh-reply',

@@ -26,7 +26,7 @@ export const WORKSHOP_STEPS: WorkshopPart[] = [
     id: 'cmp-ir',
     title: 'Step 2: CMP Initial Request (ir)',
     description:
-      'Drive `openssl cmp -cmd ir` against the in-WASM mock CA to obtain an X.509 certificate for your key.',
+      'Run a CMP initial request (ir) in-process against the in-WASM mock CA to obtain an X.509 certificate for your key.',
     icon: Send,
     frame: {
       shows:

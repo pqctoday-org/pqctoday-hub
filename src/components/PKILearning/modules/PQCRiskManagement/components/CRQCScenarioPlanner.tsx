@@ -609,7 +609,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
             id: 'outside-shor',
             label: 'Outside the modeled Shor break',
             value: String(otherAlgorithms.length),
-            hint: 'symmetric, hash and post-quantum entries',
+            hint: 'symmetric and hash entries',
             origin: { word: 'Catalogue' },
           },
           {
@@ -629,10 +629,7 @@ export const CRQCScenarioPlanner: React.FC<CRQCScenarioPlannerProps> = ({
         ]}
       />
 
-      <Expander
-        title="Inspect symmetric, hash and post-quantum entries"
-        className="glass-panel px-4"
-      >
+      <Expander title="Inspect symmetric and hash entries" className="glass-panel px-4">
         <dl className="mt-3 space-y-3 text-sm">
           {otherAlgorithms.map((algorithm) => (
             <div key={algorithm.name}>

@@ -29,7 +29,7 @@ const EXERCISES: {
     title: '2. Estate-Scale Verification & Module Evidence',
     badge: 'Coverage',
     prompt:
-      'You have 4,000 systems across three tiers. How much do you verify per tier, and what counts as proof for a Tier-1 system?',
+      'You have 4,040 systems across three tiers (40 / 600 / 3,400). How much do you verify per tier, and what counts as proof for a Tier-1 system?',
     evidenceCheck:
       'Verify Tier-1 business-critical services at 100% using observed handshake/signature telemetry plus active CMVP FIPS 140-3 certificate & Security Policy checks (distinguishing ACVP algorithm vectors from module-level validation, and never accepting marketing claims). Sample lower tiers per wave and widen scope on any failure.',
     step: 1,

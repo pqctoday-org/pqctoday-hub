@@ -35,15 +35,6 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
       'Kyber, Saber, NTRU, Classic McEliece (KEMs); Dilithium, Falcon, Rainbow (signatures). Plus alternates including SIKE, FrodoKEM, BIKE, HQC, SPHINCS+, Picnic, GeMSS.',
   },
   {
-    id: 'sike-broken-2022',
-    date: '2022-07-30',
-    kind: 'cryptanalysis',
-    title: 'SIKE broken — Castryck–Decru attack',
-    detail:
-      'A classical attack on Supersingular Isogeny Key Encapsulation recovers private keys in under an hour using a single core. SIKE eliminated. SQIsign is built on a different problem and is not affected.',
-    affects: ['sqisign'],
-  },
-  {
     id: 'rainbow-broken-2022',
     date: '2022-02-25',
     kind: 'cryptanalysis',
@@ -59,6 +50,15 @@ export const LIFECYCLE_EVENTS: LifecycleEvent[] = [
     title: 'NIST selects Kyber, CRYSTALS-Dilithium, Falcon and SPHINCS+ for standardization',
     detail:
       'Kyber, CRYSTALS-Dilithium, Falcon and SPHINCS+ were selected for standardization. ML-KEM (FIPS 203) is derived from CRYSTALS-Kyber, ML-DSA (FIPS 204) from CRYSTALS-Dilithium, and SLH-DSA (FIPS 205) is a variant of SPHINCS+; Falcon is to be published in FIPS 206 (in development).',
+  },
+  {
+    id: 'sike-broken-2022',
+    date: '2022-07-30',
+    kind: 'cryptanalysis',
+    title: 'SIKE broken — Castryck–Decru attack',
+    detail:
+      'A classical attack on Supersingular Isogeny Key Encapsulation recovers private keys in under an hour using a single core. SIKE eliminated. SQIsign is built on a different problem and is not affected.',
+    affects: ['sqisign'],
   },
   {
     id: 'sig-on-ramp-call-2022',

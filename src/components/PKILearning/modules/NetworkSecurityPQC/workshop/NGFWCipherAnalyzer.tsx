@@ -327,7 +327,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              {analysis.certOverheadPct > 0 && (
+              {selectedMode !== 'classical' && analysis.certOverheadPct > 0 && (
                 <div className="bg-warning/5 rounded-lg p-3 border border-warning/30 flex items-start gap-2">
                   <AlertTriangle size={14} className="text-status-warning shrink-0 mt-0.5" />
                   <div className="text-xs text-muted-foreground">

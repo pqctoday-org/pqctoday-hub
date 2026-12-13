@@ -318,7 +318,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   deadline: null,
                 },
                 {
-                  name: 'PCI DSS v4.0',
+                  name: 'PCI DSS v4.0.1',
                   region: 'Global',
                   scope: 'Cardholder data',
                   req: 'Public PCI SSC pages state no PQC algorithm, parameter set or deadline',
@@ -357,7 +357,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   region: 'EU',
                   scope: 'Essential and important entities',
                   req: 'Cyber risk-management duty: Art. 21(2)(h) requires cryptography policies; EU PQC Roadmap v1.1 coordinates Member State timelines',
-                  deadline: '2024',
+                  deadline: null,
                 },
                 {
                   name: 'DORA',
@@ -371,7 +371,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   region: 'US NSS',
                   scope: 'National Security Systems only',
                   req: 'FAQ v2.2: new NSS acquisitions Jan 2027, phase-out Dec 2030, mandated Dec 2031; NSM-10 targets 2035. Federal civilian HVAs/high-impact systems follow EO 14412 & OMB M-26-15 (2030/2031) + directed FAR contractor rule; NIST IR 8547 (final Oct 2026) deprecates classical PKC after 2030 and disallows after 2035',
-                  deadline: '2035',
+                  deadline: '2031',
                 },
               ].map(({ name, region, scope, req, deadline }) => (
                 <tr key={name} className="border-b border-border/50">
@@ -380,7 +380,7 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   <td className="py-2 pr-3 text-muted-foreground">{scope}</td>
                   <td className="py-2 pr-3 text-muted-foreground type-small">{req}</td>
                   <td className="py-2">
-                    {deadline ? (
+                    {deadline && Number(deadline) > 2025 ? (
                       <span
                         className={`type-chip px-2 py-0.5 rounded border ${
                           Number(deadline) <= 2025

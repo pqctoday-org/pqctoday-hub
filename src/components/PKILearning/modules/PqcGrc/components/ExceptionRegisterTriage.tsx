@@ -21,7 +21,7 @@ const SCOPE = 'pqc-grc-exception-register'
  * register a *dynamic suppression list* the SOC ingests: legitimately deferred
  * legacy systems must NOT alarm the cryptographic-drift detection rules. But the
  * operational KRI "Open Exceptions / Deferrals" (p. 179) says any exception that
- * has run > 6 months without a remediation plan must trigger escalation rather
+ * is older than 6 months or has no remediation plan must trigger escalation rather
  * than keep silencing alerts. This workshop has the learner classify each entry
  * and decide its disposition under exactly that rule.
  */
@@ -64,7 +64,7 @@ const ENTRIES: ExceptionEntry[] = [
   },
   {
     id: 'archive-store',
-    system: 'Long-term archive store (classical KEM at rest)',
+    system: 'Long-term archive store (classically wrapped keys at rest)',
     reason: 'Holds 25-year-retention records; re-encryption deferred for capacity reasons.',
     ageMonths: 8,
     hasRemediationPlan: false,
@@ -179,7 +179,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
       <p className="text-sm text-muted-foreground">
         The exception and deferral register is the SOC&apos;s dynamic suppression list: legitimately
         deferred systems must not drown drift detection in false alerts. But the operational KRI
-        says any exception older than 6 months without a remediation plan should{' '}
+        says any exception older than 6 months or without a remediation plan should{' '}
         <strong>escalate</strong>, not keep silencing alarms. Decide each entry&apos;s disposition.
       </p>
 
@@ -253,7 +253,7 @@ export const ExceptionRegisterTriage: React.FC = () => {
                     {' — '}
                     {rec === 'suppress'
                       ? 'fresh (≤ 6 mo) with a remediation plan, so it belongs on the SOC suppression list.'
-                      : `${e.ageMonths > 6 ? 'older than 6 months' : 'no remediation plan'}${e.hndlRelevant ? ' and touches HNDL-relevant data' : ''}, so it must escalate rather than silence drift alerts.`}
+                      : `${[e.ageMonths > 6 && 'older than 6 months', !e.hasRemediationPlan && 'no remediation plan'].filter(Boolean).join(' and ')}${e.hndlRelevant ? ' and touches HNDL-relevant data' : ''}, so it must escalate rather than silence drift alerts.`}
                   </span>
                 </div>
               )}

@@ -37,7 +37,7 @@ export function useEthereumKeyGeneration({
   const steps: Step[] = [
     {
       id: 'keygen',
-      title: '1. Generate Source Keypair (v2-Fixed)',
+      title: '1. Generate Source Keypair',
       description: (
         <>
           Generate a secp256k1 private key for the sender using OpenSSL. Ethereum uses the same
@@ -151,7 +151,7 @@ await recipientKeyGen.generateKeyPair(
         `openssl enc -base64 -in ${filenames.SRC_PRIVATE_KEY}`,
         files
       )
-      const keyContent = atob(readRes.stdout.replace(/\\n/g, ''))
+      const keyContent = atob(readRes.stdout.replace(/\n/g, ''))
 
       result = `Sample software key generation output:
       
@@ -177,7 +177,7 @@ ${keyContent}`
         `openssl enc -base64 -in ${filenames.SRC_PUBLIC_KEY}`,
         files
       )
-      const pubKeyPem = atob(readRes.stdout.replace(/\\n/g, ''))
+      const pubKeyPem = atob(readRes.stdout.replace(/\n/g, ''))
 
       // Remove 0x04 prefix for raw public key usage in Ethereum
       if (keyGen.publicKey) {
@@ -202,9 +202,7 @@ ${keyContent}`
         filenames.DST_PUBLIC_KEY
       )
 
-      if (recipientKeyGen.publicKey) {
-        actions.setRecipientPublicKeyHex(keyPair.publicKeyHex)
-      }
+      actions.setRecipientPublicKeyHex(keyPair.publicKeyHex)
 
       result = `Generated Recipient Keys:\n${filenames.DST_PRIVATE_KEY}\n${filenames.DST_PUBLIC_KEY}\n\nRecipient Public Key (Hex): ${keyPair.publicKeyHex}`
     } else if (stepId === 'recipient_address') {

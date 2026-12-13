@@ -457,7 +457,7 @@ export const PQCLibraryExplorer: React.FC = () => {
       <KatValidationPanel
         specs={DEVAPI_KAT_SPECS}
         label="Crypto Dev APIs Known Answer Tests"
-        authorityNote="FIPS 204 · FIPS 186-5 · RFC 8032"
+        authorityNote="FIPS 204 · FIPS 186-5 · RFC 8032 · FIPS 202 · FIPS 180-4"
       />
     </div>
   )

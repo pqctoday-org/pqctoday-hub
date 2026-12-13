@@ -29,7 +29,7 @@ export const WORKSHOP_SCENARIOS: WorkshopScenario[] = [
       { id: 'standards-body', label: 'Standards Body' },
       { id: 'certification-body', label: 'Certification Body' },
       { id: 'compliance-framework', label: 'Compliance Framework' },
-      { id: 'regulatory-agency', label: 'Government Agency' },
+      { id: 'regulatory-agency', label: 'Regulatory Agency' },
     ],
     orgOptions: [
       { id: 'nist', label: 'NIST' },
@@ -59,7 +59,7 @@ export const WORKSHOP_SCENARIOS: WorkshopScenario[] = [
     bodyTypeOptions: [
       { id: 'standards-body', label: 'Standards Body (creates technical standards)' },
       { id: 'certification-body', label: 'Certification Body (certifies products)' },
-      { id: 'regulatory-agency', label: 'Government Agency (issues government mandates)' },
+      { id: 'regulatory-agency', label: 'Regulatory Agency (issues government mandates)' },
       { id: 'compliance-framework', label: 'Compliance Framework (a set of rules)' },
     ],
     orgOptions: [
@@ -94,7 +94,7 @@ export const WORKSHOP_SCENARIOS: WorkshopScenario[] = [
     bodyTypeOptions: [
       { id: 'standards-body', label: 'Standards Body' },
       { id: 'certification-body', label: 'Certification Body' },
-      { id: 'regulatory-agency', label: 'Government Agency' },
+      { id: 'regulatory-agency', label: 'Regulatory Agency' },
       { id: 'compliance-framework', label: 'Compliance Framework' },
     ],
     orgOptions: [
@@ -123,13 +123,13 @@ export const WORKSHOP_SCENARIOS: WorkshopScenario[] = [
   {
     id: 'tls-ietf',
     situation:
-      "Your engineering team is adding PQC to your TLS 1.3 library for ML-KEM key exchange. They find references to both 'FIPS 203' (NIST) and 'X25519MLKEM768' (IETF draft). They ask: are these from the same organization? Which body do they follow for the TLS integration?",
+      "Your engineering team is adding PQC to your TLS 1.3 library for ML-KEM key exchange. They find references to both 'FIPS 203' (NIST) and 'X25519MLKEM768' (IETF RFC). They ask: are these from the same organization? Which body do they follow for the TLS integration?",
     question:
       'Which body standardizes the hybrid X25519MLKEM768 key exchange for TLS 1.3, and what working group?',
     bodyTypeOptions: [
       { id: 'standards-body', label: 'Standards Body' },
       { id: 'certification-body', label: 'Certification Body' },
-      { id: 'regulatory-agency', label: 'Government Agency' },
+      { id: 'regulatory-agency', label: 'Regulatory Agency' },
       { id: 'compliance-framework', label: 'Compliance Framework' },
     ],
     orgOptions: [
@@ -160,7 +160,7 @@ export const WORKSHOP_SCENARIOS: WorkshopScenario[] = [
       'Who authored CNSA 2.0, and which NIST standard defines the required ML-KEM algorithm?',
     bodyTypeOptions: [
       { id: 'standards-body', label: 'Standards Body (created the algorithm spec)' },
-      { id: 'regulatory-agency', label: 'Government Agency (issued the mandate)' },
+      { id: 'regulatory-agency', label: 'Regulatory Agency (issued the mandate)' },
       { id: 'certification-body', label: 'Certification Body (certifies compliance)' },
       { id: 'compliance-framework', label: 'Compliance Framework (a ruleset)' },
     ],

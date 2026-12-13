@@ -187,7 +187,7 @@ export const ORGANIZATIONS: OrgEntry[] = [
       'RFC 9629',
       'RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra',
       'RFC 10082',
-      'draft-ietf-pquip-pqc-engineers-14',
+      'RFC-9958',
     ],
     websiteUrl: 'https://datatracker.ietf.org/wg/pquip/about/',
     glossaryTerm: 'IETF',

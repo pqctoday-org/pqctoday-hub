@@ -57,7 +57,7 @@ function uint24(value: number): Uint8Array {
   return new Uint8Array([Math.floor(value / 65536), Math.floor(value / 256) % 256, value % 256])
 }
 
-/** RFC 8446 §4.4.2: empty request context, exactly leaf + intermediate, empty entry extensions.
+/** RFC 9846 §4.5.1 (RFC 8446 §4.4.2): empty request context, exactly leaf + intermediate, empty entry extensions.
  * This frames bytes; it does not validate certificates or establish a TLS connection. */
 export function encodeSampleCertificateMessage(leaf: Uint8Array, intermediate: Uint8Array) {
   const certs = [leaf, intermediate]

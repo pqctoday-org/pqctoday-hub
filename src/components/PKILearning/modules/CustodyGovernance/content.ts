@@ -4,7 +4,6 @@
  * lastReviewed is intentionally omitted until a formal content:review entry is recorded.
  */
 import type { ModuleContent } from '@/types/ModuleContentTypes'
-import { getAlgorithm } from '@/data/algorithmProperties'
 import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
@@ -69,7 +68,7 @@ export const content: ModuleContent = {
     getStandard('HKMA-Fintech-Blueprint-2026'),
   ],
 
-  algorithms: [getAlgorithm('ECDSA P-256'), getAlgorithm('Ed25519'), getAlgorithm('ML-DSA-65')],
+  algorithms: [],
 
   deadlines: [],
 

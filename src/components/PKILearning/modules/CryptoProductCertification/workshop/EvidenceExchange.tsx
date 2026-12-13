@@ -10,6 +10,7 @@
 import { useMemo, useState, type FC } from 'react'
 import { CheckCircle2, FlaskConical, RotateCcw, Send, Wrench, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { EVIDENCE_CLASSES } from '@/data/validation/evidenceClasses'
 import type { CertWorkshopStepProps } from '../data/types'
 import { ANCHOR_RELEASES, ANCHOR_SCENARIO } from '../data/anchorScenario'
 import {
@@ -18,7 +19,6 @@ import {
   EVIDENCE_ROLES,
   EXCHANGE_DISCLAIMER,
   EXCHANGE_MANIFEST_VERSION,
-  LOCAL_EVIDENCE_CLASSES,
   validatePackages,
   type EvidenceRole,
   type PackageIssue,
@@ -60,7 +60,7 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
         <ol className="divide-y divide-border">
           {EVIDENCE_ITEMS.map((item, i) => {
             const chosen = roles[item.id]
-            const cls = item.evidenceClass ? LOCAL_EVIDENCE_CLASSES[item.evidenceClass] : undefined
+            const cls = item.evidenceClass ? EVIDENCE_CLASSES[item.evidenceClass] : undefined
             return (
               <li key={item.id} className="py-3 first:pt-0 last:pb-0">
                 <p className="text-sm text-foreground">

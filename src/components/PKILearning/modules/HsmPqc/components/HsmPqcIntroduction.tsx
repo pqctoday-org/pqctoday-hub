@@ -383,7 +383,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
               <div className="mt-3 space-y-1 text-xs text-muted-foreground">
                 <p>
                   <strong>Upgrade Path:</strong> In-place firmware upgrade from v7.8.x. Existing
-                  keys preserved. Luna Client must be upgraded to 10.9.2+.
+                  keys preserved. Luna Client must be upgraded to 10.9.0 or newer.
                 </p>
                 <p>
                   <strong>Unique Features:</strong> PQC integrated into core firmware (no external
@@ -1527,7 +1527,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 NVRAM State Management
               </h3>
               <ul className="text-xs text-muted-foreground space-y-1">
-                <li>&bull; Atomic state counter update after each signature</li>
+                <li>
+                  &bull; Atomic state counter update persisted before each signature is released
+                </li>
                 <li>&bull; Write-ahead logging prevents partial state corruption</li>
                 <li>&bull; Pre-reservation of signature indices (batch allocation)</li>
                 <li>&bull; Hardware watchdog timer detects stalled writes</li>

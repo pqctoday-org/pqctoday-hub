@@ -245,7 +245,7 @@ export const SoftwareSupplyChainIntroduction: React.FC<Props> = ({ onNavigateToW
         <ClaimLine id="SC-2.5" />
 
         <h3 className="type-block-title">Combining algorithms</h3>
-        <ClaimLine id="SC-5.2a" chip={STATUS_LABELS.draft.text} />
+        <ClaimLine id="SC-5.2a" chip={STATUS_LABELS.rfc.text} />
         <ClaimLine id="SC-5.2b" />
 
         <h3 className="type-block-title">What government and standards bodies name</h3>

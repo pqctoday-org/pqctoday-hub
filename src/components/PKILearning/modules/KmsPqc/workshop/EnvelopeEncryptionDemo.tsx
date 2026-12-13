@@ -1690,7 +1690,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
             onClear={hsm.clearLog}
             defaultOpen={true}
             title="PKCS#11 Call Log — Envelope Encryption"
-            emptyMessage="Click 'Execute' to run the live envelope encryption flow."
+            emptyMessage="Click 'Run envelope encryption' to run the live envelope encryption flow."
             filterFns={LIVE_OPERATIONS}
           />
 

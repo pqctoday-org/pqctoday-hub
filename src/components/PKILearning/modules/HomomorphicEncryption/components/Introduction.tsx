@@ -36,11 +36,14 @@ interface IntroductionProps {
   onNavigateToWorkshop: () => void
   /** Open the key-rotation or shared-decryption view in the concepts or the flows step. */
   onOpenLifecycleView?: OpenLifecycleView
+  /** False on the foundations path, where the rotation and shared-decryption cards are hidden. */
+  showAdvancedViews?: boolean
 }
 
 export const Introduction: React.FC<IntroductionProps> = ({
   onNavigateToWorkshop,
   onOpenLifecycleView,
+  showAdvancedViews = true,
 }) => {
   useSectionAnchors()
 
@@ -108,7 +111,10 @@ export const Introduction: React.FC<IntroductionProps> = ({
         title="Open-Source Implementations"
         icon={<Server size={24} className="text-primary" />}
       >
-        <FheImplementationsSection onOpenLifecycleView={onOpenLifecycleView} />
+        <FheImplementationsSection
+          onOpenLifecycleView={onOpenLifecycleView}
+          showAdvancedViews={showAdvancedViews}
+        />
       </LearnSection>
 
       <LearnSection

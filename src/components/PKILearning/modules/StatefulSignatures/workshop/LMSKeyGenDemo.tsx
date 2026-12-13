@@ -71,7 +71,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
   )
   const renderParams = (params: LMSParameterSet[]) =>
     params.map((param) => {
-      const isProductionOnly = param.treeHeight > 15
+      const isProductionOnly = Math.max(...param.levelHeights) > 15
       return (
         <div key={param.id}>
           <Button
@@ -239,9 +239,9 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
         <p className="text-xs text-status-warning mt-2 flex items-center gap-1.5">
           <span className="font-bold">NSA CNSA 2.0:</span> single-tree LMS and XMSS are approved for
           firmware and software signing (ML-DSA-87 is also allowed), and LMS with SHA-256/192 is
-          recommended (not sourced in the Library). NSA&apos;s CNSA 2.0 FAQ (version 2.2) mandates
-          CNSA 2.0 algorithms for national security systems by 31 December{' '}
-          {CNSA_2_0.fullEnforcement}, unless otherwise noted.
+          recommended. NSA&apos;s CNSA 2.0 FAQ (version 2.2) mandates CNSA 2.0 algorithms for
+          national security systems by 31 December {CNSA_2_0.fullEnforcement}, unless otherwise
+          noted.
         </p>
       </div>
 
@@ -263,7 +263,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
             </Expander>
           </div>
         )}
-        {selected.treeHeight > 15 && (
+        {Math.max(...selected.levelHeights) > 15 && (
           <p className="type-small text-muted-foreground">
             H{selected.treeHeight}: 2^{selected.treeHeight} signatures — keygen takes minutes.
             Production deployments only.
@@ -323,7 +323,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                     key={i}
                     className={`px-1.5 py-1 rounded type-small font-bold border ${i === 0 ? 'bg-success/10 text-success border-success/30' : 'bg-muted/50 text-muted-foreground border-border'}`}
                   >
-                    {selected.variant === 'multi-tree' ? 'OTS (Signs Root 0)' : 'OTS-0'}
+                    {selected.variant === 'multi-tree' ? `OTS (Signs Root ${i})` : `OTS-${i}`}
                   </div>
                 ))}
                 {totalLeaves > 8 && (
@@ -361,7 +361,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                         T{i}
                       </div>
                       <div className="type-small text-muted-foreground mt-1">
-                        Leaves: {(selected.maxSignatures / totalLeaves).toLocaleString()}
+                        Leaves: {Math.pow(2, selected.levelHeights[0]).toLocaleString()}
                       </div>
                     </div>
                   ))}
@@ -463,8 +463,8 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
                   label: 'Tree Height (H)',
                   value: String(selected.treeHeight),
                   helper:
-                    selected.treeHeight > 10
-                      ? 'Excessive generation time. (Simulation capped at H=10).'
+                    Math.max(...selected.levelHeights) > 10
+                      ? 'Long generation time: the engine builds every leaf of the tree.'
                       : `Yields ${formatSignatureCount(selected.maxSignatures)} signatures. Key generation handles 2^${selected.treeHeight} leaves.`,
                 },
                 {

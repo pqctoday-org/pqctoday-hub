@@ -215,9 +215,16 @@ export const BinarySigning: React.FC = () => {
       await new Promise((resolve) => setTimeout(resolve, 800))
       if (epoch !== operationEpoch.current) return
       const keyBytes = algInfo?.keyBytes ?? 1952
+      // FIPS 204 private key sizes (ML-DSA-44/65/87); SLH-DSA-128s private key is 64 B
+      const privateKeyBytes: Record<string, number> = {
+        'ML-DSA-44': 2560,
+        'ML-DSA-65': 4032,
+        'ML-DSA-87': 4896,
+        'SLH-DSA-SHA2-128s': 64,
+      }
       setKeyPair({
         publicKey: generateHex(keyBytes),
-        privateKey: generateHex(keyBytes + 64),
+        privateKey: generateHex(privateKeyBytes[selectedAlgorithm] ?? keyBytes * 2),
         algorithm: selectedAlgorithm,
       })
     }
@@ -439,7 +446,7 @@ export const BinarySigning: React.FC = () => {
             {keyPair.isLive && (
               <p className="type-small text-status-success font-semibold">
                 Real key generated in SoftHSM3 WASM via C_GenerateKeyPair(CKM_ML_DSA_KEY_PAIR_GEN,
-                CKP_{selectedAlgorithm.replace('-', '_')})
+                CKP_{selectedAlgorithm.replace(/-/g, '_')})
               </p>
             )}
             <div className="bg-muted/50 rounded-lg p-3 border border-border">

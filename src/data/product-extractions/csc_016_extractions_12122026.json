@@ -1,0 +1,58 @@
+[
+  {
+    "platform_name": "webpqc",
+    "category": "Post-Quantum Cryptography Libraries",
+    "product_name": "webpqc",
+    "product_brief": "Monorepo of Post-Quantum Cryptography implementations written in TypeScript for various JavaScript runtimes.",
+    "pqc_support": "Yes — ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205) implementations; experimental FN-DSA (Falcon round 3) and HQC; experimental PQC JOSE",
+    "pqc_capability_description": "TypeScript packages: @webpqc/mlkem (ML-KEM, FIPS 203), @webpqc/mldsa (ML-DSA, FIPS 204), @webpqc/slhdsa (SLH-DSA, FIPS 205), experimental @webpqc/fndsa (Falcon round 3; outputs will change), experimental @webpqc/hqc (v5.1), experimental hybridkem, jose and paseto. Uses native Web Cryptography implementations when available, falling back to TypeScript.",
+    "pqc_migration_priority": "Medium",
+    "crypto_primitives": "ML-KEM, ML-DSA, SLH-DSA, FN-DSA (Falcon), HQC",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Software library monorepo (TypeScript)",
+    "infrastructure_layer": "Libraries",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "Unknown",
+    "primary_platforms": "JavaScript runtimes (browsers, server-side and edge runtimes); published on JSR and npm",
+    "target_industries": "Unknown",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Native Web Cryptography implementations with TypeScript fallback done for ML-KEM, ML-DSA and SLH-DSA so far, and planned for the other algorithms. @webpqc/hybridkem and @webpqc/paseto are not yet published.",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "ML-DSA, SLH-DSA, FN-DSA (Falcon round 3, experimental)",
+    "authoritative_source_url": "https://dajiaji.github.io/webpqc/status/",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Open-source monorepo with packages published on JSR and npm; several packages are experimental or at an early stage with API changes possible.",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "api-experimental",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "An ML-KEM (NIST FIPS 203) implementation. Published as @webpqc/mlkem on JSR, and as @webpqc/mlkem , mlkem and crystals-kyber-js on npm.",
+      "PQC Capability Description": "An experimental FN-DSA implementation: Falcon of the round 3 submission, as FIPS 206 is not published yet. Published as @webpqc/fndsa on JSR and npm. Its outputs will change.",
+      "Crypto Primitives": "An SLH-DSA (NIST FIPS 205) implementation. Published as @webpqc/slhdsa on JSR and npm. At an early stage: the API may change.",
+      "Signature Schemes": "An ML-DSA (NIST FIPS 204) implementation. Published as @webpqc/mldsa on JSR and npm. At an early stage: the API may change.",
+      "PQC Roadmap Details": "This is done for ML-KEM ( @webpqc/mlkem ), ML-DSA ( @webpqc/mldsa ) and SLH-DSA ( @webpqc/slhdsa ) so far, and is planned for the other algorithms.",
+      "Authoritative Source URL": "https://dajiaji.github.io/webpqc/status/",
+      "Hybrid KEM Support": "An experimental PQ/T hybrid KEM implementation for the Web Cryptography API. At an early stage: the API may change."
+    },
+    "withheld_no_excerpt": [
+      "FIPS Validated"
+    ],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-12"
+    }
+  }
+]

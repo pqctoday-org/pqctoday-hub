@@ -44,6 +44,7 @@ interface LogEntry {
   body: string
   integratedTime: string
   logID: string
+  artifactHash: string
 }
 
 function generateLogEntry(): LogEntry {
@@ -53,6 +54,7 @@ function generateLogEntry(): LogEntry {
     body: generateHex(256),
     integratedTime: new Date().toISOString(),
     logID: generateHex(32),
+    artifactHash: generateHex(32),
   }
 }
 
@@ -133,6 +135,13 @@ export const SigstoreFlow: React.FC = () => {
     setShowLogEntry(false)
   }
 
+  const selectStep = (idx: number) => {
+    setActiveStep(idx)
+    if (idx >= 4 && !logEntry) {
+      setLogEntry(generateLogEntry())
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -183,7 +192,7 @@ export const SigstoreFlow: React.FC = () => {
                 <div className="flex flex-col items-center">
                   <Button
                     variant="ghost"
-                    onClick={() => setActiveStep(idx)}
+                    onClick={() => selectStep(idx)}
                     className={`max-md:min-h-touch max-md:min-w-touch w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors shrink-0 ${
                       isActive
                         ? 'border-primary text-primary bg-primary/10'
@@ -208,7 +217,7 @@ export const SigstoreFlow: React.FC = () => {
                 <div className="flex-1 min-w-0 pb-4">
                   <Button
                     variant="ghost"
-                    onClick={() => setActiveStep(idx)}
+                    onClick={() => selectStep(idx)}
                     className="h-auto whitespace-normal flex-col items-start text-left w-full max-md:min-h-touch"
                   >
                     <div
@@ -326,7 +335,7 @@ export const SigstoreFlow: React.FC = () => {
                     <span className="text-muted-foreground">Algorithm:</span> sha256
                   </div>
                   <div className="ml-8">
-                    <span className="text-muted-foreground">Value:</span> {generateHex(32)}
+                    <span className="text-muted-foreground">Value:</span> {logEntry.artifactHash}
                   </div>
                   <div className="ml-4">
                     <span className="text-primary">Signature:</span>
@@ -378,10 +387,10 @@ export const SigstoreFlow: React.FC = () => {
             </thead>
             <tbody>
               {[
-                { component: 'Public Key', ecdsa: 65, mldsa: 1952 },
+                { component: 'Public Key (SEC 1 uncompressed for ECDSA)', ecdsa: 65, mldsa: 1952 },
                 { component: 'Signature', ecdsa: 64, mldsa: 3309 },
                 { component: 'Certificate', ecdsa: 600, mldsa: 6000 },
-                { component: 'Rekor Entry', ecdsa: 200, mldsa: 3600 },
+                { component: 'Rekor Entry (signature + metadata)', ecdsa: 200, mldsa: 3600 },
               ].map((row) => (
                 <tr key={row.component} className="border-b border-border/50">
                   <td className="p-2 text-foreground font-medium">{row.component}</td>

@@ -148,6 +148,8 @@ export const CertRotationPlanner: React.FC = () => {
             items={EDGE_NODE_OPTIONS}
             selectedId={edgeNodes}
             onSelect={setEdgeNodes}
+            ariaLabel="Edge nodes"
+            hideDefaultOption
             noContainer
           />
         </div>
@@ -157,6 +159,8 @@ export const CertRotationPlanner: React.FC = () => {
             items={CERTS_PER_NODE_OPTIONS}
             selectedId={certsPerNode}
             onSelect={setCertsPerNode}
+            ariaLabel="Certs per node"
+            hideDefaultOption
             noContainer
           />
         </div>
@@ -166,6 +170,8 @@ export const CertRotationPlanner: React.FC = () => {
             items={VALIDITY_OPTIONS}
             selectedId={validity}
             onSelect={setValidity}
+            ariaLabel="Validity period"
+            hideDefaultOption
             noContainer
           />
         </div>
@@ -186,6 +192,8 @@ export const CertRotationPlanner: React.FC = () => {
             items={ALGORITHM_OPTIONS.filter((a) => a.id === 'rsa-2048' || a.id === 'ecdsa-p256')}
             selectedId={currentAlgo}
             onSelect={setCurrentAlgo}
+            ariaLabel="Current algorithm"
+            hideDefaultOption
             noContainer
           />
         </div>
@@ -209,6 +217,8 @@ export const CertRotationPlanner: React.FC = () => {
           items={ROLLOUT_PACE_OPTIONS}
           selectedId={rolloutPace}
           onSelect={setRolloutPace}
+          ariaLabel="Rollout pace"
+          hideDefaultOption
           noContainer
         />
       </div>

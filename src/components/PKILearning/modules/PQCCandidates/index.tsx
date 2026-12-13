@@ -33,11 +33,11 @@ const PARTS: WorkshopPart[] = [
     id: 'family-math',
     title: 'Step 2: Family Math Explainer',
     description:
-      'Animated visualisers for MPCitH, multivariate, isogeny, and lattice constructions.',
+      'Illustrated explainers for MPCitH, multivariate, isogeny, and lattice constructions.',
     icon: Boxes,
     frame: {
       shows:
-        'Animated pictures of how the multiparty-computation-in-the-head, multivariate, isogeny and lattice constructions work, each with a plain-English analogy and its main catch.',
+        'Illustrated diagrams of how the multiparty-computation-in-the-head, multivariate, isogeny and lattice constructions work, each with a plain-English analogy and its main catch.',
       limits:
         'The animations are simplified sketches with toy sizes, such as a small isogeny graph standing in for one of astronomical size. They explain the shape of an idea and do not run or measure any of the schemes.',
       withYourTools:

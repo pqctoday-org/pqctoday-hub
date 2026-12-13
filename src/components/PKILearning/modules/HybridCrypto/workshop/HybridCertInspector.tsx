@@ -1050,7 +1050,7 @@ export const HybridCertInspector: React.FC = () => {
                 selectedIETFVector.specialExtensions && (
                   <div className="bg-background rounded-lg p-3 border border-border">
                     <div className="text-xs font-bold text-foreground mb-2">
-                      Alt-Sig Extensions (catalyst / draft-ietf-lamps-cert-binding-for-multi-auth)
+                      Alt-Sig Extensions (catalyst / ITU-T X.509 (2019))
                     </div>
                     <div className="space-y-2">
                       {selectedIETFVector.specialExtensions.map((ext) => (
@@ -1113,7 +1113,10 @@ export const HybridCertInspector: React.FC = () => {
                 </thead>
                 <tbody>
                   {IETF_CERT_VECTORS.map((v) => {
-                    const legacyParseable = v.certType !== 'composite'
+                    const legacyParseable =
+                      v.certType === 'catalyst' ||
+                      v.certType === 'chameleon' ||
+                      v.certType === 'related-certs'
                     const specialExtCount = v.specialExtensions?.length ?? 0
                     return (
                       <tr

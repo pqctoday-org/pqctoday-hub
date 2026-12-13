@@ -71,7 +71,7 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
         'Existing test suites do not cover PQC algorithm behavior, performance characteristics, or failure modes.',
       severity: 'medium',
       timeframe: '2025-2028',
-      exampleScenario: `Fictional example: your load tests were written against classical TLS handshakes and assert sizes, buffer limits and timeouts that fit them. A post-quantum handshake carries more bytes (${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} B classical against ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} hybrid and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} for ML-KEM-768 with ML-DSA-65 in the capture) and runs different operations, so those assertions can fail. This lesson did not measure handshake time; measure it on your own stack under representative load.`,
+      exampleScenario: `Fictional example: your load tests were written against classical TLS handshakes and assert sizes, buffer limits and timeouts that fit them. A post-quantum handshake carries more bytes (${formatBytes(MEASURED_HANDSHAKE_FACTS.classical.totalBytes)} B classical against ${formatBytes(MEASURED_HANDSHAKE_FACTS.hybrid.totalBytes)} B hybrid and ${formatBytes(MEASURED_HANDSHAKE_FACTS.pqc.totalBytes)} B for ML-KEM-768 with ML-DSA-65 in the capture) and runs different operations, so those assertions can fail. This lesson did not measure handshake time; measure it on your own stack under representative load.`,
     },
   ],
 
@@ -150,7 +150,7 @@ export const DEV_GUIDE_DATA: RoleGuideData = {
       id: 'tls-integration',
       category: 'Protocol Integration',
       skill: 'PQC TLS Configuration',
-      description: 'Configuring TLS 1.3 with ML-KEM key exchange and hybrid cipher suites.',
+      description: 'Configuring TLS 1.3 with ML-KEM and hybrid key-exchange named groups.',
       targetLevel: 'advanced',
       linkedModules: [{ id: 'tls-basics', label: 'TLS Basics' }],
     },

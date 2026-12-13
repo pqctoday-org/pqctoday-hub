@@ -207,7 +207,7 @@ export const WalletComponent: React.FC<WalletComponentProps> = ({ wallet, onAddC
             <CardHeader>
               <CardTitle>HSM Secure Storage</CardTitle>
               <CardDescription>
-                Cryptographic keys stored in the simulated Remote HSM
+                Cryptographic keys held in the simulated wallet key store
               </CardDescription>
             </CardHeader>
             <CardContent>

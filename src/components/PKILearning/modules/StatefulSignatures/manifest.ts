@@ -20,7 +20,7 @@ const manifest: ModuleManifest = {
   // Round 9, wave 2 (2026-09-19): "Start here" — one real workshop step, written from that step's component.
   startHere: {
     step: 'lms-keygen',
-    text: 'Pick an LMS parameter set in LMS Key Generation: the Merkle tree structure, key sizes and signing capacity for that tree height are drawn, and with Live WASM mode on you can generate the key and sign.',
+    text: 'Pick an LMS parameter set in LMS Key Generation: the Merkle tree structure, key sizes and signing capacity for that tree height are drawn, and with Use the browser HSM on you can generate the key and sign.',
   },
   embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.StatefulSignaturesModule })),

@@ -33,7 +33,7 @@ const COMPARISON: TrackRow[] = [
   {
     label: 'Threat driver',
     kem: 'Harvest-Now-Decrypt-Later (HNDL) — ciphertext captured today is broken retroactively.',
-    sig: 'Harvest-Now-Forge-Later (HNFL) — a forged signature only has value at use-time.',
+    sig: 'Trust-Now-Forge-Later (TNFL) — a forged signature only has value at use-time.',
   },
   {
     label: 'Clock',
@@ -121,7 +121,7 @@ export const TwoTrackSequencing: React.FC = () => (
             icon={<FileSignature size={20} className="text-secondary" />}
             track="Track B — follow / parallel"
             title="Authenticity (Signatures)"
-            subtitle="Defends against Harvest-Now-Forge-Later."
+            subtitle="Defends against Trust-Now-Forge-Later."
             accent="border-secondary/30 bg-secondary/5"
             bullets={[
               'Migrate signing & PKI: code-signing, firmware, document & certificate signing.',
@@ -170,7 +170,7 @@ export const TwoTrackSequencing: React.FC = () => (
       <p className="text-xs text-muted-foreground mt-3">
         Rule of thumb: <strong>lead with KEM</strong> ordered by data secrecy-lifetime, run
         signatures in parallel gated on PKI readiness, and never block the confidentiality track
-        waiting on signature-standard finalisation.
+        waiting on signature ecosystem readiness (PKI, HSM, and relying-party support).
       </p>
     </section>
 
@@ -185,7 +185,7 @@ export const TwoTrackSequencing: React.FC = () => (
           <div>
             <div className="text-sm font-medium text-foreground">Quantum Threats</div>
             <div className="text-xs text-muted-foreground">
-              The HNDL vs HNFL threat split in depth
+              The HNDL vs TNFL threat split in depth
             </div>
           </div>
         </Link>

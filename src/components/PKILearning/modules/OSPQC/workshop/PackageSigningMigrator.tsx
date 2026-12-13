@@ -81,7 +81,7 @@ const SIGNING_WORKFLOWS: Record<PackageType, SigningWorkflow> = {
           id: 's3',
           step: '3. Sign RPM package',
           command:
-            'rpm --addsign --key-id ABC12345 mypackage-1.0-1.x86_64.rpm\n# Or in bulk:\nrpm-sign --key-id ABC12345 *.rpm',
+            'rpm --addsign --key-id ABC12345 mypackage-1.0-1.x86_64.rpm\n# Or in bulk:\nrpmsign --addsign *.rpm',
           artifact: 'Signed RPM with embedded GPG signature',
         },
         {
@@ -204,7 +204,7 @@ const SIGNING_WORKFLOWS: Record<PackageType, SigningWorkflow> = {
           id: 's2',
           step: '2. Sign repository InRelease file',
           command:
-            'cd /var/www/apt-repo\ncreateapt . DEADBEEF12345678\n# or with reprepro:\nreprepro -V -b /var/www/apt-repo export',
+            'cd /var/www/apt-repo\napt-ftparchive release . > Release\ngpg --default-key DEADBEEF12345678 --clearsign -o InRelease Release\n# or with reprepro:\nreprepro -V -b /var/www/apt-repo export',
           artifact: 'Signed InRelease file (repo metadata + GPG signature)',
         },
         {
@@ -401,7 +401,7 @@ export const PackageSigningMigrator: React.FC = () => {
         title="Migration steps"
         hideTitle
         mountClosed={false}
-        defaultOpenId="s1"
+        defaultOpenId={steps[0]?.id}
         items={steps.map((step) => ({
           id: step.id,
           title: (

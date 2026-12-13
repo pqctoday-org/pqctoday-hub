@@ -48,7 +48,7 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
       id: 'pqc-sign',
       title: '2. Sign a JWT with ML-DSA-65 and compare with ES256',
       description:
-        'Select an algorithm, generate a simulated keypair, edit the payload claims, and sign. Compare the resulting JWT sizes between ES256 and ML-DSA-65. Note the verification status display.',
+        'Select an algorithm, generate a keypair, edit the payload claims, and sign. Compare the resulting JWT sizes between ES256 and ML-DSA-65. Note the verification status display.',
       badge: 'PQC Signing',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -87,11 +87,11 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
       id: 'size-analysis',
       title: '5. Analyze token sizes across 7 algorithms',
       description:
-        'Edit the JWT payload and observe how total token size changes across all 7 signing algorithms. Note the segmented bar chart showing header, payload, and signature proportions. Identify which algorithms would use most of a configured HTTP header limit (limits vary; the 8 KB bar in the lesson is only an example budget).',
+        'Edit the JWT payload and observe how total token size changes across all the signing algorithms. Note the segmented bar chart showing header, payload, and signature proportions. Identify which algorithms would use most of a configured HTTP header limit (limits vary; the 8 KB bar in the lesson is only an example budget).',
       badge: 'Size Analyzer',
       badgeColor: 'bg-success/20 text-success border-success/50',
       observe:
-        'SLH-DSA-SHA2-128s produces the largest signature (7,856 B) but the smallest public key (32 B). ML-DSA-87 balances key and signature sizes. Only classical algorithms fit comfortably in standard HTTP headers.',
+        'SLH-DSA-SHA2-128s produces the largest signature (7,856 B) but the smallest public key (32 B). ML-DSA-65 sits in the middle (NIST Level 3, 3,309 B signature). Only classical algorithms fit comfortably in standard HTTP headers.',
       productionCheck:
         'Decision & evidence: Measure actual Authorization and DPoP header lines against configured per-header and aggregate limits on your API gateways, load balancers, and CDNs before choosing self-contained PQC JWTs versus reference tokens.',
       config: { step: 4 },
@@ -135,8 +135,8 @@ export const APISecurityExercises: React.FC<APISecurityExercisesProps> = ({
         <h2 className="type-section-title mb-2">Guided Exercises</h2>
         <p className="text-muted-foreground text-sm">
           Work through these scenarios to understand JWT structure, PQC signing, hybrid tokens, JWE
-          encryption, and size trade-offs. Each exercise pre-configures the Workshop &mdash; click
-          &quot;Load &amp; Run&quot; to begin.
+          encryption, and size trade-offs. Each exercise opens the matching Workshop step &mdash;
+          click &quot;Load &amp; Run&quot; to begin.
         </p>
       </div>
 

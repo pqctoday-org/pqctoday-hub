@@ -55,6 +55,7 @@ export function useKeyGeneration(chain: 'bitcoin' | 'ethereum' | 'solana') {
     let files: Array<{ name: string; data: Uint8Array }> = []
     let rawPrivateKeyBytes: Uint8Array | null = null
     let privHex: string | null = null
+    let fellBack = false
 
     try {
       if (privateKeyOverride) {
@@ -93,6 +94,7 @@ export function useKeyGeneration(chain: 'bitcoin' | 'ethereum' | 'solana') {
         rawPrivateKeyBytes = privKey
         privHex = bytesToHex(privKey)
         setUsingFallback(true)
+        fellBack = true
 
         // Create a mock PEM file or just raw data
         addFile({
@@ -116,7 +118,7 @@ export function useKeyGeneration(chain: 'bitcoin' | 'ethereum' | 'solana') {
     let rawPublicKeyBytes: Uint8Array | null = null
     let pubHex: string | null = null
 
-    if (!usingFallback && chain !== 'solana') {
+    if (!fellBack && chain !== 'solana') {
       // Standard OpenSSL flow (Bitcoin/Ethereum)
       const extractPubCmd =
         chain === 'bitcoin'
@@ -149,7 +151,7 @@ export function useKeyGeneration(chain: 'bitcoin' | 'ethereum' | 'solana') {
       pubHex = bytesToHex(rawPublicKeyBytes)
     } else if (chain === 'solana') {
       // JS extraction for Solana (always if fallback, or if we want consistency)
-      if (!usingFallback) {
+      if (!fellBack) {
         try {
           const extractPubCmd = DIGITAL_ASSETS_CONSTANTS.COMMANDS.SOLANA.EXTRACT_PUB(
             privateKeyFilename,

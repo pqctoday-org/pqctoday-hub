@@ -10,8 +10,10 @@ import { EstimateClaims } from '@/components/common/EstimateClaims'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
-export const HNDLTimeline: React.FC = () => {
-  const [dataLifetime, setDataLifetime] = useState(25)
+export const HNDLTimeline: React.FC<{ initialDataLifetime?: number }> = ({
+  initialDataLifetime,
+}) => {
+  const [dataLifetime, setDataLifetime] = useState(initialDataLifetime ?? 25)
   const [migrationTime, setMigrationTime] = useState(5)
   // Starts at the planning year of the one CRQC expert forecast (ruling R5):
   // its midpoint, rounded down. The slider covers 2028–2045.

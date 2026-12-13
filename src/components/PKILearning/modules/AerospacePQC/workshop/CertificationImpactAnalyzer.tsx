@@ -111,7 +111,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
               </span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">MC/DC Explosion:</span>
+              <span className="text-muted-foreground">Test-case growth:</span>
               <span className="font-bold text-status-warning">
                 +{system.mcdcExplosionPct}% test cases
               </span>

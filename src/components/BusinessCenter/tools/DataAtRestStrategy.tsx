@@ -275,21 +275,30 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
           },
           {
             id: 'strategies',
-            label: 'With a strategy chosen',
-            value: String(state.stores.filter((r) => r.strategy).length),
-            origin: { word: 'Yours' },
+            label: 'Re-wrap or re-encrypt',
+            value: String(
+              state.stores.filter(
+                (r) =>
+                  r.strategy === 'Re-wrap existing DEK under PQC KEK' ||
+                  r.strategy === 'Re-encrypt with fresh AES-256 DEK (PQC-wrapped KEK)'
+              ).length
+            ),
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },
           {
             id: 'exposure',
-            label: 'With key exposure recorded',
-            value: String(state.stores.filter((r) => r.keyExposure).length),
-            origin: { word: 'Yours' },
+            label: 'Key exposure assessed',
+            value: String(
+              state.stores.filter((r) => Boolean(r.keyExposure && r.keyExposure !== 'unknown'))
+                .length
+            ),
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },
           {
             id: 'notes',
             label: 'With a note',
             value: String(state.stores.filter((r) => r.note.trim()).length),
-            origin: { word: 'Yours' },
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },
         ]}
       />
@@ -426,7 +435,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                         size="sm"
                         onClick={() => setStore(row.id, { sensitivity: opt })}
                         aria-pressed={on}
-                        className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
+                        className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                           on
                             ? 'border-primary/40 bg-primary/10 text-primary'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -463,7 +472,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                         size="sm"
                         onClick={() => setStore(row.id, { strategy: opt })}
                         aria-pressed={on}
-                        className={`h-7 px-3 rounded-full border type-small font-semibold transition-all ${
+                        className={`h-7 max-md:min-h-touch px-3 rounded-full border type-small font-semibold transition-all ${
                           on
                             ? 'border-primary/40 bg-primary/10 text-primary'
                             : 'border-border text-muted-foreground hover:bg-muted/50'
@@ -494,7 +503,7 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
                   variant="ghost"
                   size="sm"
                   onClick={() => removeStore(row.id)}
-                  className="h-7 px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
+                  className="h-7 max-md:min-h-touch px-3 rounded-full border border-border type-small font-semibold text-muted-foreground hover:bg-muted/50"
                 >
                   Remove
                 </Button>

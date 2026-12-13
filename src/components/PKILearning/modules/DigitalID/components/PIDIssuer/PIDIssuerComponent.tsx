@@ -325,7 +325,7 @@ export const PIDIssuerComponent: React.FC<PIDIssuerComponentProps> = ({
                     <InlineTooltip term="CBOR"> CBOR</InlineTooltip> (Concise Binary Object
                     Representation) encoding, cryptographically securing your attributes within a{' '}
                     <InlineTooltip term="COSE_Sign1">COSE_Sign1</InlineTooltip> signature container
-                    signed by the remote HSM.
+                    signed with the issuer key.
                   </p>
                 </div>
                 <Button

@@ -64,7 +64,10 @@ export function RiskHeatmapGeneratorStandalone() {
   if (riskEntries.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-        <ToolStartBar seedFromAssessment={seedFromAssessment} />
+        <ToolStartBar
+          loadSample={() => setRiskEntries(DEFAULT_RISK_ENTRIES)}
+          seedFromAssessment={seedFromAssessment}
+        />
         <div className="text-muted-foreground">
           <Grid3X3 size={32} />
         </div>
@@ -93,12 +96,15 @@ export function RiskHeatmapGeneratorStandalone() {
 
   return (
     <div className="space-y-3">
-      <ToolStartBar seedFromAssessment={seedFromAssessment} />
+      <ToolStartBar
+        loadSample={() => setRiskEntries(DEFAULT_RISK_ENTRIES)}
+        seedFromAssessment={seedFromAssessment}
+      />
       {seededFromAssessment && (
         <PreFilledBanner
           sources={['your Risk Register']}
           summary={`Heatmap reflects ${riskEntries.length} risk entr${riskEntries.length !== 1 ? 'ies' : 'y'} from your Risk Register${sources.length ? ` (seeded from ${sources.join(' + ')})` : ''}.`}
-          onClear={() => setRiskEntries(DEFAULT_RISK_ENTRIES)}
+          onClear={() => setRiskEntries([])}
         />
       )}
       <RiskHeatmapGenerator riskEntries={riskEntries} />

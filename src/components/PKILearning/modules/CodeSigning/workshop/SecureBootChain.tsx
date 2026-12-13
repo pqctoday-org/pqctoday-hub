@@ -548,7 +548,8 @@ export const SecureBootChain: React.FC = () => {
               <div className="text-xs font-bold text-foreground mb-2">Firmware Image Header</div>
               <div className="bg-background rounded-lg p-3 border border-border font-mono type-code text-foreground space-y-1">
                 <div className="text-muted-foreground">
-                  # fwupd verify {MOCK_FIRMWARE_IMAGE.name}-{MOCK_FIRMWARE_IMAGE.version}.bin
+                  # fwupdtool get-details {MOCK_FIRMWARE_IMAGE.name}-{MOCK_FIRMWARE_IMAGE.version}
+                  .bin
                 </div>
                 <div>
                   <span className="text-primary">Target:</span> {MOCK_FIRMWARE_IMAGE.target}

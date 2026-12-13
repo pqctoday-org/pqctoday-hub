@@ -135,7 +135,7 @@ export const NGFW_VENDORS: NGFWVendor[] = [
     pqcReadiness: 'beta',
     tlsInspectionPQC: false,
     mlKemSupport: false,
-    mlDsaSupport: false,
+    mlDsaSupport: true,
     hybridSupport: false,
     roadmapYear: 2026,
     hardwareOffload: false,
@@ -473,7 +473,7 @@ export const IDS_RULE_CATEGORIES: IDSRuleCategory[] = [
     description:
       'Log, at the VPN gateways, IKEv2 negotiations that include an additional key exchange transform using ML-KEM (RFC 9370). The IKE_INTERMEDIATE exchange that carries the KE payload is encrypted, so a passive network tap cannot see it. Enables inventory of PQC-protected VPN tunnels and detection of non-PQC IPsec.',
     examplePatterns: [
-      'IKEv2 SA proposal with ML-KEM-768 transform (Transform Type 4)',
+      'IKEv2 SA proposal with an ML-KEM-768 additional key exchange transform (ADDKE1, Transform Type 6)',
       'IKEv2 negotiation that used an additional key exchange transform with ML-KEM (from gateway logs)',
       'IKEv2 proposal without PQC KEM (HNDL risk for site-to-site VPN)',
     ],
@@ -527,9 +527,9 @@ export const CIPHER_SUITES: CipherSuite[] = [
   },
   {
     id: 'tls13-hybrid-mlkem1024',
-    name: 'TLS_AES_256_GCM_SHA384 (X25519+ML-KEM-1024)',
+    name: 'TLS_AES_256_GCM_SHA384 (SecP384r1MLKEM1024)',
     type: 'hybrid',
-    keyExchange: 'X25519+ML-KEM-1024',
+    keyExchange: 'ECDHE P-384 + ML-KEM-1024',
     authentication: 'ECDSA P-384 + ML-DSA-87 (hybrid cert)',
     encryption: 'AES-256-GCM',
     certSizeKB: 7.2,
