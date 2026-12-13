@@ -40,10 +40,39 @@ interface CommandPaletteProps {
  * were already promise-based, so nothing about the search behaviour changes.
  */
 type SearchModule = typeof import('@/services/search/SearchIndex')
+const SEARCH_LOAD_TIMEOUT_MS = 8_000
 let searchModulePromise: Promise<SearchModule> | null = null
+let sharedPrewarmPromise: Promise<unknown> | null = null
+
 const loadSearchModule = (): Promise<SearchModule> => {
-  searchModulePromise ??= import('@/services/search/SearchIndex')
+  if (!searchModulePromise) {
+    searchModulePromise = import('@/services/search/SearchIndex').catch((err) => {
+      searchModulePromise = null
+      throw err
+    })
+  }
   return searchModulePromise
+}
+
+/** Single shared in-flight pre-warm promise so rapid open/close never races,
+ *  bounded by SEARCH_LOAD_TIMEOUT_MS so a wedged pre-warm cannot stick forever. */
+const ensureSearchIndexPrewarm = (): Promise<unknown> => {
+  if (!sharedPrewarmPromise) {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error('Search index timed out while loading. Please retry.'))
+      }, SEARCH_LOAD_TIMEOUT_MS)
+    })
+    sharedPrewarmPromise = Promise.race([
+      loadSearchModule().then((m) => m.getSearchIndex()),
+      timeout,
+    ]).finally(() => {
+      if (timer !== undefined) clearTimeout(timer)
+      sharedPrewarmPromise = null
+    })
+  }
+  return sharedPrewarmPromise
 }
 
 const EXAMPLE_QUERIES = [
@@ -118,8 +147,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   useEffect(() => {
     if (!isOpen) return
     let cancelled = false
-    loadSearchModule()
-      .then((m) => m.getSearchIndex())
+    ensureSearchIndexPrewarm()
       .then(() => {
         if (!cancelled) setIndexReady(true)
       })
@@ -157,20 +185,29 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     let cancelled = false
     setError(null)
 
+    let timeoutId: ReturnType<typeof setTimeout> | undefined
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => {
+        reject(new Error('Search index timed out while loading. Please retry.'))
+      }, SEARCH_LOAD_TIMEOUT_MS)
+    })
+
     // `ensureSources` (WS6a, extended WS22 Stage 3): the two tool registries and
     // the page tier are narrow sources in a corpus of thousands of prose chunks,
     // so on a broad algorithm query like "ML-KEM" they never reach the global
     // top-60 and disappear from their own group. This guarantees them a slot
     // without displacing anything.
-    loadSearchModule()
-      .then((m) =>
+    Promise.race([
+      loadSearchModule().then((m) =>
         m.searchWithHidden(query, {
           limit: 60,
           authoritativeOnly,
           ensureSources: [...PALETTE_ENSURE_SOURCES],
           ensureLimit: 3,
         })
-      )
+      ),
+      timeoutPromise,
+    ])
       .then(({ results: raw, hidden: hiddenHits }) => {
         if (cancelled) return
         const keep = (r: { source: string }) =>
@@ -179,6 +216,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         setHidden(hiddenHits.filter(keep))
         setExpanded(new Set())
         setIndexReady(true)
+        sharedPrewarmPromise = null
         setActiveIdx(0)
         setCompletedKey(searchKey)
       })
@@ -190,9 +228,13 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         setError(err instanceof Error ? err.message : 'Search index failed to load')
         setCompletedKey(searchKey)
       })
+      .finally(() => {
+        if (timeoutId !== undefined) clearTimeout(timeoutId)
+      })
 
     return () => {
       cancelled = true
+      if (timeoutId !== undefined) clearTimeout(timeoutId)
     }
   }, [isOpen, query, curiousLocked, showAdvanced, authoritativeOnly, searchKey])
 

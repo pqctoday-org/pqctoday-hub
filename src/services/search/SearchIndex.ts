@@ -8,9 +8,11 @@
  * instance, one entityIndex, and one cached corpus load.
  */
 import type MiniSearch from 'minisearch'
-import { UnifiedSearchService } from './UnifiedSearchService'
+import { SEARCH_INDEX_LOAD_TIMEOUT_MS, UnifiedSearchService } from './UnifiedSearchService'
 import type { PaletteHiddenHit } from './UnifiedSearchService'
 import type { RAGChunk } from '@/types/ChatTypes'
+
+export { SEARCH_INDEX_LOAD_TIMEOUT_MS }
 
 export interface SearchChunk {
   id: string
@@ -28,33 +30,51 @@ export interface SearchResult extends SearchChunk {
   match: Record<string, string[]>
 }
 
-let buildPromise: Promise<void> | null = null
+let inFlightIndexPromise: Promise<MiniSearch<RAGChunk>> | null = null
 
-/** Pre-load the index on first ⌘K open. Subsequent calls resolve immediately. */
-export function getSearchIndex(): Promise<MiniSearch<RAGChunk>> {
+/**
+ * Pre-load the index on first ⌘K open. Concurrent callers share a single
+ * in-flight promise (preventing race conditions on rapid open/close), bounded
+ * by an 8-second timeout so callers receive a retryable error instead of
+ * hanging indefinitely.
+ */
+export function getSearchIndex(
+  timeoutMs: number = SEARCH_INDEX_LOAD_TIMEOUT_MS
+): Promise<MiniSearch<RAGChunk>> {
   const unified = UnifiedSearchService.getInstance()
   const ready = unified.index
   if (unified.isReady && ready) {
     return Promise.resolve(ready)
   }
-  if (!buildPromise) {
-    buildPromise = unified.loadCached().finally(() => {
-      buildPromise = null
+  if (!inFlightIndexPromise) {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error('Search index timed out while loading. Please retry.'))
+      }, timeoutMs)
+    })
+
+    inFlightIndexPromise = Promise.race([
+      unified.loadCached().then(() => {
+        const built = UnifiedSearchService.getInstance().index
+        if (!built) {
+          throw new Error('SearchIndex: failed to initialize')
+        }
+        return built
+      }),
+      timeoutPromise,
+    ]).finally(() => {
+      if (timer !== undefined) clearTimeout(timer)
+      inFlightIndexPromise = null
     })
   }
-  return buildPromise.then(() => {
-    const built = UnifiedSearchService.getInstance().index
-    if (!built) {
-      throw new Error('SearchIndex: failed to initialize')
-    }
-    return built
-  })
+  return inFlightIndexPromise
 }
 
 /** Invalidate cache + force rebuild (e.g., after corpus update). */
 export async function invalidateSearchCache(): Promise<void> {
   await UnifiedSearchService.getInstance().invalidateCache()
-  buildPromise = null
+  inFlightIndexPromise = null
 }
 
 export async function search(
