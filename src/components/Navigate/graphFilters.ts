@@ -5,6 +5,7 @@
  * shares (the 3D scene's applyFilters, the keyboard node list, and the
  * slider's own bounds), so they can never disagree about what is visible.
  */
+import { normName } from '@/services/knowledge/knowledgeReader'
 import type {
   ForceClusterGraph,
   ForceClusterNode,
@@ -35,12 +36,10 @@ export function subKey(type: ForceClusterNodeType, sub: string): string {
   return `${type}::${sub}`
 }
 
-// The previous default of 14% put ~810 of ~5,600 nodes on screen — far more
-// than any label budget can annotate. 240 keeps every one of the 12
-// categories represented under the round-robin allocation below (a category
-// with fewer nodes than its share simply contributes all of them) while the
-// clusters still read as clusters rather than as a hairball.
-export const DEFAULT_MAX_NODES = 240
+// 288 keeps all 17 default-enabled categories (and 18 with Patents on)
+// evenly represented (~16-17 nodes per category via round-robin) while
+// keeping clusters readable rather than a hairball.
+export const DEFAULT_MAX_NODES = 288
 export const MIN_MAX_NODES = 24
 export const MAX_NODES_STEP = 12
 
@@ -138,10 +137,10 @@ export function subCategoriesOf(
 }
 
 /**
- * Records whose name, sub-category or id contains every word of `query`, best matches first:
- * an exact name, then a name that starts with the query, then a name containing it, then a
- * match on the sub-category or id only. Searches the whole graph, not just the nodes drawn —
- * finding a record the count cap hides is the point.
+ * Records whose name, alias (from `knowledge-core.json`), sub-category or id matches `query`,
+ * best matches first: exact label (0), exact alias (0.5), label prefix (1), label substring (2),
+ * alias prefix (2.5), all words in label (3), or sub-category/id match (4).
+ * Searches the whole graph, not just the nodes drawn — finding a record the count cap hides is the point.
  */
 export function searchNodes(
   graph: ForceClusterGraph,
@@ -151,8 +150,16 @@ export function searchNodes(
   const q = query.trim().toLowerCase()
   if (q.length < 2) return []
   const words = q.split(/\s+/)
-  const scored: { node: ForceClusterNode; score: number }[] = []
+  const bestScore = new Map<string, { node: ForceClusterNode; score: number }>()
+  const byId = new Map<string, ForceClusterNode>()
+
+  const recordMatch = (node: ForceClusterNode, score: number) => {
+    const prev = bestScore.get(node.id)
+    if (!prev || score < prev.score) bestScore.set(node.id, { node, score })
+  }
+
   for (const node of graph.nodes) {
+    byId.set(node.id, node)
     const label = node.label.toLowerCase()
     const rest = `${node.sub} ${node.id}`.toLowerCase()
     if (!words.every((w) => label.includes(w) || rest.includes(w))) continue
@@ -166,9 +173,38 @@ export function searchNodes(
             : words.every((w) => label.includes(w))
               ? 3
               : 4
-    scored.push({ node, score })
+    recordMatch(node, score)
   }
-  return scored
+
+  // KnowledgeReader alias search (e.g., "Kyber" -> ML-KEM, acronyms, former IDs)
+  if (graph.reader) {
+    const normQ = normName(query)
+    if (normQ.length >= 2) {
+      const aliases = graph.reader.core.aliases
+      if (Object.hasOwn(aliases, normQ)) {
+        // eslint-disable-next-line security/detect-object-injection -- normQ checked with Object.hasOwn
+        for (const [id] of aliases[normQ]) {
+          const node = byId.get(id)
+          if (node) recordMatch(node, 0.5)
+        }
+      }
+      // Prefix alias matches (bounded so large alias tables stay snappy)
+      let prefixHits = 0
+      for (const [alias, entries] of Object.entries(aliases)) {
+        if (alias === normQ || !alias.startsWith(normQ)) continue
+        for (const [id] of entries) {
+          const node = byId.get(id)
+          if (node) {
+            recordMatch(node, 2.5)
+            prefixHits += 1
+          }
+        }
+        if (prefixHits >= 24) break
+      }
+    }
+  }
+
+  return [...bestScore.values()]
     .sort(
       (a, b) =>
         a.score - b.score ||

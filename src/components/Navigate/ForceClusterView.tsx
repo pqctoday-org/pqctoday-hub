@@ -28,13 +28,15 @@ import {
 } from './nodeShapes'
 import {
   buildForceClusterGraph,
+  loadPatentsIntoGraph,
+  resolveGraphNodeId,
   type ForceClusterGraph,
   type ForceClusterNode,
   type ForceClusterNodeType,
 } from '@/data/forceClusterGraph'
 import { NavigateDetailPanel } from './NavigateDetailPanel'
 import { NavigateSearch } from './NavigateSearch'
-import { GRAPH_TOKEN, NODE_TYPES, TYPE_LABEL } from './graphVisuals'
+import { DEFAULT_ENABLED_TYPES, GRAPH_TOKEN, NODE_TYPES, TYPE_LABEL } from './graphVisuals'
 import { resolveChartColor, type ChartTokenSpec } from '@/components/grammar'
 import {
   buildVisibleSubgraph,
@@ -538,6 +540,8 @@ interface BuiltScene {
    * otherwise; a real re-cluster is what "refresh the clustering" means.
    */
   applyFilters: (filters: GraphFilters, options?: { keepPositions?: boolean }) => LayoutSnapshot
+  /** Swap the backing graph (e.g. after merging the lazy-loaded `patents` shard) before re-applying filters. */
+  setGraph: (nextGraph: ForceClusterGraph) => void
   /** The layout produced by buildScene's own initial applyFilters() call, so callers don't need to re-derive it. */
   initialLayout: LayoutSnapshot
 }
@@ -551,6 +555,7 @@ function buildScene(
   initialFilters: GraphFilters,
   shapes: NodeShapeGeometries
 ): BuiltScene {
+  let currentGraph = graph
   const scene = new THREE.Scene()
   // Sky/ground fill plus a key and a rim light, so the node shapes' bevels and
   // raised details read as solid forms; flat ambient light hid them.
@@ -598,7 +603,7 @@ function buildScene(
       }
     }
 
-    const subgraph = buildVisibleSubgraph(graph, filters)
+    const subgraph = buildVisibleSubgraph(currentGraph, filters)
     const { nodes: visibleNodes, edges: visibleEdges } = subgraph
     const nodesById = new Map(visibleNodes.map((n) => [n.id, n]))
 
@@ -874,8 +879,12 @@ function buildScene(
     return { positionById, typeCenters, subCenters, visibleNodes }
   }
 
+  const setGraph = (nextGraph: ForceClusterGraph) => {
+    currentGraph = nextGraph
+  }
+
   const initialLayout = applyFilters(initialFilters)
-  return { scene, applyFilters, initialLayout }
+  return { scene, applyFilters, setGraph, initialLayout }
 }
 
 export function ForceClusterView() {
@@ -886,6 +895,12 @@ export function ForceClusterView() {
   const [loading, setLoading] = useState(true)
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [graph, setGraph] = useState<ForceClusterGraph | null>(null)
+  const graphRef = useRef<ForceClusterGraph | null>(null)
+  useEffect(() => {
+    graphRef.current = graph
+  }, [graph])
+  const sceneSetGraphRef = useRef<((nextGraph: ForceClusterGraph) => void) | null>(null)
+  const patentsLoadingRef = useRef<Promise<ForceClusterGraph> | null>(null)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const selectedNodeIdRef = useRef<string | null>(null)
   useEffect(() => {
@@ -906,7 +921,7 @@ export function ForceClusterView() {
 
   const [maxNodes, setMaxNodes] = useState(DEFAULT_MAX_NODES)
   const [enabledTypes, setEnabledTypes] = useState<ReadonlySet<ForceClusterNodeType>>(
-    () => new Set(NODE_TYPES)
+    () => new Set(DEFAULT_ENABLED_TYPES)
   )
   // Sub-categories switched off, keyed by graphFilters.subKey — see
   // GraphFilters.disabledSubs for why these are exclusions.
@@ -1120,11 +1135,37 @@ export function ForceClusterView() {
     }
   }
 
+  const ensurePatentsLoaded = (): Promise<ForceClusterGraph | null> => {
+    const current = graphRef.current
+    if (!current) return Promise.resolve(null)
+    if (current.patentsLoaded) return Promise.resolve(current)
+    patentsLoadingRef.current ??= loadPatentsIntoGraph(current)
+      .then((merged) => {
+        graphRef.current = merged
+        sceneSetGraphRef.current?.(merged)
+        setGraph(merged)
+        return merged
+      })
+      .finally(() => {
+        patentsLoadingRef.current = null
+      })
+    return patentsLoadingRef.current
+  }
+
   const toggleType = (type: ForceClusterNodeType) => {
     const next = new Set(enabledTypes)
-    if (next.has(type)) next.delete(type)
-    else next.add(type)
-    applyLayout({ ...filters, enabledTypes: next })
+    const turningOn = !next.has(type)
+    if (turningOn) next.add(type)
+    else next.delete(type)
+    const nextFilters: GraphFilters = { ...filters, enabledTypes: next }
+    if (type === 'patent' && turningOn && graphRef.current && !graphRef.current.patentsLoaded) {
+      setEnabledTypes(next)
+      void ensurePatentsLoaded().then((merged) => {
+        if (merged) applyLayout(nextFilters)
+      })
+      return
+    }
+    applyLayout(nextFilters)
   }
 
   const toggleSub = (type: ForceClusterNodeType, sub: string) => {
@@ -1351,9 +1392,19 @@ export function ForceClusterView() {
     const nodeParam = searchParams.get('node')
     const typeParam = searchParams.get('type')
     const subParam = searchParams.get('sub')
-    if (nodeParam && nodesById.has(nodeParam)) {
-      openedFromLinkRef.current = true
-      focusNode(nodeParam)
+    if (nodeParam) {
+      const resolvedId = resolveGraphNodeId(graph, nodeParam)
+      if (resolvedId) {
+        openedFromLinkRef.current = true
+        focusNode(resolvedId)
+      } else if (!graph.patentsLoaded && /^(PAT:|pat-)/i.test(nodeParam)) {
+        openedFromLinkRef.current = true
+        void ensurePatentsLoaded().then((merged) => {
+          if (!merged) return
+          const patentId = resolveGraphNodeId(merged, nodeParam)
+          if (patentId) focusNode(patentId)
+        })
+      }
     } else if (!error && typeParam && (NODE_TYPES as readonly string[]).includes(typeParam)) {
       openedFromLinkRef.current = Boolean(breadcrumbSelectRef.current)
       const type = typeParam as ForceClusterNodeType
@@ -1506,13 +1557,14 @@ export function ForceClusterView() {
         flyToSpotlight(null) // null target = the default overview
       }
 
-      const { scene, applyFilters, initialLayout } = buildScene(
-        builtGraph,
-        handlers,
-        filtersRef.current,
-        nodeShapes
-      )
+      const {
+        scene,
+        applyFilters,
+        setGraph: setSceneGraph,
+        initialLayout,
+      } = buildScene(builtGraph, handlers, filtersRef.current, nodeShapes)
       applyFiltersRef.current = applyFilters
+      sceneSetGraphRef.current = setSceneGraph
       layoutSnapshotRef.current = initialLayout
       const rotatingGroup = scene.getObjectByName('force-cluster-graph')
 
@@ -1988,7 +2040,8 @@ export function ForceClusterView() {
       ) {
         const layout = layoutSnapshotRef.current
         if (!layout) return
-        const stops = buildItinerary(layout.visibleNodes, TOUR_TOP_N)
+        const topN = enabledTypesNow.size > 12 ? 1 : TOUR_TOP_N
+        const stops = buildItinerary(layout.visibleNodes, topN)
         setSkippedCategoryLabels(
           // eslint-disable-next-line security/detect-object-injection -- t is drawn from the typed ForceClusterNodeType union (NODE_TYPES), not user input
           skippedCategories(layout.visibleNodes, enabledTypesNow).map((t) => TYPE_LABEL[t])
@@ -2339,7 +2392,11 @@ export function ForceClusterView() {
               3D graphics are unavailable. Search the catalogue and follow the same relationships
               here.
             </p>
-            <NavigateSearch graph={graph} onPick={focusNode} />
+            <NavigateSearch
+              graph={graph}
+              onPick={focusNode}
+              onEnsurePatents={() => void ensurePatentsLoaded()}
+            />
             {detailPanel}
             <ul aria-label="Most connected visible records" className="space-y-1">
               {visibleNodeList.slice(0, 12).map((node) => (
@@ -2478,7 +2535,12 @@ export function ForceClusterView() {
               </div>
             </div>
             {graph && (
-              <NavigateSearch graph={graph} onPick={focusNode} focusOnMount={searchRequested} />
+              <NavigateSearch
+                graph={graph}
+                onPick={focusNode}
+                focusOnMount={searchRequested}
+                onEnsurePatents={() => void ensurePatentsLoaded()}
+              />
             )}
             <div role="group" aria-label="Filter by category" className="flex flex-wrap gap-1.5">
               {NODE_TYPES.map((type) => {

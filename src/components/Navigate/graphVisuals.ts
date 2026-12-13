@@ -5,32 +5,49 @@ import { GRAPH_SERIES_TOKENS, type ChartTokenSpec } from '@/components/grammar'
 
 export const NODE_TYPES: ForceClusterNodeType[] = [
   'certbody',
+  'standard',
+  'compliance',
+  'governance',
   'mechanism',
+  'protocol',
+  'threat',
   'industry',
   'usecase',
-  'compliance',
-  'standard',
-  'glossary',
   'product',
-  'protocol',
-  'patent',
-  'leader',
   'vendor',
+  'certification',
+  'timeline',
+  'module',
+  'tool',
+  'glossary',
+  'leader',
+  'patent',
 ]
+
+/** Default enabled categories on initial load: all 17 base categories; Patents lazy-load on toggle or search. */
+export const DEFAULT_ENABLED_TYPES: ForceClusterNodeType[] = NODE_TYPES.filter(
+  (t) => t !== 'patent'
+)
 
 export const GRAPH_TOKEN: Record<ForceClusterNodeType, ChartTokenSpec> = GRAPH_SERIES_TOKENS
 
 export const TYPE_LABEL: Record<ForceClusterNodeType, string> = {
   certbody: 'Trusted source',
+  standard: 'Standard',
+  compliance: 'Compliance',
+  governance: 'Governance',
   mechanism: 'Crypto mechanism',
+  protocol: 'Protocol',
+  threat: 'Threat & attack',
   industry: 'Industry',
   usecase: 'Use case',
-  compliance: 'Compliance',
-  standard: 'Standard',
-  glossary: 'Glossary',
   product: 'Product',
-  protocol: 'Protocol',
-  patent: 'Patent',
-  leader: 'Community',
   vendor: 'Vendor',
+  certification: 'Certification',
+  timeline: 'Timeline',
+  module: 'Learn module',
+  tool: 'Tool & lab',
+  glossary: 'Glossary',
+  leader: 'Community',
+  patent: 'Patent',
 }

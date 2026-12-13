@@ -11,6 +11,7 @@ import {
   type ForceClusterNode,
   type ForceClusterNodeType,
 } from '@/data/forceClusterGraph'
+import { getEntityProfile, type EntityProfile } from '@/services/knowledge/knowledgeProfiles'
 import { GRAPH_TOKEN, TYPE_LABEL } from './graphVisuals'
 
 function TypeDot({ type }: { type: ForceClusterNodeType }) {
@@ -43,25 +44,17 @@ interface NavigateDetailPanelProps {
   listView?: boolean
 }
 
-// A high-degree hub node (a major certbody, say) can have 50+ connections
-// in a single relationship group — rendered in full, that group alone pushes
-// every OTHER group's heading off screen, so scrolling to see what OTHER
-// relationships exist means wading through one giant list first. Capping
-// each group's initial render and letting it expand on demand keeps every
-// group's heading reachable without that wade-through, while still showing
-// everything one tap away.
 const CONNECTIONS_PER_GROUP_CAP = 6
 
-// A trusted-source node's "references" edges to products come from each product's own catalogue
-// entry naming the source (its trusted_source_id), not from the source validating the product.
-// Those products get their own group so the heading says that and the note under it says a link
-// is not a validation (the same sentence the Navigate guide uses).
+// A trusted-source node's links to products (either legacy `references` or canonical `sourced_from`)
+// come from each product's own catalogue entry naming the source, not from the source validating
+// the product. Those products get their own group so the heading says that and the note under it
+// says a link is not a validation.
 const PRODUCTS_CITING_SOURCE_KEY = 'outgoing:products-citing-source'
 const PRODUCTS_CITING_SOURCE_HEADING = 'Products whose catalogue entry cites this source'
 const LINK_IS_NOT_VALIDATION = 'A link records a reference in the dataset, not a validation.'
 
-// Links found by matching names, not read from a field that cites the record, are marked so a
-// reader can tell them from a citation and knows what to check before relying on one.
+// Provenance badges for links that are not plain declared field citations.
 const BASIS_BADGE: Record<ForceClusterEdgeBasis, { label: string; note: string }> = {
   'name-match': {
     label: 'name match',
@@ -71,6 +64,22 @@ const BASIS_BADGE: Record<ForceClusterEdgeBasis, { label: string; note: string }
     label: 'family match',
     note: 'Family match: the source names an algorithm family, so the link goes to every parameter set of it. Check the source for which parameter sets it actually uses.',
   },
+  title: {
+    label: 'title match',
+    note: 'Title match: matched by document title rather than an explicit identifier. Open both records to confirm the relationship.',
+  },
+  reviewed: {
+    label: 'reviewed',
+    note: 'Reviewed: relationship checked against published standards crosswalks (such as NIST IR 8477).',
+  },
+}
+
+function isProductsCitingSource(node: ForceClusterNode, c: Connection): boolean {
+  if (node.type !== 'certbody' || c.node.type !== 'product') return false
+  return (
+    (c.direction === 'outgoing' && c.edge.rel === 'references') ||
+    (c.direction === 'incoming' && c.edge.rel === 'sourced_from')
+  )
 }
 
 export function NavigateDetailPanel({
@@ -86,29 +95,33 @@ export function NavigateDetailPanel({
   useEffect(() => {
     if (listView) titleRef.current?.focus()
   }, [listView, node.id])
+
+  // Lazily load sourced entity profile (from public/data/knowledge-profiles.json) when available.
+  const [loadedProfile, setLoadedProfile] = useState<{
+    id: string
+    profile: EntityProfile | null
+  } | null>(null)
+  useEffect(() => {
+    let active = true
+    void getEntityProfile(node.id).then((found) => {
+      if (active) setLoadedProfile({ id: node.id, profile: found })
+    })
+    return () => {
+      active = false
+    }
+  }, [node.id])
+  const profile = loadedProfile?.id === node.id ? loadedProfile.profile : null
+
   const grouped = new Map<string, Connection[]>()
   for (const c of connections) {
-    const key =
-      node.type === 'certbody' &&
-      c.direction === 'outgoing' &&
-      c.edge.rel === 'references' &&
-      c.node.type === 'product'
-        ? PRODUCTS_CITING_SOURCE_KEY
-        : // A relation that reads the same from either end is one group, not two with one heading.
-          `${isSymmetricRel(c.edge.rel) ? 'both' : c.direction}:${c.edge.rel}`
+    const key = isProductsCitingSource(node, c)
+      ? PRODUCTS_CITING_SOURCE_KEY
+      : `${isSymmetricRel(c.edge.rel) ? 'both' : c.direction}:${c.edge.rel}`
     const group = grouped.get(key) ?? []
-    // Joined from both ends, the same neighbour can arrive twice: list it once.
     if (key.startsWith('both:') && group.some((g) => g.node.id === c.node.id)) continue
     grouped.set(key, [...group, c])
   }
 
-  // Which groups are expanded past the cap — keyed the same as `grouped`,
-  // reset whenever a different node is selected so an expansion doesn't leak
-  // across an unrelated node that happens to share a group key (e.g. two
-  // different nodes both having a "cites (to)" group). Reset synchronously
-  // during render (React's own recommended pattern for "adjust state when a
-  // prop changes") rather than in an effect, which would commit one stale
-  // frame first and cause a cascading re-render.
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set())
   const [expandedGroupsNodeId, setExpandedGroupsNodeId] = useState(node.id)
   if (node.id !== expandedGroupsNodeId) {
@@ -124,6 +137,17 @@ export function NavigateDetailPanel({
     })
   }
 
+  const lifecycleWord: 'Draft' | 'Superseded' | 'Expired' | null =
+    node.status === 'planned'
+      ? 'Draft'
+      : node.successor
+        ? 'Superseded'
+        : node.active === false || node.status === 'deprecated'
+          ? 'Expired'
+          : null
+
+  const summaryText = profile?.summary || node.description
+
   return (
     <div
       className={
@@ -134,10 +158,6 @@ export function NavigateDetailPanel({
       role="complementary"
       aria-label={`${node.label} details`}
     >
-      {/* Deliberately opaque, not .glass-panel (bg-card/80 + blur) — this
-          panel sits directly over the busiest part of the scene (dense
-          node/edge clusters, sometimes label text), and the translucent
-          style made it hard to read (found via direct user testing). */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <TypeDot type={node.type} />
@@ -172,21 +192,75 @@ export function NavigateDetailPanel({
       <h2 ref={titleRef} tabIndex={listView ? -1 : undefined} className="type-section-title mt-2">
         {node.label}
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{node.description}</p>
+
+      {(lifecycleWord || node.paid) && (
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {lifecycleWord && <Chip family="lifecycle" word={lifecycleWord} />}
+          {node.paid && <Chip family="category" word="Paid standard" />}
+        </div>
+      )}
+
+      <p className="mt-1.5 text-sm text-muted-foreground">{summaryText}</p>
+
       <p className="mt-2 text-xs text-muted-foreground">
         {node.degree} connection{node.degree === 1 ? '' : 's'}
+        {node.verified ? ` · Verified ${node.verified}` : ''}
       </p>
 
-      {/* One row per REAL destination this node actually has — node.href
-          (the type's base hub page) plus every entry in extraLinks (a Learn
-          module or Playground tool this specific entity is declared to
-          teach/demo, from that source's own reverse-link field). Never more
-          or fewer than what's real: a node with no extraLinks shows only
-          its base link, exactly as before this feature existed. Capped +
-          collapsible the same way the connection groups below are — a
-          protocol or compliance row with many playgrounds/Learn modules can
-          carry enough extraLinks to crowd out the connection groups below it
-          the same way one large connection group can crowd out the others. */}
+      {node.successor && (
+        <div
+          className="mt-3 rounded-lg border border-border bg-muted/40 p-2.5 text-xs"
+          data-testid="navigate-successor-notice"
+        >
+          <p className="font-medium text-foreground">
+            Replaced by{' '}
+            <RoleButton
+              emphasis="quiet"
+              dense
+              onClick={() => onSelectNode(node.successor!.toId)}
+              className="inline h-auto min-h-0 px-0 py-0 align-baseline text-xs underline underline-offset-2"
+            >
+              {node.successor.toLabel}
+            </RoleButton>
+          </p>
+          {node.successor.passage && (
+            <p className="mt-1 leading-relaxed text-muted-foreground">{node.successor.passage}</p>
+          )}
+        </div>
+      )}
+
+      {profile && profile.facts.length > 0 && (
+        <Expander
+          compact
+          open={expandedGroups.has('__profile-facts__')}
+          onOpenChange={() => toggleGroup('__profile-facts__')}
+          title={`At-a-glance facts · ${profile.facts.length}`}
+          className="mt-3"
+        >
+          <ul className="space-y-1.5 pt-1 text-xs text-muted-foreground">
+            {profile.facts.map((fact, idx) => (
+              <li
+                key={`${fact.source_id}-${idx}`}
+                className="flex items-start justify-between gap-2"
+              >
+                <span className="leading-relaxed">{fact.text}</span>
+                {fact.source_id && fact.source_id !== node.id && (
+                  <RoleButton
+                    emphasis="quiet"
+                    dense
+                    onClick={() => onSelectNode(fact.source_id)}
+                    className="shrink-0 font-mono text-xs"
+                    title={`Jump to ${fact.source_id}`}
+                  >
+                    {fact.source_id}
+                  </RoleButton>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Expander>
+      )}
+
       {(() => {
         const topLinks: { key: string; label: string; href: string; external: boolean }[] = []
         if (node.href) {

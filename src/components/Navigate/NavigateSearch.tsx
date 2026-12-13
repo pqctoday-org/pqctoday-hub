@@ -11,14 +11,21 @@ interface NavigateSearchProps {
   onPick: (nodeId: string) => void
   /** Focus the box when it appears — only when the reader pressed "Search", which asks for it. */
   focusOnMount?: boolean
+  /** Lazy-loads the on-demand patents shard when the reader starts searching. */
+  onEnsurePatents?: () => void
 }
 
 /**
- * Find a record by name across the whole graph, including the records the node-count cap or the
- * category filters leave out of the scene. A combobox: arrow keys move through the results, Enter
- * opens the highlighted one, Escape clears the box.
+ * Find a record by name or knowledge-model alias across the whole graph, including the records
+ * the node-count cap or the category filters leave out of the scene. A combobox: arrow keys
+ * move through the results, Enter opens the highlighted one, Escape clears the box.
  */
-export function NavigateSearch({ graph, onPick, focusOnMount }: NavigateSearchProps) {
+export function NavigateSearch({
+  graph,
+  onPick,
+  focusOnMount,
+  onEnsurePatents,
+}: NavigateSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (focusOnMount) inputRef.current?.focus()
@@ -51,12 +58,14 @@ export function NavigateSearch({ graph, onPick, focusOnMount }: NavigateSearchPr
           aria-controls={open && results.length > 0 ? listId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={open && results.length > 0 ? optionId(active) : undefined}
-          placeholder="Find a record (e.g. ML-KEM-768, FIPS 203, OpenSSL)"
+          placeholder="Find a record or alias (e.g. Kyber, FIPS 203, OpenSSL)"
           value={query}
           ref={inputRef}
           onChange={(e) => {
-            setQuery(e.target.value)
+            const val = e.target.value
+            setQuery(val)
             setActive(0)
+            if (val.trim().length >= 2) onEnsurePatents?.()
           }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') {
