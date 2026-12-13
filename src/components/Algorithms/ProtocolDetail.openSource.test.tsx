@@ -19,7 +19,14 @@ describe('protocolViewerExtra openSource', () => {
     const draftOnly: ProtocolMatrixRow = {
       ...base,
       latestRelease: [],
-      latestDraft: [{ id: 'draft-test', url: 'https://datatracker.ietf.org/doc/draft-test/' }],
+      latestDraft: [
+        {
+          id: 'draft-test',
+          title: 'Test Draft',
+          date: '2026-12-01',
+          url: 'https://datatracker.ietf.org/doc/draft-test/',
+        },
+      ],
       sources: [{ label: 'Source', url: 'https://example.org/source' }],
     }
     expect(protocolViewerExtra(draftOnly).openSource).toEqual({

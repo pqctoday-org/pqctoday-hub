@@ -149,6 +149,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
   '/threats': [
     'id',
     'industry',
+    'country',
     'criticality',
     'class',
     'q',

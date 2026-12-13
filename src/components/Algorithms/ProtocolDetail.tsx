@@ -679,7 +679,7 @@ export function protocolViewerExtra(
   const primaryDocUrl =
     protocol.latestRelease.find((d) => d.url)?.url ??
     protocol.latestDraft.find((d) => d.url)?.url ??
-    protocol.sources.find((s) => s.url)?.url
+    protocol.sources?.find((s) => s.url)?.url
   return {
     summary: protocol.description,
     detail: <ProtocolDetail protocol={protocol} onSelectProtocol={onSelectProtocol} />,

@@ -269,6 +269,10 @@ export const CrqcCapabilityStrip: React.FC<{
 
 const GROUP_TITLE_CLASS = 'type-eyebrow mb-2'
 
+function claimHeadingLevel(level: ReturnType<typeof useHeadingLevel>): 3 | 4 | 5 | 6 {
+  return Math.max(3, nextHeadingLevel(level)) as 3 | 4 | 5 | 6
+}
+
 /**
  * One attributed list of CRQC_ESTIMATES entries, each tagged with its kind. An estimate that has
  * a published claim shows that claim's card under its line (state, sources in their own words,
@@ -276,7 +280,7 @@ const GROUP_TITLE_CLASS = 'type-eyebrow mb-2'
  */
 function EstimateList({ title, items }: { title: string; items: CRQCEstimate[] }) {
   const level = useHeadingLevel()
-  const cardLevel = nextHeadingLevel(level)
+  const cardLevel = claimHeadingLevel(level)
   if (items.length === 0) return null
   const rows = items.map((e) => ({ e, claim: claimFor(e) }))
   return (
@@ -317,7 +321,7 @@ function EstimateList({ title, items }: { title: string; items: CRQCEstimate[] }
  */
 function ResourceEstimates({ claim }: { claim: OpenClaim | undefined }) {
   const level = useHeadingLevel()
-  const cardLevel = nextHeadingLevel(level)
+  const cardLevel = claimHeadingLevel(level)
   if (claim) {
     return (
       <div data-testid="crqc-resource-estimates">
@@ -352,7 +356,7 @@ function ResourceEstimates({ claim }: { claim: OpenClaim | undefined }) {
 /** Open questions that have no estimate row above, each as a claim card. */
 function OpenQuestions({ claims }: { claims: readonly OpenClaim[] }) {
   const level = useHeadingLevel()
-  const cardLevel = nextHeadingLevel(level)
+  const cardLevel = claimHeadingLevel(level)
   if (claims.length === 0) return null
   return (
     <div data-testid="crqc-other-open-questions">

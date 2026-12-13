@@ -170,6 +170,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     queryKeys: [
       'id',
       'industry',
+      'country',
       'criticality',
       'class',
       'q',
