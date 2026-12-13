@@ -29,6 +29,27 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.242.0] - 2026-12-13
+
+Full accuracy, freshness, and visual-grammar remediation across all 87 Learn modules, 61 Playground tools, 37 Business Center tools, the World Globe and mobile Sites directory, and the Migrate product and vendor-roadmap catalogs.
+
+### Added
+
+- **100% transfer-exercise coverage across all 34 browser Playground tools** [view:/playground] [persona:developer] [persona:architect] [persona:cert-engineer] [persona:ops] [persona:researcher]: added 22 missing transfer exercises and synced OpenSSL Studio, TPM Playground, and workshop operation logs into the Run Record.
+- **Per-scenario capability checklists and lesson links for all 23 Docker sandbox tools** [view:/playground] [persona:developer] [persona:architect] [persona:cert-engineer] [persona:ops]: every sandbox route now links directly to its companion Learn module, carries a tailored capability checklist, and adds a dedicated Learning Frame on standalone OpenSSL Studio.
+- **100 source-verified World site quotes and 637 Globe nodes** [view:/world] [persona:executive] [persona:grc] [persona:architect] [persona:researcher] [persona:curious]: verified 100 quotes across 169 cached pages covering 618 verified sites and 72/72 routes, with AI and Quantum Globe layer links, dark-mode sync, and `?layer=` reset banners.
+
+### Changed
+
+- **Visual grammar burn-down across Playground, Business Center, and World** [view:/playground] [view:/business] [view:/world] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops]: retired 140 legacy visual-grammar baseline entries (118 across Playground tools and 22 across Business tools), improved mobile touch targets across Business tools, and aligned mobile World site chips to canonical grammar tokens.
+- **Fresh Migrate catalog, 57 vendor PQC roadmaps, and refreshed search index** [view:/migrate] [view:/library] [view:/playground] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: updated 25 product catalog records, added and refreshed 57 vendor PQC roadmap entries (including Cisco, Yubico, LFDT, Canonical, DigiCert, Microchip, and Sophos), updated TCG TPM 2.0 Library V185 Part 3 to Published, recategorised the HSM performance benchmark sandbox under HSM / PKCS#11, and refreshed the signed search corpus and embeddings.
+
+### Fixed
+
+- **Verified accuracy fixes across all 87 Learn modules** [view:/learn] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: remediated cross-checked accuracy, workshop-logic, standards-citation, and byte/KiB notation defects across every module in the Learn Path (including AI Security, API Security & JWT, Confidential Computing, Crypto Dev APIs, Crypto Management Modernization, Data Asset Sensitivity, Digital Assets, Digital ID, Government & Defense, Homomorphic Encryption, Hybrid Crypto, PKI, QKD, Quantum Threats, and Stateful Signatures).
+- **Playground tool accuracy and deep-linking fixes** [view:/playground] [view:/openssl] [persona:developer] [persona:architect] [persona:cert-engineer] [persona:ops]: corrected 18 browser capability checklists, fixed ECDSA DER encoding in Firmware Signing, updated SSH and MLS citations (RFC 10042, RFC 10073, MLS PQ `-08`), fixed `/playground/openssl-studio?cmd=` deep-linking, and improved error handling in Source Combining.
+- **Business Center tool accuracy and sample fixes** [view:/business] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: fixed United Kingdom deadline lookup and dynamic year defaults in Compliance Timeline, resolved CNSA 2.0 pure-PQC target logic in Hybrid Transition Planner, updated MTI Negotiator citations (RFC 9964, SSH ML-KEM, FN-DSA, SLH-DSA-SHA2-128s), clamped Roadmap Builder milestone years, and fixed Data-at-Rest Strategy summary counters and sample controls.
+
 ## [4.241.0] - 2026-12-12
 
 Mobile World and document views, 592 source-verified AI and Quantum findings, Technical and Plain-Language posters for every Learn lesson, and comprehensive accuracy upgrades across the Assistant, Quiz, Glossary, FAQ, and About pages.
