@@ -49,6 +49,7 @@ import { KPITrendingSection } from './KPITrendingSection'
 import { BoardBriefSection } from './BoardBriefSection'
 import { BoardPackExport } from './BoardPackExport'
 import { EngineeringPlanExport } from './EngineeringPlanExport'
+import { OperationsPackExport } from './OperationsPackExport'
 import {
   REPORT_SECTION_ORDER,
   REPORT_SECTION_LABELS,
@@ -915,6 +916,7 @@ export const ReportContent: React.FC<AssessReportProps> = ({
                           ) : (
                             <EngineeringPlanExport result={result} />
                           ))}
+                        <OperationsPackExport result={result} />
                         <RoleButton onClick={handleCSVExport}>
                           <Download size={16} aria-hidden="true" />
                           Export CSV

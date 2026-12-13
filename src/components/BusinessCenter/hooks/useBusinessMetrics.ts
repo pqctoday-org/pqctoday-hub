@@ -694,7 +694,11 @@ export function useBusinessMetrics(): BusinessMetrics {
   return useMemo(() => {
     // ── Risk overview ───────────────────────────────────────────
     const input = assessmentStore.getInput()
-    const result = input ? computeAssessment(input) : null
+    const result = input
+      ? computeAssessment(input)
+      : assessmentStore.assessmentStatus === 'complete'
+        ? assessmentStore.lastResult
+        : null
 
     const history = assessmentStore.assessmentHistory
     const prevSnapshot = history.length >= 2 ? history[history.length - 2] : null

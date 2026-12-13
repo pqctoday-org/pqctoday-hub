@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Chip, DOWNLOAD_FORMAT_LABELS, StatTiles, type ChipTone } from '@/components/grammar'
+import { Chip, DOWNLOAD_FORMAT_LABELS, RoleButton, StatTiles, type ChipTone } from '@/components/grammar'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { FlaskConical } from 'lucide-react'
+import { useInRouterContext, useNavigate } from 'react-router'
+import { ArrowRight, FlaskConical } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
+import { useAssessmentStore } from '@/store/useAssessmentStore'
+import { useAlgorithmChipsByCategory } from '@/data/cryptoAlgorithmChips'
+import { parseCbom } from '@/components/Assess/cbomImport'
 import {
   CRYPTO_LIBRARIES,
   type EsvStatus,
@@ -122,6 +126,53 @@ interface SavedCbomInputs {
 }
 
 const VALID_MODES: readonly Mode[] = ['sbom', 'libs', 'hsm', 'files', 'assessment']
+
+function seedCbomAlgorithmsIntoAssessment(
+  algorithms: string[],
+  algosByCategory: Record<string, { storedKey: string }[]>
+): void {
+  if (algorithms.length === 0) return
+  const initial = useAssessmentStore.getState()
+  if (initial.cryptoUnknown) initial.setCryptoUnknown(false)
+  const store = useAssessmentStore.getState()
+  const openedCategories = new Set(store.currentCryptoCategories)
+  const alreadySelected = new Set(store.currentCrypto)
+  const categoryEntries = Object.entries(algosByCategory)
+  for (const algo of algorithms) {
+    const match = categoryEntries.find(([, chips]) => chips.some((c) => c.storedKey === algo))
+    if (match && !openedCategories.has(match[0])) {
+      openedCategories.add(match[0])
+      store.toggleCryptoCategory(match[0])
+    }
+    if (!alreadySelected.has(algo)) {
+      alreadySelected.add(algo)
+      store.toggleCrypto(algo)
+    }
+  }
+}
+
+const UseInAssessButton: React.FC<{
+  algorithms: string[]
+  algosByCategory: Record<string, { storedKey: string }[]>
+  disabled: boolean
+}> = ({ algorithms, algosByCategory, disabled }) => {
+  const navigate = useNavigate()
+  return (
+    <RoleButton
+      emphasis="primary"
+      dense
+      disabled={disabled}
+      onClick={() => {
+        seedCbomAlgorithmsIntoAssessment(algorithms, algosByCategory)
+        navigate('/assess?step=3&seeded=cbom')
+      }}
+      data-testid="cbom-use-in-assess"
+    >
+      Use in Risk Assessment
+      <ArrowRight size={13} aria-hidden="true" />
+    </RoleButton>
+  )
+}
 
 export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
   onCbomExport,
@@ -312,6 +363,21 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
     if (mode === 'sbom' && !latestSbomValidity.current) return
     downloadCbomJson(cycloneDxJson, 'crypto-bom-cyclonedx')
   }, [cycloneDxJson, mode])
+
+  const inRouter = useInRouterContext()
+  const algosByCategory = useAlgorithmChipsByCategory()
+  const wizardAlgoOptions = useMemo(
+    () => Object.values(algosByCategory).flatMap((chips) => chips.map((c) => c.storedKey)),
+    [algosByCategory]
+  )
+  const recognisedAssessAlgorithms = useMemo(() => {
+    if (mode === 'sbom' && !parsedSbom.valid) return []
+    try {
+      return parseCbom(cycloneDxJson, wizardAlgoOptions).recognised
+    } catch {
+      return []
+    }
+  }, [cycloneDxJson, wizardAlgoOptions, mode, parsedSbom.valid])
 
   /** Compact structured summary persisted alongside the save so /report can
    *  render real numbers without re-parsing the CycloneDX JSON. */
@@ -996,16 +1062,51 @@ export const LibraryCBOMBuilder: React.FC<LibraryCBOMBuilderProps> = ({
         </div>
       )}
 
-      {/* Machine-readable CycloneDX 1.7 export */}
+      {/* Machine-readable CycloneDX 1.7 export & Assess handoff */}
       <div className="rounded-lg border border-border bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          The Download menu offers a schema-valid{' '}
-          <span className="font-medium text-foreground">CycloneDX 1.7 (ECMA-424)</span> CBOM of the
-          current view — a machine-readable sample artifact for Dependency-Track, scanners, or
-          auditors (PQC and classical algorithms emit as <code>cryptographic-asset</code>{' '}
-          components; align production schemas with CISA minimum CBOM elements due 19 March 2027
-          under EO 14412).
-        </p>
+        <div className="space-y-1 flex-1 min-w-0">
+          <p className="text-sm text-muted-foreground">
+            The Download menu offers a schema-valid{' '}
+            <span className="font-medium text-foreground">CycloneDX 1.7 (ECMA-424)</span> CBOM of
+            the current view — a machine-readable sample artifact for Dependency-Track, scanners, or
+            auditors (PQC and classical algorithms emit as <code>cryptographic-asset</code>{' '}
+            components; align production schemas with CISA minimum CBOM elements due 19 March 2027
+            under EO 14412).
+          </p>
+          {recognisedAssessAlgorithms.length > 0 && (
+            <p className="type-small text-muted-foreground">
+              Seeds <strong className="text-foreground">{recognisedAssessAlgorithms.length}</strong>{' '}
+              recognised algorithm{recognisedAssessAlgorithms.length === 1 ? '' : 's'} into Risk
+              Assessment Step 3 (Crypto in use).
+            </p>
+          )}
+        </div>
+        <div className="shrink-0">
+          {inRouter ? (
+            <UseInAssessButton
+              algorithms={recognisedAssessAlgorithms}
+              algosByCategory={algosByCategory}
+              disabled={
+                (mode === 'sbom' && !parsedSbom.valid) || recognisedAssessAlgorithms.length === 0
+              }
+            />
+          ) : (
+            <RoleButton
+              emphasis="primary"
+              dense
+              disabled={
+                (mode === 'sbom' && !parsedSbom.valid) || recognisedAssessAlgorithms.length === 0
+              }
+              onClick={() =>
+                seedCbomAlgorithmsIntoAssessment(recognisedAssessAlgorithms, algosByCategory)
+              }
+              data-testid="cbom-use-in-assess"
+            >
+              Use in Risk Assessment
+              <ArrowRight size={13} aria-hidden="true" />
+            </RoleButton>
+          )}
+        </div>
       </div>
 
       {/* Save to Command Center / export */}
