@@ -560,7 +560,7 @@ export function PersonaBoardView({
     title: 'Switch role',
     summary: 'The same board, led by another role',
     count: Object.keys(PERSONAS).length,
-    level: 'metadata',
+    level: 'details',
     content: (
       <RoleCardGrid
         title="Switch role"

@@ -11,7 +11,6 @@ import {
   Server,
   Lightbulb,
   LayoutGrid,
-  Globe,
 } from 'lucide-react'
 import { PERSONAS, type PersonaId, type LearningPersona } from '@/data/learningPersonas'
 import { CardGrid, ListPage, PageHeader, RoleButton, type GridCard } from '@/components/grammar'

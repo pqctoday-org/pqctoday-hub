@@ -183,7 +183,7 @@ function homeExtras(persona: PersonaId | null, region: Region | null) {
       title: 'Backup & Restore progress',
       summary: 'Export or import your saved progress',
       count: 2,
-      level: 'metadata',
+      level: 'details',
       content: <BackupRestoreCards />,
     },
   ]
