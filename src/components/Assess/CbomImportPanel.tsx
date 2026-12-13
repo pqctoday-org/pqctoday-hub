@@ -20,7 +20,7 @@
  */
 import { useRef, useState } from 'react'
 import { FileUp, CheckCircle2, AlertTriangle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { parseCbom, CbomParseError, type CbomImportResult } from './cbomImport'
 
 interface Props {
@@ -60,15 +60,15 @@ export function CbomImportPanel({ options, selected, onApply }: Props) {
   }
 
   return (
-    <section className="glass-panel mb-4 p-3">
+    <section className="rounded-xl border border-border bg-muted/10 mb-4 p-3">
       <div className="flex flex-wrap items-center gap-2">
         <FileUp size={15} className="shrink-0 text-primary" aria-hidden="true" />
-        <p className="flex-1 text-sm font-medium text-foreground">
+        <p className="flex-1 type-body font-medium text-foreground">
           Have a CBOM? Import it instead of answering by hand.
         </p>
-        <Button variant="outline" size="sm" onClick={() => inputRef.current?.click()}>
+        <RoleButton emphasis="secondary" dense onClick={() => inputRef.current?.click()}>
           Choose file
-        </Button>
+        </RoleButton>
         <input
           ref={inputRef}
           type="file"
@@ -114,14 +114,14 @@ export function CbomImportPanel({ options, selected, onApply }: Props) {
             </p>
           )}
           <div className="mt-2 flex items-center gap-2">
-            <Button
-              variant="gradient"
-              size="sm"
+            <RoleButton
+              emphasis="primary"
+              dense
               onClick={apply}
               disabled={result.recognised.length === 0 || applied}
             >
               {applied ? 'Applied' : `Apply ${result.recognised.length} to my answer`}
-            </Button>
+            </RoleButton>
             {applied && (
               <span className="inline-flex items-center gap-1 text-xs text-status-success">
                 <CheckCircle2 size={13} aria-hidden="true" />

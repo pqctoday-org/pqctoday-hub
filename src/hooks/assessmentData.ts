@@ -76,12 +76,15 @@ export const ALGORITHM_WEIGHTS: Record<string, number> = {
   'RSA-4096': 8,
   'ECDSA P-256': 10,
   'ECDSA P-384': 6,
+  'ECDSA P-521': 5,
   'ECDH P-256': 10,
   'ECDH P-384': 8,
   'ECDH P-521': 6,
   Ed25519: 6,
+  Ed448: 5,
   'DH (Diffie-Hellman)': 4,
   X25519: 8,
+  X448: 6,
   secp256k1: 6,
 }
 export const DEFAULT_ALGORITHM_WEIGHT = 8
@@ -118,8 +121,11 @@ export const INFRA_COMPLEXITY: Record<string, number> = {
   Hardware: 15, // HSMs, Smart Cards, QRNG, Secure Boot — hardest to migrate
   'Security Stack': 12, // PKI, KMS, IAM, CLM
   OS: 11, // Operating Systems, Network OS
+  SecSoftware: 11, // Data Protection, Secrets Management, Digital Identity, OT/ICS
   Network: 10, // VPN, IPsec, 5G
-  Application: 8, // TLS/SSL, SSH, PQC libraries, email, code signing
+  Libraries: 10, // Cryptographic & PQC Libraries, SDKs, API Security
+  AppServers: 9, // TLS/SSL, SSH, App Servers, Email, Messaging, Payment
+  Application: 8, // Legacy alias for AppServers (preserved for older saved answers)
   Cloud: 6, // Cloud KMS/HSM — vendor-managed, easier path
   Database: 6, // Database encryption software
 }
