@@ -72,7 +72,7 @@ export const PILOT_COMPLIANCE = {
     doesNot: 'Legal applicability to your organisation or audit sign-off for any deployed system.',
   },
   nextAction: {
-    hubStep: { label: 'Open the obligations register', href: '/compliance?tab=obligations' },
+    hubStep: { label: 'Open the obligations register', href: '/compliance?tab=rules-standards' },
     ownToolsStep:
       'Cross-check your internal legal and GRC obligations register against the binding entries for your jurisdiction.',
   },

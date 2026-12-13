@@ -50,7 +50,7 @@ export const PERSONA_TOURS: Partial<Record<PersonaId, PersonaTour>> = {
         title: 'Start from what actually applies',
         description:
           'The obligations register lists every instrument that matches your country and sector, ordered by what still needs source review — not by assumption.',
-        route: '/compliance?tab=obligations',
+        route: '/compliance?tab=rules-standards',
         cta: 'Open the obligations register',
       },
       {

@@ -65,7 +65,7 @@ const GRC_INTRO: CommandCenterIntro = {
     {
       q: 'What applies to us?',
       desc: 'List the rules and standards that bind your country and sector, with the source behind each.',
-      to: '/compliance?tab=obligations',
+      to: '/compliance?tab=rules-standards',
       cta: 'Rules & Standards',
     },
     {
