@@ -237,7 +237,8 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
         nextRefreshYear: String(baseYear + 5),
         pqcTaskToEmbed: 'Migrate legacy VPN concentrators to ML-KEM hybrid IKEv2 (RFC 9370)',
         taskTargetYear: String(baseYear + 3),
-        interimAction: 'Deploy crypto-agile gateway in front of legacy concentrators until hardware refresh',
+        interimAction:
+          'Deploy crypto-agile gateway in front of legacy concentrators until hardware refresh',
       },
     ]
     setState({
