@@ -340,9 +340,9 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   },
 
   '/leaders': {
-    title: 'PQC Industry Leaders — Organizations Migrating to Post-Quantum | PQC Today',
+    title: 'PQC Community — People Contributing to Post-Quantum Cryptography | PQC Today',
     description:
-      'Track which organizations are adopting post-quantum cryptography. Industry leaders, government agencies, and tech companies leading the PQC transition.',
+      'Browse researchers, standards authors, open-source maintainers, and policymakers cited in post-quantum cryptography standards, papers, patents, and implementations.',
     canonical: `${BASE_URL}/leaders`,
   },
 

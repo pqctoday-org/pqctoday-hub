@@ -197,8 +197,6 @@ const ALLOWED_OVERLAY_DIALOG_FILES = new Set([
   'components/Mobile/primitives/Sheet.tsx',
   'components/Search/CommandPalette.tsx',
   'components/Playground/CommandPalette.tsx',
-  'components/Leaders/LeaderConsentModal.tsx',
-  'components/Leaders/LeaderRemovalModal.tsx',
   'components/Persona/PersonaSwitchModal.tsx',
   'components/Playground/kmip/ScopeConflictModal.tsx',
   'components/ui/InlineTooltip.tsx',

@@ -103,19 +103,29 @@ describe('LeadersGrid (Community)', () => {
       'tiles',
       'main',
       'nextAction',
+      'sections',
     ])
     expect(root.querySelectorAll('[data-shape-slot="filters"] [data-page-part="E"]')).toHaveLength(
       1
     )
   })
 
-  it('keeps the consent and removal actions under the notice band More', () => {
+  it('opens the Listing consent and removal closed section without content dialogs', () => {
     renderAt()
     fireEvent.click(screen.getByRole('button', { name: 'More ›' }))
-    expect(
-      screen.getByRole('button', { name: /I consent to be listed in the PQC Community/ })
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Request removal/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: /Listing consent and removal options/ }))
+    expect(screen.getByText(/I consent to be listed in the PQC Community/)).toBeInTheDocument()
+    expect(screen.getByText(/Request correction or removal/)).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('defaults to role-relevant sort for non-executive personas (R-Sort)', () => {
+    usePersonaStore.setState({ selectedPersona: 'developer' })
+    renderAt()
+    expect(screen.getByRole('button', { name: /Sort/i })).toHaveTextContent(/Relevance/)
+    const firstTag = document.querySelector('[data-record-tag]')?.getAttribute('data-record-tag')
+    const firstLeader = leadersData.find((l) => `LDR:${l.leaderId}` === firstTag)
+    expect(['Open Source Maintainer', 'Algorithm Inventor']).toContain(firstLeader?.category)
   })
 
   it('Document contributors is a quick view that writes ?curated=0', () => {
