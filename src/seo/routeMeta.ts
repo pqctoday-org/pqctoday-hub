@@ -568,8 +568,10 @@ function levelLabel(level: string): string {
 }
 
 function lessonRouteMeta(lesson: LearnModuleRecord): RouteMeta {
+  const rawTitle = lesson.seoTitle ?? lesson.title
+  const title = rawTitle.replace(/\s*\(Draft\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
   return {
-    title: lesson.seoTitle ?? lesson.title,
+    title,
     description: lesson.seoDescription ?? lesson.description,
     canonical: `${BASE_URL}/learn/${lesson.id}`,
     ...(lesson.difficulty

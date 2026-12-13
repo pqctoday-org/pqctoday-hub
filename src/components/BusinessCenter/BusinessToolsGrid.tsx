@@ -55,13 +55,23 @@ import { getBusinessRoleSequence } from '@/data/businessRoleConfig'
 const AUDIENCE_BADGE: Record<Exclude<BusinessToolAudience, 'business'>, string> = {
   architect: 'For architects',
   developer: 'For developers',
+  ops: 'For IT Ops / DevOps',
 }
 
 const AUDIENCE_ITEMS: { id: BusinessToolAudience; label: string }[] = [
   { id: 'business', label: 'Business / GRC' },
   { id: 'architect', label: 'Architect' },
   { id: 'developer', label: 'Developer' },
+  { id: 'ops', label: 'IT Ops / DevOps' },
 ]
+
+const STEP_COUNT_WORDS: Record<number, string> = {
+  2: 'two',
+  3: 'three',
+  4: 'four',
+  5: 'five',
+  6: 'six',
+}
 
 /** Query-param names for the grid's facets, the grouping mode and the saved view. */
 const PARAM = {
@@ -571,6 +581,14 @@ export const BusinessToolsGrid = () => {
       </>
     )
 
+  const heroTakeaway = useMemo(() => {
+    const count = startHere.steps.length
+    if (count === 0) return PILOT_BUSINESS_TOOLS.takeaway
+    const word = STEP_COUNT_WORDS[count] ?? String(count) // eslint-disable-line security/detect-object-injection
+    const trail = startHere.steps.map((s) => s.label).join(' → ')
+    return `Follow the ${word}-step sequence (${trail}); every tool starts with fictional sample data.`
+  }, [startHere.steps])
+
   return (
     <ListPage
       className="mx-auto max-w-7xl px-4 py-6 sm:px-6"
@@ -578,7 +596,7 @@ export const BusinessToolsGrid = () => {
         <PageHeader
           title={businessToolsHeading.title}
           decision={PILOT_BUSINESS_TOOLS.decision}
-          takeaway={PILOT_BUSINESS_TOOLS.takeaway}
+          takeaway={heroTakeaway}
           titleClassName="page-title"
           count={{ value: BUSINESS_TOOLS.length, unit: 'tools' }}
           forYou={

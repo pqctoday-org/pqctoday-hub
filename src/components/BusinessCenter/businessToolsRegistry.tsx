@@ -52,7 +52,7 @@ export type BusinessOutputKind = ChipWord<'outputKind'>
  *  tools are meant for them. Distinct from `PersonaId`: this facet predates
  *  the 2026-09-07 Executive/GRC split and is not re-partitioned by it — both
  *  personas share the 'business' audience. */
-export type BusinessToolAudience = 'business' | 'architect' | 'developer'
+export type BusinessToolAudience = 'business' | 'architect' | 'developer' | 'ops'
 
 export interface BusinessTool {
   id: string
@@ -189,7 +189,7 @@ const BUSINESS_TOOL_CONTENT: BusinessToolContent[] = [
     workedExample:
       'Enter the systems in scope and the annual IT budget, then compare the parametric, bottom-up and Monte Carlo estimates: the spread between them is your honest range, and the driver that moves it most is the assumption to defend.',
     description:
-      'Compare the six PQC costing-model families on one scenario, with a live Monte Carlo run',
+      'Compare five PQC migration costing methods against a Cost-of-Inaction reference line on one scenario, with a live Monte Carlo run',
     icon: BarChart3,
     keywords: ['cost', 'model', 'estimate', 'monte carlo', 'parametric', 'scenario', 'compare'],
   },
@@ -811,6 +811,24 @@ const CONTENT_BY_ID: Record<string, BusinessToolContent> = Object.fromEntries(
   BUSINESS_TOOL_CONTENT.map((content) => [content.id, content])
 )
 
+/**
+ * Audience refinements beyond the base tools data file: tags additional
+ * architecture tools (beyond the original 3/37) and IT Ops / DevOps tools so
+ * the /business/tools Audience filter reflects the full technical catalog.
+ */
+const TOOL_AUDIENCE_OVERRIDES: Partial<Record<string, BusinessToolAudience>> = {
+  'crypto-architecture-diagram': 'architect',
+  'data-at-rest-strategy': 'architect',
+  'crypto-cbom-builder': 'architect',
+  'management-tools-audit': 'architect',
+  'accelerated-execution-profile': 'architect',
+  'infra-modernization-planner': 'ops',
+  'refresh-cycle-alignment': 'ops',
+  'deployment-playbook': 'ops',
+  'crypto-vulnerability-watch': 'ops',
+  'migration-verification': 'ops',
+}
+
 function businessTool(record: BusinessToolRecord): BusinessTool {
   const content = CONTENT_BY_ID[record.toolId]
   if (!content) {
@@ -818,11 +836,12 @@ function businessTool(record: BusinessToolRecord): BusinessTool {
       `tools data file lists "${record.toolId}" but businessToolsRegistry has no entry`
     )
   }
+  const audience = TOOL_AUDIENCE_OVERRIDES[record.toolId] ?? record.audience
   return {
     ...content,
     name: record.name,
     category: record.category,
-    ...(record.audience ? { audience: record.audience } : {}),
+    ...(audience ? { audience } : {}),
     cswp39Zone: record.cswp39Zone,
     ...(record.cswp39ZoneSubElement ? { cswp39ZoneSubElement: record.cswp39ZoneSubElement } : {}),
     cswp39SectionRef: record.cswp39SectionRef,

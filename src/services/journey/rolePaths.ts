@@ -9,7 +9,8 @@
  * (`PERSONA_DEFAULT_ROLE`); the curious persona has no work role, so its path is the common-ground
  * lessons in the learning order (owner: "The 17 common-ground lessons").
  */
-import { LEARN_MODULES } from '@/data/generated/learnModules.generated'
+import { LEARN_MODULES, LEARN_MODULE_BY_ID } from '@/data/generated/learnModules.generated'
+import { PERSONAS } from '@/data/learningPersonas'
 import { NICE_WORK_ROLES, PERSONA_DEFAULT_ROLE, type NiceWorkRoleId } from '@/data/niceFramework'
 import type { PersonaId } from '@/data/personaIds'
 import { TREE_LESSONS, compareTreeOrder, type TreeLesson } from './lessons'
@@ -99,10 +100,16 @@ export function allOnPath(path: RolePath): TreeLesson[] {
   return [...path.parts, ...path.more]
 }
 
-/** True when the lesson is on the persona's path (shown or under "more"). */
+/**
+ * True when the lesson is on the persona's path — either on its NICE work-role
+ * path (shown or under "more") or on its canonical `/learn` recommended path.
+ */
 export function isOnPersonaPath(persona: PersonaId | null | undefined, lessonTag: string): boolean {
+  if (!persona) return false
   const path = rolePathForPersona(persona)
-  return path ? allOnPath(path).some((m) => m.lmId === lessonTag) : false
+  if (path && allOnPath(path).some((m) => m.lmId === lessonTag)) return true
+  const rec = PERSONAS[persona]?.recommendedPath ?? [] // eslint-disable-line security/detect-object-injection
+  return rec.some((id) => LEARN_MODULE_BY_ID[id]?.lmId === lessonTag) // eslint-disable-line security/detect-object-injection
 }
 
 /** The persona's label for a work role, for the line "Role · Security Architect". */

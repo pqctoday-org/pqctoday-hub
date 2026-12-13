@@ -11,7 +11,13 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { resetJourneyWorld, saveTlsObjective } from '@/components/Journey/journeyTestUtils'
 
 const renderMyPath = (
-  personaId: 'developer' | 'architect' | 'researcher' | 'cert-engineer' | 'executive' = 'developer'
+  personaId:
+    | 'developer'
+    | 'architect'
+    | 'researcher'
+    | 'cert-engineer'
+    | 'executive'
+    | 'curious' = 'developer'
 ) =>
   render(
     <MemoryRouter initialEntries={['/learn']}>
@@ -150,6 +156,14 @@ describe('MyPathView — Essentials tier (A1)', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Full track/i }))
     fireEvent.click(screen.getByRole('button', { name: /Checkpoint quizzes/ }))
     expect(screen.getByRole('heading', { name: 'Checkpoint quizzes' })).toBeInTheDocument()
+  })
+  it('hides empty 0-module stage pills on Curious Explorer Essentials', () => {
+    renderMyPath('curious')
+    const strip = screen.getByRole('list', { name: 'The five stages' })
+    expect(within(strip).queryByText(/\b0 modules\b/)).toBeNull()
+    const items = within(strip).getAllByRole('listitem')
+    expect(items.length).toBeGreaterThan(0)
+    expect(items.length).toBeLessThan(5)
   })
 })
 
