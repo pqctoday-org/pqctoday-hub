@@ -25,7 +25,6 @@ export const content: ModuleContent = {
     // by relevance is what puts its actual sources in front of the checker.
     getStandard('OMB-M-23-02'),
     getStandard('OMB-M-26-15'),
-    getStandard('RFC-10024'),
     getStandard('NIST IR 8547'),
     getStandard('NSA CNSA 2.0'),
     getStandard('NIST SP 800-53'),

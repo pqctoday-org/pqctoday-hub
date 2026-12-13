@@ -45,15 +45,10 @@ export const content: ModuleContent = {
     // bt-kpi-tracker: FIPS 140-2/3. FIPS 140-2 is superseded and retired from the
     // Library (2026-10-16), so the KPI is cited to the standard that replaced it.
     getStandard('FIPS-140-3-STANDARD'),
-    getStandard('RFC-10024'),
-    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
-    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('CISA-Quantum-Readiness-Roadmap'),
     getStandard('PQCC-Migration-Roadmap-2025'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
-    getStandard('Post-quantum-questions-to-ask-your-vendors-Cyber-gov-au'),
     getStandard('NL-PQC-Migration-Handbook-2024'),
-    getStandard('GSA-PQC-Buyers-Guide-2025'),
     getStandard('Singapore-CSA-Quantum-Safe-Handbook'),
   ],
 

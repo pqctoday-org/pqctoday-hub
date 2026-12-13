@@ -42,9 +42,6 @@ export const content: ModuleContent = {
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('NIAP'),
     getStandard('NSM-10'),
-    getStandard('NSM-8'),
-    getStandard('NIST-SP-800-57-Pt1-R6'),
-    getStandard('NIST-SP-800-57-Pt2-R1'),
   ],
 
   algorithms: [

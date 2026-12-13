@@ -29,8 +29,6 @@ export const content: ModuleContent = {
     // module already names to a reader. Mechanical since the four-document
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('FIPS 203'),
-    getStandard('FIPS 204'),
-    getStandard('FIPS 205'),
   ],
 
   algorithms: [

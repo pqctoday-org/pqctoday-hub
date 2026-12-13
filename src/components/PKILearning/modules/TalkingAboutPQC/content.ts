@@ -36,7 +36,6 @@ export const content: ModuleContent = {
     getStandard('NIST-CMVP-MIP-List'),
     getStandard('NIST-CMVP-Validated-Modules'),
     getStandard('ETSI-GR-QSC-001'),
-    getStandard('RFC-10024'),
   ],
 
   algorithms: [getAlgorithm('ML-KEM-768')],

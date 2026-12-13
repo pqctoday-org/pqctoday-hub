@@ -277,8 +277,11 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
             id: 'strategies',
             label: 'Re-wrap or re-encrypt',
             value: String(
-              state.stores.filter((r) => r.strategy === 're-wrap' || r.strategy === 're-encrypt')
-                .length
+              state.stores.filter(
+                (r) =>
+                  r.strategy === 'Re-wrap existing DEK under PQC KEK' ||
+                  r.strategy === 'Re-encrypt with fresh AES-256 DEK (PQC-wrapped KEK)'
+              ).length
             ),
             origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },

@@ -53,10 +53,7 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('NIST-SP-800-38A-Recommendation-for-Block-Cipher-Modes-of-Ope'),
-    getStandard('FIPS 205'),
-    getStandard('IETF RFC 8784'),
     getStandard('RFC-9242'),
-    getStandard('RFC-6928'),
     getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
     getStandard('NIST-SP-800-34-R1'),
     getStandard('ETSI-TR-103-966'),

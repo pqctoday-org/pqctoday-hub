@@ -29,7 +29,6 @@ export const content: ModuleContent = {
     getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
     getStandard('RFC-10024'),
     getStandard('RFC-9958'),
-    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
     getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
     getStandard('RFC 10082'),
     // DECLARED 2026-08-22 by writeback_module_declarations.py: documents this

@@ -56,10 +56,6 @@ export const content: ModuleContent = {
     // trust model (four-hierarchy TPM architecture, EK/SRK/AIK/IDevID key
     // roles) and cited no TCG standard. Active library row.
     getStandard('TCG-TPM-V185-Part1'),
-    getStandard('NIST IR 8547'),
-    getStandard('RFC 9334'),
-    getStandard('FIPS 205'),
-    getStandard('NIST-SP-800-38D'),
     getStandard('PKCS11-V32-OS-OASIS'),
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('confidential-computing'),

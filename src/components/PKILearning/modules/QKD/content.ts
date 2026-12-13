@@ -36,7 +36,6 @@ export const content: ModuleContent = {
     getStandard('PKCS11-V32-OS-OASIS'),
     getStandard('RFC 5869'),
     getStandard('RFC-9258'),
-    getStandard('IETF RFC 8784'),
     getStandard('ETSI-GS-QKD-002'),
     getStandard('ETSI-GS-QKD-005'),
     getStandard('IEEE-802-1AE-2018'),

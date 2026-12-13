@@ -27,7 +27,6 @@ export const content: ModuleContent = {
     getStandard('draft-ietf-httpbis-rfc6265bis-Cookies-HTTP-State-Management'),
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
-    getStandard('FIPS 205'),
     getStandard('RFC-10024'),
     getStandard('Firefox-132-Release-Notes'),
     getStandard('Google-Security-Blog-A-new-path-for-Kyber-on-the-web'),

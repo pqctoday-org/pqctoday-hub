@@ -565,9 +565,9 @@ export const CANDIDATE_OBJECT_SIZES: Record<string, CandidateObjectSizeSpec> = {
     standard: 'SDitH v2 Round-2 Spec (SDitH2-L1-gf2-short)',
   },
   uov: {
-    name: 'UOV (uov-Ip rounded)',
-    publicKeyBytes: 66000,
-    privateKeyBytes: 237000,
+    name: 'UOV (uov-Ip-pkc / seed-sk)',
+    publicKeyBytes: 66576,
+    privateKeyBytes: 32,
     signatureOrCiphertextBytes: 96,
     standard: 'UOV Round-2 Spec (uov-Ip Category 1)',
   },

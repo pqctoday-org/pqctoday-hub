@@ -134,13 +134,7 @@ export const content: ModuleContent = {
     getStandard('OpenSSL-1-1-1-End-Of-Life-Approaching'), // bt-crypto-cbom-builder: Sep 2023
     getStandard('The-Total-Economic-Impact-Of-DigiCert-ONE'), // m-crypto-mgmt-modernization: $10.1M; m-crypto-mgmt-modernization: $2.8M; m-crypto-mgmt-modernization: $7.9M
     getStandard('RFC 9810'),
-    getStandard('RFC-10024'),
-    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
-    getStandard('RFC 10082'),
-    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
-    getStandard('RFC 9980'),
     getStandard('OMB-M-26-15'),
-    getStandard('ETSI-TS-119-312-V2-1-1-Electronic-Signatures-and-Trust-Infra'),
   ],
 
   algorithms: [

@@ -65,10 +65,6 @@ export const content: ModuleContent = {
     getStandard('CIR-EU-2024-3144-EUCC-Amendment'),
     getStandard('CIR-EU-2025-2462-EUCC-Amendment'),
     getStandard('EUCC v2.0 ACM'), // not the duplicate row ECCG-ACM-v2 (same PDF)
-    getStandard('ECCG-ACM-v3-Draft-2026'),
-    getStandard('BSI TR-02102-1'),
-    getStandard('ANSSI-PQC-FAQ-2025'),
-    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
     getStandard('ENISA-Hybridization-Standardisation-Status'),
     getStandard('ENISA-EUCC-Assurance-Continuity-Change-Scenarios'), // new-platform section
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
@@ -82,8 +78,6 @@ export const content: ModuleContent = {
     getStandard('PCI-SSC-Blog-KMO-v1-0-Published'),
     getStandard('PCI-SSC-P2PE-Program-Page'), // term key above the scheme table (P2PE)
     getStandard('PCI-SSC-Blog-Authentication-Cryptography-Guidance'),
-    getStandard('PCI-SSC-blog-The-Quantum-Leap-Preparing-for-Post-Quantum-Cry'),
-    getStandard('PCI-SSC-blog-The-Quantum-Leap-Preparing-for-Post-Quantum-Cry-2'),
     getStandard('PCI-DSS-v4-0-1-Requirements-and-Testing-Procedures'),
     getStandard('ETSI-EN-319-411'), // second source for claim:6c7319b5f7fff220
     getStandard('NIST-CMVP-FIPS-140-3-Standards-page'), // second source for claim:58f696df5ca2fd80

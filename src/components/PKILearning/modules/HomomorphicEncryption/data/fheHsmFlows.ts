@@ -442,10 +442,6 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
         'Chillotti, Gama, Georgieva, Izabachène: TFHE: Fast Fully Homomorphic Encryption over the Torus (Journal of Cryptology, 2020)',
       paperUrl: 'https://eprint.iacr.org/2018/421',
     },
-    engineDefault: {
-      status: 'engine',
-      note: 'The TFHE custody mechanisms run in the pqctoday-hsm software token; the two replication steps are marked planned explicitly below.',
-    },
     validation: {
       target:
         'Measured through the pqctoday-hsm software-token mechanisms and reproduced against the pinned TFHE-rs reference implementation; this is not product or certification validation.',
@@ -610,7 +606,6 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
       },
       {
         id: 'live-clone-peer-hsm',
-        engine: 'planned',
         from: 'hsm',
         to: 'dr',
         label: 'live clone → peer',
@@ -625,7 +620,6 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
       },
       {
         id: 'offline-backup-restore',
-        engine: 'planned',
         from: 'hsm',
         to: 'dr',
         label: 'offline backup → restore',
@@ -1232,10 +1226,6 @@ export const FHE_HSM_FLOWS: FheFlow[] = [
       codeUrl: 'https://github.com/zama-ai/tfhe-rs/tree/main/apps/trivium',
       paper: 'Balenbois, Orfila, Smart: Trivial Transciphering With Trivium and TFHE (WAHC 2023)',
       paperUrl: 'https://dl.acm.org/doi/10.1145/3605759.3625255',
-    },
-    engineDefault: {
-      status: 'engine',
-      note: 'The TFHE custody mechanisms run in the pqctoday-hsm software token, as in TFHE single-HSM custody.',
     },
     validation: {
       target:

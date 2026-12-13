@@ -37,8 +37,6 @@ export const content: ModuleContent = {
     // audit_module_designation_aliases.py — the literal-id check could not match
     // the prose "SP 800-208" against a row filed as NIST SP 800-208.
     getStandard('NIST SP 800-208'),
-    getStandard('RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp'),
-    getStandard('RFC 4998'),
   ],
 
   algorithms: [

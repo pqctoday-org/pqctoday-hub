@@ -31,7 +31,6 @@ export const content: ModuleContent = {
     getStandard('RFC 8391'),
     getStandard('NIST-SP-800-232'),
     getStandard('NSA CNSA 2.0'),
-    getStandard('BSI TR-02102-1'),
     // Firmware and update signing
     getStandard('RFC 9019'),
     getStandard('RFC-9124'),

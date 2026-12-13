@@ -57,9 +57,6 @@ export const content: ModuleContent = {
     // Declared 19 Nov 2026: the regulatory notes name "NIST IR 8547 (final October 2026)"
     // and cited nothing for it (library row: Final, last updated 2026-10-27).
     getStandard('NIST IR 8547'),
-    getStandard('NSA CNSA 2.0 FAQ'),
-    getStandard('EO-2026-06-22-Securing-the-Nation'),
-    getStandard('OMB-M-26-15'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('What-is-Azure-Dedicated-HSM'), // m-hsm-pqc: wave 4c
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.

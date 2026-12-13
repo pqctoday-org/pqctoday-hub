@@ -16,11 +16,7 @@ export const content: ModuleContent = {
   standards: [
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
-    getStandard('FIPS 205'),
     getStandard('NIST SP 800-227'),
-    getStandard('RFC 3394'),
-    getStandard('EO-2026-06-22-Securing-the-Nation'),
-    getStandard('OMB-M-26-15'),
     getStandard('NIST IR 8547'),
     // RFC 9846 (July 2026) is the current TLS 1.3 specification — its header reads
     // "Obsoletes: 5077, 5246, 6961, 7627, 8422, 8446". Repointed off RFC 8446

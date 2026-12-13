@@ -69,9 +69,6 @@ export const content: ModuleContent = {
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('RFC-9763'),
     getStandard('PKCS11-V32-OS-OASIS'),
-    getStandard('RFC-7512-The-PKCS-11-URI-Scheme'),
-    getStandard('OpenJDK-JEP-496-ML-KEM'),
-    getStandard('OpenJDK-JEP-497-ML-DSA'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('Announcing-NET-10'), // m-crypto-dev-apis: November 2025
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped

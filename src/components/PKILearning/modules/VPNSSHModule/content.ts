@@ -44,7 +44,6 @@ export const content: ModuleContent = {
     getStandard('RFC-9329'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('RFC 10042'), // SSH mlkem768x25519-sha256 (sshConstants.ts)
-    getStandard('RFC-10024'), // TLS 1.3 hybrid groups (protocolSizeComparisons.ts)
     getStandard('OpenSSH-9-9'), // Historical source for ML-KEM key exchange introduction
     getStandard('OpenSSH-Post-Quantum-Cryptography'), // Current PQ status; release notes qualify role/version support
     getStandard('Multiple-Authentication-Exchanges-in-the-Internet-Key-Exchan'), // pt-vpn-sim: RFC 4739

@@ -19,7 +19,6 @@ export const content: ModuleContent = {
     getStandard('FIPS 204'),
     getStandard('FIPS 205'),
     getStandard('NIST SP 800-208'),
-    getStandard('RFC 8554'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('664P7-1-Aircraft-Data-Network-Part-7-Avionics-Full-Duplex-Sw'), // ARINC 664
     getStandard('740-17-Encryption-commodities-software-and-technology-ENC'), // 15 CFR 740.17

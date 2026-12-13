@@ -35,7 +35,6 @@ export const content: ModuleContent = {
     getStandard('FIPS 186-5'),
     getStandard('FIPS 204'),
     getStandard('FIPS 205'),
-    getStandard('RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp'),
     getStandard('NIST IR 8545'),
     getStandard('BSI TR-02102-1'),
     getStandard('NSA CNSA 2.0'),

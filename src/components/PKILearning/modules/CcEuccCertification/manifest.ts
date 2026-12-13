@@ -84,6 +84,8 @@ const manifest: ModuleManifest = {
     'CCMC-2023-04-001-CC2022-Transition-Policy': ['cc'],
     'CCDB-014-Assurance-Continuity-v3-1': ['cc'],
     'CCMC-011-CCRA-EUCC-Coexistence': ['cc', 'eucc-eidas'],
+    'SOGIS-Certificate-Issuance-Ceased-2026': ['cc', 'eucc-eidas'],
+    'EIDAS-REG-910-2014': ['eucc-eidas'],
     'COMMON-CRITERIA': ['cc'],
     'CC-2022-PART2': ['cc'],
     'CC-2022-PART3': ['cc'],
