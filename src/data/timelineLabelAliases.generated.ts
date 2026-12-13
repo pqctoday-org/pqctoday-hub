@@ -307,6 +307,12 @@ export const TIMELINE_LABEL_ALIASES: Record<string, readonly string[]> = {
   'global-microsoft-quantum-safe-program-launch': [
     'Global:Microsoft — Quantum Safe Program Launch',
   ],
+  'global-oasis-pkcs-11-v3-2-approved-as-oasis-standard': [
+    'Global:OASIS — PKCS#11 v3.2 Approved as OASIS Standard',
+  ],
+  'global-oasis-pkcs-11-v3-2-committee-specification-01-approve': [
+    'Global:OASIS — PKCS#11 v3.2 Committee Specification 01 Approved',
+  ],
   'global-oasis-pkcs-11-v3-2-pqc-mechanisms-draft-published': [
     'Global:OASIS — PKCS#11 v3.2 PQC Mechanisms Draft Published',
   ],

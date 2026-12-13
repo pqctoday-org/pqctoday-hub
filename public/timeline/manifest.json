@@ -3582,6 +3582,36 @@
       "unified": "converted",
       "admittedAt": "2026-11-15T03:41:00.607111+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "global-oasis-pkcs-11-v3-2-committee-specification-01-approve",
+      "label": "PKCS-11-v3-2-Committee-Specification-01-Approved",
+      "url": "https://www.oasis-open.org/standard/pkcs-11-specification-version-3-2/",
+      "status": "downloaded",
+      "file": "timeline/PKCS-11-v3-2-Committee-Specification-01-Approved.html",
+      "sizeBytes": 146829,
+      "contentType": "text/html",
+      "sha256": "21ffb538b51778619fd90722392e13b41a1844a7c4c54714e9a52111ade59dc1",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-13T15:13:17.572043+00:00",
+      "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "global-oasis-pkcs-11-v3-2-approved-as-oasis-standard",
+      "label": "PKCS-11-v3-2-Approved-as-OASIS-Standard",
+      "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.2/os/pkcs11-spec-v3.2-os.html",
+      "status": "downloaded",
+      "file": "timeline/PKCS-11-v3-2-Approved-as-OASIS-Standard.html",
+      "sizeBytes": 5477682,
+      "contentType": "text/html",
+      "sha256": "f0d37c635c171be0d80fba2bbaeeb20b945493db5ba325714f51accf3dde0e6d",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-13T15:13:58.185955+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [],
