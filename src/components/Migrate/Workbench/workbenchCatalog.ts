@@ -161,10 +161,12 @@ export function applyProductFacets(
           : s === 'roadmap' || s === 'planned'
             ? 'planned'
             : 'unknown'
-      // 'unsupported' is the stat tile's "none or not determined": both buckets together.
+      // 'unsupported' is the stat tile's "none or not determined (incl. PSK)":
+      // pre-shared key (psk) is not post-quantum algorithm support, so all three
+      // non-PQC buckets sit together and the 4 At-a-glance tiles sum to every product.
       if (
         facets.pqc === 'unsupported'
-          ? bucket !== 'none' && bucket !== 'unknown'
+          ? bucket !== 'none' && bucket !== 'unknown' && bucket !== 'psk'
           : bucket !== facets.pqc
       )
         return false

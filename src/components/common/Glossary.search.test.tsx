@@ -79,3 +79,43 @@ describe('Glossary search — match all words', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 })
+
+describe('Glossary ranking, CSWP.39 matching, and duplicate acronym suppression', () => {
+  it('ranks CMVP and FIPS 140-3 ahead of ACVP', async () => {
+    renderGlossary()
+    await screen.findByText(/terms?$/)
+
+    search('CMVP')
+    const cmvpHeadings = await screen.findAllByRole('heading', { level: 3 })
+    expect(cmvpHeadings[0]).toHaveTextContent('CMVP')
+
+    search('FIPS 140-3')
+    const fipsHeadings = await screen.findAllByRole('heading', { level: 3 })
+    expect(fipsHeadings[0]).toHaveTextContent('FIPS 140-3')
+  })
+
+  it('finds CSWP 39 at rank #1 when searching "CSWP.39"', async () => {
+    renderGlossary()
+    await screen.findByText(/terms?$/)
+    search('CSWP.39')
+    const headings = await screen.findAllByRole('heading', { level: 3 })
+    expect(headings[0]).toHaveTextContent('CSWP 39')
+  })
+
+  it('ranks Known-Answer Test at rank #1 for "KAT"', async () => {
+    renderGlossary()
+    await screen.findByText(/terms?$/)
+    search('KAT')
+    const headings = await screen.findAllByRole('heading', { level: 3 })
+    expect(headings[0]).toHaveTextContent('Known-Answer Test')
+  })
+
+  it('renders CBOM without duplicate "(CBOM)" parenthetical label', async () => {
+    renderGlossary()
+    await screen.findByText(/terms?$/)
+    search('CBOM')
+    const headings = await screen.findAllByRole('heading', { level: 3 })
+    expect(headings[0]).toHaveTextContent('CBOM')
+    expect(screen.queryByText('(CBOM)')).not.toBeInTheDocument()
+  })
+})

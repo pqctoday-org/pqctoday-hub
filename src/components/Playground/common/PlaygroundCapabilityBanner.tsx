@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { Expander } from '@/components/grammar'
+import { Expander, renderInlineCode } from '@/components/grammar'
 import { getPlaygroundCapabilityChecklist } from '@/data/playgroundCapabilityChecklists'
 
 export interface PlaygroundCapabilityBannerProps {
@@ -25,13 +25,13 @@ export const PlaygroundCapabilityBanner: React.FC<PlaygroundCapabilityBannerProp
       >
         <p className="text-xs leading-relaxed sm:text-sm">
           <span className="font-semibold text-foreground">What this sample check establishes:</span>{' '}
-          {spec.whatCheckEstablishes}
+          {renderInlineCode(spec.whatCheckEstablishes)}
         </p>
         <p className="text-xs leading-relaxed sm:text-sm">
           <span className="font-semibold text-foreground">
             Browser sandbox limitation (non-certification boundary):
           </span>{' '}
-          {spec.sandboxLimitation}
+          {renderInlineCode(spec.sandboxLimitation)}
         </p>
         <div>
           <p className="text-xs font-semibold text-foreground sm:text-sm">
@@ -39,7 +39,7 @@ export const PlaygroundCapabilityBanner: React.FC<PlaygroundCapabilityBannerProp
           </p>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-xs sm:text-sm">
             {spec.productionToolRequirements.map((req, idx) => (
-              <li key={idx}>{req}</li>
+              <li key={idx}>{renderInlineCode(req)}</li>
             ))}
           </ul>
         </div>
@@ -68,13 +68,13 @@ export const PlaygroundCapabilityBanner: React.FC<PlaygroundCapabilityBannerProp
             <span className="font-semibold text-foreground">
               What this sample check establishes:
             </span>{' '}
-            {spec.whatCheckEstablishes}
+            {renderInlineCode(spec.whatCheckEstablishes)}
           </p>
           <p className="text-xs sm:text-sm leading-relaxed">
             <span className="font-semibold text-foreground">
               Browser sandbox limitation (non-certification boundary):
             </span>{' '}
-            {spec.sandboxLimitation}
+            {renderInlineCode(spec.sandboxLimitation)}
           </p>
           <div>
             <p className="text-xs sm:text-sm font-semibold text-foreground">
@@ -82,7 +82,7 @@ export const PlaygroundCapabilityBanner: React.FC<PlaygroundCapabilityBannerProp
             </p>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-xs sm:text-sm">
               {spec.productionToolRequirements.map((req, idx) => (
-                <li key={idx}>{req}</li>
+                <li key={idx}>{renderInlineCode(req)}</li>
               ))}
             </ul>
           </div>

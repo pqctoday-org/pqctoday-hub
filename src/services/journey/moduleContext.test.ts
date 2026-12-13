@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { PERSONA_IDS } from '@/data/personaIds'
 import { moduleContext, personaWhoseRoleHolds } from './moduleContext'
-import { allOnPath, rolePathForPersona } from './rolePaths'
+import { isOnPersonaPath } from './rolePaths'
 import { lessonById } from './lessons'
 import { MATRIX_MODULES, makeObjective } from './fixtures'
 
@@ -22,8 +22,7 @@ describe('six-module matrix: every persona, every module', () => {
   for (const persona of PERSONA_IDS) {
     for (const moduleId of MATRIX_MODULES) {
       const tag = lessonById(moduleId)!.lmId
-      const path = rolePathForPersona(persona)!
-      const onPath = allOnPath(path).some((l) => l.lmId === tag)
+      const onPath = isOnPersonaPath(persona, tag)
 
       it(`${persona} · ${moduleId}: lens ${onPath ? 'off' : 'on'}, no step bar without an objective`, () => {
         const ctx = moduleContext({ moduleId, persona, focused: null })
@@ -35,15 +34,11 @@ describe('six-module matrix: every persona, every module', () => {
           // "View as" names another persona whose own path holds the module, or nobody
           if (ctx.viewAs) {
             expect(ctx.viewAs).not.toBe(persona)
-            expect(allOnPath(rolePathForPersona(ctx.viewAs)!).some((l) => l.lmId === tag)).toBe(
-              true
-            )
+            expect(isOnPersonaPath(ctx.viewAs, tag)).toBe(true)
           } else {
             for (const other of PERSONA_IDS) {
               if (other !== persona) {
-                expect(allOnPath(rolePathForPersona(other)!).some((l) => l.lmId === tag)).toBe(
-                  false
-                )
+                expect(isOnPersonaPath(other, tag)).toBe(false)
               }
             }
           }
@@ -92,5 +87,11 @@ describe('six-module matrix: every persona, every module', () => {
     const first = personaWhoseRoleHolds(tag, null)
     expect(first).not.toBeNull()
     expect(personaWhoseRoleHolds(tag, first)).not.toBe(first)
+  })
+
+  it('treats pqc-101 as on-path for developer (Step 1 of Developer / Engineer path)', () => {
+    const ctx = moduleContext({ moduleId: 'pqc-101', persona: 'developer', focused: null })
+    expect(ctx.onRolePath).toBe(true)
+    expect(ctx.lens).toBe(false)
   })
 })

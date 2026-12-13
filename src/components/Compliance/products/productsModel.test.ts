@@ -6,6 +6,7 @@ import {
   coverageOf,
   isPqcCertificate,
   latestCertDate,
+  matchesProductSearch,
   pqcEvidenceKind,
   pqcEvidenceLabel,
   productLifecycle,
@@ -202,5 +203,59 @@ describe('grammar mappings', () => {
     const old = summarizeProduct('p', 'P', [cert({ status: 'Historical' })])
     expect(productLifecycle(old)).toBe('Expired')
     expect(latestCertDate(summarizeProduct('p', 'P', [cert({ certDate: '' })]))).toBeNull()
+  })
+})
+
+describe('matchesProductSearch (algorithm & certification scheme indexing)', () => {
+  it('indexes validated PQC algorithm names and certification scheme aliases', () => {
+    const fipsRow = summarizeProduct('hsm-1', 'Luna HSM', [
+      cert({
+        certType: 'FIPS 140-3',
+        certId: 'CMVP-4567',
+        certVendor: 'Thales',
+        pqcAlgorithms: 'LMS, XMSS',
+      }),
+      cert({
+        certType: 'ACVP',
+        certId: 'A9999',
+        certVendor: 'Thales',
+        pqcAlgorithms: 'ML-KEM-768, ML-DSA-65, SLH-DSA-SHA2-128s',
+      }),
+    ])
+    const ccRow = summarizeProduct('sc-1', 'SmartCard OS', [
+      cert({
+        certType: 'Common Criteria',
+        certId: 'BSI-DSZ-CC-1234',
+        certVendor: 'Infineon',
+        pqcAlgorithms: 'No PQC mechanisms detected',
+      }),
+    ])
+
+    // Algorithm names
+    expect(matchesProductSearch(fipsRow, 'ML-KEM')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'ml-dsa')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'SLH-DSA')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'LMS')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'XMSS')).toBe(true)
+
+    // Scheme names and authority aliases
+    expect(matchesProductSearch(fipsRow, 'FIPS 140-3')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'CMVP')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'ACVP')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'CAVP')).toBe(true)
+    expect(matchesProductSearch(ccRow, 'Common Criteria')).toBe(true)
+    expect(matchesProductSearch(ccRow, 'BSI')).toBe(true)
+
+    // Does not falsely match "No PQC mechanisms detected" on "pqc"
+    expect(matchesProductSearch(ccRow, 'ML-KEM')).toBe(false)
+    expect(matchesProductSearch(ccRow, 'pqc')).toBe(false)
+  })
+
+  it('finds live catalogue products when searching ML-KEM or FIPS 140-3', () => {
+    const rows = buildProductRows(certsByProduct)
+    const mlKemMatches = rows.filter((r) => matchesProductSearch(r, 'ML-KEM'))
+    const fipsMatches = rows.filter((r) => matchesProductSearch(r, 'FIPS 140-3'))
+    expect(mlKemMatches.length).toBeGreaterThan(5)
+    expect(fipsMatches.length).toBeGreaterThan(5)
   })
 })

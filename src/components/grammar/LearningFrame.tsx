@@ -9,6 +9,7 @@ import * as React from 'react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
 import { RoleButton, roleButtonClass } from './RoleButton'
+import { renderInlineCode } from './InlineCodeText'
 
 /* ------------------------------------------------------------------ LearningFrame */
 
@@ -50,7 +51,7 @@ function FrameRow({ eyebrow, text }: { eyebrow: string; text?: string }) {
           Needs owner text
         </span>
       ) : (
-        <p className="type-body text-foreground">{text}</p>
+        <p className="type-body text-foreground">{renderInlineCode(text!)}</p>
       )}
     </div>
   )
@@ -175,7 +176,7 @@ export function NextAction({ hubStep, secondaryStep, ownToolsStep, className }: 
           ~60 px column on phones; this way it wraps onto its own line when the row is narrow. */}
       <p className="type-small min-w-0 flex-[1_1_18rem] text-muted-foreground">
         <strong className="font-semibold text-foreground">With your own tools:</strong>{' '}
-        {ownToolsStep}
+        {renderInlineCode(ownToolsStep)}
       </p>
     </div>
   )

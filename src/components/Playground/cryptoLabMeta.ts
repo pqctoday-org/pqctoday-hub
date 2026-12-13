@@ -170,6 +170,8 @@ export interface FeaturePlayground {
    * reachable before it works — shown as a badge on the card, before the click,
    * rather than a visitor only discovering the requirement on the route itself. */
   requiresLocalSandbox?: boolean
+  /** Search keywords surfaced by `/playground` catalog search and the ⌘K palette. */
+  keywords?: readonly string[]
 }
 
 /** The "Full playgrounds" gradient cards on the Overview. */
@@ -182,6 +184,20 @@ export const FEATURE_PLAYGROUNDS: readonly FeaturePlayground[] = [
       'Sample keygen, KEM, signing and hashing; the workbench shows its selected execution mode.',
     tag: 'ML-KEM · ML-DSA · AES',
     accent: 'primary',
+    keywords: [
+      'interactive',
+      'keygen',
+      'kem',
+      'ml-kem',
+      'ml-dsa',
+      'slh-dsa',
+      'aes',
+      'sign',
+      'verify',
+      'hash',
+      'openssl',
+      'wasm',
+    ],
   },
   {
     to: '/playground/hsm',
@@ -190,6 +206,22 @@ export const FEATURE_PLAYGROUNDS: readonly FeaturePlayground[] = [
     description: 'Real PKCS#11 v3.2 on SoftHSM WASM, dual-engine cross-validation.',
     tag: 'SoftHSM · ACVP',
     accent: 'secondary',
+    keywords: [
+      'PKCS#11 HSM Playground',
+      'PKCS#11',
+      'PKCS11',
+      'HSM',
+      'SoftHSM',
+      'KAT',
+      'known-answer',
+      'ACVP',
+      'ACVTS',
+      'validation',
+      'Wycheproof',
+      'OpenSSL',
+      'conformance',
+      'FIPS',
+    ],
   },
   {
     to: '/playground/cacp',
@@ -198,6 +230,7 @@ export const FEATURE_PLAYGROUNDS: readonly FeaturePlayground[] = [
     description: 'Flip a crypto-agility policy, watch ops switch to PQC.',
     tag: 'KMIP 3.0 · WASM',
     accent: 'success',
+    keywords: ['KMIP', 'KMIP 3.0', 'crypto-agility', 'control plane', 'policy', 'PKCS#11', 'HSM'],
   },
   {
     to: '/playground/docker',
@@ -208,6 +241,7 @@ export const FEATURE_PLAYGROUNDS: readonly FeaturePlayground[] = [
     tag: 'Docker · 5 languages',
     accent: 'warning',
     requiresLocalSandbox: true,
+    keywords: ['Docker', 'sandbox', 'PKCS#11', 'OpenSSL', 'KMIP', 'protocol', '5 languages'],
   },
   {
     // B+ remediation 4.6 (2026-08-10): "promote the HSM capacity calculator to
@@ -281,12 +315,21 @@ export const PERSONA_FEATURED_PAGES: Partial<Record<PersonaId, readonly FeatureP
 const FEATURED_ACCENTS: readonly FeatureAccent[] = ['secondary', 'success', 'primary', 'warning']
 
 /**
+ * The four standalone full playgrounds (Interactive, PKCS#11 HSM, KMIP Control
+ * Plane, Developer Sandbox) — excluding registry tools like `hsm-capacity` that
+ * also appear in the main tool grid.
+ */
+export const FULL_PLAYGROUNDS: readonly FeaturePlayground[] = FEATURE_PLAYGROUNDS.filter(
+  (f) => f.to !== '/playground/hsm-capacity'
+)
+
+/**
  * The four full playgrounds plus the persona's featured tools, as marquee cards.
  * A role with its own featured pages (PERSONA_FEATURED_PAGES) sees those and its
  * tool picks first, with the full playgrounds after them.
  */
 export function featurePlaygroundsFor(persona: PersonaId | null): FeaturePlayground[] {
-  const base = FEATURE_PLAYGROUNDS.filter((f) => f.to !== '/playground/hsm-capacity')
+  const base = FULL_PLAYGROUNDS
   const ids = PERSONA_FEATURED_TOOL_IDS[persona ?? 'none']
   const cards = ids.flatMap((id, i) => {
     const t = WORKSHOP_TOOLS.find((x) => x.id === id)

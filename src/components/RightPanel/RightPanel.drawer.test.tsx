@@ -40,6 +40,7 @@ describe('drawer on the default path', () => {
     mount()
     const region = screen.getByRole('region', { name: 'Assistant' })
     expect(region).toHaveAttribute('data-assistant-layout', 'docked')
+    expect(region).not.toHaveAttribute('aria-modal', 'true')
     // the window is 1024 px wide here, so the automatic width is the narrower one
     expect(region).toHaveStyle({ width: '400px' })
     expect(screen.queryByRole('tab')).toBeNull()
@@ -89,9 +90,22 @@ describe('drawer on the default path', () => {
   it('shows Bookmarks in the same slot, with no Assistant objective area', async () => {
     useRightPanelStore.setState({ isOpen: true, activeTab: 'bookmarks' })
     mount()
-    expect(screen.getByRole('region', { name: 'Bookmarks' })).toBeInTheDocument()
+    const region = screen.getByRole('region', { name: 'Bookmarks' })
+    expect(region).toBeInTheDocument()
+    expect(region).not.toHaveAttribute('aria-modal', 'true')
     expect(await screen.findByText('Saved items')).toBeInTheDocument()
     expect(screen.queryByText('No objective yet')).toBeNull()
+  })
+
+  it.each([
+    ['faq', 'FAQ'],
+    ['guide', 'Page guide'],
+  ] as const)('renders %s drawer as a non-modal region labelled %s', (tab, name) => {
+    useRightPanelStore.setState({ isOpen: true, activeTab: tab })
+    mount()
+    const region = screen.getByRole('region', { name })
+    expect(region).toBeInTheDocument()
+    expect(region).not.toHaveAttribute('aria-modal', 'true')
   })
 })
 

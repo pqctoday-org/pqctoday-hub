@@ -10,6 +10,7 @@ import { Info, ArrowRight } from 'lucide-react'
 import { Chip, RoleButton, WizardStep, verbLabel } from '@/components/grammar'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { logAssessReset } from '../../../utils/analytics'
+import { useCopyToClipboard } from '@/utils/clipboard'
 import { StepPersonaInfoModal } from '../steps/StepPersonaInfoModal'
 import { STEP_META } from './assessFlowModel'
 import { DOMAIN_META } from './tones'
@@ -42,13 +43,17 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
   // (which differs from it on the full track).
   const storeStep = useAssessmentStore((s) => s.currentStep)
   const [infoOpen, setInfoOpen] = useState(false)
-  const [linkCopied, setLinkCopied] = useState(false)
+  const {
+    copied: linkCopied,
+    fallbackText: fallbackLink,
+    errorMessage: copyError,
+    copy: copyLink,
+    reset: resetCopy,
+  } = useCopyToClipboard({ resetMs: 3500 })
 
   useEffect(() => {
-    if (!linkCopied) return
-    const timer = window.setTimeout(() => setLinkCopied(false), 3500)
-    return () => window.clearTimeout(timer)
-  }, [linkCopied])
+    resetCopy()
+  }, [activeKey, storeStep, resetCopy])
 
   const meta = STEP_META[activeKey]
   const cswp = ASSESS_STEP_TO_CSWP39[activeKey]
@@ -60,8 +65,7 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
     const url = new URL(window.location.href)
     // ?step=<n> is 1-based (the address contract); the store counts from 0.
     url.searchParams.set('step', String(storeStep + 1))
-    void navigator.clipboard.writeText(url.toString())
-    setLinkCopied(true)
+    void copyLink(url.toString())
   }
 
   const StepBody = single
@@ -159,13 +163,29 @@ export const AssessQuestionPane: React.FC<AssessQuestionPaneProps> = ({
             ) : undefined
           }
           endActions={
-            <span className="inline-flex items-center gap-2">
+            <span className="inline-flex flex-wrap items-center gap-2">
               <RoleButton emphasis="quiet" onClick={saveLink}>
                 {verbLabel('saveLink')}
               </RoleButton>
               {linkCopied && (
                 <span role="status" aria-live="polite" className="type-small text-chip-ok-fg">
                   Link copied
+                </span>
+              )}
+              {fallbackLink && (
+                <span className="inline-flex flex-wrap items-center gap-1.5">
+                  <span role="alert" className="type-small text-destructive">
+                    {copyError}
+                  </span>
+                  <input
+                    type="text"
+                    readOnly
+                    value={fallbackLink}
+                    aria-label="Resume link to copy manually"
+                    onFocus={(e) => e.currentTarget.select()}
+                    onClick={(e) => e.currentTarget.select()}
+                    className="w-56 max-w-full rounded border border-border bg-muted/40 px-2 py-0.5 type-code text-foreground"
+                  />
                 </span>
               )}
             </span>

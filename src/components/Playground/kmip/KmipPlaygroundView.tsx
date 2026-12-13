@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
-import { ClosedSection } from '@/components/grammar'
+import { ClosedSection, Expander } from '@/components/grammar'
 import {
   Cpu,
   KeyRound,
@@ -1248,80 +1248,90 @@ export function KmipPlaygroundView() {
         }
         preamble={
           <>
-            <PersonaPageNote route="/playground/cacp" className="mb-3" />
-            <p className="text-sm text-muted-foreground -mt-1 mb-2">
-              An educational <Term t="KMIP" /> 3.0 control plane + <Term t="PKCS#11" /> SoftHSM
-              sandbox, compiled to WebAssembly and running{' '}
-              <span className="font-medium text-foreground">entirely in this tab</span> — no server,
-              no Docker. Every operation is a genuine KMIP request answered by the in-browser Rust
-              engine.
-            </p>
-            {/* In-scope chip (A-grade review item #8) — this sandbox proves the
-                control-plane decision + key-management-at-rest path; it does not
-                stand in for a TLS handshake or persistent storage. */}
-            <p className="mb-1 type-small text-muted-foreground">
-              <span className="type-eyebrow mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-bold text-foreground">
-                In scope
-              </span>
-              control plane + key management{' '}
-              <span className="font-medium text-foreground">at rest</span>{' '}
-              <ShieldCheck size={11} className="inline text-status-success" aria-hidden="true" /> ·{' '}
-              educational WASM sandbox (not a FIPS 140-3 CMVP-validated HSM) ·{' '}
-              <span className="italic">TLS handshake &amp; persistence → full Docker sandbox</span>
-            </p>
-            {/* Spec-status disclosure. "Real KMIP 3.0" is true of the engine but
-                says nothing about the standard's maturity, and KMIP 3.0 is NOT a
-                ratified OASIS Standard — it is committee draft CSD02 (7 May 2026),
-                whose public review closed 13 Aug 2026. These three strings are the
-                complete set to update on ratification: here, the Commands
-                op-count claim, and the corpus palette's disclosure banner
-                (KmipCorpusPalette.tsx's KmipCorpusDisclosure). */}
-            <p className="mb-3 type-small text-muted-foreground">
-              <span className="type-eyebrow mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-bold text-foreground">
-                Spec status
-              </span>
-              KMIP 3.0 is an{' '}
-              <span className="font-medium text-foreground">OASIS committee draft</span> (CSD02, May
-              2026), not yet a ratified Standard —{' '}
-              <Button
-                variant="link"
-                onClick={openGuide}
-                data-testid="cacp-spec-status-link"
-                className="h-auto p-0 align-baseline type-small font-normal text-muted-foreground underline underline-offset-2 hover:text-foreground"
-              >
-                what that means
-              </Button>
-            </p>
-            {/* ── Why crypto-agility, not just "post-quantum" (A-grade review E1) ── */}
-            {!whyDismissed && (
-              <div className="mb-4 flex items-start gap-3 rounded-xl border border-status-warning/30 bg-status-warning/10 p-3.5">
-                <Info size={16} className="mt-0.5 shrink-0 text-status-warning" />
-                <div className="min-w-0 flex-1 text-xs text-foreground">
-                  <p className="font-semibold">Why crypto-agility, not just "post-quantum"</p>
-                  <p className="mt-1 text-muted-foreground">
-                    Data encrypted today with classical algorithms can be harvested now and
-                    decrypted later, once a cryptographically-relevant quantum computer exists —{' '}
-                    <span className="font-medium text-foreground">harvest-now, decrypt-later</span>.
-                    The fix isn&apos;t swapping in a PQC algorithm once; it&apos;s a control plane
-                    that can migrate keys again whenever the roadmap changes,{' '}
-                    <span className="font-medium text-foreground">
-                      so a key-management caller that uses stable key names can keep its calls
-                    </span>
-                    . Public keys, certificates, verifier support and the rollout order still have
-                    to be planned. Everything below is that idea made hands-on — flip the policy
-                    strip and watch the same request behave differently.
-                  </p>
-                </div>
+            <PersonaPageNote route="/playground/cacp" className="mb-2" />
+            <div className="mb-2 space-y-1.5">
+              <p className="text-sm text-muted-foreground">
+                An educational <Term t="KMIP" /> 3.0 control plane + <Term t="PKCS#11" /> SoftHSM
+                sandbox, compiled to WebAssembly and running{' '}
+                <span className="font-medium text-foreground">entirely in this tab</span> — no
+                server, no Docker. Every operation is a genuine KMIP request answered by the
+                in-browser Rust engine.
+              </p>
+              {/* In-scope chip (A-grade review item #8) — this sandbox proves the
+                  control-plane decision + key-management-at-rest path; it does not
+                  stand in for a TLS handshake or persistent storage. */}
+              <p className="type-small text-muted-foreground">
+                <span className="type-eyebrow mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-bold text-foreground">
+                  In scope
+                </span>
+                control plane + key management{' '}
+                <span className="font-medium text-foreground">at rest</span>{' '}
+                <ShieldCheck size={11} className="inline text-status-success" aria-hidden="true" />{' '}
+                · educational WASM sandbox (not a FIPS 140-3 CMVP-validated HSM) ·{' '}
+                <span className="italic">
+                  TLS handshake &amp; persistence → full Docker sandbox
+                </span>
+              </p>
+              {/* Spec-status disclosure. "Real KMIP 3.0" is true of the engine but
+                  says nothing about the standard's maturity, and KMIP 3.0 is NOT a
+                  ratified OASIS Standard — it is committee draft CSD02 (7 May 2026),
+                  whose public review closed 13 Aug 2026. These three strings are the
+                  complete set to update on ratification: here, the Commands
+                  op-count claim, and the corpus palette's disclosure banner
+                  (KmipCorpusPalette.tsx's KmipCorpusDisclosure). */}
+              <p className="type-small text-muted-foreground">
+                <span className="type-eyebrow mr-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-bold text-foreground">
+                  Spec status
+                </span>
+                KMIP 3.0 is an{' '}
+                <span className="font-medium text-foreground">OASIS committee draft</span> (CSD02,
+                May 2026), not yet a ratified Standard —{' '}
                 <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={dismissWhy}
-                  className="h-6 shrink-0 px-2 type-small text-muted-foreground hover:text-foreground"
+                  variant="link"
+                  onClick={openGuide}
+                  data-testid="cacp-spec-status-link"
+                  className="h-auto p-0 align-baseline type-small font-normal text-muted-foreground underline underline-offset-2 hover:text-foreground"
                 >
-                  Got it
+                  what that means
                 </Button>
-              </div>
-            )}
+              </p>
+              {/* ── Why crypto-agility, not just "post-quantum" (A-grade review E1) ── */}
+              {!whyDismissed && (
+                <Expander title='Why crypto-agility, not just "post-quantum"'>
+                  <div className="mt-1 flex items-start gap-3 rounded-xl border border-status-warning/30 bg-status-warning/10 p-3.5">
+                    <Info size={16} className="mt-0.5 shrink-0 text-status-warning" />
+                    <div className="min-w-0 flex-1 text-xs text-foreground">
+                      <p className="font-semibold">
+                        Why crypto-agility, not just &quot;post-quantum&quot;
+                      </p>
+                      <p className="mt-1 text-muted-foreground">
+                        Data encrypted today with classical algorithms can be harvested now and
+                        decrypted later, once a cryptographically-relevant quantum computer exists —{' '}
+                        <span className="font-medium text-foreground">
+                          harvest-now, decrypt-later
+                        </span>
+                        . The fix isn&apos;t swapping in a PQC algorithm once; it&apos;s a control
+                        plane that can migrate keys again whenever the roadmap changes,{' '}
+                        <span className="font-medium text-foreground">
+                          so a key-management caller that uses stable key names can keep its calls
+                        </span>
+                        . Public keys, certificates, verifier support and the rollout order still
+                        have to be planned. Everything below is that idea made hands-on — flip the
+                        policy strip and watch the same request behave differently.
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={dismissWhy}
+                      className="h-6 shrink-0 px-2 type-small text-muted-foreground hover:text-foreground"
+                    >
+                      Got it
+                    </Button>
+                  </div>
+                </Expander>
+              )}
+            </div>
           </>
         }
         tabs={[

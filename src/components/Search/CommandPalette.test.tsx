@@ -237,7 +237,8 @@ describe('CommandPalette — Authoritative-only hint', () => {
 describe('CommandPalette — loading line', () => {
   it('shows a polite "Loading search index…" status while the index builds, then the results', async () => {
     let resolve!: (o: Out) => void
-    mocks.getSearchIndex.mockReturnValue(new Promise(() => undefined))
+    let resolvePrewarm!: (v: unknown) => void
+    mocks.getSearchIndex.mockReturnValue(new Promise((r) => (resolvePrewarm = r)))
     mocks.searchWithHidden.mockReturnValue(new Promise<Out>((r) => (resolve = r)))
     renderPalette()
     await type('zzz')
@@ -247,6 +248,7 @@ describe('CommandPalette — loading line', () => {
     expect(status).toHaveAttribute('aria-live', 'polite')
     expect(screen.queryByText(/No results for/)).toBeNull()
 
+    resolvePrewarm({})
     resolve({ results: [hit('glossary-383', 'glossary', 'Purdue Model')], hidden: [] })
     await screen.findByText('Purdue Model')
     expect(screen.queryByText('Loading search index…')).toBeNull()
@@ -258,5 +260,138 @@ describe('CommandPalette — loading line', () => {
     await type('zzzzqqqq')
     expect(await screen.findByText(/No results for/)).toBeInTheDocument()
     expect(screen.queryByText('Loading search index…')).toBeNull()
+  })
+
+  it('shows a non-destructive slow-load notice with Retry after 8s without aborting the in-flight load', async () => {
+    vi.useFakeTimers()
+    let resolvePrewarm!: (v: unknown) => void
+    try {
+      let resolveFirst!: (out: Out) => void
+      mocks.getSearchIndex.mockReturnValue(
+        new Promise((resolve) => {
+          resolvePrewarm = resolve
+        })
+      )
+      mocks.searchWithHidden
+        .mockReturnValueOnce(
+          new Promise<Out>((resolve) => {
+            resolveFirst = resolve
+          })
+        )
+        .mockResolvedValueOnce({
+          results: [hit('glossary-605', 'glossary', 'Known-Answer Test')],
+          hidden: [],
+        })
+      renderPalette()
+      fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), {
+        target: { value: 'KAT' },
+      })
+
+      expect(screen.getByText('Loading search index…')).toBeInTheDocument()
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(8_000)
+      })
+
+      expect(screen.getByText('Still loading search index…')).toBeInTheDocument()
+      const retryBtn = screen.getByRole('button', { name: 'Retry search' })
+      expect(retryBtn).toBeInTheDocument()
+
+      // Clicking Retry recovers immediately
+      fireEvent.click(retryBtn)
+      await act(async () => {
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+
+      expect(screen.getByText('Known-Answer Test')).toBeInTheDocument()
+      // Resolving the earlier superseded promise afterward has no effect
+      resolveFirst({ results: [], hidden: [] })
+    } finally {
+      resolvePrewarm?.({})
+      await act(async () => {
+        await Promise.resolve()
+      })
+      vi.useRealTimers()
+    }
+  })
+
+  it('renders results if a slow search finishes after the 8s slow-load notice appears', async () => {
+    vi.useFakeTimers()
+    let resolvePrewarm!: (v: unknown) => void
+    try {
+      let resolveSlow!: (out: Out) => void
+      mocks.getSearchIndex.mockReturnValue(
+        new Promise((resolve) => {
+          resolvePrewarm = resolve
+        })
+      )
+      mocks.searchWithHidden.mockReturnValueOnce(
+        new Promise<Out>((resolve) => {
+          resolveSlow = resolve
+        })
+      )
+      renderPalette()
+      fireEvent.change(screen.getByRole('combobox', { name: 'Search' }), {
+        target: { value: 'KAT' },
+      })
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(8_000)
+      })
+      expect(screen.getByText('Still loading search index…')).toBeInTheDocument()
+
+      await act(async () => {
+        resolveSlow({
+          results: [hit('glossary-605', 'glossary', 'Known-Answer Test')],
+          hidden: [],
+        })
+        await Promise.resolve()
+        await Promise.resolve()
+      })
+
+      expect(screen.getByText('Known-Answer Test')).toBeInTheDocument()
+    } finally {
+      resolvePrewarm?.({})
+      await act(async () => {
+        await Promise.resolve()
+      })
+      vi.useRealTimers()
+    }
+  })
+
+  it('shares a single in-flight pre-warm promise across rapid open/close cycles', async () => {
+    let finishPrewarm!: () => void
+    mocks.getSearchIndex.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishPrewarm = () => resolve({})
+        })
+    )
+    const onClose = vi.fn()
+    const { rerender } = render(
+      <MemoryRouter>
+        <CommandPalette isOpen onClose={onClose} />
+      </MemoryRouter>
+    )
+    await waitFor(() => expect(mocks.getSearchIndex).toHaveBeenCalledTimes(1))
+
+    rerender(
+      <MemoryRouter>
+        <CommandPalette isOpen={false} onClose={onClose} />
+      </MemoryRouter>
+    )
+    rerender(
+      <MemoryRouter>
+        <CommandPalette isOpen onClose={onClose} />
+      </MemoryRouter>
+    )
+
+    // Still only 1 in-flight call while the first pre-warm has not settled
+    expect(mocks.getSearchIndex).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      finishPrewarm()
+      await Promise.resolve()
+    })
   })
 })

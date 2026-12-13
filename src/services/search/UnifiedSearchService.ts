@@ -8,6 +8,14 @@ import { getTrustScore } from '@/data/trustScore'
 import type { TrustTier } from '@/data/trustScore'
 import { toolSearchEntries } from './toolSearchEntries'
 import { pageSearchEntries } from './pageSearchEntries'
+import {
+  computeExactMatchScore,
+  disambiguateDuplicateTitles,
+  expandPunctuatedQuery,
+  isExcludedByProvenance,
+  normalizeSearchKey,
+  sanitizeChunkProvenance,
+} from '@/utils/searchRanking'
 
 /**
  * UnifiedSearchService — single MiniSearch instance + entityIndex + corpus map
@@ -218,27 +226,31 @@ export class UnifiedSearchService {
     if (!response.ok) {
       throw new Error(`Failed to load RAG corpus: ${response.status}`)
     }
-    const data = await response.json()
+    const data: unknown = await response.json()
 
     if (Array.isArray(data)) {
       this._corpus = await withRegistryEntries(data)
       this._generatedAt = null
     } else {
-      this._corpus = await withRegistryEntries(data.chunks ?? [])
-      this._generatedAt = data.generatedAt ?? null
+      const payload = data as { chunks?: RAGChunk[]; generatedAt?: string }
+      this._corpus = await withRegistryEntries(payload.chunks ?? [])
+      this._generatedAt = payload.generatedAt ?? null
     }
 
     await this.buildIndexAsync()
   }
 
-  /** Dedupe the corpus and rebuild the alias lookups (cheap, synchronous). */
+  /** Dedupe the corpus, apply provenance filtering/sanitization, and rebuild alias lookups. */
   private prepareCorpus(): void {
     this.buildGeneration++
     this._corpusById.clear()
     this._entityIndex.clear()
 
-    // Deduplicate by id — last entry wins
-    for (const chunk of this._corpus) {
+    // Deduplicate by id (last entry wins), excluding test/fixture chunks by provenance
+    // and sanitizing leaked module-content component identifiers.
+    for (const rawChunk of this._corpus) {
+      if (isExcludedByProvenance(rawChunk)) continue
+      const chunk = sanitizeChunkProvenance(rawChunk)
       this._corpusById.set(chunk.id, chunk)
     }
     this._corpus = Array.from(this._corpusById.values())
@@ -330,6 +342,8 @@ export class UnifiedSearchService {
     // Title and title variants
     const titleLower = chunk.title.toLowerCase()
     pushAlias(titleLower)
+    const titleNorm = normalizeSearchKey(chunk.title)
+    if (titleNorm && titleNorm !== titleLower) pushAlias(titleNorm)
     // "ML-DSA-44" → "ml-dsa", "ml dsa"
     const baseName = titleLower.replace(/-\d+.*$/, '').trim()
     if (baseName !== titleLower) pushAlias(baseName)
@@ -351,8 +365,16 @@ export class UnifiedSearchService {
     if (!m) return
 
     pushAlias(m.acronym)
+    if (typeof m.acronym === 'string') {
+      const acronymNorm = normalizeSearchKey(m.acronym)
+      if (acronymNorm) pushAlias(acronymNorm)
+    }
     pushAlias(m.categoryName)
     pushAlias(m.referenceId)
+    if (typeof m.referenceId === 'string') {
+      const refNorm = normalizeSearchKey(m.referenceId)
+      if (refNorm) pushAlias(refNorm)
+    }
     pushAlias(m.country)
     pushAlias(m.org)
 
@@ -459,7 +481,9 @@ export class UnifiedSearchService {
     }
   ): PaletteResult[] {
     if (!this._index) return []
-    return this.selectPalette(this.rankPalette(query), opts).map(toPaletteResult)
+    return disambiguateDuplicateTitles(
+      this.selectPalette(this.rankPalette(query), opts).map(toPaletteResult)
+    )
   }
 
   /**
@@ -481,7 +505,9 @@ export class UnifiedSearchService {
   ): { results: PaletteResult[]; hidden: PaletteHiddenHit[] } {
     if (!this._index) return { results: [], hidden: [] }
     const ranked = this.rankPalette(query)
-    const results = this.selectPalette(ranked, opts).map(toPaletteResult)
+    const results = disambiguateDuplicateTitles(
+      this.selectPalette(ranked, opts).map(toPaletteResult)
+    )
     if (!opts?.authoritativeOnly) return { results, hidden: [] }
     const shown = new Set(results.map((r) => r.id))
     const unfiltered = this.selectPalette(ranked, { ...opts, authoritativeOnly: false })
@@ -491,8 +517,9 @@ export class UnifiedSearchService {
     return { results, hidden }
   }
 
-  /** MiniSearch hits (+ exact entityIndex matches) re-scored by trust tier and sorted best-first. */
+  /** MiniSearch hits (+ exact entityIndex matches) re-scored by trust tier + exact-match boost. */
   private rankPalette(query: string): RankedHit[] {
+    const expandedQuery = expandPunctuatedQuery(query)
     const raw = this._index!.search(query)
     const seen = new Set<string>()
     const rescored: RankedHit[] = raw.map((r) => {
@@ -500,15 +527,33 @@ export class UnifiedSearchService {
       const chunk = this._corpusById.get(r.id)
       const tier = chunk ? this.resolveTier(chunk) : null
       const multiplier = trustTierMultiplier(tier)
-      return { r, chunk, tier, score: r.score * multiplier }
+      const score = computeExactMatchScore(query, chunk, r.score * multiplier)
+      return { r, chunk, tier, score }
     })
 
+    // If dot-separated standard IDs expanded (e.g. "CSWP.39" -> "CSWP 39"), merge
+    // any additional hits from the expanded query.
+    if (expandedQuery !== query) {
+      for (const r of this._index!.search(expandedQuery)) {
+        if (seen.has(r.id)) continue
+        seen.add(r.id)
+        const chunk = this._corpusById.get(r.id)
+        const tier = chunk ? this.resolveTier(chunk) : null
+        const multiplier = trustTierMultiplier(tier)
+        const score = computeExactMatchScore(query, chunk, r.score * multiplier)
+        rescored.push({ r, chunk, tier, score })
+      }
+    }
+
     // Supplement with exact entityIndex hits (metadata keys like vendorId,
-    // patentNumber, sourceId, toolId, refId, acronym) that MiniSearch missed
-    // because MiniSearch only indexes title/content/category.
+    // patentNumber, sourceId, toolId, refId, acronym, normalized titles) that
+    // MiniSearch missed because MiniSearch only indexes title/content/category.
     const exactKey = query.trim().toLowerCase()
-    const entityIds = exactKey ? this._entityIndex.get(exactKey) : undefined
-    if (entityIds && entityIds.length > 0) {
+    const normKey = normalizeSearchKey(query)
+    const entityKeys = exactKey === normKey ? [exactKey] : [exactKey, normKey]
+    for (const key of entityKeys) {
+      const entityIds = key ? this._entityIndex.get(key) : undefined
+      if (!entityIds || entityIds.length === 0) continue
       for (const id of entityIds) {
         if (seen.has(id)) continue
         const chunk = this._corpusById.get(id)
@@ -516,17 +561,18 @@ export class UnifiedSearchService {
         seen.add(id)
         const tier = this.resolveTier(chunk)
         const multiplier = trustTierMultiplier(tier)
+        const score = computeExactMatchScore(query, chunk, 10 * multiplier)
         rescored.push({
           r: {
             id: chunk.id,
             score: 10,
-            terms: [exactKey],
-            queryTerms: [exactKey],
-            match: { [exactKey]: ['metadata'] },
+            terms: [key],
+            queryTerms: [key],
+            match: { [key]: ['metadata'] },
           } as MiniSearchResult,
           chunk,
           tier,
-          score: 10 * multiplier,
+          score,
         })
       }
     }

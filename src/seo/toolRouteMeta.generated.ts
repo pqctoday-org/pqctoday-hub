@@ -119,7 +119,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/business/tools/cost-model-explorer',
     title: 'Cost Model Explorer — PQC Business Tool | PQC Today',
     description:
-      'Compare the six PQC costing-model families on one scenario, with a live Monte Carlo run',
+      'Compare five PQC migration costing methods against a Cost-of-Inaction reference line on one scenario, with a live Monte Carlo run',
     kind: 'business-tool',
     index: true,
     sourceGlobs: [

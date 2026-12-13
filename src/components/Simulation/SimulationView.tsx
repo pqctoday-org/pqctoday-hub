@@ -160,6 +160,7 @@ import {
 } from '@/simulation/maturityScale'
 import { pickBriefCheckQuestion } from '@/simulation/briefCheck'
 import { useSandboxAvailable } from '@/components/Playground/useSandboxAvailable'
+import { useSandboxStore } from '@/store/useSandboxStore'
 import { computeReadiness } from '@/simulation/readiness'
 import {
   isDeclaredPlanningEdge,
@@ -666,6 +667,8 @@ export function SimulationView() {
   // when unavailable they show LOCKED and never open or auto-complete (bonus steps,
   // so they never block a maturity band either — see isGatingStep).
   const sandboxAvail = useSandboxAvailable()
+  const localSandboxEnabled = useSandboxStore((s) => s.localSandboxEnabled)
+  const setLocalSandboxEnabled = useSandboxStore((s) => s.setLocalSandboxEnabled)
 
   const LearnComp = learnEmbed ? SIM_LEARN_MODULES[learnEmbed.moduleId] : null
 
@@ -5078,7 +5081,20 @@ export function SimulationView() {
                                                   </div>
                                                   <Expander compact title="Why?">
                                                     Hands-on lab — start a sandbox to run it.
-                                                    Optional: it never blocks your maturity level.
+                                                    Optional: it never blocks your maturity level.{' '}
+                                                    <Button
+                                                      type="button"
+                                                      variant="link"
+                                                      size="sm"
+                                                      onClick={() =>
+                                                        setLocalSandboxEnabled(!localSandboxEnabled)
+                                                      }
+                                                      className="h-auto p-0 font-semibold text-primary-legible underline underline-offset-2"
+                                                    >
+                                                      {localSandboxEnabled
+                                                        ? 'Disable local sandbox'
+                                                        : 'Connect local sandbox'}
+                                                    </Button>
                                                   </Expander>
                                                 </Fragment>
                                               )

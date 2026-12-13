@@ -110,13 +110,42 @@ describe('Migrate, Replace what you own', () => {
     ).toBeInTheDocument()
   })
 
-  it('"none or not determined" is one tile and one visible, clearable pill', () => {
+  it('"none or not determined (incl. PSK)" is one tile and one visible, clearable pill', () => {
     renderAt()
-    fireEvent.click(screen.getByRole('button', { name: /none or not determined/ }))
-    const pill = screen.getByRole('button', { name: 'None or not determined' })
+    fireEvent.click(screen.getByRole('button', { name: /none or not determined \(incl\. PSK\)/ }))
+    const pill = screen.getByRole('button', { name: 'None or not determined (incl. PSK)' })
     expect(pill).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(pill)
-    expect(screen.queryByRole('button', { name: 'None or not determined' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'None or not determined (incl. PSK)' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('the 4 At a glance stat tiles sum to the exact total record count', () => {
+    renderAt()
+    const tiles = within(screen.getByRole('region', { name: 'At a glance' }))
+    const values = tiles
+      .getAllByRole('button')
+      .map((btn) => Number(btn.querySelector('[data-tile-value]')!.textContent!.replace(/,/g, '')))
+    expect(values).toHaveLength(4)
+    expect(values.reduce((sum, n) => sum + n, 0)).toBe(softwareData.length)
+  })
+
+  it('collapses the At a glance stat tiles when a search query is active', () => {
+    renderAt()
+    expect(screen.getByRole('region', { name: 'At a glance' })).toBeInTheDocument()
+    const search = screen.getByRole('searchbox', { name: 'Search migrate' })
+    fireEvent.change(search, { target: { value: 'openssl' } })
+    expect(screen.queryByRole('region', { name: 'At a glance' })).not.toBeInTheDocument()
+    fireEvent.change(search, { target: { value: '   ' } })
+    expect(screen.getByRole('region', { name: 'At a glance' })).toBeInTheDocument()
+  })
+
+  it('applies scroll-margin clearance to the tab bar so sticky header does not intercept tab clicks', () => {
+    renderAt()
+    const tablist = screen.getByRole('tablist', { name: 'Migrate' })
+    expect(tablist.parentElement?.className).toContain('scroll-mt-28')
+    expect(tablist.parentElement?.className).toContain('[&_button]:scroll-mt-28')
   })
 
   it('areas are compact cards, and the foundations a group of the facet column', () => {

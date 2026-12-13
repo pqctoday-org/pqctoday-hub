@@ -37,6 +37,7 @@ interface LayerGroup {
 
 function groupByLayer(items: SoftwareItem[]): LayerGroup[] {
   const groups: LayerGroup[] = []
+  const matched = new Set<SoftwareItem>()
 
   for (const layer of LAYERS) {
     const products = items.filter((item) => {
@@ -44,6 +45,7 @@ function groupByLayer(items: SoftwareItem[]): LayerGroup[] {
       return layers.includes(layer.id)
     })
     if (products.length > 0) {
+      for (const p of products) matched.add(p)
       groups.push({
         layerId: layer.id,
         label: layer.label,
@@ -51,6 +53,16 @@ function groupByLayer(items: SoftwareItem[]): LayerGroup[] {
         products,
       })
     }
+  }
+
+  const ungrouped = items.filter((item) => !matched.has(item))
+  if (ungrouped.length > 0) {
+    groups.push({
+      layerId: 'other',
+      label: 'Other',
+      icon: Package,
+      products: ungrouped,
+    })
   }
 
   return groups

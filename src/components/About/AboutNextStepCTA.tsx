@@ -39,7 +39,7 @@ const PERSONA_CTAS: Record<PersonaId, CtaSpec> = {
     icon: <ClipboardCheck size={20} className="text-primary" />,
     title: 'Scope your compliance checklist',
     body: 'Start from the obligations register and turn what applies to you into a scoped checklist with owners and evidence links.',
-    to: '/compliance?tab=obligations',
+    to: '/compliance?tab=rules-standards',
     destination: 'compliance-obligations',
     cta: 'Open obligations',
   },

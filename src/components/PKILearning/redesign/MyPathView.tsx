@@ -121,6 +121,10 @@ export const MyPathView = ({
     return isVisible ? ids.filter(isVisible) : ids
   }, [personaId, tier, isVisible])
   const groups = useMemo(() => groupByStage(listedIds), [listedIds])
+  const visibleGroups = useMemo(() => {
+    const nonEmpty = groups.filter((g) => g.ids.length > 0)
+    return nonEmpty.length > 0 ? nonEmpty : groups
+  }, [groups])
 
   // The two sections a link can ask for: a link that arrives while the page is open opens its section.
   // "Your objectives" also opens by itself while the learner has an active objective (owner decision,
@@ -148,10 +152,10 @@ export const MyPathView = ({
 
   const [pickedStage, setPickedStage] = useState<number | null>(null)
   const stageN =
-    pickedStage !== null && groups.some((g) => g.stage.n === pickedStage)
+    pickedStage !== null && visibleGroups.some((g) => g.stage.n === pickedStage)
       ? pickedStage
-      : openingStage(groups, isDone)
-  const stage = groups.find((g) => g.stage.n === stageN) ?? groups[0]
+      : openingStage(visibleGroups, isDone)
+  const stage = visibleGroups.find((g) => g.stage.n === stageN) ?? visibleGroups[0]
 
   // Resume respects the active track: the next incomplete essential, or the next module of the full path.
   const resumeId = useMemo(() => {
@@ -444,8 +448,8 @@ export const MyPathView = ({
                 label="The five stages"
                 bare
                 wrap
-                arrows="after"
-                steps={groups.map((g) => ({
+                arrows
+                steps={visibleGroups.map((g) => ({
                   id: String(g.stage.n),
                   label: g.stage.name,
                   count: g.ids.length,

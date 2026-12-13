@@ -40,10 +40,30 @@ interface CommandPaletteProps {
  * were already promise-based, so nothing about the search behaviour changes.
  */
 type SearchModule = typeof import('@/services/search/SearchIndex')
+const SEARCH_LOAD_TIMEOUT_MS = 8_000
 let searchModulePromise: Promise<SearchModule> | null = null
+let sharedPrewarmPromise: Promise<unknown> | null = null
+
 const loadSearchModule = (): Promise<SearchModule> => {
-  searchModulePromise ??= import('@/services/search/SearchIndex')
+  if (!searchModulePromise) {
+    searchModulePromise = import('@/services/search/SearchIndex').catch((err) => {
+      searchModulePromise = null
+      throw err
+    })
+  }
   return searchModulePromise
+}
+
+/** Single shared in-flight pre-warm promise so rapid open/close never races. */
+const ensureSearchIndexPrewarm = (): Promise<unknown> => {
+  if (!sharedPrewarmPromise) {
+    sharedPrewarmPromise = loadSearchModule()
+      .then((m) => m.getSearchIndex())
+      .finally(() => {
+        sharedPrewarmPromise = null
+      })
+  }
+  return sharedPrewarmPromise
 }
 
 const EXAMPLE_QUERIES = [
@@ -87,6 +107,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   // True once the search index has finished building at least once. Until then an empty
   // result list means "still loading", not "no matches".
   const [indexReady, setIndexReady] = useState(false)
+  const [slowLoad, setSlowLoad] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [activeIdx, setActiveIdx] = useState(0)
   const [showAdvanced, setShowAdvanced] = useState(false)
@@ -118,8 +139,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   useEffect(() => {
     if (!isOpen) return
     let cancelled = false
-    loadSearchModule()
-      .then((m) => m.getSearchIndex())
+    ensureSearchIndexPrewarm()
       .then(() => {
         if (!cancelled) setIndexReady(true)
       })
@@ -135,6 +155,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       setQuery('')
       setResults([])
       setError(null)
+      setSlowLoad(false)
       setActiveIdx(0)
       setCompletedKey(null)
       const focusTimer = setTimeout(() => inputRef.current?.focus(), 50)
@@ -150,12 +171,20 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       setHidden([])
       setExpanded(new Set())
       setError(null)
+      setSlowLoad(false)
       setActiveIdx(0)
       return
     }
 
     let cancelled = false
     setError(null)
+    setSlowLoad(false)
+
+    // Non-destructive UI slow-load indicator: surface a Retry option after 8s
+    // without aborting the underlying corpus fetch or index build.
+    const timeoutId = setTimeout(() => {
+      if (!cancelled) setSlowLoad(true)
+    }, SEARCH_LOAD_TIMEOUT_MS)
 
     // `ensureSources` (WS6a, extended WS22 Stage 3): the two tool registries and
     // the page tier are narrow sources in a corpus of thousands of prose chunks,
@@ -179,6 +208,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         setHidden(hiddenHits.filter(keep))
         setExpanded(new Set())
         setIndexReady(true)
+        setSlowLoad(false)
         setActiveIdx(0)
         setCompletedKey(searchKey)
       })
@@ -187,12 +217,17 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         console.error('Search failed', err)
         setResults([])
         setHidden([])
+        setSlowLoad(false)
         setError(err instanceof Error ? err.message : 'Search index failed to load')
         setCompletedKey(searchKey)
+      })
+      .finally(() => {
+        clearTimeout(timeoutId)
       })
 
     return () => {
       cancelled = true
+      clearTimeout(timeoutId)
     }
   }, [isOpen, query, curiousLocked, showAdvanced, authoritativeOnly, searchKey])
 
@@ -435,13 +470,31 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                 </div>
               ) : loading ? (
                 /* Index still building (up to ~17 s on slow CPUs) or first query
-                   in flight: say so instead of rendering a blank list. */
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="flex items-center justify-center gap-2 py-12 type-body text-muted-foreground"
-                >
-                  {indexReady ? 'Searching…' : 'Loading search index…'}
+                   in flight: say so instead of rendering a blank list. After 8 s
+                   surface a non-destructive Retry option while the load continues. */
+                <div className="flex flex-col items-center justify-center gap-3 py-12 text-center px-6">
+                  <p role="status" aria-live="polite" className="type-body text-muted-foreground">
+                    {slowLoad
+                      ? indexReady
+                        ? 'Still searching…'
+                        : 'Still loading search index…'
+                      : indexReady
+                        ? 'Searching…'
+                        : 'Loading search index…'}
+                  </p>
+                  {slowLoad && (
+                    <RoleButton
+                      emphasis="secondary"
+                      dense
+                      onClick={() => {
+                        setSlowLoad(false)
+                        setAttempt((previous) => previous + 1)
+                        inputRef.current?.focus()
+                      }}
+                    >
+                      Retry search
+                    </RoleButton>
+                  )}
                 </div>
               ) : results.length === 0 ? (
                 /* No results */

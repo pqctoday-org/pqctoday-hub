@@ -24,6 +24,10 @@ export const OFFLINE_MESSAGE =
 export const STILL_OLD_TITLE = 'Still loading an older version'
 export const STILL_OLD_MESSAGE =
   'Your browser is still using files saved from an older version of PQC Today. Reset the saved files to load the current version. Your progress and settings are kept.'
+/** Neutral reload fallback when a module fails to load for a non-stale reason (e.g. HTTP 500 or runtime error). */
+export const MODULE_LOAD_ERROR_TITLE = 'This page could not finish loading'
+export const MODULE_LOAD_ERROR_MESSAGE =
+  'A required page module failed to load. Reload the page to try again. Your progress and settings are kept.'
 /** Shown when an in-browser engine (WebAssembly) could not start. */
 export const ENGINE_LOAD_TITLE = 'A tool engine could not start'
 export const ENGINE_LOAD_MESSAGE =
@@ -53,12 +57,21 @@ export function currentBuildId(): string {
   return ''
 }
 
-/**
- * Browser wording for "a split file could not be loaded" (Chrome, Firefox, Safari,
- * Vite CSS). A bare "Failed to fetch" is NOT one: that is any failed network
- * request (a data file, a sample download), and a new release is not its cause.
- */
-export function isStaleBuildError(error: unknown): boolean {
+const SERVER_OR_RUNTIME_ERROR_RE =
+  /\b(50[0-4]|5\d\d)\b|internal server error|bad gateway|service unavailable|gateway timeout|syntaxerror|referenceerror|rangeerror|evalerror|unexpected token|unexpected end of|err_connection|err_aborted|err_blocked|err_timed_out|err_network|\bcors\b/i
+
+const NON_CHUNK_PATH_RE = /\/(src|@vite|@fs|api)\//i
+
+function httpStatusOf(error: unknown): number | null {
+  if (!error || typeof error !== 'object') return null
+  const record = error as { status?: unknown; statusCode?: unknown }
+  if (typeof record.status === 'number') return record.status
+  if (typeof record.statusCode === 'number') return record.statusCode
+  return null
+}
+
+/** True when the error matches browser wording for a failed dynamic module / chunk load. */
+export function isModuleLoadError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
   const msg = message.toLowerCase()
   return (
@@ -68,6 +81,39 @@ export function isStaleBuildError(error: unknown): boolean {
     msg.includes('loading css chunk') ||
     msg.includes('unable to preload css')
   )
+}
+
+/**
+ * Browser wording for "a split file could not be loaded" (Chrome, Firefox, Safari,
+ * Vite CSS). A bare "Failed to fetch" is NOT one: that is any failed network
+ * request (a data file, a sample download), and a new release is not its cause.
+ *
+ * Generic HTTP 5xx server failures, network/CORS aborts, dev-source/API paths, and
+ * runtime syntax/reference errors inside a module are also NOT stale-build errors —
+ * misclassifying them as "Still loading an older version" misleads fresh-browser
+ * visitors when the server or module itself threw.
+ */
+export function isStaleBuildError(error: unknown): boolean {
+  if (!isModuleLoadError(error)) return false
+  const status = httpStatusOf(error)
+  if (status !== null && status !== 404) return false
+
+  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
+  if (SERVER_OR_RUNTIME_ERROR_RE.test(message)) return false
+
+  const url = failingUrlOf(error)
+  if (url && NON_CHUNK_PATH_RE.test(url)) return false
+
+  return true
+}
+
+export type ModuleLoadErrorKind = 'stale-build' | 'module-load' | 'other'
+
+/** Classifies an error as a stale-build chunk mismatch, another module load failure, or other. */
+export function classifyModuleLoadError(error: unknown): ModuleLoadErrorKind {
+  if (isStaleBuildError(error)) return 'stale-build'
+  if (isModuleLoadError(error)) return 'module-load'
+  return 'other'
 }
 
 /**
@@ -89,10 +135,11 @@ export function isEngineLoadError(error: unknown): boolean {
   )
 }
 
-/** A failed network request that is not a split file: retrying needs a fresh page load. */
+/** A failed network or non-stale module load request: retrying needs a fresh page load. */
 export function isNetworkFetchError(error: unknown): boolean {
+  if (isStaleBuildError(error)) return false
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
-  return !isStaleBuildError(error) && message.toLowerCase().includes('failed to fetch')
+  return message.toLowerCase().includes('failed to fetch') || isModuleLoadError(error)
 }
 
 /** The URL named by a load failure, when the message carries one. */

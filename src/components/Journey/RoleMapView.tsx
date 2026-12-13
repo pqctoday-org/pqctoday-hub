@@ -29,7 +29,7 @@ import { HistoryPanel } from '@/components/RightPanel/HistoryPanel'
 import { RoleSwitchDialog, roleLabel } from './RoleSwitch'
 import { usePersonaStore, type Region } from '@/store/usePersonaStore'
 import { useIsDone } from '@/hooks/useJourney'
-import { allOnPath, rolePathForPersona } from '@/services/journey/rolePaths'
+import { allOnPath, rolePathForPersona, workRoleTitle } from '@/services/journey/rolePaths'
 import { resolvePreviewRole } from '@/services/journey/previewRole'
 import { startHere } from '@/services/journey/levels'
 import { STAGES, type TreeLesson } from '@/services/journey/lessons'
@@ -103,17 +103,19 @@ export function RoleMapView({ frame }: { frame?: RoleMapFrame } = {}) {
     return [...areas.values()].sort((a, b) => b.total - a.total || a.title.localeCompare(b.title))
   }, [everything, isDone])
 
-  const shownDone = path ? path.parts.filter((l) => isDone(l.lmId)).length : 0
   const allLessons: TreeLesson[] = path ? [...path.parts, ...path.more] : []
   const doneAll = allLessons.filter((l) => isDone(l.lmId)).length
+  const niceRoleName = path?.roleId ? workRoleTitle(path.roleId) : null
   const heading = path
     ? `${
         path.kind === 'common-ground'
           ? 'The common-ground lessons'
           : preview
             ? `Path for ${preview.label}`
-            : 'Your path'
-      } · ${shownDone} of ${path.parts.length} done`
+            : niceRoleName
+              ? `NICE role · ${niceRoleName}`
+              : 'Your path'
+      } · ${doneAll} of ${allLessons.length} done`
     : 'Your path'
 
   const notice = preview ? (
@@ -265,9 +267,13 @@ export function RoleMapView({ frame }: { frame?: RoleMapFrame } = {}) {
             <StatTiles
               title="At a glance"
               hideTitle={false}
-              aside="modules for this role"
+              aside={niceRoleName ? `NICE work role: ${niceRoleName}` : 'modules for this role'}
               tiles={[
-                { id: 'total', label: 'modules on this path', value: String(allLessons.length) },
+                {
+                  id: 'total',
+                  label: niceRoleName ? 'NICE role modules' : 'modules on this path',
+                  value: String(allLessons.length),
+                },
                 { id: 'done', label: 'done', value: String(doneAll) },
                 {
                   id: 'togo',

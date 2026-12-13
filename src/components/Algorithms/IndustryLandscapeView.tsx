@@ -136,6 +136,13 @@ export function formatMarketSize(usd: number): string {
   return `$${Math.round(usd / 1e6)}M`
 }
 
+/** Formats a USD market-size range, collapsing identical rounded bounds (e.g. "$14B–$14B" -> "$14B"). */
+export function formatMarketSizeRange(lo: number, hi: number): string {
+  const loText = formatMarketSize(lo)
+  const hiText = formatMarketSize(hi)
+  return loText === hiText ? loText : `${loText}–${hiText}`
+}
+
 const METRIC_LABEL: Record<string, string> = {
   value_added: 'value added',
   revenue: 'revenue',
@@ -1106,7 +1113,7 @@ function CyberOpportunityBadge({ industry }: { industry: string }) {
       title={`Estimated cybersecurity-opportunity range — ${est.confidence} confidence. Basis: ${est.basis}. Not an official statistic: mixes ENISA sector data with lower-rigor semi-official surveys, self-computed. See INDUSTRY-CYBER-OPPORTUNITY-RANKING-REPORT-08172026.md.`}
       className="inline-flex items-center gap-1 rounded-full bg-status-info/10 px-2 py-0.5 text-xs font-medium text-status-info"
     >
-      Est. cyber opportunity: {formatMarketSize(est.lo)}–{formatMarketSize(est.hi)}
+      Est. cyber opportunity: {formatMarketSizeRange(est.lo, est.hi)}
       <span className="font-normal">({est.confidence} confidence)</span>
     </span>
   )

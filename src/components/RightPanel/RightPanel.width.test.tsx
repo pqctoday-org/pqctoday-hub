@@ -35,7 +35,7 @@ const mount = () =>
   )
 
 const region = () => screen.getByRole('region', { name: 'Assistant' })
-const handle = () => screen.getByRole('separator', { name: 'Resize the Assistant' })
+const handle = (name = 'Resize Assistant') => screen.getByRole('separator', { name })
 
 describe('the docked drawer width', () => {
   it('is 520 px on a wide window, with a labelled resize handle on its left edge', () => {
@@ -87,13 +87,24 @@ describe('the docked drawer width', () => {
     )
   })
 
-  it('is shared by the other drawer views, which carry the handle but not the buttons', () => {
+  it('is shared by the other drawer views, which carry a drawer-specific handle label and not the buttons', () => {
     useRightPanelStore.setState({ isOpen: true, activeTab: 'bookmarks' })
     useAssistantWidthStore.getState().setWidth(600)
     mount()
-    expect(screen.getByRole('region', { name: 'Bookmarks' })).toHaveStyle({ width: '600px' })
+    const bookmarksRegion = screen.getByRole('region', { name: 'Bookmarks' })
+    expect(bookmarksRegion).toHaveStyle({ width: '600px' })
+    expect(bookmarksRegion).not.toHaveAttribute('aria-modal', 'true')
     expect(screen.queryByRole('button', { name: 'Wider' })).toBeNull()
-    expect(handle()).toBeInTheDocument()
+    expect(handle('Resize Bookmarks')).toBeInTheDocument()
+  })
+
+  it('labels the Page guide resize handle as Resize Page guide instead of Assistant', () => {
+    useRightPanelStore.setState({ isOpen: true, activeTab: 'guide' })
+    mount()
+    const guideRegion = screen.getByRole('region', { name: 'Page guide' })
+    expect(guideRegion).not.toHaveAttribute('aria-modal', 'true')
+    expect(handle('Resize Page guide')).toBeInTheDocument()
+    expect(screen.queryByRole('separator', { name: /Assistant/i })).toBeNull()
   })
 
   it('has no handle and no width buttons on the full-screen sheet', () => {
