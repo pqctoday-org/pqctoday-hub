@@ -42,7 +42,6 @@ import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { HubLensRow } from '@/components/shared/HubLensRow'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { logReportViewed, logReportCta } from '@/utils/analytics'
-import { EXAMPLE_REPORT_URL } from '@/data/exampleReport'
 import { PersonaSuggestionCard } from '@/components/Assess/PersonaSuggestionCard'
 import { getBeltTierLabel } from '@/data/personaConfig'
 import { useAwarenessScore } from '@/hooks/useAwarenessScore'
@@ -133,7 +132,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   useEffect(() => {
     let cancelled = false
     if (linkedScope) return
-    if ((assessmentStatus === 'complete' || assessmentStatus === 'in-progress') && input) {
+    if (input) {
       // Re-using a previously-computed result if the inputKey is unchanged
       // (avoids re-running the pipeline on every render — same purpose the
       // earlier useMemo served).
@@ -185,7 +184,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
             ],
           }))
         })
-    } else if (assessmentStatus === 'complete' && lastResult) {
+    } else if (lastResult) {
       setComputeState({
         result: lastResult,
         resultInputKey: null,
@@ -256,7 +255,9 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // No link and no assessment of their own: show the worked example (with a
   // "sample" banner) instead of an empty page. Never inside the simulation,
   // and never while a link is still resolving (the hook sets it in an effect).
-  const showSample = !linkedView && !simEmbed && !carriesLink && assessmentStatus === 'not-started'
+  const hasOwnAssessment =
+    assessmentStatus !== 'not-started' || Boolean(lastResult) || Boolean(input)
+  const showSample = !linkedView && !simEmbed && !carriesLink && !hasOwnAssessment
   const sharedView = useMemo(
     () => linkedView ?? (showSample ? sampleReportView(livePersona) : null),
     [linkedView, showSample, livePersona]
@@ -289,7 +290,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // recipient's own persisted result/history.
   useEffect(() => {
     if (linkedScope || sharedView) return
-    if (assessmentStatus === 'not-started') {
+    if (!hasOwnAssessment) {
       persistedKeyRef.current = undefined
       return
     }
@@ -324,7 +325,16 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         })
       }
     }
-  }, [assessmentStatus, ownResult, resultInputKey, setResult, linkedScope, sharedView, inputKey])
+  }, [
+    assessmentStatus,
+    hasOwnAssessment,
+    ownResult,
+    resultInputKey,
+    setResult,
+    linkedScope,
+    sharedView,
+    inputKey,
+  ])
 
   // What actually renders: the sender's ephemeral snapshot when viewing a
   // shared/example link, otherwise the recipient's own live result.
@@ -445,7 +455,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
             notA="a system scan or a legal or compliance determination"
             action={{
               label: 'See an example report',
-              href: EXAMPLE_REPORT_URL,
+              href: '/report?example=1',
               onClick: () => logReportCta('view-example'),
             }}
           />
@@ -514,7 +524,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
           </span>
         </div>
       )}
-      {!sharedView && assessmentStatus === 'in-progress' && (
+      {!sharedView && hasOwnAssessment && assessmentStatus !== 'complete' && (
         <div data-notice className="type-small flex flex-wrap items-center gap-2">
           <AlertCircle size={16} className="shrink-0 text-warning-legible" aria-hidden="true" />
           <span>Assessment in progress — report reflects your current answers.</span>
@@ -559,9 +569,15 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         about={
           sharedView?.sample
             ? 'a sample report for a fictional US bank'
-            : result.assessmentProfile?.mode === 'quick'
-              ? `a fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
-              : undefined
+            : !sharedView
+              ? result.assessmentProfile?.mode === 'quick'
+                ? `your fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+                : result.assessmentProfile
+                  ? `your assessment report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+                  : 'your assessment report'
+              : result.assessmentProfile?.mode === 'quick'
+                ? `a fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+                : undefined
         }
         notA="a system scan or a legal or compliance determination"
         more={noticeMore}

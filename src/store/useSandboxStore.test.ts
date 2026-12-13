@@ -3,6 +3,8 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import {
   useSandboxStore,
   isSandboxAvailable,
+  isLocalSandboxUrl,
+  setLocalSandboxOptIn,
   filterToolsBySandboxAvailability,
   type SandboxStatus,
 } from './useSandboxStore'
@@ -12,17 +14,31 @@ describe('useSandboxStore', () => {
   const originalFetch = global.fetch
 
   beforeEach(() => {
+    setLocalSandboxOptIn(false)
     useSandboxStore.setState({
       status: 'idle',
       lastChecked: null,
       error: null,
       baseUrl: 'http://localhost:4000',
+      localSandboxEnabled: false,
     })
   })
 
   afterEach(() => {
+    setLocalSandboxOptIn(false)
     global.fetch = originalFetch
     vi.restoreAllMocks()
+  })
+
+  it('skips background localhost probes with 0 fetch calls until explicitly opted in', async () => {
+    const fetchMock = vi.fn()
+    global.fetch = fetchMock
+    const result = await useSandboxStore.getState().probe({ background: true })
+    expect(result).toBe('offline')
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(isLocalSandboxUrl('http://localhost:4000')).toBe(true)
+    expect(isLocalSandboxUrl('http://127.0.0.1:4000')).toBe(true)
+    expect(isLocalSandboxUrl('https://sandbox.pqctoday.com')).toBe(false)
   })
 
   it('marks status online when /api/status responds', async () => {

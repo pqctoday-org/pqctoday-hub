@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  classifyModuleLoadError,
   failingUrlOf,
   hasReloadedForUpdate,
   installPreloadErrorReload,
   isEngineLoadError,
+  isModuleLoadError,
   isNetworkFetchError,
   isStaleBuildError,
+  MODULE_LOAD_ERROR_MESSAGE,
+  MODULE_LOAD_ERROR_TITLE,
   reloadOnceForUpdate,
   RESET_CACHE_PARAM,
   resetSavedFilesUrl,
@@ -73,6 +77,34 @@ describe('isStaleBuildError', () => {
       'https://www.pqctoday.com/assets/WorkshopOverlayHost-Bt8-dkI5.js'
     )
     expect(failingUrlOf(new Error('nothing here'))).toBe('')
+  })
+
+  it('does not misclassify HTTP 500, runtime, or dev-source module errors as stale-build', () => {
+    const server500 = new Error(
+      'Failed to fetch dynamically imported module: https://www.pqctoday.com/assets/Report-abc123.js (500 Internal Server Error)'
+    )
+    const status500 = Object.assign(
+      new Error('Failed to fetch dynamically imported module: https://www.pqctoday.com/assets/Report-abc123.js'),
+      { status: 500 }
+    )
+    const devSrc = new Error(
+      'Failed to fetch dynamically imported module: http://localhost:5173/src/components/Report/ReportView.tsx'
+    )
+    const runtimeSyntax = new Error(
+      'Importing a module script failed: SyntaxError: Unexpected token'
+    )
+
+    for (const err of [server500, status500, devSrc, runtimeSyntax]) {
+      expect(isStaleBuildError(err)).toBe(false)
+      expect(isModuleLoadError(err)).toBe(true)
+      expect(classifyModuleLoadError(err)).toBe('module-load')
+      // Neutral reload fallback: ErrorBoundary retries via reloadPage() instead of "Still loading an older version".
+      expect(isNetworkFetchError(err)).toBe(true)
+    }
+    expect(classifyModuleLoadError(MISSING)).toBe('stale-build')
+    expect(classifyModuleLoadError(new Error('Cannot read properties of undefined'))).toBe('other')
+    expect(MODULE_LOAD_ERROR_TITLE).not.toMatch(/older version/i)
+    expect(MODULE_LOAD_ERROR_MESSAGE).toMatch(/reload/i)
   })
 })
 
