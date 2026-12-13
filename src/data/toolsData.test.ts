@@ -429,6 +429,12 @@ describe('the move changed nothing a page shows', () => {
           const [major, minor, patch] = tool.version.split('.').map(Number)
           tool.version = `${major}.${minor}.${patch + 1}`
         }
+        // 12 Dec 2026 (Playground audit W1): sandbox scenarios now populate moduleLink from
+        // their tools_*.csv module column instead of an empty string.
+        if (tool.id.startsWith(SANDBOX_TOOL_PREFIX)) {
+          const rec = TOOL_RECORD_BY_ID[tool.id]
+          if (rec?.module) tool.moduleLink = `/learn/${rec.module}`
+        }
       }
     }
     if (key === 'workshopTools') {
