@@ -6,6 +6,18 @@
   "headings": {
     "components/Report/BoardBriefSection.tsx": 7
   },
+  "rawDetails": {},
+  "animateClasses": {},
+  "nonGlossaryTooltips": {},
+  "contentDialogs": {},
+  "textGradientHeadings": {},
+  "nestedGlassPanels": {},
+  "handMadeDisclosures": {},
+  "boldHeadingText": {},
+  "headingsWithoutTypeStyle": {},
+  "workshopStepsWithoutFrame": {},
+  "pixelTextSizes": {},
+  "handEyebrows": {},
   "workshopOuterGlassPanels": {
     "components/PKILearning/modules/AICryptoAttacks/workshop/ClaimSorter.tsx": 1,
     "components/PKILearning/modules/AICryptoAttacks/workshop/DefencePlanner.tsx": 1,
