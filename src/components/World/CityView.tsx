@@ -600,8 +600,7 @@ export function CityView({
         const ringMat = ringMats.get(b.id)
         if (ringMesh && ringMat) {
           ringMesh.visible =
-            !faded &&
-            ((f !== 'all' && (b.group === f || b.group === 'shared')) || hi !== null)
+            !faded && ((f !== 'all' && (b.group === f || b.group === 'shared')) || hi !== null)
           if (highlighted && activeFocusColor !== null) {
             ringMat.color.setHex(activeFocusColor)
           } else {
@@ -1532,9 +1531,7 @@ export function CityView({
           unlisted={hasUnlistedProtocols(casesOf(selected))}
           mode={mode}
           quantumFocus={quantumFocus}
-          onClearQuantumFocus={
-            onChangeQuantumFocus ? () => onChangeQuantumFocus('all') : undefined
-          }
+          onClearQuantumFocus={onChangeQuantumFocus ? () => onChangeQuantumFocus('all') : undefined}
           storyFor={storyForUseCase}
           buildingStories={storiesForBuilding(selected.id)}
           openUseCase={setUseCaseId}

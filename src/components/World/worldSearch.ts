@@ -69,7 +69,9 @@ export function buildWorldSearchIndex(
     }
   }
 
-  for (const [protoId, bIds] of [...byProtocol.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+  for (const [protoId, bIds] of [...byProtocol.entries()].sort((a, b) =>
+    a[0].localeCompare(b[0])
+  )) {
     const label = PROTOCOL_NAMES.get(protoId) ?? protoId
     entries.push({
       id: `protocol:${protoId}`,

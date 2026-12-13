@@ -25,10 +25,10 @@ export function LearningFrameBanner() {
           <p data-testid="catalogue-coverage">
             <span className="font-semibold">Catalogue coverage:</span>{' '}
             {DATA_QUALITY.sourceCheckRecorded.toLocaleString()} of{' '}
-            {DATA_QUALITY.total.toLocaleString()} active entries have a source check recorded
-            within the last 12 months; {DATA_QUALITY.sourceCheckOlderThanYear.toLocaleString()}{' '}
-            have an older check and {DATA_QUALITY.sourceCheckMissing.toLocaleString()} have no
-            recorded check date. Missing freshness means “not tracked,” not “obsolete.”{' '}
+            {DATA_QUALITY.total.toLocaleString()} active entries have a source check recorded within
+            the last 12 months; {DATA_QUALITY.sourceCheckOlderThanYear.toLocaleString()} have an
+            older check and {DATA_QUALITY.sourceCheckMissing.toLocaleString()} have no recorded
+            check date. Missing freshness means “not tracked,” not “obsolete.”{' '}
             {DATA_QUALITY.bindingRows - DATA_QUALITY.bindingRowsMissingBasis} of{' '}
             {DATA_QUALITY.bindingRows} binding-classified entries include a stated basis.
           </p>

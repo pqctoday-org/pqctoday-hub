@@ -196,8 +196,8 @@ export const ThreatDetailBody: React.FC<ThreatDetailBodyProps> = ({
       {/* Detection / SOC + Incident-Response — Threats #3 / #6 */}
       <div className="pt-4 border-t border-border mt-4">
         <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
-          <Radar size={14} className="text-primary" aria-hidden="true" /> Educational Detection &amp;
-          Response Examples
+          <Radar size={14} className="text-primary" aria-hidden="true" /> Educational Detection
+          &amp; Response Examples
         </Heading>
         <PageTabBar
           tabs={DETAIL_TABS}
@@ -339,136 +339,139 @@ export const ThreatSourceAndTrust: React.FC<{ threat: ThreatItem }> = ({ threat 
           <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-2">
             <ShieldCheck size={14} className="text-primary" aria-hidden="true" /> Evidence
           </Heading>
-        {threat.sourceUrl ? (
-          <a
-            href={threat.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-start gap-2 text-primary hover:underline type-body break-words"
-          >
-            <ExternalLink size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <span>
-              {threat.mainSource || 'View Source'}
-              {threat.sourceMirrorOf && (
-                <span className="text-muted-foreground"> (mirror of {threat.sourceMirrorOf})</span>
-              )}
-            </span>
-          </a>
-        ) : (
-          threat.mainSource && <p className="type-body text-foreground">{threat.mainSource}</p>
-        )}
-        <ul className="mt-2 space-y-1 type-small text-muted-foreground leading-relaxed">
-          <li className="flex items-start gap-1.5">
-            {lineage.sourceConfirmed ? (
-              <CheckCircle2
-                size={12}
-                className="mt-0.5 shrink-0 text-status-success"
-                aria-hidden="true"
-              />
-            ) : (
-              <CircleDashed size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-            )}
-            <span>{sourceIdentityText(lineage)}</span>
-          </li>
-          {claimsLine && (
-            <li className="flex items-start gap-1.5">
-              <ListChecks size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>{claimsLine}</span>
-            </li>
-          )}
-          {sourceFacts.map((f) => (
-            <li key={f.key} className="flex items-start gap-1.5">
-              {f.key === 'peer' ? (
-                <BookCheck size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <Landmark size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-              )}
-              <span>{f.text}</span>
-            </li>
-          ))}
-          {threat.lastVerified && (
-            <li className="flex items-start gap-1.5">
-              <CalendarCheck size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>Last verified {threat.lastVerified}</span>
-            </li>
-          )}
-        </ul>
-        {sourceCaveat && (
-          <p className="mt-2 type-small text-muted-foreground leading-relaxed">
-            {formatSourceCaveat(sourceCaveat)}
-          </p>
-        )}
-        {secondSources.map((s) => (
-          <p key={s.ref} className="mt-2 type-small text-muted-foreground leading-relaxed">
-            <Link
-              to={`/library?ref=${encodeURIComponent(s.ref)}`}
-              className="text-primary hover:underline"
+          {threat.sourceUrl ? (
+            <a
+              href={threat.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-start gap-2 text-primary hover:underline type-body break-words"
             >
-              {s.text}
-            </Link>
-          </p>
-        ))}
-      </div>
-
-      {standards.length > 0 && (
-        <div className="pt-3 border-t border-border">
-          <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
-            <Library size={14} aria-hidden="true" /> Related standards
-          </Heading>
-          <ul className="space-y-1">
-            {standards.map((std) => (
-              <li key={std.id} className="type-small">
-                <Link
-                  to={std.deepLink}
-                  className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline max-md:min-h-touch"
-                >
-                  <Library size={12} className="shrink-0" aria-hidden="true" />
-                  <span>{std.id}</span>
-                </Link>
-                {std.title && std.title !== std.id && (
-                  <span className="text-muted-foreground"> — {std.title}</span>
+              <ExternalLink size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>
+                {threat.mainSource || 'View Source'}
+                {threat.sourceMirrorOf && (
+                  <span className="text-muted-foreground">
+                    {' '}
+                    (mirror of {threat.sourceMirrorOf})
+                  </span>
                 )}
+              </span>
+            </a>
+          ) : (
+            threat.mainSource && <p className="type-body text-foreground">{threat.mainSource}</p>
+          )}
+          <ul className="mt-2 space-y-1 type-small text-muted-foreground leading-relaxed">
+            <li className="flex items-start gap-1.5">
+              {lineage.sourceConfirmed ? (
+                <CheckCircle2
+                  size={12}
+                  className="mt-0.5 shrink-0 text-status-success"
+                  aria-hidden="true"
+                />
+              ) : (
+                <CircleDashed size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>{sourceIdentityText(lineage)}</span>
+            </li>
+            {claimsLine && (
+              <li className="flex items-start gap-1.5">
+                <ListChecks size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{claimsLine}</span>
+              </li>
+            )}
+            {sourceFacts.map((f) => (
+              <li key={f.key} className="flex items-start gap-1.5">
+                {f.key === 'peer' ? (
+                  <BookCheck size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Landmark size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>{f.text}</span>
               </li>
             ))}
+            {threat.lastVerified && (
+              <li className="flex items-start gap-1.5">
+                <CalendarCheck size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>Last verified {threat.lastVerified}</span>
+              </li>
+            )}
           </ul>
+          {sourceCaveat && (
+            <p className="mt-2 type-small text-muted-foreground leading-relaxed">
+              {formatSourceCaveat(sourceCaveat)}
+            </p>
+          )}
+          {secondSources.map((s) => (
+            <p key={s.ref} className="mt-2 type-small text-muted-foreground leading-relaxed">
+              <Link
+                to={`/library?ref=${encodeURIComponent(s.ref)}`}
+                className="text-primary hover:underline"
+              >
+                {s.text}
+              </Link>
+            </p>
+          ))}
         </div>
-      )}
 
-      {modules.length > 0 && (
+        {standards.length > 0 && (
+          <div className="pt-3 border-t border-border">
+            <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
+              <Library size={14} aria-hidden="true" /> Related standards
+            </Heading>
+            <ul className="space-y-1">
+              {standards.map((std) => (
+                <li key={std.id} className="type-small">
+                  <Link
+                    to={std.deepLink}
+                    className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline max-md:min-h-touch"
+                  >
+                    <Library size={12} className="shrink-0" aria-hidden="true" />
+                    <span>{std.id}</span>
+                  </Link>
+                  {std.title && std.title !== std.id && (
+                    <span className="text-muted-foreground"> — {std.title}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {modules.length > 0 && (
+          <div className="pt-3 border-t border-border">
+            <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
+              <BookOpen size={14} aria-hidden="true" /> Learn More
+            </Heading>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1">
+              {modules.map((mod) => (
+                <li key={mod.slug} className="type-small">
+                  <Link
+                    to={`/learn/${mod.slug}`}
+                    className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline max-md:min-h-touch"
+                  >
+                    <BookOpen size={12} className="shrink-0" aria-hidden="true" />
+                    <span>{mod.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="pt-3 border-t border-border">
-          <Heading className="type-eyebrow text-muted-foreground flex items-center gap-2 mb-1.5">
-            <BookOpen size={14} aria-hidden="true" /> Learn More
-          </Heading>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1">
-            {modules.map((mod) => (
-              <li key={mod.slug} className="type-small">
-                <Link
-                  to={`/learn/${mod.slug}`}
-                  className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline max-md:min-h-touch"
-                >
-                  <BookOpen size={12} className="shrink-0" aria-hidden="true" />
-                  <span>{mod.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Link
+            to={worldThreatHref(threat.threatId)}
+            className="inline-flex items-center gap-1.5 type-body font-medium text-primary hover:underline max-md:min-h-touch"
+            data-testid="threat-world-link"
+          >
+            <Earth size={14} aria-hidden="true" />
+            See it in the World
+          </Link>
+          <p className="type-small text-muted-foreground mt-0.5">
+            Opens the City building that lists this record.
+          </p>
         </div>
-      )}
-
-      <div className="pt-3 border-t border-border">
-        <Link
-          to={worldThreatHref(threat.threatId)}
-          className="inline-flex items-center gap-1.5 type-body font-medium text-primary hover:underline max-md:min-h-touch"
-          data-testid="threat-world-link"
-        >
-          <Earth size={14} aria-hidden="true" />
-          See it in the World
-        </Link>
-        <p className="type-small text-muted-foreground mt-0.5">
-          Opens the City building that lists this record.
-        </p>
       </div>
-    </div>
     </HeadingLevelBelow>
   )
 }
