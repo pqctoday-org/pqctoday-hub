@@ -296,10 +296,10 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
 
         <SetupSheet count={2} current={sampleLabel || 'No sample'}>
           {/* Data source selector */}
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="type-eyebrow text-muted-foreground mb-3">Data Source</div>
             <div className="flex flex-wrap gap-2">
-              <Button variant="gradient" size="sm" onClick={() => loadSample('good')}>
+              <Button variant="default" size="sm" onClick={() => loadSample('good')}>
                 Generate Random
               </Button>
               <Button variant="outline" size="sm" onClick={() => loadSample('bad-zeros')}>
@@ -416,7 +416,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
               onCopy={(full) => void navigator.clipboard?.writeText(full)}
             />
 
-            <div className="glass-panel p-4">
+            <div className="rounded-xl border border-border bg-card p-4">
               <BitMatrixGrid data={sampleData} />
             </div>
           </div>
@@ -426,7 +426,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
         {sampleData && bins && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Byte Frequency Histogram */}
-            <div className="glass-panel p-4">
+            <div className="rounded-xl border border-border bg-card p-4">
               <div className="flex items-center gap-2 mb-3">
                 <BarChart3 size={16} className="text-primary" />
                 <span className="text-sm font-bold text-foreground">
@@ -473,7 +473,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
             </div>
 
             {/* Lag Plot */}
-            <div className="glass-panel p-4">
+            <div className="rounded-xl border border-border bg-card p-4">
               <LagPlot data={sampleData} />
             </div>
           </div>
@@ -513,7 +513,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                 okLabel="No failure signalled"
                 badLabel="Failure signalled"
               />
-              <div className="glass-panel p-4 space-y-2">
+              <div className="rounded-xl border border-border bg-card p-4 space-y-2">
                 <h3 className="type-block-title">
                   3. {TEST_GROUP_LABELS.estimator} — not run here
                 </h3>
@@ -527,7 +527,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
                   workshop is where that belongs.
                 </p>
               </div>
-              <div className="glass-panel p-4 space-y-1">
+              <div className="rounded-xl border border-border bg-card p-4 space-y-1">
                 <h3 className="type-block-title">4. {TEST_GROUP_LABELS.kat}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   The primitive self-checks for SHA-256 and HMAC are below; the HMAC_DRBG
@@ -554,7 +554,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
         </PlaygroundToolOutput>
 
         {/* Educational note */}
-        <div className="glass-panel p-4 border-l-4 border-l-warning">
+        <div className="rounded-xl border border-border bg-card p-4 border-l-4 border-l-warning">
           <div className="flex items-start gap-2">
             <AlertTriangle size={14} className="text-warning shrink-0 mt-0.5" />
             <p className="text-xs text-muted-foreground leading-relaxed">
@@ -575,7 +575,7 @@ export const EntropyTestingDemo: React.FC<EntropyTestingDemoProps> = ({ initialS
         </div>
 
         {/* Related products note */}
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="type-eyebrow text-muted-foreground mb-2">Related Products</div>
           <p className="text-xs text-muted-foreground leading-relaxed">
             Hardware entropy sources and HSMs that provide NIST-validated entropy for production use
@@ -631,7 +631,7 @@ const ResultGroup: React.FC<{
   okLabel: string
   badLabel: string
 }> = ({ title, note, results, okLabel, badLabel }) => (
-  <div className="glass-panel p-4 space-y-3">
+  <div className="rounded-xl border border-border bg-card p-4 space-y-3">
     <div>
       <h3 className="type-block-title">{title}</h3>
       <p className="text-xs text-muted-foreground leading-relaxed mt-1">{note}</p>

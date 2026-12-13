@@ -510,7 +510,7 @@ export const HybridCertFormats: React.FC = () => {
         key={fmt.id}
         role="region"
         aria-label={fmt.label}
-        className="glass-panel p-5 space-y-4 min-w-0"
+        className="rounded-xl border border-border bg-card p-5 space-y-4 min-w-0"
       >
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -1057,7 +1057,7 @@ export const HybridCertFormats: React.FC = () => {
 
         {/* Comparison table — shown as soon as any format is generated */}
         {anyGenerated && (
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <h3 className="type-block-title mb-3">Format Comparison</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">

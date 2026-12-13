@@ -60,7 +60,7 @@ export const SMIMECertViewer: React.FC = () => {
           </p>
           <div className="space-y-3">
             {SMIME_CERT_EXTENSIONS.map((ext) => (
-              <div key={ext.name} className="glass-panel p-4">
+              <div key={ext.name} className="rounded-xl border border-border bg-card p-4">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <ShieldCheck size={16} className="text-primary" />
@@ -68,7 +68,7 @@ export const SMIMECertViewer: React.FC = () => {
                     <span className="font-mono type-code text-muted-foreground">({ext.oid})</span>
                   </div>
                   {ext.critical && (
-                    <span className="type-chip px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50">
+                    <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50">
                       CRITICAL
                     </span>
                   )}
@@ -87,7 +87,7 @@ export const SMIMECertViewer: React.FC = () => {
               </div>
             ))}
           </div>
-          <div className="glass-panel p-4 space-y-2">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-2">
             <h4 className="type-block-title">Two capability contexts</h4>
             <p className="text-sm text-muted-foreground">
               <code>smimeCapabilities</code> can be an optional, noncritical certificate extension

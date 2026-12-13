@@ -133,7 +133,7 @@ export function LiveHSMProvider() {
         </p>
       </header>
 
-      <div className="glass-panel space-y-3 p-4">
+      <div className="rounded-xl border border-border bg-card space-y-3 p-4">
         <StatusBanner status={status} />
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -156,7 +156,7 @@ export function LiveHSMProvider() {
       </div>
 
       {logs.length > 0 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <Expander title={`Worker logs (${logs.length})`} className="border-b-0">
             <div className="mt-2">
               <WorkshopOperationLog entries={logs} className="max-h-64" />
@@ -165,7 +165,7 @@ export function LiveHSMProvider() {
         </div>
       )}
 
-      <div className="glass-panel space-y-2 p-4 text-xs text-muted-foreground">
+      <div className="rounded-xl border border-border bg-card space-y-2 p-4 text-xs text-muted-foreground">
         <p className="font-medium text-foreground">What initialization checks</p>
         <p>
           The worker reports the outcome of its provider-initialization request. Use each sample
@@ -193,7 +193,7 @@ export function LiveHSMProvider() {
 
       <section
         aria-label="ML-DSA-65 HSM command recipe"
-        className="glass-panel min-w-0 space-y-3 p-4 text-sm"
+        className="rounded-xl border border-border bg-card min-w-0 space-y-3 p-4 text-sm"
       >
         <h3 className="type-block-title">Worked ML-DSA-65 HSM recipe</h3>
         <p>

@@ -294,7 +294,7 @@ export const HybridJWT: React.FC = () => {
 
       {/* Backend selector — toggle only affects nested outer ML-DSA-65 sign */}
       {hsmAvailable && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-2">
             <ShieldCheck size={16} className="text-primary" />
             <h4 className="type-block-title">Signing backend</h4>
@@ -347,7 +347,7 @@ export const HybridJWT: React.FC = () => {
       )}
 
       {/* Step-by-step visual */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">
           {selectedApproach === 'nested' ? 'Nested JWT' : 'Composite'} Creation Flow
         </h4>
@@ -404,7 +404,7 @@ export const HybridJWT: React.FC = () => {
       {/* Create Button */}
       <div className="flex justify-center gap-2">
         <Button
-          variant="gradient"
+          variant="default"
           onClick={() => void handleCreate()}
           disabled={isCreating || (effectiveBackend === 'softhsmv3' && !hsmCtx)}
           className="px-6 py-3 font-bold rounded-lg disabled:opacity-50 transition-colors flex items-center gap-2"
@@ -440,11 +440,11 @@ export const HybridJWT: React.FC = () => {
       {/* Result Display */}
       {result?.approach === 'nested' && (
         <>
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-warning" />
               <h4 className="type-block-title">Inner JWT (ES256, WebCrypto)</h4>
-              <span className="type-chip px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
+              <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
                 Classical signature
               </span>
             </div>
@@ -459,7 +459,7 @@ export const HybridJWT: React.FC = () => {
             </div>
           </div>
 
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-success" />
               <h4 className="type-block-title">
@@ -469,7 +469,7 @@ export const HybridJWT: React.FC = () => {
                   : '@noble/post-quantum'}
                 )
               </h4>
-              <span className="type-chip px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
+              <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
                 PQC signature
               </span>
             </div>
@@ -488,11 +488,11 @@ export const HybridJWT: React.FC = () => {
       )}
 
       {result?.approach === 'composite' && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-3">
             <CheckCircle size={16} className="text-success" />
             <h4 className="type-block-title">Composite JWT (ML-DSA-65-Ed25519)</h4>
-            <span className="type-chip px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
+            <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-warning/20 text-warning border-warning/50">
               draft-ietf-jose-pq-composite-sigs-06 · experimental
             </span>
           </div>
@@ -516,7 +516,7 @@ export const HybridJWT: React.FC = () => {
       )}
 
       {result && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">Size Breakdown</h4>
           <div className="space-y-3">
             <div>

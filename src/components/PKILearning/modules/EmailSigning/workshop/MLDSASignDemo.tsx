@@ -306,7 +306,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
         </p>
       </header>
 
-      <div className="glass-panel space-y-3 p-4">
+      <div className="rounded-xl border border-border bg-card space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">Algorithm</span>
@@ -352,7 +352,7 @@ export function MLDSASignDemo({ providerReady }: MLDSASignDemoProps) {
               Composite ML-DSA · live
             </span>
           )}
-          <Button onClick={run} disabled={busy} variant="gradient" size="sm" className="gap-1.5">
+          <Button onClick={run} disabled={busy} variant="default" size="sm" className="gap-1.5">
             {busy ? (
               <>
                 <RefreshCw size={14} className="animate-spin" />

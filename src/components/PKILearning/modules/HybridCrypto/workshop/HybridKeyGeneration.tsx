@@ -296,7 +296,7 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
 
       {/* Generate button */}
       <Button
-        variant="gradient"
+        variant="default"
         onClick={generateAll}
         disabled={isGenerating}
         className="flex items-center gap-2 px-6 py-3 font-bold rounded-lg disabled:opacity-50 transition-colors"
@@ -330,7 +330,10 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
                   const result = results.get(algo.name)
                   if (!result) return null
                   return (
-                    <div key={algo.name} className="glass-panel p-4 space-y-3">
+                    <div
+                      key={algo.name}
+                      className="rounded-xl border border-border bg-card p-4 space-y-3"
+                    >
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-foreground">{algo.name}</span>
                         {result.error ? (
@@ -401,7 +404,7 @@ export const HybridKeyGeneration: React.FC<HybridKeyGenerationProps> = ({
           </div>
 
           {/* Size comparison table */}
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <h3 className="type-block-title mb-3 flex items-center gap-2">
               <BarChart3 size={16} /> Size Comparison
             </h3>

@@ -199,7 +199,7 @@ export const MTCComparison: React.FC<MTCComparisonProps> = ({ onComplete }) => {
       {/* Actions */}
       <div className="flex flex-wrap gap-3">
         <Button
-          variant="gradient"
+          variant="default"
           onClick={onComplete}
           className="px-4 py-2 font-bold rounded-lg transition-colors text-sm"
         >

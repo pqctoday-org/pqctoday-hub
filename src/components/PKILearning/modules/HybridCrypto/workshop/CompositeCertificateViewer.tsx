@@ -234,7 +234,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
 
       {/* Generate button */}
       <Button
-        variant="gradient"
+        variant="default"
         onClick={generateCerts}
         disabled={isGenerating}
         className="flex items-center gap-2 px-6 py-3 font-bold rounded-lg disabled:opacity-50 transition-colors"
@@ -264,7 +264,10 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
               const isComposite = result.formatType === 'composite'
 
               return (
-                <div key={result.algorithmLabel} className="glass-panel p-5 space-y-4">
+                <div
+                  key={result.algorithmLabel}
+                  className="rounded-xl border border-border bg-card p-5 space-y-4"
+                >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <FileText size={18} className="text-primary" />
@@ -440,7 +443,7 @@ export const CompositeCertificateViewer: React.FC<CompositeCertificateViewerProp
 
           {/* Comparison table */}
           {results.length > 1 && results.every((r) => !r.error) && (
-            <div className="glass-panel p-4">
+            <div className="rounded-xl border border-border bg-card p-4">
               <h3 className="type-block-title mb-3">Format Comparison</h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">

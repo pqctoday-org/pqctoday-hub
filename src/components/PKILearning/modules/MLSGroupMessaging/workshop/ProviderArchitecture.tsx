@@ -6,7 +6,7 @@ import { CRYPTO_ROUTING, MLS_LIBRARY_REFS } from '../data/mlsData'
 export const ProviderArchitecture: React.FC = () => {
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-start gap-3">
           <div className="rounded-lg bg-primary/10 p-2 text-primary">
             <Cpu size={20} />
@@ -80,7 +80,7 @@ export const ProviderArchitecture: React.FC = () => {
         </div>
       </div>
 
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-start gap-3">
           <div className="rounded-lg bg-status-success/10 p-2 text-status-success">
             <Lock size={20} />
@@ -124,7 +124,7 @@ export const ProviderArchitecture: React.FC = () => {
         </p>
       </div>
 
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <h2 className="type-section-title">Authoritative references</h2>
         <p className="text-sm text-muted-foreground mt-1">
           The library entries that anchor this module&apos;s claims:

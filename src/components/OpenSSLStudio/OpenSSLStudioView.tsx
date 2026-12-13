@@ -15,12 +15,15 @@ import {
   Expander,
   FramePanel,
   FramePanels,
+  LearningFrame,
+  NextAction,
   NoticeLine,
   PageHeader,
   PageTabBar,
   RoleButton,
   type PageTab,
 } from '@/components/grammar'
+import { getPlaygroundCapabilityChecklist } from '@/data/playgroundCapabilityChecklists'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { PreviewBanner } from '../common/PreviewBanner'
@@ -683,6 +686,23 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
             </div>
           )}
         </div>
+        {!embedded && (
+          <div className="mt-6 flex flex-col gap-4">
+            <LearningFrame
+              shows={getPlaygroundCapabilityChecklist('openssl-studio').whatCheckEstablishes}
+              limits={getPlaygroundCapabilityChecklist('openssl-studio').sandboxLimitation}
+              withYourTools={
+                getPlaygroundCapabilityChecklist('openssl-studio').productionToolRequirements[1]
+              }
+            />
+            <NextAction
+              hubStep={{ label: 'Continue Crypto Dev APIs', href: '/learn/crypto-dev-apis' }}
+              ownToolsStep={
+                getPlaygroundCapabilityChecklist('openssl-studio').productionToolRequirements[2]
+              }
+            />
+          </div>
+        )}
       </div>
     </GlossaryProvider>
   )

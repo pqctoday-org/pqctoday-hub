@@ -455,11 +455,11 @@ export const RelyingPartyComponent: React.FC<RelyingPartyComponentProps> = ({
                               >
                                 {c.key}
                               </label>
-                              <span className="type-chip px-1 py-0.5 rounded bg-muted text-muted-foreground">
+                              <span className="text-xs font-semibold tracking-wide px-1 py-0.5 rounded bg-muted text-muted-foreground">
                                 {c.source === 'pid' ? 'PID' : 'diploma'}
                               </span>
                               {asked && (
-                                <span className="type-chip px-1 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/20">
+                                <span className="text-xs font-semibold tracking-wide px-1 py-0.5 rounded bg-tertiary/10 text-tertiary border border-tertiary/20">
                                   requested
                                 </span>
                               )}

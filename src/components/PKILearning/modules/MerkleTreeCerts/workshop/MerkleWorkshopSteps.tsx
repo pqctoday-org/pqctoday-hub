@@ -128,7 +128,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
       </p>
 
       {/* Content Area */}
-      <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]">
         <WorkshopStepHeader
           moduleId={MODULE_ID}
           stepId={PARTS[currentPart].id}

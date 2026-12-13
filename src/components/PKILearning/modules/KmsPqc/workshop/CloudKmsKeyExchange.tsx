@@ -254,7 +254,7 @@ export const CloudKmsKeyExchange: React.FC = () => {
       <div
         role="note"
         aria-label="Simulation notice"
-        className="glass-panel border border-status-warning/40 bg-status-warning/5 p-3 text-sm"
+        className="rounded-xl border border-border bg-card border border-status-warning/40 bg-status-warning/5 p-3 text-sm"
       >
         <strong>Simulation.</strong> {SIMULATION_NOTICE}
       </div>
@@ -262,7 +262,7 @@ export const CloudKmsKeyExchange: React.FC = () => {
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
 
       <SetupSheet count={isHpke ? 4 : 2} current={`${provider.name} · ${flow.tabLabel}`}>
-        <div className="glass-panel-row space-y-4 p-4">
+        <div className="rounded-xl border border-border bg-card-row space-y-4 p-4">
           <CloudKmsRadioGroup
             legend="Provider"
             value={providerId}

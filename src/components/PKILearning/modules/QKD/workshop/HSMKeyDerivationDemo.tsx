@@ -443,7 +443,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
         />
       </div>
       {/* Broader KDF context */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-2">SP 800-108 Key Derivation — Beyond QKD</h3>
         <p className="text-xs text-muted-foreground mb-3">
           NIST SP 800-108 counter-mode KDF is a universal primitive used wherever a master secret
@@ -470,7 +470,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
       </div>
 
       {/* KBKDF vs HKDF comparison */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3">KBKDF vs HKDF — Choosing the Right KDF</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="bg-primary/5 border border-primary/20 rounded-lg p-3">
@@ -753,7 +753,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
             <Zap size={15} className="text-primary" /> Step 5: Session Key Use
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div className="glass-panel p-3">
+            <div className="rounded-xl border border-border bg-card p-3">
               <div className="font-bold text-foreground mb-2">Option A — Bulk Encryption</div>
               <div className="text-muted-foreground space-y-1">
                 <div>Algorithm: AES-256-GCM</div>
@@ -765,7 +765,7 @@ export const HSMKeyDerivationDemo: React.FC<{ initialStep?: number }> = ({ initi
                 </div>
               </div>
             </div>
-            <div className="glass-panel p-3">
+            <div className="rounded-xl border border-border bg-card p-3">
               <div className="font-bold text-foreground mb-2">
                 Option B — TLS 1.3 PSK (RFC 9258)
               </div>

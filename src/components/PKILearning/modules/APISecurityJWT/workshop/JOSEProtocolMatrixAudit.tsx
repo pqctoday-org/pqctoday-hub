@@ -835,7 +835,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
       </div>
 
       {/* Current state */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">
           Current JOSE row in <code className="text-foreground/80">pqcProtocolMatrix.ts</code>
         </h4>
@@ -879,7 +879,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
       {/* Audit trigger */}
       <div className="flex justify-center gap-2">
         <Button
-          variant="gradient"
+          variant="default"
           onClick={() => void handleAudit()}
           disabled={isAuditing || !draftSnapshot || !libStatus}
           className="px-6 py-3 font-bold rounded-lg disabled:opacity-50 flex items-center gap-2"
@@ -905,7 +905,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
       )}
 
       {/* Standards Compliance Suite */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
           <div className="flex items-center gap-2">
             <ShieldCheck size={16} className="text-primary" />
@@ -978,7 +978,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
       </div>
 
       {/* JOSE KAT Suite — RFC 9964 JWS vectors + published composite and HPKE JWE examples */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
           <div className="flex items-center gap-2">
             <FileCheck2 size={16} className="text-primary" />
@@ -1060,7 +1060,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
       {/* Audit results */}
       {report && (
         <>
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <h4 className="type-block-title mb-3 flex items-center gap-2">
               <Verdict word={report.signSelfTest.valid ? 'Valid' : 'Invalid'} />
               Self-test: ML-DSA-65 sign/verify roundtrip
@@ -1072,7 +1072,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             </p>
           </div>
 
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <h4 className="type-block-title mb-3">Draft freshness</h4>
             <p
               className={`text-xs mb-3 ${report.snapshotExpired ? 'text-status-error font-bold' : 'text-muted-foreground'}`}
@@ -1127,7 +1127,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             </div>
           </div>
 
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <h4 className="type-block-title mb-3">Library PQC support</h4>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
@@ -1144,7 +1144,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
                       <td className="p-2 font-medium text-foreground">{l.rowName}</td>
                       <td className="p-2">
                         <span
-                          className={`type-chip px-1.5 py-0.5 rounded border ${
+                          className={`text-xs font-semibold tracking-wide px-1.5 py-0.5 rounded border ${
                             l.pqcSupport === 'full'
                               ? 'bg-success/20 text-success border-success/50'
                               : l.pqcSupport === 'partial'
@@ -1175,7 +1175,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             </div>
           </div>
 
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <h4 className="type-block-title mb-3 flex items-center gap-2">
               <FileJson size={14} className="text-primary" /> Proposed patch (
               {report.proposedPatch.deltas.length} dimension{' '}

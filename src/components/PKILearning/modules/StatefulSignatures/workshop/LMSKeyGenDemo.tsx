@@ -432,7 +432,7 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
               sign again.
             </p>
             <Button
-              variant="gradient"
+              variant="default"
               onClick={handleGenerateKey}
               disabled={!hsm.isReady || isGenerating}
               className="w-full font-bold"

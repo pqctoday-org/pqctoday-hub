@@ -100,7 +100,7 @@ export const JWTAttackLab: React.FC = () => {
       {!scenarios ? (
         <div className="flex justify-center">
           <Button
-            variant="gradient"
+            variant="default"
             onClick={() => void handleStart()}
             disabled={busy}
             className="px-6 py-3 font-bold rounded-lg"
@@ -134,7 +134,7 @@ export const JWTAttackLab: React.FC = () => {
       )}
 
       {current && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <div className="text-sm text-foreground">
             <strong>{current.title}.</strong> {current.attack}
           </div>
@@ -162,7 +162,7 @@ export const JWTAttackLab: React.FC = () => {
       {outcome && current && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div
-            className={`glass-panel p-4 border ${
+            className={`rounded-xl border border-border bg-card p-4 border ${
               outcome.strict.valid ? 'border-success/40' : 'border-destructive/40'
             }`}
           >
@@ -200,7 +200,7 @@ export const JWTAttackLab: React.FC = () => {
           </div>
 
           <div
-            className={`glass-panel p-4 border ${
+            className={`rounded-xl border border-border bg-card p-4 border ${
               outcome.naive.accepted && current.id !== 'legit'
                 ? 'border-destructive/40'
                 : 'border-border'

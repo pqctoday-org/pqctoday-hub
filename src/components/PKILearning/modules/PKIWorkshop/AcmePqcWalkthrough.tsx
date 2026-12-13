@@ -342,7 +342,7 @@ export function AcmePqcWalkthrough() {
             </Button>
             {!isLast ? (
               <Button
-                variant="gradient"
+                variant="default"
                 size="sm"
                 onClick={advance}
                 disabled={state.cryptoLoading}

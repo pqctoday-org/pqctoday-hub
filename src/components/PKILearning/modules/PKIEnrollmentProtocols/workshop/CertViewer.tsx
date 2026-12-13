@@ -74,7 +74,7 @@ export const CertViewer: React.FC<CertViewerProps> = ({ eeCertPem }) => {
   return (
     <div className="space-y-4">
       <Button
-        variant="gradient"
+        variant="default"
         onClick={handleDecode}
         disabled={busy || !eeCertPem}
         className="flex items-center gap-2"

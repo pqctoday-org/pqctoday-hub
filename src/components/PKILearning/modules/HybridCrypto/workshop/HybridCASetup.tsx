@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/* eslint-disable security/detect-object-injection */
+
 import React, { useState, useCallback } from 'react'
 import { Expander } from '@/components/grammar'
 import { Loader2, Play, CheckCircle2, AlertCircle } from 'lucide-react'
@@ -95,7 +95,7 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
 
         {!ca && !generating && (
           <Button
-            variant="gradient"
+            variant="default"
             onClick={() => generateCA(type)}
             className="flex items-center gap-2 px-4 py-2 font-bold rounded-lg transition-colors text-sm"
           >
@@ -168,7 +168,7 @@ export const HybridCASetup: React.FC<HybridCASetupProps> = ({ onCAGenerated }) =
 
       {/* Generate Both button */}
       <Button
-        variant="gradient"
+        variant="default"
         onClick={generateBoth}
         disabled={isGenerating !== null}
         className="flex items-center gap-2 px-6 py-3 font-bold rounded-lg disabled:opacity-50 transition-colors"

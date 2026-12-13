@@ -18,7 +18,7 @@ interface FactsProps {
 export function CloudKmsFacts({ claimIds, heading, note }: FactsProps) {
   const claims = claimsFor(claimIds)
   return (
-    <section aria-label={heading} className="glass-panel space-y-3 p-4">
+    <section aria-label={heading} className="rounded-xl border border-border bg-card space-y-3 p-4">
       <h4 className="type-block-title">{heading}</h4>
       <ul className="space-y-3">
         {claims.map((c) => {

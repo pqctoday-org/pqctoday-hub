@@ -392,7 +392,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
       {/* Setup */}
       {!levels ? (
         <Button
-          variant="gradient"
+          variant="default"
           onClick={handleSetup}
           disabled={isBuilding}
           className="flex items-center gap-2 font-bold text-sm"
@@ -474,7 +474,7 @@ export const ProofVerifier: React.FC<ProofVerifierProps> = ({ sharedLevels, shar
                 {PROOF_VERIFIER_CERTS[selectedLeaf ?? 0]?.subject})
               </h4>
               {tamperCount > 0 && (
-                <span className="type-chip px-2 py-0.5 rounded-full bg-destructive/20 text-destructive border border-destructive/30">
+                <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded-full bg-destructive/20 text-destructive border border-destructive/30">
                   {tamperCount} char{tamperCount !== 1 ? 's' : ''} modified
                 </span>
               )}

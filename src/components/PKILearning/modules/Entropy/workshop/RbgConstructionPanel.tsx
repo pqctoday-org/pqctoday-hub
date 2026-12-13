@@ -48,7 +48,7 @@ export const RBG_TYPES = [
 
 export const RbgConstructionPanel = () => {
   return (
-    <div className="glass-panel p-4 border border-border">
+    <div className="rounded-xl border border-border bg-card p-4 border border-border">
       <Expander
         title={
           <span className="flex items-center gap-2">

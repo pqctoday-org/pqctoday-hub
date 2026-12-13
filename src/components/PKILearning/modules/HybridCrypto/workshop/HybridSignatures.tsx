@@ -666,7 +666,7 @@ export const HybridSignatures: React.FC = () => {
         : (keys.pair as HybridSigKeyPair).mlPk.length
 
     return (
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
           <Fingerprint size={15} className="text-primary" />
           Key Pairs
@@ -845,7 +845,7 @@ export const HybridSignatures: React.FC = () => {
       </div>
 
       {/* Construction info card */}
-      <div className="glass-panel p-4 flex flex-col sm:flex-row gap-4">
+      <div className="rounded-xl border border-border bg-card p-4 flex flex-col sm:flex-row gap-4">
         <div className="flex-1 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <MetaIcon className="text-primary" size={18} />
@@ -1032,7 +1032,7 @@ export const HybridSignatures: React.FC = () => {
 
         {/* Signature result */}
         {current.sigResult && (
-          <div className="glass-panel p-4 space-y-4">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-4">
             <h3 className="type-block-title flex items-center gap-2">
               <Lock size={15} className="text-primary" />
               Signature ({meta.label})
@@ -1100,7 +1100,7 @@ export const HybridSignatures: React.FC = () => {
           <div
             role="region"
             aria-label="Verification results"
-            className="glass-panel p-4 space-y-4"
+            className="rounded-xl border border-border bg-card p-4 space-y-4"
           >
             <h3 className="type-block-title flex items-center gap-2">
               <ShieldCheck size={15} className="text-primary" />
@@ -1201,7 +1201,7 @@ export const HybridSignatures: React.FC = () => {
 
         {/* Recombination attack result — Silithium only */}
         {activeConstruction === 'silithium' && current.recombinationResult && (
-          <div className="glass-panel p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <h3 className="type-block-title flex items-center gap-2">
               <Target size={15} className="text-status-warning" />
               Recombination Attack Result

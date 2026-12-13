@@ -129,7 +129,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
       </div>
 
       {/* Visual Tree Diagram */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <h4 className="type-block-title mb-4">Hierarchy Tree</h4>
         <div className="space-y-3">
           {KEY_HIERARCHY_LEVELS.map((level, idx) => {
@@ -230,7 +230,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
       </div>
 
       {/* Storage & Bandwidth Analysis */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-2 mb-4">
           <HardDrive size={16} className="text-primary" />
           <h4 className="type-block-title">Sample material subtotals</h4>
@@ -321,7 +321,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
         </div>
       </div>
 
-      <div className="glass-panel p-6 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-6 space-y-3">
         <div className="flex items-center gap-2">
           <Network size={16} className="text-primary" />
           <h4 className="type-block-title">Object and transfer scope</h4>
@@ -346,7 +346,7 @@ export const KeyHierarchyDesigner: React.FC = () => {
       </div>
 
       {/* Key size reference */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-2 mb-3">
           <Info size={14} className="text-primary" />
           <h4 className="type-block-title">Constituent key-material reference</h4>

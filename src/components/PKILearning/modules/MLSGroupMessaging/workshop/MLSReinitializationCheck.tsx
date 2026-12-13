@@ -22,7 +22,10 @@ export function MLSReinitializationCheck() {
   const ready = blockers.length === 0 && signatureAllowed
 
   return (
-    <section aria-labelledby={id} className="glass-panel min-w-0 space-y-3 rounded-xl p-4">
+    <section
+      aria-labelledby={id}
+      className="rounded-xl border border-border bg-card min-w-0 space-y-3 rounded-xl p-4"
+    >
       <h2 id={id} className="type-section-title">
         Check a proposed group reinitialization
       </h2>

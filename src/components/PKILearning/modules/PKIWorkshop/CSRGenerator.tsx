@@ -581,7 +581,7 @@ distinguished_name = dn
               </p>
             </div>
             <Button
-              variant="gradient"
+              variant="default"
               size="sm"
               onClick={handleGenerate}
               disabled={isGenerating || loadingProfile || Boolean(loadingError)}
@@ -880,7 +880,7 @@ distinguished_name = dn
             </div>
           )}
           <Button
-            variant="gradient"
+            variant="default"
             onClick={handleGenerate}
             disabled={isGenerating || loadingProfile || Boolean(loadingError)}
             className="w-full flex items-center justify-center gap-2 px-4 py-3 font-bold rounded transition-colors disabled:opacity-50"
