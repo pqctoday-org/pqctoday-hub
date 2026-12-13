@@ -332,8 +332,8 @@ function buildHsmSelfSignedCert(
 // Public key is raw ML-DSA bytes (1312 / 1952 / 2592 B for 44/65/87) wrapped as
 // the SPKI subjectPublicKey BIT STRING directly — unlike RSA there's no inner
 // RSAPublicKey SEQUENCE.
-// AlgorithmIdentifier for ML-DSA has NO parameters per draft-ietf-lamps-
-// dilithium-certificates. @peculiar/asn1-x509's X509AlgId omits the parameters
+// AlgorithmIdentifier for ML-DSA has NO parameters per RFC 9881.
+// @peculiar/asn1-x509's X509AlgId omits the parameters
 // field when undefined, so passing only { algorithm } produces the correct DER.
 function buildHsmMlDsaSelfSignedCert(
   M: SoftHSMWasmModule,
@@ -3431,21 +3431,23 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <strong className="text-foreground">Roadmap:</strong> remaining work is the ESP data
             plane (userspace libipsec port) so payload traffic actually crosses the CHILD_SA. For a
             kernel-backed deployment today, use the &ldquo;Launch full-fidelity sandbox&rdquo;
-            button in the Config tab (runs real strongSwan 6.0.5 in Docker).
+            button in the Config tab (runs real strongSwan 6.x in Docker).
           </div>
         </div>
       </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {sabError ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-error/10 px-2.5 py-0.5 type-chip text-status-error">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-error/10 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-status-error">
             <span className="h-1.5 w-1.5 rounded-full bg-status-error" />
-            SharedArrayBuffer unavailable — try Chrome or Firefox
+            {/SharedArrayBuffer/i.test(sabError)
+              ? 'SharedArrayBuffer unavailable — requires a Chromium-based browser with cross-origin isolation'
+              : 'VPN simulation error — see details below'}
           </span>
         ) : ssState === 'UNINITIALIZED' ? (
           <span
             data-testid="vpn-engine-status"
-            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 type-chip text-muted-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold tracking-wide text-muted-foreground"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground" />
             Ready: click Generate Certs or Run IKEv2 exchange
@@ -3453,7 +3455,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         ) : ssState === 'LOADING' ? (
           <span
             data-testid="vpn-engine-status"
-            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 type-chip text-muted-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold tracking-wide text-muted-foreground"
           >
             <Loader2 size={10} className="animate-spin" />
             Compiling strongSwan WASM ({loadElapsedSec}s) — can take up to ~2 minutes on first load…
@@ -3462,7 +3464,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
           <>
             <span
               data-testid="vpn-engine-status"
-              className="inline-flex items-center gap-1.5 rounded-full bg-status-error/10 px-2.5 py-0.5 type-chip text-status-error"
+              className="inline-flex items-center gap-1.5 rounded-full bg-status-error/10 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-status-error"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-status-error" />
               strongSwan WASM failed to start
@@ -3480,12 +3482,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             )}
           </>
         ) : ssState === 'RUNNING' ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-2.5 py-0.5 type-chip text-status-success">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-status-success">
             <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
             Daemon running
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-2.5 py-0.5 type-chip text-status-success">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-status-success/10 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-status-success">
             <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
             strongSwan WASM ready
           </span>
@@ -4175,7 +4177,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         >
           &larr; Previous Phase
         </Button>
-        <div className="type-chip text-muted-foreground bg-background px-3 py-1 rounded-full border border-border flex items-center gap-2">
+        <div className="text-xs font-semibold tracking-wide text-muted-foreground bg-background px-3 py-1 rounded-full border border-border flex items-center gap-2">
           <span>
             Sequence {currentStep + 1} of {steps.length}
           </span>
@@ -4284,7 +4286,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 </>
               )}
               <Button
-                variant="gradient"
+                variant="default"
                 onClick={async () => {
                   if (authMode === 'dual' && !certData) return
                   if (typeof SharedArrayBuffer === 'undefined') {

@@ -161,7 +161,7 @@ export const ThresholdSigningDemo: React.FC = () => {
         <div className="xl:col-span-2 space-y-6">
           {/* ── Phase 1: Config ── */}
           {phase === 'config' && (
-            <div className="glass-panel p-6 space-y-6">
+            <div className="rounded-xl border border-border bg-card p-6 space-y-6">
               <div className="flex items-center gap-3">
                 <Network size={20} className="text-primary" />
                 <h3 className="type-section-title">Configure Threshold</h3>
@@ -253,7 +253,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 )}
               </div>
 
-              <Button variant="gradient" onClick={handleBeginSetup} className="w-full py-3">
+              <Button variant="default" onClick={handleBeginSetup} className="w-full py-3">
                 Begin Dealer Setup →
               </Button>
             </div>
@@ -261,7 +261,7 @@ export const ThresholdSigningDemo: React.FC = () => {
 
           {/* ── Phase 2: Dealer Setup ── */}
           {phase === 'setup' && (
-            <div className="glass-panel p-6 space-y-6">
+            <div className="rounded-xl border border-border bg-card p-6 space-y-6">
               <div className="flex items-center gap-3">
                 <ShieldCheck size={20} className="text-primary" />
                 <h3 className="type-section-title">
@@ -341,7 +341,7 @@ export const ThresholdSigningDemo: React.FC = () => {
                 </div>
               </div>
 
-              <Button variant="gradient" onClick={handleProceedToSigning} className="w-full py-3">
+              <Button variant="default" onClick={handleProceedToSigning} className="w-full py-3">
                 Proceed to Signing →
               </Button>
             </div>
@@ -349,7 +349,7 @@ export const ThresholdSigningDemo: React.FC = () => {
 
           {/* ── Phase 3: Signing ── */}
           {phase === 'signing' && (
-            <div className="glass-panel p-6 space-y-6">
+            <div className="rounded-xl border border-border bg-card p-6 space-y-6">
               <div className="flex items-center gap-3">
                 <Users size={20} className="text-primary" />
                 <h3 className="type-section-title">
@@ -420,7 +420,7 @@ export const ThresholdSigningDemo: React.FC = () => {
               )}
 
               <Button
-                variant="gradient"
+                variant="default"
                 onClick={handleAggregate}
                 disabled={aggregating}
                 className="w-full py-3"
@@ -432,7 +432,7 @@ export const ThresholdSigningDemo: React.FC = () => {
 
           {/* ── Phase 4: Result ── */}
           {phase === 'result' && signature && (
-            <div className="glass-panel p-6 space-y-6">
+            <div className="rounded-xl border border-border bg-card p-6 space-y-6">
               <div className="flex items-center gap-2">
                 <CheckCircle2 size={20} className="text-status-success" />
                 <h3 className="type-section-title">Signature Produced</h3>
@@ -501,7 +501,7 @@ export const ThresholdSigningDemo: React.FC = () => {
         {/* ── Side Panel ── */}
         <div className="space-y-4">
           {/* CRV size table */}
-          <div className="glass-panel p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Network size={16} className="text-primary" />
               <h4 className="type-block-title">CRV Size vs. HSS Levels</h4>
@@ -544,7 +544,7 @@ export const ThresholdSigningDemo: React.FC = () => {
           </div>
 
           {/* Why not HSS multi-level */}
-          <div className="glass-panel p-4 space-y-2 border border-status-warning/30">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-2 border border-status-warning/30">
             <div className="flex items-center gap-2">
               <AlertTriangle size={16} className="text-status-warning" />
               <h4 className="type-block-title">Why Not HSS Multi-Level?</h4>
@@ -562,7 +562,7 @@ export const ThresholdSigningDemo: React.FC = () => {
           </div>
 
           {/* Research citation */}
-          <div className="glass-panel p-4 space-y-2">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-2">
             <div className="flex items-center gap-2">
               <Info size={16} className="text-primary" />
               <h4 className="type-block-title">Research Basis</h4>

@@ -189,7 +189,7 @@ export const CMSSigningDemo: React.FC = () => {
       </div>
 
       {/* Visual Pipeline */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Signing Pipeline</h4>
         <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-0">
           {SIGNING_STEPS.map((step, idx) => (
@@ -223,7 +223,7 @@ export const CMSSigningDemo: React.FC = () => {
       </div>
 
       {/* ASN.1 Tree View */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">CMS SignedData ASN.1 Structure</h4>
         <div className="bg-background rounded-lg p-3 border border-border max-h-96 overflow-y-auto">
           <ASN1TreeNode node={CMS_SIGNED_DATA_STRUCTURE} activeStep={activeStep} />
@@ -234,7 +234,7 @@ export const CMSSigningDemo: React.FC = () => {
       </div>
 
       {/* Algorithm Comparison */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
           <h4 className="type-block-title">Signer Info Comparison</h4>
           <div className="flex gap-2">

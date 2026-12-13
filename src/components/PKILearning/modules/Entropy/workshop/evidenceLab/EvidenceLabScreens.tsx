@@ -231,7 +231,7 @@ export const ConditionsScreen: FC<{
             board or measure a live source.
           </p>
         </section>
-        <dl className="glass-panel p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <dl className="rounded-xl border border-border bg-card p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Sample unit">one generated symbol per byte</Field>
           <Field label="Alphabet">
             {spec.bitsPerSymbol}-bit samples: at most {2 ** spec.bitsPerSymbol} symbols
@@ -290,7 +290,7 @@ export const ConditionsScreen: FC<{
           alone, not simply running the test.
         </Notice>
       )}
-      <dl className="glass-panel p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <dl className="rounded-xl border border-border bg-card p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label="Sample unit">{d.sampleUnit}</Field>
         <Field label="Alphabet">
           {d.alphabet}
@@ -361,7 +361,7 @@ export const ConditionsScreen: FC<{
         {hashLine}
       </dl>
       {d.caveats.length > 0 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <p className="text-xs font-semibold text-foreground mb-1">
             Caveats recorded with the data
           </p>
@@ -416,7 +416,7 @@ export const TrackScreen: FC<{
         </span>
       </Button>
     </div>
-    <div className="glass-panel p-4 space-y-2 text-sm text-muted-foreground">
+    <div className="rounded-xl border border-border bg-card p-4 space-y-2 text-sm text-muted-foreground">
       <p>
         <strong className="text-foreground">Guidance.</strong> SP 800-90B §3.1.2 allows the IID
         track only when <em>all</em> of these hold: the submitter makes an IID claim with a
@@ -454,7 +454,7 @@ const RunControls: FC<{
         </Button>
       ) : (
         <Button
-          variant="gradient"
+          variant="default"
           onClick={onRun}
           disabled={disabled}
           data-testid={`${testId}-run`}
@@ -633,7 +633,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
     <>
       <section
         aria-label="What these recordings showed"
-        className="glass-panel p-4 space-y-3 text-sm"
+        className="rounded-xl border border-border bg-card p-4 space-y-3 text-sm"
       >
         <h4 className="type-block-title">What these recordings showed</h4>
         <p>
@@ -716,7 +716,7 @@ export const ComparisonRows: FC<{ manifest: DeviceManifest; device: string }> = 
           results below show the other recorded conditions for the selected device.
         </p>
       </section>
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <Expander
           title="Other conditions for this device — precomputed native results (data not shipped)"
           className="border-b-0"
@@ -780,7 +780,10 @@ export const RunScreen: FC<{
       : undefined
   return (
     <div className="space-y-5">
-      <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-seq-h">
+      <section
+        className="rounded-xl border border-border bg-card p-4 space-y-3"
+        aria-labelledby="evl-seq-h"
+      >
         <h4 id="evl-seq-h" className="type-block-title">
           Sequential dataset — {trackLabel} track
         </h4>
@@ -866,7 +869,10 @@ export const RunScreen: FC<{
       </section>
 
       {p.labCase.restart ? (
-        <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-restart-h">
+        <section
+          className="rounded-xl border border-border bg-card p-4 space-y-3"
+          aria-labelledby="evl-restart-h"
+        >
           <h4 id="evl-restart-h" className="type-block-title flex items-center gap-2">
             <Shuffle size={16} className="text-primary" aria-hidden="true" /> Restart test (SP
             800-90B §3.1.4) — 1000 restarts × 1000 samples
@@ -953,7 +959,10 @@ export const RunScreen: FC<{
         </section>
       ) : (
         p.labCase.provenance === 'device-raw-noise' && (
-          <section className="glass-panel p-4 space-y-2" data-testid="evl-no-restart">
+          <section
+            className="rounded-xl border border-border bg-card p-4 space-y-2"
+            data-testid="evl-no-restart"
+          >
             <h4 className="type-block-title">No restart matrix in the lab</h4>
             <p className="text-xs text-muted-foreground">
               The restart matrix for this device was recorded but not published here (size budget).
@@ -1003,7 +1012,7 @@ export const CutoffsScreen: FC<{
         probability SP 800-90B §4.4 uses in its examples.
       </p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground">Repetition Count Test (§4.4.1)</p>
           <p className="type-stat text-foreground font-mono" data-testid="evl-rct">
             C = {cutoffs.rct}
@@ -1017,7 +1026,7 @@ export const CutoffsScreen: FC<{
             times in a row signals a failure.
           </p>
         </div>
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground">Adaptive Proportion Test (§4.4.2)</p>
           <p className="type-stat text-foreground font-mono" data-testid="evl-apt">
             C = {cutoffs.apt}{' '}
@@ -1037,7 +1046,7 @@ export const CutoffsScreen: FC<{
         </div>
       </div>
       <section
-        className="glass-panel p-4 space-y-2"
+        className="rounded-xl border border-border bg-card p-4 space-y-2"
         aria-label="How to interpret health-test results"
       >
         <h4 className="type-block-title">How to read the results</h4>
@@ -1064,7 +1073,7 @@ export const CutoffsScreen: FC<{
               within a window. That does not mean the source is healthy.
             </Notice>
           )}
-          <div className="glass-panel p-4 space-y-1">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-1">
             <p className="text-xs font-semibold text-foreground">
               Applied offline to this dataset (not the device&apos;s own health test)
             </p>
@@ -1108,7 +1117,7 @@ export const ConclusionScreen: FC<{
   onExport: () => void
 }> = ({ conclusion, chosen, check, note, onChoose, onNote, onDraft, onExport }) => (
   <div className="space-y-4">
-    <fieldset className="glass-panel p-4 space-y-2">
+    <fieldset className="rounded-xl border border-border bg-card p-4 space-y-2">
       <legend className="text-sm font-semibold text-foreground px-1">
         Which conclusion does the evidence support?
       </legend>
@@ -1134,7 +1143,10 @@ export const ConclusionScreen: FC<{
     </fieldset>
 
     {chosen && (
-      <div className="glass-panel p-4 space-y-2" data-testid="evl-conclusion">
+      <div
+        className="rounded-xl border border-border bg-card p-4 space-y-2"
+        data-testid="evl-conclusion"
+      >
         <p className="text-xs text-muted-foreground">What the evidence in this lab supports</p>
         <p className="text-base font-semibold text-foreground" data-testid="evl-allowed-verdict">
           {VERDICT_LABELS[conclusion.verdict]}
@@ -1158,7 +1170,7 @@ export const ConclusionScreen: FC<{
       </div>
     )}
 
-    <div className="glass-panel p-4 space-y-2">
+    <div className="rounded-xl border border-border bg-card p-4 space-y-2">
       <label htmlFor="evl-note" className="text-sm font-semibold text-foreground">
         Your evidence conclusion, with its limits
       </label>
@@ -1173,7 +1185,7 @@ export const ConclusionScreen: FC<{
         <Button variant="outline" size="sm" onClick={onDraft} disabled={!chosen}>
           Start from a draft
         </Button>
-        <Button variant="gradient" size="sm" onClick={onExport} data-testid="evl-export-evidence">
+        <Button variant="default" size="sm" onClick={onExport} data-testid="evl-export-evidence">
           <Download size={14} className="mr-1" aria-hidden="true" /> Export evidence (JSON)
         </Button>
       </div>
@@ -1184,7 +1196,11 @@ export const ConclusionScreen: FC<{
 )
 
 export const EsvReference: FC = () => (
-  <section className="glass-panel p-4 space-y-3" aria-labelledby="evl-esv-h" data-testid="evl-esv">
+  <section
+    className="rounded-xl border border-border bg-card p-4 space-y-3"
+    aria-labelledby="evl-esv-h"
+    data-testid="evl-esv"
+  >
     <h4 id="evl-esv-h" className="type-block-title">
       Reference: public CMVP Entropy Validation Certificates for CPU-jitter noise sources
     </h4>

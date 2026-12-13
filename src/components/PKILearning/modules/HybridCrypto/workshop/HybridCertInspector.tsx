@@ -1093,7 +1093,7 @@ export const HybridCertInspector: React.FC = () => {
           </div>
 
           {/* IETF static comparison table */}
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <h3 className="type-block-title mb-3">IETF Reference Cert Comparison</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">

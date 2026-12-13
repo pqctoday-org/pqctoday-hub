@@ -228,7 +228,7 @@ export const EstSimpleEnroll: React.FC<EstSimpleEnrollProps> = ({
         Generate the end-entity key in Step 1 first; simpleenroll builds the CSR from it.
       </GateReason>
       <Button
-        variant="gradient"
+        variant="default"
         onClick={handleRun}
         disabled={busy || !eeKeyPem}
         className="flex items-center gap-2"

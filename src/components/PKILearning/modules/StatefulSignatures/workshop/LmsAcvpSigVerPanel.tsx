@@ -50,7 +50,10 @@ export const LmsAcvpSigVerPanel: React.FC = () => {
   const bad = results.length - passed
 
   return (
-    <div className="glass-panel p-5 space-y-4 border border-border" data-testid="lms-acvp-sigver">
+    <div
+      className="rounded-xl border border-border bg-card p-5 space-y-4 border border-border"
+      data-testid="lms-acvp-sigver"
+    >
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
           <ShieldCheck size={18} className="text-primary shrink-0" aria-hidden="true" />

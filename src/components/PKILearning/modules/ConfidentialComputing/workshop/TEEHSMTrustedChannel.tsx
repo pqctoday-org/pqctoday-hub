@@ -692,7 +692,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
         // ── Classical flow ────────────────────────────────────────────────────
 
         // Step 1: Attestation key (ECDSA P-256)
-        const dsaKeys = hsm_generateECKeyPair(M, hSession, 'P-256', false, 'derive')
+        const dsaKeys = hsm_generateECKeyPair(M, hSession, 'P-256', false, 'ecdsa-attestation')
         hsm.registerKey(M, hSession, {
           handle: dsaKeys.pubHandle,
           family: 'ecdsa',
@@ -719,7 +719,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
         })
 
         // Step 2: TLS transport via ECDH P-256
-        const kemKeys = hsm_generateECKeyPair(M, hSession, 'P-256', false, 'derive')
+        const kemKeys = hsm_generateECKeyPair(M, hSession, 'P-256', false, 'ecdh-transport')
         hsm.registerKey(M, hSession, {
           handle: kemKeys.pubHandle,
           family: 'ecdh',
@@ -931,7 +931,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
       />
 
       {/* ── Scenario Selector ─────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">Scenario Selector</div>
         {!integration && (
           <>
@@ -974,7 +974,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     setSelectedHsmVendor(preset.hsm)
                     setCurrentStep(0)
                   }}
-                  className="type-chip px-3 py-1.5 rounded-full border border-border bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors max-md:min-h-touch"
+                  className="text-xs font-semibold tracking-wide px-3 py-1.5 rounded-full border border-border bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors max-md:min-h-touch"
                 >
                   {preset.label}
                 </Button>
@@ -1020,7 +1020,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
 
       {/* ── No match message ──────────────────────────────────────── */}
       {bothSelected && !integration && (
-        <div className="glass-panel p-6 text-center">
+        <div className="rounded-xl border border-border bg-card p-6 text-center">
           <XCircle size={32} className="text-muted-foreground mx-auto mb-2" aria-hidden="true" />
           <p className="text-sm font-medium text-foreground">Integration not available</p>
           <p className="text-xs text-muted-foreground mt-1">
@@ -1034,7 +1034,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
       {/* ── Architecture Diagram ──────────────────────────────────── */}
       {integration && teeArch && (
         <>
-          <div className="glass-panel p-5">
+          <div className="rounded-xl border border-border bg-card p-5">
             <div className="text-sm font-bold text-foreground mb-4">Architecture Diagram</div>
 
             {/* Diagram */}
@@ -1067,7 +1067,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <div className="flex-1 border-t-2 border-dashed border-primary/50" />
                 </div>
                 <span className="type-small font-medium text-foreground">TLS 1.3 Channel</span>
-                <span className="type-chip px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                   {CHANNEL_TYPE_LABELS[integration.channelType] ?? integration.channelType}
                 </span>
               </div>
@@ -1086,7 +1086,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           </div>
 
           {/* ── Protocol Mode Toggle ──────────────────────────────── */}
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="text-sm font-bold text-foreground">Protocol Mode</div>
               <div
@@ -1177,7 +1177,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           </div>
 
           {/* ── Key Provisioning Simulation ────────────────────────── */}
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="text-sm font-bold text-foreground">Key Provisioning Simulation</div>
               <div className="flex items-center gap-1 type-small text-muted-foreground">
@@ -1288,7 +1288,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
           </div>
 
           {/* ── Attestation architecture considerations ──────────────────────── */}
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="text-sm font-bold text-foreground mb-1">
               Attestation architecture considerations
             </div>
@@ -1361,7 +1361,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
               <div className="flex items-center gap-2 text-xs pt-1 border-t border-border">
                 <span className="text-muted-foreground">PQC migration complexity:</span>
                 <span
-                  className={`type-chip rounded px-1.5 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? 'bg-muted text-muted-foreground'}`}
+                  className={`text-xs font-semibold tracking-wide rounded px-1.5 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? 'bg-muted text-muted-foreground'}`}
                 >
                   {COMPLEXITY_CONFIG[integration.migrationComplexity]?.label ??
                     integration.migrationComplexity}
@@ -1382,7 +1382,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
         </>
       )}
 
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <Expander title="Quantum Threat Analysis" defaultOpen className="border-b-0">
           <div className="mt-4 space-y-6">
             {/* ── Quantum Threat Analysis ──────────────────────────────── */}
@@ -1405,7 +1405,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   >
                     <div className="flex items-start gap-2 flex-wrap">
                       <span
-                        className={`type-chip px-1.5 py-0.5 rounded border-[1.5px] shrink-0 ${
+                        className={`text-xs font-semibold tracking-wide px-1.5 py-0.5 rounded border-[1.5px] shrink-0 ${
                           threat.severity === 'critical'
                             ? 'bg-chip-critical-bg text-chip-critical-fg border-chip-critical-border'
                             : threat.severity === 'high'
@@ -1416,7 +1416,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                         {threat.severity.toUpperCase()}
                       </span>
                       {threat.hndlExposure && (
-                        <span className="type-chip px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
+                        <span className="text-xs font-semibold tracking-wide px-1.5 py-0.5 rounded bg-primary/20 text-primary shrink-0">
                           HNDL
                         </span>
                       )}
@@ -1459,7 +1459,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-foreground">{eng.name}</span>
                       <span
-                        className={`type-chip px-1.5 py-0.5 rounded ${
+                        className={`text-xs font-semibold tracking-wide px-1.5 py-0.5 rounded ${
                           eng.quantumImpact === 'grover-halved'
                             ? 'bg-status-warning/20 text-status-warning'
                             : eng.quantumImpact === 'none'
@@ -1493,7 +1493,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
       </div>
 
       {hsm.isReady && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <p className="text-sm font-semibold">
             Run TEE-HSM Key Provisioning ({pqcMode ? 'PQC' : 'Classical'})
           </p>
@@ -1609,7 +1609,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                       <CheckCircle size={13} className="text-status-success shrink-0" />
                       <span className="text-xs font-semibold text-foreground">{r.title}</span>
                       <span
-                        className={`inline-flex items-center gap-1 type-chip px-1.5 py-0.5 rounded ml-auto ${PURPOSE_LABEL_CLASS[r.purpose]}`}
+                        className={`inline-flex items-center gap-1 text-xs font-semibold tracking-wide px-1.5 py-0.5 rounded ml-auto ${PURPOSE_LABEL_CLASS[r.purpose]}`}
                       >
                         {PURPOSE_ICON[r.purpose]}
                         {PURPOSE_DISPLAY[r.purpose]}
@@ -1682,7 +1682,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
                   <div>
                     <span className="text-muted-foreground">Migration complexity: </span>
                     <span
-                      className={`type-chip rounded px-1 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? ''}`}
+                      className={`text-xs font-semibold tracking-wide rounded px-1 py-0.5 ${COMPLEXITY_CONFIG[integration.migrationComplexity]?.className ?? ''}`}
                     >
                       {COMPLEXITY_CONFIG[integration.migrationComplexity]?.label ??
                         integration.migrationComplexity}
@@ -1704,7 +1704,7 @@ export const TEEHSMTrustedChannel: React.FC<{ initialStep?: number }> = ({ initi
       )}
 
       {/* ── Standards Referenced ──────────────────────────────────── */}
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-2">
         <div className="text-sm font-bold text-foreground">Standards Referenced</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {[

@@ -12,7 +12,7 @@ export const ProvesPanel: FC<ProvesPanelProps> = ({ proves, doesNotProve }) => (
   <section
     aria-label="What this proves and does not prove"
     data-testid="evidence-proves-panel"
-    className="glass-panel p-4 grid grid-cols-1 md:grid-cols-2 gap-4"
+    className="rounded-xl border border-border bg-card p-4 grid grid-cols-1 md:grid-cols-2 gap-4"
   >
     <div>
       <p className="flex items-center gap-1.5 text-xs font-semibold text-foreground mb-1">

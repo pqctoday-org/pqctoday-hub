@@ -313,7 +313,13 @@ export const HsmPlayground = () => {
         const curve = ['P-256', 'P-384', 'P-521'].includes(algo ?? '')
           ? (algo as 'P-256' | 'P-384' | 'P-521')
           : 'P-256'
-        const { pubHandle, privHandle } = hsm_generateECKeyPair(M, hSession, curve, false, 'sign')
+        const { pubHandle, privHandle } = hsm_generateECKeyPair(
+          M,
+          hSession,
+          curve,
+          false,
+          'ecdh-auto'
+        )
         registerKey(M, hSession, {
           handle: pubHandle,
           family: 'ecdh',

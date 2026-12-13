@@ -245,7 +245,7 @@ export const QRNGDemo: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Simulation Disclaimer — prominently first */}
-      <div className="glass-panel p-3 flex gap-3 items-start border border-status-info/20 bg-status-info/5">
+      <div className="rounded-xl border border-border bg-card p-3 flex gap-3 items-start border border-status-info/20 bg-status-info/5">
         <span className="mt-0.5 inline-flex shrink-0 items-center justify-center rounded-full bg-status-info/15 p-1">
           <Atom size={14} className="text-status-info" />
         </span>
@@ -262,7 +262,7 @@ export const QRNGDemo: React.FC = () => {
       </div>
 
       {/* Explanation Header */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <p className="text-sm text-foreground leading-relaxed">
           This tool compares three samples side by side: a simulated &ldquo;QRNG&rdquo; sample, a
           fresh sample from your browser&apos;s CSPRNG (Web Crypto API), and a deliberately broken
@@ -275,7 +275,7 @@ export const QRNGDemo: React.FC = () => {
       {/* What this demo proves / does not prove */}
       <div
         data-testid="qrng-proves-panel"
-        className="glass-panel p-4 grid grid-cols-1 md:grid-cols-2 gap-4"
+        className="rounded-xl border border-border bg-card p-4 grid grid-cols-1 md:grid-cols-2 gap-4"
       >
         <div>
           <p className="text-xs font-semibold text-foreground mb-1">What this demo shows</p>
@@ -351,9 +351,9 @@ export const QRNGDemo: React.FC = () => {
       {/* Side-by-side Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* QRNG Card */}
-        <div className="min-w-0 glass-panel p-4 space-y-3 relative">
+        <div className="min-w-0 rounded-xl border border-border bg-card p-4 space-y-3 relative">
           <div className="absolute top-4 right-4 flex items-center">
-            <span className="type-chip inline-flex items-center bg-warning/10 text-warning border border-warning/20 px-2 py-0.5 rounded">
+            <span className="text-xs font-semibold tracking-wide inline-flex items-center bg-warning/10 text-warning border border-warning/20 px-2 py-0.5 rounded">
               Simulated
             </span>
           </div>
@@ -361,7 +361,7 @@ export const QRNGDemo: React.FC = () => {
             <Atom size={18} className="text-primary" />
             <h2 className="type-block-title">Simulated QRNG</h2>
           </div>
-          <span className="type-chip inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
+          <span className="text-xs font-semibold tracking-wide inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             crypto.getRandomValues() stand-in
           </span>
           <ValueCard
@@ -373,12 +373,12 @@ export const QRNGDemo: React.FC = () => {
         </div>
 
         {/* CSPRNG Card */}
-        <div className="min-w-0 glass-panel p-4 space-y-3">
+        <div className="min-w-0 rounded-xl border border-border bg-card p-4 space-y-3">
           <div className="flex items-center gap-2">
             <Cpu size={18} className="text-primary" />
             <h2 className="type-block-title">CSPRNG (OS Entropy)</h2>
           </div>
-          <span className="type-chip inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
+          <span className="text-xs font-semibold tracking-wide inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Browser Web Crypto API
           </span>
           {trngData ? (
@@ -398,9 +398,9 @@ export const QRNGDemo: React.FC = () => {
         </div>
 
         {/* Weak PRNG Card — pedagogical contrast (visibly bad source) */}
-        <div className="min-w-0 glass-panel p-4 space-y-3 relative border border-status-error/30">
+        <div className="min-w-0 rounded-xl border border-border bg-card p-4 space-y-3 relative border border-status-error/30">
           <div className="absolute top-4 right-4 flex items-center">
-            <span className="type-chip inline-flex items-center bg-status-error/10 text-status-error border border-status-error/20 px-2 py-0.5 rounded">
+            <span className="text-xs font-semibold tracking-wide inline-flex items-center bg-status-error/10 text-status-error border border-status-error/20 px-2 py-0.5 rounded">
               Broken
             </span>
           </div>
@@ -408,7 +408,7 @@ export const QRNGDemo: React.FC = () => {
             <Cpu size={18} className="text-status-error" />
             <h2 className="type-block-title">Weak PRNG</h2>
           </div>
-          <span className="type-chip inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
+          <span className="text-xs font-semibold tracking-wide inline-flex items-center text-muted-foreground bg-muted/40 rounded-full px-2 py-0.5">
             Math.random() &amp; 0x0F · high nibble forced to 0
           </span>
           <ValueCard
@@ -423,15 +423,15 @@ export const QRNGDemo: React.FC = () => {
       {/* Bit Structure Comparison */}
       {trngData && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="min-w-0 glass-panel p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-foreground mb-2">Simulated QRNG Bit Structure</p>
             <BitMatrixGrid data={qrngSample} compact />
           </div>
-          <div className="min-w-0 glass-panel p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-foreground mb-2">CSPRNG Bit Structure</p>
             <BitMatrixGrid data={trngData} compact />
           </div>
-          <div className="min-w-0 glass-panel p-4 border border-status-error/30">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4 border border-status-error/30">
             <p className="text-xs font-medium text-foreground mb-2">Weak PRNG Bit Structure</p>
             <BitMatrixGrid data={weakSample} compact />
           </div>
@@ -441,17 +441,17 @@ export const QRNGDemo: React.FC = () => {
       {/* Lag Plot Comparison */}
       {trngData && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="min-w-0 glass-panel p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-foreground mb-2">
               Simulated QRNG Autocorrelation
             </p>
             <LagPlot data={qrngSample} size={180} />
           </div>
-          <div className="min-w-0 glass-panel p-4">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4">
             <p className="text-xs font-medium text-foreground mb-2">CSPRNG Autocorrelation</p>
             <LagPlot data={trngData} size={180} />
           </div>
-          <div className="min-w-0 glass-panel p-4 border border-status-error/30">
+          <div className="min-w-0 rounded-xl border border-border bg-card p-4 border border-status-error/30">
             <p className="text-xs font-medium text-foreground mb-2">Weak PRNG Autocorrelation</p>
             <LagPlot data={weakSample} size={180} />
           </div>
@@ -617,7 +617,7 @@ export const QRNGDemo: React.FC = () => {
 
       {/* Educational Callout */}
       {hasComparison && (
-        <div className="glass-panel p-4 space-y-3 border-l-4 border-l-primary bg-primary/5">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3 border-l-4 border-l-primary bg-primary/5">
           {/* Products marketed as quantum entropy sources, with public CMVP entropy certificates */}
           <div className="pt-1 border-t border-border/50">
             <p className="text-xs font-medium text-foreground mb-2">

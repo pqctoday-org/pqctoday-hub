@@ -141,7 +141,7 @@ export const TreeKEMVisualizer: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <div>
             <h2 className="type-section-title">TreeKEM ratchet tree</h2>

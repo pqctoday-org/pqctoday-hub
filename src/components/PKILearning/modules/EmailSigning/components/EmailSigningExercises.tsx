@@ -134,7 +134,9 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
+                  <span
+                    className={`text-xs font-semibold tracking-wide px-2 py-0.5 rounded border ${scenario.badgeColor}`}
+                  >
                     {scenario.badge}
                   </span>
                 </div>
@@ -150,7 +152,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="max-md:min-h-touch btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
+                className="max-md:min-h-touch btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground flex items-center gap-2 px-4 py-2 shrink-0"
               >
                 <Play size={14} fill="currentColor" /> Load &amp; Run
               </Button>
@@ -174,7 +176,7 @@ export const EmailSigningExercises: React.FC<EmailSigningExercisesProps> = ({
           <Button
             variant="ghost"
             onClick={() => navigate('/learn/quiz?category=email-signing')}
-            className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2"
+            className="max-md:min-h-touch btn inline-flex items-center justify-center rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted/80 flex items-center gap-2 px-4 py-2"
           >
             Take Quiz <ArrowRight size={14} />
           </Button>

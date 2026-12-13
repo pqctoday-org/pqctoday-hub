@@ -483,7 +483,7 @@ authorityKeyIdentifier = keyid:always
             Select the CA key above; the CRL is signed with it.
           </GateReason>
           <Button
-            variant="gradient"
+            variant="default"
             onClick={handleGenerate}
             disabled={isGenerating || !selectedKeyId}
             className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 font-bold rounded transition-colors disabled:opacity-50"

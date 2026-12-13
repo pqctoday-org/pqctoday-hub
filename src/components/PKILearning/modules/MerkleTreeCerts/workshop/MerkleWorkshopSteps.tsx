@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback } from 'react'
+import { Link } from 'react-router'
 import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
 import {
   TreePine,
@@ -127,7 +128,7 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
       </p>
 
       {/* Content Area */}
-      <div className="glass-panel p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-6 md:p-8 min-h-[400px] md:min-h-[600px]">
         <WorkshopStepHeader
           moduleId={MODULE_ID}
           stepId={PARTS[currentPart].id}
@@ -210,12 +211,12 @@ export const MerkleWorkshopSteps: React.FC<{ initialStep?: number }> = ({ initia
               production tools to evaluate proof validation, signed log updates and tampered
               samples.
             </p>
-            <a
-              href="/learn?module=merkle-trees"
+            <Link
+              to="/learn/merkle-tree-certs"
               className="text-xs text-primary underline hover:text-primary/80 w-fit"
             >
               Explore the theory in the Learn module →
-            </a>
+            </Link>
           </div>
         )}
       </div>

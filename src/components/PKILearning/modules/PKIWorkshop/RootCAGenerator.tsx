@@ -1003,7 +1003,7 @@ x509_extensions = v3_ca
             </div>
           )}
           <Button
-            variant="gradient"
+            variant="default"
             onClick={handleGenerate}
             disabled={isGenerating || loadingProfile || Boolean(loadingError)}
             className="w-full flex items-center justify-center gap-2 px-4 py-3 font-bold rounded transition-colors disabled:opacity-50"

@@ -213,7 +213,7 @@ export const EnrollmentIntroduction: React.FC<EnrollmentIntroductionProps> = ({
       </ReaderSection>
 
       <div className="flex justify-end">
-        <Button variant="gradient" onClick={onNavigateToWorkshop} className="gap-2">
+        <Button variant="default" onClick={onNavigateToWorkshop} className="gap-2">
           Continue to Workshop <ArrowRight size={16} />
         </Button>
       </div>

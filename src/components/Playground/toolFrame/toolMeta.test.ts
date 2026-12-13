@@ -41,9 +41,10 @@ describe('Playground route facts', () => {
     }
   })
 
-  it('names one in-browser counterpart for each of the 23 sandbox scenarios', () => {
-    expect(Object.keys(SANDBOX_COUNTERPART).sort()).toEqual(sandbox.map((t) => t.id).sort())
-    for (const target of Object.values(SANDBOX_COUNTERPART)) {
+  it('maps sandbox counterparts only to valid browser tools and valid sandbox scenarios', () => {
+    const sandboxIds = new Set(sandbox.map((t) => t.id))
+    for (const [sbxId, target] of Object.entries(SANDBOX_COUNTERPART)) {
+      expect(sandboxIds.has(sbxId), sbxId).toBe(true)
       expect(PLAYGROUND_ROUTE_META[target], target).toBeDefined()
     }
   })

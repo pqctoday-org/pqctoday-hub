@@ -40,7 +40,7 @@ function FeatureFrame({
       name={name}
       category="Full playgrounds"
       brief={{ whatYouWillDo: brief ?? featureText(`/playground/${routeKey}`) }}
-      exitInLayout={routeKey !== 'docker'}
+      exitInLayout
       back={
         catalogReturn
           ? {

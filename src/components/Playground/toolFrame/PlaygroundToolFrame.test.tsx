@@ -39,10 +39,13 @@ describe('PlaygroundToolFrame', () => {
     })
     expect(splitFirstSentence('No stop here')).toEqual({ first: 'No stop here', rest: '' })
     renderFrame('firmware-signing')
-    // The header's decision line carries the first sentence; the brief card does not repeat it.
-    expect(screen.getByText('Your decision: Do the first thing.')).toBeVisible()
-    expect(screen.queryByText('Do the first thing.')).toBeNull()
-    expect(screen.queryByText('What you will do:')).toBeNull()
+    // The header carries a role-decision line distinct from the brief's "What you will do" step.
+    expect(
+      screen.getByText(
+        'Your decision: how Sample tool behaves on sample inputs and what capabilities to require in your own tools.'
+      )
+    ).toBeVisible()
+    expect(screen.getByText('Do the first thing.')).toBeVisible()
     fireEvent.click(screen.getByText('More', { exact: false, selector: 'summary' }))
     expect(screen.getByText('Deterministic demonstration')).toBeVisible()
   })

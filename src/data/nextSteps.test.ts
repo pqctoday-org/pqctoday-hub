@@ -26,6 +26,7 @@ const PAGE_ROUTES = [
   '/playground/cacp',
   '/playground/hsm',
   '/playground/interactive',
+  '/playground/docker',
   '/openssl',
   '/algorithms',
   '/compliance',

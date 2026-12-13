@@ -255,6 +255,11 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4236) expected[id] += 1
       for (const id of REVISED_IN_4239) expected[id] += 1
     }
+    if (key === 'relatedLessonLinks') {
+      // 12 Dec 2026 (Playground audit): /playground/docker added to PAGE_RELATIONS (links to
+      // Playground/HSM/OpenSSL pages, no Learn lessons).
+      expected['/playground/docker'] = []
+    }
     return expected
   }
 

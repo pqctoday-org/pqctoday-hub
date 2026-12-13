@@ -456,7 +456,7 @@ export const MLSCryptoOperations: React.FC = () => {
   const hsm = useHSM()
 
   return (
-    <div className="glass-panel p-6 space-y-4">
+    <div className="rounded-xl border border-border bg-card p-6 space-y-4">
       <div>
         <h2 className="type-section-title">Live MLS crypto primitives</h2>
         <p className="text-sm text-muted-foreground mt-1">

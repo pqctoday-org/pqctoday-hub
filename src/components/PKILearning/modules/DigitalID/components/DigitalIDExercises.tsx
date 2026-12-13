@@ -107,7 +107,9 @@ export const DigitalIDExercises: React.FC<DigitalIDExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
+                  <span
+                    className={`text-xs font-semibold tracking-wide px-2 py-0.5 rounded border ${scenario.badgeColor}`}
+                  >
                     {scenario.badge}
                   </span>
                 </div>
@@ -119,7 +121,7 @@ export const DigitalIDExercises: React.FC<DigitalIDExercisesProps> = ({
               <Button
                 variant="ghost"
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
+                className="btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
               >
                 <Play size={14} fill="currentColor" aria-hidden="true" /> Load &amp; Run
               </Button>
@@ -144,7 +146,7 @@ export const DigitalIDExercises: React.FC<DigitalIDExercisesProps> = ({
           <Button
             variant="ghost"
             onClick={() => navigate('/learn/quiz?category=digital-id')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
+            className="btn inline-flex items-center justify-center rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted/80 flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} aria-hidden="true" />
           </Button>

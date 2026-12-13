@@ -205,7 +205,7 @@ export const InclusionProofGenerator: React.FC<InclusionProofGeneratorProps> = (
             </div>
           )}
           <Button
-            variant="gradient"
+            variant="default"
             onClick={handleBuildTree}
             disabled={isBuilding}
             className="flex items-center gap-2 font-bold text-sm"

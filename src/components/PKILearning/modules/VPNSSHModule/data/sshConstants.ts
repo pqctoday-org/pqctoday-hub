@@ -60,7 +60,7 @@ export const SSH_KEX_ALGORITHMS: SSHKexConfig[] = [
     pqcComponent: 'ML-KEM-768 (FIPS 203)',
     hashFunction: 'SHA-256',
     opensshVersion: '9.9+ (default in 10.0+)',
-    rfcOrDraft: 'draft-kampanakis-curdle-ssh-pq-ke',
+    rfcOrDraft: 'RFC 10042 (Aug 2026)',
     quantumSafe: true,
   },
 ]

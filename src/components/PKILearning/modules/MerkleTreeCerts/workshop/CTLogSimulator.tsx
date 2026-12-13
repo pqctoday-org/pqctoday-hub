@@ -703,7 +703,7 @@ const ConsistencyPanel: React.FC<ConsistencyPanelProps> = ({
 
       {canCompute && (
         <Button
-          variant="gradient"
+          variant="default"
           onClick={handleCompute}
           disabled={isComputing}
           className="flex items-center gap-2 font-bold"

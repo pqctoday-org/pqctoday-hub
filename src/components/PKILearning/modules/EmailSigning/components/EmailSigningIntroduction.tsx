@@ -466,7 +466,7 @@ const Step2CertsMigration: React.FC<{ onNavigateToWorkshop: () => void }> = ({
     {/* CTA */}
     <div className="text-center">
       <Button
-        variant="gradient"
+        variant="default"
         onClick={onNavigateToWorkshop}
         className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
       >

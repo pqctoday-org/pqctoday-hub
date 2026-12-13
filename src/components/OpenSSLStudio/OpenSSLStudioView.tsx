@@ -15,12 +15,15 @@ import {
   Expander,
   FramePanel,
   FramePanels,
+  LearningFrame,
+  NextAction,
   NoticeLine,
   PageHeader,
   PageTabBar,
   RoleButton,
   type PageTab,
 } from '@/components/grammar'
+import { getPlaygroundCapabilityChecklist } from '@/data/playgroundCapabilityChecklists'
 import { usePersonaForYou } from '@/components/shared/usePersonaForYou'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { PreviewBanner } from '../common/PreviewBanner'
@@ -37,7 +40,7 @@ import { OpenSslLearnView } from './learn/OpenSslLearnView'
 import { AlgorithmExplorerPanel } from './learn/AlgorithmExplorerPanel'
 
 import { useOpenSSLStore } from './store'
-import { useToolSession } from '../Playground/toolFrame/toolSession'
+import { useToolSession, useSyncToolOperations } from '../Playground/toolFrame/toolSession'
 import { useOpenSSL } from './hooks/useOpenSSL'
 import { OPENSSL_READY_LOG } from './readyLog'
 import { OPENSSL_CATEGORIES, type OpenSSLCategory } from './categories'
@@ -160,7 +163,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
   const [studioTab, setStudioTabState] = useState<StudioTab>(() => {
     const fromUrl = searchParams.get('tab')
     if (ownsTabUrl && isStudioTab(fromUrl)) return fromUrl
-    return !embedded && searchParams.has('cmd') ? 'workbench' : 'learn'
+    return ownsTabUrl && searchParams.has('cmd') ? 'workbench' : 'learn'
   })
   const setStudioTab = useCallback(
     (tab: StudioTab) => {
@@ -179,7 +182,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
     [ownsTabUrl, setSearchParams]
   )
   const [category, setCategory] = useState<OpenSSLCategory>(() =>
-    embedded ? 'genpkey' : resolveCmd(searchParams.get('cmd'))
+    ownsTabUrl ? resolveCmd(searchParams.get('cmd')) : 'genpkey'
   )
   const {
     editingFile,
@@ -216,6 +219,18 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
     })
   }, [toolSession, pkcs11Log])
   useEffect(() => () => toolSession?.removeHsm('openssl-studio'), [toolSession])
+  const syncedStudioOps = React.useMemo(
+    () =>
+      structuredLogs.map((entry, idx) => ({
+        id: entry.id || `ossl-${idx}`,
+        label: entry.command,
+        status: 'ok' as const,
+        durationMs: entry.executionTime,
+        at: idx,
+      })),
+    [structuredLogs]
+  )
+  useSyncToolOperations(syncedStudioOps, true)
   // LMS results are plain log lines (no structured row, no PKCS#11 call). Ignore
   // the engine's READY line so an idle LMS session still shows the starters.
   const hasLmsOutput =
@@ -232,7 +247,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
       // Any explicit category choice (cheat-sheet chip, "try it yourself"
       // lesson chip, …) implies the user wants the Workbench now.
       setStudioTab('workbench')
-      if (!embedded) {
+      if (ownsTabUrl) {
         setSearchParams(
           (prev) => {
             const next = new URLSearchParams(prev)
@@ -243,7 +258,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
         )
       }
     },
-    [embedded, setSearchParams, setStudioTab]
+    [ownsTabUrl, setSearchParams, setStudioTab]
   )
 
   // "Edit config" on Learn: the config editor lives on the Workbench, so go there and open it.
@@ -683,6 +698,23 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
             </div>
           )}
         </div>
+        {!embedded && (
+          <div className="mt-6 flex flex-col gap-4">
+            <LearningFrame
+              shows={getPlaygroundCapabilityChecklist('openssl-studio').whatCheckEstablishes}
+              limits={getPlaygroundCapabilityChecklist('openssl-studio').sandboxLimitation}
+              withYourTools={
+                getPlaygroundCapabilityChecklist('openssl-studio').productionToolRequirements[1]
+              }
+            />
+            <NextAction
+              hubStep={{ label: 'Continue Crypto Dev APIs', href: '/learn/crypto-dev-apis' }}
+              ownToolsStep={
+                getPlaygroundCapabilityChecklist('openssl-studio').productionToolRequirements[2]
+              }
+            />
+          </div>
+        )}
       </div>
     </GlossaryProvider>
   )

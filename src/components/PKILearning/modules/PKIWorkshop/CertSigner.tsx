@@ -729,7 +729,7 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
               />
             </div>
             <Button
-              variant="gradient"
+              variant="default"
               onClick={handleSign}
               disabled={
                 isSigning ||

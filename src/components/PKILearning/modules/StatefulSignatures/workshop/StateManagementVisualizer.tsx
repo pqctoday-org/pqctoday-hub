@@ -536,7 +536,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
           </p>
         </div>
         <Button
-          variant="gradient"
+          variant="default"
           size="sm"
           onClick={() => void runKeyOperation(handleSign)}
           disabled={signingDisabled}
@@ -1134,7 +1134,7 @@ export const StateManagementVisualizer: React.FC<StateManagementVisualizerProps>
           {/* Action buttons */}
           <div className="flex flex-wrap gap-2">
             <Button
-              variant="gradient"
+              variant="default"
               onClick={() => void runKeyOperation(handleSign)}
               disabled={signingDisabled}
               className="flex items-center gap-2 px-4 py-2 font-bold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm"

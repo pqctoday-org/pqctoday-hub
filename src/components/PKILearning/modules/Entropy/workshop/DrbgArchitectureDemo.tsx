@@ -247,7 +247,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
           }
         />
       )}
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-2">
         <div className="flex items-center gap-2 mb-2">
           <Workflow className="text-primary" size={20} />
           <h2 className="type-section-title">SP 800-90A HMAC_DRBG</h2>
@@ -309,7 +309,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
         <div className="space-y-4">
           {/* Phase 1: Instantiate */}
           <div
-            className={`glass-panel p-4 space-y-4 border ${!instantiated ? 'border-primary' : 'border-border/50 opacity-60'}`}
+            className={`rounded-xl border border-border bg-card p-4 space-y-4 border ${!instantiated ? 'border-primary' : 'border-border/50 opacity-60'}`}
           >
             <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center bg-primary text-primary-foreground rounded-full w-5 h-5 text-xs">
@@ -396,7 +396,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
 
           {/* Phase 2: Generate & Reseed */}
           <div
-            className={`glass-panel p-4 space-y-4 border ${instantiated ? 'border-success' : 'border-dashed border-border'}`}
+            className={`rounded-xl border border-border bg-card p-4 space-y-4 border ${instantiated ? 'border-success' : 'border-dashed border-border'}`}
           >
             <h3 className="type-block-title flex items-center gap-2">
               <span className="flex items-center justify-center bg-success text-success-foreground rounded-full w-5 h-5 text-xs">
@@ -488,7 +488,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
 
         {/* Right Column: State Visualization */}
         <div className="space-y-4">
-          <div className="glass-panel p-4 space-y-4 bg-muted/10 h-full flex flex-col relative">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-4 bg-muted/10 h-full flex flex-col relative">
             <div className="flex justify-between items-center">
               <h3 className="type-block-title flex items-center gap-2">
                 <Database size={16} className="text-primary" />
@@ -583,7 +583,7 @@ export const DrbgArchitectureDemo: React.FC = () => {
           </div>
         </div>
       </div>
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
           <h3 className="type-block-title">Known-answer check (NIST HMAC_DRBG vectors)</h3>

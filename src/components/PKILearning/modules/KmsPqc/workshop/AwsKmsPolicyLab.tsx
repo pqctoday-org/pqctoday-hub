@@ -112,7 +112,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Editor */}
-        <div className="min-w-0 glass-panel overflow-hidden flex flex-col h-[500px]">
+        <div className="min-w-0 rounded-xl border border-border bg-card overflow-hidden flex flex-col h-[500px]">
           <div className="bg-muted px-4 py-2 flex justify-between items-center border-b gap-2 flex-wrap">
             <span className="font-mono text-xs flex items-center gap-2 min-w-0 truncate">
               <FileJson size={14} className="shrink-0" /> key-admin-iam-policy.json
@@ -146,7 +146,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
         </div>
 
         {/* Validation Dashboard */}
-        <div className="min-w-0 glass-panel p-6 flex flex-col justify-between h-[500px] overflow-y-auto">
+        <div className="min-w-0 rounded-xl border border-border bg-card p-6 flex flex-col justify-between h-[500px] overflow-y-auto">
           <div>
             <h3 className="type-block-title mb-6 flex items-center gap-2">
               <Cloud size={20} /> Declared sample subset check
@@ -212,7 +212,10 @@ export const AwsKmsPolicyLab: React.FC = () => {
         </div>
       </div>
 
-      <section aria-labelledby={id} className="glass-panel space-y-3 p-4 text-sm">
+      <section
+        aria-labelledby={id}
+        className="rounded-xl border border-border bg-card space-y-3 p-4 text-sm"
+      >
         <h3 id={id} className="type-block-title">
           Try a sample CreateKey request
         </h3>
@@ -255,7 +258,7 @@ export const AwsKmsPolicyLab: React.FC = () => {
         </a>
       </section>
 
-      <div className="glass-panel p-5 space-y-2 text-sm text-muted-foreground">
+      <div className="rounded-xl border border-border bg-card p-5 space-y-2 text-sm text-muted-foreground">
         <h3 className="type-block-title flex items-center gap-2">
           <Info size={16} /> What a policy cannot do: require post-quantum TLS
         </h3>

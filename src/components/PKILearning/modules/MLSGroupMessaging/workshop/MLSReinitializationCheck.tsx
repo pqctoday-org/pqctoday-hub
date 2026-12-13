@@ -22,7 +22,10 @@ export function MLSReinitializationCheck() {
   const ready = blockers.length === 0 && signatureAllowed
 
   return (
-    <section aria-labelledby={id} className="glass-panel min-w-0 space-y-3 rounded-xl p-4">
+    <section
+      aria-labelledby={id}
+      className="rounded-xl border border-border bg-card min-w-0 space-y-3 rounded-xl p-4"
+    >
       <h2 id={id} className="type-section-title">
         Check a proposed group reinitialization
       </h2>
@@ -120,7 +123,7 @@ export function MLSReinitializationCheck() {
         {' · '}
         <a
           className="text-primary underline"
-          href="https://www.ietf.org/archive/id/draft-ietf-mls-pq-ciphersuites-07.html#section-4"
+          href="https://www.ietf.org/archive/id/draft-ietf-mls-pq-ciphersuites-08.html#section-4"
           target="_blank"
           rel="noopener noreferrer"
         >

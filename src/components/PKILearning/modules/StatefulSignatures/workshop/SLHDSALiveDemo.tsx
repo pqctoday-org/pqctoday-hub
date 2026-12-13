@@ -1014,7 +1014,7 @@ export const SLHDSALiveDemo: React.FC<SLHDSALiveDemoProps> = ({ context = 'stand
       )}
 
       {/* Comparison Table: LMS vs SLH-DSA vs ML-DSA */}
-      <div className="glass-panel p-4 sm:p-6">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
           <Info size={16} className="text-primary" aria-hidden="true" />
           <h3 className="type-block-title">Stateful vs Stateless Signature Comparison</h3>

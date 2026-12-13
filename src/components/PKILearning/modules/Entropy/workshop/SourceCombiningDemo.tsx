@@ -144,7 +144,7 @@ const ResultCard: React.FC<{ result: TestResult; okLabel: string; badLabel: stri
   badLabel,
 }) => (
   <div
-    className={`glass-panel p-3 space-y-1 border ${
+    className={`rounded-xl border border-border bg-card p-3 space-y-1 border ${
       result.passed ? 'border-success' : 'border-destructive'
     }`}
   >
@@ -284,6 +284,7 @@ export const SourceCombiningDemo: React.FC = () => {
   // Mode selection — defaults: 90C §3.1 concatenation, 90A §10.3.1 Hash_df
   const [combinationMode, setCombinationMode] = useState<CombinationMode>('concat')
   const [conditioningMode, setConditioningMode] = useState<ConditioningMode>('hash-df')
+  const [opError, setOpError] = useState<string | null>(null)
 
   // HSM lifecycle
   const { phase: hsmPhase, error: hsmError, moduleRef, hSessionRef, initialize: initHsm } = useHSM()
@@ -408,34 +409,48 @@ export const SourceCombiningDemo: React.FC = () => {
 
   const handleCombine = useCallback(() => {
     if (includedInputs.length === 0) return
-    if (includedInputs.length === 1) {
-      setCombinedResult(includedInputs[0])
-    } else {
-      if (combinationNeedsHsm(combinationMode) && !hsmReady) return
-      setCombinedResult(
-        combine(
-          combinationMode,
-          moduleRef.current,
-          hSessionRef.current,
-          includedInputs[0],
-          includedInputs[1]
+    setOpError(null)
+    try {
+      if (includedInputs.length === 1) {
+        setCombinedResult(includedInputs[0])
+      } else {
+        if (combinationNeedsHsm(combinationMode) && !hsmReady) return
+        setCombinedResult(
+          combine(
+            combinationMode,
+            moduleRef.current,
+            hSessionRef.current,
+            includedInputs[0],
+            includedInputs[1]
+          )
         )
+      }
+      setConditionedResult(null)
+      setExpandedResult(null)
+      setDiagnostics(null)
+    } catch (err) {
+      setOpError(
+        translateCryptoError(`Combine failed: ${err instanceof Error ? err.message : String(err)}`)
       )
     }
-    setConditionedResult(null)
-    setExpandedResult(null)
-    setDiagnostics(null)
   }, [includedInputs, combinationMode, hsmReady, moduleRef, hSessionRef])
 
   const handleCondition = useCallback(() => {
     if (!combinedResult || !hsmReady) return
     setIsRunning(true)
+    setOpError(null)
     try {
       setConditionedResult(
         condition(conditioningMode, moduleRef.current!, hSessionRef.current, combinedResult)
       )
       setExpandedResult(null)
       setDiagnostics(null)
+    } catch (err) {
+      setOpError(
+        translateCryptoError(
+          `Conditioning failed: ${err instanceof Error ? err.message : String(err)}`
+        )
+      )
     } finally {
       setIsRunning(false)
     }
@@ -444,10 +459,17 @@ export const SourceCombiningDemo: React.FC = () => {
   const handleExpand = useCallback(async () => {
     if (!conditionedResult) return
     setIsRunning(true)
+    setOpError(null)
     try {
       const info = new TextEncoder().encode('entropy-demo')
       setExpandedResult(await hkdfExpand(conditionedResult, info, 64, 'SHA-256'))
       setDiagnostics(null)
+    } catch (err) {
+      setOpError(
+        translateCryptoError(
+          `HKDF expansion failed: ${err instanceof Error ? err.message : String(err)}`
+        )
+      )
     } finally {
       setIsRunning(false)
     }
@@ -612,7 +634,7 @@ export const SourceCombiningDemo: React.FC = () => {
       </div>
 
       {/* Pipeline */}
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-2">
         <p className="text-xs font-medium text-muted-foreground">Where each check belongs</p>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {PIPELINE.map((label, i) => (
@@ -644,7 +666,7 @@ export const SourceCombiningDemo: React.FC = () => {
       <RbgConstructionPanel />
 
       {/* Step 1: Raw samples */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Step 1: Raw noise-source samples (simulated)</h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Each source produces {TOTAL_SAMPLES} raw 8-bit samples: {SP800_90B_STARTUP_SAMPLES} for
@@ -684,7 +706,7 @@ export const SourceCombiningDemo: React.FC = () => {
             />
           </div>
         </div>
-        <Button variant="gradient" onClick={() => collectRaw(conditionA, conditionB)}>
+        <Button variant="default" onClick={() => collectRaw(conditionA, conditionB)}>
           <Play size={16} className="mr-2" />
           Collect raw samples
         </Button>
@@ -722,7 +744,7 @@ export const SourceCombiningDemo: React.FC = () => {
 
       {/* Step 2: Health tests at the raw boundary */}
       {healthA && healthB && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title">
             Step 2: Health tests on the raw samples — before conditioning
           </h3>
@@ -761,7 +783,7 @@ export const SourceCombiningDemo: React.FC = () => {
 
       {/* Step 3: Assembly + entropy accounting */}
       {healthA && healthB && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title">
             Step 3: Assemble the request samples ({combineLabel})
           </h3>
@@ -876,7 +898,7 @@ export const SourceCombiningDemo: React.FC = () => {
 
       {/* Step 4: Conditioning */}
       {combinedResult && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title">Step 4: Conditioning ({conditionLabel})</h3>
           <FilterDropdown
             items={CONDITIONING_MODES}
@@ -906,6 +928,7 @@ export const SourceCombiningDemo: React.FC = () => {
             </div>
           )}
           {hsmError && <ErrorAlert message={translateCryptoError(`HSM error: ${hsmError}`)} />}
+          {opError && <ErrorAlert message={opError} />}
           {conditionedResult && (
             <>
               <ValueCard
@@ -940,7 +963,7 @@ export const SourceCombiningDemo: React.FC = () => {
 
       {/* Step 5: Expand (demonstration only) */}
       {conditionedResult && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title">Step 5: Expand with HKDF — demonstration only</h3>
           <p className="text-xs text-muted-foreground">
             HKDF-Expand (RFC 5869) stretches the block to 64 B so the diagnostics have something to
@@ -992,7 +1015,7 @@ export const SourceCombiningDemo: React.FC = () => {
       )}
 
       {/* Step 6: Assumption-driven assessment (P0.5) */}
-      <div className="glass-panel p-4 space-y-4 border border-border">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-4 border border-border">
         <div className="flex items-center gap-2">
           <Scale size={18} className="text-primary" />
           <h3 className="type-block-title">Step 6: Is the combined construction justified?</h3>
@@ -1122,7 +1145,7 @@ export const SourceCombiningDemo: React.FC = () => {
       </div>
 
       {/* Standards Referenced */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2">
           <BookOpen size={16} className="text-muted-foreground" />
           <h3 className="type-block-title">Standards Referenced</h3>

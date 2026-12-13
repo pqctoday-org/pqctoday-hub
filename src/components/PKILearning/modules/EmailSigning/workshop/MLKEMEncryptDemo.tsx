@@ -334,7 +334,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
         </p>
       </header>
 
-      <div className="glass-panel space-y-3 p-4">
+      <div className="rounded-xl border border-border bg-card space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">Recipient algorithm</span>
@@ -388,7 +388,7 @@ export function MLKEMEncryptDemo({ providerReady }: MLKEMEncryptDemoProps) {
               ? 'Recipient key stays inside softhsmv3; decapsulate routed via pkcs11-provider'
               : 'Rebuild openssl.wasm (npm run build:openssl-wasm) so pqctoday_cms_init lands'}
           </span>
-          <Button onClick={run} disabled={busy} variant="gradient" size="sm" className="gap-1.5">
+          <Button onClick={run} disabled={busy} variant="default" size="sm" className="gap-1.5">
             {busy ? (
               <>
                 <RefreshCw size={14} className="animate-spin" />

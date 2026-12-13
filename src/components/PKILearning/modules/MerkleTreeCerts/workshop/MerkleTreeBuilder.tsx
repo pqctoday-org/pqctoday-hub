@@ -347,7 +347,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       {/* Build controls */}
       <div className="flex flex-wrap items-center gap-4">
         <Button
-          variant="gradient"
+          variant="default"
           onClick={handleBuildTree}
           disabled={certs.length < 2 || isBuilding}
           className="flex items-center gap-2 font-bold text-sm"

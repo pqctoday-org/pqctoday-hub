@@ -88,7 +88,7 @@ export const KeyGenStep: React.FC<KeyGenStepProps> = ({ onKeyReady }) => {
           />
         </div>
         <Button
-          variant="gradient"
+          variant="default"
           onClick={handleGenerate}
           disabled={busy}
           className="flex items-center gap-2"
