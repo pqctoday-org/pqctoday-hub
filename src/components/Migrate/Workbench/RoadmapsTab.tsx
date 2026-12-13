@@ -423,7 +423,7 @@ export function RoadmapsTab({
       tabPanel={frame.tabPanel}
       filters={filters}
       activeFilters={{ filters: activeChips, onClearAll: clearFilters }}
-      tiles={tiles}
+      tiles={query.trim().length > 0 ? null : tiles}
       facets={frame.isPhone ? undefined : facetColumn}
       facetsLabel="Filter the vendors"
       main={main}

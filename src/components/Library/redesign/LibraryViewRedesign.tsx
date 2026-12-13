@@ -1502,7 +1502,7 @@ export function LibraryViewRedesign({
       filters={filters}
       activeFilters={{ filters: activeFilterChips, onClearAll: resetFilters }}
       roleNarrowing={roleNarrowing}
-      tiles={tilesBlock}
+      tiles={hasQuery ? null : tilesBlock}
       facets={isPhone ? undefined : facetColumn}
       facetsLabel="Filter the documents"
       main={main}

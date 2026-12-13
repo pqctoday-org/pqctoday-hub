@@ -174,4 +174,51 @@ describe('useVendorConcentrationRisks — threshold boundaries', () => {
     // Geographic: only the selection's vendor counts → 100% Switzerland.
     expect(result.current.find((c) => c.key === 'geographic')?.detail).toContain('Switzerland')
   })
+
+  it('normalizes US / USA / United States into one country bucket without mutating raw vendor records', async () => {
+    vi.resetModules()
+    const v1 = vendor('v1', 'United States', 1)
+    const v2 = vendor('v2', 'US', 1)
+    const v3 = vendor('v3', 'USA', 1)
+    const v4 = vendor('v4', 'Germany', 1)
+    const v5 = vendor('v5', 'DE', 1)
+    vi.doMock('@/data/migrateData', () => ({
+      softwareData: [],
+      vendorMap: new Map([
+        ['v1', v1],
+        ['v2', v2],
+        ['v3', v3],
+        ['v4', v4],
+        ['v5', v5],
+      ]),
+    }))
+    vi.doMock('@/store/useMigrateSelectionStore', () => ({
+      useSelectedProductIds: () => [],
+    }))
+    const {
+      normalizeHqCountry,
+      useVendorConcentrationRisks: hookRisks,
+      useVendorHqCounts: hookCounts,
+    } = await import('./vendorConcentrationRisk')
+    expect(normalizeHqCountry('US')).toBe('United States')
+    expect(normalizeHqCountry('USA')).toBe('United States')
+    expect(normalizeHqCountry('United States')).toBe('United States')
+
+    const { result: riskResult } = renderHook(() => hookRisks())
+    const geo = riskResult.current.find((c) => c.key === 'geographic')
+    // 3 of 5 vendors (United States + US + USA) = 60%, not split 20%/20%/20%.
+    expect(geo?.headline).toBe('60%')
+    expect(geo?.detail).toContain('3 of 5 catalog vendors are headquartered in United States.')
+
+    const { result: countsResult } = renderHook(() => hookCounts())
+    expect(countsResult.current).toEqual([
+      { label: 'United States', value: 3 },
+      { label: 'Germany', value: 2 },
+    ])
+
+    // Raw CSV-backed vendor objects remain untouched.
+    expect(v2.hqCountry).toBe('US')
+    expect(v3.hqCountry).toBe('USA')
+    expect(v5.hqCountry).toBe('DE')
+  })
 })

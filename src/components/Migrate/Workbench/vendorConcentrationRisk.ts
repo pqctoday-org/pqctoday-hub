@@ -27,6 +27,56 @@ export interface RiskCard {
   severe: boolean
 }
 
+const HQ_COUNTRY_ALIASES: Record<string, string> = {
+  us: 'United States',
+  usa: 'United States',
+  'u.s.': 'United States',
+  'u.s.a.': 'United States',
+  uk: 'United Kingdom',
+  gb: 'United Kingdom',
+  de: 'Germany',
+  fr: 'France',
+  tw: 'Taiwan',
+  ca: 'Canada',
+  br: 'Brazil',
+  ch: 'Switzerland',
+  cn: 'China',
+  au: 'Australia',
+  in: 'India',
+  il: 'Israel',
+  kr: 'South Korea',
+  es: 'Spain',
+  cz: 'Czech Republic',
+  nl: 'Netherlands',
+  jp: 'Japan',
+  fi: 'Finland',
+  pl: 'Poland',
+  se: 'Sweden',
+  vg: 'British Virgin Islands',
+  pk: 'Pakistan',
+  bg: 'Bulgaria',
+  cy: 'Cyprus',
+  lt: 'Lithuania',
+  eu: 'European Union',
+  gi: 'Gibraltar',
+  sg: 'Singapore',
+  hu: 'Hungary',
+  ee: 'Estonia',
+  lu: 'Luxembourg',
+}
+
+/**
+ * Normalize vendor `hq_country` values for UI aggregation only (without mutating CSV keys)
+ * so ISO-2/ISO-3 codes and full country names (e.g. "US", "USA", "United States") combine
+ * into a single canonical country bucket.
+ */
+export function normalizeHqCountry(raw: string | undefined): string {
+  const trimmed = (raw ?? '').trim()
+  if (!trimmed) return ''
+  const mapped = HQ_COUNTRY_ALIASES[trimmed.toLowerCase()]
+  return mapped ?? trimmed
+}
+
 export function useVendorConcentrationRisks(): RiskCard[] {
   const selectedIds = useSelectedProductIds()
   return useMemo(() => {
@@ -99,7 +149,9 @@ export function useVendorConcentrationRisks(): RiskCard[] {
       : [...vendorMap.values()].filter((v) => (v.productCount ?? 0) > 0)
     const byCountry = new Map<string, number>()
     for (const v of usedVendors) {
-      byCountry.set(v.hqCountry, (byCountry.get(v.hqCountry) ?? 0) + 1)
+      const country = normalizeHqCountry(v.hqCountry)
+      if (!country) continue
+      byCountry.set(country, (byCountry.get(country) ?? 0) + 1)
     }
     const topCountryEntry = [...byCountry.entries()].sort((a, b) => b[1] - a[1])[0]
     const topCountryShare =
@@ -171,8 +223,9 @@ export function useVendorHqCounts(): { label: string; value: number }[] {
         : [...vendorMap.values()].filter((v) => (v.productCount ?? 0) > 0)
     const byCountry = new Map<string, number>()
     for (const v of vendors) {
-      if (!v.hqCountry) continue
-      byCountry.set(v.hqCountry, (byCountry.get(v.hqCountry) ?? 0) + 1)
+      const country = normalizeHqCountry(v.hqCountry)
+      if (!country) continue
+      byCountry.set(country, (byCountry.get(country) ?? 0) + 1)
     }
     return [...byCountry.entries()]
       .map(([label, value]) => ({ label, value }))

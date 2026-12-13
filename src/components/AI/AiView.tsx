@@ -479,7 +479,7 @@ export function AiView() {
       }
       filters={filterRow}
       activeFilters={{ filters: activeFilters, onClearAll: clearAll }}
-      tiles={tiles}
+      tiles={query.trim().length > 0 ? null : tiles}
       facets={phone ? undefined : <FacetColumn groups={facets} />}
       facetsLabel="Filter the documents"
       main={documentsBlock}

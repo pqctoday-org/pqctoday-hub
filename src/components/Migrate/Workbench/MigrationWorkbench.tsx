@@ -604,6 +604,7 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
         setTab(slug)
       }}
       label="Migrate"
+      className="relative z-10 scroll-mt-28 [&_button]:scroll-mt-28"
       tabId={tabId}
       panelId={panelId}
     />
