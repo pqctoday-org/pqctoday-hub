@@ -46,6 +46,7 @@ import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { TOPIC_LABEL, directionCount } from './QuantumDocExtractionView'
 import { QuantumRecordViewer } from './QuantumRecordViewer'
 import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { worldGlobeLayerHref } from '@/components/World/worldHref'
 
 const DIRECTION_LABEL: Record<QuantumDirection, string> = {
   progress: 'Progress',
@@ -453,12 +454,20 @@ export function QuantumView() {
       takeaway="Progress and limits of quantum computing as a threat to today's cryptography, and of quantum technology that protects infrastructure (QKD, QRNG, quantum networks, quantum-based cryptography)."
       count={{ value: rows.length, unit: 'documents' }}
       actions={
-        <WorldLinkPill
-          to="/world?level=city&mode=quantum"
-          label="See quantum exposure in the World"
-          title="Open the World City in Quantum mode"
-          testId="quantum-world-link"
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <WorldLinkPill
+            to="/world?level=city&mode=quantum"
+            label="See quantum exposure in the World"
+            title="Open the World City in Quantum mode"
+            testId="quantum-world-link"
+          />
+          <WorldLinkPill
+            to={worldGlobeLayerHref('quantum-manufacturer-hq')}
+            label="Quantum makers on the Globe"
+            title="Open the World Globe filtered to quantum computer manufacturers"
+            testId="quantum-world-globe-link"
+          />
+        </div>
       }
     />
   )

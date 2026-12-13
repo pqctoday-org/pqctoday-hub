@@ -787,9 +787,9 @@ export const FAQ_DATA: FAQCategory[] = [
       },
       {
         id: 'world-globe',
-        question: 'What is the 3D World Globe (/world)?',
+        question: 'What is the World page (/world)?',
         answer:
-          'The World page (/world) is an interactive 3D globe mapping over 650 global PQC-relevant sites, standards bodies, research centers, quantum networks, and regional transition routes across filterable layers. Selecting any site or route opens evidence-linked context and connects directly to related Hub timelines, standards, and learning modules.',
+          'The World page (/world) opens on an interactive City of everyday buildings showing the cryptography behind each industry’s services, what a quantum computer or AI-assisted attack changes, and how far each has moved to post-quantum algorithms. You can switch to the 3D Globe (or a 2D atlas and sites directory on phones) to explore 633 verified real-world infrastructure sites and 72 routes across 61 layers, each backed by source quotes and linked to Hub timelines, compliance frameworks, leaders, vendors, and learning modules.',
         deepLink: '/world',
       },
       {
