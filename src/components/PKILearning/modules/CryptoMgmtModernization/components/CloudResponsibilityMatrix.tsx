@@ -299,7 +299,7 @@ const CELL_TEMPLATES: Record<string, CellTemplate | typeof NOT_APPLICABLE> = {
     owner: 'customer',
     customerActions: [
       'You run the CI runners — pick the signing tool (cosign / sigstore / SLH-DSA)',
-      'Schedule signing-key migration to ML-DSA-65 / SLH-DSA-128s',
+      'Schedule signing-key migration to ML-DSA-65 / SLH-DSA-SHA2-128s',
     ],
     providerActions: ['Provider supplies VMs only'],
     notes:
@@ -652,7 +652,7 @@ function computeRecommendations(inputs: CloudMatrixInputs): string[] {
 
   if (inputs.assetClasses.includes('Code-signing in CI')) {
     out.push(
-      'This module\u2019s advice: consider migrating code-signing keys to ML-DSA-65 or SLH-DSA-128s ahead of the cloud KMS rollout, since they can lead the PQC timeline. Who controls them depends on the service model (NIST CSWP 39: the shared responsibilities vary by service model).'
+      'This module\u2019s advice: consider migrating code-signing keys to ML-DSA-65 or SLH-DSA-SHA2-128s ahead of the cloud KMS rollout, since they can lead the PQC timeline. Who controls them depends on the service model (NIST CSWP 39: the shared responsibilities vary by service model).'
     )
   }
 
@@ -1057,7 +1057,9 @@ export function renderCloudMatrixCsv(data: Record<string, Record<string, string 
 // Component
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const CloudResponsibilityMatrix: React.FC = () => {
+export const CloudResponsibilityMatrix: React.FC<{ hideHeader?: boolean }> = ({
+  hideHeader = false,
+}) => {
   const addExecutiveDocument = useModuleStore((s) => s.addExecutiveDocument)
 
   // Read half of WS6's autosave: ArtifactBuilder now writes a draft on every
@@ -1097,18 +1099,20 @@ export const CloudResponsibilityMatrix: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
-        <Cloud size={20} className="text-status-info mt-0.5 shrink-0" />
-        <div>
-          <h2 className="type-section-title">Cloud Shared-Responsibility Crypto Matrix</h2>
-          <p className="text-xs text-muted-foreground mt-1">
-            Architect + compliance-lead tool from NIST CSWP 39 Section 6.4 - Crypto Agility in the
-            Cloud. Builds a per-asset-class shared-responsibility matrix across IaaS / PaaS / SaaS /
-            FaaS, with PQC availability per provider and watch-outs for multi-cloud, BYOK, and
-            FedRAMP overlays.
-          </p>
+      {!hideHeader && (
+        <div className="glass-panel p-4 border-l-4 border-status-info flex items-start gap-3">
+          <Cloud size={20} className="text-status-info mt-0.5 shrink-0" />
+          <div>
+            <h2 className="type-section-title">Cloud Shared-Responsibility Crypto Matrix</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Architect + compliance-lead tool from NIST CSWP 39 Section 6.4 - Crypto Agility in the
+              Cloud. Builds a per-asset-class shared-responsibility matrix across IaaS / PaaS / SaaS
+              / FaaS, with PQC availability per provider and watch-outs for multi-cloud, BYOK, and
+              FedRAMP overlays.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div className="glass-panel p-3 flex items-start gap-2">

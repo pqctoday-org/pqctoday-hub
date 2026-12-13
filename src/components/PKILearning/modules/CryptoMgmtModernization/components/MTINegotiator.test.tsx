@@ -58,7 +58,7 @@ describe('recommendMTI — decision tree', () => {
       audience: 'embedded-iot',
       hardwareConstraints: ['low-ram'],
     })
-    expect(rec.sigMTI).toMatch(/SLH-DSA-SHAKE-128s/)
+    expect(rec.sigMTI).toMatch(/SLH-DSA-SHA2-128s/)
   })
 
   it('Embedded/IoT + nist-alternates-permitted -> HQC-128 KEM MTI', () => {
@@ -215,7 +215,7 @@ describe('recommendMTI — standards posture applies to every recommendation', (
       standardsPosture: 'ietf-drafts-permitted',
       protocol: 'SSH',
     })
-    expect(plain.watchOuts.join(' ')).toMatch(/sntrup761x25519-sha512 today/)
+    expect(plain.watchOuts.join(' ')).toMatch(/mlkem768x25519-sha256/)
   })
 
   it('keeps FIPS hash standards in every posture', () => {

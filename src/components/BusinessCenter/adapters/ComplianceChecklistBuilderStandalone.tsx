@@ -540,7 +540,20 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <ToolStartBar seedFromAssessment={() => setSeedCleared(false)} />
+      <ToolStartBar
+        loadSample={loadSample}
+        seedFromAssessment={() => {
+          setSeedCleared(false)
+          setDraft((prev) => ({
+            ...prev,
+            context: {
+              ...(prev.context ?? {}),
+              ...(industry && !prev.context?.industry ? { industry } : {}),
+              ...(country && !prev.context?.country ? { country } : {}),
+            },
+          }))
+        }}
+      />
       {sources.length > 0 && (
         <PreFilledBanner
           sources={sources}

@@ -364,13 +364,16 @@ export const RoadmapBuilder: React.FC<RoadmapBuilderProps> = ({ onOutput }) => {
   // the transition's `function`, anchored on the NIST deprecation year.
   const assessmentMilestones = useMemo<RoadmapMilestone[]>(() => {
     if (transitions.length === 0) return []
+    const currentYear = new Date().getFullYear()
     return transitions.map((t, i) => {
+      const depYear = extractYear(t.deprecationDate)
+      const stdYear = extractYear(t.standardizationDate)
       const year =
-        extractYear(t.deprecationDate) ??
-        extractYear(t.standardizationDate) ??
+        (depYear && depYear >= currentYear ? depYear : undefined) ??
+        (stdYear && stdYear >= currentYear ? stdYear : undefined) ??
         (algorithmMigrations.find((m) => m.classical === t.classical)?.urgency === 'immediate'
-          ? new Date().getFullYear() + 1
-          : new Date().getFullYear() + 3)
+          ? currentYear + 1
+          : currentYear + 3)
       return {
         id: `assess-ms-${i + 1}`,
         label: `Migrate ${t.classical}${t.keySize ? ` (${t.keySize})` : ''} → ${t.pqc}`,

@@ -1059,7 +1059,7 @@ export const CostOfInactionAnalyzer: React.FC<CostOfInactionAnalyzerProps> = ({
                     style={{ height: `${Math.max(2, (delayed.cumulativeTotal / top) * 100)}%` }}
                   />
                 </div>
-                <span className="type-chip text-muted-foreground">{row.year}</span>
+                <span className="type-small text-muted-foreground">{row.year}</span>
               </div>
             )
           })}

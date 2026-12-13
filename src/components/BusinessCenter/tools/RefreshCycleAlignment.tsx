@@ -215,16 +215,46 @@ export const RefreshCycleAlignment: React.FC<{ hideHeader?: boolean }> = ({
     }
   })
 
-  const loadSample = () =>
+  const loadSample = () => {
+    const baseYear = new Date().getFullYear()
+    const sampleData: Array<{
+      nextRefreshYear: string
+      pqcTaskToEmbed: string
+      taskTargetYear?: string
+      interimAction?: string
+    }> = [
+      {
+        nextRefreshYear: String(baseYear + 1),
+        pqcTaskToEmbed: 'Enable TLS 1.3 X25519MLKEM768 hybrid key exchange on public edge',
+        taskTargetYear: String(baseYear + 2),
+      },
+      {
+        nextRefreshYear: String(baseYear + 2),
+        pqcTaskToEmbed: 'Upgrade HSM firmware to FIPS 140-3 PQC-capable release',
+        taskTargetYear: String(baseYear + 3),
+      },
+      {
+        nextRefreshYear: String(baseYear + 5),
+        pqcTaskToEmbed: 'Migrate legacy VPN concentrators to ML-KEM hybrid IKEv2 (RFC 9370)',
+        taskTargetYear: String(baseYear + 3),
+        interimAction: 'Deploy crypto-agile gateway in front of legacy concentrators until hardware refresh',
+      },
+    ]
     setState({
       planningHorizonYears: '3',
-      rows: SEED_PROGRAM_NAMES.map((programName) => ({
+      rows: SEED_PROGRAM_NAMES.map((programName, idx) => ({
         id: newId(),
         programName,
-        nextRefreshYear: '',
-        pqcTaskToEmbed: '',
+        nextRefreshYear: sampleData[idx]?.nextRefreshYear ?? String(baseYear + 2),
+        pqcTaskToEmbed:
+          sampleData[idx]?.pqcTaskToEmbed ?? 'Include PQC algorithm & CBOM requirement in RFP',
+        ...(sampleData[idx]?.taskTargetYear
+          ? { taskTargetYear: sampleData[idx].taskTargetYear }
+          : {}),
+        ...(sampleData[idx]?.interimAction ? { interimAction: sampleData[idx].interimAction } : {}),
       })),
     })
+  }
 
   const set = <K extends keyof RefreshState>(key: K, value: RefreshState[K]) =>
     setState((prev) => ({ ...prev, [key]: value }))

@@ -136,7 +136,7 @@ export const CRYPTO_LIBRARIES: CryptoLibrary[] = [
     id: 'bc-fips',
     name: 'Bouncy Castle FIPS (Java)',
     vendor: 'Legion of the Bouncy Castle',
-    latestVersion: '2.0.0',
+    latestVersion: '2.1.1',
     eolDate: null,
     fipsStatus: 'active',
     cmvpCertNumber: '#4943 (BC-FJA v2.1.1; FIPS 140-3 L1)',

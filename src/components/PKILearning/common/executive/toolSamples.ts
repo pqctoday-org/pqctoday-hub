@@ -28,8 +28,9 @@ export const STAKEHOLDER_COMMS_SAMPLE: ArtifactFormData = {
       'Board risk committee; CIO/CTO; platform engineering; procurement; external auditors',
     'stakeholder-concerns':
       'Cost and timing of migration; service stability during cutover; audit evidence',
-    'influence-level':
-      'Board: high influence, low detail. Engineering: high detail, execution-critical.',
+    'influence-level': 'manage-closely',
+    'decision-audience': 'Board risk committee',
+    'decision-initiative': 'Approve Phase 1 PQC discovery and inventory budget',
   },
   'message-framework': {
     'board-message':
@@ -43,7 +44,7 @@ export const STAKEHOLDER_COMMS_SAMPLE: ArtifactFormData = {
   },
   'communication-cadence': {
     'reporting-frequency': 'monthly',
-    'status-report-format': 'KPI pack + exceptions',
+    'status-report-format': 'dashboard',
   },
   'escalation-criteria': {
     'escalation-triggers':
@@ -103,7 +104,7 @@ export function policySample(sector: string, organization: string): ArtifactForm
       industry: sector,
       'policy-owner': 'Head of Cryptographic Engineering',
       'policy-version': '1.0',
-      'effective-date': '2026-07-01',
+      'effective-date': '2027-01-01',
       'review-cadence': 'Annually',
       approver: 'CISO',
       frameworks: [],

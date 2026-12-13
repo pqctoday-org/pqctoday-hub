@@ -275,21 +275,27 @@ export const DataAtRestStrategy: React.FC<{ hideHeader?: boolean }> = ({ hideHea
           },
           {
             id: 'strategies',
-            label: 'With a strategy chosen',
-            value: String(state.stores.filter((r) => r.strategy).length),
-            origin: { word: 'Yours' },
+            label: 'Re-wrap or re-encrypt',
+            value: String(
+              state.stores.filter((r) => r.strategy === 're-wrap' || r.strategy === 're-encrypt')
+                .length
+            ),
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },
           {
             id: 'exposure',
-            label: 'With key exposure recorded',
-            value: String(state.stores.filter((r) => r.keyExposure).length),
-            origin: { word: 'Yours' },
+            label: 'Key exposure assessed',
+            value: String(
+              state.stores.filter((r) => Boolean(r.keyExposure && r.keyExposure !== 'unknown'))
+                .length
+            ),
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },
           {
             id: 'notes',
             label: 'With a note',
             value: String(state.stores.filter((r) => r.note.trim()).length),
-            origin: { word: 'Yours' },
+            origin: { word: isStarterSample ? 'Sample' : 'Yours' },
           },
         ]}
       />

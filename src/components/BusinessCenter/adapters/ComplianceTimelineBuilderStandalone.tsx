@@ -77,7 +77,9 @@ export function ComplianceTimelineBuilderStandalone() {
   // selection is respected instead of being re-seeded from assessment data.
   const restoredJurisdictions = restoreStringList(savedTimelineInputs?.selectedJurisdictions)
   const hasSavedJurisdictions = restoredJurisdictions !== undefined
-  const savedJurisdictionIds = restoredJurisdictions ?? []
+  const savedJurisdictionIds = (restoredJurisdictions ?? []).map((id) =>
+    id === 'uk' ? 'gb' : id
+  )
   const assessmentJurisdictionIds = deriveJurisdictionIdsFromCountry(input?.country)
   const myFrameworkJurisdictionIds = deriveJurisdictionIdsFromFrameworks(myFrameworks)
   const myTimelineJurisdictionIds = deriveJurisdictionIdsFromTimelineCountries(myTimelineCountries)

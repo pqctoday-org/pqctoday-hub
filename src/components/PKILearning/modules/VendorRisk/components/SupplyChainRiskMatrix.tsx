@@ -4,7 +4,9 @@ import {
   Chip,
   DOWNLOAD_FORMAT_LABELS,
   StatTiles,
+  TagChip,
   useToolUrlParamOrLocal,
+  type ChipTone,
 } from '@/components/grammar'
 import { useToolStartFrame } from '@/components/BusinessCenter/lib/toolSeedContext'
 import { decisionModelToCsv } from '@/services/export/decisionModelCsv'
@@ -135,23 +137,15 @@ export function resolveProductNames(keys: string[]): SoftwareItem[] {
 
 function renderPqcBadge(support: string) {
   const lower = (support || '').toLowerCase()
-  let badgeClass: string
+  let tone: ChipTone = 'critical'
   if (lower.startsWith('yes')) {
-    badgeClass = 'bg-status-success text-status-success'
+    tone = 'ok'
   } else if (lower.startsWith('partial') || lower.startsWith('limited')) {
-    badgeClass = 'bg-status-warning text-status-warning'
+    tone = 'warn'
   } else if (lower.startsWith('planned') || lower.startsWith('in progress')) {
-    badgeClass = 'bg-primary/10 text-primary border-primary/20'
-  } else {
-    badgeClass = 'bg-destructive/10 text-status-error border-destructive/20'
+    tone = 'info'
   }
-  return (
-    <span
-      className={`inline-flex items-center type-chip px-1.5 py-0.5 rounded-full border ${badgeClass}`}
-    >
-      {support || 'Unknown'}
-    </span>
-  )
+  return <Chip family="category" word={support || 'Unknown'} tone={tone} />
 }
 
 /** The per-product badge: only a structured hybrid entry earns one. */
@@ -159,9 +153,11 @@ function hybridBadge(item: SoftwareItem): React.ReactNode {
   const level = hybridSupportLevel(item)
   if (level !== 'yes' && level !== 'partial') return undefined
   return (
-    <span className="inline-flex items-center gap-1 type-chip px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-      <GitMerge size={9} /> {level === 'yes' ? 'Hybrid' : 'Hybrid (experimental)'}
-    </span>
+    <Chip
+      family="category"
+      word={level === 'yes' ? 'Hybrid' : 'Hybrid (experimental)'}
+      tone="info"
+    />
   )
 }
 
@@ -966,7 +962,7 @@ const DependencyRelationCard: React.FC<{ rel: DependencyRelation }> = ({ rel }) 
             key={d.productId}
             size="sm"
             aria-expanded={expanded?.productId === d.productId}
-            className={`whitespace-normal text-left h-auto max-md:min-h-touch rounded-full px-2 py-0.5 max-md:py-1.5 type-chip ${
+            className={`whitespace-normal text-left h-auto max-md:min-h-touch rounded-full px-2 py-0.5 max-md:py-1.5 type-small ${
               expanded?.productId === d.productId
                 ? 'border-primary text-primary bg-background'
                 : 'border-border text-muted-foreground bg-background'
@@ -1317,12 +1313,7 @@ function SupplyChainWorksheet({
           </div>
           <div className="flex flex-wrap gap-1.5">
             {selectedItems.map((item) => (
-              <span
-                key={item.productId}
-                className="type-chip px-2 py-0.5 rounded-full bg-background border border-border text-muted-foreground"
-              >
-                {item.softwareName}
-              </span>
+              <TagChip key={item.productId}>{item.softwareName}</TagChip>
             ))}
           </div>
         </div>
@@ -1331,7 +1322,7 @@ function SupplyChainWorksheet({
           <Info size={14} className="mt-0.5 shrink-0" />
           <span>
             Showing all catalog products. Select your infrastructure in{' '}
-            {variant === 'flat' ? 'the Replace tab' : 'Step 1'} for personalized results.
+            {variant === 'flat' ? 'the Replace tab' : '/migrate'} for personalized results.
           </span>
         </div>
       )}
@@ -1378,19 +1369,13 @@ function SupplyChainWorksheet({
                         {score === null ? 'Not assessed' : `${score}/100`}
                       </td>
                       <td className="py-1.5 px-2 text-center">
-                        <span
-                          className={`type-chip px-1.5 py-0.5 rounded-full border ${
-                            score === null
-                              ? 'bg-muted text-muted-foreground border-border'
-                              : isLow
-                                ? 'bg-destructive/10 text-status-error border-destructive/20'
-                                : isHigh
-                                  ? 'bg-status-success/10 text-status-success border-status-success/20'
-                                  : 'bg-status-warning/10 text-status-warning border-status-warning/20'
-                          }`}
-                        >
-                          {score === null ? '—' : isLow ? 'Low' : isHigh ? 'High' : 'Medium'}
-                        </span>
+                        <Chip
+                          family="category"
+                          word={score === null ? '—' : isLow ? 'Low' : isHigh ? 'High' : 'Medium'}
+                          tone={
+                            score === null ? 'mute' : isLow ? 'critical' : isHigh ? 'ok' : 'warn'
+                          }
+                        />
                       </td>
                     </tr>
                   )
@@ -1512,12 +1497,7 @@ function SupplyChainWorksheet({
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {noRiskDomains.map((s) => (
-                      <span
-                        key={s.domainId}
-                        className="type-chip rounded-full border border-border bg-background px-2 py-0.5 text-muted-foreground"
-                      >
-                        {DOMAINS[s.domainId]?.label ?? s.domainId}
-                      </span>
+                      <TagChip key={s.domainId}>{DOMAINS[s.domainId]?.label ?? s.domainId}</TagChip>
                     ))}
                   </div>
                 </div>
@@ -1561,21 +1541,26 @@ function SupplyChainWorksheet({
           const Icon = DOMAIN_ICONS[stat.domainId] ?? Package
           const label = DOMAINS[stat.domainId]?.label ?? stat.domainId
 
+          const riskLevel = matrixRiskLevel(stat.riskScore ?? 0)
+          const riskTone: ChipTone =
+            riskLevel === 'Critical'
+              ? 'critical'
+              : riskLevel === 'High'
+                ? 'high'
+                : riskLevel === 'Medium'
+                  ? 'medium'
+                  : 'low'
           const riskBadge =
             stat.impact === null ? (
-              <span className="type-chip px-2 py-0.5 rounded-full border shrink-0 bg-muted/50 text-muted-foreground border-border">
-                Gap-only (no Impact yet)
-              </span>
+              <Chip family="category" word="Gap-only (no Impact yet)" tone="mute" />
             ) : stat.likelihood === 0 || stat.impact === 0 ? (
-              <span className="type-chip px-2 py-0.5 rounded-full border shrink-0 bg-muted text-muted-foreground border-border">
-                No scored gap / matched threat
-              </span>
+              <Chip family="category" word="No scored gap / matched threat" tone="mute" />
             ) : (
-              <span
-                className={`type-chip px-2 py-0.5 rounded-full border shrink-0 ${matrixBadgeClasses(stat.riskScore ?? 0)}`}
-              >
-                {matrixRiskLevel(stat.riskScore ?? 0)} risk ({stat.riskScore})
-              </span>
+              <Chip
+                family="category"
+                word={`${riskLevel} risk (${stat.riskScore})`}
+                tone={riskTone}
+              />
             )
 
           return (
@@ -1610,9 +1595,7 @@ function SupplyChainWorksheet({
                   </p>
                 </div>
                 {stat.criticalHigh > 0 && (
-                  <span className="type-chip px-2 py-0.5 rounded-full border shrink-0 bg-status-warning/10 text-status-warning border-status-warning/20">
-                    {stat.criticalHigh} priority
-                  </span>
+                  <Chip family="category" word={`${stat.criticalHigh} priority`} tone="warn" />
                 )}
                 {riskBadge}
               </div>

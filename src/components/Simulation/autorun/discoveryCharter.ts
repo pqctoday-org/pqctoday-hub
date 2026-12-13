@@ -14,7 +14,7 @@ export const DISCOVERY_CHARTER: Partial<CharterState> = {
   budgetMultiYear:
     'No migration budget approved yet. Refine a preliminary range after inventory and risk analysis, then submit a programme proposal with funding released at review gates.',
   budgetHorizonYears: '5',
-  signOffDate: '_(sample proposal — approval pending)_',
+  signOffDate: '',
   successCriteria:
     'Named service owners, inventory coverage and gaps, retention and signature requirements, supplier blockers, prioritised options and a documented basis for the next funding decision.',
   riskAppetiteStatement:
