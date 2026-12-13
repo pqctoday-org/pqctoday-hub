@@ -1366,6 +1366,14 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
     // 31. rightpanel & 32. nav
     const manualIds = Object.keys(pageManuals) as PageId[]
     const requiredManuals: PageId[] = [
+      'home',
+      'world',
+      'ai',
+      'quantum',
+      'explore',
+      'revisions',
+      'about',
+      'simulation',
       'timeline',
       'algorithms',
       'library',

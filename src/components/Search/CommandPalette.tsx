@@ -286,6 +286,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       {/* Palette */}
       <div className="fixed inset-0 z-dialog flex items-start justify-center pt-[10vh] px-4 pointer-events-none">
         <FocusLock returnFocus className="w-full min-w-0 max-w-2xl">
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
           <div
             className="w-full max-w-2xl max-h-[70dvh] sm:max-h-[80dvh] flex flex-col overflow-hidden pointer-events-auto rounded-2xl border-2 border-ink bg-card shadow-lg"
             ref={dialogRef}

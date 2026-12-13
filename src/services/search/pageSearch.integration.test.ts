@@ -62,13 +62,15 @@ describe('page tier is retrievable from global search', () => {
     ).toBeDefined()
   })
 
-  it('the four previously-zero-chunk pages were genuinely absent before this shipped', () => {
+  it('the remaining zero-chunk pages are genuinely absent outside user-manual guides', () => {
     // Same measurement the work order recorded, re-run against the shipped
-    // corpus so the claim cannot rot: no published chunk deep-links to them.
+    // corpus so the claim cannot rot: /revisions and /simulation now have
+    // Page Guide (user-manual) chunks, while /editorial-independence and
+    // /sponsor still rely solely on the derived page tier.
     const corpusPath = path.join(process.cwd(), 'public', 'data', 'rag-corpus.json')
     const data = JSON.parse(fs.readFileSync(corpusPath, 'utf-8'))
     const corpus: RAGChunk[] = data.chunks ?? data
-    for (const route of ['/revisions', '/editorial-independence', '/sponsor', '/simulation']) {
+    for (const route of ['/editorial-independence', '/sponsor']) {
       const inCorpus = corpus.filter((c) => (c.deepLink ?? '').startsWith(route))
       expect(
         inCorpus.length,
