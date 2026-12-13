@@ -160,7 +160,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
   const [studioTab, setStudioTabState] = useState<StudioTab>(() => {
     const fromUrl = searchParams.get('tab')
     if (ownsTabUrl && isStudioTab(fromUrl)) return fromUrl
-    return !embedded && searchParams.has('cmd') ? 'workbench' : 'learn'
+    return ownsTabUrl && searchParams.has('cmd') ? 'workbench' : 'learn'
   })
   const setStudioTab = useCallback(
     (tab: StudioTab) => {
@@ -179,7 +179,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
     [ownsTabUrl, setSearchParams]
   )
   const [category, setCategory] = useState<OpenSSLCategory>(() =>
-    embedded ? 'genpkey' : resolveCmd(searchParams.get('cmd'))
+    ownsTabUrl ? resolveCmd(searchParams.get('cmd')) : 'genpkey'
   )
   const {
     editingFile,
@@ -232,7 +232,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
       // Any explicit category choice (cheat-sheet chip, "try it yourself"
       // lesson chip, …) implies the user wants the Workbench now.
       setStudioTab('workbench')
-      if (!embedded) {
+      if (ownsTabUrl) {
         setSearchParams(
           (prev) => {
             const next = new URLSearchParams(prev)
@@ -243,7 +243,7 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
         )
       }
     },
-    [embedded, setSearchParams, setStudioTab]
+    [ownsTabUrl, setSearchParams, setStudioTab]
   )
 
   // "Edit config" on Learn: the config editor lives on the Workbench, so go there and open it.

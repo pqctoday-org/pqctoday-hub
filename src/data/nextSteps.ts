@@ -921,6 +921,11 @@ export const NEXT_STEPS: Record<string, NextStep> = {
     label: 'Learn the theory behind the tools',
     why: 'Every Playground tool links to the Learn module it practises.',
   },
+  '/playground/docker': {
+    to: '/playground',
+    label: 'Try the in-browser Playground tools',
+    why: 'Run real WebAssembly cryptography in your browser with no container setup, or pick a specific scenario counterpart.',
+  },
   '/openssl': {
     to: '/playground',
     label: 'More hands-on tools',
@@ -1036,11 +1041,16 @@ export const PAGE_NEXT_STEP_ROUTES: ReadonlySet<string> = new Set(
 )
 
 function isToolRoute(route: string): boolean {
-  // Playground TOOL routes carry their own card; the three playground PAGES
-  // (/playground/cacp, /playground/hsm, /playground/interactive) do not.
+  // Playground TOOL routes carry their own card; the four playground PAGES
+  // (/playground/cacp, /playground/hsm, /playground/interactive, /playground/docker) do not.
   return (
     route.startsWith('/playground/') &&
-    !['/playground/cacp', '/playground/hsm', '/playground/interactive'].includes(route)
+    ![
+      '/playground/cacp',
+      '/playground/hsm',
+      '/playground/interactive',
+      '/playground/docker',
+    ].includes(route)
   )
 }
 

@@ -23,6 +23,45 @@ interface RawPlaygroundSeed {
   productionToolRequirements: [string, string, string]
 }
 
+const FULL_PLAYGROUND_CHECKLISTS: Record<string, PlaygroundCapabilitySpec> = {
+  interactive: {
+    toolId: 'interactive',
+    whatCheckEstablishes:
+      'Runs real in-browser key generation, ML-KEM encapsulation/decapsulation, ML-DSA and SLH-DSA signing/verification, symmetric encryption, and hashing via WebAssembly engines (OpenSSL 3.6.3 and SoftHSMv3).',
+    sandboxLimitation:
+      'Executes inside browser WebAssembly memory with ephemeral session keys; it does not provide FIPS 140-3 validated module boundaries, side-channel resistance, or hardware key isolation.',
+    productionToolRequirements: [
+      'FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), and FIPS 205 (SLH-DSA) implementations validated inside your production cryptographic module or HSM.',
+      'Automated known-answer tests (KATs) and negative tamper tests verifying rejection of modified signatures and implicit rejection of modified ciphertexts.',
+      'Persistent key lifecycle management with non-exportable private keys and audited rotation policies.',
+    ],
+  },
+  hsm: {
+    toolId: 'hsm',
+    whatCheckEstablishes:
+      'Executes real PKCS#11 v3.2 operations (`C_GenerateKeyPair`, `C_Sign`, `C_Verify`, `C_EncapsulateKey`, `C_DecapsulateKey`, `C_WrapKey`, `C_DeriveKey`) against in-browser SoftHSMv3 Rust and C++ WebAssembly engines.',
+    sandboxLimitation:
+      'Browser WebAssembly HSM emulation runs in process memory without physical tamper resistance, hardware TRNG seeding, or FIPS 140-3 Level 3 physical security boundaries.',
+    productionToolRequirements: [
+      'OASIS PKCS#11 v3.2 compliant HSM firmware and client libraries supporting `C_EncapsulateKey`, `C_DecapsulateKey`, `CKM_ML_KEM`, `CKM_ML_DSA`, and `CKM_SLH_DSA`.',
+      'Non-exportable private-key attributes (`CKA_SENSITIVE=TRUE`, `CKA_EXTRACTABLE=FALSE`) enforced inside a FIPS 140-3 validated hardware boundary.',
+      'Vendor-verified interoperability and multi-tenant load testing on your target HSM appliance model before cutover.',
+    ],
+  },
+  docker: {
+    toolId: 'docker',
+    whatCheckEstablishes:
+      'Connects to an optional, separately operated Docker sandbox environment hosting 23 containerized post-quantum protocol, PKI, HSM, and benchmark scenarios.',
+    sandboxLimitation:
+      'Requires an external access-gated Docker runtime; containerized lab scenarios use synthetic keys and test traffic rather than production networks or hardware HSMs.',
+    productionToolRequirements: [
+      'Staging environments mirroring your production OS libraries, ingress proxies, and HSM appliances with FIPS 203/204/205 support enabled.',
+      'Automated interoperability and negative-test suites covering hybrid handshakes, certificate chains, and downgrade resistance.',
+      'Continuous cryptographic inventory (CBOM) and telemetry confirming negotiated post-quantum algorithms across live endpoints.',
+    ],
+  },
+}
+
 const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   'cacp-kmip': {
     whatCheckEstablishes:
@@ -37,31 +76,31 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'hsm-capacity': {
     whatCheckEstablishes:
-      'Calculates projected HSM NVRAM storage, partition object counts, and throughput impact when migrating from RSA/ECDSA keys to larger ML-KEM, ML-DSA, or LMS/XMSS keys.',
+      'Models fictional per-site HSM workloads, assumed operation rates, utilisation headroom, N+1/2N local redundancy, and separate payment-fleet sizing, with a secondary key-storage explorer for RSA, ML-DSA, ML-KEM, and SLH-DSA.',
     sandboxLimitation:
-      'Performs deterministic arithmetic sizing from parameter-set byte sizes; it does not benchmark real HSM hardware latency, bus contention, or firmware memory fragmentation.',
+      'Performs deterministic arithmetic sizing from fictional profiles and parameter-set byte sizes; it does not benchmark real HSM hardware latency, bus contention, or firmware memory fragmentation.',
     productionToolRequirements: [
-      'HSM firmware with vendor-documented NVRAM object overhead for ML-KEM-768/1024, ML-DSA-65/87, and stateful LMS/XMSS trees (PKCS#11 v3.2 defines the mechanisms but not storage overhead).',
-      'Load-tested signing/decapsulation ops/sec under multi-tenant partition concurrency on your actual HSM appliance model.',
+      'HSM firmware with vendor-documented NVRAM object overhead for ML-KEM-768/1024, ML-DSA-65/87, and SLH-DSA keys (PKCS#11 v3.2 defines mechanisms, not vendor storage overhead).',
+      'Load-tested signing/decapsulation ops/sec under multi-tenant partition concurrency on your actual HSM appliance model, sizing payment and general-purpose fleets separately.',
       'High-availability HSM cluster replication and backup capacity sized for substantially larger post-quantum key and signature objects (for example an ML-DSA-65 signature is 3,309 B against 256 B for RSA-2048).',
     ],
   },
   'hybrid-encrypt': {
     whatCheckEstablishes:
-      'Executes real in-browser ECDH (X25519 / P-256) + FIPS 203 ML-KEM encapsulation, combining both shared secrets through a KDF combiner to derive an AES-256-GCM key.',
+      'Executes real in-browser X25519 ECDH + FIPS 203 ML-KEM-768 encapsulation, combining both shared secrets through an HKDF combiner to derive one matching 32-byte hybrid session key.',
     sandboxLimitation:
-      'Browser WASM/WebCrypto execution lacks constant-time hardware guarantees, side-channel protection, and FIPS 140-3 validated module boundaries.',
+      'Browser WASM/WebCrypto execution lacks constant-time hardware guarantees, side-channel protection, and FIPS 140-3 validated module boundaries, and stops at session-key derivation without AEAD payload encryption.',
     productionToolRequirements: [
       'PQ/T hybrid KEM combiner built from an SP 800-56C-approved key-derivation method (SP 800-227 §4.6.2; ETSI TS 103 744), using HKDF-SHA256/384 or KMAC256; IETF RFC 9794 supplies the terminology.',
       'FIPS 203 §7.2 encapsulation-key (modulus) check, and implicit rejection in decapsulation (§6.3/§7.3), on tampered ML-KEM ciphertexts.',
-      'Authenticated encryption (AES-256-GCM or ChaCha20-Poly1305) with strict nonce-uniqueness enforcement.',
+      'Authenticated encryption (AES-256-GCM or ChaCha20-Poly1305) with strict nonce-uniqueness enforcement when turning the derived session key into data protection.',
     ],
   },
   'envelope-encrypt': {
     whatCheckEstablishes:
-      'Demonstrates two-tier DEK/KEK envelope encryption where a random 256-bit Data Encryption Key encrypts bulk payload data and is wrapped via ML-KEM key encapsulation.',
+      'Demonstrates two-tier DEK/KEK envelope key wrapping where a random 256-bit Data Encryption Key is wrapped and unwrapped via ML-KEM or RSA with AES-KW, AES-KWP, or AES-GCM and verified byte-for-byte.',
     sandboxLimitation:
-      'Ephemeral keys reside in browser memory; it does not validate cloud KMS IAM access policies, HSM key-wrapping boundaries, or persistent storage rotation.',
+      'Ephemeral keys reside in browser memory without bulk payload encryption, cloud KMS IAM access policies, HSM key-wrapping boundaries, or persistent storage rotation.',
     productionToolRequirements: [
       'Cloud KMS / HSM support for ML-KEM-768/1024 key encapsulation (`Encapsulate` / `Decapsulate`) bound to AES-256-GCM / AES-256-KWP DEK wrapping.',
       'Cryptographic binding of key-context metadata (AAD) to prevent confused-deputy ciphertext substitution across tenants.',
@@ -81,24 +120,24 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'token-migration': {
     whatCheckEstablishes:
-      'Demonstrates cryptographic token and PKCS#11 partition migration steps from legacy classical mechanisms (`CKM_RSA_PKCS`, `CKM_ECDSA`) to PKCS#11 v3.2 PQC mechanisms.',
+      'Signs and verifies sample IAM/OIDC JSON Web Tokens in the browser with `RS256`, `ES256`, and FIPS 204 `ML-DSA-44/65/87` (RFC 9964), comparing token sizes and verifying subject-tamper rejection.',
     sandboxLimitation:
-      'Uses an in-browser softHSM emulation; it does not test vendor-specific HSM cloning protocols, M-of-N smartcard quorum ceremonies, or PCI key blocks.',
+      'Runs over controlled sample tokens in browser SoftHSM emulation; it does not test production Identity Providers (IdPs), OIDC discovery endpoints, reverse-proxy HTTP header limits, or distributed JWKS caches.',
     productionToolRequirements: [
-      'OASIS PKCS#11 v3.2 compliant HSM client libraries supporting `C_EncapsulateKey`, `C_DecapsulateKey`, `CKM_ML_KEM`, and `CKM_ML_DSA`.',
-      'Dual-stack partition policies allowing co-existence of legacy classical keys and new PQC keys during phased application cutover.',
-      'Non-exportable private-key attributes (`CKA_SENSITIVE=TRUE`, `CKA_EXTRACTABLE=FALSE`) verified by HSM audit logs.',
+      'IdP, token verifier, and JOSE library support for RFC 9964 (`ML-DSA-44/65/87` and `kty: "AKP"` JWKS keys) with strict algorithm allowlisting.',
+      'API gateway, ingress, and WAF header-buffer sizing validated for ~4.6 KB (`ML-DSA-65`) Base64URL-encoded `Authorization: Bearer` headers.',
+      'Dual-signing or phased `kid` rollover playbooks allowing classical and post-quantum JWT verification to coexist during client migration.',
     ],
   },
   'firmware-signing': {
     whatCheckEstablishes:
-      'Exercises post-quantum firmware image hashing, signature generation (`ML-DSA`, `SLH-DSA`, `LMS/HSS`), and tamper-detection verification.',
+      'Exercises post-quantum UEFI firmware manifest hashing, signature generation (`ML-DSA-44/65/87`, `SLH-DSA-SHA2-128s`) alongside classical RSA/ECDSA baselines, and tamper-detection verification.',
     sandboxLimitation:
       'Executes in browser WASM memory; it does not verify Boot ROM mask code, OTP fuse burning, or physical glitch/fault-injection resilience.',
     productionToolRequirements: [
-      'Hardware Root of Trust (Boot ROM / MCU secure enclave) supporting SP 800-208 `LMS/HSS`, `XMSS`, or FIPS 204 `ML-DSA-87` signature verification.',
+      'Hardware Root of Trust (Boot ROM / UEFI firmware) supporting FIPS 204 (`ML-DSA-87`), FIPS 205 (`SLH-DSA`), or SP 800-208 (`LMS/HSS`) signature verification.',
       'Monotonic anti-rollback security version number (SVN) counters stored in hardware fuses or RPMB/TPM.',
-      'HSM signing appliance (FIPS 140 Level 3+, SP 800-208 §8) that stores the incremented leaf index in non-volatile memory before exporting any signature.',
+      'FIPS 140-3 Level 3+ HSM signing appliance isolating firmware signing keys with audited release approval controls.',
     ],
   },
   'slh-dsa': {
@@ -125,34 +164,34 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'hybrid-sigs': {
     whatCheckEstablishes:
-      'Demonstrates composite and dual classical + PQC digital signature generation and verification where both `ECDSA`/`Ed25519` and `ML-DSA` must verify.',
+      'Demonstrates hybrid classical + PQC signature constructions (`EC-Schnorr` secp256k1 + `ML-DSA-65`) across Concatenation, Nesting, and a Silithium-inspired shared-binding model, including component-tamper and recombination-attack checks.',
     sandboxLimitation:
-      'Executes in browser memory; it does not test third-party X.509 path-validation engines or legacy middlebox ASN.1 parsers.',
+      'Executes educational hybrid constructions in browser memory rather than RFC 10073 X.509 Composite ML-DSA; it does not test third-party path-validation engines or legacy ASN.1 parsers.',
     productionToolRequirements: [
-      'IETF RFC 10073 (Composite ML-DSA) OID support and strict AND-verification semantics (both component signatures must pass).',
+      'IETF RFC 10073 (Composite ML-DSA) OID support and strict AND-verification semantics (both component signatures must pass) when deploying composite signatures in X.509/CMS.',
       'Prefix/Label domain separation as defined in RFC 10073 §2.2 and §9.4, and no reuse of component keys outside the composite (RFC 10073 §9.4 MUST).',
       'Negative test verification confirming that corrupting either the classical or the ML-DSA component causes overall verification failure.',
     ],
   },
   'kdf-derivation': {
     whatCheckEstablishes:
-      'Demonstrates HKDF (RFC 5869), SP 800-108, and SP 800-56C / SP 800-227 key derivation combining classical ECDH and post-quantum ML-KEM shared secrets with context labels.',
+      'Demonstrates NIST SP 800-108 Counter-mode KBKDF (`CKM_SP800_108_COUNTER_KDF`) in SoftHSMv3 over a simulated ETSI GS QKD 014 master key, verifying determinism and 1-bit context-label sensitivity.',
     sandboxLimitation:
-      'Runs in browser WASM/WebCrypto; it does not enforce hardware key-isolation attributes on derived keys.',
+      'Uses locally generated random bytes shaped like an ETSI QKD 014 response in browser WASM; no physical QKD optical link or hardware HSM boundary is involved.',
     productionToolRequirements: [
-      'SP 800-227 / ETSI TS 103 744 compliant hybrid KDF combiner, preferably one that binds ciphertexts, encapsulation keys and a domain separator into the derivation (SP 800-227 §4.6.2).',
-      'HSM PKCS#11 v3.2 key derivation (`CKM_HKDF_DERIVE` / SP 800-108) keeping derived traffic/wrapping keys inside the HSM boundary when required.',
-      'Immediate zeroization of intermediate shared secrets (`Z_ecdh`, `Z_mlkem`) after key derivation.',
+      'HSM PKCS#11 v3.2 key derivation (`CKM_SP800_108_COUNTER_KDF` / `CKM_HKDF_DERIVE`) keeping imported master keys and derived application keys inside the HSM boundary.',
+      'Strict domain separation via distinct `Label` and `Context` inputs so separate applications never derive colliding subkeys from one master secret.',
+      'Authenticated ETSI GS QKD 014 transport (mutual TLS) and immediate zeroization of intermediate key material outside the HSM.',
     ],
   },
   'tee-channel': {
     whatCheckEstablishes:
-      'Simulates Remote Attestation TLS (RA-TLS) binding a hardware enclave measurement quote to a hybrid post-quantum key exchange channel.',
+      'Models an enclave-to-HSM trusted channel using in-browser PKCS#11 `ML-KEM-768` encapsulation, `HKDF-SHA256`, `CKM_AES_KEY_WRAP`, and `ML-DSA-65` sample channel-statement signing with four fault-injection checks.',
     sandboxLimitation:
-      'Uses synthetic attestation quotes in the browser; it does not execute inside physical Intel TDX, AMD SEV-SNP, or Arm CCA silicon.',
+      'Uses synthetic attestation statements in the browser without an RA-TLS network handshake or physical Intel TDX, AMD SEV-SNP, or Arm CCA silicon.',
     productionToolRequirements: [
       'Hardware-rooted TEE attestation verification checking platform certificates, TCB SVN levels, and measurement registers (for example Intel TDX `MRTD`/`RTMR`).',
-      'Cryptographic channel binding (exporter or public-key hash in quote reportData) linking the `X25519MLKEM768` TLS session to the attested enclave.',
+      'Cryptographic channel binding (exporter or public-key hash in quote reportData) linking the post-quantum key-exchange session to the attested enclave.',
       'Post-quantum roadmap for silicon vendor VCEK/ASK attestation root signatures.',
     ],
   },
@@ -180,11 +219,11 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'pqc-ssh-sim': {
     whatCheckEstablishes:
-      'Demonstrates SSHv2 post-quantum hybrid key exchange (`mlkem768x25519-sha256` / `sntrup761x25519-sha512`) and host/user key authentication.',
+      'Demonstrates SSHv2 post-quantum hybrid key exchange (`mlkem768x25519-sha256`, RFC 10042) in OpenSSH WASM alongside modeled host-key authentication flows.',
     sandboxLimitation:
       'Executes in browser WASM without testing enterprise bastion jump-hosts, PAM modules, or hardware PIV/FIDO2 SSH agents.',
     productionToolRequirements: [
-      'OpenSSH 9.9+ (or equivalent enterprise SSH server) enforcing `mlkem768x25519-sha256` in `KexAlgorithms`.',
+      'OpenSSH 9.9+ (or equivalent enterprise SSH server) enforcing `mlkem768x25519-sha256` (RFC 10042) in `KexAlgorithms`.',
       'SSH CA certificate issuance and host-key rotation playbooks transitioning toward PQC/hybrid host authentication.',
       'Audit logging of negotiated SSH KEX algorithms across all production hosts to eliminate legacy `diffie-hellman-group14-sha1` usage.',
     ],
@@ -224,9 +263,9 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'rng-demo': {
     whatCheckEstablishes:
-      'Demonstrates raw noise sampling, conditioning, and pseudorandom bit sequence generation for cryptographic seeding.',
+      'Compares Web Crypto (`crypto.getRandomValues`), OpenSSL WASM `rand`, `Math.random()`, and a Timestamp LCG (with seed recovery and next-byte prediction) to show why visual byte checks cannot detect predictable generators.',
     sandboxLimitation:
-      'Browser `crypto.getRandomValues` / simulated noise sources do not expose physical ring-oscillator or avalanche-diode hardware telemetry.',
+      'Browser software generators do not perform physical raw noise sampling or conditioning and cannot characterize hardware ring-oscillator or avalanche-diode telemetry.',
     productionToolRequirements: [
       'NIST SP 800-90B ESV-validated physical entropy sources feeding SP 800-90A `CTR_DRBG` / `Hash_DRBG` with a security strength at least that of the target parameter set (FIPS 203 §3.3: 128, 192 or 256 bits; use 256 for ML-KEM-1024 and CNSA 2.0 profiles).',
       'Continuous hardware health testing (Repetition Count Test and Adaptive Proportion Test) with instant fail-closed behavior.',
@@ -235,9 +274,9 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'qrng-demo': {
     whatCheckEstablishes:
-      'Illustrates quantum random number generation (shot-noise / photon arrival / phase fluctuation) conditioning and entropy mixing with classical CSPRNGs.',
+      'Compares simulated QRNG samples (generated via browser `crypto.getRandomValues`) against browser randomness and deliberately weak data, alongside a table of NIST CMVP ESV certificates.',
     sandboxLimitation:
-      'Simulates quantum noise distributions mathematically in the browser; no physical optical QRNG hardware is attached.',
+      'Uses browser CSPRNG bytes as a placeholder with no physical optical QRNG hardware, no quantum noise-distribution math, and no entropy-source conditioning or mixing.',
     productionToolRequirements: [
       'Entropy combination per SP 800-90C (RBG3(XOR)/RBG3(RS)) and CMVP IG D.O, where each source (including a QRNG) is itself SP 800-90B validated; a local OS/HSM source is a design choice, not a requirement.',
       'Authenticated, integrity-protected transport if entropy is streamed from an external appliance over a network or PCIe bus.',
@@ -246,7 +285,7 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'entropy-test': {
     whatCheckEstablishes:
-      'Executes statistical and NIST SP 800-90B style min-entropy estimators (Most Common Value, Collision, Markov, Compression) and the RCT/APT health tests on sample byte streams.',
+      'Executes NIST SP 800-90B Repetition Count Test (RCT) and Adaptive Proportion Test (APT) health checks plus visual byte diagnostics on sample streams (full SP 800-90B min-entropy estimators are not run here).',
     sandboxLimitation:
       'Browser-scale sample windows are for educational inspection; formal NIST entropy source validation (ESV) needs at least 1,000,000 raw noise samples (SP 800-90B §3.1.1), plus restart tests, assessed by an NVLAP-accredited laboratory.',
     productionToolRequirements: [
@@ -257,9 +296,9 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'drbg-demo': {
     whatCheckEstablishes:
-      'Demonstrates NIST SP 800-90A Deterministic Random Bit Generator (`HMAC_DRBG` / `CTR_DRBG`) state transitions: `Instantiate`, `Reseed`, `Generate`, and prediction resistance.',
+      'Demonstrates NIST SP 800-90A Rev. 1 `HMAC_DRBG` (SHA-256) state transitions (`Instantiate`, `Reseed`, `Generate`) and replays 16 NIST ACVP/CAVP test vectors with 1-bit sabotage checks.',
     sandboxLimitation:
-      'Educational state visualizer in the browser; production DRBGs should execute inside a validated cryptographic module boundary (FIPS 140-3).',
+      'Educational `HMAC_DRBG` state visualizer in the browser (does not run `CTR_DRBG` or an interactive prediction-resistance toggle); production DRBGs should execute inside a validated cryptographic module boundary (FIPS 140-3).',
     productionToolRequirements: [
       'CAVP-validated NIST SP 800-90A Rev. 1 DRBG instantiated at 256-bit security strength (`AES-256 CTR_DRBG` or `SHA-512 Hash/HMAC_DRBG`).',
       'Reseed intervals at or below the SP 800-90A limit of 2^48 requests, and, as good practice, a prediction-resistance reseed before high-value PQC Root CA key generation.',
@@ -290,9 +329,9 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'cert-capacity': {
     whatCheckEstablishes:
-      'Computes exact X.509 certificate chain byte sizes, TLS 1.3 handshake record overhead, and TCP initial congestion window (`initcwnd`) round-trip thresholds.',
+      'Estimates three-level X.509 certificate chain sizes (using an editable template allowance), two-certificate TLS payload impact, and annual leaf issuance volumes across RSA-2048, ECDSA P-256, and ML-DSA-44/65/87.',
     sandboxLimitation:
-      'Arithmetic wire-size calculator; it does not measure real WAN packet drop rates, middlebox firewall buffers, or client CPU verification time.',
+      'Arithmetic planning calculator that excludes TLS record framing, key shares, TCP `initcwnd` modeling, real WAN packet drop rates, and client CPU verification time.',
     productionToolRequirements: [
       'RFC 8879 TLS Certificate Compression (`compress_certificate` with Brotli/Zstd) enabled on TLS terminators.',
       'Intermediate CA hierarchy optimization (e.g., 2-tier instead of 4-tier chains, or client pre-installed intermediate CAs / Merkle Tree Certificates).',
@@ -323,20 +362,20 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'digital-id': {
     whatCheckEstablishes:
-      'Demonstrates ISO/IEC 18013-5 mDL Mobile Security Object (MSO) COSE signing and W3C Verifiable Credential selective disclosure using post-quantum signatures.',
+      'Models an EUDI digital-identity wallet lifecycle (PID, SD-JWT selective disclosure, Bank RP, and QES) using live classical ECDSA P-256 / Ed25519 signing in the browser alongside illustrative post-quantum KAT vectors.',
     sandboxLimitation:
-      'Runs in browser memory; it does not test smartphone Secure Element hardware signing speed or physical NFC reader antenna power limits.',
+      'Live credential signing in this flow uses classical curves (not post-quantum COSE/JOSE signatures) and does not test smartphone Secure Element hardware or physical NFC reader limits.',
     productionToolRequirements: [
-      'COSE (RFC 9052) and JOSE (draft PQ algorithm registrations) support for post-quantum signatures in issuer backends and mobile wallet SDKs.',
+      'COSE (RFC 9052) and JOSE (RFC 9964) support for post-quantum signatures in issuer backends and mobile wallet SDKs.',
       'BLE / NFC APDU fragmentation and session-establishment latency measured on physical reader terminals against your own transaction-time target.',
       'Hardware-backed holder binding (DeviceKey in Secure Enclave / StrongBox) with PQC transition path.',
     ],
   },
   'bitcoin-flow': {
     whatCheckEstablishes:
-      'Compares Bitcoin secp256k1 ECDSA/Schnorr (BIP-340) transaction signing and Taproot witness structures against post-quantum signature size and verification constraints.',
+      'Executes classical Bitcoin `secp256k1` ECDSA key generation, legacy P2PKH transaction signing, and 1-satoshi tamper verification in SoftHSMv3 to illustrate why exposed public keys create quantum risk.',
     sandboxLimitation:
-      'Educational transaction-flow model; the live Bitcoin network consensus does not currently support ML-DSA or SLH-DSA opcodes.',
+      'Educational legacy P2PKH transaction flow (does not execute BIP-340 Schnorr, Taproot witnesses, or live PQC opcodes, which Bitcoin consensus does not support).',
     productionToolRequirements: [
       'Strict address-hygiene enforcement in custody platforms: never reuse P2PKH/P2WPKH addresses once an outgoing spend reveals the public key on-chain.',
       'Custody HSM readiness for post-quantum signing schemes and hash-based emergency recovery paths.',
@@ -356,9 +395,9 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'solana-flow': {
     whatCheckEstablishes:
-      'Analyses Ed25519 account-model transaction signing, 1,232 B UDP packet constraints, and Winternitz / hash-based / ML-DSA vault migration patterns on high-throughput chains.',
+      'Executes classical Ed25519 key generation, Base58 account address derivation, sample transaction formatting, and Ed25519 sign/verify with tamper checks in the browser.',
     sandboxLimitation:
-      'Browser simulation of transaction layout and signature sizes; it does not submit transactions to a live validator cluster.',
+      'Educational classical Ed25519 transaction flow; it does not submit transactions to a live validator cluster or execute on-chain post-quantum vault programs.',
     productionToolRequirements: [
       'Smart-contract / program-derived account (PDA) abstraction allowing authority rotation from Ed25519 keys to post-quantum verification keys.',
       'Transaction chunking or pre-staged verification state to accommodate ML-DSA signatures of 2.4 KB and larger (ML-DSA-44 is 2,420 B) across 1,232 B packet limits.',
@@ -378,13 +417,13 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'api-security-jwt': {
     whatCheckEstablishes:
-      'Signs and verifies real JSON Web Tokens (JWS/JWT) and hybrid JWE payloads using `ML-DSA-44/65/87` and `ML-KEM-768` via OpenSSL 3.6 WASM.',
+      'Signs and verifies real JSON Web Tokens (JWS/JWT) and hybrid HPKE JWE payloads using `ML-DSA-44/65/87` (RFC 9964), `SLH-DSA`, and `ML-KEM-768` via `@noble/post-quantum` and SoftHSMv3 PKCS#11.',
     sandboxLimitation:
       'In-browser token signing and verification; it does not test production reverse-proxy HTTP header limits (e.g., NGINX `large_client_header_buffers`) or distributed JWKS caching.',
     productionToolRequirements: [
       'API gateway and ingress proxy buffer sizing validated for ~4.6 KB (`ML-DSA-65`) Base64URL-encoded `Authorization: Bearer` headers.',
-      'Strict JWS algorithm allowlisting (`ML-DSA-65`, per the JOSE ML-DSA draft) in token verifiers.',
-      'JWKS discovery endpoints serving post-quantum public keys with automated `kid` rollover.',
+      'Strict JWS algorithm allowlisting (`ML-DSA-65`, per RFC 9964) in token verifiers.',
+      'JWKS discovery endpoints serving post-quantum public keys (`kty: "AKP"`) with automated `kid` rollover.',
     ],
   },
   'pki-enrollment': {
@@ -426,7 +465,7 @@ export const ALL_PLAYGROUND_TOOL_IDS: string[] = Object.keys(PLAYGROUND_CAPABILI
 
 export function getPlaygroundCapabilityChecklist(toolId: string): PlaygroundCapabilitySpec {
   // eslint-disable-next-line security/detect-object-injection
-  const direct = PLAYGROUND_CAPABILITY_CHECKLISTS[toolId]
+  const direct = PLAYGROUND_CAPABILITY_CHECKLISTS[toolId] ?? FULL_PLAYGROUND_CHECKLISTS[toolId]
   if (direct) return direct
 
   // Fallback for Docker-backed `sbx-*` sandbox scenario routes

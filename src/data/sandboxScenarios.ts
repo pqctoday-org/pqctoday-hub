@@ -31,7 +31,7 @@ export const SANDBOX_SCENARIOS: SandboxScenario[] = [
     title: 'OpenSSL TLS 1.3 + Composite Cert',
     emoji: '🔐',
     useCase:
-      'Execute OpenSSL TLS 1.3 handshakes with configurable certificate formats. In pure-ML-DSA mode the server cert is an ML-DSA-65 cert (key from openssl genpkey) and ML-DSA authenticates the connection. In composite mode a LAMPS draft-19 composite CERTIFICATE (ML-DSA-65 + ECDSA-P256, OID 1.3.6.1.5.5.7.6.45) is constructed by composite_mkcert from softhsmv3 PKCS#11 keys — but the live TLS handshake authenticates with a fresh ephemeral ECDSA-P256 key (the composite SignatureScheme is not yet in OpenSSL mainline, so ML-DSA does not sign CertificateVerify). Both modes pair with the X25519MLKEM768 hybrid KEX for a quantum-safe key exchange.',
+      'Execute OpenSSL TLS 1.3 handshakes with configurable certificate formats. In pure-ML-DSA mode the server cert is an ML-DSA-65 cert (key from openssl genpkey) and ML-DSA authenticates the connection. In composite mode an RFC 10073 composite CERTIFICATE (ML-DSA-65 + ECDSA-P256, OID 1.3.6.1.5.5.7.6.45) is constructed by composite_mkcert from softhsmv3 PKCS#11 keys — but the live TLS handshake authenticates with a fresh ephemeral ECDSA-P256 key (the composite SignatureScheme is not yet in OpenSSL mainline, so ML-DSA does not sign CertificateVerify). Both modes pair with the X25519MLKEM768 hybrid KEX for a quantum-safe key exchange.',
     algorithms: ['ML-KEM-768', 'TLS 1.3', 'LAMPS Composite cert', 'softhsmv3 PKCS#11 keys'],
     difficulty: 'advanced',
     trackId: 'protocol-simulation',
@@ -42,7 +42,7 @@ export const SANDBOX_SCENARIOS: SandboxScenario[] = [
     title: 'SSH PQC Authentication + KEX',
     emoji: '💻',
     useCase:
-      "Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined with draft-ietf-sshm-mlkem-hybrid-kex hybrid ML-KEM key exchange (mlkem768x25519). Every auth signature traverses C_Sign on the HSM token; the ephemeral ML-KEM KEX runs in-process inside OpenSSH. Run the signature matrix to compare that HSM-backed pure ML-DSA-65 against OpenSSH 10.5's own software-only composite ML-DSA-44+Ed25519 side by side — same handshake, different key custody.",
+      "Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined with RFC 10042 hybrid ML-KEM key exchange (mlkem768x25519-sha256). Every auth signature traverses C_Sign on the HSM token; the ephemeral ML-KEM KEX runs in-process inside OpenSSH. Run the signature matrix to compare that HSM-backed pure ML-DSA-65 against OpenSSH 10.5's own software-only composite ML-DSA-44+Ed25519 side by side — same handshake, different key custody.",
     algorithms: [
       'ML-DSA-65',
       'SLH-DSA-SHA2-128s',
