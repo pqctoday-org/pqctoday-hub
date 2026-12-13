@@ -1,8 +1,8 @@
 {
-  "generated": "2026-11-26",
+  "generated": "2026-12-13",
   "generatedBy": "manifest rebuild",
   "source": "timeline",
-  "csv": "timeline_12052026.csv",
+  "csv": "timeline_12132026_r1.csv",
   "note": "Keyed by refId (the row's own id) because trustScoreData and libraryDocumentWeight both look entries up by that field. Status is derived from the file on disk, not copied from a past fetch run: a 'skipped: already-exists' entry describes the FETCH, not the document.",
   "entries": [
     {
@@ -637,15 +637,15 @@
     },
     {
       "refId": "france-anssi-pg-083-cryptographic-guide-update-planned",
-      "label": "PG-083 Cryptographic Guide Update (Planned)",
-      "url": "https://cyber.gouv.fr/cryptographie-post-quantique-faq",
+      "label": "PG-083 v3.00 Cryptographic Mechanisms Guide Published (Quantum Threat Addressed)",
+      "url": "https://messervices.cyber.gouv.fr/guides/mecanismes-cryptographiques",
       "status": "downloaded",
       "file": "timeline/France_ANSSI_PQC_FAQ_Published.html",
       "filename": "France_ANSSI_PQC_FAQ_Published.html",
       "sizeBytes": 63048,
       "contentType": "text/html",
       "sha256": "35bd1698606c5c87f8e630325de17abb703133dd841d9bb5cce7fab4721296f2",
-      "verifiedAt": "2026-11-14",
+      "verifiedAt": "2026-12-13",
       "artefact": "SOURCE",
       "identity": "MATCH",
       "unified": "current",
@@ -673,15 +673,15 @@
     },
     {
       "refId": "france-anssi-ipsec-dr-referential-update-planned",
-      "label": "IPsec DR Referential Update (Planned)",
-      "url": "https://cyber.gouv.fr/cryptographie-post-quantique-faq",
+      "label": "ANSSI-PA-120 v1.0 IPsec PQC Implementation Guide for DR Systems Published (PQ Key Exchange)",
+      "url": "https://messervices.cyber.gouv.fr/guides/implementation-ipsec-pqc-dr",
       "status": "downloaded",
       "file": "timeline/France_ANSSI_PQC_FAQ_Published.html",
       "filename": "France_ANSSI_PQC_FAQ_Published.html",
       "sizeBytes": 63048,
       "contentType": "text/html",
       "sha256": "35bd1698606c5c87f8e630325de17abb703133dd841d9bb5cce7fab4721296f2",
-      "verifiedAt": "2026-11-14",
+      "verifiedAt": "2026-12-13",
       "artefact": "SOURCE",
       "identity": "MATCH",
       "unified": "current",
@@ -3568,7 +3568,7 @@
     },
     {
       "refId": "global-3gpp-sa3-release-20-pqc-cryptographic-profiles-target",
-      "label": "Release 20 PQC Cryptographic Profiles Target (TS 33.210 and TS 33.310, SA#114)",
+      "label": "Release 20 PQC Migration Work Item Approved (SP-260663: PQCMigration_Ph1-SEC, TS 33.210/33.310)",
       "url": "https://www.3gpp.org/ftp/tsg_sa/TSG_SA/TSGS_112_Singapore_2026-06/Docs/SP-260663.zip",
       "status": "downloaded",
       "file": "timeline/Release-20-PQC-Cryptographic-Profiles-Target-TS-33-210-and-T.docx",
@@ -3576,7 +3576,7 @@
       "sizeBytes": 60470,
       "contentType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       "sha256": "28a5c9976820e4242d2fc968fd23283feeaaf71c23a4bacbb3cf4685913e289f",
-      "verifiedAt": "2026-11-14",
+      "verifiedAt": "2026-12-13",
       "artefact": "SOURCE",
       "identity": "SKIPPED",
       "unified": "converted",
@@ -3586,5 +3586,5 @@
   ],
   "archivedEntries": [],
   "archivedNote": "Entries no active row cites — superseded captures and rows since deprecated. Kept as download history; no consumer reads this key.",
-  "rebuiltAt": "2026-11-26T18:03:43.444590+00:00"
+  "rebuiltAt": "2026-12-13T15:12:25.010513+00:00"
 }
