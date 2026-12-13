@@ -71,6 +71,8 @@ export function useCopyToClipboard(
   const [fallbackText, setFallbackText] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const isMountedRef = useRef(true)
+  const genRef = useRef(0)
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -79,9 +81,17 @@ export function useCopyToClipboard(
     }
   }, [])
 
-  useEffect(() => clearTimer, [clearTimer])
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+      genRef.current += 1
+      clearTimer()
+    }
+  }, [clearTimer])
 
   const reset = useCallback(() => {
+    genRef.current += 1
     clearTimer()
     setStatus('idle')
     setFallbackText(null)
@@ -90,15 +100,21 @@ export function useCopyToClipboard(
 
   const copy = useCallback(
     async (text: string): Promise<boolean> => {
+      const gen = ++genRef.current
       clearTimer()
       const ok = await copyToClipboard(text)
+      if (!isMountedRef.current || gen !== genRef.current) {
+        return ok
+      }
       if (ok) {
         setStatus('copied')
         setFallbackText(null)
         setErrorMessage(null)
         timerRef.current = setTimeout(() => {
           timerRef.current = null
-          setStatus('idle')
+          if (isMountedRef.current && gen === genRef.current) {
+            setStatus('idle')
+          }
         }, resetMs)
         return true
       }

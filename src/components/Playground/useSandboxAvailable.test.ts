@@ -108,4 +108,26 @@ describe('useSandboxAvailable', () => {
     expect(result.current).toBe('unavailable')
     expect(fetchMock).not.toHaveBeenCalled()
   })
+
+  it('resolves localhost:4000 in PROD when the user explicitly opts in via setLocalSandboxEnabled(true)', async () => {
+    vi.stubEnv('PROD', true)
+    vi.stubEnv('VITE_SANDBOX_BASE_URL', '')
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{"status":"ok"}', { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { result } = renderHook(() => useSandboxAvailable())
+    expect(result.current).toBe('unavailable')
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    act(() => {
+      useSandboxStore.getState().setLocalSandboxEnabled(true)
+    })
+
+    await waitFor(() => expect(result.current).toBe('available'))
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:4000/api/status',
+      expect.objectContaining({ mode: 'cors' })
+    )
+    expect(useSandboxStore.getState().baseUrl).toBe('http://localhost:4000')
+  })
 })

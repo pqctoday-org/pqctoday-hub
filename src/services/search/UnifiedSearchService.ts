@@ -38,8 +38,6 @@ import {
  */
 
 const CORPUS_PATH = '/data/rag-corpus.json'
-/** Maximum time to wait for the corpus fetch + index load before failing with a retryable error. */
-export const SEARCH_INDEX_LOAD_TIMEOUT_MS = 8_000
 /**
  * Where this service used to save the serialized index (~37 MB of JSON) in
  * localforage. Dropped 2026-10-01 (owner decision) after measuring in Chromium and
@@ -224,31 +222,11 @@ export class UnifiedSearchService {
   }
 
   private async load(): Promise<void> {
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
-    let timedOut = false
-    const timer = setTimeout(() => {
-      timedOut = true
-      controller?.abort()
-    }, SEARCH_INDEX_LOAD_TIMEOUT_MS)
-
-    let data: unknown
-    try {
-      const response = await fetch(
-        CORPUS_PATH,
-        controller ? { signal: controller.signal } : undefined
-      )
-      if (!response.ok) {
-        throw new Error(`Failed to load RAG corpus: ${response.status}`)
-      }
-      data = await response.json()
-    } catch (err) {
-      if (timedOut) {
-        throw new Error('Search index timed out while loading. Please retry.')
-      }
-      throw err
-    } finally {
-      clearTimeout(timer)
+    const response = await fetch(CORPUS_PATH)
+    if (!response.ok) {
+      throw new Error(`Failed to load RAG corpus: ${response.status}`)
     }
+    const data: unknown = await response.json()
 
     if (Array.isArray(data)) {
       this._corpus = await withRegistryEntries(data)

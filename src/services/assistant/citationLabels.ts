@@ -149,8 +149,8 @@ const LOWERCASE_PREFIX_LABELS = new Map<string, string>([
  * Canonical external/record reference codes (`CMP:CNSA-2`, `LIB:FIPS 203`, `GL:ml-kem`, etc.)
  * are preserved as-is so standards and glossary references remain directly recognizable.
  */
-export function formatCitationLabel(tag: string): string {
-  const raw = tag.trim()
+export function formatCitationLabel(tag: string | null | undefined): string {
+  const raw = (tag ?? '').trim()
   if (!raw) return ''
 
   const lmSub = LM_SUB_RE.exec(raw)
@@ -248,7 +248,7 @@ export function detectCorpusLeakMarkers(text: string): CorpusLeakMarker[] {
 export function sanitizeCorpusText(text: string): string {
   if (!text) return text
   return text
-    .replace(/\bthough\s+--/g, 'though —')
+    .replace(/\bthough\s+--(?=\s|$)/g, 'though —')
     .replace(/\bpciListingFixture(?:\.ts)?\b/g, 'PCI PTS listing')
     .replace(/\bHsmPqcIntroduction(?:\.tsx)?\b/g, 'HSM PQC introduction')
 }

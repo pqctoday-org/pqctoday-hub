@@ -80,8 +80,9 @@ export const PKILearningView: React.FC = () => {
 
   const isEmbed = useIsEmbedded()
 
-  // Derive moduleId from URL path (e.g. '/learn/pqc-101' → 'pqc-101')
-  const moduleId = location.pathname.replace(/^\/learn\/?/, '')
+  // Derive moduleId from URL path (e.g. '/learn/pqc-101' or '/learn/pqc-101/sub' → 'pqc-101')
+  const rawLearnSubpath = location.pathname.replace(/^\/learn\/?/, '')
+  const moduleId = rawLearnSubpath.split('/')[0] ?? ''
   const isKnownLearnRoute =
     isDashboard ||
     moduleId === 'legacy' ||

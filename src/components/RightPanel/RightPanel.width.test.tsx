@@ -34,7 +34,7 @@ const mount = () =>
     </MemoryRouter>
   )
 
-const region = () => screen.getByRole('dialog', { name: 'Assistant' })
+const region = () => screen.getByRole('region', { name: 'Assistant' })
 const handle = (name = 'Resize Assistant') => screen.getByRole('separator', { name })
 
 describe('the docked drawer width', () => {
@@ -91,9 +91,9 @@ describe('the docked drawer width', () => {
     useRightPanelStore.setState({ isOpen: true, activeTab: 'bookmarks' })
     useAssistantWidthStore.getState().setWidth(600)
     mount()
-    const bookmarksDialog = screen.getByRole('dialog', { name: 'Bookmarks' })
-    expect(bookmarksDialog).toHaveStyle({ width: '600px' })
-    expect(bookmarksDialog).not.toHaveAttribute('aria-modal', 'true')
+    const bookmarksRegion = screen.getByRole('region', { name: 'Bookmarks' })
+    expect(bookmarksRegion).toHaveStyle({ width: '600px' })
+    expect(bookmarksRegion).not.toHaveAttribute('aria-modal', 'true')
     expect(screen.queryByRole('button', { name: 'Wider' })).toBeNull()
     expect(handle('Resize Bookmarks')).toBeInTheDocument()
   })
@@ -101,8 +101,8 @@ describe('the docked drawer width', () => {
   it('labels the Page guide resize handle as Resize Page guide instead of Assistant', () => {
     useRightPanelStore.setState({ isOpen: true, activeTab: 'guide' })
     mount()
-    const guideDialog = screen.getByRole('dialog', { name: 'Page guide' })
-    expect(guideDialog).not.toHaveAttribute('aria-modal', 'true')
+    const guideRegion = screen.getByRole('region', { name: 'Page guide' })
+    expect(guideRegion).not.toHaveAttribute('aria-modal', 'true')
     expect(handle('Resize Page guide')).toBeInTheDocument()
     expect(screen.queryByRole('separator', { name: /Assistant/i })).toBeNull()
   })

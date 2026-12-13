@@ -132,7 +132,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   useEffect(() => {
     let cancelled = false
     if (linkedScope) return
-    if (input) {
+    if ((assessmentStatus === 'complete' || assessmentStatus === 'in-progress') && input) {
       // Re-using a previously-computed result if the inputKey is unchanged
       // (avoids re-running the pipeline on every render — same purpose the
       // earlier useMemo served).
@@ -184,7 +184,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
             ],
           }))
         })
-    } else if (lastResult) {
+    } else if (assessmentStatus === 'complete' && lastResult) {
       setComputeState({
         result: lastResult,
         resultInputKey: null,
@@ -255,9 +255,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // No link and no assessment of their own: show the worked example (with a
   // "sample" banner) instead of an empty page. Never inside the simulation,
   // and never while a link is still resolving (the hook sets it in an effect).
-  const hasOwnAssessment =
-    assessmentStatus !== 'not-started' || Boolean(lastResult) || Boolean(input)
-  const showSample = !linkedView && !simEmbed && !carriesLink && !hasOwnAssessment
+  const showSample = !linkedView && !simEmbed && !carriesLink && assessmentStatus === 'not-started'
   const sharedView = useMemo(
     () => linkedView ?? (showSample ? sampleReportView(livePersona) : null),
     [linkedView, showSample, livePersona]
@@ -290,7 +288,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // recipient's own persisted result/history.
   useEffect(() => {
     if (linkedScope || sharedView) return
-    if (!hasOwnAssessment) {
+    if (assessmentStatus === 'not-started') {
       persistedKeyRef.current = undefined
       return
     }
@@ -325,16 +323,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         })
       }
     }
-  }, [
-    assessmentStatus,
-    hasOwnAssessment,
-    ownResult,
-    resultInputKey,
-    setResult,
-    linkedScope,
-    sharedView,
-    inputKey,
-  ])
+  }, [assessmentStatus, ownResult, resultInputKey, setResult, linkedScope, sharedView, inputKey])
 
   // What actually renders: the sender's ephemeral snapshot when viewing a
   // shared/example link, otherwise the recipient's own live result.
@@ -524,7 +513,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
           </span>
         </div>
       )}
-      {!sharedView && hasOwnAssessment && assessmentStatus !== 'complete' && (
+      {!sharedView && assessmentStatus === 'in-progress' && (
         <div data-notice className="type-small flex flex-wrap items-center gap-2">
           <AlertCircle size={16} className="shrink-0 text-warning-legible" aria-hidden="true" />
           <span>Assessment in progress — report reflects your current answers.</span>

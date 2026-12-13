@@ -117,4 +117,66 @@ describe('useCopyToClipboard', () => {
     expect(result.current.status).toBe('idle')
     expect(result.current.fallbackText).toBeNull()
   })
+
+  it('bails out without setting state or leaking a timer when unmounted while writeText is pending', async () => {
+    let resolveWrite!: () => void
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveWrite = resolve
+        })
+    )
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { result, unmount } = renderHook(() => useCopyToClipboard({ resetMs: 2000 }))
+
+    let copyPromise!: Promise<boolean>
+    act(() => {
+      copyPromise = result.current.copy('https://pqctoday.com/assess?step=1')
+    })
+
+    // Unmount before writeText resolves
+    unmount()
+
+    await act(async () => {
+      resolveWrite()
+      await copyPromise
+    })
+
+    expect(vi.getTimerCount()).toBe(0)
+    expect(consoleErrorSpy).not.toHaveBeenCalled()
+    consoleErrorSpy.mockRestore()
+  })
+
+  it('ignores a stale copy resolution when superseded by reset()', async () => {
+    let resolveWrite!: () => void
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveWrite = resolve
+        })
+    )
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    const { result } = renderHook(() => useCopyToClipboard({ resetMs: 2000 }))
+
+    let copyPromise!: Promise<boolean>
+    act(() => {
+      copyPromise = result.current.copy('https://pqctoday.com/assess?step=1')
+    })
+
+    act(() => {
+      result.current.reset()
+    })
+
+    await act(async () => {
+      resolveWrite()
+      await copyPromise
+    })
+
+    expect(result.current.status).toBe('idle')
+    expect(result.current.copied).toBe(false)
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })

@@ -56,27 +56,49 @@ interface SandboxState {
 
 const HEALTH_PATH = '/api/status'
 const PROBE_TIMEOUT_MS = 3000
-const DEFAULT_BASE_URL = 'http://localhost:4000'
+export const DEFAULT_SANDBOX_BASE_URL = 'http://localhost:4000'
 
-function readBaseUrl(): string {
+/**
+ * Single source of truth for resolving the reachable sandbox base URL.
+ *
+ * - Non-loopback `VITE_SANDBOX_BASE_URL` (hosted sandbox) is always returned.
+ * - Loopback/local URLs (or the default `http://localhost:4000` when unset,
+ *   including in `PROD`) are only returned once the user has explicitly opted in
+ *   via `localSandboxEnabled === true`, avoiding automatic Private Network Access
+ *   prompts on page load while letting "Connect local sandbox" work in production.
+ */
+export function resolveSandboxBaseUrl(localSandboxEnabled: boolean): string | null {
   const raw = import.meta.env.VITE_SANDBOX_BASE_URL as string | undefined
-  const trimmed = (raw ?? '').trim()
-  if (trimmed.length > 0) return trimmed.replace(/\/$/, '')
-  return import.meta.env.PROD ? '' : DEFAULT_BASE_URL
+  const trimmed = (raw ?? '').trim().replace(/\/$/, '')
+  if (trimmed.length > 0) {
+    if (isLocalSandboxUrl(trimmed) && !localSandboxEnabled) return null
+    return trimmed
+  }
+  return localSandboxEnabled ? DEFAULT_SANDBOX_BASE_URL : null
 }
+
+function readInitialBaseUrl(localSandboxEnabled: boolean): string {
+  const resolved = resolveSandboxBaseUrl(localSandboxEnabled)
+  if (resolved) return resolved
+  const raw = (import.meta.env.VITE_SANDBOX_BASE_URL as string | undefined)?.trim().replace(/\/$/, '')
+  if (raw) return raw
+  return import.meta.env.PROD ? '' : DEFAULT_SANDBOX_BASE_URL
+}
+
+const INITIAL_LOCAL_SANDBOX_ENABLED = isLocalSandboxOptedIn()
 
 export const useSandboxStore = create<SandboxState>((set, get) => ({
   status: 'idle',
   lastChecked: null,
   error: null,
-  baseUrl: readBaseUrl(),
-  localSandboxEnabled: isLocalSandboxOptedIn(),
+  baseUrl: readInitialBaseUrl(INITIAL_LOCAL_SANDBOX_ENABLED),
+  localSandboxEnabled: INITIAL_LOCAL_SANDBOX_ENABLED,
   setLocalSandboxEnabled: (enabled: boolean) => {
     setLocalSandboxOptIn(enabled)
-    set((prev) => ({
+    set(() => ({
       localSandboxEnabled: enabled,
       ...(enabled ? {} : { status: 'idle', error: null }),
-      baseUrl: prev.baseUrl || DEFAULT_BASE_URL,
+      baseUrl: readInitialBaseUrl(enabled),
     }))
   },
   probe: async (opts) => {
@@ -88,8 +110,7 @@ export const useSandboxStore = create<SandboxState>((set, get) => ({
     if (
       opts?.background &&
       isLocalSandboxUrl(baseUrl) &&
-      !get().localSandboxEnabled &&
-      !isLocalSandboxOptedIn()
+      !get().localSandboxEnabled
     ) {
       return 'offline'
     }

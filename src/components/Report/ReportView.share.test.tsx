@@ -518,4 +518,42 @@ describe('bare /report with no assessment shows the sample report', () => {
     expect(link.getAttribute('href')).not.toContain('share=')
     expect(link.getAttribute('href')).not.toContain('curious')
   })
+
+  it('renders the worked example under the viewer persona when visiting /report?example=1 while in-progress', async () => {
+    usePersonaStore.getState().setPersona('executive')
+    useAssessmentFormStore.getState().setAssessmentStatus('in-progress')
+
+    render(
+      <MemoryRouter initialEntries={['/report?example=1']}>
+        <ReportView />
+      </MemoryRouter>
+    )
+
+    await reportContent()
+    const props = reportContentSpy.mock.calls.at(-1)?.[0] as {
+      result: { riskScore: number }
+      sharedView?: { persona: string | null; sample?: boolean }
+    }
+    expect(props.result.riskScore).toBe(EXAMPLE_REPORT_RESULT.riskScore)
+    expect(props.sharedView?.persona).toBe('executive')
+    expect(props.sharedView?.sample).toBe(true)
+    expect(screen.queryByText(/Assessment in progress/i)).not.toBeInTheDocument()
+  })
+
+  it('shows the sample report (never stale lastResult or in-progress notice) when status is not-started', async () => {
+    // Simulate a stale persisted lastResult after status returned to not-started
+    useAssessmentResultStore.getState().setResult(SAMPLE_RESULT)
+    useAssessmentFormStore.getState().setAssessmentStatus('not-started')
+
+    renderBare()
+    await reportContent()
+
+    const props = reportContentSpy.mock.calls.at(-1)?.[0] as {
+      result: typeof SAMPLE_RESULT
+      sharedView?: { sample?: boolean }
+    }
+    expect(props.result).toEqual(EXAMPLE_REPORT_RESULT)
+    expect(props.sharedView?.sample).toBe(true)
+    expect(screen.queryByText(/Assessment in progress/i)).not.toBeInTheDocument()
+  })
 })

@@ -50,7 +50,7 @@ export function LearnModuleNotFound({ slug }: LearnModuleNotFoundProps) {
               <Link to="/learn" className={roleButtonClass('primary')}>
                 Back to Learn
               </Link>
-              <Link to="/learn?mode=browse" className={roleButtonClass('secondary')}>
+              <Link to="/learn?tab=browse" className={roleButtonClass('secondary')}>
                 Browse all modules
               </Link>
             </nav>

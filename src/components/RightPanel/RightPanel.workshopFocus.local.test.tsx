@@ -85,7 +85,7 @@ describe('Real focus-lock behavior for guided workshops versus modal panels', ()
     useWorkshopStore.getState().reset()
     useRightPanelStore.setState({ isOpen: true, activeTab: 'chat' })
     mount()
-    expect(screen.getByRole('dialog', { name: 'Assistant' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Assistant' })).toBeInTheDocument()
     await assertResourceFocusAllowed()
   })
 

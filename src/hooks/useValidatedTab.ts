@@ -70,6 +70,15 @@ export function resolveValidatedTab<T extends string>(
   }
 }
 
+const SAFE_TAB_DISPLAY_RE = /^[\w-]{1,40}$/
+
+function formatFallbackNotice(invalidTab: string, activeTab: string): string {
+  if (SAFE_TAB_DISPLAY_RE.test(invalidTab)) {
+    return `Tab "${invalidTab}" was not recognized — showing "${activeTab}" instead.`
+  }
+  return `Requested tab was not recognized — showing "${activeTab}" instead.`
+}
+
 /**
  * Validates the `?tab=` URL search parameter against `src/routes/registry.ts`
  * (or an explicit allowlist/alias map).
@@ -96,7 +105,7 @@ export function useValidatedTab<T extends string = string>(
 
   const fallbackNotice =
     invalidTab && dismissedFor !== invalidTab
-      ? `Tab "${invalidTab}" was not recognized — showing "${activeTab}" instead.`
+      ? formatFallbackNotice(invalidTab, activeTab)
       : null
 
   const dismissNotice = useCallback(() => {
