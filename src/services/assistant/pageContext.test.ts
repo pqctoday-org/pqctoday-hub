@@ -28,7 +28,18 @@ const order = (a: Held) =>
     rows: g.rows.map((r) => r.tag),
     more: g.more.map((r) => r.tag),
   }))
-const rest = (a: Held) => JSON.stringify({ ...a, groups: undefined })
+const rest = (a: Held) =>
+  JSON.stringify({
+    ...a,
+    groups: undefined,
+    overview:
+      'overview' in a && a.overview
+        ? {
+            ...a.overview,
+            items: [...a.overview.items].sort((x, y) => x.tag.localeCompare(y.tag)),
+          }
+        : undefined,
+  })
 const sorted = (g: { rows: string[]; more: string[] }) => [...g.rows, ...g.more].sort()
 
 const PAIRS: [string, string][] = [
