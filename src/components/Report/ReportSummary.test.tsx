@@ -86,9 +86,27 @@ describe("ReportSummary (the mockup's four blocks)", () => {
     renderSummary(
       result({
         algorithmMigrations: [
-          { classical: 'RSA-2048', quantumVulnerable: true, replacement: 'ML-KEM-768', notes: '' },
-          { classical: 'AES-256', quantumVulnerable: false, replacement: 'No change', notes: '' },
-          { classical: 'SHA-256', quantumVulnerable: false, replacement: 'No change', notes: '' },
+          {
+            classical: 'RSA-2048',
+            quantumVulnerable: true,
+            replacement: 'ML-KEM-768',
+            urgency: 'immediate',
+            notes: '',
+          },
+          {
+            classical: 'AES-256',
+            quantumVulnerable: false,
+            replacement: 'No change',
+            urgency: 'long-term',
+            notes: '',
+          },
+          {
+            classical: 'SHA-256',
+            quantumVulnerable: false,
+            replacement: 'No change',
+            urgency: 'long-term',
+            notes: '',
+          },
         ],
       })
     )

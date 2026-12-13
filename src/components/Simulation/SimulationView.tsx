@@ -4059,7 +4059,7 @@ export function SimulationView() {
             className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-4 py-2"
           >
             {simNotice.tone === 'ok' ? (
-              <CompletionLine label={simNotice.message} />
+              <CompletionLine text={simNotice.message} />
             ) : (
               <span
                 className={`type-small font-semibold ${

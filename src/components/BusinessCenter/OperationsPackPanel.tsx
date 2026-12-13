@@ -9,13 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { FileArchive, FileDown, FileText, Loader2, PackageCheck } from 'lucide-react'
-import {
-  AccordionGroup,
-  Heading,
-  RoleButton,
-  TagChip,
-  roleButtonClass,
-} from '@/components/grammar'
+import { AccordionGroup, Heading, RoleButton, TagChip, roleButtonClass } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { useModuleStore } from '@/store/useModuleStore'
 import { buildZipBundle, bundleFilename, downloadBlob } from '@/services/exportBundle'
@@ -152,7 +146,7 @@ export function OperationsPackPanel({ hideHeading = false }: { hideHeading?: boo
                   {m.label}
                 </Link>
               ) : (
-                <TagChip label={m.label} />
+                <TagChip>{m.label}</TagChip>
               )}
             </li>
           ))}

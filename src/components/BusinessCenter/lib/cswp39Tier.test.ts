@@ -56,6 +56,9 @@ function emptyMetrics(): BusinessMetrics {
     actionItems: [],
     execModuleProgress: [],
     grcModuleProgress: [],
+    roleModuleProgress: [],
+    roleLearningPathTitle: 'Executive Learning Path',
+    roleLearningFallbackTo: '/learn/exec-quantum-impact',
     artifactsByPillar: {
       risk: [],
       compliance: [],
