@@ -29,7 +29,7 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { ComplianceTabFrame, type ComplianceChrome } from '../ComplianceTabFrame'
-import { StickerCard } from '@/components/storybook'
+import { Cswp39SectionBadge } from '@/components/BusinessCenter/widgets/Cswp39SectionBadge'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { deepLinkSelector, useScrollToDeepLinkTarget } from '@/hooks/useScrollToDeepLinkTarget'
 import { MaturityEvidenceGrid } from '../MaturityEvidenceGrid'
@@ -400,11 +400,11 @@ function CycleView({
       </p>
 
       {/* Selected-step detail */}
-      <StickerCard className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="type-block-title">{sel.title}</h3>
           <Chip family="category" word={sel.cpmPillar} />
-          <code className="type-code text-muted-foreground">{sel.sectionRef}</code>
+          <Cswp39SectionBadge sectionRef={sel.sectionRef} />
         </div>
         <p className="type-small text-muted-foreground">{sel.explainer}</p>
 
@@ -471,7 +471,7 @@ function CycleView({
             />
           </div>
         </div>
-      </StickerCard>
+      </div>
     </div>
   )
 }
@@ -502,31 +502,31 @@ function MaturityView({ tier, onTierChange }: { tier: number; onTierChange: (t: 
       />
 
       <div className="grid gap-4 md:grid-cols-2">
-        <StickerCard className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
           <h3 className="type-block-title">
             Exploring tier {tier} · {cur.name}
           </h3>
           <p className="type-small text-muted-foreground">{cur.characteristics}</p>
-        </StickerCard>
+        </div>
 
         {atTop ? (
-          <StickerCard className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
             <h3 className="type-block-title">Highest tier in this overview</h3>
             <p className="type-small text-muted-foreground">
               In this adaptive example, consider policy-as-code enforcement, continuous CMVP/ACVP
               monitoring and executive reporting. Selecting it does not show these capabilities
               exist.
             </p>
-          </StickerCard>
+          </div>
         ) : (
-          <StickerCard className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4">
             <h3 className="type-block-title">Explore next · {next!.name}</h3>
             <ol className="flex list-decimal flex-col gap-1.5 pl-5 type-small">
               {next!.howToReach.map((a, i) => (
                 <li key={i}>{a}</li>
               ))}
             </ol>
-          </StickerCard>
+          </div>
         )}
       </div>
     </div>

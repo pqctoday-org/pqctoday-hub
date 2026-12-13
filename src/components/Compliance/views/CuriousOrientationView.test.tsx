@@ -22,7 +22,7 @@ describe('CuriousOrientationView', () => {
     renderView()
     const link = screen.getByRole('link', { name: /See the full Compliance Landscape/ })
     expect(link).toBeInTheDocument()
-    expect(link).toHaveAttribute('href', '/compliance?tab=compliance')
+    expect(link).toHaveAttribute('href', '/compliance?tab=progress-landscape&pillar=comply')
     expect(screen.getAllByRole('link')).toHaveLength(1)
   })
 

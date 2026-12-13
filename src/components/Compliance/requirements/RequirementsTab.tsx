@@ -315,10 +315,6 @@ export function RequirementsTab({
 
   const main = (
     <>
-      <p className="type-small text-muted-foreground">
-        Study machine-extracted passages from cited documents, where they appear, and which model
-        extracted them. Verify the primary source before relying on a passage.
-      </p>
       {bars.length > 0 && (
         <ChartPanel
           title="Who issues them"
@@ -338,6 +334,7 @@ export function RequirementsTab({
       <RecordList
         title="Sources and practices"
         hideTitle={false}
+        info="Study machine-extracted passages from cited documents, where they appear, and which model extracted them. Verify the primary source before relying on a passage."
         rows={instruments}
         total={instruments.length}
         toRow={(framework) => {
