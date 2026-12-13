@@ -30,7 +30,7 @@ import { transitionMatchesHighlight, transitionRowId } from './highlightMatch'
 import { transitionGroupKey, transitionKnowledgeTag } from './transitionGroups'
 import { AlgoCtaStrip } from './AlgoCtaStrip'
 import { compareMissingLast, isMissingDataLabel } from '@/components/ui/missingData'
-import { MissingAwareText } from '@/components/ui/NeedsDataCue'
+import { SpacedMissingAwareText } from './MissingValueCue'
 import { AlgorithmCheckButton } from './AlgorithmCheckButton'
 import { jurisdictionStanceForRegion, type JurisdictionStance } from './cnsa20'
 import { isCertifiedTier } from '../../data/algorithmStatusTier'
@@ -38,6 +38,7 @@ import { tierChip } from './algorithmChips'
 import { transitionConsequence } from '@/data/algorithmConsequence'
 import {
   DATE_SOURCE_NOT_RECORDED_NOTE,
+  IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE,
   TRANSITION_GUIDANCE_NOTE,
   transitionDateSource,
 } from './transitionGuidance'
@@ -115,7 +116,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
   const pqcName = pqcNameOf(t)
   const consequence = transitionConsequence(t.classical, pqcName)
   const stance = HYBRID_FUNCTIONS.has(t.function) ? jurisdictionStanceForRegion(t.region) : null
-  const source = transitionDateSource(t.deprecationDate, t.region)
+  const source = transitionDateSource(t.deprecationDate, t.region, t.function)
   return {
     status: t.status ? tierChip(t.statusTier) : undefined,
     omitFacts: [
@@ -163,6 +164,11 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
         )}
         {source === 'nist-ir-8547' && (
           <p className="type-small text-muted-foreground">{TRANSITION_GUIDANCE_NOTE}</p>
+        )}
+        {source === 'ietf-hybrid-classical-nist-ir-8547' && (
+          <p className="type-small text-muted-foreground">
+            {IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE}
+          </p>
         )}
         {source === 'not-recorded' && (
           <p className="type-small text-muted-foreground">{DATE_SOURCE_NOT_RECORDED_NOTE}</p>
@@ -364,7 +370,8 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
                   <Chip family="category" word={`L${detail.securityLevel}`} />
                 )}
                 <span className="type-small text-muted-foreground">
-                  Public key: <MissingAwareText text={formatAlgorithmSize(detail, 'publicKey')} />
+                  Public key:{' '}
+                  <SpacedMissingAwareText text={formatAlgorithmSize(detail, 'publicKey')} />
                 </span>
               </span>
             )}
@@ -450,15 +457,31 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
       phone: 'meta',
       phoneText: (r) => r.t.deprecationDate || 'No reviewed transition date recorded',
       render: (r) => {
-        const source = transitionDateSource(r.t.deprecationDate, r.t.region)
+        const source = transitionDateSource(r.t.deprecationDate, r.t.region, r.t.function)
         return (
           <span className="flex flex-col gap-1">
-            <span title={source === 'nist-ir-8547' ? TRANSITION_GUIDANCE_NOTE : undefined}>
+            <span
+              title={
+                source === 'nist-ir-8547'
+                  ? TRANSITION_GUIDANCE_NOTE
+                  : source === 'ietf-hybrid-classical-nist-ir-8547'
+                    ? IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE
+                    : undefined
+              }
+            >
               {r.t.deprecationDate || 'No reviewed transition date recorded'}
               {source === 'nist-ir-8547' && (
                 <span className="type-small text-muted-foreground"> · NIST IR 8547 (final)</span>
               )}
             </span>
+            {source === 'ietf-hybrid-classical-nist-ir-8547' && (
+              <span
+                className="type-small text-muted-foreground"
+                title={IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE}
+              >
+                NIST IR 8547 classical-component disallowance (not an IETF mandate)
+              </span>
+            )}
             {source === 'not-recorded' && (
               <span
                 className="type-small text-muted-foreground"

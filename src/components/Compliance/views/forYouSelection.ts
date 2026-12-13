@@ -12,6 +12,41 @@ import {
   type RegionBloc,
 } from '../../../data/complianceData'
 import type { DerivedResult } from '../../../utils/trustPathTraversal'
+import type { ObligationRow } from '../obligations/obligationsModel'
+
+/**
+ * Foundational global PQC standards ranked first on `/compliance?tab=for-you`
+ * when Region is Global (no specific country selected), so core PQC standards
+ * always appear ahead of oldest historical regional rules (e.g. 2016 RBI, ETSI TS 103 744).
+ */
+export const FOUNDATIONAL_GLOBAL_PQC_IDS: readonly string[] = [
+  'FIPS-203',
+  'FIPS-204',
+  'FIPS-205',
+  'FIPS-140-3',
+  'NIST-IR-8547',
+  'CNSA-2',
+  'BSI-TR-02102',
+  'ANSSI',
+  'NIST',
+  'BSI',
+]
+
+const FOUNDATIONAL_GLOBAL_RANK = new Map<string, number>(
+  FOUNDATIONAL_GLOBAL_PQC_IDS.map((id, index) => [id.toUpperCase(), index])
+)
+
+/**
+ * Ranks rows for the Global (`country == null`) For You view:
+ * 1. Foundational global PQC standards in `FOUNDATIONAL_GLOBAL_PQC_IDS` order.
+ * 2. Remaining rows preserving their existing order.
+ */
+export function rankGlobalForYou(rows: readonly ObligationRow[]): ObligationRow[] {
+  const rankOf = (row: ObligationRow): number =>
+    FOUNDATIONAL_GLOBAL_RANK.get(row.framework.id.toUpperCase()) ?? Number.MAX_SAFE_INTEGER
+
+  return [...rows].sort((a, b) => rankOf(a) - rankOf(b))
+}
 
 /** Row limits each view shows: shared here so a view and its export cannot drift apart. */
 export const ARCHITECT_PER_REGION = 8
