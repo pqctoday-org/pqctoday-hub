@@ -88,7 +88,7 @@ const SUPPORT_TILES: { id: string; label: string; pqc: ProductFacets['pqc'] }[] 
   { id: 'available', label: 'available', pqc: 'available' },
   { id: 'partial', label: 'partial', pqc: 'partial' },
   { id: 'planned', label: 'planned or on a roadmap', pqc: 'planned' },
-  { id: 'unsupported', label: 'none or not determined', pqc: 'unsupported' },
+  { id: 'unsupported', label: 'none or not determined (incl. PSK)', pqc: 'unsupported' },
 ]
 
 const hasCertLink = (p: SoftwareItem) => getCertsForProduct(p.productId, p.softwareName).length > 0
@@ -466,7 +466,7 @@ export function ReplaceTab({
   const noExtra =
     facets.pqc === 'unsupported' ? (
       <FacetPill
-        label="None or not determined"
+        label="None or not determined (incl. PSK)"
         pressed
         onToggle={() => setFacet((f) => ({ ...f, pqc: 'all' }))}
       />
@@ -613,7 +613,8 @@ export function ReplaceTab({
     supportRow(true, true)
   )
 
-  const tilesBlock = (
+  const isSearching = filter.trim().length > 0
+  const tilesBlock = isSearching ? null : (
     <StatTiles
       title="At a glance"
       hideTitle={false}

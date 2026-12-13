@@ -7,6 +7,9 @@ import { MemoryRouter } from 'react-router'
 import { AiView } from './AiView'
 import { AiDocExtractionView } from './AiDocExtractionView'
 import { QuantumView } from '@/components/Quantum/QuantumView'
+import { LibraryViewSkeleton } from '@/components/Library/redesign/LibraryViewSkeleton'
+import { usePersonaStore } from '@/store/usePersonaStore'
+import { PERSONAS, type PersonaId } from '@/data/learningPersonas'
 import { AI_DOCUMENTS, AI_REVIEWED_FINDINGS } from '@/data/aiReferencesData'
 import { buildAiCoverage, type AiDocExtraction } from '@/data/aiFindingTypes'
 import { QUANTUM_DOCUMENTS, QUANTUM_REVIEWED_FINDINGS } from '@/data/quantumReferencesData'
@@ -128,5 +131,31 @@ describe('AI and Quantum pages', () => {
     ).toBeInTheDocument()
     expect(screen.getByText(/Reviewed by owner on 2026-12-12/)).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/Proposed, not yet reviewed/i)
+  })
+
+  it('renders /ai with its own distinct h1 and documents under every persona including Curious Explorer', () => {
+    for (const persona of [null, ...(Object.keys(PERSONAS) as PersonaId[])]) {
+      usePersonaStore.setState({ selectedPersona: persona })
+      const { unmount } = renderAt(<AiView />, '/ai')
+      const h1 = screen.getByRole('heading', { level: 1 })
+      expect(h1).toHaveTextContent('AI in cybersecurity')
+      expect(h1).not.toHaveTextContent('PQC Library')
+      expect(screen.getAllByText(`${AI_DOCUMENTS.length} documents`).length).toBeGreaterThan(0)
+      unmount()
+    }
+    usePersonaStore.setState({ selectedPersona: null })
+  })
+
+  it('renders route-specific loading headings in LibraryViewSkeleton for /ai, /quantum, and /library', () => {
+    const cases: [string, string][] = [
+      ['/ai', 'AI in cybersecurity'],
+      ['/quantum', 'Quantum computing and quantum cryptography'],
+      ['/library', 'PQC Library'],
+    ]
+    for (const [path, expectedHeading] of cases) {
+      const { unmount } = renderAt(<LibraryViewSkeleton />, path)
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(expectedHeading)
+      unmount()
+    }
   })
 })
