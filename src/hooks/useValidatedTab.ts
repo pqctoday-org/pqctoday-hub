@@ -104,9 +104,7 @@ export function useValidatedTab<T extends string = string>(
   )
 
   const fallbackNotice =
-    invalidTab && dismissedFor !== invalidTab
-      ? formatFallbackNotice(invalidTab, activeTab)
-      : null
+    invalidTab && dismissedFor !== invalidTab ? formatFallbackNotice(invalidTab, activeTab) : null
 
   const dismissNotice = useCallback(() => {
     setDismissedFor(invalidTab)

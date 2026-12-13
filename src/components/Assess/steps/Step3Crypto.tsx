@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react'
 
@@ -7,7 +7,7 @@ import { PickerField } from '@/components/grammar'
 import { NotSureToggle } from './NotSureToggle'
 import { toggledValue } from './toggledValue'
 
-import { Link, useInRouterContext, useLocation } from 'react-router'
+import { Link, useInRouterContext, useLocation, useSearchParams } from 'react-router'
 import { useAssessmentStore } from '../../../store/useAssessmentStore'
 import { usePersonaStore } from '../../../store/usePersonaStore'
 import { ALGORITHM_DB } from '../../../hooks/assessmentData'
@@ -31,10 +31,29 @@ const CRYPTO_CATEGORIES: CryptoCategory[] = [
   { id: 'Hash & MAC', label: 'Hash & MAC' },
 ]
 
-const CbomSeededNotice = ({ count }: { count: number }) => {
-  const { search } = useLocation()
-  const seeded = new URLSearchParams(search).get('seeded') === 'cbom'
-  if (!seeded || count === 0) return null
+const CbomSeededNotice = ({ fallbackCount }: { fallbackCount: number }) => {
+  const location = useLocation()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [seededCount] = useState<number | null>(() => {
+    const state = location.state as { cbomSeeded?: unknown } | null
+    if (typeof state?.cbomSeeded === 'number') return state.cbomSeeded
+    if (new URLSearchParams(location.search).get('seeded') === 'cbom') return fallbackCount
+    return null
+  })
+
+  useEffect(() => {
+    if (searchParams.get('seeded') !== 'cbom') return
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('seeded')
+        return next
+      },
+      { replace: true }
+    )
+  }, [searchParams, setSearchParams])
+
+  if (seededCount === null || seededCount <= 0) return null
   return (
     <div
       role="status"
@@ -43,8 +62,8 @@ const CbomSeededNotice = ({ count }: { count: number }) => {
     >
       <CheckCircle2 size={15} className="shrink-0 text-status-success" aria-hidden="true" />
       <span>
-        Seeded <strong>{count}</strong> algorithm{count === 1 ? '' : 's'} from CBOM Builder — review
-        and adjust below, then continue the assessment.
+        Seeded <strong>{seededCount}</strong> algorithm{seededCount === 1 ? '' : 's'} from CBOM
+        Builder — review and adjust below, then continue the assessment.
       </span>
     </div>
   )
@@ -104,7 +123,7 @@ const Step3Crypto = ({ hideHeading = false, hideHints = false }: EmbeddedStepPro
 
       {!hideHints && <PersonaHint stepKey="crypto" />}
 
-      {inRouter && <CbomSeededNotice count={currentCrypto.length} />}
+      {inRouter && <CbomSeededNotice fallbackCount={currentCrypto.length} />}
 
       {/* CBOM import — prominently placed first for technical roles who routinely produce or inspect a CycloneDX CBOM. */}
       {(persona === 'developer' || persona === 'architect' || persona === 'ops') && (

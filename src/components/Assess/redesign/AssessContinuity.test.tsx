@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { fireEvent, render, renderHook, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AssessViewRedesign } from './AssessViewRedesign'
+import { LibraryCBOMBuilder } from '@/components/PKILearning/modules/CryptoMgmtModernization/workshop/LibraryCBOMBuilder'
 import { useBusinessMetrics } from '@/components/BusinessCenter/hooks/useBusinessMetrics'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -82,5 +83,22 @@ describe('Task 2: Assess → Command Center score sync & 0-answer Full Track gua
     expect(result.current.assessmentStatus).toBe('complete')
     expect(result.current.riskScore).toBe(68)
     expect(result.current.riskLevel).toBe('high')
+  })
+
+  it('lands a fresh user on the Crypto step of AssessViewRedesign when handoff comes from CBOM Builder', () => {
+    render(
+      <MemoryRouter initialEntries={['/business/tools/crypto-cbom-builder']}>
+        <Routes>
+          <Route path="/business/tools/crypto-cbom-builder" element={<LibraryCBOMBuilder />} />
+          <Route path="/assess" element={<AssessViewRedesign />} />
+        </Routes>
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByTestId('cbom-use-in-assess'))
+
+    expect(screen.getByTestId('cbom-seeded-banner')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /What kinds of cryptography do you use\?/i })
+    ).toBeInTheDocument()
   })
 })

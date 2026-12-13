@@ -18,9 +18,7 @@ export const IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE =
   '2035 (Disallowed) reflects NIST IR 8547 disallowance of the classical component after 2035 (not an IETF mandate); IETF RFC 10024 specifies the hybrid KEM construction without setting a deprecation deadline.'
 
 export type TransitionDateSource =
-  | 'nist-ir-8547'
-  | 'ietf-hybrid-classical-nist-ir-8547'
-  | 'not-recorded'
+  'nist-ir-8547' | 'ietf-hybrid-classical-nist-ir-8547' | 'not-recorded'
 
 const IR_8547_LABELS = new Set([
   '2030 (Deprecated) / 2035 (Disallowed)',

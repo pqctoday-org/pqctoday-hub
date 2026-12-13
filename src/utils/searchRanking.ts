@@ -24,10 +24,7 @@ const EXCLUDED_FILE_PATH_PATTERNS = [
   /(?:fixture|mock|stub)s?\.[cm]?[jt]sx?$/i,
 ]
 
-const EXCLUDED_COMPONENT_PATTERNS = [
-  /(?:fixture|mock|stub)s?$/i,
-  /\.(?:test|spec)\b/i,
-]
+const EXCLUDED_COMPONENT_PATTERNS = [/(?:fixture|mock|stub)s?$/i, /\.(?:test|spec)\b/i]
 
 /**
  * Normalize an identifier or query for punctuation-insensitive exact/prefix
@@ -346,7 +343,8 @@ function glossaryMatchTier(term: GlossaryRankable, qRaw: string, qNorm: string):
   if (
     nameRaw.startsWith(qRaw) ||
     (qNorm.length > 0 && nameNorm.startsWith(qNorm)) ||
-    (acronymRaw && (acronymRaw.startsWith(qRaw) || (qNorm.length > 0 && acronymNorm.startsWith(qNorm))))
+    (acronymRaw &&
+      (acronymRaw.startsWith(qRaw) || (qNorm.length > 0 && acronymNorm.startsWith(qNorm))))
   ) {
     return 2
   }
@@ -354,7 +352,8 @@ function glossaryMatchTier(term: GlossaryRankable, qRaw: string, qNorm: string):
   if (
     hasWholeWord(nameRaw, qRaw) ||
     (qNorm.length > 0 && hasWholeWord(nameNorm, qNorm)) ||
-    (acronymRaw && (hasWholeWord(acronymRaw, qRaw) || (qNorm.length > 0 && hasWholeWord(acronymNorm, qNorm))))
+    (acronymRaw &&
+      (hasWholeWord(acronymRaw, qRaw) || (qNorm.length > 0 && hasWholeWord(acronymNorm, qNorm))))
   ) {
     return 3
   }

@@ -18,7 +18,12 @@ import { toolSearchEntries } from '../toolSearchEntries'
 interface GoldenTop3 {
   query: string
   /** Matches if any top-3 result satisfies this predicate. */
-  match: (r: { id: string; source: string; title: string; metadata?: Record<string, unknown> }) => boolean
+  match: (r: {
+    id: string
+    source: string
+    title: string
+    metadata?: Record<string, unknown>
+  }) => boolean
   description: string
 }
 
@@ -41,7 +46,9 @@ const GOLDEN_TOP3: GoldenTop3[] = [
   {
     query: 'CSWP.39',
     description: 'NIST CSWP 39 (Crypto Agility)',
-    match: (r) => /cswp[\s.-]*39/i.test(r.title) || /cswp[\s.-]*39/i.test(String(r.metadata?.referenceId ?? '')),
+    match: (r) =>
+      /cswp[\s.-]*39/i.test(r.title) ||
+      /cswp[\s.-]*39/i.test(String(r.metadata?.referenceId ?? '')),
   },
   {
     query: 'ML-KEM',
@@ -96,12 +103,14 @@ const GOLDEN_TOP3: GoldenTop3[] = [
   {
     query: 'FIPS 203',
     description: 'FIPS 203 (ML-KEM standard)',
-    match: (r) => /fips 203/i.test(r.title) || /fips 203/i.test(String(r.metadata?.referenceId ?? '')),
+    match: (r) =>
+      /fips 203/i.test(r.title) || /fips 203/i.test(String(r.metadata?.referenceId ?? '')),
   },
   {
     query: 'FIPS 204',
     description: 'FIPS 204 (ML-DSA standard)',
-    match: (r) => /fips 204/i.test(r.title) || /fips 204/i.test(String(r.metadata?.referenceId ?? '')),
+    match: (r) =>
+      /fips 204/i.test(r.title) || /fips 204/i.test(String(r.metadata?.referenceId ?? '')),
   },
   {
     query: 'ANSSI',
@@ -157,7 +166,10 @@ describe('CI Golden Search Provenance (0 fixture/component leaks)', () => {
   it('indexes zero test/fixture provenance files and zero leaked module-content component titles', () => {
     const leakedFixtures = unified.corpus.filter((c) => {
       const fp = typeof c.metadata?.filePath === 'string' ? c.metadata.filePath : ''
-      return /(?:fixture|mock|stub)s?\.[cm]?[jt]sx?$/i.test(fp) || /(?:\.test|\.spec)\.[cm]?[jt]sx?$/i.test(fp)
+      return (
+        /(?:fixture|mock|stub)s?\.[cm]?[jt]sx?$/i.test(fp) ||
+        /(?:\.test|\.spec)\.[cm]?[jt]sx?$/i.test(fp)
+      )
     })
     expect(leakedFixtures).toEqual([])
 

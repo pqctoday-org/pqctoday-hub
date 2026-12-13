@@ -1397,10 +1397,7 @@ export const ThreatsDashboard: React.FC<{
   )
   const clearAction = activeFilterWords ? clearAllFilters : undefined
   const tierLegend = (
-    <p
-      data-testid="tier-column-legend"
-      className="type-small text-muted-foreground"
-    >
+    <p data-testid="tier-column-legend" className="type-small text-muted-foreground">
       <span className="font-semibold text-foreground">Tier legend:</span>{' '}
       <span title={SHOR_TIER_DEFS.imminent.blurb}>
         <strong>Lower resource</strong> = Shor-breakable within ≤6,200 logical qubits (resource

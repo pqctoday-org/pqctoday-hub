@@ -301,6 +301,11 @@ export function ProductsTab({
 
   const viewerRecord: ViewerRecord | null = openRow ? productViewerRecord(openRow) : null
 
+  const euccCatalogueEmpty = useMemo(
+    () =>
+      !allRows.some((r) => r.schemes.some((sc) => matchesCertType({ type: sc.scheme }, 'eucc'))),
+    [allRows]
+  )
   const registerCount = (id: string) =>
     rows.filter(
       (r) =>
@@ -382,7 +387,7 @@ export function ProductsTab({
             ),
           },
         ]),
-    ...(registerCount('eucc') === 0
+    ...(euccCatalogueEmpty && registerCount('eucc') === 0
       ? [
           {
             id: 'eucc-note',
@@ -445,7 +450,7 @@ export function ProductsTab({
     <ComplianceTabFrame
       chrome={chrome}
       notice={
-        notice || (certType === 'eucc' && visible.length === 0) ? (
+        notice || (certType === 'eucc' && euccCatalogueEmpty && registerCount('eucc') === 0) ? (
           <div className="flex flex-col gap-2">
             {notice && (
               <div data-notice>
@@ -468,7 +473,7 @@ export function ProductsTab({
                 />
               </div>
             )}
-            {certType === 'eucc' && visible.length === 0 && (
+            {certType === 'eucc' && euccCatalogueEmpty && registerCount('eucc') === 0 && (
               <p
                 data-testid="eucc-zero-note"
                 className="type-small rounded-xl border border-border bg-muted/40 px-3 py-2 text-muted-foreground"

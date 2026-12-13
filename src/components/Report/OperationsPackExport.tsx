@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Check, FileCode2, FileText } from 'lucide-react'
 import { RoleButton } from '@/components/grammar'
 import type { AssessmentResult } from '@/hooks/assessmentTypes'
 import { downloadBlob } from '@/services/exportBundle'
-import {
-  buildOperationsPackData,
-  buildOperationsPackMarkdown,
-} from './operationsPackExportBuilder'
-import { logEvent, personaLabel } from '@/utils/analytics'
+import { buildOperationsPackData, buildOperationsPackMarkdown } from './operationsPackExportBuilder'
+import { logEvent } from '@/utils/analytics'
 
 interface Props {
   result: AssessmentResult
@@ -21,6 +18,15 @@ interface Props {
  */
 export const OperationsPackExport: React.FC<Props> = ({ result }) => {
   const [doneKind, setDoneKind] = useState<'md' | 'json' | null>(null)
+  const resetTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current)
+      }
+    }
+  }, [])
 
   const handleDownload = (kind: 'md' | 'json') => {
     const stamp = new Date().toISOString().slice(0, 10)
@@ -37,9 +43,15 @@ export const OperationsPackExport: React.FC<Props> = ({ result }) => {
         `pqc-operations-pack-${stamp}.json`
       )
     }
-    logEvent('Report', 'Operations Pack Exported', personaLabel(kind))
+    logEvent('Report', 'Operations Pack Exported', kind)
     setDoneKind(kind)
-    window.setTimeout(() => setDoneKind((prev) => (prev === kind ? null : prev)), 1800)
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current)
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      resetTimerRef.current = null
+      setDoneKind((prev) => (prev === kind ? null : prev))
+    }, 1800)
   }
 
   return (

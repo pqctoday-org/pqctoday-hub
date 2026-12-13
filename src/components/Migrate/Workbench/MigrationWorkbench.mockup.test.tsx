@@ -126,9 +126,7 @@ describe('Migrate, Replace what you own', () => {
     const tiles = within(screen.getByRole('region', { name: 'At a glance' }))
     const values = tiles
       .getAllByRole('button')
-      .map((btn) =>
-        Number(btn.querySelector('[data-tile-value]')!.textContent!.replace(/,/g, ''))
-      )
+      .map((btn) => Number(btn.querySelector('[data-tile-value]')!.textContent!.replace(/,/g, '')))
     expect(values).toHaveLength(4)
     expect(values.reduce((sum, n) => sum + n, 0)).toBe(softwareData.length)
   })

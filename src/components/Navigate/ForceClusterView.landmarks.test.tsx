@@ -16,14 +16,13 @@ vi.mock('@/data/forceClusterGraph', () => ({
 }))
 
 describe('ForceClusterView (/navigate) accessibility landmarks', () => {
-  it('exposes a <main> landmark and accessible <h1> heading', () => {
+  it('exposes an accessible <h1> heading without nesting a duplicate <main> inside MainLayout', () => {
     render(
       <MemoryRouter initialEntries={['/navigate']}>
         <ForceClusterView />
       </MemoryRouter>
     )
-    const main = screen.getByRole('main')
-    expect(main.tagName).toBe('MAIN')
+    expect(screen.queryByRole('main')).toBeNull()
     const heading = screen.getByRole('heading', { level: 1 })
     expect(heading).toHaveTextContent(/Navigate: the PQC Today knowledge graph/i)
   })

@@ -11,8 +11,7 @@ export function SpacedMissingAwareText({ text }: { text: string }) {
   if (!isMissingDataLabel(text)) return <>{text}</>
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5">
-      <span className="italic text-muted-foreground">{text}</span>{' '}
-      <NeedsDataCue />
+      <span className="italic text-muted-foreground">{text}</span> <NeedsDataCue />
     </span>
   )
 }

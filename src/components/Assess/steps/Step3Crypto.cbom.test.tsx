@@ -79,7 +79,12 @@ describe('Task 1: CBOM Import discoverability & CBOM Builder → Assess handoff'
     expect(screen.getByTestId('cbom-seeded-banner')).toHaveTextContent(/Seeded 1 algorithm/i)
   })
 
-  it('seeds CBOM Builder algorithms into assessment store and navigates to /assess?step=3&seeded=cbom', () => {
+  it('seeds CBOM Builder algorithms into assessment store and navigates to Crypto step with exact count', () => {
+    // Pre-populate a completed assessment and an existing manual selection to verify:
+    // 1) completed status transitions to in-progress, 2) banner shows exact newly added count
+    useAssessmentStore.getState().toggleCrypto('SHA-256')
+    useAssessmentStore.setState({ assessmentStatus: 'complete' })
+
     render(
       <MemoryRouter initialEntries={['/business/tools/crypto-cbom-builder']}>
         <Routes>
@@ -93,8 +98,12 @@ describe('Task 1: CBOM Import discoverability & CBOM Builder → Assess handoff'
     fireEvent.click(btn)
 
     const state = useAssessmentStore.getState()
-    expect(state.currentCrypto.length).toBeGreaterThan(0)
+    expect(state.assessmentStatus).toBe('in-progress')
+    expect(state.currentCrypto.length).toBeGreaterThan(1)
     expect(state.currentCryptoCategories.length).toBeGreaterThan(0)
-    expect(screen.getByTestId('cbom-seeded-banner')).toBeInTheDocument()
+    const addedCount = state.currentCrypto.length - 1
+    expect(screen.getByTestId('cbom-seeded-banner')).toHaveTextContent(
+      new RegExp(`Seeded ${addedCount} algorithm`, 'i')
+    )
   })
 })

@@ -227,11 +227,7 @@ export function isRawInternalCitationId(text: string): boolean {
  * Editorial draft markers and internal TypeScript/React symbol names that must never leak
  * into user-facing RAG/Assistant corpus text (FM-2 corpus-leak guard).
  */
-export const CORPUS_LEAK_MARKERS = [
-  'though --',
-  'pciListingFixture',
-  'HsmPqcIntroduction',
-] as const
+export const CORPUS_LEAK_MARKERS = ['though --', 'pciListingFixture', 'HsmPqcIntroduction'] as const
 
 export type CorpusLeakMarker = (typeof CORPUS_LEAK_MARKERS)[number]
 

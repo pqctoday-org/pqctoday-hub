@@ -60,20 +60,27 @@ describe('Task 4b: CryptoArchitectureDiagram edge algorithm / protocol labels', 
     const md = buildMarkdown(components, 'light')
     expect(md).toContain('| Kind | Name | Detail | Depends on | Algorithm / protocol on edge |')
     expect(md).toContain('TLS 1.3 (X25519+ML-KEM-768)')
+    // Pipes in dependsOn are escaped so Markdown table columns stay intact
+    expect(md).toContain('hsm-1: PKCS#11 \\| "RSA-2048"')
   })
 
-  it('updates live Mermaid source when the user edits the Algorithm / protocol on edge field', () => {
+  it('starter seed labels only app-1 -> lib-1 (not ca-1) and updates live Mermaid source on edit', () => {
     render(
       <MemoryRouter>
         <CryptoArchitectureDiagram />
       </MemoryRouter>
     )
-    const edgeInput = screen.getByLabelText('Algorithm or protocol on edge from app-1')
-    expect(edgeInput).toHaveValue('TLS 1.3 (X25519+ML-KEM-768)')
+    const mermaidPre = screen.getByTestId('mermaid-source')
+    expect(mermaidPre).toHaveTextContent('app_1 -->|"TLS 1.3 (X25519+ML-KEM-768)"| lib_1')
+    expect(mermaidPre).toHaveTextContent('app_1 --> ca_1')
+    expect(mermaidPre.textContent).not.toContain('app_1 -->|"TLS 1.3 (X25519+ML-KEM-768)"| ca_1')
 
-    fireEvent.change(edgeInput, { target: { value: 'mTLS 1.3 (ML-KEM-1024 + ML-DSA-65)' } })
+    const edgeInput = screen.getByLabelText('Algorithm or protocol on edge from lib-1')
+    expect(edgeInput).toHaveValue('PKCS#11 (RSA-2048 / ECDSA P-256)')
+
+    fireEvent.change(edgeInput, { target: { value: 'PKCS#11 (ML-DSA-65)' } })
     expect(screen.getByTestId('mermaid-source')).toHaveTextContent(
-      'app_1 -->|"mTLS 1.3 (ML-KEM-1024 + ML-DSA-65)"| lib_1'
+      'lib_1 -->|"PKCS#11 (ML-DSA-65)"| hsm_1'
     )
   })
 })

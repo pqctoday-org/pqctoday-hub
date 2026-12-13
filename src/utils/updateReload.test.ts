@@ -84,7 +84,9 @@ describe('isStaleBuildError', () => {
       'Failed to fetch dynamically imported module: https://www.pqctoday.com/assets/Report-abc123.js (500 Internal Server Error)'
     )
     const status500 = Object.assign(
-      new Error('Failed to fetch dynamically imported module: https://www.pqctoday.com/assets/Report-abc123.js'),
+      new Error(
+        'Failed to fetch dynamically imported module: https://www.pqctoday.com/assets/Report-abc123.js'
+      ),
       { status: 500 }
     )
     const devSrc = new Error(

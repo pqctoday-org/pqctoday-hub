@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Chip, DOWNLOAD_FORMAT_LABELS, RoleButton, StatTiles, type ChipTone } from '@/components/grammar'
+import {
+  Chip,
+  DOWNLOAD_FORMAT_LABELS,
+  RoleButton,
+  StatTiles,
+  type ChipTone,
+} from '@/components/grammar'
 import { HsmCapabilityEvidence } from '@/components/PKILearning/common/HsmCapabilityEvidence'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useInRouterContext, useNavigate } from 'react-router'
@@ -8,6 +14,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { useAlgorithmChipsByCategory } from '@/data/cryptoAlgorithmChips'
 import { parseCbom } from '@/components/Assess/cbomImport'
+import { storeIndexOf } from '@/components/Assess/redesign/assessFlowModel'
 import {
   CRYPTO_LIBRARIES,
   type EsvStatus,
@@ -130,14 +137,15 @@ const VALID_MODES: readonly Mode[] = ['sbom', 'libs', 'hsm', 'files', 'assessmen
 function seedCbomAlgorithmsIntoAssessment(
   algorithms: string[],
   algosByCategory: Record<string, { storedKey: string }[]>
-): void {
-  if (algorithms.length === 0) return
+): number {
+  if (algorithms.length === 0) return 0
   const initial = useAssessmentStore.getState()
   if (initial.cryptoUnknown) initial.setCryptoUnknown(false)
   const store = useAssessmentStore.getState()
   const openedCategories = new Set(store.currentCryptoCategories)
   const alreadySelected = new Set(store.currentCrypto)
   const categoryEntries = Object.entries(algosByCategory)
+  let addedCount = 0
   for (const algo of algorithms) {
     const match = categoryEntries.find(([, chips]) => chips.some((c) => c.storedKey === algo))
     if (match && !openedCategories.has(match[0])) {
@@ -147,8 +155,19 @@ function seedCbomAlgorithmsIntoAssessment(
     if (!alreadySelected.has(algo)) {
       alreadySelected.add(algo)
       store.toggleCrypto(algo)
+      addedCount += 1
     }
   }
+  const latest = useAssessmentStore.getState()
+  if (latest.assessmentStatus === 'complete') {
+    useAssessmentStore.setState({ assessmentStatus: 'in-progress' })
+  }
+  const effectiveMode = latest.assessmentMode ?? 'quick'
+  const cryptoStepIdx = storeIndexOf(effectiveMode, 'crypto')
+  if (cryptoStepIdx >= 0) {
+    latest.setStep(cryptoStepIdx)
+  }
+  return addedCount
 }
 
 const UseInAssessButton: React.FC<{
@@ -163,8 +182,12 @@ const UseInAssessButton: React.FC<{
       dense
       disabled={disabled}
       onClick={() => {
-        seedCbomAlgorithmsIntoAssessment(algorithms, algosByCategory)
-        navigate('/assess?step=3&seeded=cbom')
+        const addedCount = seedCbomAlgorithmsIntoAssessment(algorithms, algosByCategory)
+        const effectiveMode = useAssessmentStore.getState().assessmentMode ?? 'quick'
+        const cryptoStepParam = storeIndexOf(effectiveMode, 'crypto') + 1
+        navigate(`/assess?step=${cryptoStepParam}`, {
+          state: { cbomSeeded: addedCount },
+        })
       }}
       data-testid="cbom-use-in-assess"
     >

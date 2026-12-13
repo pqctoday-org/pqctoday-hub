@@ -201,7 +201,9 @@ describe('Assistant citation display components', () => {
     const toolLink = screen.getByRole('link')
     expect(toolLink).toHaveAttribute('href', '/go/TOOL:assess')
     expect(toolLink).toHaveAttribute('data-source-tag', 'TOOL:assess')
-    expect(toolLink.textContent).toBe('Closest: Assessment: Risk Assessment (Tool · Risk Assessment)')
+    expect(toolLink.textContent).toBe(
+      'Closest: Assessment: Risk Assessment (Tool · Risk Assessment)'
+    )
     expect(toolLink.textContent).not.toContain('TOOL:')
     expect(toolLink.getAttribute('title')).not.toContain('TOOL:')
   })
@@ -209,9 +211,11 @@ describe('Assistant citation display components', () => {
 
 describe('FM-2 corpus-leak guard', () => {
   it('detects all known editorial draft markers and internal source identifiers', () => {
-    expect(detectCorpusLeakMarkers('It does not frame this as five pillars, though -- it outputs a score.')).toEqual([
-      'though --',
-    ])
+    expect(
+      detectCorpusLeakMarkers(
+        'It does not frame this as five pillars, though -- it outputs a score.'
+      )
+    ).toEqual(['though --'])
     expect(detectCorpusLeakMarkers('Part A reads real listings (pciListingFixture.ts).')).toEqual([
       'pciListingFixture',
     ])
@@ -232,7 +236,8 @@ describe('FM-2 corpus-leak guard', () => {
       {
         id: 'dirty-1',
         title: 'HsmPqcIntroduction',
-        content: 'It does not frame this as five pillars, though -- see pciListingFixture for details.',
+        content:
+          'It does not frame this as five pillars, though -- see pciListingFixture for details.',
       },
     ]
 

@@ -659,10 +659,7 @@ export const MainLayout = () => {
     [location.pathname]
   )
 
-  const isPathActive = React.useCallback(
-    (path: string) => path === activeNavPath,
-    [activeNavPath]
-  )
+  const isPathActive = React.useCallback((path: string) => path === activeNavPath, [activeNavPath])
 
   const [moreMenuOpen, setMoreMenuOpen] = React.useState(false)
   const moreMenuRef = useFocusTrap(moreMenuOpen)

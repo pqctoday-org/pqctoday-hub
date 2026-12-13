@@ -89,7 +89,8 @@ export function buildOperationsPackData(
       id: 'hsm-lifecycle',
       domain: 'HSM',
       task: 'Align HSM hardware refresh and partition key-ceremony windows with target PQC cutover milestones',
-      evidenceToCollect: 'Hardware end-of-support schedule and lab test-partition validation report',
+      evidenceToCollect:
+        'Hardware end-of-support schedule and lab test-partition validation report',
       priority: 'long-term',
     },
   ]
@@ -208,6 +209,10 @@ function formatChecklistSection(title: string, items: OperationalChecklistItem[]
   return lines
 }
 
+function escapeMdCell(value: string): string {
+  return value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+}
+
 export function buildOperationsPackMarkdown(
   result: AssessmentResult,
   generatedAt = new Date().toISOString()
@@ -246,7 +251,9 @@ export function buildOperationsPackMarkdown(
     lines.push('|---|---|---|---|')
     for (const m of data.timelineSummary.complianceMilestones) {
       const req = m.requiresPQC === null ? 'Review' : m.requiresPQC ? 'Yes' : 'No'
-      lines.push(`| ${m.framework} | ${m.deadline} | ${req} | ${m.notes.replace(/\|/g, '/')} |`)
+      lines.push(
+        `| ${escapeMdCell(m.framework)} | ${escapeMdCell(m.deadline)} | ${req} | ${escapeMdCell(m.notes)} |`
+      )
     }
     lines.push('')
   } else {
@@ -259,7 +266,7 @@ export function buildOperationsPackMarkdown(
     lines.push('|---|---|---|---|')
     for (const alg of data.timelineSummary.algorithmTransitions) {
       lines.push(
-        `| ${alg.classical} | ${alg.replacement} | ${alg.quantumVulnerable ? 'Yes' : 'No'} | ${alg.urgency} |`
+        `| ${escapeMdCell(alg.classical)} | ${escapeMdCell(alg.replacement)} | ${alg.quantumVulnerable ? 'Yes' : 'No'} | ${alg.urgency} |`
       )
     }
     lines.push('')

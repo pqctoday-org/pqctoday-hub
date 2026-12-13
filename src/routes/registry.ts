@@ -284,9 +284,7 @@ export function resolveRouteTab(pathname: string, rawTab: string | null): TabRes
   if (spec.tabs.includes(rawTab)) {
     return { status: 'canonical', canonicalTab: rawTab, rawTab }
   }
-  const aliased = spec.tabAliases
-    ? new Map(Object.entries(spec.tabAliases)).get(rawTab)
-    : undefined
+  const aliased = spec.tabAliases ? new Map(Object.entries(spec.tabAliases)).get(rawTab) : undefined
   if (aliased) {
     return { status: 'alias', canonicalTab: aliased, rawTab }
   }
@@ -366,9 +364,7 @@ export function validateInternalLink(
       // Individual dynamic playground tools (other than registered ones) manage
       // their own internal tool tabs via `toolAddress.ts`.
       const isDynamicPlaygroundTool =
-        segments[0] === 'playground' &&
-        segments.length === 2 &&
-        !ROUTE_BY_PATH.has(normalizedPath)
+        segments[0] === 'playground' && segments.length === 2 && !ROUTE_BY_PATH.has(normalizedPath)
       if (!isDynamicPlaygroundTool) {
         const tabRes = resolveRouteTab(normalizedPath, rawTab)
         if (tabRes.status === 'invalid') {

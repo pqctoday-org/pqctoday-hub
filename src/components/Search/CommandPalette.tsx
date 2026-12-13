@@ -473,11 +473,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                    in flight: say so instead of rendering a blank list. After 8 s
                    surface a non-destructive Retry option while the load continues. */
                 <div className="flex flex-col items-center justify-center gap-3 py-12 text-center px-6">
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className="type-body text-muted-foreground"
-                  >
+                  <p role="status" aria-live="polite" className="type-body text-muted-foreground">
                     {slowLoad
                       ? indexReady
                         ? 'Still searching…'

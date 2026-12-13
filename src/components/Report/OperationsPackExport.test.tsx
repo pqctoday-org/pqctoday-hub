@@ -3,14 +3,12 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AssessmentResult } from '@/hooks/assessmentTypes'
-import {
-  buildOperationsPackData,
-  buildOperationsPackMarkdown,
-} from './operationsPackExportBuilder'
+import { buildOperationsPackData, buildOperationsPackMarkdown } from './operationsPackExportBuilder'
 import { OperationsPackExport } from './OperationsPackExport'
 import { ReportView } from './ReportView'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import * as exportBundle from '@/services/exportBundle'
+import * as analytics from '@/utils/analytics'
 
 const SAMPLE_RESULT: AssessmentResult = {
   riskScore: 74,
@@ -81,17 +79,46 @@ describe('Task 3: Operations Pack export & partial-assess resume banner', () => 
     expect(md).toContain('RSA-2048')
   })
 
-  it('triggers Markdown and JSON downloads from OperationsPackExport buttons', () => {
+  it('triggers Markdown and JSON downloads from OperationsPackExport buttons and logs kind directly', () => {
     const downloadSpy = vi.spyOn(exportBundle, 'downloadBlob').mockImplementation(() => {})
+    const logSpy = vi.spyOn(analytics, 'logEvent').mockImplementation(() => {})
     render(<OperationsPackExport result={SAMPLE_RESULT} />)
 
     fireEvent.click(screen.getByTestId('report-ops-pack-md'))
     expect(downloadSpy).toHaveBeenCalledTimes(1)
     expect(downloadSpy.mock.calls[0][1]).toMatch(/^pqc-operations-pack-\d{4}-\d{2}-\d{2}\.md$/)
+    expect(logSpy).toHaveBeenCalledWith('Report', 'Operations Pack Exported', 'md')
 
     fireEvent.click(screen.getByTestId('report-ops-pack-json'))
     expect(downloadSpy).toHaveBeenCalledTimes(2)
     expect(downloadSpy.mock.calls[1][1]).toMatch(/^pqc-operations-pack-\d{4}-\d{2}-\d{2}\.json$/)
+    expect(logSpy).toHaveBeenCalledWith('Report', 'Operations Pack Exported', 'json')
+  })
+
+  it('escapes pipe characters in Markdown table cells', () => {
+    const pipeResult: AssessmentResult = {
+      ...SAMPLE_RESULT,
+      complianceImpacts: [
+        {
+          framework: 'NIST | CNSA',
+          requiresPQC: true,
+          deadline: '2030 | 2033',
+          notes: 'Notes | with pipe',
+        },
+      ],
+      algorithmMigrations: [
+        {
+          classical: 'RSA|2048',
+          quantumVulnerable: true,
+          replacement: 'ML-KEM|ML-DSA',
+          urgency: 'immediate',
+          notes: 'Pipe test',
+        },
+      ],
+    }
+    const md = buildOperationsPackMarkdown(pipeResult, '2026-12-13T12:00:00.000Z')
+    expect(md).toContain('| NIST \\| CNSA | 2030 \\| 2033 | Yes | Notes \\| with pipe |')
+    expect(md).toContain('| RSA\\|2048 | ML-KEM\\|ML-DSA | Yes | immediate |')
   })
 
   it('shows Resume assessment CTA on /report when in-progress with partial answers (before score)', () => {

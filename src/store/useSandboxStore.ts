@@ -80,7 +80,9 @@ export function resolveSandboxBaseUrl(localSandboxEnabled: boolean): string | nu
 function readInitialBaseUrl(localSandboxEnabled: boolean): string {
   const resolved = resolveSandboxBaseUrl(localSandboxEnabled)
   if (resolved) return resolved
-  const raw = (import.meta.env.VITE_SANDBOX_BASE_URL as string | undefined)?.trim().replace(/\/$/, '')
+  const raw = (import.meta.env.VITE_SANDBOX_BASE_URL as string | undefined)
+    ?.trim()
+    .replace(/\/$/, '')
   if (raw) return raw
   return import.meta.env.PROD ? '' : DEFAULT_SANDBOX_BASE_URL
 }
@@ -107,11 +109,7 @@ export const useSandboxStore = create<SandboxState>((set, get) => ({
       set({ status: 'offline', error: 'sandbox not configured', lastChecked: Date.now() })
       return 'offline'
     }
-    if (
-      opts?.background &&
-      isLocalSandboxUrl(baseUrl) &&
-      !get().localSandboxEnabled
-    ) {
+    if (opts?.background && isLocalSandboxUrl(baseUrl) && !get().localSandboxEnabled) {
       return 'offline'
     }
     set({ status: 'checking', error: null })

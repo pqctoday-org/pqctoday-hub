@@ -321,7 +321,7 @@ function WorldScene() {
   }
 
   return (
-    <main
+    <div
       ref={boxRef}
       className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden"
       style={height ? { height } : undefined}
@@ -436,6 +436,6 @@ function WorldScene() {
           />
         </div>
       )}
-    </main>
+    </div>
   )
 }

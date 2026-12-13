@@ -138,8 +138,8 @@ const seedComponents = (): ArchComponent[] => [
     kind: 'application',
     name: 'Customer-facing web app',
     detail: 'Public TLS endpoint',
-    dependsOn: 'lib-1, ca-1',
-    edgeProtocol: 'TLS 1.3 (X25519+ML-KEM-768)',
+    dependsOn: 'lib-1: TLS 1.3 (X25519+ML-KEM-768), ca-1',
+    edgeProtocol: '',
   },
   {
     id: 'lib-1',
@@ -174,7 +174,10 @@ function sanitiseId(id: string): string {
 
 function sanitiseEdgeLabel(label: string): string {
   // Strip characters that would break Mermaid |"..."| edge labels.
-  return label.replace(/[|"\n\r]/g, ' ').replace(/\s+/g, ' ').trim()
+  return label
+    .replace(/[|"\n\r]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 export function buildMermaid(
@@ -227,6 +230,10 @@ export function buildMermaid(
   return lines.join('\n')
 }
 
+function escapeMdCell(value: string): string {
+  return value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+}
+
 export function buildMarkdown(
   components: ArchComponent[],
   theme: 'light' | 'dark' = 'light'
@@ -241,7 +248,7 @@ export function buildMarkdown(
   md += '| Kind | Name | Detail | Depends on | Algorithm / protocol on edge |\n'
   md += '|---|---|---|---|---|\n'
   for (const c of components) {
-    md += `| ${KIND_LABELS[c.kind]} | ${c.name || '—'} | ${c.detail || '—'} | ${c.dependsOn || '—'} | ${c.edgeProtocol?.trim() || '—'} |\n`
+    md += `| ${KIND_LABELS[c.kind]} | ${escapeMdCell(c.name) || '—'} | ${escapeMdCell(c.detail) || '—'} | ${escapeMdCell(c.dependsOn) || '—'} | ${escapeMdCell(c.edgeProtocol?.trim() ?? '') || '—'} |\n`
   }
 
   md += '\n## Dependency diagram\n\n'

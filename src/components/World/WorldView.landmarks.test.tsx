@@ -42,10 +42,9 @@ describe('WorldView desktop landmarks and non-overlapping layout', () => {
     })
   })
 
-  it('exposes a <main> landmark and accessible <h1> on /world', async () => {
+  it('exposes an accessible <h1> on /world without nesting a duplicate <main> inside MainLayout', async () => {
     renderDesktopWorld('/world')
-    const main = screen.getByRole('main')
-    expect(main.tagName).toBe('MAIN')
+    expect(screen.queryByRole('main')).toBeNull()
     const heading = screen.getByRole('heading', { level: 1 })
     expect(heading).toHaveTextContent(/World: the City and the Globe/i)
   })

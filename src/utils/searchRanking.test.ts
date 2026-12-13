@@ -40,7 +40,8 @@ describe('searchRanking — provenance filtering & sanitization', () => {
       id: 'mc-data-hybridcrypto-hpketestvectors',
       source: 'module-content',
       title: 'Hybrid Cryptography — hpkeTestVectors (data)',
-      content: 'Module: Hybrid Cryptography\nData: hpkeTestVectors\n\nX25519MLKEM768 with --provider default',
+      content:
+        'Module: Hybrid Cryptography\nData: hpkeTestVectors\n\nX25519MLKEM768 with --provider default',
       metadata: {
         component: 'hpkeTestVectors',
         filePath: 'HybridCrypto/data/hpkeTestVectors.ts',
@@ -125,14 +126,16 @@ describe('searchRanking — duplicate title disambiguation', () => {
       {
         id: 'gov-maturity-FIPS-140-3-STANDARD-L3-assurance-1',
         source: 'governance-maturity',
-        title: 'FIPS 140-3 — Security Requirements for Cryptographic Modules — Tier 3 assurance requirement',
+        title:
+          'FIPS 140-3 — Security Requirements for Cryptographic Modules — Tier 3 assurance requirement',
         content: 'Requirement: Ensure cryptographic modules employ Approved security functions.',
         metadata: { assetClass: 'all', pillar: 'assurance' },
       },
       {
         id: 'gov-maturity-FIPS-140-3-STANDARD-L3-assurance-2',
         source: 'governance-maturity',
-        title: 'FIPS 140-3 — Security Requirements for Cryptographic Modules — Tier 3 assurance requirement',
+        title:
+          'FIPS 140-3 — Security Requirements for Cryptographic Modules — Tier 3 assurance requirement',
         content: 'Requirement: Procure and deploy validated cryptographic modules.',
         metadata: { assetClass: 'libraries', pillar: 'assurance' },
       },
@@ -186,7 +189,9 @@ describe('searchRanking — Glossary matching & ranking', () => {
   })
 
   it('matches CSWP.39 against CSWP 39 and ranks it first', () => {
-    const matched = sample.filter((t) => matchesGlossaryQuery([t.term, t.acronym, t.definition], 'CSWP.39'))
+    const matched = sample.filter((t) =>
+      matchesGlossaryQuery([t.term, t.acronym, t.definition], 'CSWP.39')
+    )
     expect(matched.map((t) => t.term)).toContain('CSWP 39')
     expect(rankGlossaryTerms(matched, 'CSWP.39')[0].term).toBe('CSWP 39')
   })
