@@ -21,11 +21,11 @@ describe('breach tool threat count', () => {
     expect(breachThreatApplies(semi, semi, matchesIndustry)).toBe(true)
   })
 
-  it('takes SEMI-001 out of the Telecommunications count and nothing else', () => {
+  it('takes INTE-001 out of the Telecommunications count and nothing else', () => {
     const semi = highOrCritical.filter((t) => BREACH_OWN_SECTOR_ONLY.includes(t.industry))
-    expect(semi.map((t) => t.threatId)).toEqual(['SEMI-001'])
+    expect(semi.map((t) => t.threatId)).toEqual(['INTE-001'])
     expect(count('Telecommunications', (t, s) => breachThreatApplies(t, s, matchesIndustry))).toBe(
-      32
+      31
     )
     for (const industry of BREACH_INDUSTRIES) {
       const before = count(industry, matchesIndustry)
