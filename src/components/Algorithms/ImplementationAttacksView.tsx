@@ -92,7 +92,7 @@ function StatusBadge({
           'inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium',
           sev.className
         )}
-        title={`Severity: ${sev.label}`}
+        aria-label={`Severity: ${sev.label}`}
       >
         {sev.label}
       </span>
@@ -274,7 +274,6 @@ export const ImplementationAttacksView: React.FC<ImplementationAttacksViewProps>
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-6 items-start gap-1.5 py-1 text-xs text-accent hover:text-primary transition-colors group"
-                  title={ref.title}
                 >
                   <ExternalLink
                     size={12}

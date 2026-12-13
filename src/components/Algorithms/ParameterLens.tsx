@@ -9,7 +9,7 @@
 
 import { ArrowRight } from 'lucide-react'
 import { formatBytes } from '@/lib/format'
-import { Button } from '../ui/button'
+import { FacetPill } from '@/components/grammar'
 import { ALGORITHM_REGISTRY } from '../../data/algorithmProperties'
 import type { IndustryUseCase } from '../../data/industryLandscapeData'
 
@@ -59,25 +59,15 @@ export function ParameterChip({
     ? `${props.name} — ${props.family}${props.fipsStandard ? `, ${props.fipsStandard}` : ''}`
     : id
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      onClick={onSelect ? () => onSelect(id) : undefined}
-      className={`h-auto rounded-full border px-2 py-0.5 text-xs font-medium transition-colors ${
-        active
-          ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border bg-muted/60 text-foreground hover:border-primary/50'
-      }`}
-      title={title}
-      data-parameter={id}
-    >
-      {id}
-      {count !== undefined && (
-        <span className="type-chip ml-1 rounded-full bg-foreground/10 px-1 tabular-nums">
-          {count}
-        </span>
-      )}
-    </Button>
+    <span data-parameter={id} className="inline-flex">
+      <FacetPill
+        label={id}
+        pressed={Boolean(active)}
+        onToggle={() => onSelect?.(id)}
+        count={count}
+        title={title}
+      />
+    </span>
   )
 }
 
