@@ -64,7 +64,7 @@ describe('OpenSSLStudioView Tabs', () => {
 
   it('opens on the Workbench when /playground/openssl-studio carries a ?cmd= link', () => {
     render(
-      <MemoryRouter initialEntries={['/learn/pki-workshop?cmd=genpkey']}>
+      <MemoryRouter initialEntries={['/playground/openssl-studio?cmd=genpkey']}>
         <OpenSSLStudioView embedded />
       </MemoryRouter>
     )
