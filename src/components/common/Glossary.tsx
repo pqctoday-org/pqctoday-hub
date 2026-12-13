@@ -13,7 +13,8 @@ import { useAchievementStore } from '@/store/useAchievementStore'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
-import { matchesAllWords, partialMatchFallback } from '@/utils/searchMatch'
+import { partialMatchFallback } from '@/utils/searchMatch'
+import { matchesGlossaryQuery, rankGlossaryTerms } from '@/utils/searchRanking'
 
 const categoryColors = {
   algorithm: 'text-primary',
@@ -28,7 +29,7 @@ const TermCard = ({ term }: { term: GlossaryTerm }) => (
     <div className="flex items-start justify-between gap-2 mb-2">
       <div className="flex items-center gap-2 flex-wrap">
         <h3 className="type-block-title">{term.term}</h3>
-        {term.acronym && (
+        {term.acronym && term.acronym.trim().toLowerCase() !== term.term.trim().toLowerCase() && (
           <span className="text-xs font-mono text-muted-foreground">({term.acronym})</span>
         )}
       </div>
@@ -113,29 +114,22 @@ export const GlossaryContent: React.FC<{
       .sort((a, b) => a.term.localeCompare(b.term))
     if (!search) return { filteredTerms: base, partialMissing: null }
     const haystack = (t: GlossaryTerm) => [t.term, t.acronym, t.definition]
-    // The term the address names comes first (exact name or acronym, any case).
-    const wanted = focusTerm && search === focusTerm ? focusTerm.trim().toLowerCase() : ''
-    const exactFirst = (list: GlossaryTerm[]) =>
-      wanted
-        ? [
-            ...list.filter(
-              (t) => t.term.toLowerCase() === wanted || t.acronym?.toLowerCase() === wanted
-            ),
-            ...list.filter(
-              (t) => t.term.toLowerCase() !== wanted && t.acronym?.toLowerCase() !== wanted
-            ),
-          ]
-        : list
     // Every meaningful word must appear somewhere in term/acronym/definition,
-    // so "purdue model for OT" finds the Purdue Model entry.
-    const strict = base.filter((t) => matchesAllWords(haystack(t), search))
-    if (strict.length > 0) return { filteredTerms: exactFirst(strict), partialMissing: null }
+    // supporting punctuated standard IDs like "CSWP.39" -> "CSWP 39".
+    const strict = base.filter((t) => matchesGlossaryQuery(haystack(t), search))
+    if (strict.length > 0) {
+      return { filteredTerms: rankGlossaryTerms(strict, search, focusTerm), partialMissing: null }
+    }
     // Nothing has every word: for a 3+ word query, fall back to terms that match
     // all but one word and say which word(s) were not matched.
     const partial = partialMatchFallback(base, haystack, search)
     if (!partial || partial.length === 0) return { filteredTerms: strict, partialMissing: null }
     return {
-      filteredTerms: partial.map((p) => p.item),
+      filteredTerms: rankGlossaryTerms(
+        partial.map((p) => p.item),
+        search,
+        focusTerm
+      ),
       partialMissing: [...new Set(partial.flatMap((p) => p.missing))],
     }
   }, [glossaryTerms, search, activeCategory, activeLetter, focusTerm])
