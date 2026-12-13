@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { GanttDetailPopover } from './GanttDetailPopover'
 import type { TimelineEvent, TimelinePhase } from '@/types/timeline'
 const first: TimelineEvent = {
@@ -49,7 +50,11 @@ const fact = (v: HTMLElement, label: string): string | null =>
 
 describe('Gantt details preserve source-event scope', () => {
   it('shows the first source event own period, description, link and status instead of aggregate fields', () => {
-    render(<GanttDetailPopover isOpen phase={phase} onClose={vi.fn()} />)
+    render(
+      <MemoryRouter>
+        <GanttDetailPopover isOpen phase={phase} onClose={vi.fn()} />
+      </MemoryRouter>
+    )
     expect(screen.getByRole('heading', { name: first.title })).toBeInTheDocument()
     // The event's own period (Start and End facts), not the row's 2016–2035 onward.
     const v = viewer(first.title)
@@ -68,7 +73,11 @@ describe('Gantt details preserve source-event scope', () => {
     expect(within(v).queryByText(phase.description)).not.toBeInTheDocument()
   })
   it('keeps a focused later event own fields and status', () => {
-    render(<GanttDetailPopover isOpen phase={phase} focusEvent={later} onClose={vi.fn()} />)
+    render(
+      <MemoryRouter>
+        <GanttDetailPopover isOpen phase={phase} focusEvent={later} onClose={vi.fn()} />
+      </MemoryRouter>
+    )
     expect(screen.getByRole('heading', { name: later.title })).toBeInTheDocument()
     const v = viewer(later.title)
     expect(fact(v, 'Start')).toBe('2024')

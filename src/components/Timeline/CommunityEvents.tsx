@@ -46,11 +46,11 @@ export function CommunityEvents({ events = EVENTS, focusId = null }: CommunityEv
   }, [focusId])
 
   if (events.length === 0)
-    return <p className="text-sm text-muted-foreground">No events are recorded yet.</p>
+    return <p className="type-body text-muted-foreground">No events are recorded yet.</p>
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted-foreground">
+      <p className="type-body text-muted-foreground">
         Public conferences, workshops and standards meetings where the post-quantum transition is
         worked on. Each one links to its organiser&apos;s page, where the dates were checked.
       </p>
@@ -77,7 +77,7 @@ export function CommunityEvents({ events = EVENTS, focusId = null }: CommunityEv
                 isFocus && 'rounded-md bg-muted px-2'
               )}
             >
-              <div className="flex shrink-0 items-start gap-1.5 text-sm font-medium text-foreground sm:w-40">
+              <div className="flex shrink-0 items-start gap-1.5 type-body font-medium text-foreground sm:w-40">
                 <CalendarDays size={14} className="mt-0.5 shrink-0 text-primary" aria-hidden />
                 <span>{formatEventDates(e.startDate, e.endDate)}</span>
               </div>
@@ -93,12 +93,12 @@ export function CommunityEvents({ events = EVENTS, focusId = null }: CommunityEv
                   <ExternalLink size={12} className="ml-1 inline align-baseline" aria-hidden />
                   <span className="sr-only">(opens the organiser&apos;s page)</span>
                 </a>
-                <p className="text-sm text-muted-foreground">
+                <p className="type-body text-muted-foreground">
                   <MapPin size={12} className="mr-1 inline" aria-hidden />
                   {place} · {FORMAT_LABELS[e.format]} · {e.organiser}
                 </p>
-                {e.summary && <p className="text-sm text-foreground">{e.summary}</p>}
-                <p className="text-xs text-muted-foreground">
+                {e.summary && <p className="type-body text-foreground">{e.summary}</p>}
+                <p className="type-small text-muted-foreground">
                   {EVENT_TYPE_LABELS[e.type]} · {PQC_FOCUS_LABELS[e.focus]}
                 </p>
               </div>

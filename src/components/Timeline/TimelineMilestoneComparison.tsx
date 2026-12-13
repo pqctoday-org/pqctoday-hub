@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, Heading, RoleButton } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { eventLinkKey, timelineData, timelineEventPageUrl } from '@/data/timelineData'
 import { periodLabel } from '@/utils/timelinePeriod'
@@ -74,7 +73,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
     <>
       {shown && (
         <>
-          <p className="mb-3 text-sm text-muted-foreground">
+          <p className="mb-3 type-body text-muted-foreground">
             Compare dates, issuers and binding status. Open each source to check which organizations
             and systems it covers.
           </p>
@@ -85,7 +84,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
               const event = selected?.event
               return (
                 <div key={key} className="min-w-0 space-y-3">
-                  <div className="block min-w-0 space-y-1 text-sm font-medium">
+                  <div className="block min-w-0 space-y-1 type-body font-medium">
                     <label
                       htmlFor={key === 'milestoneA' ? firstTriggerId : `${firstTriggerId}-${key}`}
                       className="block"
@@ -113,9 +112,9 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
                   {selected && event ? (
                     <article
                       aria-label={`${label} details`}
-                      className="min-w-0 space-y-2 break-words rounded-2xl border border-border p-3 text-sm"
+                      className="min-w-0 space-y-2 break-words rounded-2xl border border-border p-3 type-body"
                     >
-                      <h3 className="type-block-title">{event.title}</h3>
+                      <Heading className="type-block-title">{event.title}</Heading>
                       <p>
                         {selected.countryName} · {selected.issuer}
                       </p>
@@ -151,7 +150,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
                     </article>
                   ) : (
                     selectedKey && (
-                      <div role="status" className="text-sm text-muted-foreground">
+                      <div role="status" className="type-body text-muted-foreground">
                         This milestone is unavailable in the current timeline. Choose a current
                         record.
                       </div>
@@ -162,9 +161,8 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
             })}
           </div>
           {hasSelection && (
-            <Button
+            <RoleButton
               type="button"
-              variant="outline"
               className="mt-3 min-h-touch"
               onClick={() => {
                 writeParams((next) => fields.forEach(({ key }) => next.delete(key)))
@@ -172,7 +170,7 @@ export function TimelineMilestoneComparison({ bare = false }: { bare?: boolean }
               }}
             >
               Clear comparison
-            </Button>
+            </RoleButton>
           )}
         </>
       )}
