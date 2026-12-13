@@ -17,7 +17,14 @@ import {
   hasSubstantiveEnrichment,
   timelineLibraryLinks,
 } from '@/data/timelineEnrichmentData'
-import { TimelineDocumentLinks } from './TimelineRecordFacts'
+import {
+  BINDING_FORCE_SPEC,
+  MANDATE_SPEC,
+  TimelineComplianceLinks,
+  TimelineDocumentLinks,
+  TimelineLearnModuleLinks,
+  TimelineRevisionAccess,
+} from './TimelineRecordFacts'
 import type { LibraryEnrichment } from '@/data/timelineEnrichmentData'
 import { formatDate } from '@/lib/format'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
@@ -92,7 +99,7 @@ function readingNotes(enrichment: LibraryEnrichment): React.ReactNode {
 }
 
 /** The evidence row: the source class, the source's confidence score and the date it was published. */
-function evidenceRow(e: TimelineEvent): React.ReactNode {
+function evidenceRow(e: TimelineEvent, includeRevisions = false): React.ReactNode {
   const chips: ChipProps[] = []
   if (e.sourceClass === 'primary') chips.push({ family: 'source', word: 'Authoritative source' })
   if (e.confidenceScore != null)
@@ -102,12 +109,13 @@ function evidenceRow(e: TimelineEvent): React.ReactNode {
       family: 'category',
       word: `Published ${formatDate(e.sourceDate, 'month', { relative: false })}`,
     })
-  if (chips.length === 0) return null
+  if (chips.length === 0 && !includeRevisions) return null
   return (
     <div className="flex flex-wrap items-center gap-1.5" data-evidence>
       {chips.map((c, i) => (
         <Chip key={i} {...c} />
       ))}
+      {includeRevisions && <TimelineRevisionAccess event={e} />}
     </div>
   )
 }
@@ -118,16 +126,35 @@ export function timelineViewerExtra(rec: KnowledgeRecord): ViewerExtra | undefin
   const e = findTimelineEvent(timelineData ?? [], key)
   if (!e) return undefined
   const extra = timelineEventExtra(e)
-  // The documents the record points to, as the chart and table pop-ups show them (those add them
-  // with the record's facts, so timelineEventExtra itself leaves them out).
-  if (timelineLibraryLinks(e).length === 0) return extra
+  // The binding/mandate chips, revision access, documents, Learn modules, and Compliance framework
+  // links the record points to, as the chart and table pop-ups show them (those add them through
+  // TimelineRecordFacts, so timelineEventExtra itself leaves them out).
+  const viewerChips: ChipProps[] = []
+  if (e.bindingForce) {
+    const bf = BINDING_FORCE_SPEC[e.bindingForce]
+    if (bf) viewerChips.push({ family: 'category', word: bf.label, tone: bf.tone })
+  }
+  if (e.mandateType) {
+    const ms = MANDATE_SPEC[e.mandateType]
+    if (ms) viewerChips.push({ family: 'category', word: ms.label, tone: ms.tone })
+  }
+  const hasLinks =
+    timelineLibraryLinks(e).length > 0 ||
+    (e.moduleIds?.length ?? 0) > 0 ||
+    (e.complianceRefs?.length ?? 0) > 0
   return {
     ...extra,
-    detail: (
+    chips: viewerChips.length > 0 ? viewerChips : extra.chips,
+    sourceAndTrust: evidenceRow(e, true) ?? undefined,
+    detail: hasLinks ? (
       <div className="flex flex-col gap-4">
         <TimelineDocumentLinks event={e} />
+        <TimelineLearnModuleLinks event={e} />
+        <TimelineComplianceLinks event={e} />
         {extra.detail}
       </div>
+    ) : (
+      extra.detail
     ),
   }
 }
@@ -198,8 +225,8 @@ export function timelineEventExtra(e: TimelineEvent): ViewerExtra {
             : 'Same year',
       },
       { key: 'phase', label: 'Phase', value: e.phase },
-      ...(e.complianceRefs && e.complianceRefs.length > 0
-        ? [{ key: 'cited', label: 'Cited by frameworks', value: e.complianceRefs.join(', ') }]
+      ...(e.industries && e.industries.length > 0
+        ? [{ key: 'industries', label: 'Industries', value: e.industries.join(', ') }]
         : []),
     ],
     detail,

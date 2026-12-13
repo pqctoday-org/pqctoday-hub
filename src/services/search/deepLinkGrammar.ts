@@ -63,6 +63,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'ev',
       'country',
       'region',
+      'industry',
       'q',
       'cat',
       'tier',

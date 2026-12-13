@@ -88,6 +88,9 @@ export interface TimelineEvent {
   // `related_standards` (free-text standard labels), ";"-delimited.
   libraryRefs?: string[]
   relatedStandards?: string[]
+  // CSV `industries` and `module_ids` (Learn module slugs), ";"-delimited.
+  industries?: string[]
+  moduleIds?: string[]
 
   // Derived fields — populated at load time, not from CSV (FR-T-05)
   complianceRefs?: string[]

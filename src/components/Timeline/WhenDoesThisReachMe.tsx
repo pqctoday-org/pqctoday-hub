@@ -9,8 +9,8 @@
  *
  * So this is that single track: the reader's selected country, its phases in date
  * order, and one sentence identifying the next recorded milestone. The full chart
- * stays directly below, unchanged — this replaces nothing, it just arrives
- * first.
+ * sits directly above — this replaces nothing, it gives a single-country reading
+ * track in a closed section.
  *
  * DERIVED throughout. Country comes from the reader's stored region (the same
  * value the chart itself resolves), phases come from the same `GanttCountryData`
@@ -23,13 +23,14 @@
  * the chart they were already going to see.
  */
 import { useMemo } from 'react'
-import { CalendarClock, ArrowDown } from 'lucide-react'
+import { CalendarClock, ArrowUp } from 'lucide-react'
+import { Chip } from '@/components/grammar'
 import type { GanttCountryData } from '@/types/timeline'
 
 interface Props {
   /** The body only, for a closed section that already names it (no panel, no heading of its own). */
   bare?: boolean
-  /** The same filtered set the chart below is about to render. */
+  /** The same filtered set the chart above renders. */
   data: GanttCountryData[]
   /** Resolved country name, or null when the reader has not told us. */
   countryName: string | null
@@ -70,7 +71,7 @@ export function WhenDoesThisReachMe({ data, countryName, bare = false }: Props) 
         </div>
       )}
 
-      <p className="text-sm leading-relaxed text-muted-foreground">
+      <p className="type-body leading-relaxed text-muted-foreground">
         {track.next ? (
           <>
             The next recorded milestone is{' '}
@@ -95,13 +96,13 @@ export function WhenDoesThisReachMe({ data, countryName, bare = false }: Props) 
         )}
       </p>
 
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-2 type-small leading-relaxed text-muted-foreground">
         Country selection does not establish that a milestone applies to your organization. Open the
         record and its official source to check sector, system, and procurement scope.
       </p>
 
       {/* One row per phase, in date order. Deliberately a list rather than a
-          bar chart: a reader who cannot yet parse the Gantt below is not helped
+          bar chart: a reader who cannot yet parse the Gantt above is not helped
           by a smaller Gantt. */}
       <ol className="mt-3 space-y-1.5">
         {track.phases.map((p) => {
@@ -111,31 +112,27 @@ export function WhenDoesThisReachMe({ data, countryName, bare = false }: Props) 
           return (
             <li
               key={`${p.startYear}-${p.title}`}
-              className={`flex flex-wrap items-baseline gap-x-2 text-sm ${
+              className={`flex flex-wrap items-baseline gap-x-2 type-body ${
                 past ? 'text-muted-foreground' : 'text-foreground'
               }`}
             >
-              <span className="w-12 shrink-0 font-mono text-xs">{p.startYear}</span>
+              <span className="w-12 shrink-0 type-code">{p.startYear}</span>
               <span className={isNext ? 'font-semibold' : ''}>{p.title}</span>
-              {isNext && (
-                <span className="type-eyebrow rounded bg-primary/15 px-1.5 py-px font-bold text-primary">
-                  next
-                </span>
-              )}
+              {isNext && <Chip family="category" word="Next" tone="info" />}
               {running && (
-                <span className="text-xs text-muted-foreground">
+                <span className="type-small text-muted-foreground">
                   {p.openEnded ? 'in progress, no stated end' : `in progress to ${p.endYear}`}
                 </span>
               )}
-              {past && <span className="text-xs text-muted-foreground/70">already passed</span>}
+              {past && <span className="type-small text-muted-foreground/70">already passed</span>}
             </li>
           )
         })}
       </ol>
 
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <ArrowDown size={12} aria-hidden="true" />
-        The full chart below compares every country, if you want to see how yours sits against the
+      <p className="mt-3 flex items-center gap-1.5 type-small text-muted-foreground">
+        <ArrowUp size={12} aria-hidden="true" />
+        The full chart above compares every country, if you want to see how yours sits against the
         rest.
       </p>
     </section>

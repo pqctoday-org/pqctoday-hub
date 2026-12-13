@@ -72,6 +72,7 @@ const EXPECTED_KEYS: Record<string, readonly string[]> = {
     'ev',
     'country',
     'region',
+    'industry',
     'q',
     'cat',
     'tier',
