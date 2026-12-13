@@ -1,0 +1,51 @@
+[
+  {
+    "platform_name": "BD Alaris",
+    "category": "IoT Security",
+    "product_name": "BD Alaris™ Infusion System",
+    "product_brief": "Modular infusion system with large volume, syringe and PCA pumps, respiratory monitoring, auto-identification, and EMR interoperability.",
+    "pqc_support": "Unknown",
+    "pqc_capability_description": "Unknown",
+    "pqc_migration_priority": "Medium",
+    "crypto_primitives": "Unknown",
+    "key_management_model": "Unknown",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "Unknown",
+    "infrastructure_layer": "Hardware",
+    "license_type": "Commercial",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "2023-07-21",
+    "fips_validated": "Unknown",
+    "primary_platforms": "Unknown",
+    "target_industries": "Healthcare (hospitals and health systems)",
+    "regulatory_status": "FDA 510(k) clearance received for updated BD Alaris™ Infusion System",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "https://www.bd.com/en-us/products-and-solutions/products/product-brands/alaris#overview",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "All current Alaris devices in the U.S. market will be remediated or replaced with the updated 510(k) cleared version; BD will work with customers on remediation/replacement; timing depends on customer readiness.",
+    "financial_&_business_impact": "BD expects no material incremental revenue from the system for the remainder of FY23; initial re-launch investments absorbed within FY23 guidance; shipping and revenue recognition expected to begin in FY24.",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "Release Date": "BD Receives FDA 510(k) Clearance for Updated BD Alaris™ Infusion System - Jul 21, 2023",
+      "Authoritative Source URL": "https://www.bd.com/en-us/products-and-solutions/products/product-brands/alaris#overview"
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-12"
+    }
+  }
+]

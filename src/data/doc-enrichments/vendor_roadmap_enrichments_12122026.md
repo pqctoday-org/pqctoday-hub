@@ -1035,28 +1035,6 @@ source: public/vendor-roadmaps/
 - **Source Document**: VND-021_Infineon_Technologies_AG.html (1682.4 KB)
 - **Extraction Timestamp**: 2026-07-17T07:52:32
 
-## VND-021:www_infineon_com_promo_postquantumcrypto — Infineon Technologies AG
-
-- **Vendor ID**: VND-021
-- **Vendor Name**: Infineon Technologies AG
-- **Roadmap Title**: Infineon Post-Quantum Cryptography
-- **Roadmap URL**: https://www.infineon.com/promo/postquantumcryptography
-- **Publish Date**: 2025-10-15
-- **Local File**: vendor-roadmaps/VND-021_Infineon_Technologies_AG.html
-- **CSV Coverage Notes**: Infineon PQC hub: SLC27 security controller (TEGRION family, Integrity Guard 32) launched Oct 2025 with Common Criteria-certified PQC library (ML-KEM, ML-DSA), crypto-agility and in-field updates, hardened against fault/side-channel. PSOC Control C3 Performance Line samples by end-2025, production 2026 adding ML-DSA on-device key gen/signing and ML-KEM for TLS. Automotive MCUs upgraded for PQC; LMS support. | Milestone: SLC27 PQC-certified contactless/dual-interface security controller launched Oct 2025 with CC-certified ML-KEM + ML-DSA crypto library (TEGRION family, Integrity Guard 32); PSOC
-- **PQC Algorithms Announced**: None detected
-- **Target Migration Dates**: None detected
-- **Products / Services Covered**: None detected (the text only lists general product-catalog navigation, e.g., "TEGRION™ security controllers", "PSOC™ Control C3 Performance Line"; no PQC-specific product statements)
-- **Compliance Frameworks**: None detected
-- **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed in the document text
-- **Current GA Status**: No PQC (no PQC status is stated in the provided text)
-- **Customer Action Required**: None detected
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: MISMATCH — the document text is only a website navigation/product-catalog menu (listing TEGRION™ security controllers and PSOC™ Control C3 Performance Line as product names) and contains no mention of SLC27, ML-KEM, ML-DSA, LMS, Common Criteria, Oct 2025 launch, or 2026 production, so none of the claim's PQC content is supported.
-- **Extraction Quality**: LOW — the supplied text is navigation menu content with no PQC-specific information.
-- **Source Document**: VND-021_Infineon_Technologies_AG.html (1682.4 KB)
-- **Extraction Timestamp**: 2026-11-18T19:56:58
-
 ## VND-022 — Intel Corporation
 
 - **Vendor ID**: VND-022
