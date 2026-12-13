@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { BookmarkPlus, Check } from 'lucide-react'
 import { Chip, Eyebrow, StickerCard, StoryButton } from '@/components/storybook'
 import type { AssistantRow } from '@/services/assistant/contract'
+import { formatCitationLabel } from '@/services/assistant/citationLabels'
 import { isAnswerSaved, saveAnswer } from '@/services/assistant/drawerSaves'
 import {
   choiceAsRow,
@@ -97,8 +98,9 @@ export function SourceLineBlock({
   link?: string | null
   onOpen?: (link: string) => void
 }) {
-  const text = shortSourceLine(source)
-  const title = sourceLineText(source)
+  const displaySource = { ...source, tag: formatCitationLabel(source.tag) }
+  const text = shortSourceLine(displaySource)
+  const title = sourceLineText(displaySource)
   if (link && isHttpsUrl(link)) {
     return (
       <a
@@ -106,6 +108,7 @@ export function SourceLineBlock({
         target="_blank"
         rel="noopener noreferrer"
         title={title}
+        data-source-tag={source.tag}
         className={SOURCE_LINK}
       >
         {text}
@@ -120,13 +123,19 @@ export function SourceLineBlock({
       onOpen(link)
     }
     return (
-      <Link to={link} onClick={onClick} title={title} className={SOURCE_LINK}>
+      <Link
+        to={link}
+        onClick={onClick}
+        title={title}
+        data-source-tag={source.tag}
+        className={SOURCE_LINK}
+      >
         {text}
       </Link>
     )
   }
   return (
-    <p className={`${SOURCE_LINE} text-foreground`} title={title}>
+    <p className={`${SOURCE_LINE} text-foreground`} title={title} data-source-tag={source.tag}>
       {text}
     </p>
   )
