@@ -56,11 +56,12 @@ export function SimArtifactReveal({
           <Button
             type="button"
             variant="ghost"
+            size="icon"
             onClick={onDismiss}
             aria-label="Dismiss document card"
-            className="h-auto shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="shrink-0 rounded text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <X size={12} aria-hidden="true" />
+            <X size={14} aria-hidden="true" />
           </Button>
         )}
       </div>

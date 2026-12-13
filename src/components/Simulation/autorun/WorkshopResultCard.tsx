@@ -12,6 +12,7 @@
  */
 import { ALGORITHM_REGISTRY } from '@/data/algorithmProperties'
 import { CERT_CAPACITY_DEFAULTS } from '@/data/certCapacityDefaults'
+import { LearningFrame } from '@/components/grammar'
 
 const RSA2048 = CERT_CAPACITY_DEFAULTS.find((a) => a.name === 'RSA-2048')!
 const MLDSA65 = CERT_CAPACITY_DEFAULTS.find((a) => a.name === 'ML-DSA-65')!
@@ -27,6 +28,54 @@ const Stat = ({ label, value, note }: { label: string; value: string; note?: str
 )
 
 export function WorkshopResultCard({ workshopId }: { workshopId: string }) {
+  const body = renderWorkshopResultBody(workshopId)
+  const frame = WORKSHOP_LEARNING_FRAMES[workshopId]
+  return (
+    <div className="space-y-3">
+      {body}
+      {frame && (
+        <LearningFrame
+          shows={frame.shows}
+          limits={frame.limits}
+          withYourTools={frame.withYourTools}
+        />
+      )}
+    </div>
+  )
+}
+
+const WORKSHOP_LEARNING_FRAMES: Record<
+  string,
+  { shows: string; limits: string; withYourTools: string }
+> = {
+  'tls-simulator': {
+    shows: 'How hybrid TLS 1.3 key exchange (X25519MLKEM768) increases handshake key-share bytes alongside classical X25519.',
+    limits: 'Reference byte counts only — does not test your live TLS middleboxes, MTU fragmentation, or client fallback rates.',
+    withYourTools: 'Run OpenSSL 3.5+ s_client / packet captures against your own staging load balancers and firewalls to verify hybrid negotiation.',
+  },
+  'vpn-simulator': {
+    shows: 'How IKEv2 PQC key exchange (RFC 9370) adds key-material overhead to tunnel negotiation.',
+    limits: 'Static protocol byte comparison — does not measure your VPN gateway CPU, UDP fragmentation, or peer interoperability.',
+    withYourTools: 'Test IKEv2 ML-KEM negotiation in a staging VPN tunnel between your actual gateway firmware versions and inspect fragmentation logs.',
+  },
+  'envelope-encrypt': {
+    shows: 'How hybrid envelope encryption wraps a symmetric data key with ML-KEM-768 without changing bulk payload encryption.',
+    limits: 'Illustrative parameter sizes only — does not benchmark your KMS latency, key-rotation policy, or storage overhead.',
+    withYourTools: 'Verify ML-KEM support and envelope-wrapping throughput in your own KMS/HSM staging environment before re-encrypting archives.',
+  },
+  'hsm-capacity': {
+    shows: 'How ML-DSA-65 public-key and signature byte sizes compare against RSA-2048 under FIPS 204.',
+    limits: 'Byte-size reference only — does not measure signing TPS, physical HSM partition slots, or FIPS 140-3 module firmware limits.',
+    withYourTools: 'Benchmark ML-DSA-65 signing throughput and key-slot capacity on your target HSM hardware using PKCS#11 v3.2 test suites.',
+  },
+  'cert-capacity': {
+    shows: 'How three-level X.509 certificate chain sizes grow when moving from RSA-2048 to ML-DSA-65.',
+    limits: 'Models certificate payload deltas only — excludes full TLS handshake bytes, CPU overhead, and CA issuance rate limits.',
+    withYourTools: 'Measure end-to-end handshake latency and certificate-chain validation across your real PKI, CDN, and legacy client fleet.',
+  },
+}
+
+function renderWorkshopResultBody(workshopId: string) {
   switch (workshopId) {
     case 'tls-simulator': {
       const classicalBytes = X25519.publicKeyBytes * 2 // client + server ephemeral keys

@@ -24,6 +24,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Gamepad2, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { PHASE_ORDER, type PhaseId } from '@/data/frameworkPhases'
@@ -112,11 +113,7 @@ function PlayCard({
         recommended ? 'border-primary/50 bg-primary/5' : 'border-border bg-card'
       }`}
     >
-      {recommended && (
-        <span className="type-chip w-fit rounded-full bg-primary/15 px-2 py-0.5 font-mono font-bold text-primary">
-          Recommended for you
-        </span>
-      )}
+      {recommended && <TagChip>Recommended for you</TagChip>}
       <h3 className="type-block-title">{title}</h3>
       <p className="type-small leading-snug text-muted-foreground">
         {effectiveDeep ? deepScope : scope}
@@ -146,17 +143,17 @@ function PlayCard({
           {fmtMin(effectiveDeep && deepMin !== undefined ? deepMin : standardMin)}{' '}
           <span className="italic">(approximate)</span>
         </span>
-        <Button
+        <RoleButton
           ref={firstFocusRef}
           type="button"
-          variant="gradient"
-          size="sm"
+          emphasis="primary"
+          dense
           className="gap-1.5"
           onClick={() => onPlay(effectiveDeep)}
         >
           <Play size={13} aria-hidden="true" />
           {playLabel?.(effectiveDeep) ?? '▶ Play'}
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

@@ -22,6 +22,7 @@ const manifest: ModuleManifest = {
     step: 'key-ladder-explorer',
     text: 'Open the Key Ladder Explorer, pick AACS or CI Plus, and see which rungs of the ladder use a public-key primitive and which use AES, DES or a hash.',
   },
+  embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.MediaDrmPQCModule })),
 }
 

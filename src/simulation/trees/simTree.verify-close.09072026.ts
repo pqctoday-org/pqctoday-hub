@@ -132,8 +132,8 @@ const TREE: PhaseTree = {
             },
             {
               kind: 'reference',
-              label: 'Reference: decommissioning guidance & evidence standards',
-              to: '/library?topic=800-88',
+              label: 'Reference: key-lifecycle & decommissioning guidance',
+              to: '/library?topic=key-management',
               refId: 'library',
             },
           ],
@@ -181,7 +181,7 @@ const TREE: PhaseTree = {
     },
     {
       title: 'Skip classical-key decommissioning',
-      why: "Leaving old classical keys and material live keeps the harvest-now-decrypt-later exposure open even after PQC is deployed — closure requires key-destruction evidence per the org's destruction standard.",
+      why: "Leaving old classical keys and material live after PQC cutover creates downgrade, misconfiguration, classical key-compromise, and unauthorized-signing risk — closure requires witnessed key-destruction evidence per the org's destruction standard.",
     },
   ],
 }

@@ -508,8 +508,18 @@ function migrationVerificationState(sector: DemoSector): VerifyState {
  *  Assessment-dependent fields are honestly empty (no fake assessment): the
  *  rows they gate render as the tool's real "locked — no data" state, and the
  *  sample supplies manual scores for the rest, an exemplary mid-flight fill. */
+const SECTOR_TO_INDUSTRY: Record<DemoSector, string> = {
+  financial: 'Finance & Banking',
+  healthcare: 'Healthcare',
+  government: 'Government & Defense',
+  energy: 'Energy & Utilities',
+  telecom: 'Telecommunications',
+  retail: 'Retail & E-Commerce',
+  general: 'Technology & Enterprise',
+}
+
 function demoKpiExecData(sector: DemoSector): ExecutiveModuleData {
-  const industry = sector === 'financial' ? 'Finance & Banking' : 'Healthcare'
+  const industry = SECTOR_TO_INDUSTRY[sector]
   const industryThreats = threatsData.filter((t) => t.industry === industry)
   const pqcReadyCount = softwareData.filter((i) => isPqcReady(i)).length
   const fipsValidatedCount = softwareData.filter((i) => isFips1403Certified(i)).length
@@ -823,7 +833,7 @@ export const REAL_DOC_GENERATORS: Partial<
         crqcYear,
         currentYear,
         urgencyLevel,
-        industry: sector === 'financial' ? 'Finance & Banking' : 'Healthcare',
+        industry: SECTOR_TO_INDUSTRY[sector],
       }),
     }
   },

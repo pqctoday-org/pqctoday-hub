@@ -26,6 +26,7 @@ const manifest: ModuleManifest = {
     step: 'quantum-limits-check',
     text: 'Start with the Quantum Limits & HNDL Check to pinpoint what a CRQC breaks first in each custody combination and which party-to-party messages are exposed to harvest-now-decrypt-later today.',
   },
+  embeddable: true,
   load: () => import('./index').then((m) => ({ default: m.CustodyPqcMigrationModule })),
 }
 

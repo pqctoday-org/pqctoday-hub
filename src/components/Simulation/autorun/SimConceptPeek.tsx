@@ -86,11 +86,12 @@ export function SimConceptPeek({
             <Button
               type="button"
               variant="ghost"
+              size="icon"
               onClick={() => onDismiss(c.id)}
               aria-label={`Dismiss ${c.title} tip`}
-              className="h-auto shrink-0 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="shrink-0 rounded text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              <X size={12} aria-hidden="true" />
+              <X size={14} aria-hidden="true" />
             </Button>
           )}
         </div>
@@ -115,7 +116,7 @@ export function SimConceptPeek({
                 type="button"
                 variant="ghost"
                 onClick={() => onDismiss(c.id)}
-                className="h-auto rounded-none p-0 type-small font-semibold text-primary hover:underline"
+                className="min-h-touch rounded-none px-1.5 type-small font-semibold text-primary hover:underline"
               >
                 Next tip →
               </Button>
@@ -123,7 +124,7 @@ export function SimConceptPeek({
                 type="button"
                 variant="ghost"
                 onClick={() => shown.forEach((x) => onDismiss(x.id))}
-                className="h-auto rounded-none p-0 type-small font-semibold text-muted-foreground hover:underline"
+                className="min-h-touch rounded-none px-1.5 type-small font-semibold text-muted-foreground hover:underline"
               >
                 Hide tips
               </Button>

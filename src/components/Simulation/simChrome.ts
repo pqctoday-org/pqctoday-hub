@@ -158,4 +158,5 @@ export const REF_LABELS: Record<string, string> = {
   leaders: 'PQC Leaders — who is migrating',
   patents: 'PQC Patent Landscape',
   explore: 'Explore the hub',
+  'migration-verification': 'Migration Verification',
 }

@@ -96,12 +96,14 @@ import { SimTermsPanel } from './SimTermsPanel'
 import { EmbedLoading } from './EmbedLoading'
 import {
   BlockFrame,
+  CompletionLine,
   Expander,
   NoticeLine,
   PageHeader,
   PageTabBar,
   RoleButton,
   StepStrip,
+  TagChip,
   roleButtonClass,
   type PageTab,
   type StripStep,
@@ -261,7 +263,6 @@ import { ModuleCompletionCard } from '@/components/PKILearning/ModuleCompletionC
 import { SimRunComplete } from './SimRunComplete'
 import { SimConfirmDialog } from './SimConfirmDialog'
 import { QuizGateModal } from './QuizGateModal'
-import toast from 'react-hot-toast'
 import { pickQuizQuestion, gateCoverageFor } from '@/simulation/quizSelection'
 import type { QuizQuestion } from '@/components/PKILearning/modules/Quiz/types'
 import { BrandLogo } from '@/components/brand/BrandLogo'
@@ -556,6 +557,10 @@ export function SimulationView() {
     setActivePhaseTab('decide')
   }, [sel])
   const [report, setReport] = useState<QuarterReportData | null>(null)
+  const [simNotice, setSimNotice] = useState<{
+    tone: 'ok' | 'error' | 'info'
+    message: string
+  } | null>(null)
   // 09-28 nav remediation (WP2): once the run has started, the Mode dial asks
   // before starting a new run on the next difficulty instead of mutating the
   // run in place (it was a hidden undo for a stuck wrong pick).
@@ -1506,8 +1511,18 @@ export function SimulationView() {
     const url = `${window.location.origin}/simulation?${params.toString()}`
     navigator.clipboard
       .writeText(url)
-      .then(() => toast.success('Challenge link copied — same scenario and seed, clean baseline.'))
-      .catch(() => toast.error('Could not copy the link — copy it from the address bar instead.'))
+      .then(() =>
+        setSimNotice({
+          tone: 'ok',
+          message: 'Challenge link copied — same scenario and seed, clean baseline.',
+        })
+      )
+      .catch(() =>
+        setSimNotice({
+          tone: 'error',
+          message: 'Could not copy the link — copy it from the address bar instead.',
+        })
+      )
   }
   const onImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -1520,12 +1535,15 @@ export function SimulationView() {
       text = await file.text()
       parsed = JSON.parse(text)
     } catch {
-      toast.error('Could not read this file as JSON.')
+      setSimNotice({ tone: 'error', message: 'Could not read this file as JSON.' })
       return
     }
     const result = validateSave(parsed)
     if (!result.ok) {
-      toast.error(`Save could not be imported. ${result.errors.slice(0, 2).join('. ')}`)
+      setSimNotice({
+        tone: 'error',
+        message: `Save could not be imported. ${result.errors.slice(0, 2).join('. ')}`,
+      })
       return
     }
     setPendingImport({
@@ -1543,9 +1561,15 @@ export function SimulationView() {
         mobileWatchSelSnapshot.current = null
         autoRunPlayer.stop()
         if (importSave(pendingImport.text)) {
-          toast.success(`Restored the ${pendingImport.preview.at} simulation run.`)
+          setSimNotice({
+            tone: 'ok',
+            message: `Restored the ${pendingImport.preview.at} simulation run.`,
+          })
         } else {
-          toast.error('The current run is unchanged. The save could not be imported.')
+          setSimNotice({
+            tone: 'error',
+            message: 'The current run is unchanged. The save could not be imported.',
+          })
         }
         setPendingImport(null)
       }}
@@ -2117,7 +2141,10 @@ export function SimulationView() {
       // in-board "✓ PHASE CLEARED" banner (DecisionSection) and must not
       // gain a NEW toast it never had.
       if (isMobileShell && prev.level < PHASE_WIN_LEVEL && level >= PHASE_WIN_LEVEL) {
-        toast.success(`${phase.name} scenario cleared — sample Gate ${phaseTree?.gate?.id ?? ''}`)
+        setSimNotice({
+          tone: 'ok',
+          message: `${phase.name} scenario cleared — sample Gate ${phaseTree?.gate?.id ?? ''}`,
+        })
       }
       pendingWrongPickRef.current = null
     } else if (pendingWrongPickRef.current && prev.sel === sel) {
@@ -2284,7 +2311,7 @@ export function SimulationView() {
   })
   const commitPlan = () => {
     addExecutiveDocument(buildSimRoadmapDoc(buildRoadmapInput(), nowMs()))
-    toast.success('Draft roadmap committed to the Command Center.')
+    setSimNotice({ tone: 'ok', message: 'Draft roadmap committed to the Command Center.' })
   }
   // 07-29 review E-M2 — the ceremony's "Save my roadmap": commit to the
   // Command Center AND download a markdown takeaway, so the run's learning
@@ -2299,7 +2326,10 @@ export function SimulationView() {
     a.download = `pqc-roadmap-${year}-Q${q}.md`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success('Roadmap saved to the Command Center and downloaded as markdown.')
+    setSimNotice({
+      tone: 'ok',
+      message: 'Roadmap saved to the Command Center and downloaded as markdown.',
+    })
   }
 
   // REQUIRE-ASSESSMENT GATE — the simulation runs on the user's assessed
@@ -3412,23 +3442,23 @@ export function SimulationView() {
             !(isMobileViewport && playModalOpen) &&
             !autoRunPlayer.running &&
             !autoRunPlayer.done && (
-              <Button
+              <RoleButton
                 type="button"
-                variant="gradient"
-                size="sm"
+                emphasis="primary"
+                dense
                 className="gap-1.5"
                 onClick={() => setMobilePlayOpen(true)}
               >
                 {level > 0 ? `▶ Resume ${phase.name}` : `▶ Play ${phase.name} now`}
-              </Button>
+              </RoleButton>
             )}
           {!(isMobileViewport && playModalOpen) &&
             !autoRunPlayer.running &&
             !autoRunPlayer.done && (
-              <Button
+              <RoleButton
                 type="button"
-                variant={isMobileShell ? 'outline' : 'gradient'}
-                size="sm"
+                emphasis={isMobileShell ? 'secondary' : 'primary'}
+                dense
                 className="gap-1.5"
                 onClick={() => {
                   if (isMobileShell) mobileWatchSelSnapshot.current = sel
@@ -3440,7 +3470,7 @@ export function SimulationView() {
                 {isMobileViewport
                   ? '▶ Watch the Executive Overview — phone brief'
                   : '▶ Watch the Executive Overview'}
-              </Button>
+              </RoleButton>
             )}
           {(autoRunPlayer.running || autoRunPlayer.done) && (
             <>
@@ -3667,11 +3697,8 @@ export function SimulationView() {
               </span>
               {/* Executive journey remediation D3: say on every board screen whether
                   the numbers are a sample or the reader's own assessment. */}
-              <span
-                data-testid="sim-data-source"
-                className="type-chip rounded-full border border-background/40 px-2 py-0.5 font-mono text-sim-micro font-bold text-background"
-              >
-                {ownAssessment ? 'Your assessment' : 'Sample data'}
+              <span data-testid="sim-data-source">
+                <TagChip>{ownAssessment ? 'Your assessment' : 'Sample data'}</TagChip>
               </span>
               <span className="flex flex-wrap items-center gap-1.5 type-small font-bold text-background">
                 {sizeOpt.label}
@@ -3698,9 +3725,9 @@ export function SimulationView() {
                 onClick={() => markSimResume()}
                 title="Change your organization profile in the assessment"
                 aria-label="Change organization profile in the assessment"
-                className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-background/70 hover:bg-background/20 hover:text-background"
+                className="grid size-touch shrink-0 place-items-center rounded-full text-background/70 hover:bg-background/20 hover:text-background"
               >
-                <Pencil size={11} aria-hidden="true" />
+                <Pencil size={13} aria-hidden="true" />
               </Link>
               {ownAssessment && (
                 <Link
@@ -3709,9 +3736,9 @@ export function SimulationView() {
                   title="Open your assessment report"
                   aria-label="Open your assessment report"
                   data-testid="sim-header-report-link"
-                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-background/70 hover:bg-background/20 hover:text-background"
+                  className="grid size-touch shrink-0 place-items-center rounded-full text-background/70 hover:bg-background/20 hover:text-background"
                 >
-                  <FileText size={11} aria-hidden="true" />
+                  <FileText size={13} aria-hidden="true" />
                 </Link>
               )}
               {sampleRun && (
@@ -3727,7 +3754,7 @@ export function SimulationView() {
                     unloadSampleOrganisation()
                   }}
                   data-testid="sim-unload-sample"
-                  className="h-6 rounded-full px-2 font-mono text-sim-micro font-bold uppercase text-background/80 hover:bg-background/20 hover:text-background"
+                  className="min-h-touch rounded-full px-2.5 font-mono text-sim-micro font-bold uppercase text-background/80 hover:bg-background/20 hover:text-background"
                 >
                   Leave sample
                 </Button>
@@ -3978,7 +4005,7 @@ export function SimulationView() {
             }}
             title="Exit to hub — leave the simulation and return to the hub"
             aria-label="Exit to hub"
-            className="grid h-auto place-items-center rounded-md border border-background/30 px-2.5 py-1.5 text-background hover:bg-background/10"
+            className="grid min-h-touch min-w-touch place-items-center rounded-md border border-background/30 px-2.5 py-1.5 text-background hover:bg-background/10"
           >
             ←
           </Button>
@@ -4024,6 +4051,33 @@ export function SimulationView() {
               Program-wide maturity. Full detail (objectives, HNDL/TNFL tracks) is in the Signals
               tab.
             </Expander>
+          </div>
+        )}
+        {simNotice && (
+          <div
+            role="status"
+            className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-4 py-2"
+          >
+            {simNotice.tone === 'ok' ? (
+              <CompletionLine label={simNotice.message} />
+            ) : (
+              <span
+                className={`type-small font-semibold ${
+                  simNotice.tone === 'error' ? 'text-destructive' : 'text-foreground'
+                }`}
+              >
+                {simNotice.message}
+              </span>
+            )}
+            <RoleButton
+              type="button"
+              emphasis="quiet"
+              dense
+              onClick={() => setSimNotice(null)}
+              aria-label="Dismiss notice"
+            >
+              Dismiss
+            </RoleButton>
           </div>
         )}
 
@@ -4210,9 +4264,10 @@ export function SimulationView() {
                   logSimReturnPathFailure(sel, 'blocked-embed-link')
                   // WP2.7: a blocked link used to fail silently — the player
                   // clicked and nothing visibly happened. Say why.
-                  toast('This link opens after the run — for now it stays inside the simulation.', {
-                    icon: '🔗',
-                    duration: 2500,
+                  setSimNotice({
+                    tone: 'info',
+                    message:
+                      'This link opens after the run — for now it stays inside the simulation.',
                   })
                 }
               }}
@@ -5129,11 +5184,7 @@ export function SimulationView() {
                                                 {step.kind}
                                               </span>
                                             )
-                                            const optionalBadge = (
-                                              <span className="type-chip shrink-0 rounded-full border border-dashed border-primary/40 px-1.5 py-0.5 font-mono text-sim-chip font-bold text-primary/60">
-                                                optional
-                                              </span>
-                                            )
+                                            const optionalBadge = <TagChip>optional</TagChip>
                                             const cls = `flex w-full items-center gap-2 rounded-md border border-dashed px-2.5 py-1.5 ${
                                               sDone
                                                 ? 'border-success/40 bg-success/5'
