@@ -1099,7 +1099,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/sbx-ssh',
     title: 'SSH PQC Authentication + KEX — PQC Crypto Lab | PQC Today',
     description:
-      'Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined with draft-ietf-sshm-mlkem-hybrid-kex…',
+      'Full post-quantum SSH session: host and client auth keys (ML-DSA-65) held in softhsmv3 via PKCS#11 v3.2, combined with RFC 10042 hybrid ML-KEM key exchange…',
     kind: 'sandbox-tool',
     index: false,
     sourceGlobs: [
