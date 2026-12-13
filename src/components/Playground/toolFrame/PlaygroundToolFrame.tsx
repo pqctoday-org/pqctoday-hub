@@ -486,9 +486,10 @@ export function PlaygroundToolFrame({
 
   const pilotHybrid = routeKey === 'hybrid-encrypt' ? PILOT_HYBRID_ENCRYPT : undefined
   const capSpec = getPlaygroundCapabilityChecklist(toolId)
-  const briefFirst = splitFirstSentence(brief.whatYouWillDo).first
-  const toolDecision = pilotHybrid?.decision ?? `Your decision: ${briefFirst}`
-  const toolTakeaway = pilotHybrid?.takeaway ?? capSpec.whatCheckEstablishes
+  const toolDecision =
+    pilotHybrid?.decision ??
+    `Your decision: how ${name} behaves on sample inputs and what capabilities to require in your own tools.`
+  const toolTakeaway = pilotHybrid?.takeaway ?? capSpec.productionToolRequirements[0] ?? ''
 
   const questions = toolCheckQuestions(toolId)
   const slots: ToolFrameSlots = {}
@@ -517,7 +518,7 @@ export function PlaygroundToolFrame({
         routeKey={routeKey}
         toolId={toolId}
         module={module}
-        headerSaysFirst={!pilotHybrid}
+        headerSaysFirst={false}
       />
       <ToolRunContext toolId={toolId} />
       {meta.archetype === 'sandboxScenario' && children}
@@ -751,7 +752,7 @@ export function PlaygroundToolFrame({
         withYourTools={
           pilotHybrid
             ? pilotHybrid.learningFrame.withYourTools
-            : (capSpec.productionToolRequirements[0] ?? '')
+            : (capSpec.productionToolRequirements[1] ?? capSpec.productionToolRequirements[0] ?? '')
         }
       />
       <NextAction
@@ -765,7 +766,7 @@ export function PlaygroundToolFrame({
         ownToolsStep={
           pilotHybrid
             ? pilotHybrid.nextAction.ownToolsStep
-            : (capSpec.productionToolRequirements[0] ?? '')
+            : (capSpec.productionToolRequirements[2] ?? capSpec.productionToolRequirements[0] ?? '')
         }
       />
     </>

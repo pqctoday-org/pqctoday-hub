@@ -463,9 +463,290 @@ export const PLAYGROUND_CAPABILITY_CHECKLISTS: Record<string, PlaygroundCapabili
 
 export const ALL_PLAYGROUND_TOOL_IDS: string[] = Object.keys(PLAYGROUND_CAPABILITY_CHECKLISTS)
 
+const SANDBOX_SCENARIO_CHECKLISTS: Record<string, PlaygroundCapabilitySpec> = {
+  'sbx-tls': {
+    toolId: 'sbx-tls',
+    whatCheckEstablishes:
+      'Runs containerized OpenSSL 3.6 TLS 1.3 handshakes with `X25519MLKEM768` hybrid KEX and pure ML-DSA-65 or RFC 10073 composite certificates backed by SoftHSMv3 PKCS#11 keys.',
+    sandboxLimitation:
+      'Runs in an isolated container; composite `SignatureScheme` is not yet in OpenSSL mainline, so composite mode authenticates with an ephemeral ECDSA-P256 key rather than ML-DSA.',
+    productionToolRequirements: [
+      'TLS 1.3 terminators and ingress proxies supporting `X25519MLKEM768` (`0x11EC`) and pure ML-DSA certificates where supported.',
+      'Packet-capture and middlebox testing confirming multi-packet ClientHello messages (>1,500 B) traverse firewalls without drops.',
+      'HSM PKCS#11 v3.2 provider integration verified on your production OpenSSL/TLS library build.',
+    ],
+  },
+  'sbx-ssh': {
+    toolId: 'sbx-ssh',
+    whatCheckEstablishes:
+      'Executes a containerized OpenSSH 10.5 session combining RFC 10042 `mlkem768x25519-sha256` KEX with HSM-backed `ML-DSA-65` and software composite `ML-DSA-44+Ed25519` authentication.',
+    sandboxLimitation:
+      'Runs against a local container OpenSSH daemon without enterprise bastion jump-hosts, PAM, or hardware FIDO2/PIV tokens.',
+    productionToolRequirements: [
+      'OpenSSH 9.9+ (or enterprise SSH server) enforcing `mlkem768x25519-sha256` (RFC 10042) in `KexAlgorithms`.',
+      'PKCS#11 v3.2 HSM or hardware token custody for SSH host and user signing keys as PQC SSH host-key RFCs finalize.',
+      'Fleet-wide SSH telemetry auditing negotiated KEX and host-key algorithms to retire legacy DH groups.',
+    ],
+  },
+  'sbx-vpn': {
+    toolId: 'sbx-vpn',
+    whatCheckEstablishes:
+      'Runs containerized strongSwan 6.x IKEv2 tunnels with RFC 9370 additional key exchanges (`ML-KEM-768` over `IKE_INTERMEDIATE`) and SoftHSMv3 PKCS#11 keys.',
+    sandboxLimitation:
+      'Runs over container virtual interfaces without physical WAN UDP fragmentation, NAT-T middleboxes, or hardware IPsec ESP offload.',
+    productionToolRequirements: [
+      'VPN gateways supporting RFC 9370 (`ADDKE1..ADDKE7`) and RFC 9242 `IKE_INTERMEDIATE` with `ML-KEM-768/1024`.',
+      'RFC 7383 IKEv2 fragmentation and RFC 9329 TCP encapsulation fallback tested across transit ISP links.',
+      'HSM-backed IKE authentication keys and automated SA rekey monitoring on production concentrators.',
+    ],
+  },
+  'sbx-pki': {
+    toolId: 'sbx-pki',
+    whatCheckEstablishes:
+      'Issues and verifies a containerized 3-tier PQC X.509 hierarchy (`SLH-DSA-SHA2-128s` Root → `ML-DSA-65` HSM Issuing CA → `ML-DSA-44` leaf) using OpenSSL 3.6.',
+    sandboxLimitation:
+      'Uses ephemeral container keys and local files rather than air-gapped offline Root CA ceremonies, hardware HSMs, or live CRL/OCSP responders.',
+    productionToolRequirements: [
+      'Enterprise CA software supporting RFC 9881 (`ML-DSA`) and RFC 9909 (`SLH-DSA`) certificate profiles.',
+      'FIPS 140-3 Level 3+ HSM protection and M-of-N activation for Root and Issuing CA private keys.',
+      'End-to-end relying-party validation testing across all internal OS, browser, Java, and Go trust stores.',
+    ],
+  },
+  'sbx-cert-validation': {
+    toolId: 'sbx-cert-validation',
+    whatCheckEstablishes:
+      'Exercises OpenSSL 3.6 X.509 chain verification over post-quantum certificate hierarchies inside a containerized lab.',
+    sandboxLimitation:
+      'Validates synthetic lab chains in OpenSSL CLI without testing enterprise OCSP stapling, CRL distribution point reachability, or heterogeneous client trust stores.',
+    productionToolRequirements: [
+      'Automated negative-test suites verifying rejection of tampered signatures, expired chains, and untrusted issuers.',
+      'Client library inventory confirming RFC 9881/9909 path-validation support across every relying party.',
+      'Revocation pipeline testing (CRL/OCSP or short-lived certificates) sized for larger PQC signatures.',
+    ],
+  },
+  'sbx-cloud-kms': {
+    toolId: 'sbx-cloud-kms',
+    whatCheckEstablishes:
+      'Demonstrates a fictional containerized KEM+DEM key-wrapping pattern using SoftHSMv3 and OpenSSL 3.6.',
+    sandboxLimitation:
+      'Models an educational key-wrapping pattern locally; it does not call AWS KMS, Google Cloud KMS, or Azure Key Vault APIs.',
+    productionToolRequirements: [
+      'Verified cloud KMS provider support for ML-KEM / hybrid BYOK wrapping and attested import tokens.',
+      'On-premises source HSM PKCS#11 v3.2 wrapping compatibility with your target cloud KMS import API.',
+      'Automated key expiration, audit logging, and emergency revocation drills for imported cloud keys.',
+    ],
+  },
+  'sbx-smime': {
+    toolId: 'sbx-smime',
+    whatCheckEstablishes:
+      'Signs and encrypts containerized S/MIME / CMS messages with OpenSSL 3.6 (`ML-DSA`, `SLH-DSA`, and `ML-KEM-768` `KEMRecipientInfo`).',
+    sandboxLimitation:
+      'Runs CLI CMS commands on sample messages without testing corporate Secure Email Gateways (SEGs), Outlook/Thunderbird plugins, or LDAP key directories.',
+    productionToolRequirements: [
+      'Email clients and gateways supporting RFC 9629/9936 (`KEMRecipientInfo` + ML-KEM) and RFC 9882 (`ML-DSA` CMS).',
+      'SEG inspection and DLP compatibility testing for post-quantum S/MIME envelopes.',
+      'Enterprise key escrow and recovery for employee `ML-KEM` decapsulation keys.',
+    ],
+  },
+  'sbx-hybrid-certs': {
+    toolId: 'sbx-hybrid-certs',
+    whatCheckEstablishes:
+      'Builds and inspects 7 hybrid/PQC X.509 certificate formats in a container, including real Pure ML-DSA, Pure SLH-DSA, and RFC 9935 ML-KEM certs alongside 4 placeholder-extension formats.',
+    sandboxLimitation:
+      'Four of the seven formats use educational placeholder extensions; passing container inspection does not prove browser or enterprise TLS client acceptance.',
+    productionToolRequirements: [
+      'Explicit relying-party compatibility matrix for RFC 10073 Composite ML-DSA, RFC 9763 Related Certs, and parallel chains.',
+      'CA enforcement of fresh component keys (RFC 10073 §9.4) and unified revocation across composite credentials.',
+      'Staged interoperability testing against every target TLS client and middlebox before rollout.',
+    ],
+  },
+  'sbx-cbom-compliance': {
+    toolId: 'sbx-cbom-compliance',
+    whatCheckEstablishes:
+      'Generates a CycloneDX 1.6 Cryptographic Bill of Materials (CBOM) from sample lab artifacts and evaluates CNSA 2.0 / NIST policy compliance with OPA/Rego.',
+    sandboxLimitation:
+      'Scans synthetic container files with sample Rego rules; it does not discover live production binaries, network endpoints, or HSM partitions.',
+    productionToolRequirements: [
+      'Automated CI/CD and runtime CBOM discovery tools exporting CycloneDX 1.6+ cryptography assets.',
+      'Version-controlled OPA/Rego (or GRC policy-as-code) gates blocking deprecated RSA/ECDSA/SHA-1 deployments.',
+      'Continuous reconciliation between static code CBOMs and live TLS/HSM telemetry.',
+    ],
+  },
+  'sbx-tpm-pqc-migration': {
+    toolId: 'sbx-tpm-pqc-migration',
+    whatCheckEstablishes:
+      'Runs containerized `libtpms` TPM 2.0 PQC commands (`TPM2_CreatePrimary`, `ML-DSA`, `ML-KEM`) cross-checked against SoftHSMv3 PKCS#11.',
+    sandboxLimitation:
+      'Uses a software `libtpms` simulator in Docker; it does not measure discrete SPI/I2C TPM 2.0 silicon latency or physical bus security.',
+    productionToolRequirements: [
+      'TCG TPM 2.0 Library Version 185+ firmware/silicon support for `ML-DSA`, `HashML-DSA`, and `ML-KEM` as hardware ships.',
+      'Hybrid TPM + host/HSM migration patterns for fleets with soldered classical-only TPM 2.0 chips.',
+      'PCR-bound sealing and remote attestation pipelines verified against signed UEFI Secure Boot measurements.',
+    ],
+  },
+  'sbx-supply-chain-signing': {
+    toolId: 'sbx-supply-chain-signing',
+    whatCheckEstablishes:
+      'Signs and verifies container images and SBOM attestations using a PQC-enabled Sigstore `cosign` build with `ML-DSA` keys in an isolated container.',
+    sandboxLimitation:
+      'Runs with Rekor transparency log disabled and local container keys; it does not test production OCI registries, Fulcio OIDC issuers, or admission controllers.',
+    productionToolRequirements: [
+      'OCI artifact signing and Kubernetes admission controllers (Kyverno/OPA/Policy Controller) supporting PQC signature verification.',
+      'Transparency log (Rekor) and timestamping service roadmap for post-quantum signature algorithms.',
+      'HSM or KMS-backed signing keys integrated into CI/CD with short-lived OIDC workload identities.',
+    ],
+  },
+  'sbx-sequoia': {
+    toolId: 'sbx-sequoia',
+    whatCheckEstablishes:
+      'Demonstrates RFC 9580 v6 OpenPGP and RFC 9980 post-quantum OpenPGP signing and encryption using Sequoia PGP in a container.',
+    sandboxLimitation:
+      'Operates on synthetic lab files and local container keys without testing corporate keyservers, Web Key Directories (WKD), or hardware OpenPGP cards.',
+    productionToolRequirements: [
+      'OpenPGP tooling supporting RFC 9580 v6 keys and RFC 9980 PQC algorithms (`ML-DSA` + `Ed25519`, `ML-KEM` + `X25519`).',
+      'Package-manager and release-verification compatibility (APT, RPM, Git commit verification) across downstream consumers.',
+      'Offline/HSM primary-key custody with audited subkey rotation and revocation certificates.',
+    ],
+  },
+  'sbx-pqctoday-kmip': {
+    toolId: 'sbx-pqctoday-kmip',
+    whatCheckEstablishes:
+      'Runs the containerized `pqctoday-kmip` KMIP 3.0 (OASIS CSD02) server backed by SoftHSMv3, exercising TTLV/JSON key lifecycle and PQC policy enforcement.',
+    sandboxLimitation:
+      'Runs a single-node educational KMIP container with synthetic keys; it does not test enterprise KMIP clustering, hardware HSM partitioning, or production database TDE clients.',
+    productionToolRequirements: [
+      'Enterprise KMIP 3.0+ key manager supporting `ML-KEM` and `ML-DSA` Managed Cryptographic Objects.',
+      'Automated key-state lifecycle enforcement (Pre-Active → Active → Deactivated → Destroyed) with tamper-evident audit trails.',
+      'Mutual TLS 1.3 (with hybrid PQC KEX where supported) between KMIP clients and key servers.',
+    ],
+  },
+  'sbx-sops': {
+    toolId: 'sbx-sops',
+    whatCheckEstablishes:
+      'Encrypts and decrypts GitOps YAML/JSON secrets in a container using Mozilla SOPS with `age-plugin-pqctoday` (`X-Wing` hybrid `ML-KEM-768` + `X25519`).',
+    sandboxLimitation:
+      'Uses local container keys and sample manifests without testing production GitOps controllers (Flux/ArgoCD), KMS IAM policies, or CI secret rotation.',
+    productionToolRequirements: [
+      'Secrets management tooling (SOPS/age, Vault, cloud Secrets Manager) supporting hybrid PQ key wrapping (`X-Wing` or `ML-KEM`).',
+      'Automated secret re-encryption (`sops updatekeys`) and key-rotation workflows across Git repositories.',
+      'Hardware-backed or cloud KMS custody for decryption identities used by production GitOps controllers.',
+    ],
+  },
+  'sbx-browser-tls': {
+    toolId: 'sbx-browser-tls',
+    whatCheckEstablishes:
+      'Captures a real Chromium browser connecting to a containerized OpenSSL 3.6 TLS 1.3 server negotiating `X25519MLKEM768` key exchange with an ECDSA P-256 server certificate.',
+    sandboxLimitation:
+      'Tests loopback container traffic; browsers currently authenticate servers with classical ECDSA/RSA certificates rather than PQC certificates.',
+    productionToolRequirements: [
+      'Edge CDN and ingress TLS 1.3 configuration enabling `X25519MLKEM768` (`0x11EC`) for browser clients.',
+      'Real-user monitoring (RUM) tracking hybrid KEX adoption and handshake failure rates across client populations.',
+      'Readiness tracking for browser root-program PQC certificate and Merkle Tree Certificate (MTC) timelines.',
+    ],
+  },
+  'sbx-migration-impact': {
+    toolId: 'sbx-migration-impact',
+    whatCheckEstablishes:
+      'Measures containerized `openssl s_server` / `s_client` TLS 1.3 handshake sizes, latency, and bandwidth deltas across classical (`RSA-2048`/`X25519`) and PQC (`ML-DSA-65`/`X25519MLKEM768`) profiles.',
+    sandboxLimitation:
+      'Loopback container measurements reflect host CPU only and exclude real WAN RTT, packet loss, middlebox MTU fragmentation, and production hardware crypto acceleration.',
+    productionToolRequirements: [
+      'Staging load tests measuring handshake CPU, latency, and bandwidth under realistic WAN RTT and packet-loss profiles.',
+      'RFC 8879 certificate compression (Brotli/Zstd) and TCP `initcwnd` tuning validated on production ingress proxies.',
+      'Capacity planning for TLS termination fleets ahead of PQC certificate rollout.',
+    ],
+  },
+  'sbx-ab-handshake-bench': {
+    toolId: 'sbx-ab-handshake-bench',
+    whatCheckEstablishes:
+      'Benchmarks concurrent TLS 1.3 handshakes with session resumption disabled against containerized NGINX + OpenSSL 3.6, recording negotiated `$ssl_curve` telemetry.',
+    sandboxLimitation:
+      'Containerized loopback benchmarking does not model production CPU pinning, NUMA topology, NIC offload, or real client connection churn.',
+    productionToolRequirements: [
+      'Production-like load testing with session resumption tuned to match real traffic ratios.',
+      'Per-group TLS telemetry (`$ssl_curve` / negotiated signature scheme) exported to observability dashboards.',
+      'Autoscaling and CPU headroom thresholds validated for hybrid and pure-PQC full-handshake spikes.',
+    ],
+  },
+  'sbx-hsm-perf-bench': {
+    toolId: 'sbx-hsm-perf-bench',
+    whatCheckEstablishes:
+      'Benchmarks SoftHSMv3 PKCS#11 v3.2 operations (`ML-KEM`, `ML-DSA`, `SLH-DSA`, `RSA`, `ECDSA`) comparing in-process PKCS#11 against KMIP/gRPC/REST network transport overhead.',
+    sandboxLimitation:
+      'Measures software SoftHSMv3 on container CPU; it does not reflect physical HSM appliance ASIC throughput, PCIe/network latency, or multi-tenant partition contention.',
+    productionToolRequirements: [
+      'Vendor-run and in-house load benchmarks on your target physical HSM appliance model and firmware version.',
+      'Separate latency budgets for in-process PKCS#11 versus networked KMIP/REST KMS calls.',
+      'HA cluster failover and peak-TPS headroom testing before migrating signing-heavy workloads.',
+    ],
+  },
+  'sbx-api-security-jwt': {
+    toolId: 'sbx-api-security-jwt',
+    whatCheckEstablishes:
+      'Sends real `ML-DSA-65` JWT `Authorization: Bearer` tokens (~4.6 KiB) through containerized NGINX (8 KiB default) and WAF (4 KiB limit) proxies to demonstrate HTTP header-buffer truncation.',
+    sandboxLimitation:
+      'Tests synthetic container NGINX/WAF configs; production API gateways, CDNs, and load balancers have vendor-specific header and cookie size limits.',
+    productionToolRequirements: [
+      'Reverse-proxy, CDN, and WAF header-buffer audits (`large_client_header_buffers`, ALB/Envoy limits) for ~4.6–8 KiB PQC JWTs.',
+      'RFC 9964 (`ML-DSA-44/65/87`) JWS verification and `kty: "AKP"` JWKS support across API gateways and services.',
+      'Fallback architecture (opaque reference tokens + introspection) where downstream proxies cannot expand header limits.',
+    ],
+  },
+  'sbx-database-postgres': {
+    toolId: 'sbx-database-postgres',
+    whatCheckEstablishes:
+      'Connects a containerized PostgreSQL client and server over OpenSSL 3.6 TLS 1.3 with hybrid `X25519MLKEM768` key exchange.',
+    sandboxLimitation:
+      'Tests a single container PostgreSQL instance without connection poolers (PgBouncer), replication streams, or transparent data encryption (TDE) KMS integration.',
+    productionToolRequirements: [
+      'Database server, client drivers (`libpq`, JDBC, Go `pgx`), and connection poolers linked against OpenSSL 3.5+ with `X25519MLKEM768`.',
+      'Mandatory TLS (`sslmode=verify-full`) and negotiated-group verification across primary, replica, and backup links.',
+      'Separate assessment of data-at-rest TDE / KMS envelope wrapping for long-lived database backups.',
+    ],
+  },
+  'sbx-firmware-hss': {
+    toolId: 'sbx-firmware-hss',
+    whatCheckEstablishes:
+      'Signs and verifies IoT firmware images inside a container using NIST SP 800-208 stateful HSS/LMS Merkle-tree keys with explicit leaf-index budget tracking.',
+    sandboxLimitation:
+      'Container filesystem state can be copied or rolled back; in production, any reuse of an LMS/HSS one-time leaf index catastrophically breaks signature security.',
+    productionToolRequirements: [
+      'FIPS 140-3 Level 3+ HSM that persists incremented LMS/HSS leaf indices to non-volatile memory before releasing signatures (SP 800-208 §8).',
+      'Strict prohibition on cloning or backing up stateful private keys; use multi-tree HSS with disjoint sub-trees across HSMs.',
+      'Automated leaf-exhaustion alerting and device Boot ROM verification of SP 800-208 HSS/LMS public keys.',
+    ],
+  },
+  'sbx-osslsigncode': {
+    toolId: 'sbx-osslsigncode',
+    whatCheckEstablishes:
+      'Signs and verifies Windows PE binaries with Authenticode CMS signatures using a PQC-enabled `osslsigncode` build (`ML-DSA`) in an isolated container.',
+    sandboxLimitation:
+      'Verifies signatures with container `osslsigncode` CLI; production Windows OS SmartScreen and Authenticode kernel loaders require Microsoft OS trust-store PQC support.',
+    productionToolRequirements: [
+      'Build-pipeline Authenticode signing tools and RFC 3161 Timestamp Authorities (TSAs) supporting PQC CMS (`RFC 9882`).',
+      'Target OS/platform verification testing confirming when Windows/endpoint loaders accept PQC Authenticode chains.',
+      'HSM-backed code-signing keys with dual-signing support during the classical-to-PQC transition window.',
+    ],
+  },
+  'sbx-iot-mqtt': {
+    toolId: 'sbx-iot-mqtt',
+    whatCheckEstablishes:
+      'Runs containerized Mosquitto 2.1.2 MQTT-over-TLS 1.3 with OpenSSL 3.6 `X25519MLKEM768` and `ML-DSA-65` certificates to evaluate handshake overhead on constrained IoT telemetry.',
+    sandboxLimitation:
+      'Battery and bandwidth numbers are estimates over container loopback rather than measured on physical MCU radios (NB-IoT, LTE-M, LoRaWAN) or embedded TLS stacks.',
+    productionToolRequirements: [
+      'Embedded TLS stack (wolfSSL, mbedTLS, OpenSSL) memory, flash, and CPU profiling on target MCU hardware.',
+      'TLS session resumption (PSK/tickets) and persistent MQTT connections to amortize larger PQC handshake bytes.',
+      'OTA firmware-update signing and device-provisioning plans for multi-year deployed IoT fleets.',
+    ],
+  },
+}
+
 export function getPlaygroundCapabilityChecklist(toolId: string): PlaygroundCapabilitySpec {
-  // eslint-disable-next-line security/detect-object-injection
-  const direct = PLAYGROUND_CAPABILITY_CHECKLISTS[toolId] ?? FULL_PLAYGROUND_CHECKLISTS[toolId]
+  const direct =
+    PLAYGROUND_CAPABILITY_CHECKLISTS[toolId] ??
+    FULL_PLAYGROUND_CHECKLISTS[toolId] ??
+    SANDBOX_SCENARIO_CHECKLISTS[toolId]
   if (direct) return direct
 
   // Fallback for Docker-backed `sbx-*` sandbox scenario routes
