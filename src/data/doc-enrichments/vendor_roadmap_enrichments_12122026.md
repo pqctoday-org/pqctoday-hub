@@ -8,52 +8,6 @@ source: public/vendor-roadmaps/
 # Vendor PQC Roadmap Enrichments
 
 
-## VND-001:aws_amazon_com_blogs_security_aws_post_q — Amazon Web Services Inc.
-
-- **Vendor ID**: VND-001
-- **Vendor Name**: Amazon Web Services Inc.
-- **Roadmap Title**: AWS post-quantum cryptography migration plan
-- **Roadmap URL**: https://aws.amazon.com/blogs/security/aws-post-quantum-cryptography-migration-plan/
-- **Publish Date**: Unknown
-- **Local File**: vendor-roadmaps/VND-001_Amazon_Web_Services_Inc.html
-- **CSV Coverage Notes**: AWS PQC migration plan (blog, updated Apr 2026): PQC delivered via the shared-responsibility model -- some features transparently enabled for all customers, others opt-in -- phased rollout starting with systems communicating over untrusted networks (internet-facing first).
-- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA (also referenced under original submission names CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+)
-- **Target Migration Dates**: None detected (only "over the coming years"; no specific deadlines stated)
-- **Products / Services Covered**: AWS-LC; s2n / s2n-tls; AWS Key Management Service (AWS KMS); AWS Secrets Manager; AWS Certificate Manager (ACM); Elastic Load Balancing (ELB); Amazon API Gateway; Amazon CloudFront; AWS Private CA; AWS CLI and AWS SDKs; Amazon Trust Services (CA Browser Forum member)
-- **Compliance Frameworks**: NIST FIPS 203 (ML-KEM); NIST FIPS 204 (ML-DSA); NIST FIPS 205 (SLH-DSA); FIPS 140-3 (AWS-LC validated; FIPS 140-3 Level 3 HSMs in AWS KMS); CNSA Suite 2.0; European Commission Recommendation on a Coordinated Implementation Roadmap for PQC transition; ETSI TR 103 619; CISA quantum-readiness guidance; CA/Browser Forum rules; IETF TLS standards (in progress)
-- **Hybrid Mode Support**: Yes. AWS describes hybrid post-quantum key agreement combining ECDH with ML-KEM, with the resulting keys combined to establish session keys, so an adversary must break both primitives.
-- **Current GA Status**: Planned. The post says AWS has deployed early/proposed NIST PQC algorithm versions in libraries and services (e.g., AWS-LC, s2n, KMS, Secrets Manager, ACM) since 2019 for testing, and that ML-KEM is implemented in AWS-LC, but broad deployment to public endpoints and ML-DSA in AWS KMS are described as future steps ("will begin deployment", "will first offer"). No explicit GA declaration for specific services appears.
-- **Customer Action Required**: Maintain agility in distributing updated software; adopt new PQ versions of the AWS CLI and AWS SDKs when published; update third-party components that use TLS or other cryptography to communicate with AWS; adopt TLS 1.3 across the organization (required for PQC); begin cryptographic inventory and PQC migration planning (refer to CISA and ETSI guidance); optionally use ML-DSA in AWS KMS for long-lived roots of trust and consider PQC private certificates via AWS Private CA when available.
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: CONSISTENT. The opening paragraph states PQC will be delivered under the shared responsibility model, with some features transparently enabled for all customers and others optional, in phases "starting with systems that communicate over untrusted networks such as the internet."
-- **Extraction Quality**: HIGH
-- **Source Document**: VND-001_Amazon_Web_Services_Inc.html (1253.9 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
-
-
-## VND-017:www_futurex_com_news_futurex_announces_p — Futurex Inc.
-
-- **Vendor ID**: VND-017
-- **Vendor Name**: Futurex Inc.
-- **Roadmap Title**: Futurex Post-Quantum Hybrid Certificate Authority Solution
-- **Roadmap URL**: https://www.futurex.com/news/futurex-announces-post-quantum-hybrid-certificate-authority-solution
-- **Publish Date**: 2020-02-20
-- **Local File**: vendor-roadmaps/VND-017_Futurex_Inc..html
-- **CSV Coverage Notes**: (2026-07-01: verified publish date is 2020-02-20 (KMES Series 3 announcement), not 2026-06-05 as previously recorded; page shows a 2024-09-20 republish stamp but no new content. No more-current Futurex PQC announcement found.)
-- **PQC Algorithms Announced**: None detected (the document refers only generically to "quantum-safe algorithms" and "quantum-safe cryptography" from ISARA Corporation; no named algorithms)
-- **Target Migration Dates**: None detected (document only states experts estimate large-scale quantum computers "within the next seven to 10 years"; no vendor migration deadlines)
-- **Products / Services Covered**: Key Management Enterprise Server (KMES) Series 3; Futurex post-quantum hybrid certificate authority solution (FIPS 140-2 Level 3-validated HSM with integrated certificate lifecycle management); ISARA Corporation quantum-safe cryptography and X.509 certificate technology (incorporated)
-- **Compliance Frameworks**: FIPS 140-2 Level 3 (HSM validation); NIST (referenced only for recommending crypto-agility); X.509 (certificate standard)
-- **Hybrid Mode Support**: Yes — KMES Series 3 embeds both conventional and quantum-safe algorithms/certificates in a single container; quantum-safe certificates can "lay dormant until needed" while conventional algorithms continue operating
-- **Current GA Status**: Announced (announced as a delivered offering on February 20, 2020: "Futurex is the first company to deliver a post-quantum hybrid certificate authority offering"). The document gives no explicit GA/Beta/Preview label, so a formal status is not stated.
-- **Customer Action Required**: None detected (document only notes organizations can supply quantum-safe certificates to devices that remain dormant until needed)
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: CONSISTENT — the dateline "BULVERDE, Texas, February 20, 2020" and the KMES Series 3 announcement text support the 2020-02-20 publish date, and the "Last updated: September 20, 2024" stamp with identical content supports the republish note; the document cannot confirm that no more-current Futurex PQC announcement exists, though it contains no newer PQC content.
-- **Extraction Quality**: MEDIUM — substantive hybrid CA/KMES content is present, but no named NIST PQC algorithms, dates, or migration timelines are given.
-- **Source Document**: VND-017_Futurex_Inc..html (596.5 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
-
-
 ## VND-018:cloud_google_com_blog_products_identity_ — Google LLC
 
 - **Vendor ID**: VND-018
@@ -64,17 +18,17 @@ source: public/vendor-roadmaps/
 - **Local File**: vendor/VND-018.html
 - **CSV Coverage Notes**: None
 - **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA; X25519MLKEM768 (hybrid)
-- **Target Migration Dates**: Full PQC readiness by 2029 (efforts continue into the 2030s); SNDL mitigation by end of 2027; Integrity and non-repudiation by end of 2028; Foundations and key management by end of 2028; some physical hardware components may extend beyond 2029
-- **Products / Services Covered**: Google Cloud API endpoints (google.com, *.googleapis.com); Application and proxy load balancers; Cloud KMS; Quantum-confidential ALTS; Cloud VPN; Cloud Interconnect; GCE OS Login; Cloud SDK; gCloud CLI; GKE service mesh; client libraries; Tink; BoringSSL; Cloud Storage SDK; Storage Transfer Service; BigQuery CLI; Data Transfer Service; Binary Authorization; Access Approval (AXA); Assured Open Source Software; Cloud Build; Certificate Authority Service (Private CA); Google Trust Service (Merkle Tree Certificates); Cloud IAM; Confidential Computing (attestation, vTPM); Cloud HSM; External Key Manager (EKM); Google Workspace Client-side Encryption (CSE); Google Cloud Dedicated (GCD); Google Distributed Cloud (GDC); Caliptra v2.1; TPM 2.0 v185; OpenTitan
-- **Compliance Frameworks**: NIST FIPS 203 (ML-KEM); CNSA 2.0; NIST IR 8547; IETF PLANTS Working Group (standards effort); FIPS 140-3 L3 (Cloud HSM target)
-- **Hybrid Mode Support**: Yes — ML-KEM implemented in hybrid mode on API endpoints; load balancers support hybrid key exchange X25519MLKEM768 for TLS 1.3 (opt-in initially)
-- **Current GA Status**: GA — Cloud KMS PQC algorithms (ML-KEM, ML-DSA, SLH-DSA) are stated as generally available; API endpoint and load balancer PQC support also stated as completed (load balancers opt-in)
-- **Customer Action Required**: Inventory cryptographic resources (keys, certificates) using Cloud Asset Inventory and solutions such as Wiz; Update development/SRE software to support PQC (BoringSSL, Chrome, SDKs); Validate existing applications using quantum-safe APIs and load balancers; Update client-side software to negotiate PQC handshakes; Manage lifecycle of own asymmetric keys; Update Google Cloud service configurations with quantum-safe settings and policies
+- **Target Migration Dates**: Full PQC readiness across Google Cloud by 2029, with efforts continuing into the 2030s; SNDL mitigation by end of 2027; Integrity and non-repudiation by end of 2028; Foundations and key management by end of 2028; legacy algorithm deprecation anticipated between 2030 and 2035 (per NIST IR 8547/CNSA 2.0 guidance)
+- **Products / Services Covered**: Google Cloud API endpoints (google.com, *.googleapis.com); Application and proxy load balancers; Cloud KMS; ALTS; Cloud VPN; Cloud Interconnect; GCE OS Login; Cloud SDK; gCloud CLI; GKE service mesh; client libraries; Tink; Cloud Storage SDK; Storage Transfer Service; BigQuery CLI; Data Transfer Service; Binary Authorization; Access Approval (AXA); Cloud Build; Assured Open Source Software; Certificate Authority Service (Private CA); Google Trust Service (Merkle Tree Certificates); Cloud IAM; Confidential Computing; Cloud HSM; External Key Manager (EKM); Workspace Client-side Encryption (CSE); BoringSSL; Caliptra v2.1; TPM 2.0 v185; OpenTitan; Google Cloud Dedicated (GCD); Google Distributed Cloud (GDC)
+- **Compliance Frameworks**: NIST FIPS 203; CNSA 2.0; NIST IR 8547; IETF PLANTS Working Group (standards effort); Google Quantum Threat Model (Google internal framework)
+- **Hybrid Mode Support**: Yes. ML-KEM implemented in hybrid mode on API endpoints; load balancers support hybrid key exchange (X25519MLKEM768) for TLS 1.3, initially opt-in; Cloud KMS offers "ML-KEM and Hybrids in KMS."
+- **Current GA Status**: GA. Cloud KMS NIST-standardized PQC algorithms (ML-KEM, ML-DSA, SLH-DSA) are generally available; API endpoints and load balancers PQC support are listed as completed (load balancers opt-in); Merkle Tree Certificates are experimental.
+- **Customer Action Required**: Inventory cryptographic resources (keys, certificates) using Cloud Asset Inventory and solutions such as Wiz; update development and SRE software to PQC-supporting versions (BoringSSL, Chrome, SDKs); validate existing applications against quantum-safe APIs and load balancers; update client-side software to negotiate PQC handshakes; manage lifecycle of asymmetric keys; update Google Cloud service configurations with quantum-safe settings and policies.
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: MISMATCH — The claim on file is "Not specified," but the document explicitly specifies coverage across three domains (SNDL mitigation, integrity/non-repudiation, foundations/key management) with named services and per-service target years.
+- **Coverage Verification**: MISMATCH. The claim on file is "Not specified," but the document explicitly specifies coverage across Google Cloud services, including three risk domains (SNDL mitigation, integrity/non-repudiation, foundations/key management) with named services and per-service target years.
 - **Extraction Quality**: HIGH
 - **Source Document**: VND-018.html (338.8 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
 ## VND-019:research_ibm_com_blog_quantum_safe_roadm — IBM Corporation
@@ -90,60 +44,14 @@ source: public/vendor-roadmaps/
 - **Target Migration Dates**: 2023: organizations complete cryptography inventory and create a CBOM; 2024: NIST publishes post-quantum cryptography standards; 2025: NSA requires owners/operators of national security systems to prefer quantum-safe algorithms (CNSA 2.0)
 - **Products / Services Covered**: IBM Quantum Safe Explorer; IBM Quantum Safe Advisor; IBM Quantum Safe Remediator; IBM z16 mainframe; IBM Tape storage technology
 - **Compliance Frameworks**: NIST post-quantum cryptography standards (2024); NSA Commercial National Security Algorithm Suite 2.0 (CNSA 2.0); FIPS (FIPS-certified quantum-safe algorithms); White House OMB Memorandum M-23-02
-- **Hybrid Mode Support**: Yes — Remediator supports a hybrid implementation approach using classical and quantum-safe cryptography while transitioning toward FIPS-certified quantum-safe algorithms
-- **Current GA Status**: GA/released — "We're releasing Explorer and Advisor and the first generation of Remediator"; IBM z16 mainframe and IBM Tape storage already described as made quantum safe
-- **Customer Action Required**: Use the tools to complete cryptography inventory and create a CBOM in 2023; understand NIST standards and communicate workflow changes in 2024; begin quantum-safe transition by 2025 for organizations working with the federal government; have a quantum-safe strategy in place in the next couple of years
+- **Hybrid Mode Support**: Yes. Remediator supports a hybrid implementation approach using classical and quantum-safe cryptography while transitioning toward FIPS-certified quantum-safe algorithms.
+- **Current GA Status**: GA/released. The document states "We're releasing Explorer and Advisor and the first generation of Remediator." Quantum-safe technology is also already in the IBM z16 mainframe and IBM Tape storage.
+- **Customer Action Required**: Use the tools to complete the cryptography inventory and create a CBOM in 2023; understand how systems based on NIST standards work and communicate workflow changes (2024); begin the quantum-safe transition by 2025 if working with the federal government; have a quantum-safe strategy in place within the next couple of years.
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL — The document supports the Explorer/Advisor/Remediator descriptions, CBOM, hybrid remediation, and the 2023 inventory / 2024 NIST standards / 2025 NSA CNSA 2.0 preference timeline, but it does not mention Guardium, z/OS, or OpenSSL integrations in the main body (OpenSSL appears only in a related-post title and z16 is mentioned instead of z/OS).
+- **Coverage Verification**: PARTIAL. The document supports the Explorer/Advisor/Remediator description, CBOM, hybrid remediation, and the 2023 inventory, 2024 NIST standards and 2025 NSA/CNSA 2.0 phases, but it never mentions Guardium, z/OS, or OpenSSL integrations (only z16 mainframe appears in the main text; OpenSSL appears only in a related-post title).
 - **Extraction Quality**: HIGH
 - **Source Document**: VND-019.html (84.1 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
-
-
-## VND-021:www_infineon_com_promo_postquantumcrypto — Infineon Technologies AG
-
-- **Vendor ID**: VND-021
-- **Vendor Name**: Infineon Technologies AG
-- **Roadmap Title**: Infineon Post-Quantum Cryptography
-- **Roadmap URL**: https://www.infineon.com/promo/postquantumcryptography
-- **Publish Date**: 2025-10-15
-- **Local File**: vendor-roadmaps/VND-021_Infineon_Technologies_AG.html
-- **CSV Coverage Notes**: Infineon PQC hub: SLC27 security controller (TEGRION family, Integrity Guard 32) launched Oct 2025 with Common Criteria-certified PQC library (ML-KEM, ML-DSA), crypto-agility and in-field updates, hardened against fault/side-channel. PSOC Control C3 Performance Line samples by end-2025, production 2026 adding ML-DSA on-device key gen/signing and ML-KEM for TLS. Automotive MCUs upgraded for PQC; LMS support. | Milestone: SLC27 PQC-certified contactless/dual-interface security controller launched Oct 2025 with CC-certified ML-KEM + ML-DSA crypto library (TEGRION family, Integrity Guard 32); PSOC
-- **PQC Algorithms Announced**: None detected
-- **Target Migration Dates**: None detected
-- **Products / Services Covered**: None detected (the document text is only a site navigation menu; it lists product families such as TEGRION™ security controllers, PSOC™ Control C3 Performance Line, and AURIX™ TC4x, but none are described in a PQC context)
-- **Compliance Frameworks**: None detected
-- **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed in the document text
-- **Current GA Status**: No PQC (no PQC status is stated in the provided text)
-- **Customer Action Required**: None detected
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: MISMATCH — the document text is purely a website navigation/product-listing menu that merely names "TEGRION™ security controllers" and "PSOC™ Control C3 Performance Line" without mentioning PQC, ML-KEM, ML-DSA, LMS, Common Criteria, the SLC27, Integrity Guard 32, or any dates, so none of the claim's PQC content is supported.
-- **Extraction Quality**: LOW
-- **Source Document**: VND-021_Infineon_Technologies_AG.html (1682.4 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
-
-
-## VND-024:www_keyfactor_com_post_quantum_cryptogra — Keyfactor Inc.
-
-- **Vendor ID**: VND-024
-- **Vendor Name**: Keyfactor Inc.
-- **Roadmap Title**: Keyfactor Post-Quantum Cryptography Lab
-- **Roadmap URL**: https://www.keyfactor.com/post-quantum-cryptography-lab/
-- **Publish Date**: 2023-06-21
-- **Local File**: vendor-roadmaps/VND-024_Keyfactor_Inc..html
-- **CSV Coverage Notes**: Keyfactor PQC Lab is a resource hub (webinars, sandboxed test envs, toolkits) emphasizing crypto-agility ahead of the 2035 deadline. EJBCA 9.1 and SignServer 7.1 add quantum-safe algorithms (Dilithium/ML-DSA, SPHINCS+/SLH-DSA, Falcon) via Bouncy Castle APIs; Keyfactor Command for certificate lifecycle/IoT PKI; ACME support. Free trials on Azure Marketplace. | Milestone: EJBCA 9.1 and SignServer 7.1 deliver PQC: issuance/signing with ML-DSA (Dilithium), SLH-DSA (SPHINCS+) and Falcon via Bouncy Castle; Command available for crypto-agile PKI/cert lifecycle
-- **PQC Algorithms Announced**: Falcon; Dilithium; SPHINCS+ (stated as signing algorithms in the SignServer trial description). ML-DSA, SLH-DSA, and FN-DSA are not named in the document text.
-- **Target Migration Dates**: "all encryption must be post-quantum secure by 2035". Blog titles also reference "Why 2030 Matters for PQC" and "PQC Latecomers: Last Stop for 2026", but no specific timelines are stated in the page body.
-- **Products / Services Covered**: Keyfactor Command (30-day free trial in Azure Marketplace); SignServer (30-day free trial in Azure, signing with Falcon, Dilithium, SPHINCS+); EJBCA 9.1 and SignServer 7.1 (blog title: "Entering the Post-Quantum Era: EJBCA 9.1 and SignServer 7.1 are Here!"); Bouncy Castle (open-source cryptographic APIs in Java and C#); free SaaS-based PKI sandbox / PQC Test Drive.
-- **Compliance Frameworks**: None detected (only a reference to the NCCoE Migration to Post-Quantum Cryptography Building Block Consortium in a press release title; no standards such as FIPS 203/204/205 cited).
-- **Hybrid Mode Support**: Partial. Hybrid is referenced only in titles ("Preparing for a Quantum World: Examining the Migration Path of Hybrid Certificates"; video "Post-quantum hybrid cryptography in Bouncy Castle"), with no description of product hybrid support.
-- **Current GA Status**: Preview/trial. The document offers free trials and a test-drive sandbox. The blog title "EJBCA 9.1 and SignServer 7.1 are Here!" implies release, but GA status is not explicitly stated.
-- **Customer Action Required**: Sign up for the free PQC Test Drive; start 30-day trials of Keyfactor Command and SignServer in Azure; download Bouncy Castle; assess PKI maturity with the PKI Maturity Model eBook; "Talk to us about PQC".
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL — The document supports the resource-hub framing, crypto-agility emphasis, 2035 deadline, Command and SignServer Azure trials, and Falcon/Dilithium/SPHINCS+ signing in SignServer; but it does not mention the ML-DSA/SLH-DSA names, EJBCA issuance with PQC algorithms (only the blog title "EJBCA 9.1 and SignServer 7.1 are Here!"), Bouncy Castle as the mechanism for those products, IoT PKI, or ACME support.
-- **Extraction Quality**: MEDIUM
-- **Source Document**: VND-024_Keyfactor_Inc..html (177.4 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
 ## VND-027:www_microsoft_com_en_us_security_blog_20 — Microsoft Corporation
@@ -157,39 +65,16 @@ source: public/vendor-roadmaps/
 - **CSV Coverage Notes**: Microsoft has committed to transitioning critical products and services to post-quantum cryptography by 2029, incorporating PQC requirements into its Secure Future Initiative (SFI). ML-KEM and ML-DSA reached Windows Insiders in May 2026 and went generally available in Windows Server 2025, Windows 11 (24H2/25H2), and .NET 10 (Nov 2026 update) via CNG library and Certificate-function updates -- the initial "Foundational security components" phase of Microsoft's Quantum Safe Program.
 - **PQC Algorithms Announced**: ML-KEM; ML-DSA
 - **Target Migration Dates**: Transition to post-quantum cryptography in critical products and services by 2029
-- **Products / Services Covered**: Microsoft Quantum Safe Program (QSP); "major platforms" (specific products not named in this document); Microsoft 365 Baseline Security Mode is mentioned but is not a PQC product
+- **Products / Services Covered**: Microsoft Quantum Safe Program (QSP); "major platforms" (no specific products named); Microsoft Secure Future Initiative (SFI) engineering requirement
 - **Compliance Frameworks**: None detected
 - **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed
-- **Current GA Status**: GA — the document states "Quantum-safe algorithms (ML-KEM, ML-DSA) are available today across major platforms" (no specific products or GA/Preview distinction given)
+- **Current GA Status**: Available ("Quantum-safe algorithms (ML-KEM, ML-DSA) are available today across major platforms"); the document does not use the term GA, Beta, or Preview
 - **Customer Action Required**: "Inventory your cryptographic dependencies now and establish transition plans for post-quantum readiness."
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL — The document supports the 2029 goal for critical products and services, PQC as an SFI-measured engineering requirement, and ML-KEM/ML-DSA availability "across major platforms." However, it does not mention Windows Insiders in May 2026, Windows Server 2025, Windows 11 24H2/25H2, .NET 10, CNG/Certificate-function updates, or a "Foundational security components" phase, so those specifics are unsupported here (and the cited blog post, "Accelerating quantum-safe readiness," is only referenced, not included).
-- **Extraction Quality**: LOW — PQC content is limited to a brief paragraph in a general SFI progress report; no product-level, standards, or hybrid-mode details are provided.
+- **Coverage Verification**: PARTIAL — The document supports the 2029 transition goal, PQC as an SFI-measured engineering requirement, and ML-KEM/ML-DSA availability "across major platforms," but it does not mention Windows Insiders in May 2026, Windows Server 2025, Windows 11 24H2/25H2, .NET 10, CNG/Certificate-function updates, or the "Foundational security components" phase, so those specifics are unverified here.
+- **Extraction Quality**: MEDIUM — PQC content is limited to a short "Future-ready security" section in a broader SFI progress post, with no product-level detail, standards references, or hybrid-mode discussion.
 - **Source Document**: VND-027.html (275.0 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
-
-
-## VND-028:www_nxp_com_company_about_nxp_smarter_wo — NXP Semiconductors N.V.
-
-- **Vendor ID**: VND-028
-- **Vendor Name**: NXP Semiconductors N.V.
-- **Roadmap Title**: Conservative Post-Quantum Security with FrodoKEM
-- **Roadmap URL**: https://www.nxp.com/company/about-nxp/smarter-world-blog/BL-POST-QUANTUM-SECURITY-WITH-FRODOKEM
-- **Publish Date**: 2023-05-24
-- **Local File**: vendor-roadmaps/VND-028_NXP_Semiconductors_N.V..html
-- **CSV Coverage Notes**: (2026-07-01: original URL (BL-NXP-STANDS-POST-QUANTUM-CRYPTOGRAPHY) returns HTTP 404; replaced with a current, confirmed-live NXP PQC blog post.) (2026-07-01 r1: publish_date corrected 2025-11-18 -> 2023-05-24 per JSON-LD datePublished and visible "May 24, 2023" byline in the archived HTML; 2025-11-18 is the page dateModified. url_needs_review: roadmap_url returns HTTP 404 to automated checks (WebFetch + browser-UA curl), but nxp.com serves 404 to ALL automated fetches including the homepage (bot blocking), so liveness could not be verified programmatically; the URL remains the canonical search-indexed location and no relocated/alternate URL for the same FrodoKEM post was found. Archived HTML in local_file is the durable proof.)
-- **PQC Algorithms Announced**: FrodoKEM (FrodoKEM-AES-640); CRYSTALS-Kyber (Kyber, Kyber-512); Dilithium; Rainbow (mentioned as broken); SIKE (mentioned as broken). Note: the document refers to Kyber/Dilithium by pre-standard names and does not use ML-KEM/ML-DSA.
-- **Target Migration Dates**: None detected
-- **Products / Services Covered**: NXP LPC800 series (cited as an example of small-memory devices where a straightforward FrodoKEM implementation cannot run); no PQC-enabled product is specified.
-- **Compliance Frameworks**: NIST (PQC standardization process); German BSI; French ANSSI; ISO (FrodoKEM under consideration for standardization); IEC 62443, ISO 18013, and Connectivity Standards Alliance Access Control Working Group (mentioned only in author bio, not as PQC compliance)
-- **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed.
-- **Current GA Status**: No PQC product GA stated; the document is research/blog content describing FrodoKEM optimization for embedded devices (low-memory implementations deployable on devices with as little as 16kB SRAM).
-- **Customer Action Required**: None detected
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL — The document's visible "May 24, 2023" byline and its stated page dates (datePublished 2023-05-24; dateModified 2025-11-18) support the corrected publish date, and its FrodoKEM content matches the described post, but the document text says nothing about the original URL's 404, the URL replacement, or bot-blocking/liveness, so those parts cannot be confirmed.
-- **Extraction Quality**: MEDIUM — Substantial PQC technical content (FrodoKEM, Kyber, embedded benchmarks), but no migration dates, product availability, hybrid mode, or customer actions.
-- **Source Document**: VND-028_NXP_Semiconductors_N.V..html (68.9 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
 ## VND-029:blogs_oracle_com_security_post_quantum_c — Oracle Corporation
@@ -201,87 +86,18 @@ source: public/vendor-roadmaps/
 - **Publish Date**: 2025-11-18
 - **Local File**: vendor-roadmaps/VND-029_Oracle_Corporation.html
 - **CSV Coverage Notes**: Discusses challenges of adopting post-quantum cryptography, including the need for standards, interoperability, and new APIs, and addresses risks like "harvest now and decrypt later" attacks on data at rest and in transit.
-- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA; HSS/LMS (LMS); stateless or stateful hash-based digital signatures (unspecified)
-- **Target Migration Dates**: JDK 26 release in March 2026 (ML-DSA JAR signing; Hybrid Public Key Encryption API); JDK 27 (PQC TLS mechanisms combining post-quantum and traditional algorithms; no date given). No overall migration deadline stated.
-- **Products / Services Covered**: Oracle AI Database 26ai (ML-KEM key exchange, ML-DSA signing, TLS quantum-safe key exchange, AES-256); Oracle Java/JDK (JEP 452 KEM API in JDK 21; JEP 478 KDF API in JDK 24; LMS in JDK 21; ML-KEM JEP 496 and ML-DSA JEP 497 in JDK 24); Oracle Jipher (OpenSSL 3.5-based, pending FIPS validation); Oracle Linux 9.7 and 10.1 (OpenSSL 3.5 with PQC); Oracle Cloud and Oracle Exadata (via Oracle Linux)
-- **Compliance Frameworks**: FIPS 203 (ML-KEM); FIPS 204 (ML-DSA); FIPS 140 (Oracle Jipher); CNSA 2.0; NIST SP 800-208; RFC 8554; RFC 9180; IETF RFCs; TLS 1.3
-- **Hybrid Mode Support**: Yes. Oracle is implementing hybrid key establishment (classical plus quantum-safe) across TLS 1.3, SSH, and IKE v2 without PKI changes or new certificates; a pure PQC key-exchange option is also available, and non-hybrid solutions may be supported for CNSA 2.0 systems. Classical and PQC signatures are planned side by side for firmware signing.
-- **Current GA Status**: GA. PQC is shipped in released products: ML-KEM and ML-DSA in JDK 24, Oracle AI Database 26ai, and OpenSSL 3.5 PQC in Oracle Linux 9.7/10.1. PQC in Oracle Jipher awaits FIPS validation, and further items are planned.
-- **Customer Action Required**: Transition to TLS 1.3 as a prerequisite for PQC for data in transit; upgrade to current versions of Oracle Database, Java, and Linux; follow PQC standards rather than non-standard solutions; be wary of sweeping vendor claims; review third-party components in applications.
+- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA; HSS/LMS; stateless or stateful hash-based digital signatures
+- **Target Migration Dates**: JDK 26 (March 2026): ML-DSA JAR signing and Hybrid Public Key Encryption API; JDK 27: PQC TLS mechanisms combining post-quantum and traditional algorithms (planned); Oracle Linux 9.7 and 10.1 already offer OpenSSL 3.5 with PQC. No overall migration deadline stated.
+- **Products / Services Covered**: Oracle AI Database 26ai (ML-KEM, ML-DSA, quantum-safe TLS key exchange, AES-256); Oracle Java/JDK (JEP 452 KEM API in JDK 21; JEP 478 KDF API in JDK 24; LMS in JDK 21; ML-KEM JEP 496 and ML-DSA JEP 497 in JDK 24); OpenSSL 3.5 contributions; Oracle Jipher (FIPS 140 validated OpenSSL module); Oracle Linux 9.7 and 10.1; Oracle Cloud and Oracle Exadata (via Oracle Linux)
+- **Compliance Frameworks**: FIPS 203 (ML-KEM); FIPS 204 (ML-DSA); FIPS 140; CNSA 2.0; NIST SP 800-208; RFC 8554 (LMS); RFC 9180 (HPKE); IETF RFCs
+- **Hybrid Mode Support**: Yes. Oracle is implementing hybrid key establishment combining classical and quantum-safe mechanisms across TLS 1.3, SSH, and IKE v2, without changes to PKI or new certificates. Pure PQC key exchange is offered as an option, and non-hybrid solutions may be supported for CNSA 2.0 systems.
+- **Current GA Status**: GA. PQC is already delivered in Oracle AI Database 26ai, JDK 21/24 releases, and Oracle Linux 9.7/10.1 with OpenSSL 3.5. Oracle Jipher PQC awaits FIPS validation.
+- **Customer Action Required**: Transition to TLS 1.3 as a prerequisite for PQC on data in transit; upgrade to current versions of Oracle Database, Java, and Linux; follow PQC standards rather than non-standard solutions; be wary of sweeping vendor claims; developers should consider third-party components that may be updated or phased out.
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL. The document covers the challenges (standards, interoperability, new APIs) and "harvest now and decrypt later" risks for data at rest and in transit, but the claim omits the document's substantial Oracle PQC strategy and product-specific implementations (ML-KEM/ML-DSA in Database, Java, Linux).
+- **Coverage Verification**: PARTIAL. The document does cover challenges (standards, interoperability, new APIs) and "harvest now and decrypt later" risks for data at rest and in transit, but the claim omits the document's substantial Oracle-specific PQC strategy, product implementations, and customer recommendations.
 - **Extraction Quality**: HIGH
 - **Source Document**: VND-029_Oracle_Corporation.html (72.5 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
-
-
-## VND-032:www_redhat_com_en_blog_whats_new_post_qu — Red Hat Inc.
-
-- **Vendor ID**: VND-032
-- **Vendor Name**: Red Hat Inc.
-- **Roadmap Title**: What's new in post-quantum cryptography in RHEL 10.1
-- **Roadmap URL**: https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101
-- **Publish Date**: Unknown
-- **Local File**: vendor-roadmaps/VND-032_Red_Hat_Inc.html
-- **CSV Coverage Notes**: None
-- **PQC Algorithms Announced**: ML-KEM; ML-DSA; ML-DSA-87 (hybrid with Ed448)
-- **Target Migration Dates**: None detected
-- **Products / Services Covered**: Red Hat Enterprise Linux (RHEL) 10.1; RHEL 10.0 (technology preview); RHEL 9.7 (PQC in TLS via "PQ" crypto policy module); OpenSSL; GnuTLS; NSS; Go (ML-KEM only as of 1.24); OpenSSH/SSH (PQC key exchange by default); Sequoia-PGP; sq-cryptoki and sq tools (PKCS#11); RPM package signing (ipmitool-1.8.19-10.el10_1 in RHBA-2025:23156)
-- **Compliance Frameworks**: NIST (ML-DSA described as a "NIST-standardized PQC algorithm"); European Cyber Resilience Act (referenced as an industry push for secure by default); PKCS#11 3.2 (HSM integration); OpenPGP PQC specification (in final stages). No FIPS numbers or CNSA 2.0 explicitly cited.
-- **Hybrid Mode Support**: Yes. Hybrid ML-KEM key exchange in TLS; RPM signing with hybrid ML-DSA-87 + Ed448 key (packages also still carry RSA signature); recommends dual classic/PQC TLS certificate servers.
-- **Current GA Status**: GA. ML-KEM and ML-DSA in TLS are "generally available and fully supported in Go, OpenSSL, GnuTLS and NSS" in RHEL 10.1 (previously technology preview in RHEL 10.0); PQC key exchange enabled by default; PQC-signed RPM packages already shipping.
-- **Customer Action Required**: Roll out PQC key exchange and test hybrid PQC key exchange in TLS deployments; make plans for and test dual classic/PQC TLS certificate setups on TLS servers; on RHEL 9.7, enable PQC via `sudo update-crypto-policies --set DEFAULT:PQ`; verify policy with `update-crypto-policies --show`; partners can sign RPMs with post-quantum keys and integrate HSMs via PKCS#11 3.2.
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: MISMATCH. The claim on file is "Not specified", but the document explicitly specifies coverage (RHEL 10.1 TLS, SSH, RPM package signing, OpenSSL/GnuTLS/NSS/Go, RHEL 9.7 via the PQ policy module).
-- **Extraction Quality**: HIGH
-- **Source Document**: VND-032_Red_Hat_Inc.html (358.3 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
-
-
-## VND-041:cpl_thalesgroup_com_encryption_post_quan — Thales Group
-
-- **Vendor ID**: VND-041
-- **Vendor Name**: Thales Group
-- **Roadmap Title**: Post-Quantum Crypto Agility | Thales CPL
-- **Roadmap URL**: https://cpl.thalesgroup.com/encryption/post-quantum-crypto-agility
-- **Publish Date**: 2025-07-29
-- **Local File**: vendor-roadmaps/VND-041_Thales_Group.html
-- **CSV Coverage Notes**: Thales's PQC-ready portfolio spans Luna HSMs (ML-KEM/ML-DSA/SLH-DSA support built into core firmware), High Speed Encryptors (FPGA-based, field-upgradable for crypto-agile network encryption with QKD/QRNG integration and a Transport Independent Mode that avoids public key exchange to mitigate harvest-now-decrypt-later risk), and general PQC-readiness assessment services. Positioned as a portfolio-wide crypto-agility strategy rather than a single product.
-- **PQC Algorithms Announced**: ML-KEM (FIPS 203); ML-DSA (FIPS 204); SLH-DSA (FIPS 205)
-- **Target Migration Dates**: None detected
-- **Products / Services Covered**: Luna HSMs (Hardware Security Modules); High Speed Encryptors (HSE); Transport Independent Mode (TIM) on HSEs; QKD and QRNG integration; Luna HSM partner integrations; PQC-ready environment testing/assessment ("Test Your PQC Assessment")
-- **Compliance Frameworks**: NIST FIPS 203, FIPS 204, FIPS 205; NIST transition/migration guidance; NSA CNSA 2.0
-- **Hybrid Mode Support**: Yes. The document states HSEs offer "hybrid, in-field upgradable configurations" for key exchange and authentication, and that organizations will use hybrid cryptography so classical and PQC algorithms coexist during migration.
-- **Current GA Status**: GA (implied, not explicitly labeled). Luna HSMs are described as already incorporating ML-KEM, ML-DSA, and SLH-DSA "directly into core firmware," and HSEs as supporting these algorithms. No GA, Beta, or release-date wording is stated.
-- **Customer Action Required**: Identify quantum-vulnerable cryptography across applications, infrastructure, certificates, APIs, firmware, networks, and machine identities; prioritize high-risk and long-lived data and assets (trust anchors, signing environments); build a phased, crypto-agile hybrid migration plan; test applications, cryptographic workflows, and data flows in a PQC-ready environment; contact Thales experts / take the PQC assessment.
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: CONSISTENT. The document states Luna HSMs incorporate ML-KEM/ML-DSA/SLH-DSA "directly into core firmware," that HSEs are "Built on field-upgradable FPGAs" with QKD/QRNG integration and Transport Independent Mode that "eliminates the need for public key exchange" to mitigate HNDL, and it offers a PQC readiness test/assessment within a crypto-agility framing.
-- **Extraction Quality**: HIGH
-- **Source Document**: VND-041_Thales_Group.html (363.1 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
-
-
-## VND-045:www_wolfssl_com_support_for_the_official — wolfSSL Inc.
-
-- **Vendor ID**: VND-045
-- **Vendor Name**: wolfSSL Inc.
-- **Roadmap Title**: wolfSSL Support for NIST PQC Standards (ML-KEM & ML-DSA)
-- **Roadmap URL**: https://www.wolfssl.com/support-for-the-official-post-quantum-standards-ml-kem-and-ml-dsa/
-- **Publish Date**: 2024-10-01
-- **Local File**: vendor-roadmaps/VND-045_wolfSSL_Inc..html
-- **CSV Coverage Notes**: wolfSSL/wolfCrypt have full production support for ML-KEM (FIPS 203) and ML-DSA (FIPS 204), usable across wolfSSL, wolfBoot and wolfPKCS11 for embedded/IoT/TLS. SLH-DSA (FIPS 205) offered for specialized applications on request. Page revised Sep/Oct 2024. | Milestone: Full ML-KEM (FIPS 203) and ML-DSA (FIPS 204) implementation shipping in wolfSSL/wolfCrypt today; SLH-DSA available on request
-- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA; Kyber; Dilithium; SPHINCS+; LMS; XMSS
-- **Target Migration Dates**: None detected
-- **Products / Services Covered**: wolfSSL library (with Dilithium and Kyber enabled via configure; benchmarks mentioned)
-- **Compliance Frameworks**: NIST FIPS 203; NIST FIPS 204; NIST FIPS 205
-- **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed (the document only says ML-KEM replaces ECDH and ML-DSA replaces ECDSA).
-- **Current GA Status**: GA — the document states wolfSSL has "full implementation and support for ML-KEM and ML-DSA" that can be downloaded and tried now; SLH-DSA implementation/support is offered via contact.
-- **Customer Action Required**: Download the wolfSSL library, configure it to enable Dilithium and Kyber, and run the benchmarks; contact facts@wolfSSL.com or +1 425 245 8247 for SLH-DSA implementation/support or questions.
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL — The document supports full ML-KEM/ML-DSA implementation and support in wolfSSL and SLH-DSA being available via contact, but it never mentions wolfCrypt, wolfBoot, wolfPKCS11, embedded/IoT/TLS use cases, or "production" status, and its dates (published 2024-10-01, modified 2024-09-27) only loosely match "Sep/Oct 2024."
-- **Extraction Quality**: MEDIUM
-- **Source Document**: VND-045_wolfSSL_Inc..html (66.7 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
 ## VND-057:blog_cloudflare_com_post_quantum_roadmap — Cloudflare Inc.
@@ -295,177 +111,476 @@ source: public/vendor-roadmaps/
 - **CSV Coverage Notes**: None
 - **PQC Algorithms Announced**: None detected
 - **Target Migration Dates**: Fully post-quantum (PQ) secure including post-quantum authentication by 2029; post-quantum encryption enabled for all websites and APIs in 2022; preparation of PQ migration began in 2019
-- **Products / Services Covered**: Most Cloudflare products are secure against HNDL attacks via post-quantum encryption by default since 2022; over 65% of human traffic to Cloudflare is post-quantum encrypted; remaining products being upgraded (specific product names not detailed in the available text)
+- **Products / Services Covered**: Websites and APIs (post-quantum encryption); "most Cloudflare products are secure against HNDL attacks, and we're working to upgrade the rest"; no specific product names listed in the available text
 - **Compliance Frameworks**: None detected
-- **Hybrid Mode Support**: No
-- **Current GA Status**: GA (post-quantum encryption enabled by default since 2022 for websites and APIs; post-quantum authentication still planned for 2029)
-- **Customer Action Required**: Organizations are urged to treat the quantum threat with urgency, prioritize long-lived keys (root certificates, API auth keys, code-signing certs), disable quantum-vulnerable cryptography to prevent downgrade attacks, rotate secrets (passwords, access tokens) previously exposed in quantum-vulnerable systems, and assess the Q-Day impact on direct and indirect third-party dependencies
+- **Hybrid Mode Support**: No (not discussed in the available text; the document does discuss downgrade protection via "PQ HSTS" and certificate transparency, and notes systems must disable quantum-vulnerable cryptography)
+- **Current GA Status**: GA — post-quantum encryption enabled by default since 2022, with over 65% of human traffic to Cloudflare post-quantum encrypted; post-quantum authentication is still in progress (targeted by 2029)
+- **Customer Action Required**: Treat the migration with urgency; assess impact of a potential Q-Day on third-party dependencies, both direct and indirect (including critical business dependencies like financial services and utilities); disable quantum-vulnerable cryptography to prevent downgrade attacks; rotate all secrets (passwords, access tokens) previously exposed in quantum-vulnerable systems; prioritize long-lived keys (root certificates, API auth keys, code-signing certs)
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: MISMATCH — The claim on file ("Not specified") is not borne out, as the document specifies a 2029 full-PQ target, 2022 PQ encryption for all websites and APIs, and over 65% PQ-encrypted human traffic.
-- **Extraction Quality**: MEDIUM — Clear timelines and status are provided, but the text is truncated and names no specific PQC algorithms, standards, or hybrid-mode details.
+- **Coverage Verification**: MISMATCH — the claim on file ("Not specified") conflicts with the document, which explicitly covers websites and APIs for PQ encryption (since 2022) and states a 2029 target for full PQ security including authentication.
+- **Extraction Quality**: MEDIUM — clear timelines and commitments are present, but the text is truncated and names no specific PQC algorithms, products, or standards.
 - **Source Document**: VND-057_Cloudflare_Inc.html (501.9 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
-## VND-058:www_hashicorp_com_en_blog_nist_s_post_qu — HashiCorp Inc.
+## VND-159:gi_de_com_en_digital_security_digital_in — Giesecke+Devrient GmbH
 
-- **Vendor ID**: VND-058
-- **Vendor Name**: HashiCorp Inc.
-- **Roadmap Title**: HashiCorp Post-Quantum Cryptography Plans
-- **Roadmap URL**: https://www.hashicorp.com/en/blog/nist-s-post-quantum-cryptography-standards-our-plans
-- **Publish Date**: 2024-09-04
-- **Local File**: vendor-roadmaps/VND-058_HashiCorp_Inc..html
-- **CSV Coverage Notes**: HashiCorp plans phased PQC adoption beginning with the Vault transit secrets engine, incorporating the three NIST algorithms (ML-KEM first; ML-DSA/SLH-DSA later) and hybrid classical+PQ schemes, expanding to other products as Go and standards bodies converge. No firm version/release dates given. | Milestone: Staged PQC rollout in Vault starting with the transit secrets engine, adopting NIST ML-KEM/ML-DSA/SLH-DSA and hybrid schemes as Go/standards support matures
-- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA; FN-DSA (based on FALCON, described as expected later in 2024)
-- **Target Migration Dates**: None detected. (The only date-like statement is NIST's prediction that "the first post-quantum certificates won't be commercially available until 2026"; this is not a HashiCorp commitment.)
-- **Products / Services Covered**: Vault transit secrets engine (PQC support first); other Vault secrets engines (hybrid schemes); Vault and "other HashiCorp products" (hybrid implementations, including PKI schemes, once Go and standards bodies reach consensus)
-- **Compliance Frameworks**: NIST (PQC standards: ML-KEM, ML-DSA, SLH-DSA, FN-DSA); NIST-NCCoE; ETSI
-- **Hybrid Mode Support**: Yes (planned). HashiCorp will "continue to research and build support for hybrid schemes that enable current and post-quantum cryptography algorithms to coexist in transit and other Vault secrets engines," and will incorporate hybrid implementations (e.g., PKI) into Vault and other products once Go and standards bodies agree on maturity.
-- **Current GA Status**: Planned. No PQC feature is stated as GA, Beta, or Preview; PQC support is planned for "upcoming Vault releases."
-- **Customer Action Required**: Institute a post-quantum readiness program/task force; prioritize and assess high-risk assets/data; discover and inventory cryptographic usage and dependencies (crypto-agility); enforce zero trust security and use HashiCorp Vault to secure and automate the secret lifecycle; create a migration plan with fallback mechanisms; establish ongoing governance and monitoring; experiment with available PQC implementations; update systems as ML-KEM-capable upgrades become available; contact sales or support with questions.
+- **Vendor ID**: VND-159
+- **Vendor Name**: Giesecke+Devrient GmbH
+- **Roadmap Title**: Post-quantum cryptography
+- **Roadmap URL**: https://gi-de.com/en/digital-security/digital-infrastructures/post-quantum-cryptography
+- **Publish Date**: Unknown
+- **Local File**: vendor-roadmaps/VND-159_Giesecke_Devrient_GmbH.html
+- **CSV Coverage Notes**: References NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA). Covers PQC SIM/eSIM (mobile/IoT) and SINA-by-secunet hardware platforms addressing store-now-decrypt-later. Describes prototypes + active standardization participation, not yet widescale deployment.
+- **PQC Algorithms Announced**: None detected (the document names only the standards FIPS 203 "Module-Lattice-Based Key-Encapsulation Mechanism Standard", FIPS 204 "Module-Lattice-Based Digital Signature Standard" and FIPS 205 "Stateless Hash-Based Digital Signature Standard"; the algorithm names ML-KEM, ML-DSA and SLH-DSA are not stated)
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: G+D quantum-safe SIM and eSIM solutions; secunet SINA product family (hardware platforms)
+- **Compliance Frameworks**: NIST FIPS 203; NIST FIPS 204; NIST FIPS 205
+- **Hybrid Mode Support**: No (hybrid classical+PQC mode is not discussed)
+- **Current GA Status**: GA for secunet's SINA ("already provides a market-ready solution", described as involving "elements of PQC"); Preview/prototype for G+D's own products ("developing prototypes"; positioned to deliver PQC-enhanced products once standards are finalized)
+- **Customer Action Required**: Download the whitepaper on quantum-safe cryptography; explore G+D and secunet products and solutions; contact G+D with questions or for expert advice
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL. The document supports the staged Vault transit-engine rollout, the three NIST algorithms, hybrid schemes, expansion to other products once Go/standards bodies converge, and the absence of firm release dates; however, it does not say ML-KEM will come first for HashiCorp's rollout (it only says it expects large-scale ML-KEM adoption and that ML-DSA/SLH-DSA adoption "will take longer" as a general industry expectation).
-- **Extraction Quality**: HIGH
-- **Source Document**: VND-058_HashiCorp_Inc..html (274.8 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Coverage Verification**: PARTIAL. The document supports the FIPS 203/204/205 references (NIST section), the SIM/eSIM and SINA store-now-decrypt-later coverage, and the prototypes plus standardization participation; however, it never names ML-KEM, ML-DSA or SLH-DSA, and it states secunet's SINA is already "market-ready", which conflicts with "not yet widescale deployment" for that product.
+- **Extraction Quality**: MEDIUM
+- **Source Document**: VND-159_Giesecke_Devrient_GmbH.html (119.0 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
-## VND-146:www_cisco_com_site_us_en_about_trust_cen — Robust Intelligence (Cisco AI Defense)
+## VND-180:info_quintessencelabs_com_hubfs_PDFs_Qui — QuintessenceLabs Pty Ltd.
 
-- **Vendor ID**: VND-146
-- **Vendor Name**: Robust Intelligence (Cisco AI Defense)
-- **Roadmap Title**: Cisco Post-Quantum Cryptography (Trust Center)
-- **Roadmap URL**: https://www.cisco.com/site/us/en/about/trust-center/post-quantum-cryptography.html
-- **Publish Date**: 2026-02-01
-- **Local File**: vendor/VND-146.pdf
-- **CSV Coverage Notes**: Robust Intelligence is now part of Cisco (AI Defense / Foundation AI); it has no separate PQC roadmap and inherits Cisco's program. Cisco Quantum Resilience Framework (quantum-safe communications + quantum-safe products) targets quantum-safe communications across most core products by Dec 2026; IOS XE 26 full-stack PQC; ML-KEM/ML-DSA/SLH-DSA rollout 2026-2027. | Milestone: Cisco commits to quantum-safe communications across most of its core portfolio by December 2026 under its Quantum Resilience Framework. Network examples: FTD 10.5/ASA 9.25 (ML-KEM VPN) targeted late 2026; FTD/ASA 11.0 add ML
+- **Vendor ID**: VND-180
+- **Vendor Name**: QuintessenceLabs Pty Ltd.
+- **Roadmap Title**: qConnect Quantum Safe Key Distributor
+- **Roadmap URL**: https://info.quintessencelabs.com/hubfs/PDFs/QuintessenceLabs-qConnect-Quantum-Safe-Key-Distributor-Product-Sheet.pdf
+- **Publish Date**: Unknown
+- **Local File**: vendor/VND-180.pdf
+- **CSV Coverage Notes**: qConnect: quantum-safe key distribution supporting "NIST approved PQC algorithms" (unnamed) and/or QKD, plus ETSI 014, Cisco SKIP, Nokia Key Output protocols. Hybrid PQC+QKD deployment options.
 - **PQC Algorithms Announced**: None detected
-- **Target Migration Dates**: Quantum-safe communications protocols planned by December 2026 and by June 2027 (per portfolio table); some items (e.g., Nexus Dashboard, ACI, NX-OS) noted as "July/Aug 2027 depending on software release schedule"
-- **Products / Services Covered**: Enterprise Routing (IOS-XE) incl. Cisco Secure Router 8131H, 8151H-C, 8211, 8221, 8221L, 8225, 8650, 8255; Enterprise Switching (IOS-XE) incl. C9550, C9350; Enterprise Wireless (IOS-XE) incl. CW9800H1, CW9800H1-MCG, CW9800H2, CW9800M, CW9800L, CW9800L-MCG; IoT (IOS-XE); Data Center Networking (NX-OS) incl. N9300 Fixed Switch, Nexus Dashboard; Data Center Networking (ACI); Service Provider (IOS-XR) incl. Cisco 8000, NCS5700, NCS540 series; Firewalls & VPNs (1200, 3100, 4200, 6100); Secure Client; Catalyst Center; Webex App and Devices; Meraki Dashboard; Splunk; ThousandEyes; Identity Services Engine; Duo
-- **Compliance Frameworks**: None detected (only "DoD IL5" is mentioned as an authorization level for Splunk cloud offerings; no PQC standards such as FIPS 203/204/205 or CNSA 2.0 are cited)
-- **Hybrid Mode Support**: Partial. "Hybrid PQC capabilities" are listed for Splunk, "TLS and SFTP (Hybrid)" for Catalyst Center, and "hybrid configuration" for Meraki Dashboard secure management communications; no further technical detail is given
-- **Current GA Status**: Planned. The document describes a roadmap with future dates ("Planned Products / Platforms", "Future Shipments", "Future PQC SKUs") and no GA or Beta announcement
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: qConnect Quantum Safe Key Distributor; qConnect 100 (virtual appliance); qConnect 200 (1RU 19-inch rack mount with internal QRNG)
+- **Compliance Frameworks**: ETSI 014; ETSI 020 (support dependent on finalisation of the standard); Cisco SKIP; NOKIA SMS/NE (also referenced as NOKIA SMS/PSS)
+- **Hybrid Mode Support**: Partial. Hybrid QKD/PQC key delivery is described (PQC mTLS links extend QKD reach, with PQC fallback if QKD links fail; provider mode can optionally wrap keys with QKD-derived keys). Hybrid classical+PQC cryptography is not discussed.
+- **Current GA Status**: Unclear. The document is a product datasheet describing PQC-based key distribution as a current feature, but it does not state a GA/Beta/Preview status or name any PQC algorithms.
 - **Customer Action Required**: None detected
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL. The document supports the Cisco-wide Dec 2026 / mid-2027 quantum-safe communications timeline and the IOS-XE, firewall and VPN coverage, but it never mentions Robust Intelligence, AI Defense, the "Quantum Resilience Framework", ML-KEM/ML-DSA/SLH-DSA, IOS XE 26, or FTD 10.5/ASA 9.25/11.0 versions, so those parts of the claim are unaddressed.
-- **Extraction Quality**: MEDIUM. The document gives good product and timeline coverage but names no specific PQC algorithms, standards, or customer actions.
-- **Source Document**: VND-146.pdf (256.0 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Coverage Verification**: PARTIAL. The document supports PQC and/or QKD key distribution, hybrid PQC/QKD delivery, and ETSI 014, Cisco SKIP and NOKIA interfaces, but it never mentions "NIST approved PQC algorithms" or any NIST reference, only "Post Quantum algorithms" generically.
+- **Extraction Quality**: LOW
+- **Source Document**: VND-180.pdf (739.7 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
-## VND-168:ir_arqit_uk_sec_filings_all_sec_filings_ — Arqit Quantum Inc.
+## VND-247:cyber_gouv_fr_enjeux_technologiques_cryp — Agence nationale de la sécurité des systèmes d'information (ANSSI)
 
-- **Vendor ID**: VND-168
-- **Vendor Name**: Arqit Quantum Inc.
-- **Roadmap Title**: Arqit Quantum-Safe Security Approach
-- **Roadmap URL**: https://ir.arqit.uk/sec-filings/all-sec-filings/content/0001104659-25-051848/0001104659-25-051848.pdf
-- **Publish Date**: 2025
-- **Local File**: vendor/VND-168.pdf
-- **CSV Coverage Notes**: Arqit's quantum-safe approach centers on the SKA Platform (Symmetric Key Agreement) delivering quantum-safe key agreement with perfect forward secrecy; products: PQC Migration / Encryption Intelligence (crypto discovery), SKA Edge & Central Controllers, NetworkSecure. FIPS 140-3 validated, hybrid/crypto-agile, supports symmetric-only provisioning. Formally verified (Tamarin, Univ. of Surrey). Recent 2024-2025 industry awards. | Milestone: FIPS 140-3 validated Symmetric Key Agreement (SKA) Platform with hybrid crypto-agility; software-only SKA Edge/Central Controllers plus NetworkSecure and PQC
+- **Vendor ID**: VND-247
+- **Vendor Name**: Agence nationale de la sécurité des systèmes d'information (ANSSI)
+- **Roadmap Title**: Cryptographie post-quantique (PQC)
+- **Roadmap URL**: https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/
+- **Publish Date**: 2026-06-08
+- **Local File**: vendor/VND-247.html
+- **CSV Coverage Notes**: Official ANSSI PQC guidance (URL migrated from ssi.gouv.fr to cyber.gouv.fr, redirect confirmed). Recommends hybrid pre-quantum+PQC mechanisms; PQC required for product qualification starting 2027; advises against purchasing non-PQC products after 2030. Cites first CC certifications for Thales and Samsung PQC products. Scope: classified defense, SAIV, certified/qualified products.
+- **PQC Algorithms Announced**: None detected (only generic references to "algorithmes post-quantiques" and "cryptographie post-quantique à base de réseaux euclidiens"; no named algorithms such as ML-KEM or ML-DSA)
+- **Target Migration Dates**: PQC obligations to enter qualification from 2027; not reasonable to buy products without PQC after 2030; transition expected to last "plus d'une dizaine d'années"
+- **Products / Services Covered**: Solutions from Thales and Samsung (first two ANSSI-certified products with lattice-based PQC, evaluated by CEA-Leti); ANSSI guides/referentials being updated: guide des mécanismes cryptographiques (annexe B1 du RGS) and référentiel IPsecDR; technical recommendations for PQC transition of SSHv2, IPsec, and TLS 1.3
+- **Compliance Frameworks**: ANSSI Visa de sécurité (certification/qualification); RGS (annexe B1); SAIV (systèmes d'information vitale); NIST PQC standardization process (referenced); IPsecDR
+- **Hybrid Mode Support**: Yes — ANSSI recommends hybrid key establishment or signature mechanisms combining a recognized pre-quantum public-key algorithm with an additional post-quantum algorithm, and encourages entities to begin migrating to hybridized PQC
+- **Current GA Status**: GA (certified) — first two ANSSI-certified products with lattice-based PQC (Thales, Samsung) have received security visas; qualification obligations still planned (from 2027)
+- **Customer Action Required**: Include the quantum threat in risk analysis; start a cryptography usage inventory now; prioritize critical use cases; account for PQC in IS renewal cycles; begin migration to hybrid PQC algorithms; avoid buying non-PQC products after 2030
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: CONSISTENT — the document supports every element of the claim: hybrid recommendation, qualification obligations from 2027, the post-2030 purchasing advice, Thales and Samsung certifications (though the document says ANSSI "Visa de sécurité" evaluated by CEA-Leti, not explicitly "CC"), and the regulated scope (classified defense/Diffusion Restreinte, SAIV, product certifications/qualifications); the URL migration/redirect detail is not verifiable from the document text.
+- **Extraction Quality**: HIGH
+- **Source Document**: VND-247.html (49.4 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-253:www_pqcee_com_pages_post_quantum_cryptog — pQCee Inc.
+
+- **Vendor ID**: VND-253
+- **Vendor Name**: pQCee Inc.
+- **Roadmap Title**: Post Quantum Cryptography FAQ
+- **Roadmap URL**: https://www.pqcee.com/pages/post-quantum-cryptography-faq
+- **Publish Date**: 2025-02-23
+- **Local File**: vendor-roadmaps/VND-253_pQCee_Inc..html
+- **CSV Coverage Notes**: Educational FAQ (authored by Tan Teik Guan) referencing 5 products (PacketQC, inoQulate, QKDLite, QuICScript, SafeQuard) without per-product algorithm detail. Cites 2028-2045 CRQC emergence estimates, 2030 as the commonly-used planning baseline.
+- **PQC Algorithms Announced**: None detected
+- **Target Migration Dates**: None detected (document cites CRQC emergence estimates of 2028 to 2045, with 2030 as the date most governments and large security organizations expect, but states no vendor migration deadlines)
+- **Products / Services Covered**: PacketQC; inoQulate; QKDLite; QuICScript; SafeQuard (listed only as site navigation items, with no descriptions)
+- **Compliance Frameworks**: None detected
+- **Hybrid Mode Support**: Partial. The FAQ recommends "hybrid approaches (instead of a post-quantum-only implementation)" layering security against classical and quantum attacks, but does not describe any vendor product implementing hybrid mode.
+- **Current GA Status**: No PQC status stated (educational FAQ only; no product availability or GA/Beta/Preview/Planned status given)
+- **Customer Action Required**: Take graduated migration steps starting with discovery of assets under protection; improve in-house post-quantum literacy and capability; engage counter-parties to gauge timelines; consider hybrid approaches; start a non-disruptive trial or proof-of-concept; protect long-term-value data today against harvest-now-decrypt-later attacks.
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: CONSISTENT. The FAQ text states "Estimates vary from as early as 2028 to as late as 2045" and "Most governments and large security organizations are using 2030," and the five products appear in the page navigation without per-product algorithm detail; however, the author name (Tan Teik Guan) does not appear in the supplied text, so that part is unverified.
+- **Extraction Quality**: LOW. The document is a general educational FAQ with no named PQC algorithms, standards, product details, or dated vendor commitments.
+- **Source Document**: VND-253_pQCee_Inc..html (171.5 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-254:quantumxc_com_pqc_migration — Quantum Xchange Inc.
+
+- **Vendor ID**: VND-254
+- **Vendor Name**: Quantum Xchange Inc.
+- **Roadmap Title**: PQC Migration
+- **Roadmap URL**: https://quantumxc.com/pqc-migration
+- **Publish Date**: 2026-02-01
+- **Local File**: vendor-roadmaps/VND-254_Quantum_Xchange_Inc..html
+- **CSV Coverage Notes**: Phio TX platform for PQC migration without infrastructure replacement; crypto-agility across cloud/virtual/on-prem. Cites FIPS 203 and FIPS 140-3; NIST entropy source validation. Quotes NIST's Dustin Moody and OMB's Mike Duffy.
+- **PQC Algorithms Announced**: None detected (the document references FIPS 203 validation but does not name ML-KEM or any other specific algorithm)
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: Phio TX (also written Phio TX ®)
+- **Compliance Frameworks**: FIPS 140-3; FIPS 203; NIST entropy source validation
+- **Hybrid Mode Support**: No (no discussion of hybrid classical+PQC mode; the only related mention is an eBook/resource title on "How Phio TX Enhances QKD Technology")
+- **Current GA Status**: No explicit GA/Beta/Preview status stated; the document claims Phio TX "holds FIPS 140-3 and FIPS 203 validation," implying a shipping product with post-quantum readiness, but GA status is not stated
+- **Customer Action Required**: Request a demo ("Request a Demo"); "start integrating [post-quantum encryption] into their systems immediately" (Moody quote); "Get past the brainstorming phase... and just get started" (Duffy quote)
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — The document supports the claims about Phio TX, PQC migration without rip-and-replace, FIPS 140-3/FIPS 203, NIST entropy source validation, and the Moody and Duffy quotes, but nothing in the text mentions cloud/virtual/on-prem deployment coverage, so that part of the claim is unsupported.
+- **Extraction Quality**: MEDIUM
+- **Source Document**: VND-254_Quantum_Xchange_Inc..html (301.0 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-256:kivicore_com_kivipqc_pqc_ip_cores — KiviCore Oy
+
+- **Vendor ID**: VND-256
+- **Vendor Name**: KiviCore Oy
+- **Roadmap Title**: Post-Quantum-Cryptography (PQC) IP Cores
+- **Roadmap URL**: https://kivicore.com/kivipqc-pqc-ip-cores
+- **Publish Date**: Unknown
+- **Local File**: vendor-roadmaps/VND-256_KiviCore_Oy.html
+- **CSV Coverage Notes**: KiviPQC-KEM (ML-KEM/FIPS 203), KiviPQC-DSA (ML-DSA/FIPS 204), KiviPQC-Box (combined) -- FPGA IP cores for embedded/resource-constrained systems. KiviCore GmbH, Dresden, 20+ years FPGA cryptography experience.
+- **PQC Algorithms Announced**: ML-KEM; ML-DSA
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: KiviPQC-KEM (ML-KEM IP core); KiviPQC-DSA (ML-DSA IP core); KiviPQC-Box (combined ML-KEM and ML-DSA IP core)
+- **Compliance Frameworks**: NIST FIPS 203 (ML-KEM); NIST FIPS 204 (ML-DSA)
+- **Hybrid Mode Support**: No — no hybrid classical+PQC mode is discussed; the combined KiviPQC-Box core merely bundles ML-KEM and ML-DSA
+- **Current GA Status**: GA (implied) — products are presented as available, with evaluation packages offered via download. The document does not use the term "GA".
+- **Customer Action Required**: None detected (the page invites customers to "Discover IP Core" and notes free evaluation licenses and downloadable evaluation packages, but does not state a required migration action)
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — The document supports the three products (KiviPQC-KEM/ML-KEM/FIPS 203, KiviPQC-DSA/ML-DSA/FIPS 204, KiviPQC-Box combined), the FPGA/embedded focus, and "more than 20 years of experience in FPGA development", but it says "Developed in Germany" without naming Dresden or a legal entity (KiviCore GmbH), and the vendor on file is "KiviCore Oy" (an Oy is a Finnish company form), which the document does not confirm.
+- **Extraction Quality**: MEDIUM — product marketing page with clear product and standards mentions but no roadmap dates, hybrid details, or customer action requirements.
+- **Source Document**: VND-256_KiviCore_Oy.html (115.1 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-262:www_tii_ae_news_tii_founding_partner_new — Technology Innovation Institute (TII)
+
+- **Vendor ID**: VND-262
+- **Vendor Name**: Technology Innovation Institute (TII)
+- **Roadmap Title**: TII Founding Partner of a New Global Standard for Verifiable, Quantum-Safe Artificial Intelligence
+- **Roadmap URL**: https://www.tii.ae/news/tii-founding-partner-new-global-standard-verifiable-quantum-safe-artificial-intelligence
+- **Publish Date**: 2026-06-24
+- **Local File**: vendor-roadmaps/VND-262_Technology_Innovation_Institute_TII_.html
+- **CSV Coverage Notes**: Announcement of TII's role as founding partner in a new global standard for verifiable, quantum-safe AI. Page blocks automated bot user-agents (403) but confirmed real and live via browser user-agent.
+- **PQC Algorithms Announced**: None detected
+- **Target Migration Dates**: US executive orders direct migration to NIST-approved post-quantum cryptography "by 2031" (US federal systems, not TII's own timeline); OPAQUE 3.0 generally available July 2026
+- **Products / Services Covered**: OPAQUE 3.0 (confidential AI platform with post-quantum cryptography, built on an open standard to which TII contributes); TII's Abu Dhabi-developed post-quantum cryptography integrated into OPAQUE 3.0
+- **Compliance Frameworks**: NIST-approved post-quantum cryptography (referenced via US executive orders); UAE National Encryption Policy (mandates national transition to post-quantum cryptography)
+- **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed
+- **Current GA Status**: Planned — OPAQUE 3.0 (including its post-quantum protection) was unveiled 23 June 2026 and "will become generally available in July 2026"
+- **Customer Action Required**: None detected
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: CONSISTENT — the document states TII "is a founding partner of the open standard" behind OPAQUE 3.0, which provides verifiable cryptographic proof of AI behavior with post-quantum protection.
+- **Extraction Quality**: LOW — the document is a press release with PQC framing but no named algorithms, no hybrid-mode discussion, and no technical or customer-facing migration detail.
+- **Source Document**: VND-262_Technology_Innovation_Institute_TII_.html (67.1 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-286:www_chelpis_com_post_E5_91_8A_E5_88_A5vp — Chelpis Quantum Corp.
+
+- **Vendor ID**: VND-286
+- **Vendor Name**: Chelpis Quantum Corp.
+- **Roadmap Title**: PQC Communication System — PQTunnel
+- **Roadmap URL**: https://www.chelpis.com/post/%E5%91%8A%E5%88%A5vpn%EF%BC%9A%E4%BC%81%E6%A5%AD%E7%82%BA%E4%BD%95%E6%87%89%E6%93%81%E6%8A%B1pqc%E5%8A%A0%E5%AF%86%E7%9A%84e2ee%EF%BC%8C%E4%BB%A5%E7%A2%BA%E4%BF%9D%E8%B3%87%E6%96%99%E5%AE%89%E5%85%A8?lang=zh
+- **Publish Date**: Unknown
+- **Local File**: vendor/VND-286.html
+- **CSV Coverage Notes**: Cites NIST FIPS 203/204/205 plus UOV and MAYO (via their CPQC library), NIST CAVP verification. Products: PQScan (algorithm inventory), PQTunnel (E2E encrypted comms), PQRP (post-quantum TLS upgrade), PQStorage, PQDrive, CPQC library, PQBox hardware. Cloud/on-prem/hybrid/hardware deployment across gov/healthcare/finance/AI/critical infrastructure.
+- **PQC Algorithms Announced**: None detected (the document refers only generically to "後量子密碼學演算法" / post-quantum cryptography algorithms; no specific algorithm names such as ML-KEM, ML-DSA, UOV, or MAYO appear)
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: PQTunnel (post-quantum end-to-end encrypted access tool for enterprises)
+- **Compliance Frameworks**: None detected (document mentions Zero Trust architecture, MFA, and general compliance/audit logging, but no standards such as NIST FIPS 203/204/205)
+- **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed; the document only contrasts legacy RSA/ECC-based VPNs with PQC-based E2EE
+- **Current GA Status**: Unclear — PQTunnel is described as already developed ("池安開發了專為企業設計的後量子加密的端到端加密存取工具") but no GA/Beta/Preview status is stated; closest label is GA implied, not explicitly confirmed
+- **Customer Action Required**: None detected (document is promotional and implies adopting PQTunnel in place of traditional VPN, but gives no specific customer action steps)
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — the document supports only the PQTunnel product (E2E encrypted comms) from the claim on file; it names no NIST FIPS 203/204/205, UOV, MAYO, CAVP, PQScan, PQRP, PQStorage, PQDrive, CPQC library, PQBox, or the deployment/industry breadth listed.
+- **Extraction Quality**: LOW — the document is a marketing/awareness article about PQTunnel with no named PQC algorithms, standards, dates, or technical specifics.
+- **Source Document**: VND-286.html (1004.6 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-288:www_qsmc_org_2024_pqc_elite_program — Taiwan QSMC Migration Center
+
+- **Vendor ID**: VND-288
+- **Vendor Name**: Taiwan QSMC Migration Center
+- **Roadmap Title**: 2024 PQC Elite Program
+- **Roadmap URL**: https://www.qsmc.org/2024-pqc-elite-program
+- **Publish Date**: 2024-08-08
+- **Local File**: vendor-roadmaps/VND-288_Taiwan_QSMC_Migration_Center.html
+- **CSV Coverage Notes**: 4th Annual PQC Elite Program (Academia Sinica, Taipei, 2024-08-08/09) -- educator training covering lattice-based (Kyber), code-based, multivariate (MQ), and hash-based cryptography. Real faculty from Academia Sinica and Chang Gung University.
 - **PQC Algorithms Announced**: None detected
 - **Target Migration Dates**: None detected
-- **Products / Services Covered**: Arqit SKA-Platform™ (symmetric key agreement encryption solution); Arqit NetworkSecure™ (including NetworkSecure running inside an Intel TDX Trusted Domain enclave); quantum-safe CSfC-compliant MACP architecture using Arqit SKA-Platform™ with strongSwan VPN and Intel NetSec Accelerator Reference Design
-- **Compliance Frameworks**: NSA Commercial Solutions for Classified (CSfC) program
-- **Hybrid Mode Support**: No — no hybrid classical+PQC mode is discussed; the approach described is symmetric key agreement (quantum-safe symmetric key security)
-- **Current GA Status**: No PQC — the document describes commercially licensed and deployed quantum-safe symmetric key agreement products (SKA-Platform, NetworkSecure), not NIST PQC algorithms
-- **Customer Action Required**: None detected (the document is a financial results filing; it notes only that "governments and enterprises need to be prepared to embrace the benefits of quantum computing and safeguard against the threat which it poses")
+- **Products / Services Covered**: None detected
+- **Compliance Frameworks**: NIST (the document mentions NIST announcing new cryptographic standards, but names no specific FIPS numbers or other frameworks)
+- **Hybrid Mode Support**: No (hybrid classical+PQC mode is not discussed)
+- **Current GA Status**: No PQC (the document describes an educator training program, not a PQC product or service)
+- **Customer Action Required**: None detected (the document invites participation and support for the training program; it asks for no migration or technical action)
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL — The document confirms the SKA Platform (symmetric key agreement) and NetworkSecure as quantum-safe products, but does not mention perfect forward secrecy, PQC Migration/Encryption Intelligence, SKA Edge/Central Controllers, FIPS 140-3 validation, hybrid/crypto-agile support, Tamarin/University of Surrey verification, or industry awards beyond a generic reference to "industry awards" for mobile communications security innovation.
+- **Coverage Verification**: PARTIAL — The document supports the program name (4th Annual PQC Elite Program), the Academia Sinica host, the August 2024 timing (Aug 8-9, Taipei), the educator-training purpose, and faculty from Academia Sinica and Chang Gung University. However, it never mentions lattice-based/Kyber, code-based, multivariate (MQ), or hash-based cryptography, so the algorithm-family coverage in the claim is unsupported by this text.
 - **Extraction Quality**: LOW
-- **Source Document**: VND-168.pdf (1261.1 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Source Document**: VND-288_Taiwan_QSMC_Migration_Center.html (769.8 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
-## VND-171:www_docusign_com_de_de_blog_post_quanten — DocuSign
+## VND-306:www_sit_fraunhofer_de_de_postquantum — Fraunhofer Institute for Secure Information Technology (Dyber Project)
 
-- **Vendor ID**: VND-171
-- **Vendor Name**: DocuSign
-- **Roadmap Title**: DocuSign: Post-Quantum-Kryptografie (Post-Quantum Cryptography, DE)
-- **Roadmap URL**: https://www.docusign.com/de-de/blog/post-quanten-kryptografie
-- **Publish Date**: 2026-02-24
-- **Local File**: vendor-roadmaps/VND-171_DocuSign.html
-- **CSV Coverage Notes**: DocuSign outlines a PQC strategy referencing ML-DSA (signatures), ML-KEM (key encapsulation) and SLH-DSA/SPHINCS+. Core approach is hybrid cryptography (RSA + ML-DSA) for crypto-agile, paced migration; three pillars: early planning, gradual hybrid transition, lifecycle protection of agreements. Note: English URL (/blog/post-quantum-cryptography) returns 404; canonical live page is the DE blog. | Milestone: Hybrid cryptography for e-signatures combining traditional algorithms (RSA) with PQC (ML-DSA), enabling phased migration; protecting agreements across full lifecycle against Harvest-Now-Decr
-- **PQC Algorithms Announced**: ML-DSA (Module Lattice-Digital Signature Algorithm); ML-KEM (Module-Lattice-Based Key Encapsulation); SLH-DSA/SPHINCS+; Dilithium (as ML-DSA/Dilithium); CRYSTALS (gitterbasierte Verschlüsselung). Note: ML-KEM, SLH-DSA/SPHINCS+, and CRYSTALS appear only in the generic FAQ as NIST-standardized approaches, not as Docusign-specific adoption commitments.
-- **Target Migration Dates**: EU requirement for migrating high-risk systems away from vulnerable cryptography by 2030; NIST expects full transition to PQC by about 2035. Both are regulator/standards-body timelines, not Docusign-specific deadlines.
-- **Products / Services Covered**: None detected (only "Docusign-Plattform" and digital agreements/e-signatures generally; "Docusign IAM" appears only in a promotional footer, not tied to PQC).
-- **Compliance Frameworks**: NIST (National Institute of Standards and Technology); European Commission/EU requirements (2030 milestone). No specific FIPS numbers, CNSA 2.0, BSI, or ETSI references.
-- **Hybrid Mode Support**: Yes — "Die Strategie von Docusign unterstützt hybride Kryptografie, die es sowohl traditionellen Algorithmen (wie RSA) als auch quantenresistenten Algorithmen (wie ML-DSA) ermöglicht, nebeneinander zu existieren." Described as a strategy supporting customers' paced migration.
-- **Current GA Status**: Planned — the document says Docusign is "evaluating" quantum-resistant approaches such as ML-DSA and "developing" new security features; no GA, Beta, or Preview release is stated.
-- **Customer Action Required**: Contact the Docusign sales team to learn more about quantum-era preparation; general advice for organizations to record HNDL as a long-term high-risk item in their risk registers.
-- **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL — The document supports the three pillars (early planning, gradual hybrid transition, lifecycle protection), hybrid RSA + ML-DSA, and the mentions of ML-DSA, ML-KEM and SLH-DSA/SPHINCS+. However, ML-KEM and SLH-DSA appear only in the generic FAQ as NIST-standardized options, not as part of Docusign's own strategy, which names only ML-DSA. The English-URL 404 note cannot be verified from this document.
-- **Extraction Quality**: MEDIUM — Substantive strategic PQC content (hybrid approach, ML-DSA, three principles, HNDL), but it lacks product specifics, Docusign-specific dates, GA status, and FIPS references.
-- **Source Document**: VND-171_DocuSign.html (483.5 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
-
-
-## VND-178:www_pingidentity_com_en_resources_blog_p — Ping Identity Holdings Corp.
-
-- **Vendor ID**: VND-178
-- **Vendor Name**: Ping Identity Holdings Corp.
-- **Roadmap Title**: Ping Identity: Addressing the Quantum Threat in US Federal Government
-- **Roadmap URL**: https://www.pingidentity.com/en/resources/blog/post/quantum-threat-us-fed-gov.html
-- **Publish Date**: 2025-02-27
-- **Local File**: vendor/VND-178.html
-- **CSV Coverage Notes**: Advisory blog (publ. 2025-02-27) covering NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA) and the need for crypto-agility in IAM for federal buyers. Guidance/positioning piece - no specific Ping product PQC roadmap or dated milestones. | Milestone: No concrete product GA milestone; positions IAM around crypto-agility to transition to NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA).
-- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA
+- **Vendor ID**: VND-306
+- **Vendor Name**: Fraunhofer Institute for Secure Information Technology (Dyber Project)
+- **Roadmap Title**: Post-Quantum-Kryptografie
+- **Roadmap URL**: https://www.sit.fraunhofer.de/de/postquantum/
+- **Publish Date**: Unknown
+- **Local File**: vendor-roadmaps/VND-306_Fraunhofer_Institute_for_Secure_Information_Technology_Dyber_Project_.html
+- **CSV Coverage Notes**: Institute competency page: efficient PQC methods, secure implementation for resource-constrained systems (vehicles, Industry 4.0), crypto-agility, migration strategy. Links the QuantumRISC project. No specific algorithm names or dates.
+- **PQC Algorithms Announced**: None detected
 - **Target Migration Dates**: None detected
-- **Products / Services Covered**: None detected (the document names no specific Ping product; it refers only generically to "solutions from trusted providers like Ping Identity")
-- **Compliance Frameworks**: NIST FIPS 203 (ML-KEM); NIST FIPS 204 (ML-DSA); NIST FIPS 205 (SLH-DSA); JOSE; COSE; IETF (referenced as standards bodies/frameworks to monitor)
+- **Products / Services Covered**: None detected (the page names research and consulting areas, e.g., "Post-Quantum-Kryptografie für TPM" and "Projekt QuantumRISC" as linked topics, but no products with PQC support are specified)
+- **Compliance Frameworks**: None detected (CRA, KI-VO and DSGVO appear only in an unrelated event title, not as PQC compliance references)
+- **Hybrid Mode Support**: No – hybrid classical+PQC operation is not discussed
+- **Current GA Status**: No PQC – the page describes research, implementation support and consulting services, not a generally available PQC product
+- **Customer Action Required**: None detected (the page offers support to companies but does not ask customers to take specific actions)
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: CONSISTENT – the document describes efficient PQC methods, secure implementation for resource-constrained embedded systems (vehicles, Industry 4.0), crypto-agility, migration strategies, and links "Projekt QuantumRISC", and it names no algorithms or migration dates.
+- **Extraction Quality**: LOW – the page is a general competency overview with no algorithms, dates, products, standards, or concrete commitments.
+- **Source Document**: VND-306_Fraunhofer_Institute_for_Secure_Information_Technology_Dyber_Project_.html (64.3 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-153:www_ciena_com_solutions_quantum_safe_com — Ciena Corporation
+
+- **Vendor ID**: VND-153
+- **Vendor Name**: Ciena Corporation
+- **Roadmap Title**: Ciena Quantum-Safe Communications Solution
+- **Roadmap URL**: https://www.ciena.com/solutions/quantum-safe-communications
+- **Publish Date**: 2026-07-17
+- **Local File**: vendor/VND-153.html
+- **CSV Coverage Notes**: Ciena's WaveLogic 6 Extreme 1.6T quantum-safe encryption solution on the Waveserver platform supports QKD system interworking and NIST-certified PQC algorithms, delivering always-on, wire-speed encryption without impacting performance or adding operational complexity.
+- **PQC Algorithms Announced**: None detected (the document refers only generically to "NIST-certified PQC algorithms" without naming any specific algorithm)
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: Waveserver (scaling up to 1.6 Tb/s); WaveLogic 6 Extreme 2 x 1.6T 8 x QSFP-DD/QSFP-DD800 Encryption Module; Waveserver 5; Layer 1 and Layer 2 data security and encryption
+- **Compliance Frameworks**: NIST (generic reference to "NIST-certified PQC algorithms"; no specific FIPS numbers cited)
+- **Hybrid Mode Support**: Partial — PQC algorithms are described as combinable with any external QKD system, but no hybrid classical+PQC key exchange mode is discussed
+- **Current GA Status**: Unclear — the solution is described as providing "immediate resistance" and "today" protection, implying availability, but no explicit GA/Beta/Preview designation is stated
+- **Customer Action Required**: None detected (only a general statement that organizations "must act now to mitigate the threat")
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — The document supports QKD interworking, NIST-certified PQC algorithm support, wire-speed encryption, and 1.6T scale on Waveserver/WaveLogic 6 Extreme, but it does not state "always-on" or "without impacting performance or adding operational complexity" beyond "easy-to-deploy" and "ultra-low-latency" wording.
+- **Extraction Quality**: MEDIUM
+- **Source Document**: VND-153.html (100.0 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-192:garantir_io_keeping_software_secure_in_a — Garantir Inc.
+
+- **Vendor ID**: VND-192
+- **Vendor Name**: Garantir Inc.
+- **Roadmap Title**: Garantir PQC Code Signing and CNSA 2.0 Migration
+- **Roadmap URL**: https://garantir.io/keeping-software-secure-in-a-post-quantum-world/
+- **Publish Date**: 2025-07-25
+- **Local File**: vendor-roadmaps/VND-192_Garantir_Inc.html
+- **CSV Coverage Notes**: Garantir's GaraTrust platform provides quantum-safe code signing and certificate lifecycle management aligned with CNSA 2.0 (hash-based LMS/XMSS and lattice-based ML-DSA signature support), positioned against the NSA's CNSA 2.0 transition timeline (PQC default for software/firmware signing by 2025, RSA/ECC phase-out by 2030, full migration by 2035). GaraTrust is also listed on AWS Marketplace.
+- **PQC Algorithms Announced**: ML-KEM (CRYSTALS-Kyber); ML-DSA (CRYSTALS-Dilithium); LMS; XMSS
+- **Target Migration Dates**: By 2025: PQC becomes the default for software and firmware signing; By 2030: Phase out RSA and ECC for CNSA-eligible systems; By 2035: Complete migration to fully quantum-resistant architectures (these are the CNSA 2.0 recommended timeline, not Garantir-specific commitments)
+- **Products / Services Covered**: GaraTrust platform (code signing)
+- **Compliance Frameworks**: CNSA 2.0; NIST PQC standards (2022/2024, no FIPS numbers cited); CA/Browser Forum requirements
+- **Hybrid Mode Support**: Partial — recommends hybrid signatures (combining classical and PQC) as a transition step for customers, but does not state that GaraTrust itself supports hybrid mode
+- **Current GA Status**: None detected (the document states GaraTrust "enables secure, high-performance code signing that aligns with CNSA 2.0," but does not explicitly state GA/Beta/Preview status for PQC features)
+- **Customer Action Required**: Identify vulnerable systems (inventory cryptography use); implement crypto-agility; begin testing PQC algorithms (LMS, XMSS, ML-DSA) in non-production environments; engage with vendors (security tool, HSM, PKI); strengthen key management (HSMs/TPMs, key-state tracking for hash-based schemes); use hybrid signatures during transition; stay informed on standards; download the e-book or contact info@garantir.io
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — The document supports GaraTrust's CNSA 2.0-aligned code signing and the 2025/2030/2035 CNSA timeline, but does not state that GaraTrust supports LMS/XMSS/ML-DSA specifically (these are discussed only as general candidates), does not mention certificate lifecycle management in the article body, and the AWS Marketplace listing appears only as a "Recent Posts" headline (dated July 7, 2026), not in the article itself.
+- **Extraction Quality**: MEDIUM
+- **Source Document**: VND-192_Garantir_Inc.html (365.0 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-527:indico_esa_int_event_571_attachments_721 — European Space Agency
+
+- **Vendor ID**: VND-527
+- **Vendor Name**: European Space Agency
+- **Roadmap Title**: European Space Agency E2EQSS Post-Quantum Satellite Security
+- **Roadmap URL**: https://indico.esa.int/event/571/attachments/7210/13595/End-to-End%20Quantum-Safe%20Security%20for%20Satellite%20Data%20Links%20E2EQSS.pdf
+- **Publish Date**: 2025-04-26
+- **Local File**: vendor/VND-527.pdf
+- **CSV Coverage Notes**: ESA's E2EQSS project delivers end-to-end quantum-safe security for satellite data links, combining PQC, PKI, QRNG, and CCSDS satellite protocols across two configurations: low-rate (<5Mbps, UHF/S/X-band monitoring & control) and high-rate (<10Gbps, X/K/optical payload data). Status as of Apr 23 2025: SRR complete, PDR in progress, CDR planned for Phase 2, QR as the final milestone. Partners: VisionSpace Technologies (Germany), Ateleris and ID Quantique (Switzerland), Fachhochschule Nordschweiz (Switzerland).
+- **PQC Algorithms Announced**: ML-KEM (ML-KEM-512, ML-KEM-768, ML-KEM-1024); ML-DSA (ML-DSA-44, ML-DSA-65, ML-DSA-87)
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: E2EQSS architecture; EJBCA (certificate authority); Bouncy Castle; NASA cFS with CryptoLib; ESA EGSCC; Quantum Random Number Generator (QRNG); Tamarin Prover (formal verification); Python Simulator (protocol proof of concept with channel emulator)
+- **Compliance Frameworks**: NIST FIPS 203 (ML-KEM security categories); CCSDS standards (CCSDS 354.0-M-1, CCSDS 350.6-G-1, CCSDS 130.0-G-4, CFDP/727.0-B-5); NIST entropy validation certificate (QRNG, "NIST certified entropy source"); SDLS (Space Data Link Security)
+- **Hybrid Mode Support**: Yes. Hybrid key exchange using 4 keys (2 long-term static ML-KEM keys, 1 ephemeral ML-KEM key, 1 ephemeral ECDH key); the protocol is described as having hybrid cryptography, forward secrecy, and crypto-agility.
+- **Current GA Status**: Preview. Proof-of-concept Python simulator with benchmarks (KeyGen 3.31 ms, Encap 4.48 ms, Decap 6.14 ms) and formal verification via Tamarin Prover; no GA product stated.
+- **Customer Action Required**: None detected
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL. The document (FHNW presentation, 05.11.2025) supports the E2EQSS combination of PQC (ML-KEM/ML-DSA), PKI (X.509/EJBCA/OCSP), QRNG, and CCSDS protocol stack/SDLS, but it does not mention the low-rate/high-rate configurations, data rates or bands, ESA project milestones (SRR/PDR/CDR/QR), the Apr 23 2025 status, or any partners other than FHNW (VisionSpace, Ateleris, ID Quantique are not named).
+- **Extraction Quality**: MEDIUM. Substantial technical PQC content (algorithms, hybrid protocol, architecture, benchmarks), but it is slide-format with no dates, product availability, customer actions, or project-status information.
+- **Source Document**: VND-527.pdf (1702.9 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-523:www_gopher_security_mcp_security_2026_po — Gopher Security
+
+- **Vendor ID**: VND-523
+- **Vendor Name**: Gopher Security
+- **Roadmap Title**: Gopher Security 2026 Post-Quantum AI Infrastructure Roadmap
+- **Roadmap URL**: https://www.gopher.security/mcp-security/2026-post-quantum-ai-infrastructure-security-roadmap
+- **Publish Date**: 2026-07-02
+- **Local File**: vendor-roadmaps/VND-523_Gopher_Security.html
+- **CSV Coverage Notes**: Gopher MCP (on-demand MCP servers/gateways for AI infrastructure) plans ML-KEM (key encapsulation) and ML-DSA (signatures) adoption via a 3-phase strategy: inventory/assessment, implementing PQC primitives, then securing the 'agentic loop' with zero-trust encryption. Frames 2026 as the critical PQC transition deadline. Note: this vendor's site carries several near-identical SEO-style PQC/MCP posts, so treat as a general industry-positioning piece more than a firm company-wide commitment.
+- **PQC Algorithms Announced**: ML-KEM (formerly Kyber); ML-DSA (formerly Dilithium)
+- **Target Migration Dates**: None detected. (The document states "The year 2026 isn't just another tick on the calendar. It's the deadline." but gives no specific migration timeline or deadline for the vendor's own products.)
+- **Products / Services Covered**: None detected. (The text discusses the Model Context Protocol generically and refers to a "Post-Quantum AI Security Framework" without naming a Gopher product or service.)
+- **Compliance Frameworks**: NIST Post-Quantum Cryptography Standardization project (NIST-standardized ML-KEM, ML-DSA); NSA Security Design Considerations for AI-Driven Automation
+- **Hybrid Mode Support**: Partial — recommends "hybrid approaches—layering classical encryption with PQC" as part of crypto-agility, but as general advice, not a described product feature.
+- **Current GA Status**: No PQC (no product-level PQC availability or status is stated; the document is advisory guidance only)
+- **Customer Action Required**: Inventory and map cryptographic dependencies and identify high-sensitivity, long-life data; update cryptographic libraries in AI orchestration layers to support ML-KEM and ML-DSA; adopt data-level zero trust and wrap transit points in PQC-hardened encryption, treating every MCP endpoint as untrusted; build crypto-agile, modular, hybrid architectures; audit data retention and delete unneeded data; prioritize software updates before hardware refreshes; stop procuring platforms that lack NIST-standardized PQC support.
+- **Key Commitments & Quotes**: None detected. (No first-person vendor commitments appear; the text is general guidance.)
+- **Coverage Verification**: PARTIAL — The document supports the 3-phase strategy (Inventory & Assessment, Implementing PQC Primitives with ML-KEM/ML-DSA, Securing the Agentic Loop with data-level zero trust) and the 2026 deadline framing, but it never mentions "Gopher MCP," on-demand MCP servers/gateways, or any Gopher product or company commitment, so the claim that Gopher MCP "plans" adoption is unsupported (the "general industry-positioning piece" caveat is supported).
+- **Extraction Quality**: MEDIUM — substantial PQC-related content, but it is generic advisory material with no vendor-specific products, dates, or commitments.
+- **Source Document**: VND-523_Gopher_Security.html (135.5 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-522:www_globenewswire_com_news_release_2026_ — GlobalFoundries U.S. Inc.
+
+- **Vendor ID**: VND-522
+- **Vendor Name**: GlobalFoundries U.S. Inc.
+- **Roadmap Title**: GlobalFoundries Post-Quantum Cryptography Partnership with SEALSQ
+- **Roadmap URL**: https://www.globenewswire.com/news-release/2026/07/08/3324047/0/en/SEALSQ-and-GlobalFoundries-Partner-to-Accelerate-Post-Quantum-Cryptography-and-Quantum-Computing-Technologies.html
+- **Publish Date**: 2026-07-08
+- **Local File**: vendor-roadmaps/VND-522_GlobalFoundries_U_S_Inc.html
+- **CSV Coverage Notes**: SEALSQ and GlobalFoundries partnership (announced Jul 8 2026) to co-develop pre-certified PQC security IP (hard macro) blocks, Chiplet HSM (CHSM) components, and cryoelectronic ASICs for quantum computing, with GF subsidiary MIPS involved. Targets HSMs, secure enclaves, MFA tokens, smart energy, medical, defense, network infrastructure, automotive, and industrial automation. No specific NIST algorithm named; framed around EU/US sovereign semiconductor supply-chain priorities. No concrete development timeline given.
+- **PQC Algorithms Announced**: None detected
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: Pre-certified PQC security IP (hard macro) blocks; Chiplet Hardware Security Module (CHSM) components; cryoelectronic ASICs for quantum computing; CryoCMOS ecosystem; secure chiplet architectures (co-developed with MIPS, a GF company)
+- **Compliance Frameworks**: None detected
+- **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed
+- **Current GA Status**: Planned (MoU to co-develop; no GA product announced)
+- **Customer Action Required**: None detected
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — the document supports the July 8, 2026 date, co-development of pre-certified PQC hard macro IP, CHSM components, MIPS involvement, cryoelectronic ASICs, sovereign supply-chain framing, and no named NIST algorithm or timeline; however, the document names HSMs and Secure Enclaves as the targeted applications for the PQC IP, while MFA tokens, smart energy, medical, defense, network infrastructure, automotive, and industrial automation appear only in the SEALSQ "About" boilerplate describing SEALSQ's general post-quantum semiconductors, not as targets of this partnership.
+- **Extraction Quality**: LOW — the announcement is a high-level MoU press release with no algorithms, standards, dates, or product specifics.
+- **Source Document**: VND-522_GlobalFoundries_U_S_Inc.html (64.7 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-052:01com_com_pdf_2026_Q1_2026_Press_Release — 01 Quantum Ltd.
+
+- **Vendor ID**: VND-052
+- **Vendor Name**: 01 Quantum Ltd.
+- **Roadmap Title**: 01 Quantum Post-Quantum Cryptography Partnership
+- **Roadmap URL**: https://01com.com/pdf/2026/Q1-2026-Press-Release-Mar-19-2026.pdf
+- **Publish Date**: 2026-06-10
+- **Local File**: vendor/VND-052.pdf
+- **CSV Coverage Notes**: 01 Quantum entered a PQC Engineering Partnership Agreement (announced Jun 10 2026) with a Canadian IT consulting/systems-integration firm to deliver its IronCAP (patented, US #11,271,715 and #11,669,833) PQC technology into public- and private-sector projects in Canada, covering digital assets, AI systems, email security, and enterprise infrastructure. No specific NIST algorithm named in the release; framed around Harvest-Now-Decrypt-Later urgency.
+- **PQC Algorithms Announced**: None detected
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: IronCAP™ PQC technology; DoMobile Ver.5 (PQC-enhanced zero-trust remote access platform, via Japanese partner); $qONE (quantum-resistant token and wallet on Hyperliquid, with qLABS Foundation); Quantum Crypto Wrapper (QCW); Quantum DeFi Wrapper (QDW); Layer 1 Migration Toolkit (planned late April, with "PQC Circuit Breaker"); Quantum AI Wrapper (QAW, in development, combining FHE with IronCAP™ PQC)
+- **Compliance Frameworks**: None detected
+- **Hybrid Mode Support**: No. The document does not discuss hybrid classical+PQC mode.
+- **Current GA Status**: GA/commercially available. DoMobile Ver.5 "entered commercial availability in Japan in late January 2026"; $qONE launched February 6, 2026. The Layer 1 Migration Toolkit is planned for late April, and QAW is still in development.
+- **Customer Action Required**: None detected
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: MISMATCH. The document is a Q1 2026 results release dated March 19, 2026 and makes no mention of a PQC Engineering Partnership Agreement, a Canadian IT consulting/systems-integration firm, or a June 10, 2026 announcement. Only the patent numbers (#11,271,715 and #11,669,833), the application areas (digital assets, AI systems, email security, enterprise infrastructure), and HNDL framing appear in the document, and no NIST algorithm is named.
+- **Extraction Quality**: MEDIUM. The document has substantial PQC product and commercialization content but no named algorithms, standards, migration dates, or hybrid-mode details.
+- **Source Document**: VND-052.pdf (422.6 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-456:www_executivebiz_com_articles_cgs_quantu — Quantum Knight, Inc.
+
+- **Vendor ID**: VND-456
+- **Vendor Name**: Quantum Knight, Inc.
+- **Roadmap Title**: Quantum Knight Post-Quantum Cryptography for Federal Agencies
+- **Roadmap URL**: https://www.executivebiz.com/articles/cgs-quantum-knight-post-quantum-cryptography-agencies
+- **Publish Date**: 2026-05-13
+- **Local File**: vendor-roadmaps/VND-456_Quantum_Knight_Inc.html
+- **CSV Coverage Notes**: Chugach Government Solutions (CGS) entered a reseller agreement (announced May 13 2026) with Quantum Knight to deliver its CLEAR encryption system (supports Kyber/ML-KEM and Dilithium/ML-DSA, up to 10,240-bit strength, <500KB footprint, with Hyperkey biometric/MFA) to US federal defense, intelligence, healthcare, and civilian agencies. CLEAR secured FDA authorization for medical/digital-infrastructure use in Apr 2025.
+- **PQC Algorithms Announced**: Kyber; Dilithium
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: CLEAR (Cryptographic Layer for Enterprise Access and Resilience) encryption system; Hyperkey biometric and multifactor authentication capabilities; secure streaming functions
+- **Compliance Frameworks**: NIST (described as "National Institute of Standards and Technology-aligned quantum-resistant encryption capabilities"; no specific FIPS numbers cited)
 - **Hybrid Mode Support**: No. Hybrid classical+PQC mode is not discussed.
-- **Current GA Status**: No PQC. No Ping product with PQC support is stated; the document is advisory only.
-- **Customer Action Required**: Educate stakeholders about quantum risks ("Understand the Threat"); begin transitioning to quantum-resistant algorithms in line with NIST guidelines ("Adopt PQC Standards"); leverage solutions from trusted providers like Ping Identity ("Partner with Experts").
+- **Current GA Status**: None detected. The document describes CLEAR as an available product offered via reseller partnership but does not state a GA/Beta/Preview status.
+- **Customer Action Required**: None detected
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: CONSISTENT. The document is a Feb 27, 2025 advisory blog covering FIPS 203/204/205 and cryptographic agility, with no named Ping product, GA date, or dated milestone, which matches the claim on file.
-- **Extraction Quality**: MEDIUM. The document has substantive PQC standards and threat content, but no vendor-specific roadmap, products, or dates.
-- **Source Document**: VND-178.html (61.7 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Coverage Verification**: PARTIAL. The document supports the CGS reseller partnership (published 2026-05-13), CLEAR's up-to-10,240-bit strength, under-500KB footprint, Hyperkey biometric/MFA, the target customers, and the April 2025 FDA authority to operate, but it names only "Kyber and Dilithium" and never mentions ML-KEM or ML-DSA, and it says "authority to operate" rather than "authorization."
+- **Extraction Quality**: MEDIUM
+- **Source Document**: VND-456_Quantum_Knight_Inc.html (140.4 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
-## VND-225:proton_me_blog_post_quantum_encryption — Proton AG
+## VND-526:blog_sigstore_dev_post_quantum_2025 — Sigstore
 
-- **Vendor ID**: VND-225
-- **Vendor Name**: Proton AG
-- **Roadmap Title**: Proton is building quantum-safe PGP encryption for everyone
-- **Roadmap URL**: https://proton.me/blog/post-quantum-encryption
-- **Publish Date**: 2023-10-24
-- **Local File**: vendor-roadmaps/VND-225_Proton_AG.html
-- **CSV Coverage Notes**: Official Proton blog laying out their quantum-safe strategy: standardizing a post-quantum extension to OpenPGP (with German BSI and others since 2021), hybrid algorithms (CRYSTALS-Kyber + X25519 for encryption, CRYSTALS-Dilithium + Ed25519 for signatures), and a sequence of future steps (community standardization, symmetric-key/message re-encryption). May 2026 follow-through: Proton Mail rolled out post-quantum encryption to all users. | Milestone: May 2026 general rollout of post-quantum (OpenPGP v6, hybrid) encryption to all Proton Mail users; next: cross-provider interoperability (Thunderbi
-- **PQC Algorithms Announced**: CRYSTALS-Dilithium (with Ed25519); CRYSTALS-Kyber (with X25519)
+- **Vendor ID**: VND-526
+- **Vendor Name**: Sigstore
+- **Roadmap Title**: Sigstore Post-Quantum Cryptography Roadmap
+- **Roadmap URL**: https://blog.sigstore.dev/post-quantum-2025/
+- **Publish Date**: 2025-06-06
+- **Local File**: vendor-roadmaps/VND-526_Sigstore.html
+- **CSV Coverage Notes**: Sigstore is prioritizing ML-DSA (FIPS 204) over SLH-DSA for its smaller signature size. Phased plan: Go 1.25 (Aug 2025) added SLH-DSA support, Go 1.26 (earliest Feb 2026) targets ML-DSA; client-side experimentation first (PQCA keys via sigstore-go), service-level crypto-agility (Fulcio/Rekor/timestamp authority) led by Trail of Bits comes later, with the public instance waiting on a vetted ML-DSA implementation in Go's standard crypto package. Notes NSA CNSSP 15 mandates CNSA 2.0 algorithms 2027-2031. Open questions remain on verification-material transition and hybrid-algorithm policy.
+- **PQC Algorithms Announced**: ML-DSA; SLH-DSA; LMS; XMSS; FALCON (FN-DSA not named in document)
+- **Target Migration Dates**: Go 1.25 planned Aug 2025 (earliest release supporting SLH-DSA); Go 1.26 planned Feb 2026 (earliest release supporting ML-DSA); NIST IR 8547 draft deprecates existing algorithms by 2030 and disallows them by 2035; CNSSP 15: CNSA 2.0 algorithms required in new products from 1 Jan 2027 and mandated for all protocol use by 31 Dec 2031. No Sigstore-specific migration deadline stated.
+- **Products / Services Covered**: Sigstore public good instance; Fulcio; Rekor; timestamp authority; sigstore-go (Keypair interface); Sigstore KMS library; Sigstore bundles; TUF (trusted root/verification material); Sigstore protocol buffer specification
+- **Compliance Frameworks**: NIST FIPS 204 (ML-DSA); NIST FIPS 205 (SLH-DSA); NIST SP 800-208; NIST IR 8547 (draft); NIST IR 8528; NSA CNSA 2.0 (v1.0 and v2.1); CNSSP 15; upcoming NIST FIPS for FALCON
+- **Hybrid Mode Support**: Partial. Hybrid/dual-signature handling is raised only as open questions (whether services return both traditional and PQCA signed content, how to avoid signature stripping attacks, and single vs. separate bundles); no hybrid design is committed.
+- **Current GA Status**: Planned. ML-DSA was added to the protocol buffer specification (recently landed PR), enabling client-side experimentation via sigstore-go. Public instance PQC is not available and waits on vetted Go crypto support.
+- **Customer Action Required**: None detected. The document notes clients can optionally supply their own PQCA implementation to sigstore-go's Keypair interface to experiment, and private instance operators can bring their own PQCA implementation. Readers are invited to respond in the sigstore/community discussion.
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL. The document supports the ML-DSA-over-SLH-DSA choice for smaller signature size, client-first experimentation, Trail of Bits-led service crypto-agility, the public instance waiting on vetted Go crypto, CNSSP 15 dates, and the open questions, but it describes Go 1.25 (Aug 2025) as "planned" and the "earliest release that would support SLH-DSA," not as having already "added" SLH-DSA support, and it says "TBD" nothing about ML-DSA being targeted beyond "earliest" Go 1.26 (Feb 2026), which "SLH-DSA won't be available before" may also slip.
+- **Extraction Quality**: HIGH
+- **Source Document**: VND-526_Sigstore.html (11.8 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
+
+
+## VND-528:thequantuminsider_com_2025_10_01_quantum — Quantum Brilliance Pty Ltd
+
+- **Vendor ID**: VND-528
+- **Vendor Name**: Quantum Brilliance Pty Ltd
+- **Roadmap Title**: Quantum Brilliance Post-Quantum Certified Randomness Partnership
+- **Roadmap URL**: https://thequantuminsider.com/2025/10/01/quantum-brilliance-cyberseq-and-luxprovide-partner-to-advance-post-quantum-cryptography-with-certified-randomness/
+- **Publish Date**: 2025-10-01
+- **Local File**: vendor-roadmaps/VND-528_Quantum_Brilliance_Pty_Ltd.html
+- **CSV Coverage Notes**: Quantum Brilliance, CyberSeQ, and LuxProvide signed a letter of intent (Oct 1 2025) to integrate quantum-derived randomness into PQC algorithms. Quantum Brilliance supplies nondeterministic random numbers from a room-temperature virtual QPU; CyberSeQ incorporates 32-byte quantum-derived blocks into PQC algorithms and assesses entropy/certifiability; LuxProvide's MeluXina supercomputer validates the integrated systems. Targets financial services and data-security sectors seeking NIST/BSI/ENISA/ANSSI-aligned certified randomness. No concrete development timeline given beyond the LOI announcement.
+- **PQC Algorithms Announced**: None detected (the document refers only generically to "specialized PQC algorithms" and a "PQC reference architecture"; no named algorithms such as ML-KEM or ML-DSA appear)
 - **Target Migration Dates**: None detected
-- **Products / Services Covered**: Proton Mail; OpenPGP.js; Gopenpgp; Proton services relying on the same principles and technology (unspecified)
-- **Compliance Frameworks**: BSI (German Federal Office of Information Security, collaborating on the OpenPGP draft standard); OpenPGP (proposed draft standard for post-quantum public-key algorithm extension)
-- **Hybrid Mode Support**: Yes — post-quantum cryptography will be used in combination with classical cryptography (CRYSTALS-Dilithium + Ed25519 for signatures; CRYSTALS-Kyber + X25519 for encryption), so data stays safe unless an attacker breaks both.
-- **Current GA Status**: Planned — the document describes a proposed draft standard and a future rollout ("We will roll this out well before quantum computers become a threat"); no GA, Beta, or Preview status is stated.
-- **Customer Action Required**: None detected (the document only invites the community to review and stress test the draft standard: "If you want to support this, you can find the current draft standard here")
+- **Products / Services Covered**: Quantum Brilliance's virtual quantum processing unit (source of true random numbers) and diamond-based quantum accelerators; CyberSeQ's PQC reference architecture / specialized PQC algorithms; LuxProvide's MeluXina supercomputer (validation, generation and storage of true random numbers)
+- **Compliance Frameworks**: NIST; BSI; ENISA; ANSSI (referenced generically as "PQC standards from NIST and European agencies such as BSI, ENISA, and ANSSI"; no specific standard numbers such as FIPS 203/204/205 cited)
+- **Hybrid Mode Support**: No (hybrid classical+PQC mode is not discussed)
+- **Current GA Status**: Planned (a letter of intent was signed to collaborate; no product is described as GA, Beta, or Preview)
+- **Customer Action Required**: None detected
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL — The document supports the OpenPGP post-quantum extension work with BSI since 2021, the hybrid Kyber+X25519 and Dilithium+Ed25519 pairings, and the symmetric-key re-encryption draft, but it contains no statement of a May 2026 Proton Mail rollout, OpenPGP v6, or Thunderbird interoperability (the page's only 2026 dates belong to unrelated "Related articles").
-- **Extraction Quality**: MEDIUM — Clear on algorithms, hybrid approach, and standardization strategy, but lacking dates, specific product availability, and GA status.
-- **Source Document**: VND-225_Proton_AG.html (310.2 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Coverage Verification**: PARTIAL. The document supports the LOI, the QPU randomness source, CyberSeQ's 32-byte block integration and entropy/certifiability assessment, MeluXina validation, and the absence of a timeline, but it only says "financial services and other industries" and cites NIST/BSI/ENISA/ANSSI as standards context, without explicitly stating "data-security sectors" as a target or that the randomness is "aligned" with those bodies. The "Oct 1 2025" date also comes only from the article's publication date rather than a stated signing date.
+- **Extraction Quality**: MEDIUM
+- **Source Document**: VND-528_Quantum_Brilliance_Pty_Ltd.html (212.0 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 
-## VND-304:www_akamai_com_blog_security_taking_step — Akamai Technologies, Inc.
+## VND-049:openssl_corporation_org_post_quantum_htm — The OpenSSL Corporation
 
-- **Vendor ID**: VND-304
-- **Vendor Name**: Akamai Technologies, Inc.
-- **Roadmap Title**: Taking Steps to Prepare for Quantum Advantage
-- **Roadmap URL**: https://www.akamai.com/blog/security/taking-steps-to-prepare-for-quantum-advantage
-- **Publish Date**: 2024-08-12
-- **Local File**: vendor-roadmaps/VND-304_Akamai_Technologies__Inc..html
-- **CSV Coverage Notes**: Akamai's phased PQC roadmap for end-to-end quantum-safe support across its platform, covering client-to-Akamai, Akamai-to-origin (G2O), and internal mid-tier connections. Uses TLS 1.3 hybrid X25519MLKEM768 (NIST FIPS 203 ML-KEM) and platform-wide crypto-agility upgrades; aligned with NSA/CISA/NIST quantum-readiness guidance. | Milestone: PQC enabled by default for all Enhanced TLS customers and G2O origin connections in Q1 2026; all Akamai-to-Akamai mid-tier connections quantum-safe by March 2026.
-- **PQC Algorithms Announced**: None detected (the document refers only generically to "hybrid key exchange algorithms" and "PQC modules"; no specific algorithm names such as ML-KEM or X25519MLKEM768 appear)
-- **Target Migration Dates**: Akamai-to-origin: second half of 2024; Client-to-Akamai: early 2025; Akamai-to-Akamai: first half of 2025 (document notes "our phase timelines may change")
-- **Products / Services Covered**: Akamai CDN platform transport flow (Akamai-to-origin, client-to-Akamai, Akamai-to-Akamai legs); Akamai-to-origin service enabled "using our professional services"
-- **Compliance Frameworks**: NIST PQC standardization process; IETF standardization efforts; guidance from NSA, CISA, and NIST on quantum-readiness roadmaps (no specific FIPS numbers cited)
-- **Hybrid Mode Support**: Yes — document states Akamai is joining the industry "to further adopt (nonstandardized) hybrid key exchange algorithms" to mitigate "harvest now, decrypt later," especially in TLS; customers with hybrid key exchange on origins have seen positive results
-- **Current GA Status**: Beta — "Our engineers are currently beta testing PQC modules for each leg of the flow, starting with the Akamai-to-origin leg"
-- **Customer Action Required**: Contact account representative for additional information or questions; Akamai-to-origin service enabled via professional services; customers with origins already deploying hybrid key exchange benefit on that leg
+- **Vendor ID**: VND-049
+- **Vendor Name**: The OpenSSL Corporation
+- **Roadmap Title**: OpenSSL Corporation Post-Quantum Readiness
+- **Roadmap URL**: https://openssl-corporation.org/post-quantum.html
+- **Publish Date**: Unknown
+- **Local File**: vendor-roadmaps/VND-049_The_OpenSSL_Corporation.html
+- **CSV Coverage Notes**: OpenSSL has implemented all three NIST PQC standards: ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205). X25519MLKEM768 hybrid key exchange is the TLS 1.3 default. Cites EU roadmap (2030 high-risk systems, 2035 completion) and US CNSA 2.0 (2030 deadline for national-security systems) as external milestones. OpenSSL 3.5 LTS supported through April 2030, with extended fixes available via commercial contracts.
+- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA; X25519MLKEM768 (hybrid)
+- **Target Migration Dates**: Now (NIST urges teams to start migration); 2030 (EU roadmap targets high-risk systems; US national-security systems deadline under CNSA 2.0); 2035 (EU roadmap targets broad completion of migration). These are external milestones, not vendor-specific deadlines.
+- **Products / Services Covered**: OpenSSL Library; OpenSSL 3.5 LTS (supported through April 2030); OpenSSL 3.0 LTS (EOL Sep 2026); OpenSSL 1.1.1 (extended support available); OpenSSL 3.1 (FIPS 140-3 module maintained); OpenSSL 4.0, 4.1, 4.2 LTS, 5.0 (release roadmap); TLS 1.3 default group X25519MLKEM768; commercial support/Extended LTS; provider-based architecture/FIPS module
+- **Compliance Frameworks**: NIST FIPS 203 (ML-KEM); NIST FIPS 204 (ML-DSA); NIST FIPS 205 (SLH-DSA); EU roadmap; CNSA 2.0; FIPS 140-3 (module maintained for OpenSSL 3.1)
+- **Hybrid Mode Support**: Yes. X25519MLKEM768 runs a classical X25519 and post-quantum ML-KEM-768 key exchange together and combines them via HKDF; it is the default TLS 1.3 group, negotiated automatically with no application changes.
+- **Current GA Status**: GA. The three NIST PQC standards are described as "shipping today" and built into the library; hybrid PQ key exchange is the current TLS default.
+- **Customer Action Required**: None detected as a specific technical action; the document invites customers to "Explore support plans" or "Talk to the team," and says migration "starts now."
 - **Key Commitments & Quotes**: None detected
-- **Coverage Verification**: PARTIAL — the document (Aug 2024) does support the phased end-to-end roadmap across client-to-Akamai, Akamai-to-origin, and Akamai-to-Akamai legs and alignment with NSA/CISA/NIST guidance, but it does not mention X25519MLKEM768, FIPS 203/ML-KEM, TLS 1.3, Enhanced TLS, G2O, default enablement, or Q1 2026/March 2026 milestones, and instead states 2024–2025 timelines.
-- **Extraction Quality**: MEDIUM — the roadmap structure and timelines are clear, but there is no algorithm-level, product-level, or standards-number detail.
-- **Source Document**: VND-304_Akamai_Technologies__Inc..html (180.5 KB)
-- **Extraction Timestamp**: 2026-12-12T22:59:15
+- **Coverage Verification**: CONSISTENT. The document states ML-KEM (FIPS 203), ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) ship today, X25519MLKEM768 is the TLS default, the "timelines" section cites the EU 2030/2035 targets and CNSA 2.0 for 2030, and OpenSSL 3.5 LTS is supported through April 2030 with extended support by commercial contract. Minor note: the document says the default is "the default TLS 1.3 group," matching the claim.
+- **Extraction Quality**: HIGH
+- **Source Document**: VND-049_The_OpenSSL_Corporation.html (47.1 KB)
+- **Extraction Timestamp**: 2026-12-12T23:12:45
 
 ## VND-001 — Amazon Web Services Inc.
 
@@ -488,6 +603,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: HIGH
 - **Source Document**: VND-001_Amazon_Web_Services_Inc.html (1253.9 KB)
 - **Extraction Timestamp**: 2026-09-11T10:57:14
+
+## VND-001:aws_amazon_com_blogs_security_aws_post_q — Amazon Web Services Inc.
+
+- **Vendor ID**: VND-001
+- **Vendor Name**: Amazon Web Services Inc.
+- **Roadmap Title**: AWS post-quantum cryptography migration plan
+- **Roadmap URL**: https://aws.amazon.com/blogs/security/aws-post-quantum-cryptography-migration-plan/
+- **Publish Date**: Unknown
+- **Local File**: vendor-roadmaps/VND-001_Amazon_Web_Services_Inc.html
+- **CSV Coverage Notes**: AWS PQC migration plan (blog, updated Apr 2026): PQC delivered via the shared-responsibility model -- some features transparently enabled for all customers, others opt-in -- phased rollout starting with systems communicating over untrusted networks (internet-facing first).
+- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA (also referenced under original submission names CRYSTALS-Kyber, CRYSTALS-Dilithium, SPHINCS+)
+- **Target Migration Dates**: None detected (only general phrasing such as "over the coming years"; the document states NIST announced the FIPS standards on August 13, 2024, but gives no AWS migration deadlines)
+- **Products / Services Covered**: AWS-LC (ML-KEM implemented); s2n / s2n-tls; AWS Key Management Service (AWS KMS, ML-DSA planned); AWS Secrets Manager; AWS Certificate Manager (ACM); Elastic Load Balancing (ELB); Amazon API Gateway; Amazon CloudFront; AWS Private CA (will "consider offering" PQC); AWS CLI and AWS SDKs (PQ versions to be published); Amazon Trust Services (engaged in CA Browser Forum standards work)
+- **Compliance Frameworks**: NIST FIPS 203 (ML-KEM); NIST FIPS 204 (ML-DSA); NIST FIPS 205 (SLH-DSA); CNSA Suite 2.0; European Commission Recommendation on a Coordinated Implementation Roadmap for PQC transition; FIPS 140-3 (AWS-LC validated; KMS HSMs Level 3); CISA Quantum-Readiness guidance; ETSI TR 103 619; IETF TLS PQC standard (in progress); CA/Browser Forum
+- **Hybrid Mode Support**: Yes. AWS "pioneered a mechanism known as hybrid post-quantum key agreement," combining ECDH with a post-quantum KEM such as ML-KEM; an adversary would need to break both primitives.
+- **Current GA Status**: Planned. The document says AWS "will" deploy ML-KEM across public HTTPS endpoints once the IETF TLS standard is finalized, and "will first offer ML-DSA" in AWS KMS. ML-KEM is implemented in AWS-LC, and early NIST-proposed algorithm versions have been deployed in libraries and services (KMS, Secrets Manager, ACM) since 2019 for customer testing, but no GA announcement for production PQC services appears.
+- **Customer Action Required**: Maintain agility to distribute updated software versions (needed to adopt PQ versions of the AWS CLI and AWS SDKs); update third-party software components that use TLS or other cryptographic implementations communicating with AWS; adopt TLS 1.3 across the entire organization (mandatory for PQC); conduct a cryptographic inventory to prioritize PQC migration; consider using ML-DSA in AWS KMS for long-lived roots of trust; implement PQC certificate validation on clients and servers for private PKI if desired.
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: CONSISTENT. The opening paragraphs state PQC will be delivered via the shared responsibility model with "some PQC features...transparently enabled for all customers while others will be options that customers can choose," and that the transition will happen "in phases, starting with systems that communicate over untrusted networks such as the internet."
+- **Extraction Quality**: HIGH
+- **Source Document**: VND-001_Amazon_Web_Services_Inc.html (1253.9 KB)
+- **Extraction Timestamp**: 2026-11-18T19:56:58
 
 ## VND-002 — Apple Inc.
 
@@ -832,6 +969,28 @@ source: public/vendor-roadmaps/
 - **Source Document**: VND-017_Futurex_Inc..html (596.5 KB)
 - **Extraction Timestamp**: 2026-09-11T10:57:14
 
+## VND-017:www_futurex_com_news_futurex_announces_p — Futurex Inc.
+
+- **Vendor ID**: VND-017
+- **Vendor Name**: Futurex Inc.
+- **Roadmap Title**: Futurex Post-Quantum Hybrid Certificate Authority Solution
+- **Roadmap URL**: https://www.futurex.com/news/futurex-announces-post-quantum-hybrid-certificate-authority-solution
+- **Publish Date**: 2020-02-20
+- **Local File**: vendor-roadmaps/VND-017_Futurex_Inc..html
+- **CSV Coverage Notes**: (2026-07-01: verified publish date is 2020-02-20 (KMES Series 3 announcement), not 2026-06-05 as previously recorded; page shows a 2024-09-20 republish stamp but no new content. No more-current Futurex PQC announcement found.)
+- **PQC Algorithms Announced**: None detected (the document refers only generically to "quantum-safe algorithms" and names no specific algorithms)
+- **Target Migration Dates**: None detected (only a general estimate that "large-scale quantum computers are expected within the next seven to 10 years")
+- **Products / Services Covered**: Futurex Key Management Enterprise Server (KMES) Series 3; Futurex Post-Quantum Hybrid Certificate Authority solution; FIPS 140-2 Level 3-validated hardware security module (HSM); quantum-safe cryptography and X.509 digital certificate technology from ISARA Corporation
+- **Compliance Frameworks**: FIPS 140-2 Level 3 (HSM validation); NIST (referenced only for its crypto-agility recommendation, no specific NIST PQC standard named)
+- **Hybrid Mode Support**: Yes — KMES Series 3 embeds both conventional and quantum-safe algorithms/certificates in a single container; quantum-safe certificates can "lay dormant until needed" while conventional algorithms continue operating
+- **Current GA Status**: Unclear — the February 20, 2020 announcement says Futurex "announced" and is "the first company to deliver" the offering, but it does not explicitly state GA, Beta, or Preview status
+- **Customer Action Required**: None detected (only a general invitation to visit the KMES Series 3 page and contact a Solutions Architect)
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: CONSISTENT — the document body is dated "BULVERDE, Texas, February 20, 2020" and announces the KMES Series 3 hybrid CA, with a "Last updated: September 20, 2024" stamp and page markup showing datePublished 2020-02-20 and dateModified 2024-09-20; the document does not itself address whether a more current Futurex PQC announcement exists.
+- **Extraction Quality**: MEDIUM — the document contains substantive hybrid PQC architecture content, but no named algorithms, migration dates, or explicit GA status
+- **Source Document**: VND-017_Futurex_Inc..html (596.5 KB)
+- **Extraction Timestamp**: 2026-11-18T19:56:58
+
 ## VND-020 — IDEMIA Group
 
 - **Vendor ID**: VND-020
@@ -875,6 +1034,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: MEDIUM
 - **Source Document**: VND-021_Infineon_Technologies_AG.html (1682.4 KB)
 - **Extraction Timestamp**: 2026-07-17T07:52:32
+
+## VND-021:www_infineon_com_promo_postquantumcrypto — Infineon Technologies AG
+
+- **Vendor ID**: VND-021
+- **Vendor Name**: Infineon Technologies AG
+- **Roadmap Title**: Infineon Post-Quantum Cryptography
+- **Roadmap URL**: https://www.infineon.com/promo/postquantumcryptography
+- **Publish Date**: 2025-10-15
+- **Local File**: vendor-roadmaps/VND-021_Infineon_Technologies_AG.html
+- **CSV Coverage Notes**: Infineon PQC hub: SLC27 security controller (TEGRION family, Integrity Guard 32) launched Oct 2025 with Common Criteria-certified PQC library (ML-KEM, ML-DSA), crypto-agility and in-field updates, hardened against fault/side-channel. PSOC Control C3 Performance Line samples by end-2025, production 2026 adding ML-DSA on-device key gen/signing and ML-KEM for TLS. Automotive MCUs upgraded for PQC; LMS support. | Milestone: SLC27 PQC-certified contactless/dual-interface security controller launched Oct 2025 with CC-certified ML-KEM + ML-DSA crypto library (TEGRION family, Integrity Guard 32); PSOC
+- **PQC Algorithms Announced**: None detected
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: None detected (the text only lists general product-catalog navigation, e.g., "TEGRION™ security controllers", "PSOC™ Control C3 Performance Line"; no PQC-specific product statements)
+- **Compliance Frameworks**: None detected
+- **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed in the document text
+- **Current GA Status**: No PQC (no PQC status is stated in the provided text)
+- **Customer Action Required**: None detected
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: MISMATCH — the document text is only a website navigation/product-catalog menu (listing TEGRION™ security controllers and PSOC™ Control C3 Performance Line as product names) and contains no mention of SLC27, ML-KEM, ML-DSA, LMS, Common Criteria, Oct 2025 launch, or 2026 production, so none of the claim's PQC content is supported.
+- **Extraction Quality**: LOW — the supplied text is navigation menu content with no PQC-specific information.
+- **Source Document**: VND-021_Infineon_Technologies_AG.html (1682.4 KB)
+- **Extraction Timestamp**: 2026-11-18T19:56:58
 
 ## VND-022 — Intel Corporation
 
@@ -921,6 +1102,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: HIGH
 - **Source Document**: VND-024_Keyfactor_Inc..html (177.4 KB)
 - **Extraction Timestamp**: 2026-07-07T20:22:39
+
+## VND-024:www_keyfactor_com_post_quantum_cryptogra — Keyfactor Inc.
+
+- **Vendor ID**: VND-024
+- **Vendor Name**: Keyfactor Inc.
+- **Roadmap Title**: Keyfactor Post-Quantum Cryptography Lab
+- **Roadmap URL**: https://www.keyfactor.com/post-quantum-cryptography-lab/
+- **Publish Date**: 2023-06-21
+- **Local File**: vendor-roadmaps/VND-024_Keyfactor_Inc..html
+- **CSV Coverage Notes**: Keyfactor PQC Lab is a resource hub (webinars, sandboxed test envs, toolkits) emphasizing crypto-agility ahead of the 2035 deadline. EJBCA 9.1 and SignServer 7.1 add quantum-safe algorithms (Dilithium/ML-DSA, SPHINCS+/SLH-DSA, Falcon) via Bouncy Castle APIs; Keyfactor Command for certificate lifecycle/IoT PKI; ACME support. Free trials on Azure Marketplace. | Milestone: EJBCA 9.1 and SignServer 7.1 deliver PQC: issuance/signing with ML-DSA (Dilithium), SLH-DSA (SPHINCS+) and Falcon via Bouncy Castle; Command available for crypto-agile PKI/cert lifecycle
+- **PQC Algorithms Announced**: Falcon; Dilithium; SPHINCS+
+- **Target Migration Dates**: "all encryption must be post-quantum secure by 2035"; webinar titles also reference "Last Stop for 2026" and "Why 2030 Matters for PQC" (titles only, no stated deadline detail)
+- **Products / Services Covered**: Keyfactor Command (30-day free trial in Azure Marketplace); SignServer (30-day free trial in Azure, signing artifacts with Falcon, Dilithium, and SPHINCS+); EJBCA 9.1 and SignServer 7.1 (blog title: "Entering the Post-Quantum Era: EJBCA 9.1 and SignServer 7.1 are Here!"); Bouncy Castle open-source cryptographic APIs in Java and C#; PQC Lab (free SaaS-based PKI sandbox / PQC test drive)
+- **Compliance Frameworks**: None detected
+- **Hybrid Mode Support**: Partial. Hybrid appears only in resource titles ("Preparing for a Quantum World: Examining the Migration Path of Hybrid Certificates"; "Post-quantum hybrid cryptography in Bouncy Castle"); no product-level hybrid support is described.
+- **Current GA Status**: Trial/test-drive availability only. The page offers free 30-day trials and a free PQC test drive, and the blog title states EJBCA 9.1 and SignServer 7.1 "are Here!", but the page does not explicitly state GA status.
+- **Customer Action Required**: Sign up for the free PQC test drive; start 30-day trials of Keyfactor Command and SignServer in Azure; download Bouncy Castle; assess PKI maturity via the PKI Maturity Model eBook; talk to Keyfactor about PQC.
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL. The page supports the resource-hub framing, the 2035 crypto-agility emphasis, the Falcon/Dilithium/SPHINCS+ signing via SignServer trial, the Bouncy Castle APIs, and the Command and SignServer Azure trials, but it does not mention ML-DSA/SLH-DSA naming, ACME support, IoT PKI, or what EJBCA 9.1/SignServer 7.1 deliver (only blog titles).
+- **Extraction Quality**: MEDIUM
+- **Source Document**: VND-024_Keyfactor_Inc..html (177.4 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
 
 ## VND-025 — The Legion of the Bouncy Castle Inc.
 
@@ -989,6 +1192,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: MEDIUM
 - **Source Document**: VND-028_NXP_Semiconductors_N.V..html (68.9 KB)
 - **Extraction Timestamp**: 2026-07-07T20:22:39
+
+## VND-028:www_nxp_com_company_about_nxp_smarter_wo — NXP Semiconductors N.V.
+
+- **Vendor ID**: VND-028
+- **Vendor Name**: NXP Semiconductors N.V.
+- **Roadmap Title**: Conservative Post-Quantum Security with FrodoKEM
+- **Roadmap URL**: https://www.nxp.com/company/about-nxp/smarter-world-blog/BL-POST-QUANTUM-SECURITY-WITH-FRODOKEM
+- **Publish Date**: 2023-05-24
+- **Local File**: vendor-roadmaps/VND-028_NXP_Semiconductors_N.V..html
+- **CSV Coverage Notes**: (2026-07-01: original URL (BL-NXP-STANDS-POST-QUANTUM-CRYPTOGRAPHY) returns HTTP 404; replaced with a current, confirmed-live NXP PQC blog post.) (2026-07-01 r1: publish_date corrected 2025-11-18 -> 2023-05-24 per JSON-LD datePublished and visible "May 24, 2023" byline in the archived HTML; 2025-11-18 is the page dateModified. url_needs_review: roadmap_url returns HTTP 404 to automated checks (WebFetch + browser-UA curl), but nxp.com serves 404 to ALL automated fetches including the homepage (bot blocking), so liveness could not be verified programmatically; the URL remains the canonical search-indexed location and no relocated/alternate URL for the same FrodoKEM post was found. Archived HTML in local_file is the durable proof.)
+- **PQC Algorithms Announced**: FrodoKEM; CRYSTALS-Kyber (Kyber); Dilithium; FrodoKEM-AES-640; Kyber-512 (also discussed: Rainbow and SIKE, noted as broken)
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: None detected (only the NXP LPC800 series is mentioned, as an example of memory-constrained devices on which a straightforward FrodoKEM implementation cannot run; no PQC product or service is announced)
+- **Compliance Frameworks**: NIST (standardization process); German BSI; French ANSSI; ISO (FrodoKEM under consideration for standardization)
+- **Hybrid Mode Support**: No. The document does not discuss hybrid classical+PQC mode.
+- **Current GA Status**: No PQC product status stated. The document is a research and perspective blog describing embedded FrodoKEM optimization research ("Enabling FrodoKEM on Embedded Devices") with no GA, Beta, or Preview product claims.
+- **Customer Action Required**: None detected (the only pointers are to learn more about NXP and post-quantum cryptography and to read the scientific paper)
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL. The document supports the corrected publish date (visible "May 24, 2023" byline; page dates list datePublished 2023-05-24 and dateModified 2025-11-18) and is indeed an NXP FrodoKEM PQC post, but it contains nothing about URL liveness, HTTP 404 behavior, bot blocking, or URL replacement, so those parts of the claim cannot be verified from the document.
+- **Extraction Quality**: MEDIUM. The document is rich in PQC technical content (FrodoKEM, Kyber, embedded benchmarks, standards-body interest) but contains no roadmap dates, product availability, hybrid mode, or customer actions.
+- **Source Document**: VND-028_NXP_Semiconductors_N.V..html (68.9 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
 
 ## VND-029:blogs_oracle_com_java_post_quantum_crypt — Oracle Corporation
 
@@ -1078,6 +1303,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: HIGH
 - **Source Document**: VND-032_Red_Hat_Inc.html (358.3 KB)
 - **Extraction Timestamp**: 2026-09-07T11:01:48
+
+## VND-032:www_redhat_com_en_blog_whats_new_post_qu — Red Hat Inc.
+
+- **Vendor ID**: VND-032
+- **Vendor Name**: Red Hat Inc.
+- **Roadmap Title**: What's new in post-quantum cryptography in RHEL 10.1
+- **Roadmap URL**: https://www.redhat.com/en/blog/whats-new-post-quantum-cryptography-rhel-101
+- **Publish Date**: Unknown
+- **Local File**: vendor-roadmaps/VND-032_Red_Hat_Inc.html
+- **CSV Coverage Notes**: None
+- **PQC Algorithms Announced**: ML-KEM; ML-DSA; ML-DSA-87 (hybrid with Ed448)
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: Red Hat Enterprise Linux (RHEL) 10.1; RHEL 10.0 (technology preview); RHEL 9.7 (PQC in TLS via "PQ" crypto-policy module for OpenSSL/NSS-based applications); OpenSSL; GnuTLS; NSS; Go (ML-KEM only as of 1.24); OpenSSH/SSH (PQ key exchange by default); Sequoia-PGP (sq, sq-cryptoki); RPM package signing (RPM 6 header format, OpenPGP v6 signatures); ipmitool-1.8.19-10.el10_1 (first PQ-signed package, RHBA-2025:23156); PKCS#11 / HSM integration
+- **Compliance Frameworks**: NIST (ML-DSA described as "a NIST-standardized PQC algorithm"; no FIPS numbers stated); European Cyber Resilience Act (referenced as an industry push for secure by default); OpenPGP PQC specification (in final stages)
+- **Hybrid Mode Support**: Yes. Hybrid ML-KEM key exchange in TLS; hybrid ML-DSA-87 + Ed448 package signing key; packages dual-signed with the classic RSA key; recommends dual classic/PQC TLS certificate servers.
+- **Current GA Status**: GA. ML-KEM and ML-DSA in TLS are "generally available and fully supported" in Go, OpenSSL, GnuTLS and NSS in RHEL 10.1 (previously technology preview in RHEL 10.0). PQC key exchange is enabled by default. Go ML-DSA support is anticipated in a future release.
+- **Customer Action Required**: Start testing hybrid PQC key exchange in TLS deployments; make plans for dual classic/PQC TLS certificate servers; roll out PQC key exchange; on RHEL 9.7, enable the PQ module with `sudo update-crypto-policies --set DEFAULT:PQ`; verify the policy with `update-crypto-policies --show`; partners can sign RPM packages with post-quantum keys and integrate HSMs via PKCS#11 3.2.
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: MISMATCH. The claim on file ("Not specified") says nothing about coverage, while the document states specific coverage of RHEL 10.1 (and RHEL 9.7 via the PQ module) across TLS, SSH, and RPM package signing.
+- **Extraction Quality**: HIGH
+- **Source Document**: VND-032_Red_Hat_Inc.html (358.3 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
 
 ## VND-034 — SafeLogic Inc.
 
@@ -1261,6 +1508,28 @@ source: public/vendor-roadmaps/
 - **Source Document**: VND-041_Thales_Group.html (363.1 KB)
 - **Extraction Timestamp**: 2026-07-30T21:00:13
 
+## VND-041:cpl_thalesgroup_com_encryption_post_quan — Thales Group
+
+- **Vendor ID**: VND-041
+- **Vendor Name**: Thales Group
+- **Roadmap Title**: Post-Quantum Crypto Agility | Thales CPL
+- **Roadmap URL**: https://cpl.thalesgroup.com/encryption/post-quantum-crypto-agility
+- **Publish Date**: 2025-07-29
+- **Local File**: vendor-roadmaps/VND-041_Thales_Group.html
+- **CSV Coverage Notes**: Thales's PQC-ready portfolio spans Luna HSMs (ML-KEM/ML-DSA/SLH-DSA support built into core firmware), High Speed Encryptors (FPGA-based, field-upgradable for crypto-agile network encryption with QKD/QRNG integration and a Transport Independent Mode that avoids public key exchange to mitigate harvest-now-decrypt-later risk), and general PQC-readiness assessment services. Positioned as a portfolio-wide crypto-agility strategy rather than a single product.
+- **PQC Algorithms Announced**: ML-KEM (FIPS 203); ML-DSA (FIPS 204); SLH-DSA (FIPS 205)
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: Luna HSMs (Hardware Security Modules); High Speed Encryptors (HSE) with Transport Independent Mode (TIM); QKD integration; QRNG integration; PQC assessment/testing offering ("Test Your PQC Assessment"; "Test your applications, cryptographic workflows, and critical data flows across the network in a PQC-ready environment")
+- **Compliance Frameworks**: NIST FIPS 203, FIPS 204, FIPS 205; NSA CNSA 2.0 (referenced as guidance)
+- **Hybrid Mode Support**: Yes. The document says organizations will prepare for hybrid environments using both classical and PQC algorithms. It states that HSEs offer "hybrid, in-field upgradable configurations" for key exchange and authentication, and that PQC-ready HSM platforms need support for hybrid keys and certificates.
+- **Current GA Status**: Unclear. The document describes Luna HSMs as incorporating ML-KEM, ML-DSA and SLH-DSA "directly into core firmware" and HSEs as supporting these algorithms, but it never uses the terms GA, Beta, Preview or Planned. Closest reading is GA/available (not explicitly stated).
+- **Customer Action Required**: Identify quantum-vulnerable cryptography across applications, infrastructure, certificates, APIs, firmware, networks and machine identities; prioritize high-risk and long-lived data and trust anchors; build a phased, crypto-agile hybrid migration plan; test applications, workflows and data flows in a PQC-ready environment; contact Thales experts or take the PQC assessment
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: CONSISTENT. The Luna HSM section (algorithms "directly into core firmware"), the HSE section (field-upgradable FPGAs, QKD/QRNG integration, Transport Independent Mode eliminating public key exchange to mitigate HNDL) and the "Get Started" and assessment content together support every element of the claim on file. The portfolio-wide crypto-agility framing is supported by the "Post-Quantum Readiness Starts with Crypto-Agility" section.
+- **Extraction Quality**: HIGH
+- **Source Document**: VND-041_Thales_Group.html (363.1 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
+
 ## VND-042 — Utimaco IS GmbH
 
 - **Vendor ID**: VND-042
@@ -1305,6 +1574,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: HIGH
 - **Source Document**: VND-045_wolfSSL_Inc..html (66.7 KB)
 - **Extraction Timestamp**: 2026-07-30T21:01:13
+
+## VND-045:www_wolfssl_com_support_for_the_official — wolfSSL Inc.
+
+- **Vendor ID**: VND-045
+- **Vendor Name**: wolfSSL Inc.
+- **Roadmap Title**: wolfSSL Support for NIST PQC Standards (ML-KEM & ML-DSA)
+- **Roadmap URL**: https://www.wolfssl.com/support-for-the-official-post-quantum-standards-ml-kem-and-ml-dsa/
+- **Publish Date**: 2024-10-01
+- **Local File**: vendor-roadmaps/VND-045_wolfSSL_Inc..html
+- **CSV Coverage Notes**: wolfSSL/wolfCrypt have full production support for ML-KEM (FIPS 203) and ML-DSA (FIPS 204), usable across wolfSSL, wolfBoot and wolfPKCS11 for embedded/IoT/TLS. SLH-DSA (FIPS 205) offered for specialized applications on request. Page revised Sep/Oct 2024. | Milestone: Full ML-KEM (FIPS 203) and ML-DSA (FIPS 204) implementation shipping in wolfSSL/wolfCrypt today; SLH-DSA available on request
+- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA; Kyber; Dilithium; SPHINCS+; LMS; XMSS
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: wolfSSL library (download, configure to enable Dilithium and Kyber, run benchmarks)
+- **Compliance Frameworks**: NIST FIPS 203; NIST FIPS 204; NIST FIPS 205
+- **Hybrid Mode Support**: No — hybrid classical+PQC mode is not discussed; the document only says ML-KEM would be used where ECDH is used and ML-DSA where ECDSA is used.
+- **Current GA Status**: GA (implied) — the document states "we have full implementation and support for ML-KEM and ML-DSA" and invites readers to download and try them. The terms "GA" or "production" are not used explicitly. SLH-DSA implementation/support is offered via contact, not stated as available.
+- **Customer Action Required**: Download the wolfSSL library, configure it to enable Dilithium and Kyber, and run the benchmarks; contact facts@wolfSSL.com or +1 425 245 8247 for SLH-DSA implementation/support or questions.
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — The document supports full ML-KEM and ML-DSA implementation/support in wolfSSL and SLH-DSA being handled via contact request, but it never mentions wolfCrypt, wolfBoot, wolfPKCS11, embedded/IoT/TLS use, or "production" status, and its dates (published 2024-10-01, modified 2024-09-27) match the "Sep/Oct 2024" revision claim.
+- **Extraction Quality**: MEDIUM
+- **Source Document**: VND-045_wolfSSL_Inc..html (66.7 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
 
 ## VND-048 — Open Quantum Safe Project
 
@@ -1526,6 +1817,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: HIGH
 - **Source Document**: VND-058_HashiCorp_Inc..html (274.8 KB)
 - **Extraction Timestamp**: 2026-07-30T21:04:24
+
+## VND-058:www_hashicorp_com_en_blog_nist_s_post_qu — HashiCorp Inc.
+
+- **Vendor ID**: VND-058
+- **Vendor Name**: HashiCorp Inc.
+- **Roadmap Title**: HashiCorp Post-Quantum Cryptography Plans
+- **Roadmap URL**: https://www.hashicorp.com/en/blog/nist-s-post-quantum-cryptography-standards-our-plans
+- **Publish Date**: 2024-09-04
+- **Local File**: vendor-roadmaps/VND-058_HashiCorp_Inc..html
+- **CSV Coverage Notes**: HashiCorp plans phased PQC adoption beginning with the Vault transit secrets engine, incorporating the three NIST algorithms (ML-KEM first; ML-DSA/SLH-DSA later) and hybrid classical+PQ schemes, expanding to other products as Go and standards bodies converge. No firm version/release dates given. | Milestone: Staged PQC rollout in Vault starting with the transit secrets engine, adopting NIST ML-KEM/ML-DSA/SLH-DSA and hybrid schemes as Go/standards support matures
+- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA; FN-DSA (expected later in 2024, based on FALCON)
+- **Target Migration Dates**: None detected (the only date mentioned is NIST's prediction that "the first post-quantum certificates won't be commercially available until 2026"; no HashiCorp deadlines or release timelines are given)
+- **Products / Services Covered**: Vault transit secrets engine (initial PQC support); other Vault secrets engines (hybrid schemes); Vault and other HashiCorp products (hybrid/PKI implementations once Go and standards bodies reach consensus)
+- **Compliance Frameworks**: NIST PQC standards (ML-KEM, ML-DSA, SLH-DSA, FN-DSA); NIST-NCCoE; ETSI
+- **Hybrid Mode Support**: Yes — HashiCorp "will continue to research and build support for hybrid schemes that enable current and post-quantum cryptography algorithms to coexist in transit and other Vault secrets engines"; PKI hybrid schemes to follow Go/standards-body consensus.
+- **Current GA Status**: Planned (PQC support in the Vault transit secrets engine is described as coming in "upcoming Vault releases"; no GA, Beta, or Preview status stated)
+- **Customer Action Required**: Take immediate steps to protect long-lived sensitive data; enforce zero trust and use Vault to secure and automate the secret lifecycle; experiment with available PQC implementations to assess needed changes; create a PQC readiness plan (task force, prioritize high-risk assets, inventory cryptographic usage/dependencies, migration plan with fallback mechanisms, ongoing monitoring/governance); update systems as ML-KEM-capable upgrades become available
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — the document supports the staged rollout starting with the Vault transit secrets engine, adoption of the three NIST algorithms, hybrid schemes, expansion to other products once Go and standards bodies reach consensus, and the absence of firm dates, but it does not state an "ML-KEM first; ML-DSA/SLH-DSA later" ordering for HashiCorp's own delivery (it says only that NIST-algorithm adoption will cover all three, and that ML-KEM is expected to see large-scale industry adoption sooner while ML-DSA/SLH-DSA adoption "will take longer").
+- **Extraction Quality**: HIGH
+- **Source Document**: VND-058_HashiCorp_Inc..html (274.8 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
 
 ## VND-059 — Venafi Inc.
 
@@ -1912,6 +2225,28 @@ source: public/vendor-roadmaps/
 - **Source Document**: VND-146_Robust_Intelligence_Cisco_AI_Defense_.html (87.6 KB)
 - **Extraction Timestamp**: 2026-07-30T21:05:54
 
+## VND-146:www_cisco_com_site_us_en_about_trust_cen — Robust Intelligence (Cisco AI Defense)
+
+- **Vendor ID**: VND-146
+- **Vendor Name**: Robust Intelligence (Cisco AI Defense)
+- **Roadmap Title**: Cisco Post-Quantum Cryptography (Trust Center)
+- **Roadmap URL**: https://www.cisco.com/site/us/en/about/trust-center/post-quantum-cryptography.html
+- **Publish Date**: 2026-02-01
+- **Local File**: vendor/VND-146.pdf
+- **CSV Coverage Notes**: Robust Intelligence is now part of Cisco (AI Defense / Foundation AI); it has no separate PQC roadmap and inherits Cisco's program. Cisco Quantum Resilience Framework (quantum-safe communications + quantum-safe products) targets quantum-safe communications across most core products by Dec 2026; IOS XE 26 full-stack PQC; ML-KEM/ML-DSA/SLH-DSA rollout 2026-2027. | Milestone: Cisco commits to quantum-safe communications across most of its core portfolio by December 2026 under its Quantum Resilience Framework. Network examples: FTD 10.5/ASA 9.25 (ML-KEM VPN) targeted late 2026; FTD/ASA 11.0 add ML
+- **PQC Algorithms Announced**: None detected (the document refers only to "PQC" generically and does not name ML-KEM, ML-DSA, SLH-DSA, or any other specific algorithm)
+- **Target Migration Dates**: Protocols planned by December 2026; protocols planned by June 2027; some items (e.g., NX-OS MACsec/TLS, Nexus Dashboard, ACI) marked July/Aug 2027 depending on software release schedule
+- **Products / Services Covered**: Enterprise Routing (IOS-XE); Enterprise Switching (IOS-XE); Wireless (IOS-XE); IoT (IOS-XE); Data Center Networking (NX-OS, Nexus Dashboard, ACI); Service Provider (IOS-XR); Firewalls; Secure Client; Catalyst Center; Webex App and Devices; Meraki Dashboard; Splunk (DoD IL5 cloud offerings); ThousandEyes Agents; Identity Services Engine; Duo; new hardware including Cisco Secure Router 8131H, 8151H-C, 8211, 8221, 8221L, 8225, 8650, 8255; C9550 and C9350 switches; CW9800 series wireless controllers; N9300 fixed switch (P200 based); Cisco 8000, NCS5700, NCS540 series; Firewalls 1200, 3100, 4200 & 6100 (future PQC SKUs)
+- **Compliance Frameworks**: None detected (DoD IL5 is mentioned only as an authorization level for Splunk cloud offerings, not as a PQC standard)
+- **Hybrid Mode Support**: Partial — "Hybrid PQC capabilities" for Splunk cloud offerings, "(Hybrid)" noted for Catalyst Center TLS/SSH/SFTP, and "hybrid configuration" for Meraki Dashboard; no general hybrid classical+PQC description
+- **Current GA Status**: Planned (all items are stated as "planned" or "future" with dates in Dec 2026–Aug 2027; no GA release stated)
+- **Customer Action Required**: None detected
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — The document supports Cisco's quantum-safe communications timeline (Dec 2026 / Jun 2027 protocol milestones across core portfolios), but it never mentions Robust Intelligence, AI Defense, Foundation AI, the "Quantum Resilience Framework" name, IOS XE 26, FTD 10.5/ASA 9.25, or the algorithms ML-KEM/ML-DSA/SLH-DSA, so those parts of the claim are not supported by this text.
+- **Extraction Quality**: MEDIUM — Detailed product and protocol timeline content is present, but there are no named PQC algorithms, standards, or customer guidance, and the table text is garbled in places.
+- **Source Document**: VND-146.pdf (256.0 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
+
 ## VND-149 — Arm Ltd.
 
 - **Vendor ID**: VND-149
@@ -2095,6 +2430,28 @@ source: public/vendor-roadmaps/
 - **Source Document**: VND-168_Arqit_Quantum_Inc..html (90.3 KB)
 - **Extraction Timestamp**: 2026-07-30T21:06:48
 
+## VND-168:ir_arqit_uk_sec_filings_all_sec_filings_ — Arqit Quantum Inc.
+
+- **Vendor ID**: VND-168
+- **Vendor Name**: Arqit Quantum Inc.
+- **Roadmap Title**: Arqit Quantum-Safe Security Approach
+- **Roadmap URL**: https://ir.arqit.uk/sec-filings/all-sec-filings/content/0001104659-25-051848/0001104659-25-051848.pdf
+- **Publish Date**: 2025
+- **Local File**: vendor/VND-168.pdf
+- **CSV Coverage Notes**: Arqit's quantum-safe approach centers on the SKA Platform (Symmetric Key Agreement) delivering quantum-safe key agreement with perfect forward secrecy; products: PQC Migration / Encryption Intelligence (crypto discovery), SKA Edge & Central Controllers, NetworkSecure. FIPS 140-3 validated, hybrid/crypto-agile, supports symmetric-only provisioning. Formally verified (Tamarin, Univ. of Surrey). Recent 2024-2025 industry awards. | Milestone: FIPS 140-3 validated Symmetric Key Agreement (SKA) Platform with hybrid crypto-agility; software-only SKA Edge/Central Controllers plus NetworkSecure and PQC
+- **PQC Algorithms Announced**: None detected
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: Arqit SKA-Platform™ (symmetric key agreement encryption solution; licensed as platform as a service); Arqit NetworkSecure™ (including NetworkSecure running inside an Intel TDX Trusted Domain enclave); quantum-safe CSfC-compliant MACP architecture using Arqit SKA-Platform™, strongSwan VPN, and Intel NetSec Accelerator Reference Design
+- **Compliance Frameworks**: NSA Commercial Solutions for Classified (CSfC) program; CSfC Mobile Access Capability Package (MACP)
+- **Hybrid Mode Support**: No — the document does not discuss hybrid classical+PQC mode; it describes symmetric key agreement and a "nested IPsec tunnelling configuration" (nested tunnelling, not hybrid cryptography)
+- **Current GA Status**: GA (commercially licensed and deployed) for the symmetric-key-agreement-based SKA-Platform™ and NetworkSecure™, with signed contracts (DoD program of record, Tier 1 telecom operator, EMEA government); no NIST-standardized PQC algorithms are mentioned
+- **Customer Action Required**: None detected
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — The document supports the SKA-Platform (symmetric key agreement) and NetworkSecure as core quantum-safe products, but it does not mention FIPS 140-3, perfect forward secrecy, hybrid/crypto-agility, PQC Migration/Encryption Intelligence, SKA Edge/Central Controllers, Tamarin/University of Surrey verification, or 2024-2025 awards (only an unspecified reference to "industry awards" for mobile communications innovation).
+- **Extraction Quality**: LOW — The document is a Form 6-K financial results filing with no PQC algorithm, roadmap, migration timeline, or hybrid-mode content.
+- **Source Document**: VND-168.pdf (1261.1 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
+
 ## VND-169 — Cryptomathic A/S
 
 - **Vendor ID**: VND-169
@@ -2141,6 +2498,28 @@ source: public/vendor-roadmaps/
 - **Source Document**: VND-171_DocuSign.html (483.5 KB)
 - **Extraction Timestamp**: 2026-07-07T20:28:31
 
+## VND-171:www_docusign_com_de_de_blog_post_quanten — DocuSign
+
+- **Vendor ID**: VND-171
+- **Vendor Name**: DocuSign
+- **Roadmap Title**: DocuSign: Post-Quantum-Kryptografie (Post-Quantum Cryptography, DE)
+- **Roadmap URL**: https://www.docusign.com/de-de/blog/post-quanten-kryptografie
+- **Publish Date**: 2026-02-24
+- **Local File**: vendor-roadmaps/VND-171_DocuSign.html
+- **CSV Coverage Notes**: DocuSign outlines a PQC strategy referencing ML-DSA (signatures), ML-KEM (key encapsulation) and SLH-DSA/SPHINCS+. Core approach is hybrid cryptography (RSA + ML-DSA) for crypto-agile, paced migration; three pillars: early planning, gradual hybrid transition, lifecycle protection of agreements. Note: English URL (/blog/post-quantum-cryptography) returns 404; canonical live page is the DE blog. | Milestone: Hybrid cryptography for e-signatures combining traditional algorithms (RSA) with PQC (ML-DSA), enabling phased migration; protecting agreements across full lifecycle against Harvest-Now-Decr
+- **PQC Algorithms Announced**: ML-DSA; ML-KEM; SLH-DSA/SPHINCS+; Dilithium (as "ML-DSA/Dilithium"); CRYSTALS (lattice-based, mentioned generically in FAQ)
+- **Target Migration Dates**: 2030 (European Commission and NIST named as "entscheidenden Meilenstein" for organizations; EU requirements for migrating high-risk systems away from vulnerable cryptography by 2030); NIST expects full transition to PQC by around 2035. These are regulator timelines, not Docusign-specific deadlines.
+- **Products / Services Covered**: None detected (only the general Docusign platform / digital agreements; "Docusign IAM" appears only in a promotional footer, with no PQC link)
+- **Compliance Frameworks**: NIST (guidance and 2030/2035 timelines); European Commission/EU (2030 requirements). No specific FIPS numbers (e.g., FIPS 203/204/205), CNSA 2.0, BSI, or ETSI referenced.
+- **Hybrid Mode Support**: Yes – "Die Strategie von Docusign unterstützt hybride Kryptografie, die es sowohl traditionellen Algorithmen (wie RSA) als auch quantenresistenten Algorithmen (wie ML-DSA) ermöglicht, nebeneinander zu existieren" so customers can migrate at their own pace.
+- **Current GA Status**: Planned – Docusign "evaluiert bereits quantenresistente kryptografische Ansätze und aufkommende Standards wie ML-DSA" and is "developing" new security features; no GA, Beta, or Preview availability is stated.
+- **Customer Action Required**: None detected (the only call to action is to contact the sales team to learn more; general advice to organizations to log HNDL as a long-term high-risk threat in their risk registers)
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL – The document supports the hybrid RSA + ML-DSA approach, the three pillars (early planning, gradual transition, protection over time), and HNDL lifecycle protection, but ML-KEM and SLH-DSA/SPHINCS+ appear only in a generic FAQ listing of NIST-defined approaches, not as part of Docusign's own strategy, so the claim overstates Docusign's coverage of those algorithms.
+- **Extraction Quality**: MEDIUM – A strategy and principles are clearly described, but there are no product-specific details, Docusign-specific dates, GA status, or specific standard numbers.
+- **Source Document**: VND-171_DocuSign.html (483.5 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
+
 ## VND-173 — GlobalSign Ltd.
 
 - **Vendor ID**: VND-173
@@ -2185,6 +2564,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: MEDIUM
 - **Source Document**: VND-178.html (61.7 KB)
 - **Extraction Timestamp**: 2026-09-16T00:26:14
+
+## VND-178:www_pingidentity_com_en_resources_blog_p — Ping Identity Holdings Corp.
+
+- **Vendor ID**: VND-178
+- **Vendor Name**: Ping Identity Holdings Corp.
+- **Roadmap Title**: Ping Identity: Addressing the Quantum Threat in US Federal Government
+- **Roadmap URL**: https://www.pingidentity.com/en/resources/blog/post/quantum-threat-us-fed-gov.html
+- **Publish Date**: 2025-02-27
+- **Local File**: vendor/VND-178.html
+- **CSV Coverage Notes**: Advisory blog (publ. 2025-02-27) covering NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA) and the need for crypto-agility in IAM for federal buyers. Guidance/positioning piece - no specific Ping product PQC roadmap or dated milestones. | Milestone: No concrete product GA milestone; positions IAM around crypto-agility to transition to NIST FIPS 203 (ML-KEM), 204 (ML-DSA), 205 (SLH-DSA).
+- **PQC Algorithms Announced**: ML-KEM; ML-DSA; SLH-DSA
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: None detected (only generic references to "solutions from trusted providers like Ping Identity" and a "Government Identity Solutions" link; no specific PQC-enabled product named)
+- **Compliance Frameworks**: NIST FIPS 203 (ML-KEM); NIST FIPS 204 (ML-DSA); NIST FIPS 205 (SLH-DSA); JOSE, COSE and IETF standards monitoring referenced
+- **Hybrid Mode Support**: No. The document does not discuss hybrid classical+PQC mode; it refers only to a transition to quantum-resistant algorithms. (A related resource teaser mentions "phase in post-quantum cryptography" but gives no hybrid detail.)
+- **Current GA Status**: No PQC. The document states no product GA, Beta, Preview or Planned status; it is advisory/positioning content only.
+- **Customer Action Required**: Educate stakeholders about quantum risks; begin transitioning to quantum-resistant algorithms in line with NIST guidelines; leverage solutions from trusted providers like Ping Identity to navigate quantum readiness.
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: CONSISTENT. The document is an advisory blog dated Feb 27, 2025 that describes FIPS 203/204/205 (ML-KEM, ML-DSA, SLH-DSA) and cryptographic agility, with no named product PQC roadmap, GA milestone or dated commitments.
+- **Extraction Quality**: MEDIUM. The document has substantial PQC standards content but no vendor-specific product, timeline or hybrid-mode details.
+- **Source Document**: VND-178.html (61.7 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
 
 ## VND-181 — Sectigo Ltd.
 
@@ -2344,6 +2745,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: HIGH
 - **Source Document**: VND-225_Proton_AG.html (310.2 KB)
 - **Extraction Timestamp**: 2026-07-30T21:09:49
+
+## VND-225:proton_me_blog_post_quantum_encryption — Proton AG
+
+- **Vendor ID**: VND-225
+- **Vendor Name**: Proton AG
+- **Roadmap Title**: Proton is building quantum-safe PGP encryption for everyone
+- **Roadmap URL**: https://proton.me/blog/post-quantum-encryption
+- **Publish Date**: 2023-10-24
+- **Local File**: vendor-roadmaps/VND-225_Proton_AG.html
+- **CSV Coverage Notes**: Official Proton blog laying out their quantum-safe strategy: standardizing a post-quantum extension to OpenPGP (with German BSI and others since 2021), hybrid algorithms (CRYSTALS-Kyber + X25519 for encryption, CRYSTALS-Dilithium + Ed25519 for signatures), and a sequence of future steps (community standardization, symmetric-key/message re-encryption). May 2026 follow-through: Proton Mail rolled out post-quantum encryption to all users. | Milestone: May 2026 general rollout of post-quantum (OpenPGP v6, hybrid) encryption to all Proton Mail users; next: cross-provider interoperability (Thunderbi
+- **PQC Algorithms Announced**: CRYSTALS-Dilithium (with Ed25519, for digital signatures); CRYSTALS-Kyber (with X25519, for encryption)
+- **Target Migration Dates**: None detected
+- **Products / Services Covered**: Proton Mail; OpenPGP.js; Gopenpgp; other Proton services relying on the same principles and technology (unnamed)
+- **Compliance Frameworks**: German Federal Office of Information Security (BSI) (collaborator on the OpenPGP post-quantum extension draft); OpenPGP standard (proposed draft standards)
+- **Hybrid Mode Support**: Yes — post-quantum lattice-based algorithms are combined with classical ones (CRYSTALS-Dilithium + Ed25519 for signatures; CRYSTALS-Kyber + X25519 for encryption), so data stays safe unless the attacker breaks both classical and quantum cryptography.
+- **Current GA Status**: Planned — the text states "We will roll this out well before quantum computers become a threat"; the extension is described as a proposed draft standard, with no GA availability stated.
+- **Customer Action Required**: None detected
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: PARTIAL — the document supports the BSI collaboration, the hybrid Kyber+X25519 / Dilithium+Ed25519 design, and the symmetric-key re-encryption draft (the page says work began in 2021 but also says "the last two years"), but it contains no statement that Proton Mail rolled out post-quantum encryption to all users in May 2026, no OpenPGP v6 reference, and no mention of Thunderbird/cross-provider interoperability milestones (the 2026 dates in the page markup belong to unrelated sidebar articles).
+- **Extraction Quality**: MEDIUM — the document explains the algorithms, hybrid approach, and standardization work in detail, but gives no dates, GA status, product-level rollout specifics, or customer actions.
+- **Source Document**: VND-225_Proton_AG.html (310.2 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
 
 ## VND-227 — SUSE LLC (openSUSE)
 
@@ -2856,6 +3279,28 @@ source: public/vendor-roadmaps/
 - **Extraction Quality**: MEDIUM
 - **Source Document**: VND-304_Akamai_Technologies__Inc..html (180.5 KB)
 - **Extraction Timestamp**: 2026-07-07T20:30:24
+
+## VND-304:www_akamai_com_blog_security_taking_step — Akamai Technologies, Inc.
+
+- **Vendor ID**: VND-304
+- **Vendor Name**: Akamai Technologies, Inc.
+- **Roadmap Title**: Taking Steps to Prepare for Quantum Advantage
+- **Roadmap URL**: https://www.akamai.com/blog/security/taking-steps-to-prepare-for-quantum-advantage
+- **Publish Date**: 2024-08-12
+- **Local File**: vendor-roadmaps/VND-304_Akamai_Technologies__Inc..html
+- **CSV Coverage Notes**: Akamai's phased PQC roadmap for end-to-end quantum-safe support across its platform, covering client-to-Akamai, Akamai-to-origin (G2O), and internal mid-tier connections. Uses TLS 1.3 hybrid X25519MLKEM768 (NIST FIPS 203 ML-KEM) and platform-wide crypto-agility upgrades; aligned with NSA/CISA/NIST quantum-readiness guidance. | Milestone: PQC enabled by default for all Enhanced TLS customers and G2O origin connections in Q1 2026; all Akamai-to-Akamai mid-tier connections quantum-safe by March 2026.
+- **PQC Algorithms Announced**: None detected (the document refers only generically to "hybrid key exchange algorithms" and "PQC modules"; no named algorithms such as ML-KEM or X25519MLKEM768 appear)
+- **Target Migration Dates**: Akamai-to-origin: second half of 2024; Client-to-Akamai: early 2025; Akamai-to-Akamai: first half of 2025 (end-to-end PQC). Timelines stated as subject to change.
+- **Products / Services Covered**: Akamai CDN platform transport flow (Akamai-to-origin, client-to-Akamai, Akamai-to-Akamai legs); Akamai-to-origin service enabled via professional services. No specific product names beyond this.
+- **Compliance Frameworks**: NIST PQC standardization process (no specific FIPS numbers cited); IETF standardization efforts; guidance from NSA, CISA, and NIST on quantum-readiness roadmaps
+- **Hybrid Mode Support**: Yes. Document states Akamai is adopting "(nonstandardized) hybrid key exchange algorithms" in the TLS context to mitigate "harvest now, decrypt later"; customers with hybrid key exchange on origins see positive results.
+- **Current GA Status**: Beta (engineers "currently beta testing PQC modules for each leg of the flow, starting with the Akamai-to-origin leg")
+- **Customer Action Required**: Customers wanting Akamai-to-origin PQC must engage Akamai professional services to enable it; customers may deploy hybrid key exchange support on their origins; contact account representative for more information.
+- **Key Commitments & Quotes**: None detected
+- **Coverage Verification**: MISMATCH. The document (August 2024) gives timelines of 2H 2024/early 2025/1H 2025 and never mentions X25519MLKEM768, FIPS 203/ML-KEM, TLS 1.3, "Enhanced TLS," "G2O," default enablement, or the Q1 2026/March 2026 milestones, although the three-leg phased structure and NSA/CISA/NIST alignment do match.
+- **Extraction Quality**: MEDIUM
+- **Source Document**: VND-304_Akamai_Technologies__Inc..html (180.5 KB)
+- **Extraction Timestamp**: 2026-11-12T00:43:09
 
 ## VND-308 — Fastly, Inc.
 
