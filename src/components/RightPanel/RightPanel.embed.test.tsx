@@ -24,8 +24,6 @@ describe('drawer in an embedded Hub page', () => {
       </MemoryRouter>
     )
     expect(screen.getByRole('heading', { name: 'Partner helper' })).toBeInTheDocument()
-    expect(
-      screen.getByLabelText('Partner helper', { selector: '[role="region"]' })
-    ).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Partner helper' })).toBeInTheDocument()
   })
 })

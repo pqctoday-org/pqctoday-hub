@@ -11,6 +11,7 @@ import * as React from 'react'
 import { ChevronRight, Search } from 'lucide-react'
 import { Link, useInRouterContext } from 'react-router'
 import { cn } from '@/lib/utils'
+import { renderInlineCode } from './InlineCodeText'
 import { formatDate, type DateInput } from '@/lib/format'
 import { StoryRow } from '@/components/storybook'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -214,7 +215,7 @@ export function PageHeader({
       {meta}
       {decision && (
         <p data-page-part="decision" className="type-body font-bold text-foreground">
-          {decision}
+          {typeof decision === 'string' ? renderInlineCode(decision) : decision}
         </p>
       )}
       {takeaway && (
@@ -222,16 +223,20 @@ export function PageHeader({
           data-page-part="takeaway"
           className="type-body border-l-[3px] border-heading pl-3 text-foreground"
         >
-          {takeaway}
+          {typeof takeaway === 'string' ? renderInlineCode(takeaway) : takeaway}
         </p>
       )}
       {summary && actions ? (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className={cn('type-body text-muted-foreground', phoneHidden)}>{summary}</p>
+          <p className={cn('type-body text-muted-foreground', phoneHidden)}>
+            {typeof summary === 'string' ? renderInlineCode(summary) : summary}
+          </p>
           <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
         </div>
       ) : summary ? (
-        <p className={cn('type-body text-muted-foreground', phoneHidden)}>{summary}</p>
+        <p className={cn('type-body text-muted-foreground', phoneHidden)}>
+          {typeof summary === 'string' ? renderInlineCode(summary) : summary}
+        </p>
       ) : actions ? (
         <div className="flex flex-wrap items-center gap-1.5">{actions}</div>
       ) : null}

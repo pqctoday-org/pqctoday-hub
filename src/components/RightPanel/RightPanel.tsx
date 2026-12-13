@@ -119,8 +119,7 @@ export const RightPanel: React.FC = () => {
     [opener]
   )
 
-  // A region beside the page; a dialog when it is a modal sheet or the guided workshop.
-  const isDialog = sheet || activeTab === 'workshop'
+  const titleId = React.useId()
 
   const title =
     activeTab === 'chat'
@@ -155,16 +154,19 @@ export const RightPanel: React.FC = () => {
             exit={{ opacity: 0, x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className={`fixed top-0 right-0 bottom-0 ${sheet ? 'z-dialog' : stepBehind ? 'z-panel-behind' : 'z-panel'} bg-background shadow-2xl flex flex-col overflow-hidden print:hidden border-l border-border ${sheet ? '' : 'rounded-l-xl'} ${widthClass}`}
-            role={isDialog ? 'dialog' : 'region'}
-            aria-modal={isDialog ? (modeless ? false : sheet || undefined) : undefined}
-            aria-label={title}
+            role="dialog"
+            aria-modal={sheet ? true : activeTab === 'workshop' && modeless ? false : undefined}
+            aria-labelledby={titleId}
             data-assistant-layout={layout}
             style={widthStyle}
             onClick={(e) => e.stopPropagation()}
           >
-            {!sheet && activeTab !== 'workshop' && <AssistantResizeHandle />}
+            {!sheet && activeTab !== 'workshop' && (
+              <AssistantResizeHandle label={COPY.resizeDrawer(title)} />
+            )}
             <PanelHeader
               title={title}
+              titleId={titleId}
               activeTab={activeTab}
               onClose={workshopActive ? undefined : close}
               docked={!sheet}

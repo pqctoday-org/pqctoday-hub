@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { CuriousGuide } from './CuriousGuide'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useRightPanelStore } from '@/store/useRightPanelStore'
 
 vi.mock('@/utils/analytics', () => ({
   logEvent: vi.fn(),
@@ -24,6 +25,7 @@ describe('CuriousGuide', () => {
       selectedPersona: null,
       curiousGuideDismissed: false,
     })
+    useRightPanelStore.setState({ isOpen: false, activeTab: 'chat' })
   })
 
   it('renders nothing for non-curious personas', () => {
@@ -92,4 +94,30 @@ describe('CuriousGuide', () => {
       expect.stringContaining('reason=x')
     )
   })
+
+  it.each(['chat', 'guide', 'glossary', 'faq', 'bookmarks'] as const)(
+    'auto-hides the floating tour pill when the %s right-hand drawer is open and restores it on close',
+    (tab) => {
+      usePersonaStore.setState({ selectedPersona: 'curious' })
+      useRightPanelStore.setState({ isOpen: false, activeTab: tab })
+      const { rerender } = renderGuide()
+      expect(screen.getByTestId('curious-guide-offer')).toBeInTheDocument()
+
+      useRightPanelStore.setState({ isOpen: true, activeTab: tab })
+      rerender(
+        <MemoryRouter>
+          <CuriousGuide />
+        </MemoryRouter>
+      )
+      expect(screen.queryByTestId('curious-guide-offer')).not.toBeInTheDocument()
+
+      useRightPanelStore.setState({ isOpen: false, activeTab: tab })
+      rerender(
+        <MemoryRouter>
+          <CuriousGuide />
+        </MemoryRouter>
+      )
+      expect(screen.getByTestId('curious-guide-offer')).toBeInTheDocument()
+    }
+  )
 })

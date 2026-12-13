@@ -228,6 +228,7 @@ const ALLOWED_OVERLAY_DIALOG_FILES = new Set([
   'components/shared/hsmKeyAttrDisplay.tsx',
   'components/Migrate/MobileFilterDrawer.tsx',
   'components/PKILearning/MobileLearnFilterDrawer.tsx',
+  'components/RightPanel/RightPanel.tsx',
 ])
 
 /** `role="dialog"` usages outside the grammar and allow-listed UI overlays (G3 / R-Depth: dialogs confirm actions only). */

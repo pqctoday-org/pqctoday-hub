@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, type Ref } from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { Expander } from '@/components/grammar'
+import { Expander, renderInlineCode } from '@/components/grammar'
 import { getModuleCapabilityChecklist } from '@/data/moduleCapabilityChecklists'
 import { ProductionEvidenceWorksheet } from './ProductionEvidenceWorksheet'
 
@@ -50,7 +50,7 @@ export const ProductionCapabilityChecklist: React.FC<ProductionCapabilityCheckli
             </p>
             <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs sm:text-sm">
               {spec.productionCapabilities.map((cap, idx) => (
-                <li key={idx}>{cap}</li>
+                <li key={idx}>{renderInlineCode(cap)}</li>
               ))}
             </ul>
           </div>
@@ -58,11 +58,15 @@ export const ProductionCapabilityChecklist: React.FC<ProductionCapabilityCheckli
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="rounded-lg border border-border/60 bg-muted/20 p-2.5">
               <p className="type-eyebrow text-foreground">How to evaluate in your environment</p>
-              <p className="mt-1 text-xs leading-relaxed">{spec.evaluationMethod}</p>
+              <p className="mt-1 text-xs leading-relaxed">
+                {renderInlineCode(spec.evaluationMethod)}
+              </p>
             </div>
             <div className="rounded-lg border border-border/60 bg-muted/20 p-2.5">
               <p className="type-eyebrow text-foreground">Production evidence to collect</p>
-              <p className="mt-1 text-xs leading-relaxed">{spec.evidenceRequired}</p>
+              <p className="mt-1 text-xs leading-relaxed">
+                {renderInlineCode(spec.evidenceRequired)}
+              </p>
             </div>
           </div>
 
@@ -81,7 +85,9 @@ export const ProductionCapabilityChecklist: React.FC<ProductionCapabilityCheckli
               ))}
             </div>
           )}
-          <p className="text-xs italic text-muted-foreground">{spec.educationalBoundary}</p>
+          <p className="text-xs italic text-muted-foreground">
+            {renderInlineCode(spec.educationalBoundary)}
+          </p>
           <ProductionEvidenceWorksheet
             key={moduleId}
             spec={spec}
