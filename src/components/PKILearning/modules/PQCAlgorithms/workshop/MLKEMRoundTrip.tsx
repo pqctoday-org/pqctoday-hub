@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { ClaimLine } from '../components/ClaimLine'
 import { FILES, KEM_COMMANDS, KEM_PARAMETER_SETS, type KemParameterSet } from '../data/workshopData'
@@ -133,7 +134,7 @@ export const MLKEMRoundTrip = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Lock size={20} className="text-primary" />
@@ -150,16 +151,15 @@ export const MLKEMRoundTrip = () => {
           <p className="text-xs text-muted-foreground">Parameter set</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Parameter set">
             {KEM_PARAMETER_SETS.map((p) => (
-              <Button
+              <RoleButton
                 key={p}
-                type="button"
-                variant={alg === p ? 'gradient' : 'outline'}
+                dense
+                emphasis={alg === p ? 'primary' : 'secondary'}
                 onClick={() => chooseAlgorithm(p)}
                 disabled={busy}
-                className="text-xs"
               >
                 {p}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -169,9 +169,9 @@ export const MLKEMRoundTrip = () => {
         <ClaimLine id="ALG-A07" />
 
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="gradient" onClick={generate} disabled={busy}>
+          <RoleButton emphasis="primary" onClick={generate} disabled={busy}>
             1. Generate a key pair
-          </Button>
+          </RoleButton>
           <Button type="button" variant="outline" onClick={encapsulate} disabled={busy || !keys}>
             2. Encapsulate
           </Button>
@@ -217,7 +217,7 @@ export const MLKEMRoundTrip = () => {
         </dl>
       </section>
 
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <h3 className="type-block-title">Change the ciphertext</h3>
         <p className="text-sm text-muted-foreground">
           Change one byte of the ciphertext and decapsulate again.

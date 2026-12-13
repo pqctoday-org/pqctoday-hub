@@ -6,6 +6,7 @@
  * filters, tiles, the phone wizard) are slots of the list shape (AlgorithmsView).
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import {
   Chip,
   DataTable,
@@ -97,6 +98,18 @@ interface AlgorithmComparisonProps {
   onClearFilters?: () => void
 }
 
+/**
+ * Replacement text for a transition row. Distinguishes regional regulator deprecation-only
+ * deadlines (no PQC replacement named by the regulator) from genuinely unreviewed gaps.
+ */
+function transitionReplacementLabel(t: AlgorithmTransition): string {
+  if (t.pqc) return t.pqc
+  if (t.statusTier === 'regional' && t.deprecationDate && !t.standardizationDate) {
+    return 'No PQC replacement named by the regulator'
+  }
+  return 'No reviewed replacement recorded'
+}
+
 /** What the viewer shows for one transition row: its own path, dates, source notes and actions. */
 function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undefined): ViewerExtra {
   const pqcName = pqcNameOf(t)
@@ -121,7 +134,7 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
       {
         key: 'pqc',
         label: 'Candidate PQC path',
-        value: t.pqc || 'No reviewed replacement recorded',
+        value: transitionReplacementLabel(t),
         full: true,
       },
       { key: 'region', label: 'Region', value: t.region, full: true },
@@ -158,6 +171,20 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
           algoName={pqcName}
           trailing={detail ? <AlgorithmCheckButton algorithm={detail} /> : null}
         />
+        <div className="flex flex-wrap gap-3 pt-1">
+          <Link
+            to="/compliance"
+            className="type-small font-semibold text-primary-legible underline underline-offset-4"
+          >
+            Compliance deadlines →
+          </Link>
+          <Link
+            to="/timeline"
+            className="type-small font-semibold text-primary-legible underline underline-offset-4"
+          >
+            Migration timeline →
+          </Link>
+        </div>
       </div>
     ),
   }
@@ -327,7 +354,7 @@ export const AlgorithmComparison: React.FC<AlgorithmComparisonProps> = ({
         const consequence = transitionConsequence(r.t.classical, pqcNameOf(r.t))
         return (
           <span className="flex flex-col gap-1">
-            <span className="font-semibold">{r.t.pqc || 'No reviewed replacement recorded'}</span>
+            <span className="font-semibold">{transitionReplacementLabel(r.t)}</span>
             {consequence && (
               <span className="type-small text-muted-foreground">{consequence.sentence}</span>
             )}
