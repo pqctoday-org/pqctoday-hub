@@ -29,6 +29,23 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.243.0] - 2026-12-13
+
+Unified 3D Navigate Knowledge Graph across 18 categories, full remediation across Timeline & Events, Algorithms, Threats, and Compliance, Protocol Matrix "Open document" primary actions, and broader Assistant page-context resolution.
+
+### Added
+
+- **Navigate 3D Knowledge Graph expanded to 18 categories with 5D filters and full-text search** [view:/navigate] [persona:executive] [persona:architect] [persona:developer] [persona:researcher] [persona:grc] [persona:ops] [persona:curious]: Unified the interactive 3D graph onto the canonical Knowledge Model, adding Modules, Tools, Certifications, Threats & Attacks, Timeline, Governance, and lazy-loaded Patents with 6 new category shapes, catalog sub-categories, Proficiency/Role/Region filters, sourced summaries, and lazy full-text search fallback.
+- **Timeline Industry lens, Learn & Compliance viewer links, and 8 verified 2027 events** [view:/timeline] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: Added an Industry filter lens (`?industry=`), shareable filtered links, direct Learn and Compliance cross-links inside event detail panes, 8 verified 2027 PQC conferences and standards meetings, 20 matched Library references, and 20 refreshed timeline document enrichments.
+- **Algorithms LMS/HSS KAT tile, cross-reference lookups, and Protocol Matrix "Open document" action** [view:/algorithms] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer]: Added an RFC 8554 LMS/HSS Known Answer Test tile, LMS product cross-reference lookup, symmetric badges, direct Learn and specification links, and an "Open document" primary button on PQC Protocol Matrix detail panes.
+- **Threats Geography lens and viewer Related/Save actions** [view:/threats] [persona:executive] [persona:grc] [persona:architect] [persona:ops]: Added a Geography filter lens (`?country=`), Related records and Save controls in threat detail panes, and updated threat records across Government ID, Intelligence/Semiconductor, Cloud, and cross-sector standards links.
+- **Migrate "Browsers & client endpoints" top-level area** [view:/migrate] [persona:architect] [persona:ops] [persona:developer] [persona:executive]: Added a dedicated **Browsers & client endpoints** card to the Migrate workbench covering all 8 Web Browsers (including Google Chrome) and desktop/mobile client operating systems separately from server and infrastructure platforms.
+
+### Changed
+
+- **Compliance visual grammar alignment and FIPS sunset guard** [view:/compliance] [persona:grc] [persona:cert-engineer] [persona:executive] [persona:ops]: Aligned Compliance tables, cards, trend charts, and validation Gantt views with the shared visual grammar, added a FIPS sunset guard test, and retired legacy duplicate components.
+- **Assistant page-context resolution across Library, AI, Quantum, Algorithms, Compliance, and Migrate** [view:/library] [view:/ai] [view:/quantum] [view:/algorithms] [view:/compliance] [view:/migrate] [persona:curious] [persona:developer] [persona:architect] [persona:grc] [persona:ops]: Expanded page-tag resolution so context-aware questions resolve open records even when extra filter parameters are present in the URL.
+
 ## [4.242.0] - 2026-12-13
 
 Full accuracy, freshness, and visual-grammar remediation across all 87 Learn modules, 61 Playground tools, 37 Business Center tools, the World Globe and mobile Sites directory, and the Migrate product and vendor-roadmap catalogs.

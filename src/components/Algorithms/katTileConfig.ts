@@ -13,6 +13,8 @@ import type { KatTestSpec, SlhDsaVariant } from '@/utils/katRunner'
 export const FIPS_203_URL = 'https://csrc.nist.gov/pubs/fips/203/final'
 export const FIPS_204_URL = 'https://csrc.nist.gov/pubs/fips/204/final'
 export const FIPS_205_URL = 'https://csrc.nist.gov/pubs/fips/205/final'
+export const RFC_8554_URL = 'https://www.rfc-editor.org/rfc/rfc8554'
+export const SP_800_208_URL = 'https://csrc.nist.gov/pubs/sp/800/208/final'
 export const SP_800_38D_URL = 'https://csrc.nist.gov/pubs/sp/800/38/d/final'
 export const SP_800_38A_URL = 'https://csrc.nist.gov/pubs/sp/800/38/a/final'
 export const RFC_3394_URL = 'https://www.rfc-editor.org/rfc/rfc3394'
@@ -656,9 +658,37 @@ export const KDF_TILES: KATTileConfig[] = [
   },
 ]
 
+export const STATEFUL_SIG_TILES: KATTileConfig[] = [
+  {
+    id: 'lms-hss-rfc8554',
+    name: 'LMS / HSS (RFC 8554)',
+    standard: 'RFC 8554 / SP 800-208',
+    fipsUrl: SP_800_208_URL,
+    securityLevel: 1,
+    operations: ['HSS L=2 verification (TC 1)', 'HSS L=2 verification (TC 2)'],
+    specs: [
+      {
+        id: 'kat-algo-lms-hss-tc1',
+        useCase: 'HSS/LMS L=2 signature verification (RFC 8554 Appendix F TC 1)',
+        standard: 'RFC 8554',
+        referenceUrl: RFC_8554_URL,
+        kind: { type: 'lms-sigver', testCase: 1 },
+      },
+      {
+        id: 'kat-algo-lms-hss-tc2',
+        useCase: 'HSS/LMS L=2 signature verification (RFC 8554 Appendix F TC 2)',
+        standard: 'RFC 8554',
+        referenceUrl: RFC_8554_URL,
+        kind: { type: 'lms-sigver', testCase: 2 },
+      },
+    ],
+  },
+]
+
 export const ALL_KAT_TILES: KATTileConfig[] = [
   ...ML_KEM_TILES,
   ...ML_DSA_TILES,
+  ...STATEFUL_SIG_TILES,
   ...AES_TILES,
   ...HMAC_HASH_TILES,
   ...CLASSICAL_SIG_TILES,

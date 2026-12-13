@@ -98,6 +98,39 @@ export const GRAPH_SERIES_TOKENS = {
     dashArray: '5 2',
     fallback: { light: [180, 60, 30], dark: [180, 75, 60] },
   },
+  module: {
+    varName: '--graph-module',
+    borderStyle: 'solid',
+    fallback: { light: [218, 72, 38], dark: [218, 88, 72] },
+  },
+  tool: {
+    varName: '--graph-tool',
+    borderStyle: 'dashed',
+    dashArray: '4 2',
+    fallback: { light: [24, 78, 34], dark: [24, 90, 64] },
+  },
+  certification: {
+    varName: '--graph-certification',
+    borderStyle: 'double',
+    fallback: { light: [142, 58, 28], dark: [142, 68, 58] },
+  },
+  threat: {
+    varName: '--graph-threat',
+    borderStyle: 'dotted',
+    dashArray: '2 2',
+    fallback: { light: [0, 72, 40], dark: [0, 86, 68] },
+  },
+  timeline: {
+    varName: '--graph-timeline',
+    borderStyle: 'dashed',
+    dashArray: '6 2',
+    fallback: { light: [192, 68, 30], dark: [192, 80, 62] },
+  },
+  governance: {
+    varName: '--graph-governance',
+    borderStyle: 'solid',
+    fallback: { light: [262, 52, 40], dark: [262, 82, 75] },
+  },
 } as const satisfies Record<string, ChartTokenSpec>
 
 /** CSS color string backed by a design-system custom property (adapts live to light/dark mode). */

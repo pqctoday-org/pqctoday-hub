@@ -294,9 +294,12 @@ export const ThreatsDashboard: React.FC<{
   const [sortDirection, setSortDirection] = useState<SortDirection>(() =>
     threatSortDirParam(searchParams.get('dir'), searchParams.get('sort'))
   )
-  // The lens pills with values on a threat: the NICE area and proficiency of its lessons.
+  // The lens pills with values on a threat: the NICE area, proficiency, and geography.
   const [selectedNice, setSelectedNice] = useState<string | null>(() => searchParams.get('nice'))
   const [selectedProf, setSelectedProf] = useState<string | null>(() => searchParams.get('prof'))
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(() =>
+    searchParams.get('country')
+  )
   const [selectedThreat, setSelectedThreat] = useState<ThreatItem | null>(() => {
     const idParam = threatIdParam(searchParams)
     if (idParam) {
@@ -379,6 +382,7 @@ export const ThreatsDashboard: React.FC<{
     const nextDir = threatSortDirParam(searchParams.get('dir'), searchParams.get('sort'))
     const nextNice = searchParams.get('nice')
     const nextProf = searchParams.get('prof')
+    const nextCountry = searchParams.get('country')
     const nextMode = threatsViewModeParam(searchParams, defaultViewMode)
     const nextLens = resolveProtocolParam(searchParams.get('protocol'), lensProtocols)
     const nextCross = searchParams.get('cross') === '1'
@@ -419,6 +423,7 @@ export const ThreatsDashboard: React.FC<{
     setSortDirection((prev) => (prev !== nextDir ? nextDir : prev))
     setSelectedNice((prev) => (prev !== nextNice ? nextNice : prev))
     setSelectedProf((prev) => (prev !== nextProf ? nextProf : prev))
+    setSelectedCountry((prev) => (prev !== nextCountry ? nextCountry : prev))
     setViewMode((prev) => (prev !== nextMode ? nextMode : prev))
     setProtocolLens((prev) => (prev !== nextLens ? nextLens : prev))
     setIncludeCrossIndustry((prev) => (prev !== nextCross ? nextCross : prev))
@@ -442,6 +447,7 @@ export const ThreatsDashboard: React.FC<{
         cross?: boolean
         nice?: string | null
         prof?: string | null
+        country?: string | null
         /** Also switch the role's default narrowing off (?prefs=off), in the same write. */
         prefsOff?: boolean
       },
@@ -464,6 +470,7 @@ export const ThreatsDashboard: React.FC<{
           const cross = overrides.cross ?? includeCrossIndustry
           const nice = overrides.nice !== undefined ? overrides.nice : selectedNice
           const prof = overrides.prof !== undefined ? overrides.prof : selectedProf
+          const country = overrides.country !== undefined ? overrides.country : selectedCountry
 
           if (inds.length > 0) next.set('industry', inds.join(','))
           else next.delete('industry')
@@ -489,6 +496,8 @@ export const ThreatsDashboard: React.FC<{
           else next.delete('nice')
           if (prof) next.set('prof', prof)
           else next.delete('prof')
+          if (country) next.set('country', country)
+          else next.delete('country')
           if (overrides.prefsOff) next.set('prefs', 'off')
           // `?open=` is the one record key; the old `?id=` and `?threat=` are dropped on every write.
           if (id) next.set('open', id)
@@ -527,6 +536,7 @@ export const ThreatsDashboard: React.FC<{
       includeCrossIndustry,
       selectedNice,
       selectedProf,
+      selectedCountry,
       setSearchParams,
     ]
   )
@@ -636,7 +646,11 @@ export const ThreatsDashboard: React.FC<{
         )
           return false
       }
-      if (!threatInLens(item, 'nice', selectedNice) || !threatInLens(item, 'prof', selectedProf))
+      if (
+        !threatInLens(item, 'nice', selectedNice) ||
+        !threatInLens(item, 'prof', selectedProf) ||
+        !threatInLens(item, 'country', selectedCountry)
+      )
         return false
       if (showOnlyThreats && !myThreats.includes(item.threatId)) return false
       // Trust tier filter (multi-select, URL param: tier)
@@ -655,6 +669,7 @@ export const ThreatsDashboard: React.FC<{
       semanticIdSet,
       selectedNice,
       selectedProf,
+      selectedCountry,
       showOnlyThreats,
       myThreats,
       tierFilter,
@@ -723,7 +738,7 @@ export const ThreatsDashboard: React.FC<{
   // duplicated here via a separate criticality-count sentence).
   const personaSummary = useMemo(() => {
     if (selectedPersona !== 'curious') return null
-    return `${threatsData.length} known quantum-era threats — each one is a place where today's encryption could be broken once a large quantum computer exists. Pick an industry below to see the ones closest to you.`
+    return `${threatsData.length} educational records spanning quantum-era threat scenarios, policy milestones, implementation weaknesses and migration guidance. Pick an industry below to see the ones closest to you.`
   }, [selectedPersona])
 
   // Effective industries the page is scoped to (explicit selection, else persona default).
@@ -895,6 +910,7 @@ export const ThreatsDashboard: React.FC<{
       lensExcludes: !!urlLens && !threatTouchesProtocol(threat, urlLens),
       niceExcludes: !threatInLens(threat, 'nice', searchParams.get('nice')),
       profExcludes: !threatInLens(threat, 'prof', searchParams.get('prof')),
+      countryExcludes: !threatInLens(threat, 'country', searchParams.get('country')),
     })
     if (exclusions.length === 0) {
       setDeepLinkNotice(null)
@@ -942,6 +958,9 @@ export const ThreatsDashboard: React.FC<{
       } else if (ex === 'prof') {
         setSelectedProf(null)
         next.delete('prof')
+      } else if (ex === 'country') {
+        setSelectedCountry(null)
+        next.delete('country')
       }
     }
     if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true })
@@ -1055,6 +1074,7 @@ export const ThreatsDashboard: React.FC<{
     setIncludeCrossIndustry(false)
     setSelectedNice(null)
     setSelectedProf(null)
+    setSelectedCountry(null)
     syncFiltersToUrl({
       industry: [],
       criticality: 'All',
@@ -1065,6 +1085,7 @@ export const ThreatsDashboard: React.FC<{
       cross: false,
       nice: null,
       prof: null,
+      country: null,
       prefsOff: alsoRole,
     })
   }
@@ -1079,6 +1100,7 @@ export const ThreatsDashboard: React.FC<{
     protocolLens ? `Protocol: ${protocolLens}` : null,
     selectedNice ? `NICE area: ${selectedNice}` : null,
     selectedProf ? `Proficiency: ${selectedProf}` : null,
+    selectedCountry ? `Geography: ${selectedCountry}` : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -1431,12 +1453,16 @@ export const ThreatsDashboard: React.FC<{
   )
 
   // ── Lens (D): NICE area, Role, Industry, Geography, Proficiency ──
-  const lensChoices = {
-    nice: threatLensOptions(threatsData, 'nice'),
-    prof: threatLensOptions(threatsData, 'prof'),
-  }
-  const lensDimension = (key: 'nice' | 'prof', chosen: string | null) => {
-    // eslint-disable-next-line security/detect-object-injection -- key is one of the two lens keys
+  const lensChoices = useMemo(
+    () => ({
+      nice: threatLensOptions(threatsData, 'nice'),
+      prof: threatLensOptions(threatsData, 'prof'),
+      country: threatLensOptions(threatsData, 'country'),
+    }),
+    []
+  )
+  const lensDimension = (key: 'nice' | 'prof' | 'country', chosen: string | null) => {
+    // eslint-disable-next-line security/detect-object-injection -- key is one of the three lens keys
     const choices = lensChoices[key]
     return {
       available: choices.length > 0,
@@ -1501,16 +1527,27 @@ export const ThreatsDashboard: React.FC<{
             />
           ),
         },
-        { dimension: 'Geography', available: false, options: [], value: null },
+        { dimension: 'Geography', ...lensDimension('country', selectedCountry) },
         { dimension: 'Proficiency', ...lensDimension('prof', selectedProf) },
       ]}
       onChange={(dimension, label) => {
-        const key = dimension === 'NICE area' ? 'nice' : 'prof'
-        // eslint-disable-next-line security/detect-object-injection -- key is one of the two lens keys
+        const key =
+          dimension === 'NICE area'
+            ? 'nice'
+            : dimension === 'Geography'
+              ? 'country'
+              : dimension === 'Proficiency'
+                ? 'prof'
+                : null
+        if (!key) return
+        // eslint-disable-next-line security/detect-object-injection -- key is one of the three lens keys
         const id = lensChoices[key].find((o) => o.label === label)?.id ?? null
         if (key === 'nice') {
           setSelectedNice(id)
           syncFiltersToUrl({ nice: id })
+        } else if (key === 'country') {
+          setSelectedCountry(id)
+          syncFiltersToUrl({ country: id })
         } else {
           setSelectedProf(id)
           syncFiltersToUrl({ prof: id })
@@ -1790,6 +1827,18 @@ export const ThreatsDashboard: React.FC<{
           },
         ]
       : []),
+    ...(selectedCountry
+      ? [
+          {
+            id: 'country',
+            label: `Geography: ${lensChoices.country.find((o) => o.id === selectedCountry)?.label ?? selectedCountry}`,
+            onClear: () => {
+              setSelectedCountry(null)
+              syncFiltersToUrl({ country: null })
+            },
+          },
+        ]
+      : []),
   ]
 
   const filtersSheet = (
@@ -1990,6 +2039,7 @@ export const ThreatsDashboard: React.FC<{
             applicable={heroApplicable}
             scopedIndustries={heroScopedIndustries}
             sectorName={heroSectorName}
+            variant="exposure"
           />
         </>
       ),
@@ -2042,8 +2092,8 @@ export const ThreatsDashboard: React.FC<{
         facetsLabel="Filter the threats"
         main={
           <div id="threat-catalog" className="flex scroll-mt-20 flex-col gap-3">
-            {!isPhone && showIndustryChart && industryChart}
             {listBlock}
+            {!isPhone && showIndustryChart && industryChart}
           </div>
         }
         nextAction={

@@ -26,6 +26,8 @@ export interface GanttViewFilter {
   phase?: string
   /** 'Phase' | 'Milestone', or 'All'. */
   etype?: string
+  /** An industry label from CSV `industries`, or 'All'. */
+  industry?: string
   /** "My countries only". */
   onlyMyCountries?: boolean
   myCountries?: readonly string[]
@@ -105,6 +107,7 @@ export function filterGanttView(
     semanticHits = null,
     phase = 'All',
     etype = 'All',
+    industry = 'All',
     onlyMyCountries = false,
     myCountries = [],
   } = filter
@@ -115,9 +118,16 @@ export function filterGanttView(
     if (onlyMyCountries && !myCountries.includes(name)) continue
     const searched = searchLane(lane, query, semanticHits)
     if (!searched) continue
-    const phases = searched.phases.filter(
-      (p) => (phase === 'All' || p.phase === phase) && (etype === 'All' || p.type === etype)
-    )
+    const phases = searched.phases
+      .filter(
+        (p) => (phase === 'All' || p.phase === phase) && (etype === 'All' || p.type === etype)
+      )
+      .map((p) => {
+        if (industry === 'All') return p
+        const matched = p.events.filter((e) => e.industries?.includes(industry))
+        return matched.length > 0 ? { ...p, events: matched } : null
+      })
+      .filter((p): p is TimelinePhase => p !== null)
     if (phases.length > 0) out.push({ ...searched, phases })
   }
   return out

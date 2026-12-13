@@ -16,7 +16,7 @@ import {
   Info,
   FileText,
 } from 'lucide-react'
-import type { ComplianceMeta, ComplianceRecord } from './types'
+import type { ComplianceMeta, ComplianceRecord, SortColumn, SortDirection } from './types'
 import { getMigrateCategory, type MigrateCategoryRef } from './migrateCategories'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
@@ -109,8 +109,7 @@ interface ComplianceTableProps {
   onRecordScopeChange?: (scope: RecordScope) => void
 }
 
-export type SortDirection = 'asc' | 'desc'
-export type SortColumn = keyof ComplianceRecord
+export type { SortColumn, SortDirection } from './types'
 
 /** Framework whose mandate deadline a record-type tab shows (tabs without one show none). */
 const TAB_FRAMEWORK_ID: Record<string, string> = {

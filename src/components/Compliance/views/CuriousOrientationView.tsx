@@ -135,7 +135,10 @@ export const CuriousOrientationView: FC<CuriousOrientationViewProps> = () => {
           emptyThing="rule makers"
         />
       )}
-      <Link to="/compliance?tab=compliance" className={roleButtonClass('secondary')}>
+      <Link
+        to="/compliance?tab=progress-landscape&pillar=comply"
+        className={roleButtonClass('secondary')}
+      >
         See the full Compliance Landscape <ArrowRight size={14} aria-hidden="true" />
       </Link>
     </div>

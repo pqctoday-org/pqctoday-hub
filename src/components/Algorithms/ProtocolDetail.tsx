@@ -676,9 +676,14 @@ export function protocolViewerExtra(
     resourceDetails: details,
     pageUrl: `/algorithms?tab=support&protocol=${encodeURIComponent(protocol.id)}`,
   }
+  const primaryDocUrl =
+    protocol.latestRelease.find((d) => d.url)?.url ??
+    protocol.latestDraft.find((d) => d.url)?.url ??
+    protocol.sources?.find((s) => s.url)?.url
   return {
     summary: protocol.description,
     detail: <ProtocolDetail protocol={protocol} onSelectProtocol={onSelectProtocol} />,
+    openSource: primaryDocUrl ? { href: primaryDocUrl, label: 'Open document' } : undefined,
     endorseUrl: buildEndorsementUrl({
       ...base,
       title: `Endorse: ${protocol.name} protocol support`,

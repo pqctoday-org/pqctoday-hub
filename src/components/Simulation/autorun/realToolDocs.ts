@@ -378,7 +378,7 @@ function supplyChainMatrixSample() {
 
   const vendorsByDomain = new Map<DomainId, SoftwareItem[]>()
   for (const item of items) {
-    const domain = classifyProductDomain(item.categoryName, item.infrastructureLayer)
+    const domain = classifyProductDomain(item.categoryName, item.infrastructureLayer, item)
     if (!domain) continue
     const existing = vendorsByDomain.get(domain)
     if (existing) existing.push(item)

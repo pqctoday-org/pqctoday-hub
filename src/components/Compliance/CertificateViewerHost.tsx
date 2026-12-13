@@ -11,6 +11,7 @@ import {
   EMPTY_ENTROPY_INDEX,
   euccEnisaListing,
   formatIsoDate,
+  isFipsSunsetPassed,
   isPqcApplicable,
   isSecurityTargetType,
   NOT_ON_ENISA_LIST_LABEL,
@@ -23,6 +24,7 @@ import {
   recordTypeLabel,
   safeHttpUrl,
   schemeCertificateId,
+  SUNSET_PASSED_LABEL,
   type EntropyIndex,
 } from './recordSemantics'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
@@ -173,6 +175,14 @@ const FipsDetails = ({ record, entropy }: { record: ComplianceRecord; entropy: E
         {record.cmvpStandard && <Field label="Standard">{record.cmvpStandard}</Field>}
         <Field label="Status">
           {record.cmvpStatus || record.status || 'Not stated'}
+          {isFipsSunsetPassed(record) && (
+            <span
+              className="block text-xs text-muted-foreground"
+              data-testid="fips-sunset-passed"
+            >
+              {SUNSET_PASSED_LABEL}
+            </span>
+          )}
           {observed && (
             <span className="block text-xs text-muted-foreground">status observed {observed}</span>
           )}

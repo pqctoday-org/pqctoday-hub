@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useMemo, useState } from 'react'
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recharts'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import type { ComplianceRecord } from './types'
 import type { CertificationXref, SoftwareItem } from '@/types/MigrateTypes'
 import {
@@ -173,17 +173,15 @@ export function PqcCertificationTrendChart({
         <h3 className="type-block-title">PQC progress along the FIPS 140-3 track, by month</h3>
         <div className="flex items-center gap-1" role="group" aria-label="Chart view">
           {(['products', 'listings'] as View[]).map((v) => (
-            <Button
+            <RoleButton
               key={v}
-              type="button"
-              size="sm"
-              variant={view === v ? 'secondary' : 'ghost'}
+              emphasis={view === v ? 'secondary' : 'quiet'}
+              dense
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className="h-6 px-2 text-xs"
             >
               {v === 'products' ? 'Catalogue products' : 'NIST listings'}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </div>

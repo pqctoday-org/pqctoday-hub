@@ -63,6 +63,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
       'ev',
       'country',
       'region',
+      'industry',
       'q',
       'cat',
       'tier',
@@ -169,6 +170,7 @@ export const ROUTE_PATTERNS: readonly RoutePattern[] = [
     queryKeys: [
       'id',
       'industry',
+      'country',
       'criticality',
       'class',
       'q',

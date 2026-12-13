@@ -17,7 +17,7 @@ import {
   Waypoints,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ClosedSection, Expander } from '@/components/grammar'
+import { ClosedSection, Expander, LearningFrame } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
@@ -44,6 +44,7 @@ import {
   type KATTileConfig,
   ML_KEM_TILES,
   ML_DSA_TILES,
+  STATEFUL_SIG_TILES,
   AES_TILES,
   HMAC_HASH_TILES,
   CLASSICAL_SIG_TILES,
@@ -593,18 +594,23 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
         </div>
       </div>
 
-      {/* Digital Signatures — ML-DSA + SLH-DSA */}
+      {/* Digital Signatures — ML-DSA + SLH-DSA + LMS/HSS */}
       <div className="glass-panel p-6">
         <h4 className="type-block-title mb-4 flex items-center gap-2">
           <Shield className="text-primary" size={20} />
-          Digital Signatures (ML-DSA, SLH-DSA)
-          <span className="text-sm font-normal text-muted-foreground">FIPS 204, FIPS 205</span>
+          Digital Signatures (ML-DSA, SLH-DSA, LMS/HSS)
+          <span className="text-sm font-normal text-muted-foreground">
+            FIPS 204, FIPS 205, SP 800-208
+          </span>
         </h4>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {ML_DSA_TILES.map((tile) => (
             <KATTile key={tile.id} config={tile} hsm={hsm} />
           ))}
           <SLHDSATile hsm={hsm} katParam={katParam} onUpdateParams={onUpdateParams} />
+          {STATEFUL_SIG_TILES.map((tile) => (
+            <KATTile key={tile.id} config={tile} hsm={hsm} />
+          ))}
         </div>
       </div>
 
@@ -665,6 +671,13 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
           ))}
         </div>
       </div>
+
+      {/* Learning frame under KAT results (Decision 3) */}
+      <LearningFrame
+        shows="In-browser execution of pinned NIST ACVP-Server samples, published standard examples, OpenSSL-oracle checks, and round-trip tests against the Hub's WebAssembly PKCS#11 engine."
+        limits="Runs a single sampled vector per tile in a browser WASM build — not a full ACVTS test matrix, not a CAVP algorithm validation, and not a FIPS 140-3 module certificate or side-channel evaluation."
+        withYourTools="Request the ACVP/CAVP algorithm certificate and FIPS 140-3 module boundary documentation from your library or HSM vendor, and run official NIST ACVP vectors against your target deployment build."
+      />
 
       {/* PKCS#11 Diagnostics — collapsible */}
       <ClosedSection

@@ -178,7 +178,10 @@ export const CertEngineerSchemesView: FC<CertEngineerSchemesViewProps> = ({
         {others.length > 0 && (
           <p className="type-small text-muted-foreground flex flex-wrap items-center gap-x-1">
             {others.length} more certification schemes record no PQC requirement yet.{' '}
-            <Link to="/compliance?tab=compliance" className={roleButtonClass('quiet', true)}>
+            <Link
+              to="/compliance?tab=progress-landscape&pillar=comply"
+              className={roleButtonClass('quiet', true)}
+            >
               See them in the Compliance Landscape
             </Link>
           </p>

@@ -21,16 +21,16 @@ describe('buildItinerary', () => {
 
     const standardIdx = NODE_TYPES.indexOf('standard')
     const mechanismIdx = NODE_TYPES.indexOf('mechanism')
-    expect(mechanismIdx).toBeLessThan(standardIdx) // sanity on the fixture assumption below (NODE_TYPES order)
+    expect(standardIdx).toBeLessThan(mechanismIdx) // sanity on the fixture assumption below (NODE_TYPES order)
 
-    expect(stops[0]).toEqual({ kind: 'category', type: 'mechanism' })
-    expect(stops[1]).toMatchObject({ kind: 'node', node: { id: 'mechanism-a' } })
-    expect(stops[2]).toEqual({ kind: 'category', type: 'standard' })
-    expect(stops.slice(3, 6).map((s) => (s.kind === 'node' ? s.node.id : null))).toEqual([
+    expect(stops[0]).toEqual({ kind: 'category', type: 'standard' })
+    expect(stops.slice(1, 4).map((s) => (s.kind === 'node' ? s.node.id : null))).toEqual([
       'standard-hi',
       'standard-mid',
       'standard-lo',
     ])
+    expect(stops[4]).toEqual({ kind: 'category', type: 'mechanism' })
+    expect(stops[5]).toMatchObject({ kind: 'node', node: { id: 'mechanism-a' } })
     expect(stops).toHaveLength(6)
   })
 

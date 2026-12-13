@@ -597,7 +597,7 @@ describe('ThreatsDashboard', () => {
       // The curious branch in personaSummary fires regardless of industry selection.
       expect(
         screen.getByText(
-          /known quantum-era threats — each one is a place where today's encryption could be broken/
+          /educational records spanning quantum-era threat scenarios, policy milestones/
         )
       ).toBeInTheDocument()
     })
@@ -609,12 +609,25 @@ describe('ThreatsDashboard', () => {
           <ThreatsDashboard />
         </MemoryRouter>
       )
-      // The "known quantum-era threats" curious-specific copy must not leak.
+      // The curious-specific copy must not leak to other personas.
       expect(
         screen.queryByText(
-          /known quantum-era threats — each one is a place where today's encryption could be broken/
+          /educational records spanning quantum-era threat scenarios, policy milestones/
         )
       ).not.toBeInTheDocument()
+    })
+  })
+
+  describe('Geography lens (?country=)', () => {
+    it('narrows the list by ?country= and shows the active Geography filter pill without touching ?prof=', () => {
+      render(
+        <MemoryRouter initialEntries={['/threats?country=United%20States']}>
+          <ThreatsDashboard />
+        </MemoryRouter>
+      )
+      expect(screen.getAllByText(/Geography: United States/).length).toBeGreaterThan(0)
+      expect(screen.queryByText(/Proficiency:/)).not.toBeInTheDocument()
+      expect(screen.getByText(/No threats/i)).toBeInTheDocument()
     })
   })
 
