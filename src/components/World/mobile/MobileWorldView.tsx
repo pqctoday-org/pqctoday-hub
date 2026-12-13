@@ -322,6 +322,8 @@ export function MobileWorldView() {
             totalBuildings={CITY_BUILDINGS.length}
             unlisted={hasUnlistedProtocols(casesOf(selected))}
             mode={mode}
+            quantumFocus={quantumFocus}
+            onClearQuantumFocus={() => setQuantumFocus('all')}
             storyFor={storyForUseCase}
             buildingStories={storiesForBuilding(selected.id)}
             openUseCase={setUseCaseId}

@@ -219,18 +219,22 @@ export function CityView({
     linkedIds: Set<string>
     selectedId: string | null
     highlightIds: ReadonlySet<string> | null
-  }>({ filter, linkedIds, selectedId, highlightIds })
-  viewRef.current = { filter, linkedIds, selectedId, highlightIds }
+    mode: BreakMode
+    quantumFocus: QuantumFocus
+  }>({ filter, linkedIds, selectedId, highlightIds, mode, quantumFocus })
+  viewRef.current = { filter, linkedIds, selectedId, highlightIds, mode, quantumFocus }
 
   useEffect(() => {
     modeRef.current = mode
     applyModeRef.current?.(mode)
+    applyViewRef.current?.()
     setExplainer(mode !== 'normal' && !sessionStorage.getItem(EXPLAINER_KEY[mode]))
   }, [mode])
 
   useEffect(() => {
+    applyModeRef.current?.(mode)
     applyViewRef.current?.()
-  }, [filter, linkedIds, selectedId, highlightIds])
+  }, [filter, linkedIds, selectedId, highlightIds, quantumFocus, mode])
 
   useEffect(() => {
     if (webglFallback) return
@@ -458,6 +462,8 @@ export function CityView({
     const fadeable = new Map<string, THREE.Material[]>()
     const groups = new Map<string, THREE.Group>()
     const rings = new Map<string, THREE.Mesh>()
+    const ringMats = new Map<string, THREE.MeshStandardMaterial>()
+    const badges = new Map<string, THREE.Object3D[]>()
     const spinners: THREE.Object3D[] = []
 
     // Commuter train gliding along the railway and pausing at the station.
@@ -487,6 +493,7 @@ export function CityView({
       ringMesh.position.y = (KERB - 0.04) / 2
       ringMesh.visible = false
       rings.set(b.id, ringMesh)
+      ringMats.set(b.id, ring)
       g.add(ringMesh)
       const accent = new THREE.MeshStandardMaterial({ color: PALETTE.pad })
       accents.set(b.id, accent)
@@ -557,24 +564,64 @@ export function CityView({
       linkLines.push({ from: l.from, to: l.to, mesh, mat })
     }
 
+    let hovered: string | null = null
     // Group filter, Quantum sub-lens, search highlight, and role highlight fade non-matching buildings.
+    const FOCUS_COLOR: Record<Exclude<QuantumFocus, 'all'>, number> = {
+      hndl: 0xdc2626, // vivid crimson — Act now (Decrypt later)
+      hnfl: 0xd97706, // vivid amber — Plan migration (Forge later)
+      pqc: 0x1d724c, // vivid emerald — Already PQC
+    }
     const applyView = () => {
-      const { filter: f, linkedIds: ids, selectedId: sel, highlightIds: hi } = viewRef.current
+      const {
+        filter: f,
+        linkedIds: ids,
+        selectedId: sel,
+        highlightIds: hi,
+        mode: curMode,
+        quantumFocus: qf,
+      } = viewRef.current
+      const activeFocusColor = curMode === 'quantum' && qf !== 'all' ? FOCUS_COLOR[qf] : null
       for (const b of ALL_BUILDINGS) {
         const groupFaded = f !== 'all' && b.group !== f && b.group !== 'shared'
         const focusFaded = hi !== null && !hi.has(b.id)
         const faded = groupFaded || focusFaded
+        const highlighted = !faded && hi !== null
+
+        // Neutralize pad colour on faded buildings; boost pad & ring colour on highlighted matches.
+        const accentMat = accents.get(b.id)
+        if (accentMat) {
+          if (faded) {
+            accentMat.color.set(PALETTE.pad)
+          } else if (highlighted && activeFocusColor !== null) {
+            accentMat.color.setHex(activeFocusColor)
+          }
+        }
         const ringMesh = rings.get(b.id)
-        if (ringMesh) {
+        const ringMat = ringMats.get(b.id)
+        if (ringMesh && ringMat) {
           ringMesh.visible =
             !faded &&
             ((f !== 'all' && (b.group === f || b.group === 'shared')) || hi !== null)
+          if (highlighted && activeFocusColor !== null) {
+            ringMat.color.setHex(activeFocusColor)
+          } else {
+            ringMat.color.set(GROUP_RING_COLOR[b.group])
+          }
+        }
+        // Hide spinning rooftop badges on faded buildings so matching sectors stand out cleanly.
+        for (const obj of badges.get(b.id) ?? []) {
+          obj.visible = !faded
+        }
+        // Gently elevate highlighted buildings so they pop above the dimmed city.
+        const grp = groups.get(b.id)
+        if (grp && hovered !== b.id) {
+          grp.position.y = highlighted ? 0.5 : 0
         }
         for (const mat of fadeable.get(b.id) ?? []) {
           if (mat.userData.baseTransparent === undefined)
             mat.userData.baseTransparent = mat.transparent
           mat.transparent = faded || mat.userData.baseTransparent === true
-          mat.opacity = faded ? 0.18 : 1
+          mat.opacity = faded ? 0.1 : 1
           mat.depthWrite = !faded
           mat.needsUpdate = true
         }
@@ -780,9 +827,11 @@ export function CityView({
               if (landmark) {
                 landmark.position.set(cx, roofY, cz)
                 landmark.traverse((lo) => {
-                  if ((lo as THREE.Mesh).isMesh) {
-                    lo.userData.buildingId = b.id
-                    pickables.push(lo)
+                  const lm = lo as THREE.Mesh
+                  if (lm.isMesh) {
+                    lm.userData.buildingId = b.id
+                    pickables.push(lm)
+                    own.push(...(Array.isArray(lm.material) ? lm.material : [lm.material]))
                   }
                 })
                 g.add(landmark)
@@ -804,6 +853,7 @@ export function CityView({
               }
               own.push(rimMat, faceMat)
               g.add(mast, pivot)
+              badges.set(b.id, [mast, pivot])
               spinners.push(pivot)
             }
             applyView()
@@ -928,7 +978,6 @@ export function CityView({
     // Hover and click.
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
-    let hovered: string | null = null
     const pick = (ev: PointerEvent): string | null => {
       const rect = renderer.domElement.getBoundingClientRect()
       pointer.set(
@@ -941,7 +990,10 @@ export function CityView({
     }
     const setLift = (id: string | null, on: boolean) => {
       const g = id ? groups.get(id) : undefined
-      if (g) g.position.y = on ? 0.6 : 0
+      if (!g) return
+      const hi = viewRef.current.highlightIds
+      const baseLift = id && hi !== null && hi.has(id) ? 0.5 : 0
+      g.position.y = on ? baseLift + 0.6 : baseLift
     }
     const onMove = (ev: PointerEvent) => {
       const id = pick(ev)
@@ -1343,13 +1395,45 @@ export function CityView({
             )}
           </p>
           {mode === 'quantum' && onChangeQuantumFocus && (
-            <div className="glass-panel pointer-events-auto p-1">
+            <div className="glass-panel pointer-events-auto flex flex-col items-center gap-1 p-1">
               <ChoiceChips
                 label="Filter quantum priority"
-                options={QUANTUM_FOCUS_OPTIONS.map((o) => ({ value: o.id, label: o.label }))}
+                options={QUANTUM_FOCUS_OPTIONS.map((o) => {
+                  const count =
+                    o.id === 'hndl'
+                      ? facts.summary.hndlBuildings
+                      : o.id === 'hnfl'
+                        ? facts.summary.hnflBuildings
+                        : o.id === 'pqc'
+                          ? facts.summary.pqcBuildings
+                          : null
+                  return {
+                    value: o.id,
+                    label: count !== null ? `${o.label} (${count})` : o.label,
+                  }
+                })}
                 value={quantumFocus}
                 onChange={(v) => onChangeQuantumFocus(v as QuantumFocus)}
               />
+              {quantumFocus !== 'all' && highlightIds && (
+                <p className="flex items-center gap-2 px-2 pb-0.5 text-xs text-fg2">
+                  <span>
+                    Highlighting{' '}
+                    <span className="font-semibold text-foreground">
+                      {highlightIds.size} of {CITY_BUILDINGS.length}
+                    </span>{' '}
+                    places (others dimmed).
+                  </span>
+                  <Button
+                    variant="link"
+                    type="button"
+                    className="h-auto p-0 text-xs font-bold"
+                    onClick={() => onChangeQuantumFocus('all')}
+                  >
+                    Show all
+                  </Button>
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -1447,6 +1531,10 @@ export function CityView({
           totalBuildings={CITY_BUILDINGS.length}
           unlisted={hasUnlistedProtocols(casesOf(selected))}
           mode={mode}
+          quantumFocus={quantumFocus}
+          onClearQuantumFocus={
+            onChangeQuantumFocus ? () => onChangeQuantumFocus('all') : undefined
+          }
           storyFor={storyForUseCase}
           buildingStories={storiesForBuilding(selected.id)}
           openUseCase={setUseCaseId}

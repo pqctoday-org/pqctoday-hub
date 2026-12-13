@@ -56,7 +56,12 @@ import {
 } from './cityStories'
 import { THREAT_STORY, storyById, type TourStop } from './cityTour'
 import { ALGORITHM_EXPLANATIONS } from '@/data/algorithmExplanations'
-import { HOW_THE_FIX_STOPS_IT, isQuantumBroken, WHAT_STILL_HOLDS } from './worldCrypto'
+import {
+  HOW_THE_FIX_STOPS_IT,
+  isQuantumBroken,
+  WHAT_STILL_HOLDS,
+  type QuantumFocus,
+} from './worldCrypto'
 import { PERSONAS } from '@/data/learningPersonas'
 import { isPersonaId } from '@/data/personaIds'
 import { getCrqcForecast } from '@/components/PKILearning/modules/QuantumThreats/data/quantumConstants'
@@ -188,9 +193,14 @@ function WhoGains({ gain }: { gain: AttackerGain }) {
 }
 
 function StakeRows({ id, room, mode }: { id: string; room: CityRoom; mode: BreakMode }) {
+  const rows = STAKE_ROWS.filter(({ mode: m }) => {
+    if (mode === 'quantum') return m !== 'ai'
+    if (mode === 'ai') return m !== 'quantum'
+    return true
+  })
   return (
     <dl className="mt-1 grid gap-1.5">
-      {STAKE_ROWS.map(({ mode: m, label }) => {
+      {rows.map(({ mode: m, label }) => {
         const o = room[m]
         if (!o) return null
         const current = m === mode
@@ -487,47 +497,100 @@ function OtherRecords({
   )
 }
 
+function matchesThreatFocus(t: ThreatData, focus: QuantumFocus): boolean {
+  if (focus === 'hndl') return t.threatClass === 'hndl' || t.threatClass === 'both'
+  if (focus === 'hnfl') return t.threatClass === 'hnfl' || t.threatClass === 'both'
+  return true
+}
+
 function ThreatsSection({
   bt,
   highlightThreatId,
   openStory,
+  quantumFocus = 'all',
+  onClearQuantumFocus,
 }: {
   bt: BuildingThreats
   highlightThreatId?: string | null
   openStory?: (s: CityStory) => void
+  quantumFocus?: QuantumFocus
+  onClearQuantumFocus?: () => void
 }) {
   const main = bt.industries.filter((i) => !i.minor)
+  const filteringAttacks = quantumFocus === 'hndl' || quantumFocus === 'hnfl'
+  const totalAttacks = main.reduce((n, ind) => n + ind.attacks.length, 0)
+  const shownAttacks = filteringAttacks
+    ? main.reduce(
+        (n, ind) => n + ind.attacks.filter((t) => matchesThreatFocus(t, quantumFocus)).length,
+        0
+      )
+    : totalAttacks
+  const focusLabel =
+    quantumFocus === 'hndl'
+      ? ATTACK_KIND_TEXT.decryptLater.label
+      : quantumFocus === 'hnfl'
+        ? ATTACK_KIND_TEXT.forgeLater.label
+        : null
+
   return (
     <section className="mb-3">
       <h3 className={eyebrow}>On the Threats page</h3>
-      <ThreatStatusLine bt={bt} />
-      {main.map((ind) => (
-        <div key={ind.industry} className="mt-2">
-          {ind.attacks.length > 0 && (
-            <ul className="grid gap-1.5">
-              {ind.attacks.map((t) => (
-                <ThreatItem
-                  key={t.threatId}
-                  t={t}
-                  industry={ind.industry}
-                  highlighted={highlightThreatId === t.threatId}
-                  openStory={openStory}
-                />
-              ))}
-            </ul>
-          )}
-          {ind.other.length > 0 && (
-            <div className="mt-2">
-              <p className="text-xs font-bold text-fg2">What is being done</p>
-              <OtherRecords
-                rows={ind.other}
-                industry={ind.industry}
-                highlightThreatId={highlightThreatId}
-              />
-            </div>
+      {filteringAttacks && focusLabel && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs text-foreground">
+          <span>
+            Filtered to <span className="font-bold">{focusLabel}</span> ({shownAttacks} of{' '}
+            {totalAttacks} {totalAttacks === 1 ? 'attack' : 'attacks'})
+          </span>
+          {onClearQuantumFocus && (
+            <Button
+              variant="link"
+              type="button"
+              className="h-auto p-0 text-xs font-bold"
+              onClick={onClearQuantumFocus}
+            >
+              Show all
+            </Button>
           )}
         </div>
-      ))}
+      )}
+      {!filteringAttacks && <ThreatStatusLine bt={bt} />}
+      {filteringAttacks && shownAttacks === 0 && (
+        <p className="mt-1.5 text-xs text-fg2">
+          No published {focusLabel?.toLowerCase()} attacks for this sector.
+        </p>
+      )}
+      {main.map((ind) => {
+        const attacks = filteringAttacks
+          ? ind.attacks.filter((t) => matchesThreatFocus(t, quantumFocus))
+          : ind.attacks
+        return (
+          <div key={ind.industry} className="mt-2">
+            {attacks.length > 0 && (
+              <ul className="grid gap-1.5">
+                {attacks.map((t) => (
+                  <ThreatItem
+                    key={t.threatId}
+                    t={t}
+                    industry={ind.industry}
+                    highlighted={highlightThreatId === t.threatId}
+                    openStory={openStory}
+                  />
+                ))}
+              </ul>
+            )}
+            {ind.other.length > 0 && (
+              <div className="mt-2">
+                <p className="text-xs font-bold text-fg2">What is being done</p>
+                <OtherRecords
+                  rows={ind.other}
+                  industry={ind.industry}
+                  highlightThreatId={highlightThreatId}
+                />
+              </div>
+            )}
+          </div>
+        )
+      })}
       <ul className="mt-2 grid gap-0.5">
         {bt.industries.map((ind) => (
           <li key={ind.industry}>
@@ -654,6 +717,8 @@ export function BuildingPanel({
   totalBuildings,
   unlisted,
   mode,
+  quantumFocus = 'all',
+  onClearQuantumFocus,
   storyFor,
   buildingStories,
   openUseCase,
@@ -676,6 +741,8 @@ export function BuildingPanel({
   totalBuildings: number
   unlisted: boolean
   mode: BreakMode
+  quantumFocus?: QuantumFocus
+  onClearQuantumFocus?: () => void
   storyFor: (useCaseId: string) => CityStory | undefined
   buildingStories: CityStory[]
   openUseCase: (id: string) => void
@@ -702,6 +769,21 @@ export function BuildingPanel({
     brokenCount,
     mode
   )
+  const matchesStoryMode = (s: CityStory): boolean => {
+    if (mode === 'quantum') {
+      if (s.kind === 'ai') return false
+      if (quantumFocus === 'hndl') return s.quantumAttack === 'decryptLater'
+      if (quantumFocus === 'hnfl') return s.quantumAttack === 'forgeLater'
+      return true
+    }
+    if (mode === 'ai') return s.kind === 'ai'
+    return true
+  }
+  const visibleBuildingStories = buildingStories.filter(matchesStoryMode)
+  const visibleStoryFor = (useCaseId: string) => {
+    const s = storyFor(useCaseId)
+    return s && matchesStoryMode(s) ? s : undefined
+  }
   const [params] = useSearchParams()
   const hasRoleDeepLink = tower && !!params.get('role')
   const roomCount = building.rooms.filter((r) => !!(CITY_ROOMS[r]?.normal || CITY_ROOMS[r]?.duties)).length
@@ -758,9 +840,9 @@ export function BuildingPanel({
                 />
               </div>
             )}
-            {(buildingStories.length > 0 || onOpenGlobe) && (
+            {(visibleBuildingStories.length > 0 || onOpenGlobe) && (
               <div className="grid gap-1.5 pt-0.5">
-                {buildingStories.map((s) => (
+                {visibleBuildingStories.map((s) => (
                   <Button
                     key={s.id}
                     variant="gradient"
@@ -789,37 +871,70 @@ export function BuildingPanel({
           </section>
 
           {/* R-Ladder Level 2: The answer — Services & Threats / AI refs */}
-          {cases.length > 0 && (
-            <section className="mb-3">
-              <h3 className={eyebrow}>Services ({cases.length})</h3>
-              <ul className="grid gap-0.5">
-                {cases.map((u) => (
-                  <li key={u.useCaseId}>
-                    <Button
-                      variant="ghost"
-                      type="button"
-                      className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal px-2 py-1.5 text-left text-sm"
-                      onClick={() => openUseCase(u.useCaseId)}
-                    >
-                      <UseCaseMark u={u} broken={mode === 'quantum' && broken(u)} />
-                      <span className="text-foreground">{u.useCaseLabel}</span>
-                      {storyFor(u.useCaseId) && (
-                        <Images
-                          className="ml-auto h-4 w-4 shrink-0 text-fg2"
-                          aria-label="Has a picture story"
-                        />
-                      )}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          {cases.length > 0 && (() => {
+            const filterPqc = mode === 'quantum' && quantumFocus === 'pqc'
+            const shownCases = filterPqc
+              ? cases.filter((u) => u.migrationStatus === 'production')
+              : cases
+            return (
+              <section className="mb-3">
+                <h3 className={eyebrow}>
+                  Services ({filterPqc ? `${shownCases.length} of ${cases.length}` : cases.length})
+                </h3>
+                {filterPqc && (
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs text-foreground">
+                    <span>
+                      Filtered to <span className="font-bold">Already PQC</span>
+                    </span>
+                    {onClearQuantumFocus && (
+                      <Button
+                        variant="link"
+                        type="button"
+                        className="h-auto p-0 text-xs font-bold"
+                        onClick={onClearQuantumFocus}
+                      >
+                        Show all
+                      </Button>
+                    )}
+                  </div>
+                )}
+                {shownCases.length === 0 ? (
+                  <p className="text-xs text-fg2">
+                    No services in this sector have moved to production PQC yet.
+                  </p>
+                ) : (
+                  <ul className="grid gap-0.5">
+                    {shownCases.map((u) => (
+                      <li key={u.useCaseId}>
+                        <Button
+                          variant="ghost"
+                          type="button"
+                          className="flex h-auto w-full items-start justify-start gap-2 whitespace-normal px-2 py-1.5 text-left text-sm"
+                          onClick={() => openUseCase(u.useCaseId)}
+                        >
+                          <UseCaseMark u={u} broken={mode === 'quantum' && broken(u)} />
+                          <span className="text-foreground">{u.useCaseLabel}</span>
+                          {visibleStoryFor(u.useCaseId) && (
+                            <Images
+                              className="ml-auto h-4 w-4 shrink-0 text-fg2"
+                              aria-label="Has a picture story"
+                            />
+                          )}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )
+          })()}
           {mode === 'quantum' && !tower && (
             <ThreatsSection
               bt={threats}
               highlightThreatId={highlightThreatId}
               openStory={openStory}
+              quantumFocus={quantumFocus}
+              onClearQuantumFocus={onClearQuantumFocus}
             />
           )}
           {mode === 'ai' && !tower && <AiReferencesSection cases={cases} />}
