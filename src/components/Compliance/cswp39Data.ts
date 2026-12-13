@@ -13,10 +13,12 @@
  *        §6 Future Works (incl. §6.5 Maturity Assessment)
  *      Used by the Command Center accordion.
  *
- *   2. CSWP39_STEPS — synthesized 5-step migration model
+ *   2. CSWP39_STEPS — synthesized 5-step operational cycle
  *      (Govern → Inventory → Identify Gaps → Prioritise → Implement) cross-walked
- *      to CSWP.39 sections. Kept for backward compatibility with the Compliance
- *      Framework Explorer page until that page is migrated to CSWP39_SECTIONS.
+ *      to CSWP.39 sections. Retained intentionally for the Compliance CSWP.39
+ *      Explorer (`CSWP39AgilityExplorer.tsx` + `cswp39RedesignData.ts`) because it
+ *      carries the per-persona `STEP_OWNERS` lens; each step surfaces its parent
+ *      NIST section via `Cswp39SectionBadge` so it stays aligned with Command Center.
  *
  * SOURCE STALENESS: bump CSWP39_SOURCE_METADATA.dataExtractedAt and nextReviewBy
  * every time the upstream NIST CSWP.39 document is verified against this static data.

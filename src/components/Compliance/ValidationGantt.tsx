@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import { CalendarDays } from 'lucide-react'
 import type { ComplianceFramework, DeadlinePhase } from '@/data/complianceData'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { ScrollFadeContainer } from '@/components/ui/ScrollFadeContainer'
 
 interface Props {
@@ -179,15 +179,15 @@ export const ValidationGantt: React.FC<Props> = ({
                     className="grid max-md:grid-cols-[92px_1fr] grid-cols-[160px_1fr] gap-3 items-center group"
                   >
                     {labelClickable ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
+                      <RoleButton
+                        emphasis="quiet"
+                        dense
                         onClick={() => onSelectFramework?.(fw)}
-                        className="h-auto px-0 py-1 justify-start text-xs font-medium text-foreground truncate group-hover:text-primary"
+                        className="px-0 py-1 justify-start text-xs font-medium text-foreground truncate group-hover:text-primary"
                         title={`${fw.label} — ${timing}`}
                       >
                         {fw.label}
-                      </Button>
+                      </RoleButton>
                     ) : (
                       <span
                         className="text-xs font-medium text-foreground truncate"
@@ -227,16 +227,14 @@ export const ValidationGantt: React.FC<Props> = ({
       )}
 
       {canExpand && (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
+        <RoleButton
+          emphasis="secondary"
+          dense
           aria-expanded={expanded}
           onClick={() => setExpanded((open) => !open)}
-          className="text-xs"
         >
           {expanded ? 'Show fewer' : `Show all ${datedTotal} dated frameworks`}
-        </Button>
+        </RoleButton>
       )}
 
       {/* Legend */}

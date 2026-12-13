@@ -196,7 +196,10 @@ function WelcomeBlocks({ onExploreZones }: { onExploreZones: () => void }) {
                 <Layers size={14} aria-hidden="true" />
                 Explore the six zones
               </RoleButton>
-              <Link to="/compliance?tab=compliance" className={roleButtonClass('secondary', true)}>
+              <Link
+                to="/compliance?tab=progress-landscape&pillar=comply"
+                className={roleButtonClass('secondary', true)}
+              >
                 <ShieldCheck size={14} aria-hidden="true" />
                 Explore Compliance
               </Link>

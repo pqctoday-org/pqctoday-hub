@@ -231,7 +231,7 @@ export const ComplianceImpactSection = ({
         </p>
       )}
       <Link
-        to={`/compliance?tab=compliance${industry ? `&industry=${encodeURIComponent(industry)}` : ''}${country ? `&country=${encodeURIComponent(country)}` : ''}`}
+        to={`/compliance?tab=progress-landscape&pillar=comply${industry ? `&industry=${encodeURIComponent(industry)}` : ''}${country ? `&country=${encodeURIComponent(country)}` : ''}`}
         className={cn(roleButtonClass('quiet', true), 'mt-3 print:hidden')}
       >
         <ArrowRight size={12} />

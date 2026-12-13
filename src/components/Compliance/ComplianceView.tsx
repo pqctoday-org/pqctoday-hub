@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BlockFrame } from '@/components/grammar/BlockFrame'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -28,7 +27,15 @@ import { useTrustTierFilter, matchesTrustTierFilter } from '../common/TrustTierF
 import type { ComplianceFramework } from '@/data/complianceData'
 import { useApplicability } from '@/hooks/useApplicability'
 import { logComplianceFilter, logComplianceSearch } from '../../utils/analytics'
-import { LearningFrame, LensBar, PageHeader, PageTabBar, type PageTab } from '@/components/grammar'
+import {
+  LearningFrame,
+  LensBar,
+  NextAction,
+  PageHeader,
+  PageTabBar,
+  RoleButton,
+  type PageTab,
+} from '@/components/grammar'
 import { PILOT_COMPLIANCE } from '@/data/pilotGrammarCopy'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildEndorsementUrl, buildFlagUrl } from '@/utils/endorsement'
@@ -896,16 +903,14 @@ export const ComplianceView = ({
             <p className="font-medium text-status-error">CSV export failed</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{exportError.message}</p>
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
+          <RoleButton
+            emphasis="quiet"
+            dense
             onClick={() => setExportError(null)}
-            className="h-auto px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
             aria-label="Dismiss export error"
           >
             Dismiss
-          </Button>
+          </RoleButton>
         </div>
       )}
       {/* Jump-back note after a CSWP.39 cross-walk navigation. */}
@@ -925,25 +930,21 @@ export const ComplianceView = ({
               'Arrived from the CSWP.39 cross-walk.'
             )}
           </span>
-          <Button
-            variant="ghost"
-            onClick={handleReturnToCswp39}
-            className="flex h-auto shrink-0 items-center gap-1 px-2 py-1 text-xs text-primary hover:bg-primary/10 hover:text-primary"
-          >
-            <ArrowLeft size={14} />
+          <RoleButton emphasis="quiet" dense onClick={handleReturnToCswp39}>
+            <ArrowLeft size={14} aria-hidden="true" />
             Back to CSWP.39
-          </Button>
-          <Button
-            variant="ghost"
+          </RoleButton>
+          <RoleButton
+            emphasis="quiet"
+            dense
             onClick={() => {
               setCswp39JumpActive(false)
               setCswp39JumpQuery('')
             }}
-            className="h-auto shrink-0 px-1.5 py-1 text-muted-foreground hover:text-foreground"
             aria-label="Dismiss cross-walk banner"
           >
-            <X size={14} />
-          </Button>
+            <X size={14} aria-hidden="true" />
+          </RoleButton>
         </div>
       )}
     </>
@@ -980,6 +981,17 @@ export const ComplianceView = ({
     />
   )
 
+  const nextAction = simEmbed ? undefined : (
+    <NextAction
+      hubStep={
+        activePageTab === 'rules-standards'
+          ? { label: 'Open the lesson: Compliance strategy', href: '/learn/compliance-strategy' }
+          : PILOT_COMPLIANCE.nextAction.hubStep
+      }
+      ownToolsStep={PILOT_COMPLIANCE.nextAction.ownToolsStep}
+    />
+  )
+
   const chrome: ComplianceChrome = {
     header,
     notice,
@@ -988,6 +1000,7 @@ export const ComplianceView = ({
     isPhone,
     className: phoneGutter,
     viewer: frameworkViewer,
+    nextAction,
     // On a phone the list shape shows the role the Role pill orders by among the filters in force.
     role:
       personaForLens && roleOrdered

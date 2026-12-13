@@ -32,6 +32,8 @@ export interface ListChrome {
   className?: string
   /** The one record viewer of the page (the framework viewer), shared by the tabs that open frameworks. */
   viewer?: ReactNode
+  /** R-Next (ladder level 3): `NextAction` rendered after the main answer. */
+  nextAction?: ReactNode
   /** The reader's role narrowing in force (the Role pill's preset), for the tabs where it is live. */
   role?: RoleNarrowing | null
 }
@@ -62,6 +64,8 @@ export interface ListPageFrameProps {
   facets?: FacetColumnGroup[]
   facetsLabel?: string
   main: ReactNode
+  /** R-Next (ladder level 3): overrides `chrome.nextAction` for this tab when provided. */
+  nextAction?: ReactNode
   sections?: ShapeSection[]
   viewer?: ReactNode
   /** Phone: the number on the Filters button when filters sit outside `activeFilters`. */
@@ -79,6 +83,7 @@ export function ListPageFrame({
   facets,
   facetsLabel,
   main,
+  nextAction,
   sections,
   viewer,
   activeFilterCount,
@@ -153,6 +158,7 @@ export function ListPageFrame({
       facets={chrome.isPhone ? undefined : column}
       facetsLabel={facetsLabel ?? 'Filter the list'}
       main={main}
+      nextAction={nextAction ?? chrome.nextAction}
       sections={sections}
       viewer={viewer ?? chrome.viewer}
     />

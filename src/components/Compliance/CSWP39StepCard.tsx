@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, type ReactNode } from 'react'
 import { CheckCircle2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 import type { CSWP39Step, CSWP39CrossWalkRow } from './cswp39Data'
 
 interface CSWP39StepCardProps {
@@ -81,15 +80,15 @@ export const CSWP39StepCard: React.FC<CSWP39StepCardProps> = ({
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {crossWalk.frameworks.map((fw) => (
-                  <Button
+                  <RoleButton
                     key={fw.label}
-                    variant="ghost"
+                    emphasis="quiet"
+                    dense
                     onClick={() => onFrameworkChipClick(fw.targetTab, fw.searchQuery)}
                     title={fw.hint}
-                    className="h-auto type-small px-2 py-1 rounded-md bg-muted/60 hover:bg-primary/10 border border-border hover:border-primary/40 text-foreground hover:text-primary transition-colors font-normal"
                   >
                     {fw.label}
-                  </Button>
+                  </RoleButton>
                 ))}
               </div>
             </div>
