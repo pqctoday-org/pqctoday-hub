@@ -77,7 +77,7 @@ export const PanelHeader: React.FC<PanelHeaderProps> = ({ title, activeTab, onCl
       <div className="flex items-center gap-2">
         {!docked && close}
         <h2 className="type-section-title min-w-0 flex-1 truncate">{title}</h2>
-        {docked && activeTab === 'chat' && <WidthButtons />}
+        {docked && (activeTab === 'chat' || activeTab === 'guide') && <WidthButtons />}
         {docked && close}
       </div>
       {activeTab === 'chat' && (
