@@ -1,13 +1,13 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:0c2bfded-247a-539a-9308-ded1b83b736e",
+  "serialNumber": "urn:uuid:c89cfd9e-9bc7-5f05-a275-9d10a546031f",
   "version": 1,
   "metadata": {
     "component": {
       "type": "application",
       "name": "pqctoday-hub",
-      "version": "4.240.0"
+      "version": "4.241.0"
     },
     "properties": [
       {

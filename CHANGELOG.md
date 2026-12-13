@@ -29,6 +29,32 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.241.0] - 2026-12-12
+
+Mobile World and document views, 592 source-verified AI and Quantum findings, Technical and Plain-Language posters for every Learn lesson, and comprehensive accuracy upgrades across the Assistant, Quiz, Glossary, FAQ, and About pages.
+
+### Added
+
+- **592 source-verified AI and Quantum document findings** [view:/ai] [view:/quantum] [persona:executive] [persona:grc] [persona:architect] [persona:researcher] [persona:curious]: 39 AI documents (156 findings) and 64 Quantum documents (436 findings) now display structured answers, word-for-word source quotes, numeric milestones, and defender guidance directly inside each document's detail view.
+- **Technical and Plain-Language posters for all 86 Learn lessons** [view:/learn] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: every lesson's Visual tab now includes both a Technical diagram poster and a Plain-Language overview poster, with a one-click switcher and role-aware defaults.
+- **Dedicated mobile World experience and bottom-bar shortcut** [view:/world] [persona:executive] [persona:grc] [persona:architect] [persona:curious]: phones and narrow screens now open a touch-friendly Places, Map, Tour, and Sites layout with a direct World icon in the mobile bottom bar.
+- **52 role-tailored transfer checks in the Quiz** [view:/learn/quiz] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: expanded post-quiz transfer checks from 4 to 52 questions covering all 8 roles.
+- **Expanded Glossary coverage across 716 terms** [view:/glossary] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: added 14 recent 2025–2026 standards (including OMB M-26-15, EO 14412, NIST IR 8610, and new IETF PQC RFCs), 10 regional and non-NIST algorithms, 10 recurring regulatory and standards bodies, and terms for Web Crypto & PQC so every active non-quiz Learn lesson now has at least two Glossary entries.
+- **Distinct rooftop landmarks and calm motion in the 3D City** [view:/world] [persona:executive] [persona:curious]: seven lookalike buildings now carry recognizable rooftop landmarks (hospital cross, telecom spire and dish, power plant solar strip, data centre chillers, bank dome, civic dome and flagpole, water clarifier), alongside calm street traffic and separated river boat lanes that respect reduced-motion preferences.
+
+### Changed
+
+- **Assistant answers from both AI and Quantum findings and links directly to documents** [view:/ai] [view:/quantum] [view:/world] [view:/learn] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:ops] [persona:curious]: the Assistant now indexes all 156 AI findings and 436 Quantum findings together, groups AI and Quantum document citations under References, resolves Ask Assistant buttons on open records cleanly, and recognizes PQC World and Web Crypto & PQC queries.
+- **Open document comes first on AI, Quantum, and Library detail views** [view:/ai] [view:/quantum] [view:/library] [persona:grc] [persona:researcher] [persona:architect] [persona:ops]: opening the source document is now the primary action button ahead of Copy link, and mobile detail sheets expand taller so findings appear immediately above the fold.
+- **Consistent visual grammar and illustrated posters on Web Crypto & PQC and Web Gateway & PQC** [view:/learn/web-crypto-pqc] [view:/learn/web-gateway-pqc] [persona:developer] [persona:architect] [persona:ops]: both lessons now follow the shared Hub visual grammar with rounded reading sections, clean inner panels, and updated illustrated posters.
+- **Refreshed World Globe and City stories** [view:/world] [persona:executive] [persona:grc] [persona:architect] [persona:researcher] [persona:curious]: updated the interactive Globe (633 sites, 72 routes), synced all 49 vendor links, completed city stories with role-aware next steps and AI mode links, and added educational learning frames to City use-case cards.
+- **Up-to-date FAQ and About pages** [view:/faq] [view:/about] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:ops] [persona:curious]: aligned FAQ answers with current platform counts, ANSSI regulated-perimeter scope, educational-only Assess framing, and new Q&As for HQC, EO 14412, OMB M-26-15, AI, Quantum, World, and Docker Sandbox; moved the executive summary to the top of About, listed the World, AI, Quantum, and Attacks catalogues, and fixed the Assess step count.
+
+### Fixed
+
+- **Quiz accuracy, industry filters, and answer-position balance** [view:/learn/quiz] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:cert-engineer] [persona:ops] [persona:curious]: fixed nine high-impact question defects, normalized 78 off-list industry tags so industry filters no longer drop questions, added deterministic option shuffling so correct answers are no longer concentrated in Option B, removed all self-referential question wording, and cited 133 foundational questions with official source URLs.
+- **Glossary deduplication and status accuracy** [view:/glossary] [persona:grc] [persona:developer] [persona:architect] [persona:researcher] [persona:ops]: merged 10 duplicate acronym and full-name entries while keeping legacy links working through retired-ID aliases, corrected 10 factual and precision items, and synced 7 RFC and standard statuses.
+
 ## [4.240.0] - 2026-12-12
 
 A new Web Crypto & PQC lesson, the year's PQC events on the Timeline, 60 new patents, more 2026 AI and quantum milestones, and refreshed illustrations across the World and Learn.

@@ -661,9 +661,9 @@ export function CityView({
             if (remaining === 0 && b.id !== 'pqc-today') {
               // Mount a gently spinning rooftop icon medallion above the building so each sector
               // is recognizable at a glance from any camera angle.
+              g.updateWorldMatrix(true, true)
               const bounds = new THREE.Box3()
               for (const h of holders) {
-                h.updateMatrixWorld(true)
                 bounds.expandByObject(h)
               }
               const cx = (bounds.min.x + bounds.max.x) / 2 - g.position.x

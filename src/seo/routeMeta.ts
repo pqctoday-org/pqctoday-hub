@@ -410,7 +410,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   '/about': {
     title: 'About PQC Today — Open-Source Post-Quantum Cryptography Education',
     description:
-      'PQC Today is an open-source platform for post-quantum cryptography education, migration planning, and interactive algorithm demonstrations. GPL-3.0 licensed.',
+      'PQC Today is an open-source platform for post-quantum cryptography education, migration planning, and interactive algorithm demonstrations. AGPL-3.0 licensed.',
     canonical: `${BASE_URL}/about`,
   },
 
