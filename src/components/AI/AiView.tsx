@@ -7,6 +7,8 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useAskAssistant } from '@/hooks/useAskAssistant'
 import { useOpenDocumentParam } from '@/hooks/useOpenDocumentParam'
+import { usePhoneGutter } from '@/hooks/usePhoneGutter'
+import { cn } from '@/lib/utils'
 import { askAboutRecord, readerNameLookup } from '@/components/grammar/askAboutRecord'
 import { loadedKnowledgeReader } from '@/services/knowledge/knowledgeReader'
 import { DocumentAnalysis } from '@/components/common/DocumentAnalysis'
@@ -128,6 +130,7 @@ const reviewedFor = (tag: string) => REVIEWED.get(tag.slice(3))
 
 export function AiView() {
   const phone = useIsMobileShell()
+  const phoneGutter = usePhoneGutter()
   const [tags, setTags] = useState<AiTag[]>([])
   const [withFindings, setWithFindings] = useState(false)
   // A link such as /ai?id=AI:<doc id> (search, a lesson's references) opens that document.
@@ -466,7 +469,7 @@ export function AiView() {
 
   return (
     <ListPage
-      className="pb-24"
+      className={cn('pb-24', phoneGutter)}
       header={header}
       notice={
         <NoticeLine
