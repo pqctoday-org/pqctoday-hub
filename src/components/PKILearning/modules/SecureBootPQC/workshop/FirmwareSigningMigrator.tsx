@@ -308,8 +308,12 @@ function buildCmsSignedData(input: CmsInput): Uint8Array {
   // digestAlgorithm AlgorithmIdentifier
   const digestAlgIdDer = isPqc ? derAlgId(digestAlgOid) : derAlgIdWithNull(digestAlgOid)
 
-  // signatureAlgorithm AlgorithmIdentifier
-  const sigAlgIdDer = isPqc ? derAlgId(sigAlgOid) : derAlgIdWithNull(sigAlgOid)
+  // signatureAlgorithm AlgorithmIdentifier:
+  // - PQC (ML-DSA, SLH-DSA): omit parameters (RFC 9882 / RFC 9814)
+  // - ECDSA (ecdsa-with-SHA256/384/512): parameters MUST be absent (RFC 5758 §3.2 / RFC 3279 §2.2.3)
+  // - RSA PKCS#1 v1.5: parameters MUST be NULL (RFC 8017)
+  const omitSigParams = isPqc || Object.values(OID_ECDSA_SHA).includes(sigAlgOid)
+  const sigAlgIdDer = omitSigParams ? derAlgId(sigAlgOid) : derAlgIdWithNull(sigAlgOid)
 
   // EncapsulatedContentInfo ::= SEQUENCE { eContentType OID, eContent [0] EXPLICIT OCTET STRING }
   const eContentDer = derContextExplicit(0, derOctetString(content))

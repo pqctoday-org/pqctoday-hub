@@ -120,7 +120,7 @@ export function MLSReinitializationCheck() {
         {' · '}
         <a
           className="text-primary underline"
-          href="https://www.ietf.org/archive/id/draft-ietf-mls-pq-ciphersuites-07.html#section-4"
+          href="https://www.ietf.org/archive/id/draft-ietf-mls-pq-ciphersuites-08.html#section-4"
           target="_blank"
           rel="noopener noreferrer"
         >

@@ -120,13 +120,20 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
     researcher:
       'Open What runs live vs. simulated? before reading the results: the ML-DSA-65 attestation key, ML-KEM key agreement and the AES key wrap run in the PKCS#11 call log, and the attestation transport is simulated.',
   },
+  '/playground/cloud-kms-key-exchange': {
+    developer:
+      'Pick AWS KMS, Google Cloud KMS, or Azure, run the classical RSA import next to the HPKE import, and inspect the wrapped blob sizes and PKCS#11 calls at each step.',
+    architect:
+      'Compare classical `CKM_RSA_AES_KEY_WRAP` BYOK imports against post-quantum ML-KEM / X-Wing HPKE flows to plan cloud KMS key-custody migration without calling a live cloud API.',
+    ops: 'Inspect the import-token and key-wrapping steps for each cloud provider to verify what your on-premises HSM must support before planning BYOK key-import cutover.',
+  },
   '/playground/tls-simulator': {
     developer:
-      'Choose a key share such as X25519MLKEM768 and a signature algorithm such as mldsa65 on the client and server panels, then Run handshake: the TXT and HEX views show every handshake message and Config is the OpenSSL configuration that produces it.',
+      'Choose a key share such as X25519MLKEM768 and a sample certificate such as ML-DSA-44 or ML-DSA-87 on the client and server panels, then Run handshake: the TXT and HEX views show every handshake message and Config is the OpenSSL configuration that produces it.',
     architect:
       'Compare the handshake with P-256 against ML-KEM-768 and a hybrid: the message sizes and the Trusted Root CA and mTLS options show what a PQC certificate chain adds to every connection.',
     researcher:
-      'The supported set is listed at the top (pure ML-DSA certificates, hybrid key shares per the IETF drafts); use INSPECT and the HEX view to check the key share and signature encodings against the drafts.',
+      'The supported set is listed at the top (pure ML-DSA certificates, hybrid key shares per RFC 9954 and RFC 10024); use INSPECT and the HEX view to check the key share and signature encodings against the specifications.',
     ops: 'Set the server side the way your edge is configured, tick Require client certificate (mTLS) if you use it, and run the interaction: Config is the snippet shape you will deploy, and the Learn module holds the Apache, nginx, HAProxy and Caddy versions.',
     curious:
       'Leave the settings as they are and press Run handshake: your browser runs a real TLS 1.3 connection whose key exchange (X25519MLKEM768) is post-quantum, while the RSA certificate that proves who the server is stays classical. It is a teaching run, not a test of any product or of what your own browser uses.',
@@ -1075,6 +1082,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
 }
 
 export function personaBlocksFor(route: string): PersonaBlockSet | undefined {
+  const key = route === '/playground/cacp' ? '/playground/cacp-kmip' : route
   // eslint-disable-next-line security/detect-object-injection -- route is a literal from the calling component
-  return PERSONA_BLOCKS[route]
+  return PERSONA_BLOCKS[key]
 }

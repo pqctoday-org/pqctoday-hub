@@ -332,8 +332,8 @@ function buildHsmSelfSignedCert(
 // Public key is raw ML-DSA bytes (1312 / 1952 / 2592 B for 44/65/87) wrapped as
 // the SPKI subjectPublicKey BIT STRING directly — unlike RSA there's no inner
 // RSAPublicKey SEQUENCE.
-// AlgorithmIdentifier for ML-DSA has NO parameters per draft-ietf-lamps-
-// dilithium-certificates. @peculiar/asn1-x509's X509AlgId omits the parameters
+// AlgorithmIdentifier for ML-DSA has NO parameters per RFC 9881.
+// @peculiar/asn1-x509's X509AlgId omits the parameters
 // field when undefined, so passing only { algorithm } produces the correct DER.
 function buildHsmMlDsaSelfSignedCert(
   M: SoftHSMWasmModule,
@@ -3431,7 +3431,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             <strong className="text-foreground">Roadmap:</strong> remaining work is the ESP data
             plane (userspace libipsec port) so payload traffic actually crosses the CHILD_SA. For a
             kernel-backed deployment today, use the &ldquo;Launch full-fidelity sandbox&rdquo;
-            button in the Config tab (runs real strongSwan 6.0.5 in Docker).
+            button in the Config tab (runs real strongSwan 6.x in Docker).
           </div>
         </div>
       </div>
@@ -3440,7 +3440,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         {sabError ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-status-error/10 px-2.5 py-0.5 type-chip text-status-error">
             <span className="h-1.5 w-1.5 rounded-full bg-status-error" />
-            SharedArrayBuffer unavailable — try Chrome or Firefox
+            {/SharedArrayBuffer/i.test(sabError)
+              ? 'SharedArrayBuffer unavailable — requires a Chromium-based browser with cross-origin isolation'
+              : 'VPN simulation error — see details below'}
           </span>
         ) : ssState === 'UNINITIALIZED' ? (
           <span

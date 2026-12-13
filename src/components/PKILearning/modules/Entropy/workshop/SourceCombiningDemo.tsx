@@ -284,6 +284,7 @@ export const SourceCombiningDemo: React.FC = () => {
   // Mode selection — defaults: 90C §3.1 concatenation, 90A §10.3.1 Hash_df
   const [combinationMode, setCombinationMode] = useState<CombinationMode>('concat')
   const [conditioningMode, setConditioningMode] = useState<ConditioningMode>('hash-df')
+  const [opError, setOpError] = useState<string | null>(null)
 
   // HSM lifecycle
   const { phase: hsmPhase, error: hsmError, moduleRef, hSessionRef, initialize: initHsm } = useHSM()
@@ -408,34 +409,48 @@ export const SourceCombiningDemo: React.FC = () => {
 
   const handleCombine = useCallback(() => {
     if (includedInputs.length === 0) return
-    if (includedInputs.length === 1) {
-      setCombinedResult(includedInputs[0])
-    } else {
-      if (combinationNeedsHsm(combinationMode) && !hsmReady) return
-      setCombinedResult(
-        combine(
-          combinationMode,
-          moduleRef.current,
-          hSessionRef.current,
-          includedInputs[0],
-          includedInputs[1]
+    setOpError(null)
+    try {
+      if (includedInputs.length === 1) {
+        setCombinedResult(includedInputs[0])
+      } else {
+        if (combinationNeedsHsm(combinationMode) && !hsmReady) return
+        setCombinedResult(
+          combine(
+            combinationMode,
+            moduleRef.current,
+            hSessionRef.current,
+            includedInputs[0],
+            includedInputs[1]
+          )
         )
+      }
+      setConditionedResult(null)
+      setExpandedResult(null)
+      setDiagnostics(null)
+    } catch (err) {
+      setOpError(
+        translateCryptoError(`Combine failed: ${err instanceof Error ? err.message : String(err)}`)
       )
     }
-    setConditionedResult(null)
-    setExpandedResult(null)
-    setDiagnostics(null)
   }, [includedInputs, combinationMode, hsmReady, moduleRef, hSessionRef])
 
   const handleCondition = useCallback(() => {
     if (!combinedResult || !hsmReady) return
     setIsRunning(true)
+    setOpError(null)
     try {
       setConditionedResult(
         condition(conditioningMode, moduleRef.current!, hSessionRef.current, combinedResult)
       )
       setExpandedResult(null)
       setDiagnostics(null)
+    } catch (err) {
+      setOpError(
+        translateCryptoError(
+          `Conditioning failed: ${err instanceof Error ? err.message : String(err)}`
+        )
+      )
     } finally {
       setIsRunning(false)
     }
@@ -444,10 +459,17 @@ export const SourceCombiningDemo: React.FC = () => {
   const handleExpand = useCallback(async () => {
     if (!conditionedResult) return
     setIsRunning(true)
+    setOpError(null)
     try {
       const info = new TextEncoder().encode('entropy-demo')
       setExpandedResult(await hkdfExpand(conditionedResult, info, 64, 'SHA-256'))
       setDiagnostics(null)
+    } catch (err) {
+      setOpError(
+        translateCryptoError(
+          `HKDF expansion failed: ${err instanceof Error ? err.message : String(err)}`
+        )
+      )
     } finally {
       setIsRunning(false)
     }
@@ -906,6 +928,7 @@ export const SourceCombiningDemo: React.FC = () => {
             </div>
           )}
           {hsmError && <ErrorAlert message={translateCryptoError(`HSM error: ${hsmError}`)} />}
+          {opError && <ErrorAlert message={opError} />}
           {conditionedResult && (
             <>
               <ValueCard

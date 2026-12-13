@@ -304,9 +304,9 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             <em>draft-ietf-plants-merkle-tree-certs</em>
           </a>{' '}
           in the IETF PLANTS working group (it replaced{' '}
-          <em>draft-davidben-tls-merkle-tree-certs</em>; latest version -07, 7 October 2026; still
-          an Internet-Draft, not yet proposed for publication), offer an elegant solution: instead
-          of signing each certificate individually, a Merkle Tree CA (MTCA) batches thousands of
+          <em>draft-davidben-tls-merkle-tree-certs</em>; latest version -09; still an
+          Internet-Draft, not yet proposed for publication), offer an elegant solution: instead of
+          signing each certificate individually, a Merkle Tree CA (MTCA) batches thousands of
           certificates as leaves in a <InlineTooltip term="Merkle Tree">Merkle tree</InlineTooltip>,
           signs only the root hash, and distributes compact <strong>inclusion proofs</strong>{' '}
           (384&ndash;736 B in the draft&apos;s estimates) that let any relying party verify a
