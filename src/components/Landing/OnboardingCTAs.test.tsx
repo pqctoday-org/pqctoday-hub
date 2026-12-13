@@ -44,4 +44,10 @@ describe('OnboardingCTAs — third CTA follows the persona Home funnel', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/learn')
     }
   )
+
+  it('offers a bridge to the interactive World page (/world)', async () => {
+    renderCtas(null)
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Explore PQC World' }))
+    expect(mockNavigate).toHaveBeenCalledWith('/world')
+  })
 })
