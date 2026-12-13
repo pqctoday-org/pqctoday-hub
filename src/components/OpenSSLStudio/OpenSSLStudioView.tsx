@@ -40,7 +40,7 @@ import { OpenSslLearnView } from './learn/OpenSslLearnView'
 import { AlgorithmExplorerPanel } from './learn/AlgorithmExplorerPanel'
 
 import { useOpenSSLStore } from './store'
-import { useToolSession } from '../Playground/toolFrame/toolSession'
+import { useToolSession, useSyncToolOperations } from '../Playground/toolFrame/toolSession'
 import { useOpenSSL } from './hooks/useOpenSSL'
 import { OPENSSL_READY_LOG } from './readyLog'
 import { OPENSSL_CATEGORIES, type OpenSSLCategory } from './categories'
@@ -219,6 +219,18 @@ export const OpenSSLStudioView: React.FC<OpenSSLStudioViewProps> = ({ embedded }
     })
   }, [toolSession, pkcs11Log])
   useEffect(() => () => toolSession?.removeHsm('openssl-studio'), [toolSession])
+  const syncedStudioOps = React.useMemo(
+    () =>
+      structuredLogs.map((entry, idx) => ({
+        id: entry.id || `ossl-${idx}`,
+        label: entry.command,
+        status: 'ok' as const,
+        durationMs: entry.executionTimeMs,
+        at: idx,
+      })),
+    [structuredLogs]
+  )
+  useSyncToolOperations(syncedStudioOps, true)
   // LMS results are plain log lines (no structured row, no PKCS#11 call). Ignore
   // the engine's READY line so an idle LMS session still shows the starters.
   const hasLmsOutput =

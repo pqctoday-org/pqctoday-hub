@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ClosedSection, Expander } from '@/components/grammar'
+import { useSyncToolOperations } from '../toolFrame/toolSession'
 import { useLocation, useSearchParams } from 'react-router'
 import { ShieldCheck, Terminal, Cpu } from 'lucide-react'
 import {
@@ -88,6 +89,18 @@ export default function TpmPlayground() {
       })
       .catch((err) => setInitError(String(err)))
   }, [])
+
+  const syncedTpmOps = useMemo(
+    () =>
+      logs.map((entry, idx) => ({
+        id: `tpm-${idx}`,
+        label: `${entry.commandType} (${entry.algorithm})`,
+        status: entry.error ? ('fail' as const) : ('ok' as const),
+        at: idx,
+      })),
+    [logs]
+  )
+  useSyncToolOperations(syncedTpmOps, true)
 
   return (
     <GlossaryProvider data={TPM_GLOSSARY_DATA}>
