@@ -17,7 +17,7 @@ import {
   Waypoints,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ClosedSection, Expander } from '@/components/grammar'
+import { ClosedSection, Expander, LearningFrame } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
@@ -665,6 +665,13 @@ export const KATView: React.FC<KATViewProps> = ({ katParam, onUpdateParams } = {
           ))}
         </div>
       </div>
+
+      {/* Learning frame under KAT results (Decision 3) */}
+      <LearningFrame
+        shows="In-browser execution of pinned NIST ACVP-Server samples, published standard examples, OpenSSL-oracle checks, and round-trip tests against the Hub's WebAssembly PKCS#11 engine."
+        limits="Runs a single sampled vector per tile in a browser WASM build — not a full ACVTS test matrix, not a CAVP algorithm validation, and not a FIPS 140-3 module certificate or side-channel evaluation."
+        withYourTools="Request the ACVP/CAVP algorithm certificate and FIPS 140-3 module boundary documentation from your library or HSM vendor, and run official NIST ACVP vectors against your target deployment build."
+      />
 
       {/* PKCS#11 Diagnostics — collapsible */}
       <ClosedSection

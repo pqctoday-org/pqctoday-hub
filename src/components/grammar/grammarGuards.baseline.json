@@ -184,9 +184,6 @@
     "components/PKILearning/modules/OTPQC/workshop/SectorMigrationRoadmap.tsx": 5,
     "components/PKILearning/modules/OTPQC/workshop/SubstationMigrationPlanner.tsx": 3,
     "components/PKILearning/modules/OTPQC/workshop/ZoneConduitPlanner.tsx": 3,
-    "components/PKILearning/modules/PQCAlgorithms/workshop/MLDSASignVerify.tsx": 3,
-    "components/PKILearning/modules/PQCAlgorithms/workshop/MLKEMRoundTrip.tsx": 2,
-    "components/PKILearning/modules/PQCAlgorithms/workshop/SizeComparator.tsx": 2,
     "components/PKILearning/modules/PQCCandidates/workshop/CandidateComparator.tsx": 3,
     "components/PKILearning/modules/PQCCandidates/workshop/CryptanalysisTimeline.tsx": 1,
     "components/PKILearning/modules/PQCCandidates/workshop/FamilyMathExplainer.tsx": 2,
@@ -377,10 +374,6 @@
     "components/PKILearning/modules/OSPQC/components/OSPQCIntroduction.tsx": 1,
     "components/PKILearning/modules/OTPQC/components/OTPQCExercises.tsx": 2,
     "components/PKILearning/modules/OTPQC/components/OTPQCIntroduction.tsx": 1,
-    "components/PKILearning/modules/PQCAlgorithms/components/PQCAlgorithmsExercises.tsx": 1,
-    "components/PKILearning/modules/PQCAlgorithms/workshop/MLDSASignVerify.tsx": 4,
-    "components/PKILearning/modules/PQCAlgorithms/workshop/MLKEMRoundTrip.tsx": 2,
-    "components/PKILearning/modules/PQCAlgorithms/workshop/SizeComparator.tsx": 1,
     "components/PKILearning/modules/PQCBusinessCase/PQCBusinessCaseExercises.tsx": 1,
     "components/PKILearning/modules/PQCBusinessCase/components/Introduction.tsx": 1,
     "components/PKILearning/modules/PQCCandidates/components/CandidatesExercises.tsx": 1,
@@ -451,7 +444,6 @@
     "components/PKILearning/modules/VendorRisk/components/Introduction.tsx": 1
   },
   "handRolledChips": {
-    "components/Algorithms/ParameterLens.tsx": 1,
     "components/BusinessCenter/BusinessToolsGrid.tsx": 1,
     "components/Mobile/screens/MobileBrowseAllView.tsx": 1,
     "components/PKILearning/ModuleCard.tsx": 2,

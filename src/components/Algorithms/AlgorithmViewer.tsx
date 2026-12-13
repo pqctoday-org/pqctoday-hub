@@ -114,6 +114,9 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
       ...(showCnsa
         ? [{ family: 'category' as const, word: cnsa.label, title: cnsa.rationale }]
         : []),
+      ...(algo.cryptoFamily === 'Symmetric'
+        ? [{ family: 'category' as const, word: 'Symmetric (non-PQC)' }]
+        : []),
       ...(algo.hasResearchGap
         ? [
             {
