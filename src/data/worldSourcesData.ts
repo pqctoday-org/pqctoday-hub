@@ -27,6 +27,7 @@ export interface WorldSite {
   /** The operator's name, only for a site with no vendor id. */
   operator: string
   place: string
+  country: string
   lat: number
   lon: number
   coordinatePrecision: string
@@ -78,6 +79,7 @@ export const worldSites: WorldSite[] = loadLatestCSV<Raw, WorldSite>(
           vendorId: r.vendor_id,
           operator: r.operator,
           place: r.place,
+          country: r.country ?? '',
           lat: Number(r.lat),
           lon: Number(r.lon),
           coordinatePrecision: r.coordinate_precision,

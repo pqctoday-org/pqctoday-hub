@@ -39,6 +39,7 @@ import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { logSourceOpened } from '@/utils/analytics'
 import { AiDocExtractionView, relayedCount } from './AiDocExtractionView'
 import { WorldLinkPill } from '@/components/World/WorldLinkPill'
+import { worldGlobeLayerHref } from '@/components/World/worldHref'
 
 const TAG_LABEL: Record<AiTag, string> = {
   threat: 'Threat',
@@ -445,12 +446,20 @@ export function AiView() {
       takeaway="Threats, detection, remediation, protecting AI and governance, newest first."
       count={{ value: rows.length, unit: 'documents' }}
       actions={
-        <WorldLinkPill
-          to="/world?level=city&mode=ai"
-          label="See AI attacks in the World"
-          title="Open the World City in AI-assisted attack mode"
-          testId="ai-world-link"
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <WorldLinkPill
+            to="/world?level=city&mode=ai"
+            label="See AI attacks in the World"
+            title="Open the World City in AI-assisted attack mode"
+            testId="ai-world-link"
+          />
+          <WorldLinkPill
+            to={worldGlobeLayerHref('commercial-security-llms')}
+            label="AI labs on the Globe"
+            title="Open the World Globe filtered to AI security model labs"
+            testId="ai-world-globe-link"
+          />
+        </div>
       }
     />
   )
