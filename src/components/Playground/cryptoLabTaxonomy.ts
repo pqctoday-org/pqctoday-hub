@@ -191,7 +191,13 @@ export const SUBGROUPS: Record<string, SubGroup[]> = {
     },
     {
       label: 'Key management & sizing',
-      ids: ['kdf-derivation', 'sbx-pqctoday-kmip', 'sbx-tpm-pqc-migration', 'hsm-capacity'],
+      ids: [
+        'kdf-derivation',
+        'sbx-pqctoday-kmip',
+        'sbx-tpm-pqc-migration',
+        'hsm-capacity',
+        'sbx-hsm-perf-bench',
+      ],
     },
   ],
   'Certificates & Proofs': [
@@ -231,7 +237,7 @@ export const SUBGROUPS: Record<string, SubGroup[]> = {
     {
       label: 'Benchmark & discovery',
       // 'sbx-crypto-discovery' / 'sbx-pqcflow' omitted: see VERB_TAGS comment above.
-      ids: ['sbx-migration-impact', 'sbx-ab-handshake-bench', 'sbx-hsm-perf-bench'],
+      ids: ['sbx-migration-impact', 'sbx-ab-handshake-bench'],
     },
   ],
 }

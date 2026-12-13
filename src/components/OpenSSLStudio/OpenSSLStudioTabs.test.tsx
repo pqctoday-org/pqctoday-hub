@@ -64,7 +64,7 @@ describe('OpenSSLStudioView Tabs', () => {
 
   it('ignores ?cmd= when embedded (the embedded studio keeps its own state)', () => {
     render(
-      <MemoryRouter initialEntries={['/playground/openssl-studio?cmd=genpkey']}>
+      <MemoryRouter initialEntries={['/learn/pki-workshop?cmd=genpkey']}>
         <OpenSSLStudioView embedded />
       </MemoryRouter>
     )

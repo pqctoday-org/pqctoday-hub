@@ -53,10 +53,10 @@ import { HybridCertFormats } from './HybridCertFormats'
 
 const PEM = '-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----'
 
-/** The innermost card (no nested glass-panel) whose text contains `label`. */
+/** The format card region whose text contains `label`. */
 function cardFor(container: HTMLElement, label: string): HTMLElement {
-  const card = Array.from(container.querySelectorAll<HTMLElement>('.glass-panel')).find(
-    (el) => el.querySelector('.glass-panel') === null && el.textContent?.includes(label)
+  const card = Array.from(container.querySelectorAll<HTMLElement>('[role="region"]')).find((el) =>
+    el.textContent?.includes(label)
   )
   expect(card, `card containing "${label}" not found`).toBeTruthy()
   return card!
@@ -89,7 +89,7 @@ describe('stock OpenSSL note on the composite cards', () => {
   it('explains the OpenSSL output on the composite signature certificate', async () => {
     render(<HybridCertFormats />)
     const select = screen.getByLabelText(/Composite profile/i)
-    const card = select.closest<HTMLElement>('.glass-panel')!
+    const card = select.closest<HTMLElement>('[role="region"]')!
     clickGenerate(card)
 
     const note = await within(card).findByTestId('stock-openssl-note')
