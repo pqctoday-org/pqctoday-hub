@@ -8,6 +8,32 @@ import type { IndustryUseCase } from '@/data/industryLandscapeData'
 
 export type BreakMode = 'normal' | 'quantum' | 'ai'
 
+export type QuantumFocus = 'all' | 'hndl' | 'hnfl' | 'pqc'
+
+export const QUANTUM_FOCUS_OPTIONS: readonly {
+  id: QuantumFocus
+  label: string
+  shortLabel: string
+}[] = [
+  { id: 'all', label: 'All exposed', shortLabel: 'All' },
+  { id: 'hndl', label: 'Act now (Decrypt later)', shortLabel: 'Decrypt later' },
+  { id: 'hnfl', label: 'Plan migration (Forge later)', shortLabel: 'Forge later' },
+  { id: 'pqc', label: 'Already PQC', shortLabel: 'Already PQC' },
+]
+
+/** Whether a building matches the active Quantum prioritization sub-lens. */
+export function matchesQuantumFocus(
+  cases: readonly IndustryUseCase[],
+  threats: { decryptLater: boolean; forgeLater: boolean } | undefined,
+  focus: QuantumFocus
+): boolean {
+  if (focus === 'all') return true
+  if (focus === 'hndl') return !!threats?.decryptLater
+  if (focus === 'hnfl') return !!threats?.forgeLater
+  if (focus === 'pqc') return cases.some((u) => u.migrationStatus === 'production')
+  return true
+}
+
 /** Public-key mechanisms a large quantum computer breaks, from the site's mechanism vocabulary. */
 export const QUANTUM_BROKEN: ReadonlySet<string> = new Set(
   CRYPTO_MECHANISMS.filter((m) => m.classical && mechanismGroup(m.family) !== 'symmetric').map(

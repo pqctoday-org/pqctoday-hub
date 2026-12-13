@@ -33,9 +33,9 @@ const MobileWorldView = lazy(() =>
 // The page is self-contained (its data, models and pictures are inside it) and ships with the Hub.
 const GLOBE_PAGE = '/world/globe.html?embed=descent'
 
-const LEVELS: { id: WorldLevel; label: string }[] = [
-  { id: 'globe', label: 'Globe' },
-  { id: 'city', label: 'City' },
+const LEVELS: { id: WorldLevel; label: string; hint: string }[] = [
+  { id: 'globe', label: 'Globe', hint: 'Real-world infrastructure sites' },
+  { id: 'city', label: 'City', hint: 'How cryptography protects daily life' },
 ]
 
 // The globe runs in its own frame, so its Layers and Map records panels cannot
@@ -106,6 +106,8 @@ function WorldScene() {
     level,
     mode,
     setMode,
+    quantumFocus,
+    setQuantumFocus,
     buildingId,
     activeBuildingId,
     activeUseCaseId,
@@ -169,12 +171,17 @@ function WorldScene() {
     syncTheme()
     const observer = new MutationObserver(syncTheme)
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    const timer = window.setInterval(() => {
+    const checkPanel = () => {
       setPanelOpen(globePanelOpen(frameRef.current))
       syncTheme()
-    }, 250)
+    }
+    const frame = frameRef.current
+    frame?.addEventListener('load', checkPanel)
+    // Fallback check when globe.html does not emit postMessage panel events.
+    const timer = window.setInterval(checkPanel, 1000)
     return () => {
       observer.disconnect()
+      frame?.removeEventListener('load', checkPanel)
       window.clearInterval(timer)
       setPanelOpen(false)
     }
@@ -283,7 +290,12 @@ function WorldScene() {
         site?: string
         layer?: string
         href?: string
+        open?: boolean
       } | null
+      if (data?.type === 'pqc-world-panel-state' && typeof data.open === 'boolean') {
+        setPanelOpen(data.open)
+        return
+      }
       if (data?.type === 'pqc-world-site-opened') {
         if (isId(data.site) && isId(data.layer)) logWorldGlobeSiteOpened(data.site, data.layer)
         return
@@ -339,6 +351,9 @@ function WorldScene() {
         >
           <CityView
             mode={mode}
+            onChangeMode={setMode}
+            quantumFocus={quantumFocus}
+            onChangeQuantumFocus={setQuantumFocus}
             initialBuildingId={activeBuildingId}
             initialUseCaseId={activeUseCaseId}
             highlightThreatId={highlightThreatId}
@@ -348,7 +363,7 @@ function WorldScene() {
         </Suspense>
       )}
 
-      {!globePanel && (
+      {!globePanel ? (
         <nav
           aria-label="World levels"
           className="glass-panel absolute left-4 top-1/2 z-40 flex max-h-[calc(100%-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto p-2"
@@ -359,6 +374,7 @@ function WorldScene() {
               emphasis={level === l.id ? 'primary' : 'quiet'}
               dense
               type="button"
+              title={l.hint}
               className="justify-start"
               aria-current={level === l.id ? 'step' : undefined}
               onClick={() => goLevel(l.id)}
@@ -367,28 +383,51 @@ function WorldScene() {
             </RoleButton>
           ))}
         </nav>
+      ) : (
+        <div className="glass-panel absolute bottom-3 left-3 z-40 p-1">
+          <RoleButton
+            emphasis="secondary"
+            dense
+            type="button"
+            onClick={() => goLevel('city')}
+          >
+            ← Back to City
+          </RoleButton>
+        </div>
       )}
 
       {onGlobe && !globePanel && (
-        <p className="glass-panel pointer-events-none absolute left-1/2 top-[3.6rem] z-30 max-w-[min(560px,70vw)] -translate-x-1/2 px-3 py-1 text-center text-xs text-fg2">
-          <span className="font-semibold text-heading">The infrastructure the world runs on.</span>{' '}
-          Select a site to see what protects it.
+        <p className="glass-panel pointer-events-none absolute left-1/2 top-[3.6rem] z-30 max-w-[min(620px,80vw)] -translate-x-1/2 px-3 py-1 text-center text-xs text-fg2">
+          <span className="font-semibold text-heading">
+            Real-world footprint: the infrastructure the world runs on.
+          </span>{' '}
+          Select a site to inspect its jurisdiction, vendor, and cryptographic protection.
         </p>
       )}
 
       {onGlobe && (sitesOf || rawLayer) && !globePanel && (
-        <p className="glass-panel absolute bottom-20 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 px-3 py-1.5 text-xs text-fg2">
+        <p className="glass-panel absolute bottom-20 left-1/2 z-30 flex max-w-[min(640px,90vw)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 px-3 py-1.5 text-center text-xs text-fg2">
           {sitesOf
-            ? `Showing sites like the ${ALL_BUILDINGS.find((b) => b.id === sitesOf)?.name}.`
+            ? `Real-world sites behind the ${ALL_BUILDINGS.find((b) => b.id === sitesOf)?.name} — select any pin to inspect its exposure.`
             : `Showing layer: ${layerLabel}.`}
           <Button
             variant="link"
             type="button"
-            className="h-auto p-0 text-xs"
+            className="h-auto p-0 text-xs font-bold"
             onClick={() => go({ level: 'globe' })}
           >
             Show everything
           </Button>
+          {sitesOf && (
+            <Button
+              variant="link"
+              type="button"
+              className="h-auto p-0 text-xs font-bold"
+              onClick={() => go({ level: 'city', building: sitesOf })}
+            >
+              ← Back to {ALL_BUILDINGS.find((b) => b.id === sitesOf)?.name}
+            </Button>
+          )}
         </p>
       )}
 

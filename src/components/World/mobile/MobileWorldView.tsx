@@ -3,10 +3,12 @@
 // + step-by-step Critical Threats Tour (Tour) + filterable Globe Sites directory (Sites).
 // Lazily loaded by WorldView on phones (< 600px shorter side) so phones never download Three.js
 // or the 4.2 MB globe.html iframe while keeping full URL deep-link parity with desktop.
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChoiceChips, RoleButton } from '@/components/grammar'
 import { MobileSheet } from '@/components/Mobile/primitives/Sheet'
 import { Button } from '@/components/ui/button'
+import { PERSONAS } from '@/data/learningPersonas'
+import { usePersonaStore } from '@/store/usePersonaStore'
 import { logWorldBuildingOpened, logWorldStoryOpened } from '@/utils/analytics'
 import {
   AiExplainer,
@@ -21,7 +23,13 @@ import { storiesForBuilding, storyForUseCase, type CityStory } from '../cityStor
 import { globeLayersOf } from '../globeCrypto'
 import { useCityFacts } from '../useCityFacts'
 import { useWorldParams, WORLD_BREAK_MODES } from '../useWorldParams'
-import { isQuantumExposed } from '../worldCrypto'
+import {
+  QUANTUM_FOCUS_OPTIONS,
+  isQuantumExposed,
+  matchesQuantumFocus,
+  type QuantumFocus,
+} from '../worldCrypto'
+import { personaBuildingIds, roleDecisionForBuilding } from '../worldPersona'
 import { MobileCityMap } from './MobileCityMap'
 import { MobileWorldPlaces } from './MobileWorldPlaces'
 import { MobileWorldSites } from './MobileWorldSites'
@@ -41,6 +49,8 @@ export function MobileWorldView() {
     level,
     mode,
     setMode,
+    quantumFocus,
+    setQuantumFocus,
     activeBuildingId,
     activeUseCaseId,
     highlightThreatId,
@@ -62,6 +72,30 @@ export function MobileWorldView() {
   const [useCaseId, setUseCaseId] = useState<string | null>(activeUseCaseId)
   const [story, setStory] = useState<CityStory | null>(null)
   const [explainerOpen, setExplainerOpen] = useState(false)
+  const [roleFilter, setRoleFilter] = useState(false)
+  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
+  const roleLabel = selectedPersona ? PERSONAS[selectedPersona].label : null
+  const roleBuildingSet = useMemo(
+    () => (selectedPersona ? personaBuildingIds(selectedPersona, ALL_BUILDINGS, casesOf) : null),
+    [selectedPersona, casesOf]
+  )
+  const highlightIds = useMemo<ReadonlySet<string> | null>(() => {
+    const sets: ReadonlySet<string>[] = []
+    if (mode === 'quantum' && quantumFocus !== 'all') {
+      sets.push(
+        new Set(
+          ALL_BUILDINGS.filter((b) =>
+            matchesQuantumFocus(casesOf(b), facts.threats.get(b.id), quantumFocus)
+          ).map((b) => b.id)
+        )
+      )
+    }
+    if (roleFilter && roleBuildingSet) sets.push(roleBuildingSet)
+    if (sets.length === 0) return null
+    const [first, ...rest] = sets
+    if (rest.length === 0) return first
+    return new Set([...first].filter((id) => rest.every((s) => s.has(id))))
+  }, [mode, quantumFocus, casesOf, facts.threats, roleFilter, roleBuildingSet])
 
   // Keep Sites tab synced if URL navigates to ?level=globe or ?sites=
   useEffect(() => {
@@ -132,22 +166,51 @@ export function MobileWorldView() {
           className="justify-between"
         />
 
-        {mode !== 'normal' && (
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-fg2">
-            <span>
-              {mode === 'ai'
-                ? 'AI gets around cryptography; it does not break its math.'
-                : 'A future quantum computer breaks public-key cryptography.'}
-            </span>
-            <Button
-              type="button"
-              variant="link"
-              className="h-auto shrink-0 p-0 text-xs font-bold"
-              onClick={() => setExplainerOpen(true)}
-            >
-              How it works
-            </Button>
-          </div>
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-fg2">
+          {mode === 'normal' ? (
+            <>
+              <span>
+                <span className="font-semibold text-foreground">
+                  {facts.summary.exposedServices}/{facts.summary.totalServices} services
+                </span>{' '}
+                use quantum-vulnerable public keys ({facts.summary.productionPqcServices} PQC).
+              </span>
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto shrink-0 p-0 text-xs font-bold"
+                onClick={() => setMode('quantum')}
+              >
+                Try Quantum →
+              </Button>
+            </>
+          ) : (
+            <>
+              <span>
+                {mode === 'ai'
+                  ? 'AI gets around cryptography; it does not break its math.'
+                  : `${facts.summary.exposedServices}/${facts.summary.totalServices} exposed · ${facts.summary.hndlBuildings} Decrypt Later · ${facts.summary.hnflBuildings} Forge Later.`}
+              </span>
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto shrink-0 p-0 text-xs font-bold"
+                onClick={() => setExplainerOpen(true)}
+              >
+                How it works
+              </Button>
+            </>
+          )}
+        </div>
+
+        {mode === 'quantum' && (tab === 'places' || tab === 'map') && (
+          <ChoiceChips
+            label="Filter quantum priority"
+            options={QUANTUM_FOCUS_OPTIONS.map((o) => ({ value: o.id, label: o.shortLabel }))}
+            value={quantumFocus}
+            onChange={(v) => setQuantumFocus(v as QuantumFocus)}
+            className="justify-between"
+          />
         )}
 
         <div role="tablist" aria-label="World views" className="grid grid-cols-4 gap-1">
@@ -176,6 +239,10 @@ export function MobileWorldView() {
             mode={mode}
             casesOf={casesOf}
             threats={facts.threats}
+            highlightIds={highlightIds}
+            roleLabel={roleLabel}
+            roleFilter={roleFilter}
+            onToggleRoleFilter={() => setRoleFilter((v) => !v)}
             onSelectBuilding={handleOpenBuilding}
           />
         )}
@@ -187,6 +254,7 @@ export function MobileWorldView() {
             exposure={facts.exposure}
             mode={mode}
             selectedId={activeBuildingId}
+            highlightIds={highlightIds}
             onSelectBuilding={handleOpenBuilding}
           />
         )}
@@ -241,6 +309,14 @@ export function MobileWorldView() {
             highlightThreatId={highlightThreatId}
             links={facts.links}
             nameOf={nameOf}
+            rolePrompt={roleDecisionForBuilding(
+              selectedPersona,
+              selected.name,
+              casesOf(selected),
+              facts.threats.get(selected.id),
+              facts.links.filter((l) => l.to === selected.id).length,
+              casesOf(selected).filter(isQuantumExposed).length
+            )}
             onSelectBuilding={handleOpenBuilding}
             certificateCount={facts.certificates}
             totalBuildings={CITY_BUILDINGS.length}

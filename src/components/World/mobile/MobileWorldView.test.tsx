@@ -44,9 +44,8 @@ describe('MobileWorldView (phone World UX)', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Quantum' }))
     expect(screen.getByRole('radio', { name: 'Quantum' })).toHaveAttribute('aria-checked', 'true')
-    expect(
-      screen.getByText(/future quantum computer breaks public-key cryptography/i)
-    ).toBeInTheDocument()
+    expect(screen.getByText(/exposed · .*Decrypt Later · .*Forge Later/i)).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Decrypt later' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('radio', { name: 'AI-assisted' }))
     expect(screen.getByRole('radio', { name: 'AI-assisted' })).toHaveAttribute(

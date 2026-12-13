@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 import {
   Briefcase,
   Code,
+  Globe,
   ShieldCheck,
   GraduationCap,
   BadgeCheck,
@@ -12,7 +13,7 @@ import {
   LayoutGrid,
 } from 'lucide-react'
 import { PERSONAS, type PersonaId, type LearningPersona } from '@/data/learningPersonas'
-import { CardGrid, ListPage, PageHeader, type GridCard } from '@/components/grammar'
+import { CardGrid, ListPage, PageHeader, RoleButton, type GridCard } from '@/components/grammar'
 import { PILOT_HOME } from '@/data/pilotGrammarCopy'
 import { usePhoneGutter } from '@/hooks/usePhoneGutter'
 import { cn } from '@/lib/utils'
@@ -24,6 +25,8 @@ export interface RoleHomeViewProps {
    *  (e.g. `setPersona(null)` + `skipPersonalization()`); this component just reports
    *  the click. */
   onSkip: () => void
+  /** Optional Home → World hero bridge action (opens World in Quantum view). */
+  onExploreWorld?: () => void
 }
 
 const PERSONA_ICONS: Record<LearningPersona['icon'], LucideIcon> = {
@@ -194,7 +197,7 @@ export function RoleCardGrid({
  *
  * Self-contained: the caller decides where this renders and what `onSelectPersona` / `onSkip` do.
  */
-export const RoleHomeView = ({ onSelectPersona, onSkip }: RoleHomeViewProps) => {
+export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHomeViewProps) => {
   const phoneGutter = usePhoneGutter()
   return (
     <section aria-labelledby="role-home-heading" className={cn(phoneGutter)}>
@@ -208,6 +211,14 @@ export const RoleHomeView = ({ onSelectPersona, onSkip }: RoleHomeViewProps) => 
             takeaway={PILOT_HOME.takeaway}
             count={{ value: ROLE_ORDER.length, unit: 'roles' }}
             headingId="role-home-heading"
+            actions={
+              onExploreWorld ? (
+                <RoleButton emphasis="secondary" type="button" onClick={onExploreWorld}>
+                  <Globe className="h-4 w-4" aria-hidden />
+                  Explore the World (Quantum view)
+                </RoleButton>
+              ) : undefined
+            }
           />
         }
         main={

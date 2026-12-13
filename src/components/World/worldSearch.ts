@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Unified World search index across Buildings, Services (use cases), Protocols, and Algorithms.
+// Pure functions derived directly from ALL_BUILDINGS, IndustryUseCase records, and PROTOCOL_MATRIX.
+import type { IndustryUseCase } from '@/data/industryLandscapeData'
+import { PROTOCOL_MATRIX } from '@/data/pqcProtocolMatrix'
+import type { CityBuilding } from './cityBuildings'
+
+export type WorldSearchKind = 'building' | 'service' | 'protocol' | 'algorithm'
+
+export interface WorldSearchEntry {
+  id: string
+  kind: WorldSearchKind
+  label: string
+  detail: string
+  buildingIds: string[]
+  /** Present when kind === 'building' or 'service'. */
+  targetBuildingId?: string
+  /** Present when kind === 'service'. */
+  targetUseCaseId?: string
+}
+
+const PROTOCOL_NAMES = new Map(PROTOCOL_MATRIX.map((p) => [p.id, p.name]))
+
+/** Build a deduplicated, sorted search index for the City. */
+export function buildWorldSearchIndex(
+  buildings: readonly CityBuilding[],
+  casesOf: (b: CityBuilding) => IndustryUseCase[]
+): WorldSearchEntry[] {
+  const entries: WorldSearchEntry[] = []
+  const byProtocol = new Map<string, Set<string>>()
+  const byAlgorithm = new Map<string, Set<string>>()
+
+  for (const b of buildings) {
+    const cases = casesOf(b)
+    entries.push({
+      id: `building:${b.id}`,
+      kind: 'building',
+      label: b.name,
+      detail: cases.length ? `${cases.length} services` : 'PQC roles',
+      buildingIds: [b.id],
+      targetBuildingId: b.id,
+    })
+
+    for (const u of cases) {
+      entries.push({
+        id: `service:${u.useCaseId}`,
+        kind: 'service',
+        label: u.useCaseLabel,
+        detail: b.name,
+        buildingIds: [b.id],
+        targetBuildingId: b.id,
+        targetUseCaseId: u.useCaseId,
+      })
+
+      for (const proto of [...u.protocolsCurrent, ...u.protocolsTarget]) {
+        if (!proto) continue
+        const set = byProtocol.get(proto) ?? new Set<string>()
+        set.add(b.id)
+        byProtocol.set(proto, set)
+      }
+
+      for (const mech of [...u.classicalMechanisms, ...u.pqcMechanisms]) {
+        if (!mech) continue
+        const set = byAlgorithm.get(mech) ?? new Set<string>()
+        set.add(b.id)
+        byAlgorithm.set(mech, set)
+      }
+    }
+  }
+
+  for (const [protoId, bIds] of [...byProtocol.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const label = PROTOCOL_NAMES.get(protoId) ?? protoId
+    entries.push({
+      id: `protocol:${protoId}`,
+      kind: 'protocol',
+      label,
+      detail: `${bIds.size} ${bIds.size === 1 ? 'building' : 'buildings'}`,
+      buildingIds: [...bIds],
+    })
+  }
+
+  for (const [algo, bIds] of [...byAlgorithm.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    entries.push({
+      id: `algorithm:${algo}`,
+      kind: 'algorithm',
+      label: algo,
+      detail: `${bIds.size} ${bIds.size === 1 ? 'building' : 'buildings'}`,
+      buildingIds: [...bIds],
+    })
+  }
+
+  return entries
+}
+
+/** Case-insensitive substring match returning buildings, protocols, algorithms, then services. */
+export function filterWorldSearch(
+  entries: readonly WorldSearchEntry[],
+  rawQuery: string,
+  limit = 24
+): WorldSearchEntry[] {
+  const q = rawQuery.trim().toLowerCase()
+  if (!q) return entries.filter((e) => e.kind === 'building').slice(0, limit)
+  const rank: Record<WorldSearchKind, number> = {
+    building: 0,
+    protocol: 1,
+    algorithm: 2,
+    service: 3,
+  }
+  return entries
+    .filter((e) => e.label.toLowerCase().includes(q) || e.detail.toLowerCase().includes(q))
+    .sort((a, b) => {
+      const aStarts = a.label.toLowerCase().startsWith(q) ? 0 : 1
+      const bStarts = b.label.toLowerCase().startsWith(q) ? 0 : 1
+      if (aStarts !== bStarts) return aStarts - bStarts
+      if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind]
+      return a.label.localeCompare(b.label)
+    })
+    .slice(0, limit)
+}
