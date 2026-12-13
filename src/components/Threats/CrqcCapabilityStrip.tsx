@@ -4,8 +4,11 @@ import { Activity } from 'lucide-react'
 import {
   Chip,
   Expander,
-  HeadingLevelProvider,
+  Heading,
+  HeadingLevelBelow,
   StatTiles,
+  nextHeadingLevel,
+  useHeadingLevel,
   type StatTile,
 } from '@/components/grammar'
 import {
@@ -80,6 +83,7 @@ export const CrqcCapabilityStrip: React.FC<{
   expanded?: boolean
   onExpandedChange?: (expanded: boolean) => void
 }> = ({ defaultExpanded = false, expanded: controlledExpanded, onExpandedChange }) => {
+  const headingLevel = useHeadingLevel()
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded)
   const isControlled = controlledExpanded !== undefined && onExpandedChange !== undefined
   const expanded = isControlled ? controlledExpanded : internalExpanded
@@ -194,13 +198,13 @@ export const CrqcCapabilityStrip: React.FC<{
       <div className="flex items-start gap-3">
         <Activity size={20} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
         <div>
-          <h2
+          <Heading
             id="crqc-strip-heading"
             className="type-block-title flex flex-wrap items-center gap-2"
           >
             CRQC Capability Watch
             <Chip family="category" word="CTI" />
-          </h2>
+          </Heading>
           <p className="type-small text-muted-foreground">
             When the clock stops: the published expert forecast of CRQC arrival, the migration
             deadlines regulators have set (deadlines, not forecasts), and how far today&apos;s
@@ -209,56 +213,56 @@ export const CrqcCapabilityStrip: React.FC<{
         </div>
       </div>
 
-      {/* The strip's own H2 is above: the blocks inside it are H3. */}
-      <HeadingLevelProvider level={3}>
+      {/* The strip's own heading is above: the blocks inside it step down one level. */}
+      <HeadingLevelBelow level={headingLevel}>
         <UnresolvedEstimatesNotice detail={showsClaims ? 'claimsShown' : 'sourcesListed'} />
 
         {/* Headline strip — always visible */}
         <StatTiles title="CRQC Capability Watch tiles" tiles={tiles} />
-      </HeadingLevelProvider>
 
-      {/* Per-source + per-machine detail — collapsible */}
-      <Expander title="Sources" open={expanded} onOpenChange={setExpanded}>
-        {expanded && (
-          <div id="crqc-strip-body" className="space-y-4">
-            <EstimateList
-              title="CRQC arrival forecast — the window above"
-              items={forecast.sources}
-            />
-            <EstimateList
-              title="Migration deadlines and planning guidance — dates to finish migrating, not forecasts"
-              items={deadlines}
-            />
-            <ResourceEstimates claim={googleClaim} />
-            <OpenQuestions claims={otherOpenQuestions} />
-            <div>
-              <h3 className="type-eyebrow mb-2">
-                Current modality progress (logical-qubit estimates)
-              </h3>
-              <ul className="space-y-1.5">
-                {[...CURRENT_QUANTUM_COMPUTERS]
-                  .sort((a, b) => b.estimatedLogicalQubits - a.estimatedLogicalQubits)
-                  .map((m) => (
-                    <li
-                      key={`${m.vendor}-${m.name}`}
-                      className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs"
-                    >
-                      <span className="font-mono font-semibold text-primary w-12 shrink-0">
-                        {m.estimatedLogicalQubits} LQ
-                      </span>
-                      <span className="font-medium text-foreground sm:w-48 shrink-0">
-                        {m.vendor} {m.name}
-                      </span>
-                      <span className="text-muted-foreground">
-                        {m.qubitType} · {m.physicalQubits} physical · {m.year}
-                      </span>
-                    </li>
-                  ))}
-              </ul>
+        {/* Per-source + per-machine detail — collapsible */}
+        <Expander title="Sources" open={expanded} onOpenChange={setExpanded}>
+          {expanded && (
+            <div id="crqc-strip-body" className="space-y-4">
+              <EstimateList
+                title="CRQC arrival forecast — the window above"
+                items={forecast.sources}
+              />
+              <EstimateList
+                title="Migration deadlines and planning guidance — dates to finish migrating, not forecasts"
+                items={deadlines}
+              />
+              <ResourceEstimates claim={googleClaim} />
+              <OpenQuestions claims={otherOpenQuestions} />
+              <div>
+                <Heading className="type-eyebrow mb-2">
+                  Current modality progress (logical-qubit estimates)
+                </Heading>
+                <ul className="space-y-1.5">
+                  {[...CURRENT_QUANTUM_COMPUTERS]
+                    .sort((a, b) => b.estimatedLogicalQubits - a.estimatedLogicalQubits)
+                    .map((m) => (
+                      <li
+                        key={`${m.vendor}-${m.name}`}
+                        className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 type-small"
+                      >
+                        <span className="font-mono font-semibold text-primary w-12 shrink-0">
+                          {m.estimatedLogicalQubits} LQ
+                        </span>
+                        <span className="font-medium text-foreground sm:w-48 shrink-0">
+                          {m.vendor} {m.name}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {m.qubitType} · {m.physicalQubits} physical · {m.year}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
             </div>
-          </div>
-        )}
-      </Expander>
+          )}
+        </Expander>
+      </HeadingLevelBelow>
     </section>
   )
 }
@@ -271,15 +275,17 @@ const GROUP_TITLE_CLASS = 'type-eyebrow mb-2'
  * the earlier statement one step away); an estimate without one shows only its line.
  */
 function EstimateList({ title, items }: { title: string; items: CRQCEstimate[] }) {
+  const level = useHeadingLevel()
+  const cardLevel = nextHeadingLevel(level)
   if (items.length === 0) return null
   const rows = items.map((e) => ({ e, claim: claimFor(e) }))
   return (
     <div>
-      <h3 className={GROUP_TITLE_CLASS}>{title}</h3>
+      <Heading className={GROUP_TITLE_CLASS}>{title}</Heading>
       <ul className={rows.some((r) => r.claim !== undefined) ? 'space-y-3' : 'space-y-1.5'}>
         {rows.map(({ e, claim }) => (
           <li key={e.source} className="space-y-2">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 type-small">
               <span className="font-mono font-semibold text-warning w-24 shrink-0">
                 {formatEstimateYears(e)}
               </span>
@@ -296,7 +302,7 @@ function EstimateList({ title, items }: { title: string; items: CRQCEstimate[] }
                 {e.confidence}
               </span>
             </div>
-            {claim && <ClaimCard claim={claim} headingLevel={4} />}
+            {claim && <ClaimCard claim={claim} headingLevel={cardLevel} />}
           </li>
         ))}
       </ul>
@@ -310,19 +316,21 @@ function EstimateList({ title, items }: { title: string; items: CRQCEstimate[] }
  * without it the page keeps the paragraph it had.
  */
 function ResourceEstimates({ claim }: { claim: OpenClaim | undefined }) {
+  const level = useHeadingLevel()
+  const cardLevel = nextHeadingLevel(level)
   if (claim) {
     return (
       <div data-testid="crqc-resource-estimates">
-        <h3 className={GROUP_TITLE_CLASS}>Resource estimates, not arrival dates.</h3>
-        <ClaimCard claim={claim} headingLevel={4} />
-        <p className="text-xs text-muted-foreground leading-relaxed mt-2">
+        <Heading className={GROUP_TITLE_CLASS}>Resource estimates, not arrival dates.</Heading>
+        <ClaimCard claim={claim} headingLevel={cardLevel} />
+        <p className="type-small text-muted-foreground leading-relaxed mt-2">
           No reliable estimate of when such a machine could exist is established.
         </p>
       </div>
     )
   }
   return (
-    <p className="text-xs text-muted-foreground leading-relaxed">
+    <p className="type-small text-muted-foreground leading-relaxed">
       <span className="font-semibold text-foreground">Resource estimates, not arrival dates.</span>{' '}
       Google Quantum AI and collaborators (paper dated 30 March 2026) estimate that breaking the
       elliptic-curve cryptography used by Bitcoin and Ethereum needs at most 1,200 logical qubits
@@ -343,14 +351,16 @@ function ResourceEstimates({ claim }: { claim: OpenClaim | undefined }) {
 
 /** Open questions that have no estimate row above, each as a claim card. */
 function OpenQuestions({ claims }: { claims: readonly OpenClaim[] }) {
+  const level = useHeadingLevel()
+  const cardLevel = nextHeadingLevel(level)
   if (claims.length === 0) return null
   return (
     <div data-testid="crqc-other-open-questions">
-      <h3 className={GROUP_TITLE_CLASS}>Other open questions</h3>
+      <Heading className={GROUP_TITLE_CLASS}>Other open questions</Heading>
       <ul className="space-y-3">
         {claims.map((c) => (
           <li key={c.id}>
-            <ClaimCard claim={c} headingLevel={4} />
+            <ClaimCard claim={c} headingLevel={cardLevel} />
           </li>
         ))}
       </ul>

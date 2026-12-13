@@ -19,7 +19,9 @@ describe('ThreatEconomicsHeader — Mosca two-clock calculator', () => {
     render(<ThreatEconomicsHeader />)
     fireEvent.click(screen.getByRole('button', { name: /Mosca calculator/i }))
     expect(screen.getByTestId('threat-economics-example-hndl')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText(/Credential validity/i), { target: { value: '2' } })
+    fireEvent.change(screen.getByRole('slider', { name: /Credential validity/i }), {
+      target: { value: '2' },
+    })
     expect(screen.queryByTestId('threat-economics-example-hndl')).toBeNull()
   })
 
@@ -27,7 +29,7 @@ describe('ThreatEconomicsHeader — Mosca two-clock calculator', () => {
     render(<ThreatEconomicsHeader />)
     // both framing cards are always visible
     expect(screen.getByText(/Harvest Now, Decrypt Later/)).toBeInTheDocument()
-    expect(screen.getByText(/Harvest Now, Forge Later/)).toBeInTheDocument()
+    expect(screen.getByText(/Harvest\/Tamper Now, Forge Later/)).toBeInTheDocument()
 
     // expand the calculator
     fireEvent.click(screen.getByRole('button', { name: /Mosca calculator/i }))
@@ -45,7 +47,9 @@ describe('ThreatEconomicsHeader — Mosca two-clock calculator', () => {
     fireEvent.click(screen.getByRole('button', { name: /Mosca calculator/i }))
 
     // shorten HNFL credential validity to 2y → HNFL deadline = DEFAULT_Z − 2 − 5
-    fireEvent.change(screen.getByLabelText(/Credential validity/i), { target: { value: '2' } })
+    fireEvent.change(screen.getByRole('slider', { name: /Credential validity/i }), {
+      target: { value: '2' },
+    })
 
     const hndlRow = screen.getByText('HNDL').closest('div.rounded-lg') as HTMLElement
     const hnflRow = screen.getByText('HNFL').closest('div.rounded-lg') as HTMLElement
@@ -66,10 +70,18 @@ describe('ThreatEconomicsHeader — Mosca two-clock calculator', () => {
     fireEvent.click(screen.getByRole('button', { name: /Mosca calculator/i }))
 
     const crqcYear = Math.min(2045, Math.max(2028, CURRENT_YEAR + 2))
-    fireEvent.change(screen.getByLabelText(/CRQC year/i), { target: { value: String(crqcYear) } })
-    fireEvent.change(screen.getByLabelText(/Migration time/i), { target: { value: '1' } })
-    fireEvent.change(screen.getByLabelText(/^Data lifetime/i), { target: { value: '75' } })
-    fireEvent.change(screen.getByLabelText(/Credential validity/i), { target: { value: '1' } })
+    fireEvent.change(screen.getByRole('slider', { name: /CRQC year/i }), {
+      target: { value: String(crqcYear) },
+    })
+    fireEvent.change(screen.getByRole('slider', { name: /Migration time/i }), {
+      target: { value: '1' },
+    })
+    fireEvent.change(screen.getByRole('slider', { name: /^Data lifetime/i }), {
+      target: { value: '75' },
+    })
+    fireEvent.change(screen.getByRole('slider', { name: /Credential validity/i }), {
+      target: { value: '1' },
+    })
 
     const hndlDeadline = String(crqcYear - 75 - 1) // deep in the past
     const hnflDeadline = String(crqcYear - 1 - 1) // rem === 0 -> critical, not overdue

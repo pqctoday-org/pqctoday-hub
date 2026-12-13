@@ -27,7 +27,16 @@ type QuantumConstantsModule =
   typeof import('@/components/PKILearning/modules/QuantumThreats/data/quantumConstants')
 
 const { mockGetCrqcForecast } = vi.hoisted(() => ({
-  mockGetCrqcForecast: vi.fn(),
+  mockGetCrqcForecast: vi.fn(() => ({
+    low: 2030,
+    high: 2041,
+    planningYear: 2035,
+    sources: [],
+    sourceCountLabel: 'one expert survey',
+    label: 'CRQC expert forecast: 2030–2041 (one expert survey)',
+    headline: '28–49%',
+    rangeLabel: 'planning range 2030–2041, set by this site',
+  })),
 }))
 
 vi.mock('@/components/PKILearning/modules/QuantumThreats/data/quantumConstants', async () => {

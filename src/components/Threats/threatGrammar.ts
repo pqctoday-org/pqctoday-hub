@@ -46,10 +46,11 @@ export function threatTitle(threat: ThreatItem): { title: string; fromSummary: b
     : { title: threat.threatId, fromSummary: false }
 }
 
-/** The record the one viewer opens for a threat (V1 to V5; the dossier itself goes in V6). */
+/** The record the one viewer opens for a threat (V1 to V7; the dossier itself goes in V6). */
 export function buildThreatViewerRecord(
   threat: ThreatItem,
-  detail: ViewerRecord['detail']
+  detail: ViewerRecord['detail'],
+  sourceAndTrust?: ViewerRecord['sourceAndTrust']
 ): ViewerRecord {
   const { title, fromSummary } = threatTitle(threat)
   return {
@@ -64,6 +65,11 @@ export function buildThreatViewerRecord(
       verified: threat.lastVerified ?? null,
       sourceHref: threat.sourceUrl || undefined,
     },
+    nextAction: {
+      hubStep: { label: 'Run the PQC Risk Assessment', href: '/assess' },
+      ownToolsStep:
+        'Check whether the at-risk cryptography named here appears in your asset or certificate inventory.',
+    },
     facts: [
       { key: 'industry', value: threat.industry },
       ...threatCountryFacts(threat),
@@ -71,6 +77,7 @@ export function buildThreatViewerRecord(
       { key: 'threat_class', value: THREAT_CLASS_DEFS[getThreatClass(threat)].full },
     ],
     detail,
+    sourceAndTrust,
     href: `/threats?open=${encodeURIComponent(threat.threatId)}`,
   }
 }
