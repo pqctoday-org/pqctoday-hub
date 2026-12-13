@@ -180,12 +180,12 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
     prompt:
       'An API service migrates JWT signing from RS256 to ML-DSA-65 (RFC 9964) and passes unit tests, but requests fail behind the staging ingress proxy. What should the engineer inspect first?',
     options: [
-      'Reverse-proxy and WAF HTTP header-buffer limits for ~4.6 KB Authorization Bearer tokens.',
+      'Reverse-proxy and WAF HTTP header-buffer limits for ~4.6 KiB Authorization Bearer tokens.',
       'Whether SHA-256 hashing is enabled on the database server.',
       'Whether the client browser supports RSA-2048 certificates.',
     ],
     answer: 0,
-    why: 'ML-DSA-65 signatures are 3,309 bytes raw and push Base64URL-encoded JWT headers past 4 KB, which can trigger default WAF or proxy header limits.',
+    why: 'ML-DSA-65 signatures are 3,309 B raw and push Base64URL-encoded JWT headers past 4 KiB, which can trigger default WAF or proxy header limits.',
   },
   'playground/kdf-derivation': {
     prompt:
@@ -339,7 +339,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
       'ML-KEM-768 failing to derive a 32-byte shared secret on external networks.',
     ],
     answer: 0,
-    why: 'Adding an ML-KEM-768 key share (1,184 bytes) pushes TLS 1.3 ClientHello across two TCP segments, which buggy middleboxes or DPI appliances can drop.',
+    why: 'Adding an ML-KEM-768 key share (1,184 B) pushes TLS 1.3 ClientHello across two TCP segments, which buggy middleboxes or DPI appliances can drop.',
   },
   'playground/vpn-sim': {
     prompt:
@@ -354,7 +354,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'playground/rng-demo': {
     prompt:
-      'A custom token generator passes visual chi-square and byte-distribution checks on a 4 KB sample, but uses a timestamp-seeded LCG. Why is it unsafe for cryptographic keys?',
+      'A custom token generator passes visual chi-square and byte-distribution checks on a 4 KiB sample, but uses a timestamp-seeded LCG. Why is it unsafe for cryptographic keys?',
     options: [
       'Visual distribution checks cannot detect predictable internal state; an attacker who observes outputs or approximate time can recover the seed and predict future keys.',
       'LCG outputs always have a mean byte value below 64.',
@@ -365,7 +365,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'playground/entropy-test': {
     prompt:
-      'An engineering team runs browser RCT and APT checks on 2,048 bytes from a hardware noise source and sees PASS. What still remains before claiming NIST SP 800-90B validation?',
+      'An engineering team runs browser RCT and APT checks on 2,048 B from a hardware noise source and sees PASS. What still remains before claiming NIST SP 800-90B validation?',
     options: [
       'A formal ESV assessment by an accredited lab over at least 1,000,000 raw samples, restart tests, min-entropy estimators, and a stochastic model.',
       'Re-running the same 2,048-byte browser check three more times.',
@@ -387,7 +387,7 @@ export const TOOL_TRANSFER_EXERCISES: Partial<Record<string, StepExercise>> = {
   },
   'playground/cert-capacity': {
     prompt:
-      'A capacity estimate shows an ML-DSA-65 certificate chain adds ~10 KB to each full TLS handshake. Which production optimization reduces transmitted certificate bytes without weakening algorithms?',
+      'A capacity estimate shows an ML-DSA-65 certificate chain adds ~10 KiB to each full TLS handshake. Which production optimization reduces transmitted certificate bytes without weakening algorithms?',
     options: [
       'Enable RFC 8879 TLS certificate compression (Brotli/Zstd), flatten unnecessary intermediate CAs, and measure session-resumption rates.',
       'Switch back to RSA-1024 leaf certificates.',

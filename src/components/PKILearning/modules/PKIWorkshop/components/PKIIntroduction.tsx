@@ -270,7 +270,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <Button
           variant="ghost"
           onClick={onNavigateToWorkshop}
-          className="btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
+          className="btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
         >
           Try It in the Workshop <ArrowRight size={16} />
         </Button>
@@ -373,7 +373,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <Button
             variant="ghost"
             onClick={onNavigateToWorkshop}
-            className="btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
+            className="btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Try MTC Comparison in Workshop <ArrowRight size={16} />
           </Button>

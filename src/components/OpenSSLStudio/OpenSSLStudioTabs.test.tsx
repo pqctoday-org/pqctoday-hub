@@ -62,9 +62,19 @@ describe('OpenSSLStudioView Tabs', () => {
     expect(screen.getByRole('button', { name: /terminal/i })).toBeInTheDocument()
   })
 
-  it('ignores ?cmd= when embedded (the embedded studio keeps its own state)', () => {
+  it('opens on the Workbench when /playground/openssl-studio carries a ?cmd= link', () => {
     render(
       <MemoryRouter initialEntries={['/playground/openssl-studio?cmd=genpkey']}>
+        <OpenSSLStudioView embedded />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByRole('tab', { name: /workbench/i })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('ignores ?cmd= when embedded inside another page (e.g. a Learn lesson)', () => {
+    render(
+      <MemoryRouter initialEntries={['/learn/crypto-dev-apis?cmd=genpkey']}>
         <OpenSSLStudioView embedded />
       </MemoryRouter>
     )

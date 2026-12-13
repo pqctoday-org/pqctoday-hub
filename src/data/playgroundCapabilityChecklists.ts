@@ -125,7 +125,7 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
       'Runs over controlled sample tokens in browser SoftHSM emulation; it does not test production Identity Providers (IdPs), OIDC discovery endpoints, reverse-proxy HTTP header limits, or distributed JWKS caches.',
     productionToolRequirements: [
       'IdP, token verifier, and JOSE library support for RFC 9964 (`ML-DSA-44/65/87` and `kty: "AKP"` JWKS keys) with strict algorithm allowlisting.',
-      'API gateway, ingress, and WAF header-buffer sizing validated for ~4.6 KB (`ML-DSA-65`) Base64URL-encoded `Authorization: Bearer` headers.',
+      'API gateway, ingress, and WAF header-buffer sizing validated for ~4.6 KiB (`ML-DSA-65`) Base64URL-encoded `Authorization: Bearer` headers.',
       'Dual-signing or phased `kid` rollover playbooks allowing classical and post-quantum JWT verification to coexist during client migration.',
     ],
   },
@@ -236,7 +236,7 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
     productionToolRequirements: [
       'SIDF and USIM support for operator-defined post-quantum SUCI protection schemes (TS 33.501 Annex C.1 allows up to 3,000 octets of scheme output; no standardized PQ profile exists in Rel-19).',
       'HSM-backed Home Network Private Key custody with automated key-identifier (`Home Network Public Key ID`) rotation.',
-      'NAS registration payload budget verification for ~1.1 KB (`ML-KEM-768`) SUCI ciphertexts.',
+      'NAS registration payload budget verification for ~1.1 KiB (`ML-KEM-768`) SUCI ciphertexts.',
     ],
   },
   'mls-group-messaging': {
@@ -400,7 +400,7 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
       'Educational classical Ed25519 transaction flow; it does not submit transactions to a live validator cluster or execute on-chain post-quantum vault programs.',
     productionToolRequirements: [
       'Smart-contract / program-derived account (PDA) abstraction allowing authority rotation from Ed25519 keys to post-quantum verification keys.',
-      'Transaction chunking or pre-staged verification state to accommodate ML-DSA signatures of 2.4 KB and larger (ML-DSA-44 is 2,420 B) across 1,232 B packet limits.',
+      'Transaction chunking or pre-staged verification state to accommodate ML-DSA signatures of 2.4 KiB and larger (ML-DSA-44 is 2,420 B) across 1,232 B packet limits.',
       'Institutional custody HSM support for both Ed25519 and FIPS 204/205 post-quantum signing.',
     ],
   },
@@ -421,7 +421,7 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
     sandboxLimitation:
       'In-browser token signing and verification; it does not test production reverse-proxy HTTP header limits (e.g., NGINX `large_client_header_buffers`) or distributed JWKS caching.',
     productionToolRequirements: [
-      'API gateway and ingress proxy buffer sizing validated for ~4.6 KB (`ML-DSA-65`) Base64URL-encoded `Authorization: Bearer` headers.',
+      'API gateway and ingress proxy buffer sizing validated for ~4.6 KiB (`ML-DSA-65`) Base64URL-encoded `Authorization: Bearer` headers.',
       'Strict JWS algorithm allowlisting (`ML-DSA-65`, per RFC 9964) in token verifiers.',
       'JWKS discovery endpoints serving post-quantum public keys (`kty: "AKP"`) with automated `kid` rollover.',
     ],
