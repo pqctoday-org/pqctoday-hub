@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Leader } from '@/data/leadersData'
+import { LEADER_CATALOG_PRODUCTS } from '@/data/generated/leaderCatalogProducts.generated'
+
+export { LEADER_CATALOG_PRODUCTS }
 
 /** The leader categories, as the page's category filter offers them and as
  *  `?cat=` takes them (singular, exact spelling — "Skeptic/Critic" includes the
@@ -170,33 +173,6 @@ export const LEADERS_REGION_COUNTRIES: Record<string, string[]> = {
     'Hong Kong',
     'Taiwan',
   ],
-}
-
-/**
- * Display name and licence of every migrate-catalog product a leader row cites
- * (`MigrateCatalogRefs`), copied from the catalogue's `software_name` and
- * `license_type`. The 2.6 MB catalogue is not loaded on /leaders, so the names
- * live here; leadersConstants.test.ts fails when a cited product is missing or
- * its name or licence no longer matches the catalogue.
- */
-export const LEADER_CATALOG_PRODUCTS: Record<string, { name: string; openSource: boolean }> = {
-  'bouncy-castle-c-net': { name: 'Bouncy Castle C# .NET', openSource: true },
-  'bouncy-castle-java': { name: 'Bouncy Castle Java', openSource: true },
-  botan: { name: 'Botan', openSource: true },
-  'cosmian-covercrypt': { name: 'Cosmian covercrypt', openSource: false },
-  'go-stdlib-crypto-mlkem': { name: 'Go stdlib crypto/mlkem', openSource: true },
-  'google-tink': { name: 'Google Tink', openSource: true },
-  leancrypto: { name: 'leancrypto', openSource: true },
-  'liboqs-rust-oqs-crate': { name: 'liboqs-rust (oqs crate)', openSource: true },
-  'mlkem-native': { name: 'mlkem-native', openSource: true },
-  openssl: { name: 'OpenSSL', openSource: true },
-  pqcrypto: { name: 'pqcrypto', openSource: true },
-  'Qinsight-Atlas-Cryptographic-Discovery-P': {
-    name: 'Qinsight Atlas — Cryptographic Discovery & Posture Management Platform',
-    openSource: false,
-  },
-  'rustcrypto-ml-dsa': { name: 'RustCrypto ml-dsa', openSource: true },
-  'rustcrypto-ml-kem': { name: 'RustCrypto ml-kem', openSource: true },
 }
 
 function catalogProduct(productId: string) {

@@ -54,12 +54,9 @@ export function LeaderKeyResources({
 
   const linkClass = clsx(
     'font-medium text-secondary hover:text-secondary/80 transition-colors flex items-center gap-1.5 min-w-0',
-    size === 'xs' ? 'text-xs' : 'text-sm'
+    size === 'xs' ? 'type-small' : 'type-body'
   )
-  const headingClass = clsx(
-    'type-eyebrow text-muted-foreground font-bold mb-1.5',
-    size === 'xs' ? 'type-small' : 'text-xs'
-  )
+  const headingClass = 'type-eyebrow text-muted-foreground mb-1.5'
   const iconSize = size === 'xs' ? 11 : 12
   const shown = <T,>(items: T[]) => (limit ? items.slice(0, limit) : items)
   const more = (n: number) =>
@@ -69,7 +66,7 @@ export function LeaderKeyResources({
 
   return (
     <div
-      className="rounded-lg bg-muted/20 border border-border p-2.5 space-y-2.5"
+      className="rounded-xl bg-muted/20 border border-border p-3 space-y-2.5"
       data-testid="leader-key-resources"
     >
       {leader.roleSource && (
@@ -108,7 +105,6 @@ export function LeaderKeyResources({
                   }
                   onClick={onNavigate}
                   className={linkClass}
-                  title={`Open in ${name}: ${ref}`}
                 >
                   <BookOpen size={iconSize} className="shrink-0" aria-hidden="true" />
                   <span className="truncate">{ref}</span>
@@ -132,7 +128,6 @@ export function LeaderKeyResources({
                 target="_blank"
                 rel="noopener noreferrer"
                 className={linkClass}
-                title={url}
               >
                 <ExternalLink size={iconSize} className="shrink-0" aria-hidden="true" />
                 <span className="truncate">{shortResourceLabel(url)}</span>

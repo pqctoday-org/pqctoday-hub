@@ -27,7 +27,7 @@ export interface Leader {
   patentRefs?: string[]
   /** Google Patents URLs matching patentRefs positionally. (keyResourceRefs and keyResourceUrl are NOT paired that way — see LeaderKeyResources.) */
   patentUrl?: string[]
-  /** migrate-catalog product_ids this leader is a credited open-source maintainer/author of — a third proof anchor, added 2026-07-30 for the migrate-catalog↔leaders cross-check. */
+  /** migrate-catalog product_ids this leader is a credited maintainer, author, or product lead of — a third proof anchor, added 2026-07-30 for the migrate-catalog↔leaders cross-check. */
   migrateCatalogRefs?: string[]
   /** Repository URLs matching migrateCatalogRefs positionally, same pairing convention as patentRefs/patentUrl. */
   migrateCatalogUrl?: string[]
