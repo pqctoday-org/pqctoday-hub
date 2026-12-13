@@ -46,13 +46,14 @@ const SAMPLE_RESULT: AssessmentResult = {
     },
   ],
   executiveSummary: 'High quantum exposure.',
+  narrative: '',
   generatedAt: '2026-12-13T00:00:00.000Z',
   assessmentProfile: {
     industry: 'Finance & Banking',
     country: 'United States',
     mode: 'quick',
     infrastructure: ['HSM / Hardware'],
-  },
+  } as unknown as AssessmentResult['assessmentProfile'],
 }
 
 describe('Task 3: Operations Pack export & partial-assess resume banner', () => {

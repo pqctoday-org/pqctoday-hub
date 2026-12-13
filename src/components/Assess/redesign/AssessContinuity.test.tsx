@@ -75,6 +75,7 @@ describe('Task 2: Assess → Command Center score sync & 0-answer Full Track gua
         complianceImpacts: [],
         recommendedActions: [],
         executiveSummary: 'Sample',
+        narrative: '',
         generatedAt: '2026-12-13T00:00:00.000Z',
       },
     })

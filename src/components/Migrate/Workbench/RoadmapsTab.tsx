@@ -168,7 +168,9 @@ export function RoadmapsTab({
   // other sources. A vendor with neither (listed because the reader chose its products) has no chip.
   const basisOf = (e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null => {
     const roadmaps = roadmapByVendorId.get(e.vendorId) ?? []
-    if (roadmaps.some((r) => Boolean(r.roadmapType) && r.roadmapType !== 'no_public_roadmap'))
+    if (
+      roadmaps.some((r) => Boolean(r.roadmapType) && String(r.roadmapType) !== 'no_public_roadmap')
+    )
       return 'Published roadmap'
     return enrichmentByVendorId.has(e.vendorId) ? 'Enrichment only' : null
   }

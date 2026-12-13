@@ -559,7 +559,7 @@ function BrowseTable({
       openTag={selectedAlgoId ? `ALG:${selectedAlgoId}` : null}
       rowMarked={(a) => isHighlighted(a, highlightAlgorithms)}
       rowAttrs={(a) => ({ 'data-deeplink-id': a.name })}
-      sort={sort}
+      sort={sort ?? undefined}
       onSort={handleSort}
       select={select}
       emptyThing="algorithms"

@@ -212,7 +212,7 @@ describe('useValidatedTab hook', () => {
   function mountHook(initialUrl: string) {
     return renderHook(
       () => ({
-        tab: useValidatedTab({
+        tab: useValidatedTab<string>({
           routePath: '/compliance',
           defaultTab: 'rules-standards',
         }),

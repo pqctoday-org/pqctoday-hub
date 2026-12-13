@@ -60,6 +60,7 @@ const AUDIENCE_WORD = {
   business: 'Business',
   architect: 'Architect',
   developer: 'Developer',
+  ops: 'IT Ops / DevOps',
 } as const
 
 export const BusinessToolRoute = () => {

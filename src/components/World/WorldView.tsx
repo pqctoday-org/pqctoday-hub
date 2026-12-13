@@ -125,7 +125,7 @@ function WorldScene() {
   const [frameRun, setFrameRun] = useState(0)
   const [panelOpen, setPanelOpen] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
-  const boxRef = useRef<HTMLElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
   // The header's height changes with the banner and the screen width, so the view is sized from
   // where it actually starts rather than from a fixed allowance; it then never scrolls its page.
   const [height, setHeight] = useState<number | null>(null)
