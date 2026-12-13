@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React from 'react'
+import React, { useMemo } from 'react'
 import { OperationLog, type OperationEntry } from '@/components/grammar'
+import {
+  useSyncToolOperations,
+  type ToolOperation,
+} from '@/components/Playground/toolFrame/toolSession'
 
 export interface LogEntry {
   status: 'pending' | 'success' | 'error' | 'skipped'
@@ -29,6 +33,18 @@ export const WorkshopOperationLog: React.FC<WorkshopOperationLogProps> = ({
   entries,
   className,
 }) => {
+  const syncedOps = useMemo<ToolOperation[]>(
+    () =>
+      entries.map((e, i) => ({
+        id: `wl-${i}`,
+        label: e.message,
+        status: e.status === 'error' ? 'fail' : e.status === 'pending' ? 'running' : 'ok',
+        durationMs: e.durationMs,
+        at: i,
+      })),
+    [entries]
+  )
+  useSyncToolOperations(syncedOps, entries.length > 0)
   if (entries.length === 0) return null
   return (
     <OperationLog

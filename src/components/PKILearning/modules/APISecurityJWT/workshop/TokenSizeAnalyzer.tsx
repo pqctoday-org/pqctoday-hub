@@ -229,7 +229,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
       </p>
 
       {/* Payload Editor */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">JWT Payload (Editable)</h4>
         <Textarea
           aria-label="JWT payload (editable JSON)"
@@ -245,7 +245,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
         )}
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <label
           htmlFor="authorization-line-budget"
           className="block text-sm font-bold text-foreground mb-2"
@@ -291,7 +291,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
 
       {/* Size Chart */}
       {sizeData.length > 0 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-4">
             <BarChart3 size={16} className="text-primary" />
             <h4 className="type-block-title">JWT Size by Algorithm</h4>
@@ -311,16 +311,16 @@ export const TokenSizeAnalyzer: React.FC = () => {
                         {item.name}
                       </span>
                       {item.broken ? (
-                        <span className="type-chip px-1.5 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50">
+                        <span className="text-xs font-semibold tracking-wide px-1.5 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50">
                           Vulnerable
                         </span>
                       ) : (
-                        <span className="type-chip px-1.5 py-0.5 rounded border bg-success/20 text-success border-success/50">
+                        <span className="text-xs font-semibold tracking-wide px-1.5 py-0.5 rounded border bg-success/20 text-success border-success/50">
                           L{item.nistLevel}
                         </span>
                       )}
                       {item.measured && (
-                        <span className="type-chip px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
+                        <span className="text-xs font-semibold tracking-wide px-1.5 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
                           measured
                         </span>
                       )}
@@ -392,7 +392,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
       )}
 
       {/* Segment Legend */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <h4 className="type-eyebrow mb-3">Bar Segments</h4>
         <div className="flex flex-wrap gap-4 text-xs">
           <span className="flex items-center gap-1.5">
@@ -412,7 +412,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
 
       {/* Summary Table */}
       {sizeData.length > 0 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">Detailed Size Table</h4>
           <DeltaTable
             caption="Detailed Size Table"

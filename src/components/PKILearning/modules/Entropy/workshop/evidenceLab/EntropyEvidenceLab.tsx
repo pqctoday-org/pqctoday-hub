@@ -827,7 +827,7 @@ export const EntropyEvidenceLab: FC = () => {
             </Button>
             {screen < SCREENS.length - 1 && (
               <Button
-                variant="gradient"
+                variant="default"
                 onClick={() => setScreen((i) => i + 1)}
                 disabled={!canNext}
                 data-testid="evl-next"

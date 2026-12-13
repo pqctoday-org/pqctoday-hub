@@ -275,7 +275,7 @@ export const KmsRotationPlanner: React.FC = () => {
       </div>
 
       {/* Phase detail */}
-      <div className="glass-panel p-6 border-l-4 border-l-primary">
+      <div className="rounded-xl border border-border bg-card p-6 border-l-4 border-l-primary">
         <h4 className="type-block-title mb-1">{currentPhase.title}</h4>
         <p className="text-sm text-muted-foreground mb-4">{currentPhase.description}</p>
         <div className="space-y-2">
@@ -304,7 +304,7 @@ export const KmsRotationPlanner: React.FC = () => {
       </div>
 
       {/* Storage Impact Dashboard */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-2 mb-4">
           <HardDrive size={16} className="text-primary" />
           <h4 className="type-block-title">Sample material-size comparison</h4>
@@ -364,7 +364,7 @@ export const KmsRotationPlanner: React.FC = () => {
         </div>
       </div>
 
-      <div className="glass-panel p-6 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-6 space-y-3">
         <div className="flex items-center gap-2">
           <Network size={16} className="text-primary" />
           <h4 className="type-block-title">Material categories and unassessed transfer scope</h4>
@@ -400,7 +400,7 @@ export const KmsRotationPlanner: React.FC = () => {
       </div>
 
       {/* Provider-Specific Rotation */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-2 mb-4">
           <Cloud size={16} className="text-primary" />
           <h4 className="type-block-title">Provider-Specific Rotation Capabilities</h4>
@@ -476,7 +476,7 @@ export const KmsRotationPlanner: React.FC = () => {
       </div>
 
       {/* Compliance Deadlines */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-center gap-2 mb-4">
           <Calendar size={16} className="text-primary" />
           <h4 className="type-block-title">Compliance Deadlines</h4>
@@ -500,7 +500,7 @@ export const KmsRotationPlanner: React.FC = () => {
       </div>
 
       {/* Rotation Policy Reference */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <h4 className="type-block-title mb-3">Rotation Policy Reference</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -543,7 +543,7 @@ export const KmsRotationPlanner: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Link
           to="/assess"
-          className="flex items-center gap-3 glass-panel p-4 hover:border-primary/30 transition-colors"
+          className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-colors"
         >
           <ClipboardCheck size={20} className="text-primary shrink-0" />
           <div>
@@ -555,7 +555,7 @@ export const KmsRotationPlanner: React.FC = () => {
         </Link>
         <Link
           to={migrateDomainHref('kms')}
-          className="flex items-center gap-3 glass-panel p-4 hover:border-primary/30 transition-colors"
+          className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary/30 transition-colors"
         >
           <Route size={20} className="text-primary shrink-0" />
           <div>

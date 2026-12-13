@@ -496,7 +496,7 @@ export function StatefulSignaturesDemo() {
               : null
 
   return (
-    <div className="space-y-6 max-h-[85vh] overflow-y-auto pr-2 pb-16">
+    <div className="space-y-6">
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
 
       <Card className="border border-input overflow-hidden">
@@ -583,7 +583,7 @@ export function StatefulSignaturesDemo() {
                     className="space-y-5"
                   >
                     {/* Step 1 — Select key pair */}
-                    <div className="glass-panel p-4 space-y-3">
+                    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
                       <div className="flex items-center gap-2">
                         <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           1
@@ -642,7 +642,7 @@ export function StatefulSignaturesDemo() {
 
                     {/* Step 2 — Message + paste signature hex */}
                     <div
-                      className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                      className={`rounded-xl border border-border bg-card p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                     >
                       <div className="flex items-center gap-2">
                         <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
@@ -699,7 +699,7 @@ export function StatefulSignaturesDemo() {
 
                   {/* Step 3 — Tamper controls + Verify */}
                   <div
-                    className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                    className={`rounded-xl border border-border bg-card p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                   >
                     <div className="flex items-center gap-2">
                       <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
@@ -880,7 +880,7 @@ export function StatefulSignaturesDemo() {
                     className="space-y-5"
                   >
                     {/* Step 1 — Select key pair */}
-                    <div className="glass-panel p-4 space-y-3">
+                    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
                       <div className="flex items-center gap-2">
                         <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
                           1
@@ -939,7 +939,7 @@ export function StatefulSignaturesDemo() {
 
                     {/* Step 2 — Message + paste signature hex */}
                     <div
-                      className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                      className={`rounded-xl border border-border bg-card p-4 space-y-3 ${selectedPubHandle === null ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                     >
                       <div className="flex items-center gap-2">
                         <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
@@ -996,7 +996,7 @@ export function StatefulSignaturesDemo() {
 
                   {/* Step 3 — Tamper controls + Verify */}
                   <div
-                    className={`glass-panel p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
+                    className={`rounded-xl border border-border bg-card p-4 space-y-3 ${selectedPubHandle === null || !verifySignatureHex ? 'pointer-events-none border-dashed opacity-90' : ''}`}
                   >
                     <div className="flex items-center gap-2">
                       <span className="w-5 h-5 rounded-full bg-primary/20 text-primary type-small font-bold flex items-center justify-center shrink-0">
@@ -1431,7 +1431,7 @@ export function StatefulSignaturesDemo() {
                       </p>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Button onClick={handleHssKAT} disabled={!hsm.isReady} variant="gradient">
+                      <Button onClick={handleHssKAT} disabled={!hsm.isReady} variant="default">
                         Run HSS KAT
                       </Button>
                     </div>
@@ -1509,7 +1509,7 @@ export function StatefulSignaturesDemo() {
                       </p>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Button onClick={handleXmssKAT} disabled={!hsm.isReady} variant="gradient">
+                      <Button onClick={handleXmssKAT} disabled={!hsm.isReady} variant="default">
                         Run XMSS KAT
                       </Button>
                     </div>

@@ -51,7 +51,7 @@ export const SlhDsaAcvpSigVerPanel: React.FC = () => {
 
   return (
     <div
-      className="glass-panel p-5 space-y-4 border border-border"
+      className="rounded-xl border border-border bg-card p-5 space-y-4 border border-border"
       data-testid="slhdsa-acvp-sigver"
     >
       <div className="flex items-center justify-between flex-wrap gap-3">

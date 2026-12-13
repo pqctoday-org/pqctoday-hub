@@ -83,7 +83,7 @@ export const PKIEnrollmentExercises: FC<PKIEnrollmentExercisesProps> = ({
             </div>
             <Button
               type="button"
-              variant="gradient"
+              variant="default"
               onClick={() => onNavigateToWorkshop(scenario.step)}
               className="flex items-center gap-2 shrink-0 max-md:min-h-touch"
             >

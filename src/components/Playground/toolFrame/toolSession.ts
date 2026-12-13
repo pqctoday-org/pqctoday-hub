@@ -110,6 +110,9 @@ export class ToolSessionStore {
     const id = `op-${++this.counter}`
     this.set({ operations: [...this.state.operations, { ...op, id, at: op.at ?? Date.now() }] })
   }
+  setOperations(operations: readonly ToolOperation[]) {
+    this.set({ operations })
+  }
   clearOperations() {
     this.set({ operations: [] })
   }
@@ -191,6 +194,34 @@ export function useToolOperation() {
     },
     [store]
   )
+}
+
+/**
+ * Sync a tool's local operation list into the enclosing tool frame so T12 Run Record captures it.
+ * Pass `claimOwnOutput = true` when the tool already renders its own operation log (avoiding a
+ * duplicate log in T7). No-op outside a tool frame.
+ */
+export function useSyncToolOperations(
+  operations: readonly ToolOperation[],
+  claimOwnOutput = false
+): void {
+  const store = useToolSession()
+  const ref = React.useRef(operations)
+  React.useEffect(() => {
+    ref.current = operations
+  })
+  const sig = operations
+    .map((o) => `${o.id}:${o.status}:${o.label}:${o.durationMs ?? ''}`)
+    .join('|')
+  React.useEffect(() => {
+    if (!store) return
+    if (sig === '') return
+    store.setOperations(ref.current)
+  }, [store, sig])
+  React.useEffect(() => {
+    if (!store || !claimOwnOutput) return
+    return store.claimOutput()
+  }, [store, claimOwnOutput])
 }
 
 /** Whether the page is inside a tool frame (the tool then leaves T3, T7 log, T9 and T12 to it). */

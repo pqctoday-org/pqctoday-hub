@@ -413,7 +413,10 @@ const PublishedKwpVectorCheck: React.FC<{ hsm: ReturnType<typeof useHSM> }> = ({
   }
 
   return (
-    <div className="glass-panel p-4 space-y-3" data-testid="published-kwp-check">
+    <div
+      className="rounded-xl border border-border bg-card p-4 space-y-3"
+      data-testid="published-kwp-check"
+    >
       <div>
         <p className="text-sm font-semibold text-foreground">
           AES-KWP published vectors (RFC 5649 §6)
@@ -1126,7 +1129,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
 
       {hsm.isReady && (
-        <div className="glass-panel p-4 space-y-4">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-4">
           {/* ── Configuration ─────────────────────────────────────────────────── */}
           <div className="space-y-3 pb-3 border-b border-border/40">
             {/* KEK algorithm selector */}
@@ -1219,7 +1222,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
               Envelope Encryption
             </p>
             <Button
-              variant="gradient"
+              variant="default"
               size="sm"
               onClick={runLiveDemo}
               disabled={liveRunning}
@@ -1363,7 +1366,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
 
       {/* Current step detail */}
       {displayStep && (
-        <div className="glass-panel p-6">
+        <div className="rounded-xl border border-border bg-card p-6">
           <div className="flex items-start gap-4 mb-4">
             <div className="p-3 rounded-lg bg-primary/10 shrink-0">
               <Lock size={24} className="text-primary" aria-hidden="true" />
@@ -1564,7 +1567,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
 
       {/* Total comparison — shown when all steps complete */}
       {completedSteps.size === ENVELOPE_ENCRYPTION_STEPS.length && (
-        <div className="glass-panel p-6 border-status-success/20">
+        <div className="rounded-xl border border-border bg-card p-6 border-status-success/20">
           <h3 className="type-block-title mb-3">Size Comparison Summary</h3>
           {(() => {
             // One boundary on both sides: complete HKE1 envelopes where the format covers the
@@ -1647,7 +1650,7 @@ export const EnvelopeEncryptionDemo: React.FC<{ initialStep?: number }> = ({ ini
       )}
 
       {/* Hybrid migration callout — NIST SP 800-227 guidance */}
-      <div className="glass-panel p-4 border border-primary/20">
+      <div className="rounded-xl border border-border bg-card p-4 border border-primary/20">
         <div className="flex items-start gap-3">
           <Info size={16} className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
           <div className="space-y-1.5">

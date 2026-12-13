@@ -42,7 +42,10 @@ export const CombinerPanel: React.FC<{ inputs: CombinerInputs }> = ({ inputs }) 
   const naive = useMemo(() => concatenationOnly(inputs.ssM, inputs.ssX), [inputs])
 
   return (
-    <div data-testid="combiner-panel" className="glass-panel p-4 space-y-3 text-sm">
+    <div
+      data-testid="combiner-panel"
+      className="rounded-xl border border-border bg-card p-4 space-y-3 text-sm"
+    >
       <div>
         <p className="font-semibold text-foreground">Same two secrets, three combiners</p>
         <p className="text-xs text-muted-foreground mt-1">

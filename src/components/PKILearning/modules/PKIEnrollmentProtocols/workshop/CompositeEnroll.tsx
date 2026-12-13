@@ -177,7 +177,7 @@ export const CompositeEnroll: React.FC<CompositeEnrollProps> = ({ eeMlDsaCertPem
       </div>
 
       <Button
-        variant="gradient"
+        variant="default"
         onClick={handleRun}
         disabled={busy}
         className="flex items-center gap-2"

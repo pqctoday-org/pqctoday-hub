@@ -483,7 +483,7 @@ export const TokenMigrationLab: React.FC = () => {
 
       <SetupSheet count={2} current={selectedAlgorithm}>
         {/* Algorithm Selector */}
-        <div className="glass-panel p-5">
+        <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1">
               <div className="text-sm font-bold text-foreground mb-1">Signing Algorithm</div>
@@ -523,7 +523,7 @@ export const TokenMigrationLab: React.FC = () => {
           </div>
         </div>
 
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <label className="flex items-start gap-2 text-xs max-md:min-h-touch">
             <input
               type="checkbox"
@@ -543,7 +543,7 @@ export const TokenMigrationLab: React.FC = () => {
       {/* JWT Panels */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Header Panel */}
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="type-eyebrow text-primary mb-2">Header (alg field)</div>
           <pre
             className="type-code font-mono text-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre"
@@ -561,7 +561,7 @@ export const TokenMigrationLab: React.FC = () => {
         </div>
 
         {/* Payload Panel */}
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="type-eyebrow text-secondary mb-2">Payload (unchanged)</div>
           <pre
             className="type-code font-mono text-muted-foreground bg-muted/50 rounded p-3 border border-border overflow-x-auto whitespace-pre"
@@ -578,7 +578,7 @@ export const TokenMigrationLab: React.FC = () => {
         </div>
 
         {/* Signature Panel */}
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div
             className={`type-eyebrow mb-2 ${isQuantumSafe ? 'text-status-success' : 'text-status-error'}`}
           >
@@ -668,7 +668,7 @@ export const TokenMigrationLab: React.FC = () => {
       />
 
       {/* Size Impact Analysis */}
-      <div className="glass-panel p-5">
+      <div className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp size={16} className="text-primary" aria-hidden="true" />
           <h3 className="type-block-title">Size Impact Analysis</h3>
@@ -770,7 +770,7 @@ export const TokenMigrationLab: React.FC = () => {
       </div>
 
       {/* CBOR/COSE Alternative Encoding */}
-      <div className="glass-panel p-5">
+      <div className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-3">
           <Info size={16} className="text-accent" aria-hidden="true" />
           <h3 className="type-block-title">Alternative: CBOR Token Encoding (CWT / COSE)</h3>
@@ -819,7 +819,7 @@ export const TokenMigrationLab: React.FC = () => {
       </div>
 
       {/* Verification Flow — Relying Party Perspective */}
-      <div className="glass-panel p-5">
+      <div className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-3">
           <ShieldCheck size={16} className="text-primary" aria-hidden="true" />
           <h3 className="type-block-title">Verification Flow — Relying Party Perspective</h3>

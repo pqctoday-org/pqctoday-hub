@@ -21,7 +21,7 @@ export function XwingEvidence() {
     }
   }
   return (
-    <div className="glass-panel p-4 space-y-3">
+    <div className="rounded-xl border border-border bg-card p-4 space-y-3">
       <h4 className="type-block-title">X-Wing reference checks</h4>
       <p className="text-xs text-muted-foreground">
         These checks always run the browser noble implementation, independently of the JWE backend

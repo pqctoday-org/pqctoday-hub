@@ -315,7 +315,7 @@ export const PQCJWTSigning: React.FC = () => {
       </p>
 
       {/* Backend selector */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-2">
           <ShieldCheck size={16} className="text-primary" />
           <h3 className="type-block-title">Signing backend</h3>
@@ -362,14 +362,14 @@ export const PQCJWTSigning: React.FC = () => {
       </div>
 
       {/* Keypair Generation */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Key size={16} className="text-primary" />
             <h3 className="type-block-title">Keypair Generation</h3>
           </div>
           <Button
-            variant="gradient"
+            variant="default"
             onClick={() => void handleGenerateKeypair()}
             disabled={isGenerating || (backend === 'softhsmv3' && !canUseHsm)}
             className="px-4 py-2 text-sm font-bold rounded-lg disabled:opacity-50 transition-colors"
@@ -441,7 +441,7 @@ export const PQCJWTSigning: React.FC = () => {
       </div>
 
       {/* Payload Editor */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3">JWT Payload (Editable)</h3>
         <Textarea
           aria-label="JWT payload JSON (editable)"
@@ -464,7 +464,7 @@ export const PQCJWTSigning: React.FC = () => {
       {/* Sign Button */}
       <div className="flex justify-center">
         <Button
-          variant="gradient"
+          variant="default"
           onClick={() => void handleSign()}
           disabled={!keypair || !isPayloadValid || isSigning}
           className="px-6 py-3 font-bold rounded-lg disabled:opacity-50 transition-colors flex items-center gap-2"
@@ -492,12 +492,12 @@ export const PQCJWTSigning: React.FC = () => {
 
       {/* Signed JWT Output */}
       {signedJwt && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <CheckCircle size={16} className="text-success" />
               <h3 className="type-block-title">Signed JWT</h3>
-              <span className="type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
+              <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
                 signed via {backend === 'noble' ? 'noble' : 'SoftHSM3'}
               </span>
             </div>
@@ -601,7 +601,7 @@ export const PQCJWTSigning: React.FC = () => {
 
       {/* Size Comparison */}
       {signedJwt && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <h3 className="type-block-title mb-3">Size Comparison: ES256 vs {selectedAlg}</h3>
           <div className="space-y-3">
             <div>

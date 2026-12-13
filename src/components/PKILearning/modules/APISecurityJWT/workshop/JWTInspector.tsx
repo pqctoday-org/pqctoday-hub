@@ -174,7 +174,7 @@ export const JWTInspector: React.FC = () => {
 
       {/* Color-coded Token Display */}
       {parts && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">Token Structure</h4>
           <div className="bg-background rounded-lg p-3 border border-border overflow-x-auto">
             <code className="text-xs break-all">
@@ -207,7 +207,7 @@ export const JWTInspector: React.FC = () => {
       {/* Decoded Header & Payload */}
       {decoded && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <Search size={16} className="text-primary" />
               <h4 className="type-block-title">Decoded Header</h4>
@@ -216,7 +216,7 @@ export const JWTInspector: React.FC = () => {
               {JSON.stringify(decoded.header, null, 2)}
             </pre>
           </div>
-          <div className="glass-panel p-4">
+          <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <Search size={16} className="text-success" />
               <h4 className="type-block-title">Decoded Payload</h4>
@@ -230,7 +230,7 @@ export const JWTInspector: React.FC = () => {
 
       {/* Algorithm Analysis */}
       {decoded && (
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">Algorithm Analysis</h4>
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1 space-y-2">
@@ -241,18 +241,18 @@ export const JWTInspector: React.FC = () => {
                 </span>
                 {algorithmInfo ? (
                   algorithmInfo.broken ? (
-                    <span className="type-chip px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
+                    <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50 flex items-center gap-1">
                       <AlertTriangle size={10} />
                       Classical: vulnerable to a future quantum computer
                     </span>
                   ) : (
-                    <span className="type-chip px-2 py-0.5 rounded border bg-success/20 text-success border-success/50 flex items-center gap-1">
+                    <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-success/20 text-success border-success/50 flex items-center gap-1">
                       <ShieldCheck size={10} />
                       Post-quantum algorithm
                     </span>
                   )
                 ) : (
-                  <span className="type-chip px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border">
+                  <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border">
                     Unknown Algorithm
                   </span>
                 )}
@@ -340,7 +340,7 @@ export const JWTInspector: React.FC = () => {
 
       {/* Error State */}
       {!decoded && jwtInput.trim().length > 0 && (
-        <div className="glass-panel p-4 border-destructive/20">
+        <div className="rounded-xl border border-border bg-card p-4 border-destructive/20">
           <div className="flex items-center gap-2 text-destructive">
             <AlertTriangle size={16} />
             <span className="text-sm font-medium">

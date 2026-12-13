@@ -1306,7 +1306,7 @@ const SANDBOX_TOOLS: WorkshopTool[] = SANDBOX_SCENARIOS.map((s) => {
     sandbox: true,
     algorithms: s.algorithms,
     icon: SANDBOX_ICONS[record.sandboxTrack],
-    moduleLink: '',
+    moduleLink: record.module ? `/learn/${record.module}` : '',
     keywords: Array.from(
       new Set(
         [s.id, s.tool.name, record.sandboxTrack, 'sandbox', ...s.algorithms].map((k) =>

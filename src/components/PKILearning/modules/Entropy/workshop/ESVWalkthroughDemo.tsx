@@ -373,7 +373,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Process Overview */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <h3 className="type-section-title mb-2">NIST Entropy Source Validation</h3>
         <p className="text-sm text-muted-foreground mb-2">
           Through the Entropy Validation Server (ESV), an accredited lab submits an entropy source
@@ -412,7 +412,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
       </div>
 
       {/* Step Navigator */}
-      <div className="glass-panel p-4">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="relative flex items-center justify-between">
           {/* Connecting line */}
           <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-border -translate-y-1/2" />
@@ -460,7 +460,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
       </div>
 
       {/* Step Content */}
-      <div className="glass-panel p-6">
+      <div className="rounded-xl border border-border bg-card p-6">
         <div className="flex items-start gap-4 mb-4">
           <div className="p-3 rounded-lg bg-primary/10 shrink-0">
             {React.createElement(STEP_ICONS[currentStep], { size: 24, className: 'text-primary' })}
@@ -496,7 +496,7 @@ export const ESVWalkthroughDemo: React.FC = () => {
         </span>
 
         <Button
-          variant="gradient"
+          variant="default"
           onClick={() => goToStep(currentStep + 1)}
           disabled={currentStep === ESV_STEPS.length - 1}
         >

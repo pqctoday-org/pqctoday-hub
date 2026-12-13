@@ -244,7 +244,7 @@ export const CmpInitialReq: React.FC<CmpInitialReqProps> = ({
 
       <div className="flex flex-wrap items-center gap-3">
         <Button
-          variant="gradient"
+          variant="default"
           onClick={handleSend}
           disabled={phase === 'sending' || phase === 'ca' || !eeKeyPem}
           className="flex items-center gap-2"

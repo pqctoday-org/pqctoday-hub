@@ -60,7 +60,7 @@ export const MlKemAcvpEncapDecapPanel: React.FC = () => {
 
   return (
     <div
-      className="glass-panel p-5 space-y-4 border border-border"
+      className="rounded-xl border border-border bg-card p-5 space-y-4 border border-border"
       data-testid="mlkem-acvp-encapdecap"
     >
       <div className="flex items-center justify-between flex-wrap gap-3">

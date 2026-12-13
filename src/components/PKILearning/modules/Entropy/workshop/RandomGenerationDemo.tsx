@@ -162,7 +162,7 @@ const TestComparisonTable: React.FC<{
 }> = ({ results, enabledSources }) => {
   const groups = groupResults(results[enabledSources[0]] ?? [])
   return (
-    <div className="glass-panel p-4 space-y-4">
+    <div className="rounded-xl border border-border bg-card p-4 space-y-4">
       <h3 className="type-block-title">4 · Check Outputs — read each group on its own</h3>
       {groups.map((g) => (
         <div key={g.group} className="space-y-2">
@@ -236,7 +236,7 @@ const SourceCard: React.FC<{
 }> = ({ source, result, error, loading }) => (
   <section
     aria-label={`${source.label} output`}
-    className="glass-panel p-4 flex-1 min-w-0 space-y-3"
+    className="rounded-xl border border-border bg-card p-4 flex-1 min-w-0 space-y-3"
   >
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2 min-w-0">
@@ -534,7 +534,10 @@ export const RandomGenerationDemo: React.FC = () => {
         current={appearancePrediction === null ? NO_CHOICE_LABEL : `${byteCount} B`}
         className="space-y-6"
       >
-        <div className="glass-panel p-4 space-y-3" data-testid="appearance-prediction">
+        <div
+          className="rounded-xl border border-border bg-card p-4 space-y-3"
+          data-testid="appearance-prediction"
+        >
           <div className="type-eyebrow text-primary">1 · Predict</div>
           <h3 className="type-block-title">Which 128 B sample will look less random?</h3>
           <p className="text-xs text-muted-foreground">
@@ -563,7 +566,7 @@ export const RandomGenerationDemo: React.FC = () => {
         </div>
 
         {/* Source toggles */}
-        <div className="glass-panel p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
           <div className="type-eyebrow text-muted-foreground mb-3">2 · Observe — sources</div>
           <div className="flex flex-wrap gap-2">
             {SOURCES.filter((src) => src.id === 'webcrypto' || src.id === 'lcg').map((src) => (
@@ -731,7 +734,7 @@ export const RandomGenerationDemo: React.FC = () => {
 
         {/* LCG Prediction Demo */}
         {lcgState && enabledSources.includes('lcg') && (
-          <div className="glass-panel p-4 border-l-4 border-l-warning space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 border-l-4 border-l-warning space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <Eye size={16} className="text-warning" />
@@ -739,7 +742,7 @@ export const RandomGenerationDemo: React.FC = () => {
                   3 · Prove Predictability — Recover and Continue the LCG
                 </h3>
               </div>
-              <span className="type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
+              <span className="text-xs font-semibold tracking-wide inline-flex items-center gap-1 px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
                 Not NIST SP 800-90A Approved
               </span>
             </div>
@@ -884,7 +887,7 @@ export const RandomGenerationDemo: React.FC = () => {
 
         {/* Byte Frequency Histograms */}
         {hasResults && (
-          <div className="glass-panel p-4 space-y-4">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-4">
             <h3 className="type-block-title">Byte Frequency Distribution</h3>
             <p className="text-xs text-muted-foreground">
               Each bar counts bytes in a 16-value range. Every chart uses the same vertical scale;
@@ -910,7 +913,7 @@ export const RandomGenerationDemo: React.FC = () => {
 
         {/* Lag Plots */}
         {hasResults && (
-          <div className="glass-panel p-4 space-y-4">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-4">
             <h3 className="type-block-title">Autocorrelation (Lag Plot)</h3>
             <p className="text-xs text-muted-foreground">
               Plots (byte[i], byte[i+k]) pairs. Random data fills the square uniformly; patterns
@@ -942,7 +945,7 @@ export const RandomGenerationDemo: React.FC = () => {
         )}
 
         {hasResults && (
-          <div className="glass-panel p-4 space-y-3">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="type-eyebrow text-primary">5 · Conclude</div>
             <h3 className="type-block-title">What can this experiment establish?</h3>
             <div className="flex flex-col items-start gap-2">
@@ -980,7 +983,7 @@ export const RandomGenerationDemo: React.FC = () => {
       </PlaygroundToolOutput>
 
       {/* Production entropy products */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Production Entropy Sources</h3>
         <p className="text-xs text-muted-foreground">
           Products marketed as entropy sources for DRBGs and HSMs. Where a CMVP Entropy Validation
