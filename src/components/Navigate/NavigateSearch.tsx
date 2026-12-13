@@ -2,6 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 import type { ForceClusterGraph } from '@/data/forceClusterGraph'
+import { loadKnowledgeText, type KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import { GRAPH_TOKEN, TYPE_LABEL } from './graphVisuals'
 import { searchNodes } from './graphFilters'
 
@@ -32,7 +33,29 @@ export function NavigateSearch({
   }, [focusOnMount])
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const results = useMemo(() => searchNodes(graph, query), [graph, query])
+  const [knowledgeText, setKnowledgeText] = useState<KnowledgeTextFile | null>(null)
+  const textRequestedRef = useRef(false)
+  const results = useMemo(
+    () => searchNodes(graph, query, 8, knowledgeText),
+    [graph, query, knowledgeText]
+  )
+  // Lazily fetch `knowledge-text.json` only when label + alias search returns few hits.
+  useEffect(() => {
+    if (textRequestedRef.current || knowledgeText) return
+    if (query.trim().length < 3 || results.length >= 4) return
+    textRequestedRef.current = true
+    let alive = true
+    void loadKnowledgeText()
+      .then((file) => {
+        if (alive) setKnowledgeText(file)
+      })
+      .catch(() => {
+        textRequestedRef.current = false
+      })
+    return () => {
+      alive = false
+    }
+  }, [query, results.length, knowledgeText])
   const listId = useId()
   const optionId = (i: number) => `${listId}-opt-${i}`
   const open = query.trim().length >= 2

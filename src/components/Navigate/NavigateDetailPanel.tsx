@@ -205,6 +205,8 @@ export function NavigateDetailPanel({
       <p className="mt-2 text-xs text-muted-foreground">
         {node.degree} connection{node.degree === 1 ? '' : 's'}
         {node.verified ? ` · Verified ${node.verified}` : ''}
+        {node.dimensions?.prof ? ` · ${node.dimensions.prof}` : ''}
+        {node.dimensions?.geo?.length ? ` · ${node.dimensions.geo.slice(0, 2).join(', ')}` : ''}
       </p>
 
       {node.successor && (

@@ -37,10 +37,11 @@ import {
 import { NavigateDetailPanel } from './NavigateDetailPanel'
 import { NavigateSearch } from './NavigateSearch'
 import { DEFAULT_ENABLED_TYPES, GRAPH_TOKEN, NODE_TYPES, TYPE_LABEL } from './graphVisuals'
-import { resolveChartColor, type ChartTokenSpec } from '@/components/grammar'
+import { Expander, resolveChartColor, type ChartTokenSpec } from '@/components/grammar'
 import {
   buildVisibleSubgraph,
   DEFAULT_MAX_NODES,
+  dimensionOptions,
   filterNodes,
   MAX_NODES_STEP,
   MIN_MAX_NODES,
@@ -926,16 +927,28 @@ export function ForceClusterView() {
   // Sub-categories switched off, keyed by graphFilters.subKey — see
   // GraphFilters.disabledSubs for why these are exclusions.
   const [disabledSubs, setDisabledSubs] = useState<ReadonlySet<string>>(() => new Set())
+  const [roleFilter, setRoleFilter] = useState<string | null>(null)
+  const [geoFilter, setGeoFilter] = useState<string | null>(null)
+  const [profFilter, setProfFilter] = useState<string | null>(null)
+  const [dimensionsOpen, setDimensionsOpen] = useState(false)
   // Which category's sub-category chip row is expanded in the filter panel
-  // (one at a time — 12 rows of up to 26 chips would swamp the panel).
+  // (one at a time — 18 rows of chips would swamp the panel).
   const [expandedType, setExpandedType] = useState<ForceClusterNodeType | null>(null)
   // Nodes the reader followed a drawer connection to that the filters or the
   // count cap would otherwise hide — see GraphFilters.pinnedNodeIds. Cleared by
   // any filter change (applyLayout), which re-clusters from scratch anyway.
   const [revealedNodeIds, setRevealedNodeIds] = useState<ReadonlySet<string>>(EMPTY_NODE_IDS)
   const filters = useMemo<GraphFilters>(
-    () => ({ enabledTypes, disabledSubs, maxNodes, pinnedNodeIds: revealedNodeIds }),
-    [enabledTypes, disabledSubs, maxNodes, revealedNodeIds]
+    () => ({
+      enabledTypes,
+      disabledSubs,
+      maxNodes,
+      pinnedNodeIds: revealedNodeIds,
+      roleFilter,
+      geoFilter,
+      profFilter,
+    }),
+    [enabledTypes, disabledSubs, maxNodes, revealedNodeIds, roleFilter, geoFilter, profFilter]
   )
   // The scene-setup effect runs once and needs the filters current at that
   // moment for buildScene's initial layout — same mirror pattern as
@@ -1122,6 +1135,9 @@ export function ForceClusterView() {
     setEnabledTypes(next.enabledTypes)
     setDisabledSubs(next.disabledSubs)
     setMaxNodes(next.maxNodes)
+    setRoleFilter(next.roleFilter ?? null)
+    setGeoFilter(next.geoFilter ?? null)
+    setProfFilter(next.profFilter ?? null)
     setSelectedNodeId(null) // a relayout invalidates the previously selected node's on-screen position
     setClusterSelection(null) // ...and the meshes/edges a spotlight was tracking
     setRevealedNodeIds(EMPTY_NODE_IDS) // a filter change is a fresh view: revealed nodes go back to the cap
@@ -1355,6 +1371,9 @@ export function ForceClusterView() {
     MIN_MAX_NODES,
     Math.ceil(filteredCount / MAX_NODES_STEP) * MAX_NODES_STEP
   )
+  const dims = useMemo(() => (graph ? dimensionOptions(graph, 8) : null), [graph])
+  const activeDimCount = (roleFilter ? 1 : 0) + (geoFilter ? 1 : 0) + (profFilter ? 1 : 0)
+
   const subsByType = useMemo(() => {
     const map = new Map<ForceClusterNodeType, { sub: string; count: number }[]>()
     if (graph) for (const type of NODE_TYPES) map.set(type, subCategoriesOf(graph, type))
@@ -2652,6 +2671,90 @@ export function ForceClusterView() {
                 </div>
               </div>
             )}
+            {dims && (dims.roles.length > 0 || dims.geos.length > 0 || dims.profs.length > 0) && (
+              <Expander
+                compact
+                open={dimensionsOpen}
+                onOpenChange={setDimensionsOpen}
+                title={activeDimCount > 0 ? `Dimensions (${activeDimCount} active)` : 'Dimensions'}
+              >
+                <div className="space-y-2 pt-1.5">
+                  {dims.profs.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Proficiency</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.profs.map(({ value }) => {
+                          const on = profFilter === value
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, profFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs"
+                              aria-pressed={on}
+                            >
+                              {value}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {dims.roles.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Role</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.roles.map(({ value }) => {
+                          const on = roleFilter === value
+                          const label = value.replace(/-/g, ' ')
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, roleFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs capitalize"
+                              aria-pressed={on}
+                            >
+                              {label}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {dims.geos.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Region</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.geos.map(({ value }) => {
+                          const on = geoFilter === value
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, geoFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs"
+                              aria-pressed={on}
+                            >
+                              {value}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Expander>
+            )}
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="w-24 shrink-0 whitespace-nowrap">
                 Nodes {visibleNodeList.length}
@@ -2668,6 +2771,90 @@ export function ForceClusterView() {
                 aria-label="Maximum number of nodes shown; each category contributes its most-connected nodes"
               />
             </label>
+            {dims && (dims.roles.length > 0 || dims.geos.length > 0 || dims.profs.length > 0) && (
+              <Expander
+                compact
+                open={dimensionsOpen}
+                onOpenChange={setDimensionsOpen}
+                title={activeDimCount > 0 ? `Dimensions (${activeDimCount} active)` : 'Dimensions'}
+              >
+                <div className="space-y-2 pt-1.5">
+                  {dims.profs.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Proficiency</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.profs.map(({ value }) => {
+                          const on = profFilter === value
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, profFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs"
+                              aria-pressed={on}
+                            >
+                              {value}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {dims.roles.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Role</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.roles.map(({ value }) => {
+                          const on = roleFilter === value
+                          const label = value.replace(/-/g, ' ')
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, roleFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs capitalize"
+                              aria-pressed={on}
+                            >
+                              {label}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {dims.geos.length > 0 && (
+                    <div className="space-y-1">
+                      <span className="text-xs font-medium text-muted-foreground">Region</span>
+                      <div className="flex flex-wrap gap-1">
+                        {dims.geos.map(({ value }) => {
+                          const on = geoFilter === value
+                          return (
+                            <Button
+                              key={value}
+                              variant={on ? 'secondary' : 'outline'}
+                              size="sm"
+                              onClick={() =>
+                                applyLayout({ ...filters, geoFilter: on ? null : value })
+                              }
+                              className="h-auto rounded-full px-2 py-0.5 text-xs"
+                              aria-pressed={on}
+                            >
+                              {value}
+                            </Button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Expander>
+            )}
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="w-24 shrink-0 whitespace-nowrap">Labels {labelBudget}</span>
               <input

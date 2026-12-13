@@ -47,6 +47,13 @@ export interface ForceClusterSuccessor {
   sourceUrl?: string
 }
 
+export interface ForceClusterNodeDimensions {
+  role?: string[]
+  geo?: string[]
+  ind?: string[]
+  prof?: string
+}
+
 export interface ForceClusterNode {
   id: string
   label: string
@@ -66,6 +73,8 @@ export interface ForceClusterNode {
   paid?: boolean
   /** Checked replacement passage from `core.successors` when this record has a `replaced_by` link. */
   successor?: ForceClusterSuccessor
+  /** Knowledge-model 5D dimensions (`record.d`: role, geo, industry, proficiency). */
+  dimensions?: ForceClusterNodeDimensions
   /** Additional destinations (kept optional for backward compatibility with callers/tests). */
   extraLinks?: { label: string; href: string }[]
 }
@@ -251,6 +260,36 @@ export function humanizeSub(sub: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1)
 }
 
+function fieldText(record: KnowledgeRecord, key: string): string | undefined {
+  const fields = record.fields
+  if (!fields || !Object.hasOwn(fields, key)) return undefined
+  // eslint-disable-next-line security/detect-object-injection -- key checked with Object.hasOwn
+  const val = fields[key]
+  if (Array.isArray(val)) return val[0]?.trim() || undefined
+  return typeof val === 'string' && val.trim() ? val.trim() : undefined
+}
+
+function extractDimensions(record: KnowledgeRecord): ForceClusterNodeDimensions | undefined {
+  const d = record.d
+  if (!d) return undefined
+  const asList = (v: string | string[] | undefined): string[] | undefined => {
+    if (!v) return undefined
+    const arr = (Array.isArray(v) ? v : [v]).map((s) => s.trim()).filter(Boolean)
+    return arr.length > 0 ? arr : undefined
+  }
+  const role = asList(d.role)
+  const geo = asList(d.geo)
+  const ind = asList(d.ind)
+  const prof =
+    typeof d.prof === 'string' && d.prof.trim()
+      ? d.prof.trim()
+      : Array.isArray(d.prof) && d.prof[0]?.trim()
+        ? d.prof[0].trim()
+        : undefined
+  if (!role && !geo && !ind && !prof) return undefined
+  return { role, geo, ind, prof }
+}
+
 function deriveSub(record: KnowledgeRecord, type: ForceClusterNodeType): string {
   switch (type) {
     case 'standard':
@@ -289,18 +328,30 @@ function deriveSub(record: KnowledgeRecord, type: ForceClusterNodeType): string 
       return 'Patent'
     case 'protocol':
       return record.active === false ? 'Historical' : 'Protocol'
-    case 'certbody':
-      return 'Trusted source'
-    case 'product':
-      return 'Product'
-    case 'vendor':
-      return 'Vendor'
-    case 'usecase':
-      return 'Use case'
-    case 'glossary':
-      return 'Glossary term'
-    case 'leader':
-      return 'Community'
+    case 'certbody': {
+      const st = fieldText(record, 'source_type')
+      return st ? humanizeSub(st) : 'Trusted source'
+    }
+    case 'product': {
+      const cat = fieldText(record, 'category_name')
+      return cat ? humanizeSub(cat) : 'Product'
+    }
+    case 'vendor': {
+      const vt = fieldText(record, 'vendor_type')
+      return vt ? humanizeSub(vt) : 'Vendor'
+    }
+    case 'usecase': {
+      const ind = fieldText(record, 'industry')
+      return ind ? humanizeSub(ind) : 'Use case'
+    }
+    case 'glossary': {
+      const cat = fieldText(record, 'category')
+      return cat ? humanizeSub(cat) : 'Glossary term'
+    }
+    case 'leader': {
+      const role = fieldText(record, 'Role')
+      return role ? humanizeSub(role) : 'Community'
+    }
   }
 }
 
@@ -375,6 +426,7 @@ export function buildGraphFromReader(reader: KnowledgeReader): ForceClusterGraph
       verified: record.verified,
       paid: record.paid,
       successor: successorsByFrom.get(record.id),
+      dimensions: extractDimensions(record),
     })
   }
 

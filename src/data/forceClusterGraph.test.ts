@@ -10,7 +10,7 @@ import {
   type ForceClusterNodeType,
 } from './forceClusterGraph'
 import { DEFAULT_ENABLED_TYPES, NODE_TYPES } from '@/components/Navigate/graphVisuals'
-import { searchNodes } from '@/components/Navigate/graphFilters'
+import { dimensionOptions, filterNodes, searchNodes } from '@/components/Navigate/graphFilters'
 
 describe('buildForceClusterGraph (knowledge-core.json)', () => {
   it('derives a real, non-trivial 17-category base graph and lazy-loads the 18th (Patents)', async () => {
@@ -85,6 +85,55 @@ describe('buildForceClusterGraph (knowledge-core.json)', () => {
     const graph = await buildForceClusterGraph()
     const results = searchNodes(graph, 'Kyber')
     expect(results.some((n) => n.label.includes('ML-KEM'))).toBe(true)
+  })
+
+  it('derives multi-value sub-categories from knowledge-core fields on all 6 catalog kinds', async () => {
+    const graph = await buildForceClusterGraph()
+    for (const type of [
+      'certbody',
+      'product',
+      'vendor',
+      'usecase',
+      'glossary',
+      'leader',
+    ] as const) {
+      const subs = new Set(graph.nodes.filter((n) => n.type === type).map((n) => n.sub))
+      expect(subs.size, `category ${type} should have multiple sub-categories`).toBeGreaterThan(1)
+    }
+  })
+
+  it('supports 5D dimension filtering (role, geo, proficiency) and full-text search fallback', async () => {
+    const graph = await buildForceClusterGraph()
+    const dims = dimensionOptions(graph)
+    expect(dims.roles.length).toBeGreaterThan(0)
+    expect(dims.geos.length).toBeGreaterThan(0)
+    expect(dims.profs.length).toBeGreaterThan(0)
+
+    const filtered = filterNodes(graph, {
+      enabledTypes: new Set(DEFAULT_ENABLED_TYPES),
+      disabledSubs: new Set(),
+      maxNodes: 288,
+      roleFilter: dims.roles[0].value,
+      geoFilter: dims.geos[0].value,
+      profFilter: dims.profs[0].value,
+    })
+    expect(filtered.length).toBeGreaterThan(0)
+    for (const n of filtered) {
+      expect(n.dimensions?.role).toContain(dims.roles[0].value)
+      expect(n.dimensions?.geo).toContain(dims.geos[0].value)
+      expect(n.dimensions?.prof).toBe(dims.profs[0].value)
+    }
+
+    const firstNode = graph.nodes[0]
+    const ftResults = searchNodes(graph, 'unique-quantum-sentinel-phrase', 8, {
+      schema: 'knowledge-text/1',
+      entries: {
+        [firstNode.id]: {
+          full: 'This record explains unique-quantum-sentinel-phrase in detail.',
+        },
+      },
+    })
+    expect(ftResults.map((n) => n.id)).toContain(firstNode.id)
   })
 })
 

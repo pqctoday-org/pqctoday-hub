@@ -6,6 +6,7 @@
  * slider's own bounds), so they can never disagree about what is visible.
  */
 import { normName } from '@/services/knowledge/knowledgeReader'
+import type { KnowledgeTextFile } from '@/services/knowledge/knowledgeText'
 import type {
   ForceClusterGraph,
   ForceClusterNode,
@@ -29,6 +30,10 @@ export interface GraphFilters {
    * lands on one never selects a record the scene is not showing.
    */
   pinnedNodeIds?: ReadonlySet<string>
+  /** Optional 5D knowledge-model dimension filters (from `record.d`). */
+  roleFilter?: string | null
+  geoFilter?: string | null
+  profFilter?: string | null
 }
 
 /** `${type}::${sub}` — the same composite key applyFilters already uses for sub-category centroids. */
@@ -43,11 +48,18 @@ export const DEFAULT_MAX_NODES = 288
 export const MIN_MAX_NODES = 24
 export const MAX_NODES_STEP = 12
 
-/** Nodes that pass the type + sub-category filters, before the count cap. */
+/** Nodes that pass the type, sub-category, and 5D dimension filters, before the count cap. */
 export function filterNodes(graph: ForceClusterGraph, filters: GraphFilters): ForceClusterNode[] {
-  return graph.nodes.filter(
-    (n) => filters.enabledTypes.has(n.type) && !filters.disabledSubs.has(subKey(n.type, n.sub))
-  )
+  const { roleFilter, geoFilter, profFilter } = filters
+  return graph.nodes.filter((n) => {
+    if (!filters.enabledTypes.has(n.type) || filters.disabledSubs.has(subKey(n.type, n.sub))) {
+      return false
+    }
+    if (roleFilter && !n.dimensions?.role?.includes(roleFilter)) return false
+    if (geoFilter && !n.dimensions?.geo?.includes(geoFilter)) return false
+    if (profFilter && n.dimensions?.prof !== profFilter) return false
+    return true
+  })
 }
 
 /**
@@ -136,16 +148,48 @@ export function subCategoriesOf(
     .sort((a, b) => b.count - a.count || a.sub.localeCompare(b.sub))
 }
 
+/** Top 5D dimension values present across the graph (sorted by frequency desc) for filter chips. */
+export function dimensionOptions(
+  graph: ForceClusterGraph,
+  topLimit = 8
+): {
+  roles: { value: string; count: number }[]
+  geos: { value: string; count: number }[]
+  profs: { value: string; count: number }[]
+} {
+  const roleCounts = new Map<string, number>()
+  const geoCounts = new Map<string, number>()
+  const profCounts = new Map<string, number>()
+  for (const node of graph.nodes) {
+    const d = node.dimensions
+    if (!d) continue
+    for (const r of d.role ?? []) roleCounts.set(r, (roleCounts.get(r) ?? 0) + 1)
+    for (const g of d.geo ?? []) geoCounts.set(g, (geoCounts.get(g) ?? 0) + 1)
+    if (d.prof) profCounts.set(d.prof, (profCounts.get(d.prof) ?? 0) + 1)
+  }
+  const top = (m: Map<string, number>, cap: number) =>
+    [...m.entries()]
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
+      .slice(0, cap)
+  return {
+    roles: top(roleCounts, topLimit),
+    geos: top(geoCounts, topLimit),
+    profs: top(profCounts, topLimit),
+  }
+}
+
 /**
- * Records whose name, alias (from `knowledge-core.json`), sub-category or id matches `query`,
- * best matches first: exact label (0), exact alias (0.5), label prefix (1), label substring (2),
- * alias prefix (2.5), all words in label (3), or sub-category/id match (4).
- * Searches the whole graph, not just the nodes drawn — finding a record the count cap hides is the point.
+ * Records whose name, alias (from `knowledge-core.json`), sub-category, id, or optional
+ * full-text entry (`knowledge-text.json`) matches `query`, best matches first: exact label (0),
+ * exact alias (0.5), label prefix (1), label substring (2), alias prefix (2.5), all words in
+ * label (3), sub-category/id match (4), or full-text match (5).
  */
 export function searchNodes(
   graph: ForceClusterGraph,
   query: string,
-  limit = 8
+  limit = 8,
+  knowledgeText?: KnowledgeTextFile | null
 ): ForceClusterNode[] {
   const q = query.trim().toLowerCase()
   if (q.length < 2) return []
@@ -200,6 +244,20 @@ export function searchNodes(
           }
         }
         if (prefixHits >= 24) break
+      }
+    }
+  }
+
+  // Full-text fallback via lazy-loaded `knowledge-text.json` when label/alias search has room.
+  if (knowledgeText && bestScore.size < limit && q.length >= 3) {
+    for (const [id, entry] of Object.entries(knowledgeText.entries)) {
+      if (bestScore.has(id)) continue
+      const node = byId.get(id)
+      if (!node) continue
+      const body = `${entry.summary ?? ''} ${entry.full ?? ''}`.toLowerCase()
+      if (words.every((w) => body.includes(w))) {
+        recordMatch(node, 5)
+        if (bestScore.size >= limit * 2) break
       }
     }
   }
