@@ -187,7 +187,9 @@ const EDGE_TARGET_DIST = 3.2
 const EDGE_ATTRACTION = 0.012
 const SUB_HOME_RESTORE = 0.05
 const TYPE_HOME_RESTORE = 0.006
-const RELAX_ITERATIONS = 60
+const RELAX_ITERATIONS = 24
+// Time budget cap so initial warm-up settles well under 2s even on constrained CPUs.
+const RELAX_MAX_MS = 800
 
 interface GraphLayout {
   position: Map<string, THREE.Vector3>
@@ -273,7 +275,17 @@ function computeLayout(
   const cellKey = (p: THREE.Vector3) =>
     `${Math.floor(p.x / cellSize)}_${Math.floor(p.y / cellSize)}_${Math.floor(p.z / cellSize)}`
 
+  const tmp = new THREE.Vector3()
+  const relaxStart = typeof performance !== 'undefined' ? performance.now() : 0
+
   for (let iter = 0; iter < RELAX_ITERATIONS; iter++) {
+    if (
+      iter > 0 &&
+      typeof performance !== 'undefined' &&
+      performance.now() - relaxStart >= RELAX_MAX_MS
+    ) {
+      break
+    }
     for (const [, nodes] of byType) {
       const grid = new Map<string, ForceClusterNode[]>()
       for (const node of nodes) {
@@ -304,14 +316,12 @@ function computeLayout(
                 checked.add(pairKey)
                 const b = position.get(other.id)
                 if (!b) continue
-                const diff = a.clone().sub(b)
-                const dist = Math.max(diff.length(), 0.001)
+                tmp.subVectors(a, b)
+                const dist = Math.max(tmp.length(), 0.001)
                 if (dist < REPULSION_MIN_SEP) {
-                  const push = diff
-                    .normalize()
-                    .multiplyScalar((REPULSION_MIN_SEP - dist) * REPULSION_STRENGTH)
-                  a.add(push)
-                  b.sub(push)
+                  tmp.multiplyScalar(((REPULSION_MIN_SEP - dist) * REPULSION_STRENGTH) / dist)
+                  a.add(tmp)
+                  b.sub(tmp)
                 }
               }
             }
@@ -323,12 +333,12 @@ function computeLayout(
       const a = position.get(edge.from)
       const b = position.get(edge.to)
       if (!a || !b) continue
-      const diff = b.clone().sub(a)
-      const dist = diff.length()
+      tmp.subVectors(b, a)
+      const dist = tmp.length()
       if (dist > EDGE_TARGET_DIST) {
-        const pull = diff.normalize().multiplyScalar((dist - EDGE_TARGET_DIST) * EDGE_ATTRACTION)
-        a.add(pull)
-        b.sub(pull)
+        tmp.multiplyScalar(((dist - EDGE_TARGET_DIST) * EDGE_ATTRACTION) / dist)
+        a.add(tmp)
+        b.sub(tmp)
       }
     }
     for (const node of graph.nodes) {
@@ -336,8 +346,10 @@ function computeLayout(
       const sHome = subHome.get(node.id)
       const tHome = typeHome.get(node.id)
       if (!pos || !sHome || !tHome) continue
-      pos.add(sHome.clone().sub(pos).multiplyScalar(SUB_HOME_RESTORE))
-      pos.add(tHome.clone().sub(pos).multiplyScalar(TYPE_HOME_RESTORE))
+      tmp.subVectors(sHome, pos).multiplyScalar(SUB_HOME_RESTORE)
+      pos.add(tmp)
+      tmp.subVectors(tHome, pos).multiplyScalar(TYPE_HOME_RESTORE)
+      pos.add(tmp)
     }
     // Held in place every pass (not restored once at the end) so a new node
     // relaxes against the neighbours as the reader sees them, not against

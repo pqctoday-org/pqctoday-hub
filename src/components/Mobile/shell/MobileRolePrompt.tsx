@@ -25,7 +25,7 @@ export function MobileRolePrompt({ onPick }: { onPick: () => void }) {
       <Button
         type="button"
         onClick={onPick}
-        className="h-8 shrink-0 rounded-lg bg-primary px-3 type-small font-bold text-primary-foreground"
+        className="min-h-touch shrink-0 rounded-lg bg-primary px-3 type-small font-bold text-primary-foreground"
       >
         Pick your role
       </Button>
@@ -37,7 +37,7 @@ export function MobileRolePrompt({ onPick }: { onPick: () => void }) {
           skipPersonalization()
           markPickerSeen()
         }}
-        className="h-8 w-8 shrink-0 p-0"
+        className="min-h-touch min-w-touch shrink-0 p-0"
       >
         <X size={14} aria-hidden="true" />
       </Button>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
+import type { MouseEvent } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import {
   Briefcase,
@@ -74,7 +75,7 @@ const ROLE_COPY: Record<PersonaId, RoleCopy> = {
   },
   developer: {
     urgency: 'OpenSSL, BoringSSL and JOSE already ship PQC. Find what fits your stack.',
-    firstWin: 'First win — sign and verify a message in Python',
+    firstWin: 'First win — hybrid ML-KEM + X25519 key exchange · 5 min',
     track: 'essentials',
   },
   architect: {
@@ -154,8 +155,8 @@ export function RoleCardGrid({
       body: detailed ? (
         <>
           <p className="type-small text-muted-foreground">{persona.subtitle}</p>
-          <p className="mt-2">{copy.urgency}</p>
-          <p className="type-small mt-3 font-bold text-accent-legible">{copy.firstWin}</p>
+          <p className="mt-1.5">{copy.urgency}</p>
+          <p className="type-small mt-2 font-bold text-accent-legible">{copy.firstWin}</p>
           <p className="type-small text-muted-foreground">{trackLine(persona, copy.track)}</p>
         </>
       ) : (
@@ -211,7 +212,29 @@ export function RoleCardGrid({
       }
     )
   }
-  return <CardGrid title={title} hideTitle={hideTitle} aside={aside} cards={cards} />
+  const handleCardSurfaceClick = (e: MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null
+    if (!target || target.closest('button, a')) return
+    if (window.getSelection()?.toString()) return
+    const card = target.closest('li')
+    const action = card?.querySelector<HTMLElement>('button:not(:disabled), a[href]')
+    action?.click()
+  }
+
+  return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- delegates pointer clicks on card chrome to the single accessible button/link inside each <li>; keyboard focus and activation stay on the native button/link
+    <div
+      onClick={handleCardSurfaceClick}
+      className={cn(
+        '[&_li]:relative [&_li]:cursor-pointer [&_li]:py-2.5 [&_li]:transition-colors [&_li:hover]:bg-accent/5',
+        "[&_li_a]:after:absolute [&_li_a]:after:inset-0 [&_li_a]:after:content-['']",
+        "[&_li_button]:after:absolute [&_li_button]:after:inset-0 [&_li_button]:after:content-['']",
+        detailed && 'xl:[&_ul]:grid-cols-4 [&_ul]:gap-2.5'
+      )}
+    >
+      <CardGrid title={title} hideTitle={hideTitle} aside={aside} cards={cards} />
+    </div>
+  )
 }
 
 /**
@@ -224,7 +247,10 @@ export function RoleCardGrid({
 export const RoleHomeView = ({ onSelectPersona, onSkip, onExploreWorld }: RoleHomeViewProps) => {
   const phoneGutter = usePhoneGutter()
   return (
-    <section aria-labelledby="role-home-heading" className={cn(phoneGutter)}>
+    <section
+      aria-labelledby="role-home-heading"
+      className={cn(phoneGutter, '[&_[data-page-part="A"]]:gap-1.5 [&>div]:gap-4')}
+    >
       <ListPage
         header={
           <PageHeader
