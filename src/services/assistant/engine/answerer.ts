@@ -556,6 +556,8 @@ export class Answerer {
         if (asksPatents) {
           if (it.type === 'patent') { sc += 8.5 - Math.min(0.0, this.prior(it, cfg.prior)); it.patent_hit = true }
           else if (ln.startsWith('/patents')) sc += 2.0
+        } else if (it.type === 'patent') {
+          sc *= 0.45
         }
         sc *= rank === 0 ? 1.0 : 0.6
         merged[it.group].set(ln, Math.max(merged[it.group].get(ln) ?? 0.0, sc))
@@ -578,6 +580,11 @@ export class Answerer {
           const namedDiff = Number(isRefNamed(b[0], items.get(b[0]))) - Number(isRefNamed(a[0], items.get(a[0])))
           if (namedDiff !== 0) return namedDiff
         }
+        if (g === 'Data pages' && lead === 'risk') {
+          const namedProdA = Boolean(items.get(a[0])?.named && items.get(a[0])?.type === 'product')
+          const namedProdB = Boolean(items.get(b[0])?.named && items.get(b[0])?.type === 'product')
+          if (namedProdA !== namedProdB) return Number(namedProdB) - Number(namedProdA)
+        }
         if (lead === 'dates' && g === 'Data pages') {
           const rb = round(b[1], 1) - round(a[1], 1)
           if (rb !== 0) return rb
@@ -596,7 +603,15 @@ export class Answerer {
     let bestLeadGroup: string | null = null
     if (cfg0.lead === 'best') {
       // the group whose first row scores highest leads (read before the plain matches are mixed in: their scores are another scale)
-      for (const g of GROUPS) if (out[g].length && (bestLeadGroup === null || out[g][0].score > out[bestLeadGroup][0].score)) bestLeadGroup = g
+      // When the question does not ask about patents, never let a patent row win the lead group if a non-patent group has results.
+      for (const g of GROUPS) {
+        if (!out[g].length) continue
+        if (!asksPatents && out[g][0].type === 'patent') continue
+        if (bestLeadGroup === null || out[g][0].score > out[bestLeadGroup][0].score) bestLeadGroup = g
+      }
+      if (bestLeadGroup === null) {
+        for (const g of GROUPS) if (out[g].length && (bestLeadGroup === null || out[g][0].score > out[bestLeadGroup][0].score)) bestLeadGroup = g
+      }
       if (bestLeadGroup !== null) out[bestLeadGroup][0].leads = true
     }
     if (cfg0.journey && reading.names.length) this.journey(reading, out, perGroup)

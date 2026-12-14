@@ -240,19 +240,32 @@ function buildDeadlinesOverview(
   question: string,
   intent: AssistantIntent,
   groups: AssistantGroup[],
-  core: KnowledgeCore
+  core: KnowledgeCore,
+  namedTags: string[] = []
 ): AssistantOverview | null {
   if (intent !== 'dates' && !(intent === 'planning' && DEADLINE_CUE_RE.test(question))) {
     return null
   }
   const geo = detectGeoHint(question)
   const groupTags = new Set(groups.flatMap((g) => [...g.rows, ...g.more].map((r) => r.tag)))
+  // If the question names a specific compliance framework/document without naming a broad region,
+  // do not dump unrelated countries' frameworks into the deadlines overview: restrict to matched records
+  // (falling through to the focused intent summary if fewer than 2 compliance records match).
+  const specificNamed = namedTags.some(
+    (t) =>
+      t.startsWith('CMP:') ||
+      t.startsWith('LIB:') ||
+      t.startsWith('TL:') ||
+      t.startsWith('country:') ||
+      t.startsWith('industrystandard:')
+  )
 
   const candidates = core.records.filter((rec) => {
     if (rec.status !== 'active' || isRevisionTag(rec.id) || !rec.id.startsWith('CMP:')) return false
     const dl = fieldStr(rec, 'deadline')
     if (!dl || !YEAR_RE.test(dl)) return false
     if (geo && !recordMatchesGeo(rec, geo.code)) return false
+    if (!geo && specificNamed && !groupTags.has(rec.id)) return false
     return true
   })
 
@@ -359,12 +372,13 @@ export function buildOverview(
   question: string,
   intent: AssistantIntent,
   groups: AssistantGroup[],
-  core: KnowledgeCore
+  core: KnowledgeCore,
+  namedTags: string[] = []
 ): AssistantOverview | undefined {
   if (!groups.length) return undefined
   return (
     buildDateCohortOverview(question, core) ??
-    buildDeadlinesOverview(question, intent, groups, core) ??
+    buildDeadlinesOverview(question, intent, groups, core, namedTags) ??
     buildIntentSummaryOverview(intent, groups) ??
     undefined
   )

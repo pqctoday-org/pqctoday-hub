@@ -141,6 +141,18 @@ describe('overviewBuilder', () => {
     expect(ov?.items.map((i) => i.tag)).toEqual(['CMP:EU-ROADMAP', 'CMP:EU-CRITICAL'])
   })
 
+  it('does not dump unrelated frameworks into deadlines overview when a specific framework is named', () => {
+    const ov = buildOverview(
+      'What are the CNSA 2.0 compliance deadlines?',
+      'dates',
+      sampleGroups,
+      sampleCore,
+      ['CMP:US-CNSA']
+    )
+    expect(ov?.kind).toBe('intent-summary')
+    expect(ov?.items.map((i) => i.tag)).not.toContain('CMP:EU-ROADMAP')
+  })
+
   it('builds an intent-summary overview from ranked group rows and excludes revision tags', () => {
     const withRev: AssistantGroup[] = [
       {
