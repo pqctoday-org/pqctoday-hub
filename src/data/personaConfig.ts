@@ -74,7 +74,7 @@ export const PERSONA_SIM_PRACTICE_PHASES: Partial<Record<PersonaId, PhaseId[]>> 
   // GRC: exactly its ROLE_CROSSWALK-owned set (qrpm ∪ vendor-lead ∪
   // pmo-analyst), no exceptions needed — see PERSONA_SIM_PRACTICE_NONE and the
   // executive doc note above for why executive's own set is wider than owned.
-  grc: ['p0', 'p4', 'p7', 'verify-close', 'foundations'],
+  grc: ['p0', 'p3', 'p4', 'p7', 'verify-close', 'foundations'],
   // researcher / curious → deliberately none, see PERSONA_SIM_PRACTICE_NONE
 }
 
