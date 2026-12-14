@@ -90,6 +90,13 @@ interface RoadmapsTabProps {
   onSupportChange?: (slug: string | null) => void
 }
 
+// A second chip says what the vendor's row rests on: a published roadmap, or only the analysis of
+// other sources. A vendor with neither (listed because the reader chose its products) has no chip.
+function basisOf(e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null {
+  if (hasPublishedRoadmap(e.vendorId)) return 'Published roadmap'
+  return enrichmentByVendorId.has(e.vendorId) ? 'Enrichment only' : null
+}
+
 export function RoadmapsTab({
   frame = BARE_FRAME,
   focusVendorId,
@@ -169,13 +176,6 @@ export function RoadmapsTab({
     [all, myVendorIds]
   )
   const counts = useMemo(() => supportCounts(all), [all])
-
-  // A second chip says what the vendor's row rests on: a published roadmap, or only the analysis of
-  // other sources. A vendor with neither (listed because the reader chose its products) has no chip.
-  const basisOf = (e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null => {
-    if (hasPublishedRoadmap(e.vendorId)) return 'Published roadmap'
-    return enrichmentByVendorId.has(e.vendorId) ? 'Enrichment only' : null
-  }
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()

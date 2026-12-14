@@ -118,8 +118,7 @@ export function ProgressTab({
   const shown = entries.filter((e) => inView(e))
   const scopeEntries = entries.filter((e) => inView(e, 'class'))
   const scopeSummary = summarizeProgressScope(scopeEntries)
-  const classCount = (c: DateClass) =>
-    c === 'passed' ? scopeSummary.passed : c === 'ahead' ? scopeSummary.ahead : scopeSummary.undated
+  const classCount = (c: DateClass) => scopeEntries.filter((e) => classOf(e) === c).length
 
   const bindingChip = (entry: ProgressEntry) => {
     if (!showBinding) return null

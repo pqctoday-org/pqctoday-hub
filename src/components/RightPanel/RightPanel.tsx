@@ -71,7 +71,8 @@ export const RightPanel: React.FC = () => {
     ? (embedState.policy?.features?.assistantTitle ?? COPY.title)
     : COPY.title
 
-  // Top-bar overlay drawers (FAQ, Bookmarks, Glossary, Sources, Page guide) present as modal dialogs.
+  // Top-bar overlay drawers (FAQ, Bookmarks, Glossary, Sources, Page guide) present as non-modal
+  // dialogs on desktop (no backdrop/inert page lock) and modal sheets on mobile.
   // The docked Assistant stays a non-modal region beside the page so the learner can read and ask
   // side by side (and RightPanel.embed.test.tsx keeps role="region").
   // The guided workshop keeps its own rule: modeless only while it runs on a wide screen.
@@ -82,11 +83,7 @@ export const RightPanel: React.FC = () => {
     activeTab === 'glossary' ||
     activeTab === 'sources' ||
     activeTab === 'guide'
-  const modeless = sheet
-    ? false
-    : activeTab === 'workshop'
-      ? workshopActive && !belowLg
-      : !isModalOverlayTab
+  const modeless = sheet ? false : activeTab === 'workshop' ? workshopActive && !belowLg : true
 
   // Escape closes the drawer — disabled while a guided workshop is pinned (running or video).
   useOverlayEscape(isOpen, close, { isBlocked: () => workshopActive })
@@ -131,9 +128,10 @@ export const RightPanel: React.FC = () => {
     [opener]
   )
 
-  // A region beside the page for docked Assistant; a dialog when it is a modal sheet, top-bar overlay, or the guided workshop.
+  // A region beside the page for docked Assistant; a non-modal dialog for top-bar overlay tabs
+  // on desktop, and a true modal dialog (with FocusLock + scroll lock) on the phone sheet.
   const isDialog = sheet || activeTab === 'workshop' || isModalOverlayTab
-  const isModal = sheet || isModalOverlayTab
+  const isModal = sheet
   const titleId = React.useId()
 
   const title =

@@ -289,11 +289,13 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         if (cancelled) return
         fullDone = true
         console.error('Search failed', err)
-        setResults([])
+        if (!shownInstantResults || shownInstantResults.length === 0) {
+          setResults([])
+          setError(err instanceof Error ? err.message : 'Search index failed to load')
+        }
         setHidden([])
         setShowingInstant(false)
         setSlowLoad(false)
-        setError(err instanceof Error ? err.message : 'Search index failed to load')
         setCompletedKey(searchKey)
       })
       .finally(() => {
@@ -312,6 +314,23 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   // built from exactly what is rendered, so activeIdx never lands on a collapsed row.
   const capped = useMemo(() => capGroups(grouped, expanded), [grouped, expanded])
   const nav = useMemo(() => buildNav(capped), [capped])
+  // Preserve the highlighted result across background RAG hydration so Enter always
+  // opens the exact row the user selected even if new higher-priority groups arrive.
+  const activeResultIdRef = useRef<string | null>(null)
+  useEffect(() => {
+    const current = nav[activeIdx]
+    activeResultIdRef.current = current?.kind === 'result' ? current.item.id : null
+  }, [nav, activeIdx])
+  useEffect(() => {
+    const targetId = activeResultIdRef.current
+    if (!targetId) return
+    const nextIdx = nav.findIndex((item) => item.kind === 'result' && item.item.id === targetId)
+    if (nextIdx >= 0 && nextIdx !== activeIdx) {
+      setActiveIdx(nextIdx)
+    }
+    // Only re-anchor when `nav` structure changes (e.g. background hydration).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nav])
   const hasSelectableResults =
     Boolean(query.trim()) &&
     !loading &&

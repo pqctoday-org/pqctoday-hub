@@ -102,6 +102,9 @@ import {
 } from '@/components/grammar'
 import { playgroundToolMeta } from './toolFrame/toolMeta'
 import { SANDBOX_SCENARIOS, type SandboxScenario } from '@/data/sandboxScenarios'
+import { additionalEvidenceLabels, evidenceForTool } from './toolEvidence'
+import { playgroundIndexCounts } from './indexCounts'
+import { PILOT_PLAYGROUND } from '@/data/pilotGrammarCopy'
 
 function SandboxScenarioWorkflowExpander({ scenario }: { scenario: SandboxScenario }) {
   const [open, setOpen] = useState(false)
@@ -131,9 +134,6 @@ function SandboxScenarioWorkflowExpander({ scenario }: { scenario: SandboxScenar
     </Expander>
   )
 }
-import { additionalEvidenceLabels, evidenceForTool } from './toolEvidence'
-import { playgroundIndexCounts } from './indexCounts'
-import { PILOT_PLAYGROUND } from '@/data/pilotGrammarCopy'
 
 // ---------------------------------------------------------------------------
 // Constants & small style maps

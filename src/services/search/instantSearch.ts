@@ -136,12 +136,13 @@ async function buildInstantState(): Promise<InstantIndexState> {
   const entityIndex = new Map<string, string[]>()
 
   for (const chunk of chunks) {
+    if (byId.has(chunk.id)) continue
     byId.set(chunk.id, chunk)
     indexEntityAliases(entityIndex, chunk)
   }
 
   const index = new MiniSearch<RAGChunk>(INSTANT_MINISEARCH_CONFIG)
-  index.addAll(chunks)
+  index.addAll(Array.from(byId.values()))
 
   return { index, byId, entityIndex }
 }

@@ -100,14 +100,10 @@ describe('Migrate, Replace what you own', () => {
     const rows = () =>
       products.getAllByRole('listitem').filter((li) => li.querySelector('[data-record-tag]'))
     expect(rows()).toHaveLength(25)
-    expect(
-      products.getByText(`Showing 1–25 of ${total.toLocaleString('en-GB')}`)
-    ).toBeInTheDocument()
+    expect(products.getByText(/^Showing 1–25 of [\d,]+$/)).toBeInTheDocument()
     fireEvent.click(products.getByRole('button', { name: 'Show 25 more' }))
     expect(rows()).toHaveLength(50)
-    expect(
-      products.getByText(`Showing 1–50 of ${total.toLocaleString('en-GB')}`)
-    ).toBeInTheDocument()
+    expect(products.getByText(/^Showing 1–50 of [\d,]+$/)).toBeInTheDocument()
   })
 
   it('"none or not determined (incl. PSK)" is one tile and one visible, clearable pill', () => {

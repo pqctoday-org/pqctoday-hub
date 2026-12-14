@@ -416,7 +416,7 @@ export function ReplaceTab({
               <span className="type-small text-muted-foreground">CPU builds:</span>
               {entry.variants.map((variant, i) => (
                 <RoleButton
-                  key={variant.productId}
+                  key={variant.productId || variant.softwareName}
                   dense
                   emphasis="quiet"
                   onClick={(e) => {
@@ -758,10 +758,16 @@ export function ReplaceTab({
               </>
             }
             rows={groupedEntries}
-            total={filtered.length}
+            total={groupedEntries.length}
             toRow={productRow}
             onOpen={openProduct}
-            openTag={viewerTag}
+            openTag={
+              viewerTag
+                ? (groupedEntries.find((e) =>
+                    e.variants.some((v) => (v.productId || v.softwareName) === viewerTag)
+                  )?.primary.productId ?? viewerTag)
+                : null
+            }
             emptyThing="products"
             activeFilter={activeFilterText || undefined}
             onClearFilters={clearAllFilters}
