@@ -22,6 +22,7 @@ import {
   resolveSplitRedirect,
 } from './manifest/moduleRedirects'
 import { MovedContentGate } from './MovedContentGate'
+import { LearnModuleNotFound } from './LearnModuleNotFound'
 import { ReviewedBadge } from '../ui/ReviewedBadge'
 import { RevisionDrilldownPanel } from '../ui/RevisionDrilldownPanel'
 import { useRevisions, byRecord } from '@/hooks/useRevisions'
@@ -79,10 +80,18 @@ export const PKILearningView: React.FC = () => {
 
   const isEmbed = useIsEmbedded()
 
-  // Derive moduleId from URL path (e.g. '/learn/pqc-101' → 'pqc-101')
-  const moduleId = location.pathname.replace(/^\/learn\/?/, '')
-  // Show progress sidebar for module pages (not dashboard, not quiz)
-  const showSidebar = !isDashboard && moduleId !== 'quiz' && moduleId !== ''
+  // Derive moduleId from URL path (e.g. '/learn/pqc-101' or '/learn/pqc-101/sub' → 'pqc-101')
+  const rawLearnSubpath = location.pathname.replace(/^\/learn\/?/, '')
+  const moduleId = rawLearnSubpath.split('/')[0] ?? ''
+  const isKnownLearnRoute =
+    isDashboard ||
+    moduleId === 'legacy' ||
+    moduleId === 'common-ground' ||
+    MODULE_COMPONENTS.has(moduleId) ||
+    Object.prototype.hasOwnProperty.call(ROUTE_ALIASES, moduleId) ||
+    SPLIT_MODULE_REDIRECTS.has(moduleId)
+  // Show progress sidebar for known module pages (not dashboard, not quiz, not 404)
+  const showSidebar = isKnownLearnRoute && !isDashboard && moduleId !== 'quiz' && moduleId !== ''
   const sectionCount = LEARN_SECTIONS[moduleId]?.length // eslint-disable-line security/detect-object-injection -- a module route indexes the catalogue
   const moduleMeta = MODULE_CATALOG[moduleId] // eslint-disable-line security/detect-object-injection
 
@@ -109,8 +118,10 @@ export const PKILearningView: React.FC = () => {
   //     `custom` manifest skips ModuleShell's header) keep the standalone link
   //     below — without it they'd have no way back at all.
   const hasOwnBackLink = Boolean(moduleMeta) && !CUSTOM_MODULE_IDS.has(moduleId)
-  // The quiz's setup page has its own breadcrumb back to Learn.
-  const showStandaloneBackLink = !isDashboard && !isEmbed && !hasOwnBackLink && moduleId !== 'quiz'
+  // The quiz's setup page has its own breadcrumb back to Learn; unknown slugs
+  // render LearnModuleNotFound which includes its own Back to Learn button.
+  const showStandaloneBackLink =
+    isKnownLearnRoute && !isDashboard && !isEmbed && !hasOwnBackLink && moduleId !== 'quiz'
 
   const openWorksheet = (trigger: HTMLButtonElement) => {
     const worksheet = worksheetRef.current
@@ -281,6 +292,8 @@ export const PKILearningView: React.FC = () => {
                   ))}
                   {/* Non-module journey path (no manifest). */}
                   <Route path="common-ground" element={<CommonGroundPath />} />
+                  {/* Unknown /learn/<slug> fallback — never render a blank shell. */}
+                  <Route path="*" element={<LearnModuleNotFound slug={moduleId} />} />
                 </Routes>
               </WorkshopEvidenceNavigation.Provider>
             </LearningActivityBoundary>

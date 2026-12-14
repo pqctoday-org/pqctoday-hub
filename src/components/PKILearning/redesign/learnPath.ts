@@ -28,8 +28,10 @@ export function stageOf(moduleId: string): number | null {
   return MODULE_BY_ID.get(moduleId)?.stage ?? null
 }
 
-/** Every module of the catalogue, in the order the catalogue lists them. */
-export const ALL_LEARN_MODULE_IDS: readonly string[] = LEARN_MODULES.map((m) => m.id)
+/** Every module of the catalogue, in the order the catalogue lists them (excludes the quiz). */
+export const ALL_LEARN_MODULE_IDS: readonly string[] = LEARN_MODULES.filter(
+  (m) => m.id !== 'quiz'
+).map((m) => m.id)
 
 export type PathTrack = 'essentials' | 'full'
 

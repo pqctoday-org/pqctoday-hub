@@ -503,6 +503,12 @@ describe('the move changed nothing a page shows', () => {
           'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports. Choose this over KPI Dashboard Builder when you want roadmap start-year context and your assessment planning index alongside your scores.',
         seo: 'Track PQC migration KPIs with a program start year, a Risk Posture measure from your assessment, and framework mappings in exports.',
       },
+      // 4.245.0: Cost Model Explorer clarifies five costing methods against a Cost-of-Inaction reference line.
+      'cost-model-explorer': {
+        brief:
+          'Compare five PQC migration costing methods against a Cost-of-Inaction reference line on one scenario, with a live Monte Carlo run',
+        seo: 'Compare five PQC migration costing methods against a Cost-of-Inaction reference line on one scenario, with a live Monte Carlo run',
+      },
     }
     if (key === 'workshopTools') {
       for (const tool of snapshot as { id: string; category: string; moduleLink: string }[]) {

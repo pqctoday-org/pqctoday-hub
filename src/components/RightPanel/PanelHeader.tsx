@@ -10,6 +10,8 @@ import type { RightPanelTab } from '@/types/HistoryTypes'
 interface PanelHeaderProps {
   /** Name of what the drawer shows: the Assistant, Bookmarks or the running workshop. */
   title: string
+  /** Optional ID applied to the heading so the surrounding dialog can reference it via `aria-labelledby`. */
+  titleId?: string
   activeTab: RightPanelTab
   /**
    * A visible Close control. On the phone sheet it comes first in the tab order; beside the page it is the last control of the
@@ -55,7 +57,13 @@ function WidthButtons() {
  * The drawer header. There are no tabs, and no expand or minimise buttons: what the drawer shows
  * is chosen by the top bar's Assistant and Bookmarks buttons (or a running guided workshop).
  */
-export const PanelHeader: React.FC<PanelHeaderProps> = ({ title, activeTab, onClose, docked }) => {
+export const PanelHeader: React.FC<PanelHeaderProps> = ({
+  title,
+  titleId,
+  activeTab,
+  onClose,
+  docked,
+}) => {
   const close = onClose && (
     <Button
       variant="ghost"
@@ -76,7 +84,9 @@ export const PanelHeader: React.FC<PanelHeaderProps> = ({ title, activeTab, onCl
     <div className="shrink-0 border-b border-border px-3 py-3 md:px-4">
       <div className="flex items-center gap-2">
         {!docked && close}
-        <h2 className="type-section-title min-w-0 flex-1 truncate">{title}</h2>
+        <h2 id={titleId} className="type-section-title min-w-0 flex-1 truncate">
+          {title}
+        </h2>
         {docked && (activeTab === 'chat' || activeTab === 'guide') && <WidthButtons />}
         {docked && close}
       </div>

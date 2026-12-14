@@ -48,14 +48,16 @@ import { useEffectiveTheme } from '@/hooks/useTheme'
 type ComponentKind =
   'application' | 'library' | 'hsm' | 'protocol' | 'key-store' | 'certificate-authority'
 
-interface ArchComponent {
+export interface ArchComponent {
   id: string
   kind: ComponentKind
   name: string
   /** e.g. version, vendor, FIPS cert, PQC support notes */
   detail: string
-  /** Comma-separated list of other component ids this depends on. */
+  /** Comma-separated list of other component ids this depends on (optional `id: label` per edge). */
   dependsOn: string
+  /** Optional algorithm / protocol label shown on outgoing arrows in the diagram. */
+  edgeProtocol?: string
 }
 
 const KIND_LABELS: Record<ComponentKind, string> = {
@@ -136,7 +138,8 @@ const seedComponents = (): ArchComponent[] => [
     kind: 'application',
     name: 'Customer-facing web app',
     detail: 'Public TLS endpoint',
-    dependsOn: 'lib-1, ca-1',
+    dependsOn: 'lib-1: TLS 1.3 (X25519+ML-KEM-768), ca-1',
+    edgeProtocol: '',
   },
   {
     id: 'lib-1',
@@ -144,6 +147,7 @@ const seedComponents = (): ArchComponent[] => [
     name: 'OpenSSL',
     detail: '3.5 LTS (native ML-KEM-768, ML-DSA-65; verify FIPS 140-3 boundary)',
     dependsOn: 'hsm-1',
+    edgeProtocol: 'PKCS#11 (RSA-2048 / ECDSA P-256)',
   },
   {
     id: 'hsm-1',
@@ -151,6 +155,7 @@ const seedComponents = (): ArchComponent[] => [
     name: 'Network HSM',
     detail: 'FIPS 140-3 L3, no ML-DSA firmware yet',
     dependsOn: '',
+    edgeProtocol: '',
   },
   {
     id: 'ca-1',
@@ -158,6 +163,7 @@ const seedComponents = (): ArchComponent[] => [
     name: 'Internal Root CA',
     detail: 'RSA-3072, hybrid roadmap 2027',
     dependsOn: '',
+    edgeProtocol: '',
   },
 ]
 
@@ -166,7 +172,18 @@ function sanitiseId(id: string): string {
   return id.replace(/[^a-zA-Z0-9_]/g, '_') || 'node'
 }
 
-function buildMermaid(components: ArchComponent[], theme: 'light' | 'dark' = 'light'): string {
+function sanitiseEdgeLabel(label: string): string {
+  // Strip characters that would break Mermaid |"..."| edge labels.
+  return label
+    .replace(/[|"\n\r]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export function buildMermaid(
+  components: ArchComponent[],
+  theme: 'light' | 'dark' = 'light'
+): string {
   const lines: string[] = ['flowchart LR']
   const kindsPresent = KIND_DIAGRAM_ORDER.filter((kind) => components.some((c) => c.kind === kind))
 
@@ -185,14 +202,23 @@ function buildMermaid(components: ArchComponent[], theme: 'light' | 'dark' = 'li
   }
 
   for (const c of components) {
-    const targets = c.dependsOn
+    const entries = c.dependsOn
       .split(',')
       .map((t) => t.trim())
       .filter(Boolean)
-    for (const target of targets) {
+    const defaultEdgeLabel = sanitiseEdgeLabel(c.edgeProtocol ?? '')
+    for (const entry of entries) {
+      const colonIdx = entry.indexOf(':')
+      const target = (colonIdx >= 0 ? entry.slice(0, colonIdx) : entry).trim()
+      const inlineLabel = colonIdx >= 0 ? sanitiseEdgeLabel(entry.slice(colonIdx + 1)) : ''
+      const edgeLabel = inlineLabel || defaultEdgeLabel
       // Only draw an edge if the target id is real.
       if (components.some((other) => other.id === target)) {
-        lines.push(`  ${sanitiseId(c.id)} --> ${sanitiseId(target)}`)
+        if (edgeLabel) {
+          lines.push(`  ${sanitiseId(c.id)} -->|"${edgeLabel}"| ${sanitiseId(target)}`)
+        } else {
+          lines.push(`  ${sanitiseId(c.id)} --> ${sanitiseId(target)}`)
+        }
       }
     }
   }
@@ -204,7 +230,14 @@ function buildMermaid(components: ArchComponent[], theme: 'light' | 'dark' = 'li
   return lines.join('\n')
 }
 
-function buildMarkdown(components: ArchComponent[], theme: 'light' | 'dark' = 'light'): string {
+function escapeMdCell(value: string): string {
+  return value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+}
+
+export function buildMarkdown(
+  components: ArchComponent[],
+  theme: 'light' | 'dark' = 'light'
+): string {
   let md = '# Crypto Architecture\n\n'
   md +=
     "*Documents the organisation's cryptographic architecture per NIST CSWP.39 §5.4 — " +
@@ -212,10 +245,10 @@ function buildMarkdown(components: ArchComponent[], theme: 'light' | 'dark' = 'l
     'inter-dependencies.*\n\n'
 
   md += '## Components\n\n'
-  md += '| Kind | Name | Detail | Depends on |\n'
-  md += '|---|---|---|---|\n'
+  md += '| Kind | Name | Detail | Depends on | Algorithm / protocol on edge |\n'
+  md += '|---|---|---|---|---|\n'
   for (const c of components) {
-    md += `| ${KIND_LABELS[c.kind]} | ${c.name || '—'} | ${c.detail || '—'} | ${c.dependsOn || '—'} |\n`
+    md += `| ${KIND_LABELS[c.kind]} | ${escapeMdCell(c.name) || '—'} | ${escapeMdCell(c.detail) || '—'} | ${escapeMdCell(c.dependsOn) || '—'} | ${escapeMdCell(c.edgeProtocol?.trim() ?? '') || '—'} |\n`
   }
 
   md += '\n## Dependency diagram\n\n'
@@ -338,7 +371,10 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
 
   const addRow = useCallback((kind: ComponentKind) => {
     setShowingSample(false)
-    setComponents((rows) => [...rows, { id: newId(), kind, name: '', detail: '', dependsOn: '' }])
+    setComponents((rows) => [
+      ...rows,
+      { id: newId(), kind, name: '', detail: '', dependsOn: '', edgeProtocol: '' },
+    ])
   }, [])
 
   const removeRow = useCallback((id: string) => {
@@ -606,6 +642,9 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
                 <th className="px-3 py-2 text-left font-semibold text-foreground">
                   Depends on (ids, comma-separated)
                 </th>
+                <th className="px-3 py-2 text-left font-semibold text-foreground">
+                  Algorithm / protocol on edge
+                </th>
                 <th className="px-3 py-2 text-left font-semibold text-foreground w-10">
                   <span className="sr-only">Actions</span>
                 </th>
@@ -666,6 +705,15 @@ export const CryptoArchitectureDiagram: React.FC<{ hideHeader?: boolean }> = ({
                           </option>
                         ))}
                     </datalist>
+                  </td>
+                  <td className="px-3 py-2 align-top">
+                    <Input
+                      value={c.edgeProtocol ?? ''}
+                      onChange={(e) => updateRow(c.id, { edgeProtocol: e.target.value })}
+                      placeholder="e.g. TLS 1.3 (X25519+ML-KEM-768)"
+                      aria-label={`Algorithm or protocol on edge from ${c.id}`}
+                      className="h-8 w-full min-w-0 text-xs font-mono"
+                    />
                   </td>
                   <td className="px-3 py-2 align-top">
                     <Button

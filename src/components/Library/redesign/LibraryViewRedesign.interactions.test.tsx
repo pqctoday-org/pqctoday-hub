@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, act } from '@testing-library/react'
+import { render, act, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { LibraryViewRedesign } from './LibraryViewRedesign'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -56,4 +56,14 @@ describe('Library search and role interactions', { timeout: 60_000 }, () => {
     // Architect has a non-empty preferred-category set, so the grid changes.
     expect(narrowedCount).not.toBe(allCount)
   }, 60_000)
+
+  it('collapses the At a glance stat tiles when a search query is active', () => {
+    renderView('/library')
+    expect(screen.getByRole('region', { name: 'At a glance' })).toBeInTheDocument()
+    const search = screen.getByRole('searchbox')
+    fireEvent.change(search, { target: { value: 'ML-KEM' } })
+    expect(screen.queryByRole('region', { name: 'At a glance' })).not.toBeInTheDocument()
+    fireEvent.change(search, { target: { value: '' } })
+    expect(screen.getByRole('region', { name: 'At a glance' })).toBeInTheDocument()
+  })
 })

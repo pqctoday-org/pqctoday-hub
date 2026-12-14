@@ -44,8 +44,11 @@ import { recordTypeLabel } from '../recordSemantics'
 import {
   COVERAGE_LABEL,
   buildProductRows,
+  effectiveFipsStatus,
+  formatProductsAside,
   isPqcCertificate,
   latestCertDate,
+  matchesProductSearch,
   pqcEvidenceKind,
   pqcEvidenceLabel,
   productKey,
@@ -101,7 +104,9 @@ const schemeText = (row: ProductCertification) =>
 const evidenceText = (row: ProductCertification) =>
   row.coverage === 'mixed'
     ? `${row.pqcCount} PQC · ${row.classicalCount} classical`
-    : COVERAGE_LABEL[row.coverage]
+    : row.coverage === 'none' && row.evaluatedClaimCount > 0
+      ? 'Evaluated claim (not ACVP/CMVP)'
+      : COVERAGE_LABEL[row.coverage]
 
 const evidenceColor = {
   pqc: 'text-success-legible',
@@ -125,13 +130,14 @@ function VerifiedChip({ item }: { item: SoftwareItem | undefined }) {
   )
 }
 
-/** Status: the lifecycle word (family 2), and the FIPS status when the catalogue holds one. */
+/** Status: the lifecycle word (family 2), and the reconciled FIPS status. */
 function StatusChips({ row, item }: { row: ProductCertification; item: SoftwareItem | undefined }) {
   const lifecycle = productLifecycle(row)
+  const fipsStatus = effectiveFipsStatus(row, item?.fipsStatus)
   return (
     <span className="flex flex-wrap gap-1">
       {lifecycle && <Chip family="lifecycle" word={lifecycle} />}
-      {item?.fipsStatus && <Chip family="category" word={`FIPS: ${item.fipsStatus}`} />}
+      {fipsStatus && <Chip family="category" word={`FIPS: ${fipsStatus}`} />}
     </span>
   )
 }
@@ -168,7 +174,7 @@ export function ProductsTab({
     (skip === 'register' ||
       certType === 'all' ||
       r.schemes.some((sc) => matchesCertType({ type: sc.scheme }, certType))) &&
-    (!needle || `${r.softwareName} ${productVendors(r).join(' ')}`.toLowerCase().includes(needle))
+    matchesProductSearch(r, needle)
   const visible = useMemo(
     () => rows.filter((r) => matches(r)),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- matches reads exactly these
@@ -298,6 +304,11 @@ export function ProductsTab({
 
   const viewerRecord: ViewerRecord | null = openRow ? productViewerRecord(openRow) : null
 
+  const euccCatalogueEmpty = useMemo(
+    () =>
+      !allRows.some((r) => r.schemes.some((sc) => matchesCertType({ type: sc.scheme }, 'eucc'))),
+    [allRows]
+  )
   const registerCount = (id: string) =>
     rows.filter(
       (r) =>
@@ -379,17 +390,39 @@ export function ProductsTab({
             ),
           },
         ]),
+    ...(euccCatalogueEmpty && registerCount('eucc') === 0
+      ? [
+          {
+            id: 'eucc-note',
+            title: 'EUCC (ENISA): 0',
+            children: (
+              <p className="type-small text-muted-foreground">
+                EUCC scheme launched in 2025; no ENISA PQC certificates published yet.
+              </p>
+            ),
+          },
+        ]
+      : []),
   ]
+
+  const coverageTileCounts = COVERAGE_CLASSES.map((c) => ({
+    ...c,
+    count: classCount(c.id),
+  }))
+  const coverageTileSum = coverageTileCounts.reduce((sum, c) => sum + c.count, 0)
+  const hasMultiSchemeOverlap =
+    coverageTileSum > totals.products || rows.some((r) => r.schemes.length > 1)
 
   const tiles = (
     <StatTiles
       title="At a glance"
       hideTitle={false}
-      aside={`${totals.products} products with ${totals.certificates} certificates`}
-      tiles={COVERAGE_CLASSES.map((c) => ({
+      aside={formatProductsAside(totals, hasMultiSchemeOverlap)}
+      info="This Products view counts catalogue products cross-referenced to certificates; switch to Certificates for the full certificate register counted in the page header. Because a single product can hold certificates under multiple schemes (e.g. NIST CAVP plus Common Criteria), tile and register counts can sum to more than the unique product total."
+      tiles={coverageTileCounts.map((c) => ({
         id: c.id,
         label: c.label,
-        value: classCount(c.id).toLocaleString('en-GB'),
+        value: c.count.toLocaleString('en-GB'),
         action: 'See the list ›',
         pressed: coverage === c.id,
         onSelect: () => setCoverage(coverage === c.id ? null : c.id),
@@ -429,25 +462,38 @@ export function ProductsTab({
     <ComplianceTabFrame
       chrome={chrome}
       notice={
-        notice ? (
-          <div data-notice>
-            <DeepLinkNotice
-              kind={notice.kind}
-              message={notice.message}
-              onUndo={
-                notice.kind === 'widened'
-                  ? () => {
-                      setShowAll(notice.before.showAll)
-                      setPqcOnly(notice.before.pqcOnly)
-                      setNotice(null)
-                    }
-                  : undefined
-              }
-              onDismiss={() => {
-                if (notice.kind === 'not-found') onCloseProduct?.()
-                setNotice(null)
-              }}
-            />
+        notice || (certType === 'eucc' && euccCatalogueEmpty && registerCount('eucc') === 0) ? (
+          <div className="flex flex-col gap-2">
+            {notice && (
+              <div data-notice>
+                <DeepLinkNotice
+                  kind={notice.kind}
+                  message={notice.message}
+                  onUndo={
+                    notice.kind === 'widened'
+                      ? () => {
+                          setShowAll(notice.before.showAll)
+                          setPqcOnly(notice.before.pqcOnly)
+                          setNotice(null)
+                        }
+                      : undefined
+                  }
+                  onDismiss={() => {
+                    if (notice.kind === 'not-found') onCloseProduct?.()
+                    setNotice(null)
+                  }}
+                />
+              </div>
+            )}
+            {certType === 'eucc' && euccCatalogueEmpty && registerCount('eucc') === 0 && (
+              <p
+                data-testid="eucc-zero-note"
+                className="type-small rounded-xl border border-border bg-muted/40 px-3 py-2 text-muted-foreground"
+              >
+                EUCC (ENISA): 0 — the EUCC scheme launched in 2025; no ENISA PQC certificates have
+                been published yet.
+              </p>
+            )}
           </div>
         ) : undefined
       }
@@ -497,6 +543,7 @@ function productViewerRecord(row: ProductCertification): ViewerRecord {
   const lifecycle = productLifecycle(row)
   const verified = item?.lastVerifiedDate?.trim() || null
   const vendors = vendorText(row)
+  const fipsStatus = effectiveFipsStatus(row, item?.fipsStatus)
   return {
     tag: productKey(row),
     typeLabel: 'Product',
@@ -514,8 +561,8 @@ function productViewerRecord(row: ProductCertification): ViewerRecord {
     },
     facts: [
       { key: 'certification', value: schemeText(row) },
-      { key: 'coverage', value: COVERAGE_LABEL[row.coverage] },
-      ...(item?.fipsStatus ? [{ key: 'fips_status', value: item.fipsStatus }] : []),
+      { key: 'coverage', value: evidenceText(row) },
+      ...(fipsStatus ? [{ key: 'fips_status', value: fipsStatus }] : []),
       ...(item ? productIndustryFacts(item) : []),
     ],
     detail: (

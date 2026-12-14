@@ -38,6 +38,7 @@ import {
   roleLabel,
   PERSONA_CHIP_LABEL,
   FEATURE_PLAYGROUNDS,
+  FULL_PLAYGROUNDS,
   featurePlaygroundsFor,
   SANDBOX_ACCESS_URL,
 } from './cryptoLabMeta'
@@ -83,6 +84,7 @@ import {
   type FacetColumnGroup,
   FacetPill,
   HowItRunsChip,
+  InlineCodeText,
   FilterRow,
   LearningFrame,
   LensBar,
@@ -99,9 +101,39 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { playgroundToolMeta } from './toolFrame/toolMeta'
+import { SANDBOX_SCENARIOS, type SandboxScenario } from '@/data/sandboxScenarios'
 import { additionalEvidenceLabels, evidenceForTool } from './toolEvidence'
 import { playgroundIndexCounts } from './indexCounts'
 import { PILOT_PLAYGROUND } from '@/data/pilotGrammarCopy'
+
+function SandboxScenarioWorkflowExpander({ scenario }: { scenario: SandboxScenario }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Expander
+      title="View scenario workflow"
+      compact
+      open={open}
+      onOpenChange={setOpen}
+      className="mt-1 border-b-0 pt-0.5"
+    >
+      {open && (
+        <div className="space-y-1.5 pt-1 type-small text-muted-foreground">
+          <p className="text-foreground/90">
+            <InlineCodeText text={scenario.useCase} />
+          </p>
+          <p>
+            <strong className="text-foreground">Container tool:</strong> {scenario.tool.name}
+          </p>
+          <p>
+            <strong className="text-foreground">What running locally establishes:</strong> Executes
+            the real container workflow above in an isolated Docker runtime; this browser preview
+            documents the scenario scope only and does not run live cryptography or capture output.
+          </p>
+        </div>
+      )}
+    </Expander>
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Constants & small style maps
@@ -544,6 +576,25 @@ export const PlaygroundWorkshop = () => {
     )
   }, [searchActive, trimmedSearch, visibleTools, sortTools])
 
+  // Include the standalone Full Playgrounds in catalog search so queries like
+  // "KAT", "ACVP", "validation", "PKCS#11", "KMIP", or "Wycheproof" surface
+  // the corresponding workbench instead of 0 tools.
+  const searchFullPlaygrounds = useMemo(() => {
+    if (!searchActive) return []
+    const q = trimmedSearch.toLowerCase()
+    const queries = expandSearchQuery(q)
+    const hit = (hay: string) => queries.some((term) => hay.includes(term))
+    return FULL_PLAYGROUNDS.filter((item) => {
+      if (runFilter === 'sandbox' && !item.requiresLocalSandbox) return false
+      return (
+        hit(item.title.toLowerCase()) ||
+        hit(item.description.toLowerCase()) ||
+        hit(item.tag.toLowerCase()) ||
+        (item.keywords?.some((k) => hit(k.toLowerCase())) ?? false)
+      )
+    })
+  }, [searchActive, trimmedSearch, runFilter])
+
   const myTools = useMemo(
     () => sortTools(visibleTools.filter((t) => myPlaygroundTools.includes(t.id))),
     [visibleTools, myPlaygroundTools, sortTools]
@@ -708,6 +759,8 @@ export const PlaygroundWorkshop = () => {
     const bookmarked = myPlaygroundTools.includes(tool.id)
     const evidence = evidenceForTool(tool.id)
     const evidenceLabels = additionalEvidenceLabels(evidence, howItRuns)
+    const sandboxScenario =
+      locked && tool.sandbox ? SANDBOX_SCENARIOS.find((s) => `sbx-${s.id}` === tool.id) : undefined
     return {
       id: tool.id,
       tag: tool.pt_id,
@@ -755,6 +808,7 @@ export const PlaygroundWorkshop = () => {
           {tool.algorithms.length > 0 && (
             <p className="type-small text-muted-foreground">{tool.algorithms.join(' · ')}</p>
           )}
+          {sandboxScenario && <SandboxScenarioWorkflowExpander scenario={sandboxScenario} />}
         </>
       ),
       action: {
@@ -1034,7 +1088,7 @@ export const PlaygroundWorkshop = () => {
     value: searchText,
     onChange: setSearchText,
     label: 'Search playground',
-    placeholder: `Search ${GRID_TOOL_COUNT} tools, algorithms or keywords…`,
+    placeholder: `Search ${GRID_TOOL_COUNT} tools or keywords…`,
     dataAttrs: { 'data-playground-search': '' } as Record<`data-${string}`, string>,
   }
 
@@ -1168,6 +1222,10 @@ export const PlaygroundWorkshop = () => {
   )
 
   if (searchActive) {
+    const searchCards = [
+      ...searchFullPlaygrounds.map(toFeatureCard),
+      ...searchResults.map((tool) => toToolCard(tool, true)),
+    ]
     header = (
       <PageHeader
         eyebrow="Playground"
@@ -1175,12 +1233,21 @@ export const PlaygroundWorkshop = () => {
         forYou={forYou}
         titleClassName="page-title"
         count={{
-          value: searchResults.length,
-          unit: searchResults.length === 1 ? 'tool' : 'tools',
+          value: searchCards.length,
+          unit: searchCards.length === 1 ? 'tool' : 'tools',
         }}
       />
     )
-    main = renderGrid(searchResults, true, 'Search results', { aside: paletteButton })
+    main = (
+      <CardGrid
+        title="Search results"
+        hideTitle
+        aside={paletteButton}
+        cards={searchCards}
+        emptyThing="tools"
+        onClearFilters={clearFilters}
+      />
+    )
   } else if (activeVerb) {
     const verbName = VERBS.find((v) => v.id === activeVerb)?.label ?? activeVerb
     header = (
@@ -1209,22 +1276,19 @@ export const PlaygroundWorkshop = () => {
         <EmptyState thing="saved tools" reason="not-recorded" />
       )
   } else if (fullMode) {
+    const fullCards = FULL_PLAYGROUNDS.map(toFeatureCard)
     header = (
       <PageHeader
         eyebrow="Playground"
         title="Full playgrounds"
         titleClassName="page-title"
         summary="Complete workbenches with their own pages. Each one is also reachable from the category it belongs to."
-        count={{ value: FULL_PLAYGROUND_COUNT, unit: 'full playgrounds' }}
+        count={{ value: fullCards.length, unit: 'full playgrounds' }}
       />
     )
     main = (
       <>
-        <CardGrid
-          title="Full playgrounds"
-          hideTitle
-          cards={FEATURE_PLAYGROUNDS.map(toFeatureCard)}
-        />
+        <CardGrid title="Full playgrounds" hideTitle cards={fullCards} />
         <PythonWorkbenchLink />
       </>
     )

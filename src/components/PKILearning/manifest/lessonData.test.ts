@@ -340,6 +340,14 @@ describe('the move changed nothing a page shows', () => {
       expect(meta.structuredData?.timeRequired).toBe(`PT${minutes[0]}M`)
       meta.structuredData!.timeRequired = `PT${minutes[1]}M`
     }
+    // 4.245.0: routeMeta strips "(Draft)" suffixes from published lesson SEO titles.
+    const acvpMeta = expected['/learn/acvp-lab-workflow'] as { title?: string } | undefined
+    if (acvpMeta?.title) {
+      acvpMeta.title = acvpMeta.title
+        .replace(/\s*\(Draft\)\s*/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    }
     expect(now.routeMeta).toEqual(expected)
   })
 

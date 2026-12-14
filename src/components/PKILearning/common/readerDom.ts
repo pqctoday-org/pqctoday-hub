@@ -26,7 +26,10 @@ export function readSections(root: HTMLElement, moduleId: string): MapSection[] 
     if (el.dataset.readerKind === 'prerequisites' || el.dataset.readerKind === 'end') return
     seen.add(id)
     const heading = el.querySelector('h1, h2, h3, h4')
-    out.push({ id, title: labels.get(id) || squash(heading?.textContent) || id })
+    const rawTitle = labels.get(id) || squash(heading?.textContent) || id
+    // Strip manual section prefixes ("1. ", "2b. ", "9A. ") because ContentsRail auto-numbers items.
+    const title = rawTitle.replace(/^\d+[a-zA-Z]?\.\s+/, '') || rawTitle
+    out.push({ id, title })
   })
   return out
 }

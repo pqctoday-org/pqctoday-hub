@@ -17,9 +17,11 @@ import {
   forYouViewRows,
   frameworksByPhase,
   frameworksByRegion,
+  rankGlobalForYou,
   ruleMakerBodies,
   sortedByConfidence,
 } from './forYouSelection'
+import { buildRegister } from '../obligations/obligationsModel'
 
 const active = complianceFrameworks.filter((f) => f.status !== 'deprecated')
 const TIERS = ['mandatory', 'recognized', 'cross-border', 'advisory'] as const
@@ -156,5 +158,43 @@ describe('For You rows by persona', () => {
       (f) => f.requiresPQC && f.enforcementBody?.trim() === first.id
     ).length
     expect(first.reason).toContain(`${independentCount} framework`)
+  })
+})
+
+describe('rankGlobalForYou', () => {
+  it('ranks foundational global PQC standards ahead of historical regional rules when Region is Global', () => {
+    const register = buildRegister({ industry: null, country: null })
+    // Simulate a role ordering that puts oldest milestones first (e.g. 2016 RBI, 2020 ETSI TS 103 744)
+    const oldestFirst = [...register].sort(
+      (a, b) =>
+        (a.milestones[0]?.year ?? Number.MAX_SAFE_INTEGER) -
+        (b.milestones[0]?.year ?? Number.MAX_SAFE_INTEGER)
+    )
+    const ranked = rankGlobalForYou(oldestFirst)
+    const idsList = ranked.map((r) => r.framework.id)
+
+    const idx = (id: string) => idsList.indexOf(id)
+    expect(idx('FIPS-203')).toBeGreaterThanOrEqual(0)
+    expect(idx('FIPS-204')).toBeGreaterThanOrEqual(0)
+    expect(idx('FIPS-205')).toBeGreaterThanOrEqual(0)
+    expect(idx('FIPS-140-3')).toBeGreaterThanOrEqual(0)
+    expect(idx('NIST-IR-8547')).toBeGreaterThanOrEqual(0)
+    expect(idx('CNSA-2')).toBeGreaterThanOrEqual(0)
+    expect(idx('BSI-TR-02102')).toBeGreaterThanOrEqual(0)
+    expect(idx('ANSSI')).toBeGreaterThanOrEqual(0)
+
+    const rbiIdx = idx('rbi-cyber-security-framework-2016')
+    const etsiIdx = idx('ETSI-TS103744')
+    if (rbiIdx >= 0) {
+      expect(idx('FIPS-203')).toBeLessThan(rbiIdx)
+      expect(idx('NIST-IR-8547')).toBeLessThan(rbiIdx)
+      expect(idx('CNSA-2')).toBeLessThan(rbiIdx)
+      expect(idx('ANSSI')).toBeLessThan(rbiIdx)
+    }
+    if (etsiIdx >= 0) {
+      expect(idx('FIPS-203')).toBeLessThan(etsiIdx)
+      expect(idx('FIPS-140-3')).toBeLessThan(etsiIdx)
+      expect(idx('BSI-TR-02102')).toBeLessThan(etsiIdx)
+    }
   })
 })

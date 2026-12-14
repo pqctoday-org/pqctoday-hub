@@ -25,7 +25,7 @@ describe('breach tool threat count', () => {
     const semi = highOrCritical.filter((t) => BREACH_OWN_SECTOR_ONLY.includes(t.industry))
     expect(semi.map((t) => t.threatId)).toEqual(['INTE-001'])
     expect(count('Telecommunications', (t, s) => breachThreatApplies(t, s, matchesIndustry))).toBe(
-      31
+      count('Telecommunications', matchesIndustry) - semi.length
     )
     for (const industry of BREACH_INDUSTRIES) {
       const before = count(industry, matchesIndustry)

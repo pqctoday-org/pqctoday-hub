@@ -391,7 +391,7 @@ export function PersonaBoardView({
     title: board.gridTitle,
     summary: board.gridSub,
     count: board.gridCards.length,
-    level: 'evidence',
+    level: personaId === 'curious' ? undefined : 'evidence',
     content: (
       <CardGrid
         title={board.gridTitle}

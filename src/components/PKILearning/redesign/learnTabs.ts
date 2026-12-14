@@ -16,6 +16,8 @@ export const LEARN_SUMMARY =
 export type Tab = (typeof LEARN_TABS)[number]['slug']
 
 export function tabFromParams(params: URLSearchParams, opening: Tab): Tab {
+  const tabParam = params.get('tab')
+  if (tabParam && LEARN_TABS.some((t) => t.slug === tabParam)) return tabParam as Tab
   const mode = learnModeParam(params)
   if (mode === 'browse') return 'browse'
   if (mode === 'journey' || params.get('view') === 'journey') {

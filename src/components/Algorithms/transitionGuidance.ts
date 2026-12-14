@@ -14,7 +14,11 @@ export const TRANSITION_GUIDANCE_NOTE =
 export const DATE_SOURCE_NOT_RECORDED_NOTE =
   'This row carries the same wording as the NIST IR 8547 dates, but its region is not NIST and the catalogue does not record which document sets this date for that body.'
 
-export type TransitionDateSource = 'nist-ir-8547' | 'not-recorded'
+export const IETF_HYBRID_CLASSICAL_DISALLOWANCE_NOTE =
+  '2035 (Disallowed) reflects NIST IR 8547 disallowance of the classical component after 2035 (not an IETF mandate); IETF RFC 10024 specifies the hybrid KEM construction without setting a deprecation deadline.'
+
+export type TransitionDateSource =
+  'nist-ir-8547' | 'ietf-hybrid-classical-nist-ir-8547' | 'not-recorded'
 
 const IR_8547_LABELS = new Set([
   '2030 (Deprecated) / 2035 (Disallowed)',
@@ -29,7 +33,15 @@ const IR_8547_LABELS = new Set([
  * Which source the UI may name for a transition date label, or null when the
  * label is not one of the IR 8547 forms (the label is then shown on its own).
  */
-export function transitionDateSource(label: string, region: string): TransitionDateSource | null {
+export function transitionDateSource(
+  label: string,
+  region: string,
+  fn?: string
+): TransitionDateSource | null {
   if (!IR_8547_LABELS.has(label.trim())) return null
-  return region === 'NIST' ? 'nist-ir-8547' : 'not-recorded'
+  if (region === 'NIST') return 'nist-ir-8547'
+  if (region === 'IETF' && fn && /hybrid\s+kem/i.test(fn)) {
+    return 'ietf-hybrid-classical-nist-ir-8547'
+  }
+  return 'not-recorded'
 }

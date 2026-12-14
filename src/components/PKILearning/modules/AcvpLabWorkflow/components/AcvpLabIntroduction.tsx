@@ -996,7 +996,7 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
             file’s SHA-256 and one case record per test case.
           </li>
           <li>
-            Fill every TODO: the evidence class; the source (for NIST ACVP-Server material the
+            Fill every placeholder: the evidence class; the source (for NIST ACVP-Server material the
             commit, upstream path, retrieval date and upstream SHA-256); each case’s operation,
             parameters and positive/negative expectation; and a lineage record for any subset,
             rename or change of operation.

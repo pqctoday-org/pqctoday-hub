@@ -123,3 +123,58 @@ export function nextMilestone(entries: ProgressEntry[], currentYear: number): Pr
     .sort((a, b) => (a.year as number) - (b.year as number))
   return upcoming[0] ?? null
 }
+
+export interface ProgressScopeSummary {
+  /** Distinct active frameworks represented in `entries`. */
+  uniqueFrameworks: number
+  /** Distinct frameworks with at least one passed milestone. */
+  passed: number
+  /** Distinct frameworks with at least one current-year or future milestone. */
+  ahead: number
+  /** Distinct frameworks with no structured date recorded. */
+  undated: number
+  /** Frameworks counted in both `passed` and `ahead` because they span multiple phases. */
+  multiPhaseOverlap: number
+}
+
+/**
+ * Reconciles date-class tile counts against the unique active-entry count on
+ * Rules & standards. Multi-phase frameworks with both passed and upcoming
+ * milestones appear in both `passed` and `ahead`, so
+ * `passed + ahead + undated === uniqueFrameworks + multiPhaseOverlap`.
+ */
+export function summarizeProgressScope(entries: readonly ProgressEntry[]): ProgressScopeSummary {
+  const all = new Set<string>()
+  const passed = new Set<string>()
+  const ahead = new Set<string>()
+  const undated = new Set<string>()
+
+  for (const e of entries) {
+    const id = e.framework.id
+    all.add(id)
+    if (e.bucket === 'passed') passed.add(id)
+    else if (e.bucket === 'ongoing') undated.add(id)
+    else ahead.add(id)
+  }
+
+  let multiPhaseOverlap = 0
+  for (const id of passed) {
+    if (ahead.has(id)) multiPhaseOverlap += 1
+  }
+
+  return {
+    uniqueFrameworks: all.size,
+    passed: passed.size,
+    ahead: ahead.size,
+    undated: undated.size,
+    multiPhaseOverlap,
+  }
+}
+
+/** Human-readable aside reconciling date-bucket totals with unique active entries. */
+export function formatProgressAside(summary: ProgressScopeSummary): string {
+  const base = `${summary.uniqueFrameworks.toLocaleString('en-GB')} active entries`
+  return summary.multiPhaseOverlap > 0
+    ? `${base} (${summary.multiPhaseOverlap} with both passed and ahead dates)`
+    : base
+}

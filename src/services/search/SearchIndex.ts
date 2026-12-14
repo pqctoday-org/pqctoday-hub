@@ -28,33 +28,40 @@ export interface SearchResult extends SearchChunk {
   match: Record<string, string[]>
 }
 
-let buildPromise: Promise<void> | null = null
+let inFlightIndexPromise: Promise<MiniSearch<RAGChunk>> | null = null
 
-/** Pre-load the index on first ⌘K open. Subsequent calls resolve immediately. */
+/**
+ * Pre-load the index on first ⌘K open. Concurrent callers share a single
+ * in-flight promise (preventing race conditions on rapid open/close); any
+ * actual network or parse failure clears the memo so a later call can retry.
+ */
 export function getSearchIndex(): Promise<MiniSearch<RAGChunk>> {
   const unified = UnifiedSearchService.getInstance()
   const ready = unified.index
   if (unified.isReady && ready) {
     return Promise.resolve(ready)
   }
-  if (!buildPromise) {
-    buildPromise = unified.loadCached().finally(() => {
-      buildPromise = null
-    })
+  if (!inFlightIndexPromise) {
+    inFlightIndexPromise = unified
+      .loadCached()
+      .then(() => {
+        const built = UnifiedSearchService.getInstance().index
+        if (!built) {
+          throw new Error('SearchIndex: failed to initialize')
+        }
+        return built
+      })
+      .finally(() => {
+        inFlightIndexPromise = null
+      })
   }
-  return buildPromise.then(() => {
-    const built = UnifiedSearchService.getInstance().index
-    if (!built) {
-      throw new Error('SearchIndex: failed to initialize')
-    }
-    return built
-  })
+  return inFlightIndexPromise
 }
 
 /** Invalidate cache + force rebuild (e.g., after corpus update). */
 export async function invalidateSearchCache(): Promise<void> {
   await UnifiedSearchService.getInstance().invalidateCache()
-  buildPromise = null
+  inFlightIndexPromise = null
 }
 
 export async function search(

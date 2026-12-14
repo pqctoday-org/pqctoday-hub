@@ -42,7 +42,6 @@ import { PILOT_SITE_PAGES } from '@/data/pilotGrammarCopy'
 import { HubLensRow } from '@/components/shared/HubLensRow'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { logReportViewed, logReportCta } from '@/utils/analytics'
-import { EXAMPLE_REPORT_URL } from '@/data/exampleReport'
 import { PersonaSuggestionCard } from '@/components/Assess/PersonaSuggestionCard'
 import { getBeltTierLabel } from '@/data/personaConfig'
 import { useAwarenessScore } from '@/hooks/useAwarenessScore'
@@ -50,7 +49,7 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { usePageActionsStore } from '@/store/usePageActionsStore'
 import { buildReportShareUrl } from './sections/reportContentActions'
 import { ReportSummary, answersGiven } from './ReportSummary'
-import { TRACK_INFO } from '@/components/Assess/redesign/assessFlowModel'
+import { hasAnyAnswer, TRACK_INFO } from '@/components/Assess/redesign/assessFlowModel'
 
 const planningIssueUrl = buildFlagUrl({
   category: 'pqc-tool-endorsement',
@@ -100,7 +99,8 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   const phoneGutter = usePhoneGutter(simEmbed)
   const isPhone = useIsMobileShell()
   const forYou = usePersonaForYou('/report')
-  const { assessmentStatus, getInput, setResult, lastResult } = useAssessmentStore()
+  const assessmentState = useAssessmentStore()
+  const { assessmentStatus, getInput, setResult, lastResult } = assessmentState
   const livePersona = usePersonaStore((state) => state.selectedPersona)
   const [searchParams] = useSearchParams()
   const { view: linkedView, pending: linkResolutionPending } =
@@ -109,6 +109,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   const sharedLinkPending = carriesLink && linkResolutionPending
   const linkedScope = !!linkedView || sharedLinkPending
   const input = getInput()
+  const hasOwnAnswers = hasAnyAnswer(assessmentState) || !!input
   // `getInput()` builds a fresh AssessmentInput on every store read, so plain
   // useMemo([input]) never hits. Key on a stable serialization instead — the
   // input is ~30 small primitive/array fields, so stringify is cheap relative
@@ -133,7 +134,10 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   useEffect(() => {
     let cancelled = false
     if (linkedScope) return
-    if ((assessmentStatus === 'complete' || assessmentStatus === 'in-progress') && input) {
+    if (
+      (assessmentStatus === 'complete' || assessmentStatus === 'in-progress' || hasOwnAnswers) &&
+      input
+    ) {
       // Re-using a previously-computed result if the inputKey is unchanged
       // (avoids re-running the pipeline on every render — same purpose the
       // earlier useMemo served).
@@ -204,7 +208,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inputKey, assessmentStatus, lastResult, linkedScope, computeAttempt])
+  }, [inputKey, assessmentStatus, hasOwnAnswers, lastResult, linkedScope, computeAttempt])
 
   const ownResult = computeState.result
   const reportComputing = computeState.computing
@@ -256,7 +260,8 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // No link and no assessment of their own: show the worked example (with a
   // "sample" banner) instead of an empty page. Never inside the simulation,
   // and never while a link is still resolving (the hook sets it in an effect).
-  const showSample = !linkedView && !simEmbed && !carriesLink && assessmentStatus === 'not-started'
+  const showSample =
+    !linkedView && !simEmbed && !carriesLink && assessmentStatus === 'not-started' && !hasOwnAnswers
   const sharedView = useMemo(
     () => linkedView ?? (showSample ? sampleReportView(livePersona) : null),
     [linkedView, showSample, livePersona]
@@ -407,23 +412,32 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
   // decodable shared/example link either (an undecodable token is ignored
   // rather than surfaced as an error — falls through to this same screen).
   if (!result) {
+    const isInProgress = assessmentStatus === 'in-progress' || hasOwnAnswers
     const isCurious = selectedPersona === 'curious'
-    const emptyNote = `${
-      isCurious
-        ? 'Curious what a finished report looks like? Browse an example before committing to the assessment, or jump straight in.'
-        : 'Complete the PQC Risk Assessment to generate an educational priority report with transparent assumptions, candidate migration actions and suggested learning steps, or open a worked example first.'
-    } The report turns assessment answers into a learning view of possible cryptographic exposure, candidate priorities, and evidence to investigate. Use the example to understand the model, then complete the assessment when you are ready to explore how different answers change the output.`
+    const emptyNote = isInProgress
+      ? 'Your assessment is in progress with partial answers, but a few more required answers are needed before a priority score can be computed. Resume where you left off to finish your report.'
+      : `${
+          isCurious
+            ? 'Curious what a finished report looks like? Browse an example before committing to the assessment, or jump straight in.'
+            : 'Complete the PQC Risk Assessment to generate an educational priority report with transparent assumptions, candidate migration actions and suggested learning steps, or open a worked example first.'
+        } The report turns assessment answers into a learning view of possible cryptographic exposure, candidate priorities, and evidence to investigate. Use the example to understand the model, then complete the assessment when you are ready to explore how different answers change the output.`
+    const emptyTitle = isInProgress
+      ? 'Assessment in progress — finish a few more questions to view your report.'
+      : 'No report yet.'
+    const emptyAction = isInProgress
+      ? { label: 'Resume assessment →', href: '/assess' }
+      : { label: 'Start assessment', href: '/assess' }
     // Inside the simulation the pane stays headless: the block alone, under an H2.
     if (simEmbed)
       return (
         <div className={phoneGutter}>
           <BlockFrame
-            title="No Report Yet"
+            title={isInProgress ? 'Assessment in progress' : 'No Report Yet'}
             hideTitle={false}
             status="empty"
-            emptyTitle="No report yet."
+            emptyTitle={emptyTitle}
             emptyNote={emptyNote}
-            emptyAction={{ label: 'Start assessment', href: '/assess' }}
+            emptyAction={emptyAction}
           />
         </div>
       )
@@ -445,7 +459,7 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
             notA="a system scan or a legal or compliance determination"
             action={{
               label: 'See an example report',
-              href: EXAMPLE_REPORT_URL,
+              href: '/report?example=1',
               onClick: () => logReportCta('view-example'),
             }}
           />
@@ -455,9 +469,9 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
             title="Your report"
             hideTitle={false}
             status="empty"
-            emptyTitle="No report yet."
+            emptyTitle={emptyTitle}
             emptyNote={emptyNote}
-            emptyAction={{ label: 'Start assessment', href: '/assess' }}
+            emptyAction={emptyAction}
           />
         }
       />
@@ -514,19 +528,25 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
           </span>
         </div>
       )}
-      {!sharedView && assessmentStatus === 'in-progress' && (
-        <div data-notice className="type-small flex flex-wrap items-center gap-2">
-          <AlertCircle size={16} className="shrink-0 text-warning-legible" aria-hidden="true" />
-          <span>Assessment in progress — report reflects your current answers.</span>
-          <Link
-            to="/assess"
-            onClick={() => logReportCta('complete-assessment')}
-            className="font-semibold text-primary-legible underline underline-offset-2"
+      {!sharedView &&
+        (assessmentStatus === 'in-progress' ||
+          (assessmentStatus === 'not-started' && hasOwnAnswers)) && (
+          <div
+            data-notice
+            data-testid="report-partial-resume-banner"
+            className="type-small flex flex-wrap items-center gap-2"
           >
-            Complete Assessment
-          </Link>
-        </div>
-      )}
+            <AlertCircle size={16} className="shrink-0 text-warning-legible" aria-hidden="true" />
+            <span>Assessment in progress — this partial report reflects your current answers.</span>
+            <Link
+              to="/assess"
+              onClick={() => logReportCta('complete-assessment')}
+              className="font-semibold text-primary-legible underline underline-offset-2"
+            >
+              Resume assessment →
+            </Link>
+          </div>
+        )}
       {!sharedView && (
         <div data-notice className="empty:hidden">
           <PersonaSuggestionCard />
@@ -559,9 +579,15 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         about={
           sharedView?.sample
             ? 'a sample report for a fictional US bank'
-            : result.assessmentProfile?.mode === 'quick'
-              ? `a fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
-              : undefined
+            : !sharedView
+              ? result.assessmentProfile?.mode === 'quick'
+                ? `your fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+                : result.assessmentProfile
+                  ? `your assessment report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+                  : 'your assessment report'
+              : result.assessmentProfile?.mode === 'quick'
+                ? `a fast-track report from ${answersGiven(result.assessmentProfile)} of ${TRACK_INFO.comprehensive.count} answers`
+                : undefined
         }
         notA="a system scan or a legal or compliance determination"
         more={noticeMore}
@@ -656,14 +682,28 @@ export const ReportView: React.FC<{ simEmbed?: boolean }> = ({ simEmbed = false 
         />
       }
       filters={filters}
-      tiles={<ReportSummary result={result} shared={isShared} reveal={reveal} part="tiles" />}
+      tiles={
+        <ReportSummary
+          result={result}
+          shared={isShared}
+          sample={sharedView?.sample}
+          reveal={reveal}
+          part="tiles"
+        />
+      }
       main={
         <BlockBoundary
           title="Assessment report"
           errorThing="the report summary"
           reportUrl={planningIssueUrl}
         >
-          <ReportSummary result={result} shared={isShared} reveal={reveal} part="main" />
+          <ReportSummary
+            result={result}
+            shared={isShared}
+            sample={sharedView?.sample}
+            reveal={reveal}
+            part="main"
+          />
         </BlockBoundary>
       }
       sections={sections}

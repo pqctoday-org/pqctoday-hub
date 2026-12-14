@@ -4,8 +4,12 @@ import {
   buildProductRows,
   certLifecycleWord,
   coverageOf,
+  dedupeVendorLabels,
+  effectiveFipsStatus,
+  formatProductsAside,
   isPqcCertificate,
   latestCertDate,
+  matchesProductSearch,
   pqcEvidenceKind,
   pqcEvidenceLabel,
   productLifecycle,
@@ -202,5 +206,119 @@ describe('grammar mappings', () => {
     const old = summarizeProduct('p', 'P', [cert({ status: 'Historical' })])
     expect(productLifecycle(old)).toBe('Expired')
     expect(latestCertDate(summarizeProduct('p', 'P', [cert({ certDate: '' })]))).toBeNull()
+  })
+})
+
+describe('matchesProductSearch (algorithm & certification scheme indexing)', () => {
+  it('indexes validated PQC algorithm names and certification scheme aliases', () => {
+    const fipsRow = summarizeProduct('hsm-1', 'Luna HSM', [
+      cert({
+        certType: 'FIPS 140-3',
+        certId: 'CMVP-4567',
+        certVendor: 'Thales',
+        pqcAlgorithms: 'LMS, XMSS',
+      }),
+      cert({
+        certType: 'ACVP',
+        certId: 'A9999',
+        certVendor: 'Thales',
+        pqcAlgorithms: 'ML-KEM-768, ML-DSA-65, SLH-DSA-SHA2-128s',
+      }),
+    ])
+    const ccRow = summarizeProduct('sc-1', 'SmartCard OS', [
+      cert({
+        certType: 'Common Criteria',
+        certId: 'BSI-DSZ-CC-1234',
+        certVendor: 'Infineon',
+        pqcAlgorithms: 'No PQC mechanisms detected',
+      }),
+    ])
+
+    // Algorithm names
+    expect(matchesProductSearch(fipsRow, 'ML-KEM')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'ml-dsa')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'SLH-DSA')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'LMS')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'XMSS')).toBe(true)
+
+    // Scheme names and authority aliases
+    expect(matchesProductSearch(fipsRow, 'FIPS 140-3')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'CMVP')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'ACVP')).toBe(true)
+    expect(matchesProductSearch(fipsRow, 'CAVP')).toBe(true)
+    expect(matchesProductSearch(ccRow, 'Common Criteria')).toBe(true)
+    expect(matchesProductSearch(ccRow, 'BSI')).toBe(true)
+
+    // Does not falsely match "No PQC mechanisms detected" on "pqc"
+    expect(matchesProductSearch(ccRow, 'ML-KEM')).toBe(false)
+    expect(matchesProductSearch(ccRow, 'pqc')).toBe(false)
+  })
+
+  it('finds live catalogue products when searching ML-KEM or FIPS 140-3', () => {
+    const rows = buildProductRows(certsByProduct)
+    const mlKemMatches = rows.filter((r) => matchesProductSearch(r, 'ML-KEM'))
+    const fipsMatches = rows.filter((r) => matchesProductSearch(r, 'FIPS 140-3'))
+    expect(mlKemMatches.length).toBeGreaterThan(5)
+    expect(fipsMatches.length).toBeGreaterThan(5)
+  })
+})
+
+describe('vendor deduplication, CAVP FIPS reconciliation, and multi-scheme aside', () => {
+  it('deduplicates near-identical vendor strings across punctuation, casing, and legal suffixes', () => {
+    expect(
+      dedupeVendorLabels(['Google LLC', 'Google, LLC.', 'Google, LLC', 'Google, Inc.'])
+    ).toEqual(['Google LLC'])
+    expect(
+      dedupeVendorLabels([
+        'Amazon Web Services, Inc.',
+        'Amazon Web Services, Inc',
+        'Amazon Web Services',
+      ])
+    ).toEqual(['Amazon Web Services, Inc.'])
+    expect(dedupeVendorLabels(['THALES ALENIA SPACE', 'Thales Alenia Space', 'Thales'])).toEqual([
+      'Thales Alenia Space',
+      'Thales',
+    ])
+  })
+
+  it('deduplicates vendor labels on live Android 16 and AWS-LC rows', () => {
+    const rows = buildProductRows(certsByProduct)
+    const android = rows.find((r) => r.softwareName === 'Android 16')
+    if (android) {
+      expect(productVendors(android)).toHaveLength(1)
+    }
+    const awsLc = rows.find((r) => r.softwareName === 'AWS-LC')
+    if (awsLc) {
+      expect(productVendors(awsLc)).toHaveLength(1)
+    }
+  })
+
+  it('maps CAVP-only products with FIPS None to "Algorithm only (CAVP)"', () => {
+    const cavpOnly = summarizeProduct('asus-pqc', 'ASUS Post-Quantum Cryptography Module', [
+      cert({ certId: 'A7001', certType: 'ACVP', pqcAlgorithms: 'ML-KEM' }),
+    ])
+    expect(effectiveFipsStatus(cavpOnly, 'None')).toBe('Algorithm only (CAVP)')
+    expect(effectiveFipsStatus(cavpOnly, undefined)).toBe('Algorithm only (CAVP)')
+    expect(effectiveFipsStatus(cavpOnly, 'In process')).toBe('In process')
+
+    const cmvpAndCavp = summarizeProduct('hsm', 'HSM', [
+      cert({ certId: 'A7002', certType: 'ACVP', pqcAlgorithms: 'ML-KEM' }),
+      cert({ certId: 'C5001', certType: 'FIPS 140-3', pqcAlgorithms: '' }),
+    ])
+    expect(effectiveFipsStatus(cmvpAndCavp, 'FIPS 140-3')).toBe('FIPS 140-3')
+
+    const ccOnly = summarizeProduct('cc', 'CC Product', [
+      cert({ certId: 'CC1', certType: 'Common Criteria', pqcAlgorithms: '' }),
+    ])
+    expect(effectiveFipsStatus(ccOnly, 'None')).toBe('None')
+  })
+
+  it('formats the At-a-glance aside with multi-scheme overlap explanation when needed', () => {
+    expect(formatProductsAside({ products: 200, certificates: 362 }, true)).toBe(
+      '200 products · 362 certificates (some products hold multiple schemes)'
+    )
+    expect(formatProductsAside({ products: 10, certificates: 10 }, false)).toBe(
+      '10 products · 10 certificates'
+    )
   })
 })

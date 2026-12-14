@@ -443,6 +443,11 @@ export function hasAnswer(key: AssessStepKey, s: AssessAnswerState): boolean {
   }
 }
 
+/** True when the reader has recorded at least one real answer across any step. */
+export function hasAnyAnswer(s: AssessAnswerState): boolean {
+  return LEGACY_ORDER.some((k) => hasAnswer(k, s))
+}
+
 /** "Answered" as the rail and progress counts show it: a real answer, or — for a
  *  freely-optional step — one the user has already moved past (`passed`). */
 export function isStepAnswered(key: AssessStepKey, s: AssessAnswerState, passed: boolean): boolean {

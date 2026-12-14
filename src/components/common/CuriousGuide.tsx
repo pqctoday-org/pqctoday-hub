@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { useRightPanelStore } from '@/store/useRightPanelStore'
 import { logEvent, personaLabel } from '@/utils/analytics'
 
 interface CuriousStep {
@@ -85,6 +86,7 @@ export const CuriousGuide: React.FC = () => {
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const curiousGuideDismissed = usePersonaStore((s) => s.curiousGuideDismissed)
   const dismissCuriousGuide = usePersonaStore((s) => s.dismissCuriousGuide)
+  const isRightPanelOpen = useRightPanelStore((s) => s.isOpen)
   const [stepIndex, setStepIndex] = useState(0)
   // UX fix (B+ round 8, 2026-09-19): the tour no longer opens itself. A
   // first-time Curious visitor sees a one-line "Take the tour" offer instead
@@ -100,6 +102,9 @@ export const CuriousGuide: React.FC = () => {
   if (!eligible || !step) return null
 
   if (!opened) {
+    // Yield to any open right-hand drawer (Assistant, Guide, Glossary, FAQ, Bookmarks, Sources,
+    // Workshop) so the floating tour pill never overlaps the Assistant Send button or drawer footer.
+    if (isRightPanelOpen) return null
     return (
       <div
         className="fixed bottom-4 right-4 z-overlay flex items-center gap-1 rounded-full border-2 border-ink bg-card py-1 pl-3 pr-1"

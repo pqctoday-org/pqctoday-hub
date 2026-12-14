@@ -2399,6 +2399,59 @@ export interface PersonaAdaptation {
  * "every route is in focus, nothing is behind search, nothing is absent" —
  * which is exactly true and worth saying out loud on the picker.
  */
+/**
+ * Rail visual display order matching `railNav.ts` (Workflow → Practice → Reference),
+ * so `describePersonaAdaptation` and `personaTradeSentence` always reflect the actual
+ * left-rail order (`Compliance` before `Migrate`, etc.).
+ */
+const ADAPTATION_RAIL_DISPLAY_ORDER: readonly string[] = [
+  // Workflow
+  '/explore',
+  '/compliance',
+  '/migrate',
+  '/assess',
+  '/report',
+  '/business',
+  // Practice
+  '/playground',
+  '/business/tools',
+  '/simulation',
+  // Reference
+  '/threats',
+  '/library',
+  '/algorithms',
+  '/timeline',
+  '/leaders',
+  '/patents',
+  '/navigate',
+  '/world',
+]
+
+/**
+ * Paths placed outside the persona-gated rail groups (mirrors `RAIL_SELF_PLACED_PATHS`
+ * in `railNav.ts`): never counted as "left out of your menus" because they are either
+ * always-visible chrome or removed from every persona's rail (`/revisions`).
+ * Note: `/simulation` is NOT in this list because it IS persona-gated on the rail
+ * (omitted for `cert-engineer`).
+ */
+const ADAPTATION_NON_GATEABLE_PATHS: readonly string[] = [
+  '/',
+  '/about',
+  '/learn',
+  '/timeline',
+  '/threats',
+  '/business/tools',
+  '/revisions',
+]
+
+function orderByRailDisplay(paths: readonly string[]): string[] {
+  const rank = (p: string): number => {
+    const idx = ADAPTATION_RAIL_DISPLAY_ORDER.indexOf(p)
+    return idx === -1 ? ADAPTATION_RAIL_DISPLAY_ORDER.length : idx
+  }
+  return [...paths].sort((a, b) => rank(a) - rank(b))
+}
+
 export function describePersonaAdaptation(personaId: PersonaId): PersonaAdaptation {
   // eslint-disable-next-line security/detect-object-injection -- typed PersonaId union, not user input
   const navPaths = PERSONA_NAV_PATHS[personaId]
@@ -2409,11 +2462,15 @@ export function describePersonaAdaptation(personaId: PersonaId): PersonaAdaptati
     NAV_PATH_LABELS[path] ?? path
 
   const gateable = Object.keys(NAV_PATH_LABELS).filter(
-    (p) => !ALWAYS_VISIBLE_PATHS.includes(p) && !RAIL_HIDDEN_PATHS.includes(p)
+    (p) => !ADAPTATION_NON_GATEABLE_PATHS.includes(p) && !RAIL_HIDDEN_PATHS.includes(p)
   )
-  const focus = navPaths ?? gateable
-  const behindSearch = gateable.filter(
-    (p) => !focus.includes(p) && !(p in absenceMap) && !RAIL_GROUP_DISPLAY_ADDITIONS.includes(p)
+  const focus = orderByRailDisplay(
+    (navPaths ?? gateable).filter((p) => !RAIL_HIDDEN_PATHS.includes(p))
+  )
+  const behindSearch = orderByRailDisplay(
+    gateable.filter(
+      (p) => !focus.includes(p) && !(p in absenceMap) && !RAIL_GROUP_DISPLAY_ADDITIONS.includes(p)
+    )
   )
 
   // eslint-disable-next-line security/detect-object-injection
@@ -2428,6 +2485,14 @@ export function describePersonaAdaptation(personaId: PersonaId): PersonaAdaptati
   void reportOverrides
 
   const algo = getAlgorithmDefaults(personaId)
+  // eslint-disable-next-line security/detect-object-injection -- typed PersonaId union
+  const roleAlgoTab = ALGORITHM_ROLE_TAB[personaId]
+  const landingTab: AlgorithmTabId =
+    roleAlgoTab === 'validation'
+      ? 'validation'
+      : roleAlgoTab === 'detailed-comparison'
+        ? 'detailed'
+        : algo.tab
   const filterValues = Object.values(algo.filters).filter(Boolean)
 
   return {
@@ -2444,7 +2509,7 @@ export function describePersonaAdaptation(personaId: PersonaId): PersonaAdaptati
     // eslint-disable-next-line security/detect-object-injection
     emphasisedFrameworks: PERSONA_COMPLIANCE_FRAMEWORK_EMPHASIS[personaId] ?? [],
     algorithmsLanding: {
-      tab: algo.tab,
+      tab: landingTab,
       filterSummary: filterValues.length > 0 ? filterValues.join(' · ') : 'no preset filter',
     },
     // eslint-disable-next-line security/detect-object-injection

@@ -9,6 +9,7 @@ import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { softwareData } from '@/data/migrateData'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
+import { groupArchitectureVariants } from './workbenchCatalog'
 
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 vi.mock('@/hooks/useRevisions', () => ({
@@ -97,26 +98,66 @@ describe('Migrate, Replace what you own', () => {
         .replace(/,/g, '')
     )
     expect(total).toBeGreaterThan(50)
+    const groupedTotal = groupArchitectureVariants(softwareData).length
     const rows = () =>
       products.getAllByRole('listitem').filter((li) => li.querySelector('[data-record-tag]'))
     expect(rows()).toHaveLength(25)
     expect(
-      products.getByText(`Showing 1–25 of ${total.toLocaleString('en-GB')}`)
+      products.getByText(`Showing 1–25 of ${groupedTotal.toLocaleString('en-GB')}`)
     ).toBeInTheDocument()
     fireEvent.click(products.getByRole('button', { name: 'Show 25 more' }))
     expect(rows()).toHaveLength(50)
     expect(
-      products.getByText(`Showing 1–50 of ${total.toLocaleString('en-GB')}`)
+      products.getByText(`Showing 1–50 of ${groupedTotal.toLocaleString('en-GB')}`)
     ).toBeInTheDocument()
   })
 
-  it('"none or not determined" is one tile and one visible, clearable pill', () => {
+  it('"none or not determined (incl. PSK)" is one tile and one visible, clearable pill', () => {
     renderAt()
-    fireEvent.click(screen.getByRole('button', { name: /none or not determined/ }))
-    const pill = screen.getByRole('button', { name: 'None or not determined' })
+    fireEvent.click(screen.getByRole('button', { name: /none or not determined \(incl\. PSK\)/ }))
+    const pill = screen.getByRole('button', { name: 'None or not determined (incl. PSK)' })
     expect(pill).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(pill)
-    expect(screen.queryByRole('button', { name: 'None or not determined' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'None or not determined (incl. PSK)' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('the 4 At a glance stat tiles sum to the exact total record count', () => {
+    renderAt()
+    const tiles = within(screen.getByRole('region', { name: 'At a glance' }))
+    const values = tiles
+      .getAllByRole('button')
+      .map((btn) => Number(btn.querySelector('[data-tile-value]')!.textContent!.replace(/,/g, '')))
+    expect(values).toHaveLength(4)
+    expect(values.reduce((sum, n) => sum + n, 0)).toBe(softwareData.length)
+  })
+
+  it('collapses the At a glance stat tiles when a search query is active', () => {
+    renderAt()
+    expect(screen.getByRole('region', { name: 'At a glance' })).toBeInTheDocument()
+    const search = screen.getByRole('searchbox', { name: 'Search migrate' })
+    fireEvent.change(search, { target: { value: 'openssl' } })
+    expect(screen.queryByRole('region', { name: 'At a glance' })).not.toBeInTheDocument()
+    fireEvent.change(search, { target: { value: '   ' } })
+    expect(screen.getByRole('region', { name: 'At a glance' })).toBeInTheDocument()
+  })
+
+  it('applies sticky positioning, z-index, and scroll-margin clearance to the tab bar so sticky header does not intercept tab clicks', () => {
+    renderAt()
+    const tablist = screen.getByRole('tablist', { name: 'Migrate' })
+    expect(tablist.parentElement?.className).toContain('sticky')
+    expect(tablist.parentElement?.className).toContain('z-30')
+    expect(tablist.parentElement?.className).toContain('scroll-mt-28')
+    expect(tablist.parentElement?.className).toContain('[&_button]:scroll-mt-28')
+  })
+
+  it('groups Chainguard FIPS Provider CPU/architecture sub-variants into one row on page 1', () => {
+    renderAt()
+    const products = within(screen.getByRole('region', { name: 'Products' }))
+    const chainguardTitles = products.queryAllByText(/Chainguard FIPS Provider for OpenSSL/i)
+    expect(chainguardTitles).toHaveLength(1)
+    expect(products.getByText('9 CPU builds')).toBeInTheDocument()
   })
 
   it('areas are compact cards, and the foundations a group of the facet column', () => {
@@ -163,5 +204,16 @@ describe('Migrate, Plan & sequence and Vendor roadmaps', () => {
     const rows = within(screen.getByRole('region', { name: 'Vendor roadmaps' }))
     expect(roadmapByVendorId.size).toBeGreaterThan(0)
     expect(rows.getAllByText('Published roadmap').length).toBeGreaterThan(0)
+  })
+
+  it('excludes non-vendor regulators with 0 products (ANSSI) and no-public-roadmap entries (AIMS) from Vendor roadmaps', () => {
+    renderAt('/migrate?tab=vendor-roadmaps')
+    const search = screen.getByRole('searchbox', { name: 'Filter vendor roadmaps' })
+    fireEvent.change(search, { target: { value: 'ANSSI' } })
+    expect(screen.queryByText('ANSSI')).not.toBeInTheDocument()
+    fireEvent.change(search, { target: { value: 'AIMS' } })
+    expect(
+      screen.queryByText(/African Institute for Mathematical Sciences/i)
+    ).not.toBeInTheDocument()
   })
 })

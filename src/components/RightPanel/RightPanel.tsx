@@ -71,9 +71,18 @@ export const RightPanel: React.FC = () => {
     ? (embedState.policy?.features?.assistantTitle ?? COPY.title)
     : COPY.title
 
-  // The Assistant and Bookmarks sit beside the page without a focus lock (non-modal, desktop).
+  // Top-bar overlay drawers (FAQ, Bookmarks, Glossary, Sources, Page guide) present as non-modal
+  // dialogs on desktop (no backdrop/inert page lock) and modal sheets on mobile.
+  // The docked Assistant stays a non-modal region beside the page so the learner can read and ask
+  // side by side (and RightPanel.embed.test.tsx keeps role="region").
   // The guided workshop keeps its own rule: modeless only while it runs on a wide screen.
   // The phone sheet always holds focus until it is closed.
+  const isModalOverlayTab =
+    activeTab === 'faq' ||
+    activeTab === 'bookmarks' ||
+    activeTab === 'glossary' ||
+    activeTab === 'sources' ||
+    activeTab === 'guide'
   const modeless = sheet ? false : activeTab === 'workshop' ? workshopActive && !belowLg : true
 
   // Escape closes the drawer — disabled while a guided workshop is pinned (running or video).
@@ -119,8 +128,11 @@ export const RightPanel: React.FC = () => {
     [opener]
   )
 
-  // A region beside the page; a dialog when it is a modal sheet or the guided workshop.
-  const isDialog = sheet || activeTab === 'workshop'
+  // A region beside the page for docked Assistant; a non-modal dialog for top-bar overlay tabs
+  // on desktop, and a true modal dialog (with FocusLock + scroll lock) on the phone sheet.
+  const isDialog = sheet || activeTab === 'workshop' || isModalOverlayTab
+  const isModal = sheet
+  const titleId = React.useId()
 
   const title =
     activeTab === 'chat'
@@ -156,15 +168,18 @@ export const RightPanel: React.FC = () => {
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className={`fixed top-0 right-0 bottom-0 ${sheet ? 'z-dialog' : stepBehind ? 'z-panel-behind' : 'z-panel'} bg-background shadow-2xl flex flex-col overflow-hidden print:hidden border-l border-border ${sheet ? '' : 'rounded-l-xl'} ${widthClass}`}
             role={isDialog ? 'dialog' : 'region'}
-            aria-modal={isDialog ? (modeless ? false : sheet || undefined) : undefined}
-            aria-label={title}
+            aria-modal={isModal ? true : isDialog ? (modeless ? false : undefined) : undefined}
+            aria-labelledby={titleId}
             data-assistant-layout={layout}
             style={widthStyle}
             onClick={(e) => e.stopPropagation()}
           >
-            {!sheet && activeTab !== 'workshop' && <AssistantResizeHandle />}
+            {!sheet && activeTab !== 'workshop' && (
+              <AssistantResizeHandle label={COPY.resizeDrawer(title)} />
+            )}
             <PanelHeader
               title={title}
+              titleId={titleId}
               activeTab={activeTab}
               onClose={workshopActive ? undefined : close}
               docked={!sheet}

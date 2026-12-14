@@ -366,7 +366,7 @@ function WorldScene() {
       {!globePanel ? (
         <nav
           aria-label="World levels"
-          className="glass-panel absolute left-4 top-1/2 z-40 flex max-h-[calc(100%-2rem)] -translate-y-1/2 flex-col gap-1 overflow-y-auto p-2"
+          className="glass-panel absolute left-3 top-3 z-40 flex items-center gap-1 p-1"
         >
           {LEVELS.map((l) => (
             <RoleButton

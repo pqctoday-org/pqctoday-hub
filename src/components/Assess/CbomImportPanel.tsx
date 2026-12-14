@@ -19,8 +19,9 @@
  *    browser and never uploaded.
  */
 import { useRef, useState } from 'react'
-import { FileUp, CheckCircle2, AlertTriangle } from 'lucide-react'
-import { RoleButton } from '@/components/grammar'
+import { Link, useInRouterContext } from 'react-router'
+import { FileUp, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react'
+import { Chip, RoleButton } from '@/components/grammar'
 import { parseCbom, CbomParseError, type CbomImportResult } from './cbomImport'
 
 interface Props {
@@ -32,6 +33,7 @@ interface Props {
 }
 
 export function CbomImportPanel({ options, selected, onApply }: Props) {
+  const inRouter = useInRouterContext()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [result, setResult] = useState<CbomImportResult | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -60,13 +62,18 @@ export function CbomImportPanel({ options, selected, onApply }: Props) {
   }
 
   return (
-    <section className="rounded-xl border border-border bg-muted/10 mb-4 p-3">
+    <section
+      data-testid="cbom-import-panel"
+      aria-label="Import CycloneDX CBOM"
+      className="rounded-xl border border-primary/40 bg-primary/5 mb-4 p-3.5"
+    >
       <div className="flex flex-wrap items-center gap-2">
-        <FileUp size={15} className="shrink-0 text-primary" aria-hidden="true" />
-        <p className="flex-1 type-body font-medium text-foreground">
+        <FileUp size={16} className="shrink-0 text-primary" aria-hidden="true" />
+        <p className="flex-1 type-body font-semibold text-foreground">
           Have a CBOM? Import it instead of answering by hand.
         </p>
-        <RoleButton emphasis="secondary" dense onClick={() => inputRef.current?.click()}>
+        <Chip family="category" word="CycloneDX 1.6+" />
+        <RoleButton emphasis="primary" dense onClick={() => inputRef.current?.click()}>
           Choose file
         </RoleButton>
         <input
@@ -82,9 +89,26 @@ export function CbomImportPanel({ options, selected, onApply }: Props) {
           }}
         />
       </div>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
         CycloneDX 1.6 or later, with cryptographic assets. Read in your browser — nothing is
-        uploaded. It fills this question only; the rest of the wizard still needs you.
+        uploaded. It fills this question only; the rest of the wizard still needs you.{' '}
+        {inRouter ? (
+          <Link
+            to="/business/tools/crypto-cbom-builder"
+            className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+          >
+            Build a sample in CBOM Builder
+            <ArrowRight size={11} aria-hidden="true" />
+          </Link>
+        ) : (
+          <a
+            href="/business/tools/crypto-cbom-builder"
+            className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline"
+          >
+            Build a sample in CBOM Builder
+            <ArrowRight size={11} aria-hidden="true" />
+          </a>
+        )}
       </p>
 
       {error && (

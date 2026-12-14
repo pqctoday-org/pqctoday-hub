@@ -43,28 +43,11 @@ import {
 
 const GOVERNANCE_MODULES = ['pqc-governance', 'compliance-strategy', 'pqc-risk-management'] as const
 
-const EXECUTIVE_MODULES = [
-  'exec-quantum-impact',
-  'pqc-business-case',
-  'pqc-governance',
-  'pqc-risk-management',
-  'compliance-strategy',
-  'vendor-risk',
-] as const
+const EXECUTIVE_MODULES = PERSONAS.executive.essentials.filter((id) => id !== 'quiz')
 
-// GRC's own Essentials (2026-09-07 split) — mirrors EXECUTIVE_MODULES' role in
-// gating the "begin your learning path" action item, so switching persona
-// doesn't point a GRC reader at Executive's module list (or vice versa).
-const GRC_MODULES = [
-  'pqc-101',
-  'pqc-risk-management',
-  'data-asset-sensitivity',
-  'pqc-grc',
-  'compliance-strategy',
-  'pqc-governance',
-  'vendor-risk',
-  'verification-closure',
-] as const
+// GRC's own Essentials (2026-09-07 split) — derived from PERSONAS.grc.essentials
+// so Command Center, Home, and /learn always agree on module counts.
+const GRC_MODULES = PERSONAS.grc.essentials.filter((id) => id !== 'quiz')
 
 // ── Pillar → Artifact type mapping ────────────────────────────────────────
 
@@ -694,7 +677,11 @@ export function useBusinessMetrics(): BusinessMetrics {
   return useMemo(() => {
     // ── Risk overview ───────────────────────────────────────────
     const input = assessmentStore.getInput()
-    const result = input ? computeAssessment(input) : null
+    const result = input
+      ? computeAssessment(input)
+      : assessmentStore.assessmentStatus === 'complete'
+        ? assessmentStore.lastResult
+        : null
 
     const history = assessmentStore.assessmentHistory
     const prevSnapshot = history.length >= 2 ? history[history.length - 2] : null

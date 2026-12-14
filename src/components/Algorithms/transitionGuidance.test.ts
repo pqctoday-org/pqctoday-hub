@@ -17,6 +17,15 @@ describe('transitionDateSource', () => {
     expect(transitionDateSource('2035 (Disallowed)', 'IETF')).toBe('not-recorded')
   })
 
+  it('clarifies IETF Hybrid KEM rows reflect NIST IR 8547 classical-component disallowance', () => {
+    expect(transitionDateSource('2035 (Disallowed)', 'IETF', 'Hybrid KEM')).toBe(
+      'ietf-hybrid-classical-nist-ir-8547'
+    )
+    expect(transitionDateSource('2035 (Disallowed)', 'IETF', 'Hybrid KEM (HPKE)')).toBe(
+      'ietf-hybrid-classical-nist-ir-8547'
+    )
+  })
+
   it('leaves older or differently worded NIST dates unattributed', () => {
     expect(
       transitionDateSource(

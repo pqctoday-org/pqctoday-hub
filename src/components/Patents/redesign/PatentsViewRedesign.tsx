@@ -681,7 +681,9 @@ export function PatentsViewRedesign({
       }
     })
   const tabs: PageTab[] = patentsTabs.map((tab) =>
-    tab.slug === 'explore' ? { ...tab, count: exploreResults.length } : tab
+    tab.slug === 'explore'
+      ? { ...tab, label: `${tab.label} (${exploreResults.length.toLocaleString('en-GB')})` }
+      : tab
   )
   const tiles = [
     {
@@ -1017,8 +1019,9 @@ export function PatentsViewRedesign({
               bibliography remain Unassigned.
             </p>
             <p>
-              Patent data sourced from USPTO. For research and education — not legal, IP, or
-              freedom-to-operate (FTO) advice.
+              Patent data sourced from USPTO (US-jurisdiction skew) with an ~18-month publication
+              lag, so recent years appear lower than actual filing activity. For research and
+              education — not legal, IP, or freedom-to-operate (FTO) advice.
             </p>
             {selectedPersona === 'curious' && (
               <PreviewBanner pageContext="Researcher, Architect, Developer" variant="suggestion" />

@@ -604,6 +604,11 @@ export function MigrationWorkbench({ embedded = false, focus }: MigrationWorkben
         setTab(slug)
       }}
       label="Migrate"
+      className={
+        embedded
+          ? 'relative z-20 scroll-mt-28 [&_button]:scroll-mt-28'
+          : 'sticky top-16 sm:top-20 z-30 bg-background/95 backdrop-blur-sm scroll-mt-28 [&_button]:scroll-mt-28'
+      }
       tabId={tabId}
       panelId={panelId}
     />

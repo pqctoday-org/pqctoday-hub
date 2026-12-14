@@ -60,7 +60,14 @@ import {
 } from './recordFilters'
 import { useComplianceSelectionStore } from '@/store/useComplianceSelectionStore'
 import { useHistoryStore } from '@/store/useHistoryStore'
-import { useComplianceUrlState, isLandscapeTab, type MobileSection } from './useComplianceUrlState'
+import {
+  useComplianceUrlState,
+  isLandscapeTab,
+  pillarParamFor,
+  CERTIFICATES_LIST,
+  type MobileSection,
+} from './useComplianceUrlState'
+import { useValidatedTab } from '@/hooks/useValidatedTab'
 // ── Redesign components ────────────────────────────────────────────────────
 import { FrameworkViewerHost } from './redesign/FrameworkViewerHost'
 import { CSWP39AgilityExplorer } from './redesign/CSWP39AgilityExplorer'
@@ -294,6 +301,32 @@ export const ComplianceView = ({
     handleRecSortDirChange,
     handleRecScopeChange,
   } = useComplianceUrlState(simEmbed, initialTab, initialCert)
+
+  // Validate `?tab=` against ROUTE_REGISTRY: canonicalize legacy aliases (e.g.
+  // `?tab=obligations` → `?tab=rules-standards`) and expose a safe fallback
+  // notice for unrecognized `?tab=` values.
+  const validatedTab = useValidatedTab<PageTabSlug>({
+    routePath: '/compliance',
+    defaultTab: 'rules-standards',
+  })
+  useEffect(() => {
+    if (simEmbed || validatedTab.resolution !== 'alias') return
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.set('tab', validatedTab.activeTab)
+        if (activeTab === 'records' && !next.get('list')) {
+          next.set('list', CERTIFICATES_LIST)
+        }
+        const pillarParam = pillarParamFor(activeTab)
+        if (pillarParam && !next.get('pillar')) {
+          next.set('pillar', pillarParam)
+        }
+        return next
+      },
+      { replace: true }
+    )
+  }, [simEmbed, validatedTab.resolution, validatedTab.activeTab, activeTab, setSearchParams])
 
   // Active pillar — derived from the landscape tab, kept in local state so the
   // pipeline can drive it independently.
@@ -853,7 +886,7 @@ export const ComplianceView = ({
           ? {
               value: recordCount,
               unit: 'records',
-              title: `${catalogueFrameworks.length.toLocaleString('en-GB')} rules and standards · ${data.length.toLocaleString('en-GB')} certification records`,
+              title: `${catalogueFrameworks.length.toLocaleString('en-GB')} active rules & standards + ${data.length.toLocaleString('en-GB')} certificate register records`,
             }
           : undefined
       }
@@ -879,6 +912,15 @@ export const ComplianceView = ({
             kind="not-found"
             message={frameworkNotFoundMessage}
             onDismiss={clearFrameworkParam}
+          />
+        </div>
+      )}
+      {!simEmbed && validatedTab.fallbackNotice && (
+        <div data-notice>
+          <DeepLinkNotice
+            kind="not-found"
+            message={validatedTab.fallbackNotice}
+            onDismiss={validatedTab.dismissNotice}
           />
         </div>
       )}

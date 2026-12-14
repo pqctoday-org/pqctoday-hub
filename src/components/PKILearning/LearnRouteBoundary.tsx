@@ -27,7 +27,7 @@ function LearnRouteState({ status }: { status: 'loading' | 'error' }) {
           title="Learn"
           titleClassName="page-title"
           summary={LEARN_SUMMARY}
-          count={{ value: LEARN_MODULES.length, unit: 'modules' }}
+          count={{ value: LEARN_MODULES.filter((m) => m.id !== 'quiz').length, unit: 'modules' }}
           forYou={forYou}
         />
       }

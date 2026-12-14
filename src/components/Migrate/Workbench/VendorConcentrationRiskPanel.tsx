@@ -108,7 +108,7 @@ export function VendorConcentrationRiskPanel({
         <ChartPanel
           title="Vendor headquarters"
           hideTitle={false}
-          aside="as recorded: “US” and “United States” are separate values today"
+          aside="grouped by normalized headquarters country"
           status={shown.length === 0 ? 'empty' : 'ready'}
           emptyThing="vendor headquarters"
           layout="columns"

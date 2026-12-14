@@ -24,7 +24,7 @@ const ROLE_ORDER: PersonaId[] = [
 const FIRST_WIN_COPY: Record<PersonaId, string> = {
   executive: 'First win — answer the board · 11 min',
   grc: 'First win — trace one obligation to its source · 10 min',
-  developer: 'First win — sign and verify a message in Python',
+  developer: 'First win — hybrid ML-KEM + X25519 key exchange · 5 min',
   architect: 'First win — flip a policy, watch it rekey · 15 min',
   ops: 'First win — size your HSM fleet · 10 min',
   researcher: 'No funnel — open the evidence workspace',
@@ -100,6 +100,15 @@ describe('RoleHomeView', () => {
     await user.click(getButton(id))
     expect(onSelectPersona).toHaveBeenCalledTimes(1)
     expect(onSelectPersona).toHaveBeenCalledWith(id)
+  })
+
+  it('activates a persona card when clicking its card body text (full-card clickability)', async () => {
+    const user = userEvent.setup()
+    const onSelectPersona = vi.fn()
+    render(<RoleHomeView onSelectPersona={onSelectPersona} onSkip={vi.fn()} />)
+    await user.click(screen.getByText(FIRST_WIN_COPY.curious))
+    expect(onSelectPersona).toHaveBeenCalledTimes(1)
+    expect(onSelectPersona).toHaveBeenCalledWith('curious')
   })
 
   it('activates a card via keyboard (Enter) as well as click', async () => {

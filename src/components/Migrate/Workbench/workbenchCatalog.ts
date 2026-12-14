@@ -81,6 +81,83 @@ export function productsForVendor(vendorId: string): SoftwareItem[] {
   return VENDOR_INDEX.get(vendorId) ?? []
 }
 
+/**
+ * Matches CPU/architecture build suffixes appended to otherwise-identical
+ * catalogue rows (e.g. `Chainguard FIPS Provider for OpenSSL (NEON)`,
+ * `(SHA3_AVX2)`, `(SHA3_AVX512)`, etc.) so page 1 isn't crowded by 9 near-identical rows.
+ */
+const ARCH_VARIANT_RE =
+  /^(.*?)\s*\((NEON|SHA3_ASM|SHA3_AVX2|SHA3_AVX512|SHA3_AVX512VL|SHA3_CE|SHA_AVX|SHA_SHANI|SHA_SSSE3|ARM64|ARMv\d+|x86_64|AMD64|AVX2|AVX-?512|SSE\d*|SSSE3)\)$/i
+
+export interface ProductListEntry {
+  /** Primary representative item opened by default. */
+  product: SoftwareItem
+  /** Display name (base product name when 2+ CPU/arch variants are grouped). */
+  displayName: string
+  /** All grouped variants (length 1 for ungrouped rows). */
+  variants: SoftwareItem[]
+  /** Extracted architecture/build labels when grouped, empty for single rows. */
+  variantLabels: string[]
+}
+
+/**
+ * Groups near-identical CPU/architecture sub-variants of the same product
+ * (same base name, vendor, and category) into one list row when 2+ variants
+ * are present, preserving first-seen sort position and all individual variants.
+ */
+export function groupArchitectureVariants(items: readonly SoftwareItem[]): ProductListEntry[] {
+  const byKey = new Map<string, { baseName: string; variants: SoftwareItem[]; labels: string[] }>()
+  const out: Array<
+    | { kind: 'single'; item: SoftwareItem }
+    | { kind: 'group'; key: string; fallbackItem: SoftwareItem }
+  > = []
+
+  for (const item of items) {
+    const match = ARCH_VARIANT_RE.exec(item.softwareName.trim())
+    if (!match) {
+      out.push({ kind: 'single', item })
+      continue
+    }
+    const baseName = match[1].trim()
+    const archLabel = match[2].trim()
+    const key = `${baseName.toLowerCase()}|${(item.vendorId ?? '').toLowerCase()}|${(item.categoryName ?? '').toLowerCase()}`
+    const existing = byKey.get(key)
+    if (existing) {
+      existing.variants.push(item)
+      existing.labels.push(archLabel)
+    } else {
+      byKey.set(key, { baseName, variants: [item], labels: [archLabel] })
+      out.push({ kind: 'group', key, fallbackItem: item })
+    }
+  }
+
+  return out.map((slot) => {
+    if (slot.kind === 'single') {
+      return {
+        product: slot.item,
+        displayName: slot.item.softwareName,
+        variants: [slot.item],
+        variantLabels: [],
+      }
+    }
+    const group = byKey.get(slot.key)!
+    if (group.variants.length < 2) {
+      return {
+        product: slot.fallbackItem,
+        displayName: slot.fallbackItem.softwareName,
+        variants: [slot.fallbackItem],
+        variantLabels: [],
+      }
+    }
+    return {
+      product: group.variants[0],
+      displayName: group.baseName,
+      variants: group.variants,
+      variantLabels: group.labels,
+    }
+  })
+}
+
 /** Count of products per domain (for sidebar/section counts). */
 export function domainProductCount(domain: DomainId): number {
   return INDEX.get(domain)?.length ?? 0
@@ -161,10 +238,12 @@ export function applyProductFacets(
           : s === 'roadmap' || s === 'planned'
             ? 'planned'
             : 'unknown'
-      // 'unsupported' is the stat tile's "none or not determined": both buckets together.
+      // 'unsupported' is the stat tile's "none or not determined (incl. PSK)":
+      // pre-shared key (psk) is not post-quantum algorithm support, so all three
+      // non-PQC buckets sit together and the 4 At-a-glance tiles sum to every product.
       if (
         facets.pqc === 'unsupported'
-          ? bucket !== 'none' && bucket !== 'unknown'
+          ? bucket !== 'none' && bucket !== 'unknown' && bucket !== 'psk'
           : bucket !== facets.pqc
       )
         return false

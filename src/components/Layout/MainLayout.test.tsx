@@ -3,7 +3,7 @@ import { useEffect, type ReactNode } from 'react'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, within, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { MainLayout } from './MainLayout'
+import { MainLayout, findLongestMatchingNavPath } from './MainLayout'
 import { getRailSections } from './railNav'
 import { usePersonaStore } from '../../store/usePersonaStore'
 import { usePageActionsStore } from '../../store/usePageActionsStore'
@@ -41,6 +41,7 @@ function renderLayout(initialEntry = '/', reportElement: ReactNode = <TestReport
           <Route path="/simulation" element={<TestSimulation />} />
           <Route path="/openssl" element={<TestOpenssl />} />
           <Route path="/business/tools" element={<TestBusinessTools />} />
+          <Route path="/business/tools/:toolId" element={<TestBusinessTools />} />
           <Route path="/timeline" element={<div>Real Timeline Page</div>} />
           <Route path="/explore" element={<TestExplore />} />
           <Route path="/compliance" element={<TestCompliance />} />
@@ -980,5 +981,72 @@ describe('MainLayout', () => {
     it('every other role: the plain address, which opens the Transition Guide', () => {
       expect(algorithmsHref('developer')).toBe('/algorithms')
     })
+  })
+
+  describe('longest-prefix sidebar active match & derived group aria-label counts', () => {
+    it('findLongestMatchingNavPath prefers /business/tools over /business on segment boundaries', () => {
+      const candidates = ['/', '/business', '/business/tools', '/learn']
+      expect(findLongestMatchingNavPath('/business/tools', candidates)).toBe('/business/tools')
+      expect(findLongestMatchingNavPath('/business/tools/data-at-rest-strategy', candidates)).toBe(
+        '/business/tools'
+      )
+      expect(findLongestMatchingNavPath('/business', candidates)).toBe('/business')
+      expect(findLongestMatchingNavPath('/business/', candidates)).toBe('/business')
+      expect(findLongestMatchingNavPath('/business-other', candidates)).toBeNull()
+    })
+
+    it('highlights only Business Tools (and never Command Center) on /business/tools and /business/tools/:toolId', () => {
+      usePersonaStore.getState().setPersona('executive')
+      const { unmount } = renderLayout('/business/tools')
+      let rail = getRailNav()
+      expect(within(rail).getByRole('link', { name: 'Business Tools view' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+      expect(within(rail).getByRole('link', { name: 'Command Center view' })).not.toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+      expect(within(rail).getByRole('link', { name: 'Command Center view' })).not.toHaveClass(
+        'border-l-primary'
+      )
+      unmount()
+
+      renderLayout('/business/tools/data-at-rest-strategy')
+      rail = getRailNav()
+      expect(within(rail).getByRole('link', { name: 'Business Tools view' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+      expect(within(rail).getByRole('link', { name: 'Command Center view' })).not.toHaveAttribute(
+        'aria-current',
+        'page'
+      )
+    })
+
+    it.each(['developer', 'executive', 'architect', 'ops', 'researcher'] as const)(
+      'derives group toggle aria-label counts from the exact rendered links for %s',
+      (persona) => {
+        usePersonaStore.getState().setPersona(persona)
+        renderLayout('/')
+        const rail = getRailNav()
+        const groupToggles = within(rail)
+          .getAllByRole('button')
+          .filter((btn) => /^(Hide|Show) .+ \(\d+\)$/.test(btn.getAttribute('aria-label') ?? ''))
+        expect(groupToggles.length).toBeGreaterThan(0)
+        for (const toggle of groupToggles) {
+          const label = toggle.getAttribute('aria-label') ?? ''
+          const match = /\((\d+)\)$/.exec(label)
+          expect(match).not.toBeNull()
+          const declaredCount = Number(match![1])
+          const controlsId = toggle.getAttribute('aria-controls')
+          expect(controlsId).toBeTruthy()
+          const panel = document.getElementById(controlsId!)
+          expect(panel).not.toBeNull()
+          const renderedLinks = within(panel!).getAllByRole('link')
+          expect(declaredCount, `${persona} ${label}`).toBe(renderedLinks.length)
+        }
+      }
+    )
   })
 })

@@ -169,6 +169,30 @@ const ROW_TREATMENT_CLASS: Record<RailRowTreatment, string> = {
     'border-l-2 border-l-transparent text-muted-foreground hover:text-foreground hover:bg-muted/20',
 }
 
+/**
+ * Longest-prefix route match on path-segment boundaries.
+ * Ensures `/business/tools` (and `/business/tools/:toolId`) matches ONLY
+ * `/business/tools` and never `/business` when both are candidate nav paths.
+ */
+export function findLongestMatchingNavPath(
+  pathname: string,
+  candidates: readonly string[]
+): string | null {
+  const normalized =
+    pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
+  let best: string | null = null
+  for (const candidate of candidates) {
+    const matches =
+      candidate === '/'
+        ? normalized === '/'
+        : normalized === candidate || normalized.startsWith(`${candidate}/`)
+    if (matches && (best === null || candidate.length > best.length)) {
+      best = candidate
+    }
+  }
+  return best
+}
+
 /** Route label lookup, defaulting to the raw path — centralizes the one
  * dynamic-key access instead of repeating it (and its lint suppression) at
  * every call site. */
@@ -455,9 +479,9 @@ const RailRow: React.FC<RailRowProps> = ({
   // function Button itself calls. `aria-current="page"` no longer needs
   // manual handling: NavLink sets it automatically when active.
   return (
-    <NavLink
+    <Link
       to={roleLinkTo(path, persona)}
-      end={path === '/'}
+      aria-current={active ? 'page' : undefined}
       onClick={onNavigate}
       title={title ?? label}
       aria-label={`${label} view`}
@@ -474,7 +498,7 @@ const RailRow: React.FC<RailRowProps> = ({
         className: 'shrink-0',
       })}
       <span className="truncate">{label}</span>
-    </NavLink>
+    </Link>
   )
 }
 
@@ -630,11 +654,12 @@ export const MainLayout = () => {
   const isFullBleedContentRoute =
     location.pathname === '/navigate' || location.pathname === '/world'
 
-  const isPathActive = React.useCallback(
-    (path: string) =>
-      path === '/' ? location.pathname === '/' : location.pathname.startsWith(path),
+  const activeNavPath = React.useMemo(
+    () => findLongestMatchingNavPath(location.pathname, Object.keys(NAV_PATH_LABELS)),
     [location.pathname]
   )
+
+  const isPathActive = React.useCallback((path: string) => path === activeNavPath, [activeNavPath])
 
   const [moreMenuOpen, setMoreMenuOpen] = React.useState(false)
   const moreMenuRef = useFocusTrap(moreMenuOpen)
@@ -1011,7 +1036,12 @@ export const MainLayout = () => {
             const displayPaths = computeGroupDisplayPaths(group, forYou).filter(
               (path) => path !== RAIL_TOP_PATH
             )
-            const groupHasActiveRoute = displayPaths.some((path) => isPathActive(path))
+            const hasPythonSignatureLab = group.id === 'practice' && selectedPersona === 'developer'
+            const renderedLinkCount = displayPaths.length + (hasPythonSignatureLab ? 1 : 0)
+            const groupHasActiveRoute =
+              displayPaths.some((path) => isPathActive(path)) ||
+              (hasPythonSignatureLab &&
+                location.pathname + location.search === PYTHON_SIGNATURE_EXERCISE_PATH)
             const groupExpanded = groupHasActiveRoute || !collapsedForYouGroups.has(group.id)
             const groupContentId = `for-you-group-${group.id}`
             return (
@@ -1028,7 +1058,7 @@ export const MainLayout = () => {
                     onClick={() => toggleForYouGroup(group.id)}
                     aria-expanded={groupExpanded}
                     aria-controls={groupContentId}
-                    aria-label={`${groupExpanded ? 'Hide' : 'Show'} ${group.label} (${group.paths.length})`}
+                    aria-label={`${groupExpanded ? 'Hide' : 'Show'} ${group.label} (${renderedLinkCount})`}
                     // B+ remediation 1.3 (2026-08-10): the group name alone was
                     // the hub's vocabulary, not the reader's. The blurb now
                     // leads the tooltip (the collapse/expand hint follows it,
@@ -1054,7 +1084,7 @@ export const MainLayout = () => {
                     hover away, and the rail stays a rail. */}
                 {groupExpanded && (
                   <div id={groupContentId} className="flex flex-col gap-0.5">
-                    {group.id === 'practice' && selectedPersona === 'developer' && (
+                    {hasPythonSignatureLab && (
                       <Link
                         to={PYTHON_SIGNATURE_EXERCISE_PATH}
                         aria-current={
@@ -1073,7 +1103,7 @@ export const MainLayout = () => {
                       const treatment = getRowTreatment(selectedPersona, path, active)
                       const title =
                         treatment === 'featured'
-                          ? 'Executive Overview — a guided, ~20-minute walk through the program (EXEC_TOUR_STAGES)'
+                          ? 'Executive Overview — a guided walk through the program'
                           : treatment === 'marked'
                             ? `${labelFor(path)} — in progress, not yet fully tailored to this role`
                             : undefined
@@ -1620,7 +1650,7 @@ export const MainLayout = () => {
                so the canvas never grows past the viewport and the strip
                covers nothing; once it is acknowledged the content fills
                the same height as before. */
-            <div id="main-content" role="main" className="flex h-full flex-col">
+            <main ref={mainRef} id="main-content" className="flex h-full flex-col">
               <DisclaimerModal />
               <div className="min-h-0 flex-1">
                 <React.Suspense
@@ -1643,7 +1673,7 @@ export const MainLayout = () => {
                   <Outlet />
                 </React.Suspense>
               </div>
-            </div>
+            </main>
           ) : isMobileShell && isMobileFirstRun ? (
             /* Mobile first run — the "Who's asking?" role picker renders as
                normal in-flow content here, inside the same header/content/
@@ -1652,14 +1682,14 @@ export const MainLayout = () => {
                version visually covered the header and bottom nav even once
                they were made to render during first run (see the comment on
                MobileHeader above) — real gap the user found directly. */
-            <div id="main-content" role="main">
+            <main ref={mainRef} id="main-content">
               <React.Suspense fallback={null}>
                 <MobileRoleSelection variant="firstRun" />
               </React.Suspense>
               {/* The disclaimer sits BELOW the role choices here, in flow — the
                   fixed bottom banner covered them on a phone (UX-17). */}
               <DisclaimerModal />
-            </div>
+            </main>
           ) : (
             <>
               {/* Main Content Area */}

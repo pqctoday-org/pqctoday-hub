@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import { ShieldAlert, FlaskConical, Grid3x3 } from 'lucide-react'
 import { AccordionGroup, StatTiles, type StatTile } from '@/components/grammar'
 import { AlgorithmsTabFrame, LensOnlyRow, type AlgorithmsShell } from './AlgorithmsTabFrame'
@@ -60,6 +61,7 @@ export function AlgorithmValidationView({
   onUpdateParams,
   shell,
 }: AlgorithmValidationViewProps = {}) {
+  const inRouter = useInRouterContext()
   const isPhone = useIsMobileShell()
   const selectedPersona = usePersonaStore((s) => s.selectedPersona)
   const attackProfile = matchAttackProfile(attackParam)
@@ -212,31 +214,52 @@ export function AlgorithmValidationView({
       }
       mainTarget="section-algorithm-validation"
       main={
-        <AccordionGroup
-          title="Validation checks"
-          openId={open}
-          onOpenChange={(id) => change(isSection(id) ? id : null)}
-          mountClosed={false}
-          items={sections.map(({ id, icon, label, caption, content }) => ({
-            id,
-            dataAttrs: {
-              'data-deeplink-id': `validation-${id}`,
-              'data-workshop-target': `section-validation-${id}`,
-            },
-            title: (
-              <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                <span className="shrink-0 text-primary">{icon}</span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="break-words">{label}</span>
-                  <span className="type-small whitespace-normal break-words font-normal text-muted-foreground">
-                    {caption}
+        <div className="space-y-4">
+          <p className="type-small text-muted-foreground">
+            Compare implementation attacks and known-answer checks with sector risk timelines on the{' '}
+            {inRouter ? (
+              <Link
+                to="/threats"
+                className="font-semibold text-primary-legible underline underline-offset-2"
+              >
+                Threat Dashboard
+              </Link>
+            ) : (
+              <a
+                href="/threats"
+                className="font-semibold text-primary-legible underline underline-offset-2"
+              >
+                Threat Dashboard
+              </a>
+            )}
+            .
+          </p>
+          <AccordionGroup
+            title="Validation checks"
+            openId={open}
+            onOpenChange={(id) => change(isSection(id) ? id : null)}
+            mountClosed={false}
+            items={sections.map(({ id, icon, label, caption, content }) => ({
+              id,
+              dataAttrs: {
+                'data-deeplink-id': `validation-${id}`,
+                'data-workshop-target': `section-validation-${id}`,
+              },
+              title: (
+                <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <span className="shrink-0 text-primary">{icon}</span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="break-words">{label}</span>
+                    <span className="type-small whitespace-normal break-words font-normal text-muted-foreground">
+                      {caption}
+                    </span>
                   </span>
                 </span>
-              </span>
-            ),
-            content: <div className="min-w-0 max-w-full">{content}</div>,
-          }))}
-        />
+              ),
+              content: <div className="min-w-0 max-w-full">{content}</div>,
+            }))}
+          />
+        </div>
       }
     />
   )

@@ -9,7 +9,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { PanelRight, PanelRightClose, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Expander } from '@/components/grammar'
+import { Expander, InlineCodeText } from '@/components/grammar'
 import { useGlossary } from './GlossaryContext'
 
 interface RailEntry {
@@ -28,7 +28,9 @@ function EntryList({ entries }: { entries: RailEntry[] }) {
         <li key={e.key} className="type-small leading-snug">
           <span className="font-semibold text-foreground">{e.label}</span>
           {e.hex && <span className="ml-1 font-mono type-code text-muted-foreground">{e.hex}</span>}
-          <span className="ml-1 text-muted-foreground">{e.def}</span>
+          <span className="ml-1 text-muted-foreground">
+            <InlineCodeText text={e.def} />
+          </span>
         </li>
       ))}
     </ul>
@@ -165,7 +167,9 @@ export function GlossaryRail({ variant = 'rail', extraSections }: GlossaryRailPr
                 </span>
               )}
             </p>
-            <p className="mt-1 type-small leading-snug text-muted-foreground">{pinnedEntry.def}</p>
+            <p className="mt-1 type-small leading-snug text-muted-foreground">
+              <InlineCodeText text={pinnedEntry.def} />
+            </p>
           </div>
         )}
         {sections.map((x) =>

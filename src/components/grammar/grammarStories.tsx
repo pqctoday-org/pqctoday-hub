@@ -50,6 +50,7 @@ import {
   HeadingLevelBelow,
   HeadingLevelProvider,
   HowItRunsChip,
+  InlineCodeText,
   KnowledgeRecordViewer,
   KnownAnswerTable,
   LensBar,
@@ -1310,6 +1311,15 @@ export const GRAMMAR_STORIES: GrammarStory[] = [
           />
         </div>
       </InRouter>
+    ),
+  },
+  {
+    id: 'inline-code-text',
+    covers: ['InlineCodeText'],
+    render: () => (
+      <p className="type-body">
+        <InlineCodeText text="Verify `ML-DSA-65` and `CKM_ML_KEM` support before migration." />
+      </p>
     ),
   },
 ]

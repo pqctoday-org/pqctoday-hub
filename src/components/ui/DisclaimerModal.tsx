@@ -57,7 +57,7 @@ export function DisclaimerModal() {
         <Button
           variant="gradient"
           size="sm"
-          className="h-8 shrink-0 px-3.5 text-xs"
+          className="min-h-touch h-auto shrink-0 px-3.5 text-xs"
           onClick={handleDismiss}
         >
           I Understand

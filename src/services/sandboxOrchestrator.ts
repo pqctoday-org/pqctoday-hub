@@ -23,6 +23,8 @@
  * See pqctoday-sandbox/docs/orchestrator-api.md for the full spec.
  */
 
+import { isLocalSandboxUrl, useSandboxStore } from '@/store/useSandboxStore'
+
 export interface SandboxSession {
   /** Origin that hosts the sandbox UI + /api/* for this session. */
   baseUrl: string
@@ -57,8 +59,12 @@ const REQUEST_TIMEOUT_MS = 5000
 
 function getOrchestratorUrl(): string | null {
   const raw = import.meta.env.VITE_SANDBOX_ORCHESTRATOR_URL as string | undefined
-  const trimmed = (raw ?? '').trim()
-  return trimmed.length > 0 ? trimmed.replace(/\/$/, '') : null
+  const trimmed = (raw ?? '').trim().replace(/\/$/, '')
+  if (trimmed.length === 0) return null
+  if (isLocalSandboxUrl(trimmed) && !useSandboxStore.getState().localSandboxEnabled) {
+    return null
+  }
+  return trimmed
 }
 
 export async function resolveSandboxSession(opts: ResolveOpts): Promise<SandboxSession> {
