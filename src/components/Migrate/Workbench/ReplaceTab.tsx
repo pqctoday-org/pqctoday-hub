@@ -765,7 +765,7 @@ export function ReplaceTab({
               viewerTag
                 ? (groupedEntries.find((e) =>
                     e.variants.some((v) => (v.productId || v.softwareName) === viewerTag)
-                  )?.primary.productId ?? viewerTag)
+                  )?.product.productId ?? viewerTag)
                 : null
             }
             emptyThing="products"
