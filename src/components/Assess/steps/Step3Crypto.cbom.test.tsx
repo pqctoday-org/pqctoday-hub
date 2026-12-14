@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { Step3Crypto } from './Step3Crypto'
+import { AssessViewRedesign } from '../redesign/AssessViewRedesign'
 import { LibraryCBOMBuilder } from '@/components/PKILearning/modules/CryptoMgmtModernization/workshop/LibraryCBOMBuilder'
 import { useAssessmentStore } from '@/store/useAssessmentStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -106,4 +107,39 @@ describe('Task 1: CBOM Import discoverability & CBOM Builder → Assess handoff'
       new RegExp(`Seeded ${addedCount} algorithm`, 'i')
     )
   })
+
+  it.each(['quick', 'comprehensive'] as const)(
+    'renders browser-local CycloneDX 1.6+ CBOM import panel for Security Architect in %s track on Step 3',
+    async (mode) => {
+      usePersonaStore.getState().setPersona('architect')
+      useAssessmentStore.getState().setAssessmentMode(mode)
+      useAssessmentStore.getState().setStep(2)
+      render(
+        <MemoryRouter initialEntries={[`/assess?mode=${mode}&step=3`]}>
+          <AssessViewRedesign />
+        </MemoryRouter>
+      )
+      const panel = screen.getByTestId('cbom-import-panel')
+      expect(panel).toBeInTheDocument()
+      expect(panel).toHaveTextContent(/CycloneDX 1\.6\+/i)
+      expect(panel).toHaveTextContent(/Read in your browser/i)
+      expect(screen.getByRole('link', { name: /Build a sample in CBOM Builder/i })).toHaveAttribute(
+        'href',
+        '/business/tools/crypto-cbom-builder'
+      )
+
+      const cbom = JSON.stringify({
+        bomFormat: 'CycloneDX',
+        specVersion: '1.6',
+        components: [{ type: 'cryptographic-asset', name: 'RSA-2048' }],
+      })
+      const file = new File([cbom], 'arch-cbom.json', { type: 'application/json' })
+      Object.defineProperty(file, 'text', { value: async () => cbom })
+      fireEvent.change(screen.getByLabelText('Import a CycloneDX CBOM'), {
+        target: { files: [file] },
+      })
+      fireEvent.click(await screen.findByRole('button', { name: /Apply 1 to my answer/i }))
+      expect(useAssessmentStore.getState().currentCrypto).toContain('RSA-2048')
+    }
+  )
 })

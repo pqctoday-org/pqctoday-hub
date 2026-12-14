@@ -102,4 +102,16 @@ describe('Task 2: Assess → Command Center score sync & 0-answer Full Track gua
       screen.getByRole('heading', { name: /What kinds of cryptography do you use\?/i })
     ).toBeInTheDocument()
   })
+
+  it('separates track pill label and metadata with spaces so textContent does not concatenate', () => {
+    render(
+      <MemoryRouter initialEntries={['/assess']}>
+        <AssessViewRedesign />
+      </MemoryRouter>
+    )
+    const fastTab = screen.getByRole('tab', { name: /Fast track/i })
+    const fullTab = screen.getByRole('tab', { name: /Full track/i })
+    expect(fastTab.textContent).toBe('Fast track · 6 Q · ~3 min')
+    expect(fullTab.textContent).toBe('Full track · 13 Q · ~5 min · Recommended for you')
+  })
 })

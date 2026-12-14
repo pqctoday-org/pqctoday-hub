@@ -555,5 +555,42 @@ describe('bare /report with no assessment shows the sample report', () => {
     expect(props.result).toEqual(EXAMPLE_REPORT_RESULT)
     expect(props.sharedView?.sample).toBe(true)
     expect(screen.queryByText(/Assessment in progress/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/from your answers/i)).not.toBeInTheDocument()
+  })
+
+  it('suppresses the fictional US bank sample banner when user has CBOM-derived or pre-filled answers (even if status is not-started)', () => {
+    usePersonaStore.getState().setPersona('ops')
+    useAssessmentFormStore.setState({
+      assessmentStatus: 'not-started',
+      currentCrypto: ['RSA-2048'],
+      currentCryptoCategories: ['Key Exchange'],
+    })
+
+    renderBare()
+
+    expect(screen.queryByText(/a sample report for a fictional US bank/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Assessment in progress/i)).toBeInTheDocument()
+  })
+
+  it('computes the user own report and suppresses the sample banner when IT Ops pre-filled answers are complete even if status is not-started', async () => {
+    usePersonaStore.getState().setPersona('ops')
+    useAssessmentFormStore.setState({
+      assessmentStatus: 'not-started',
+      industry: 'Technology',
+      country: 'United States',
+      currentCrypto: ['RSA-2048'],
+      currentCryptoCategories: ['Key Exchange'],
+      dataSensitivity: ['high'],
+      migrationStatus: 'planning',
+    })
+
+    renderBare()
+    await reportContent()
+
+    expect(screen.queryByText(/a sample report for a fictional US bank/)).not.toBeInTheDocument()
+    expect(
+      screen.getByText(/your (fast-track|assessment) report from \d+ of \d+ answers/i)
+    ).toBeInTheDocument()
+    expect(screen.getByText(/from your answers/i)).toBeInTheDocument()
   })
 })
