@@ -45,8 +45,10 @@ import {
   productsForDomain,
   filterProducts,
   applyProductFacets,
+  groupArchitectureVariants,
   NO_FACETS,
   type ProductFacets,
+  type ProductListEntry,
 } from './workbenchCatalog'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { getCertsForProduct } from '@/data/certificationXrefData'
@@ -288,6 +290,18 @@ export function ReplaceTab({
       applyProductFacets(filterProducts(products, filter, productIdFilter), facets, hasCertLink),
     [products, filter, productIdFilter, facets]
   )
+  const groupedEntries = useMemo<ProductListEntry[]>(
+    () =>
+      productIdFilter
+        ? filtered.map((p) => ({
+            product: p,
+            displayName: p.softwareName,
+            variants: [p],
+            variantLabels: [],
+          }))
+        : groupArchitectureVariants(filtered),
+    [filtered, productIdFilter]
+  )
   const categoryCount = useMemo(
     () => new Set(filtered.map((p) => p.categoryName || '')).size,
     [filtered]
@@ -348,16 +362,24 @@ export function ReplaceTab({
     reportFilterState({ filter: '', facets: NO_FACETS })
   }
 
-  const productRow = (p: SoftwareItem) => {
+  const productRow = (entry: ProductListEntry) => {
+    const p = entry.product
+    const isGrouped = entry.variants.length > 1
     const fips = productFipsBadge(p)
     const domain = domainOfProduct(p) ?? selectedDomain
     const vendor = p.vendorId ? vendorMap.get(p.vendorId) : undefined
     const proof = proofFreshness(p)
     const verification = productVerificationBadge(p)
-    const certs = getCertsForProduct(p.productId, p.softwareName).length
+    const certs = isGrouped
+      ? new Set(
+          entry.variants.flatMap((v) =>
+            getCertsForProduct(v.productId, v.softwareName).map((c) => c.certId)
+          )
+        ).size
+      : getCertsForProduct(p.productId, p.softwareName).length
     return {
       tag: p.productId || p.softwareName,
-      title: p.softwareName,
+      title: entry.displayName,
       before: <Chip family="category" word="Product" />,
       // Line 2: category and version, the vendor, when it was last checked, then the one-line summary.
       meta: [
@@ -371,9 +393,10 @@ export function ReplaceTab({
         <>
           <Chip family="support" word={productSupportWord(p)} />
           {fips && <Chip family="category" word={fips.label} />}
+          {isGrouped && <Chip family="category" word={`${entry.variants.length} CPU builds`} />}
         </>
       ),
-      // Behind the row's expand: how the claim is backed, hybrid support, the certificates.
+      // Behind the row's expand: how the claim is backed, hybrid support, the certificates, and grouped builds.
       details: (
         <>
           <ChipRow
@@ -388,6 +411,24 @@ export function ReplaceTab({
               <Chip family="category" word={`${certs} ${certs === 1 ? 'cert' : 'certs'}`} />
             )}
           </div>
+          {isGrouped && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="type-small text-muted-foreground">CPU builds:</span>
+              {entry.variants.map((variant, i) => (
+                <RoleButton
+                  key={variant.productId}
+                  dense
+                  emphasis="quiet"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    openProduct(variant.productId || variant.softwareName)
+                  }}
+                >
+                  {entry.variantLabels[i] ?? variant.softwareName}
+                </RoleButton>
+              ))}
+            </div>
+          )}
           <p className="type-small text-muted-foreground">
             {[p.categoryName, p.vendorId, proof.detail].filter(Boolean).join(' · ')}
           </p>
@@ -685,7 +726,7 @@ export function ReplaceTab({
           <RecordList
             title={asset ? 'Products that replace this' : 'Products'}
             hideTitle={false}
-            rows={[] as SoftwareItem[]}
+            rows={[] as ProductListEntry[]}
             toRow={productRow}
             onOpen={() => {}}
             emptyThing="products mapped here"
@@ -716,7 +757,8 @@ export function ReplaceTab({
                 )}
               </>
             }
-            rows={filtered}
+            rows={groupedEntries}
+            total={filtered.length}
             toRow={productRow}
             onOpen={openProduct}
             openTag={viewerTag}

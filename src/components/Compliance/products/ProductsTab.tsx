@@ -44,6 +44,8 @@ import { recordTypeLabel } from '../recordSemantics'
 import {
   COVERAGE_LABEL,
   buildProductRows,
+  effectiveFipsStatus,
+  formatProductsAside,
   isPqcCertificate,
   latestCertDate,
   matchesProductSearch,
@@ -128,13 +130,14 @@ function VerifiedChip({ item }: { item: SoftwareItem | undefined }) {
   )
 }
 
-/** Status: the lifecycle word (family 2), and the FIPS status when the catalogue holds one. */
+/** Status: the lifecycle word (family 2), and the reconciled FIPS status. */
 function StatusChips({ row, item }: { row: ProductCertification; item: SoftwareItem | undefined }) {
   const lifecycle = productLifecycle(row)
+  const fipsStatus = effectiveFipsStatus(row, item?.fipsStatus)
   return (
     <span className="flex flex-wrap gap-1">
       {lifecycle && <Chip family="lifecycle" word={lifecycle} />}
-      {item?.fipsStatus && <Chip family="category" word={`FIPS: ${item.fipsStatus}`} />}
+      {fipsStatus && <Chip family="category" word={`FIPS: ${fipsStatus}`} />}
     </span>
   )
 }
@@ -402,15 +405,24 @@ export function ProductsTab({
       : []),
   ]
 
+  const coverageTileCounts = COVERAGE_CLASSES.map((c) => ({
+    ...c,
+    count: classCount(c.id),
+  }))
+  const coverageTileSum = coverageTileCounts.reduce((sum, c) => sum + c.count, 0)
+  const hasMultiSchemeOverlap =
+    coverageTileSum > totals.products || rows.some((r) => r.schemes.length > 1)
+
   const tiles = (
     <StatTiles
       title="At a glance"
       hideTitle={false}
-      aside={`${totals.products} products with ${totals.certificates} certificates`}
-      tiles={COVERAGE_CLASSES.map((c) => ({
+      aside={formatProductsAside(totals, hasMultiSchemeOverlap)}
+      info="This Products view counts catalogue products cross-referenced to certificates; switch to Certificates for the full certificate register counted in the page header. Because a single product can hold certificates under multiple schemes (e.g. NIST CAVP plus Common Criteria), tile and register counts can sum to more than the unique product total."
+      tiles={coverageTileCounts.map((c) => ({
         id: c.id,
         label: c.label,
-        value: classCount(c.id).toLocaleString('en-GB'),
+        value: c.count.toLocaleString('en-GB'),
         action: 'See the list ›',
         pressed: coverage === c.id,
         onSelect: () => setCoverage(coverage === c.id ? null : c.id),
@@ -531,6 +543,7 @@ function productViewerRecord(row: ProductCertification): ViewerRecord {
   const lifecycle = productLifecycle(row)
   const verified = item?.lastVerifiedDate?.trim() || null
   const vendors = vendorText(row)
+  const fipsStatus = effectiveFipsStatus(row, item?.fipsStatus)
   return {
     tag: productKey(row),
     typeLabel: 'Product',
@@ -549,7 +562,7 @@ function productViewerRecord(row: ProductCertification): ViewerRecord {
     facts: [
       { key: 'certification', value: schemeText(row) },
       { key: 'coverage', value: evidenceText(row) },
-      ...(item?.fipsStatus ? [{ key: 'fips_status', value: item.fipsStatus }] : []),
+      ...(fipsStatus ? [{ key: 'fips_status', value: fipsStatus }] : []),
       ...(item ? productIndustryFacts(item) : []),
     ],
     detail: (

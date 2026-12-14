@@ -886,7 +886,7 @@ export const ComplianceView = ({
           ? {
               value: recordCount,
               unit: 'records',
-              title: `${catalogueFrameworks.length.toLocaleString('en-GB')} rules and standards · ${data.length.toLocaleString('en-GB')} certification records`,
+              title: `${catalogueFrameworks.length.toLocaleString('en-GB')} active rules & standards + ${data.length.toLocaleString('en-GB')} certificate register records`,
             }
           : undefined
       }
