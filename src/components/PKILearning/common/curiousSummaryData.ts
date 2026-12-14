@@ -89,6 +89,14 @@ const CURIOUS_INFOGRAPHIC_ALT_TEXT: Record<string, string> = {
     'Custody governance and assurance overview: six evaluation questions with Rule G1 authority checks, jurisdiction-scoped regulatory control maps with applicability gates, a separate US accounting/permissibility context band, and what custody insurance, SOC 1/ISAE 3402, SOC 2, ISAE 3000 (Revised), and proof of reserves do and do not prove.',
   'ai-crypto-attacks':
     'Evidence-bounded assessment of AI as an attacker of cryptography across five layers: software secret leakage, code and library bugs, deep-learning side channels, KMS/HSM control-plane policies, and bounded mathematical cryptanalysis results showing FIPS 203/204/205 and full AES remain unbroken.',
+  'cloud-pqc':
+    'Cloud shared-responsibility map contrasting provider-managed hardware with customer-controlled edge and origin TLS policies (X25519MLKEM768), cloud KMS key types, BYOK key-import wrapping, and SaaS federation evidence checks.',
+  'homomorphic-encryption':
+    'Diagram of fully homomorphic encryption showing a server computing directly on encrypted data and returning an encrypted result that only the data owner can decrypt, alongside secret-key HSM protection and decryption-access limits.',
+  'web-gateway-pqc':
+    'Phased web-gateway TLS migration diagram comparing classical X25519 handshake sizes against hybrid X25519MLKEM768 and full ML-KEM-768 plus ML-DSA-65 handshakes across internet-facing edges and internal WAF inspection points.',
+  'email-signing':
+    'Comparison of classical RSA S/MIME key transport against post-quantum CMS structures: ML-DSA signatures (RFC 9882), composite signatures (RFC 10073/10082), and ML-KEM KEMRecipientInfo encryption (RFC 9629), noting client and gateway interoperability checks.',
 }
 
 export { INFOGRAPHIC_SAMPLE_ASSUMPTIONS } from '@/data/infographicSampleAssumptions'

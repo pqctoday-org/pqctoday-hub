@@ -111,3 +111,10 @@ export const STARTING_SUGGESTIONS = [
   { question: 'Which deadlines apply to banks in the EU?', label: 'Your context' },
   { question: 'Where do I start learning about PQC?', label: 'Learn' },
 ] as const
+
+/** Plain-language starting questions for Curious Explorer learners (avoids EU-bank regulatory jargon). */
+export const CURIOUS_STARTING_SUGGESTIONS = [
+  { question: 'What is post-quantum cryptography, in two minutes?', label: 'Understand' },
+  { question: 'What is harvest now, decrypt later?', label: 'The basics' },
+  { question: 'Where do I start learning about PQC?', label: 'Learn' },
+] as const

@@ -217,7 +217,14 @@ function ToolHeader({
       takeaway={takeaway}
       titleAside={<HowItRunsChip word={meta.howItRuns} />}
       actions={
-        module ? (
+        routeKey === 'hsm-capacity' ? (
+          <Link
+            to="/playground"
+            className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"
+          >
+            Back to Playground
+          </Link>
+        ) : module ? (
           <Link
             to={module.to}
             className="inline-flex min-h-touch items-center gap-1 type-small font-semibold text-primary-legible underline underline-offset-2"

@@ -43,10 +43,9 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
           demo
         </h3>
         <p className="text-sm text-muted-foreground">
-          The {ANCHOR_SCENARIO.name}
-          <FictionalBadge /> moves from firmware {ANCHOR_RELEASES[0]?.firmware} to{' '}
-          {ANCHOR_RELEASES[1]?.firmware}. Sort the evidence by who stands behind it, then send a
-          mock package and fix what bounces.
+          The {ANCHOR_SCENARIO.name} <FictionalBadge /> moves from firmware{' '}
+          {ANCHOR_RELEASES[0]?.firmware} to {ANCHOR_RELEASES[1]?.firmware}. Sort the evidence by who
+          stands behind it, then send a mock package and fix what bounces.
         </p>
         <Callout tone="warning" title="Teaching model">
           <p data-testid="exchange-disclaimer">{EXCHANGE_DISCLAIMER}</p>

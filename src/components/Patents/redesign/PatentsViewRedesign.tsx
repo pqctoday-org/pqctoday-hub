@@ -1028,6 +1028,10 @@ export function PatentsViewRedesign({
           </div>
         }
       />
+      <p className="mt-1 type-small text-muted-foreground">
+        Note: Counts reflect USPTO-sourced filings (US-jurisdiction skew) and an ~18-month
+        publication lag, so recent years appear lower than actual filing activity.
+      </p>
       {deepLinkNotice && (
         <div data-notice>
           <DeepLinkNotice

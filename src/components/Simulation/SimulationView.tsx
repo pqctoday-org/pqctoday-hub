@@ -2353,6 +2353,35 @@ export function SimulationView() {
       !!assessSnap ||
       ((assessFormStatus === 'complete' || assessFormStatus === 'in-progress') &&
         !!getAssessInput?.())
+    const landingMinutes = getLandingMinutes()
+    const landingSummary =
+      selectedPersona === 'ops'
+        ? 'Rehearse a phased IT Ops rollout runbook on a sample organization, or run it on your own'
+        : selectedPersona === 'developer'
+          ? 'Walk a hands-on developer migration lab across inventory, builds, and testing, or run it on your own'
+          : selectedPersona === 'architect'
+            ? 'Model end-to-end cryptographic architecture trade-offs on a sample organization, or run it on your own'
+            : selectedPersona === 'researcher'
+              ? 'Examine a full cryptographic transition scenario and algorithm migration trade-offs, or run it on your own'
+              : selectedPersona === 'cert-engineer'
+                ? 'Trace validation, certification, and compliance gates across a PQC transition, or run it on your own'
+                : selectedPersona === 'compliance'
+                  ? 'Map regulatory deadlines, audit evidence, and governance milestones on a sample organization, or run it on your own'
+                  : 'Practise on a sample organization, or run it on your own'
+    const landingLeadCopy =
+      selectedPersona === 'ops'
+        ? `Play the phased IT Ops rollout runbook across all 7 migration phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
+        : selectedPersona === 'developer'
+          ? `Step through the developer migration lab across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
+          : selectedPersona === 'architect'
+            ? `Explore the cryptographic architecture transition across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
+            : selectedPersona === 'researcher'
+              ? `Inspect the end-to-end cryptographic transition across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
+              : selectedPersona === 'cert-engineer'
+                ? `Step through the validation and certification milestones across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
+                : selectedPersona === 'compliance'
+                  ? `Review regulatory and governance milestones across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
+                  : `The Executive Overview takes ${fmtMinutes(landingMinutes.walkthrough)}, or start with the ${fmtMinuteAdj(landingMinutes.intro)} intro.`
     return (
       <div className="fixed inset-0 flex flex-col bg-background text-foreground">
         <SimulationStartBar onExit={() => autoRunPlayer.stop()} />
@@ -2370,7 +2399,7 @@ export function SimulationView() {
               eyebrow="Simulation"
               title="Mission Control"
               titleClassName="page-title"
-              summary="Practise on a sample organization, or run it on your own"
+              summary={landingSummary}
             />
             <NoticeLine
               className="mt-3"
@@ -2430,11 +2459,9 @@ export function SimulationView() {
                   className="mt-2 type-small leading-relaxed text-muted-foreground"
                   data-testid="sim-landing-length"
                 >
-                  The Executive Overview takes {fmtMinutes(getLandingMinutes().walkthrough)}, or
-                  start with the {fmtMinuteAdj(getLandingMinutes().intro)} intro. The overview
-                  explores decisions and sample documents. The full migration game adds a simulation
-                  maturity score and run grade. These describe the exercise, not verified
-                  organizational readiness.
+                  {landingLeadCopy} The overview explores decisions and sample documents. The full
+                  migration game adds a simulation maturity score and run grade. These describe the
+                  exercise, not verified organizational readiness.
                 </p>
                 <p className="mt-2 type-small leading-relaxed text-muted-foreground">
                   “Watch the full migration” loads a sample Finance &amp; Banking · US run — pick

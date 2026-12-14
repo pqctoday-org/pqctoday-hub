@@ -85,10 +85,9 @@ export const SchemeSelector: FC<CertWorkshopStepProps> = ({ config }) => {
       <div className="glass-panel space-y-2 p-5">
         <h3 className="type-section-title">Which scheme answers the question?</h3>
         <p className="text-sm text-muted-foreground">
-          The {ANCHOR_SCENARIO.name}
-          <FictionalBadge /> is sold to four customers. Each one asks a different question. Part A
-          shows which schemes can answer a customer’s question; Part B asks you to match real
-          procurement claims to the right record.
+          The {ANCHOR_SCENARIO.name} <FictionalBadge /> is sold to four customers. Each one asks a
+          different question. Part A shows which schemes can answer a customer’s question; Part B
+          asks you to match real procurement claims to the right record.
         </p>
       </div>
 
