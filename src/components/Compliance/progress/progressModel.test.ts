@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { buildProgress, groupProgress, nextMilestone } from './progressModel'
-import { buildObligations, type ObligationRow } from '../obligations/obligationsModel'
+import {
+  buildProgress,
+  formatProgressAside,
+  groupProgress,
+  nextMilestone,
+  summarizeProgressScope,
+} from './progressModel'
+import {
+  buildObligations,
+  buildRegister,
+  type ObligationRow,
+} from '../obligations/obligationsModel'
 import type { ComplianceFramework } from '@/data/complianceData'
 
 const EU_FINANCE = { country: 'France', industry: 'Finance & Insurance', region: 'eu' as const }
@@ -130,5 +140,34 @@ describe('sources with no structured date', () => {
       buildProgress(rows, 2026).map((e) => [e.framework.id, e.framework.bindingStatus])
     )
     expect(status).toEqual({ ADVICE: 'recommendation', LAW: 'binding', UNREVIEWED: undefined })
+  })
+})
+
+describe('summarizeProgressScope & formatProgressAside', () => {
+  it('reconciles multi-phase overlap so date buckets account for every active entry', () => {
+    const allRows = buildRegister({})
+    const entries = buildProgress(allRows, 2026)
+    const summary = summarizeProgressScope(entries)
+    expect(summary.uniqueFrameworks).toBe(allRows.length)
+    expect(summary.passed + summary.ahead + summary.undated).toBe(
+      summary.uniqueFrameworks + summary.multiPhaseOverlap
+    )
+    if (summary.multiPhaseOverlap > 0) {
+      expect(formatProgressAside(summary)).toContain(
+        `(${summary.multiPhaseOverlap} with both passed and ahead dates)`
+      )
+    }
+  })
+
+  it('omits the overlap note when no framework spans both passed and ahead dates', () => {
+    expect(
+      formatProgressAside({
+        uniqueFrameworks: 10,
+        passed: 3,
+        ahead: 4,
+        undated: 3,
+        multiPhaseOverlap: 0,
+      })
+    ).toBe('10 active entries')
   })
 })

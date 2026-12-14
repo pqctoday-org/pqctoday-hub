@@ -32,6 +32,7 @@ import { resolveProductRef, resolveVendorRef, vendorHasRoadmapCard } from './wor
 import {
   SUPPORT_WORDS,
   emptyEntriesFor,
+  isPublishedRoadmapRow,
   roadmapEntries,
   supportCounts,
   supportFromSlug,
@@ -61,10 +62,15 @@ const COMMITTED_VENDOR_COUNT = [...vendorMap.values()].filter((vendor) =>
   ['Active', 'Partial', 'Announced'].includes(vendor.pqcCommitment)
 ).length
 
+const hasPublishedRoadmap = (vendorId: string): boolean =>
+  (roadmapByVendorId.get(vendorId) ?? []).some(isPublishedRoadmapRow)
+
+const publishedRoadmapCount = ROADMAP_ENTRIES.filter((e) => hasPublishedRoadmap(e.vendorId)).length
+
 // Vendors present only via enrichment (no real published roadmap page), counted separately so the
 // headline does not conflate the two.
-const enrichmentOnlyCount = [...enrichmentByVendorId.keys()].filter(
-  (id) => !roadmapByVendorId.has(id)
+const enrichmentOnlyCount = ROADMAP_ENTRIES.filter(
+  (e) => !hasPublishedRoadmap(e.vendorId) && enrichmentByVendorId.has(e.vendorId)
 ).length
 
 interface RoadmapsTabProps {
@@ -167,11 +173,7 @@ export function RoadmapsTab({
   // A second chip says what the vendor's row rests on: a published roadmap, or only the analysis of
   // other sources. A vendor with neither (listed because the reader chose its products) has no chip.
   const basisOf = (e: RoadmapEntry): 'Published roadmap' | 'Enrichment only' | null => {
-    const roadmaps = roadmapByVendorId.get(e.vendorId) ?? []
-    if (
-      roadmaps.some((r) => Boolean(r.roadmapType) && String(r.roadmapType) !== 'no_public_roadmap')
-    )
-      return 'Published roadmap'
+    if (hasPublishedRoadmap(e.vendorId)) return 'Published roadmap'
     return enrichmentByVendorId.has(e.vendorId) ? 'Enrichment only' : null
   }
 
@@ -183,7 +185,6 @@ export function RoadmapsTab({
         (!basisFilter || basisOf(e) === basisFilter) &&
         (!q || e.vendorName.toLowerCase().includes(q) || e.vendorId.toLowerCase().includes(q))
     )
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- basisOf reads module-level maps only
   }, [ordered, query, supportWord, basisFilter])
 
   const facets: FacetOption[] = SUPPORT_WORDS.map((w) => ({
@@ -307,7 +308,7 @@ export function RoadmapsTab({
       tiles={[
         {
           id: 'published',
-          value: String(roadmapByVendorId.size),
+          value: String(publishedRoadmapCount),
           label: 'vendors with a published PQC roadmap',
           action: 'See the list ›',
           pressed: basisFilter === 'Published roadmap',

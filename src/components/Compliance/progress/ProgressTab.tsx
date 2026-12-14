@@ -36,8 +36,10 @@ import type { ObligationRow } from '../obligations/obligationsModel'
 import { ComplianceTabFrame, type ComplianceChrome } from '../ComplianceTabFrame'
 import {
   buildProgress,
+  formatProgressAside,
   groupProgress,
   nextMilestone,
+  summarizeProgressScope,
   type ProgressBucket,
   type ProgressEntry,
 } from './progressModel'
@@ -114,10 +116,10 @@ export function ProgressTab({
         : e.framework.countries.includes(jurisdiction))) &&
     (!needle || `${e.framework.id} ${e.framework.label}`.toLowerCase().includes(needle))
   const shown = entries.filter((e) => inView(e))
+  const scopeEntries = entries.filter((e) => inView(e, 'class'))
+  const scopeSummary = summarizeProgressScope(scopeEntries)
   const classCount = (c: DateClass) =>
-    new Set(
-      entries.filter((e) => inView(e, 'class') && classOf(e) === c).map((e) => e.framework.id)
-    ).size
+    c === 'passed' ? scopeSummary.passed : c === 'ahead' ? scopeSummary.ahead : scopeSummary.undated
 
   const bindingChip = (entry: ProgressEntry) => {
     if (!showBinding) return null
@@ -225,7 +227,12 @@ export function ProgressTab({
     <StatTiles
       title="At a glance"
       hideTitle={false}
-      aside="frameworks and guidance"
+      aside={formatProgressAside(scopeSummary)}
+      info={
+        scopeSummary.multiPhaseOverlap > 0
+          ? `Counts cover ${scopeSummary.uniqueFrameworks.toLocaleString('en-GB')} active rules and standards (matching Rules & standards). ${scopeSummary.multiPhaseOverlap} multi-phase entries have both passed and upcoming milestones and appear in both date buckets.`
+          : undefined
+      }
       tiles={[
         {
           id: 'next',
