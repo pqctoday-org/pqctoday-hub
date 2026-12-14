@@ -1650,7 +1650,7 @@ export const MainLayout = () => {
                so the canvas never grows past the viewport and the strip
                covers nothing; once it is acknowledged the content fills
                the same height as before. */
-            <div id="main-content" role="main" className="flex h-full flex-col">
+            <main ref={mainRef} id="main-content" className="flex h-full flex-col">
               <DisclaimerModal />
               <div className="min-h-0 flex-1">
                 <React.Suspense
@@ -1673,7 +1673,7 @@ export const MainLayout = () => {
                   <Outlet />
                 </React.Suspense>
               </div>
-            </div>
+            </main>
           ) : isMobileShell && isMobileFirstRun ? (
             /* Mobile first run — the "Who's asking?" role picker renders as
                normal in-flow content here, inside the same header/content/
@@ -1682,14 +1682,14 @@ export const MainLayout = () => {
                version visually covered the header and bottom nav even once
                they were made to render during first run (see the comment on
                MobileHeader above) — real gap the user found directly. */
-            <div id="main-content" role="main">
+            <main ref={mainRef} id="main-content">
               <React.Suspense fallback={null}>
                 <MobileRoleSelection variant="firstRun" />
               </React.Suspense>
               {/* The disclaimer sits BELOW the role choices here, in flow — the
                   fixed bottom banner covered them on a phone (UX-17). */}
               <DisclaimerModal />
-            </div>
+            </main>
           ) : (
             <>
               {/* Main Content Area */}

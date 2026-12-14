@@ -1530,11 +1530,14 @@ export const ThreatsDashboard: React.FC<{
       value: choices.find((o) => o.id === chosen)?.label ?? null,
     }
   }
+  const isCuriousPersona = selectedPersona === 'curious'
   const lensBar = (
     <LensBar
       groupNotMapped
       dimensions={[
-        { dimension: 'NICE area', ...lensDimension('nice', selectedNice) },
+        ...(!isCuriousPersona
+          ? [{ dimension: 'NICE area' as const, ...lensDimension('nice', selectedNice) }]
+          : []),
         {
           dimension: 'Role',
           available: true,

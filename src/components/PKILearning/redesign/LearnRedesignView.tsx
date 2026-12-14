@@ -164,9 +164,10 @@ export const LearnRedesignView = () => {
       />
     ),
   }
+  const isCuriousPersona = selectedPersona === 'curious'
   const lensBar = (
     <LensBar
-      order={['Role', 'Proficiency', 'NICE area']}
+      order={isCuriousPersona ? ['Role', 'Proficiency'] : ['Role', 'Proficiency', 'NICE area']}
       groupNotMapped
       dimensions={[
         ...(tab === 'path' ? [roleDimension] : []),
@@ -176,12 +177,16 @@ export const LearnRedesignView = () => {
           options: PROFICIENCY.map((p) => p.label),
           value: prof?.label ?? null,
         },
-        {
-          dimension: 'NICE area',
-          available: true,
-          options: Object.values(NICE_COMPETENCY_AREAS).map((a) => a.title),
-          value: area ? NICE_COMPETENCY_AREAS[area].title : null,
-        },
+        ...(!isCuriousPersona
+          ? [
+              {
+                dimension: 'NICE area' as const,
+                available: true,
+                options: Object.values(NICE_COMPETENCY_AREAS).map((a) => a.title),
+                value: area ? NICE_COMPETENCY_AREAS[area].title : null,
+              },
+            ]
+          : []),
         { dimension: 'Industry', available: false, options: [], value: null },
         { dimension: 'Geography', available: false, options: [], value: null },
       ]}
@@ -249,6 +254,7 @@ export const LearnRedesignView = () => {
       decision={PILOT_LEARN.decision}
       takeaway={PILOT_LEARN.takeaway}
       count={{ value: TOTAL_MODULE_COUNT, unit: 'modules' }}
+      summary={`The catalog holds ${TOTAL_MODULE_COUNT} interactive modules.`}
       forYou={forYou}
       actions={
         <RoleButton emphasis="secondary" dense onClick={() => navigate('/learn/quiz')}>

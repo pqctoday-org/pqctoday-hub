@@ -87,25 +87,26 @@ describe('drawer on the default path', () => {
     trigger.remove()
   })
 
-  it('shows Bookmarks in the same slot, with no Assistant objective area', async () => {
+  it('shows Bookmarks in the same slot as a modal dialog, with no Assistant objective area', async () => {
     useRightPanelStore.setState({ isOpen: true, activeTab: 'bookmarks' })
     mount()
-    const region = screen.getByRole('region', { name: 'Bookmarks' })
-    expect(region).toBeInTheDocument()
-    expect(region).not.toHaveAttribute('aria-modal', 'true')
+    const dialog = screen.getByRole('dialog', { name: 'Bookmarks' })
+    expect(dialog).toBeInTheDocument()
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
     expect(await screen.findByText('Saved items')).toBeInTheDocument()
     expect(screen.queryByText('No objective yet')).toBeNull()
   })
 
   it.each([
     ['faq', 'FAQ'],
+    ['glossary', 'Glossary'],
     ['guide', 'Page guide'],
-  ] as const)('renders %s drawer as a non-modal region labelled %s', (tab, name) => {
+  ] as const)('renders %s drawer as a modal dialog labelled %s', (tab, name) => {
     useRightPanelStore.setState({ isOpen: true, activeTab: tab })
     mount()
-    const region = screen.getByRole('region', { name })
-    expect(region).toBeInTheDocument()
-    expect(region).not.toHaveAttribute('aria-modal', 'true')
+    const dialog = screen.getByRole('dialog', { name })
+    expect(dialog).toBeInTheDocument()
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
   })
 })
 

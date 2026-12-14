@@ -72,6 +72,11 @@ export function ExploreView({
   const tileMinutesLabel = (tile: ExploreTile): string =>
     tile.path === '/learn' && selectedPersona ? 'for your essentials track' : 'for a first look'
 
+  const tileDurationCopy = (tile: ExploreTile): string =>
+    tile.path === '/assess'
+      ? '~3 min Fast track · ~5 min Full track'
+      : `~${tileMinutes(tile)} min ${tileMinutesLabel(tile)}`
+
   const tasks = [
     ...(!isGated
       ? [{ to: PYTHON_SIGNATURE_EXERCISE_PATH, label: 'Edit and run a Python signature check' }]
@@ -93,9 +98,7 @@ export function ExploreView({
       body: (
         <>
           <p>{tile.description}</p>
-          <p className="type-small mt-2 text-muted-foreground">
-            ~{tileMinutes(tile)} min {tileMinutesLabel(tile)}
-          </p>
+          <p className="type-small mt-2 text-muted-foreground">{tileDurationCopy(tile)}</p>
           {simEmbed && (
             <p className="type-small text-muted-foreground">
               opens the full page · leaves the simulation ↗

@@ -71,10 +71,22 @@ export const RightPanel: React.FC = () => {
     ? (embedState.policy?.features?.assistantTitle ?? COPY.title)
     : COPY.title
 
-  // The Assistant and Bookmarks sit beside the page without a focus lock (non-modal, desktop).
+  // Top-bar overlay drawers (FAQ, Bookmarks, Glossary, Sources, Page guide) present as modal dialogs.
+  // The docked Assistant stays a non-modal region beside the page so the learner can read and ask
+  // side by side (and RightPanel.embed.test.tsx keeps role="region").
   // The guided workshop keeps its own rule: modeless only while it runs on a wide screen.
   // The phone sheet always holds focus until it is closed.
-  const modeless = sheet ? false : activeTab === 'workshop' ? workshopActive && !belowLg : true
+  const isModalOverlayTab =
+    activeTab === 'faq' ||
+    activeTab === 'bookmarks' ||
+    activeTab === 'glossary' ||
+    activeTab === 'sources' ||
+    activeTab === 'guide'
+  const modeless = sheet
+    ? false
+    : activeTab === 'workshop'
+      ? workshopActive && !belowLg
+      : !isModalOverlayTab
 
   // Escape closes the drawer — disabled while a guided workshop is pinned (running or video).
   useOverlayEscape(isOpen, close, { isBlocked: () => workshopActive })
@@ -119,8 +131,9 @@ export const RightPanel: React.FC = () => {
     [opener]
   )
 
-  // A region beside the page; a dialog when it is a modal sheet or the guided workshop.
-  const isDialog = sheet || activeTab === 'workshop'
+  // A region beside the page for docked Assistant; a dialog when it is a modal sheet, top-bar overlay, or the guided workshop.
+  const isDialog = sheet || activeTab === 'workshop' || isModalOverlayTab
+  const isModal = sheet || isModalOverlayTab
   const titleId = React.useId()
 
   const title =
@@ -157,7 +170,7 @@ export const RightPanel: React.FC = () => {
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className={`fixed top-0 right-0 bottom-0 ${sheet ? 'z-dialog' : stepBehind ? 'z-panel-behind' : 'z-panel'} bg-background shadow-2xl flex flex-col overflow-hidden print:hidden border-l border-border ${sheet ? '' : 'rounded-l-xl'} ${widthClass}`}
             role={isDialog ? 'dialog' : 'region'}
-            aria-modal={isDialog ? (modeless ? false : sheet || undefined) : undefined}
+            aria-modal={isModal ? true : isDialog ? (modeless ? false : undefined) : undefined}
             aria-labelledby={titleId}
             data-assistant-layout={layout}
             style={widthStyle}
