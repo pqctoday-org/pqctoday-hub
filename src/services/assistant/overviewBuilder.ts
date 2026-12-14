@@ -220,7 +220,8 @@ function buildDateCohortOverview(question: string, core: KnowledgeCore): Assista
 function detectGeoHint(question: string): { code: string; label: string } | null {
   const byCode = new Map<string, { code: string; label: string }>()
   for (const g of GEO_PATTERNS) {
-    if (g.re.test(question) && !byCode.has(g.code)) byCode.set(g.code, { code: g.code, label: g.label })
+    if (g.re.test(question) && !byCode.has(g.code))
+      byCode.set(g.code, { code: g.code, label: g.label })
   }
   // If multiple regions are named (e.g. "EU and US"), do not silently filter to just the first one.
   return byCode.size === 1 ? [...byCode.values()][0] : null
