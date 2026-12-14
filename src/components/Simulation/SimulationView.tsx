@@ -93,6 +93,7 @@ import { TransformationStatusPanel } from './autorun/TransformationStatusPanel'
 import { RunActionsMenu, type RunActionItem } from './RunActionsMenu'
 import { SimulationStartBar } from './SimulationStartBar'
 import { SimTermsPanel } from './SimTermsPanel'
+import { clearTrapTally } from './simTrapTally'
 import { EmbedLoading } from './EmbedLoading'
 import {
   BlockFrame,
@@ -287,7 +288,12 @@ const SEATS: { id: PersonaId; label: string; fullLabel: string }[] = (
   .map((id) => ({
     id,
     // Visible pill text stays abbreviated to fit the header.
-    label: id === 'ops' ? 'Operations' : PERSONAS[id].label.split(' ')[0],
+    label:
+      id === 'ops'
+        ? 'Operations'
+        : id === 'architect'
+          ? 'Architect'
+          : PERSONAS[id].label.split(' ')[0],
     // W6.6: the full role, for the accessible name.
     fullLabel: PERSONAS[id].label,
   }))
@@ -415,8 +421,7 @@ const TOOL_TO_ARTIFACT: Record<string, ExecutiveDocumentType> = Object.fromEntri
 // quarter engine — see LIFECYCLE_PHASES in frameworkPhases.ts.
 const LIFECYCLE = LIFECYCLE_PHASES
 
-const cycle = <T extends { id: string }>(arr: readonly T[], cur: string) =>
-  arr[(arr.findIndex((a) => a.id === cur) + 1) % arr.length].id
+// SEAT and MODE now use explicit dropdown pickers instead of cycling.
 
 // Event-time dice for the End-Quarter simulation are seeded (WS-02): the engine
 // derives a per-quarter RNG from the run seed via `quarterRng` and uses
@@ -521,14 +526,17 @@ export function SimulationView() {
     markTourSeen,
     runCompleteSeen,
     markRunComplete,
+    l2CompleteSeen,
+    markL2Complete,
     recordObjectiveAchieved,
     objectiveAchievedYears,
     seenConceptPeeks,
     markConceptPeekSeen,
     securedBudgetM,
     spentBudgetM,
+    delegatedSpendByPhase,
     setSecuredBudget,
-    spendBudget,
+    spendBudget: _spendBudget,
     trapsThisRun,
     incrementTrapsThisRun,
     recordSimRunCompletion,
@@ -1947,6 +1955,17 @@ export function SimulationView() {
   // store flag (run-slice, cleared by RESET) keeps it from re-firing on reload and
   // lets a fresh run celebrate again. Deferred out of render via setTimeout(0).
   const [runCompleteOpen, setRunCompleteOpen] = useState(false)
+  const [l2CompleteOpen, setL2CompleteOpen] = useState(false)
+  const [openPicker, setOpenPicker] = useState<'seat' | 'mode' | null>(null)
+  const l2ClearedAll = cleared >= LIFECYCLE.length
+  useEffect(() => {
+    if (!l2ClearedAll || l2CompleteSeen || scenarioComplete) return
+    const id = setTimeout(() => {
+      setL2CompleteOpen(true)
+      markL2Complete()
+    }, 0)
+    return () => clearTimeout(id)
+  }, [l2ClearedAll, l2CompleteSeen, scenarioComplete, markL2Complete])
   // Re-openable guide: shows on first run (!tourSeen), and stays re-openable from
   // the ⋯ MORE menu afterwards, independent of the one-time tourSeen flag.
   const [tourOpen, setTourOpen] = useState(false)
@@ -2042,16 +2061,22 @@ export function SimulationView() {
     ? Math.max(0, Math.round((exposedValueM - insurancePolicyM) * 10) / 10)
     : exposedValueM
 
-  // ---- budget: starts at €0, earned by executing P0 activities + P0 maturity ----
-  const p0Tree = SIM_TREES.p0
-  const p0Steps = p0Tree ? flattenTree(p0Tree) : []
-  // W2.5: budget is earned by doing the WORK, so the measure step that GRADES
-  // the budget is excluded from its own denominator — otherwise the condition
-  // depends on a step whose completion depends on the condition.
-  const p0WorkSteps = p0Steps.filter((s) => s.kind !== 'measure')
-  const p0Done = p0WorkSteps.filter((s) => stepDone(s, 'p0')).length
-  const p0Level = levelOf('p0')
-  const p0Frac = p0WorkSteps.length ? balance.budget.doneWeight * (p0Done / p0WorkSteps.length) : 0
+  // ---- budget: earned by executing your seat's owned phase work (Executive = P0;
+  // GRC = P0/P3/P4/P7/VC; Architect = P1/P2/P3/P5; etc.) so every role can earn funds
+  // through its own responsibilities and delegate out-of-role phases. ----
+  const ownedBudgetPhases = LIFECYCLE.filter((p) =>
+    Object.values(ROLE_CROSSWALK).some((r) => r.phases.includes(p) && r.persona === seat)
+  )
+  const budgetSourcePhases: PhaseId[] = ownedBudgetPhases.length ? ownedBudgetPhases : ['p0']
+  const budgetWorkSteps = budgetSourcePhases.flatMap((p) =>
+    (SIM_TREES[p] ? flattenTree(SIM_TREES[p]!) : [])
+      .filter((s) => s.kind !== 'measure')
+      .map((step) => ({ phase: p, step }))
+  )
+  const budgetDoneCount = budgetWorkSteps.filter(({ phase: p, step }) => stepDone(step, p)).length
+  const p0Frac = budgetWorkSteps.length
+    ? balance.budget.doneWeight * (budgetDoneCount / budgetWorkSteps.length)
+    : 0
   // Difficulty budget lever (WS-14, PR4): Hard secures less per activity.
   const budgetTarget = Math.round(
     programBudgetTarget(sector, sizeKey) * balance.estate.budgetMultiplier
@@ -2088,10 +2113,14 @@ export function SimulationView() {
   const mission = SIM_MISSIONS[sel]
   // role delegation: a phase that is NOT the player's role can be auto-completed by
   // the AI team (or the player can still choose to do it). Reversible (clearAuto).
-  const phaseAutoKeys = (SIM_TREES[sel] ? flattenTree(SIM_TREES[sel]!) : []).map((s) =>
-    autoKey(sel, s.to)
+  const phaseAutoKeys = (SIM_TREES[sel] ? flattenTree(SIM_TREES[sel]!).filter(isGatingStep) : []).map(
+    (s) => autoKey(sel, s.to)
   )
   const phaseAutoActive = phaseAutoKeys.some((k) => auto.includes(k))
+  // Distinguish explicit player Auto-complete delegation from a single quarterly AI tick.
+  const phaseFullyDelegated =
+    delegatedSpendByPhase[sel] != null ||
+    (phaseAutoKeys.length > 0 && phaseAutoKeys.every((k) => auto.includes(k)))
   // WP4.3 — delegation costs budget (per undone step, scaled by difficulty). The
   // button disables with an explanation rather than a dead click when it can't
   // be afforded; the incomplete steps are what the AI team would still need to run.
@@ -2099,6 +2128,7 @@ export function SimulationView() {
   const delegationCostM = Math.round(phaseUndoneCount * balance.ai.delegationCostPerStepM * 10) / 10
   const canAffordDelegation = availableBudgetM >= delegationCostM
   const delegateToAI = () => setPendingConfirm('delegate')
+  const currencySym = country === 'US' ? '$' : country === 'GB' ? '£' : '€'
   // Framework activity tree for this phase, banded by maturity level. LEVELS
   // unlock sequentially — a level is EARNED only when all its steps are done, and
   // lower levels are required first (achievedTreeLevel). But WITHIN the active
@@ -3790,25 +3820,117 @@ export function SimulationView() {
                 </Button>
               )}
             </div>
-            <Dial
-              label="Seat"
-              value={seatOpt.label}
-              valueLabel={seatOpt.fullLabel}
-              hint={isOrphanSeatPersona ? 'no role for your persona' : 'rest = AI team'}
-              title={
-                isOrphanSeatPersona
-                  ? `${selectedPersona ? PERSONAS[selectedPersona].label : 'Your persona'} has no dedicated team role in this program, so the board defaults to Executive — click to cycle seats anyway, or see Play for a mode built for your persona.`
-                  : 'click to change'
-              }
-              onClick={() => setSeat(cycle(SEATS, seat))}
-            />
-            <Dial
-              label="Mode"
-              value={difficulty[0].toUpperCase() + difficulty.slice(1)}
-              hint="clock + budget + stakes"
-              title="Difficulty — Easy / Realistic / Hard tune the Mosca clock pressure and your budget. Easy also lets you retry a wrong Next-Move pick for free; on Realistic and Hard the pick stands and costs you rework. Realistic is recommended for a first run. Once a run has started, changing difficulty starts a new run."
-              onClick={cycleDifficulty}
-            />
+            <div className="relative">
+              <Dial
+                label="Seat"
+                value={seatOpt.label}
+                valueLabel={seatOpt.fullLabel}
+                hint={isOrphanSeatPersona ? 'no role for your persona' : 'rest = AI team'}
+                title={
+                  isOrphanSeatPersona
+                    ? `${selectedPersona ? PERSONAS[selectedPersona].label : 'Your persona'} has no dedicated team role in this program, so the board defaults to Executive — click to choose a seat.`
+                    : 'Click to choose your role seat'
+                }
+                onClick={() => setOpenPicker((p) => (p === 'seat' ? null : 'seat'))}
+              />
+              {openPicker === 'seat' && (
+                <div
+                  role="menu"
+                  aria-label="Choose simulation seat"
+                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border-2 border-ink bg-card p-1.5 text-left text-foreground shadow-lg"
+                >
+                  {SEATS.map((s) => {
+                    const ownedNames = LIFECYCLE.filter((p) =>
+                      Object.values(ROLE_CROSSWALK).some(
+                        (r) => r.phases.includes(p) && r.persona === s.id
+                      )
+                    )
+                      .map((p) => (p === 'verify-close' ? 'Closure' : p.toUpperCase()))
+                      .join(', ')
+                    const active = s.id === seat
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setSeat(s.id)
+                          setOpenPicker(null)
+                        }}
+                        className={`flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left transition-colors ${
+                          active
+                            ? 'bg-primary/15 font-bold text-primary'
+                            : 'hover:bg-muted text-foreground'
+                        }`}
+                      >
+                        <span className="type-small font-bold">
+                          {s.label} {active ? '✓' : ''}
+                        </span>
+                        <span className="font-mono text-sim-micro text-muted-foreground">
+                          Owns: {ownedNames || 'P0'}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+            <div className="relative">
+              <Dial
+                label="Mode"
+                value={difficulty[0].toUpperCase() + difficulty.slice(1)}
+                hint="clock + budget + stakes"
+                title="Difficulty — Easy / Realistic / Hard tune the Mosca clock pressure, budget, and trap stakes."
+                onClick={() => setOpenPicker((p) => (p === 'mode' ? null : 'mode'))}
+              />
+              {openPicker === 'mode' && (
+                <div
+                  role="menu"
+                  aria-label="Choose simulation difficulty"
+                  className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border-2 border-ink bg-card p-1.5 text-left text-foreground shadow-lg"
+                >
+                  {DIFF_ORDER.map((d) => {
+                    const active = d === difficulty
+                    const desc =
+                      d === 'easy'
+                        ? 'Free trap retry · +30% funds · 0.5× delegation'
+                        : d === 'realistic'
+                          ? 'Recommended · 1q trap rework · 1× delegation'
+                          : 'Tight funds · 2q shocks · 2× delegation'
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setOpenPicker(null)
+                          if (d === difficulty) return
+                          if (hasRunStarted(useSimulationStore.getState(), RUN_START)) {
+                            setPendingDifficulty(d)
+                          } else {
+                            setDifficulty(d)
+                          }
+                        }}
+                        className={`flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left transition-colors ${
+                          active
+                            ? 'bg-primary/15 font-bold text-primary'
+                            : 'hover:bg-muted text-foreground'
+                        }`}
+                      >
+                        <span className="type-small font-bold capitalize">
+                          {d} {active ? '✓' : ''}
+                        </span>
+                        <span className="font-mono text-sim-micro text-muted-foreground">
+                          {desc}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
           </div>
           {/* KPI cluster (2026-08-02) — one bordered strip with internal dividers,
             not 4 separate bordered boxes competing with the dials for the same
@@ -3902,7 +4024,7 @@ export function SimulationView() {
               </span>
             </div>
             <div
-              title={`Illustrative game funds — target ${budgetTarget} game units (P0 level ${p0Level}). Game units are not currency and do not represent programme funding.`}
+              title={`Illustrative game funds — ${availableBudgetM} available (earned ${budgetSecured}, spent ${spentBudgetM}, target ${budgetTarget}). Game units are not currency and do not represent programme funding.`}
               className="flex flex-col gap-px px-2.5 py-1.5 text-left"
             >
               <span className="type-eyebrow font-mono text-sim-micro font-bold text-background/70">
@@ -3910,13 +4032,13 @@ export function SimulationView() {
               </span>
               {/* a11y (2026-08-24): same text-success contrast fix as Maturity. */}
               <span className="flex items-center gap-1.5 type-small font-bold text-background">
-                {budgetSecured > 0 && (
+                {availableBudgetM > 0 && (
                   <span
                     className="h-1.5 w-1.5 shrink-0 rounded-full bg-success"
                     aria-hidden="true"
                   />
                 )}
-                {budgetSecured} game units
+                {availableBudgetM} game units
               </span>
             </div>
           </div>
@@ -4657,14 +4779,47 @@ export function SimulationView() {
                   pinned here, above the tabs, so it's visible no matter which tab
                   is open, right where you're looking once you've decided you're
                   done with this phase. */}
-                  <div className="mb-2 flex shrink-0 items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-1.5">
+                  <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/30 px-3 py-1.5">
                     <span className="type-eyebrow font-mono text-sim-micro font-bold text-muted-foreground">
                       Turn · Q{q} {year}
                     </span>
-                    <RoleButton emphasis="primary" onClick={endQuarter}>
-                      End Quarter →
-                    </RoleButton>
+                    <div className="flex items-center gap-2">
+                      {Math.min(architectureChoices.eligibleKeys.length, edgeDecisionCapacity) >
+                        architectureChoices.selectedKeys.length && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => setActivePhaseTab('signals')}
+                          className="h-auto rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 font-mono text-sim-micro font-bold text-primary hover:bg-primary/20"
+                        >
+                          {Math.min(architectureChoices.eligibleKeys.length, edgeDecisionCapacity) -
+                            architectureChoices.selectedKeys.length}{' '}
+                          architecture link
+                          {Math.min(architectureChoices.eligibleKeys.length, edgeDecisionCapacity) -
+                            architectureChoices.selectedKeys.length !==
+                          1
+                            ? 's'
+                            : ''}{' '}
+                          ready →
+                        </Button>
+                      )}
+                      <RoleButton emphasis="primary" onClick={endQuarter}>
+                        End Quarter →
+                      </RoleButton>
+                    </div>
                   </div>
+                  {clock.yearsToHorizon <= 0 && (
+                    <div
+                      role="status"
+                      className="mb-2 flex shrink-0 items-center justify-between gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-1.5 type-small text-destructive"
+                    >
+                      <span>
+                        <b>Q-Day planning window breached</b> (
+                        {Math.abs(clock.yearsToHorizon).toFixed(1)}y overdue) — clear remaining
+                        phases and migrate eligible architecture links to close residual exposure.
+                      </span>
+                    </div>
+                  )}
                   <div className="mt-2 flex min-h-0 flex-1 flex-col">
                     <PageTabBar
                       tabs={PHASE_TABS}
@@ -4738,13 +4893,19 @@ export function SimulationView() {
                         </p>
 
                         {/* role delegation — phases outside the player's role: auto-complete or do it */}
-                        {!phaseOwned && (phaseAutoActive || stepsDone < stepsTotal) && (
+                        {!phaseOwned && (phaseFullyDelegated || stepsDone < stepsTotal) && (
                           <div className="mb-3 flex items-center gap-2 rounded-lg border border-secondary/40 bg-secondary/5 px-3 py-2">
                             <span className="min-w-0 flex-1 type-small leading-tight text-muted-foreground">
-                              {phaseAutoActive ? (
+                              {phaseFullyDelegated ? (
                                 <>
                                   <b className="text-foreground">{phase.name}</b> is being run by
                                   your AI team.
+                                </>
+                              ) : phaseAutoActive ? (
+                                <>
+                                  Your AI team is making quarterly progress on{' '}
+                                  <b className="text-foreground">{phase.name}</b> — delegate the
+                                  rest now, or complete it yourself.
                                 </>
                               ) : (
                                 <>
@@ -4754,7 +4915,7 @@ export function SimulationView() {
                                 </>
                               )}
                             </span>
-                            {phaseAutoActive ? (
+                            {phaseFullyDelegated ? (
                               <Button
                                 variant="ghost"
                                 type="button"
@@ -4798,6 +4959,14 @@ export function SimulationView() {
                           allowRetry={balance.decisions.freeRetryOnWrongPick}
                           runSeed={seed}
                           attempt={nextMoveAttempt}
+                          activityAlreadyDecided={
+                            nextMove
+                              ? Object.entries(attempts).some(
+                                  ([k, a]) =>
+                                    k.startsWith(`${sel}:${nextMove.act.id}:`) && a.correct
+                                )
+                              : false
+                          }
                           onDecide={recordAttempt}
                           onClearAttempt={clearAttempt}
                           onShowProgress={() => setActivePhaseTab('progress')}
@@ -4865,7 +5034,9 @@ export function SimulationView() {
                             )}
                             <p className="mt-1 mb-2 type-small text-muted-foreground">
                               {phaseAutoActive
-                                ? `Your AI team cleared this phase. You haven't completed ${recommendedStudy.length} of its module${recommendedStudy.length !== 1 ? 's' : ''} — study to actually understand what was done:`
+                                ? phaseCleared
+                                  ? `Your AI team cleared this phase. You haven't completed ${recommendedStudy.length} of its module${recommendedStudy.length !== 1 ? 's' : ''} — study to actually understand what was done:`
+                                  : `Your AI team has started this phase (${stepsDone}/${stepsTotal}). You haven't completed ${recommendedStudy.length} of its module${recommendedStudy.length !== 1 ? 's' : ''} yet:`
                                 : `You advanced past ${recommendedStudy.length} module${recommendedStudy.length !== 1 ? 's' : ''} without completing them. Study to deepen your understanding:`}
                             </p>
                             <div className="flex flex-wrap gap-2">
@@ -5043,7 +5214,37 @@ export function SimulationView() {
                                         )}
                                       </div>
                                       {/* active band → open any of its steps, in any order */}
-                                      {current && bandSteps.length > 0 && (
+                                      {current && bandSteps.length > 0 && (() => {
+                                        const bandDecided =
+                                          balance.decisions.freeRetryOnWrongPick ||
+                                          phaseAutoActive ||
+                                          band.activities.some((a) =>
+                                            Object.keys(attempts).some((k) =>
+                                              k.startsWith(`${sel}:${a.id}:`)
+                                            )
+                                          )
+                                        if (!bandDecided) {
+                                          return (
+                                            <div className="ml-3 mt-1 flex items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2">
+                                              <span className="type-small text-foreground">
+                                                Make the <b>L{band.level}</b> strategic decision on{' '}
+                                                <b>Decide</b> first to unlock these tasks{' '}
+                                                <span className="text-muted-foreground">
+                                                  (open freely in Easy mode).
+                                                </span>
+                                              </span>
+                                              <Button
+                                                type="button"
+                                                variant="ghost"
+                                                onClick={() => setActivePhaseTab('decide')}
+                                                className="h-auto shrink-0 rounded-md border border-primary/40 bg-card px-2.5 py-1 font-mono text-sim-micro font-bold text-primary hover:bg-primary/10"
+                                              >
+                                                Go to Decide →
+                                              </Button>
+                                            </div>
+                                          )
+                                        }
+                                        return (
                                         <div className="ml-3 mt-1 flex flex-col gap-1 border-l border-primary/30 pl-3">
                                           <span className="type-eyebrow font-mono text-sim-micro font-bold text-primary">
                                             Do these in any order to pass L{band.level}
@@ -5145,9 +5346,10 @@ export function SimulationView() {
                                                   onClick={() => openStep(step)}
                                                   className={`h-auto justify-start whitespace-normal ${cls}`}
                                                 >
-                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
-                                                    ✓
-                                                  </span>
+                                                  <span
+                                                    aria-hidden="true"
+                                                    className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent"
+                                                  />
                                                   {chip}
                                                   <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                     {step.label}
@@ -5170,9 +5372,10 @@ export function SimulationView() {
                                                   }}
                                                   className={cls}
                                                 >
-                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent">
-                                                    ✓
-                                                  </span>
+                                                  <span
+                                                    aria-hidden="true"
+                                                    className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent"
+                                                  />
                                                   {chip}
                                                   <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
                                                     {step.label}
@@ -5205,7 +5408,8 @@ export function SimulationView() {
                                             )
                                           })}
                                         </div>
-                                      )}
+                                        )
+                                      })()}
                                       {/* Deep dive — optional, non-gating extra practice/reading for
                                   the active band. Never counted in `total`/`done` above. Boxed
                                   (not just indented) and badged per-row so it reads as a distinct
@@ -5699,7 +5903,10 @@ export function SimulationView() {
                           <div className="rounded-xl border border-border bg-card p-4">
                             <Eyebrow className="mb-2 block">
                               Critical assets{' '}
-                              <span className="text-muted-foreground">· €{totalValueM}M</span>
+                              <span className="text-muted-foreground">
+                                · {currencySym}
+                                {totalValueM}M
+                              </span>
                             </Eyebrow>
                             {!assetsDiscovered && (
                               <p className="mb-2 rounded-md border border-dashed border-warning/50 bg-warning/5 px-2 py-1 text-sim-chip text-warning">
@@ -5729,14 +5936,16 @@ export function SimulationView() {
                                         {a.label}
                                       </span>
                                       <span className="block font-mono text-sim-micro text-muted-foreground">
-                                        {a.exposure} · €{a.valueM}M ·{' '}
+                                        {a.exposure} · {currencySym}
+                                        {a.valueM}M ·{' '}
                                         {Math.round(a.exposurePct * 100)}% exposed
                                       </span>
                                     </span>
                                     <span
                                       className={`shrink-0 font-mono text-sim-micro font-bold ${hot ? 'text-destructive' : 'text-muted-foreground'}`}
                                     >
-                                      €{a.exposedM}M
+                                      {currencySym}
+                                      {a.exposedM}M
                                     </span>
                                   </div>
                                 )
@@ -5744,7 +5953,10 @@ export function SimulationView() {
                             </div>
                             <div className="mt-2 flex items-center justify-between font-mono text-sim-micro">
                               <span className="text-muted-foreground">Quantum-exposed value</span>
-                              <span className="font-bold text-destructive">€{exposedValueM}M</span>
+                              <span className="font-bold text-destructive">
+                                {currencySym}
+                                {exposedValueM}M
+                              </span>
                             </div>
                           </div>
 
@@ -6211,8 +6423,7 @@ export function SimulationView() {
           confirmLabel="Auto-complete"
           onCancel={() => setPendingConfirm(null)}
           onConfirm={() => {
-            autoCompleteSteps(phaseAutoKeys)
-            if (delegationCostM > 0) spendBudget(delegationCostM)
+            autoCompleteSteps(phaseAutoKeys, { phase: sel, costM: delegationCostM })
             setPendingConfirm(null)
           }}
         />
@@ -6230,6 +6441,7 @@ export function SimulationView() {
           onConfirm={() => {
             autoRunPlayer.stop()
             closeEmbed() // a resource the player opened by hand, too
+            clearTrapTally()
             restartWithDifficulty(pendingDifficulty)
             setPendingDifficulty(null)
           }}
@@ -6247,8 +6459,9 @@ export function SimulationView() {
           a max-w-constrained card, p-4 outer padding, flex-wrap button rows)
           — confirmed by screenshot at iPhone-13 width, no `max-md:` changes
           needed in either file. */}
-      {runCompleteOpen && !suppressWinUI && (
+      {(runCompleteOpen || l2CompleteOpen) && !suppressWinUI && (
         <SimRunComplete
+          tier={runCompleteOpen ? 'l4' : 'l2'}
           objectives={scoreboard.objectives.map((o) => ({
             id: o.id,
             label: o.label,
@@ -6286,7 +6499,10 @@ export function SimulationView() {
           })}
           onCopyChallenge={copyChallenge}
           onSaveRoadmap={saveRoadmapFromCeremony}
-          onClose={() => setRunCompleteOpen(false)}
+          onClose={() => {
+            setRunCompleteOpen(false)
+            setL2CompleteOpen(false)
+          }}
         />
       )}
       {phaseRunDoneOpen && (

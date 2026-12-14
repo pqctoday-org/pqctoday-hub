@@ -92,10 +92,10 @@ export const SIM_PRESETS: Record<DifficultyId, SimBalance> = {
   // Forgiving: fewer shocks, slower Q-Day creep, faster AI help.
   easy: {
     events: { dangerWhenClassical: 0.4, warning: 0.4, goodNews: 0.65, successVsInfo: 0.65 },
-    crqc: { pullForwardPerQuarter: 0.1 },
+    crqc: { pullForwardPerQuarter: 0.08 },
     ai: { advanceChance: 0.55, delegationCostPerStepM: 0.5 },
     budget: { doneWeight: 1 },
-    estate: { budgetMultiplier: 1.2 },
+    estate: { budgetMultiplier: 1.3 },
     consequences: {
       setbackQuarters: 1,
       incidentCostM: 2,
@@ -107,10 +107,10 @@ export const SIM_PRESETS: Record<DifficultyId, SimBalance> = {
   // The grounded baseline (the original WS-03 values).
   realistic: {
     events: { dangerWhenClassical: 0.6, warning: 0.55, goodNews: 0.5, successVsInfo: 0.5 },
-    crqc: { pullForwardPerQuarter: 0.22 },
+    crqc: { pullForwardPerQuarter: 0.15 },
     ai: { advanceChance: 0.35, delegationCostPerStepM: 1 },
     budget: { doneWeight: 1 },
-    estate: { budgetMultiplier: 1 },
+    estate: { budgetMultiplier: 1.15 },
     consequences: {
       setbackQuarters: 1,
       incidentCostM: 5,
@@ -122,10 +122,10 @@ export const SIM_PRESETS: Record<DifficultyId, SimBalance> = {
   // Punishing: more shocks, faster Q-Day creep, sparse AI help.
   hard: {
     events: { dangerWhenClassical: 0.75, warning: 0.65, goodNews: 0.4, successVsInfo: 0.4 },
-    crqc: { pullForwardPerQuarter: 0.35 },
+    crqc: { pullForwardPerQuarter: 0.25 },
     ai: { advanceChance: 0.2, delegationCostPerStepM: 2 },
     budget: { doneWeight: 1 },
-    estate: { budgetMultiplier: 0.8 },
+    estate: { budgetMultiplier: 0.85 },
     consequences: {
       setbackQuarters: 2,
       incidentCostM: 10,

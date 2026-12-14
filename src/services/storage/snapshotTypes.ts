@@ -185,6 +185,8 @@ export interface SimulationData {
   difficulty: string
   securedBudgetM: number
   spentBudgetM: number
+  delegatedSpendByPhase?: Partial<Record<string, number>>
+  l2CompleteSeen?: boolean
   trapsThisRun: number
   /** W1 — run-scoped evidence records (provenance + status per resource).
    *  `unknown[]` here for the same reason as `events`: snapshotTypes must not
