@@ -56,7 +56,7 @@ describe('Assistant systemic quality guards', () => {
     ]) {
       const a = await answer(q)
       expect(a.state, q).not.toBe('not-a-fact')
-      expect(a.overview, q).toBeDefined()
+      expect(a.state === 'direct' ? a.direct : a.overview, q).toBeDefined()
     }
   })
 

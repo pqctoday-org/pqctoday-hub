@@ -5,6 +5,7 @@
  * both are what the Hub's knowledge-file reader supplies. Rules, orders, notes and weights come from `data.generated.json`.
  */
 import { buildVocab, Engine, fixTypo, normName, type Data, type Reading } from './engine'
+import { parseQuestion } from './parseQuestion'
 import { Strict, type Model, type Rec, type Result } from './strict'
 
 export interface Resource { link: string; title: string; type: string; group: string; extract: string; record_ids: string[]; passages: number[] }
@@ -738,7 +739,7 @@ export class Answerer {
     if (recs.length > cap) names.push(this.data.notes.links.more.replace('{n}', String(recs.length - cap)))
     return names.join('; ')
   }
-  direct(question: string, reading: Reading): Result | null {
+  direct(question: string, reading: Reading, groups?: Record<string, Item[]>): Result | null {
     let intent = reading.intent
     // "What replaced X?" whose name carries a word that tips the question toward another intent ("... Roadmap-2026", "... pdf ...") is
     // still a successor question when currency is among the close readings and the reader holds a proven chain.
@@ -755,6 +756,18 @@ export class Answerer {
       const ev = { kind: 'Page', title: 'Frequently Asked Questions', tag: 'PAGE:faq', revision: 'Source document checked' }
       return { value: String(res.text).trim(), field: 'faq', evidence: ev, tag: 'PAGE:faq', record_id: 'PAGE:faq', evidence_line: this.fmt(this.data.notes.evidence, ev) }
     }
+    const strictResult = this.strictDirect(reading, intent, spec, res, linked, successor)
+    if (strictResult !== null) {
+      // If the user explicitly asked for 2+ size metrics (e.g. "public key and ciphertext"),
+      // let the structured size reader combine all requested byte sizes instead of returning only one number.
+      const multiSizeMetric =
+        strictResult.field === 'public_key_bytes' &&
+        /\b(?:ciphertext|signature|private\s+key)\b/i.test(reading.clean)
+      if (!multiSizeMetric) return strictResult
+    }
+    return this.structuredDirectAnswer(question, reading, intent, res, groups)
+  }
+  private strictDirect(reading: Reading, intent: string, spec: any, res: Result, linked: boolean, successor: boolean): Result | null {
     if (!spec.direct && !linked) return null
     if (intent === 'concept' && !linked) return null
     if (intent === 'source_document' && !linked) {
@@ -794,6 +807,577 @@ export class Answerer {
     // the records the answer names, which the resources then lead with
     if (linked) out.members = this.linkedMembers(res).map((r) => r.id)
     return out
+  }
+  /**
+   * Schema-driven direct answer from verified fields of explicitly named active records,
+   * backed by grammatical parsing (`parseQuestion`), strict slot-coverage, and answerability gates.
+   * Never invents text, never quotes paid standards, never substitutes a different entity
+   * for the bound subject, and cites every underlying Hub record used.
+   */
+  private structuredDirectAnswer(question: string, reading: Reading, intent: string, res: Result, groups?: Record<string, Item[]>): Result | null {
+    if (['not_fact', 'broad', 'name', 'site', 'people', 'planning', 'list', 'business_tool'].includes(intent)) return null
+    // Preserve explicit strict-reader refusals ("not held", retired-record, or clarify) without overriding them.
+    if (res.kind === 'clarify') return null
+    if (res.kind === 'unanswered' && /not held|retired|withdrawn|superseded|ambiguous/i.test(String(res.reason ?? ''))) return null
+
+    // If any named span in the question resolves ONLY to retired/superseded records (no active twin), do not synthesize a direct answer.
+    const hasOnlyRetiredSpan = reading.names.some((n) => {
+      const recs = n.ids.map((id) => this.strict.records.get(id)).filter((r): r is Rec => Boolean(r))
+      return recs.length > 0 && recs.every((r) => !isActiveStatus(r.status))
+    })
+    if (hasOnlyRetiredSpan) return null
+
+    // Derive umbrella-ness dynamically from corpus IDF (no hardcoded umbrella IDs).
+    const isUmbrellaSpan = (span: { text: string; ids: string[] }): boolean => {
+      const toks = tokens(span.text).map((w) => this.res.fix(w))
+      if (!toks.length) return false
+      const avgIdf = toks.reduce((a, w) => a + this.res.idf(w), 0) / toks.length
+      return avgIdf < 2.1
+    }
+
+    const parsed = parseQuestion(reading.clean, reading.names, isUmbrellaSpan)
+    // Only allow `currency` intent to proceed if the parsed primary clause is NOT a successor/event question
+    // (e.g. "What is ML-KEM and how does it replace RSA?" where "replace" triggered upstream currency).
+    if (intent === 'currency' && parsed.act !== 'definition') return null
+    if (['event', 'recommendation'].includes(parsed.act)) return null
+
+    const activeRecsFor = (ids: string[]): Rec[] =>
+      [...new Set(ids)]
+        .map((id) => this.strict.records.get(id))
+        .filter((r): r is Rec => Boolean(r && (!r.status || isActiveStatus(r.status)) && !this.paid.has(r.id)))
+
+    // Per-span subject resolution: every bound subject span must independently resolve to at least one
+    // qualifying record (zero silent drops, and a single span matching 2 records never blocks a valid answer).
+    const resolvePerSpan = (
+      spans: { text: string; ids: string[] }[],
+      filterFn: (r: Rec) => boolean,
+      rankFn?: (r: Rec) => number
+    ): Rec[] | null => {
+      if (!spans.length) return null
+      const picked: Rec[] = []
+      const seen = new Set<string>()
+      for (const sp of spans) {
+        const cands = activeRecsFor(sp.ids).filter(filterFn)
+        if (!cands.length) return null
+        if (rankFn) cands.sort((a, b) => rankFn(a) - rankFn(b) || cmpStr(a.id, b.id))
+        const best = cands[0]
+        if (!seen.has(best.id)) {
+          seen.add(best.id)
+          picked.push(best)
+        }
+      }
+      return picked
+    }
+
+    const cleanDef = (r: Rec, maxLen = 260): string => {
+      const raw = String(r.definition ?? '').replace(/\s+/g, ' ').trim()
+      if (raw.length < 20) return ''
+      if (raw.length <= maxLen) return raw
+      const cut = raw.slice(0, maxLen)
+      const sentEnd = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '))
+      if (sentEnd >= 60) return cut.slice(0, sentEnd + 1).trim()
+      const sp = cut.lastIndexOf(' ')
+      return (sp >= 60 ? cut.slice(0, sp) : cut).trim() + '…'
+    }
+    const firstSent = (r: Rec, maxLen = 170): string => {
+      const raw = String(r.definition ?? '').replace(/\s+/g, ' ').trim()
+      if (raw.length < 15) return ''
+      const m = /^.+?[.!?](?=\s|$)/.exec(raw)
+      const s = m ? m[0] : raw
+      if (s.length <= maxLen) return s
+      const sp = s.slice(0, maxLen).lastIndexOf(' ')
+      return (sp >= 40 ? s.slice(0, sp) : s.slice(0, maxLen)).trim() + '…'
+    }
+    const verdictSent = (r: Rec, rx: RegExp, maxLen = 220): string => {
+      const raw = String(r.definition ?? '').replace(/\s+/g, ' ').trim()
+      if (raw.length < 15) return ''
+      const hit = sentencesOf(raw).find((s) => rx.test(s))
+      const s = hit ?? firstSent(r, maxLen)
+      if (s.length <= maxLen) return s
+      const sp = s.slice(0, maxLen).lastIndexOf(' ')
+      return (sp >= 40 ? s.slice(0, sp) : s.slice(0, maxLen)).trim() + '…'
+    }
+    const evidenceFor = (rec: Rec, fromLearning = false): Item | null => {
+      const ev = this.evidence(rec, {})
+      if (ev) return ev
+      if (rec.type === 'term') {
+        return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: 'Source document checked' }
+      }
+      if (fromLearning && (rec.type === 'module' || rec.type === 'section')) {
+        return { kind: this.kindChip(rec), title: rec.label, tag: this.tagOf(rec.id), revision: 'Hub learning content' }
+      }
+      return null
+    }
+    const build = (rec: Rec, value: string, field: string, fromLearning = false, extraRecs: Rec[] = []): Result | null => {
+      const text = value.replace(/\s+/g, ' ').trim()
+      if (text.length < 15) return null
+      let ev = evidenceFor(rec, fromLearning)
+      if (!ev) return null
+      // Verify every secondary cited record also has verifiable evidence.
+      const verifiedExtra: Rec[] = []
+      const seenExtra = new Set<string>([rec.id])
+      for (const er of extraRecs) {
+        if (seenExtra.has(er.id)) continue
+        if (!evidenceFor(er, fromLearning)) return null
+        seenExtra.add(er.id)
+        verifiedExtra.push(er)
+      }
+      if (verifiedExtra.length) {
+        const extraNames = verifiedExtra.map((r) => `${r.label} [${this.tagOf(r.id)}]`).join(', ')
+        ev = { ...ev, title: `${ev.title} (+ ${extraNames})` }
+      }
+      return { value: text, field, evidence: ev, tag: this.tagOf(rec.id), record_id: rec.id, evidence_line: this.fmt(this.data.notes.evidence, ev) }
+    }
+
+    const fmtBytes = (raw: unknown): string => {
+      const s = String(raw ?? '').trim().replace(/\.0$/, '')
+      if (!s) return ''
+      return /\b(?:b|bytes?|kb|mb)\b/i.test(s) ? s : `${s} B`
+    }
+
+    type ClauseAnswer = { result: Result; citedRecs: Rec[] }
+    const DEADLINE_LINK_RELS = new Set(['equivalent', 'part_of_series', 'subset_of'])
+    const CLAUSE_NEG_RE = /\b(?:not|no|none|without|planned|roadmap|upcoming|not\s+yet|unsupported|unavailable|does\s+not|do\s+not|removed|dropped|before|prior\s+to)\b/i
+    const NON_PROD_RE = /\b(?:preview|experimental|beta|alpha|opt[- ]in|behind\s+(?:a|the)\s+flag|planned|roadmap|testing\s+only|early\s+access)\b/i
+    const NON_NATIVE_RE = /\b(?:via\s+(?:a\s+)?(?:plugin|provider)|third[- ]party|external\s+(?:provider|module)|wrapper|planned|not\s+native)\b/i
+
+    const answerClause = (cl: typeof parsed.clauses[number]): ClauseAnswer | null => {
+      if (cl.isProceduralHowTo || intent === 'learning') return null
+      if (cl.isFuturePrediction) return null
+      const singleFallback = parsed.clauses.length === 1 && cl.act === 'other'
+
+      // 1. Algorithm key/signature size reader: per-span bound subject ALG:* records, projecting requested metrics.
+      if (cl.act === 'size_metric') {
+        const uniq = resolvePerSpan(
+          cl.subject,
+          (r) => r.type === 'algorithm' && Boolean(r.fields?.public_key_bytes || r.fields?.signature_ciphertext_bytes)
+        )
+        if (uniq && uniq.length >= 1 && uniq.length <= 3) {
+          const req = cl.metricsRequested
+          const parts = uniq.map((r) => {
+            const fam = String(r.fields?.algorithm_family ?? '').toLowerCase()
+            const isKem = fam.includes('kem')
+            const isSig = fam.includes('sig') || fam.includes('dsa')
+            const scLabel = isKem ? 'ciphertext' : isSig ? 'signature' : 'sig/ciphertext'
+            const wantPk = !req.length || req.includes('pk')
+            const wantSc = !req.length || (isKem ? req.includes('ct') : isSig ? req.includes('sig') : req.includes('ct') || req.includes('sig'))
+            const wantSk = !req.length || req.includes('sk')
+            const pk = wantPk && r.fields?.public_key_bytes ? `public key ${fmtBytes(r.fields.public_key_bytes)}` : ''
+            const sc = wantSc && r.fields?.signature_ciphertext_bytes ? `${scLabel} ${fmtBytes(r.fields.signature_ciphertext_bytes)}` : ''
+            const sk = wantSk && r.fields?.private_key_bytes ? `private key ${fmtBytes(r.fields.private_key_bytes)}` : ''
+            const items = [pk, sc, sk].filter(Boolean)
+            if (!items.length) return ''
+            return `${r.label}: ${items.join(', ')}`
+          })
+          if (parts.every(Boolean)) {
+            const built = build(uniq[0], parts.join(' · '), 'key_sizes', false, uniq.slice(1))
+            if (built) return { result: built, citedRecs: uniq }
+          }
+        }
+      }
+
+      // 2. Compliance deadlines: per-span bound subject CMP:* (or 1-hop allowlisted equivalent/series CMP:* from LIB:*).
+      if (cl.act === 'deadline' || (singleFallback && intent === 'dates')) {
+        const resolveDeadlineSpan = (sp: { text: string; ids: string[] }): Rec | null => {
+          const recs = activeRecsFor(sp.ids)
+          const direct = recs.find((r) => r.id.startsWith('CMP:') && /\d/.test(String(r.fields?.deadline ?? '')))
+          if (direct) return direct
+          const libIds = new Set(recs.filter((r) => r.id.startsWith('LIB:')).map((r) => r.id))
+          if (libIds.size) {
+            for (const l of this.model.links) {
+              if (!DEADLINE_LINK_RELS.has(l.rel)) continue
+              const other = libIds.has(l.from) ? l.to : libIds.has(l.to) ? l.from : null
+              if (!other || !other.startsWith('CMP:')) continue
+              const rec = this.strict.records.get(other)
+              if (rec && isActiveStatus(rec.status) && !this.paid.has(rec.id) && /\d/.test(String(rec.fields?.deadline ?? ''))) {
+                return rec
+              }
+            }
+          }
+          return null
+        }
+        const cmps: Rec[] = []
+        let allMatched = cl.subject.length > 0
+        for (const sp of cl.subject) {
+          const c = resolveDeadlineSpan(sp)
+          if (!c) { allMatched = false; break }
+          if (!cmps.some((x) => x.id === c.id)) cmps.push(c)
+        }
+        if (allMatched && cmps.length >= 1 && cmps.length <= 2) {
+          const parts = cmps.map((r) => {
+            const dl = plainValue(String(r.fields?.deadline ?? ''))
+            const body = plainValue(String(r.fields?.enforcement_body ?? ''))
+            const bodyTag = body && !r.label.toLowerCase().includes(body.toLowerCase()) ? ` (${body})` : ''
+            return `${r.label}${bodyTag}: ${dl}`
+          })
+          const built = build(cmps[0], parts.join(' · '), 'deadline', false, cmps.slice(1))
+          if (built) return { result: built, citedRecs: cmps }
+        }
+      }
+
+      // 3. Capability / PQC support: per-span strict `pqc_support` field check, clause-level polarity,
+      //    version boundary check, `since_version` check, and full constraint enforcement (fips/by_default/native/production).
+      if (!cl.negated && (cl.act === 'version_support' || cl.act === 'yes_no_capability' || (singleFallback && intent === 'products'))) {
+        const uniq = resolvePerSpan(
+          cl.subject,
+          (r) => String(r.fields?.pqc_support ?? '').trim().length >= 3,
+          (r) => (r.type === 'product' ? 0 : 1)
+        )
+        if (uniq && uniq.length >= 1 && uniq.length <= 2) {
+          const queriedVer = cl.qualifiers.version
+          const verRx = queriedVer ? new RegExp(`(?<![\\d.])${escRx(queriedVer)}(?![\\d.])`) : null
+          const queriedObjectGroups = cl.objects
+            .filter((o) => !isUmbrellaSpan(o))
+            .map((o) => {
+              const variants = new Set<string>([normName(o.text)])
+              const recs = activeRecsFor(o.ids).filter((r) =>
+                ['algorithm', 'algorithmfamily', 'protocol', 'standard', 'term'].includes(r.type)
+              )
+              for (const r of recs) {
+                variants.add(normName(r.label))
+                if (r.key) variants.add(normName(r.key))
+              }
+              return [...variants].filter((v) => v.length >= 2)
+            })
+            .filter((g) => g.length > 0)
+
+          // P0-1: Split on semicolons and sentence-ending periods ONLY, never inside dotted versions like "3.5" or "1.1.1".
+          const splitClauses = (s: string): string[] =>
+            s.split(/;|(?<!\d)\.(?!\d)/).map((c) => c.trim()).filter(Boolean)
+
+          const clauseAssertsGroup = (clauseText: string, group: string[]): boolean => {
+            if (CLAUSE_NEG_RE.test(clauseText)) return false
+            const normC = ` ${normName(clauseText)} `
+            return group.some((v) => normC.includes(` ${v} `))
+          }
+
+          const passesGate = (p: Rec): boolean => {
+            const supRaw = String(p.fields?.pqc_support ?? '')
+            const verRaw = String(p.fields?.latest_version ?? '')
+            const fipsRaw = String(p.fields?.fips_validated ?? '')
+            const supClauses = splitClauses(supRaw)
+
+            // For `version_support` ("Which version of X supports Y?"), require an explicit version mention in `pqc_support`
+            // derived dynamically from dotted versions, `since/from/v <n>`, or `<record label> <n>` (zero hardcoded products — P1-6).
+            if (cl.act === 'version_support') {
+              const labelVerRx = new RegExp(`\\b${escRx(p.label)}\\s+\\d{1,3}\\b`, 'i')
+              const hasVerInSup = /\b\d+\.\d+(?:\.\d+)?\b|\b(?:since|from|version|v)\s*\d+\b/i.test(supRaw) || labelVerRx.test(supRaw)
+              if (!hasVerInSup) return false
+            }
+
+            if (verRx) {
+              const verHitInSup = supClauses.some((c) => verRx.test(c) && !CLAUSE_NEG_RE.test(c))
+              const verHitInLatest = verRx.test(verRaw) && !/^\s*no\b/i.test(supRaw)
+              if (!verHitInSup && !verHitInLatest) return false
+            }
+
+            const matchedClauses: string[] = []
+            if (queriedObjectGroups.length) {
+              if (/^\s*no\b/i.test(supRaw)) return false
+              const verMatchesLatest = Boolean(verRx && verRx.test(verRaw))
+              for (const group of queriedObjectGroups) {
+                // P1-1: When a specific version is queried, require the version and object to co-occur in the SAME clause
+                // (unless the queried version is the product's `latest_version`).
+                const hit = verRx && !verMatchesLatest
+                  ? supClauses.find((c) => verRx.test(c) && clauseAssertsGroup(c, group))
+                  : supClauses.find((c) => clauseAssertsGroup(c, group))
+                if (!hit) return false
+                matchedClauses.push(hit)
+              }
+            }
+            const scopeText = matchedClauses.length ? matchedClauses.join('; ') : supRaw
+
+            if (cl.constraints.includes('fips')) {
+              if (!/^yes\b/i.test(fipsRaw)) return false
+              if (/\blists\s+no\b|\bno\s+pqc\b|\bwithout\s+pqc\b|\bnot\s+yet\b|\bclassical\s+only\b/i.test(fipsRaw)) return false
+              if (!/\b(?:ml-kem|ml-dsa|slh-dsa|fn-dsa|pqc|lms|xmss|cavp)\b/i.test(fipsRaw)) return false
+              if (queriedObjectGroups.length) {
+                const fipsClauses = splitClauses(fipsRaw)
+                if (!queriedObjectGroups.every((g) => fipsClauses.some((c) => clauseAssertsGroup(c, g)))) return false
+              }
+            }
+            if (cl.constraints.includes('by_default')) {
+              const defClauses = splitClauses(`${supRaw}. ${p.definition ?? ''}`)
+              const positiveDefault = defClauses.some(
+                (c) =>
+                  /\bdefault\b/i.test(c) &&
+                  !/\b(?:not|never|no|disabled|off|opt[- ]in)\b[^.;]*\bdefault\b/i.test(c) &&
+                  !/\bdefault\b[^.;]*\b(?:off|disabled|no)\b/i.test(c)
+              )
+              if (!positiveDefault) return false
+            }
+            if (cl.constraints.includes('production')) {
+              if (NON_PROD_RE.test(scopeText) || /^\s*(?:planned|preview|experimental|no)\b/i.test(supRaw)) return false
+            }
+            if (cl.constraints.includes('native')) {
+              if (NON_NATIVE_RE.test(scopeText)) return false
+            }
+            return true
+          }
+
+          if (uniq.every(passesGate)) {
+            const fmtCap = (p: Rec): string => {
+              const sup = plainValue(String(p.fields?.pqc_support ?? ''))
+              const ver = plainValue(String(p.fields?.latest_version ?? ''))
+              const leadVerdict = /^\s*(yes|no|partial|planned|preview)\b/i.exec(sup)?.[1]
+              let body = leadVerdict ? sup.replace(/^\s*(?:yes|no|partial|planned|preview)\s*(?:[—–:-]\s*)?/i, '').trim() : sup
+              if (body.startsWith('(') && body.endsWith(')')) body = body.slice(1, -1).trim()
+              const verdictPrefix = leadVerdict ? `${titleCase(leadVerdict)} — ` : ''
+              const verSuffix = ver && cl.act !== 'version_support' ? ` (latest ${ver})` : ver ? ` (latest version ${ver})` : ''
+              return `${verdictPrefix}${p.label}${verSuffix}: ${body || sup}`
+            }
+            if (uniq.length === 1) {
+              const built = build(uniq[0], fmtCap(uniq[0]), 'pqc_support')
+              if (built) return { result: built, citedRecs: uniq }
+            } else {
+              const parts = uniq.map(fmtCap)
+              const built = build(uniq[0], parts.join(' · '), 'pqc_support', false, uniq.slice(1))
+              if (built) return { result: built, citedRecs: uniq }
+            }
+          }
+        }
+      }
+
+      // 4. Quantum safety / vulnerability: per-span verdict-first extraction requiring quantum context in the same sentence (P1-3).
+      if (!cl.negated && (cl.act === 'yes_no_safety' || (singleFallback && intent === 'risk'))) {
+        const VERDICT_PREDICATE_RE =
+          /\b(?:broken|vulnerable|quantum[- ]safe|quantum[- ]resistant|resilient|deprecated|disallowed|secure|remains\s+secure|not\s+affected|unaffected|sufficient|resistant|128-bit|halves\s+effective|quadratic\s+speedup)\b/i
+        const QUANTUM_CTX_RE = /\b(?:quantum|shor|grover|crqc|post[- ]quantum|pqc)\b/i
+        const hasQuantumVerdictSent = (r: Rec): boolean =>
+          sentencesOf(String(r.definition ?? '')).some((s) => VERDICT_PREDICATE_RE.test(s) && QUANTUM_CTX_RE.test(s))
+        const isSafeAnswered = (r: Rec): boolean => {
+          if (!r.id.startsWith('assessment:') && !['algorithm', 'algorithmfamily', 'term'].includes(r.type)) return false
+          return hasQuantumVerdictSent(r)
+        }
+        const safetyRank = (r: Rec): number =>
+          r.id.startsWith('assessment:') ? 0 : r.type === 'algorithm' || r.type === 'algorithmfamily' ? 1 : 2
+        const uniq = resolvePerSpan(cl.subject, isSafeAnswered, safetyRank)
+        if (uniq && uniq.length >= 1 && uniq.length <= 2) {
+          const pickQuantumVerdict = (r: Rec, maxLen: number): string => {
+            const raw = String(r.definition ?? '').replace(/\s+/g, ' ').trim()
+            const hit = sentencesOf(raw).find((s) => VERDICT_PREDICATE_RE.test(s) && QUANTUM_CTX_RE.test(s))
+            const s = hit ?? verdictSent(r, VERDICT_PREDICATE_RE, maxLen)
+            if (s.length <= maxLen) return s
+            const sp = s.slice(0, maxLen).lastIndexOf(' ')
+            return (sp >= 40 ? s.slice(0, sp) : s.slice(0, maxLen)).trim() + '…'
+          }
+          const text = uniq.length === 1
+            ? pickQuantumVerdict(uniq[0], 260)
+            : uniq.map((r) => `${r.label}: ${pickQuantumVerdict(r, 160)}`).join(' · ')
+          const built = build(uniq[0], text, 'quantum_assessment', false, uniq.slice(1))
+          if (built) return { result: built, citedRecs: uniq }
+        }
+      }
+
+      // 5. Status lookup: verified `document_status`, `fips_standard`, or `pqc_support` fields.
+      if (cl.act === 'status') {
+        const hasStatus = (r: Rec): boolean =>
+          Boolean(
+            String(r.fields?.document_status ?? '').trim() ||
+            String(r.fields?.fips_standard ?? '').trim() ||
+            String(r.fields?.pqc_support ?? '').trim()
+          )
+        const statusRank = (r: Rec): number =>
+          r.type === 'standard' || r.type === 'document' ? 0 : r.type === 'algorithmfamily' ? 1 : r.type === 'algorithm' ? 2 : 3
+        const uniq = resolvePerSpan(cl.subject, hasStatus, statusRank)
+        if (uniq && uniq.length >= 1 && uniq.length <= 2) {
+          const parts = uniq.map((r) => {
+            const ds = plainValue(String(r.fields?.document_status ?? ''))
+            const fips = plainValue(String(r.fields?.fips_standard ?? ''))
+            const pub = plainValue(String(r.fields?.initial_publication_date ?? ''))
+            const sup = plainValue(String(r.fields?.pqc_support ?? ''))
+            if (ds) return `${r.label}: ${ds}${pub ? ` (published ${pub})` : ''}`
+            if (fips) {
+              const fam = [r.fields?.algorithm_family, r.fields?.cryptographic_family].filter(Boolean).join(', ')
+              return `${r.label}: ${fips}${fam ? ` (${fam})` : ''}`
+            }
+            return `${r.label}: ${sup}`
+          })
+          const built = build(uniq[0], parts.join(' · '), 'status', false, uniq.slice(1))
+          if (built) return { result: built, citedRecs: uniq }
+        }
+      }
+
+      // 6. Definition: per-span active definition record (never silently repeat a definition as a "mechanism" in a compound question — P1-6).
+      if (cl.act === 'definition') {
+        const isDefType = (r: Rec) =>
+          (r.type === 'term' || r.type === 'algorithm' || r.type === 'algorithmfamily' || r.type === 'protocol' || r.type === 'section' || r.type === 'standard' || r.type === 'document') &&
+          cleanDef(r).length >= 20
+        const defRank = (r: Rec): number =>
+          r.type === 'term' ? 0 : r.type === 'algorithmfamily' || r.type === 'algorithm' ? 1 : r.type === 'standard' ? 2 : 3
+        const uniq = resolvePerSpan(cl.subject, isDefType, defRank)
+        if (uniq && uniq.length >= 1 && uniq.length <= 3) {
+          const text = uniq.length === 1
+            ? cleanDef(uniq[0], 300)
+            : uniq.map((r) => `${r.label}: ${firstSent(r, uniq.length <= 2 ? 150 : 110)}`).join(' · ')
+          const built = build(uniq[0], text, 'definition', false, uniq.slice(1))
+          if (built) return { result: built, citedRecs: uniq }
+        }
+      }
+
+      return null
+    }
+
+    // Evaluate per clause: single-clause returns directly; 2-clause merges both (preserving ALL citations),
+    // or emits an honest partial answer when one clause is grounded and the other is an open/unverified elaboration.
+    if (parsed.clauses.length === 1) {
+      const ans = answerClause(parsed.clauses[0])
+      if (ans) return ans.result
+    } else if (parsed.clauses.length === 2) {
+      const a1 = answerClause(parsed.clauses[0])
+      const a2 = answerClause(parsed.clauses[1])
+      if (a1 && a2) {
+        const allRecs = [...a1.citedRecs, ...a2.citedRecs]
+        const primary = allRecs[0]
+        if (primary) {
+          const sameValue = a1.result.value === a2.result.value && a1.result.field === a2.result.field
+          const combined = sameValue ? a1.result.value : `${a1.result.value} · ${a2.result.value}`
+          const field = sameValue ? a1.result.field : `${a1.result.field}+${a2.result.field}`
+          const out = build(primary, combined, field, false, allRecs.slice(1))
+          if (out) return out
+        }
+      } else if (a1 || a2) {
+        const answered = (a1 ?? a2)!
+        const unansweredCl = a1 ? parsed.clauses[1] : parsed.clauses[0]
+        const safePartial =
+          !unansweredCl.negated &&
+          !unansweredCl.isFuturePrediction &&
+          !unansweredCl.constraints.length &&
+          !['yes_no_capability', 'yes_no_safety', 'version_support'].includes(unansweredCl.act)
+        if (safePartial && answered.citedRecs.length) {
+          const primary = answered.citedRecs[0]
+          const note = ` (Not covered by a verified field: "${unansweredCl.text}" — see resources below.)`
+          const out = build(primary, `${answered.result.value}${note}`, `${answered.result.field}+partial`, false, answered.citedRecs.slice(1))
+          if (out) return out
+        }
+      }
+    }
+
+    // 6. Grounded `module-qa` & passage-sentence extractor for single-clause open conceptual questions ONLY.
+    //    P0-2/P1-4/P1-5: NEVER run for multi-clause compounds, `yes_no_capability`, `yes_no_safety`, `version_support`,
+    //    or any constrained/versioned/year-bounded query.
+    const hasGatedClause = parsed.clauses.some(
+      (c) =>
+        c.constraints.length > 0 ||
+        Boolean(c.qualifiers.version) ||
+        Boolean(c.qualifiers.year) ||
+        ['yes_no_capability', 'yes_no_safety', 'version_support'].includes(c.act)
+    )
+    if (
+      groups &&
+      parsed.clauses.length === 1 &&
+      !parsed.negated &&
+      !parsed.isFuturePrediction &&
+      !hasGatedClause &&
+      ['impact', 'why_reason', 'how_to', 'comparison', 'definition'].includes(parsed.act)
+    ) {
+      const ANAPHORA_RE = /^(?:It|Its|This|That|These|Those|They|Their|However|Instead|Therefore|Thus|Moreover|Furthermore|Also|For example|In addition|Similarly|Conversely)\b/
+      const words = this.contentWords(reading).map((w) => this.res.fix(w))
+      const uniqWords = [...new Set(words)]
+      const entityToks = new Set(reading.names.flatMap((n) => tokens(n.text).map((w) => this.res.fix(w))))
+      const nonEntityWords = uniqWords.filter((w) => !entityToks.has(w))
+      const predWeights = (nonEntityWords.length ? nonEntityWords : uniqWords).map((w): [string, number] => [w, this.res.idf(w)])
+      const predTotalW = predWeights.reduce((a, [, x]) => a + x, 0)
+      const subjectSpanTokenGroups = parsed.subject
+        .map((s) => tokens(s.text).map((w) => this.res.fix(w)))
+        .filter((g) => g.length > 0)
+      // P1-3: Require a non-empty anchored subject span (never allow a vacuous match when no subject was parsed).
+      const matchesSubjectSpan = (tokSet: Set<string>): boolean =>
+        subjectSpanTokenGroups.length > 0 && subjectSpanTokenGroups.some((grp) => grp.every((t) => tokSet.has(t)))
+
+      if (uniqWords.length >= 2) {
+        const candItems: Item[] = [
+          ...(groups.Learn ?? []).slice(0, 5),
+          ...(groups.References ?? []).slice(0, 3),
+          ...(groups['Data pages'] ?? []).slice(0, 3),
+        ]
+
+        const pickActiveRec = (ids: string[] | undefined): Rec | null => {
+          for (const id of ids ?? []) {
+            if (this.paid.has(id)) continue
+            const r = this.strict.records.get(id)
+            if (r && (!r.status || isActiveStatus(r.status))) return r
+          }
+          return null
+        }
+
+        const qaScored: { score: number; share: number; sent: string; rec: Rec }[] = []
+        for (const it of candItems) {
+          const rec = pickActiveRec(it.record_ids)
+          if (!rec) continue
+          const resObj = this.resByLink.get(it.link)
+          if (!resObj) continue
+          for (const pi of resObj.passages) {
+            const p = this.cat.passages[pi]
+            if (!p || p.source !== 'module-qa' || !p.text.includes('\n')) continue
+            const nl = p.text.indexOf('\n')
+            const qLine = p.text.slice(0, nl)
+            const aBody = p.text.slice(nl + 1)
+            const qToks = new Set(tokens(qLine).map((w) => this.res.fix(w)))
+            if (!matchesSubjectSpan(qToks)) continue
+            let predMatchedW = 0
+            let predMatchedCount = 0
+            for (const [w, idf] of predWeights) {
+              if (qToks.has(w)) { predMatchedW += idf; predMatchedCount++ }
+            }
+            if (predMatchedCount < 1) continue
+            const share = predMatchedW / Math.max(1e-9, predTotalW)
+            if (share < 0.35) continue
+            const firstAns = sentencesOf(aBody).find((s) => s.length >= 40 && s.length <= 280 && !s.endsWith('?') && !ANAPHORA_RE.test(s))
+            if (!firstAns) continue
+            qaScored.push({ score: share, share, sent: firstAns, rec })
+          }
+        }
+        qaScored.sort((a, b) => b.score - a.score)
+        if (qaScored.length) {
+          const top = qaScored[0]
+          const second = qaScored.find((x) => x.sent !== top.sent)
+          if (!second || top.score >= 1.15 * second.score || top.share >= 0.55) {
+            const out = build(top.rec, top.sent, 'module_qa', true)
+            if (out) return out
+          }
+        }
+
+        const scored: { score: number; share: number; sent: string; rec: Rec }[] = []
+        for (const it of candItems) {
+          const rec = pickActiveRec(it.record_ids)
+          if (!rec) continue
+          const resObj = this.resByLink.get(it.link)
+          if (!resObj) continue
+          for (const pi of resObj.passages) {
+            const p = this.cat.passages[pi]
+            if (!p || NOT_SHOWN.includes(p.source)) continue
+            const body = p.source === 'module-qa' && p.text.includes('\n') ? p.text.slice(p.text.indexOf('\n') + 1) : p.text
+            for (const s of sentencesOf(body)) {
+              if (s.length < 45 || s.length > 280 || s.endsWith('?') || ANAPHORA_RE.test(s)) continue
+              const sToks = new Set(tokens(s).map((w) => this.res.fix(w)))
+              if (!matchesSubjectSpan(sToks)) continue
+              let predMatchedW = 0
+              let predMatchedCount = 0
+              for (const [w, idf] of predWeights) {
+                if (sToks.has(w)) { predMatchedW += idf; predMatchedCount++ }
+              }
+              if (predMatchedCount < 2) continue
+              const share = predMatchedW / Math.max(1e-9, predTotalW)
+              if (share < 0.4) continue
+              const score = share / (1 + 0.002 * s.length)
+              scored.push({ score, share, sent: s, rec })
+            }
+          }
+        }
+        scored.sort((a, b) => b.score - a.score)
+        if (scored.length) {
+          const top = scored[0]
+          const second = scored.find((x) => x.sent !== top.sent)
+          if (!second || top.score >= 1.2 * second.score || top.share >= 0.6) {
+            const out = build(top.rec, top.sent, 'passage_answer', true)
+            if (out) return out
+          }
+        }
+      }
+    }
+
+    return null
   }
   /** The sentence "X was replaced by Y" and the proof line, from the reader's chain and the passages it cited. */
   private successorText(rec: Rec, res: Result): { text: string; proof: string } {
@@ -1109,7 +1693,7 @@ export class Answerer {
     // The source line still names the closest source: the first row of the group the finder marked as leading, else of
     // the group this kind of question ranks first.
     const words = findReading.clean === reading.clean ? this.contentWords(findReading) : [] // the introduction is shown in its own words
-    const d = intent !== 'broad' && intent !== 'not_fact' ? this.direct(question, reading) : null
+    const d = intent !== 'broad' && intent !== 'not_fact' ? this.direct(question, reading, groups) : null
     model.direct = d ? { value: d.value, evidence_line: d.evidence_line, tag: d.tag, field: d.field, evidence: d.evidence } : null
     if (d && d.members) groups = this.membersFirst(groups, d.members)
     // read after the named members join their groups, so a group they fill counts

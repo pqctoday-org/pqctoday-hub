@@ -153,6 +153,18 @@ describe('overviewBuilder', () => {
     expect(ov?.items.map((i) => i.tag)).not.toContain('CMP:EU-ROADMAP')
   })
 
+  it('does not treat the English pronoun "us" as the United States geo filter', () => {
+    const ov = buildOverview(
+      'Can you help us plan our migration deadlines?',
+      'dates',
+      sampleGroups,
+      sampleCore
+    )
+    expect(ov?.kind).toBe('deadlines')
+    expect(ov?.heading).toBe('Key PQC regulatory deadlines')
+    expect(ov?.items.map((i) => i.tag)).toContain('CMP:EU-ROADMAP')
+  })
+
   it('builds an intent-summary overview from ranked group rows and excludes revision tags', () => {
     const withRev: AssistantGroup[] = [
       {
