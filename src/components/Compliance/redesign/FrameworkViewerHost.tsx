@@ -564,11 +564,14 @@ function OpenFramework({
     related,
   }
 
+  const openSourceHref = framework.website?.trim() || trustedSource?.url?.trim()
+
   return (
     <RecordViewer
       record={record}
       onClose={onClose}
       onAskAssistant={() => askAssistant(frameworkQuestion(framework.label))}
+      openSource={openSourceHref ? { href: openSourceHref, label: 'Open document' } : undefined}
       onCopyLink={copyRecordLink}
       onSave={onTrack ? () => onTrack(framework) : undefined}
       saved={onTrack ? Boolean(isTracked) : undefined}

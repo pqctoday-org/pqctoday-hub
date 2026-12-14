@@ -29,6 +29,14 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.248.0] - 2026-12-14
+
+Record viewers across Algorithms, Compliance, Patents, Migrate, Community Leaders, and Crypto Vulnerability Watch now lead with a primary Open button instead of Copy link.
+
+### Fixed
+
+- **Primary Open document, Open source, and Open advisory buttons across all record viewers** [view:/algorithms] [view:/compliance] [view:/patents] [view:/migrate] [view:/leaders] [view:/business/tools] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: Opening a record on Algorithms (Transition Guide and Detailed Comparison), Compliance (Frameworks, Certificates, Certified Products), Patents, Migrate (Products, Vendors, Services), Community Leaders, or Crypto Vulnerability Watch now displays **Open document**, **Open source**, or **Open advisory** as the primary action whenever a source link exists, keeping **Copy link** right beside it as a secondary action.
+
 ## [4.247.0] - 2026-12-14
 
 Smarter Hub Assistant question parsing and stricter answer accuracy across definitions, algorithm sizes, compliance deadlines, and product PQC support.

@@ -528,6 +528,15 @@ export function ProductsTab({
           record={viewerRecord}
           onClose={() => onCloseProduct?.()}
           onAskAssistant={() => openRow && askAssistant(productQuestion(openRow.softwareName))}
+          openSource={(() => {
+            if (!openRow) return undefined
+            const item = catalogueItem(openRow)
+            const href =
+              item?.authoritativeSource?.trim() ||
+              item?.repositoryUrl?.trim() ||
+              openRow.certificates[0]?.certLink?.trim()
+            return href ? { href, label: 'Open document' } : undefined
+          })()}
           onCopyLink={onCopyLink}
           onSave={toggleMyProduct}
           onOpenRelated={() => undefined}

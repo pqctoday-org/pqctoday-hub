@@ -17,6 +17,7 @@ import {
 } from '@/components/grammar'
 import { resolveAlgoXrefs } from '../../data/algoProductXrefData'
 import { getAlgorithmAdvisory } from '../../data/algorithmAdvisories'
+import { getAuthoritativeSource } from '../../data/authoritativeSourcesData'
 import {
   formatAesEquivalent,
   formatAlgorithmSize,
@@ -250,6 +251,14 @@ export function algorithmViewerExtra(algo: AlgorithmDetail): ViewerExtra {
         <FieldTable title="Evidence provenance" rows={provenanceRows(algo)} />
       </div>
     ),
+    openSource: (() => {
+      const href =
+        algo.statusUrl?.trim() ||
+        (algo.trustedSourceId
+          ? getAuthoritativeSource(algo.trustedSourceId)?.primaryUrl
+          : undefined)
+      return href ? { href, label: 'Open document' } : undefined
+    })(),
   }
 }
 

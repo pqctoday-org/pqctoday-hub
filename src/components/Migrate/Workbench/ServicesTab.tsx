@@ -184,6 +184,11 @@ export function ServicesTab({ frame = BARE_FRAME }: { frame?: MigrateFrame } = {
           record={openService ? serviceViewerRecord(openService) : null}
           onClose={() => setOpenTag(null)}
           onAskAssistant={() => openService && askAssistant(serviceQuestion(openService.company))}
+          openSource={
+            openService?.url?.trim()
+              ? { href: openService.url.trim(), label: 'Open source' }
+              : undefined
+          }
           onCopyLink={() => {
             void navigator.clipboard?.writeText(`${window.location.origin}/migrate?tab=services`)
           }}
