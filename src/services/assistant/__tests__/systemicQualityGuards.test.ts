@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { answer, forgetAssistant } from '../adapter'
+import type { AssistantAnswer } from '../contract'
 import { stubKnowledgeFetch } from '../testSupport'
+
+const sourceTag = (a: AssistantAnswer): string | undefined =>
+  'source' in a ? a.source?.tag : undefined
+const answerGroups = (a: AssistantAnswer) => ('groups' in a ? a.groups : [])
 
 describe('Assistant systemic quality guards', () => {
   afterAll(() => {
@@ -14,20 +19,20 @@ describe('Assistant systemic quality guards', () => {
 
     const tls = await answer('Can I deploy post-quantum TLS certificates right now?')
     expect(tls.namedTags ?? []).not.toContain('VND-346')
-    expect(tls.source?.tag).not.toBe('VND-346')
+    expect(sourceTag(tls)).not.toBe('VND-346')
 
     const cisa = await answer("What is CISA's PQC migration guidance and product categories list?")
     expect(cisa.namedTags ?? []).not.toContain('toolitem:cswp39-zone-migration')
 
     const fido = await answer('How do FIDO2 and Passkeys handle post-quantum cryptography?')
     expect(fido.namedTags ?? []).not.toContain('LIB:Bernstein-Lange-PQC-Survey')
-    expect(fido.source?.tag).not.toBe('LIB:Bernstein-Lange-PQC-Survey')
+    expect(sourceTag(fido)).not.toBe('LIB:Bernstein-Lange-PQC-Survey')
 
     const transit = await answer(
       'What is the difference between data-in-transit and data-at-rest PQC migration?'
     )
     expect(transit.namedTags ?? []).not.toContain('industry:rail-transit')
-    expect(transit.source?.tag).not.toBe('industry:rail-transit')
+    expect(sourceTag(transit)).not.toBe('industry:rail-transit')
   })
 
   it('never picks a patent as closest source on non-patent conceptual comparisons', async () => {
@@ -39,11 +44,15 @@ describe('Assistant systemic quality guards', () => {
       'What is Quantum Error Correction (QEC) and surface codes vs qLDPC codes?',
     ]) {
       const a = await answer(q)
-      expect(a.source?.tag ?? '', q).not.toMatch(/^PAT:/)
+      expect(sourceTag(a) ?? '', q).not.toMatch(/^PAT:/)
     }
 
     const pat = await answer('Are there patents on ML-KEM, ML-DSA, or other PQC algorithms?')
-    expect(pat.groups.flatMap((g) => g.rows).some((r) => r.tag.startsWith('PAT:'))).toBe(true)
+    expect(
+      answerGroups(pat)
+        .flatMap((g) => g.rows)
+        .some((r) => r.tag.startsWith('PAT:'))
+    ).toBe(true)
   })
 
   it('answers objective technical questions instead of refusing them as personal advice', async () => {
@@ -73,7 +82,10 @@ describe('Assistant systemic quality guards', () => {
         'PRD:linux-luks-dm-crypt',
       ])
     )
-    const dataPages = fde.groups.find((g) => g.name === 'Data pages')?.rows.map((r) => r.tag) ?? []
+    const dataPages =
+      answerGroups(fde)
+        .find((g) => g.name === 'Data pages')
+        ?.rows.map((r) => r.tag) ?? []
     expect(dataPages).toEqual(
       expect.arrayContaining([
         'PRD:bitlocker-windows',

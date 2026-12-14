@@ -814,7 +814,7 @@ export class Answerer {
    * Never invents text, never quotes paid standards, never substitutes a different entity
    * for the bound subject, and cites every underlying Hub record used.
    */
-  private structuredDirectAnswer(question: string, reading: Reading, intent: string, res: Result, groups?: Record<string, Item[]>): Result | null {
+  private structuredDirectAnswer(_question: string, reading: Reading, intent: string, res: Result, groups?: Record<string, Item[]>): Result | null {
     if (['not_fact', 'broad', 'name', 'site', 'people', 'planning', 'list', 'business_tool'].includes(intent)) return null
     // Preserve explicit strict-reader refusals ("not held", retired-record, or clarify) without overriding them.
     if (res.kind === 'clarify') return null
