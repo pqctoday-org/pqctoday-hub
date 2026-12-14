@@ -113,4 +113,25 @@ describe('SimPlayChoiceModal — Play This Phase picker (WP2.4)', () => {
     expect(selected).toHaveLength(1)
     expect(selected[0].textContent).toContain('Foundations')
   })
+
+  it('copies a direct link to the play menu modal when Copy link is clicked', async () => {
+    const user = userEvent.setup()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+    render(
+      <SimPlayChoiceModal
+        onClose={vi.fn()}
+        onStart={vi.fn()}
+        defaultCard="walkthrough"
+        defaultPhase="p0"
+      />
+    )
+    const copyBtn = screen.getByRole('button', { name: 'Copy link to play menu' })
+    await user.click(copyBtn)
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/simulation?play=menu`)
+    expect(copyBtn.textContent).toContain('Copied')
+  })
 })

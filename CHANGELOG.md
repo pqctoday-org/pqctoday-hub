@@ -31,7 +31,11 @@ first time (don't ship dev-speak and reformat later):
 
 ## [4.248.0] - 2026-12-14
 
-Record viewers across Algorithms, Compliance, Patents, Migrate, Community Leaders, and Crypto Vulnerability Watch now lead with a primary Open button instead of Copy link.
+Record viewers across the Hub now lead with a primary Open button instead of Copy link, and Simulation adds a direct share link to the Choose how to play menu.
+
+### Added
+
+- **Direct share link for the Simulation play menu** [view:/simulation] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: Added a **Copy link** button to the **Choose how to play** modal in Simulation (`/simulation?play=menu`). Opening a shared link automatically loads the sample organization when no run is active and opens straight onto the play menu so recipients can pick the length that fits them best.
 
 ### Fixed
 

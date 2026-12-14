@@ -1413,6 +1413,22 @@ export function SimulationView() {
   // see the plan's rev. 3 notes). Persona/phase-context only pick which card
   // opens visually emphasized.
   const [playModalOpen, setPlayModalOpen] = useState(false)
+  // Deep-link directly to the "Choose how to play" modal (?play=menu) so a
+  // shared link lets the recipient pick the right run length right away,
+  // loading the sample organization automatically when no run is active yet.
+  const openedPlayModalDeepLink = useRef(false)
+  useEffect(() => {
+    if (openedPlayModalDeepLink.current) return
+    const playParam = searchParams.get('play')
+    if (!playParam || !/^(menu|1|true)$/i.test(playParam)) return
+    openedPlayModalDeepLink.current = true
+    const hasExistingRun = !!assessSnap || evidence.length > 0 || Object.keys(attempts).length > 0
+    if (!hasExistingRun) loadSampleOrg()
+    setPlayModalOpen(true)
+    const next = new URLSearchParams(searchParams)
+    next.delete('play')
+    setSearchParams(next, { replace: true })
+  }, [searchParams, setSearchParams, assessSnap, evidence.length, attempts, loadSampleOrg])
   // NEW-playchoice-modal-hidden-mobile: SimPlayChoiceModal (below) only ever
   // mounts inside the desktop-only `hidden md:flex` board wrapper, which has no
   // JS gate of its own — it stays mounted (just CSS-hidden) at every viewport.

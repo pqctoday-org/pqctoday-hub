@@ -138,6 +138,12 @@ function checkParams(path: string, params: URLSearchParams): DeepLinkResolution 
     if (bad) return { ok: false, reason: `/migrate: unknown param "${bad}"` }
     return { ok: true }
   }
+  if (path === '/simulation') {
+    const SIM_PARAMS = new Set(['play', 'run', 'phase', 'tab', 'open'])
+    const bad = keys.find((k) => !SIM_PARAMS.has(k))
+    if (bad) return { ok: false, reason: `/simulation: unknown param "${bad}"` }
+    return { ok: true }
+  }
   if (path.startsWith('/learn/')) {
     // Learn modules accept the workshop deep-link params ?tab=workshop&step=N
     // (mirrors WorkshopStepHeader's real URL API), so a sim "learn" action can
