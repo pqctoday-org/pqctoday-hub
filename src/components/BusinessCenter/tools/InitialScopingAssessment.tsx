@@ -578,7 +578,10 @@ export const InitialScopingAssessment: React.FC<{ hideHeader?: boolean }> = ({
 
       <DataSourcesPanel />
 
-      <section aria-labelledby="scoping-systems" className="rounded-2xl border border-border bg-card p-4 space-y-3">
+      <section
+        aria-labelledby="scoping-systems"
+        className="rounded-2xl border border-border bg-card p-4 space-y-3"
+      >
         <div className="flex items-center justify-between">
           <h3 id="scoping-systems" className="type-block-title">
             Systems under review

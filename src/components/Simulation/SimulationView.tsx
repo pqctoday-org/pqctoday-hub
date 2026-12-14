@@ -2113,9 +2113,9 @@ export function SimulationView() {
   const mission = SIM_MISSIONS[sel]
   // role delegation: a phase that is NOT the player's role can be auto-completed by
   // the AI team (or the player can still choose to do it). Reversible (clearAuto).
-  const phaseAutoKeys = (SIM_TREES[sel] ? flattenTree(SIM_TREES[sel]!).filter(isGatingStep) : []).map(
-    (s) => autoKey(sel, s.to)
-  )
+  const phaseAutoKeys = (
+    SIM_TREES[sel] ? flattenTree(SIM_TREES[sel]!).filter(isGatingStep) : []
+  ).map((s) => autoKey(sel, s.to))
   const phaseAutoActive = phaseAutoKeys.some((k) => auto.includes(k))
   // Distinguish explicit player Auto-complete delegation from a single quarterly AI tick.
   const phaseFullyDelegated =
@@ -5214,202 +5214,207 @@ export function SimulationView() {
                                         )}
                                       </div>
                                       {/* active band → open any of its steps, in any order */}
-                                      {current && bandSteps.length > 0 && (() => {
-                                        const bandDecided =
-                                          balance.decisions.freeRetryOnWrongPick ||
-                                          phaseAutoActive ||
-                                          band.activities.some((a) =>
-                                            Object.keys(attempts).some((k) =>
-                                              k.startsWith(`${sel}:${a.id}:`)
+                                      {current &&
+                                        bandSteps.length > 0 &&
+                                        (() => {
+                                          const bandDecided =
+                                            balance.decisions.freeRetryOnWrongPick ||
+                                            phaseAutoActive ||
+                                            band.activities.some((a) =>
+                                              Object.keys(attempts).some((k) =>
+                                                k.startsWith(`${sel}:${a.id}:`)
+                                              )
                                             )
-                                          )
-                                        if (!bandDecided) {
-                                          return (
-                                            <div className="ml-3 mt-1 flex items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2">
-                                              <span className="type-small text-foreground">
-                                                Make the <b>L{band.level}</b> strategic decision on{' '}
-                                                <b>Decide</b> first to unlock these tasks{' '}
-                                                <span className="text-muted-foreground">
-                                                  (open freely in Easy mode).
+                                          if (!bandDecided) {
+                                            return (
+                                              <div className="ml-3 mt-1 flex items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2">
+                                                <span className="type-small text-foreground">
+                                                  Make the <b>L{band.level}</b> strategic decision
+                                                  on <b>Decide</b> first to unlock these tasks{' '}
+                                                  <span className="text-muted-foreground">
+                                                    (open freely in Easy mode).
+                                                  </span>
                                                 </span>
-                                              </span>
-                                              <Button
-                                                type="button"
-                                                variant="ghost"
-                                                onClick={() => setActivePhaseTab('decide')}
-                                                className="h-auto shrink-0 rounded-md border border-primary/40 bg-card px-2.5 py-1 font-mono text-sim-micro font-bold text-primary hover:bg-primary/10"
-                                              >
-                                                Go to Decide →
-                                              </Button>
-                                            </div>
-                                          )
-                                        }
-                                        return (
-                                        <div className="ml-3 mt-1 flex flex-col gap-1 border-l border-primary/30 pl-3">
-                                          <span className="type-eyebrow font-mono text-sim-micro font-bold text-primary">
-                                            Do these in any order to pass L{band.level}
-                                          </span>
-                                          {bandSteps.map((step, i) => {
-                                            const sDone = stepDone(step, sel)
-                                            const embeddable = canEmbedStep(step)
-                                            const navigable = canResolveDeepLink(step.to)
-                                            const chip = (
-                                              <span
-                                                className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[step.kind]}`}
-                                              >
-                                                {step.kind}
-                                              </span>
-                                            )
-                                            const cls = `flex w-full items-center gap-2 rounded-md border px-2.5 py-1.5 ${
-                                              sDone
-                                                ? 'border-success/40 bg-success/5'
-                                                : 'border-border bg-card hover:bg-muted/60'
-                                            }`
-                                            // completed → static ✓ row
-                                            if (sDone)
-                                              return (
-                                                <div key={`${step.to}-${i}`} className={cls}>
-                                                  <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success text-sim-chip font-bold text-success-foreground">
-                                                    ✓
-                                                  </span>
-                                                  {chip}
-                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
-                                                    {step.label}
-                                                  </span>
-                                                  <span className="shrink-0 font-mono text-sim-micro text-success">
-                                                    done
-                                                  </span>
-                                                </div>
-                                              )
-                                            // scenario lab needs a running sandbox — when none is
-                                            // reachable show it LOCKED (bonus, non-gating) instead
-                                            // of opening a broken/unreachable panel.
-                                            if (
-                                              isScenarioStep(step) &&
-                                              sandboxAvail !== 'available'
-                                            )
-                                              return (
-                                                <Fragment key={`${step.to}-${i}`}>
-                                                  <div
-                                                    aria-disabled="true"
-                                                    className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 opacity-60"
-                                                  >
-                                                    <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-muted-foreground">
-                                                      🔒
-                                                    </span>
-                                                    {chip}
-                                                    <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
-                                                      {step.label}
-                                                    </span>
-                                                    <span className="shrink-0 font-mono text-sim-micro text-muted-foreground">
-                                                      {sandboxAvail === 'checking'
-                                                        ? 'checking sandbox…'
-                                                        : 'bonus · start sandbox'}
-                                                    </span>
-                                                  </div>
-                                                  <Expander compact title="Why?">
-                                                    Hands-on lab — start a sandbox to run it.
-                                                    Optional: it never blocks your maturity level.{' '}
-                                                    <Button
-                                                      type="button"
-                                                      variant="link"
-                                                      size="sm"
-                                                      onClick={() =>
-                                                        setLocalSandboxEnabled(!localSandboxEnabled)
-                                                      }
-                                                      className="h-auto p-0 font-semibold text-primary-legible underline underline-offset-2"
-                                                    >
-                                                      {localSandboxEnabled
-                                                        ? 'Disable local sandbox'
-                                                        : 'Connect local sandbox'}
-                                                    </Button>
-                                                  </Expander>
-                                                </Fragment>
-                                              )
-                                            // a measured condition: show the live value, not a link to /simulation
-                                            if (step.kind === 'measure')
-                                              return (
-                                                <div key={`${step.to}-${i}`}>
-                                                  {renderMeasure(step, {
-                                                    canOpen: true,
-                                                    compact: true,
-                                                  })}
-                                                </div>
-                                              )
-                                            // open IN the sim (embed) when possible
-                                            if (embeddable)
-                                              return (
                                                 <Button
-                                                  key={`${step.to}-${i}`}
                                                   type="button"
                                                   variant="ghost"
-                                                  onClick={() => openStep(step)}
-                                                  className={`h-auto justify-start whitespace-normal ${cls}`}
+                                                  onClick={() => setActivePhaseTab('decide')}
+                                                  className="h-auto shrink-0 rounded-md border border-primary/40 bg-card px-2.5 py-1 font-mono text-sim-micro font-bold text-primary hover:bg-primary/10"
                                                 >
-                                                  <span
-                                                    aria-hidden="true"
-                                                    className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent"
-                                                  />
-                                                  {chip}
-                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
-                                                    {step.label}
-                                                  </span>
-                                                  <span className="shrink-0 font-mono text-sim-micro text-primary">
-                                                    open here →
-                                                  </span>
+                                                  Go to Decide →
                                                 </Button>
-                                              )
-                                            // else navigate to the real hub resource (reference)
-                                            if (navigable)
-                                              return (
-                                                <Link
-                                                  key={`${step.to}-${i}`}
-                                                  to={step.to}
-                                                  onClick={() => {
-                                                    markSimResume()
-                                                    if (step.kind === 'reference' && step.refId)
-                                                      markRefVisited(step.refId)
-                                                  }}
-                                                  className={cls}
-                                                >
-                                                  <span
-                                                    aria-hidden="true"
-                                                    className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent"
-                                                  />
-                                                  {chip}
-                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
-                                                    {step.label}
-                                                  </span>
-                                                  <span className="shrink-0 font-mono text-sim-micro text-primary">
-                                                    open →
-                                                  </span>
-                                                </Link>
-                                              )
-                                            // WS-06: target no longer resolves — never a dead link
-                                            return (
-                                              <Fragment key={`${step.to}-${i}`}>
-                                                <div
-                                                  aria-disabled="true"
-                                                  className={`flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60`}
-                                                >
-                                                  {chip}
-                                                  <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
-                                                    {step.label}
-                                                  </span>
-                                                  <span className="shrink-0 font-mono text-sim-micro text-warning">
-                                                    resource moved
-                                                  </span>
-                                                </div>
-                                                <Expander compact title="Why?">
-                                                  This resource has moved — it'll return when the
-                                                  link is updated.
-                                                </Expander>
-                                              </Fragment>
+                                              </div>
                                             )
-                                          })}
-                                        </div>
-                                        )
-                                      })()}
+                                          }
+                                          return (
+                                            <div className="ml-3 mt-1 flex flex-col gap-1 border-l border-primary/30 pl-3">
+                                              <span className="type-eyebrow font-mono text-sim-micro font-bold text-primary">
+                                                Do these in any order to pass L{band.level}
+                                              </span>
+                                              {bandSteps.map((step, i) => {
+                                                const sDone = stepDone(step, sel)
+                                                const embeddable = canEmbedStep(step)
+                                                const navigable = canResolveDeepLink(step.to)
+                                                const chip = (
+                                                  <span
+                                                    className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[step.kind]}`}
+                                                  >
+                                                    {step.kind}
+                                                  </span>
+                                                )
+                                                const cls = `flex w-full items-center gap-2 rounded-md border px-2.5 py-1.5 ${
+                                                  sDone
+                                                    ? 'border-success/40 bg-success/5'
+                                                    : 'border-border bg-card hover:bg-muted/60'
+                                                }`
+                                                // completed → static ✓ row
+                                                if (sDone)
+                                                  return (
+                                                    <div key={`${step.to}-${i}`} className={cls}>
+                                                      <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-success text-sim-chip font-bold text-success-foreground">
+                                                        ✓
+                                                      </span>
+                                                      {chip}
+                                                      <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
+                                                        {step.label}
+                                                      </span>
+                                                      <span className="shrink-0 font-mono text-sim-micro text-success">
+                                                        done
+                                                      </span>
+                                                    </div>
+                                                  )
+                                                // scenario lab needs a running sandbox — when none is
+                                                // reachable show it LOCKED (bonus, non-gating) instead
+                                                // of opening a broken/unreachable panel.
+                                                if (
+                                                  isScenarioStep(step) &&
+                                                  sandboxAvail !== 'available'
+                                                )
+                                                  return (
+                                                    <Fragment key={`${step.to}-${i}`}>
+                                                      <div
+                                                        aria-disabled="true"
+                                                        className="flex w-full items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 opacity-60"
+                                                      >
+                                                        <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-muted-foreground">
+                                                          🔒
+                                                        </span>
+                                                        {chip}
+                                                        <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
+                                                          {step.label}
+                                                        </span>
+                                                        <span className="shrink-0 font-mono text-sim-micro text-muted-foreground">
+                                                          {sandboxAvail === 'checking'
+                                                            ? 'checking sandbox…'
+                                                            : 'bonus · start sandbox'}
+                                                        </span>
+                                                      </div>
+                                                      <Expander compact title="Why?">
+                                                        Hands-on lab — start a sandbox to run it.
+                                                        Optional: it never blocks your maturity
+                                                        level.{' '}
+                                                        <Button
+                                                          type="button"
+                                                          variant="link"
+                                                          size="sm"
+                                                          onClick={() =>
+                                                            setLocalSandboxEnabled(
+                                                              !localSandboxEnabled
+                                                            )
+                                                          }
+                                                          className="h-auto p-0 font-semibold text-primary-legible underline underline-offset-2"
+                                                        >
+                                                          {localSandboxEnabled
+                                                            ? 'Disable local sandbox'
+                                                            : 'Connect local sandbox'}
+                                                        </Button>
+                                                      </Expander>
+                                                    </Fragment>
+                                                  )
+                                                // a measured condition: show the live value, not a link to /simulation
+                                                if (step.kind === 'measure')
+                                                  return (
+                                                    <div key={`${step.to}-${i}`}>
+                                                      {renderMeasure(step, {
+                                                        canOpen: true,
+                                                        compact: true,
+                                                      })}
+                                                    </div>
+                                                  )
+                                                // open IN the sim (embed) when possible
+                                                if (embeddable)
+                                                  return (
+                                                    <Button
+                                                      key={`${step.to}-${i}`}
+                                                      type="button"
+                                                      variant="ghost"
+                                                      onClick={() => openStep(step)}
+                                                      className={`h-auto justify-start whitespace-normal ${cls}`}
+                                                    >
+                                                      <span
+                                                        aria-hidden="true"
+                                                        className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent"
+                                                      />
+                                                      {chip}
+                                                      <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
+                                                        {step.label}
+                                                      </span>
+                                                      <span className="shrink-0 font-mono text-sim-micro text-primary">
+                                                        open here →
+                                                      </span>
+                                                    </Button>
+                                                  )
+                                                // else navigate to the real hub resource (reference)
+                                                if (navigable)
+                                                  return (
+                                                    <Link
+                                                      key={`${step.to}-${i}`}
+                                                      to={step.to}
+                                                      onClick={() => {
+                                                        markSimResume()
+                                                        if (step.kind === 'reference' && step.refId)
+                                                          markRefVisited(step.refId)
+                                                      }}
+                                                      className={cls}
+                                                    >
+                                                      <span
+                                                        aria-hidden="true"
+                                                        className="grid h-4 w-4 shrink-0 place-items-center rounded-full border border-border text-transparent"
+                                                      />
+                                                      {chip}
+                                                      <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
+                                                        {step.label}
+                                                      </span>
+                                                      <span className="shrink-0 font-mono text-sim-micro text-primary">
+                                                        open →
+                                                      </span>
+                                                    </Link>
+                                                  )
+                                                // WS-06: target no longer resolves — never a dead link
+                                                return (
+                                                  <Fragment key={`${step.to}-${i}`}>
+                                                    <div
+                                                      aria-disabled="true"
+                                                      className={`flex w-full items-center gap-2 rounded-md border border-warning/40 bg-warning/5 px-2.5 py-1.5 opacity-60`}
+                                                    >
+                                                      {chip}
+                                                      <span className="min-w-0 flex-1 truncate text-left type-small font-semibold text-foreground">
+                                                        {step.label}
+                                                      </span>
+                                                      <span className="shrink-0 font-mono text-sim-micro text-warning">
+                                                        resource moved
+                                                      </span>
+                                                    </div>
+                                                    <Expander compact title="Why?">
+                                                      This resource has moved — it'll return when
+                                                      the link is updated.
+                                                    </Expander>
+                                                  </Fragment>
+                                                )
+                                              })}
+                                            </div>
+                                          )
+                                        })()}
                                       {/* Deep dive — optional, non-gating extra practice/reading for
                                   the active band. Never counted in `total`/`done` above. Boxed
                                   (not just indented) and badged per-row so it reads as a distinct
@@ -5937,8 +5942,7 @@ export function SimulationView() {
                                       </span>
                                       <span className="block font-mono text-sim-micro text-muted-foreground">
                                         {a.exposure} · {currencySym}
-                                        {a.valueM}M ·{' '}
-                                        {Math.round(a.exposurePct * 100)}% exposed
+                                        {a.valueM}M · {Math.round(a.exposurePct * 100)}% exposed
                                       </span>
                                     </span>
                                     <span
