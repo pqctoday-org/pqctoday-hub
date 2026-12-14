@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { Glossary } from './Glossary'
+import { usePersonaStore } from '@/store/usePersonaStore'
+
+beforeEach(() => {
+  usePersonaStore.setState({ selectedPersona: null })
+})
 
 const renderGlossary = () =>
   render(
@@ -117,5 +122,24 @@ describe('Glossary ranking, CSWP.39 matching, and duplicate acronym suppression'
     const headings = await screen.findAllByRole('heading', { level: 3 })
     expect(headings[0]).toHaveTextContent('CBOM')
     expect(screen.queryByText('(CBOM)')).not.toBeInTheDocument()
+  })
+
+  it('finds FIPS 203 at rank #1 when searching "FIPS-203"', async () => {
+    renderGlossary()
+    await screen.findByText(/terms?$/)
+    search('FIPS-203')
+    const headings = await screen.findAllByRole('heading', { level: 3 })
+    expect(headings[0]).toHaveTextContent('FIPS 203')
+  })
+
+  it('sorts foundational/beginner terms first for Curious Explorer when search is empty', async () => {
+    usePersonaStore.setState({ selectedPersona: 'curious' })
+    renderGlossary()
+    await screen.findByText(/terms?$/)
+    const headings = await screen.findAllByRole('heading', { level: 3 })
+    expect(headings[0]).not.toHaveTextContent('21 CFR Part 11')
+    // Top visible card should be a beginner term, not an advanced compliance standard
+    const firstCard = headings[0].closest('.glass-panel')
+    expect(firstCard).toHaveTextContent(/beginner/i)
   })
 })

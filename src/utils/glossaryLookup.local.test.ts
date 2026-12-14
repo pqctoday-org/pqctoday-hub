@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, expect, it } from 'vitest'
-import { buildGlossaryLookup } from './glossaryLookup'
+import { buildGlossaryLookup, lookupGlossaryTerm, normalizeGlossaryKey } from './glossaryLookup'
 import { glossaryTerms } from '@/data/glossaryData'
 import type { GlossaryTerm } from '@/data/glossary/types'
 
@@ -57,5 +57,18 @@ describe('canonical glossary identity before acronym aliases', () => {
     const before = JSON.stringify(terms)
     expect(buildGlossaryLookup(terms).get('only')).toBe(one)
     expect(JSON.stringify(terms)).toBe(before)
+  })
+
+  it('normalizes ".", "-", "/", and whitespace so CSWP.39 matches CSWP 39 and FIPS-203 matches FIPS 203', () => {
+    expect(normalizeGlossaryKey('CSWP.39')).toBe('cswp 39')
+    expect(normalizeGlossaryKey('FIPS-203')).toBe('fips 203')
+    expect(normalizeGlossaryKey('FIPS/203')).toBe('fips 203')
+    expect(normalizeGlossaryKey('FIPS   203')).toBe('fips 203')
+
+    const lookup = buildGlossaryLookup(glossaryTerms)
+    expect(lookupGlossaryTerm(lookup, 'CSWP.39')?.term).toBe('CSWP 39')
+    expect(lookupGlossaryTerm(lookup, 'CSWP/39')?.term).toBe('CSWP 39')
+    expect(lookupGlossaryTerm(lookup, 'FIPS-203')?.term).toBe('FIPS 203')
+    expect(lookupGlossaryTerm(lookup, 'FIPS.203')?.term).toBe('FIPS 203')
   })
 })

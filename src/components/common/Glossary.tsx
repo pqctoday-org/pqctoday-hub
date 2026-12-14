@@ -14,7 +14,8 @@ import { useOverlayEscape } from '@/hooks/useOverlayEscape'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
 import { partialMatchFallback } from '@/utils/searchMatch'
-import { matchesGlossaryQuery, rankGlossaryTerms } from '@/utils/searchRanking'
+import { matchesGlossaryQuery, rankGlossaryTerms, sortGlossaryDefault } from '@/utils/searchRanking'
+import { usePersonaStore } from '@/store/usePersonaStore'
 
 const categoryColors = {
   algorithm: 'text-primary',
@@ -79,6 +80,7 @@ export const GlossaryContent: React.FC<{
   const [activeLetter, setActiveLetter] = useState<string | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const [glossaryTerms, setGlossaryTerms] = useState<GlossaryTerm[]>([])
+  const selectedPersona = usePersonaStore((s) => s.selectedPersona)
 
   useEffect(() => {
     if (active) {
@@ -105,14 +107,15 @@ export const GlossaryContent: React.FC<{
   const categories = ['all', 'algorithm', 'protocol', 'standard', 'concept', 'organization']
 
   const { filteredTerms, partialMissing } = useMemo(() => {
-    const base = glossaryTerms
-      .filter((t) => {
-        if (activeCategory !== 'all' && t.category !== activeCategory) return false
-        if (activeLetter && !t.term.toUpperCase().startsWith(activeLetter)) return false
-        return true
-      })
-      .sort((a, b) => a.term.localeCompare(b.term))
-    if (!search) return { filteredTerms: base, partialMissing: null }
+    const filtered = glossaryTerms.filter((t) => {
+      if (activeCategory !== 'all' && t.category !== activeCategory) return false
+      if (activeLetter && !t.term.toUpperCase().startsWith(activeLetter)) return false
+      return true
+    })
+    if (!search.trim()) {
+      return { filteredTerms: sortGlossaryDefault(filtered, selectedPersona), partialMissing: null }
+    }
+    const base = [...filtered].sort((a, b) => a.term.localeCompare(b.term))
     const haystack = (t: GlossaryTerm) => [t.term, t.acronym, t.definition]
     // Every meaningful word must appear somewhere in term/acronym/definition,
     // supporting punctuated standard IDs like "CSWP.39" -> "CSWP 39".
@@ -132,7 +135,7 @@ export const GlossaryContent: React.FC<{
       ),
       partialMissing: [...new Set(partial.flatMap((p) => p.missing))],
     }
-  }, [glossaryTerms, search, activeCategory, activeLetter, focusTerm])
+  }, [glossaryTerms, search, activeCategory, activeLetter, focusTerm, selectedPersona])
 
   const availableLetters = useMemo(() => {
     const letters = new Set(glossaryTerms.map((t) => t.term[0].toUpperCase()))

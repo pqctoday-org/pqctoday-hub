@@ -92,9 +92,53 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+const CODE_LEAK_LINE_PATTERNS = [
+  /^\s*```/,
+  /\b(?:const|let|var)\s+[a-zA-Z_$][\w$]*\s*=/,
+  /\b(?:const|let|var)\s+[a-zA-Z_$][\w$]*:[^=\n]{1,60}=/,
+  /\breturn\s*\(\s*(?:$|\/\/|<)/,
+  /^\s*import\s+(?:\{[^}]*\}|[\w*]+)\s+from\s+['"]/,
+  /\bexport\s+(?:default|const|let|function|class|type|interface)\b/,
+  /^\s*>\(\s*\(\)\s*=>/,
+  /^\s*0\s*(?:\|\||\?\s*Math\.|\)\.length\b)/,
+  /\/\/\s*(?:Exported for|Restore the last-saved)/,
+]
+
 /**
- * Strip provenance-leaked React component / data-file identifiers from
- * `module-content` chunks using `metadata.component` and `metadata.filePath`.
+ * Remove leaked TypeScript/JSX implementation lines (e.g. `const launched = Boolean(...)`,
+ * `return (`, `export const ...`) from extracted `module-content` text while preserving
+ * legitimate technical prose, CLI flags (`--provider`), and identifiers (`X25519MLKEM768`).
+ */
+export function stripLeakedCodeLines(content: string): string {
+  if (!content) return content
+  const lines = content.split(/\r?\n/)
+  const kept = lines.filter((line) => !CODE_LEAK_LINE_PATTERNS.some((re) => re.test(line)))
+  if (kept.length === lines.length) return content
+  return kept
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+const LEADING_METADATA_HEADER_RE = /^(?:Module|Section|Component|Data):\s*[^\n]*(?:\r?\n|$)/i
+
+/**
+ * Format a clean single-line preview snippet for ⌘K search results:
+ * strips leaked JS/TS code lines, drops leading `Module:` / `Section:` /
+ * `Component:` / `Data:` metadata headers, collapses whitespace, and truncates.
+ */
+export function formatSearchSnippet(content: string, maxLength = 120): string {
+  if (!content) return ''
+  let cleaned = stripLeakedCodeLines(content)
+  while (LEADING_METADATA_HEADER_RE.test(cleaned)) {
+    cleaned = cleaned.replace(LEADING_METADATA_HEADER_RE, '')
+  }
+  return cleaned.replace(/\s+/g, ' ').trim().slice(0, maxLength)
+}
+
+/**
+ * Strip provenance-leaked React component / data-file identifiers and leaked
+ * JS/TS source lines from `module-content` chunks.
  *
  * Example: `"HSM & PQC Operations — HsmPqcIntroduction"` with
  * `metadata.component = "HsmPqcIntroduction"` becomes
@@ -104,22 +148,26 @@ function escapeRegExp(str: string): string {
 export function sanitizeChunkProvenance<T extends ProvenanceChunkLike>(chunk: T): T {
   if (chunk.source !== 'module-content') return chunk
   const m = chunk.metadata
-  if (!m || typeof m.component !== 'string') return chunk
-  const component = m.component.trim()
-  if (!component) return chunk
+  const component = typeof m?.component === 'string' ? m.component.trim() : ''
 
-  const filePath = typeof m.filePath === 'string' ? m.filePath.trim() : ''
-  const escaped = escapeRegExp(component)
-
-  const suffixRe = new RegExp(`\\s+[—–-]\\s+${escaped}(?:\\s*\\(data\\))?$`)
   let nextTitle = chunk.title
-  if (suffixRe.test(nextTitle)) {
-    const section = sectionLabelFromFilePath(filePath)
-    nextTitle = nextTitle.replace(suffixRe, section ? ` — ${section}` : '')
+  let nextContent = chunk.content
+
+  if (component) {
+    const filePath = typeof m?.filePath === 'string' ? m.filePath.trim() : ''
+    const escaped = escapeRegExp(component)
+
+    const suffixRe = new RegExp(`\\s+[—–-]\\s+${escaped}(?:\\s*\\(data\\))?$`)
+    if (suffixRe.test(nextTitle)) {
+      const section = sectionLabelFromFilePath(filePath)
+      nextTitle = nextTitle.replace(suffixRe, section ? ` — ${section}` : '')
+    }
+
+    const headerRe = new RegExp(`^(?:Component|Data):\\s*${escaped}\\r?\\n?`, 'm')
+    nextContent = nextContent.replace(headerRe, '')
   }
 
-  const headerRe = new RegExp(`^(?:Component|Data):\\s*${escaped}\\r?\\n?`, 'm')
-  const nextContent = chunk.content.replace(headerRe, '')
+  nextContent = stripLeakedCodeLines(nextContent)
 
   if (nextTitle === chunk.title && nextContent === chunk.content) return chunk
   return {
@@ -407,4 +455,35 @@ export function rankGlossaryTerms<T extends GlossaryRankable>(
 
     return a.term.localeCompare(b.term)
   })
+}
+
+const COMPLEXITY_ORDER: Record<string, number> = {
+  beginner: 0,
+  intermediate: 1,
+  advanced: 2,
+}
+
+/**
+ * Default Glossary sort when the search query is empty:
+ * - For `persona === 'curious'`, sort foundational/beginner terms first
+ *   (beginner with plainDefinition -> other beginner -> intermediate -> advanced),
+ *   so Curious Explorer visitors see accessible foundational terms ahead of
+ *   alphabetically earlier advanced regulations like "21 CFR Part 11".
+ * - For all other personas, sort alphabetically by term name.
+ */
+export function sortGlossaryDefault<
+  T extends { term: string; complexity?: string; plainDefinition?: string },
+>(terms: ReadonlyArray<T>, persona?: string | null): T[] {
+  if (persona === 'curious') {
+    return [...terms].sort((a, b) => {
+      const aRank = COMPLEXITY_ORDER[a.complexity ?? ''] ?? 3
+      const bRank = COMPLEXITY_ORDER[b.complexity ?? ''] ?? 3
+      if (aRank !== bRank) return aRank - bRank
+      const aPlain = a.plainDefinition ? 0 : 1
+      const bPlain = b.plainDefinition ? 0 : 1
+      if (aPlain !== bPlain) return aPlain - bPlain
+      return a.term.localeCompare(b.term)
+    })
+  }
+  return [...terms].sort((a, b) => a.term.localeCompare(b.term))
 }

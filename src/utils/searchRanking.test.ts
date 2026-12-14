@@ -4,11 +4,14 @@ import {
   computeExactMatchScore,
   disambiguateDuplicateTitles,
   expandPunctuatedQuery,
+  formatSearchSnippet,
   isExcludedByProvenance,
   matchesGlossaryQuery,
   normalizeSearchKey,
   rankGlossaryTerms,
   sanitizeChunkProvenance,
+  sortGlossaryDefault,
+  stripLeakedCodeLines,
 } from './searchRanking'
 
 describe('searchRanking — provenance filtering & sanitization', () => {
@@ -72,6 +75,34 @@ describe('searchRanking — provenance filtering & sanitization', () => {
     expect(sanitized.title).toBe('HSM & PQC Operations — Introduction')
     expect(sanitized.content).not.toContain('HsmPqcIntroduction')
     expect(sanitized.content).toContain('Hardware Security Module')
+  })
+
+  it('strips leaked JS/TS code lines such as "const launched =" from module-content chunks without metadata.component', () => {
+    const chunk = {
+      id: 'mc-apisecurityjwt-3b71fc8b-0',
+      source: 'module-content',
+      title: 'API Security & JWT — Overview',
+      content:
+        "Module: API Security & JWT\nSection: Overview\n\nopens any stage and is kept in the address. const launched = Boolean(readAlgorithmLaunch('api-security-jwt')) return (\nFull API Security & JWT workshop — real PQC signing (ML-DSA, SLH-DSA, composite) and HPKE-based ML-KEM JWE encryption.",
+      metadata: {
+        module: 'APISecurityJWT',
+        filePath: 'APISecurityJWT/APISecurityJWTPlayground.tsx',
+      },
+    }
+    const sanitized = sanitizeChunkProvenance(chunk)
+    expect(sanitized.content).not.toContain('const launched =')
+    expect(sanitized.content).not.toContain('readAlgorithmLaunch')
+    expect(sanitized.content).toContain('Full API Security & JWT workshop')
+
+    const snippet = formatSearchSnippet(chunk.content, 120)
+    expect(snippet).not.toContain('const launched =')
+    expect(snippet.startsWith('Full API Security & JWT workshop')).toBe(true)
+
+    expect(
+      stripLeakedCodeLines(
+        'Keep X25519MLKEM768 with --provider default\nconst x = foo()\nKeep prose'
+      )
+    ).toBe('Keep X25519MLKEM768 with --provider default\nKeep prose')
   })
 })
 
@@ -194,5 +225,50 @@ describe('searchRanking — Glossary matching & ranking', () => {
     )
     expect(matched.map((t) => t.term)).toContain('CSWP 39')
     expect(rankGlossaryTerms(matched, 'CSWP.39')[0].term).toBe('CSWP 39')
+  })
+
+  it('normalizes ".", "-", "/", and whitespace so FIPS-203 matches FIPS 203 and CSWP/39 matches CSWP 39', () => {
+    const extended = [
+      ...sample,
+      {
+        term: 'FIPS 203',
+        definition: 'NIST standard defining ML-KEM.',
+      },
+    ]
+    for (const q of ['FIPS-203', 'FIPS.203', 'FIPS/203', 'FIPS   203']) {
+      const matched = extended.filter((t) =>
+        matchesGlossaryQuery([t.term, t.acronym, t.definition], q)
+      )
+      expect(matched.map((t) => t.term)).toContain('FIPS 203')
+      expect(rankGlossaryTerms(matched, q)[0].term).toBe('FIPS 203')
+    }
+    const slashMatched = extended.filter((t) =>
+      matchesGlossaryQuery([t.term, t.acronym, t.definition], 'CSWP/39')
+    )
+    expect(rankGlossaryTerms(slashMatched, 'CSWP/39')[0].term).toBe('CSWP 39')
+  })
+
+  it('sorts foundational/beginner terms first for Curious Explorer when query is empty', () => {
+    const items = [
+      { term: '21 CFR Part 11', complexity: 'advanced' },
+      { term: 'Quantum Computing', complexity: 'beginner', plainDefinition: 'Plain intro.' },
+      { term: 'Algorithm Agility', complexity: 'beginner' },
+      { term: 'FIPS 203', complexity: 'intermediate' },
+    ]
+    const curiousSorted = sortGlossaryDefault(items, 'curious')
+    expect(curiousSorted.map((i) => i.term)).toEqual([
+      'Quantum Computing',
+      'Algorithm Agility',
+      'FIPS 203',
+      '21 CFR Part 11',
+    ])
+
+    const defaultSorted = sortGlossaryDefault(items, 'developer')
+    expect(defaultSorted.map((i) => i.term)).toEqual([
+      '21 CFR Part 11',
+      'Algorithm Agility',
+      'FIPS 203',
+      'Quantum Computing',
+    ])
   })
 })

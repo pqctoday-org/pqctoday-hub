@@ -11,6 +11,7 @@ import type { PaletteHiddenHit } from '@/services/search/UnifiedSearchService'
 import { chunkToRoute, ADVANCED_SOURCES, PALETTE_ENSURE_SOURCES } from '@/data/searchRoutes'
 import { useSearchHistoryStore } from '@/store/useSearchHistoryStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
+import { formatSearchSnippet, normalizeSearchKey } from '@/utils/searchRanking'
 import { buildNav, capGroups, groupResults, hiddenHintText, summarizeHidden } from './paletteGroups'
 
 interface CommandPaletteProps {
@@ -40,8 +41,10 @@ interface CommandPaletteProps {
  * were already promise-based, so nothing about the search behaviour changes.
  */
 type SearchModule = typeof import('@/services/search/SearchIndex')
+type InstantSearchModule = typeof import('@/services/search/instantSearch')
 const SEARCH_LOAD_TIMEOUT_MS = 8_000
 let searchModulePromise: Promise<SearchModule> | null = null
+let instantSearchModulePromise: Promise<InstantSearchModule> | null = null
 let sharedPrewarmPromise: Promise<unknown> | null = null
 
 const loadSearchModule = (): Promise<SearchModule> => {
@@ -52,6 +55,16 @@ const loadSearchModule = (): Promise<SearchModule> => {
     })
   }
   return searchModulePromise
+}
+
+const loadInstantSearchModule = (): Promise<InstantSearchModule> => {
+  if (!instantSearchModulePromise) {
+    instantSearchModulePromise = import('@/services/search/instantSearch').catch((err) => {
+      instantSearchModulePromise = null
+      throw err
+    })
+  }
+  return instantSearchModulePromise
 }
 
 /** Single shared in-flight pre-warm promise so rapid open/close never races. */
@@ -107,6 +120,11 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   // True once the search index has finished building at least once. Until then an empty
   // result list means "still loading", not "no matches".
   const [indexReady, setIndexReady] = useState(false)
+  const indexReadyRef = useRef(false)
+  indexReadyRef.current = indexReady
+  // True while fast instant entity/route/glossary/tool/algorithm results are on screen
+  // and the full RAG corpus is still hydrating in the background.
+  const [showingInstant, setShowingInstant] = useState(false)
   const [slowLoad, setSlowLoad] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [activeIdx, setActiveIdx] = useState(0)
@@ -130,15 +148,20 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
 
   const curiousLocked = selectedPersona === 'curious' && viewAccess === 'gated'
   const searchKey = JSON.stringify([query, authoritativeOnly, curiousLocked, showAdvanced, attempt])
-  const loading = Boolean(isOpen && query.trim() && completedKey !== searchKey)
+  const fullLoading = Boolean(isOpen && query.trim() && completedKey !== searchKey)
+  const hasInstantResults = Boolean(query.trim() && showingInstant && results.length > 0)
+  const loading = fullLoading && !hasInstantResults
 
-  // Pre-warm the index when the palette OPENS, not on mount. Pre-warming on mount
-  // meant every page load pulled the 21 MB search/trust-score graph even for the
-  // majority of visitors who never open search. Opening still happens well before
-  // the user finishes typing a query, so the index is warm by the time it matters.
+  // Pre-warm both the lightweight instant index (<50 ms) and the full RAG index
+  // when the palette OPENS, not on mount. Pre-warming on mount meant every page
+  // load pulled the 21 MB search/trust-score graph even for the majority of
+  // visitors who never open search.
   useEffect(() => {
     if (!isOpen) return
     let cancelled = false
+    void loadInstantSearchModule()
+      .then((m) => m.prewarmInstantSearch())
+      .catch(() => undefined)
     ensureSearchIndexPrewarm()
       .then(() => {
         if (!cancelled) setIndexReady(true)
@@ -154,6 +177,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     if (isOpen) {
       setQuery('')
       setResults([])
+      setShowingInstant(false)
       setError(null)
       setSlowLoad(false)
       setActiveIdx(0)
@@ -168,6 +192,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     if (!isOpen || !query.trim()) {
       setCompletedKey(null)
       setResults([])
+      setShowingInstant(false)
       setHidden([])
       setExpanded(new Set())
       setError(null)
@@ -177,8 +202,39 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     }
 
     let cancelled = false
+    let fullDone = false
+    let shownInstantResults: SearchResult[] | null = null
+    setShowingInstant(false)
     setError(null)
     setSlowLoad(false)
+
+    const keep = (r: { source: string }) =>
+      !(curiousLocked && !showAdvanced && ADVANCED_SOURCES.has(r.source))
+
+    // Instant cold-start tier (<200 ms): render grouped entity/route/glossary/tool/
+    // algorithm hits immediately without blocking on the 33 MB rag-corpus.json,
+    // then hydrate with deep RAG snippets when the full index finishes below.
+    if (!indexReadyRef.current && !authoritativeOnly) {
+      void loadInstantSearchModule()
+        .then((m) =>
+          m.searchInstant(query, {
+            limit: 40,
+            ensureSources: [...PALETTE_ENSURE_SOURCES],
+            ensureLimit: 3,
+          })
+        )
+        .then((instantRaw) => {
+          if (cancelled || fullDone) return
+          const filtered = instantRaw.filter(keep)
+          if (filtered.length > 0) {
+            shownInstantResults = filtered
+            setResults(filtered)
+            setShowingInstant(true)
+            setActiveIdx(0)
+          }
+        })
+        .catch(() => undefined)
+    }
 
     // Non-destructive UI slow-load indicator: surface a Retry option after 8s
     // without aborting the underlying corpus fetch or index build.
@@ -202,21 +258,40 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       )
       .then(({ results: raw, hidden: hiddenHits }) => {
         if (cancelled) return
-        const keep = (r: { source: string }) =>
-          !(curiousLocked && !showAdvanced && ADVANCED_SOURCES.has(r.source))
-        setResults(raw.filter(keep))
+        fullDone = true
+        const filteredFull = raw.filter(keep)
+        if (shownInstantResults && shownInstantResults.length > 0) {
+          // Never reorder or jump focus on already-visible instant entity results:
+          // preserve the displayed instant items in place and append only newly
+          // hydrated deep RAG results below them.
+          const existingIds = new Set(shownInstantResults.map((r) => r.id))
+          const existingKeys = new Set(
+            shownInstantResults.map((r) => `${r.source}:${normalizeSearchKey(r.title)}`)
+          )
+          const appended = filteredFull.filter(
+            (r) =>
+              !existingIds.has(r.id) &&
+              !existingKeys.has(`${r.source}:${normalizeSearchKey(r.title)}`)
+          )
+          setResults([...shownInstantResults, ...appended])
+        } else {
+          setResults(filteredFull)
+          setExpanded(new Set())
+          setActiveIdx(0)
+        }
         setHidden(hiddenHits.filter(keep))
-        setExpanded(new Set())
+        setShowingInstant(false)
         setIndexReady(true)
         setSlowLoad(false)
-        setActiveIdx(0)
         setCompletedKey(searchKey)
       })
       .catch((err) => {
         if (cancelled) return
+        fullDone = true
         console.error('Search failed', err)
         setResults([])
         setHidden([])
+        setShowingInstant(false)
         setSlowLoad(false)
         setError(err instanceof Error ? err.message : 'Search index failed to load')
         setCompletedKey(searchKey)
@@ -238,7 +313,11 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const capped = useMemo(() => capGroups(grouped, expanded), [grouped, expanded])
   const nav = useMemo(() => buildNav(capped), [capped])
   const hasSelectableResults =
-    Boolean(query.trim()) && !loading && !error && indexReady && nav.length > 0
+    Boolean(query.trim()) &&
+    !loading &&
+    !error &&
+    (indexReady || hasInstantResults) &&
+    nav.length > 0
   const hiddenSummary = useMemo(() => summarizeHidden(hidden), [hidden])
 
   const expandGroup = useCallback((label: string) => {
@@ -351,7 +430,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                 // iOS Safari's automatic page-zoom-on-focus) and 14px from md up.
                 className="min-w-0 flex-1 bg-transparent type-field text-foreground placeholder:text-muted-foreground focus:outline-none"
               />
-              {loading && (
+              {fullLoading && (
                 <div
                   className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent shrink-0"
                   aria-hidden="true"
@@ -519,7 +598,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                       {visible.map((item) => {
                         const idx = flatCounter++
                         const isActive = idx === activeIdx
-                        const snippet = item.content.slice(0, 120).replace(/\n/g, ' ')
+                        const snippet = formatSearchSnippet(item.content, 120)
                         return (
                           <RoleButton
                             key={item.id}
@@ -635,7 +714,9 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
               />
               {results.length > 0 && (
                 <span className="ml-auto">
-                  {results.length} result{results.length !== 1 ? 's' : ''}
+                  {hasInstantResults && fullLoading
+                    ? `${results.length} instant · loading full corpus…`
+                    : `${results.length} result${results.length !== 1 ? 's' : ''}`}
                 </span>
               )}
             </div>

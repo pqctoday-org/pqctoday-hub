@@ -17,8 +17,17 @@ type Out = { results: SearchResult[]; hidden: PaletteHiddenHit[] }
 const mocks = vi.hoisted(() => ({
   searchWithHidden: vi.fn(),
   getSearchIndex: vi.fn(),
+  searchInstant: vi.fn(),
+  prewarmInstantSearch: vi.fn(),
 }))
-vi.mock('@/services/search/SearchIndex', () => mocks)
+vi.mock('@/services/search/SearchIndex', () => ({
+  searchWithHidden: mocks.searchWithHidden,
+  getSearchIndex: mocks.getSearchIndex,
+}))
+vi.mock('@/services/search/instantSearch', () => ({
+  searchInstant: mocks.searchInstant,
+  prewarmInstantSearch: mocks.prewarmInstantSearch,
+}))
 
 function hit(id: string, source: string, title = id): SearchResult {
   return { id, source, title, content: `${title} content`, score: 1, match: {} }
@@ -54,6 +63,10 @@ beforeEach(() => {
   mocks.searchWithHidden.mockReset()
   mocks.getSearchIndex.mockReset()
   mocks.getSearchIndex.mockResolvedValue({})
+  mocks.searchInstant.mockReset()
+  mocks.searchInstant.mockResolvedValue([])
+  mocks.prewarmInstantSearch.mockReset()
+  mocks.prewarmInstantSearch.mockResolvedValue(undefined)
 })
 
 describe('CommandPalette — search recovery', () => {
@@ -393,5 +406,84 @@ describe('CommandPalette — loading line', () => {
       finishPrewarm()
       await Promise.resolve()
     })
+  })
+})
+
+describe('CommandPalette — instant cold-start results and snippet sanitization', () => {
+  it('renders instant entity/glossary results before the full RAG corpus finishes, then appends deep RAG results without jumping focus', async () => {
+    let resolvePrewarm!: (v: unknown) => void
+    let resolveFull!: (out: Out) => void
+    mocks.getSearchIndex.mockReturnValue(new Promise((r) => (resolvePrewarm = r)))
+    mocks.searchWithHidden.mockReturnValue(new Promise<Out>((r) => (resolveFull = r)))
+    mocks.searchInstant.mockResolvedValue([
+      hit('instant:glossary:kat', 'glossary', 'Known-Answer Test'),
+      hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+    ])
+
+    renderPalette()
+    await type('KAT')
+
+    // Instant results appear immediately while full RAG search is still pending
+    expect(await screen.findByText('Known-Answer Test')).toBeInTheDocument()
+    expect(screen.getByText('ML-KEM-768')).toBeInTheDocument()
+    expect(screen.getByText(/instant · loading full corpus/i)).toBeInTheDocument()
+    expect(screen.queryByText('Loading search index…')).toBeNull()
+
+    // User arrows down to the second instant row before hydration completes
+    const dialog = screen.getByRole('dialog')
+    fireEvent.keyDown(dialog, { key: 'ArrowDown' })
+    expect(screen.getByText('ML-KEM-768').closest('[role="option"]')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+
+    // Full RAG results hydrate asynchronously: existing instant rows stay in place
+    // (no reorder, no focus jump), and new deep RAG results append below.
+    await act(async () => {
+      resolvePrewarm({})
+      resolveFull({
+        results: [
+          hit('mc-apisecurityjwt-5b4a2def-0', 'module-content', 'API Security & JWT — Workshop'),
+          hit('glossary-605', 'glossary', 'Known-Answer Test'),
+        ],
+        hidden: [],
+      })
+      await Promise.resolve()
+    })
+
+    expect(await screen.findByText('API Security & JWT — Workshop')).toBeInTheDocument()
+    expect(screen.queryByText(/instant · loading full corpus/i)).toBeNull()
+
+    const rows = options()
+    expect(rows[0]).toHaveTextContent('Known-Answer Test')
+    expect(rows[1]).toHaveTextContent('ML-KEM-768')
+    expect(rows[1]).toHaveAttribute('aria-selected', 'true')
+    expect(rows[2]).toHaveTextContent('API Security & JWT — Workshop')
+    // Duplicate Known-Answer Test from full corpus was not appended twice
+    expect(rows).toHaveLength(3)
+  })
+
+  it('scrubs leaked JS/TS code lines such as "const launched =" from rendered LEARN snippets', async () => {
+    mocks.searchWithHidden.mockResolvedValue({
+      results: [
+        {
+          id: 'mc-apisecurityjwt-3b71fc8b-0',
+          source: 'module-content',
+          title: 'API Security & JWT — Overview',
+          content:
+            "Module: API Security & JWT\nSection: Overview\n\nopens any stage and is kept in the address. const launched = Boolean(readAlgorithmLaunch('api-security-jwt')) return (\nFull API Security & JWT workshop — real PQC signing (ML-DSA, SLH-DSA, composite) and HPKE-based ML-KEM JWE encryption.",
+          score: 12,
+          match: {},
+        },
+      ],
+      hidden: [],
+    })
+
+    renderPalette()
+    await type('KAT')
+
+    expect(await screen.findByText('API Security & JWT — Overview')).toBeInTheDocument()
+    expect(screen.getByText(/Full API Security & JWT workshop/)).toBeInTheDocument()
+    expect(screen.queryByText(/const launched =/)).toBeNull()
   })
 })
