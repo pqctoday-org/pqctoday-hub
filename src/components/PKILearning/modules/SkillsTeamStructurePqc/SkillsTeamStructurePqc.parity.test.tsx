@@ -24,8 +24,8 @@ describe('SkillsTeamStructurePqc render parity', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
-    // header title (differs from manifest.title — the override slot)
-    expect(screen.getByRole('heading', { name: 'Building Your PQC Team' })).toBeInTheDocument()
+    // header title aligned with document <title> ("Skills & Team Structure")
+    expect(screen.getByRole('heading', { name: 'Skills & Team Structure' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)
     expect(screen.getByText(/Your decision:/)).toBeInTheDocument()
     // reduced tab set (WS7: triggers expose role="tab")

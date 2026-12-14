@@ -43,7 +43,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
           <div className="p-2 rounded-lg bg-primary/10">
             <Users size={24} className="text-primary" />
           </div>
-          <h2 className="type-section-title">The Skills Challenge</h2>
+          <h3 className="type-section-title">The Skills Challenge</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
@@ -97,7 +97,7 @@ const Step1ChallengeAndRoles: React.FC = () => (
           <div className="p-2 rounded-lg bg-secondary/10">
             <UserCog size={24} className="text-secondary" />
           </div>
-          <h2 className="type-section-title">Core Roles &amp; FTE Allocation</h2>
+          <h3 className="type-section-title">Core Roles &amp; FTE Allocation</h3>
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>

@@ -44,7 +44,7 @@ const PARTS: WorkshopPart[] = [
 export const SkillsTeamStructureModule: FC = () => (
   <ModuleShell
     manifest={manifest}
-    title="Building Your PQC Team"
+    title="Skills & Team Structure"
     description="Staff a post-quantum migration program: the core roles, an estate-driven sizing heuristic, build/borrow/buy sourcing, the four training levels, and the Crypto Champion Program."
     learn={(api) => <Introduction onNavigateToWorkshop={api.goToWorkshop} />}
     exercises={(api) => <SkillsTeamStructureExercises onNavigateToWorkshop={api.goToWorkshop} />}

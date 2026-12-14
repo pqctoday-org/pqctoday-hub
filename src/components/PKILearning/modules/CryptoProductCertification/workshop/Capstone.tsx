@@ -258,11 +258,11 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
           </span>
         </div>
         <p className="text-sm text-muted-foreground">
-          A vendor is adding ML-KEM and ML-DSA to the {ANCHOR_SCENARIO.name}
-          <FictionalBadge />, a network-attached HSM sold as an appliance and as a multi-tenant
-          cloud service. Its customers: {ANCHOR_SCENARIO.customers.map((c) => c.label).join('; ')}.
-          You are the vendor’s product-assurance lead. Work your chosen scheme at full depth and the
-          other three schemes at applicability level.
+          A vendor is adding ML-KEM and ML-DSA to the {ANCHOR_SCENARIO.name} <FictionalBadge />, a
+          network-attached HSM sold as an appliance and as a multi-tenant cloud service. Its
+          customers: {ANCHOR_SCENARIO.customers.map((c) => c.label).join('; ')}. You are the
+          vendor’s product-assurance lead. Work your chosen scheme at full depth and the other three
+          schemes at applicability level.
         </p>
         <Choice<CertPathId>
           label="Chosen scheme"

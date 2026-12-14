@@ -84,6 +84,7 @@ import {
   type FacetColumnGroup,
   FacetPill,
   HowItRunsChip,
+  InlineCodeText,
   FilterRow,
   LearningFrame,
   LensBar,
@@ -100,6 +101,36 @@ import {
   type ShapeSection,
 } from '@/components/grammar'
 import { playgroundToolMeta } from './toolFrame/toolMeta'
+import { SANDBOX_SCENARIOS, type SandboxScenario } from '@/data/sandboxScenarios'
+
+function SandboxScenarioWorkflowExpander({ scenario }: { scenario: SandboxScenario }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Expander
+      title="View scenario workflow"
+      compact
+      open={open}
+      onOpenChange={setOpen}
+      className="mt-1 border-b-0 pt-0.5"
+    >
+      {open && (
+        <div className="space-y-1.5 pt-1 type-small text-muted-foreground">
+          <p className="text-foreground/90">
+            <InlineCodeText text={scenario.useCase} />
+          </p>
+          <p>
+            <strong className="text-foreground">Container tool:</strong> {scenario.tool.name}
+          </p>
+          <p>
+            <strong className="text-foreground">What running locally establishes:</strong> Executes
+            the real container workflow above in an isolated Docker runtime; this browser preview
+            documents the scenario scope only and does not run live cryptography or capture output.
+          </p>
+        </div>
+      )}
+    </Expander>
+  )
+}
 import { additionalEvidenceLabels, evidenceForTool } from './toolEvidence'
 import { playgroundIndexCounts } from './indexCounts'
 import { PILOT_PLAYGROUND } from '@/data/pilotGrammarCopy'
@@ -728,6 +759,8 @@ export const PlaygroundWorkshop = () => {
     const bookmarked = myPlaygroundTools.includes(tool.id)
     const evidence = evidenceForTool(tool.id)
     const evidenceLabels = additionalEvidenceLabels(evidence, howItRuns)
+    const sandboxScenario =
+      locked && tool.sandbox ? SANDBOX_SCENARIOS.find((s) => `sbx-${s.id}` === tool.id) : undefined
     return {
       id: tool.id,
       tag: tool.pt_id,
@@ -775,6 +808,7 @@ export const PlaygroundWorkshop = () => {
           {tool.algorithms.length > 0 && (
             <p className="type-small text-muted-foreground">{tool.algorithms.join(' · ')}</p>
           )}
+          {sandboxScenario && <SandboxScenarioWorkflowExpander scenario={sandboxScenario} />}
         </>
       ),
       action: {
