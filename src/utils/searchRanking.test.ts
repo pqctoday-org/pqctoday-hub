@@ -228,7 +228,7 @@ describe('searchRanking — Glossary matching & ranking', () => {
   })
 
   it('normalizes ".", "-", "/", and whitespace so FIPS-203 matches FIPS 203 and CSWP/39 matches CSWP 39', () => {
-    const extended = [
+    const extended: { term: string; acronym?: string; definition: string }[] = [
       ...sample,
       {
         term: 'FIPS 203',

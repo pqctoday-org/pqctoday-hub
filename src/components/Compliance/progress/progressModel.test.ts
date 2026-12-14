@@ -145,7 +145,7 @@ describe('sources with no structured date', () => {
 
 describe('summarizeProgressScope & formatProgressAside', () => {
   it('reconciles multi-phase overlap so date buckets account for every active entry', () => {
-    const allRows = buildRegister({})
+    const allRows = buildRegister({ industry: null, country: null })
     const entries = buildProgress(allRows, 2026)
     const summary = summarizeProgressScope(entries)
     expect(summary.uniqueFrameworks).toBe(allRows.length)

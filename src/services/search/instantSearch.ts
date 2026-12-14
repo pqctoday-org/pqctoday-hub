@@ -110,7 +110,7 @@ async function buildInstantState(): Promise<InstantIndexState> {
     deepLink: term.relatedModule,
     metadata: {
       termId: term.id,
-      acronym: term.acronym,
+      ...(term.acronym ? { acronym: term.acronym } : {}),
       complexity: term.complexity,
     },
   }))

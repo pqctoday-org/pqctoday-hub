@@ -2365,7 +2365,7 @@ export function SimulationView() {
               ? 'Examine a full cryptographic transition scenario and algorithm migration trade-offs, or run it on your own'
               : selectedPersona === 'cert-engineer'
                 ? 'Trace validation, certification, and compliance gates across a PQC transition, or run it on your own'
-                : selectedPersona === 'compliance'
+                : selectedPersona === 'grc'
                   ? 'Map regulatory deadlines, audit evidence, and governance milestones on a sample organization, or run it on your own'
                   : 'Practise on a sample organization, or run it on your own'
     const landingLeadCopy =
@@ -2379,7 +2379,7 @@ export function SimulationView() {
               ? `Inspect the end-to-end cryptographic transition across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
               : selectedPersona === 'cert-engineer'
                 ? `Step through the validation and certification milestones across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
-                : selectedPersona === 'compliance'
+                : selectedPersona === 'grc'
                   ? `Review regulatory and governance milestones across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
                   : `The Executive Overview takes ${fmtMinutes(landingMinutes.walkthrough)}, or start with the ${fmtMinuteAdj(landingMinutes.intro)} intro.`
     return (
