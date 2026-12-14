@@ -264,6 +264,17 @@ export function KnowledgeRecordViewer({
     )
   }
 
+  const fallbackHref = extras?.sourceHref?.trim()
+  const resolvedOpenSource =
+    openSource ??
+    extras?.openSource ??
+    (fallbackHref
+      ? {
+          href: fallbackHref,
+          label: /^(PAT|ALG|LIB|CMP|THR|TIM):/i.test(tag ?? '') ? 'Open document' : 'Open source',
+        }
+      : undefined)
+
   return (
     <RecordViewer
       record={missing ? null : record}
@@ -284,7 +295,7 @@ export function KnowledgeRecordViewer({
       }}
       onSave={onSave}
       navigation={navigation}
-      openSource={openSource ?? extras?.openSource}
+      openSource={resolvedOpenSource}
       onCopyLink={copyLink}
       onOpenRelated={(t) => (onOpenRelated ? onOpenRelated(t) : navigate(goPath(t)))}
       onEndorse={feedbackCategory ? feedback('endorse') : undefined}

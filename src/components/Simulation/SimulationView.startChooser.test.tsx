@@ -48,4 +48,18 @@ describe('SimulationView start screen layout', () => {
       expect(area).not.toHaveClass('justify-center')
     }
   )
+
+  it('opens the Choose how to play modal directly on /simulation?play=menu even with no saved assessment', async () => {
+    mockUseIsMobileShell.mockReturnValue(false)
+    render(
+      <MemoryRouter initialEntries={['/simulation?play=menu']}>
+        <SimulationView />
+      </MemoryRouter>
+    )
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Choose how to play the simulation',
+    })
+    expect(dialog).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy link to play menu' })).toBeTruthy()
+  })
 })

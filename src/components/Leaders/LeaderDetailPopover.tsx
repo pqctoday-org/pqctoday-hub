@@ -84,6 +84,9 @@ export const LeaderDetailPopover = ({ isOpen, onClose, leader }: LeaderDetailPop
         }}
         onClose={onClose}
         onAskAssistant={() => ask(x.assistantQuestion ?? leader.name)}
+        openSource={
+          x.sourceHref?.trim() ? { href: x.sourceHref.trim(), label: 'Open source' } : undefined
+        }
         onCopyLink={() => {
           navigator.clipboard
             ?.writeText(`${window.location.origin}${path}`)

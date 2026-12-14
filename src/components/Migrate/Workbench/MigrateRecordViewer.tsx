@@ -126,6 +126,14 @@ export function MigrateRecordViewer({ tag, onOpen, productActions }: MigrateReco
   const askAssistant = useAskAssistant()
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the actions are re-read when the tag changes, not on every render
   const record = useMemo(() => (tag ? recordFor(tag, productActions) : null), [tag])
+  const openSource = useMemo(() => {
+    if (!tag) return undefined
+    const product = PRODUCT_BY_ID.get(tag)
+    const href = product
+      ? product.authoritativeSource?.trim() || product.repositoryUrl?.trim()
+      : vendorMap.get(tag)?.website?.trim()
+    return href ? { href, label: 'Open source' } : undefined
+  }, [tag])
   return (
     <RecordViewer
       record={record}
@@ -136,6 +144,7 @@ export function MigrateRecordViewer({ tag, onOpen, productActions }: MigrateReco
         const ask = migrateRecordKind(record.tag) === 'vendor' ? vendorQuestion : productQuestion
         askAssistant(ask(name))
       }}
+      openSource={openSource}
       onCopyLink={(t) => {
         void navigator.clipboard?.writeText(`${window.location.origin}${goPath(t)}`)
       }}

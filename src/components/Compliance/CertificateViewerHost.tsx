@@ -695,6 +695,7 @@ function OpenCertificate({
           .catch(() => false)
           .then((held) => askAssistant(certificateAssistantQuestion(record, held)))
       }}
+      openSource={record.link ? { href: record.link, label: 'Open document' } : undefined}
       onCopyLink={() => copyAddress(`/compliance?cert=${encodeURIComponent(record.id)}`)}
       onOpenRelated={() => undefined}
       onEndorse={feedback.onEndorse}

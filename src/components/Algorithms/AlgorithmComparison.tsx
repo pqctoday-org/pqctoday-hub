@@ -25,6 +25,7 @@ import {
   loadPQCAlgorithmsData,
   type AlgorithmDetail,
 } from '../../data/pqcAlgorithmsData'
+import { getAuthoritativeSource } from '../../data/authoritativeSourcesData'
 import { logEvent } from '../../utils/analytics'
 import { transitionMatchesHighlight, transitionRowId } from './highlightMatch'
 import { transitionGroupKey, transitionKnowledgeTag } from './transitionGroups'
@@ -193,6 +194,14 @@ function transitionExtra(t: AlgorithmTransition, detail: AlgorithmDetail | undef
         </div>
       </div>
     ),
+    openSource: (() => {
+      const href =
+        detail?.statusUrl?.trim() ||
+        (detail?.trustedSourceId
+          ? getAuthoritativeSource(detail.trustedSourceId)?.primaryUrl
+          : undefined)
+      return href ? { href, label: 'Open document' } : undefined
+    })(),
   }
 }
 
