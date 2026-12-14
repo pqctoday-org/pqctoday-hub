@@ -47,7 +47,8 @@ describe('runQuarter (pure quarter engine, WS-05)', () => {
     expect(r.report.clearedFrom).toBe(0)
     expect(r.report.clearedTo).toBeGreaterThanOrEqual(0)
     expect(r.report.from).toBe('Q1 2026')
-    expect(r.report.to).toBe('Q2 2026')
+    const setback = r.quarter.effects?.setbackQuarters ?? 0
+    expect(r.report.to).toBe(`Q${2 + setback} 2026`)
     expect(r.report.events.length).toBeGreaterThan(0)
   })
 

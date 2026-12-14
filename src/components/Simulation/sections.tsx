@@ -121,13 +121,14 @@ export function ResCol({ title, items }: { title: string; items: ResItem[] }) {
           const inner = (
             <>
               <span
+                aria-hidden="true"
                 className={`grid h-4 w-4 shrink-0 place-items-center rounded-full text-sim-micro font-bold ${
                   r.done
                     ? 'bg-success text-success-foreground'
                     : 'border border-border text-transparent'
                 }`}
               >
-                ✓
+                {r.done ? '✓' : ''}
               </span>
               <span className="min-w-0 flex-1 text-left">
                 <span className="block type-small font-semibold text-foreground">{r.label}</span>
@@ -222,6 +223,7 @@ export function DecisionSection({
   onClearAttempt,
   onShowProgress,
   note,
+  activityAlreadyDecided,
 }: {
   phaseId: PhaseId
   ctx: MoveCtx
@@ -263,6 +265,8 @@ export function DecisionSection({
    *  carries in THIS phase, stated in the feedback box itself so the player
    *  sees what the misstep cost without hunting for the setback toast. */
   wrongPickCostQuarters?: number
+  /** True when the player already answered this activity's decision correctly in this run. */
+  activityAlreadyDecided?: boolean
   /** W3 — the run seed. Option order is shuffled deterministically from this
    *  plus the step's own identity, so the correct answer is neither always in
    *  slot A nor a function of the visible step counter, and the order is stable
@@ -326,6 +330,7 @@ export function DecisionSection({
   const attemptKey = `${phaseId}:${nextMove.act.id}:${nextMove.step.to}`
   const stepRng = mulberry32(((runSeed ?? 0) ^ hashKey(attemptKey)) >>> 0)
   const wrong = pickWrong(pool, hashKey(attemptKey), 2)
+  const displayActId = nextMove.act.id.replace(/^(\d+\.\d+)-.+$/, '$1')
   const correctCard: DecisionCard = {
     correct: true,
     // WP2.6: a strategy-shaped decision phrasing when the activity has one,
@@ -333,7 +338,7 @@ export function DecisionSection({
     // next to strategy-shaped traps. Falls back to the step's own label for
     // any activity not yet authored one — never a broken or empty card.
     label: nextMove.act.decision ?? nextMove.step.label,
-    detail: `${nextMove.act.id} · ${nextMove.act.title}`,
+    detail: `${displayActId} · ${nextMove.act.title}`,
     kind: nextMove.step.kind,
   }
   const wrongCards: DecisionCard[] = wrong.map((w) => ({
@@ -348,72 +353,81 @@ export function DecisionSection({
     ...wrongCards.slice(insertAt),
   ]
 
-  const chosen = attempt ? attempt.index : localPick?.key === attemptKey ? localPick.index : null
+  const chosen = attempt
+    ? attempt.index
+    : localPick?.key === attemptKey
+      ? localPick.index
+      : activityAlreadyDecided
+        ? insertAt
+        : null
   const chosenCard = chosen != null ? (cards[chosen] ?? null) : null
   const step = nextMove.step
+  // Keep one focused next-resource action in Decide (while activityAlreadyDecided skips
+  // re-asking the identical A/B/C decision for subsequent resources in the same activity).
+  const stepsToRun = [step]
 
   // 09-28 nav remediation (WP1): the control that actually DOES the step —
   // open it in the sim, deep-link to it, or say it moved — plus the optional
   // in-place completion. Shared by the correct-pick outcome and the pick-stands
   // wrong outcome, so a wrong pick on Realistic/Hard still leaves a way forward
   // (it used to render only after a correct pick: a hard dead end on phones).
-  const stepAction = (
-    <>
-      {step.kind === 'measure' && renderMeasure ? (
-        renderMeasure(step)
-      ) : canEmbed(step) ? (
+  const renderStepControl = (s: TreeStep, idx: number) => (
+    <Fragment key={`${s.to}-${idx}`}>
+      {s.kind === 'measure' && renderMeasure ? (
+        renderMeasure(s)
+      ) : canEmbed(s) ? (
         <Button
           type="button"
           variant="ghost"
-          onClick={() => onOpenStep(step)}
+          onClick={() => onOpenStep(s)}
           className="flex h-auto w-full items-center gap-2.5 rounded-md border border-success/40 bg-card px-3 py-2 hover:bg-muted/60"
         >
           <span
-            className={`rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[step.kind]}`}
+            className={`rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[s.kind]}`}
           >
-            {step.kind}
+            {s.kind}
           </span>
           <span className="min-w-0 flex-1 truncate text-left text-sim-body font-semibold text-foreground">
-            {step.label}
+            {s.label}
           </span>
           <span className="shrink-0 font-mono text-sim-micro text-primary">open here →</span>
         </Button>
-      ) : canResolveDeepLink(step.to) ? (
+      ) : canResolveDeepLink(s.to) ? (
         <Link
-          to={step.to}
+          to={s.to}
           onClick={() => {
             markSimResume()
-            if (step.kind === 'reference' && step.refId) onVisitRef(step.refId)
+            if (s.kind === 'reference' && s.refId) onVisitRef(s.refId)
           }}
           className="flex items-center gap-2.5 rounded-md border border-success/40 bg-card px-3 py-2 hover:bg-muted/60"
         >
           <span
-            className={`rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[step.kind]}`}
+            className={`rounded px-1.5 py-0.5 font-mono text-sim-micro font-bold uppercase ${KIND_CHIP[s.kind]}`}
           >
-            {step.kind}
+            {s.kind}
           </span>
           <span className="min-w-0 flex-1 truncate text-sim-body font-semibold text-foreground">
-            {step.label}
+            {s.label}
           </span>
           <span className="shrink-0 font-mono text-sim-micro text-primary">open →</span>
         </Link>
       ) : (
-        // WS-06: target no longer resolves — show a notice, never a dead link.
         <>
           <div className="flex items-center gap-2.5 rounded-md border border-warning/40 bg-warning/5 px-3 py-2">
             <span className="min-w-0 flex-1 truncate type-small font-semibold text-foreground">
-              {step.label}
+              {s.label}
             </span>
             <span className="shrink-0 font-mono text-sim-micro text-warning">resource moved</span>
           </div>
           <Expander compact title="Why?">
-            This resource has moved — it'll return when the link is updated.
+            This resource has moved — it&apos;ll return when the link is updated.
           </Expander>
         </>
       )}
-      {step.kind === 'measure' && renderMeasure ? null : renderCompletion?.(step)}
-    </>
+      {s.kind === 'measure' && renderMeasure ? null : renderCompletion?.(s)}
+    </Fragment>
   )
+  const stepAction = <>{stepsToRun.map((s, idx) => renderStepControl(s, idx))}</>
 
   // What a right call opens: the control that does the step. It is the workbench's run slot, so it
   // sits under the options, where the player's eye already is. After a wrong pick that stands, the
@@ -447,11 +461,8 @@ export function DecisionSection({
                 // Telemetry always records the misstep; the CONSEQUENCE is
                 // difficulty-scoped below.
                 logSimTrapPick(phaseId, c.label)
-                recordTrapPick(phaseId, c.label)
-                // Easy advertises a FREE retry, so it charges neither the
-                // score penalty nor the clock setback — "free" has to mean
-                // free. Realistic/Hard charge exactly once.
                 if (!allowRetry) {
+                  recordTrapPick(phaseId, c.label)
                   onTrapPicked?.()
                   onWrongPick?.(c.label)
                 }
@@ -485,6 +496,10 @@ export function DecisionSection({
       <div className="rounded-lg border border-success bg-success/10 p-3">
         <div className="font-mono text-sim-micro font-extrabold text-success">
           ✓ Right call — {chosenCard.detail}
+        </div>
+        <div className="mt-1 type-small leading-snug text-foreground">
+          Next: open {stepsToRun.length > 1 ? 'each unlocked resource' : 'the unlocked resource'}{' '}
+          above to complete this step and earn credit before ending the quarter.
         </div>
       </div>
     ) : chosenCard ? (
@@ -577,7 +592,7 @@ export function DecisionSection({
                 L{nextMove.band.level}
               </span>
               <span className="min-w-0 flex-1 truncate type-small text-muted-foreground">
-                Toward {MATURITY_LEVEL_NAMES[nextMove.band.level]} · {nextMove.act.id}{' '}
+                Toward {MATURITY_LEVEL_NAMES[nextMove.band.level]} · {displayActId}{' '}
                 {nextMove.act.title}
               </span>
               {assessRec && (

@@ -305,7 +305,10 @@ export const AcceleratedExecutionProfile: React.FC<{ hideHeader?: boolean }> = (
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-labelledby="aep-schedule-check">
+      <section
+        className="rounded-2xl border border-border bg-card p-4 space-y-3"
+        aria-labelledby="aep-schedule-check"
+      >
         <h3 id="aep-schedule-check" className="type-block-title">
           Check the shortened schedule
         </h3>

@@ -148,7 +148,9 @@ export function runQuarter(input: QuarterEngineInput): QuarterEngineResult {
     : undefined
 
   let newCrqc = crqcShift
-  if (chanceWith(rng, balance.crqc.pullForwardPerQuarter)) {
+  // Cap cumulative CRQC pull-forwards at 2 years per run so a 2y starting horizon
+  // isn't collapsed by repeated back-to-back breakthroughs in the first 3 quarters.
+  if (crqcShift < 2 && chanceWith(rng, balance.crqc.pullForwardPerQuarter)) {
     newCrqc += 1
     newEvents.push({
       sev: 'danger',
@@ -197,22 +199,31 @@ export function runQuarter(input: QuarterEngineInput): QuarterEngineResult {
   if (!newEvents.length)
     newEvents.push({ sev: 'info', t: label, txt: 'Quiet quarter — no incidents reported.' })
 
+  // Compute post-rework clock so Quarter Report matches the HUD after applyQuarter().
+  let finalYear = ny
+  let finalQ = nq + effectSetback
+  while (finalQ > 4) {
+    finalQ -= 4
+    finalYear += 1
+  }
+  const finalLabel = `Q${finalQ} ${finalYear}`
   const afterClock = computeSimMosca({
     migrationYears: simMigrationYears,
     shelfLifeYears: simShelfLifeYears,
     horizonYear: Math.min(SIM_CRQC_YEAR - newCrqc, COUNTRY_DEADLINE_YEAR[country] ?? SIM_CRQC_YEAR),
-    currentYear: ny + (nq - 1) * 0.25,
+    currentYear: finalYear + (finalQ - 1) * 0.25,
   })
   // Cleared counts come from the SAME tree-gated truth the board displays.
   const beforeCleared = LIFECYCLE.filter((p) => levelOf(p) >= PHASE_WIN_LEVEL).length
   const afterCleared = LIFECYCLE.filter((p) => levelOfWith(p) >= PHASE_WIN_LEVEL).length
+  const nextUnclearPhase = LIFECYCLE.find((p) => levelOfWith(p) < PHASE_WIN_LEVEL)
 
   return {
     newAutoKeys,
     quarter: { crqcShift: newCrqc, year: ny, q: nq, newEvents, effects },
     report: {
       from: `Q${q} ${year}`,
-      to: label,
+      to: finalLabel,
       clockFrom: clockYearsToHorizon,
       clockTo: afterClock.yearsToHorizon,
       over: afterClock.over,
@@ -227,13 +238,15 @@ export function runQuarter(input: QuarterEngineInput): QuarterEngineResult {
         // recommendation: nothing downstream is fundable without it.
         securedBudget < cons.incidentCostM && levelOf('p0') < PHASE_WIN_LEVEL
           ? 'Secure the Phase 0 budget case first — an incident-sized shock would wipe out what little is funded.'
-          : afterCleared < 2
-            ? "Push Phase 0–2 to Level 2 — you can't plan what you haven't inventoried."
-            : levelOfWith('p3') < PHASE_WIN_LEVEL
-              ? 'Approve the QRA (Phase 3) — it sequences every migration wave that follows.'
-              : levelOfWith('p5') < PHASE_WIN_LEVEL
-                ? 'Stand up 2 production pilots in Phase 5 before the audit window closes.'
-                : 'Maintain momentum — drive Tier-2 waves and lock vendor commitments (Phase 7).',
+          : !nextUnclearPhase
+            ? 'All 9 lifecycle phases have cleared the L2 governance floor — review your architecture links and mastery targets.'
+            : afterCleared < 2
+              ? "Push Phase 0–2 to Level 2 — you can't plan what you haven't inventoried."
+              : levelOfWith('p3') < PHASE_WIN_LEVEL
+                ? 'Approve the QRA (Phase 3) — it sequences every migration wave that follows.'
+                : levelOfWith('p5') < PHASE_WIN_LEVEL
+                  ? 'Stand up 2 production pilots in Phase 5 before the audit window closes.'
+                  : `Next priority: advance ${FRAMEWORK_PHASES[nextUnclearPhase].name} to Level 2 (or delegate it to your AI team).`,
     },
   }
 }

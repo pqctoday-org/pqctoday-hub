@@ -73,6 +73,9 @@ export interface SimRunCompleteProps {
    *  Previously the only path was the header's COMMIT PLAN, which had to be
    *  remembered BEFORE the ceremony. Omit to hide. */
   onSaveRoadmap?: () => void
+  /** Two-tier win ceremony: 'l2' fires when all 9 lifecycle phases clear the L2 governance floor;
+   *  'l4' fires when all 9 phases reach their top mastery band (default). */
+  tier?: 'l2' | 'l4'
   onClose: () => void
 }
 
@@ -94,6 +97,7 @@ export function SimRunComplete({
   score,
   onCopyChallenge,
   onSaveRoadmap,
+  tier = 'l4',
   onClose,
 }: SimRunCompleteProps) {
   const reduce = useReducedMotion()
@@ -159,9 +163,13 @@ export function SimRunComplete({
           </div>
 
           <div className="type-eyebrow mb-1 font-mono text-sim-micro font-bold text-primary">
-            Migration program complete
+            {tier === 'l2' ? 'Governance floor cleared (9/9)' : 'Migration program complete'}
           </div>
-          <h2 className="type-section-title mb-3">Program maturity {Math.round(maturity)} / 4</h2>
+          <h2 className="type-section-title mb-3">
+            {tier === 'l2'
+              ? `Program initiated — Maturity ${Math.round(maturity)} / 4`
+              : `Program maturity ${Math.round(maturity)} / 4`}
+          </h2>
 
           {score && (
             <div
@@ -185,7 +193,7 @@ export function SimRunComplete({
                   <b>{score.alignmentScore === null ? 'not evaluated' : score.alignmentScore}</b>
                 </div>
                 <div>
-                  On-time <b>{score.onTimeScore}</b>
+                  On-time <b>{Math.round(score.onTimeScore)}</b>
                 </div>
               </div>
               <Expander
@@ -373,7 +381,7 @@ export function SimRunComplete({
             onClick={onClose}
             className="w-full"
           >
-            Back to the board
+            {tier === 'l2' ? 'Continue to Full Mastery (L4)' : 'Back to the board'}
           </RoleButton>
         </motion.div>
       </motion.div>

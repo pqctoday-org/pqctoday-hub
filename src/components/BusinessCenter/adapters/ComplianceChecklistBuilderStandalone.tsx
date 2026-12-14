@@ -566,7 +566,10 @@ export const ComplianceChecklistBuilderStandalone: React.FC = () => {
         />
       )}
 
-      <section className="rounded-2xl border border-border bg-card p-4 space-y-3" aria-labelledby="cc-add-frameworks">
+      <section
+        className="rounded-2xl border border-border bg-card p-4 space-y-3"
+        aria-labelledby="cc-add-frameworks"
+      >
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="cc-add-frameworks" className="type-section-title">
             Add frameworks to this checklist

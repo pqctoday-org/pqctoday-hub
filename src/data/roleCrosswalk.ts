@@ -123,8 +123,8 @@ export const ROLE_CROSSWALK: Record<FrameworkRoleId, RoleMapping> = {
     typicalFte: '1.0',
     persona: 'grc',
     niceRoles: ['is-security-manager', 'risk-manager'],
-    phases: ['p0', 'p4', 'p7', 'verify-close', 'foundations'],
-    // p0 govern · p4 implement · p7 govern · verify-close closure · foundations all five
+    phases: ['p0', 'p3', 'p4', 'p7', 'verify-close', 'foundations'],
+    // p0 govern · p3 risk scoring · p4 implement · p7 govern · verify-close closure · foundations all five
     cswp39Steps: ['govern', 'inventory', 'identify-gaps', 'prioritise', 'implement'],
   },
   'exec-sponsor': {
