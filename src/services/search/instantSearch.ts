@@ -136,7 +136,7 @@ async function buildInstantState(): Promise<InstantIndexState> {
   const entityIndex = new Map<string, string[]>()
 
   for (const chunk of chunks) {
-    if (byId.has(chunk.id)) continue
+    if (!chunk.id || byId.has(chunk.id)) continue
     byId.set(chunk.id, chunk)
     indexEntityAliases(entityIndex, chunk)
   }

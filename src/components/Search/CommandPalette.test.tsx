@@ -531,6 +531,44 @@ describe('CommandPalette — instant cold-start results and snippet sanitization
     expect(onClose).toHaveBeenCalled()
   })
 
+  it('resets active selection to the new top hit when the user refines the query instead of chasing the old row 0', async () => {
+    mocks.searchInstant.mockImplementation(async (q: string) =>
+      q.includes('768')
+        ? [
+            hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+            hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+          ]
+        : [
+            hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+            hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+          ]
+    )
+    mocks.searchWithHidden.mockImplementation(async (q: string) => ({
+      results: q.includes('768')
+        ? [
+            hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+            hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+          ]
+        : [
+            hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+            hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+          ],
+      hidden: [],
+    }))
+
+    renderPalette()
+    await type('lattice')
+    expect(await screen.findByText('ML-KEM-512')).toBeInTheDocument()
+    expect(options()[0]).toHaveTextContent('ML-KEM-512')
+    expect(options()[0]).toHaveAttribute('aria-selected', 'true')
+
+    // User refines query so ML-KEM-768 becomes the top hit while ML-KEM-512 stays at index 1
+    await type('lattice 768')
+    await waitFor(() => expect(options()[0]).toHaveTextContent('ML-KEM-768'))
+    expect(options()[0]).toHaveAttribute('aria-selected', 'true')
+    expect(options()[1]).toHaveAttribute('aria-selected', 'false')
+  })
+
   it('scrubs leaked JS/TS code lines such as "const launched =" from rendered LEARN snippets', async () => {
     mocks.searchWithHidden.mockResolvedValue({
       results: [

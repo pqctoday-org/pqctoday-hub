@@ -111,6 +111,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
 
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
+  const [resultsSearchKey, setResultsSearchKey] = useState('')
   const [completedKey, setCompletedKey] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   // Hits the Authoritative-only tier filter removed for the current query (for the hint row).
@@ -229,6 +230,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
           if (filtered.length > 0) {
             shownInstantResults = filtered
             setResults(filtered)
+            setResultsSearchKey(searchKey)
             setShowingInstant(true)
             setActiveIdx(0)
           }
@@ -274,8 +276,10 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
               !existingKeys.has(`${r.source}:${normalizeSearchKey(r.title)}`)
           )
           setResults([...shownInstantResults, ...appended])
+          setResultsSearchKey(searchKey)
         } else {
           setResults(filteredFull)
+          setResultsSearchKey(searchKey)
           setExpanded(new Set())
           setActiveIdx(0)
         }
@@ -314,18 +318,31 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   // built from exactly what is rendered, so activeIdx never lands on a collapsed row.
   const capped = useMemo(() => capGroups(grouped, expanded), [grouped, expanded])
   const nav = useMemo(() => buildNav(capped), [capped])
-  // Preserve the highlighted result across background RAG hydration so Enter always
-  // opens the exact row the user selected even if new higher-priority groups arrive.
-  const prevNavRef = useRef(nav)
+  // Preserve the highlighted result across background RAG hydration of the SAME
+  // query (`resultsSearchKey` unchanged) so Enter always opens the exact row the
+  // user selected even if new higher-priority groups arrive. When results arrive
+  // for a different query or the anchored item disappears, reset cleanly to 0.
+  const prevNavStateRef = useRef({ nav, resultsSearchKey })
   useLayoutEffect(() => {
-    const prevNav = prevNavRef.current
-    prevNavRef.current = nav
-    if (prevNav === nav) return
-    const prev = prevNav[activeIdx]
-    if (prev?.kind !== 'result') return
+    const prevState = prevNavStateRef.current
+    prevNavStateRef.current = { nav, resultsSearchKey }
+    if (prevState.nav === nav) return
+    if (prevState.resultsSearchKey !== resultsSearchKey) {
+      if (activeIdx !== 0) setActiveIdx(0)
+      return
+    }
+    const prev = prevState.nav[activeIdx]
+    if (prev?.kind !== 'result') {
+      if (nav.length > 0 && activeIdx >= nav.length) setActiveIdx(0)
+      return
+    }
     const next = nav.findIndex((item) => item.kind === 'result' && item.item.id === prev.item.id)
-    if (next >= 0 && next !== activeIdx) setActiveIdx(next)
-  }, [nav, activeIdx])
+    if (next >= 0) {
+      if (next !== activeIdx) setActiveIdx(next)
+    } else if (activeIdx !== 0) {
+      setActiveIdx(0)
+    }
+  }, [nav, resultsSearchKey, activeIdx])
   const hasSelectableResults =
     Boolean(query.trim()) &&
     !loading &&
