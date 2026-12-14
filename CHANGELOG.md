@@ -29,6 +29,30 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.247.0] - 2026-12-14
+
+Smarter Hub Assistant question parsing and stricter answer accuracy across definitions, algorithm sizes, compliance deadlines, and product PQC support.
+
+### Added
+
+- **Deterministic question parsing and structured answers in the Hub Assistant** [view:/] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: The Assistant now parses question intent directly for definitions, key/signature/ciphertext sizes, compliance deadlines, product PQC support, and quantum-safety checks, returning consistent schema-driven answers anchored in Hub records.
+
+### Fixed
+
+- **Cleaner regional deadline scoping, entity matching, and refusal discipline in the Assistant** [view:/] [persona:grc] [persona:executive] [persona:architect] [persona:developer] [persona:ops] [persona:researcher] [persona:cert-engineer]: Fixed false US matches on the English pronoun "us", demoted unrelated patent hits on non-patent questions, improved entity alias hygiene, and tightened version, constraint (`FIPS`, `by default`, `native`, `production`), and future-prediction checks so unsupported claims fall back to cited Hub resources instead of guessing.
+
+## [4.246.0] - 2026-12-14
+
+Interactive Simulation gameplay remediation covering budget accounting, role and difficulty pickers, and a two-tier Level 2 win ceremony.
+
+### Added
+
+- **Two-tier Level 2 win ceremony and clearer Simulation role/difficulty pickers** [view:/simulation] [persona:executive] [persona:grc] [persona:architect] [persona:ops] [persona:developer]: Added a two-tier Level 2 completion ceremony when all lifecycle phases clear the governance floor, and upgraded the Role and Mode pickers to show owned phases and difficulty trade-offs clearly before starting or switching runs.
+
+### Fixed
+
+- **Simulation budget accounting, quarter-report clock sync, and GRC phase ownership** [view:/simulation] [persona:executive] [persona:grc] [persona:architect] [persona:ops] [persona:developer]: Fixed secured vs. spent and delegated budget tracking across phases, aligned Quarter Report dates with post-rework HUD setbacks, capped back-to-back CRQC pull-forwards so early horizons stay playable, and aligned GRC's Phase 3 ownership with Learn practice prompts.
+
 ## [4.245.0] - 2026-12-13
 
 Full 8-persona site-wide quality remediation covering Search, Glossary, Assistant, Compliance, Migrate, Algorithms, Threats, Learn, Playground, Assess, Report, Command Center, Business Tools, and World.

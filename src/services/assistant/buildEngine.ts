@@ -276,9 +276,50 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
       fields,
     }
   })
+  // Count how often each normalized 1-, 2-, or 3-word phrase appears in active record labels so
+  // domain-generic phrases ("migration", "post quantum", "post quantum cryptography") never let a
+  // narrow vendor/toolitem/industry/book hijack unrelated queries.
+  const labelPhraseFreq = new Map<string, number>()
+  const activeTermLabels = new Set<string>()
+  for (const r of keptRecords) {
+    if (!ACTIVE(r)) continue
+    const nl = normName(r.label)
+    if (!nl) continue
+    if (r.type === 'term') activeTermLabels.add(nl)
+    const toks = nl.split(' ').filter(Boolean)
+    const seen = new Set<string>()
+    for (let i = 0; i < toks.length; i++) {
+      seen.add(toks[i])
+      if (i + 1 < toks.length) seen.add(`${toks[i]} ${toks[i + 1]}`)
+      if (i + 2 < toks.length) seen.add(`${toks[i]} ${toks[i + 1]} ${toks[i + 2]}`)
+    }
+    for (const p of seen) labelPhraseFreq.set(p, (labelPhraseFreq.get(p) ?? 0) + 1)
+  }
   const aliases: Model['aliases'] = Object.create(null)
   for (const [name, list] of Object.entries(core.aliases)) {
-    const kept = list.filter(([id]) => byId.has(id)).map(([id, kind]) => ({ id, kind }))
+    const freq = labelPhraseFreq.get(name) ?? 0
+    const wordCount = name.split(' ').filter(Boolean).length
+    const hasDigits = /\d/.test(name)
+    const isGenericToolitem = (wordCount <= 2 && freq >= 25) || (wordCount === 1 && freq >= 15)
+    // Vendors can legitimately appear in 15–50 product titles (e.g. Cloudflare, Thales, IBM),
+    // so only suppress vendor aliases that collide with ultra-high-frequency domain phrases
+    // (e.g. "post quantum" appearing in hundreds of record titles).
+    const isGenericVendor = wordCount <= 2 && freq >= 80
+    const kept = list
+      .filter(([id]) => {
+        const rec = byId.get(id)
+        if (!rec) return false
+        if (rec.type === 'toolitem' && isGenericToolitem) return false
+        if (rec.type === 'vendor' && isGenericVendor) return false
+        // A library document/book whose title is literally a generic non-numbered glossary concept
+        // (e.g. a book titled "Post-Quantum Cryptography") should not shadow the glossary concept
+        // across every query containing that phrase.
+        if (rec.family === 'library' && !hasDigits && activeTermLabels.has(name) && freq >= 15) {
+          return false
+        }
+        return true
+      })
+      .map(([id, kind]) => ({ id, kind }))
     if (kept.length) aliases[name] = kept
   }
   // A glossary term and an algorithm family can share one name ("ML-KEM"). The core file's name table maps that name to the
@@ -290,6 +331,29 @@ export function buildEngineInput(core: KnowledgeCore, text: KnowledgeTextFile): 
     if (!key) continue
     const list = (aliases[key] ??= [])
     if (!list.some((e) => e.id === r.id)) list.push({ id: r.id, kind: 'label' })
+  }
+  // Products whose labels carry a platform/qualifier suffix ("BitLocker (Windows)", "FileVault (macOS)",
+  // "Linux LUKS / dm-crypt") should also resolve by their distinctive base name or uppercase acronym
+  // when unclaimed and non-generic.
+  for (const r of keptRecords) {
+    if (r.type !== 'product' || !ACTIVE(r)) continue
+    const raw = decodeCodes(r.label).trim()
+    const head = raw
+      .replace(/\s*\([^)]*\)\s*$/, '')
+      .split(/\s*\/\s*/)[0]
+      .trim()
+    if (!head || head === raw) continue
+    const candidates: string[] = []
+    const headKey = normName(head)
+    if (headKey && headKey.length >= 4 && headKey.split(' ').length <= 2) candidates.push(headKey)
+    for (const m of head.matchAll(/\b([A-Z][A-Z0-9]{3,})\b/g)) {
+      candidates.push(m[1].toLowerCase())
+    }
+    for (const key of candidates) {
+      if ((labelPhraseFreq.get(key) ?? 0) >= 10) continue
+      if (aliases[key]) continue
+      aliases[key] = [{ id: r.id, kind: 'label' }]
+    }
   }
   const model: Model = {
     records,

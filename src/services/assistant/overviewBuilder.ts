@@ -46,7 +46,9 @@ const YEAR_RE = /\b(20\d{2})\b/
 
 const GEO_PATTERNS: ReadonlyArray<{ code: string; label: string; re: RegExp }> = [
   { code: 'EU', label: 'EU', re: /\b(?:eu|european union|europe)\b/i },
-  { code: 'US', label: 'US', re: /\b(?:us|u\.s\.|united states|federal|american)\b/i },
+  // Require uppercase US / U.S. (no /i flag on the acronym) so "help us migrate" never triggers US filtering.
+  { code: 'US', label: 'US', re: /\b(?:US|U\.S\.)\b/ },
+  { code: 'US', label: 'US', re: /\b(?:united states|federal|american)\b/i },
   { code: 'UK', label: 'UK', re: /\b(?:uk|u\.k\.|united kingdom|british)\b/i },
   { code: 'APAC', label: 'APAC', re: /\b(?:apac|asia[- ]pacific)\b/i },
   { code: 'NORTH_AMERICA', label: 'North America', re: /\bnorth america\b/i },
@@ -216,10 +218,13 @@ function buildDateCohortOverview(question: string, core: KnowledgeCore): Assista
 }
 
 function detectGeoHint(question: string): { code: string; label: string } | null {
+  const byCode = new Map<string, { code: string; label: string }>()
   for (const g of GEO_PATTERNS) {
-    if (g.re.test(question)) return { code: g.code, label: g.label }
+    if (g.re.test(question) && !byCode.has(g.code))
+      byCode.set(g.code, { code: g.code, label: g.label })
   }
-  return null
+  // If multiple regions are named (e.g. "EU and US"), do not silently filter to just the first one.
+  return byCode.size === 1 ? [...byCode.values()][0] : null
 }
 
 function recordMatchesGeo(rec: KnowledgeRecord, geoCode: string): boolean {
@@ -240,19 +245,32 @@ function buildDeadlinesOverview(
   question: string,
   intent: AssistantIntent,
   groups: AssistantGroup[],
-  core: KnowledgeCore
+  core: KnowledgeCore,
+  namedTags: string[] = []
 ): AssistantOverview | null {
   if (intent !== 'dates' && !(intent === 'planning' && DEADLINE_CUE_RE.test(question))) {
     return null
   }
   const geo = detectGeoHint(question)
   const groupTags = new Set(groups.flatMap((g) => [...g.rows, ...g.more].map((r) => r.tag)))
+  // If the question names a specific compliance framework/document without naming a broad region,
+  // do not dump unrelated countries' frameworks into the deadlines overview: restrict to matched records
+  // (falling through to the focused intent summary if fewer than 2 compliance records match).
+  const specificNamed = namedTags.some(
+    (t) =>
+      t.startsWith('CMP:') ||
+      t.startsWith('LIB:') ||
+      t.startsWith('TL:') ||
+      t.startsWith('country:') ||
+      t.startsWith('industrystandard:')
+  )
 
   const candidates = core.records.filter((rec) => {
     if (rec.status !== 'active' || isRevisionTag(rec.id) || !rec.id.startsWith('CMP:')) return false
     const dl = fieldStr(rec, 'deadline')
     if (!dl || !YEAR_RE.test(dl)) return false
     if (geo && !recordMatchesGeo(rec, geo.code)) return false
+    if (!geo && specificNamed && !groupTags.has(rec.id)) return false
     return true
   })
 
@@ -359,12 +377,13 @@ export function buildOverview(
   question: string,
   intent: AssistantIntent,
   groups: AssistantGroup[],
-  core: KnowledgeCore
+  core: KnowledgeCore,
+  namedTags: string[] = []
 ): AssistantOverview | undefined {
   if (!groups.length) return undefined
   return (
     buildDateCohortOverview(question, core) ??
-    buildDeadlinesOverview(question, intent, groups, core) ??
+    buildDeadlinesOverview(question, intent, groups, core, namedTags) ??
     buildIntentSummaryOverview(intent, groups) ??
     undefined
   )

@@ -170,6 +170,15 @@ export class Engine {
         const entries = this.names.aliases[span]
         if (!entries) continue
         if (entries.every((e) => e.kind === 'former-id') && ['source', 'document', 'product', 'term', 'module', 'section', 'tool'].includes(toks[i])) continue
+        // A single-word industry alias preceded by "in" ("data in transit") or followed by a
+        // cryptographic noun ("transit encryption", "transit engine", "transit key") is a
+        // technical phrase rather than a reference to that industry sector.
+        const CRYPTO_AFTER = new Set(['encryption', 'engine', 'secrets', 'secret', 'key', 'keys', 'tls', 'data'])
+        if (
+          j - i === 1 &&
+          entries.every((e) => this.names.types[e.id] === 'industry') &&
+          ((i > 0 && toks[i - 1] === 'in') || (j < toks.length && CRYPTO_AFTER.has(toks[j])))
+        ) continue
         const part = toks.slice(i, j)
         const common = part.every((t) => this.stop.has(t) || this.filler.has(t) || (t.length <= 2 && !/[0-9]/.test(t)))
         if (common && (j - i === 1 || part.every((t) => this.stop.has(t)))) continue
@@ -182,7 +191,7 @@ export class Engine {
     return { ids: [...new Set(hits.map((h) => h.id))].sort(), span: best, toks }
   }
 
-  allNames(question: string, limit = 4): { text: string; ids: string[] }[] {
+  allNames(question: string, limit = 6): { text: string; ids: string[] }[] {
     let text = question
     const found: { text: string; ids: string[] }[] = []
     for (let n = 0; n < limit; n++) {
@@ -295,6 +304,19 @@ export class Engine {
     if (!Object.keys(scores).length) return names.length ? { ...reading, intent: 'concept', intents: ['concept'], confidence: 0.3 } : { ...reading, intent: 'broad', intents: ['broad'], confidence: 0.1 }
     const order = new Map(this.data.rules.priority.map((k, i) => [k, i]))
     const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1] || (order.get(a[0]) ?? 99) - (order.get(b[0]) ?? 99))
+    // Do not refuse grounded technical how-to questions or algorithm/product technical checks as "personal advice"
+    // unless the question actually asks for predictions, opinions, or financial/investment decisions.
+    const PREDICTION_OR_OPINION = /\b(?:predict|prediction|forecast|speculat\w*|odds|chances?|likelihood|probability|when will|will\b.{0,40}\b(?:break|crack|arrive|happen|exist|replace|win)|buy|invest|stock|worry|panic|your opinion|in your view|do you think|do you believe)\b/i
+    if (ranked[0][0] === 'not_fact' && ranked.length > 1 && !PREDICTION_OR_OPINION.test(low)) {
+      const technicalHowTo = /\bhow (?:do|can) (?:i|we) (?:check|test|verify|detect|tell|see|configure|enable|generate|migrate)\b/i.test(low)
+      const groundedTech = names.length > 0 && (types.has('algorithm') || types.has('product') || types.has('protocol') || types.has('assessment'))
+      const runnerUp = ranked.find(([k]) => k !== 'not_fact' && !['broad', 'name'].includes(k))
+      if (runnerUp && (technicalHowTo || groundedTech)) {
+        const idx = ranked.indexOf(runnerUp)
+        ranked.splice(idx, 1)
+        ranked.unshift(runnerUp)
+      }
+    }
     const [top, topScore] = ranked[0]
     const chosen = [top, ...ranked.slice(1, 3).filter(([, v]) => v >= this.data.rules.second_ratio * topScore).map(([k]) => k)]
     return { ...reading, intent: top, intents: chosen, confidence: Math.round(Math.min(1, topScore / 6) * 100) / 100 }
@@ -313,6 +335,7 @@ export class Engine {
       if (kinds.has('business')) add('business_tool', 4)
     }
     if (['term', 'algorithm', 'protocol'].some((t) => types.has(t)) && !types.has('tool')) add('concept', define ? 2 : 1)
+    if (types.has('vendor') && /\b(?:enable|enables|support|supports|offer|offers|provide|provides|default)\b/i.test(low)) add('products', 2)
     if (define && types.has('person')) add('people', 3)
     if (define && types.size && [...types].every((t) => t === 'vendor' || t === 'source')) add('people', 2)
   }

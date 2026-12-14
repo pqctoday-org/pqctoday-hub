@@ -380,7 +380,9 @@ export async function answerOnThisThread(
     loaded.intents[intent]?.direct === true &&
     strict.kind === 'unanswered' &&
     NOT_HELD_REASON.test(String(strict.reason ?? ''))
-  const overview = notHeld ? undefined : buildOverview(question, intent, base.groups, loaded.core)
+  const overview = notHeld
+    ? undefined
+    : buildOverview(question, intent, base.groups, loaded.core, base.namedTags ?? [])
   return {
     ...base,
     state: 'resources',
