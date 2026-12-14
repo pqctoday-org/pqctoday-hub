@@ -40,6 +40,8 @@ interface ReportSummaryProps {
   result: AssessmentResult
   /** The report is a shared snapshot or the sample: the answers shown are the sender's. */
   shared: boolean
+  /** True when the report is the worked-example sample rather than a shared snapshot. */
+  sample?: boolean
   /** Opens "The full report" and scrolls to one of its sections (by section id, e.g. `riskScore`). */
   reveal?: (sectionId: string) => void
 }
@@ -52,6 +54,7 @@ const revealInPage = (id: string) =>
 export function ReportSummary({
   result,
   shared,
+  sample = false,
   reveal = revealInPage,
   part = 'all',
 }: ReportSummaryProps & { part?: 'tiles' | 'main' | 'all' }) {
@@ -133,7 +136,13 @@ export function ReportSummary({
     <StatTiles
       title="At a glance"
       hideTitle={false}
-      aside="from your answers"
+      aside={
+        shared
+          ? sample
+            ? 'from the sample profile'
+            : 'from the shared snapshot'
+          : 'from your answers'
+      }
       info="The executive summary: the urgency tier, how many answers the report rests on, the report type and the quantum-vulnerable algorithms it found."
       tiles={tiles}
     />
@@ -147,7 +156,13 @@ export function ReportSummary({
         <CardGrid
           title="Do this first"
           hideTitle={false}
-          aside="from your report"
+          aside={
+            shared
+              ? sample
+                ? 'from the sample report'
+                : 'from the shared report'
+              : 'from your report'
+          }
           cards={actionCards}
         />
       )}

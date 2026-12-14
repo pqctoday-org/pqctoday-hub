@@ -53,8 +53,9 @@ const trackTabs = (recommendedMode?: AssessTrack | null) =>
   (['quick', 'comprehensive'] as const).map((t) => ({
     slug: t,
     label: TRACK_INFO[t].label,
-    // "6 Q · ~3 min", and the role's own track says so (role narrowing stays visible, decision 47).
-    note: `${TRACK_INFO[t].count} Q · ~${TRACK_INFO[t].minutes} min${recommendedMode === t ? ' · Recommended for you' : ''}`,
+    // " · 6 Q · ~3 min", and the role's own track says so (role narrowing stays visible, decision 47).
+    // Leading separator ensures label + note never concatenate in textContent or accessible names.
+    note: ` · ${TRACK_INFO[t].count} Q · ~${TRACK_INFO[t].minutes} min${recommendedMode === t ? ' · Recommended for you' : ''}`,
     workshopTarget: t === 'quick' ? 'assess-mode-quick' : 'assess-mode-comprehensive',
   }))
 
