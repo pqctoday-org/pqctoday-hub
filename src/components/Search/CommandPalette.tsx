@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import FocusLock from 'react-focus-lock'
 import { useOverlayEscape } from '@/hooks/useOverlayEscape'
@@ -316,21 +316,16 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const nav = useMemo(() => buildNav(capped), [capped])
   // Preserve the highlighted result across background RAG hydration so Enter always
   // opens the exact row the user selected even if new higher-priority groups arrive.
-  const activeResultIdRef = useRef<string | null>(null)
-  useEffect(() => {
-    const current = nav[activeIdx]
-    activeResultIdRef.current = current?.kind === 'result' ? current.item.id : null
+  const prevNavRef = useRef(nav)
+  useLayoutEffect(() => {
+    const prevNav = prevNavRef.current
+    prevNavRef.current = nav
+    if (prevNav === nav) return
+    const prev = prevNav[activeIdx]
+    if (prev?.kind !== 'result') return
+    const next = nav.findIndex((item) => item.kind === 'result' && item.item.id === prev.item.id)
+    if (next >= 0 && next !== activeIdx) setActiveIdx(next)
   }, [nav, activeIdx])
-  useEffect(() => {
-    const targetId = activeResultIdRef.current
-    if (!targetId) return
-    const nextIdx = nav.findIndex((item) => item.kind === 'result' && item.item.id === targetId)
-    if (nextIdx >= 0 && nextIdx !== activeIdx) {
-      setActiveIdx(nextIdx)
-    }
-    // Only re-anchor when `nav` structure changes (e.g. background hydration).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nav])
   const hasSelectableResults =
     Boolean(query.trim()) &&
     !loading &&

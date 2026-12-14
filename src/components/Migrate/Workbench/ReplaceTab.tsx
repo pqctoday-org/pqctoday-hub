@@ -763,9 +763,12 @@ export function ReplaceTab({
             onOpen={openProduct}
             openTag={
               viewerTag
-                ? (groupedEntries.find((e) =>
-                    e.variants.some((v) => (v.productId || v.softwareName) === viewerTag)
-                  )?.product.productId ?? viewerTag)
+                ? (() => {
+                    const match = groupedEntries.find((e) =>
+                      e.variants.some((v) => (v.productId || v.softwareName) === viewerTag)
+                    )
+                    return match ? match.product.productId || match.product.softwareName : viewerTag
+                  })()
                 : null
             }
             emptyThing="products"

@@ -9,6 +9,7 @@ import { useMigrateSelectionStore } from '@/store/useMigrateSelectionStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { softwareData } from '@/data/migrateData'
 import { roadmapByVendorId } from '@/data/vendorRoadmapData'
+import { groupArchitectureVariants } from './workbenchCatalog'
 
 vi.mock('@/hooks/useIsMobileShell', () => ({ useIsMobileShell: () => false }))
 vi.mock('@/hooks/useRevisions', () => ({
@@ -97,13 +98,18 @@ describe('Migrate, Replace what you own', () => {
         .replace(/,/g, '')
     )
     expect(total).toBeGreaterThan(50)
+    const groupedTotal = groupArchitectureVariants(softwareData).length
     const rows = () =>
       products.getAllByRole('listitem').filter((li) => li.querySelector('[data-record-tag]'))
     expect(rows()).toHaveLength(25)
-    expect(products.getByText(/^Showing 1–25 of [\d,]+$/)).toBeInTheDocument()
+    expect(
+      products.getByText(`Showing 1–25 of ${groupedTotal.toLocaleString('en-GB')}`)
+    ).toBeInTheDocument()
     fireEvent.click(products.getByRole('button', { name: 'Show 25 more' }))
     expect(rows()).toHaveLength(50)
-    expect(products.getByText(/^Showing 1–50 of [\d,]+$/)).toBeInTheDocument()
+    expect(
+      products.getByText(`Showing 1–50 of ${groupedTotal.toLocaleString('en-GB')}`)
+    ).toBeInTheDocument()
   })
 
   it('"none or not determined (incl. PSK)" is one tile and one visible, clearable pill', () => {

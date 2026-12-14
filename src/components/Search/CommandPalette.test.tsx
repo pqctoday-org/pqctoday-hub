@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { act, render, screen, within, fireEvent, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation } from 'react-router'
 import type { SearchResult } from '@/services/search/SearchIndex'
 import type { PaletteHiddenHit } from '@/services/search/UnifiedSearchService'
 import { CommandPalette } from './CommandPalette'
@@ -461,6 +461,74 @@ describe('CommandPalette — instant cold-start results and snippet sanitization
     expect(rows[2]).toHaveTextContent('API Security & JWT — Workshop')
     // Duplicate Known-Answer Test from full corpus was not appended twice
     expect(rows).toHaveLength(3)
+  })
+
+  it('re-anchors the active row by id when full results insert a higher-priority group above it, so Enter opens the same item', async () => {
+    let resolvePrewarm!: (v: unknown) => void
+    let resolveFull!: (out: Out) => void
+    mocks.getSearchIndex.mockReturnValue(new Promise((r) => (resolvePrewarm = r)))
+    mocks.searchWithHidden.mockReturnValue(new Promise<Out>((r) => (resolveFull = r)))
+    mocks.searchInstant.mockResolvedValue([
+      {
+        ...hit('instant:algorithm:ml-kem-512', 'algorithms', 'ML-KEM-512'),
+        deepLink: '/algorithms?highlight=ML-KEM-512',
+      },
+      {
+        ...hit('instant:algorithm:ml-kem-768', 'algorithms', 'ML-KEM-768'),
+        deepLink: '/algorithms?highlight=ML-KEM-768',
+      },
+    ])
+
+    const LocationProbe = () => {
+      const loc = useLocation()
+      return <output data-testid="navigated-to">{`${loc.pathname}${loc.search}`}</output>
+    }
+    const onClose = vi.fn()
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <LocationProbe />
+        <CommandPalette isOpen onClose={onClose} />
+      </MemoryRouter>
+    )
+    await type('lattice')
+
+    expect(await screen.findByText('ML-KEM-768')).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog')
+    fireEvent.keyDown(dialog, { key: 'ArrowDown' })
+    expect(screen.getByText('ML-KEM-768').closest('[role="option"]')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+
+    // Full results add a higher-priority group (pages/glossary) that shifts algorithm rows down
+    await act(async () => {
+      resolvePrewarm({})
+      resolveFull({
+        results: [
+          {
+            ...hit('page:algorithms', 'pages', 'Algorithms Hub'),
+            deepLink: '/algorithms',
+          },
+          {
+            ...hit('glossary:ml-kem', 'glossary', 'ML-KEM'),
+            deepLink: '/glossary#ml-kem',
+          },
+        ],
+        hidden: [],
+      })
+      await Promise.resolve()
+    })
+
+    expect(await screen.findByText('Algorithms Hub')).toBeInTheDocument()
+    // Active selection stayed anchored to ML-KEM-768 even though its index shifted
+    expect(screen.getByText('ML-KEM-768').closest('[role="option"]')).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+
+    fireEvent.keyDown(dialog, { key: 'Enter' })
+    expect(screen.getByTestId('navigated-to')).toHaveTextContent('/algorithms?highlight=ML-KEM-768')
+    expect(onClose).toHaveBeenCalled()
   })
 
   it('scrubs leaked JS/TS code lines such as "const launched =" from rendered LEARN snippets', async () => {

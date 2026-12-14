@@ -45,4 +45,21 @@ describe('instantSearch — cold-start lightweight entity/route/glossary/tool/al
     const fips = await searchInstant('FIPS-203')
     expect(fips.some((r) => r.title === 'FIPS 203')).toBe(true)
   })
+
+  it('emits canonical source names matching PALETTE_ENSURE_SOURCES so full-index dedup never duplicates instant hits', async () => {
+    const canonicalSources = new Set<string>([
+      'pages',
+      'tools',
+      'glossary',
+      'algorithms',
+      ...PALETTE_ENSURE_SOURCES,
+    ])
+    const sampleQueries = ['ML-KEM', 'OpenSSL', 'Compliance', 'KAT']
+    for (const q of sampleQueries) {
+      const results = await searchInstant(q, { limit: 40 })
+      for (const r of results) {
+        expect(canonicalSources.has(r.source)).toBe(true)
+      }
+    }
+  })
 })
