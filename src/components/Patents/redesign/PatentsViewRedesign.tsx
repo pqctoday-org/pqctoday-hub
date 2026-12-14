@@ -1019,8 +1019,9 @@ export function PatentsViewRedesign({
               bibliography remain Unassigned.
             </p>
             <p>
-              Patent data sourced from USPTO. For research and education — not legal, IP, or
-              freedom-to-operate (FTO) advice.
+              Patent data sourced from USPTO (US-jurisdiction skew) with an ~18-month publication
+              lag, so recent years appear lower than actual filing activity. For research and
+              education — not legal, IP, or freedom-to-operate (FTO) advice.
             </p>
             {selectedPersona === 'curious' && (
               <PreviewBanner pageContext="Researcher, Architect, Developer" variant="suggestion" />
@@ -1028,10 +1029,6 @@ export function PatentsViewRedesign({
           </div>
         }
       />
-      <p className="mt-1 type-small text-muted-foreground">
-        Note: Counts reflect USPTO-sourced filings (US-jurisdiction skew) and an ~18-month
-        publication lag, so recent years appear lower than actual filing activity.
-      </p>
       {deepLinkNotice && (
         <div data-notice>
           <DeepLinkNotice
