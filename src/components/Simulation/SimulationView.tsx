@@ -536,7 +536,6 @@ export function SimulationView() {
     spentBudgetM,
     delegatedSpendByPhase,
     setSecuredBudget,
-    spendBudget: _spendBudget,
     trapsThisRun,
     incrementTrapsThisRun,
     recordSimRunCompletion,
@@ -3849,16 +3848,17 @@ export function SimulationView() {
                       .join(', ')
                     const active = s.id === seat
                     return (
-                      <button
+                      <Button
                         key={s.id}
                         type="button"
+                        variant="ghost"
                         role="menuitemradio"
                         aria-checked={active}
                         onClick={() => {
                           setSeat(s.id)
                           setOpenPicker(null)
                         }}
-                        className={`flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left transition-colors ${
+                        className={`flex h-auto w-full flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-colors ${
                           active
                             ? 'bg-primary/15 font-bold text-primary'
                             : 'hover:bg-muted text-foreground'
@@ -3870,7 +3870,7 @@ export function SimulationView() {
                         <span className="font-mono text-sim-micro text-muted-foreground">
                           Owns: {ownedNames || 'P0'}
                         </span>
-                      </button>
+                      </Button>
                     )
                   })}
                 </div>
@@ -3899,9 +3899,10 @@ export function SimulationView() {
                           ? 'Recommended · 1q trap rework · 1× delegation'
                           : 'Tight funds · 2q shocks · 2× delegation'
                     return (
-                      <button
+                      <Button
                         key={d}
                         type="button"
+                        variant="ghost"
                         role="menuitemradio"
                         aria-checked={active}
                         onClick={() => {
@@ -3913,7 +3914,7 @@ export function SimulationView() {
                             setDifficulty(d)
                           }
                         }}
-                        className={`flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left transition-colors ${
+                        className={`flex h-auto w-full flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-colors ${
                           active
                             ? 'bg-primary/15 font-bold text-primary'
                             : 'hover:bg-muted text-foreground'
@@ -3925,7 +3926,7 @@ export function SimulationView() {
                         <span className="font-mono text-sim-micro text-muted-foreground">
                           {desc}
                         </span>
-                      </button>
+                      </Button>
                     )
                   })}
                 </div>
