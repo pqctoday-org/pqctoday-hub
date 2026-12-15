@@ -114,6 +114,15 @@ const seedUnlockedAssessment = async (page: Page) => {
     .toBeTruthy()
 }
 
+/** Open the simulation. The seeding page can still be reloading itself (the
+ *  development server does this when it first meets a module), which cancels a
+ *  navigation started at that moment, so a cancelled one is tried again. */
+async function openSimulation(page: Page, search = ''): Promise<void> {
+  await expect(async () => {
+    await page.goto(`/simulation${search}`, { waitUntil: 'domcontentloaded', timeout: 45_000 })
+  }).toPass({ timeout: 60_000 })
+}
+
 /** Answer whatever quiz dialog is currently open (learn gate or Brief check),
  *  trying each option in turn until Check answer reveals a passing outcome. */
 async function passAnyOpenQuiz(page: Page): Promise<void> {
@@ -182,8 +191,7 @@ async function pickCorrect(page: Page, decide: Locator): Promise<boolean> {
  *  was, for the test to assert "at least one activity step" happened. */
 async function completeOneStep(
   page: Page,
-  decide: Locator,
-  baseUrl: string
+  decide: Locator
 ): Promise<'activity' | 'workshop' | 'architecture' | 'learn' | 'catalog' | 'reference' | 'stuck'> {
   // Every kind's own completion control (Mark complete / Read the brief /
   // See the result / the Hybrid-Pure PQC picker / the plain "open ->" link)
@@ -244,8 +252,15 @@ async function completeOneStep(
   const openLink = decide.getByRole('link', { name: /open/i }).first()
   if (await openLink.count()) {
     await openLink.click()
-    await page.waitForTimeout(500)
-    await page.goto(`${baseUrl}/simulation`, { waitUntil: 'domcontentloaded', timeout: 20_000 })
+    // Let the resource page take over first: going back while that navigation
+    // is still running is a race that fails at random.
+    await page.waitForURL((url) => url.pathname !== '/simulation', { timeout: 20_000 })
+    // The way back a player uses: the "Resume Simulation" bar.
+    await page
+      .getByRole('link', { name: /Resume Simulation/i })
+      .first()
+      .click({ timeout: 20_000 })
+    await page.waitForURL((url) => url.pathname === '/simulation', { timeout: 20_000 })
     // The app boots through an "Initializing Secure Environment" (WASM
     // crypto) screen before the sim mounts — wait for the real Decide view
     // to reappear rather than a flat timeout, or the NEXT loop iteration
@@ -263,7 +278,7 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
 
   test('every phase chip is reachable and shows a real Play CTA', async ({ page }) => {
     await seedUnlockedAssessment(page)
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await expect(group).toBeVisible({ timeout: 20_000 })
     const chipCount = await group.locator('button').count()
@@ -281,7 +296,7 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
   }) => {
     // Reached from the LOCKED screen's "Watch the full migration" button —
     // exercise it from a genuinely locked state (no seeded assessment).
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
     await page.getByRole('button', { name: /Watch the full migration/i }).click()
     await page
       .getByText(/Play This Phase/i)
@@ -295,10 +310,9 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
 
   test('Executive Mandate plays to L2 on the phone, including a Brief + check, and a mid-run reload resumes', async ({
     page,
-  }, testInfo) => {
+  }) => {
     await seedUnlockedAssessment(page)
-    const baseUrl = new URL(testInfo.project.use.baseURL ?? 'http://localhost:4173').origin
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
 
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await group.getByRole('button', { name: /Executive Mandate/ }).click()
@@ -318,7 +332,7 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
       if (levelMatch && Number(levelMatch[1]) >= 2) break
       // Also treat "PHASE CLEARED" (no next move left) as done.
       if (await decide.getByText('PHASE CLEARED', { exact: false }).count()) break
-      const kind = await completeOneStep(page, decide, baseUrl)
+      const kind = await completeOneStep(page, decide)
       kinds.push(kind)
       if (kind === 'stuck') break
 
@@ -346,10 +360,9 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
 
   test('a wrong pick on Realistic is not a dead end — the sound move completes the step (09-28 WP1)', async ({
     page,
-  }, testInfo) => {
+  }) => {
     await seedUnlockedAssessment(page)
-    const baseUrl = new URL(testInfo.project.use.baseURL ?? 'http://localhost:4173').origin
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await group.getByRole('button', { name: /Executive Mandate/ }).click()
     await page.getByRole('button', { name: /(Play|Resume) Executive Mandate/i }).click()
@@ -377,7 +390,7 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
         // no retry on Realistic — the pick stands
         await expect(decide.getByRole('button', { name: /try again/i })).toHaveCount(0)
       }
-      const kind = await completeOneStep(page, decide, baseUrl)
+      const kind = await completeOneStep(page, decide)
       expect(kind).not.toBe('stuck')
       await expect.poll(counter, { timeout: 15_000 }).toBeGreaterThan(before)
     }
@@ -388,7 +401,7 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
     page,
   }) => {
     await seedUnlockedAssessment(page)
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await expect(group).toBeVisible({ timeout: 20_000 })
 
@@ -409,30 +422,33 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
     await page.getByRole('button', { name: /(Play|Resume) Executive Mandate/i }).click()
     const decide = page.locator('[data-testid="sim-mobile-decide"]')
     await expect(decide).toBeVisible({ timeout: 10_000 })
-    await expect(decide.getByText('Q1 2026')).toBeVisible()
+    // The start quarter moves with the calendar, so read it rather than type it in.
+    const quarterLabel = decide.getByText(/^Q[1-4] 20\d\d$/).first()
+    await expect(quarterLabel).toBeVisible()
+    const startQuarter = (await quarterLabel.innerText()).trim()
     await decide.getByRole('button', { name: /End quarter/ }).click()
     // the quarter report opens over Decide; close it and the turn has moved
     await page.keyboard.press('Escape')
     // (a quarter's events can add a setback, so assert "moved on", not "Q2")
-    await expect(decide.getByText('Q1 2026')).toHaveCount(0)
+    await expect(decide.getByText(startQuarter, { exact: true })).toHaveCount(0)
 
-    // Decide: Reset from the menu, confirmed, brings the run back to Q1
+    // Decide: Reset from the menu, confirmed, brings the run back to the start
     await decide.getByRole('button', { name: 'More run actions' }).click()
     await page.getByRole('menuitem', { name: /Reset run/ }).click()
     await page
       .getByRole('alertdialog')
       .getByRole('button', { name: /Reset run/ })
       .click()
-    // a reset lands on the Overview (a fresh run starts there), back at Q1
+    // a reset lands on the Overview (a fresh run starts there), back at the start quarter
     await expect(decide).toHaveCount(0)
-    await expect(page.getByText('Q1 2026', { exact: true })).toBeVisible()
+    await expect(page.getByText(startQuarter, { exact: true }).first()).toBeVisible()
   })
 
   test('phone: sector-track steps appear in Resources and can be completed (09-28)', async ({
     page,
   }) => {
     await seedUnlockedAssessment(page)
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await expect(group).toBeVisible({ timeout: 20_000 })
     // play as the government sector
