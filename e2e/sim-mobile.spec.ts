@@ -121,6 +121,16 @@ async function openSimulation(page: Page, search = ''): Promise<void> {
   await expect(async () => {
     await page.goto(`/simulation${search}`, { waitUntil: 'domcontentloaded', timeout: 45_000 })
   }).toPass({ timeout: 60_000 })
+  // The app shows its loading screen first; wait for the simulation itself.
+  await expect(
+    page
+      .getByTestId('sim-start-card')
+      .or(page.getByTestId('sim-mobile-overview'))
+      .or(page.getByTestId('sim-mobile-decide'))
+      .or(page.getByTestId('sim-board'))
+      .filter({ visible: true })
+      .first()
+  ).toBeVisible({ timeout: 30_000 })
 }
 
 /** Answer whatever quiz dialog is currently open (learn gate or Brief check),
@@ -294,10 +304,10 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
   test('"Play This Phase" in the Watch chooser opens real Decide, not the narrated engine', async ({
     page,
   }) => {
-    // Reached from the LOCKED screen's "Watch the full migration" button —
+    // Reached from the LOCKED screen's "Watch a guided tour" button —
     // exercise it from a genuinely locked state (no seeded assessment).
     await openSimulation(page)
-    await page.getByRole('button', { name: /Watch the full migration/i }).click()
+    await page.getByRole('button', { name: /Watch a guided tour/i }).click()
     await page
       .getByText(/Play This Phase/i)
       .first()
@@ -560,5 +570,106 @@ test.describe('Simulation — messages are visible on a phone', () => {
     await page.getByRole('button', { name: 'Restore run' }).click()
     await expect(notice).toContainText(/Restored the/)
     await expectFullyOnScreen(page, notice)
+  })
+})
+
+const UPRIGHT = [
+  { width: 390, height: 664 },
+  { width: 360, height: 640 },
+]
+
+test.describe('Simulation — phone start screen, overview and play menu', () => {
+  for (const size of [...UPRIGHT, { width: 320, height: 568 }]) {
+    test(`start and overview fit without scrolling at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await openSimulation(page)
+      const play = page.getByRole('button', { name: /Play with a sample company/i })
+      await expectFullyOnScreen(page, play)
+      await expectFullyOnScreen(page, page.getByRole('button', { name: /Watch a guided tour/i }))
+      await expectFullyOnScreen(page, page.getByRole('link', { name: /Use my own organization/i }))
+      await expectFullyOnScreen(page, page.getByRole('button', { name: 'Import a saved run' }))
+      const header = await page.getByRole('banner', { name: 'Simulation console' }).boundingBox()
+      expect(header!.height).toBeLessThanOrEqual(56)
+
+      await play.click()
+      await expectFullyOnScreen(page, page.getByRole('button', { name: /▶ Play .* now/ }))
+      await expect(page.getByTestId('sim-run-strip')).toContainText('Sample data')
+    })
+  }
+
+  for (const size of [...UPRIGHT, { width: 863, height: 360 }]) {
+    test(`the play menu opens on screen with its link at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await openSimulation(page)
+      await page.getByRole('button', { name: /Watch a guided tour/i }).click()
+      const menu = page.getByRole('dialog', { name: 'Choose how to play' })
+      await expectFullyOnScreen(page, menu.getByRole('heading', { name: 'Choose how to play' }))
+      await expectFullyOnScreen(page, menu.getByRole('button', { name: 'Copy link to play menu' }))
+      await expect
+        .poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')))
+        .toBe(true)
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
+    })
+  }
+
+  test('Copy link copies the address that opens the play menu', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text: string) => {
+            document.documentElement.dataset.copied = text
+          },
+        },
+      })
+    })
+    await openSimulation(page)
+    await page.getByRole('button', { name: /Watch a guided tour/i }).click()
+    await page.getByRole('button', { name: 'Copy link to play menu' }).click()
+    await expect(page.getByText('Link copied')).toBeVisible()
+    const copied = await page.evaluate(() => document.documentElement.dataset.copied)
+    expect(new URL(copied!).search).toBe('?play=menu')
+    await page.goto(copied!)
+    await expectFullyOnScreen(page, page.getByRole('heading', { name: 'Choose how to play' }))
+  })
+
+  test('the 10-minute intro starts on a phone', async ({ page }) => {
+    await openSimulation(page)
+    await page.getByRole('button', { name: /Watch a guided tour/i }).click()
+    await page.getByRole('button', { name: /-minute intro/ }).click()
+    await expect(page.getByRole('button', { name: /Stop/ }).first()).toBeVisible()
+  })
+
+  test('the mode picker shows three modes, and Leave sample returns to the start', async ({
+    page,
+  }) => {
+    await openSimulation(page)
+    await page.getByRole('button', { name: /Play with a sample company/i }).click()
+    const actions = page.getByRole('button', { name: 'More run actions' })
+    await actions.click()
+    await page.getByRole('menuitem', { name: /Mode: Realistic/ }).click()
+    const modes = page.getByRole('group', { name: 'Simulation mode' })
+    await expect(modes.getByRole('button')).toHaveCount(3)
+    await expect(modes.getByRole('button', { name: /realistic/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await modes.getByRole('button', { name: /easy/i }).click()
+    await expect(page.getByTestId('sim-run-strip')).toContainText(/easy/i)
+    await actions.click()
+    await page.getByRole('menuitem', { name: /Leave sample/ }).click()
+    await expect(page.getByRole('button', { name: /Play with a sample company/i })).toBeVisible()
+  })
+
+  test('a link to a late phase shows its chip', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page, '?phase=p5')
+    const chip = page.locator('[aria-label="Choose a playable phase"] [aria-pressed="true"]')
+    await expect(chip).toContainText('Pilots')
+    await expectFullyOnScreen(page, chip)
   })
 })

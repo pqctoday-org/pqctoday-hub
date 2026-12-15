@@ -109,7 +109,7 @@ describe('weakest-domain maturity across Simulation surfaces', () => {
   it('does not invent a progressed maturity headline when the assessment prerequisite is absent', () => {
     useAssessmentResultStore.getState().reset()
     show()
-    expect(screen.getByRole('link', { name: 'Start the assessment' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Use my own organization/ })).toHaveAttribute(
       'href',
       '/assess'
     )

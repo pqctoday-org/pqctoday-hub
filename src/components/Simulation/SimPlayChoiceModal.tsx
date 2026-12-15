@@ -23,7 +23,6 @@ import { readOverviewBookmark, overviewResumeIndex } from './autorun/overviewRes
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Check, Gamepad2, Link2, Play } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/button'
 import { RoleButton, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -31,6 +30,7 @@ import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { PHASE_ORDER, type PhaseId } from '@/data/frameworkPhases'
 import { phaseName } from './simTrapTally'
 import { SIM_TREES } from '@/simulation'
+import { usePlayMenuLink } from './usePlayMenuLink'
 import type { RunMode } from './autorun/useSimAutoRunPlayer'
 import {
   autoRunIntroQueue,
@@ -48,12 +48,6 @@ export type SimPlayDefaultCard = 'intro' | 'walkthrough' | 'climb' | 'phase'
 
 /** Every scope the modal can start is a real engine `RunMode` now. */
 export type SimPlayChoice = RunMode
-
-/** Build a shareable URL that opens the Simulation "Choose how to play" modal directly. */
-export function buildSimPlayModalUrl(): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  return `${origin}/simulation?play=menu`
-}
 
 export interface SimPlayChoiceModalProps {
   onClose: () => void
@@ -180,30 +174,7 @@ export function SimPlayChoiceModal({
   const primaryRef = useRef<HTMLButtonElement>(null)
   const trapRef = useFocusTrap(true)
   const [phase, setPhase] = useState<PhaseId>(defaultPhase)
-  const [copiedMenuLink, setCopiedMenuLink] = useState(false)
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(
-    () => () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
-    },
-    []
-  )
-  const copyPlayMenuLink = () => {
-    const url = buildSimPlayModalUrl()
-    const write = navigator.clipboard?.writeText(url)
-    if (!write) {
-      toast.error('Could not copy the link')
-      return
-    }
-    write
-      .then(() => {
-        setCopiedMenuLink(true)
-        toast.success('Link copied')
-        if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
-        copyTimerRef.current = setTimeout(() => setCopiedMenuLink(false), 2000)
-      })
-      .catch(() => toast.error('Could not copy the link'))
-  }
+  const { copied: copiedMenuLink, copy: copyPlayMenuLink } = usePlayMenuLink()
   // WP2.4: every phase with a real tree is playable here, including the spanning
   // Foundations band — previously excluded (LIFECYCLE_PHASES omits it on purpose
   // for the maturity climb, but "Play This Phase" has no such reason to). The

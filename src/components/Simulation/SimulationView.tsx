@@ -92,25 +92,23 @@ import { transformationStatus } from './autorun/transformationStatus'
 import { TransformationStatusPanel } from './autorun/TransformationStatusPanel'
 import { RunActionsMenu, type RunActionItem } from './RunActionsMenu'
 import { SimulationStartBar } from './SimulationStartBar'
+import { SimStartScreen } from './SimStartScreen'
+import { SimPhoneChooser } from './SimPhoneChooser'
+import { SimModeDialog } from './SimModeDialog'
 import { SimNotice, type SimNoticeMessage } from './SimNotice'
 import { usePhoneSimLayout } from './usePhoneSimLayout'
 import { SimTermsPanel } from './SimTermsPanel'
 import { clearTrapTally } from './simTrapTally'
 import { EmbedLoading } from './EmbedLoading'
 import {
-  BlockFrame,
   Expander,
-  NoticeLine,
-  PageHeader,
   PageTabBar,
   RoleButton,
   StepStrip,
   TagChip,
-  roleButtonClass,
   type PageTab,
   type StripStep,
 } from '@/components/grammar'
-import { StickerCard } from '@/components/storybook'
 
 import { TimelineEmbed } from '@/components/shared/widgets/TimelineEmbed'
 import { LibraryEmbed } from '@/components/shared/widgets/LibraryEmbed'
@@ -179,6 +177,7 @@ import {
 } from '@/simulation/simRoadmap'
 import { sectorStepsForPhase } from '@/simulation/sectorTrack'
 import { getBalance, type DifficultyId } from '@/data/simBalance'
+import { DIFF_NOTES, DIFF_ORDER } from './difficultyOptions'
 import { Eyebrow, Ring, Dial, PlanningBadge, MandateBadge } from './atoms'
 import { RibbonTermTooltip } from './RibbonTermTooltip'
 import { SimTour } from './SimTour'
@@ -300,7 +299,6 @@ const SEATS: { id: PersonaId; label: string; fullLabel: string }[] = (
   }))
 
 // difficulty cycle order for the MODE dial (WS-14)
-const DIFF_ORDER: DifficultyId[] = ['easy', 'realistic', 'hard']
 
 // 09-28 nav remediation (WP5): the Resources tab's step for one listed item —
 // shared by the tab and the `?open=` resolver, so a resource link resolves to
@@ -340,8 +338,6 @@ function getLandingMinutes(): { walkthrough: number; intro: number } {
   }
   return landingMinutes
 }
-const fmtMinutes = (min: number) => `about ${Math.round(min)} minutes`
-const fmtMinuteAdj = (min: number) => `${Math.round(min)}-minute`
 
 /** sourceInputKey of a result loaded from the sample organisation, not an assessment. */
 const SEAT_SEED_DEFAULT = 'executive'
@@ -573,8 +569,9 @@ export function SimulationView() {
   // run in place (it was a hidden undo for a stuck wrong pick).
   const runStarted = useSimulationStore((s) => hasRunStarted(s, RUN_START))
   const [pendingDifficulty, setPendingDifficulty] = useState<DifficultyId | null>(null)
-  const cycleDifficulty = () => {
-    const next = DIFF_ORDER[(DIFF_ORDER.indexOf(difficulty) + 1) % DIFF_ORDER.length]!
+  const [modeDialogOpen, setModeDialogOpen] = useState(false)
+  const pickDifficulty = (next: DifficultyId) => {
+    if (next === difficulty) return
     if (runStarted) setPendingDifficulty(next)
     else setDifficulty(next)
   }
@@ -1270,8 +1267,8 @@ export function SimulationView() {
       sourceInputKey: inputKey,
     })
   }, [assessSnap, assessFormStatus, getAssessInput])
-  // Sample-org cold start — used by the locked-screen "Watch the full migration"
-  // and "Explore" buttons so the sim can be tried (and auto-run) without first
+  // Sample-org cold start — used by the start screen's "Play with a sample company"
+  // and "Watch a guided tour" so the sim can be tried (and auto-run) without first
   // running a real assessment. Replaced the moment the user runs their own.
   const loadSampleOrg = loadSampleOrganisation
 
@@ -1460,6 +1457,14 @@ export function SimulationView() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRunPlayer.running])
+  // Keep the selected phase's chip in view: `?phase=p5` picks one that is off the row's end.
+  const phaseChipsRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = phaseChipsRef.current
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !chip) return
+    row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2
+  }, [sel, isPhone, mobilePlayOpen, hydrated])
   const [termsOpen, setTermsOpen] = useState(false)
   const [pendingModeSwitch, setPendingModeSwitch] = useState<RunMode | null>(null)
   const businessPersona = selectedPersona === 'executive' || selectedPersona === 'curious'
@@ -1469,12 +1474,18 @@ export function SimulationView() {
       ? 'walkthrough'
       : 'climb'
   const defaultPhase = arrivedViaPhaseRef.current ?? sel
+  // A narrated run walks through the phases. On a phone, remember the one the player had
+  // picked, so stopping the run returns them to it.
+  const startRunFromMenu = (opts: { mode: RunMode; phase?: PhaseId }) => {
+    if (isPhone) mobileWatchSelSnapshot.current = sel
+    autoRunPlayer.start(opts)
+  }
   const startFromModal = (mode: SimPlayChoice, phase?: PhaseId) => {
     if (mode === 'phase' || mode === 'phase-deep') {
       // A single-phase run never touches the shared climb resume playhead (see
       // usesSharedResumeIndex in useSimAutoRunPlayer), so it can't clobber an
       // in-progress climb — no "start a different path?" confirmation needed.
-      autoRunPlayer.start({ mode, phase })
+      startRunFromMenu({ mode, phase })
       setPlayModalOpen(false)
       return
     }
@@ -1482,7 +1493,7 @@ export function SimulationView() {
       setPendingModeSwitch(mode)
       return
     }
-    autoRunPlayer.start({ mode })
+    startRunFromMenu({ mode })
     setPlayModalOpen(false)
   }
   // WS-08 — durable save: download the run as JSON / restore it from a file, so a
@@ -1585,6 +1596,10 @@ export function SimulationView() {
       }}
     />
   )
+  const leaveSample = () => {
+    autoRunPlayer.stop()
+    unloadSampleOrganisation()
+  }
   const saveActions: RunActionItem[] = [
     {
       key: 'export',
@@ -2383,125 +2398,34 @@ export function SimulationView() {
       ((assessFormStatus === 'complete' || assessFormStatus === 'in-progress') &&
         !!getAssessInput?.())
     const landingMinutes = getLandingMinutes()
-    const landingSummary =
-      selectedPersona === 'ops'
-        ? 'Rehearse a phased IT Ops rollout runbook on a sample organization, or run it on your own'
-        : selectedPersona === 'developer'
-          ? 'Walk a hands-on developer migration lab across inventory, builds, and testing, or run it on your own'
-          : selectedPersona === 'architect'
-            ? 'Model end-to-end cryptographic architecture trade-offs on a sample organization, or run it on your own'
-            : selectedPersona === 'researcher'
-              ? 'Examine a full cryptographic transition scenario and algorithm migration trade-offs, or run it on your own'
-              : selectedPersona === 'cert-engineer'
-                ? 'Trace validation, certification, and compliance gates across a PQC transition, or run it on your own'
-                : selectedPersona === 'grc'
-                  ? 'Map regulatory deadlines, audit evidence, and governance milestones on a sample organization, or run it on your own'
-                  : 'Practise on a sample organization, or run it on your own'
-    const landingLeadCopy =
-      selectedPersona === 'ops'
-        ? `Play the phased IT Ops rollout runbook across all 7 migration phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
-        : selectedPersona === 'developer'
-          ? `Step through the developer migration lab across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
-          : selectedPersona === 'architect'
-            ? `Explore the cryptographic architecture transition across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
-            : selectedPersona === 'researcher'
-              ? `Inspect the end-to-end cryptographic transition across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
-              : selectedPersona === 'cert-engineer'
-                ? `Step through the validation and certification milestones across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
-                : selectedPersona === 'grc'
-                  ? `Review regulatory and governance milestones across all 7 phases, or watch the ${fmtMinutes(landingMinutes.walkthrough)} guided walkthrough (or ${fmtMinuteAdj(landingMinutes.intro)} intro).`
-                  : `The Executive Overview takes ${fmtMinutes(landingMinutes.walkthrough)}, or start with the ${fmtMinuteAdj(landingMinutes.intro)} intro.`
     return (
       <div className="fixed inset-0 flex flex-col bg-background text-foreground">
         <SimulationStartBar onExit={() => autoRunPlayer.stop()} />
         <SimNotice notice={simNotice} onDismiss={dismissNotice} />
-        {/* The card is centred with auto margins, not items-center: when it is
-            taller than the screen (a phone) auto margins collapse to zero, so it
-            starts below the header and the page scrolls, instead of the card
-            growing upward under the header and past the bottom edge. */}
-        <main className="flex min-h-0 flex-1 overflow-y-auto p-6" data-testid="sim-start-main">
-          <StickerCard
-            padding="roomy"
-            className="m-auto w-full max-w-xl text-center"
-            data-testid="sim-start-card"
-          >
-            <PageHeader
-              eyebrow="Simulation"
-              title="Mission Control"
-              titleClassName="page-title"
-              summary={landingSummary}
+        <SimStartScreen
+          persona={selectedPersona}
+          phaseCount={LIFECYCLE.length}
+          introMinutes={Math.round(landingMinutes.intro)}
+          overviewMinutes={Math.round(landingMinutes.walkthrough)}
+          hasReport={hasReport}
+          onPlaySample={loadSampleOrg}
+          onWatch={() => {
+            loadSampleOrg()
+            setPlayModalOpen(true)
+          }}
+          onImport={() => importFileRef.current?.click()}
+          fileInput={
+            <input
+              ref={importFileRef}
+              type="file"
+              accept="application/json,.json"
+              aria-label="Saved simulation file"
+              onChange={onImportFile}
+              className="hidden"
+              aria-hidden="true"
             />
-            <NoticeLine
-              className="mt-3"
-              text="The simulation is a planning exercise."
-              more="Explore migration priorities and delivery choices using a fictional organization, or the sector, size and jurisdiction you entered in an assessment. It does not scan your business or verify its exposure or costs."
-            />
-            <BlockFrame title="Choose how to start" className="mt-4">
-              <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:justify-center">
-                <Link
-                  to="/assess"
-                  onClick={() => markSimResume()}
-                  className={roleButtonClass('secondary')}
-                >
-                  Start the assessment
-                </Link>
-                {hasReport && (
-                  <Link
-                    to="/report"
-                    onClick={() => markSimResume()}
-                    className={roleButtonClass('secondary')}
-                  >
-                    View report
-                  </Link>
-                )}
-              </div>
-              <div className="mt-3 space-y-2">
-                <RoleButton
-                  emphasis="primary"
-                  onClick={() => {
-                    loadSampleOrg()
-                    setPlayModalOpen(true)
-                  }}
-                  className="w-full"
-                >
-                  ▶ Watch the full migration (sample org)
-                </RoleButton>
-                {/* W5.3 — an imported run must be reachable BEFORE this gate.
-                  A save carries its own scenario (size/sector/country), so
-                  requiring a fresh assessment first made a shared or restored
-                  run unopenable in a clean browser. */}
-                <RoleButton onClick={() => importFileRef.current?.click()} className="w-full">
-                  Import a saved run
-                </RoleButton>
-                <input
-                  ref={importFileRef}
-                  type="file"
-                  accept="application/json,.json"
-                  aria-label="Saved simulation file"
-                  onChange={onImportFile}
-                  className="hidden"
-                  aria-hidden="true"
-                />
-                <RoleButton onClick={loadSampleOrg} className="w-full">
-                  Explore with a sample organization
-                </RoleButton>
-                <p
-                  className="mt-2 type-small leading-relaxed text-muted-foreground"
-                  data-testid="sim-landing-length"
-                >
-                  {landingLeadCopy} The overview explores decisions and sample documents. The full
-                  migration game adds a simulation maturity score and run grade. These describe the
-                  exercise, not verified organizational readiness.
-                </p>
-                <p className="mt-2 type-small leading-relaxed text-muted-foreground">
-                  “Watch the full migration” loads a sample Finance &amp; Banking · US run — pick
-                  how you'd like to play it. Run your own assessment anytime to use your
-                  self-reported planning inputs instead.
-                </p>
-              </div>
-            </BlockFrame>
-          </StickerCard>
-        </main>
+          }
+        />
         {importConfirmation}
       </div>
     )
@@ -2541,11 +2465,34 @@ export function SimulationView() {
     {
       key: 'mode',
       label: `Mode: ${difficulty[0]!.toUpperCase()}${difficulty.slice(1)}`,
-      description: runStarted
-        ? 'Easy / Realistic / Hard. Changing it starts a new run.'
-        : 'Easy / Realistic / Hard — tap to cycle.',
-      onSelect: cycleDifficulty,
+      description: 'See all three and what each one changes.',
+      onSelect: () => setModeDialogOpen(true),
     },
+    {
+      key: 'challenge',
+      label: 'Challenge a colleague',
+      description: 'Copy a link — same world, different choices.',
+      onSelect: copyChallenge,
+    },
+    {
+      key: 'assessment',
+      label: 'Edit assessment',
+      description: 'Change the organization this run is based on.',
+      onSelect: () => {
+        markSimResume()
+        navigate('/assess')
+      },
+    },
+    ...(sampleRun
+      ? [
+          {
+            key: 'leave-sample',
+            label: 'Leave sample',
+            description: 'Put the sample company away and go back to the start screen.',
+            onSelect: leaveSample,
+          },
+        ]
+      : []),
     {
       key: 'reset',
       label: 'Reset run',
@@ -2560,6 +2507,14 @@ export function SimulationView() {
     },
     ...saveActions,
   ]
+  // The phone screens' one column: narrow when upright, wider when the phone is on its side.
+  const phoneColumn = 'w-full max-w-[340px] landscape:max-w-[600px]'
+  const phoneAction = `${phoneColumn} gap-1.5`
+  // "-29.8y" reads as a typing error; say which side of the line the run is on.
+  const phoneYears =
+    clock.yearsToHorizon < 0
+      ? `${Math.abs(clock.yearsToHorizon).toFixed(1)} years past`
+      : `${clock.yearsToHorizon.toFixed(1)} years to act`
   const phoneMenuTrigger =
     'h-auto rounded-md border border-border px-2.5 py-1 font-mono text-sim-chip font-bold text-foreground hover:bg-muted'
 
@@ -3097,18 +3052,31 @@ export function SimulationView() {
           // first/last-child auto margins still centre short content. And no
           // child may shrink: the phase-chip row (overflow-x-auto, so min-height
           // 0) was being squashed to half height, clipping every chip.
-          className={`${isPhone ? 'flex' : 'hidden'} fixed inset-0 z-50 flex-col items-center justify-start overflow-auto bg-background px-6 py-10 text-center gap-5 [&>*]:shrink-0 [&>:first-child]:mt-auto [&>:last-child]:mb-auto`}
+          className={`${isPhone ? 'flex' : 'hidden'} fixed inset-0 z-50 flex-col items-center justify-start overflow-auto bg-background px-5 py-4 text-center gap-4 [&>*]:shrink-0 [&>:first-child]:mt-auto [&>:last-child]:mb-auto`}
           data-testid="sim-mobile-overview"
-          // mobile-ux-layer (WS-B2): the +2.5rem baseline matches this
-          // container's own py-10 bottom padding exactly (so idle state, no
-          // run active, --sim-transport-h unset, is pixel-identical to
-          // before) — the transport bar's real published height is added on
+          // mobile-ux-layer (WS-B2): the +1.5rem is the idle bottom
+          // padding — the transport bar's real published height is added on
           // top only while a run is active, so the stats/CTAs below can
           // always scroll fully clear of it instead of being covered with no
           // way to reach the last ~325px of content.
-          style={{ paddingBottom: 'calc(var(--sim-transport-h, 0px) + 2.5rem)' }}
+          style={{ paddingBottom: 'calc(var(--sim-transport-h, 0px) + 1.5rem)' }}
         >
-          <div className="flex w-full max-w-[340px] landscape:max-w-[600px] justify-end">
+          {/* Whose data this is, the mode and the turn: the board's header says it, so the phone
+              does too. */}
+          <div className={`${phoneColumn} flex items-start justify-between gap-2 text-left`}>
+            <div className="min-w-0 type-small text-muted-foreground" data-testid="sim-run-strip">
+              <div className="font-semibold text-foreground">
+                {sizeOpt.label} · {sectorOpt.label} · {assessJurisdiction?.displayName ?? country}
+              </div>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <TagChip>{ownAssessment ? 'Your assessment' : 'Sample data'}</TagChip>
+                <span className="capitalize">{difficulty}</span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  Q{q} {year}
+                </span>
+              </div>
+            </div>
             <RunActionsMenu
               items={phoneMenuItems}
               triggerClassName={phoneMenuTrigger}
@@ -3117,12 +3085,7 @@ export function SimulationView() {
           </div>
           <div className="space-y-1">
             <h1 className="page-title">Your migration</h1>
-            {/* WS-1 (sim-mobile-full-play): the board itself stays a
-                tablet/desktop layout, but every phase is genuinely playable
-                from here now — this no longer says "needs a wider screen". */}
-            <p className="text-xs text-muted-foreground max-w-[300px]">
-              Pick a phase below and play it — every phase, right here on your phone.
-            </p>
+            <p className="type-small text-muted-foreground">Pick a phase, then play it.</p>
           </div>
           {/* mobile-ux-layer (WS-1): phase strip — ALL lifecycle phases +
               Foundations, not just p0/p1 (2026-08-24 audit R1.3's p0/p1-only
@@ -3137,7 +3100,8 @@ export function SimulationView() {
               (title tooltip + the Decide view's own header once opened). */}
           {isMobileShell && (
             <div
-              className="flex w-full max-w-[340px] landscape:max-w-[600px] gap-1.5 overflow-x-auto pb-1"
+              ref={phaseChipsRef}
+              className={`${phoneColumn} flex gap-1.5 overflow-x-auto pb-1`}
               role="group"
               aria-label="Choose a playable phase"
             >
@@ -3177,6 +3141,54 @@ export function SimulationView() {
               })}
             </div>
           )}
+          {/* mobile-ux-layer (WS-1): real interactive play for EVERY phase now
+            (was p0/p1 only) — a deliberate tap, never auto-opened on a
+            genuinely fresh phase. Label reflects real progress (level > 0,
+            the same already-computed signal phaseCleared uses) rather than
+            always reading "now" — a reader backing out via ← Overview, or
+            landing here on a fresh /simulation visit after playing earlier,
+            deserves to see this is a real phase in progress, not a
+            start-over prompt (2026-08-24, real production feedback). */}
+          {isMobileShell && !autoRunPlayer.running && !autoRunPlayer.done && (
+            <RoleButton
+              type="button"
+              emphasis="primary"
+              dense
+              className={phoneAction}
+              onClick={() => setMobilePlayOpen(true)}
+            >
+              {level > 0 ? `▶ Resume ${phase.name}` : `▶ Play ${phase.name} now`}
+            </RoleButton>
+          )}
+          {/* mobile-ux-layer (WS-4): "End quarter" — the same real store action
+              (endQuarter, wired to the desktop header's own button) the board
+              uses; QuarterReport itself is hoisted below (out of the
+              desktop-only wrapper) so it's visible here too. Without this a
+              phone run's clock only ever moved on a wrong pick — a silent
+              difficulty change vs desktop. */}
+          {!autoRunPlayer.running && !autoRunPlayer.done && (
+            <RoleButton emphasis="secondary" className={phoneAction} onClick={endQuarter}>
+              End quarter →
+            </RoleButton>
+          )}
+          {!autoRunPlayer.running && !autoRunPlayer.done && (
+            <RoleButton
+              type="button"
+              emphasis={isMobileShell ? 'quiet' : 'primary'}
+              dense
+              className={phoneAction}
+              onClick={() => {
+                if (isMobileShell) mobileWatchSelSnapshot.current = sel
+                autoRunPlayer.start({
+                  mode: isPhone ? overviewResume.mode : 'walkthrough',
+                })
+              }}
+            >
+              {isPhone
+                ? '▶ Watch the Executive Overview — phone brief'
+                : '▶ Watch the Executive Overview'}
+            </RoleButton>
+          )}
           {/* W6.4 — compact phone PROGRESS. The phone shell had no Progress
               view at all, so a player could not see which maturity bands they
               had earned, what evidence was behind them, or what the phase gate
@@ -3184,7 +3196,7 @@ export function SimulationView() {
               not the whole desktop layout. */}
           {isMobileShell && (
             <Expander
-              className="w-full max-w-[340px] landscape:max-w-[600px] rounded-lg border border-border bg-card px-3 text-left"
+              className="w-full max-w-[340px] rounded-lg landscape:max-w-[600px] border border-border bg-card px-3 text-left"
               title={
                 <span className="text-xs font-bold text-foreground">
                   Progress · {FRAMEWORK_PHASES[sel]?.name ?? sel} — L{levelOf(sel)} of {MAX_LEVEL}
@@ -3259,7 +3271,7 @@ export function SimulationView() {
               if ((!band || steps.length === 0) && sectorSteps.length === 0) return null
               return (
                 <Expander
-                  className="w-full max-w-[340px] landscape:max-w-[600px] rounded-lg border border-border bg-card px-3 text-left"
+                  className="w-full max-w-[340px] rounded-lg landscape:max-w-[600px] border border-border bg-card px-3 text-left"
                   title={
                     <span className="text-xs font-bold text-foreground">
                       Resources for this phase{band ? ` · L${band.level} in any order` : ''}
@@ -3350,195 +3362,64 @@ export function SimulationView() {
                 </Expander>
               )
             })()}
-          <dl className="w-full max-w-[340px] landscape:max-w-[600px] space-y-2 text-left">
-            {[
-              {
-                label: 'Migration phases (L2 floor)',
-                value: `${scoreboard.milestone.cleared} of ${scoreboard.milestone.total} cleared`,
-              },
-              {
-                label: 'Program maturity',
-                value: `Level ${Math.round(scoreboard.maturity)} of ${MAX_LEVEL}`,
-              },
-              { label: 'Program complete', value: scoreboard.complete ? 'Yes ✓' : 'Not yet' },
-              {
-                label: 'Quantum-exposed value',
-                value: insuranceAssumed
-                  ? `€${Math.round(exposedValueM)}M (€${Math.round(uninsuredM)}M uninsured)`
-                  : `€${Math.round(exposedValueM)}M exposed (illustrative)`,
-              },
-              { label: 'Years to act (Mosca)', value: `${clock.yearsToHorizon.toFixed(1)}y` },
-              {
-                label: 'Game funds',
-                value: `${budgetSecured} of ${budgetTarget} game units`,
-              },
-              // WS-4 (sim-mobile-full-play): the phone run card had no clock
-              // readout at all — a player had no idea what quarter/year the
-              // run was on until they tapped into a phase's Decide header.
-              { label: 'Turn', value: `Q${q} ${year}` },
-            ].map((row) => (
-              <div
-                key={row.label}
-                className="flex flex-wrap items-center justify-between gap-x-3 rounded-lg border border-border bg-card px-3 py-2"
-              >
-                <dt className="text-xs text-muted-foreground">{row.label}</dt>
-                <dd className="text-sm font-semibold text-foreground">{row.value}</dd>
-                {/* W6.4: every headline number says what it is derived from.
+          {/* Seven explained figures: closed by default, because open they pushed Play off the
+              screen. The two that say how the run is going stay in the title row. */}
+          <Expander
+            className={`${phoneColumn} rounded-lg border border-border bg-card px-3 text-left`}
+            title={
+              <span className="type-small font-bold text-foreground">
+                Run status{' '}
+                <span className="block font-normal text-muted-foreground">
+                  {scoreboard.milestone.cleared} of {scoreboard.milestone.total} phases cleared ·{' '}
+                  {phoneYears}
+                </span>
+              </span>
+            }
+          >
+            <dl className="space-y-2 border-t border-border pt-2 text-left">
+              {[
+                {
+                  label: 'Migration phases (L2 floor)',
+                  value: `${scoreboard.milestone.cleared} of ${scoreboard.milestone.total} cleared`,
+                },
+                {
+                  label: 'Program maturity',
+                  value: `Level ${Math.round(scoreboard.maturity)} of ${MAX_LEVEL}`,
+                },
+                { label: 'Program complete', value: scoreboard.complete ? 'Yes ✓' : 'Not yet' },
+                {
+                  label: 'Quantum-exposed value',
+                  value: insuranceAssumed
+                    ? `€${Math.round(exposedValueM)}M (€${Math.round(uninsuredM)}M uninsured)`
+                    : `€${Math.round(exposedValueM)}M exposed (illustrative)`,
+                },
+                { label: 'Years to act (Mosca)', value: phoneYears },
+                {
+                  label: 'Game funds',
+                  value: `${budgetSecured} of ${budgetTarget} game units`,
+                },
+                // WS-4 (sim-mobile-full-play): the phone run card had no clock
+                // readout at all — a player had no idea what quarter/year the
+                // run was on until they tapped into a phase's Decide header.
+                { label: 'Turn', value: `Q${q} ${year}` },
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  className="flex flex-wrap items-center justify-between gap-x-3 rounded-lg border border-border bg-card px-3 py-2"
+                >
+                  <dt className="text-xs text-muted-foreground">{row.label}</dt>
+                  <dd className="text-sm font-semibold text-foreground">{row.value}</dd>
+                  {/* W6.4: every headline number says what it is derived from.
                     The phone showed bare figures with no way to find out. */}
-                {MOBILE_SIGNAL_NOTES[row.label] && (
-                  <dd className="mt-1 basis-full text-sim-micro leading-snug text-muted-foreground">
-                    {MOBILE_SIGNAL_NOTES[row.label]}
-                  </dd>
-                )}
-              </div>
-            ))}
-          </dl>
-          {/* Narrated Executive Overview is passive, so it works on a phone
-            (07-29 review U-M2, option a): transport bar + captions + intro
-            modals are all fixed-position and responsive. The playable board
-            stays tablet/desktop-only. */}
-          {/* NEW-playchoice-modal-hidden-mobile: the real SimPlayChoiceModal
-            (rendered below, inside the desktop-only board) never becomes
-            visible on a phone. When the locked screen's "Watch the full
-            migration (sample org)" button has set playModalOpen, offer the
-            same 3 scopes here — a lightweight stand-in, not the full modal —
-            instead of silently collapsing to a single "Watch the Executive
-            Overview" choice. */}
-          {isPhone && playModalOpen && !autoRunPlayer.running && !autoRunPlayer.done && (
-            <div className="w-full max-w-[340px] landscape:max-w-[600px] space-y-2 text-left">
-              <p className="type-eyebrow text-center font-mono font-bold text-primary">
-                Choose how to play
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="tile"
-                onClick={() => startFromModal(overviewResume.mode)}
-                className="border-primary/50 bg-primary/5"
-              >
-                <div className="text-sm font-bold text-foreground">
-                  {overviewResume.valid
-                    ? 'Resume Executive Overview chapter'
-                    : 'Executive Overview — phone brief'}
+                  {MOBILE_SIGNAL_NOTES[row.label] && (
+                    <dd className="mt-1 basis-full text-sim-micro leading-snug text-muted-foreground">
+                      {MOBILE_SIGNAL_NOTES[row.label]}
+                    </dd>
+                  )}
                 </div>
-                <p className="type-small leading-snug text-muted-foreground">
-                  Chapter summaries and sample-document notices, including Foundations. Full
-                  resource pages are available in the desktop overview.
-                </p>
-              </Button>
-              {overviewResume.saved && (
-                <div className="space-y-1 type-small text-muted-foreground">
-                  <p>
-                    {overviewResume.valid
-                      ? 'Resume restarts the current chapter.'
-                      : 'The route has changed; the overview will start from the beginning.'}
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      useSimulationStore.getState().setOverviewBookmark(null)
-                      startFromModal(overviewResume.mode)
-                    }}
-                  >
-                    Restart overview from beginning
-                  </Button>
-                </div>
-              )}
-              <Button
-                type="button"
-                variant="outline"
-                size="tile"
-                onClick={() => startFromModal('climb')}
-              >
-                <div className="text-sm font-bold text-foreground">Full Migration Journey</div>
-                <p className="type-small leading-snug text-muted-foreground">
-                  Every required step, all 9 phases, genuinely completed — for practitioners and
-                  technical evaluators.
-                </p>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="tile"
-                onClick={() => {
-                  // WS-0 (D3) — this button is labeled "Play", so it must
-                  // actually play: route straight into the real Decide view
-                  // for this phase (mobilePlayOpen), the same interactive
-                  // engine every phase now has (WS-1 removed the p0/p1-only
-                  // guard). Previously this always started the NARRATED
-                  // engine — a "Play" button that only ever watched. Falls
-                  // back to the narrated single-phase run only if a phase
-                  // genuinely has no framework tree (should not happen; every
-                  // lifecycle phase + foundations has one).
-                  if (SIM_TREES[defaultPhase]) {
-                    setSel(defaultPhase)
-                    setPlayModalOpen(false)
-                    setMobilePlayOpen(true)
-                    return
-                  }
-                  startFromModal('phase', defaultPhase)
-                }}
-              >
-                <div className="text-sm font-bold text-foreground">
-                  Play This Phase — {FRAMEWORK_PHASES[defaultPhase].name}
-                </div>
-                <p className="type-small leading-snug text-muted-foreground">
-                  Jump straight into this phase's decisions — real play, no narration.
-                </p>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setPlayModalOpen(false)}
-                className="w-full text-muted-foreground"
-              >
-                Cancel
-              </Button>
-            </div>
-          )}
-          {/* mobile-ux-layer (WS-1): real interactive play for EVERY phase now
-            (was p0/p1 only) — a deliberate tap, never auto-opened on a
-            genuinely fresh phase. Label reflects real progress (level > 0,
-            the same already-computed signal phaseCleared uses) rather than
-            always reading "now" — a reader backing out via ← Overview, or
-            landing here on a fresh /simulation visit after playing earlier,
-            deserves to see this is a real phase in progress, not a
-            start-over prompt (2026-08-24, real production feedback). */}
-          {isMobileShell &&
-            !(isPhone && playModalOpen) &&
-            !autoRunPlayer.running &&
-            !autoRunPlayer.done && (
-              <RoleButton
-                type="button"
-                emphasis="primary"
-                dense
-                className="gap-1.5"
-                onClick={() => setMobilePlayOpen(true)}
-              >
-                {level > 0 ? `▶ Resume ${phase.name}` : `▶ Play ${phase.name} now`}
-              </RoleButton>
-            )}
-          {!(isPhone && playModalOpen) && !autoRunPlayer.running && !autoRunPlayer.done && (
-            <RoleButton
-              type="button"
-              emphasis={isMobileShell ? 'secondary' : 'primary'}
-              dense
-              className="gap-1.5"
-              onClick={() => {
-                if (isMobileShell) mobileWatchSelSnapshot.current = sel
-                autoRunPlayer.start({
-                  mode: isPhone ? overviewResume.mode : 'walkthrough',
-                })
-              }}
-            >
-              {isPhone
-                ? '▶ Watch the Executive Overview — phone brief'
-                : '▶ Watch the Executive Overview'}
-            </RoleButton>
-          )}
+              ))}
+            </dl>
+          </Expander>
           {(autoRunPlayer.running || autoRunPlayer.done) && (
             <>
               {/* mobile-ux-layer (WS-B1/B3): defaultCollapsed + publishHeightVar
@@ -3589,17 +3470,6 @@ export function SimulationView() {
               intro={autoRunPlayer.mode === 'intro'}
               onClose={() => setWalkthroughDoneOpen(false)}
             />
-          )}
-          {/* mobile-ux-layer (WS-4): "End quarter" — the same real store action
-              (endQuarter, wired to the desktop header's own button) the board
-              uses; QuarterReport itself is hoisted below (out of the
-              desktop-only wrapper) so it's visible here too. Without this a
-              phone run's clock only ever moved on a wrong pick — a silent
-              difficulty change vs desktop. */}
-          {!autoRunPlayer.running && !autoRunPlayer.done && (
-            <RoleButton emphasis="primary" onClick={endQuarter}>
-              End quarter →
-            </RoleButton>
           )}
           <Link
             to="/"
@@ -3718,6 +3588,47 @@ export function SimulationView() {
       )}
 
       {isPhone && <SimNotice notice={simNotice} onDismiss={dismissNotice} placement="floating" />}
+      {isPhone && modeDialogOpen && (
+        <SimModeDialog
+          current={difficulty}
+          runStarted={runStarted}
+          onClose={() => setModeDialogOpen(false)}
+          onPick={(d) => {
+            setModeDialogOpen(false)
+            pickDifficulty(d)
+          }}
+        />
+      )}
+      {/* The phone's version of SimPlayChoiceModal (below, inside the board). It covers the
+          screen: drawn in the page flow, it used to open below the fold. */}
+      {isPhone && playModalOpen && !autoRunPlayer.running && !autoRunPlayer.done && (
+        <SimPhoneChooser
+          phaseLabel={FRAMEWORK_PHASES[defaultPhase].name}
+          introMinutes={Math.round(getLandingMinutes().intro)}
+          overviewMinutes={Math.round(getLandingMinutes().walkthrough)}
+          overview={overviewResume}
+          covered={pendingModeSwitch !== null}
+          onClose={() => setPlayModalOpen(false)}
+          onIntro={() => startFromModal('intro')}
+          onOverview={() => startFromModal(overviewResume.mode)}
+          onRestartOverview={() => {
+            useSimulationStore.getState().setOverviewBookmark(null)
+            startFromModal(overviewResume.mode)
+          }}
+          onFullJourney={() => startFromModal('climb')}
+          onPlayPhase={() => {
+            // "Play" opens the real decisions. Only a phase with no framework tree (none
+            // today) would fall back to the narrated run.
+            if (SIM_TREES[defaultPhase]) {
+              setSel(defaultPhase)
+              setPlayModalOpen(false)
+              setMobilePlayOpen(true)
+              return
+            }
+            startFromModal('phase', defaultPhase)
+          }}
+        />
+      )}
 
       {/* Full simulation — hidden on phones (either way up), shown on tablet+ */}
       <div
@@ -3821,10 +3732,7 @@ export function SimulationView() {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => {
-                    autoRunPlayer.stop()
-                    unloadSampleOrganisation()
-                  }}
+                  onClick={leaveSample}
                   data-testid="sim-unload-sample"
                   className="min-h-touch rounded-full px-2.5 font-mono text-sim-micro font-bold uppercase text-background/80 hover:bg-background/20 hover:text-background"
                 >
@@ -3905,12 +3813,6 @@ export function SimulationView() {
                 >
                   {DIFF_ORDER.map((d) => {
                     const active = d === difficulty
-                    const desc =
-                      d === 'easy'
-                        ? 'Free trap retry · +30% funds · 0.5× delegation'
-                        : d === 'realistic'
-                          ? 'Recommended · 1q trap rework · 1× delegation'
-                          : 'Tight funds · 2q shocks · 2× delegation'
                     return (
                       <Button
                         key={d}
@@ -3920,12 +3822,7 @@ export function SimulationView() {
                         aria-checked={active}
                         onClick={() => {
                           setOpenPicker(null)
-                          if (d === difficulty) return
-                          if (hasRunStarted(useSimulationStore.getState(), RUN_START)) {
-                            setPendingDifficulty(d)
-                          } else {
-                            setDifficulty(d)
-                          }
+                          pickDifficulty(d)
                         }}
                         className={`flex h-auto w-full flex-col items-start rounded-lg px-2.5 py-1.5 text-left transition-colors ${
                           active
@@ -3937,7 +3834,7 @@ export function SimulationView() {
                           {d} {active ? '✓' : ''}
                         </span>
                         <span className="font-mono text-sim-micro text-muted-foreground">
-                          {desc}
+                          {DIFF_NOTES[d]}
                         </span>
                       </Button>
                     )
@@ -6368,7 +6265,7 @@ export function SimulationView() {
           confirmLabel="Start this path"
           onCancel={() => setPendingModeSwitch(null)}
           onConfirm={() => {
-            autoRunPlayer.start({ mode: pendingModeSwitch })
+            startRunFromMenu({ mode: pendingModeSwitch })
             setPendingModeSwitch(null)
             setPlayModalOpen(false)
           }}
