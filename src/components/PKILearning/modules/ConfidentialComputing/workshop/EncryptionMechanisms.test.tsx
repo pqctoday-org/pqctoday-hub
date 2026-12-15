@@ -6,7 +6,7 @@ import { EncryptionMechanisms } from './EncryptionMechanisms'
 
 const slider = () => screen.getByLabelText('AES Key Size') as HTMLInputElement
 const calculator = () => {
-  const panel = screen.getByText(/Grover Impact Calculator/).closest('.glass-panel')
+  const panel = screen.getByText(/Grover Impact Calculator/).closest('.rounded-2xl')
   if (!panel) throw new Error('calculator panel not found')
   return panel as HTMLElement
 }

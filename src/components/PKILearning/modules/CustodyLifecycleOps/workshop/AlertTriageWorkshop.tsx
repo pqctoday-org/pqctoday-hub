@@ -4,6 +4,7 @@ import { BellRing, CheckCircle2, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ClaimLine } from '../components/ClaimLine'
 import { W14_EVENTS, type AlertResponse, type AlertSeverity } from '../data/lifecycleOpsData'
+import { TagChip } from '@/components/grammar'
 
 interface Props {
   initialPreset?: string
@@ -33,7 +34,7 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-5 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h3 className="type-block-title flex items-center gap-2">
             <BellRing size={16} className="text-primary" aria-hidden="true" />
@@ -61,15 +62,15 @@ export const AlertTriageWorkshop: React.FC<Props> = ({ initialPreset }) => {
         </div>
       </div>
 
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
+            <TagChip className="px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
               {ev.sourceCategory}
-            </span>
-            <span className="type-chip px-2 py-0.5 rounded border bg-muted text-foreground border-border">
+            </TagChip>
+            <TagChip className="px-2 py-0.5 rounded border bg-muted text-foreground border-border">
               Stage: {ev.stage}
-            </span>
+            </TagChip>
             <span className="text-xs text-muted-foreground">{ev.timestamp}</span>
           </div>
           <h4 className="type-block-title">{ev.signal}</h4>

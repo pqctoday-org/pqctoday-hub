@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import { getAlgorithm } from '@/data/algorithmProperties'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 const DNS_UDP_LIMIT_BYTES = 1232
 
@@ -92,9 +93,9 @@ export const SignatureSizeExplorer: React.FC<SignatureSizeExplorerProps> = ({
                 <span className="font-bold text-foreground flex items-center gap-2">
                   {row.label}
                   {row.pq && (
-                    <span className="type-chip px-1.5 py-0.5 rounded bg-secondary/20 text-foreground border border-secondary/40">
+                    <TagChip className="px-1.5 py-0.5 rounded bg-secondary/20 text-foreground border border-secondary/40">
                       PQ
-                    </span>
+                    </TagChip>
                   )}
                 </span>
                 <span

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { GitBranch, MessageSquare, Shield, Network } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { LEARN_CHAPTERS } from '../content'
 import { MLS_CIPHERSUITES } from '../data/mlsData'
+import { RoleButton } from '@/components/grammar'
 
 interface MLSIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -138,9 +138,9 @@ export const MLSIntroduction: React.FC<MLSIntroductionProps> = ({ onNavigateToWo
       </ReaderSection>
 
       <div className="flex justify-end">
-        <Button variant="gradient" onClick={onNavigateToWorkshop}>
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
           Open the workshop →
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

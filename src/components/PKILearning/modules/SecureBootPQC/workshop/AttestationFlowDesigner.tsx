@@ -265,7 +265,7 @@ export const AttestationFlowDesigner: React.FC = () => {
       {selectedAttType && selectedFlow && (
         <>
           {/* Type Overview */}
-          <div className="glass-panel p-5">
+          <div className="rounded-2xl border border-border bg-card p-5">
             <div className="flex items-start gap-3">
               <div className={`p-2 rounded-lg shrink-0 ${RISK_BG[selectedAttType.forgeryUrgency]}`}>
                 {selectedAttType.forgeryUrgency === 'low' ||
@@ -311,7 +311,7 @@ export const AttestationFlowDesigner: React.FC = () => {
           </div>
 
           {/* Flow Diagram */}
-          <div className="glass-panel p-6">
+          <div className="rounded-2xl border border-border bg-card p-6">
             <h4 className="type-block-title mb-4">Protocol Flow: {selectedAttType.name}</h4>
 
             <div className="space-y-2">
@@ -379,7 +379,7 @@ export const AttestationFlowDesigner: React.FC = () => {
           </div>
 
           {/* Migration Path */}
-          <div className="glass-panel p-6">
+          <div className="rounded-2xl border border-border bg-card p-6">
             <div className="flex items-center gap-2 mb-3">
               <Shield size={16} className="text-primary" aria-hidden="true" />
               <h4 className="type-block-title">PQC Migration Path</h4>
@@ -422,7 +422,7 @@ export const AttestationFlowDesigner: React.FC = () => {
           </div>
 
           {/* Comparison of all types */}
-          <div className="glass-panel p-6">
+          <div className="rounded-2xl border border-border bg-card p-6">
             <h4 className="type-block-title mb-4">
               All Attestation Types — Migration Urgency Summary
             </h4>

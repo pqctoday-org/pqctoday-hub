@@ -174,7 +174,7 @@ function ProvisioningView({ kemId, sigId }: { kemId: string; sigId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-2">
           Bluetooth Mesh provisioning over PB-ADV
         </div>
@@ -209,7 +209,7 @@ function ProvisioningView({ kemId, sigId }: { kemId: string; sigId: string }) {
         </p>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-2">Matter commissioning</div>
         <p className="text-xs text-muted-foreground mb-3">
           A commissioner first runs PASE (SPAKE2+ over P-256 with the setup passcode), then checks
@@ -256,7 +256,7 @@ function Picker({
   onChange: (id: string) => void
 }) {
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <div className="text-sm font-bold text-foreground mb-3">{title}</div>
       <div className="space-y-2">
         {options.map((o) => (
@@ -290,7 +290,7 @@ function FlowPanel({
 }) {
   const max = Math.max(...result.messages.map((m) => m.bytes))
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <div className="text-sm font-bold text-foreground">{title}</div>
       <div className="type-small text-muted-foreground mb-3">{subtitle}</div>
       <div className="space-y-2">

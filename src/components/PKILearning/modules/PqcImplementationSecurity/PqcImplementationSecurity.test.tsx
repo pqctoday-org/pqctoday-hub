@@ -39,6 +39,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
   })
 
   it('renders the header, description, all 6 tabs, and all 4 Learn sections', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter initialEntries={['/learn/pqc-implementation-security']}>
@@ -64,10 +65,10 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     }
 
     for (const heading of [
-      /1\. Constant-Time Pitfalls in ML-KEM & ML-DSA/,
-      /2\. Fujisaki-Okamoto \(FO\) Transform & Implicit Rejection/,
-      /3\. Hardware Masking & Fault-Injection Countermeasures/,
-      /4\. Evaluation Evidence: TVLA, FIPS 140-3 & EUCC/,
+      /Constant-Time PQC Pitfalls/,
+      /FO Transform & Implicit Rejection/,
+      /Masking & Fault Defenses/,
+      /TVLA, FIPS 140-3 & EUCC/,
     ]) {
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
     }
@@ -211,9 +212,7 @@ describe('PqcImplementationSecurity module (LM-081)', () => {
     expect(checklistToggles[0]).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText(/Per-ISA disassembly gate report/i)).toBeInTheDocument()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Open Step 4: TVLA & Certification Evidence Scope/i })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Open step 4' }))
     expect(jumpedStep).toBe(3)
   })
 })

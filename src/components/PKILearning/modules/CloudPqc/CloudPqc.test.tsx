@@ -37,6 +37,7 @@ describe('CloudPqc module (LM-080)', () => {
   })
 
   it('renders the gradient header, description, all 6 tabs, and all 4 Learn sections', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter initialEntries={['/learn/cloud-pqc']}>
@@ -62,10 +63,10 @@ describe('CloudPqc module (LM-080)', () => {
     }
 
     for (const heading of [
-      /1\. Shared Responsibility & Protected Assets/,
-      /2\. Edge, CDN & Origin TLS/,
-      /3\. Cloud KMS, BYOK & Storage Boundaries/,
-      /4\. SaaS, Federation & Verifiable Evidence/,
+      /Shared Responsibility & Assets/,
+      /Edge, CDN & Origin TLS/,
+      /Cloud KMS, BYOK & Storage/,
+      /SaaS, Federation & Evidence/,
     ]) {
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
     }
@@ -173,9 +174,7 @@ describe('CloudPqc module (LM-080)', () => {
       screen.getByText(/Identify the archiving\/storage platform as the business service/i)
     ).toBeInTheDocument()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Open Step 3: Edge TLS & KMS Cutover Lab/i })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Open step 3' }))
     expect(jumpedStep).toBe(2)
   })
 })

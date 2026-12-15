@@ -280,7 +280,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
       </div>
 
       {/* Progress */}
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="text-muted-foreground font-medium">Migration Progress</span>
           <span className="font-bold text-foreground">{progress}%</span>
@@ -434,7 +434,7 @@ export const PlatformMigrationPlanner: React.FC = () => {
       />
 
       {/* Rollback Decision Tree */}
-      <div className="glass-panel px-4">
+      <div className="rounded-2xl border border-border bg-card px-4">
         <Expander
           open={showRollback}
           onOpenChange={(open) => {

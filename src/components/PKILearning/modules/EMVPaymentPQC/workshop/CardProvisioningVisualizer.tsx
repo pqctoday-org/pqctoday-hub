@@ -29,6 +29,7 @@ import {
   type CardAuthSpec,
 } from '../data/emvConstants'
 import { formatBytes } from '@/lib/format'
+import { RoleButton } from '@/components/grammar'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -157,7 +158,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
         {/* Phase detail panel */}
         {phaseStep && (
-          <div className="glass-panel p-5 space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h4 className="type-block-title">{phaseStep.label}</h4>
@@ -219,19 +220,19 @@ export const CardProvisioningVisualizer: React.FC = () => {
 
         <div className="flex gap-2">
           {AUTH_METHODS.map((method) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={method}
-              variant={selectedAuth === method ? 'gradient' : 'outline'}
-              size="sm"
+              dense
               onClick={() => setSelectedAuth(method)}
             >
               {AUTH_METHOD_LABELS[method]}
-            </Button>
+            </RoleButton>
           ))}
         </div>
 
         {authSpec && (
-          <div className="glass-panel p-5 space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h4 className="type-block-title">{authSpec.fullName}</h4>
@@ -343,19 +344,19 @@ export const CardProvisioningVisualizer: React.FC = () => {
         {/* Algorithm toggle */}
         <div className="flex gap-2">
           {CHAIN_ALGORITHMS.map((algo) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={algo}
-              variant={selectedChainAlgo === algo ? 'gradient' : 'outline'}
-              size="sm"
+              dense
               onClick={() => setSelectedChainAlgo(algo)}
             >
               {ALGORITHM_BUTTON_LABELS[algo]}
-            </Button>
+            </RoleButton>
           ))}
         </div>
 
         {/* Description + FIPS status */}
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-1">{chainComparison.label}</h4>
           <p className="text-sm text-muted-foreground mb-2">{chainComparison.description}</p>
           <span className="text-xs text-muted-foreground">
@@ -364,7 +365,9 @@ export const CardProvisioningVisualizer: React.FC = () => {
         </div>
 
         {/* Total chain size + delta */}
-        <div className={`glass-panel p-4 text-center border ${sizeBgRank(selectedChainAlgo)}`}>
+        <div
+          className={`rounded-2xl border border-border bg-card p-4 text-center border ${sizeBgRank(selectedChainAlgo)}`}
+        >
           <div className={`type-stat ${sizeRank(selectedChainAlgo)}`}>
             {formatBytes(chainComparison.totalChainBytes)}
           </div>
@@ -389,7 +392,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
                 </div>
               )}
               <div
-                className={`glass-panel p-4 border ${sizeBgRank(selectedChainAlgo)}`}
+                className={`rounded-2xl border border-border bg-card p-4 border ${sizeBgRank(selectedChainAlgo)}`}
                 style={{ marginLeft: `${i * 16}px` }}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -426,7 +429,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
         </div>
 
         {/* Algorithm size reference table */}
-        <div className="glass-panel overflow-x-auto">
+        <div className="rounded-2xl border border-border bg-card overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-border">
@@ -468,7 +471,7 @@ export const CardProvisioningVisualizer: React.FC = () => {
         </div>
 
         {/* Measured and reported card-side findings */}
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h4 className="type-block-title">What has been measured on real cards</h4>
           <p className="text-xs text-muted-foreground">
             The Card and Terminal columns above are size-based judgements, not measured limits. The

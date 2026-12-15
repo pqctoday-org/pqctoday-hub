@@ -179,7 +179,7 @@ export const SigstoreFlow: React.FC = () => {
       </div>
 
       {/* Vertical Stepper */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="space-y-1">
           {SIGSTORE_STEPS.map((step, idx) => {
             const StepIcon = ICON_MAP[step.icon] ?? CheckCircle
@@ -284,7 +284,7 @@ export const SigstoreFlow: React.FC = () => {
 
       {/* Transparency Log Entry */}
       {logEntry && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Database size={16} className="text-primary" />
@@ -369,7 +369,7 @@ export const SigstoreFlow: React.FC = () => {
       )}
 
       {/* Size Comparison */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Classical vs PQC Sigstore: Size Impact</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

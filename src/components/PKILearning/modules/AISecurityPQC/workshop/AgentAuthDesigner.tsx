@@ -8,6 +8,7 @@ import {
   AGENT_TYPE_LABELS,
   CREDENTIAL_TYPE_LABELS,
 } from '../data/aiSecurityConstants'
+import { TagChip } from '@/components/grammar'
 
 const AGENT_ITEMS = AGENT_IDENTITY_PROFILES.map((p) => ({ id: p.id, label: p.name }))
 const CHAIN_ITEMS = DELEGATION_CHAIN_TEMPLATES.map((c) => ({ id: c.id, label: c.name }))
@@ -48,7 +49,7 @@ export const AgentAuthDesigner: React.FC = () => {
       </div>
 
       {/* Agent type */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h4 className="type-block-title flex items-center gap-2">
           <UserCheck size={16} className="text-primary" />
           Agent Type
@@ -62,11 +63,11 @@ export const AgentAuthDesigner: React.FC = () => {
           noContainer
         />
         <div className="flex items-start gap-3">
-          <span
-            className={`type-chip px-2 py-0.5 rounded border shrink-0 ${AGENT_TYPE_COLORS[agentProfile.type]}`}
+          <TagChip
+            className={`px-2 py-0.5 rounded border shrink-0 ${AGENT_TYPE_COLORS[agentProfile.type]}`}
           >
             {AGENT_TYPE_LABELS[agentProfile.type]}
-          </span>
+          </TagChip>
           <p className="text-sm text-foreground/80">{agentProfile.description}</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -90,7 +91,7 @@ export const AgentAuthDesigner: React.FC = () => {
       </div>
 
       {/* Delegation chain */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h4 className="type-block-title">Delegation Chain</h4>
         <FilterDropdown
           items={CHAIN_ITEMS}
@@ -106,18 +107,16 @@ export const AgentAuthDesigner: React.FC = () => {
       {/* Chain visualization */}
       <div className="space-y-2">
         {chain.links.map((link, idx) => (
-          <div key={idx} className="glass-panel p-4">
+          <div key={idx} className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary type-chip">
-                {link.from}
-              </span>
+              <TagChip className="px-3 py-1.5 bg-primary/20 text-primary">{link.from}</TagChip>
               <ArrowRight size={16} className="text-muted-foreground" />
-              <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border type-chip">
+              <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border">
                 {link.to}
-              </span>
-              <span className="type-chip px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border ml-auto">
+              </TagChip>
+              <TagChip className="px-2 py-0.5 rounded border bg-muted text-muted-foreground border-border ml-auto">
                 {CREDENTIAL_TYPE_LABELS[link.credentialType]}
-              </span>
+              </TagChip>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3 text-xs">
@@ -150,7 +149,7 @@ export const AgentAuthDesigner: React.FC = () => {
       </div>
 
       {/* Chain analysis */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Chain Analysis</h4>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
           <div>

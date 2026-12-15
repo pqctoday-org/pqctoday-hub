@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface SkillsTeamStructureExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -71,9 +72,9 @@ export const SkillsTeamStructureExercises: React.FC<SkillsTeamStructureExercises
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{exercise.title}</h3>
-                  <span className={`type-chip px-2 py-0.5 rounded border ${exercise.badgeColor}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border ${exercise.badgeColor}`}>
                     {exercise.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{exercise.scenario}</p>
                 <p className="text-xs text-muted-foreground">
@@ -88,13 +89,10 @@ export const SkillsTeamStructureExercises: React.FC<SkillsTeamStructureExercises
                   Open Learn Tab
                 </Link>
               ) : (
-                <Button
-                  variant="gradient"
+                <ExerciseStepButton
+                  stepIndex={exercise.step ?? 0}
                   onClick={() => onNavigateToWorkshop(exercise.step)}
-                  className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-                >
-                  Go to Workshop
-                </Button>
+                />
               )}
             </div>
           </div>

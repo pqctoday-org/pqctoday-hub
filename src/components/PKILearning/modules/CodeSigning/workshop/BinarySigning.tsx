@@ -19,6 +19,7 @@ import {
 } from '@/wasm/softhsm'
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { formatSessionTime } from '@/lib/format'
+import { RoleButton } from '@/components/grammar'
 
 const CODE_SIGNING_KAT_SPECS: KatTestSpec[] = [
   {
@@ -371,7 +372,7 @@ export const BinarySigning: React.FC = () => {
       )}
 
       {/* Algorithm Selection */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">1. Select Algorithm</h4>
         <div className="flex flex-wrap gap-2">
           {ALGORITHM_OPTIONS.map((alg) => (
@@ -407,7 +408,7 @@ export const BinarySigning: React.FC = () => {
       </div>
 
       {/* Key Generation */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
           <h4 className="type-block-title">2. Generate Keypair</h4>
           <div className="flex gap-2">
@@ -510,7 +511,7 @@ export const BinarySigning: React.FC = () => {
 
       {/* Sign Input */}
       {keyPair && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">3. Sign Data</h4>
           <div className="space-y-3">
             <div>
@@ -535,8 +536,8 @@ export const BinarySigning: React.FC = () => {
                 placeholder="Enter text to sign..."
               />
             </div>
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={handleSign}
               disabled={isSigning || isGenerating || !inputText.trim()}
               className="text-sm"
@@ -553,14 +554,14 @@ export const BinarySigning: React.FC = () => {
                     : 'Show example signing output'}
                 </>
               )}
-            </Button>
+            </RoleButton>
           </div>
         </div>
       )}
 
       {/* Signature Result */}
       {signatureResult && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">4. Result</h4>
           {signatureResult.isLive && (
             <p className="type-small text-status-success font-semibold mb-3">
@@ -654,7 +655,7 @@ export const BinarySigning: React.FC = () => {
       )}
 
       {signatureResult?.isLive && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h4 className="type-block-title">5. Verify the received data</h4>
           <p className="text-xs text-muted-foreground">
             Change one character in the received data and run verification again. Each check uses
@@ -713,7 +714,7 @@ export const BinarySigning: React.FC = () => {
       )}
 
       {/* Side-by-side Size Comparison */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Signature Size Comparison Across Algorithms</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -769,7 +770,7 @@ export const BinarySigning: React.FC = () => {
       </div>
 
       {/* Supply chain context */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Why Code Signing Matters for PQC Migration</h4>
         <div className="space-y-2 text-xs text-muted-foreground">
           <p>

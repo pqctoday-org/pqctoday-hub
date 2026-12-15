@@ -192,10 +192,10 @@ export const ZTNAPQCDesigner: React.FC = () => {
 
       {/* Score Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="glass-panel p-4 flex items-center justify-center">
+        <div className="rounded-2xl border border-border bg-card p-4 flex items-center justify-center">
           <RiskScore score={riskScore} />
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div
             className={`type-stat ${readinessScore >= 80 ? 'text-status-success' : readinessScore >= 50 ? 'text-status-warning' : 'text-status-error'}`}
           >
@@ -207,7 +207,7 @@ export const ZTNAPQCDesigner: React.FC = () => {
             {ZTNA_COMPONENTS.length} components protected
           </div>
         </div>
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           {weakestLink ? (
             <>
               <div className="text-xs font-bold text-status-warning mb-1 flex items-center gap-1">
@@ -238,7 +238,10 @@ export const ZTNAPQCDesigner: React.FC = () => {
             const currentApproach = configs[comp.id]?.approach ?? 'classical'
             const style = APPROACH_LABELS[currentApproach]
             return (
-              <div key={comp.id} className={`glass-panel p-4 border-l-4 ${style.border}`}>
+              <div
+                key={comp.id}
+                className={`rounded-2xl border border-border bg-card p-4 border-l-4 ${style.border}`}
+              >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div>
                     <div className="text-sm font-bold text-foreground">{comp.name}</div>
@@ -309,7 +312,7 @@ export const ZTNAPQCDesigner: React.FC = () => {
           <ArchitectureDiagram configs={configs} />
 
           {/* Recommendations */}
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <Shield size={14} className="text-primary" />
               <h4 className="type-block-title">Migration Guidance</h4>

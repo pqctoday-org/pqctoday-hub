@@ -4,8 +4,8 @@
  * which are the replacements. The reader places each algorithm in a group and sees why.
  */
 import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { LESSON_TEXT } from '../data/lessonText'
+import { RoleButton } from '@/components/grammar'
 
 const TEXT = LESSON_TEXT.workshop.locks
 
@@ -24,7 +24,7 @@ export const LocksStep = ({ onComplete }: { onComplete: () => void }) => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <h3 className="type-block-title">{TEXT.title}</h3>
         <p className="text-sm text-muted-foreground">{TEXT.intro}</p>
 
@@ -41,16 +41,16 @@ export const LocksStep = ({ onComplete }: { onComplete: () => void }) => {
                 <p className="font-mono font-semibold text-foreground">{item.name}</p>
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label={item.name}>
                   {GROUPS.map((group) => (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={group}
                       type="button"
-                      variant={choice === group ? 'gradient' : 'outline'}
                       aria-pressed={choice === group}
                       onClick={() => setPlaced((prev) => ({ ...prev, [item.name]: group }))}
                       className="text-xs h-auto min-h-touch md:min-h-0 whitespace-normal"
                     >
                       {TEXT.groups[group]}
-                    </Button>
+                    </RoleButton>
                   ))}
                 </div>
                 {choice ? (

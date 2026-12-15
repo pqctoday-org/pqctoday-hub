@@ -122,7 +122,7 @@ export const ModelWeightVault: React.FC = () => {
       </div>
 
       {/* Model Size */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h4 className="type-block-title flex items-center gap-2">
           <Lock size={16} className="text-primary" />
           Model Profile
@@ -146,7 +146,10 @@ export const ModelWeightVault: React.FC = () => {
         />
       </div>
 
-      <section className="glass-panel p-4 space-y-3" aria-labelledby="training-compute-heading">
+      <section
+        className="rounded-2xl border border-border bg-card p-4 space-y-3"
+        aria-labelledby="training-compute-heading"
+      >
         <h4 id="training-compute-heading" className="type-block-title">
           Training compute example
         </h4>
@@ -209,7 +212,7 @@ export const ModelWeightVault: React.FC = () => {
       </section>
 
       {/* Crypto Config */}
-      <div className="glass-panel p-4 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
         <h4 className="type-block-title">Cryptographic Configuration</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
@@ -258,7 +261,7 @@ export const ModelWeightVault: React.FC = () => {
           the entire model file. Compare both storage growth and operation time, then measure the
           same key-wrapping and signing operations on your own target platform.
         </p>
-        <div className="glass-panel overflow-x-auto">
+        <div className="rounded-2xl border border-border bg-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
@@ -329,7 +332,7 @@ export const ModelWeightVault: React.FC = () => {
       </div>
 
       {/* Deployment details */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-2">{deployProfile.name}</h4>
         <p className="text-xs text-muted-foreground mb-1">
           Selected fictional profile assumptions:
@@ -399,7 +402,7 @@ export const ModelWeightVault: React.FC = () => {
       <div
         role="region"
         aria-label="Sample selection manifest"
-        className="glass-panel p-4 border-primary/30"
+        className="rounded-2xl border border-border bg-card p-4 border-primary/30"
       >
         <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Lock size={16} className="text-primary" />

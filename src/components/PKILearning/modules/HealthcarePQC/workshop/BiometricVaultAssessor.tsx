@@ -10,7 +10,6 @@ import {
   CheckCircle,
   XCircle,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { CRQC_ESTIMATES } from '@/data/regulatoryTimelines'
 import {
@@ -22,6 +21,7 @@ import {
 } from '../data/healthcareConstants'
 import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimatesNotice'
 import { formatBytes as formatBytesShared } from '@/lib/format'
+import { RoleButton } from '@/components/grammar'
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -103,7 +103,7 @@ export const BiometricVaultAssessor: React.FC = () => {
       </p>
 
       {/* ── Section 1: Biometric Selector + Config ─────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <Fingerprint size={16} className="text-primary" />
           <div className="text-sm font-bold text-foreground">Biometric Data Profile</div>
@@ -196,7 +196,7 @@ export const BiometricVaultAssessor: React.FC = () => {
       </div>
 
       {/* ── Section 2: HNDL Exposure Calculator ────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <Clock size={16} className="text-status-warning" />
           <div className="text-sm font-bold text-foreground">
@@ -318,7 +318,7 @@ export const BiometricVaultAssessor: React.FC = () => {
       </div>
 
       {/* ── Section 3: Revocability Matrix ─────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <AlertTriangle size={16} className="text-status-error" />
           <div className="text-sm font-bold text-foreground">
@@ -405,20 +405,20 @@ export const BiometricVaultAssessor: React.FC = () => {
       </div>
 
       {/* ── Section 4: PQC Recommendation ──────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Shield size={16} className="text-status-success" />
             <div className="text-sm font-bold text-foreground">PQC Migration Recommendation</div>
           </div>
-          <Button
-            variant={showRecommendation ? 'default' : 'gradient'}
-            size="sm"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={() => setShowRecommendation(!showRecommendation)}
             className="text-xs"
           >
             {showRecommendation ? 'Hide' : 'Generate'} Recommendation
-          </Button>
+          </RoleButton>
         </div>
 
         {showRecommendation && (

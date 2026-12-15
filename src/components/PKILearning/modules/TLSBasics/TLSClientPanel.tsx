@@ -16,7 +16,7 @@ import {
   DEFAULT_MLDSA87_CLIENT_KEY,
 } from './utils/defaultCertificates'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { initialSampleCertificateSelection } from './utils/sampleTrust'
 import { SampleTrustControls } from './components/SampleTrustControls'
 import { SignatureSizeReference } from './components/SignatureSizeReference'
@@ -121,9 +121,9 @@ export const TLSClientPanel: React.FC = () => {
           />
           TLS Client{' '}
           {isConnected && (
-            <span className="type-chip text-success bg-success/10 px-2 py-0.5 rounded ml-2">
+            <TagChip className="text-success bg-success/10 px-2 py-0.5 rounded ml-2">
               Connected
-            </span>
+            </TagChip>
           )}
         </h2>
         <PartyLens

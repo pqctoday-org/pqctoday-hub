@@ -45,6 +45,7 @@ import {
   type AreaLevel,
 } from '../../data/fipsData'
 import { formatDate } from '@/lib/format'
+import { TagChip } from '@/components/grammar'
 
 // ── Library citations (resolved at import; an unknown id fails the build) ──
 const FIPS_140_3 = getStandard('FIPS-140-3-STANDARD')
@@ -118,9 +119,9 @@ const CertLink = ({ cert }: { cert: string }) => (
 )
 
 const AsOf = () => (
-  <span className="type-chip inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
+  <TagChip className="inline-flex items-center gap-1 border border-border bg-muted/50 px-2 py-0.5 text-muted-foreground">
     <CalendarClock size={11} aria-hidden="true" /> as of {FIPS_AS_OF_LABEL}
-  </span>
+  </TagChip>
 )
 
 type Tone = 'info' | 'warning' | 'success' | 'error'

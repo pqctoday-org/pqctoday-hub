@@ -13,7 +13,7 @@ test('API Security & JWT distinguishes future signature forgery from HNDL', asyn
     )
     localStorage.setItem('pqc-tour-completed', 'true')
   })
-  await page.goto('/learn/api-security-jwt')
+  await page.goto('/learn/api-security-jwt?tab=learn')
   // "Why this matters" sits in the lesson's closed "About this lesson" section (owner decision 86).
   const about = page.getByRole('button', { name: /^About this lesson/ })
   await about.click({ timeout: 30_000 })

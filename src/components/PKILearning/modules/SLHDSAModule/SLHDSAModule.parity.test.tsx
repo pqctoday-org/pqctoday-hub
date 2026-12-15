@@ -5,7 +5,7 @@
  * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -20,6 +20,7 @@ describe('SLHDSAModule render parity', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     expect(screen.getByText(/security claims assume at most 2\^64 messages/)).toHaveTextContent(
       'about 585 years'
     )

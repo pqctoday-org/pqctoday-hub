@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { useEmbeddedLearn } from '../../../embeddedLearnContext'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 import { useNavigate } from 'react-router'
 import { useTLSStore } from '@/store/tls-learning.store'
 import {
@@ -16,8 +17,7 @@ import {
   DEFAULT_MLDSA87_CLIENT_KEY,
   DEFAULT_MLDSA87_ROOT_CA,
 } from '../utils/defaultCertificates'
-import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip, RoleButton } from '@/components/grammar'
 
 interface TLSExercisesProps {
   onNavigateToSimulate: () => void
@@ -498,22 +498,20 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={0}
+                prefills
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
-              >
-                <Play size={14} fill="currentColor" /> Load & Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -531,13 +529,13 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
                 </p>
               </div>
             </div>
-            <Button
-              variant="ghost"
+            <RoleButton
+              emphasis="secondary"
               onClick={() => navigate('/learn/quiz?category=tls-basics')}
-              className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
+              className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
             >
               Take Quiz <ArrowRight size={14} />
-            </Button>
+            </RoleButton>
           </div>
         </div>
       )}

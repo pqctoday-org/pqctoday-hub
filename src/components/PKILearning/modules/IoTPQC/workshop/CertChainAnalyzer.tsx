@@ -98,7 +98,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
         />
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">Delivery mode</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {MODES.map((m) => (
@@ -132,7 +132,7 @@ export const CertChainAnalyzer: React.FC<{ initial?: CertChainConfig }> = ({ ini
         )}
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-2">
           <div className="text-sm font-bold text-foreground">Bytes the device must receive</div>
           <div className="text-right">
@@ -216,7 +216,7 @@ function Level({
   note: string
 }) {
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <FilterDropdown
         label={label}
         items={CERT_ALGS.map((a) => ({ id: a.id, label: a.name }))}

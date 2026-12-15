@@ -21,6 +21,7 @@ import {
   type RetentionPeriod,
 } from '../data/sensitivityConstants'
 import { COMPLIANCE_MANDATES } from '../data/industryComplianceData'
+import { TagChip } from '@/components/grammar'
 
 interface AssetInventoryBuilderProps {
   assets: DataAsset[]
@@ -33,14 +34,14 @@ function SensitivityBadge({ tier }: { tier: SensitivityTier }) {
   const config = SENSITIVITY_TIERS.find((t) => t.id === tier)
   if (!config) return null
   return (
-    <span
-      className={`inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded border ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
+    <TagChip
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border ${config.colorClass} ${config.bgClass} ${config.borderClass}`}
     >
       {tier === 'critical' && <ShieldAlert size={10} />}
       {tier === 'high' && <Shield size={10} />}
       {tier === 'medium' && <ShieldCheck size={10} />}
       {config.label}
-    </span>
+    </TagChip>
   )
 }
 
@@ -134,7 +135,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
     <div className="space-y-6">
       {/* CRQC Year Scenario Slider */}
       {onCrqcYearChange && (
-        <div className="glass-panel p-4 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-foreground">
               CRQC Arrival Scenario: <span className="text-primary">{crqcYear}</span>
@@ -172,7 +173,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
       )}
 
       {/* Add Asset Form */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title">Add Data Asset</h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -324,7 +325,7 @@ export const AssetInventoryBuilder: React.FC<AssetInventoryBuilderProps> = ({
       </div>
 
       {/* Asset Table */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="type-block-title">Asset Inventory ({assets.length})</h3>
           <Button

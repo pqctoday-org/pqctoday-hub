@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Lessons open with every section expanded, like all the other lessons (owner decision 124).
- * Covers the four certification lessons (shared intro) and PQC Algorithms, which used to open only
- * the first section. A closed section has no text (Find in page misses it) and no "Mark section as
- * read" tick, so both checks below count what is on the page without opening anything.
+ * Learn sections fold in the shared LearnReader: only the first section starts open, closed
+ * sections stay in the DOM with `hidden="until-found"` so Find in page and read controls remain
+ * reachable, and "Open all" expands every section.
  */
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../embed/EmbedProvider'
+import { LearnReader } from '../common/LearnReader'
 import { LearnModuleContext } from '../common/useLearnPath'
 import { CertIntroduction } from './CryptoProductCertification/components/CertIntroduction'
 import { SECTION_COMPONENTS as FUNDAMENTALS_SECTIONS } from './CryptoProductCertification/components/sectionRegistry'
@@ -29,18 +29,25 @@ const withShell = (moduleId: string, ui: React.ReactElement) =>
   render(
     <EmbedProvider>
       <MemoryRouter initialEntries={[`/learn/${moduleId}`]}>
-        <LearnModuleContext.Provider value={moduleId}>{ui}</LearnModuleContext.Provider>
+        <LearnModuleContext.Provider value={moduleId}>
+          <LearnReader moduleId={moduleId}>{ui}</LearnReader>
+        </LearnModuleContext.Provider>
       </MemoryRouter>
     </EmbedProvider>
   )
 
-/** The section headers are the buttons that carry aria-expanded and are named by a section. */
-const expectEveryTickAndSectionOpen = (moduleId: string, sectionIds: string[]) => {
+/** Checks that sections fold with only the first open, Open all expands all, and every read tick is present. */
+const expectFoldedFirstOpenWithTicks = (moduleId: string, sectionIds: string[]) => {
   const toggles = screen
     .getAllByRole('button')
-    .filter((b) => b.hasAttribute('aria-expanded') && b.querySelector('h2'))
+    .filter((b) => b.hasAttribute('aria-expanded') && (b.closest('h2') || b.querySelector('h2')))
   expect(toggles.length).toBe(sectionIds.length)
+  expect(toggles[0]).toHaveAttribute('aria-expanded', 'true')
+  for (const t of toggles.slice(1)) expect(t).toHaveAttribute('aria-expanded', 'false')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Open all' }))
   for (const t of toggles) expect(t).toHaveAttribute('aria-expanded', 'true')
+
   const required = requiredLearnSectionIdsFor(moduleId, undefined)
   const ticks = screen.queryAllByTestId('section-read-control')
   expect(ticks.length).toBe(sectionIds.filter((id) => required.includes(id)).length)
@@ -54,20 +61,23 @@ const CERT_LESSONS = [
   ['pci-certification', pci, PCI_SECTIONS],
 ] as const
 
-describe('lessons open every section', () => {
-  it.each(CERT_LESSONS)('%s: all sections expanded, each with its read tick', (id, m, sections) => {
-    withShell(
-      id,
-      <CertIntroduction manifest={m} sections={sections} onNavigateToWorkshop={() => {}} />
-    )
-    const ids = (m.learnSections ?? []).map((s) => s.id).filter((s) => sections.has(s))
-    expectEveryTickAndSectionOpen(id, ids)
-  })
+describe('lessons fold sections with first open', () => {
+  it.each(CERT_LESSONS)(
+    '%s: first section open, rest folded, Open all shows every tick',
+    (id, m, sections) => {
+      withShell(
+        id,
+        <CertIntroduction manifest={m} sections={sections} onNavigateToWorkshop={() => {}} />
+      )
+      const ids = (m.learnSections ?? []).map((s) => s.id).filter((s) => sections.has(s))
+      expectFoldedFirstOpenWithTicks(id, ids)
+    }
+  )
 
-  it('pqc-algorithms: all sections expanded, each with its read tick', () => {
+  it('pqc-algorithms: first section open, rest folded, Open all shows every tick', () => {
     const m = resolveManifest(algorithmsRaw)
     withShell('pqc-algorithms', <PQCAlgorithmsIntroduction onNavigateToWorkshop={() => {}} />)
-    expectEveryTickAndSectionOpen(
+    expectFoldedFirstOpenWithTicks(
       'pqc-algorithms',
       (m.learnSections ?? []).map((s) => s.id)
     )

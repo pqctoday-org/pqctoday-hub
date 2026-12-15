@@ -95,7 +95,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
       />
 
       {/* Filters */}
-      <div className="glass-panel p-4 flex flex-wrap items-center gap-3">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-center gap-3">
         <FilterDropdown
           items={ENGINE_ITEMS}
           selectedId={engineFilter}
@@ -267,7 +267,7 @@ export const PolicyAsCodeEnforcer: React.FC = () => {
         />
 
         {filtered.length === 0 && (
-          <div className="glass-panel p-8 text-center">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <p className="text-sm text-muted-foreground">No policies match the current filters.</p>
           </div>
         )}

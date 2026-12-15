@@ -8,6 +8,7 @@ import {
   CURVE_CATEGORIES,
   totalCurveCount,
 } from '@/data/cyclonedxCryptoRegistry'
+import { TagChip } from '@/components/grammar'
 
 interface Props {
   onNavigateToWorkshop?: (step?: number) => void
@@ -15,15 +16,11 @@ interface Props {
 
 /** ● = grounded in a primary standard · ◆ = practitioner / framework view */
 const Badge: FC<{ kind: 'std' | 'view' }> = ({ kind }) => (
-  <span
-    className={`inline-block type-chip px-1.5 py-0.5 rounded mr-1 align-middle ${
-      kind === 'std'
-        ? 'bg-status-success/15 text-status-success'
-        : 'bg-status-info/15 text-status-info'
-    }`}
+  <TagChip
+    className={`inline-block px-1.5 py-0.5 rounded mr-1 align-middle ${kind === 'std' ? 'bg-status-success/15 text-status-success' : 'bg-status-info/15 text-status-info'}`}
   >
     {kind === 'std' ? '● standard' : '◆ practitioner'}
-  </span>
+  </TagChip>
 )
 
 const Section: FC<{

@@ -10,7 +10,7 @@
 import { useMemo, useState } from 'react'
 import { KeyRound, Info } from 'lucide-react'
 import { HYBRID_SUITES, HYBRID_RULE } from '../data/trustServicesData'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 const USE_CASES = Array.from(new Set(HYBRID_SUITES.map((h) => h.useCase)))
 
@@ -24,7 +24,7 @@ export const HybridSuitePicker = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <KeyRound size={20} className="text-primary" />
@@ -47,32 +47,32 @@ export const HybridSuitePicker = () => {
         <fieldset className="border-0 p-0 m-0">
           <legend className="type-eyebrow text-muted-foreground mb-1.5">Use case</legend>
           <div className="flex flex-wrap gap-1.5">
-            <Button
+            <RoleButton
+              emphasis="primary"
               type="button"
-              variant={useCase === 'all' ? 'gradient' : 'outline'}
               onClick={() => setUseCase('all')}
               className="px-3 py-1 text-xs"
               aria-pressed={useCase === 'all'}
             >
               All
-            </Button>
+            </RoleButton>
             {USE_CASES.map((u) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={u}
                 type="button"
-                variant={useCase === u ? 'gradient' : 'outline'}
                 onClick={() => setUseCase(u)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={useCase === u}
               >
                 {u}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </fieldset>
       </section>
 
-      <section className="glass-panel p-6">
+      <section className="rounded-2xl border border-border bg-card p-6">
         <div
           className="overflow-x-auto"
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; making it focusable is axe's documented fix for `scrollable-region-focusable` (same pattern as ui/ScrollFadeContainer.tsx).
@@ -108,7 +108,7 @@ export const HybridSuitePicker = () => {
         </p>
       </section>
 
-      <section className="glass-panel p-6">
+      <section className="rounded-2xl border border-border bg-card p-6">
         <h4 className="type-block-title">Two authorities, different defaults</h4>
         <p className="mt-2 text-sm text-muted-foreground">{HYBRID_RULE.contrast}</p>
       </section>

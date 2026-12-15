@@ -108,7 +108,7 @@ export function SbomGenerationPicker() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <Hammer size={18} className="text-primary" />
           <h3 className="type-block-title">Pick a build artifact, get a generation path</h3>
@@ -131,7 +131,7 @@ export function SbomGenerationPicker() {
         </div>
       </div>
 
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2 text-sm">
           <span className="text-foreground font-semibold">{scenario.label}</span>
           <ArrowRight size={14} className="text-muted-foreground" />

@@ -9,7 +9,7 @@ import {
   type ConflictResolutionRule,
 } from '../data/sensitivityConstants'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 
 interface SensitivityConflictResolverProps {
   assets: DataAsset[]
@@ -325,20 +325,20 @@ export const SensitivityConflictResolver: React.FC<SensitivityConflictResolverPr
                 <li key={asset.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-semibold text-foreground">{asset.name}</span>
-                    <span
-                      className={`type-chip px-1.5 py-0.5 rounded-full ${tier?.bgClass ?? ''} ${tier?.colorClass ?? ''}`}
+                    <TagChip
+                      className={`px-1.5 py-0.5 ${tier?.bgClass ?? ''} ${tier?.colorClass ?? ''}`}
                     >
                       {tier?.label ?? asset.sensitivityTier} (current)
-                    </span>
+                    </TagChip>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {asset.complianceFlags.map((f) => (
-                      <span
+                      <TagChip
                         key={f}
-                        className="type-chip px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20"
+                        className="px-2 py-0.5 bg-primary/10 text-primary border border-primary/20"
                       >
                         {f}
-                      </span>
+                      </TagChip>
                     ))}
                   </div>
                   <p className="text-xs text-muted-foreground">

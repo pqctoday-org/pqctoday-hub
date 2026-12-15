@@ -13,7 +13,6 @@ import {
   ArrowRight,
   ClipboardCheck,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { CNSA_2_0 } from '@/data/regulatoryTimelines'
 import {
   CNSA_2022_PREFERRED_LABEL,
@@ -21,6 +20,7 @@ import {
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 import { SchemeForUseSection } from './SchemeForUseSection'
+import { RoleButton } from '@/components/grammar'
 
 interface StatefulSigsIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -847,13 +847,13 @@ const Step3StateAndResources: React.FC<{ onNavigateToWorkshop: () => void }> = (
 
     {/* CTA */}
     <div className="text-center">
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={onNavigateToWorkshop}
         className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
       >
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Explore LMS and XMSS key generation, compare parameter sets, and simulate state management.
       </p>

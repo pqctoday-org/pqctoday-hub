@@ -49,7 +49,7 @@ export const CommonPlatformResults: React.FC = () => {
   }
 
   return (
-    <div className="glass-panel p-5 space-y-5">
+    <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <h3 className="type-section-title flex items-center gap-2">

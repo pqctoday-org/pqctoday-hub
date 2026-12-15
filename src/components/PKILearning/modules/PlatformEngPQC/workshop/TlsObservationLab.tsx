@@ -16,7 +16,10 @@ export function TlsObservationLab() {
   const [exitCode, setExitCode] = useState(0)
   const observation = useMemo(() => parseTlsObservation(output, exitCode), [output, exitCode])
   return (
-    <section className="glass-panel p-4 space-y-4" aria-label="TLS observation sample lab">
+    <section
+      className="rounded-2xl border border-border bg-card p-4 space-y-4"
+      aria-label="TLS observation sample lab"
+    >
       <h3 className="type-block-title">Test a negotiated-group alert</h3>
       <p className="text-sm text-muted-foreground">
         These two OpenSSL 3.6.3 captures use a fictional service. Their TLS cipher suite and RSA-PSS

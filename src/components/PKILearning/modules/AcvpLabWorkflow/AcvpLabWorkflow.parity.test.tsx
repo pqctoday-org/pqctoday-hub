@@ -13,6 +13,7 @@ import { AcvpLabWorkflowModule } from './index'
 
 describe('AcvpLabWorkflowModule render parity', () => {
   it('renders the header without a generic WIP chip and shows all six tabs', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -37,6 +38,7 @@ describe('AcvpLabWorkflowModule render parity', () => {
   })
 
   it('says on the Tools & Products tab that the listed products were tested, not ACVP test tools', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -55,6 +57,7 @@ describe('AcvpLabWorkflowModule render parity', () => {
   })
 
   it('shows the review status and the required validation disclaimer on the Learn tab', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -94,6 +97,7 @@ describe('AcvpLabWorkflowModule render parity', () => {
     expect(screen.getByText(/The expected result is the fallback shared secret/)).toHaveTextContent(
       'A wrong-length ciphertext is a separate input-error case'
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Open all' }))
     expect(screen.getByRole('link', { name: 'ACVP suite' })).toHaveAttribute(
       'href',
       '/playground/hsm?tab=build&dtab=acvp'

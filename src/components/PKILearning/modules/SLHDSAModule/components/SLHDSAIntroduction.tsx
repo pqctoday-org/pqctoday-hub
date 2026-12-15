@@ -4,8 +4,8 @@ import { Link } from 'react-router'
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
-import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
+import { RoleButton } from '@/components/grammar'
 
 interface SLHDSAIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -841,13 +841,13 @@ const Step4Advanced: React.FC<{ onNavigateToWorkshop: () => void }> = ({
     </ReaderSubsection>
 
     <div className="text-center">
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={onNavigateToWorkshop}
         className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
       >
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Generate real SLH-DSA keys, sign with context strings, and toggle deterministic mode.
       </p>

@@ -314,8 +314,8 @@ describe('a tall section has no two controls with one name', () => {
     ])
     expect(within(strip).getByText('Introduction', { exact: true })).toBeInTheDocument()
     expect(
-      within(section).getAllByRole('button', { name: 'PKCS#11 v3.2 PQC Mechanisms' })
-    ).toHaveLength(1)
+      within(section).getByRole('heading', { name: 'PKCS#11 v3.2 PQC Mechanisms' })
+    ).toBeInTheDocument()
     expectUniqueNames(section)
   })
 

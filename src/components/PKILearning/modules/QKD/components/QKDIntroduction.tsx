@@ -6,7 +6,7 @@ import { Link } from 'react-router'
 import { Shield, Radio, Zap, AlertTriangle, Key, Server, Globe, Satellite } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface QKDIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -579,13 +579,13 @@ export const QKDIntroduction: React.FC<QKDIntroductionProps> = ({ onNavigateToWo
 
       {/* CTA */}
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="px-6 py-3 font-bold rounded-lg transition-colors flex items-center gap-2 justify-center"
         >
           <Radio size={18} /> Try the BB84 Simulator
-        </Button>
+        </RoleButton>
       </div>
       <ReadingCompleteButton />
     </div>

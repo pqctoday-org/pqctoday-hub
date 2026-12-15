@@ -45,7 +45,7 @@ export const OffloadLab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* A — round trip */}
-      <section className="glass-panel p-5 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title flex items-center gap-2">
           <ArrowLeftRight size={18} className="text-primary" /> A · The truck ride: CPU ↔
           accelerator
@@ -156,7 +156,7 @@ export const OffloadLab: React.FC = () => {
       </section>
 
       {/* B — sharing */}
-      <section className="glass-panel p-5 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title flex items-center gap-2">
           <Users size={18} className="text-primary" /> B · One engine, many cores
         </h3>
@@ -266,7 +266,7 @@ export const OffloadLab: React.FC = () => {
       </section>
 
       {/* C — batch vs latency */}
-      <section className="glass-panel p-5 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title flex items-center gap-2">
           <Bus size={18} className="text-status-info" /> C · The school bus: batch throughput vs
           single-operation latency

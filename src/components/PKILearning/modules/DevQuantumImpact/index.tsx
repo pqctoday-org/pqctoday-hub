@@ -3,7 +3,6 @@
 import { useState, type FC } from 'react'
 import { Link } from 'react-router'
 import { AlertTriangle, ArrowRight, BookOpen, Rocket, ClipboardCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Introduction } from './components/Introduction'
 import { StackMigrationDiffs } from './components/StackMigrationDiffs'
 import { DEV_GUIDE_DATA } from './data'
@@ -12,6 +11,7 @@ import { RoleWhyItMatters, RoleWhatToLearn, RoleHowToAct } from '../../common/ro
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
 import { rolePracticeResources } from './content'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 const PARTS: WorkshopPart[] = [
   {
@@ -177,14 +177,10 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
               <h3 className="type-block-title">{exercise.title}</h3>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
+                <ExerciseStepButton
+                  stepIndex={exercise.step}
                   onClick={() => onGoToWorkshop(exercise.step)}
-                  className="gap-1.5 border-primary text-primary hover:bg-primary/10"
-                >
-                  {exercise.cta} <ArrowRight size={13} />
-                </Button>
+                />
                 {exercise.links?.map((link) => (
                   <Link
                     key={link.to}

@@ -161,7 +161,7 @@ export const Agent2AgentProtocol: React.FC = () => {
       </div>
 
       {/* Protocol config */}
-      <div className="glass-panel p-4 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
         <h4 className="type-block-title flex items-center gap-2">
           <Network size={16} className="text-primary" />
           Protocol Configuration
@@ -228,7 +228,7 @@ export const Agent2AgentProtocol: React.FC = () => {
       {/* Readiness matrix */}
       <div>
         <h4 className="type-block-title mb-3">Illustrative configuration estimates</h4>
-        <div className="glass-panel overflow-x-auto">
+        <div className="rounded-2xl border border-border bg-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
@@ -294,7 +294,7 @@ export const Agent2AgentProtocol: React.FC = () => {
         and channel authentication are not evaluated here.
       </p>
 
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h4 className="type-block-title">Selected security properties</h4>
         <dl className="space-y-3 text-sm">
           <div>
@@ -330,7 +330,7 @@ export const Agent2AgentProtocol: React.FC = () => {
       </div>
 
       {/* Throughput analysis */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Illustrative bandwidth at assumed message rates</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {THROUGHPUT_LEVELS.map((rate) => {

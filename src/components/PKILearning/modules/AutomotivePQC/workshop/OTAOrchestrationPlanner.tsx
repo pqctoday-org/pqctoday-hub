@@ -21,6 +21,7 @@ import {
 } from '../data/otaOrchestrationData'
 import type { OTACampaignTarget } from '../data/otaOrchestrationData'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 const PACKAGE_ASSUMPTIONS =
   'Illustrative component model: 32 signatures + one raw public-key component per ECU package. KiB = (32 × signature bytes + key bytes) / 1024. Excludes certificates, chains, packaging headers and transport/retry overhead; measure the chosen production format. This is not a serialized OTA package.'
@@ -152,7 +153,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
       </p>
 
       {/* ── Fleet Size Slider ─────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Users size={16} className="text-primary" />
           <span className="text-sm font-bold text-foreground">Fleet Size</span>
@@ -178,7 +179,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
       </div>
 
       {/* ── Algorithm Selector ────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Radio size={16} className="text-primary" />
           <span className="text-sm font-bold text-foreground">Signature Algorithm</span>
@@ -231,7 +232,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
       </div>
 
       {/* ── ECU Target Cards ──────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <HardDrive size={16} className="text-primary" />
           <span className="text-sm font-bold text-foreground">ECU Campaign Targets</span>
@@ -251,11 +252,9 @@ export const OTAOrchestrationPlanner: React.FC = () => {
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-bold text-foreground">{ecu.ecuName}</span>
-                  <span
-                    className={`type-chip rounded px-1.5 py-0.5 border ${ASIL_COLORS[ecu.asilLevel]}`}
-                  >
+                  <TagChip className={`rounded px-1.5 py-0.5 border ${ASIL_COLORS[ecu.asilLevel]}`}>
                     {ASIL_LABELS[ecu.asilLevel]}
-                  </span>
+                  </TagChip>
                 </div>
 
                 <div className="space-y-1.5 text-xs text-muted-foreground">
@@ -269,9 +268,9 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span>Strategy</span>
-                    <span className="inline-flex items-center rounded px-1.5 py-0.5 type-chip bg-muted text-foreground border border-border">
+                    <TagChip className="inline-flex items-center rounded px-1.5 py-0.5 bg-muted text-foreground border border-border">
                       {UPDATE_STRATEGY_LABELS[ecu.updateStrategy]}
-                    </span>
+                    </TagChip>
                   </div>
                   <div className="flex items-center justify-between">
                     <span>Update Time</span>
@@ -321,7 +320,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
       </div>
 
       {/* ── Dependency Graph ──────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Layers size={16} className="text-primary" />
           <span className="text-sm font-bold text-foreground">Update Dependency Graph</span>
@@ -357,11 +356,11 @@ export const OTAOrchestrationPlanner: React.FC = () => {
                       >
                         <div className="text-xs font-bold text-foreground">{ecu.ecuName}</div>
                         <div className="flex items-center justify-center gap-2 mt-1">
-                          <span
-                            className={`type-chip rounded px-1 py-0 border ${ASIL_COLORS[ecu.asilLevel]}`}
+                          <TagChip
+                            className={`rounded px-1 py-0 border ${ASIL_COLORS[ecu.asilLevel]}`}
                           >
                             {ecu.asilLevel}
-                          </span>
+                          </TagChip>
                           <span className="type-code font-mono text-muted-foreground">
                             {ecu.updateTimeMinutes}m
                           </span>
@@ -406,12 +405,12 @@ export const OTAOrchestrationPlanner: React.FC = () => {
               const ecu = targets.find((t) => t.ecuId === ecuId)
               return (
                 <React.Fragment key={ecuId}>
-                  <span className="inline-flex items-center gap-1 type-chip rounded px-2 py-1 border border-status-error/30 bg-status-error/10 text-foreground">
+                  <TagChip className="inline-flex items-center gap-1 rounded px-2 py-1 border border-status-error/30 bg-status-error/10 text-foreground">
                     {ecu?.ecuName ?? ecuId}
                     <span className="type-code font-mono text-muted-foreground">
                       ({ecu?.updateTimeMinutes}m)
                     </span>
-                  </span>
+                  </TagChip>
                   {idx < criticalPath.length - 1 && (
                     <ArrowRight size={12} className="text-status-error shrink-0" />
                   )}
@@ -442,7 +441,7 @@ export const OTAOrchestrationPlanner: React.FC = () => {
       </div>
 
       {/* ── Campaign Metrics Panel ────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Wifi size={16} className="text-primary" />
           <span className="text-sm font-bold text-foreground">Campaign Metrics</span>

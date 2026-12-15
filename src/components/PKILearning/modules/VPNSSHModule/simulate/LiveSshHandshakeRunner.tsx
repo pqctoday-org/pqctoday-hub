@@ -18,6 +18,7 @@ import {
   SSH_KEX_SIZES,
   type SSHKexAlgorithm,
 } from '@/components/PKILearning/modules/VPNSSHModule/data/sshConstants'
+import { RoleButton } from '@/components/grammar'
 
 interface Props {
   algorithm: SSHKexAlgorithm
@@ -199,15 +200,15 @@ function RunnerInner({ algorithm }: Props) {
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Button
-            size="sm"
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={run}
             disabled={isRunning}
             aria-label="Run SSH token-operation sample"
           >
             <Play className="w-3 h-3 mr-1" /> {runLabel}
-          </Button>
+          </RoleButton>
           <Button
             className="max-md:min-w-touch"
             size="sm"

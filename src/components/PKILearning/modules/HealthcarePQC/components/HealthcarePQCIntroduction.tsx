@@ -14,11 +14,11 @@ import {
   Shield,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { HEALTHCARE_DATA_PROFILES } from '../data/healthcareConstants'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
+import { RoleButton } from '@/components/grammar'
 
 // -- Local CollapsibleSection ------------------------------------------------
 
@@ -727,9 +727,9 @@ export const HealthcarePQCIntroduction: React.FC<IntroductionProps> = ({
               workshop.
             </p>
           </div>
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="shrink-0">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">
             Start Workshop <ArrowRight size={14} className="ml-1" />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

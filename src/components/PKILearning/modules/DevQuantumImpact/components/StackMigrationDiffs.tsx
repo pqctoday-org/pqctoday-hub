@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { Code2, Copy, Check, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { STACK_MIGRATION_DIFFS, type StackMigrationDiff } from '../stackMigrationDiffs'
+import { TagChip } from '@/components/grammar'
 
 export const StackMigrationDiffs: React.FC = () => {
   const [selectedId, setSelectedId] = useState<StackMigrationDiff['id']>('go')
@@ -68,9 +69,9 @@ export const StackMigrationDiffs: React.FC = () => {
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm font-semibold text-foreground">{current.stackLabel}</span>
-          <span className="type-chip font-mono px-2 py-0.5 rounded border border-border text-muted-foreground">
+          <TagChip className="font-mono px-2 py-0.5 rounded border border-border text-muted-foreground">
             {current.runtimeFloor}
-          </span>
+          </TagChip>
         </div>
         <p className="text-sm text-muted-foreground">{current.summary}</p>
         <p className="text-xs font-mono text-primary">{current.sizeImpact}</p>
@@ -82,9 +83,9 @@ export const StackMigrationDiffs: React.FC = () => {
           <div className="flex items-center justify-between gap-2">
             <h4 className="type-block-title text-status-error">{current.beforeTitle}</h4>
             <div className="flex items-center gap-2 shrink-0">
-              <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
+              <TagChip className="px-2 py-0.5 rounded border border-border text-muted-foreground">
                 {current.language}
-              </span>
+              </TagChip>
               <Button
                 type="button"
                 variant="ghost"
@@ -110,9 +111,9 @@ export const StackMigrationDiffs: React.FC = () => {
           <div className="flex items-center justify-between gap-2">
             <h4 className="type-block-title text-status-success">{current.afterTitle}</h4>
             <div className="flex items-center gap-2 shrink-0">
-              <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
+              <TagChip className="px-2 py-0.5 rounded border border-border text-muted-foreground">
                 {current.language}
-              </span>
+              </TagChip>
               <Button
                 type="button"
                 variant="ghost"

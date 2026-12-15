@@ -162,7 +162,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
             <label
               key={protocol.id}
               aria-label={`Select ${protocol.name}`}
-              className={`glass-panel p-4 cursor-pointer transition-all max-md:min-h-touch ${
+              className={`rounded-2xl border border-border bg-card p-4 cursor-pointer transition-all max-md:min-h-touch ${
                 isSelected ? 'ring-2 ring-primary' : 'hover:border-primary/50'
               }`}
             >
@@ -207,7 +207,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
       </div>
 
       {selected.length > 0 && (
-        <div className="glass-panel p-3 flex items-center justify-between flex-wrap gap-2 text-xs">
+        <div className="rounded-2xl border border-border bg-card p-3 flex items-center justify-between flex-wrap gap-2 text-xs">
           <span className="text-sm text-foreground font-medium">
             {selected.length} protocol{selected.length !== 1 ? 's' : ''} selected
           </span>
@@ -291,7 +291,7 @@ export const ProtocolSecurityAnalyzer: React.FC<ProtocolSecurityAnalyzerProps> =
         />
       )}
 
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <div className="flex items-center gap-2">
           <KeyRound size={16} className="text-primary" />
           <h3 className="type-block-title">

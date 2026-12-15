@@ -243,7 +243,10 @@ export const RotationAttemptPanel: React.FC<{ onInteract?: () => void }> = ({ on
   const [newSecret, setNewSecret] = useState<RotationNewSecret>('token-made')
   const out = rotationAttempt(session, newSecret)
   return (
-    <div className="glass-panel p-3 space-y-3" data-testid="rotation-attempt">
+    <div
+      className="rounded-2xl border border-border bg-card p-3 space-y-3"
+      data-testid="rotation-attempt"
+    >
       <p className="text-sm font-semibold text-foreground">Try to start a rotation</p>
       <p className="text-xs text-muted-foreground">
         The token checks the session first, then the parameter set, whether the seeds differ,
@@ -309,7 +312,10 @@ export const RotationView: React.FC<{ onInteract: () => void }> = ({ onInteract 
           onInteract()
         }}
       />
-      <div className="glass-panel p-3 space-y-3" data-testid="rotation-step">
+      <div
+        className="rounded-2xl border border-border bg-card p-3 space-y-3"
+        data-testid="rotation-step"
+      >
         <RotationIllustration viz={step.viz} />
         <p className="text-xs font-mono text-muted-foreground">{step.actor}</p>
         <h4 className="type-block-title">{step.title}</h4>
@@ -337,7 +343,7 @@ export const RotationView: React.FC<{ onInteract: () => void }> = ({ onInteract 
         </div>
       </div>
       <RotationAttemptPanel onInteract={onInteract} />
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
         <p>
           <strong className="text-foreground">Measured, N = 2¹⁶:</strong> the rotation key is{' '}
           {ROTATION_MEASURED.keyBytes.toLocaleString('en-US')} B (
@@ -371,7 +377,10 @@ export const SharedSwitchesPanel: React.FC<{ onInteract?: () => void }> = ({ onI
   const [flooding, setFlooding] = useState(false)
   const out = sharedOutcome(independent, flooding)
   return (
-    <div className="glass-panel p-3 space-y-3" data-testid="shared-switches">
+    <div
+      className="rounded-2xl border border-border bg-card p-3 space-y-3"
+      data-testid="shared-switches"
+    >
       <p className="text-sm font-semibold text-foreground">What does sharing fix, and what not?</p>
       <p className="text-xs text-muted-foreground">Approvals for the two tokens</p>
       <Toggle
@@ -457,7 +466,10 @@ export const SharedDecryptView: React.FC<{ onInteract: () => void }> = ({ onInte
           onInteract()
         }}
       />
-      <div className="glass-panel p-3 space-y-3" data-testid="shared-step">
+      <div
+        className="rounded-2xl border border-border bg-card p-3 space-y-3"
+        data-testid="shared-step"
+      >
         <SharedIllustration viz={step.viz} />
         <p className="text-xs font-mono text-muted-foreground">{step.actor}</p>
         <h4 className="type-block-title">{step.title}</h4>

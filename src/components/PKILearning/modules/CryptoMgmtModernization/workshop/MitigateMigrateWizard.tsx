@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { AlertTriangle, ArrowRight, CheckCircle2, GitFork, RefreshCw } from 'lucide-react'
 import type { CbomExportItem } from '../data/workshopTypes'
+import { RoleButton } from '@/components/grammar'
 
 interface MitigateMigrateWizardProps {
   cbomAssets: CbomExportItem[]
@@ -169,28 +170,28 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             )}
             <div className="space-y-2">
               {assetOptions.map((opt) => (
-                <Button
+                <RoleButton
+                  emphasis="primary"
                   key={opt.name}
-                  variant={selectedAsset === opt.name ? 'gradient' : 'outline'}
                   onClick={() => setSelectedAsset(opt.name)}
                   className="whitespace-normal w-full h-auto p-3 text-left flex-col items-start text-xs"
                 >
                   <div className="font-bold">{opt.name}</div>
                   <div className="type-small font-normal mt-0.5 opacity-80">{opt.description}</div>
-                </Button>
+                </RoleButton>
               ))}
             </div>
           </div>
 
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             disabled={!selectedAsset}
             onClick={() => setPhase('questions')}
             className="w-full sm:w-auto flex items-center gap-2"
           >
             Start Assessment
             <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       )}
 
@@ -210,20 +211,20 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
                 </div>
                 <p className="text-xs text-muted-foreground">{q.context}</p>
                 <div className="flex gap-2">
-                  <Button
-                    variant={answers[i] === 'yes' ? 'gradient' : 'outline'}
+                  <RoleButton
+                    emphasis="primary"
                     onClick={() => setAnswer(i, 'yes')}
                     className="text-xs px-4"
                   >
                     Yes
-                  </Button>
-                  <Button
-                    variant={answers[i] === 'no' ? 'gradient' : 'outline'}
+                  </RoleButton>
+                  <RoleButton
+                    emphasis="primary"
                     onClick={() => setAnswer(i, 'no')}
                     className="text-xs px-4"
                   >
                     No
-                  </Button>
+                  </RoleButton>
                 </div>
               </div>
             ))}
@@ -239,15 +240,15 @@ export const MitigateMigrateWizard: React.FC<MitigateMigrateWizardProps> = ({ cb
             )}
           </div>
 
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             disabled={!allAnswered}
             onClick={handleGetRecommendation}
             className="w-full sm:w-auto flex items-center gap-2"
           >
             Show planning suggestion
             <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       )}
 

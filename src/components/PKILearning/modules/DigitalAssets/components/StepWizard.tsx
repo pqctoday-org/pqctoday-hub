@@ -12,6 +12,7 @@ import {
   StepStrip,
   WizardFooter,
   verbLabel,
+  TagChip,
 } from '@/components/grammar'
 import { PlainEnglishRail } from './PlainEnglishRail'
 import { useLessonFlowBar } from '@/components/PKILearning/common/lessonStepBar'
@@ -279,9 +280,9 @@ export const StepWizard: React.FC<StepWizardProps> = ({
                       >
                         {tab}
                         {isCanonical && (
-                          <span className="type-chip ml-1.5 font-mono text-primary border border-primary/40 rounded px-1 py-[1px]">
+                          <TagChip className="ml-1.5 font-mono text-primary border border-primary/40 rounded px-1 py-[1px]">
                             canonical
-                          </span>
+                          </TagChip>
                         )}
                       </Button>
                     )

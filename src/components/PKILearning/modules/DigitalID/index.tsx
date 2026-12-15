@@ -234,7 +234,7 @@ export const DigitalIDModule: React.FC<{ onBack?: () => void }> = ({ onBack }) =
           </Button>
         )}
       </div>
-      <div className="min-h-[44px]">
+      <div className="min-h-touch">
         {(wallet.keys.length > 0 || wallet.credentials.length > 0) && (
           <WorkshopStartOver onClick={handleReset} />
         )}

@@ -29,6 +29,7 @@ import {
 } from '../data/ccEuData'
 import { SecurityTargetScopeExercise } from './SecurityTargetScopeExercise'
 import { CheckedOn } from '../components/sections/CcEuSections'
+import { RoleButton } from '@/components/grammar'
 
 const VERDICTS: ClaimVerdict[] = ['supported', 'not-supported', 'not-shown']
 
@@ -126,7 +127,7 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="min-w-0 max-w-full space-y-6 overflow-x-hidden">
-      <div className="glass-panel space-y-3 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-3 p-5">
         <div className="flex items-start gap-3">
           <FileSearch size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
           <div className="space-y-1 text-sm text-foreground/90">
@@ -144,23 +145,25 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
           {CC_DECODER_RECORDS.map((r) => {
             const p = progress.find((x) => x.id === r.id)
             return (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={r.id}
-                variant={r.id === record.id ? 'gradient' : 'outline'}
-                size="sm"
+                dense
                 aria-pressed={r.id === record.id}
                 onClick={() => setRecordId(r.id)}
               >
                 {p?.done ? <CheckCircle2 size={14} className="mr-1.5" aria-hidden="true" /> : null}
                 {r.shortName}
-              </Button>
+              </RoleButton>
             )
           })}
         </div>
       </div>
 
       {/* 1 — headline vs full claim */}
-      <div className={`glass-panel space-y-4 p-5 ${ring('components')}`}>
+      <div
+        className={`rounded-2xl border border-border bg-card space-y-4 p-5 ${ring('components')}`}
+      >
         <h3 className="type-block-title">1. What did the “{record.eal}” get augmented with?</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border border-border bg-muted/40 p-3">
@@ -232,7 +235,9 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
       </div>
 
       {/* 2 — the record */}
-      <div className={`glass-panel space-y-3 p-5 ${ring('recognition')}`}>
+      <div
+        className={`rounded-2xl border border-border bg-card space-y-3 p-5 ${ring('recognition')}`}
+      >
         <h3 className="type-block-title">2. What the record says</h3>
         <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
           <dt className="text-muted-foreground">Product</dt>
@@ -270,7 +275,7 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
       </div>
 
       {/* 3 — claims */}
-      <div className={`glass-panel space-y-4 p-5 ${ring('claims')}`}>
+      <div className={`rounded-2xl border border-border bg-card space-y-4 p-5 ${ring('claims')}`}>
         <h3 className="type-block-title">3. Which claims does this record support?</h3>
         <ul className="space-y-4">
           {record.claims.map((c) => {
@@ -313,7 +318,7 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
       </div>
 
       {/* Artifact */}
-      <div className="glass-panel space-y-2 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-2 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="type-block-title">Your decoded claim</h3>
           <CopyButton text={artifact} label="Copy decoded claim" />
@@ -326,7 +331,7 @@ export const CcClaimDecoder: FC<CertWorkshopStepProps> = ({ config }) => {
       </div>
 
       {/* Comparison */}
-      <div className="glass-panel space-y-3 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-3 p-5">
         <h3 className="type-block-title">The three side by side — rank them?</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

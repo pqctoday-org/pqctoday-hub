@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useMemo } from 'react'
-import { Expander, StatTiles } from '@/components/grammar'
+import { Expander, StatTiles, TagChip } from '@/components/grammar'
 import { HeartPulse, Clock, Shield, AlertTriangle, Eye } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -115,11 +115,11 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ profile, selected, onToggle
           </span>
 
           {/* Severity badge */}
-          <span
-            className={`type-chip inline-flex items-center gap-1 px-1.5 py-0.5 rounded border ${severityClasses}`}
+          <TagChip
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border ${severityClasses}`}
           >
             {profile.hndlExposure}
-          </span>
+          </TagChip>
         </span>
       </span>
     </Button>
@@ -142,7 +142,7 @@ const StigmaSection: React.FC<StigmaSectionProps> = ({ profiles }) => {
   if (profiles.length === 0) return null
 
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <Expander
         defaultOpen
         title={
@@ -323,7 +323,7 @@ export const PatientPrivacyMapper: React.FC = () => {
       </p>
 
       {/* ── Data Category Selector ──────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Shield size={16} className="text-primary" />
@@ -388,7 +388,7 @@ export const PatientPrivacyMapper: React.FC = () => {
 
       {/* ── CRQC Year Slider + Timeline Visualization ───────────────────────── */}
       {selectedProfiles.length > 0 && (
-        <div className="glass-panel p-4 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
           <div className="flex items-center gap-2 mb-1">
             <Clock size={16} className="text-secondary" />
             <h3 className="type-block-title">HNDL Exposure Timeline</h3>
@@ -487,7 +487,7 @@ export const PatientPrivacyMapper: React.FC = () => {
 
       {/* ── Regulatory Overlay Table ────────────────────────────────────────── */}
       {selectedProfiles.length > 0 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-3">
             <Shield size={16} className="text-primary" />
             <h3 className="type-block-title">Regulatory Overlay</h3>

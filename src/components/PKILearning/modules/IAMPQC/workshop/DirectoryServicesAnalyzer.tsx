@@ -125,7 +125,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
       </div>
 
       {/* Tab Selector */}
-      <div className="glass-panel p-1 flex flex-wrap gap-1">
+      <div className="rounded-2xl border border-border bg-card p-1 flex flex-wrap gap-1">
         {(Object.keys(TAB_LABELS) as DirectoryTab[]).map((tab) => (
           <Button
             variant="ghost"
@@ -146,7 +146,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
       </div>
 
       {/* Quantum Risk Score */}
-      <div className={`glass-panel p-5 border ${hndlStyle.bg}`}>
+      <div className={`rounded-2xl border border-border bg-card p-5 border ${hndlStyle.bg}`}>
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex items-center gap-3 flex-1">
             <Database size={24} className={hndlStyle.color} aria-hidden="true" />
@@ -182,7 +182,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
 
       {/* Protocols and Algorithms */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="text-xs font-bold text-foreground mb-3 flex items-center gap-2">
             <Shield size={14} className="text-primary" aria-hidden="true" />
             Authentication Protocols
@@ -217,7 +217,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
           </div>
         </div>
 
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="text-xs font-bold text-foreground mb-3 flex items-center gap-2">
             <Clock size={14} className="text-primary" aria-hidden="true" />
             Vendor Timeline
@@ -231,7 +231,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
       </div>
 
       {/* Vulnerabilities */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="text-sm font-bold text-foreground mb-3 flex items-center gap-2">
           <AlertTriangle size={16} className="text-warning" aria-hidden="true" />
           Quantum Vulnerabilities ({service.vulnerabilities.length} identified)
@@ -252,7 +252,7 @@ export const DirectoryServicesAnalyzer: React.FC = () => {
       </div>
 
       {/* Attack Scenarios */}
-      <div className="glass-panel p-5 border-warning/20">
+      <div className="rounded-2xl border border-border bg-card p-5 border-warning/20">
         <div className="flex items-center justify-between mb-3">
           <div className="text-sm font-bold text-foreground flex items-center gap-2">
             <AlertTriangle size={16} className="text-warning" aria-hidden="true" />

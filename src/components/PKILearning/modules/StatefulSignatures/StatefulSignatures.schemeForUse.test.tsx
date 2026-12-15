@@ -6,7 +6,7 @@
  * must appear nowhere on the page.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -192,6 +192,7 @@ describe('Which scheme for which use - the section', () => {
 
 describe('Which scheme for which use - on the Learn tab', () => {
   it('comes after "What the lab tests"', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -199,6 +200,7 @@ describe('Which scheme for which use - on the Learn tab', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Open all' }))
     const lab = screen.getByRole('heading', { name: 'What the lab tests' })
     const scheme = screen.getByRole('heading', { name: 'Which scheme for which use' })
     const FOLLOWS = Node.DOCUMENT_POSITION_FOLLOWING

@@ -124,7 +124,7 @@ export function FormatChooser() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <FileText size={18} className="text-primary" />
           <h3 className="type-block-title">CycloneDX vs SPDX for a CBOM</h3>
@@ -156,7 +156,7 @@ export function FormatChooser() {
       </div>
 
       <div className="grid gap-2 lg:grid-cols-2">
-        <div className="glass-panel p-3">
+        <div className="rounded-2xl border border-border bg-card p-3">
           <div className="mb-2 text-xs font-semibold text-status-success">
             CycloneDX 1.7 ✓ expresses the crypto
           </div>
@@ -164,7 +164,7 @@ export function FormatChooser() {
             {JSON.stringify(cycloneDX(asset), null, 2)}
           </pre>
         </div>
-        <div className="glass-panel p-3">
+        <div className="rounded-2xl border border-border bg-card p-3">
           <div className="mb-2 text-xs font-semibold text-status-error">
             SPDX 3.0.1 ✗ no crypto model
           </div>
@@ -174,7 +174,7 @@ export function FormatChooser() {
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-2">Feature matrix</h4>
         <div className="space-y-1">
           {MATRIX.map((m) => (

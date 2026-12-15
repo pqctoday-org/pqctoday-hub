@@ -4,6 +4,7 @@ import { Clock, Compass, GitBranch } from 'lucide-react'
 import { KEM_HISTORY } from '../data/kemHistory'
 import { CANDIDATES } from '../data/candidates'
 import { FAMILIES } from '../data/families'
+import { TagChip } from '@/components/grammar'
 
 const PHASES = [
   {
@@ -48,7 +49,7 @@ export const FutureRoundsForecaster: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Phased timeline */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
           <Clock size={16} className="text-primary" /> Standardisation cadence
         </h3>
@@ -63,7 +64,7 @@ export const FutureRoundsForecaster: React.FC = () => {
       </div>
 
       {/* Per-candidate bucketing */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
           <Compass size={16} className="text-primary" /> Where each candidate sits
         </h3>
@@ -96,7 +97,7 @@ export const FutureRoundsForecaster: React.FC = () => {
       </div>
 
       {/* KEM history rationale */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
           <GitBranch size={16} className="text-primary" /> The KEM track tells the future
         </h3>
@@ -119,12 +120,10 @@ export const FutureRoundsForecaster: React.FC = () => {
                 </div>
                 <p className="text-xs text-muted-foreground leading-snug mt-1">{entry.summary}</p>
               </div>
-              <span
-                className={`type-chip px-2 py-0.5 rounded border ${KEM_OUTCOME_TONE[entry.outcome]}`}
-              >
+              <TagChip className={`px-2 py-0.5 rounded border ${KEM_OUTCOME_TONE[entry.outcome]}`}>
                 {entry.outcome}
                 {entry.finalName ? ` · ${entry.finalName}` : ''}
-              </span>
+              </TagChip>
             </div>
           ))}
         </div>

@@ -172,7 +172,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Key type comparison */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">
           SSH Host Key Types: Classical vs PQC
         </div>
@@ -236,7 +236,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
       </div>
 
       {/* Step-by-step wizard */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-4">Migration Wizard</div>
 
         {/* Step progress */}
@@ -321,7 +321,7 @@ export const SSHHostKeyMigrator: React.FC = () => {
       </div>
 
       {/* Client compatibility matrix */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">
           SSH Client Compatibility Matrix
         </div>

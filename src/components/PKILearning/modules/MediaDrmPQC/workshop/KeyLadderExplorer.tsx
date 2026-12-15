@@ -19,6 +19,7 @@ import {
   RUNGS_BY_SCHEME,
   type LadderRung,
 } from '../data/ladderData'
+import { RoleButton } from '@/components/grammar'
 
 const SCHEMES: { id: LadderRung['scheme']; label: string; edition: string }[] = [
   { id: 'AACS', label: 'AACS', edition: `${AACS_EDITION} (${AACS_DATE})` },
@@ -50,7 +51,7 @@ export const KeyLadderExplorer = ({
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <KeyRound size={20} className="text-primary" />
@@ -66,16 +67,16 @@ export const KeyLadderExplorer = ({
 
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Scheme">
           {SCHEMES.map((s) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={s.id}
               type="button"
-              variant={scheme === s.id ? 'gradient' : 'outline'}
               onClick={() => pick(s.id)}
               className="px-3 py-1 text-xs"
               aria-pressed={scheme === s.id}
             >
               {s.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
         <p className="text-xs text-muted-foreground">Edition read: {edition}.</p>
@@ -94,7 +95,7 @@ export const KeyLadderExplorer = ({
         </div>
       </section>
 
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <ol className="space-y-2">
           {rungs.map((r) => (
             <li key={r.id}>
@@ -126,7 +127,10 @@ export const KeyLadderExplorer = ({
         </ol>
       </section>
 
-      <section className="glass-panel p-6 space-y-3" aria-live="polite">
+      <section
+        className="rounded-2xl border border-border bg-card p-6 space-y-3"
+        aria-live="polite"
+      >
         <h4 className="type-block-title">{selected.name}</h4>
         <p className="text-sm text-muted-foreground">{selected.what}</p>
         <dl className="grid gap-3 sm:grid-cols-3 text-sm">

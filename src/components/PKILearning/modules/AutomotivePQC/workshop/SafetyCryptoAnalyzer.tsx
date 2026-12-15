@@ -9,6 +9,7 @@ import { ALGORITHM_THROUGHPUT, AUTOMOTIVE_TIMING_BASIS } from '../data/sensorFus
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 const AUTOMOTIVE_KAT_SPECS: KatTestSpec[] = [
   {
@@ -108,11 +109,9 @@ function FunctionCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
         <span className="type-block-title">{fn.name}</span>
-        <span
-          className={`shrink-0 type-chip px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
-        >
+        <TagChip className={`shrink-0 px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}>
           {ASIL_LABELS[fn.asilLevel]}
-        </span>
+        </TagChip>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 type-small text-muted-foreground">
         <span className="flex items-center gap-1">
@@ -130,16 +129,16 @@ function FunctionCard({
 
 function FunctionDetail({ fn }: { fn: AutomotiveFunctionProfile }) {
   return (
-    <div className="glass-panel p-4 space-y-4">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="flex items-center gap-2 mb-1">
         <Car size={16} className="text-primary" />
         <h4 className="type-block-title">{fn.name}</h4>
-        <span className={`type-chip px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}>
+        <TagChip className={`px-1.5 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}>
           {ASIL_LABELS[fn.asilLevel]}
-        </span>
-        <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+        </TagChip>
+        <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
           {FAIL_MODE_LABELS[fn.failMode]}
-        </span>
+        </TagChip>
       </div>
 
       {/* Crypto in Path */}
@@ -147,12 +146,12 @@ function FunctionDetail({ fn }: { fn: AutomotiveFunctionProfile }) {
         <p className="text-xs font-bold text-foreground mb-1.5">Cryptography in Critical Path</p>
         <div className="flex flex-wrap gap-1.5">
           {fn.cryptoInPath.map((cp) => (
-            <span
+            <TagChip
               key={cp}
-              className="type-chip px-2 py-1 rounded bg-muted border border-border text-foreground"
+              className="px-2 py-1 rounded bg-muted border border-border text-foreground"
             >
               {cp}
-            </span>
+            </TagChip>
           ))}
         </div>
       </div>
@@ -200,7 +199,7 @@ function FunctionDetail({ fn }: { fn: AutomotiveFunctionProfile }) {
 
 function RiskMatrixHeatmap() {
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <h4 className="type-block-title mb-1 flex items-center gap-2">
         <AlertTriangle size={16} className="text-status-warning" />
         Primitive Timing Input Comparison
@@ -233,11 +232,9 @@ function RiskMatrixHeatmap() {
               <tr key={fn.id} className={idx % 2 === 1 ? 'bg-muted/30' : ''}>
                 <td className="p-2">
                   <div className="flex items-center gap-2">
-                    <span
-                      className={`type-chip px-1 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}
-                    >
+                    <TagChip className={`px-1 py-0.5 rounded border ${ASIL_COLORS[fn.asilLevel]}`}>
                       {fn.asilLevel}
-                    </span>
+                    </TagChip>
                     <span className="text-xs text-foreground font-medium whitespace-nowrap">
                       {fn.name}
                     </span>
@@ -289,7 +286,7 @@ function RiskMatrixHeatmap() {
 
 function ASILRequirementsTable() {
   return (
-    <div className="glass-panel p-4">
+    <div className="rounded-2xl border border-border bg-card p-4">
       <h4 className="type-block-title mb-1 flex items-center gap-2">
         <Info size={16} className="text-primary" />
         Example crypto design assumptions by ASIL (not ISO 26262 requirements)
@@ -320,11 +317,9 @@ function ASILRequirementsTable() {
             {ASIL_CRYPTO_REQUIREMENTS.map((req, idx) => (
               <tr key={req.asilLevel} className={idx % 2 === 1 ? 'bg-muted/30' : ''}>
                 <td className="p-2">
-                  <span
-                    className={`type-chip px-1.5 py-0.5 rounded border ${ASIL_COLORS[req.asilLevel]}`}
-                  >
+                  <TagChip className={`px-1.5 py-0.5 rounded border ${ASIL_COLORS[req.asilLevel]}`}>
                     {ASIL_LABELS[req.asilLevel]}
-                  </span>
+                  </TagChip>
                 </td>
                 <td className="p-2 text-xs text-foreground font-mono">{req.diagnosticCoverage}</td>
                 <td className="p-2 text-xs text-foreground">{req.cryptoRequirement}</td>
@@ -359,7 +354,7 @@ export const SafetyCryptoAnalyzer: React.FC = () => {
       </p>
 
       {/* Function Selector */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Car size={16} className="text-primary" />
           Select Automotive Function

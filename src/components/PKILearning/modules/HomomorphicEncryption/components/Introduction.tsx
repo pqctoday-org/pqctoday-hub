@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   Sigma,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection, useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -31,6 +30,7 @@ import {
   FheUseCasesSection,
 } from './FheContextSections'
 import type { OpenLifecycleView } from '../workshop/fheRotationSharedData'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -137,9 +137,9 @@ export const Introduction: React.FC<IntroductionProps> = ({
               custody, controlled decryption, rotation and shared decryption.
             </p>
           </div>
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="shrink-0">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">
             Open Workshop <ArrowRight size={14} className="ml-1" />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

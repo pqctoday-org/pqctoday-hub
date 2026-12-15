@@ -85,7 +85,7 @@ export const PipelineCryptoInventory: React.FC = () => {
       />
 
       {/* Filters */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex flex-wrap gap-3">
           <FilterDropdown
             items={HNDL_ITEMS}
@@ -227,7 +227,7 @@ export const PipelineCryptoInventory: React.FC = () => {
         )}
 
         {filteredStages.length === 0 && (
-          <div className="glass-panel p-8 text-center">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <p className="text-sm text-muted-foreground">
               No pipeline stages match the current filters.
             </p>

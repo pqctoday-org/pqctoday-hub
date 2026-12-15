@@ -15,6 +15,7 @@ import {
   type ScanResult,
 } from '../data/testingConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 const RISK_COLOR = (score: number) => {
   if (score >= 80) return 'text-destructive'
@@ -149,8 +150,8 @@ export const ActivePQCScanner: React.FC = () => {
             </Button>
           )}
           {!scanned ? (
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={runScan}
               disabled={selected.size === 0 || scanning}
               className="text-xs px-4 py-1.5 rounded font-semibold disabled:opacity-40 transition-colors"
@@ -158,7 +159,7 @@ export const ActivePQCScanner: React.FC = () => {
               {scanning
                 ? 'Scanning…'
                 : `Scan ${selected.size} target${selected.size !== 1 ? 's' : ''}`}
-            </Button>
+            </RoleButton>
           ) : (
             <Button
               variant="ghost"
@@ -197,11 +198,9 @@ export const ActivePQCScanner: React.FC = () => {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span
-                  className={`type-chip px-1.5 py-0.5 rounded border ${PROTO_BADGE[t.protocol]}`}
-                >
+                <TagChip className={`px-1.5 py-0.5 rounded border ${PROTO_BADGE[t.protocol]}`}>
                   {t.protocol}
-                </span>
+                </TagChip>
                 <span className="text-xs text-muted-foreground">{t.description}</span>
               </div>
             </Button>
@@ -254,11 +253,11 @@ export const ActivePQCScanner: React.FC = () => {
                           <span className="font-mono text-sm font-semibold text-foreground">
                             {target.hostname}:{target.port}
                           </span>
-                          <span
-                            className={`type-chip px-1.5 py-0.5 rounded border ${PROTO_BADGE[target.protocol]}`}
+                          <TagChip
+                            className={`px-1.5 py-0.5 rounded border ${PROTO_BADGE[target.protocol]}`}
                           >
                             {target.protocol}
-                          </span>
+                          </TagChip>
                         </div>
                         <div className="flex items-center gap-2">
                           <span

@@ -16,6 +16,7 @@ import { logQuizSession } from '@/utils/analytics'
 import { useIsMobileShell } from '@/hooks/useIsMobileShell'
 import { MobileQuizResults } from '@/components/Mobile/screens/MobileQuizResults'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 const MODULE_ID = 'quiz'
 const SECONDS_PER_QUESTION = 45
@@ -622,8 +623,8 @@ export const QuizModule: React.FC = () => {
               Back to {persona.label} only
             </Button>
           )}
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={() => {
               mobileAutoStarted.current = true
               handleStart('category', initialCategories, undefined, QUICK_PICK_QUESTIONS)
@@ -631,7 +632,7 @@ export const QuizModule: React.FC = () => {
           >
             Quick pick ({QUICK_PICK_QUESTIONS} questions, about {aboutMinutes(QUICK_PICK_QUESTIONS)}{' '}
             min)
-          </Button>
+          </RoleButton>
           <Button
             variant="outline"
             onClick={() => {

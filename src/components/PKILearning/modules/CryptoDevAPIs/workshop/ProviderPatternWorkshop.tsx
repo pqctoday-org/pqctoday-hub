@@ -9,8 +9,8 @@ import { LiveHSMToggle } from '@/components/shared/LiveHSMToggle'
 import { Pkcs11LogPanel } from '@/components/shared/Pkcs11LogPanel'
 import { HsmKeyInspector } from '@/components/shared/HsmKeyInspector'
 import { hsm_generateMLDSAKeyPair, hsm_extractKeyValue, hsm_getMechanismList } from '@/wasm/softhsm'
-import { Button } from '@/components/ui/button'
 import { formatSessionTime } from '@/lib/format'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 const PKCS11_LIVE_OPERATIONS = [
   'C_Initialize',
@@ -169,7 +169,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
       </div>
 
       {/* Provider Pattern Explainer */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Code2 size={18} className="text-primary" />
           Provider Registration Patterns
@@ -196,11 +196,11 @@ export const ProviderPatternWorkshop: React.FC = () => {
 
       {/* Live HSM Demo — shown when PKCS#11 API is selected */}
       {(apiFilter === 'All' || apiFilter === 'pkcs11') && hsm.isReady && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold">Run PKCS#11 Session Lifecycle Demo</p>
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={runPkcs11Demo}
               disabled={liveRunning}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded transition-colors disabled:opacity-50"
@@ -212,7 +212,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
               ) : (
                 'Run session demo'
               )}
-            </Button>
+            </RoleButton>
           </div>
 
           <p className="text-xs text-muted-foreground">
@@ -251,7 +251,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
           </span>
         </h3>
         {examples.length === 0 && (
-          <div className="glass-panel p-8 text-center text-muted-foreground">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
             No code examples for this combination. Try a different operation or API.
           </div>
         )}
@@ -261,13 +261,13 @@ export const ProviderPatternWorkshop: React.FC = () => {
             // Bouncy Castle has a Java and a C# key generation example: the language keeps the key unique.
             <div
               key={`${ex.apiId}-${ex.operation}-${ex.language}`}
-              className="glass-panel overflow-hidden"
+              className="rounded-2xl border border-border bg-card overflow-hidden"
             >
               <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-muted/30">
                 <span className="font-semibold text-foreground">{api?.name ?? ex.apiId}</span>
-                <span className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground">
+                <TagChip className="px-2 py-0.5 rounded border border-border text-muted-foreground">
                   {ex.language}
-                </span>
+                </TagChip>
                 <span className="text-xs text-primary ml-auto font-mono">{ex.algorithm}</span>
               </div>
               <pre className="overflow-x-auto p-4 text-sm font-mono text-foreground leading-relaxed">
@@ -285,7 +285,7 @@ export const ProviderPatternWorkshop: React.FC = () => {
       </div>
 
       {/* Key Insight */}
-      <div className="glass-panel p-4 border-l-4 border-primary">
+      <div className="rounded-2xl border border-border bg-card p-4 border-l-4 border-primary">
         <h4 className="type-block-title mb-2">
           Key Insight: Separate Business Intent from Algorithm Details
         </h4>

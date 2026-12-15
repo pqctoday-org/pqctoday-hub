@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, type FC } from 'react'
-import { ClipboardCheck, ScrollText, Network, Package, ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ClipboardCheck, ScrollText, Network, Package } from 'lucide-react'
 import { Introduction } from './components/Introduction'
 import { InfrastructureSelector } from './components/InfrastructureSelector'
 import { VendorScorecardBuilder } from './components/VendorScorecardBuilder'
@@ -10,6 +9,7 @@ import { ContractClauseGenerator } from './components/ContractClauseGenerator'
 import { SupplyChainRiskMatrix } from './components/SupplyChainRiskMatrix'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import manifest from './manifest'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 const PARTS: WorkshopPart[] = [
   {
@@ -127,14 +127,10 @@ function ExercisesTab({
               </div>
               {onNavigateToWorkshop && (
                 <div className="flex justify-end">
-                  <Button
-                    variant="outline"
-                    size="sm"
+                  <ExerciseStepButton
+                    stepIndex={exercise.step}
                     onClick={() => onNavigateToWorkshop(exercise.step)}
-                    className="gap-1.5 border-primary text-primary hover:bg-primary/10"
-                  >
-                    {exercise.cta} <ArrowRight size={13} />
-                  </Button>
+                  />
                 </div>
               )}
             </div>

@@ -12,7 +12,7 @@
 import { useMemo, useState } from 'react'
 import { Clock, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { LTV_STAGES, LTV_SCENARIO, longevityScenario } from '../data/trustServicesData'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 const ARCHIVE_EXAMPLE = {
   signerExpiry: 2029,
@@ -28,7 +28,10 @@ function ArchiveRenewalPractice() {
   const inTime = renewalYear < deadline
 
   return (
-    <section className="glass-panel space-y-4 p-4 sm:p-6" aria-labelledby="archive-renewal">
+    <section
+      className="rounded-2xl border border-border bg-card space-y-4 p-4 sm:p-6"
+      aria-labelledby="archive-renewal"
+    >
       <div className="space-y-2">
         <h4 id="archive-renewal" className="type-block-title">
           Choose an archive renewal plan
@@ -53,16 +56,16 @@ function ArchiveRenewalPractice() {
         <legend className="mb-2 text-sm font-medium">Planned renewal year</legend>
         <div className="flex flex-wrap gap-2">
           {ARCHIVE_EXAMPLE.reviewYears.map((year) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={year}
               type="button"
-              variant={renewalYear === year ? 'gradient' : 'outline'}
               aria-pressed={renewalYear === year}
               onClick={() => setRenewalYear(year)}
               className="min-h-touch"
             >
               {year}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </fieldset>
@@ -135,7 +138,7 @@ export const SignatureLongevityCalculator = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Clock size={20} className="text-primary" />
@@ -154,23 +157,23 @@ export const SignatureLongevityCalculator = () => {
           </legend>
           <div className="flex flex-wrap gap-1.5">
             {HORIZONS.map((h) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={h.years}
                 type="button"
-                variant={horizon === h.years ? 'gradient' : 'outline'}
                 onClick={() => setHorizon(h.years)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={horizon === h.years}
               >
                 {h.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </fieldset>
       </section>
 
       <section
-        className={`glass-panel p-6 border-l-4 ${
+        className={`rounded-2xl border border-border bg-card p-6 border-l-4 ${
           spansAlgorithmChange ? 'border-l-status-warning' : 'border-l-status-success'
         }`}
       >
@@ -219,12 +222,10 @@ export const SignatureLongevityCalculator = () => {
       <section className="space-y-3">
         <h4 className="type-block-title">Stages inside a {horizon}-year window</h4>
         {inScope.map((s) => (
-          <div key={s.id} className="glass-panel p-5">
+          <div key={s.id} className="rounded-2xl border border-border bg-card p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h5 className="type-block-title">{s.label}</h5>
-              <span className="type-chip px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                {s.horizon}
-              </span>
+              <TagChip className="px-2 py-0.5 bg-muted text-muted-foreground">{s.horizon}</TagChip>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{s.risk}</p>
             <p className="mt-1 text-sm text-foreground">{s.action}</p>

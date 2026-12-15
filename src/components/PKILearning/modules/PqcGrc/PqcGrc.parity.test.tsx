@@ -5,7 +5,7 @@
  * adopts <ModuleShell>, proving the conversion is behaviour-preserving.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -20,6 +20,8 @@ describe('PqcGrc render parity', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open all' }))
     // header title
     expect(screen.getByRole('heading', { name: 'PQC GRC' })).toBeInTheDocument()
     // in-page description differs from the catalog description (the override slot)

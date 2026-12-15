@@ -12,6 +12,7 @@ import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
 import { Button } from '@/components/ui/button'
 import { ErrorAlert } from '@/components/ui/error-alert'
 import { LESSON_TEXT } from '../data/lessonText'
+import { RoleButton } from '@/components/grammar'
 
 const TEXT = LESSON_TEXT.workshop.replacement
 
@@ -87,7 +88,7 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <h3 className="type-block-title">{TEXT.title}</h3>
         <p className="text-sm text-muted-foreground">{TEXT.intro}</p>
         <p className="text-xs text-muted-foreground" data-testid="parameter-note">
@@ -110,15 +111,15 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
             >
               {/* eslint-disable-next-line security/detect-object-injection -- index of a fixed three-item list */}
               <p className="text-sm text-foreground">{TEXT.kemSteps[index].text}</p>
-              <Button
+              <RoleButton
+                emphasis="primary"
                 type="button"
-                variant={step.done ? 'outline' : 'gradient'}
                 onClick={step.run}
                 disabled={!step.enabled}
               >
                 {/* eslint-disable-next-line security/detect-object-injection -- index of a fixed three-item list */}
                 {index + 1}. {TEXT.kemSteps[index].label}
-              </Button>
+              </RoleButton>
             </li>
           ))}
         </ol>
@@ -153,12 +154,12 @@ export const ReplacementStep = ({ onComplete }: { onComplete: () => void }) => {
         ) : null}
       </section>
 
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <p className="text-sm text-muted-foreground">{TEXT.sigIntro}</p>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant={sig ? 'outline' : 'gradient'} onClick={signAndVerify}>
+          <RoleButton emphasis="primary" type="button" onClick={signAndVerify}>
             Sign the sample update and verify it
-          </Button>
+          </RoleButton>
           <Button type="button" variant="outline" onClick={tamper} disabled={!sig}>
             {TEXT.tamperLabel}
           </Button>

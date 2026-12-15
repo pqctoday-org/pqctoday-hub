@@ -26,6 +26,7 @@ import {
   checkChannelBinding,
   type BindingCheck,
 } from './channelBinding'
+import { RoleButton } from '@/components/grammar'
 
 type Row = Pick<CheckResult, 'label' | 'passed' | 'attributedTo' | 'detail'> & { id: string }
 
@@ -189,7 +190,10 @@ export const AmdSnpReportVerifier: React.FC = () => {
 
   const r = result?.report
   return (
-    <div className="glass-panel p-4 space-y-4" data-testid="amd-snp-verifier">
+    <div
+      className="rounded-2xl border border-border bg-card p-4 space-y-4"
+      data-testid="amd-snp-verifier"
+    >
       <div>
         <h4 className="type-block-title flex items-center gap-2">
           <ShieldCheck size={16} className="text-primary" aria-hidden />
@@ -241,9 +245,9 @@ export const AmdSnpReportVerifier: React.FC = () => {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="gradient" size="sm" onClick={appraiseAsIs} disabled={running}>
+        <RoleButton emphasis="primary" dense onClick={appraiseAsIs} disabled={running}>
           Appraise recorded report
-        </Button>
+        </RoleButton>
         <Button variant="outline" size="sm" onClick={flip} disabled={running}>
           Flip one bit
         </Button>

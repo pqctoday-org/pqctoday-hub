@@ -3,7 +3,7 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
 import { Play, CheckCircle, Server, Cloud, RotateCcw, Loader2 } from 'lucide-react'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import {
   HSM_PKCS11_OPERATIONS,
@@ -435,7 +435,7 @@ export const Pkcs11Simulator: React.FC = () => {
       <TokenSigningCapability hsm={hsm} />
 
       {/* Progress Bar */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-muted-foreground">
             Operation {currentStep + 1} of {operations.length}
@@ -453,7 +453,7 @@ export const Pkcs11Simulator: React.FC = () => {
       </div>
 
       {/* Operation Flow Diagram — 4x2 grid */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Operation Flow</h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {operations.map((op, idx) => {
@@ -498,7 +498,7 @@ export const Pkcs11Simulator: React.FC = () => {
       </div>
 
       {/* Current Operation Detail */}
-      <div className="glass-panel p-6">
+      <div className="rounded-2xl border border-border bg-card p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h4 className="type-block-title">
@@ -555,8 +555,8 @@ export const Pkcs11Simulator: React.FC = () => {
         )}
 
         {!stepCompleted ? (
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={handleExecuteStep}
             disabled={isStepRunning}
             className="mb-4"
@@ -567,7 +567,7 @@ export const Pkcs11Simulator: React.FC = () => {
               <Play size={14} className="mr-1" fill="currentColor" />
             )}
             {isStepRunning ? 'Running…' : 'Run step'}
-          </Button>
+          </RoleButton>
         ) : (
           <div className="mb-4">
             {/* Output */}
@@ -657,9 +657,9 @@ export const Pkcs11Simulator: React.FC = () => {
             Next &rarr;
           </Button>
         ) : (
-          <Button variant="gradient" onClick={() => setShowVendorSummary(!showVendorSummary)}>
+          <RoleButton emphasis="primary" onClick={() => setShowVendorSummary(!showVendorSummary)}>
             {showVendorSummary ? 'Hide' : 'Show'} Vendor Summary
-          </Button>
+          </RoleButton>
         )}
       </div>
 
@@ -677,7 +677,7 @@ export const Pkcs11Simulator: React.FC = () => {
 
       {/* Vendor Summary (expandable at bottom) */}
       {showVendorSummary && (
-        <div className="glass-panel p-6">
+        <div className="rounded-2xl border border-border bg-card p-6">
           <h4 className="type-block-title mb-4">HSM Vendor PQC Support Summary</h4>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

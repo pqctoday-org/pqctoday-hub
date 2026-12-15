@@ -19,13 +19,13 @@ import {
 import { Link } from 'react-router'
 import { TimingBudgetExample } from './TimingBudgetExample'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { EstimateNote } from '@/components/ui/EstimateNote'
 import { SourcedLearnSection } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEM_LIFE_CYCLES_SECTION } from '../data/systemLifeCyclesSection'
+import { RoleButton } from '@/components/grammar'
 
 // -- Introduction Component --------------------------------------------------
 
@@ -1325,9 +1325,9 @@ export const AutomotivePQCIntroduction: React.FC<IntroductionProps> = ({
       {/* -- Reading Complete + Workshop CTA ----------------------------------- */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 glass-panel p-6">
         <ReadingCompleteButton />
-        <Button variant="gradient" onClick={onNavigateToWorkshop} className="gap-2">
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2">
           Ready for Workshop <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

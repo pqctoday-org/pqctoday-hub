@@ -19,12 +19,14 @@ vi.mock('../../../../store/useModuleStore', () => ({
   ),
 }))
 
-const renderModule = () =>
-  render(
+const renderModule = () => {
+  window.history.replaceState(null, '', '/?tab=learn')
+  return render(
     <MemoryRouter>
       <PQCCandidatesModule />
     </MemoryRouter>
   )
+}
 
 describe('PQCCandidatesModule', () => {
   it('renders the module title', () => {

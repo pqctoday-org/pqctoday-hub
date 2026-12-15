@@ -43,6 +43,7 @@ import {
   type PlannerScenarioId,
   type RouteChoice,
 } from '../data/fipsData'
+import { RoleButton } from '@/components/grammar'
 
 type Focus = 'route' | 'claim'
 
@@ -303,7 +304,7 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="min-w-0 max-w-full space-y-5 overflow-x-hidden">
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="mb-2 flex items-center gap-2">
           <ShieldCheck size={20} className="text-primary" aria-hidden="true" />
           <h2 className="type-section-title">
@@ -476,10 +477,10 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
       </Step>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="gradient" disabled={!complete} onClick={() => setChecked(true)}>
+        <RoleButton emphasis="primary" disabled={!complete} onClick={() => setChecked(true)}>
           <ClipboardList size={16} className="mr-2" aria-hidden="true" />
           Check my plan
-        </Button>
+        </RoleButton>
         <Button variant="outline" onClick={reset}>
           <RotateCcw size={16} className="mr-2" aria-hidden="true" />
           Reset
@@ -492,7 +493,7 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
       </div>
 
       {checked ? (
-        <div className="glass-panel space-y-3 p-5" aria-live="polite">
+        <div className="rounded-2xl border border-border bg-card space-y-3 p-5" aria-live="polite">
           <p className="text-sm font-bold text-foreground">
             {score} of 5 decisions defensible for “{scenario.title}”
           </p>
@@ -545,7 +546,7 @@ export const FipsLevelPlanner: FC<CertWorkshopStepProps> = ({ config }) => {
         </div>
       ) : null}
 
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="type-block-title">Your plan (copy it to keep)</h3>
           <CopyButton text={planText} label="Copy plan" />

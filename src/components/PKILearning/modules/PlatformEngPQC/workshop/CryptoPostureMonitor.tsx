@@ -284,7 +284,7 @@ const CapacityTab: React.FC = () => {
       </p>
 
       {/* Size Comparison Table */}
-      <div className="glass-panel overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <div className="p-4 border-b border-border">
           <h4 className="type-block-title">Cryptographic Object Size Comparison</h4>
         </div>
@@ -344,7 +344,7 @@ const CapacityTab: React.FC = () => {
       </div>
 
       {/* Interactive Calculator */}
-      <div className="glass-panel p-4 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
         <h4 className="type-block-title">Infrastructure Impact Calculator</h4>
         <p className="text-xs text-muted-foreground">
           Adjust the sample counts to estimate stored key/certificate material and daily handshake
@@ -539,7 +539,7 @@ const ACMETab: React.FC = () => {
 
       {/* Selected step detail */}
       {activeStep && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <div className="flex items-center gap-2">
             <div
               className={`w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center shrink-0 ${ACME_STATUS_COLORS[activeStep.status]}`}
@@ -576,7 +576,7 @@ const ACMETab: React.FC = () => {
       )}
 
       {/* Summary legend */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-eyebrow mb-3">Learning Topic Legend</h4>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {(Object.keys(ACME_STATUS_LABELS) as ACMEStep['status'][]).map((status) => (

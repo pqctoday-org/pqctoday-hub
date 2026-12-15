@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react'
 import { ArrowDownUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import {
   scoreAsset,
   getPriorityBand,
@@ -133,11 +133,11 @@ function AssetScoreRow({
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <span className="text-sm font-bold text-foreground truncate">{scored.name}</span>
                 {tierConfig && (
-                  <span
-                    className={`type-chip px-1.5 py-0.5 rounded border ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+                  <TagChip
+                    className={`px-1.5 py-0.5 rounded border ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
                   >
                     {tierConfig.label}
-                  </span>
+                  </TagChip>
                 )}
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -154,11 +154,11 @@ function AssetScoreRow({
               >
                 {scored.compositeScore}
               </div>
-              <span
-                className={`hidden sm:inline type-chip px-2 py-0.5 rounded border ${band.colorClass} ${band.bgClass}`}
+              <TagChip
+                className={`hidden sm:inline px-2 py-0.5 rounded border ${band.colorClass} ${band.bgClass}`}
               >
                 {band.label}
-              </span>
+              </TagChip>
             </div>
           </div>
         }
@@ -282,7 +282,7 @@ export const SensitivityScoringEngine: React.FC<SensitivityScoringEngineProps> =
   return (
     <div className="space-y-5">
       {/* Weight Sliders */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="type-block-title">Scoring Weights</h3>
           <span

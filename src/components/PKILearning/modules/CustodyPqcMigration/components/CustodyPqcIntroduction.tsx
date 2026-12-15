@@ -2,7 +2,6 @@
 import React from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, ShieldAlert, Layers, Cpu, KeyRound, Route, Eye, Table2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { ClaimLine, ReadingNote } from './ClaimLine'
@@ -11,6 +10,7 @@ import {
   TAKEAWAY_MATRIX,
   FIVE_HW_QUESTIONS,
 } from '../data/custodyPqcData'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -53,13 +53,13 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <ShieldAlert size={18} className="text-primary" aria-hidden="true" />
             7. Quantum Limits of HSM, MPC &amp; Enclaves (Delta)
           </h2>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => onNavigateToWorkshop(0)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
+            className="text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Open W5 Limits Check <ArrowRight size={12} aria-hidden="true" />
-          </Button>
+          </RoleButton>
         </div>
 
         <p className="text-sm text-muted-foreground">
@@ -250,13 +250,13 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <KeyRound size={18} className="text-primary" aria-hidden="true" />
             5c. Shamir Secret Sharing for Seeds (SLIP-39) &amp; VSS Deltas
           </h2>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => onNavigateToWorkshop(2)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
+            className="text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Open W8 Shamir &amp; Envelope Demo <ArrowRight size={12} aria-hidden="true" />
-          </Button>
+          </RoleButton>
         </div>
 
         <p className="text-sm text-muted-foreground">
@@ -304,13 +304,13 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <Cpu size={18} className="text-primary" aria-hidden="true" />
             5d. What &ldquo;Quantum-Ready&rdquo; Means on a Hardware Wallet
           </h2>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => onNavigateToWorkshop(3)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
+            className="text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Open W13 HW Claim Reader <ArrowRight size={12} aria-hidden="true" />
-          </Button>
+          </RoleButton>
         </div>
 
         <p className="text-sm text-muted-foreground">
@@ -352,13 +352,13 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <Layers size={18} className="text-primary" aria-hidden="true" />
             8d. Post-Quantum Smart Accounts from the Custody Point of View
           </h2>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => onNavigateToWorkshop(1)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
+            className="text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Test Account Types in W7 <ArrowRight size={12} aria-hidden="true" />
-          </Button>
+          </RoleButton>
         </div>
 
         <p className="text-sm text-muted-foreground">
@@ -407,13 +407,13 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             <Route size={18} className="text-primary" aria-hidden="true" />
             8c. Phased PQC Migration Path for a Custody Platform
           </h2>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => onNavigateToWorkshop(1)}
-            className="btn btn-secondary text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
+            className="text-xs px-3 py-1.5 flex items-center gap-1 max-md:min-h-touch"
           >
             Open W7 Migration Planner <ArrowRight size={12} aria-hidden="true" />
-          </Button>
+          </RoleButton>
         </div>
 
         <p className="text-sm text-muted-foreground">

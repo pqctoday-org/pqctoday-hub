@@ -8,9 +8,9 @@ import { PQCThreatSummary } from './PQCThreatSummary'
 import { DERIVATION_PATH_EXPLANATIONS } from '../utils/cryptoConstants'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { AIR_GAPPED_VAULT_SECTION } from '../data/airGappedVaultSection'
+import { RoleButton } from '@/components/grammar'
 
 interface BlockchainCryptoIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -291,13 +291,13 @@ export const BlockchainCryptoIntroduction: React.FC<BlockchainCryptoIntroduction
         <PQCThreatSummary />
 
         <div className="mt-4">
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="primary"
             onClick={onNavigateToWorkshop}
-            className="btn btn-primary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Try It in the Workshop <ArrowRight size={16} />
-          </Button>
+          </RoleButton>
         </div>
         <CryptoTermsNote terms={['secp256k1', 'ed25519', 'shors']} />
       </section>

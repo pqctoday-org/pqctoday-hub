@@ -18,12 +18,12 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { TLSHandshakeDiagram } from './TLSHandshakeDiagram'
 import { TLSKeyShareBudget } from './TLSKeyShareBudget'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
   MEASURED_HANDSHAKE_FACTS,
   formatBytes,
 } from '../../VPNSSHModule/data/measuredHandshakeFacts'
+import { RoleButton } from '@/components/grammar'
 
 interface TLSIntroductionProps {
   onNavigateToSimulate: () => void
@@ -365,13 +365,13 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             has expired).
           </p>
         </div>
-        <Button
-          variant="ghost"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToSimulate}
-          className="btn btn-primary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
+          className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
         >
           Try It in the Simulator <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </section>
 
       {/* Certificate Overhead Mitigations */}

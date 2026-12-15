@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback } from 'react'
 import { ShieldCheck, ArrowDown, Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip, RoleButton } from '@/components/grammar'
 import { CERT_CHAIN_TEMPLATE, type CertTemplate } from '../constants'
 
 interface GeneratedCert extends CertTemplate {
@@ -124,8 +123,8 @@ export const CertChainBuilder: React.FC = () => {
 
       {/* Build Button */}
       <div className="flex justify-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={handleBuildChain}
           disabled={isBuilding}
           className="text-sm px-6"
@@ -139,7 +138,7 @@ export const CertChainBuilder: React.FC = () => {
               <ShieldCheck size={14} className="mr-2" /> Build Chain
             </>
           )}
-        </Button>
+        </RoleButton>
       </div>
 
       {/* Chain Template (before building) */}
@@ -242,9 +241,9 @@ export const CertChainBuilder: React.FC = () => {
                               {cert.algorithm}
                             </span>
                             {cert.ekuOid && (
-                              <span className="type-chip px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
+                              <TagChip className="px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
                                 Code Signing
-                              </span>
+                              </TagChip>
                             )}
                           </span>
                           <span className="text-xs text-muted-foreground">
@@ -351,7 +350,7 @@ export const CertChainBuilder: React.FC = () => {
 
       {/* Chain Summary */}
       {certificates && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">Chain Summary</h4>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

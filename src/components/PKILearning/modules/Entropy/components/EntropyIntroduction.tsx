@@ -13,11 +13,11 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { DRBG_MECHANISMS, RNG_COMPARISON, SP800_90A_REV2_STATUS } from '../utils/entropyConstants'
 import { PQC_RANDOM_INPUTS, PQC_ERRATA_STATE } from '../utils/pqcRandomInputs'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RoleButton } from '@/components/grammar'
 
 interface EntropyIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -588,13 +588,13 @@ export const EntropyIntroduction: React.FC<EntropyIntroductionProps> = ({
           </p>
         </div>
 
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="flex items-center gap-2"
         >
           Try It in the Workshop <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </section>
 
       <ReadingCompleteButton />

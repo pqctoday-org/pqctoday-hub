@@ -348,22 +348,10 @@ for (const id of TAB_PATTERN_MODULES) {
     await openPhoneWorkshop(page)
   })
 
-  // PQC 101 shows one section at a time and marks each read with its own Next button, so it has no
-  // end-of-section tick; the other two draw every section on the page and tick at the end of each.
-  test(`module: /learn/${id} — mobile ${id === 'pqc-101' ? 'Next marks the section and moves on' : 'section tick toggles real read state'}`, async ({
-    page,
-  }) => {
+  test(`module: /learn/${id} — mobile section tick toggles real read state`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(`/learn/${id}`)
+    await page.goto(`/learn/${id}?tab=learn`)
     await settledMobileLesson(page)
-
-    if (id === 'pqc-101') {
-      const heading = page.locator('[data-section-id] h2').first()
-      const before = (await heading.textContent()) ?? ''
-      await page.getByRole('button', { name: 'Next →' }).click()
-      await expect(heading).not.toHaveText(before)
-      return
-    }
 
     const tick = await firstSectionTick(page)
     const before = await tick.isChecked()
@@ -375,7 +363,7 @@ for (const id of TAB_PATTERN_MODULES) {
 
   test(`module: /learn/${id} — axe clean at 390x844`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(`/learn/${id}`)
+    await page.goto(`/learn/${id}?tab=learn`)
     await settle(page)
     await assertNoNewViolations(page, id, 'mobile 390x844')
   })
@@ -415,7 +403,7 @@ for (const id of B3_SCROLLABLE_TABLE_MODULES) {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(`/learn/${id}`)
+    await page.goto(`/learn/${id}?tab=learn`)
     await settle(page)
 
     await injectAxe(page)
