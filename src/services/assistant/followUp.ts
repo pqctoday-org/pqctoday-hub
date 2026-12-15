@@ -591,8 +591,10 @@ export function isEllipticalFollowUp(question: string): boolean {
   return true
 }
 
-const COMPARE_PAIR_RX = /^compare\s+(?:them|those\s+two|these\s+two|the\s+two|both(?:\s+of\s+them)?)$/i
-const WHICH_PAIR_RX = /^which(?:\s+one)?\s+(is|are|has|have|offers?|uses?|supports?|gives?)\s+(.+)$/i
+const COMPARE_PAIR_RX =
+  /^compare\s+(?:them|those\s+two|these\s+two|the\s+two|both(?:\s+of\s+them)?)$/i
+const WHICH_PAIR_RX =
+  /^which(?:\s+one)?\s+(is|are|has|have|offers?|uses?|supports?|gives?)\s+(.+)$/i
 const AMBIGUOUS_PAIR_ITS_RX =
   /^(?:(?:and\s+)?(?:what|how)\s+about|what(?:'s|\s+is|\s+are))\s+its\s+(.+)$/i
 
@@ -602,10 +604,7 @@ const AMBIGUOUS_PAIR_ITS_RX =
  * - "Which one is faster?" / "Which is bigger?" -> "Which is faster, A or B?"
  * - "What about its key size?" (ambiguous singular pronoun after a pair) -> "What is the key size of A and B?"
  */
-function resolvePairFollowUp(
-  question: string,
-  prior: PriorTurnContext
-): FollowUpResolution | null {
+function resolvePairFollowUp(question: string, prior: PriorTurnContext): FollowUpResolution | null {
   const cleaned = cleanTrail(question)
   if (!cleaned || hasDummyIt(cleaned)) return null
 

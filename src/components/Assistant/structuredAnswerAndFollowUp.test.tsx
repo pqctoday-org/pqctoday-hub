@@ -53,11 +53,27 @@ const SAMPLE_STEPS_DIRECT: AssistantDirect = {
     line: 'Evidence: Module: TLS Basics (LM-008). Source document checked.',
   },
   steps: {
-    intro: 'Steps from TLS Basics (educational workshop sequence, not a verified production procedure):',
+    intro:
+      'Steps from TLS Basics (educational workshop sequence, not a verified production procedure):',
     items: [
-      { text: 'Inspect current cipher suites', link: '/learn/tls-basics?step=1', recordTag: 'LM-008/w:inspect', kind: 'step' },
-      { text: 'Test hybrid X25519MLKEM768 handshake', link: '/learn/tls-basics?step=2', recordTag: 'LM-008/w:hybrid', kind: 'step' },
-      { text: 'Verify certificate chain size', link: '/learn/tls-basics?step=3', recordTag: 'LM-008/w:verify', kind: 'check' },
+      {
+        text: 'Inspect current cipher suites',
+        link: '/learn/tls-basics?step=1',
+        recordTag: 'LM-008/w:inspect',
+        kind: 'step',
+      },
+      {
+        text: 'Test hybrid X25519MLKEM768 handshake',
+        link: '/learn/tls-basics?step=2',
+        recordTag: 'LM-008/w:hybrid',
+        kind: 'step',
+      },
+      {
+        text: 'Verify certificate chain size',
+        link: '/learn/tls-basics?step=3',
+        recordTag: 'LM-008/w:verify',
+        kind: 'check',
+      },
     ],
   },
 }
@@ -127,7 +143,9 @@ describe('Track 4: structured comparison & steps rendering, copy, and persistenc
     })
     expect(structured.ok).toBe(true)
 
-    const saved = listSavedAnswers().find((a) => a.question === 'Compare ML-KEM-768 and ML-KEM-1024')
+    const saved = listSavedAnswers().find(
+      (a) => a.question === 'Compare ML-KEM-768 and ML-KEM-1024'
+    )
     const payload = saved?.payload as Record<string, unknown>
     expect(payload?.comparison).toEqual(SAMPLE_COMPARISON_DIRECT.comparison)
     expect(payload?.steps).toEqual(SAMPLE_STEPS_DIRECT.steps)

@@ -84,7 +84,11 @@ function extractEntityListFromTurn(
   turn: Extract<AssistantTurn, { status: 'done' }>
 ): string[] | undefined {
   const ans = turn.answer
-  if (ans.state === 'direct' && ans.direct.comparison && ans.direct.comparison.columns.length >= 2) {
+  if (
+    ans.state === 'direct' &&
+    ans.direct.comparison &&
+    ans.direct.comparison.columns.length >= 2
+  ) {
     return ans.direct.comparison.columns.map((c) => c.trim()).filter(Boolean)
   }
   for (const rx of PAIR_QUESTION_PATTERNS) {
@@ -92,7 +96,13 @@ function extractEntityListFromTurn(
     if (m && m[1] && m[2]) {
       const a = m[1].trim()
       const b = m[2].trim()
-      if (a && b && a.toLowerCase() !== b.toLowerCase() && a.split(/\s+/).length <= 5 && b.split(/\s+/).length <= 5) {
+      if (
+        a &&
+        b &&
+        a.toLowerCase() !== b.toLowerCase() &&
+        a.split(/\s+/).length <= 5 &&
+        b.split(/\s+/).length <= 5
+      ) {
         return [a, b]
       }
     }

@@ -82,7 +82,13 @@ for (const r of parseCsv(complianceFile)) {
   const label = clean(r.label) || id
   if (!id || !label) continue
   const acronym = id.toLowerCase() !== label.toLowerCase() ? id : ''
-  add('compliance', `compliance-${id}`, label, acronym, `/compliance?framework=${encodeURIComponent(id)}`)
+  add(
+    'compliance',
+    `compliance-${id}`,
+    label,
+    acronym,
+    `/compliance?framework=${encodeURIComponent(id)}`
+  )
 }
 
 // 2. Products (migrate)
@@ -113,8 +119,15 @@ for (const r of parseCsv(vendorsFile)) {
   const displayName = clean(r.vendor_display_name) || clean(r.vendor_name)
   const vendorName = clean(r.vendor_name)
   if (!vendorId || !displayName) continue
-  const acronym = vendorName && vendorName.toLowerCase() !== displayName.toLowerCase() ? vendorName : ''
-  add('vendors', `vendor-${vendorId}`, displayName, acronym, `/migrate?vendor=${encodeURIComponent(vendorId)}`)
+  const acronym =
+    vendorName && vendorName.toLowerCase() !== displayName.toLowerCase() ? vendorName : ''
+  add(
+    'vendors',
+    `vendor-${vendorId}`,
+    displayName,
+    acronym,
+    `/migrate?vendor=${encodeURIComponent(vendorId)}`
+  )
 }
 
 // 4. AI documents (ai-references)

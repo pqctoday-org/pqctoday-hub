@@ -149,10 +149,9 @@ describe('every suggested question can be answered from the Hub', () => {
           continue
         }
 
-        expect(
-          res.state,
-          `${personaId}: "${starter.question}" must produce a direct answer`
-        ).toBe('direct')
+        expect(res.state, `${personaId}: "${starter.question}" must produce a direct answer`).toBe(
+          'direct'
+        )
       }
     }
     expect(checked).toBe(24)

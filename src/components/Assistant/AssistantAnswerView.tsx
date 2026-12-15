@@ -60,7 +60,11 @@ export function NoteBlock({ note }: { note: string }) {
 /** Formats a direct answer (including any comparison table or steps) as plain text / Markdown for clipboard copy. */
 export function formatDirectAnswerForCopy(direct: AssistantDirect): string {
   const parts: string[] = [direct.value.trim()]
-  if (direct.comparison && direct.comparison.columns.length > 0 && direct.comparison.rows.length > 0) {
+  if (
+    direct.comparison &&
+    direct.comparison.columns.length > 0 &&
+    direct.comparison.rows.length > 0
+  ) {
     const header = `| Attribute | ${direct.comparison.columns.join(' | ')} |`
     const sep = `| --- | ${direct.comparison.columns.map(() => '---').join(' | ')} |`
     const rows = direct.comparison.rows.map(
@@ -120,7 +124,10 @@ function ComparisonBlock({
             <tbody>
               {comparison.rows.map((row) => (
                 <tr key={row.label} className="border-b border-border/60 last:border-b-0">
-                  <th scope="row" className="px-2 py-1.5 align-top font-medium text-muted-foreground">
+                  <th
+                    scope="row"
+                    className="px-2 py-1.5 align-top font-medium text-muted-foreground"
+                  >
                     {row.label}
                   </th>
                   {row.cells.map((cell, idx) => (
@@ -154,7 +161,10 @@ function ComparisonBlock({
             <dt className="font-semibold text-muted-foreground">{row.label}</dt>
             <dd className="space-y-1">
               {row.cells.map((cell, idx) => (
-                <div key={`${row.label}-m-${idx}`} className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <div
+                  key={`${row.label}-m-${idx}`}
+                  className="flex flex-wrap items-baseline justify-between gap-x-2"
+                >
                   <span className="font-semibold text-heading">
                     {comparison.columns[idx] ?? `Item ${idx + 1}`}:
                   </span>
@@ -250,7 +260,7 @@ export function DirectAnswerBlock({
   const [copied, setCopied] = useState(false)
   const hasStructured = Boolean(
     (direct.comparison && direct.comparison.rows.length > 0) ||
-      (direct.steps && direct.steps.items.length > 0)
+    (direct.steps && direct.steps.items.length > 0)
   )
   const onCopy = () => {
     const text = formatDirectAnswerForCopy(direct)
@@ -276,7 +286,11 @@ export function DirectAnswerBlock({
             aria-label={copied ? 'Copied answer' : 'Copy answer'}
             className="min-h-[28px] gap-1 px-1.5 text-[11px]"
           >
-            {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+            {copied ? (
+              <Check size={12} aria-hidden="true" />
+            ) : (
+              <Copy size={12} aria-hidden="true" />
+            )}
             {copied ? 'Copied' : 'Copy'}
           </StoryButton>
         )}

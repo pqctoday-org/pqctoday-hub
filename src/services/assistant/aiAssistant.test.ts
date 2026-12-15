@@ -139,7 +139,9 @@ describe('Track 1: AI-findings reader data-driven & no-overstatement invariants'
 
     // Remove record -> answer disappears
     const empty = makeFixture([])
-    expect(answerFromAiFindings('Can AI break ML-KEM-768?', empty.catalogue, empty.records)).toBeNull()
+    expect(
+      answerFromAiFindings('Can AI break ML-KEM-768?', empty.catalogue, empty.records)
+    ).toBeNull()
   })
 
   it('shows up to 3 distinct documents with their own evidence kinds instead of merging differing findings', () => {
@@ -169,7 +171,11 @@ describe('Track 1: AI-findings reader data-driven & no-overstatement invariants'
         text: 'Reviewed finding (remediation): Study D patched 20% of cryptographic vulnerabilities.\nConditions: Legacy code.\nEvidence kind: opinion-or-guidance',
       },
     ])
-    const ans = answerFromAiFindings('Can AI patch cryptographic vulnerabilities?', fx.catalogue, fx.records)
+    const ans = answerFromAiFindings(
+      'Can AI patch cryptographic vulnerabilities?',
+      fx.catalogue,
+      fx.records
+    )
     expect(ans).not.toBeNull()
     expect(ans?.selected).toHaveLength(3)
     expect(ans?.members).toHaveLength(3)
