@@ -11,6 +11,7 @@ import { useAssistantSessionStore, type AssistantTurn } from '@/store/useAssista
 import { useAssistantReturnStore } from '@/store/useAssistantReturnStore'
 import { useRightPanelStore } from '@/store/useRightPanelStore'
 import type { AssistantRow } from '@/services/assistant/contract'
+import { warmAssistant } from '@/services/assistant'
 import { saveAnswer } from '@/services/assistant/drawerSaves'
 import { AssistantInput } from './AssistantInput'
 import { RecordViewer } from './RecordViewer'
@@ -88,9 +89,14 @@ export function AssistantConversation() {
   }, [openedTag])
   const lessonsOfOpened = termLessons && termLessons.tag === openedTag ? termLessons.lessons : []
 
-  // On open, the input has focus.
+  // On open, the input has focus and the Assistant engine warms in the background
+  // (skipped when the browser requests reduced data usage via Save-Data).
   useEffect(() => {
     inputRef.current?.focus()
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (!conn?.saveData) {
+      void warmAssistant()
+    }
   }, [])
 
   // A question queued by another page is asked once the drawer is open, then cleared.
@@ -202,6 +208,10 @@ export function AssistantConversation() {
         note: answer.note,
         sourceTag: sourceTagOf(answer),
         rowTags: rowTagsOf(answer),
+        ...(answer.state === 'direct' && answer.direct.comparison
+          ? { comparison: answer.direct.comparison }
+          : {}),
+        ...(answer.state === 'direct' && answer.direct.steps ? { steps: answer.direct.steps } : {}),
       })
       if (!res.ok) return false
       removeTurn(turn.id)

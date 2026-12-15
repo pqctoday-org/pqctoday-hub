@@ -15,6 +15,7 @@ import type { SearchResult as MiniSearchResult } from 'minisearch'
 import type { RAGChunk } from '@/types/ChatTypes'
 import { loadGlossary } from '@/data/glossary'
 import { loadPQCAlgorithmsData } from '@/data/pqcAlgorithmsData'
+import instantEntityTuples from '@/data/generated/instantSearchEntities.generated.json'
 import { toolSearchEntries } from './toolSearchEntries'
 import { pageSearchEntries } from './pageSearchEntries'
 import type { SearchResult } from './SearchIndex'
@@ -80,8 +81,12 @@ function indexEntityAliases(entityIndex: Map<string, string[]>, chunk: RAGChunk)
   const m = chunk.metadata
   if (!m) return
   if (typeof m.acronym === 'string') {
-    addAlias(entityIndex, m.acronym, chunk.id)
-    addAlias(entityIndex, normalizeSearchKey(m.acronym), chunk.id)
+    for (const part of m.acronym.split(';')) {
+      const trimmed = part.trim()
+      if (!trimmed) continue
+      addAlias(entityIndex, trimmed, chunk.id)
+      addAlias(entityIndex, normalizeSearchKey(trimmed), chunk.id)
+    }
   }
   if (typeof m.toolId === 'string') {
     addAlias(entityIndex, m.toolId, chunk.id)
@@ -131,7 +136,34 @@ async function buildInstantState(): Promise<InstantIndexState> {
     },
   }))
 
-  const chunks: RAGChunk[] = [...pages, ...tools, ...glossaryChunks, ...algorithmChunks]
+  const ENTITY_CATEGORY: Record<string, string> = {
+    compliance: 'Framework',
+    migrate: 'Product',
+    vendors: 'Vendor',
+    library: 'Library',
+    'ai-references': 'AI Reference',
+    'quantum-references': 'Quantum Reference',
+  }
+
+  const generatedEntityChunks: RAGChunk[] = (
+    instantEntityTuples as [string, string, string, string, string][]
+  ).map(([source, id, title, acronym, link]) => ({
+    id,
+    source,
+    title,
+    content: acronym ? `${title} (${acronym})` : title,
+    category: ENTITY_CATEGORY[source] ?? source,
+    deepLink: link,
+    metadata: acronym ? { acronym } : undefined,
+  }))
+
+  const chunks: RAGChunk[] = [
+    ...pages,
+    ...tools,
+    ...glossaryChunks,
+    ...algorithmChunks,
+    ...generatedEntityChunks,
+  ]
   const byId = new Map<string, RAGChunk>()
   const entityIndex = new Map<string, string[]>()
 

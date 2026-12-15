@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import type { PersonaId } from '@/data/personaIds'
+
 /**
  * The drawer's wording. Plain words: nothing here names a language model, a provider, a download
  * or a key. A notice says what happened, what is kept, and offers one action.
@@ -105,16 +107,61 @@ export const COPY = {
     n === 1 ? 'Grounded in 1 Hub record' : `Grounded in ${n} Hub records`,
 } as const
 
-/** The starting questions for the empty drawer. The engine's own suggestions replace them when it has any. */
-export const STARTING_SUGGESTIONS = [
+export interface StartingSuggestion {
+  readonly question: string
+  readonly label: string
+}
+
+/** The starting questions for the empty drawer (when no persona is selected). */
+export const STARTING_SUGGESTIONS: readonly StartingSuggestion[] = [
   { question: 'What is post-quantum cryptography, in two minutes?', label: 'Understand' },
   { question: 'Which deadlines apply to banks in the EU?', label: 'Your context' },
   { question: 'Where do I start learning about PQC?', label: 'Learn' },
 ] as const
 
-/** Plain-language starting questions for Curious Explorer learners (avoids EU-bank regulatory jargon). */
-export const CURIOUS_STARTING_SUGGESTIONS = [
-  { question: 'What is post-quantum cryptography, in two minutes?', label: 'Understand' },
-  { question: 'What is harvest now, decrypt later?', label: 'The basics' },
-  { question: 'Where do I start learning about PQC?', label: 'Learn' },
-] as const
+/** Role-specific starting questions for all 8 personas (3 per persona, all verified answerable). */
+export const PERSONA_STARTING_SUGGESTIONS: Record<PersonaId, readonly StartingSuggestion[]> = {
+  curious: [
+    { question: 'What is post-quantum cryptography, in two minutes?', label: 'Understand' },
+    { question: 'What is harvest now, decrypt later?', label: 'The basics' },
+    { question: 'Where do I start learning about PQC?', label: 'Learn' },
+  ],
+  executive: [
+    { question: 'What is harvest now, decrypt later?', label: 'Risk' },
+    { question: 'What is the CNSA 2.0 deadline?', label: 'Deadlines' },
+    { question: 'Which deadlines apply to banks in the EU?', label: 'Compliance' },
+  ],
+  grc: [
+    { question: 'What is NIST IR 8547?', label: 'Standards' },
+    { question: 'What is DORA?', label: 'Regulation' },
+    { question: 'What is NIS2?', label: 'Regulation' },
+  ],
+  developer: [
+    { question: 'What is the public key size of ML-KEM-768?', label: 'Algorithms' },
+    { question: 'Does OpenSSL support ML-KEM?', label: 'Tooling' },
+    { question: 'What is FIPS 203?', label: 'Standards' },
+  ],
+  architect: [
+    { question: 'What is crypto agility?', label: 'Architecture' },
+    { question: 'Is RSA-2048 quantum-safe?', label: 'Risk' },
+    { question: 'What is FIPS 204?', label: 'Standards' },
+  ],
+  ops: [
+    { question: 'What is a CBOM?', label: 'Inventory' },
+    { question: 'What is a cryptographic inventory?', label: 'Inventory' },
+    { question: 'What is FIPS 205?', label: 'Standards' },
+  ],
+  researcher: [
+    { question: "What is Shor's algorithm?", label: 'Foundations' },
+    { question: 'Can AI break ML-KEM?', label: 'AI & PQC' },
+    { question: 'Can AI find and patch cryptographic vulnerabilities?', label: 'AI & PQC' },
+  ],
+  'cert-engineer': [
+    { question: 'What is FIPS 140-3?', label: 'Validation' },
+    { question: 'What is ACVP?', label: 'Testing' },
+    { question: 'What is the CMVP?', label: 'Validation' },
+  ],
+}
+
+/** Plain-language starting questions for Curious Explorer learners. */
+export const CURIOUS_STARTING_SUGGESTIONS = PERSONA_STARTING_SUGGESTIONS.curious
