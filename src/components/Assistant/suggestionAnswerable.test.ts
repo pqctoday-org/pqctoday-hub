@@ -3,6 +3,8 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PERSONAS } from '@/data/learningPersonas'
+import type { PersonaId } from '@/data/personaIds'
+import { PERSONA_STARTING_SUGGESTIONS } from './copy'
 import { answer, forgetAssistant } from '@/services/assistant/adapter'
 import { stubKnowledgeFetch } from '@/services/assistant/testSupport'
 import { sectionsOfLesson } from '@/services/journey/curriculum'
@@ -114,6 +116,46 @@ describe('every suggested question can be answered from the Hub', () => {
     for (const s of rankSuggestions(base)) {
       expect(['not-held']).not.toContain((await answer(s.question)).state)
     }
+  }, 60_000)
+
+  it('answers all 24 persona starter prompts with a direct answer, PQC 101 lead, or deadline overview (never bare resources alone)', async () => {
+    const personaIds = Object.keys(PERSONAS) as PersonaId[]
+    expect(personaIds).toHaveLength(8)
+
+    let checked = 0
+    for (const personaId of personaIds) {
+      const starters = PERSONA_STARTING_SUGGESTIONS[personaId]
+      expect(starters, personaId).toHaveLength(3)
+      for (const starter of starters) {
+        checked += 1
+        const res = await answer(starter.question, { persona: personaId })
+        expect(res.state, `${personaId}: ${starter.question}`).not.toBe('data-not-loaded')
+        expect(res.state, `${personaId}: ${starter.question}`).not.toBe('not-held')
+
+        if (starter.question === 'Where do I start learning about PQC?') {
+          expect(res.state, starter.question).toBe('resources')
+          if (res.state === 'resources') {
+            const learn = res.groups.find((g) => g.name === 'Learn')
+            expect(learn?.rows[0]?.link, starter.question).toContain('/learn/pqc-101')
+          }
+          continue
+        }
+
+        if (starter.question === 'Which deadlines apply to banks in the EU?') {
+          expect(res.state, starter.question).toBe('resources')
+          if (res.state === 'resources') {
+            expect(res.overview?.items.length, starter.question).toBeGreaterThan(0)
+          }
+          continue
+        }
+
+        expect(
+          res.state,
+          `${personaId}: "${starter.question}" must produce a direct answer`
+        ).toBe('direct')
+      }
+    }
+    expect(checked).toBe(24)
   }, 60_000)
 
   it('answers what each tool of the catalog does, with the tool among the resources', async () => {
