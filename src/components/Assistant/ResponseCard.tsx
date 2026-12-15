@@ -312,7 +312,7 @@ export function ResponseCard({
   ) : (
     <>
       {p.direct ? (
-        <DirectAnswerBlock direct={p.direct} />
+        <DirectAnswerBlock direct={p.direct} sheet={sheet} onOpenLink={onOpenLink} />
       ) : p.state === 'name' || p.state === 'choices' ? (
         <>
           <AnswerTextBlock text={p.answerText} />

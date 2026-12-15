@@ -208,6 +208,10 @@ export function AssistantConversation() {
         note: answer.note,
         sourceTag: sourceTagOf(answer),
         rowTags: rowTagsOf(answer),
+        ...(answer.state === 'direct' && answer.direct.comparison
+          ? { comparison: answer.direct.comparison }
+          : {}),
+        ...(answer.state === 'direct' && answer.direct.steps ? { steps: answer.direct.steps } : {}),
       })
       if (!res.ok) return false
       removeTurn(turn.id)
