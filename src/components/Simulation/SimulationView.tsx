@@ -92,12 +92,13 @@ import { transformationStatus } from './autorun/transformationStatus'
 import { TransformationStatusPanel } from './autorun/TransformationStatusPanel'
 import { RunActionsMenu, type RunActionItem } from './RunActionsMenu'
 import { SimulationStartBar } from './SimulationStartBar'
+import { SimNotice, type SimNoticeMessage } from './SimNotice'
+import { usePhoneSimLayout } from './usePhoneSimLayout'
 import { SimTermsPanel } from './SimTermsPanel'
 import { clearTrapTally } from './simTrapTally'
 import { EmbedLoading } from './EmbedLoading'
 import {
   BlockFrame,
-  CompletionLine,
   Expander,
   NoticeLine,
   PageHeader,
@@ -565,10 +566,8 @@ export function SimulationView() {
     setActivePhaseTab('decide')
   }, [sel])
   const [report, setReport] = useState<QuarterReportData | null>(null)
-  const [simNotice, setSimNotice] = useState<{
-    tone: 'ok' | 'error' | 'info'
-    message: string
-  } | null>(null)
+  const [simNotice, setSimNotice] = useState<SimNoticeMessage | null>(null)
+  const dismissNotice = () => setSimNotice(null)
   // 09-28 nav remediation (WP2): once the run has started, the Mode dial asks
   // before starting a new run on the next difficulty instead of mutating the
   // run in place (it was a hidden undo for a stuck wrong pick).
@@ -1429,28 +1428,12 @@ export function SimulationView() {
     next.delete('play')
     setSearchParams(next, { replace: true })
   }, [searchParams, setSearchParams, assessSnap, evidence.length, attempts, loadSampleOrg])
-  // NEW-playchoice-modal-hidden-mobile: SimPlayChoiceModal (below) only ever
-  // mounts inside the desktop-only `hidden md:flex` board wrapper, which has no
-  // JS gate of its own — it stays mounted (just CSS-hidden) at every viewport.
-  // The phone block needs its own real-viewport check (mirrors the isMobile
-  // pattern in ComplianceTable.tsx) rather than a plain `md:hidden` class, so
-  // its lightweight mobile equivalent of the 3-way choice below never
-  // double-mounts alongside the real modal on a wide viewport.
-  const [isMobileViewport, setIsMobileViewport] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(max-width: 767px)').matches
-  )
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const mq = window.matchMedia('(max-width: 767px)')
-    const handler = (e: MediaQueryListEvent) => setIsMobileViewport(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
+  // Phone screens or board: ONE rule for the classes below and for every dialog that has a
+  // phone and a board version, so the two versions are never mounted together. It is not a
+  // plain `md:` class because a large phone on its side is wider than 768 px.
+  const isPhone = usePhoneSimLayout()
   // mobile-ux-layer: the real, isMobileShell-gated interactive Decide view —
-  // separate from isMobileViewport above, which is flag-independent and drives
+  // separate from isPhone above, which is flag-independent and drives
   // the pre-existing read-only phone block. Only p0/p1 get real play for now
   // (IMPLEMENTATION-PLAN.md Phase 9); every other phase keeps the read-only
   // block. A reader taps in deliberately — it never auto-opens on a genuinely
@@ -1516,6 +1499,7 @@ export function SimulationView() {
     a.download = `pqc-simulation-${year}-Q${q}.json`
     a.click()
     URL.revokeObjectURL(url)
+    setSimNotice({ tone: 'ok', message: 'Run saved to your downloads.' })
   }
   // Wave 4 (WP4.6) — "Challenge a colleague": copies a link that starts a FRESH
   // run on the same deterministic seed (same quarter events, same AI progress) —
@@ -2430,6 +2414,7 @@ export function SimulationView() {
     return (
       <div className="fixed inset-0 flex flex-col bg-background text-foreground">
         <SimulationStartBar onExit={() => autoRunPlayer.stop()} />
+        <SimNotice notice={simNotice} onDismiss={dismissNotice} />
         {/* The card is centred with auto margins, not items-center: when it is
             taller than the screen (a phone) auto margins collapse to zero, so it
             starts below the header and the page scrolls, instead of the card
@@ -2953,7 +2938,7 @@ export function SimulationView() {
           // reused ONE scrolled <div> — scroll the Overview down to tap Play and
           // Decide opened scrolled too, with "← Overview" hidden above the fold.
           key="sim-mobile-decide"
-          className="flex md:hidden fixed inset-0 z-50 flex-col overflow-auto bg-background px-4 py-6 text-foreground"
+          className={`${isPhone ? 'flex' : 'hidden'} fixed inset-0 z-50 flex-col overflow-auto bg-background px-4 py-6 text-foreground`}
           data-testid="sim-mobile-decide"
         >
           <div className="mb-3 flex items-center justify-between gap-2">
@@ -2975,7 +2960,11 @@ export function SimulationView() {
                   End quarter →
                 </RoleButton>
               )}
-              <RunActionsMenu items={phoneMenuItems} triggerClassName={phoneMenuTrigger} />
+              <RunActionsMenu
+                items={phoneMenuItems}
+                triggerClassName={phoneMenuTrigger}
+                placement="phone"
+              />
             </div>
           </div>
           <div className="mb-3">
@@ -3108,7 +3097,8 @@ export function SimulationView() {
           // first/last-child auto margins still centre short content. And no
           // child may shrink: the phase-chip row (overflow-x-auto, so min-height
           // 0) was being squashed to half height, clipping every chip.
-          className="flex md:hidden fixed inset-0 z-50 flex-col items-center justify-start overflow-auto bg-background px-6 py-10 text-center gap-5 [&>*]:shrink-0 [&>:first-child]:mt-auto [&>:last-child]:mb-auto"
+          className={`${isPhone ? 'flex' : 'hidden'} fixed inset-0 z-50 flex-col items-center justify-start overflow-auto bg-background px-6 py-10 text-center gap-5 [&>*]:shrink-0 [&>:first-child]:mt-auto [&>:last-child]:mb-auto`}
+          data-testid="sim-mobile-overview"
           // mobile-ux-layer (WS-B2): the +2.5rem baseline matches this
           // container's own py-10 bottom padding exactly (so idle state, no
           // run active, --sim-transport-h unset, is pixel-identical to
@@ -3118,8 +3108,12 @@ export function SimulationView() {
           // way to reach the last ~325px of content.
           style={{ paddingBottom: 'calc(var(--sim-transport-h, 0px) + 2.5rem)' }}
         >
-          <div className="flex w-full max-w-[340px] justify-end">
-            <RunActionsMenu items={phoneMenuItems} triggerClassName={phoneMenuTrigger} />
+          <div className="flex w-full max-w-[340px] landscape:max-w-[600px] justify-end">
+            <RunActionsMenu
+              items={phoneMenuItems}
+              triggerClassName={phoneMenuTrigger}
+              placement="phone"
+            />
           </div>
           <div className="space-y-1">
             <h1 className="page-title">Your migration</h1>
@@ -3143,7 +3137,7 @@ export function SimulationView() {
               (title tooltip + the Decide view's own header once opened). */}
           {isMobileShell && (
             <div
-              className="flex w-full max-w-[340px] gap-1.5 overflow-x-auto pb-1"
+              className="flex w-full max-w-[340px] landscape:max-w-[600px] gap-1.5 overflow-x-auto pb-1"
               role="group"
               aria-label="Choose a playable phase"
             >
@@ -3190,7 +3184,7 @@ export function SimulationView() {
               not the whole desktop layout. */}
           {isMobileShell && (
             <Expander
-              className="w-full max-w-[320px] rounded-lg border border-border bg-card px-3 text-left"
+              className="w-full max-w-[340px] landscape:max-w-[600px] rounded-lg border border-border bg-card px-3 text-left"
               title={
                 <span className="text-xs font-bold text-foreground">
                   Progress · {FRAMEWORK_PHASES[sel]?.name ?? sel} — L{levelOf(sel)} of {MAX_LEVEL}
@@ -3265,7 +3259,7 @@ export function SimulationView() {
               if ((!band || steps.length === 0) && sectorSteps.length === 0) return null
               return (
                 <Expander
-                  className="w-full max-w-[320px] rounded-lg border border-border bg-card px-3 text-left"
+                  className="w-full max-w-[340px] landscape:max-w-[600px] rounded-lg border border-border bg-card px-3 text-left"
                   title={
                     <span className="text-xs font-bold text-foreground">
                       Resources for this phase{band ? ` · L${band.level} in any order` : ''}
@@ -3356,7 +3350,7 @@ export function SimulationView() {
                 </Expander>
               )
             })()}
-          <dl className="w-full max-w-[320px] space-y-2 text-left">
+          <dl className="w-full max-w-[340px] landscape:max-w-[600px] space-y-2 text-left">
             {[
               {
                 label: 'Migration phases (L2 floor)',
@@ -3410,8 +3404,8 @@ export function SimulationView() {
             same 3 scopes here — a lightweight stand-in, not the full modal —
             instead of silently collapsing to a single "Watch the Executive
             Overview" choice. */}
-          {isMobileViewport && playModalOpen && !autoRunPlayer.running && !autoRunPlayer.done && (
-            <div className="w-full max-w-[320px] space-y-2 text-left">
+          {isPhone && playModalOpen && !autoRunPlayer.running && !autoRunPlayer.done && (
+            <div className="w-full max-w-[340px] landscape:max-w-[600px] space-y-2 text-left">
               <p className="type-eyebrow text-center font-mono font-bold text-primary">
                 Choose how to play
               </p>
@@ -3514,7 +3508,7 @@ export function SimulationView() {
             deserves to see this is a real phase in progress, not a
             start-over prompt (2026-08-24, real production feedback). */}
           {isMobileShell &&
-            !(isMobileViewport && playModalOpen) &&
+            !(isPhone && playModalOpen) &&
             !autoRunPlayer.running &&
             !autoRunPlayer.done && (
               <RoleButton
@@ -3527,26 +3521,24 @@ export function SimulationView() {
                 {level > 0 ? `▶ Resume ${phase.name}` : `▶ Play ${phase.name} now`}
               </RoleButton>
             )}
-          {!(isMobileViewport && playModalOpen) &&
-            !autoRunPlayer.running &&
-            !autoRunPlayer.done && (
-              <RoleButton
-                type="button"
-                emphasis={isMobileShell ? 'secondary' : 'primary'}
-                dense
-                className="gap-1.5"
-                onClick={() => {
-                  if (isMobileShell) mobileWatchSelSnapshot.current = sel
-                  autoRunPlayer.start({
-                    mode: isMobileViewport ? overviewResume.mode : 'walkthrough',
-                  })
-                }}
-              >
-                {isMobileViewport
-                  ? '▶ Watch the Executive Overview — phone brief'
-                  : '▶ Watch the Executive Overview'}
-              </RoleButton>
-            )}
+          {!(isPhone && playModalOpen) && !autoRunPlayer.running && !autoRunPlayer.done && (
+            <RoleButton
+              type="button"
+              emphasis={isMobileShell ? 'secondary' : 'primary'}
+              dense
+              className="gap-1.5"
+              onClick={() => {
+                if (isMobileShell) mobileWatchSelSnapshot.current = sel
+                autoRunPlayer.start({
+                  mode: isPhone ? overviewResume.mode : 'walkthrough',
+                })
+              }}
+            >
+              {isPhone
+                ? '▶ Watch the Executive Overview — phone brief'
+                : '▶ Watch the Executive Overview'}
+            </RoleButton>
+          )}
           {(autoRunPlayer.running || autoRunPlayer.done) && (
             <>
               {/* mobile-ux-layer (WS-B1/B3): defaultCollapsed + publishHeightVar
@@ -3627,7 +3619,7 @@ export function SimulationView() {
           the same CSS guard they had inside the phone containers — at tablet
           widths the desktop instances own these (no double mount). */}
       {isMobileShell && (
-        <div className="md:hidden">
+        <div className={isPhone ? 'block' : 'hidden'}>
           {/* mobile-ux-layer (WS-A1): the quiz gate a "learn" step's Mark-complete
               above can open. A second instance of the same quizGate/setQuizGate
               state the desktop embed header uses — that one is unreachable here
@@ -3725,8 +3717,13 @@ export function SimulationView() {
         </div>
       )}
 
-      {/* Full simulation — hidden on phones, shown on tablet+ */}
-      <div className="hidden md:flex flex-col fixed inset-0 bg-background text-foreground">
+      {isPhone && <SimNotice notice={simNotice} onDismiss={dismissNotice} placement="floating" />}
+
+      {/* Full simulation — hidden on phones (either way up), shown on tablet+ */}
+      <div
+        className={`${isPhone ? 'hidden' : 'flex'} flex-col fixed inset-0 bg-background text-foreground`}
+        data-testid="sim-board"
+      >
         {/* header — command bar. 2026-08-02: a GUARANTEED 2-row layout (flex-col),
           not incidental flex-wrap — row 1 is identity/context, row 2 is actions,
           so the split is predictable at any viewport width rather than only
@@ -4222,33 +4219,7 @@ export function SimulationView() {
             </Expander>
           </div>
         )}
-        {simNotice && (
-          <div
-            role="status"
-            className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-4 py-2"
-          >
-            {simNotice.tone === 'ok' ? (
-              <CompletionLine text={simNotice.message} />
-            ) : (
-              <span
-                className={`type-small font-semibold ${
-                  simNotice.tone === 'error' ? 'text-destructive' : 'text-foreground'
-                }`}
-              >
-                {simNotice.message}
-              </span>
-            )}
-            <RoleButton
-              type="button"
-              emphasis="quiet"
-              dense
-              onClick={() => setSimNotice(null)}
-              aria-label="Dismiss notice"
-            >
-              Dismiss
-            </RoleButton>
-          </div>
-        )}
+        {!isPhone && <SimNotice notice={simNotice} onDismiss={dismissNotice} />}
 
         {/* body — swaps to the embedded Learn module / activity tool when one is open.
           The sim header above stays, AND a persistent "Simulation mode" bar sits on
@@ -6315,16 +6286,16 @@ export function SimulationView() {
             subtree), holding a permanent focus trap + document keydown
             listener with no way to dismiss it, since tourSeen can never
             become true on a phone (its own onClose is what sets it).
-            Guarded on `!isMobileViewport` (the real `max-width:767px` check),
+            Guarded on `!isPhone` (the real `max-width:767px` check),
             NOT `!isMobileShell` (audit D1/WS-6 tablet-band gap): isMobileShell
             is the FEATURE-FLAG-driven phone-shell gate, true up to 1024px —
             so in the 768–1023px tablet band the desktop board IS visible
             (CSS `md:flex` triggers at 768px) but isMobileShell was ALSO still
             true there, wrongly suppressing the tour guide (and the quiz gate
             below) even though there was a real board on screen to use them.
-            `!isMobileViewport` is a no-op at real desktop widths (both are
+            `!isPhone` is a no-op at real desktop widths (both are
             always false there), so this changes nothing above 768px. */}
-        {!isMobileViewport &&
+        {!isPhone &&
           !playModalOpen &&
           ((!tourSeen && !autoRunPlayer.running && searchParams.get('run') !== 'exec') ||
             tourOpen) && (
@@ -6337,12 +6308,12 @@ export function SimulationView() {
           )}
         {/* mobile-ux-layer (WS-A1; WS-6): this instance lives inside the
             desktop-only `hidden md:flex` wrapper, so it's invisible below
-            768px. Guarded on `!isMobileViewport` (see SimTour above for why
+            768px. Guarded on `!isPhone` (see SimTour above for why
             `!isMobileShell` wrongly suppressed this in the 768–1023px tablet
             band) — it exists only to avoid double-mounting alongside the
             mobile Decide view's own QuizGateModal instance below (same
             quizGate/setQuizGate state; only one should ever be on screen). */}
-        {quizGate && !isMobileViewport && (
+        {quizGate && !isPhone && (
           <QuizGateModal
             question={quizGate.question}
             moduleTitle={quizGate.title}
@@ -6364,11 +6335,11 @@ export function SimulationView() {
             MOUNTED there — its focus trap + a global `window` Escape-keydown
             listener (SimConfirmDialog/QuizGateModal use the same pattern) ran
             regardless of CSS visibility, fighting the phone stand-in chooser's
-            own Escape/Tab handling while it was open. `!isMobileViewport`
+            own Escape/Tab handling while it was open. `!isPhone`
             (the real `max-width:767px` check, independent of the isMobileShell
             feature flag) stops it from mounting at all on a phone — a no-op
             at real desktop widths. */}
-        {playModalOpen && !isMobileViewport && (
+        {playModalOpen && !isPhone && (
           <SimPlayChoiceModal
             onClose={() => setPlayModalOpen(false)}
             onStart={startFromModal}

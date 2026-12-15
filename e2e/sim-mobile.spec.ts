@@ -470,3 +470,95 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
     await expect(page.getByRole('dialog').last()).toBeVisible()
   })
 })
+
+/** The whole element is on screen: text that exists below the fold is not a pass. */
+async function expectFullyOnScreen(page: Page, target: Locator): Promise<void> {
+  await expect(target).toBeInViewport({ ratio: 0.99 })
+  const box = (await target.boundingBox())!
+  const view = page.viewportSize()!
+  expect(box.x).toBeGreaterThanOrEqual(-1)
+  expect(box.x + box.width).toBeLessThanOrEqual(view.width + 1)
+}
+
+const BAD_SAVE = { name: 'not-a-save.json', mimeType: 'application/json', buffer: Buffer.from('{') }
+
+test.describe('Simulation — phone layout in every orientation', () => {
+  for (const size of [
+    { width: 863, height: 360 },
+    { width: 844, height: 390 },
+    { width: 750, height: 342 },
+  ]) {
+    test(`a phone on its side (${size.width}x${size.height}) shows the phone screens`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await seedUnlockedAssessment(page)
+      await openSimulation(page)
+      await expect(page.getByTestId('sim-mobile-overview')).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByTestId('sim-board')).toBeHidden()
+    })
+  }
+
+  for (const size of [
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+  ]) {
+    test(`a tablet (${size.width}x${size.height}) keeps the board`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await seedUnlockedAssessment(page)
+      await openSimulation(page)
+      await expect(page.getByTestId('sim-board')).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByTestId('sim-mobile-overview')).toBeHidden()
+    })
+  }
+
+  test('turning the phone during a decision keeps the phase and the answer', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    await page.getByRole('button', { name: /Play Executive Mandate/i }).click()
+    const decide = page.getByTestId('sim-mobile-decide')
+    await decide.locator('button[aria-label^="Option A:"]').click()
+    const locked = decide.locator('button[aria-label^="Option B:"]')
+    await expect(locked).toBeDisabled()
+    await page.setViewportSize({ width: 844, height: 390 })
+    await expect(decide).toBeVisible()
+    await expect(decide.getByRole('heading', { name: 'Executive Mandate' })).toBeVisible()
+    await expect(locked).toBeDisabled()
+  })
+})
+
+test.describe('Simulation — messages are visible on a phone', () => {
+  test('a file that is not a save says so on the start screen', async ({ page }) => {
+    await openSimulation(page)
+    await page.getByLabel('Saved simulation file').setInputFiles(BAD_SAVE)
+    await expectFullyOnScreen(page, page.getByRole('alert').filter({ hasText: /Could not read/ }))
+  })
+
+  test('a bad file, an export and a restored run each show a message during a run', async ({
+    page,
+  }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    const overview = page.getByTestId('sim-mobile-overview')
+    await expect(overview).toBeVisible({ timeout: 20_000 })
+    const notice = page.getByTestId('sim-notice')
+
+    await page.locator('input[type="file"]').first().setInputFiles(BAD_SAVE)
+    await expectFullyOnScreen(page, notice)
+    await expect(notice).toHaveRole('alert')
+    await notice.getByRole('button', { name: 'Dismiss notice' }).click()
+    await expect(notice).toHaveCount(0)
+
+    await overview.getByRole('button', { name: 'More run actions' }).click()
+    const download = page.waitForEvent('download')
+    await page.getByRole('menuitem', { name: /^Export/ }).click()
+    const save = await (await download).path()
+    await expect(notice).toContainText('Run saved to your downloads')
+    await expectFullyOnScreen(page, notice)
+
+    await page.locator('input[type="file"]').first().setInputFiles(save)
+    await page.getByRole('button', { name: 'Restore run' }).click()
+    await expect(notice).toContainText(/Restored the/)
+    await expectFullyOnScreen(page, notice)
+  })
+})
