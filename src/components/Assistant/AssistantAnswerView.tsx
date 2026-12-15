@@ -138,7 +138,7 @@ function ComparisonBlock({
                     >
                       <span>{cell.value}</span>
                       {cell.source && (
-                        <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
                           {formatCitationLabel(cell.source)}
                         </span>
                       )}
@@ -170,7 +170,7 @@ function ComparisonBlock({
                   </span>
                   <span className="text-foreground">{cell.value}</span>
                   {cell.source && (
-                    <span className="basis-full text-[11px] text-muted-foreground">
+                    <span className="basis-full text-xs text-muted-foreground">
                       {formatCitationLabel(cell.source)}
                     </span>
                   )}
@@ -206,7 +206,7 @@ function StepsBlock({
       <Link
         to={item.link}
         onClick={onClick}
-        className="ml-1 inline-block text-[11px] font-semibold text-primary-legible underline underline-offset-2"
+        className="ml-1 inline-block text-xs font-semibold text-primary-legible underline underline-offset-2"
       >
         {label}
       </Link>
@@ -284,7 +284,7 @@ export function DirectAnswerBlock({
             variant="quiet"
             onClick={onCopy}
             aria-label={copied ? 'Copied answer' : 'Copy answer'}
-            className="min-h-[28px] gap-1 px-1.5 text-[11px]"
+            className="min-h-[28px] gap-1 px-1.5 text-xs"
           >
             {copied ? (
               <Check size={12} aria-hidden="true" />
