@@ -24,7 +24,7 @@ import {
 
 const FACT = 'When is the CNSA 2.0 deadline?'
 const CONCEPT = 'What is ML-KEM?'
-const PROFILE_NO_DIRECT = 'What is the CNSA 2.0 deadline for operating systems?'
+const PROFILE_NO_DIRECT = 'How much does CNSA 2.0 cost to implement?'
 const NAME = 'ML-KEM'
 const CHOICES = 'Kyber'
 const BROAD = 'help'

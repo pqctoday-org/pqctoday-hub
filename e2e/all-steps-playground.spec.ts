@@ -101,11 +101,12 @@ for (const route of BROWSER_TOOL_ROUTES) {
     // Since 4.229 the checklist is the closed section "Production tool capabilities and
     // verification" after the tool (decision 115): closed on arrival, it opens in place.
     const banner = await openCapabilitySection(page)
+    const stripCode = (s: string) => s.replace(/`([^`\n]+)`/g, '$1')
     const items = banner.locator('ul > li')
     await expect(items).toHaveCount(spec.productionToolRequirements.length)
-    await expect(items).toHaveText(spec.productionToolRequirements)
-    await expect(banner).toContainText(spec.whatCheckEstablishes)
-    await expect(banner).toContainText(spec.sandboxLimitation)
+    await expect(items).toHaveText(spec.productionToolRequirements.map(stripCode))
+    await expect(banner).toContainText(stripCode(spec.whatCheckEstablishes))
+    await expect(banner).toContainText(stripCode(spec.sandboxLimitation))
   })
 }
 

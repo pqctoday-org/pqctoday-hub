@@ -38,9 +38,10 @@ test.describe('Assistant answers from the Hub records, with no network beyond th
     // The resource shown names its kind and its place in the Hub, and links to a Hub page.
     const shown = supported.getByRole('tabpanel')
     await expect(shown).toBeVisible()
-    await expect(
-      shown.locator('p').filter({ hasText: /^(LM-|GL:|LIB:|ALG:|TOOL:|PAGE:|CMP:)/ })
-    ).toBeVisible()
+    await expect(shown.locator('[data-citation-tag]')).toHaveAttribute(
+      'data-citation-tag',
+      /^(LM-|GL:|LIB:|ALG:|TOOL:|PAGE:|CMP:)/
+    )
     await expect(
       supported
         .getByRole('button', {

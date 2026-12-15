@@ -22,22 +22,22 @@ for (const viewport of [
 
     const library = await openTab(answer, /^Library, \d+ resources?$/)
     await expect(library).toHaveAttribute('data-tag', 'LIB:FIPS 203')
-    await expect(answer.getByText(/^Library 1 of \d+$/)).toBeVisible()
+    await expect(answer.getByText(/^Library · 1 of \d+$/)).toBeVisible()
     await expect(library.getByText('Library document', { exact: true })).toBeVisible()
     await expect(library.getByText('Final Standard', { exact: true })).toBeVisible()
     await expect(library.getByText(/^Source: NIST standard/)).toBeVisible()
-    await expect(library.getByText('LIB:FIPS 203', { exact: true })).toBeVisible()
+    await expect(library.locator('[data-citation-tag="LIB:FIPS 203"]')).toBeVisible()
 
     const glossary = await openTab(answer, /^Glossary, \d+ resources?$/)
     await expect(glossary.getByText('Glossary term', { exact: true })).toBeVisible()
     await expect(glossary.getByText(/^Source: Hub glossary/)).toBeVisible()
-    await expect(glossary.getByText(/^GL:/)).toBeVisible()
+    await expect(glossary.locator('[data-citation-tag^="GL:"]')).toBeVisible()
 
     // A trusted source says where it comes from and opens through the Hub's own short address.
     const trusted = await openTab(answer, /^More, \d+ resources?$/)
     await expect(trusted.getByText('Trusted source', { exact: true })).toBeVisible()
     await expect(trusted.getByText(/^Source: Hub trusted sources/)).toBeVisible()
-    await expect(trusted.getByText(/^SRC:/)).toBeVisible()
+    await expect(trusted.locator('[data-citation-tag^="SRC:"]')).toBeVisible()
     await expect(trusted.getByRole('button', { name: /^Open reference: / })).toBeVisible()
     await expect(trusted.getByRole('button', { name: /^Copy link: / })).toBeVisible()
   })
@@ -52,9 +52,9 @@ test('named standard leads the Library tab for What is FIPS 204?', async ({ page
 
   const library = await openTab(answer, /^Library, \d+ resources?$/)
   await expect(library).toHaveAttribute('data-tag', 'LIB:FIPS 204')
-  await expect(answer.getByText(/^Library 1 of \d+$/)).toBeVisible()
+  await expect(answer.getByText(/^Library · 1 of \d+$/)).toBeVisible()
   await expect(library.getByText('Library document', { exact: true })).toBeVisible()
   await expect(library.getByText('Final Standard', { exact: true })).toBeVisible()
   await expect(library.getByText(/^Source: NIST standard/)).toBeVisible()
-  await expect(library.getByText('LIB:FIPS 204', { exact: true })).toBeVisible()
+  await expect(library.locator('[data-citation-tag="LIB:FIPS 204"]')).toBeVisible()
 })

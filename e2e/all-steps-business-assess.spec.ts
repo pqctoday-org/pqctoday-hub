@@ -8,6 +8,8 @@ import {
 
 const BUSINESS_TOOL_ROUTES = TOOL_ROUTE_META.filter((route) => route.kind === 'business-tool')
 const toolIdOf = (path: string) => path.split('/').pop() ?? path
+/** Mirrors `renderInlineCode` in InlineCodeText.tsx, which renders `` `x` `` as `<code>x</code>`. */
+const renderedText = (text: string) => text.replace(/`([^`\n]+)`/g, '$1')
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -58,9 +60,9 @@ for (const route of BUSINESS_TOOL_ROUTES) {
     const footer = section.getByTestId('business-capability-footer')
     const items = footer.locator('ul > li')
     await expect(items).toHaveCount(spec!.requiredCapabilities.length)
-    await expect(items).toHaveText(spec!.requiredCapabilities)
-    await expect(footer).toContainText(spec!.evaluationCriteria)
-    await expect(footer).toContainText(spec!.sampleVsProductionBoundary)
+    await expect(items).toHaveText(spec!.requiredCapabilities.map(renderedText))
+    await expect(footer).toContainText(renderedText(spec!.evaluationCriteria))
+    await expect(footer).toContainText(renderedText(spec!.sampleVsProductionBoundary))
   })
 }
 

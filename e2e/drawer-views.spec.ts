@@ -34,9 +34,7 @@ const VIEWS = [
 type View = (typeof VIEWS)[number]
 
 const regionOf = (page: Page, title: string): Locator =>
-  isPhone(page)
-    ? page.getByRole('dialog', { name: title, exact: true })
-    : page.getByRole('region', { name: title, exact: true })
+  page.getByRole('dialog', { name: title, exact: true })
 
 /** Opens a view the way a learner does at this width. */
 async function openView(page: Page, view: View): Promise<Locator> {
@@ -198,8 +196,8 @@ for (const [name, viewport] of [
       await expect.poll(() => guide.innerText()).not.toBe(migrateGuide)
 
       // A page with neither closes a drawer left on them.
-      await page.locator('a[href="/about"]').first().click()
-      await expect(page).toHaveURL(/\/about/)
+      await page.locator('a[href="/terms"]').first().click()
+      await expect(page).toHaveURL(/\/terms/)
       await expect(regionOf(page, 'Page guide')).toHaveCount(0)
       await expect(
         page.getByRole('banner').getByRole('button', { name: 'Sources', exact: true })

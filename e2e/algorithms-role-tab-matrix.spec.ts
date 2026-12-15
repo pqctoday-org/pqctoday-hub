@@ -312,14 +312,16 @@ for (const theme of ['light', 'dark'] as const) {
     }, theme)
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto('/algorithms?tab=validation&section=attacks')
-    await expect(page.locator('[title^="Severity:"]').first()).toBeAttached({ timeout: 20_000 })
+    await expect(page.locator('[aria-label^="Severity:"]').first()).toBeAttached({
+      timeout: 20_000,
+    })
     await injectAxe(page)
 
     const badgeSelectors = [
-      '[title="Severity: Critical"]',
-      '[title="Severity: High"]',
-      '[title="Severity: Medium"]',
-      '[title="Severity: Low"]',
+      '[aria-label="Severity: Critical"]',
+      '[aria-label="Severity: High"]',
+      '[aria-label="Severity: Medium"]',
+      '[aria-label="Severity: Low"]',
     ]
     let checked = 0
     for (const selector of badgeSelectors) {
