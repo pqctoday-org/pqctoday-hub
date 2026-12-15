@@ -11,6 +11,7 @@ import { useEffect, useRef } from 'react'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { SimIntroFooter } from './SimIntroFooter'
 import type { PassIntro } from './useSimAutoRunPlayer'
 
 export function SimPassIntroModal({
@@ -98,36 +99,12 @@ export function SimPassIntroModal({
           </dl>
         </div>
 
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-6 py-3">
-          <span className="font-mono type-code text-muted-foreground">
-            Applied Quantum PQC Migration Framework v2.1 by Marin Ivezić ·{' '}
-            <a
-              href="https://creativecommons.org/licenses/by/4.0/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-foreground"
-            >
-              CC BY 4.0
-            </a>
-          </span>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onStop}
-              className="h-auto rounded-lg px-3 py-2 type-small font-bold text-foreground"
-            >
-              Stop play
-            </Button>
-            <Button
-              ref={beginRef}
-              onClick={onBegin}
-              className="h-auto rounded-lg bg-primary px-5 py-2 type-body font-extrabold text-background hover:opacity-90"
-            >
-              Begin this pass →
-            </Button>
-          </div>
-        </div>
+        <SimIntroFooter
+          beginLabel="Begin this pass →"
+          beginRef={beginRef}
+          onBegin={onBegin}
+          onStop={onStop}
+        />
       </div>
     </div>
   )

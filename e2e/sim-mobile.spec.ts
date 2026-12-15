@@ -735,3 +735,89 @@ test.describe('Simulation — phone decisions', () => {
     await expect(picker).toHaveCount(0)
   })
 })
+
+test.describe('Simulation — links into a phone', () => {
+  test('a lesson link opens the lesson, and Back does not loop', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    await page.goto('/simulation?open=1~p0~learn~/learn/pqc-business-case')
+    await page.waitForURL(/\/learn\/pqc-business-case/, { timeout: 30_000 })
+    await expect(page.getByRole('link', { name: /Resume Simulation/i }).first()).toBeVisible({
+      timeout: 20_000,
+    })
+    await page.goBack()
+    await page.waitForURL((url) => url.pathname === '/simulation')
+    await expect(page.getByTestId('sim-mobile-overview')).toBeVisible({ timeout: 30_000 })
+    expect(new URL(page.url()).search).toBe('')
+  })
+
+  test('a link that matches nothing says so and opens no page', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page, '?open=1~p0~learn~/learn/no-such-lesson')
+    await expectFullyOnScreen(page, page.getByRole('alert').filter({ hasText: /no longer opens/ }))
+    expect(new URL(page.url()).pathname).toBe('/simulation')
+    await expect(page.locator('[data-sim-embed-pane]')).toHaveCount(0)
+  })
+
+  for (const tab of ['progress', 'resources']) {
+    test(`?tab=${tab} opens that section`, async ({ page }) => {
+      await seedUnlockedAssessment(page)
+      await openSimulation(page, `?tab=${tab}`)
+      const section = page.locator(`#sim-phone-${tab}`)
+      const toggle = section.getByRole('button', { name: new RegExp(tab, 'i') }).first()
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      await expectFullyOnScreen(page, toggle)
+    })
+  }
+})
+
+test.describe('Simulation — guided tour on a phone', () => {
+  for (const size of [
+    { width: 390, height: 664 },
+    { width: 320, height: 568 },
+  ]) {
+    test(`shows its chapter, with a small control bar, at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await seedUnlockedAssessment(page)
+      await openSimulation(page)
+      await page.getByRole('button', { name: /Watch the Executive Overview/ }).click()
+      const begin = page.getByRole('button', { name: /^Begin/ }).filter({ visible: true })
+      await expect(begin.first()).toBeVisible({ timeout: 15_000 })
+      await expectFullyOnScreen(page, begin.first())
+      await begin.first().click()
+      const chapter = page.getByTestId('sim-phone-chapter')
+      await expectFullyOnScreen(page, chapter.getByRole('heading', { level: 1 }))
+      const bar = (await page.getByTestId('sim-phone-transport').boundingBox())!
+      expect(bar.height).toBeLessThanOrEqual(size.height * 0.15)
+      for (const b of await page
+        .getByRole('group', { name: 'Tour controls' })
+        .locator('button')
+        .all())
+        await expectFullyOnScreen(page, b)
+      await page
+        .getByRole('button', { name: 'Stop', exact: true })
+        .filter({ visible: true })
+        .click()
+      await expect(page.getByRole('button', { name: /Play Executive Mandate/ })).toBeVisible()
+    })
+  }
+})
+
+test('Simulation — phone buttons are at least 44 px high', async ({ page }) => {
+  await seedUnlockedAssessment(page)
+  await openSimulation(page)
+  const small = (id: string) =>
+    page
+      .getByTestId(id)
+      .evaluate((root) =>
+        [...root.querySelectorAll('button, [data-step-link]')]
+          .filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 43.5)
+          .map((e) => e.textContent)
+      )
+  expect(await small('sim-mobile-overview')).toEqual([])
+  await page.getByRole('button', { name: /Play Executive Mandate/ }).click()
+  await page.getByTestId('sim-mobile-decide').locator('button[aria-label^="Option A:"]').click()
+  expect(await small('sim-mobile-decide')).toEqual([])
+})

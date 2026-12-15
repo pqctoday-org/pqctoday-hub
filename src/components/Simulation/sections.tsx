@@ -450,6 +450,7 @@ export function DecisionSection({
             markSimResume()
             if (s.kind === 'reference' && s.refId) onVisitRef(s.refId)
           }}
+          data-step-link
           className="flex items-center gap-2.5 rounded-md border border-success/40 bg-card px-3 py-2 hover:bg-muted/60"
         >
           <span
@@ -754,7 +755,7 @@ export function QuarterReport({
           <div className="type-eyebrow font-mono text-sim-micro font-bold text-background">
             Quarter Report
           </div>
-          <div className="mt-0.5 type-stat font-extrabold">
+          <div className="mt-0.5 type-stat font-extrabold text-background">
             {report.from} → {report.to}
           </div>
         </div>
