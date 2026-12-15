@@ -11,6 +11,7 @@ import { RoleWhyItMatters, RoleWhatToLearn, RoleHowToAct } from '../../common/ro
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
 import { useModuleStore } from '@/store/useModuleStore'
 import manifest from './manifest'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 const PARTS: WorkshopPart[] = [
   {
@@ -226,14 +227,10 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
               <div key={idx} className="rounded-lg border border-border bg-card p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="type-block-title">{exercise.title}</h3>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
+                  <ExerciseStepButton
+                    stepIndex={exercise.workshopStepIndex}
                     onClick={() => onGoToWorkshop(exercise.workshopStepIndex)}
-                  >
-                    Open {exercise.workshopStepLabel} &rarr;
-                  </Button>
+                  />
                 </div>
                 <p className="text-sm text-foreground/80">{exercise.prompt}</p>
                 <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-2">

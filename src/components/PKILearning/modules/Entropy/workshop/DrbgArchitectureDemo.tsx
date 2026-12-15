@@ -382,15 +382,15 @@ export const DrbgArchitectureDemo: React.FC = () => {
                 </div>
               </div>
 
-              <Button
-                variant={instantiated ? 'outline' : 'gradient'}
+              <RoleButton
+                emphasis="primary"
                 className="w-full"
                 onClick={handleInstantiate}
                 disabled={instantiated || isProcessing}
               >
                 <Cpu size={16} className="mr-2" />
                 Instantiate HMAC_DRBG
-              </Button>
+              </RoleButton>
             </div>
           </div>
 

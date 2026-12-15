@@ -12,6 +12,7 @@ import {
   type BB84Phase,
 } from '../services/BB84Service'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface BB84SimulatorProps {
   initialEveEnabled?: boolean
@@ -393,22 +394,22 @@ export const BB84Simulator: React.FC<BB84SimulatorProps> = ({
       {/* Controls */}
       <div className="flex gap-3">
         {isIdle ? (
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={handleAdvance}
             className="px-6 py-3 font-bold rounded-lg transition-colors flex items-center gap-2"
             aria-label="Start BB84 protocol simulation"
           >
             <Play size={16} /> Start Protocol
-          </Button>
+          </RoleButton>
         ) : canAdvance ? (
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={handleAdvance}
             className="px-6 py-3 font-bold rounded-lg transition-colors flex items-center gap-2"
           >
             <Play size={16} /> Next Step
-          </Button>
+          </RoleButton>
         ) : null}
         {!isIdle && (
           <Button

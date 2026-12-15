@@ -170,7 +170,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
       </div>
 
       {/* Orbit Info */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Satellite size={18} className="text-primary" />
           <h3 className="type-block-title">{orbit.name}</h3>
@@ -205,7 +205,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
 
       {/* Handshake Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title flex items-center gap-2">
             <Clock size={16} className="text-muted-foreground" />
             Handshake Latency ({HANDSHAKE_ROUNDS}-round)
@@ -239,7 +239,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
           </p>
         </div>
 
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title flex items-center gap-2">
             <Zap size={16} className="text-status-warning" />
             SEU-Adjusted Key Refresh
@@ -271,7 +271,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
       </div>
 
       {/* Bandwidth Impact Visualization */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">
           Bandwidth Consumption: Handshake Overhead (% of one second of link capacity)
         </h3>
@@ -318,7 +318,7 @@ export const SatelliteLinkBudgetCalculator: React.FC = () => {
       </div>
 
       {/* Compatible Processors */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Compatible Rad-Hard Processors for ML-KEM-768</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {compatibleProcessors.map((proc) => (

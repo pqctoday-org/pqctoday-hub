@@ -207,7 +207,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
       </div>
 
       {/* Key Hierarchy Visualization */}
-      <div className="glass-panel p-6">
+      <div className="rounded-2xl border border-border bg-card p-6">
         <h4 className="type-block-title mb-4">TPM Key Hierarchy</h4>
 
         <div className="space-y-4">
@@ -313,7 +313,7 @@ export const TPMKeyHierarchyExplorer: React.FC = () => {
       </div>
 
       {/* Hybrid Approach */}
-      <div className="glass-panel p-6">
+      <div className="rounded-2xl border border-border bg-card p-6">
         <Expander
           className="border-b-0"
           open={showHybrid}

@@ -74,7 +74,7 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
       </p>
 
       {/* Device class */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">1. Device class</div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {DEVICE_CLASSES.map((c, idx) => (
@@ -143,7 +143,7 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
 
       {/* Role + build */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="text-sm font-bold text-foreground mb-3">2. What the device does</div>
           <div className="space-y-2">
             {(Object.keys(ROLE_LABELS) as DeviceRole[]).map((r) => (
@@ -163,7 +163,7 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
             ))}
           </div>
         </div>
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="text-sm font-bold text-foreground mb-3">3. Implementation build</div>
           <div className="space-y-2">
             {(
@@ -197,7 +197,7 @@ export const ConstrainedAlgorithmExplorer: React.FC<{ initial?: AlgorithmExplore
       {validRam && (
         <>
           {/* Rows */}
-          <div className="glass-panel p-4 space-y-3">
+          <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
             <div className="text-sm font-bold text-foreground">
               {role === 'kem' ? 'Key establishment' : 'Signature'} algorithms on {dc.name}
             </div>

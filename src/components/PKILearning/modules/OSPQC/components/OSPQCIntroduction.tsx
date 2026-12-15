@@ -10,7 +10,7 @@ import {
 } from '../data/osProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface OSPQCIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -466,13 +466,13 @@ export const OSPQCIntroduction: React.FC<OSPQCIntroductionProps> = ({ onNavigate
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Inventory OS crypto components, configure system TLS, migrate SSH host keys, and check
           FIPS compatibility.

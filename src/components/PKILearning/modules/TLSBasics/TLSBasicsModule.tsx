@@ -45,6 +45,7 @@ const TLS_HSM_OPERATIONS = [
 
 import { useSampleTrustDefaults } from './utils/useSampleTrustDefaults'
 import manifest from './manifest'
+import { RoleButton } from '@/components/grammar'
 
 const MODULE_ID = 'tls-basics'
 /** The Workshop step that holds the downgrade scenario (the last one in the manifest). */
@@ -347,22 +348,22 @@ export const TLSBasicsModule: React.FC = () => {
   const runControls = (
     <div className="flex justify-end gap-3">
       {results && (
-        <Button
-          variant="ghost"
+        <RoleButton
+          emphasis="secondary"
           onClick={() => {
             setResults(null)
             clearSession()
           }}
-          className="btn btn-secondary flex items-center gap-2 px-4 py-3 max-md:min-h-touch"
+          className="flex items-center gap-2 px-4 py-3 max-md:min-h-touch"
         >
           Reset
-        </Button>
+        </RoleButton>
       )}
-      <Button
-        variant="ghost"
+      <RoleButton
+        emphasis="primary"
         onClick={triggerSimulation}
         disabled={isSimulating}
-        className="btn btn-primary flex items-center gap-2 px-6 py-3 text-lg max-md:min-h-touch"
+        className="flex items-center gap-2 px-6 py-3 text-lg max-md:min-h-touch"
       >
         {isSimulating ? (
           <span className="loading loading-spinner loading-sm" />
@@ -370,7 +371,7 @@ export const TLSBasicsModule: React.FC = () => {
           <Play size={20} fill="currentColor" />
         )}
         {results ? 'Run Again' : 'Start Full Interaction'}
-      </Button>
+      </RoleButton>
     </div>
   )
 
@@ -391,8 +392,8 @@ export const TLSBasicsModule: React.FC = () => {
       {/* Complete Module — shown after a successful simulation */}
       {results?.status === 'success' && (
         <div className="flex justify-end">
-          <Button
-            variant="gradient"
+          <RoleButton
+            emphasis="primary"
             onClick={() => {
               markStepComplete(MODULE_ID, 'simulate')
               updateModuleProgress(MODULE_ID, { status: 'completed' })
@@ -400,7 +401,7 @@ export const TLSBasicsModule: React.FC = () => {
             className="px-6 py-3 min-h-touch font-bold rounded-lg transition-colors"
           >
             Complete Module
-          </Button>
+          </RoleButton>
         </div>
       )}
     </>
@@ -483,8 +484,8 @@ export const TLSBasicsModule: React.FC = () => {
                     <p className="text-sm font-semibold">
                       Verify the retained server CertificateVerify
                     </p>
-                    <Button
-                      variant="gradient"
+                    <RoleButton
+                      emphasis="primary"
                       onClick={runHsmServerDemo}
                       disabled={hsmRunning}
                       className="flex max-w-full h-auto whitespace-normal items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded transition-colors disabled:opacity-50"
@@ -496,7 +497,7 @@ export const TLSBasicsModule: React.FC = () => {
                       ) : (
                         'Verify captured CertificateVerify (live WASM)'
                       )}
-                    </Button>
+                    </RoleButton>
                   </div>
 
                   {hsmError && (

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface PQCGovernanceExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -120,13 +120,10 @@ export const PQCGovernanceExercises: React.FC<PQCGovernanceExercisesProps> = ({
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    variant="gradient"
+                  <ExerciseStepButton
+                    stepIndex={exercise.step}
                     onClick={() => onNavigateToWorkshop(exercise.step)}
-                    className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-                  >
-                    Open {exercise.stepLabel} →
-                  </Button>
+                  />
                 </div>
               </div>
               <Expander

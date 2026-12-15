@@ -37,7 +37,7 @@ export const QuantumThreatTimeline: React.FC = () => {
           are not HNDL. These inputs are planning assumptions, not forecasts or measurements.
         </p>
       </div>
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex flex-wrap gap-3 items-center">
           <FilterDropdown
             items={CRQC_ITEMS}
@@ -76,7 +76,11 @@ export const QuantumThreatTimeline: React.FC = () => {
           { name: 'Confidentiality windows', counts: assessment.confidentiality },
           { name: 'Authenticity windows', counts: assessment.authenticity },
         ].map(({ name, counts }) => (
-          <section key={name} aria-label={name} className="glass-panel p-4 space-y-1">
+          <section
+            key={name}
+            aria-label={name}
+            className="rounded-2xl border border-border bg-card p-4 space-y-1"
+          >
             <h4 className="type-block-title">{name}</h4>
             <p className="text-xs text-muted-foreground">
               {counts.total} explicitly modeled windows
@@ -143,7 +147,7 @@ export const QuantumThreatTimeline: React.FC = () => {
           </tbody>
         </table>
       </div>
-      <div className="glass-panel p-4 space-y-2 text-xs text-muted-foreground">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2 text-xs text-muted-foreground">
         <h4 className="type-block-title">Interpret the cohort, then reassess ongoing issuance</h4>
         <p>
           A short certificate window does not shorten a separately stated payload-confidentiality

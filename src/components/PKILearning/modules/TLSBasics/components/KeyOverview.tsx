@@ -67,16 +67,17 @@ const KeyExchangeBadge: React.FC<{ algorithm: string }> = ({ algorithm }) => {
   return (
     <div className="flex items-center gap-2">
       {/* eslint-disable-next-line security/detect-object-injection -- type is a fixed union from getKeyExchangeType() */}
-      <span className={clsx('type-chip px-2 py-0.5 rounded border', colors[type])}>
+      <TagChip className={clsx('px-2 py-0.5 rounded border', colors[type])}>
         {/* eslint-disable-next-line security/detect-object-injection -- type is a fixed union from getKeyExchangeType() */}
         {labels[type]}
-      </span>
+      </TagChip>
       <span className="font-mono text-xs text-foreground">{algorithm}</span>
     </div>
   )
 }
 
 import { CertificateInspector } from './CertificateInspector'
+import { TagChip } from '@/components/grammar'
 
 // ... (existing helper functions) ...
 

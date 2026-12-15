@@ -3,6 +3,7 @@ import React, { useState, useCallback } from 'react'
 import { Package, FileText, Loader2, CheckCircle, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { MOCK_RPM_PACKAGE, SIGNING_MODES, type SigningMode } from '../constants'
+import { RoleButton } from '@/components/grammar'
 
 type SigningModeId = 'classical' | 'pqc' | 'hybrid'
 
@@ -87,7 +88,7 @@ export const PackageSigning: React.FC = () => {
       </div>
 
       {/* Mock Package Info */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Package size={16} className="text-primary" />
           <h4 className="type-block-title">Package Details</h4>
@@ -128,7 +129,7 @@ export const PackageSigning: React.FC = () => {
       </div>
 
       {/* Signing Mode Selection */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Select Signing Mode</h4>
         <div className="flex flex-wrap gap-2">
           {SIGNING_MODES.map((mode) => (
@@ -163,8 +164,8 @@ export const PackageSigning: React.FC = () => {
 
       {/* Sign Button */}
       <div className="flex justify-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={handleSignPackage}
           disabled={isSigning}
           className="text-sm px-6"
@@ -178,12 +179,12 @@ export const PackageSigning: React.FC = () => {
               <Shield size={14} className="mr-2" /> Sign Package
             </>
           )}
-        </Button>
+        </RoleButton>
       </div>
 
       {/* Signing Steps Animation */}
       {isSigning && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">Signing Progress</h4>
           <div className="space-y-2">
             {(selectedMode === 'hybrid'
@@ -237,7 +238,7 @@ export const PackageSigning: React.FC = () => {
       {signingResult && (
         <div className="space-y-4">
           {/* Signature Header */}
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-success" />
               <h4 className="type-block-title">Package Signed Successfully</h4>
@@ -322,7 +323,7 @@ export const PackageSigning: React.FC = () => {
       )}
 
       {/* Comparison Table */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Signing Mode Comparison</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

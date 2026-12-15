@@ -11,8 +11,8 @@ import { ClockStep } from './workshop/ClockStep'
 import { ActionsStep } from './workshop/ActionsStep'
 import { LESSON_TEXT } from './data/lessonText'
 import { PQC101Exercises } from './PQC101Exercises'
-import { Button } from '@/components/ui/button'
 import manifest from './manifest'
+import { RoleButton } from '@/components/grammar'
 
 const MODULE_ID = 'pqc-101'
 
@@ -108,13 +108,13 @@ export const Module1: FC = () => {
         <>
           <PQC101Module />
           <div className="mt-6 flex justify-end">
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={() => api.goToWorkshop()}
               className="px-6 py-2 font-bold rounded-lg transition-colors"
             >
               Go to Workshop &rarr;
-            </Button>
+            </RoleButton>
           </div>
         </>
       )}

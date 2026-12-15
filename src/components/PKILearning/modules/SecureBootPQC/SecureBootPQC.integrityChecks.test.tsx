@@ -14,6 +14,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
+import { LearnReader } from '../../common/LearnReader'
 import { SecureBootIntroduction } from './components/SecureBootIntroduction'
 import { content } from './content'
 import { getStandard } from '@/data/standardsRegistry'
@@ -71,12 +72,12 @@ const flat = (s: string) =>
 function openBox() {
   render(
     <MemoryRouter>
-      <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
+      <LearnReader moduleId="secure-boot-pqc" showMap={false}>
+        <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
+      </LearnReader>
     </MemoryRouter>
   )
-  fireEvent.click(
-    screen.getByRole('button', { name: /ML-DSA-65 for Firmware Signature Migration/ })
-  )
+  fireEvent.click(screen.getByRole('button', { name: /Firmware PQC Migration/ }))
   const heading = screen.getByRole('heading', { name: BOX_HEADING })
   const box = heading.parentElement as HTMLElement
   // The last paragraph of the box is the Sources line; the rest is the approved text.
@@ -90,14 +91,14 @@ describe('SecureBootPQC: two integrity checks beside the signature', () => {
   it('is hidden while the section is collapsed and shows its heading and three sub-heads once opened', () => {
     render(
       <MemoryRouter>
-        <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
+        <LearnReader moduleId="secure-boot-pqc" showMap={false}>
+          <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
+        </LearnReader>
       </MemoryRouter>
     )
-    // The closed section mounts its content only once opened.
-    expect(screen.queryByRole('heading', { name: BOX_HEADING, hidden: true })).toBeNull()
-    fireEvent.click(
-      screen.getByRole('button', { name: /ML-DSA-65 for Firmware Signature Migration/ })
-    )
+    // Folded sections stay in the DOM with hidden="until-found" (not visible until opened).
+    expect(screen.queryByRole('heading', { name: BOX_HEADING })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Firmware PQC Migration/ }))
     expect(screen.getByRole('heading', { name: BOX_HEADING })).toBeVisible()
     for (const head of SUB_HEADS) {
       // getByRole throws on zero or more than one match: each sub-head renders exactly once.

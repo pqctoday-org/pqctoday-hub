@@ -198,8 +198,8 @@ export interface ModuleManifest {
 
 /** The default tab set used by a standard module when `tabs` is omitted. */
 export const STANDARD_TABS: TabItem[] = [
-  { value: 'learn', label: 'Learn' },
   { value: 'visual', label: 'Visual' },
+  { value: 'learn', label: 'Learn' },
   { value: 'workshop', label: 'Workshop' },
   { value: 'exercises', label: 'Exercises' },
   { value: 'references', label: 'References' },

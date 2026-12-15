@@ -8,7 +8,7 @@ import type { InfrastructureLayerType } from '@/data/infrastructureLayers'
 import { softwareData } from '@/data/migrateData'
 import { migrateLayerHref } from '@/utils/migrateLinks'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 
 type LayerFilter = Exclude<InfrastructureLayerType, 'All'> | 'all'
 
@@ -16,21 +16,21 @@ const statusBadge = (status: CBOMEntry['quantumStatus']) => {
   switch (status) {
     case 'vulnerable':
       return (
-        <span className="type-chip px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
+        <TagChip className="px-2 py-0.5 rounded bg-destructive/10 text-status-error border border-destructive/20">
           VULNERABLE
-        </span>
+        </TagChip>
       )
     case 'safe':
       return (
-        <span className="type-chip px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
+        <TagChip className="px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
           SAFE
-        </span>
+        </TagChip>
       )
     case 'weakened':
       return (
-        <span className="type-chip px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
+        <TagChip className="px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
           WEAKENED
-        </span>
+        </TagChip>
       )
   }
 }
@@ -40,7 +40,7 @@ const EntryCard: React.FC<{ entry: CBOMEntry; pqcToolCount?: number }> = ({
   pqcToolCount,
 }) => (
   <div
-    className={`glass-panel p-4 border-l-4 ${
+    className={`rounded-2xl border border-border bg-card p-4 border-l-4 ${
       entry.quantumStatus === 'vulnerable'
         ? 'border-l-destructive/50'
         : entry.quantumStatus === 'weakened'
@@ -128,23 +128,23 @@ export const CBOMScanner: React.FC = () => {
 
       {/* Summary stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-stat">{stats.total}</div>
           <div className="text-xs text-muted-foreground">Total Assets</div>
         </div>
-        <div className="glass-panel p-3 text-center border-destructive/20">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center border-destructive/20">
           <div className="type-stat text-destructive">{stats.vulnerable}</div>
           <div className="text-xs text-muted-foreground">Vulnerable</div>
         </div>
-        <div className="glass-panel p-3 text-center border-warning/20">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center border-warning/20">
           <div className="type-stat text-warning">{stats.weakened}</div>
           <div className="text-xs text-muted-foreground">Weakened</div>
         </div>
-        <div className="glass-panel p-3 text-center border-success/20">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center border-success/20">
           <div className="type-stat text-success">{stats.safe}</div>
           <div className="text-xs text-muted-foreground">Safe</div>
         </div>
-        <div className="glass-panel p-3 text-center border-warning/20">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center border-warning/20">
           <div className="type-stat text-warning">
             {Math.round(((stats.vulnerable + stats.weakened) / stats.total) * 100)}%
           </div>
@@ -156,7 +156,7 @@ export const CBOMScanner: React.FC = () => {
       </div>
 
       {/* Infrastructure Layer Coverage */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Sample Infrastructure Layer Coverage</h4>
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2">
           {LAYERS.map((layer) => {
@@ -276,16 +276,16 @@ export const CBOMScanner: React.FC = () => {
         </Button>
 
         {activeLayer !== 'all' && (
-          <span className="type-chip px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20">
+          <TagChip className="px-2 py-1 rounded bg-primary/10 text-primary border border-primary/20">
             {LAYERS.find((l) => l.id === activeLayer)?.label}
-          </span>
+          </TagChip>
         )}
       </div>
 
       {/* CycloneDX JSON view */}
       <Expander compact title="CycloneDX JSON" open={showJson} onOpenChange={setShowJson}>
         {showJson && (
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <h4 className="type-eyebrow text-secondary mb-2">CycloneDX 1.7 CBOM Format</h4>
             <p className="text-xs text-muted-foreground mb-3">
               In this sample, AES-256 entries use the NIST category 5 key-search reference; SHA-256

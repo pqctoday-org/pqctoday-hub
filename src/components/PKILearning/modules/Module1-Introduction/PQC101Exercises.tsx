@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { SCENARIO_QUESTIONS } from './data/scenarioQuestions'
 import { LESSON_TEXT } from './data/lessonText'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -40,16 +40,13 @@ export const PQC101Exercises: React.FC<PQC101ExercisesProps> = ({
               </p>
             </Expander>
             {step !== null && (
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={step}
                 onClick={() => {
                   onSetWorkshopConfig({ step })
                   onNavigateToWorkshop()
                 }}
-                className="mt-3 text-xs text-primary hover:underline max-md:min-h-touch"
-              >
-                Explore in Workshop → Step {step + 1}
-              </Button>
+              />
             )}
           </div>
         )
@@ -76,12 +73,12 @@ export const PQC101Exercises: React.FC<PQC101ExercisesProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="type-block-title">{item.title}</h4>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="type-chip px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+                  <TagChip className="px-2 py-0.5 bg-muted text-muted-foreground border border-border">
                     {item.industry}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full type-chip uppercase bg-primary/10 text-primary border border-primary/20">
+                  </TagChip>
+                  <TagChip className="px-2 py-0.5 uppercase bg-primary/10 text-primary border border-primary/20">
                     {item.urgency} urgency
-                  </span>
+                  </TagChip>
                 </div>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">{item.scenario}</p>

@@ -290,7 +290,7 @@ export const AgilityReadinessAssessment: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Progress header */}
-      <div className="glass-panel p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="text-sm font-semibold text-foreground">Agility Readiness Assessment</div>
           <div className="text-xs text-muted-foreground mt-0.5">
@@ -312,7 +312,7 @@ export const AgilityReadinessAssessment: React.FC = () => {
       {DIMENSIONS.map((dim) => {
         const ds = dimensionScores.find((d) => d.id === dim.id)!
         return (
-          <section key={dim.id} className="glass-panel p-5 space-y-4">
+          <section key={dim.id} className="rounded-2xl border border-border bg-card p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h3 className="type-block-title">{dim.label}</h3>
@@ -362,7 +362,9 @@ export const AgilityReadinessAssessment: React.FC = () => {
 
       {/* Results panel — always visible once at least one answer given */}
       {answeredCount > 0 && (
-        <section className={`glass-panel p-5 space-y-4 border ${overallMaturity.bg}`}>
+        <section
+          className={`rounded-2xl border border-border bg-card p-5 space-y-4 border ${overallMaturity.bg}`}
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="type-block-title">Overall Readiness</h3>

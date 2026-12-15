@@ -168,7 +168,7 @@ export const ContainerSigningMigration: React.FC = () => {
       </div>
 
       {/* Filters + Compare toggle */}
-      <div className="glass-panel p-4 flex flex-wrap items-center gap-3">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-center gap-3">
         <FilterDropdown
           items={READINESS_ITEMS}
           selectedId={readinessFilter}
@@ -196,7 +196,7 @@ export const ContainerSigningMigration: React.FC = () => {
             return (
               <div
                 key={tool.id}
-                className={`glass-panel overflow-hidden ${isSelected ? 'ring-2 ring-primary' : ''}`}
+                className={`rounded-2xl border border-border bg-card overflow-hidden ${isSelected ? 'ring-2 ring-primary' : ''}`}
               >
                 <Button
                   variant="ghost"
@@ -301,7 +301,7 @@ export const ContainerSigningMigration: React.FC = () => {
 
       {/* Comparison Table */}
       {compareMode && comparedTools.length >= 2 && (
-        <div className="glass-panel overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className="p-4 border-b border-border">
             <h4 className="type-block-title">Side-by-Side Comparison</h4>
           </div>

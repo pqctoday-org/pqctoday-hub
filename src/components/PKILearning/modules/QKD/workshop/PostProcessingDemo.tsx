@@ -270,7 +270,7 @@ export function PostProcessingDemo() {
       )}
       {meta && (
         <>
-          <div className="glass-panel p-4 text-sm space-y-2">
+          <div className="rounded-2xl border border-border bg-card p-4 text-sm space-y-2">
             <p>
               {meta.source}. Existing generator samples a prefix; {meta.prefix} disclosed prefix
               bits are excluded from each retained input.
@@ -310,7 +310,7 @@ export function PostProcessingDemo() {
           {pair && (
             <section
               aria-label="Paired comparison and public transcript"
-              className="glass-panel p-4 text-sm space-y-2"
+              className="rounded-2xl border border-border bg-card p-4 text-sm space-y-2"
             >
               <p>
                 {pair.matched
@@ -335,7 +335,10 @@ export function PostProcessingDemo() {
             </section>
           )}
           {step === 3 && pair?.matched && (
-            <section className="glass-panel p-4 space-y-3" aria-label="Fictional extraction budget">
+            <section
+              className="rounded-2xl border border-border bg-card p-4 space-y-3"
+              aria-label="Fictional extraction budget"
+            >
               <h3 className="type-block-title">Bounded public-seed extraction mechanics</h3>
               <p className="text-sm">
                 N = {pair.alice.length} retained bits. H defaults to N when a pair is loaded as an
@@ -372,7 +375,7 @@ export function PostProcessingDemo() {
           {extracted && (
             <section
               aria-label="Bounded extraction result"
-              className="glass-panel p-4 text-sm space-y-2"
+              className="rounded-2xl border border-border bg-card p-4 text-sm space-y-2"
             >
               <p>
                 N={extracted.retainedBits}; H={extracted.assumedEntropy}; P=
@@ -407,7 +410,7 @@ export function PostProcessingDemo() {
             </section>
           )}
           {step === 4 && (
-            <section className="glass-panel p-4 space-y-3">
+            <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
               <h3 className="type-block-title">Separate SHA-256 format example</h3>
               <p className="text-sm">
                 Hash the matched retained sample to a fixed 256-bit digest. This is separate from
@@ -420,7 +423,7 @@ export function PostProcessingDemo() {
             </section>
           )}
           {step === 5 && (
-            <section className="glass-panel p-4 space-y-3">
+            <section className="rounded-2xl border border-border bg-card p-4 space-y-3">
               <h3 className="type-block-title">Sample HKDF with a random placeholder</h3>
               <p className="text-sm">
                 Combine the 32 B SHA-256 digest with 32 random placeholder bytes using the existing
@@ -434,7 +437,10 @@ export function PostProcessingDemo() {
             </section>
           )}
           {step === 6 && (
-            <section className="glass-panel p-4 space-y-3" aria-label="Sample HKDF result">
+            <section
+              className="rounded-2xl border border-border bg-card p-4 space-y-3"
+              aria-label="Sample HKDF result"
+            >
               <h3 className="type-block-title">Sample HKDF Output Calculated</h3>
               <p className="text-sm">
                 This separate example uses the 32 B digest and 32 random placeholder bytes, not the

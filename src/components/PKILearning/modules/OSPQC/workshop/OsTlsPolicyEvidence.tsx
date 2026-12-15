@@ -8,7 +8,10 @@ export function OsTlsPolicyEvidence() {
   const appGroup = appHybrid ? 'X25519MLKEM768' : 'X25519'
 
   return (
-    <section aria-labelledby="os-tls-policy-evidence" className="glass-panel space-y-3 p-4">
+    <section
+      aria-labelledby="os-tls-policy-evidence"
+      className="rounded-2xl border border-border bg-card space-y-3 p-4"
+    >
       <h3 id="os-tls-policy-evidence" className="type-block-title">
         Check which clients follow the host TLS policy
       </h3>

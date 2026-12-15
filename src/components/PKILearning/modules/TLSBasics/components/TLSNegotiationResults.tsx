@@ -18,6 +18,7 @@ import {
 } from '../utils/defaultCertificates'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 // Determine identity from certificate PEM (independent per side)
 const getIdentityFromCert = (certPem: string | undefined): string => {
@@ -369,21 +370,21 @@ export const TLSNegotiationResults: React.FC = () => {
           <div className="flex gap-4 text-sm pt-2 border-t border-current/20">
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">Total Data:</span>
-              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 type-chip">
+              <TagChip className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50">
                 {(overhead.totalBytes / 1024).toFixed(2)} KiB
-              </span>
+              </TagChip>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">Handshake:</span>
-              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 type-chip">
+              <TagChip className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50">
                 {(overhead.handshakeBytes / 1024).toFixed(2)} KiB
-              </span>
+              </TagChip>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">App Data:</span>
-              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 type-chip">
+              <TagChip className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50">
                 {overhead.appDataBytes} B
-              </span>
+              </TagChip>
             </div>
           </div>
         )}

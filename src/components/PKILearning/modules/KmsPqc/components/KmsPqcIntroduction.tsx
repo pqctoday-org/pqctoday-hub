@@ -25,9 +25,9 @@ import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteB
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
-import { Button } from '@/components/ui/button'
 import { SourcedLearnSection } from '@/components/PKILearning/common/SourcedSection'
 import { KEY_ESCROW_SECTION } from '../data/keyEscrowSection'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface KmsPqcIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -590,9 +590,9 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
                 <div className="bg-muted/50 rounded-lg p-4 border border-border">
                   <div className="flex items-center gap-2 mb-3 flex-wrap">
                     <span className="text-sm font-bold text-foreground">{provider.product}</span>
-                    <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                    <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                       {provider.type}
-                    </span>
+                    </TagChip>
                     <span
                       className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}
                     >
@@ -1021,13 +1021,13 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Design key hierarchies, visualize envelope encryption, and plan PQC rotation strategies.
         </p>

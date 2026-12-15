@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface ComplianceStrategyExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -87,23 +87,17 @@ export const ComplianceStrategyExercises: React.FC<ComplianceStrategyExercisesPr
                 </p>
               </div>
               <div className="flex justify-end">
-                <Button
-                  variant="outline"
-                  size="sm"
+                <ExerciseStepButton
+                  stepIndex={exercise.step}
                   onClick={() => onNavigateToWorkshop(exercise.step)}
-                  className="border-primary text-primary hover:bg-primary/10"
-                >
-                  {exercise.cta} &rarr;
-                </Button>
+                />
               </div>
             </div>
           ))}
         </div>
 
         <div className="mt-6 flex justify-end">
-          <Button variant="gradient" onClick={() => onNavigateToWorkshop()} className="px-6 py-2">
-            Open Workshop &rarr;
-          </Button>
+          <ExerciseStepButton stepIndex={0} onClick={() => onNavigateToWorkshop()} />
         </div>
       </div>
     </div>

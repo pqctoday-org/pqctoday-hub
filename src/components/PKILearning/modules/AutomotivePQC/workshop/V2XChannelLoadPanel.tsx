@@ -9,6 +9,7 @@ import {
   calculateV2XBandwidth,
   vehiclesToFillChannel,
 } from '../utils/v2xChannelMath'
+import { TagChip } from '@/components/grammar'
 
 /**
  * Aggregate V2X channel load from BSM signatures as vehicle density grows.
@@ -20,15 +21,15 @@ export const V2XChannelLoadPanel: React.FC = () => {
   const [vehicleCount, setVehicleCount] = useState(100)
 
   return (
-    <div className="glass-panel p-4 space-y-4">
+    <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
       <div className="flex items-center gap-2">
         <Radio size={14} className="text-primary" />
         <span className="text-sm font-bold text-foreground">
           V2X Channel Load at an Intersection
         </span>
-        <span className="type-chip px-1.5 py-0.5 rounded border border-border text-muted-foreground">
+        <TagChip className="px-1.5 py-0.5 rounded border border-border text-muted-foreground">
           Model estimate
-        </span>
+        </TagChip>
       </div>
 
       <p className="text-xs text-foreground/80">

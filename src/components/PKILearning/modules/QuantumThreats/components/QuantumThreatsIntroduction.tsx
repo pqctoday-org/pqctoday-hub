@@ -5,10 +5,10 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Atom, Calculator, Search, Clock, Shield, PenLine, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { CRQC_ESTIMATES, getCrqcForecast } from '../data/quantumConstants'
 import { EstimateClaims } from '@/components/common/EstimateClaims'
 import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimatesNotice'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface QuantumThreatsIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -186,9 +186,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">128-bit</td>
                 <td className="p-2 text-center text-warning font-bold">64-bit</td>
                 <td className="p-2 text-center">
-                  <span className="type-chip px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
+                  <TagChip className="px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
                     Policy-dependent
-                  </span>
+                  </TagChip>
                 </td>
               </tr>
               <tr className="border-b border-border/50">
@@ -196,9 +196,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">192-bit</td>
                 <td className="p-2 text-center text-warning font-bold">96-bit</td>
                 <td className="p-2 text-center">
-                  <span className="type-chip px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
+                  <TagChip className="px-2 py-0.5 rounded bg-warning/10 text-warning border border-warning/20">
                     Policy-dependent
-                  </span>
+                  </TagChip>
                 </td>
               </tr>
               <tr className="border-b border-border/50">
@@ -206,9 +206,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">256-bit</td>
                 <td className="p-2 text-center text-success font-bold">128-bit</td>
                 <td className="p-2 text-center">
-                  <span className="type-chip px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
+                  <TagChip className="px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
                     Largest margin
-                  </span>
+                  </TagChip>
                 </td>
               </tr>
               <tr className="border-b border-border/50">
@@ -216,9 +216,9 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
                 <td className="p-2 text-center">128-bit</td>
                 <td className="p-2 text-center text-success font-bold">~85-bit</td>
                 <td className="p-2 text-center">
-                  <span className="type-chip px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
+                  <TagChip className="px-2 py-0.5 rounded bg-success/10 text-success border border-success/20">
                     Secure
-                  </span>
+                  </TagChip>
                 </td>
               </tr>
             </tbody>
@@ -499,13 +499,13 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
               your HNDL migration deadline.
             </p>
           </div>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="primary"
             onClick={onNavigateToWorkshop}
-            className="btn btn-primary flex items-center gap-2 px-6 py-3 shrink-0 max-md:min-h-touch"
+            className="flex items-center gap-2 px-6 py-3 shrink-0 max-md:min-h-touch"
           >
             Open Workshop <ArrowRight size={16} />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
       <ReadingCompleteButton />

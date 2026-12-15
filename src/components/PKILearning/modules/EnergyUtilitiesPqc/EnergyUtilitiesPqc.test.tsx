@@ -37,6 +37,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
   })
 
   it('renders the gradient header, description, all 6 tabs, and all 4 Learn sections', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter initialEntries={['/learn/energy-utilities-pqc']}>
@@ -62,10 +63,10 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
     }
 
     for (const heading of [
-      /1\. Grid Threat Model: Services vs\. Protected Assets/,
-      /2\. Substation & SCADA Protocols: Real-Time Loops vs\. Control Planes/,
-      /3\. AMI Smart Meters, DER Edge & 15–25 Year Field Lifecycles/,
-      /4\. Regulatory Scope & Verifiable Vendor Evidence/,
+      /Grid Threat Model & Assets/,
+      /Substation & SCADA Protocols/,
+      /AMI & Field Lifecycles/,
+      /Regulation & Evidence Scope/,
     ]) {
       expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
     }
@@ -176,9 +177,7 @@ describe('EnergyUtilitiesPqc module (LM-082)', () => {
       screen.getByText(/2,420 B ML-DSA-44 signature exceeds a 1,500 B Layer 2 Ethernet MTU/i)
     ).toBeInTheDocument()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: /Open Step 3: Field Asset Lifecycle Planner/i })
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'Open step 3' }))
     expect(jumpedStep).toBe(2)
   })
 })

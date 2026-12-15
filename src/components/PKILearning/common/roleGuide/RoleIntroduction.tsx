@@ -70,16 +70,16 @@ export const RoleIntroduction: React.FC<Props> = ({ data, onNavigateToWorkshop }
 
             <div className="flex flex-wrap gap-3">
               {criticalCount > 0 && (
-                <span className="px-3 py-1 rounded-full text-sm font-medium bg-status-error/15 text-status-error">
+                <span className="px-3 py-1 rounded-[6px] text-sm font-medium bg-status-error/15 text-status-error">
                   {criticalCount} critical impact{criticalCount > 1 ? 's' : ''}
                 </span>
               )}
               {highCount > 0 && (
-                <span className="px-3 py-1 rounded-full text-sm font-medium bg-status-warning/15 text-status-warning">
+                <span className="px-3 py-1 rounded-[6px] text-sm font-medium bg-status-warning/15 text-status-warning">
                   {highCount} high impact{highCount > 1 ? 's' : ''}
                 </span>
               )}
-              <span className="px-3 py-1 rounded-full text-sm font-medium bg-primary/15 text-primary">
+              <span className="px-3 py-1 rounded-[6px] text-sm font-medium bg-primary/15 text-primary">
                 {data.threatImpacts.length} total threats
               </span>
             </div>

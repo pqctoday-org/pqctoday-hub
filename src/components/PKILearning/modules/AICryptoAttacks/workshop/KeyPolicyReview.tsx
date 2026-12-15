@@ -4,6 +4,7 @@ import { KeyRound, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { KEY_POLICY_TEMPLATES, POLICY_SETTING_META } from '../data/keyPolicyData'
 import { ClaimLine } from '../components/ClaimLine'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 export const KeyPolicyReview: React.FC = () => {
   const [templateId, setTemplateId] = useState<string>(KEY_POLICY_TEMPLATES[0].id)
@@ -35,7 +36,7 @@ export const KeyPolicyReview: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <KeyRound size={20} className="text-primary" />
@@ -54,25 +55,25 @@ export const KeyPolicyReview: React.FC = () => {
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Key policy templates">
           {KEY_POLICY_TEMPLATES.map((t) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={t.id}
               type="button"
-              variant={t.id === template.id ? 'gradient' : 'outline'}
               onClick={() => selectTemplate(t.id)}
               className="text-xs"
               aria-pressed={t.id === template.id}
             >
               {t.name}
-            </Button>
+            </RoleButton>
           ))}
         </div>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-semibold text-foreground">{template.name}</span>
-            <span className="type-chip px-2 py-0.5 rounded bg-card border border-border text-muted-foreground">
+            <TagChip className="px-2 py-0.5 rounded bg-card border border-border text-muted-foreground">
               {template.plane}
-            </span>
+            </TagChip>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -121,9 +122,9 @@ export const KeyPolicyReview: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="gradient" onClick={() => setChecked(true)}>
+            <RoleButton emphasis="primary" type="button" onClick={() => setChecked(true)}>
               Verify Flagged Settings
-            </Button>
+            </RoleButton>
             {checked ? (
               <span
                 className={`text-xs font-semibold flex items-center gap-1.5 ${

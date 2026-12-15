@@ -18,7 +18,6 @@ import {
   Landmark,
   ShieldCheck,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { CertificationContexts, CertificationContextsPointer } from './CertificationContexts'
@@ -27,6 +26,7 @@ import { usePersonaStore } from '@/store/usePersonaStore'
 import { MODULE_LAST_EDITED, MODULE_LAST_REVIEWED } from '@/data/moduleContentRegistry'
 import { ownerReviewStatusText } from '@/components/PKILearning/common/moduleReviewStatus'
 import { PRACTITIONER_DISCLAIMER, type SectionEntry, type SectionGroup } from './sectionRegistry'
+import { RoleButton } from '@/components/grammar'
 
 const GROUP_ICON = new Map<SectionGroup, LucideIcon>([
   ['core', Compass],
@@ -154,10 +154,10 @@ export const CertIntroduction = ({
       })}
 
       <div className="flex items-center justify-start">
-        <Button variant="gradient" onClick={onNavigateToWorkshop}>
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
           <BadgeCheck size={16} className="mr-2" aria-hidden="true" />
           Start Workshop
-        </Button>
+        </RoleButton>
       </div>
       <ReadingCompleteButton />
     </div>

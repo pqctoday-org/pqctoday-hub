@@ -67,7 +67,10 @@ export function ModelManifestCheck() {
   }
 
   return (
-    <section aria-labelledby={`${id}-heading`} className="glass-panel p-4 space-y-3">
+    <section
+      aria-labelledby={`${id}-heading`}
+      className="rounded-2xl border border-border bg-card p-4 space-y-3"
+    >
       <h4 id={`${id}-heading`} className="type-block-title">
         Verify a signed model manifest
       </h4>

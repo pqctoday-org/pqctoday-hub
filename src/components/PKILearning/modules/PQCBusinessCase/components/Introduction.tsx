@@ -17,7 +17,7 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -590,13 +590,13 @@ const Step2WorkshopAndResources: React.FC<{ onNavigateToWorkshop: () => void }> 
 
     {/* CTA */}
     <div className="text-center">
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={onNavigateToWorkshop}
         className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
       >
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Calculate ROI, model breach scenarios, and build a board-ready investment case.
       </p>

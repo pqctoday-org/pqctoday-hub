@@ -78,7 +78,7 @@ export function DecommissionChecklist() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-1">Decommissioning observation exercise</h3>
         <p className="text-sm text-muted-foreground">
           Explore the retirement stages for {ASSETS.length} fictional assets, ordered by their
@@ -105,7 +105,11 @@ export function DecommissionChecklist() {
       {ASSETS.map((asset) => {
         const s = state[asset.id]
         return (
-          <section key={asset.id} aria-label={asset.name} className="glass-panel p-3">
+          <section
+            key={asset.id}
+            aria-label={asset.name}
+            className="rounded-2xl border border-border bg-card p-3"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="text-sm font-medium text-foreground">{asset.name}</span>

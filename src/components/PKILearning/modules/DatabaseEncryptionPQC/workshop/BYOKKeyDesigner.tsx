@@ -71,7 +71,7 @@ export const BYOKKeyDesigner: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Architecture diagram */}
-        <div className="glass-panel p-5 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex items-center gap-2">
             <KeyRound size={18} className="text-primary" />
             <h3 className="type-block-title">{selected.pattern}</h3>
@@ -120,7 +120,7 @@ export const BYOKKeyDesigner: React.FC = () => {
         {/* PQC upgrade path + pros/cons */}
         <div className="space-y-4">
           {/* PQC upgrade path */}
-          <div className="glass-panel p-5">
+          <div className="rounded-2xl border border-border bg-card p-5">
             <div className="flex items-center gap-2 mb-3">
               <ShieldCheck size={18} className="text-primary" />
               <div className="text-sm font-bold text-foreground">PQC Upgrade Path</div>
@@ -129,7 +129,7 @@ export const BYOKKeyDesigner: React.FC = () => {
           </div>
 
           {/* Pros */}
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-status-success" />
               <div className="text-sm font-bold text-foreground">Advantages</div>
@@ -145,7 +145,7 @@ export const BYOKKeyDesigner: React.FC = () => {
           </div>
 
           {/* Cons */}
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <XCircle size={16} className="text-status-error" />
               <div className="text-sm font-bold text-foreground">Limitations</div>
@@ -163,7 +163,7 @@ export const BYOKKeyDesigner: React.FC = () => {
       </div>
 
       {/* Comparison summary */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-xs font-bold text-foreground mb-3">Pattern Comparison</div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

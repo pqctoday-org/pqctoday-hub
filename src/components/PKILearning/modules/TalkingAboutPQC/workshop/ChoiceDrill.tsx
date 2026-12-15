@@ -22,7 +22,7 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <h3 className="type-block-title">{heading}</h3>
         <p className="text-sm text-muted-foreground mt-1">{intro}</p>
         {answered.length > 0 && (
@@ -36,7 +36,7 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
         const choice = picked[item.id]
         const done = choice !== undefined
         return (
-          <div key={item.id} className="glass-panel p-5">
+          <div key={item.id} className="rounded-2xl border border-border bg-card p-5">
             <fieldset className="space-y-3">
               <legend className="text-sm font-semibold text-foreground mb-3">{item.prompt}</legend>
               {item.context && <p className="text-xs text-muted-foreground">{item.context}</p>}

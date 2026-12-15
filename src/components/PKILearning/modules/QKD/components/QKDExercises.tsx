@@ -11,7 +11,7 @@ import {
   Network,
   Server,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   part: number
@@ -155,13 +155,11 @@ export const QKDExercises: React.FC<QKDExercisesProps> = ({
                   <p className="text-xs text-muted-foreground">{scenario.observe}</p>
                 </div>
               </div>
-              <Button
-                variant="gradient"
+              <ExerciseStepButton
+                stepIndex={scenario.config.part ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadScenario(scenario)}
-                className="px-4 py-2 font-bold rounded text-sm transition-colors whitespace-nowrap flex items-center gap-1 shrink-0"
-              >
-                Load &amp; Run <ArrowRight size={14} />
-              </Button>
+              />
             </div>
           </div>
         )

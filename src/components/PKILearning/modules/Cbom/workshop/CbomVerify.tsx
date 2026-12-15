@@ -89,7 +89,7 @@ export function CbomVerify() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-1">Run a sample algorithm-name rule</h3>
         <p className="text-sm text-muted-foreground">
           Match name patterns in the {SAMPLE_INVENTORY.length}-asset sample. Results are rule
@@ -119,7 +119,7 @@ export function CbomVerify() {
 
       {ran && (
         <>
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="mb-3 space-y-2 text-xs text-muted-foreground">
               <h4 className="type-block-title">Declared-component policy examples</h4>
               <p>
@@ -172,7 +172,10 @@ export function CbomVerify() {
               const Icon = s.icon
               const reg = asset.registryKey ? ALGORITHM_REGISTRY[asset.registryKey] : undefined
               return (
-                <div key={asset.id} className="glass-panel flex items-center justify-between p-3">
+                <div
+                  key={asset.id}
+                  className="rounded-2xl border border-border bg-card flex items-center justify-between p-3"
+                >
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium text-foreground">{asset.name}</div>
                     <div className="font-mono text-xs text-muted-foreground">

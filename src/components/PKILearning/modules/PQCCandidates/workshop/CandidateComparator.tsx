@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ExternalLink, Trophy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CANDIDATES } from '../data/candidates'
 import { FAMILIES, type FamilyId } from '../data/families'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface CandidateComparatorProps {
   initialCandidateId?: string
@@ -115,27 +116,27 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
   return (
     <div className="space-y-6">
       {/* Filters */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <div className="type-eyebrow text-muted-foreground mb-2">Family filter</div>
             <div className="flex flex-wrap gap-2">
-              <Button
-                variant={familyFilter === 'all' ? 'gradient' : 'outline'}
+              <RoleButton
+                emphasis="primary"
                 onClick={() => setFamilyFilter('all')}
                 className="text-xs"
               >
                 All
-              </Button>
+              </RoleButton>
               {Object.values(FAMILIES).map((f) => (
-                <Button
+                <RoleButton
+                  emphasis="primary"
                   key={f.id}
-                  variant={familyFilter === f.id ? 'gradient' : 'outline'}
                   onClick={() => setFamilyFilter(f.id)}
                   className="text-xs"
                 >
                   {f.label}
-                </Button>
+                </RoleButton>
               ))}
             </div>
           </div>
@@ -145,14 +146,14 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
             </div>
             <div className="flex flex-wrap gap-2">
               {USE_CASES.map((u) => (
-                <Button
+                <RoleButton
+                  emphasis="primary"
                   key={u.id}
-                  variant={useCaseId === u.id ? 'gradient' : 'outline'}
                   onClick={() => setUseCaseId(u.id)}
                   className="text-xs"
                 >
                   {u.label}
-                </Button>
+                </RoleButton>
               ))}
             </div>
           </div>
@@ -167,7 +168,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
       </div>
 
       {/* Comparison table */}
-      <div className="glass-panel p-0 overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card p-0 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-card/60 border-b border-border">
@@ -247,11 +248,9 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
                       {(c.publicKeyBytes + c.signatureBytes).toLocaleString()}
                     </td>
                     <td className="px-3 py-2">
-                      <span
-                        className={`type-chip px-2 py-0.5 rounded border ${status?.tone ?? ''}`}
-                      >
+                      <TagChip className={`px-2 py-0.5 rounded border ${status?.tone ?? ''}`}>
                         {status?.label ?? c.status}
-                      </span>
+                      </TagChip>
                     </td>
                     <td className="px-3 py-2">
                       <a
@@ -272,7 +271,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
       </div>
 
       {/* Per-candidate caveats — expanded for the winner */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Why this winner?</h3>
         <p className="text-sm text-muted-foreground italic">{winner.whyAdvanced}</p>
         <div className="rounded-md border border-status-warning/30 bg-status-warning/5 p-3">

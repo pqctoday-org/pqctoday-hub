@@ -5,6 +5,7 @@ import { CheckCircle2, RefreshCw, ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ClaimLine } from '../components/ClaimLine'
 import { REVOKE_ACTION_LABELS, W9_ITEMS, type RevokeActionId } from '../data/lifecycleOpsData'
+import { TagChip } from '@/components/grammar'
 
 const ALL_ACTIONS: RevokeActionId[] = [
   'revoke',
@@ -48,7 +49,7 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h3 className="type-block-title flex items-center gap-2">
             <RefreshCw size={16} className="text-primary" aria-hidden="true" />
@@ -74,11 +75,11 @@ export const RevokeOrRotateWorkshop: React.FC<Props> = ({ initialPreset }) => {
         </div>
       </div>
 
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div>
-          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30 mb-1">
+          <TagChip className="inline-block px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30 mb-1">
             {item.category}
-          </span>
+          </TagChip>
           <h4 className="type-block-title">{item.label}</h4>
           <p className="text-sm text-muted-foreground mt-1">{item.scenario}</p>
         </div>

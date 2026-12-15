@@ -61,7 +61,7 @@ export const RoleWhyItMatters: React.FC<Props> = ({ data, practiceResources = []
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="type-block-title">{impact.title}</h4>
                       <span
-                        className={`type-chip px-2 py-0.5 rounded-full ${SEVERITY_BADGE[impact.severity]}`}
+                        className={`type-chip px-2 py-0.5 rounded-[6px] ${SEVERITY_BADGE[impact.severity]}`}
                       >
                         {impact.severity}
                       </span>

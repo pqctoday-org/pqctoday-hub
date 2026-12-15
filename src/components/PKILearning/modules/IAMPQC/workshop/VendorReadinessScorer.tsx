@@ -10,6 +10,7 @@ import {
   getVendorPqcStatus,
   type IAMVendorStatus,
 } from '../data/iamProviderData'
+import { TagChip } from '@/components/grammar'
 
 const VENDOR_OPTIONS = IAM_VENDORS.map((v) => ({ id: v.id, label: v.vendor + ' — ' + v.product }))
 
@@ -17,16 +18,16 @@ function VendorCard({ vendor }: { vendor: IAMVendorStatus }) {
   const status = PQC_STATUS_LABELS[getVendorPqcStatus(vendor)]
 
   return (
-    <div className="glass-panel p-5 space-y-4">
+    <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="text-sm font-bold text-foreground">{vendor.vendor}</div>
           <div className="text-xs text-muted-foreground">{vendor.product}</div>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+            <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
               {vendor.category}
-            </span>
+            </TagChip>
             <span className={`type-small px-2 py-0.5 rounded border font-bold ${status.className}`}>
               {status.label}
             </span>
@@ -115,7 +116,7 @@ export const VendorReadinessScorer: React.FC = () => {
       </div>
 
       {/* Vendor Selector */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="text-xs font-bold text-foreground mb-2">Select Vendor</div>
         <FilterDropdown
           items={VENDOR_OPTIONS}

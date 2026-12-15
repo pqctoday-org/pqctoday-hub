@@ -17,7 +17,6 @@ import {
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { CodeBlock } from '@/components/ui/code-block'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { usePersonaStore } from '@/store/usePersonaStore'
@@ -26,6 +25,7 @@ import validationCounts from '@/data/validation/validation-counts.generated.json
 import { Cite } from './Cite'
 import { ReviewStatusNotice } from './ReviewStatusNotice'
 import { CLAIM_LADDER, HUB_REACHABLE_MAX_RUNG } from '../data/evidenceLevels'
+import { RoleButton } from '@/components/grammar'
 
 interface AcvpLabIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -1050,13 +1050,13 @@ export const AcvpLabIntroduction: React.FC<AcvpLabIntroductionProps> = ({
       <ReadingCompleteButton />
 
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 rounded-lg px-6 py-3 font-bold"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="mt-2 text-xs text-muted-foreground">
           Classify evidence, dissect a public NIST vector set, and produce a response artifact.
         </p>

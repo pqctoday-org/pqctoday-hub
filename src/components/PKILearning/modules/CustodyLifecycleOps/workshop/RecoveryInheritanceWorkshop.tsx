@@ -49,7 +49,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title flex items-center gap-2">
           <LifeBuoy size={16} className="text-primary" aria-hidden="true" />
           W10: Configure Holder Profile, Recovery Mechanism &amp; Heir Path
@@ -186,7 +186,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
 
       {/* SPOFs and G1 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div className="glass-panel p-4 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
           <h4 className="type-block-title">Single Points of Failure Flagged</h4>
           {evaluation.singlePointsOfFailure.length === 0 ? (
             <p className="text-status-success">
@@ -200,7 +200,7 @@ export const RecoveryInheritanceWorkshop: React.FC = () => {
             </ul>
           )}
         </div>
-        <div className="glass-panel p-4 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
           <h4 className="type-block-title">Rule G1 Authority Assumptions</h4>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
             {evaluation.g1Assumptions.map((g) => (

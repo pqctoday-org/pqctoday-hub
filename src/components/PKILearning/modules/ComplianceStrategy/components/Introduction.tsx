@@ -14,7 +14,6 @@ import {
   Lock,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import {
@@ -22,6 +21,7 @@ import {
   CNSA_ACQUISITION_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -701,9 +701,9 @@ const Step3CountriesAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> 
 
     {/* CTA */}
     <div className="text-center">
-      <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>
+      <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Map jurisdictions, build audit checklists, and construct compliance timelines.
       </p>

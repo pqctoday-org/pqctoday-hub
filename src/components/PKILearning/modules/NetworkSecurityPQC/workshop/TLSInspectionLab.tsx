@@ -161,7 +161,7 @@ export const TLSInspectionLab: React.FC = () => {
       </div>
 
       {/* Controls */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <h4 className="type-block-title mb-4">Lab Configuration</h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -242,7 +242,7 @@ export const TLSInspectionLab: React.FC = () => {
       </div>
 
       {/* Metrics */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <h4 className="type-block-title mb-4">Size Metrics</h4>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
           <div className="text-center">
@@ -307,7 +307,7 @@ export const TLSInspectionLab: React.FC = () => {
       </div>
 
       {/* Inspection Feasibility Matrix */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <h4 className="type-block-title mb-3">Inspection Feasibility by Algorithm</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

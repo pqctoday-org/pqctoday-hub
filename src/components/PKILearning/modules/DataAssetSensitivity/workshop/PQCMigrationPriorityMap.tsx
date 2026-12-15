@@ -3,7 +3,7 @@ import React, { useMemo } from 'react'
 import { ExternalLink, Download } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import {
   getPriorityBand,
   formatConfidentialityPeriod,
@@ -82,15 +82,15 @@ function AssetPriorityRow({ scored, rank }: { scored: ScoredAsset; rank: number 
               <div className="flex flex-wrap items-center gap-2 mb-1">
                 <span className="text-sm font-bold text-foreground">{scored.name}</span>
                 {tierConfig && (
-                  <span
-                    className={`type-chip px-1.5 py-0.5 rounded border ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
+                  <TagChip
+                    className={`px-1.5 py-0.5 rounded border ${tierConfig.colorClass} ${tierConfig.bgClass} ${tierConfig.borderClass}`}
                   >
                     {tierConfig.label}
-                  </span>
+                  </TagChip>
                 )}
-                <span className="type-chip px-1.5 py-0.5 rounded border bg-muted text-muted-foreground border-border">
+                <TagChip className="px-1.5 py-0.5 rounded border bg-muted text-muted-foreground border-border">
                   {typeConfig?.label ?? scored.assetType}
-                </span>
+                </TagChip>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground">
                 <span>Retention: {retConfig?.label}</span>
@@ -283,7 +283,7 @@ export const PQCMigrationPriorityMap: React.FC<PQCMigrationPriorityMapProps> = (
         protection.
       </p>
       {/* Priority Band Summary */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
           <h3 className="type-block-title">Migration Priority Overview</h3>
           <Button
@@ -355,7 +355,7 @@ export const PQCMigrationPriorityMap: React.FC<PQCMigrationPriorityMapProps> = (
       </div>
 
       {/* Next steps */}
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <h4 className="type-block-title">Recommended Next Steps</h4>
         <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
           <li>Start with Critical-band assets — initiate PQC migration project within 6 months</li>

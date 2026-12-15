@@ -19,9 +19,8 @@ import {
 } from 'lucide-react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection, ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
-import { slugify } from '@/components/grammar'
+import { slugify, RoleButton } from '@/components/grammar'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import {
   SIGN_BENCH_0927,
   ISA_EFFECTS,
@@ -1314,13 +1313,13 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
       </section>
 
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Seven acceleration models and five building blocks in plain English, then our own
           measurements and FPGA labs.

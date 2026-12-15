@@ -13,10 +13,10 @@ import {
   Eye,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 // ── Introduction Component ───────────────────────────────────────────────
 
@@ -279,21 +279,19 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
         <h3 className="type-block-title mt-4">Delegation Chains</h3>
         <div className="glass-panel p-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="px-3 py-1.5 rounded-full bg-primary/20 text-primary type-chip">
-              Human
-            </span>
+            <TagChip className="px-3 py-1.5 bg-primary/20 text-primary">Human</TagChip>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border type-chip">
+            <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-info-bg text-chip-info-fg border-chip-info-border">
               Coordinator Agent
-            </span>
+            </TagChip>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border type-chip">
+            <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-warn-bg text-chip-warn-fg border-chip-warn-border">
               Task Agent
-            </span>
+            </TagChip>
             <ArrowRight size={14} className="text-muted-foreground" />
-            <span className="px-3 py-1.5 rounded-full border-[1.5px] bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border type-chip">
+            <TagChip className="px-3 py-1.5 border-[1.5px] bg-chip-ok-bg text-chip-ok-fg border-chip-ok-border">
               Service
-            </span>
+            </TagChip>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
             In a delegation design like this one, each hop carries a signed{' '}
@@ -386,9 +384,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
             <div key={item.tech} className="glass-panel p-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-bold text-foreground">{item.tech}</p>
-                <span className="type-chip px-2 py-0.5 rounded border bg-status-warning/20 text-status-warning border-status-warning/50">
+                <TagChip className="px-2 py-0.5 rounded border bg-status-warning/20 text-status-warning border-status-warning/50">
                   {item.badge}
-                </span>
+                </TagChip>
               </div>
               <p className="text-xs text-foreground/70 mt-1">{item.desc}</p>
             </div>
@@ -474,9 +472,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
           protection, design agent authentication, simulate agentic commerce, build agent-to-agent
           protocols, and plan PQC migration at scale.
         </p>
-        <Button onClick={onNavigateToWorkshop} variant="gradient" className="gap-2">
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2">
           Start Workshop <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </ReaderSection>
     </div>
   )

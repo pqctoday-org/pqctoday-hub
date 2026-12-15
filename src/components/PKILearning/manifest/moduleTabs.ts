@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * The six module tabs, their fixed order and their address slugs (UX grammar v2.1, sections 3.2
- * and 6.2). A module may leave a tab out; it never reorders the rest. The address carries the
- * slug of the visible label, so Tools & Products is `?tab=tools-products`; the old `?tab=tools`
- * keeps working as an alias.
+ * The six module tabs, their fixed order and their address slugs. A module may leave a tab out;
+ * it never reorders the rest. The address carries the slug of the visible label, so Tools &
+ * Products is `?tab=tools-products`; the old `?tab=tools` keeps working as an alias.
  */
 import { slugify } from '@/components/grammar/url/recordUrl'
 
 /** The tab values, in the fixed order. */
 export const MODULE_TAB_ORDER = [
-  'learn',
   'visual',
+  'learn',
   'workshop',
   'exercises',
   'references',
@@ -21,8 +20,8 @@ export type ModuleTabValue = (typeof MODULE_TAB_ORDER)[number]
 
 /** The visible label of each tab: the slug of this label is its address. */
 export const MODULE_TAB_LABEL: Record<ModuleTabValue, string> = {
-  learn: 'Learn',
   visual: 'Visual',
+  learn: 'Learn',
   workshop: 'Workshop',
   exercises: 'Exercises',
   references: 'References',

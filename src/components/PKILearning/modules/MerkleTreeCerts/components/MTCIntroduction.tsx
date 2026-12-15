@@ -3,10 +3,9 @@ import React, { useState } from 'react'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { TreePine, ArrowRight, AlertTriangle, Shield, Globe, Scale, Eye, Users } from 'lucide-react'
-import { ClosedSection } from '@/components/grammar'
+import { ClosedSection, TagChip, RoleButton } from '@/components/grammar'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { EstimateNote } from '@/components/ui/EstimateNote'
 import {
   ALGORITHM_SIZES,
@@ -690,9 +689,9 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           addresses IANA feedback and moves the landmark publishing format to a separate C2SP
           specification for tiled transparency logs. The draft has five authors across Google,
           Apple, Cloudflare, and Geomys.{' '}
-          <span className="type-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning/20 text-warning border border-warning/40">
+          <TagChip className="inline-flex items-center gap-1 px-2 py-0.5 bg-warning/20 text-warning border border-warning/40">
             Draft — not yet an RFC
-          </span>
+          </TagChip>
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -788,13 +787,13 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
             Head to the Workshop to build a Merkle tree, generate inclusion proofs, and verify
             certificates hands-on.
           </p>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="primary"
             onClick={onNavigateToWorkshop}
-            className="btn btn-primary flex items-center gap-2 px-6 py-3 mx-auto max-md:min-h-touch"
+            className="flex items-center gap-2 px-6 py-3 mx-auto max-md:min-h-touch"
           >
             <TreePine size={16} /> Start the Workshop <ArrowRight size={16} />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
       <ReadingCompleteButton />

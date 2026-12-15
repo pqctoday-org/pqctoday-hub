@@ -10,6 +10,7 @@ import {
   type MigrationPhase,
 } from '../data/custodyPqcData'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
+import { RoleButton } from '@/components/grammar'
 
 interface ComponentAssignment {
   plane: ControlPlane
@@ -133,7 +134,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
 
   return (
     <div className="space-y-6 w-full">
-      <div className="glass-panel p-6 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
         <div className="flex items-center gap-2">
           <Route className="text-primary" size={20} aria-hidden="true" />
           <h2 className="type-section-title">
@@ -149,24 +150,24 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       </div>
 
       {/* Part 1: 15-Component Classification Table */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="type-block-title">Part 1: Classify 15 Custody Components</h3>
           <div className="flex flex-wrap gap-2">
-            <Button
-              variant="ghost"
+            <RoleButton
+              emphasis="primary"
               onClick={() => setChecked(true)}
-              className="btn btn-primary px-3 py-1.5 text-xs max-md:min-h-touch"
+              className="px-3 py-1.5 text-xs max-md:min-h-touch"
             >
               Validate Plan
-            </Button>
-            <Button
-              variant="ghost"
+            </RoleButton>
+            <RoleButton
+              emphasis="secondary"
               onClick={applyRecommended}
-              className="btn btn-secondary px-3 py-1.5 text-xs max-md:min-h-touch"
+              className="px-3 py-1.5 text-xs max-md:min-h-touch"
             >
               Load Reference Mapping
-            </Button>
+            </RoleButton>
             <Button
               variant="ghost"
               onClick={() => generateExport('csv')}
@@ -331,7 +332,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       </div>
 
       {/* Part 2: Account-Type Residual Classical Dependencies */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title">
           Part 2: Account-Type Selector &amp; Residual Classical Dependencies
         </h3>
@@ -390,7 +391,7 @@ export const CustodyMigrationPlannerWorkshop: React.FC<Props> = ({ initialPreset
       </div>
 
       {/* Part 3: Recovery Material vs Learner's Own CRQC Horizon */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Clock size={18} className="text-primary" aria-hidden="true" />
           <h3 className="type-block-title">

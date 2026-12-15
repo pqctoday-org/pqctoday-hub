@@ -76,7 +76,7 @@ export const SubstationMtuBudget: React.FC = () => {
     <div className="space-y-6">
       {/* Selectors */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="glass-panel p-5 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
           <h3 className="type-block-title">1. Select Utility Link Profile</h3>
           <div role="group" aria-label="Select utility link profile" className="space-y-2">
             {GRID_LINK_PROFILES.map((profile) => {
@@ -108,7 +108,7 @@ export const SubstationMtuBudget: React.FC = () => {
           </div>
         </div>
 
-        <div className="glass-panel p-5 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
           <h3 className="type-block-title">2. Select Cryptographic Mechanism</h3>
           <div role="group" aria-label="Select cryptographic mechanism" className="space-y-2">
             {GRID_CRYPTO_MECHANISMS.map((m) => {
@@ -140,7 +140,7 @@ export const SubstationMtuBudget: React.FC = () => {
       </div>
 
       {/* Application Payload Slider */}
-      <div className="glass-panel p-5 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label
             htmlFor="grid-app-payload-slider"
@@ -198,14 +198,14 @@ export const SubstationMtuBudget: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground">Total Frame Size</p>
           <p className="type-stat mt-1">{totalFrameBytes.toLocaleString()} B</p>
           <p className="type-small text-muted-foreground mt-1">
             Hdr {link.headerOverheadBytes} + App {appPayloadBytes} + Crypto {mech.wirePayloadBytes}
           </p>
         </div>
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground">Frames / Fragments</p>
           <p
             className={`type-stat mt-1 ${exceedsMtu ? 'text-status-error' : 'text-status-success'}`}
@@ -216,7 +216,7 @@ export const SubstationMtuBudget: React.FC = () => {
             Link MTU: {link.mtuBytes.toLocaleString()} B
           </p>
         </div>
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground">Est. Crypto + Wire Latency</p>
           <p
             className={`type-stat mt-1 ${exceedsLatency ? 'text-status-error' : 'text-foreground'}`}
@@ -227,7 +227,7 @@ export const SubstationMtuBudget: React.FC = () => {
             Budget: &lt;{link.latencyBudgetMs} ms
           </p>
         </div>
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <p className="text-xs text-muted-foreground">Public Key Size</p>
           <p className="type-stat mt-1">
             {mech.publicKeyBytes === 0 ? 'Symmetric' : `${mech.publicKeyBytes.toLocaleString()} B`}
@@ -239,7 +239,7 @@ export const SubstationMtuBudget: React.FC = () => {
       </div>
 
       {/* Mechanism Note */}
-      <div className="glass-panel p-4 flex items-start gap-2.5 text-xs">
+      <div className="rounded-2xl border border-border bg-card p-4 flex items-start gap-2.5 text-xs">
         <Cpu size={16} className="text-primary shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p className="font-semibold text-foreground">{mech.label} Engineering Note</p>

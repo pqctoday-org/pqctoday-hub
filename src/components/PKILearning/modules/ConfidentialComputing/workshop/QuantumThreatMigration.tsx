@@ -7,6 +7,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { QUANTUM_THREAT_VECTORS } from '../data/attestationData'
 import { SEVERITY_COLORS } from '../data/ccConstants'
 import type { ThreatSeverity } from '../data/ccConstants'
+import { TagChip } from '@/components/grammar'
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -141,7 +142,7 @@ export const QuantumThreatMigration: React.FC = () => {
       </p>
 
       {/* ── Threat Vector Table ────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div className="text-sm font-bold text-foreground">Threat Vector Table</div>
           <div className="flex items-center gap-2">
@@ -232,11 +233,11 @@ export const QuantumThreatMigration: React.FC = () => {
                           : vector.currentCrypto}
                       </td>
                       <td className="p-2 text-center">
-                        <span
-                          className={`type-chip rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[vector.severity]}`}
+                        <TagChip
+                          className={`rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[vector.severity]}`}
                         >
                           {vector.severity}
-                        </span>
+                        </TagChip>
                       </td>
                       <td className="p-2 text-center">
                         <span className="text-xs font-mono font-bold text-foreground">
@@ -318,7 +319,7 @@ export const QuantumThreatMigration: React.FC = () => {
       </div>
 
       {/* ── Migration Priority Matrix ─────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">Migration Priority Matrix</div>
         <div className="relative border border-border rounded-lg overflow-hidden">
           {/* 2x2 grid */}
@@ -411,7 +412,7 @@ export const QuantumThreatMigration: React.FC = () => {
       </div>
 
       {/* ── Vendor PQC Timeline ───────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground">Vendor PQC Timeline (assumed)</div>
         <p className="type-small text-muted-foreground mb-3">
           The years below are this module&apos;s own planning assumptions for the exercise. They are
@@ -490,7 +491,7 @@ export const QuantumThreatMigration: React.FC = () => {
       </div>
 
       {/* ── HNDL Exposure Summary ─────────────────────────────────── */}
-      <div className="glass-panel p-4 bg-status-error/10 border-status-error/20">
+      <div className="rounded-2xl border border-border bg-card p-4 bg-status-error/10 border-status-error/20">
         <div className="flex items-start gap-3">
           <AlertTriangle size={18} className="text-status-error shrink-0 mt-0.5" />
           <div>
@@ -517,7 +518,7 @@ export const QuantumThreatMigration: React.FC = () => {
       </div>
 
       {/* ── Summary Report Card ───────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Shield size={16} className="text-primary" />
           <div className="text-sm font-bold text-foreground">Summary Report Card</div>

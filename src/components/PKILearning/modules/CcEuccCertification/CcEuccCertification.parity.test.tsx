@@ -5,7 +5,7 @@
  * these assertions keep their parts wired to the fixed manifest ids.
  */
 import { afterEach, describe, it, expect } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -39,6 +39,7 @@ const renderModule = async (search = '') => {
       </MemoryRouter>
     </EmbedProvider>
   )
+  fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
   await act(async () => {
     await Promise.resolve()
   })

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 
@@ -118,13 +119,10 @@ export const DigitalIDExercises: React.FC<DigitalIDExercisesProps> = ({
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.stepIndex}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
-              >
-                <Play size={14} fill="currentColor" aria-hidden="true" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}

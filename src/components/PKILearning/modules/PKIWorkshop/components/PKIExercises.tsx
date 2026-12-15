@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
 import { useEmbeddedLearn } from '../../../embeddedLearnContext'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { CertRotationChecklist } from './CertRotationChecklist'
 import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface PKIExercisesProps {
   onNavigateToWorkshop: () => void
@@ -132,13 +133,10 @@ export const PKIExercises: React.FC<PKIExercisesProps> = ({
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.workshopStep}
                 onClick={() => handleStartExercise(scenario)}
-                className="btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground flex items-center gap-2 px-4 py-2 shrink-0 max-md:min-h-touch"
-              >
-                <Play size={14} fill="currentColor" /> Start Exercise
-              </Button>
+              />
             </div>
           </div>
         ))}

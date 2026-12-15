@@ -20,6 +20,7 @@ import {
   type PaymentComponent,
   type PaymentNetworkId,
 } from '../data/emvConstants'
+import { TagChip } from '@/components/grammar'
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
@@ -173,7 +174,7 @@ export const MigrationRiskMatrix: React.FC = () => {
 
       {/* ── Risk Matrix View ───────────────────────────────────────── */}
       {view === 'matrix' && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="text-sm font-bold text-foreground mb-3">
             Severity vs. Migration Effort
           </div>
@@ -198,11 +199,11 @@ export const MigrationRiskMatrix: React.FC = () => {
                 <div key={severity} className="flex mb-1">
                   {/* Row label */}
                   <div className="w-20 shrink-0 flex items-center">
-                    <span
-                      className={`type-chip rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[severity]}`}
+                    <TagChip
+                      className={`rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[severity]}`}
                     >
                       {SEVERITY_LABELS[severity]}
-                    </span>
+                    </TagChip>
                   </div>
 
                   {/* Cells */}
@@ -270,7 +271,7 @@ export const MigrationRiskMatrix: React.FC = () => {
 
       {/* ── Dependency DAG View ────────────────────────────────────── */}
       {view === 'dag' && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="text-sm font-bold text-foreground mb-3">
             Illustrative Dependency Depth
           </div>
@@ -349,14 +350,14 @@ export const MigrationRiskMatrix: React.FC = () => {
 
       {/* ── Selected Component Detail Panel ────────────────────────── */}
       {selectedVector && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="text-sm font-bold text-foreground">{selectedVector.componentLabel}</div>
-            <span
-              className={`type-chip rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[selectedVector.severity]}`}
+            <TagChip
+              className={`rounded px-1.5 py-0.5 border ${SEVERITY_COLORS[selectedVector.severity]}`}
             >
               {SEVERITY_LABELS[selectedVector.severity]}
-            </span>
+            </TagChip>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-3">
@@ -481,7 +482,7 @@ export const MigrationRiskMatrix: React.FC = () => {
       {/* relative: the year/deadline labels are absolutely positioned; without a
           positioned ancestor they escaped to the page and widened it on phones. */}
       <div
-        className="glass-panel p-4 relative overflow-x-auto"
+        className="rounded-2xl border border-border bg-card p-4 relative overflow-x-auto"
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- required by WCAG: a scrollable region with no focusable content is unreachable by keyboard; making it focusable is axe's documented fix for `scrollable-region-focusable` (same pattern as ui/ScrollFadeContainer.tsx).
         tabIndex={0}
         role="region"

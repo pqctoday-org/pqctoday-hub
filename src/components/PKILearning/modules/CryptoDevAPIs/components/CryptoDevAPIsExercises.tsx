@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -117,20 +116,16 @@ export const CryptoDevAPIsExercises: React.FC<ExercisesProps> = ({
                 <p className="text-sm text-muted-foreground">{scenario.observe}</p>
               </div>
 
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step')}
                 onClick={() => {
                   if (onSetWorkshopConfig) {
                     onSetWorkshopConfig(scenario.config)
                   }
                   onNavigateToWorkshop()
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary border border-primary/30 rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
-              >
-                <Play size={16} />
-                Open Workshop Step {scenario.config.step + 1}
-                <ArrowRight size={14} />
-              </Button>
+              />
             </div>
           </div>
         </div>

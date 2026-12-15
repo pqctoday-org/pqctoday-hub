@@ -41,7 +41,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Profile Selector */}
-        <div className="glass-panel p-6 md:col-span-1 space-y-6">
+        <div className="rounded-2xl border border-border bg-card p-6 md:col-span-1 space-y-6">
           <div>
             <h3 className="type-block-title mb-3">TLS Handshake Profile</h3>
             <div className="space-y-2">
@@ -82,7 +82,7 @@ export const NetworkTelemetryAnalyzer: React.FC = () => {
         </div>
 
         {/* Network Visualization */}
-        <div className="glass-panel p-6 md:col-span-2">
+        <div className="rounded-2xl border border-border bg-card p-6 md:col-span-2">
           <div className="flex items-center justify-between mb-8 border-b border-border pb-4">
             <div className="flex flex-col items-center gap-2">
               <Server size={32} className="text-primary" />

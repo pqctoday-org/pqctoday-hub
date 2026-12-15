@@ -13,7 +13,6 @@ import {
 } from 'lucide-react'
 import { NICE_WORK_ROLES, NICE_COMPONENTS_VERSION } from '@/data/niceFramework'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { AppliedQuantumCredit } from '@/components/PKILearning/common/FrameworkCredit'
@@ -27,6 +26,7 @@ import {
   TRAINING_LEVELS,
   CHAMPION_PLATFORMS,
 } from '../data/teamModel'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -143,9 +143,9 @@ const Step1ChallengeAndRoles: React.FC = () => (
                       <td className="p-2 border-b border-border text-foreground font-medium text-xs">
                         {role.label}
                         {detail.dedicatedOverhead && (
-                          <span className="ml-1 inline-block type-chip px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
+                          <TagChip className="ml-1 inline-block px-1.5 py-0.5 rounded bg-accent/20 text-accent border border-accent/40 align-middle">
                             core
-                          </span>
+                          </TagChip>
                         )}
                       </td>
                       <td className="p-2 border-b border-border text-xs text-muted-foreground">
@@ -404,9 +404,9 @@ const Step4ResourcesAndCta: React.FC<{ onNavigateToWorkshop: () => void }> = ({
 }) => (
   <div className="space-y-8 w-full">
     <div className="text-center">
-      <Button variant="gradient" onClick={onNavigateToWorkshop} className="gap-2">
+      <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2">
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Size your team from your estate and assign crypto champions across your platforms.
       </p>

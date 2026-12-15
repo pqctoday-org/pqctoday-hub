@@ -3,6 +3,7 @@ import { SignedMxExercise } from './SignedMxExercise'
 import React, { useState } from 'react'
 import { CheckCircle2, Circle, ArrowDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 interface ChainLevel {
   id: string
@@ -91,15 +92,11 @@ export const ValidationChainWalkthrough: React.FC = () => {
                     <div className="text-xs text-muted-foreground">{algorithmLabel}</div>
                   </div>
                 </div>
-                <span
-                  className={`type-chip px-2 py-0.5 rounded border shrink-0 ${
-                    isPq
-                      ? 'bg-success/20 text-foreground border-success/50'
-                      : 'bg-muted text-muted-foreground border-border'
-                  }`}
+                <TagChip
+                  className={`px-2 py-0.5 rounded border shrink-0 ${isPq ? 'bg-success/20 text-foreground border-success/50' : 'bg-muted text-muted-foreground border-border'}`}
                 >
                   {isPq ? 'PQ' : 'Classical'}
-                </span>
+                </TagChip>
               </div>
               {idx < CHAIN.length - 1 && (
                 <div className="flex justify-center py-1">

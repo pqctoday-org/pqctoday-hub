@@ -34,7 +34,7 @@ export const IdentityProxySimulator: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center bg-muted/20 p-6 rounded-xl border border-border">
         {/* Modern IdP */}
-        <div className="flex flex-col items-center gap-4 p-4 glass-panel rounded-lg border-primary/20 bg-primary/5">
+        <div className="flex flex-col items-center gap-4 p-4 rounded-2xl border border-border bg-card rounded-lg border-primary/20 bg-primary/5">
           <ShieldCheck size={48} className="text-primary" />
           <h3 className="type-block-title">Modern IdP</h3>
           <div className="text-sm text-center">
@@ -67,7 +67,7 @@ export const IdentityProxySimulator: React.FC = () => {
         </div>
 
         {/* Legacy SP */}
-        <div className="flex flex-col items-center gap-4 p-4 glass-panel rounded-lg border-warning/20 bg-warning/5">
+        <div className="flex flex-col items-center gap-4 p-4 rounded-2xl border border-border bg-card rounded-lg border-warning/20 bg-warning/5">
           <Server size={48} className="text-warning" />
           <h3 className="type-block-title">Legacy App (SP)</h3>
           <div className="text-sm text-center">

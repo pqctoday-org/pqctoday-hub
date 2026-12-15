@@ -7,7 +7,7 @@
  * version 2.2). The role line may only promise what the Known Answer panel runs.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -36,6 +36,7 @@ const FACTS = [
 
 describe('SLH-DSA: what the lab tests', () => {
   it('prints the panel and the CNSA caveat on the Learn tab, matching the rag-summary', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter>
@@ -43,6 +44,7 @@ describe('SLH-DSA: what the lab tests', () => {
         </MemoryRouter>
       </EmbedProvider>
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Open all' }))
     expect(screen.getByRole('heading', { name: 'What the lab tests' })).toBeInTheDocument()
     const page = flat(document.body.textContent ?? '')
     const rag = flat(ragSummary)

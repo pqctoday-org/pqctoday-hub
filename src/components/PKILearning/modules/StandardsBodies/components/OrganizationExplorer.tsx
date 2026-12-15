@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { ORGANIZATIONS } from '../data'
 import type { OrgEntry, OrgType, OrgScope, OrgAuthority } from '../data'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 export interface OrganizationExplorerProps {
   selectedOrgId: string | null
@@ -78,17 +79,17 @@ function OrgDetail({ org }: { org: OrgEntry }) {
 
         {/* Badges */}
         <div className="flex flex-wrap gap-2 mt-3">
-          <span
-            className={`inline-flex items-center px-2.5 py-1 rounded-full type-chip border ${typeBadgeClass(org.type)}`}
+          <TagChip
+            className={`inline-flex items-center px-2.5 py-1 border ${typeBadgeClass(org.type)}`}
           >
             {typeLabel(org.type)}
-          </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full type-chip border bg-muted/50 text-foreground border-border">
+          </TagChip>
+          <TagChip className="inline-flex items-center px-2.5 py-1 border bg-muted/50 text-foreground border-border">
             {scopeLabel(org.scope)}
-          </span>
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full type-chip border bg-muted/50 text-foreground border-border">
+          </TagChip>
+          <TagChip className="inline-flex items-center px-2.5 py-1 border bg-muted/50 text-foreground border-border">
             {authorityLabel(org.authority)}
-          </span>
+          </TagChip>
         </div>
       </div>
 

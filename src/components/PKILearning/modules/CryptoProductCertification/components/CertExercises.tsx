@@ -6,11 +6,12 @@
  * untagged items are shared), and opens the exercise's workshop step with its
  * optional pre-fill. Authors add exercises in their own data file only.
  */
-import { ArrowRight, BookOpen, Play } from 'lucide-react'
+import { ArrowRight, BookOpen } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useLearnPathFilter } from '@/components/PKILearning/common/useLearnPath'
 import { OptionalReferenceBadge } from '@/components/PKILearning/common/LearnPathPicker'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 import type { ExerciseItem } from '../data/types'
 import { EmptyState } from '@/components/ui/empty-state'
 
@@ -60,13 +61,11 @@ export const CertExercises = ({ exercises, hasPaths, onOpenStep }: CertExercises
                     <strong>What to observe:</strong> {exercise.observe}
                   </p>
                 </div>
-                <Button
-                  variant="outline"
+                <ExerciseStepButton
+                  stepId={exercise.stepId}
+                  prefills={Boolean(exercise.config && Object.keys(exercise.config).length > 0)}
                   onClick={() => onOpenStep(exercise.stepId, exercise.config)}
-                  className="shrink-0"
-                >
-                  <Play size={14} className="mr-2" aria-hidden="true" /> Load &amp; Run
-                </Button>
+                />
               </div>
             </div>
           ))}

@@ -2578,7 +2578,7 @@ const CoverageMap = () => (
               {entries.map((e) => (
                 <li
                   key={e.country}
-                  className={`type-chip rounded-md border px-2 py-0.5 ${ROLE_STYLE[e.role]}`}
+                  className={`type-chip rounded-[6px] border px-2 py-0.5 ${ROLE_STYLE[e.role]}`}
                 >
                   {e.country}
                   {e.eu ? <span className="ml-1 font-semibold text-primary">EU</span> : null}

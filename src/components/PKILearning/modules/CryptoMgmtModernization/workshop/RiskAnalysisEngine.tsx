@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
 import React, { useMemo, useState } from 'react'
-import { Button } from '@/components/ui/button'
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import type { CbomExportItem } from '../data/workshopTypes'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface RiskAnalysisEngineProps {
   cbomAssets: CbomExportItem[]
@@ -262,16 +262,16 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
       {/* Filter row */}
       <div className="flex flex-wrap gap-2">
         {FILTER_LABELS.map((f) => (
-          <Button
+          <RoleButton
+            emphasis="primary"
             key={f}
-            variant={filter === f ? 'gradient' : 'outline'}
             onClick={() => setFilter(f)}
             className="text-xs capitalize"
           >
             {f === 'all'
               ? `All (${ranked.length})`
               : `${RISK_STYLES[f as RiskLevel].label} (${counts[f as RiskLevel]})`}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 
@@ -289,11 +289,11 @@ export const RiskAnalysisEngine: React.FC<RiskAnalysisEngineProps> = ({ cbomAsse
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-foreground text-sm">{asset.name}</span>
                 <span className="text-xs text-muted-foreground font-mono">{asset.version}</span>
-                <span
-                  className={`type-chip px-1.5 py-0.5 rounded border ${RISK_STYLES[asset.riskLevel].badge}`}
+                <TagChip
+                  className={`px-1.5 py-0.5 rounded border ${RISK_STYLES[asset.riskLevel].badge}`}
                 >
                   {RISK_STYLES[asset.riskLevel].label} · score {asset.riskScore}
-                </span>
+                </TagChip>
                 <span className="type-small text-muted-foreground border border-border rounded px-1.5 py-0.5">
                   {asset.type}
                 </span>

@@ -9,6 +9,7 @@ import {
   DATABASE_PQC_STATUS_LABELS,
 } from '../data/databaseConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 interface ChecklistItem {
   id: string
@@ -151,7 +152,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Sample checklist coverage */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-4 mb-3">
           <div>
             <div className="text-sm font-bold text-foreground">Sample Checklist Coverage</div>
@@ -182,7 +183,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
           const catChecked = items.filter((item) => checked.has(item.id)).length
           const catLabel = CATEGORY_LABELS[category]
           return (
-            <div key={category} className="glass-panel p-5">
+            <div key={category} className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center gap-2 mb-4">
                 <span className={`text-sm font-bold ${catLabel.color}`}>{catLabel.label}</span>
                 <span className="text-xs text-muted-foreground">
@@ -219,11 +220,11 @@ export const DatabaseMigrationReadiness: React.FC = () => {
                             >
                               {item.label}
                             </span>
-                            <span
-                              className={`type-chip px-1.5 py-0.5 rounded border ${PRIORITY_STYLES[item.priority]}`}
+                            <TagChip
+                              className={`px-1.5 py-0.5 rounded border ${PRIORITY_STYLES[item.priority]}`}
                             >
                               {item.priority}
-                            </span>
+                            </TagChip>
                           </div>
                           <p className="text-xs text-muted-foreground">{item.description}</p>
                         </div>
@@ -239,7 +240,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
 
       {/* Priority Gaps */}
       {uncheckedCritical.length > 0 && (
-        <div className="glass-panel p-5">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle size={16} className="text-status-error" />
             <div className="text-sm font-bold text-status-error">
@@ -258,7 +259,7 @@ export const DatabaseMigrationReadiness: React.FC = () => {
       )}
 
       {/* Database fleet complexity table */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="text-sm font-bold text-foreground mb-3">
           Database Fleet Migration Complexity
         </div>

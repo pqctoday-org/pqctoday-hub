@@ -9,7 +9,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Scale } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
 import {
   CURRENT_ALGORITHM,
@@ -21,6 +20,7 @@ import {
   type OptionKind,
   type VerifierKind,
 } from '../data/transitionData'
+import { RoleButton } from '@/components/grammar'
 
 export const TransitionPlanner = () => {
   const [verifier, setVerifier] = useState<VerifierKind>('updatable')
@@ -35,7 +35,7 @@ export const TransitionPlanner = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Scale size={20} className="text-primary" />
@@ -53,16 +53,16 @@ export const TransitionPlanner = () => {
           <p className="text-xs text-muted-foreground">The verifier on the device</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Verifier">
             {VERIFIERS.map((x) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={x.id}
                 type="button"
-                variant={verifier === x.id ? 'gradient' : 'outline'}
                 onClick={() => setVerifier(x.id)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={verifier === x.id}
               >
                 {x.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -70,16 +70,16 @@ export const TransitionPlanner = () => {
           <p className="text-xs text-muted-foreground">Transition option</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Transition option">
             {OPTIONS.map((x) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={x.id}
                 type="button"
-                variant={option === x.id ? 'gradient' : 'outline'}
                 onClick={() => setOption(x.id)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={option === x.id}
               >
                 {x.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -87,22 +87,25 @@ export const TransitionPlanner = () => {
           <p className="text-xs text-muted-foreground">New algorithm</p>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="New algorithm">
             {NEW_ALGORITHMS.map((x) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={x.registryId}
                 type="button"
-                variant={algorithmId === x.registryId ? 'gradient' : 'outline'}
                 onClick={() => setAlgorithmId(x.registryId)}
                 className="px-3 py-1 text-xs"
                 aria-pressed={algorithmId === x.registryId}
               >
                 {x.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="glass-panel p-6 space-y-3" aria-live="polite">
+      <section
+        className="rounded-2xl border border-border bg-card p-6 space-y-3"
+        aria-live="polite"
+      >
         <h4 className="type-block-title">Raw sizes for this choice</h4>
         <p className="text-sm text-muted-foreground">{o.summary}</p>
         <div className="overflow-x-auto">
@@ -139,7 +142,7 @@ export const TransitionPlanner = () => {
         </p>
       </section>
 
-      <section className="glass-panel p-6 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
         <h4 className="type-block-title">What the documents say about these choices</h4>
         {[...v.claims, ...o.claims, ...a.claims]
           .filter((id, i, all) => all.indexOf(id) === i)

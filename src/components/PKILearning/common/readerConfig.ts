@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
- * Settings of the Learn reader (UX grammar handoff v2.1, section 6.1; owner decisions D2 and D4).
- * One place, so a test and a page read the same number.
+ * Settings of the Learn reader. One place, so a test and a page read the same values.
  */
 
 /**
- * D2: a section fits about two screens, 1,800 px at 1440 x 900. A longer section shows its
+ * A section fits about two screens, 1,800 px at 1440 x 900. A longer section shows its
  * subsections as steps inside the section, still under one id. No text is shortened.
  */
 export const SECTION_BUDGET_PX = 1800
 
 /**
- * D4: the "One section at a time" view is built and tested, and switched off. Learners get the
- * continuous page and the module map. A page or a test can turn it on with the `foldView` prop of
- * `LearnReader`; this constant is the default that ships.
+ * Every Learn section folds under a heading and a one-line summary; only the first starts open,
+ * with an Open all button. Closed sections stay in the DOM with `hidden="until-found"` so Find in
+ * page reaches them where supported (Chromium/Firefox; Safari users can click Open all), and print
+ * shows every section.
  */
-export const FOLD_VIEW_ENABLED = false
+export const FOLD_VIEW_ENABLED = true
 
 /**
  * Where a section lands when a link or the module map scrolls to it: under the sticky module map

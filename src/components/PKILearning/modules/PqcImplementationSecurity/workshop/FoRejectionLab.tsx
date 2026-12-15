@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { AlertTriangle, CheckCircle2, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { FO_TRACE_STEPS } from '../data/implSecurityData'
+import { RoleButton } from '@/components/grammar'
 
 type FoScenarioMode = 'valid' | 'tampered' | 'broken-oracle'
 
@@ -94,15 +94,15 @@ export const FoRejectionLab: React.FC = () => {
               { id: 'broken-oracle', label: 'Broken Explicit-Error / memcmp' },
             ] as const
           ).map((item) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={item.id}
-              variant={scenario === item.id ? 'gradient' : 'outline'}
               aria-pressed={scenario === item.id}
               onClick={() => setScenario(item.id)}
               className="h-auto py-2.5 px-3 text-xs whitespace-normal text-left justify-start"
             >
               {item.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </div>
@@ -142,7 +142,7 @@ export const FoRejectionLab: React.FC = () => {
       </div>
 
       {/* 5-Stage Step-Through Trace */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="type-block-title">
             ML-KEM-768 Decapsulation Trace (FIPS 203 Algorithms 21 and 18)
@@ -153,16 +153,16 @@ export const FoRejectionLab: React.FC = () => {
             className="flex gap-1.5"
           >
             {FO_TRACE_STEPS.map((st) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={st.stepNumber}
-                variant={activeStepNumber === st.stepNumber ? 'gradient' : 'outline'}
-                size="sm"
+                dense
                 aria-pressed={activeStepNumber === st.stepNumber}
                 onClick={() => setActiveStepNumber(st.stepNumber)}
                 className="h-7 px-2.5 text-xs max-md:min-h-touch"
               >
                 Stage {st.stepNumber}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>

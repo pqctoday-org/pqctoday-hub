@@ -10,7 +10,7 @@
 import { useMemo, useState } from 'react'
 import { ShieldCheck, RefreshCw, CheckCircle2 } from 'lucide-react'
 import { SUITE_COMPARISON } from '../data/cnsaData'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 // Comparison of this authored table's explicit option text, not a generic
 // algorithm-identity matcher or an eligibility check for a deployed system.
@@ -39,7 +39,7 @@ export const SuiteComparator = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <ShieldCheck size={20} className="text-primary" />
@@ -76,21 +76,21 @@ export const SuiteComparator = () => {
 
         <div className="flex flex-wrap gap-1.5">
           {SUITE_COMPARISON.map((r) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={r.purpose}
               type="button"
-              variant={selected === r.purpose ? 'gradient' : 'outline'}
               onClick={() => setSelected(r.purpose)}
               className="px-3 py-1 text-xs"
               aria-pressed={selected === r.purpose}
             >
               {r.purpose}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </section>
 
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <h4 className="type-block-title">{row.purpose}</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="p-4 rounded-lg bg-muted/50 border border-border">

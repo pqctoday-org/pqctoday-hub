@@ -15,10 +15,10 @@ import {
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
-import { Button } from '@/components/ui/button'
 import { TwoTrackSequencing } from './TwoTrackSequencing'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { COLLABORATION_SECTION } from '../data/collaborationSection'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -313,13 +313,13 @@ const Step2SuccessAndWorkshop: React.FC<{ onNavigateToWorkshop: () => void }> = 
 
     {/* CTA */}
     <div className="text-center">
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={onNavigateToWorkshop}
         className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
       >
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Build a migration roadmap, plan stakeholder communications, design a KPI tracker, and
         prepare a deployment playbook.

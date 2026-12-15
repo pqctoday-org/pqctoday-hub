@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useModuleStore } from '@/store/useModuleStore'
 import { Link } from 'react-router'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { timelineMilestones } from './content'
 import { AlertTriangle, Shield, Lightbulb, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ChoosePqcOperation } from './ChoosePqcOperation'
-import { useDeepLinkTarget } from '@/components/PKILearning/common/LearnSection'
 import { SectionReadControl } from '@/components/PKILearning/common/SectionReadControl'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
 import { BUILDING_BLOCKS_SECTION } from './data/buildingBlocksSection'
@@ -443,22 +441,7 @@ const STEP_SECTIONS = [
 ] as const
 
 export const PQC101Module: React.FC = () => {
-  const { markLearnSectionRead, updateModuleProgress } = useModuleStore()
-  const progress = useModuleStore((state) => state.modules[MODULE_ID])
-  // A `?section=` / `#section` link opens the step that holds that section.
-  const deepLinkSection = useDeepLinkTarget()
-  const [currentStep, setCurrentStep] = useState(() =>
-    Math.max(0, (STEP_SECTIONS as readonly string[]).indexOf(deepLinkSection))
-  )
-  useEffect(() => {
-    if (!(STEP_SECTIONS as readonly string[]).includes(deepLinkSection)) return
-    const raf = requestAnimationFrame(() => {
-      document
-        .querySelector(`[data-section-id="${deepLinkSection}"]`)
-        ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
-    })
-    return () => cancelAnimationFrame(raf)
-  }, [deepLinkSection])
+  const { updateModuleProgress } = useModuleStore()
   const startTimeRef = useRef(0)
 
   // Mark module in-progress as soon as the user opens it
@@ -526,104 +509,32 @@ export const PQC101Module: React.FC = () => {
   ]
 
   return (
-    <div className="w-full">
+    <div className="w-full space-y-6">
       <section id="introduction" data-reader-kind="prerequisites">
         <h2 className="type-section-title mb-2">
           PQC 101 — The Quantum Threat & What To Do About It
         </h2>
-        <p className="text-muted-foreground mb-8">
+        <p className="text-muted-foreground mb-4">
           A beginner-friendly introduction to post-quantum cryptography: the threat, the new
           standards, the dates and where to start.
         </p>
       </section>
 
-      {/* Progress Steps */}
-      <div className="mb-8">
-        <div className="max-md:overflow-x-auto max-md:no-scrollbar">
-          <div className="flex max-md:w-max max-md:min-w-full max-md:gap-x-6 md:justify-between relative">
-            <div className="absolute top-1/2 left-0 w-full h-0.5 bg-border -z-10" />
-            {steps.map((step, idx) => {
-              const read =
-                Boolean(progress?.learnSectionChecks?.[step.section]) ||
-                Boolean(progress?.completedSteps.includes(step.id))
-              return (
-                <Button
-                  variant="ghost"
-                  key={step.id}
-                  onClick={() => setCurrentStep(idx)}
-                  aria-current={idx === currentStep ? 'step' : undefined}
-                  aria-label={read ? `${step.title} (read)` : step.title}
-                  className={`flex flex-col items-center gap-2 group max-md:shrink-0 min-h-touch md:min-h-0 ${
-                    idx === currentStep ? 'text-primary' : 'text-muted-foreground'
-                  }`}
-                >
-                  <div
-                    aria-hidden="true"
-                    className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors bg-background text-sm
-                      ${
-                        idx === currentStep
-                          ? 'border-primary text-primary'
-                          : read
-                            ? 'border-status-success text-status-success'
-                            : 'border-border text-muted-foreground'
-                      }
-                    `}
-                  >
-                    {read ? '✓' : idx + 1}
-                  </div>
-                  <span className="type-small md:text-xs font-medium max-w-[80px] text-center leading-tight">
-                    {step.title}
-                  </span>
-                </Button>
-              )
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div
-        className="glass-panel p-6 md:p-8 min-h-[400px]"
-        // eslint-disable-next-line security/detect-object-injection
-        data-section-id={steps[currentStep].section}
-      >
-        {/* eslint-disable-next-line security/detect-object-injection */}
-        <h2 className="type-section-title mb-6">{steps[currentStep].title}</h2>
-        {/* eslint-disable-next-line security/detect-object-injection */}
-        {steps[currentStep].component}
-        <SectionReadControl moduleId={MODULE_ID} sectionId={steps[currentStep].section} />
-      </div>
-
-      {/* Navigation */}
-      <div className="flex justify-between mt-6">
-        <Button
-          variant="ghost"
-          onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
-          disabled={currentStep === 0}
-          data-workshop-target="learn-stepper-prev"
-          className="px-6 py-2 min-h-touch md:min-h-0 rounded-lg border border-border hover:bg-muted/10 disabled:opacity-50 transition-colors text-foreground"
-        >
-          ← Previous
-        </Button>
-
-        {currentStep === steps.length - 1 ? (
-          // The last step ends in its own "Mark section as read" tick, in the panel above.
-          <span />
-        ) : (
-          <Button
-            variant="gradient"
-            onClick={() => {
-              const step = steps[currentStep]
-
-              markLearnSectionRead(MODULE_ID, step.section)
-              setCurrentStep(currentStep + 1)
-            }}
-            data-workshop-target="learn-stepper-next"
-            className="px-6 py-2 min-h-touch md:min-h-0 font-bold rounded-lg transition-colors"
+      <div className="space-y-6">
+        {steps.map((step) => (
+          <section
+            key={step.id}
+            data-section-id={step.section}
+            data-section-read="own"
+            className="border-b border-border pb-6 scroll-mt-24"
           >
-            Next →
-          </Button>
-        )}
+            <h2 className="type-section-title mb-6">{step.title}</h2>
+            <div className="space-y-4">
+              {step.component}
+              <SectionReadControl moduleId={MODULE_ID} sectionId={step.section} />
+            </div>
+          </section>
+        ))}
       </div>
 
       <ReadingCompleteButton />

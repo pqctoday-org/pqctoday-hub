@@ -4,6 +4,7 @@ import { ShieldCheck, Globe } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { EXPORT_PRODUCTS, EXPORT_DESTINATIONS, classifyExport } from '../data/exportControlData'
 import { LICENSE_EASE_COLORS } from '../data/aerospaceConstants'
+import { TagChip } from '@/components/grammar'
 
 const productItems = EXPORT_PRODUCTS.map((p) => ({ id: p.id, label: p.productType }))
 const destinationItems = EXPORT_DESTINATIONS.map((d) => ({ id: d.id, label: d.country }))
@@ -69,7 +70,7 @@ export const ExportControlClassifier: React.FC = () => {
       </div>
 
       {/* Product Detail */}
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <div className="flex items-center gap-2">
           <ShieldCheck size={16} className="text-primary" />
           <h3 className="type-block-title">{product.productType}</h3>
@@ -96,12 +97,12 @@ export const ExportControlClassifier: React.FC = () => {
       </div>
 
       {/* Classification Result */}
-      <div className="glass-panel p-4 space-y-3 border-l-4 border-primary">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3 border-l-4 border-primary">
         <div className="flex items-center gap-2">
           <Globe size={16} className="text-primary" />
           <h3 className="type-block-title">Export to {destination.country}</h3>
-          <span
-            className={`ml-auto px-3 py-1 rounded-full type-chip border ${LICENSE_EASE_COLORS[product.id === 'military-crypto-unit' && destination.licenseEase === 'streamlined' ? 'standard' : destination.licenseEase]}`}
+          <TagChip
+            className={`ml-auto px-3 py-1 border ${LICENSE_EASE_COLORS[product.id === 'military-crypto-unit' && destination.licenseEase === 'streamlined' ? 'standard' : destination.licenseEase]}`}
           >
             {(product.id === 'military-crypto-unit' && destination.licenseEase === 'streamlined'
               ? 'standard'
@@ -113,7 +114,7 @@ export const ExportControlClassifier: React.FC = () => {
                 ? 'standard'
                 : destination.licenseEase
               ).slice(1)}
-          </span>
+          </TagChip>
         </div>
 
         <div className="space-y-2 text-xs">
@@ -162,7 +163,7 @@ export const ExportControlClassifier: React.FC = () => {
       </div>
 
       {/* All Destinations Comparison */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">All Destinations: {product.productType}</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
@@ -185,13 +186,13 @@ export const ExportControlClassifier: React.FC = () => {
                   <td className="py-2 px-3 font-medium text-foreground">{dest.country}</td>
                   <td className="py-2 px-3 text-muted-foreground">{dest.alliance}</td>
                   <td className="text-center py-2 px-3">
-                    <span
-                      className={`px-2 py-0.5 rounded type-chip border ${LICENSE_EASE_COLORS[product.id === 'military-crypto-unit' && dest.licenseEase === 'streamlined' ? 'standard' : dest.licenseEase]}`}
+                    <TagChip
+                      className={`px-2 py-0.5 rounded border ${LICENSE_EASE_COLORS[product.id === 'military-crypto-unit' && dest.licenseEase === 'streamlined' ? 'standard' : dest.licenseEase]}`}
                     >
                       {product.id === 'military-crypto-unit' && dest.licenseEase === 'streamlined'
                         ? 'standard'
                         : dest.licenseEase}
-                    </span>
+                    </TagChip>
                   </td>
                   <td className={`py-2 px-3 text-xs ${r.verdictColor}`}>{r.verdict}</td>
                 </tr>

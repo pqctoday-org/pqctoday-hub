@@ -13,7 +13,7 @@ import {
   ArrowDown,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { SegmentedControl } from '@/components/grammar'
+import { SegmentedControl, RoleButton } from '@/components/grammar'
 import { TRANSACTION_FLOWS } from '../data/transactionFlowData'
 import {
   TRANSACTION_MODE_LABELS,
@@ -98,7 +98,7 @@ function AuthorizationEvidencePractice() {
   return (
     <section
       aria-label="Separate card authentication from issuer authorization"
-      className="glass-panel space-y-3 p-4"
+      className="rounded-2xl border border-border bg-card space-y-3 p-4"
     >
       <h3 className="type-block-title">Separate card authentication from issuer authorization</h3>
       <p className="text-sm text-muted-foreground">
@@ -243,21 +243,21 @@ export const TransactionSimulator: React.FC = () => {
       {/* Mode selector */}
       <div className="flex flex-wrap gap-2">
         {MODE_ORDER.map((mode) => (
-          <Button
+          <RoleButton
+            emphasis="primary"
             key={mode}
-            variant={selectedMode === mode ? 'gradient' : 'outline'}
-            size="sm"
+            dense
             aria-pressed={selectedMode === mode}
             className="min-h-touch"
             onClick={() => handleModeChange(mode)}
           >
             {TRANSACTION_MODE_LABELS[mode]}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 
       {/* Flow description */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-1">{flow.name}</h3>
         <p className="text-sm text-muted-foreground">{flow.description}</p>
       </div>
@@ -266,17 +266,17 @@ export const TransactionSimulator: React.FC = () => {
 
       {/* Summary stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <Zap size={18} className="mx-auto text-primary mb-1" />
           <div className="type-stat">{flow.steps.length}</div>
           <div className="text-xs text-muted-foreground">Total Steps</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <ShieldAlert size={18} className="mx-auto text-status-error mb-1" />
           <div className="type-stat text-status-error">{vulnerableCount}</div>
           <div className="text-xs text-muted-foreground">Steps flagged for PQC review</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <Clock size={18} className="mx-auto text-primary mb-1" />
           <div className="type-stat">{totalLatency} ms</div>
           <div className="text-xs text-muted-foreground">Illustrative total latency</div>
@@ -290,9 +290,9 @@ export const TransactionSimulator: React.FC = () => {
             <Pause size={14} className="mr-1" /> Pause
           </Button>
         ) : (
-          <Button variant="gradient" size="sm" onClick={handlePlay}>
+          <RoleButton emphasis="primary" dense onClick={handlePlay}>
             <Play size={14} className="mr-1" /> Play
-          </Button>
+          </RoleButton>
         )}
         <Button className="max-md:min-h-touch" variant="ghost" size="sm" onClick={handleReset}>
           <RotateCcw size={14} className="mr-1" /> Reset
@@ -357,7 +357,7 @@ export const TransactionSimulator: React.FC = () => {
                 tabIndex={0}
                 aria-label={`Step ${step.order}: ${step.label}`}
                 aria-current={isActive ? 'step' : undefined}
-                className={`glass-panel p-4 max-md:min-h-touch transition-all duration-300 cursor-pointer ${
+                className={`rounded-2xl border border-border bg-card p-4 max-md:min-h-touch transition-all duration-300 cursor-pointer ${
                   isActive ? 'ring-2 ring-primary' : ''
                 } ${isPast ? 'opacity-60' : ''} ${dimmed ? 'opacity-30' : ''} ${
                   quantumExposure && step.quantumVulnerable
@@ -442,7 +442,7 @@ export const TransactionSimulator: React.FC = () => {
       </div>
 
       {/* Latency bar */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
           <AlertTriangle size={14} className="text-status-warning" />
           Latency Contribution

@@ -26,6 +26,7 @@ import {
   ANCHOR_SCENARIO,
   inSentence,
 } from '../../data/anchorScenario'
+import { TagChip } from '@/components/grammar'
 
 // ── Shared helpers (used by SharedSections and the Shared workshops) ────────
 
@@ -121,9 +122,9 @@ export const Callout = ({
 
 /** Small "fictional" badge that must accompany the anchor product's name. */
 export const FictionalBadge = () => (
-  <span className="type-chip ml-1 rounded border border-border bg-muted px-1.5 py-0.5 text-muted-foreground">
+  <TagChip className="ml-1 rounded border border-border bg-muted px-1.5 py-0.5 text-muted-foreground">
     {ANCHOR_SCENARIO.fictionalLabel}
-  </span>
+  </TagChip>
 )
 
 const Prose = ({ children }: { children: ReactNode }) => (

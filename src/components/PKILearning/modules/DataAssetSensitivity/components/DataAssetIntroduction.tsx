@@ -25,6 +25,7 @@ import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSecti
 import { STORED_DATA_SECTION } from '../data/storedDataSection'
 import { CIA_PRINCIPLES_SECTION } from '../data/ciaPrinciplesSection'
 import { CYBER_RESILIENCY_SECTION } from '../data/cyberResiliencySection'
+import { TagChip } from '@/components/grammar'
 
 interface DataAssetIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -248,15 +249,11 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                       </span>
                     </td>
                     <td className="py-2">
-                      <span
-                        className={`type-chip px-2 py-0.5 rounded border ${
-                          atRisk
-                            ? 'text-status-error bg-status-error/10 border-status-error/30'
-                            : 'text-status-success bg-status-success/10 border-status-success/30'
-                        }`}
+                      <TagChip
+                        className={`px-2 py-0.5 rounded border ${atRisk ? 'text-status-error bg-status-error/10 border-status-error/30' : 'text-status-success bg-status-success/10 border-status-success/30'}`}
                       >
                         {atRisk ? 'At risk now' : 'Window open'}
-                      </span>
+                      </TagChip>
                     </td>
                   </tr>
                 )
@@ -381,15 +378,11 @@ export const DataAssetIntroduction: React.FC<DataAssetIntroductionProps> = ({
                   <td className="py-2 pr-3 text-muted-foreground type-small">{req}</td>
                   <td className="py-2">
                     {deadline && Number(deadline) > 2025 ? (
-                      <span
-                        className={`type-chip px-2 py-0.5 rounded border ${
-                          Number(deadline) <= 2025
-                            ? 'text-status-error bg-status-error/10 border-status-error/30'
-                            : 'text-status-warning bg-status-warning/10 border-status-warning/30'
-                        }`}
+                      <TagChip
+                        className={`px-2 py-0.5 rounded border ${Number(deadline) <= 2025 ? 'text-status-error bg-status-error/10 border-status-error/30' : 'text-status-warning bg-status-warning/10 border-status-warning/30'}`}
                       >
                         {deadline}
-                      </span>
+                      </TagChip>
                     ) : (
                       <span className="text-xs text-muted-foreground italic">Ongoing</span>
                     )}

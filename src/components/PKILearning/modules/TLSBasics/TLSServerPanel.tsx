@@ -7,7 +7,7 @@ import { FileSelectionModal } from './components/FileSelectionModal'
 import { CertificateInspector } from './components/CertificateInspector'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Input } from '@/components/ui/input'
-import { Expander, SwitchField } from '@/components/grammar'
+import { Expander, SwitchField, TagChip } from '@/components/grammar'
 import {
   DEFAULT_SERVER_CERT,
   DEFAULT_SERVER_KEY,
@@ -110,9 +110,9 @@ export const TLSServerPanel: React.FC = () => {
           />
           TLS Server{' '}
           {isConnected && (
-            <span className="type-chip text-success bg-success/10 px-2 py-0.5 rounded ml-2">
+            <TagChip className="text-success bg-success/10 px-2 py-0.5 rounded ml-2">
               Active
-            </span>
+            </TagChip>
           )}
         </h2>
         <PartyLens

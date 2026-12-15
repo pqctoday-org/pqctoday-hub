@@ -13,6 +13,7 @@ import {
   US_FEDERAL_CONTEXT_BAND,
   type ControlId,
 } from '../data/custodyGovernanceData'
+import { TagChip } from '@/components/grammar'
 
 export interface RegulationMapperProps {
   initialPreset?: string
@@ -72,7 +73,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
   return (
     <div className="space-y-6 w-full">
       {/* Header & educational boundary */}
-      <div className="glass-panel p-5 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div className="space-y-1">
             <h2 className="type-section-title flex items-center gap-2">
@@ -86,15 +87,15 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
               &ldquo;non-compliant&rdquo;.
             </p>
           </div>
-          <span className="type-chip px-2.5 py-1 rounded border bg-status-info/10 text-status-info border-status-info/30">
+          <TagChip className="px-2.5 py-1 rounded border bg-status-info/10 text-status-info border-status-info/30">
             As of 2026-11-21 · Standalone presets
-          </span>
+          </TagChip>
         </div>
       </div>
 
       {/* Step 1: Custody Design Preset & Jurisdiction Selector */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title">
             1. Choose a Built-in Custody Design Preset (Standalone from Module A1 W4)
           </h3>
@@ -115,9 +116,9 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-foreground">{preset.name}</span>
-                    <span className="type-chip px-2 py-0.5 rounded bg-muted border border-border text-foreground shrink-0">
+                    <TagChip className="px-2 py-0.5 rounded bg-muted border border-border text-foreground shrink-0">
                       {preset.implementedControls.length}/{CONTROL_ROWS.length} controls
-                    </span>
+                    </TagChip>
                   </div>
                   <p className="type-small text-muted-foreground mt-1 font-normal">
                     {preset.summary}
@@ -132,7 +133,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
           </p>
         </div>
 
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title">
             2. Select Jurisdictions / Baselines to Compare Side by Side
           </h3>
@@ -210,7 +211,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       </div>
 
       {/* Step 2: Applicability Gates (ALWAYS shown before control cells) */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center gap-2">
           <Building2 size={16} className="text-primary" aria-hidden="true" />
           <h3 className="type-block-title">
@@ -222,9 +223,9 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
             <div key={profile.id} className="border-t border-border pt-3 space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-foreground">{profile.shortName}</span>
-                <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
+                <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/30">
                   {profile.band}
-                </span>
+                </TagChip>
               </div>
               <p className="text-muted-foreground">
                 <strong className="text-foreground">Entity type:</strong> {profile.gates.entityType}
@@ -251,7 +252,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
       </div>
 
       {/* Step 3: Side-by-side Control Matrix */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h3 className="type-block-title">4. Side-by-Side Control Map ({activePreset.name})</h3>
           <span className="text-xs text-muted-foreground">
@@ -311,14 +312,14 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                         <div className="font-semibold text-foreground">{ctrl.label}</div>
                         <div className="type-small text-muted-foreground">{ctrl.moduleLink}</div>
                         {hasControl ? (
-                          <span className="inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30">
+                          <TagChip className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30">
                             <CheckCircle2 size={11} aria-hidden="true" /> Mapped in preset
-                          </span>
+                          </TagChip>
                         ) : (
-                          <span className="inline-flex items-center gap-1 type-chip px-2 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30">
+                          <TagChip className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-status-warning/15 text-status-warning border border-status-warning/30">
                             <ShieldAlert size={11} aria-hidden="true" /> no mapped control found
                             (reviewer analysis)
-                          </span>
+                          </TagChip>
                         )}
                       </td>
 
@@ -334,9 +335,9 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                             ) : (
                               <>
                                 <div className="flex flex-wrap items-center gap-1">
-                                  <span className="type-chip px-1.5 py-0.5 rounded border bg-muted text-foreground border-border">
+                                  <TagChip className="px-1.5 py-0.5 rounded border bg-muted text-foreground border-border">
                                     {cell.bindingVerb}
-                                  </span>
+                                  </TagChip>
                                   {std && cell.citation ? (
                                     <Link
                                       to={std.deepLink}
@@ -386,7 +387,7 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
 
       {/* Step 4: Separate US Federal Context Band (Instrument-Type Gate) */}
       {showUsContextBand ? (
-        <div className="glass-panel p-4 border-status-warning/40 bg-status-warning/5 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 border-status-warning/40 bg-status-warning/5 space-y-3">
           <div className="flex items-center gap-2">
             <AlertTriangle size={16} className="text-status-warning" aria-hidden="true" />
             <h3 className="type-block-title">
@@ -409,9 +410,9 @@ export const RegulationControlMapperWorkshop: React.FC<RegulationMapperProps> = 
                     <Link to={std.deepLink} className="font-semibold text-primary hover:underline">
                       {item.title}
                     </Link>
-                    <span className="type-chip px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
+                    <TagChip className="px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                       {item.instrumentType}
-                    </span>
+                    </TagChip>
                   </div>
                   <p className="text-muted-foreground">{claim.text}</p>
                   <p className="type-small text-foreground">

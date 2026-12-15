@@ -9,6 +9,32 @@ export const idOf = (el: HTMLElement) => el.dataset.sectionId ?? el.id
 export interface MapSection {
   id: string
   title: string
+  summary: string
+}
+
+/**
+ * Extracts a one-line summary verbatim from the section's own first paragraph (skipping fold
+ * headers, read controls, slots, and chip/eyebrow labels). Returns empty string if none exists.
+ */
+function extractSectionSummary(el: HTMLElement): string {
+  const paragraphs = el.querySelectorAll<HTMLElement>('p')
+  for (const p of paragraphs) {
+    if (
+      p.closest(
+        '[data-section-fold-header], [data-section-control], [data-section-slots], [data-section-read]'
+      )
+    ) {
+      continue
+    }
+    if (p.classList.contains('type-eyebrow') || p.classList.contains('type-chip')) continue
+    const text = squash(p.textContent)
+    if (text.length < 20) continue
+    const sentenceEnd = text.search(/[.!?](?:\s|$)/)
+    const first = sentenceEnd >= 20 && sentenceEnd <= 160 ? text.slice(0, sentenceEnd + 1) : text
+    if (first.length <= 160) return first
+    return `${first.slice(0, 157).replace(/\s+\S*$/, '')}…`
+  }
+  return ''
 }
 
 /** The outermost tracked sections of a reader, in page order, named by the manifest label else the first heading. */
@@ -25,11 +51,12 @@ export function readSections(root: HTMLElement, moduleId: string): MapSection[] 
     // reading sections: "Section n of N" counts the others.
     if (el.dataset.readerKind === 'prerequisites' || el.dataset.readerKind === 'end') return
     seen.add(id)
-    const heading = el.querySelector('h1, h2, h3, h4')
+    const heading = el.querySelector(':scope > [data-section-fold-header] h2, h1, h2, h3, h4')
     const rawTitle = labels.get(id) || squash(heading?.textContent) || id
     // Strip manual section prefixes ("1. ", "2b. ", "9A. ") because ContentsRail auto-numbers items.
     const title = rawTitle.replace(/^\d+[a-zA-Z]?\.\s+/, '') || rawTitle
-    out.push({ id, title })
+    const summary = extractSectionSummary(el)
+    out.push({ id, title, summary })
   })
   return out
 }
