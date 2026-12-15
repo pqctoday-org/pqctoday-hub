@@ -673,3 +673,65 @@ test.describe('Simulation — phone start screen, overview and play menu', () =>
     await expectFullyOnScreen(page, chip)
   })
 })
+
+test.describe('Simulation — phone decisions', () => {
+  test.setTimeout(180_000)
+
+  const openPhase = async (page: Page, name: string): Promise<Locator> => {
+    await page
+      .getByRole('group', { name: /Choose a playable phase/i })
+      .getByRole('button', { name: new RegExp(name) })
+      .click()
+    await page.getByRole('button', { name: new RegExp(`(Play|Resume) ${name}`) }).click()
+    const decide = page.getByTestId('sim-mobile-decide')
+    await expect(decide).toBeVisible()
+    return decide
+  }
+
+  test('the result of each pick is on screen, under the fixed header, and has focus', async ({
+    page,
+  }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    const decide = await openPhase(page, 'Discovery & Inventory')
+    const bar = decide.getByRole('button', { name: '← Overview' })
+    for (let i = 0; i < 4; i++) {
+      await decide.locator('button[aria-label^="Option "]').last().click()
+      const outcome = decide.getByTestId('decision-outcome')
+      await expect(outcome).toBeFocused()
+      const firstLine = outcome.getByText(/✓ Right call|✕ Common failure/).first()
+      await expectFullyOnScreen(page, firstLine)
+      await expectFullyOnScreen(page, bar)
+      const barBox = (await bar.boundingBox())!
+      await expect
+        .poll(async () => (await firstLine.boundingBox())!.y)
+        .toBeGreaterThanOrEqual(barBox.y + barBox.height)
+      expect(await completeOneStep(page, decide)).not.toBe('stuck')
+      await expect(outcome).toHaveCount(0)
+    }
+  })
+
+  test('the closing target leads to the connection choices and back', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    const decide = await openPhase(page, 'Verification & Closure')
+    await expect(decide.getByText(/Verify & Close/)).toBeVisible()
+    const go = decide.getByRole('button', { name: 'Go to Pilots & Migration' })
+    for (let i = 0; i < 12; i++) {
+      await pickCorrect(page, decide)
+      if (await go.count()) break
+      expect(await completeOneStep(page, decide)).not.toBe('stuck')
+    }
+    await go.click()
+    const picker = decide.getByTestId('sim-link-picker')
+    await expectFullyOnScreen(page, picker.getByRole('heading', { name: 'Decide the connections' }))
+    const hybrid = picker.getByRole('button', { name: 'Hybrid' })
+    const choices = await hybrid.count()
+    expect(choices).toBeGreaterThan(0)
+    await hybrid.first().click()
+    await expect(picker.getByRole('button', { name: /^Undo/ })).toHaveCount(1)
+    await picker.getByRole('button', { name: /Back to Verification & Closure/ }).click()
+    await expect(decide.getByRole('heading', { name: 'Verification & Closure' })).toBeVisible()
+    await expect(picker).toHaveCount(0)
+  })
+})

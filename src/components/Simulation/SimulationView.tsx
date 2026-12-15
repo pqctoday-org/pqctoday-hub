@@ -1457,6 +1457,16 @@ export function SimulationView() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRunPlayer.running])
+  // The connection picker a closing target opens in Pilots & Migration (phone only).
+  const [linkPicker, setLinkPicker] = useState<{
+    archStep: TreeStep
+    measure: TreeStep
+    from: PhaseId
+  } | null>(null)
+  const decideScrollRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (decideScrollRef.current) decideScrollRef.current.scrollTop = 0
+  }, [sel, linkPicker])
   // Keep the selected phase's chip in view: `?phase=p5` picks one that is off the row's end.
   const phaseChipsRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -2528,7 +2538,13 @@ export function SimulationView() {
   // moves it when the sim has one to open (the phase's architecture panel).
   const renderMeasure = (
     step: TreeStep,
-    opts: { canOpen: boolean; compact?: boolean; hideLabel?: boolean }
+    opts: {
+      canOpen: boolean
+      compact?: boolean
+      hideLabel?: boolean
+      /** Phone: the action goes to Pilots & Migration and shows every connection there. */
+      toPicker?: boolean
+    }
   ) => {
     const value = step.metricId ? stepCompletionCtx.metricValue(step.metricId) : null
     // The phase's own architecture step, else Phase 5's (closure measures the
@@ -2542,14 +2558,25 @@ export function SimulationView() {
     const ownArch = measuresEstate ? lastArchStep(sel as PhaseId) : undefined
     const archStep = ownArch ?? (measuresEstate ? lastArchStep('p5') : undefined)
     const archPhase = ownArch ? sel : 'p5'
+    const pickerStep = measuresEstate ? lastArchStep('p5') : undefined
     return (
       <MeasureStatus
         step={step}
         value={value}
         compact={opts.compact}
         hideLabel={opts.hideLabel}
-        onAct={opts.canOpen && archStep ? () => openStep(archStep, archPhase) : undefined}
-        actLabel="Open the architecture"
+        onAct={
+          opts.canOpen && archStep
+            ? () => openStep(archStep, archPhase)
+            : opts.toPicker && pickerStep
+              ? () => {
+                  setLinkPicker({ archStep: pickerStep, measure: step, from: sel as PhaseId })
+                  setSel('p5')
+                  setMobilePlayOpen(true)
+                }
+              : undefined
+        }
+        actLabel={opts.toPicker ? `Go to ${FRAMEWORK_PHASES.p5.name}` : 'Open the architecture'}
       />
     )
   }
@@ -2558,7 +2585,12 @@ export function SimulationView() {
       // The phone rows that call this already show the step label above it.
       return (
         <div className="mt-2">
-          {renderMeasure(step, { canOpen: false, compact: true, hideLabel: true })}
+          {renderMeasure(step, {
+            canOpen: false,
+            toPicker: true,
+            compact: true,
+            hideLabel: true,
+          })}
         </div>
       )
     }
@@ -2893,15 +2925,17 @@ export function SimulationView() {
           // reused ONE scrolled <div> — scroll the Overview down to tap Play and
           // Decide opened scrolled too, with "← Overview" hidden above the fold.
           key="sim-mobile-decide"
-          className={`${isPhone ? 'flex' : 'hidden'} fixed inset-0 z-50 flex-col overflow-auto bg-background px-4 py-6 text-foreground`}
+          className={`${isPhone ? 'flex' : 'hidden'} fixed inset-0 z-50 flex-col overflow-auto bg-background px-4 pb-6 text-foreground`}
+          ref={decideScrollRef}
           data-testid="sim-mobile-decide"
         >
-          <div className="mb-3 flex items-center justify-between gap-2">
+          {/* Stays at the top: the way back, the turn and the menu are always one tap away. */}
+          <div className="sticky top-0 z-10 -mx-4 mb-3 flex shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4 pb-1.5 pt-[calc(0.375rem+env(safe-area-inset-top,0px))]">
             <Button
               type="button"
               variant="ghost"
               onClick={() => setMobilePlayOpen(false)}
-              className="h-auto gap-1 p-0 type-small font-bold text-muted-foreground hover:bg-transparent"
+              className="h-auto min-h-touch gap-1 p-0 type-small font-bold text-muted-foreground hover:bg-transparent"
             >
               ← Overview
             </Button>
@@ -2911,7 +2945,7 @@ export function SimulationView() {
               </span>
               {/* 09-28 (WP6.6): End quarter was only on the phone Overview. */}
               {!autoRunPlayer.running && !autoRunPlayer.done && (
-                <RoleButton emphasis="primary" onClick={endQuarter}>
+                <RoleButton emphasis="secondary" className="min-h-touch" onClick={endQuarter}>
                   End quarter →
                 </RoleButton>
               )}
@@ -2927,7 +2961,11 @@ export function SimulationView() {
               {/* WS-1: Foundations has no number (FRAMEWORK_PHASES.foundations.number
                   is null, a spanning band, not a lifecycle phase) — this was never
                   exercised while mobile play was p0/p1-only. */}
-              {phase.number !== null ? `Phase ${phase.number}` : 'Foundations'}{' '}
+              {phase.number !== null
+                ? `Phase ${phase.number}`
+                : sel === 'verify-close'
+                  ? 'Verify & Close'
+                  : 'Foundations'}{' '}
               {phaseCleared ? '· cleared' : '· active'}
             </span>
             <h1 className="page-title">{phase.name}</h1>
@@ -2937,7 +2975,38 @@ export function SimulationView() {
               </p>
             )}
           </div>
+          {linkPicker && sel === 'p5' && (
+            <section
+              aria-labelledby="sim-link-picker-title"
+              data-testid="sim-link-picker"
+              className="mb-4 rounded-lg border border-primary/40 bg-card p-3"
+            >
+              <h2 id="sim-link-picker-title" className="type-block-title">
+                Decide the connections
+              </h2>
+              {/* Every eligible connection, not only this phase's own share: closing the
+                  program is measured over all of them. */}
+              {renderPhoneCompletion(
+                { ...linkPicker.archStep, minDecisions: Number.MAX_SAFE_INTEGER },
+                undefined
+              )}
+              <div className="mt-2">
+                {renderMeasure(linkPicker.measure, { canOpen: false, compact: true })}
+              </div>
+              <RoleButton
+                emphasis="secondary"
+                className="mt-2 min-h-touch"
+                onClick={() => {
+                  setSel(linkPicker.from)
+                  setLinkPicker(null)
+                }}
+              >
+                ← Back to {FRAMEWORK_PHASES[linkPicker.from].name}
+              </RoleButton>
+            </section>
+          )}
           <DecisionSection
+            revealOutcome={isPhone}
             phaseId={sel}
             ctx={moveCtx}
             nextMove={nextMove}
@@ -2962,7 +3031,7 @@ export function SimulationView() {
             // auto-credits from the same artifactDone() signal desktop uses
             // and is labeled a "laptop step" rather than faked done.
             renderCompletion={(step) => renderPhoneCompletion(step, nextMove?.act)}
-            renderMeasure={(step) => renderMeasure(step, { canOpen: false })}
+            renderMeasure={(step) => renderMeasure(step, { canOpen: false, toPicker: true })}
             assessRec={nextMoveRec}
             onTrapPicked={incrementTrapsThisRun}
             allowRetry={balance.decisions.freeRetryOnWrongPick}
@@ -3004,7 +3073,7 @@ export function SimulationView() {
               {moveReceipt}
             </div>
           )}
-          <TrapInsightsPanel />
+          <TrapInsightsPanel hideWhenEmpty />
           {(phaseCleared || phaseAutoActive) && recommendedStudy.length > 0 && (
             <div
               className={`mb-4 rounded-lg border p-3 ${
