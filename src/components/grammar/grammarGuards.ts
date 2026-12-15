@@ -208,6 +208,7 @@ const ALLOWED_OVERLAY_DIALOG_FILES = new Set([
   'components/Playground/SandboxStatusToggle.tsx',
   'components/Playground/TryToolModalHost.tsx',
   'components/Simulation/QuizGateModal.tsx',
+  'components/Simulation/SimPhoneDialog.tsx',
   'components/Simulation/SimPlayChoiceModal.tsx',
   'components/Simulation/SimRunComplete.tsx',
   'components/Simulation/SimTermsPanel.tsx',
