@@ -64,7 +64,7 @@ const TLS_FRAMES: Readonly<Record<string, WorkshopFrame>> = {
     shows:
       'How the client and server settings, such as key exchange groups, signature schemes, cipher suites and client authentication, change what the two ends negotiate.',
     limits:
-      'Only the groups and algorithms the simulator supports can be chosen, with its sample RSA-2048, ML-DSA-44 and ML-DSA-87 identities or your own PEM files and OpenSSL settings. Composite certificates, session resumption and 0-RTT are not exercised here.',
+      'Only the groups and algorithms the simulator supports can be chosen, with its sample RSA-2048/3072/4096, ECDSA P-256/P-384, Ed25519 and ML-DSA-44/65/87 identities or your own PEM files and OpenSSL settings. Composite certificates, session resumption and 0-RTT are not exercised here.',
     withYourTools:
       'Set the key exchange group preference on a test server, for example ssl_ecdh_curve X25519MLKEM768:X25519 in nginx, then reconnect and check what was negotiated.',
   },

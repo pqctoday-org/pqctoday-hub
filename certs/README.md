@@ -1,54 +1,39 @@
 # TLS Certificates Directory
 
-This directory contains TLS certificates and keys used for testing and development of the TLS 1.3 Basics learning module.
+This directory holds local, gitignored TLS 1.3 sample certificate and key files used while developing and testing the TLS 1.3 Simulator and TLS 1.3 Basics learning module.
 
-## Structure
+The active bundled sample certificates compiled into the web application live in `src/components/PKILearning/modules/TLSBasics/utils/defaultCertificates.ts` (with the archived December 2025 – December 2026 expired fixtures preserved in `defaultCertificates-expired.ts` and `defaultCertificates_RSA-expired.ts`).
 
+## Bundled Certificate Types & Sizes (X.509 v3, 10-year validity)
+
+Each chain includes a dedicated self-signed Root CA (`CA:TRUE`, `keyCertSign,cRLSign`), a Server certificate (`CN=localhost`, `SAN=DNS:localhost,IP:127.0.0.1`, `serverAuth`), and a Client certificate (`CN=client`, `clientAuth`) for mutual TLS (mTLS):
+
+| Chain Slug | Algorithm / Size | TLS 1.3 Signature Scheme | Family |
+| --- | --- | --- | --- |
+| `rsa-2048` | RSA 2048-bit | `rsa_pss_rsae_sha256` | Classical |
+| `rsa-3072` | RSA 3072-bit | `rsa_pss_rsae_sha256` | Classical |
+| `rsa-4096` | RSA 4096-bit | `rsa_pss_rsae_sha256` | Classical |
+| `ecdsa-p256` | ECDSA P-256 (`secp256r1`) | `ecdsa_secp256r1_sha256` | Classical |
+| `ecdsa-p384` | ECDSA P-384 (`secp384r1`) | `ecdsa_secp384r1_sha384` | Classical |
+| `ed25519` | Ed25519 (RFC 8410) | `ed25519` | Classical |
+| `mldsa-44` | ML-DSA-44 (FIPS 204 L2) | `mldsa44` | Post-Quantum |
+| `mldsa-65` | ML-DSA-65 (FIPS 204 L3) | `mldsa65` | Post-Quantum |
+| `mldsa-87` | ML-DSA-87 (FIPS 204 L5) | `mldsa87` | Post-Quantum |
+
+## Regenerating and Validating Certificates
+
+Use the reproducible OpenSSL 3.6 generator and strict X.509 v3 validator script:
+
+```bash
+# Regenerate defaultCertificates.ts (and optionally emit local PEM files into certs/<slug>/)
+npx tsx scripts/ci/generate-tls-default-certificates.ts --emit-certs-dir
+
+# Verify X.509 v3 format, strict RFC 5280 purpose/SAN, expiry window, and keypair match
+npx tsx scripts/ci/generate-tls-default-certificates.ts --check
 ```
-certs/
-├── pqc/              # Post-Quantum Cryptography certificates
-│   ├── pqc_root.*    # PQC Root CA (ML-DSA-44)
-│   ├── pqc_server.*  # PQC Server certificate
-│   └── pqc_client.*  # PQC Client certificate
-├── rsa/              # RSA certificates
-│   ├── rsa_root.*    # RSA Root CA (2048-bit)
-│   ├── rsa_server.*  # RSA Server certificate
-│   └── rsa_client.*  # RSA Client certificate
-└── root.*            # Legacy root certificates
-```
 
-## File Types
+**Note**: All `.crt`, `.key`, `.csr`, and `.srl` files in `certs/` are gitignored and must never be committed to version control.
 
-- `.key` - Private keys (never commit to version control)
-- `.crt` - X.509 certificates (PEM format)
-- `.csr` - Certificate Signing Requests
-- `.srl` - Serial number files for CA operations
+## Educational & Security Notice
 
-## Certificate Details
-
-### PQC Certificates
-- **Algorithm**: ML-DSA-44 (FIPS 204 - Module-Lattice Digital Signature Algorithm)
-- **Key Size**: ~2.5 KB (post-quantum secure)
-- **Validity**: 365 days
-- **Purpose**: Testing TLS 1.3 with post-quantum signatures
-
-### RSA Certificates
-- **Algorithm**: RSA 2048-bit
-- **Key Size**: 2048 bits
-- **Validity**: 365 days
-- **Purpose**: Testing TLS 1.3 with classical signatures
-
-## Regenerating Certificates
-
-Certificates are generated using the `regen_all_certs.sh` script in the project root. This script uses OpenSSL 3.6.0 with PQC support.
-
-**Note**: All certificate files in this directory are gitignored and should never be committed to version control.
-
-## Security Notice
-
-⚠️ **These certificates are for DEVELOPMENT and TESTING ONLY**
-
-- Do NOT use these certificates in production
-- Private keys are generated locally and should remain private
-- Certificates are self-signed and not trusted by browsers
-- Used exclusively for the TLS 1.3 learning module demonstrations
+These fictional sample certificates and private keys are public teaching fixtures for in-browser TLS 1.3 demonstrations only. Never use them in any deployed or production environment.

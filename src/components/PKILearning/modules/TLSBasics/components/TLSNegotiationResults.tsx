@@ -8,26 +8,14 @@ import { type SimulationResult, useTLSStore } from '@/store/tls-learning.store'
 import { CryptoLogDisplay } from './CryptoLogDisplay'
 import type { TraceEvent } from './CryptoLogDisplay'
 import { KeyColumn } from './KeyOverview'
-import {
-  DEFAULT_SERVER_CERT,
-  DEFAULT_CLIENT_CERT,
-  DEFAULT_MLDSA_SERVER_CERT,
-  DEFAULT_MLDSA_CLIENT_CERT,
-  DEFAULT_MLDSA87_SERVER_CERT,
-  DEFAULT_MLDSA87_CLIENT_CERT,
-} from '../utils/defaultCertificates'
+import { sampleIdentityLabel } from '../utils/sampleTrust'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 
 // Determine identity from certificate PEM (independent per side)
 const getIdentityFromCert = (certPem: string | undefined): string => {
   if (!certPem) return 'None'
-  if (certPem === DEFAULT_MLDSA_SERVER_CERT || certPem === DEFAULT_MLDSA_CLIENT_CERT)
-    return 'ML-DSA-44'
-  if (certPem === DEFAULT_MLDSA87_SERVER_CERT || certPem === DEFAULT_MLDSA87_CLIENT_CERT)
-    return 'ML-DSA-87'
-  if (certPem === DEFAULT_SERVER_CERT || certPem === DEFAULT_CLIENT_CERT) return 'RSA-2048'
-  return 'Custom'
+  return sampleIdentityLabel(certPem) ?? 'Custom'
 }
 
 // SubjectPublicKeyInfo algorithm OIDs (RFC 5280 section 4.1.2.7) for the CA key labels.

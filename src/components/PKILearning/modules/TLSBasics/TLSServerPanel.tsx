@@ -7,17 +7,13 @@ import { FileSelectionModal } from './components/FileSelectionModal'
 import { CertificateInspector } from './components/CertificateInspector'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Input } from '@/components/ui/input'
-import { Expander, SwitchField } from '@/components/grammar'
-import {
-  DEFAULT_SERVER_CERT,
-  DEFAULT_SERVER_KEY,
-  DEFAULT_MLDSA_SERVER_CERT,
-  DEFAULT_MLDSA_SERVER_KEY,
-  DEFAULT_MLDSA87_SERVER_CERT,
-  DEFAULT_MLDSA87_SERVER_KEY,
-} from './utils/defaultCertificates'
+import { Expander, SwitchField, TagChip } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
-import { initialSampleCertificateSelection } from './utils/sampleTrust'
+import {
+  SAMPLE_IDENTITIES,
+  initialSampleCertificateSelection,
+  sampleIdentityPresetById,
+} from './utils/sampleTrust'
 import { SampleTrustControls } from './components/SampleTrustControls'
 import { SignatureSizeReference } from './components/SignatureSizeReference'
 import {
@@ -36,9 +32,7 @@ import {
 } from './utils/tlsChoices'
 
 const CERTS = [
-  { id: 'default', label: 'Default (RSA 2048)' },
-  { id: 'mldsa44', label: 'Default (ML-DSA-44)' },
-  { id: 'mldsa87', label: 'Default (ML-DSA-87)' },
+  ...SAMPLE_IDENTITIES.map((preset) => ({ id: preset.id, label: preset.dropdownLabel })),
   { id: 'custom', label: 'Custom from OpenSSL Studio' },
 ]
 
@@ -53,9 +47,12 @@ export const TLSServerPanel: React.FC = () => {
     setServerMessage,
   } = useTLSStore()
   const [activeTab, setActiveTab] = useState<'ui' | 'raw'>('ui')
-  const [certSelection, setCertSelection] = useState<string>(() =>
-    initialSampleCertificateSelection(serverConfig, 'server')
+  const [customMode, setCustomMode] = useState<boolean>(
+    () => initialSampleCertificateSelection(serverConfig, 'server') === 'custom'
   )
+  const certSelection = customMode
+    ? 'custom'
+    : initialSampleCertificateSelection(serverConfig, 'server')
   const [showImport, setShowImport] = useState<{ isOpen: boolean; type: 'cert' | 'key' | 'ca' }>({
     isOpen: false,
     type: 'cert',
@@ -66,34 +63,22 @@ export const TLSServerPanel: React.FC = () => {
   const isConnected = sessionStatus === 'connected'
 
   // Handle Cert Selection
-  const handleCertSelection = (certSelection: string) => {
-    setCertSelection(certSelection)
-    if (certSelection === 'default') {
+  const handleCertSelection = (nextSelection: string) => {
+    if (nextSelection === 'custom') {
+      setCustomMode(true)
+      return
+    }
+    setCustomMode(false)
+    const preset = sampleIdentityPresetById(nextSelection)
+    if (preset) {
       setServerConfig({
         certificates: {
           ...serverConfig.certificates,
-          certPem: DEFAULT_SERVER_CERT,
-          keyPem: DEFAULT_SERVER_KEY,
-        },
-      })
-    } else if (certSelection === 'mldsa44') {
-      setServerConfig({
-        certificates: {
-          ...serverConfig.certificates,
-          certPem: DEFAULT_MLDSA_SERVER_CERT,
-          keyPem: DEFAULT_MLDSA_SERVER_KEY,
-        },
-      })
-    } else if (certSelection === 'mldsa87') {
-      setServerConfig({
-        certificates: {
-          ...serverConfig.certificates,
-          certPem: DEFAULT_MLDSA87_SERVER_CERT,
-          keyPem: DEFAULT_MLDSA87_SERVER_KEY,
+          certPem: preset.serverCert,
+          keyPem: preset.serverKey,
         },
       })
     }
-    // 'custom' - user will paste/import their own
   }
 
   return (
@@ -110,9 +95,9 @@ export const TLSServerPanel: React.FC = () => {
           />
           TLS Server{' '}
           {isConnected && (
-            <span className="type-chip text-success bg-success/10 px-2 py-0.5 rounded ml-2">
+            <TagChip className="text-success bg-success/10 px-2 py-0.5 rounded ml-2">
               Active
-            </span>
+            </TagChip>
           )}
         </h2>
         <PartyLens
