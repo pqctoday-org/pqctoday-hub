@@ -4,25 +4,24 @@
 // TLS 1.3 simulation combination matrix — runs the SHIPPED public/wasm/openssl.wasm
 // through execute_tls_simulation (the same entry point the workshop UI calls) and
 // asserts on the trace: negotiated cipher suite, key-exchange group, signature
-// algorithm, keylog secrets (the "Derived Session Secrets" panel), and the
-// per-message handshake log. This is the automated form of the manual
-// verification matrix in tasks/implementation-plans/tls-workshop-sim-gaps.md.
+// algorithm, mutual TLS, X.509 v3 certificate format, expired-cert rejection,
+// keylog secrets (the "Derived Session Secrets" panel), and the per-message handshake log.
+import 'reflect-metadata'
 import { describe, it, expect, beforeAll } from 'vitest'
 import { createRequire } from 'module'
 import path from 'path'
 import fs from 'fs'
 import os from 'os'
+import { AsnConvert } from '@peculiar/asn1-schema'
+import { Certificate } from '@peculiar/asn1-x509'
 import {
   DEFAULT_SERVER_CERT,
   DEFAULT_SERVER_KEY,
   DEFAULT_ROOT_CA,
-  DEFAULT_MLDSA_SERVER_CERT,
-  DEFAULT_MLDSA_SERVER_KEY,
-  DEFAULT_MLDSA_ROOT_CA,
-  DEFAULT_MLDSA87_SERVER_CERT,
-  DEFAULT_MLDSA87_SERVER_KEY,
-  DEFAULT_MLDSA87_ROOT_CA,
 } from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates'
+import { SAMPLE_IDENTITIES } from '@/components/PKILearning/modules/TLSBasics/utils/sampleTrust'
+import * as ExpiredDefaultCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates-expired'
+import * as ExpiredLegacyRsaCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates_RSA-expired'
 
 interface TraceEvent {
   side: string
@@ -45,10 +44,15 @@ interface SimOptions {
   clientGroups: string
   serverGroups: string
   ciphers?: string
+  sigAlgs?: string
   cert?: { crt: string; key: string; ca: string }
+  mtlsClient?: { crt: string; key: string; serverCa: string }
 }
 
-function makeConf(groups: string, ciphers?: string): string {
+function makeConf(
+  groups: string,
+  opts: { ciphers?: string; sigAlgs?: string; caFile?: string; verifyPeer?: boolean } = {}
+): string {
   return [
     'openssl_conf = default_conf',
     '',
@@ -59,12 +63,23 @@ function makeConf(groups: string, ciphers?: string): string {
     'system_default = system_default_sect',
     '',
     '[ system_default_sect ]',
-    ...(ciphers ? [`Ciphersuites = ${ciphers}`] : []),
+    ...(opts.ciphers ? [`Ciphersuites = ${opts.ciphers}`] : []),
     `Groups = ${groups}`,
+    ...(opts.sigAlgs ? [`SignatureAlgorithms = ${opts.sigAlgs}`] : []),
     'MinProtocol = TLSv1.3',
     'MaxProtocol = TLSv1.3',
+    ...(opts.verifyPeer ? ['VerifyMode = Peer,Request'] : []),
+    ...(opts.caFile ? [`VerifyCAFile = ${opts.caFile}`] : []),
     '',
   ].join('\n')
+}
+
+function unlinkIfPresent(p: string) {
+  try {
+    mod.FS.unlink(p)
+  } catch {
+    /* file was not written in prior run */
+  }
 }
 
 function runSim(opts: SimOptions): SimResult {
@@ -74,11 +89,34 @@ function runSim(opts: SimOptions): SimResult {
     ca: DEFAULT_ROOT_CA,
   }
   const write = (p: string, c: string) => mod.FS.writeFile(p, c)
-  write('/ssl/client.cnf', makeConf(opts.clientGroups, opts.ciphers))
-  write('/ssl/server.cnf', makeConf(opts.serverGroups, opts.ciphers))
+  for (const stale of ['/ssl/client.crt', '/ssl/client.key', '/ssl/server-ca.crt']) {
+    unlinkIfPresent(stale)
+  }
+  write(
+    '/ssl/client.cnf',
+    makeConf(opts.clientGroups, {
+      ciphers: opts.ciphers,
+      sigAlgs: opts.sigAlgs,
+      caFile: '/ssl/client-ca.crt',
+    })
+  )
+  write(
+    '/ssl/server.cnf',
+    makeConf(opts.serverGroups, {
+      ciphers: opts.ciphers,
+      sigAlgs: opts.sigAlgs,
+      verifyPeer: !!opts.mtlsClient,
+      caFile: opts.mtlsClient ? '/ssl/server-ca.crt' : undefined,
+    })
+  )
   write('/ssl/server.crt', cert.crt.trim() + '\n')
   write('/ssl/server.key', cert.key.trim() + '\n')
   write('/ssl/client-ca.crt', cert.ca.trim() + '\n')
+  if (opts.mtlsClient) {
+    write('/ssl/client.crt', opts.mtlsClient.crt.trim() + '\n')
+    write('/ssl/client.key', opts.mtlsClient.key.trim() + '\n')
+    write('/ssl/server-ca.crt', opts.mtlsClient.serverCa.trim() + '\n')
+  }
   write('/ssl/commands.txt', 'CLIENT_SEND: ping\nSERVER_SEND: pong\nCLIENT_DISCONNECT\n')
   return JSON.parse(exec('/ssl/client.cnf', '/ssl/server.cnf', '/ssl/commands.txt')) as SimResult
 }
@@ -86,6 +124,12 @@ function runSim(opts: SimOptions): SimResult {
 const find = (r: SimResult, event: string) => r.trace.filter((e) => e.event === event)
 const detail = (r: SimResult, event: string) => find(r, event)[0]?.details ?? ''
 const handshakeMsgs = (r: SimResult) => find(r, 'handshake_msg').map((e) => e.details.split(' ')[0])
+
+function parsePemCert(pem: string): Certificate {
+  const base64 = pem.replace(/-----(BEGIN|END) CERTIFICATE-----|\s/g, '')
+  const der = Buffer.from(base64, 'base64')
+  return AsnConvert.parse(der, Certificate)
+}
 
 beforeAll(async () => {
   // The repo's package.json declares "type": "module", which makes node treat
@@ -106,8 +150,6 @@ beforeAll(async () => {
 }, 60_000)
 
 // ── Key exchange groups ──────────────────────────────────────────────────────
-// Every group the UI offers, spelled exactly as configGenerator emits it.
-// `negotiated` is the name SSL_group_to_name reports back.
 const GROUPS: { config: string; negotiated: string; kind: string }[] = [
   { config: 'X25519', negotiated: 'x25519', kind: 'classical' },
   { config: 'P-256', negotiated: 'secp256r1', kind: 'classical' },
@@ -127,15 +169,11 @@ describe('key exchange group matrix', () => {
     expect(r.status).toBe('success')
     expect(detail(r, 'key_exchange')).toBe(`Key Exchange: ${negotiated}`)
     expect(find(r, 'error')).toHaveLength(0)
-    // 1-RTT: same single group on both sides never triggers HRR
     expect(detail(r, 'round_trips')).toBe('1')
   })
 })
 
 // ── Cipher suites ────────────────────────────────────────────────────────────
-// Every suite the UI offers. TLS_AES_128_CCM_8_SHA256 is NOT offered (and
-// asserted separately below): OpenSSL rejects its 64-bit auth tag at the
-// default security level, so it can never negotiate in this build.
 const CIPHER_SUITES = [
   'TLS_AES_256_GCM_SHA384',
   'TLS_AES_128_GCM_SHA256',
@@ -160,50 +198,154 @@ describe('cipher suite matrix', () => {
       serverGroups: 'X25519',
       ciphers: 'TLS_AES_128_CCM_8_SHA256',
     })
-    // If this ever starts succeeding (e.g. a future build lowers SECLEVEL),
-    // re-add the suite to the UI panels' CIPHER_SUITES lists.
     expect(r.status).toBe('failed')
     const errors = find(r, 'error').map((e) => e.details)
     expect(errors.some((d) => d.includes('no ciphers available'))).toBe(true)
   })
 })
 
-// ── Certificate / signature algorithms ───────────────────────────────────────
-const CERTS = [
-  {
-    name: 'RSA-2048',
-    scheme: 'rsa_pss_rsae_sha256',
-    cert: { crt: DEFAULT_SERVER_CERT, key: DEFAULT_SERVER_KEY, ca: DEFAULT_ROOT_CA },
-  },
-  {
-    name: 'ML-DSA-44',
-    scheme: 'mldsa44',
-    cert: {
-      crt: DEFAULT_MLDSA_SERVER_CERT,
-      key: DEFAULT_MLDSA_SERVER_KEY,
-      ca: DEFAULT_MLDSA_ROOT_CA,
-    },
-  },
-  {
-    name: 'ML-DSA-87',
-    scheme: 'mldsa87',
-    cert: {
-      crt: DEFAULT_MLDSA87_SERVER_CERT,
-      key: DEFAULT_MLDSA87_SERVER_KEY,
-      ca: DEFAULT_MLDSA87_ROOT_CA,
-    },
-  },
-]
+// ── Renewed certificate & signature matrix (all 9 types & sizes) ─────────────
+const DEFAULT_SIG_LIST =
+  'mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ed25519:rsa_pss_rsae_sha256'
 
-describe('certificate signature matrix', () => {
-  it.each(CERTS)('$name server cert yields $scheme CertificateVerify', ({ scheme, cert }) => {
+describe('certificate signature matrix (all 9 renewed types and sizes)', () => {
+  it.each(SAMPLE_IDENTITIES)(
+    '$identityLabel server cert negotiates $tlsScheme in TLS 1.3',
+    (preset) => {
+      const r = runSim({
+        clientGroups: 'X25519MLKEM768',
+        serverGroups: 'X25519MLKEM768',
+        sigAlgs: DEFAULT_SIG_LIST,
+        cert: { crt: preset.serverCert, key: preset.serverKey, ca: preset.rootCa },
+      })
+      expect(r.status).toBe('success')
+      expect(find(r, 'error')).toHaveLength(0)
+      expect(detail(r, 'signature_algorithm')).toBe(`Peer Signature Algorithm: ${preset.tlsScheme}`)
+      const received = find(r, 'message_received').map((e) => e.details)
+      expect(received.some((d) => d.includes('ping'))).toBe(true)
+      expect(received.some((d) => d.includes('pong'))).toBe(true)
+    }
+  )
+
+  it.each(SAMPLE_IDENTITIES)(
+    '$identityLabel mutual TLS (mTLS) authenticates both server and client',
+    (preset) => {
+      const r = runSim({
+        clientGroups: 'X25519MLKEM768',
+        serverGroups: 'X25519MLKEM768',
+        sigAlgs: DEFAULT_SIG_LIST,
+        cert: { crt: preset.serverCert, key: preset.serverKey, ca: preset.rootCa },
+        mtlsClient: {
+          crt: preset.clientCert,
+          key: preset.clientKey,
+          serverCa: preset.rootCa,
+        },
+      })
+      expect(r.status).toBe('success')
+      expect(find(r, 'error')).toHaveLength(0)
+      const msgs = handshakeMsgs(r)
+      expect(msgs).toContain('CertificateRequest')
+      expect(msgs.filter((m) => m === 'Certificate').length).toBeGreaterThanOrEqual(2)
+      expect(msgs.filter((m) => m === 'CertificateVerify').length).toBeGreaterThanOrEqual(2)
+    }
+  )
+
+  it('supports mixed-algorithm mTLS (ML-DSA-65 server + ECDSA P-384 client)', () => {
+    const mldsa65 = SAMPLE_IDENTITIES.find((p) => p.id === 'mldsa65')!
+    const p384 = SAMPLE_IDENTITIES.find((p) => p.id === 'ecdsa-p384')!
+    const r = runSim({
+      clientGroups: 'SecP384r1MLKEM1024',
+      serverGroups: 'SecP384r1MLKEM1024',
+      sigAlgs: DEFAULT_SIG_LIST,
+      cert: { crt: mldsa65.serverCert, key: mldsa65.serverKey, ca: mldsa65.rootCa },
+      mtlsClient: {
+        crt: p384.clientCert,
+        key: p384.clientKey,
+        serverCa: p384.rootCa,
+      },
+    })
+    expect(r.status).toBe('success')
+    expect(find(r, 'error')).toHaveLength(0)
+  })
+})
+
+// ── X.509 v3 format & validity invariants + archived -expired negative checks ─
+describe('X.509 v3 format, expiry window, and archived -expired rejection', () => {
+  const MIN_NOT_AFTER_MS = Date.UTC(2036, 11, 1) // >= Dec 2036 (10-year window)
+
+  it.each(SAMPLE_IDENTITIES)(
+    '$identityLabel root, server, and client certificates are valid X.509 v3 with extensions and 10-year validity',
+    (preset) => {
+      for (const [role, pem] of [
+        ['root', preset.rootCa],
+        ['server', preset.serverCert],
+        ['client', preset.clientCert],
+      ] as const) {
+        const parsed = parsePemCert(pem)
+        const tbs = parsed.tbsCertificate
+        // X.509 v3 is encoded as integer 2 (v1=0, v2=1, v3=2)
+        expect(tbs.version, `${preset.identityLabel} ${role} version`).toBe(2)
+        const notBefore = tbs.validity.notBefore.getTime().getTime()
+        const notAfter = tbs.validity.notAfter.getTime().getTime()
+        expect(notBefore).toBeLessThanOrEqual(Date.now() + 60_000)
+        expect(notAfter).toBeGreaterThanOrEqual(MIN_NOT_AFTER_MS)
+
+        const extOids = new Set((tbs.extensions ?? []).map((e) => e.extnID))
+        // Basic Constraints (2.5.29.19), Key Usage (2.5.29.15), SKI (2.5.29.14), AKI (2.5.29.35)
+        expect(extOids.has('2.5.29.19'), `${preset.identityLabel} ${role} basicConstraints`).toBe(
+          true
+        )
+        expect(extOids.has('2.5.29.15'), `${preset.identityLabel} ${role} keyUsage`).toBe(true)
+        expect(extOids.has('2.5.29.14'), `${preset.identityLabel} ${role} SKI`).toBe(true)
+        expect(extOids.has('2.5.29.35'), `${preset.identityLabel} ${role} AKI`).toBe(true)
+        if (role !== 'root') {
+          // Extended Key Usage (2.5.29.37) and Subject Alternative Name (2.5.29.17)
+          expect(extOids.has('2.5.29.37'), `${preset.identityLabel} ${role} EKU`).toBe(true)
+          expect(extOids.has('2.5.29.17'), `${preset.identityLabel} ${role} SAN`).toBe(true)
+        }
+      }
+    }
+  )
+
+  it.each([
+    {
+      name: 'archived RSA-2048 (defaultCertificates-expired.ts)',
+      crt: ExpiredDefaultCerts.DEFAULT_SERVER_CERT,
+      key: ExpiredDefaultCerts.DEFAULT_SERVER_KEY,
+      ca: ExpiredDefaultCerts.DEFAULT_ROOT_CA,
+    },
+    {
+      name: 'archived ML-DSA-44 (defaultCertificates-expired.ts)',
+      crt: ExpiredDefaultCerts.DEFAULT_MLDSA_SERVER_CERT,
+      key: ExpiredDefaultCerts.DEFAULT_MLDSA_SERVER_KEY,
+      ca: ExpiredDefaultCerts.DEFAULT_MLDSA_ROOT_CA,
+    },
+  ])('rejects $name with certificate expiry error in OpenSSL WASM', ({ crt, key, ca }) => {
     const r = runSim({
       clientGroups: 'X25519MLKEM768',
       serverGroups: 'X25519MLKEM768',
-      cert,
+      sigAlgs: DEFAULT_SIG_LIST,
+      cert: { crt, key, ca },
     })
-    expect(r.status).toBe('success')
-    expect(detail(r, 'signature_algorithm')).toBe(`Peer Signature Algorithm: ${scheme}`)
+    expect(r.status).toBe('failed')
+    const allDetails = r.trace.map((e) => e.details).join('\n')
+    expect(allDetails).toMatch(/expired/i)
+  })
+
+  it('confirms archived defaultCertificates_RSA-expired.ts is both expired and rejects handshake', () => {
+    const parsed = parsePemCert(ExpiredLegacyRsaCerts.DEFAULT_SERVER_CERT)
+    expect(parsed.tbsCertificate.validity.notAfter.getTime().getTime()).toBeLessThan(Date.now())
+    const r = runSim({
+      clientGroups: 'X25519MLKEM768',
+      serverGroups: 'X25519MLKEM768',
+      sigAlgs: DEFAULT_SIG_LIST,
+      cert: {
+        crt: ExpiredLegacyRsaCerts.DEFAULT_SERVER_CERT,
+        key: ExpiredLegacyRsaCerts.DEFAULT_SERVER_KEY,
+        ca: ExpiredLegacyRsaCerts.DEFAULT_ROOT_CA,
+      },
+    })
+    expect(r.status).toBe('failed')
   })
 })
 
@@ -224,8 +366,6 @@ describe('trace log completeness', () => {
       expect(msgs, `missing ${expected} in handshake_msg trace`).toContain(expected)
     }
 
-    // Keylog drives the "Derived Session Secrets" panel: both sides log
-    // handshake + application traffic secrets.
     const keylogs = find(r, 'keylog')
     for (const side of ['client', 'server']) {
       const labels = keylogs.filter((e) => e.side === side).map((e) => e.details.split(' ')[0])
@@ -235,7 +375,6 @@ describe('trace log completeness', () => {
       expect(labels).toContain('SERVER_TRAFFIC_SECRET_0')
     }
 
-    // Application data flows both ways
     const received = find(r, 'message_received').map((e) => e.details)
     expect(received.some((d) => d.includes('ping'))).toBe(true)
     expect(received.some((d) => d.includes('pong'))).toBe(true)
@@ -245,8 +384,6 @@ describe('trace log completeness', () => {
 // ── HelloRetryRequest ────────────────────────────────────────────────────────
 describe('HelloRetryRequest', () => {
   it('detects HRR and reports 2-RTT when the server rejects the offered key share', () => {
-    // Client sends a key share for its first group (P-256); server only
-    // accepts X25519 → ServerHello is an HRR and the client retries.
     const r = runSim({ clientGroups: 'P-256:X25519', serverGroups: 'X25519' })
     expect(r.status).toBe('success')
     expect(find(r, 'hello_retry').length).toBeGreaterThan(0)
@@ -255,8 +392,6 @@ describe('HelloRetryRequest', () => {
   })
 
   it('Learn exercise 7: classical key share first, hybrid-only server → HRR to X25519MLKEM768', () => {
-    // Client lists both groups but sends a key share only for X25519 (first in
-    // its list); the shared group X25519MLKEM768 has no key share → HRR.
     const r = runSim({ clientGroups: 'X25519:X25519MLKEM768', serverGroups: 'X25519MLKEM768' })
     expect(r.status).toBe('success')
     expect(find(r, 'hello_retry').length).toBeGreaterThan(0)
@@ -270,8 +405,6 @@ describe('HelloRetryRequest', () => {
   ])(
     'no common group ($clientGroups vs $serverGroups) → handshake_failure, no HRR',
     ({ clientGroups, serverGroups }) => {
-      // Learn exercise 8: with no mutually supported group there is nothing to
-      // retry, so the server aborts instead of sending a HelloRetryRequest.
       const r = runSim({ clientGroups, serverGroups })
       expect(r.status).not.toBe('success')
       expect(find(r, 'hello_retry')).toHaveLength(0)
@@ -284,13 +417,10 @@ describe('HelloRetryRequest', () => {
 // ── Misconfiguration is loud, not silent ─────────────────────────────────────
 describe('invalid group names', () => {
   it('logs a visible error and falls back to OpenSSL defaults', () => {
-    // The pre-fix UI spelling — exactly the bug this guards against
     const r = runSim({ clientGroups: 'ML-KEM-768', serverGroups: 'X25519MLKEM768:X25519' })
     expect(r.status).toBe('success')
     const errors = find(r, 'error').map((e) => e.details)
     expect(errors.some((d) => d.includes("Failed to set Groups 'ML-KEM-768'"))).toBe(true)
-    // Defaults negotiate the hybrid — the UI must surface the error so this
-    // is not mistaken for a pure-PQC run
     expect(detail(r, 'key_exchange')).toBe('Key Exchange: X25519MLKEM768')
   })
 })

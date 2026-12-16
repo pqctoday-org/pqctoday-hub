@@ -5,7 +5,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useTLSStore } from '@/store/tls-learning.store'
 import { useSampleTrustDefaults } from './useSampleTrustDefaults'
 import {
+  SAMPLE_IDENTITIES,
   sampleCaForCertificate,
+  sampleIdentityLabel,
   initialSampleCertificateSelection,
   requireSampleTrustInputs,
 } from './sampleTrust'
@@ -24,7 +26,14 @@ beforeEach(() => {
   useTLSStore.getState().reset()
 })
 describe('sample trust selection', () => {
-  it('only maps exact bundled certificates to roots', () => {
+  it('only maps exact bundled certificates to roots across all 9 types and sizes', () => {
+    expect(SAMPLE_IDENTITIES).toHaveLength(9)
+    for (const preset of SAMPLE_IDENTITIES) {
+      expect(sampleCaForCertificate(preset.serverCert)).toBe(preset.rootCa)
+      expect(sampleCaForCertificate(preset.clientCert)).toBe(preset.rootCa)
+      expect(sampleIdentityLabel(preset.serverCert)).toBe(preset.identityLabel)
+      expect(sampleIdentityLabel(preset.clientCert)).toBe(preset.identityLabel)
+    }
     expect(sampleCaForCertificate(DEFAULT_SERVER_CERT)).toBe(DEFAULT_ROOT_CA)
     expect(sampleCaForCertificate(DEFAULT_MLDSA_SERVER_CERT)).toBe(DEFAULT_MLDSA_ROOT_CA)
     expect(sampleCaForCertificate('unknown sample certificate')).toBeUndefined()

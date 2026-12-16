@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useTLSStore } from './tls-learning.store'
+import {
+  DEFAULT_ROOT_CA,
+  DEFAULT_SERVER_CERT,
+  DEFAULT_SERVER_KEY,
+  DEFAULT_MLDSA_ROOT_CA,
+  DEFAULT_MLDSA_CLIENT_CERT,
+  DEFAULT_MLDSA_CLIENT_KEY,
+} from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates'
+import * as ExpiredDefaultCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates-expired'
+import * as ExpiredLegacyRsaCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates_RSA-expired'
 
 vi.mock('./useHistoryStore', () => ({
   useHistoryStore: {
@@ -35,7 +45,15 @@ describe('tls-learning.store defaults', () => {
   it('keeps mldsa44/65/87 + classical signature algorithms by default', () => {
     const { clientConfig } = useTLSStore.getState()
     expect(clientConfig.signatureAlgorithms).toEqual(
-      expect.arrayContaining(['mldsa44', 'mldsa65', 'mldsa87', 'rsa_pss_rsae_sha256'])
+      expect.arrayContaining([
+        'mldsa44',
+        'mldsa65',
+        'mldsa87',
+        'ecdsa_secp256r1_sha256',
+        'ecdsa_secp384r1_sha384',
+        'ed25519',
+        'rsa_pss_rsae_sha256',
+      ])
     )
   })
 })
@@ -198,6 +216,127 @@ describe('tls-learning.store migration v2 -> v3', () => {
     return useTLSStore.persist.rehydrate()?.then(() => {
       const { clientConfig } = useTLSStore.getState()
       expect(clientConfig.groups).toEqual(canonical)
+    })
+  })
+})
+
+describe('tls-learning.store migration v3 -> v4', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('upgrades cached expired bundled PEMs and default v3 signatureAlgorithms to renewed v4 defaults', () => {
+    const v3State = {
+      state: {
+        clientConfig: {
+          trustSelection: 'sample-default',
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768'],
+          signatureAlgorithms: [
+            'mldsa44',
+            'mldsa65',
+            'mldsa87',
+            'ecdsa_secp256r1_sha256',
+            'rsa_pss_rsae_sha256',
+          ],
+          certificates: {
+            certPem: ExpiredDefaultCerts.DEFAULT_MLDSA_CLIENT_CERT,
+            keyPem: ExpiredDefaultCerts.DEFAULT_MLDSA_CLIENT_KEY,
+            caPem: ExpiredDefaultCerts.DEFAULT_ROOT_CA,
+          },
+          rawConfig: '# v3',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        serverConfig: {
+          trustSelection: 'sample-default',
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768'],
+          signatureAlgorithms: [
+            'mldsa44',
+            'mldsa65',
+            'mldsa87',
+            'ecdsa_secp256r1_sha256',
+            'rsa_pss_rsae_sha256',
+          ],
+          certificates: {
+            certPem: ExpiredDefaultCerts.DEFAULT_SERVER_CERT,
+            keyPem: ExpiredDefaultCerts.DEFAULT_SERVER_KEY,
+            caPem: ExpiredLegacyRsaCerts.DEFAULT_ROOT_CA,
+          },
+          rawConfig: '# v3',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        runHistory: [],
+        clientMessage: 'Hello Server (Encrypted)',
+        serverMessage: 'Hello Client (Encrypted)',
+      },
+      version: 3,
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(v3State))
+
+    return useTLSStore.persist.rehydrate()?.then(() => {
+      const { clientConfig, serverConfig } = useTLSStore.getState()
+      expect(clientConfig.certificates.certPem).toBe(DEFAULT_MLDSA_CLIENT_CERT)
+      expect(clientConfig.certificates.keyPem).toBe(DEFAULT_MLDSA_CLIENT_KEY)
+      expect(clientConfig.certificates.caPem).toBe(DEFAULT_ROOT_CA)
+      expect(serverConfig.certificates.certPem).toBe(DEFAULT_SERVER_CERT)
+      expect(serverConfig.certificates.keyPem).toBe(DEFAULT_SERVER_KEY)
+      expect(serverConfig.certificates.caPem).toBe(DEFAULT_ROOT_CA)
+      expect(clientConfig.signatureAlgorithms).toContain('ecdsa_secp384r1_sha384')
+      expect(clientConfig.signatureAlgorithms).toContain('ed25519')
+    })
+  })
+
+  it('preserves learner-supplied custom PEMs and custom signatureAlgorithms across v3 -> v4', () => {
+    const customCert = '-----BEGIN CERTIFICATE-----\nCUSTOM\n-----END CERTIFICATE-----'
+    const customKey = '-----BEGIN PRIVATE KEY-----\nCUSTOM\n-----END PRIVATE KEY-----'
+    const v3Custom = {
+      state: {
+        clientConfig: {
+          trustSelection: 'learner-selected',
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519'],
+          signatureAlgorithms: ['mldsa65'],
+          certificates: {
+            certPem: customCert,
+            keyPem: customKey,
+            caPem: ExpiredDefaultCerts.DEFAULT_MLDSA_ROOT_CA + '\n',
+          },
+          rawConfig: '# custom',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        serverConfig: {
+          trustSelection: 'learner-selected',
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519'],
+          signatureAlgorithms: ['mldsa65'],
+          certificates: { certPem: customCert, keyPem: customKey, caPem: customCert },
+          rawConfig: '# custom',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        runHistory: [],
+        clientMessage: 'ping',
+        serverMessage: 'pong',
+      },
+      version: 3,
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(v3Custom))
+
+    return useTLSStore.persist.rehydrate()?.then(() => {
+      const { clientConfig, serverConfig } = useTLSStore.getState()
+      expect(clientConfig.certificates.certPem).toBe(customCert)
+      expect(clientConfig.certificates.keyPem).toBe(customKey)
+      expect(clientConfig.certificates.caPem).toBe(DEFAULT_MLDSA_ROOT_CA)
+      expect(serverConfig.certificates.caPem).toBe(customCert)
+      expect(clientConfig.signatureAlgorithms).toEqual(['mldsa65'])
     })
   })
 })

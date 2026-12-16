@@ -36,6 +36,7 @@ export const SIG_ALGS = [
   'mldsa87',
   // Classical
   'ecdsa_secp256r1_sha256',
+  'ecdsa_secp384r1_sha384',
   'rsa_pss_rsae_sha256',
   'rsa_pss_pss_sha256',
   'ed25519',

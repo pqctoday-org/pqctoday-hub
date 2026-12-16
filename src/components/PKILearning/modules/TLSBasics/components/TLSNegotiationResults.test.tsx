@@ -6,7 +6,13 @@ import { TLSNegotiationResults } from './TLSNegotiationResults'
 import { useTLSStore, type TLSConfig } from '@/store/tls-learning.store'
 import {
   DEFAULT_ROOT_CA,
+  DEFAULT_RSA3072_ROOT_CA,
+  DEFAULT_RSA4096_ROOT_CA,
+  DEFAULT_ECDSA_P256_ROOT_CA,
+  DEFAULT_ECDSA_P384_ROOT_CA,
+  DEFAULT_ED25519_ROOT_CA,
   DEFAULT_MLDSA_ROOT_CA,
+  DEFAULT_MLDSA65_ROOT_CA,
   DEFAULT_MLDSA87_ROOT_CA,
 } from '../utils/defaultCertificates'
 
@@ -69,16 +75,18 @@ describe('TLS run record: CA key type comes from the CA certificate itself', () 
     useTLSStore.getState().clearRunHistory()
   })
 
-  it('names the bundled ML-DSA-44 root by its public-key algorithm, not RSA', () => {
-    expect(recordedCaTypes(DEFAULT_MLDSA_ROOT_CA).serverCa).toBe('ML-DSA-44')
-  })
-
-  it('names the bundled ML-DSA-87 root by its public-key algorithm, not RSA', () => {
-    expect(recordedCaTypes(DEFAULT_MLDSA87_ROOT_CA).serverCa).toBe('ML-DSA-87')
-  })
-
-  it('names the bundled classical root RSA', () => {
-    expect(recordedCaTypes(DEFAULT_ROOT_CA).serverCa).toBe('RSA')
+  it.each([
+    ['RSA-2048', DEFAULT_ROOT_CA, 'RSA'],
+    ['RSA-3072', DEFAULT_RSA3072_ROOT_CA, 'RSA'],
+    ['RSA-4096', DEFAULT_RSA4096_ROOT_CA, 'RSA'],
+    ['ECDSA P-256', DEFAULT_ECDSA_P256_ROOT_CA, 'EC (P-256)'],
+    ['ECDSA P-384', DEFAULT_ECDSA_P384_ROOT_CA, 'EC (P-384)'],
+    ['Ed25519', DEFAULT_ED25519_ROOT_CA, 'Ed25519'],
+    ['ML-DSA-44', DEFAULT_MLDSA_ROOT_CA, 'ML-DSA-44'],
+    ['ML-DSA-65', DEFAULT_MLDSA65_ROOT_CA, 'ML-DSA-65'],
+    ['ML-DSA-87', DEFAULT_MLDSA87_ROOT_CA, 'ML-DSA-87'],
+  ])('names the bundled %s root as %s from its SPKI', (_label, caPem, expected) => {
+    expect(recordedCaTypes(caPem).serverCa).toBe(expected)
   })
 
   it('names a learner-supplied ECDSA root as EC, never RSA', () => {

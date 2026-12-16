@@ -7,17 +7,13 @@ import { FileSelectionModal } from './components/FileSelectionModal'
 import { CertificateInspector } from './components/CertificateInspector'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Input } from '@/components/ui/input'
-import {
-  DEFAULT_CLIENT_CERT,
-  DEFAULT_CLIENT_KEY,
-  DEFAULT_MLDSA_CLIENT_CERT,
-  DEFAULT_MLDSA_CLIENT_KEY,
-  DEFAULT_MLDSA87_CLIENT_CERT,
-  DEFAULT_MLDSA87_CLIENT_KEY,
-} from './utils/defaultCertificates'
 import { Button } from '@/components/ui/button'
 import { Expander, TagChip } from '@/components/grammar'
-import { initialSampleCertificateSelection } from './utils/sampleTrust'
+import {
+  SAMPLE_IDENTITIES,
+  initialSampleCertificateSelection,
+  sampleIdentityPresetById,
+} from './utils/sampleTrust'
 import { SampleTrustControls } from './components/SampleTrustControls'
 import { SignatureSizeReference } from './components/SignatureSizeReference'
 import {
@@ -36,9 +32,7 @@ import {
 } from './utils/tlsChoices'
 
 const CERTS = [
-  { id: 'default', label: 'Default (RSA 2048)' },
-  { id: 'mldsa44', label: 'Default (ML-DSA-44)' },
-  { id: 'mldsa87', label: 'Default (ML-DSA-87)' },
+  ...SAMPLE_IDENTITIES.map((preset) => ({ id: preset.id, label: preset.dropdownLabel })),
   { id: 'none', label: 'None' },
   { id: 'custom', label: 'Custom from OpenSSL Studio' },
 ]
@@ -54,9 +48,12 @@ export const TLSClientPanel: React.FC = () => {
     setClientMessage,
   } = useTLSStore()
   const [activeTab, setActiveTab] = useState<'ui' | 'raw'>('ui')
-  const [certSelection, setCertSelection] = useState<string>(() =>
-    initialSampleCertificateSelection(clientConfig, 'client')
+  const [customMode, setCustomMode] = useState<boolean>(
+    () => initialSampleCertificateSelection(clientConfig, 'client') === 'custom'
   )
+  const certSelection = customMode
+    ? 'custom'
+    : initialSampleCertificateSelection(clientConfig, 'client')
   const [showImport, setShowImport] = useState<{ isOpen: boolean; type: 'cert' | 'key' | 'ca' }>({
     isOpen: false,
     type: 'cert',
@@ -67,9 +64,13 @@ export const TLSClientPanel: React.FC = () => {
   const isConnected = sessionStatus === 'connected'
 
   // Handle Cert Selection
-  const handleCertSelection = (certSelection: string) => {
-    setCertSelection(certSelection)
-    if (certSelection === 'none') {
+  const handleCertSelection = (nextSelection: string) => {
+    if (nextSelection === 'custom') {
+      setCustomMode(true)
+      return
+    }
+    setCustomMode(false)
+    if (nextSelection === 'none') {
       // Clear certificates
       if (clientConfig.certificates.certPem || clientConfig.certificates.keyPem) {
         setClientConfig({
@@ -80,28 +81,15 @@ export const TLSClientPanel: React.FC = () => {
           },
         })
       }
-    } else if (certSelection === 'default') {
+      return
+    }
+    const preset = sampleIdentityPresetById(nextSelection)
+    if (preset) {
       setClientConfig({
         certificates: {
           ...clientConfig.certificates,
-          certPem: DEFAULT_CLIENT_CERT,
-          keyPem: DEFAULT_CLIENT_KEY,
-        },
-      })
-    } else if (certSelection === 'mldsa44') {
-      setClientConfig({
-        certificates: {
-          ...clientConfig.certificates,
-          certPem: DEFAULT_MLDSA_CLIENT_CERT,
-          keyPem: DEFAULT_MLDSA_CLIENT_KEY,
-        },
-      })
-    } else if (certSelection === 'mldsa87') {
-      setClientConfig({
-        certificates: {
-          ...clientConfig.certificates,
-          certPem: DEFAULT_MLDSA87_CLIENT_CERT,
-          keyPem: DEFAULT_MLDSA87_CLIENT_KEY,
+          certPem: preset.clientCert,
+          keyPem: preset.clientKey,
         },
       })
     }
