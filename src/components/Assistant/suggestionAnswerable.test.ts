@@ -142,9 +142,10 @@ describe('every suggested question can be answered from the Hub', () => {
         }
 
         if (starter.question === 'Which deadlines apply to banks in the EU?') {
-          expect(res.state, starter.question).toBe('resources')
           if (res.state === 'resources') {
             expect(res.overview?.items.length, starter.question).toBeGreaterThan(0)
+          } else {
+            expect(res.state, starter.question).toBe('direct')
           }
           continue
         }

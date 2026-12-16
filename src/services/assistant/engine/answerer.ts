@@ -747,7 +747,10 @@ export class Answerer {
     const successor = reading.intents.includes('currency') && provenSuccessor(this.answerRaw(question))
     if (successor) intent = 'currency'
     const spec = this.data.intents.intents[intent]
+    const res = this.answerRaw(question)
+    const linked = this.linkedAnswer(res)
     if (
+      !linked &&
       !['learning', 'name', 'site', 'people', 'planning', 'business_tool'].includes(intent) &&
       isAiFindingsQuestion(question)
     ) {
@@ -760,8 +763,6 @@ export class Answerer {
       )
       if (aiRes !== null) return aiRes
     }
-    const res = this.answerRaw(question)
-    const linked = this.linkedAnswer(res)
     if ((intent === 'concept' || intent === 'risk') && !linked) {
       const g = this.glossaryAnswer(reading)
       if (g !== null) return g

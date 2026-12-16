@@ -81,7 +81,8 @@ const SAMPLE_STEPS_DIRECT: AssistantDirect = {
 describe('Track 4: structured comparison & steps rendering, copy, and persistence', () => {
   beforeEach(() => {
     setSavedAnswersPort()
-    useMyWorkStore.getState().clearAll?.()
+    localStorage.clear()
+    useMyWorkStore.getState().rehydrate()
   })
 
   it('renders comparison table on desktop and stacked layout on phone sheet without sideways scroll', () => {
