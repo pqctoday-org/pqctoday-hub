@@ -93,26 +93,30 @@ describe('instantSearch — cold-start lightweight entity/route/glossary/tool/al
 
       expect(
         frameworkHits.some(
-          (r) => r.source === 'compliance' && r.deepLink.startsWith('/compliance?framework=')
+          (r) => r.source === 'compliance' && r.deepLink?.startsWith('/compliance?framework=')
         )
       ).toBe(true)
       expect(
         productHits.some(
-          (r) => r.source === 'migrate' && r.deepLink.startsWith('/migrate?product=')
+          (r) => r.source === 'migrate' && r.deepLink?.startsWith('/migrate?product=')
         )
       ).toBe(true)
       expect(
-        vendorHits.some((r) => r.source === 'vendors' && r.deepLink.startsWith('/migrate?vendor='))
+        vendorHits.some(
+          (r) => r.source === 'vendors' && r.deepLink?.startsWith('/migrate?vendor=')
+        )
       ).toBe(true)
       expect(
-        libraryHits.some((r) => r.source === 'library' && r.deepLink.startsWith('/library?ref='))
+        libraryHits.some(
+          (r) => r.source === 'library' && r.deepLink?.startsWith('/library?ref=')
+        )
       ).toBe(true)
       expect(
-        aiHits.some((r) => r.source === 'ai-references' && r.deepLink.startsWith('/ai?id=AI%3A'))
+        aiHits.some((r) => r.source === 'ai-references' && r.deepLink?.startsWith('/ai?id=AI%3A'))
       ).toBe(true)
       expect(
         quantumHits.some(
-          (r) => r.source === 'quantum-references' && r.deepLink.startsWith('/quantum?id=QT%3A')
+          (r) => r.source === 'quantum-references' && r.deepLink?.startsWith('/quantum?id=QT%3A')
         )
       ).toBe(true)
     } finally {

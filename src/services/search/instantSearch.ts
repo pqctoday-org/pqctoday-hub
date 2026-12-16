@@ -147,14 +147,14 @@ async function buildInstantState(): Promise<InstantIndexState> {
 
   const generatedEntityChunks: RAGChunk[] = (
     instantEntityTuples as [string, string, string, string, string][]
-  ).map(([source, id, title, acronym, link]) => ({
+  ).map(([source, id, title, acronym, link]): RAGChunk => ({
     id,
     source,
     title,
     content: acronym ? `${title} (${acronym})` : title,
     category: ENTITY_CATEGORY[source] ?? source,
     deepLink: link,
-    metadata: acronym ? { acronym } : undefined,
+    metadata: acronym ? { acronym } : ({} as Record<string, string>),
   }))
 
   const chunks: RAGChunk[] = [

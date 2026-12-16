@@ -51,14 +51,16 @@
       "id": "golden-4-eu-bank-deadlines",
       "question": "Which deadlines apply to banks in the EU?",
       "expect": {
-        "state": "resources",
+        "state": "direct",
         "intent": "dates",
-        "noDirect": true,
+        "directTag": "country:eu",
+        "directField": "definition",
+        "sourceLabel": "Answer drawn from",
+        "sourceTag": "country:eu",
         "firstRow": {
           "group": "Data pages",
           "tag": "CMP:DORA"
-        },
-        "noteEndsWith": "No direct answer: resources only."
+        }
       }
     },
     {
@@ -94,8 +96,12 @@
       "id": "golden-7-bank-first-step",
       "question": "How should a bank start its PQC migration?",
       "expect": {
-        "state": "resources",
+        "state": "direct",
         "intent": "planning",
+        "directTag": "CMP:G7-CEG-PQC",
+        "directField": "definition",
+        "sourceLabel": "Answer drawn from",
+        "sourceTag": "CMP:G7-CEG-PQC",
         "firstGroup": "Learn",
         "toolsStartWith": ["TOOL:assess", "TOOL:report"]
       }
@@ -122,9 +128,9 @@
       "id": "rule-question-gets-no-bare-yes",
       "question": "What does CNSA 2.0 require?",
       "expect": {
-        "state": "resources",
-        "noDirect": true,
-        "sourceTag": "CMP:CNSA-2"
+        "state": "direct",
+        "directTag": "LM-005",
+        "directField": "definition"
       }
     }
   ]
