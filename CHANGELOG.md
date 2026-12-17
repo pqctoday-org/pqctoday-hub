@@ -29,6 +29,24 @@ first time (don't ship dev-speak and reformat later):
 - **One entry = one user-visible change.** If it has no user-visible effect,
   it probably doesn't need a changelog entry.
 
+## [4.249.0] - 2026-12-18
+
+Major upgrade across four surfaces: Simulation now works cleanly on phones, the Hub Assistant reaches 80.5% unseen blind accuracy with instant ⌘K entity search and 8-persona starter prompts, all 86 Learn lessons open visual-first with folded sections, and the TLS 1.3 / PKI / Hybrid workshops ship 10-year 3-tier X.509 v3 certificate chains.
+
+### Added
+
+- **Full phone experience and clearer 3-choice start screen in Simulation** [view:/simulation] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: Simulation now stays on its phone layout in both portrait and landscape down to 320 px, replaces the start gate with a clearer 3-choice start screen (_Play with a sample company_, _Watch a guided tour_, _Use my own organization_), shows status and error messages visibly on phones and the start screen, upgrades the phone _Choose how to play_ menu into a full-screen dialog with Copy link and Play above the fold, brings all 115 decision results onto the screen with focus, and ensures ≥44 px tap targets.
+- **80.5% blind-graded Hub Assistant accuracy, AI findings reader, 8-persona starter prompts, and instant ⌘K entity search** [view:/] [view:/ai] [view:/faq] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: Upgraded the zero-runtime-AI Hub Assistant with a verified question map, structured comparison/step-by-step answer views, multi-entity follow-up memory, a dedicated AI-findings reader, 18 new source-checked FAQ topics, and 24 verified role-specific starter prompts across all 8 personas. Also added a compact instant `⌘K` entity index (3,592 entities) and Save-Data-aware Assistant pre-warming for faster cold starts.
+- **3-tier TLS 1.3 certificate chains, wire-byte separation, and Scenario 10 in TLS / PKI / Hybrid workshops** [view:/learn/tls-basics] [view:/learn/pki-workshop] [view:/learn/hybrid-crypto] [persona:developer] [persona:architect] [persona:ops] [persona:cert-engineer] [persona:researcher]: Rebuilt the bundled OpenSSL 3.6.3 WASM engine with full chain loading, 3-level X.509 verification logs, and exact BIO wire-byte counters separating post-handshake _Session Tickets_ from _Handshake_ and _App Data_. Added 10-year X.509 v3 3-tier (`Root CA → Intermediate CA → Leaf`) and 2-tier chains across 11 bundled identities (adding RSA-PSS 2048 and ECDSA P-521), a 1-click _Chain depth_ toggle, Scenario 10 (_Expired Certificate Rejection_), and automatic `localStorage` self-healing for returning visitors.
+
+### Changed
+
+- **Visual-first tab order, folded Learn sections, and unified exercise buttons across all 86 Learn modules** [view:/learn] [persona:curious] [persona:executive] [persona:grc] [persona:developer] [persona:architect] [persona:ops] [persona:researcher] [persona:cert-engineer]: Every Learn lesson now opens on the **Visual** tab with the plain-language poster first (and any interactive diagram below it), folds **Learn** tab sections under one-line summaries (first open + _Open all_ + browser find-in-page support), uses square-corner read-only chips across the Hub, and standardizes exercise launch buttons to _Open step N_.
+
+### Fixed
+
+- **Renewed expired TLS 1.3, PKI Workshop, Hybrid Certificate, and Email Signing sample certificates** [view:/learn/tls-basics] [view:/learn/pki-workshop] [view:/learn/hybrid-crypto] [view:/learn/email-signing] [persona:developer] [persona:architect] [persona:ops] [persona:cert-engineer]: Replaced expired Dec-2026 sample certificates with 10-year X.509 v3 chains (valid through Dec 2036), fixed CRL DER conversion and empty RDN handling in PKI Workshop, upgraded Hybrid Crypto Step 6/7 to realistic CA → End-Entity pairs with live RFC 10073 verification, and added an automated CI certificate-expiry guard (`121` active sample certificates verified ≥365 days).
+
 ## [4.248.0] - 2026-12-14
 
 Record viewers across the Hub now lead with a primary Open button instead of Copy link, and Simulation adds a direct share link to the Choose how to play menu.
