@@ -131,6 +131,10 @@ function parsePemCert(pem: string): Certificate {
   return AsnConvert.parse(der, Certificate)
 }
 
+function splitPemChain(chainPem: string): string[] {
+  return chainPem.match(/-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g) ?? []
+}
+
 beforeAll(async () => {
   // The repo's package.json declares "type": "module", which makes node treat
   // public/wasm/openssl.js as ESM and the Emscripten UMD export never fires.
@@ -204,13 +208,139 @@ describe('cipher suite matrix', () => {
   })
 })
 
-// ── Renewed certificate & signature matrix (all 9 types & sizes) ─────────────
+// ── Renewed certificate & signature matrix (all 11 types & sizes, 3-tier + 2-tier) ─
 const DEFAULT_SIG_LIST =
-  'mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ed25519:rsa_pss_rsae_sha256'
+  'mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:rsa_pss_rsae_sha256:rsa_pss_pss_sha256'
 
-describe('certificate signature matrix (all 9 renewed types and sizes)', () => {
+describe('certificate signature matrix (all 11 types and sizes in 3-tier and 2-tier chains)', () => {
+  it('covers all 11 bundled identities including RSA-PSS 2048 and ECDSA P-521', () => {
+    expect(SAMPLE_IDENTITIES).toHaveLength(11)
+  })
+
   it.each(SAMPLE_IDENTITIES)(
-    '$identityLabel server cert negotiates $tlsScheme in TLS 1.3',
+    '$identityLabel 3-tier chain (Root -> Intermediate -> Leaf) sends 2 wire certs and verifies all 3 levels',
+    (preset) => {
+      const r = runSim({
+        clientGroups: 'X25519MLKEM768',
+        serverGroups: 'X25519MLKEM768',
+        sigAlgs: DEFAULT_SIG_LIST,
+        cert: {
+          crt: preset.threeTier.serverChain,
+          key: preset.threeTier.serverKey,
+          ca: preset.threeTier.rootCa,
+        },
+      })
+      expect(r.status).toBe('success')
+      expect(find(r, 'error')).toHaveLength(0)
+      expect(detail(r, 'signature_algorithm')).toBe(`Peer Signature Algorithm: ${preset.tlsScheme}`)
+
+      // Server sends Leaf + Intermediate CA (2 certs) in the TLS 1.3 Certificate message
+      const sentMsgs = find(r, 'handshake_msg').map((e) => e.details)
+      expect(
+        sentMsgs.some((d) => d.includes('Certificate sent (2 certs: Leaf + Intermediate CA,'))
+      ).toBe(true)
+      const chainSent = find(r, 'cert_chain_sent').map((e) => e.details)
+      expect(chainSent.some((d) => d.includes('[Level 0 / Leaf]'))).toBe(true)
+      expect(chainSent.some((d) => d.includes('[Level 1 / Intermediate CA]'))).toBe(true)
+
+      // Client verifies all 3 levels: depth 2 (Root CA), depth 1 (Intermediate CA), depth 0 (Leaf)
+      const verified = find(r, 'cert_chain_verify')
+        .filter((e) => e.side === 'client')
+        .map((e) => e.details)
+      expect(
+        verified.some(
+          (d) =>
+            d.includes('Chain verify [level 1 of 3 | depth 2 - Root CA (Trust Store)]:') &&
+            d.endsWith('-> OK')
+        )
+      ).toBe(true)
+      expect(
+        verified.some(
+          (d) =>
+            d.includes('Chain verify [level 2 of 3 | depth 1 - Intermediate CA (Wire)]:') &&
+            d.endsWith('-> OK')
+        )
+      ).toBe(true)
+      expect(
+        verified.some(
+          (d) =>
+            d.includes('Chain verify [level 3 of 3 | depth 0 - Leaf (Wire)]:') &&
+            d.endsWith('-> OK')
+        )
+      ).toBe(true)
+    }
+  )
+
+  it.each(SAMPLE_IDENTITIES)(
+    '$identityLabel 3-tier mutual TLS (mTLS) verifies all 3 levels on both client and server',
+    (preset) => {
+      const r = runSim({
+        clientGroups: 'X25519MLKEM768',
+        serverGroups: 'X25519MLKEM768',
+        sigAlgs: DEFAULT_SIG_LIST,
+        cert: {
+          crt: preset.threeTier.serverChain,
+          key: preset.threeTier.serverKey,
+          ca: preset.threeTier.rootCa,
+        },
+        mtlsClient: {
+          crt: preset.threeTier.clientChain,
+          key: preset.threeTier.clientKey,
+          serverCa: preset.threeTier.rootCa,
+        },
+      })
+      expect(r.status).toBe('success')
+      expect(find(r, 'error')).toHaveLength(0)
+      for (const side of ['client', 'server']) {
+        const verified = find(r, 'cert_chain_verify')
+          .filter((e) => e.side === side)
+          .map((e) => e.details)
+        expect(
+          verified.some(
+            (d) =>
+              d.includes('Chain verify [level 1 of 3 | depth 2 - Root CA (Trust Store)]:') &&
+              d.endsWith('-> OK')
+          )
+        ).toBe(true)
+        expect(
+          verified.some(
+            (d) =>
+              d.includes('Chain verify [level 2 of 3 | depth 1 - Intermediate CA (Wire)]:') &&
+              d.endsWith('-> OK')
+          )
+        ).toBe(true)
+        expect(
+          verified.some(
+            (d) =>
+              d.includes('Chain verify [level 3 of 3 | depth 0 - Leaf (Wire)]:') &&
+              d.endsWith('-> OK')
+          )
+        ).toBe(true)
+      }
+    }
+  )
+
+  it('rejects a 3-tier leaf certificate when the intermediate CA is omitted from the wire chain', () => {
+    const preset = SAMPLE_IDENTITIES[0]
+    const [leafOnly] = splitPemChain(preset.threeTier.serverChain)
+    expect(leafOnly).toBeTruthy()
+    const r = runSim({
+      clientGroups: 'X25519MLKEM768',
+      serverGroups: 'X25519MLKEM768',
+      sigAlgs: DEFAULT_SIG_LIST,
+      cert: {
+        crt: leafOnly,
+        key: preset.threeTier.serverKey,
+        ca: preset.threeTier.rootCa,
+      },
+    })
+    expect(r.status).toBe('failed')
+    const allDetails = r.trace.map((e) => e.details).join('\n')
+    expect(allDetails).toMatch(/unable to get local issuer certificate/i)
+  })
+
+  it.each(SAMPLE_IDENTITIES)(
+    '$identityLabel 2-tier server cert negotiates $tlsScheme in TLS 1.3',
     (preset) => {
       const r = runSim({
         clientGroups: 'X25519MLKEM768',
@@ -228,7 +358,7 @@ describe('certificate signature matrix (all 9 renewed types and sizes)', () => {
   )
 
   it.each(SAMPLE_IDENTITIES)(
-    '$identityLabel mutual TLS (mTLS) authenticates both server and client',
+    '$identityLabel 2-tier mutual TLS (mTLS) authenticates both server and client',
     (preset) => {
       const r = runSim({
         clientGroups: 'X25519MLKEM768',
@@ -250,18 +380,22 @@ describe('certificate signature matrix (all 9 renewed types and sizes)', () => {
     }
   )
 
-  it('supports mixed-algorithm mTLS (ML-DSA-65 server + ECDSA P-384 client)', () => {
+  it('supports mixed-algorithm 3-tier mTLS (ML-DSA-65 server + ECDSA P-521 client)', () => {
     const mldsa65 = SAMPLE_IDENTITIES.find((p) => p.id === 'mldsa65')!
-    const p384 = SAMPLE_IDENTITIES.find((p) => p.id === 'ecdsa-p384')!
+    const p521 = SAMPLE_IDENTITIES.find((p) => p.id === 'ecdsa-p521')!
     const r = runSim({
       clientGroups: 'SecP384r1MLKEM1024',
       serverGroups: 'SecP384r1MLKEM1024',
       sigAlgs: DEFAULT_SIG_LIST,
-      cert: { crt: mldsa65.serverCert, key: mldsa65.serverKey, ca: mldsa65.rootCa },
+      cert: {
+        crt: mldsa65.threeTier.serverChain,
+        key: mldsa65.threeTier.serverKey,
+        ca: mldsa65.threeTier.rootCa,
+      },
       mtlsClient: {
-        crt: p384.clientCert,
-        key: p384.clientKey,
-        serverCa: p384.rootCa,
+        crt: p521.threeTier.clientChain,
+        key: p521.threeTier.clientKey,
+        serverCa: p521.threeTier.rootCa,
       },
     })
     expect(r.status).toBe('success')
@@ -280,6 +414,10 @@ describe('X.509 v3 format, expiry window, and archived -expired rejection', () =
         ['root', preset.rootCa],
         ['server', preset.serverCert],
         ['client', preset.clientCert],
+        ['3tier-root', preset.threeTier.rootCa],
+        ['3tier-intermediate', preset.threeTier.intermediateCa],
+        ['3tier-server-leaf', splitPemChain(preset.threeTier.serverChain)[0]],
+        ['3tier-client-leaf', splitPemChain(preset.threeTier.clientChain)[0]],
       ] as const) {
         const parsed = parsePemCert(pem)
         const tbs = parsed.tbsCertificate
@@ -298,7 +436,7 @@ describe('X.509 v3 format, expiry window, and archived -expired rejection', () =
         expect(extOids.has('2.5.29.15'), `${preset.identityLabel} ${role} keyUsage`).toBe(true)
         expect(extOids.has('2.5.29.14'), `${preset.identityLabel} ${role} SKI`).toBe(true)
         expect(extOids.has('2.5.29.35'), `${preset.identityLabel} ${role} AKI`).toBe(true)
-        if (role !== 'root') {
+        if (!role.endsWith('root') && !role.endsWith('intermediate')) {
           // Extended Key Usage (2.5.29.37) and Subject Alternative Name (2.5.29.17)
           expect(extOids.has('2.5.29.37'), `${preset.identityLabel} ${role} EKU`).toBe(true)
           expect(extOids.has('2.5.29.17'), `${preset.identityLabel} ${role} SAN`).toBe(true)
@@ -378,6 +516,25 @@ describe('trace log completeness', () => {
     const received = find(r, 'message_received').map((e) => e.details)
     expect(received.some((d) => d.includes('ping'))).toBe(true)
     expect(received.some((d) => d.includes('pong'))).toBe(true)
+
+    // Exact BIO wire byte accounting: NewSessionTicket bytes are separated into `tickets`
+    // and never inflate `app` (application data for 'ping' + 'pong' is 2 TLS records = 52 B wire).
+    const metricsStr = detail(r, 'byte_metrics')
+    const match = metricsStr.match(
+      /handshake=(\d+)\s+tickets=(\d+)\s+app=(\d+)\s+app_plain=(\d+)\s+total=(\d+)/
+    )
+    expect(match, `missing or malformed byte_metrics: ${metricsStr}`).not.toBeNull()
+    const handshake = Number(match![1])
+    const tickets = Number(match![2])
+    const app = Number(match![3])
+    const appPlain = Number(match![4])
+    const total = Number(match![5])
+    expect(handshake).toBeGreaterThan(2000)
+    expect(tickets).toBeGreaterThan(200)
+    expect(appPlain).toBe(8) // 'ping' (4 B) + 'pong' (4 B)
+    expect(app).toBeGreaterThan(appPlain)
+    expect(app).toBeLessThan(120) // 2 small TLS 1.3 AEAD records, never ~600 B of tickets
+    expect(handshake + tickets + app).toBe(total)
   })
 })
 

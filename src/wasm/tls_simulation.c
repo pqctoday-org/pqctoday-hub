@@ -1,11 +1,13 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
 #include <openssl/bio.h> // For BIO operations
 #include <openssl/conf.h>
 #include <openssl/err.h>
 #include <openssl/objects.h> // For OBJ_nid2sn
 #include <openssl/pem.h>     // For PEM_read_bio_X509
 #include <openssl/ssl.h>
-#include <openssl/trace.h> // For OSSL_trace calls
-#include <openssl/x509.h>  // For X509_get_signature_nid
+#include <openssl/trace.h>  // For OSSL_trace calls
+#include <openssl/x509.h>   // For X509_get_signature_nid
+#include <openssl/x509v3.h> // For X509_check_issued
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,6 +40,12 @@ static int ssl_side_ex_data_idx = -1;
 // HRR detection: count ClientHello messages per simulation
 static int client_hello_count = 0;
 static int hrr_detected = 0;
+
+// Exact network wire byte counters (TLS record headers + payloads + AEAD tags)
+static size_t wire_handshake_bytes = 0;
+static size_t wire_ticket_bytes = 0;
+static size_t wire_app_bytes = 0;
+static size_t app_plaintext_bytes = 0;
 
 // Helper to translate X509 verification errors to clear educational messages
 const char *get_cert_verify_explanation(int verify_err) {
@@ -171,7 +179,74 @@ void close_log(const char *status, const char *error) {
            "],\"status\":\"%s\",\"error\":\"%s\"}", status, error ? error : "");
 }
 
-// Helper: Inspect CA file and log its key type
+static void emit_byte_metrics(void) {
+  size_t total = wire_handshake_bytes + wire_ticket_bytes + wire_app_bytes;
+  if (total == 0)
+    return;
+  char metrics[256];
+  snprintf(metrics, sizeof(metrics),
+           "handshake=%zu tickets=%zu app=%zu app_plain=%zu total=%zu",
+           wire_handshake_bytes, wire_ticket_bytes, wire_app_bytes,
+           app_plaintext_bytes, total);
+  log_event("connection", "byte_metrics", metrics);
+}
+
+// Helper: Format key type with size/curve for clear educational logs
+static void format_pkey_label(EVP_PKEY *pkey, char *out, size_t out_sz) {
+  if (!pkey) {
+    snprintf(out, out_sz, "Unknown");
+    return;
+  }
+  const char *name = EVP_PKEY_get0_type_name(pkey);
+  int bits = EVP_PKEY_get_bits(pkey);
+  if (!name || !name[0]) {
+    snprintf(out, out_sz, "Unknown");
+  } else if (strcmp(name, "RSA") == 0 || strcmp(name, "RSA-PSS") == 0) {
+    if (bits > 0)
+      snprintf(out, out_sz, "%s-%d", name, bits);
+    else
+      snprintf(out, out_sz, "%s", name);
+  } else if (strcmp(name, "EC") == 0) {
+    if (bits == 256)
+      snprintf(out, out_sz, "EC (P-256)");
+    else if (bits == 384)
+      snprintf(out, out_sz, "EC (P-384)");
+    else if (bits == 521)
+      snprintf(out, out_sz, "EC (P-521)");
+    else if (bits > 0)
+      snprintf(out, out_sz, "EC (%d-bit)", bits);
+    else
+      snprintf(out, out_sz, "EC");
+  } else {
+    snprintf(out, out_sz, "%s", name);
+  }
+}
+
+// Helper: Format concise certificate summary "CN=... (Algo, N B DER)"
+static void format_cert_summary(X509 *cert, char *out, size_t out_sz) {
+  if (!cert) {
+    snprintf(out, out_sz, "Unknown certificate");
+    return;
+  }
+  char cn[128] = "";
+  X509_NAME *subj = X509_get_subject_name(cert);
+  if (!subj ||
+      X509_NAME_get_text_by_NID(subj, NID_commonName, cn, sizeof(cn)) <= 0) {
+    if (subj)
+      X509_NAME_oneline(subj, cn, sizeof(cn));
+    else
+      snprintf(cn, sizeof(cn), "unknown");
+  }
+  EVP_PKEY *pkey = X509_get0_pubkey(cert);
+  char key_label[64];
+  format_pkey_label(pkey, key_label, sizeof(key_label));
+  int der_len = i2d_X509(cert, NULL);
+  if (der_len < 0)
+    der_len = 0;
+  snprintf(out, out_sz, "CN=%s (%s, %d B DER)", cn, key_label, der_len);
+}
+
+// Helper: Inspect CA file and log its key type, Subject CN, and DER size
 void log_ca_details(const char *side, const char *caFile) {
   BIO *b = BIO_new_file(caFile, "r");
   if (!b)
@@ -181,13 +256,13 @@ void log_ca_details(const char *side, const char *caFile) {
   if (cert) {
     EVP_PKEY *pkey = X509_get_pubkey(cert);
     if (pkey) {
-      // EVP_PKEY_get0_type_name() works for all OpenSSL 3.x key types
-      // including PQC (ML-DSA, SLH-DSA). EVP_PKEY_base_id()/OBJ_nid2sn()
-      // returns NID_undef for provider-based keys.
       const char *name = EVP_PKEY_get0_type_name(pkey);
-      char details[256];
-      snprintf(details, sizeof(details), "CA Key Type: %s",
-               (name && name[0]) ? name : "Unknown");
+      char cert_sum[256];
+      format_cert_summary(cert, cert_sum, sizeof(cert_sum));
+      char details[384];
+      snprintf(details, sizeof(details),
+               "CA Key Type: %s | Trust Anchor [Root CA]: %s",
+               (name && name[0]) ? name : "Unknown", cert_sum);
       log_event(side, "config_ca_details", details);
 
       EVP_PKEY_free(pkey);
@@ -197,10 +272,100 @@ void log_ca_details(const char *side, const char *caFile) {
   BIO_free(b);
 }
 
-// CONFIGURATION PARSER
-void apply_config(SSL_CTX *ctx, const char *path, const char *side) {
-  if (!path || access(path, F_OK) != 0)
+// Helper: Inspect configured PEM certificate chain (/ssl/server.crt or /ssl/client.crt)
+static void log_configured_chain_details(const char *side,
+                                         const char *certFile) {
+  BIO *b = BIO_new_file(certFile, "r");
+  if (!b)
     return;
+
+  char chain_desc[2048] = "";
+  size_t off = 0;
+  int count = 0;
+  int total_der = 0;
+  X509 *cert = NULL;
+
+  while ((cert = PEM_read_bio_X509(b, NULL, NULL, NULL)) != NULL) {
+    int der_len = i2d_X509(cert, NULL);
+    if (der_len > 0)
+      total_der += der_len;
+    char sum[256];
+    format_cert_summary(cert, sum, sizeof(sum));
+    const char *role = "Intermediate CA";
+    if (count == 0) {
+      role = "Leaf";
+    } else if (X509_check_issued(cert, cert) == X509_V_OK) {
+      role = "Root CA";
+    }
+    int w = snprintf(chain_desc + off, sizeof(chain_desc) - off,
+                     "%s[Level %d / %s] %s", count > 0 ? " -> " : "", count,
+                     role, sum);
+    if (w > 0 && off + (size_t)w < sizeof(chain_desc))
+      off += (size_t)w;
+    count++;
+    X509_free(cert);
+  }
+  BIO_free(b);
+
+  if (count > 0) {
+    char msg[2304];
+    snprintf(msg, sizeof(msg),
+             "Configured %d-certificate wire chain (%d B DER): %s", count,
+             total_der, chain_desc);
+    log_event(side, "config_cert_chain", msg);
+  }
+}
+
+// X.509 Verify Callback — logs each certificate chain level (Root -> Intermediate -> Leaf)
+static int verify_callback(int preverify_ok, X509_STORE_CTX *x509_ctx) {
+  const char *side = current_side;
+  SSL *ssl = (SSL *)X509_STORE_CTX_get_ex_data(
+      x509_ctx, SSL_get_ex_data_X509_STORE_CTX_idx());
+  if (ssl && ssl_side_ex_data_idx >= 0) {
+    const char *s = (const char *)SSL_get_ex_data(ssl, ssl_side_ex_data_idx);
+    if (s)
+      side = s;
+  }
+
+  X509 *cur = X509_STORE_CTX_get_current_cert(x509_ctx);
+  int depth = X509_STORE_CTX_get_error_depth(x509_ctx);
+  int err = X509_STORE_CTX_get_error(x509_ctx);
+  STACK_OF(X509) *chain = X509_STORE_CTX_get0_chain(x509_ctx);
+  int total_levels = chain ? sk_X509_num(chain) : (depth + 1);
+  if (total_levels <= depth)
+    total_levels = depth + 1;
+  int max_depth = total_levels - 1;
+
+  const char *tier = "Intermediate CA (Wire)";
+  if (depth == 0) {
+    tier = "Leaf (Wire)";
+  } else if (cur && X509_check_issued(cur, cur) == X509_V_OK) {
+    tier = "Root CA (Trust Store)";
+  }
+
+  char sum[256];
+  format_cert_summary(cur, sum, sizeof(sum));
+
+  char msg[512];
+  if (preverify_ok) {
+    snprintf(msg, sizeof(msg),
+             "Chain verify [level %d of %d | depth %d - %s]: %s -> OK",
+             total_levels - depth, total_levels, depth, tier, sum);
+  } else {
+    snprintf(msg, sizeof(msg),
+             "Chain verify [level %d of %d | depth %d - %s]: %s -> FAILED (%s)",
+             total_levels - depth, max_depth + 1, depth, tier, sum,
+             X509_verify_cert_error_string(err));
+  }
+  log_event(side, "cert_chain_verify", msg);
+  return preverify_ok;
+}
+
+// CONFIGURATION PARSER — returns 1 if VerifyCAFile was loaded, 0 otherwise
+int apply_config(SSL_CTX *ctx, const char *path, const char *side) {
+  int ca_loaded = 0;
+  if (!path || access(path, F_OK) != 0)
+    return 0;
 
   CONF *conf = NCONF_new(NULL);
   if (!NCONF_load(conf, path, NULL)) {
@@ -208,7 +373,7 @@ void apply_config(SSL_CTX *ctx, const char *path, const char *side) {
     snprintf(err, sizeof(err), "Failed to load config: %s", path);
     log_event(side, "warning", err);
     NCONF_free(conf);
-    return;
+    return 0;
   }
 
   log_event(side, "config", "Loaded configuration file");
@@ -272,8 +437,8 @@ void apply_config(SSL_CTX *ctx, const char *path, const char *side) {
       mode |= SSL_VERIFY_FAIL_IF_NO_PEER_CERT;
 
     if (mode != SSL_VERIFY_NONE) {
-      SSL_CTX_set_verify(ctx, mode, NULL);
-      log_event(side, "config_verify", "Enabled Client Verification");
+      SSL_CTX_set_verify(ctx, mode, verify_callback);
+      log_event(side, "config_verify", "Enabled Peer Certificate Verification");
     }
   }
 
@@ -281,6 +446,7 @@ void apply_config(SSL_CTX *ctx, const char *path, const char *side) {
   char *caFile = NCONF_get_string(conf, section, "VerifyCAFile");
   if (caFile) {
     if (SSL_CTX_load_verify_locations(ctx, caFile, NULL) == 1) {
+      ca_loaded = 1;
       log_event(side, "config_ca", "Loaded CA File");
 
       // INSPECT CA CERTIFICATE TYPE
@@ -294,6 +460,7 @@ void apply_config(SSL_CTX *ctx, const char *path, const char *side) {
   }
 
   NCONF_free(conf);
+  return ca_loaded;
 }
 
 // Helper: Process pending reads
@@ -399,6 +566,63 @@ static const char *handshake_msg_name(unsigned char t) {
   }
 }
 
+// Parse and log the actual X.509 certificates carried inside a TLS 1.3
+// Certificate handshake message (RFC 9846 s4.4.2). Returns certificate count.
+static int inspect_wire_certificate_msg(const unsigned char *buf, size_t len,
+                                        char *chain_out, size_t chain_out_sz) {
+  if (chain_out && chain_out_sz > 0)
+    chain_out[0] = 0;
+  // 4 B handshake header + 1 B context len + 3 B certificate_list len = 8 B min
+  if (!buf || len < 8)
+    return 0;
+  size_t pos = 4;
+  size_t ctx_len = buf[pos];
+  pos += 1 + ctx_len;
+  if (pos + 3 > len)
+    return 0;
+  size_t list_len =
+      ((size_t)buf[pos] << 16) | ((size_t)buf[pos + 1] << 8) | buf[pos + 2];
+  pos += 3;
+  size_t end = pos + list_len;
+  if (end > len)
+    end = len;
+
+  int count = 0;
+  size_t off = 0;
+  while (pos + 3 <= end) {
+    size_t cert_len =
+        ((size_t)buf[pos] << 16) | ((size_t)buf[pos + 1] << 8) | buf[pos + 2];
+    pos += 3;
+    if (pos + cert_len > end)
+      break;
+    const unsigned char *der_ptr = buf + pos;
+    X509 *cert = d2i_X509(NULL, &der_ptr, (long)cert_len);
+    if (cert && chain_out && chain_out_sz > 0) {
+      char sum[256];
+      format_cert_summary(cert, sum, sizeof(sum));
+      const char *role = "Intermediate CA";
+      if (count == 0) {
+        role = "Leaf";
+      } else if (X509_check_issued(cert, cert) == X509_V_OK) {
+        role = "Root CA";
+      }
+      int w = snprintf(chain_out + off, chain_out_sz - off,
+                       "%s[Level %d / %s] %s", count > 0 ? " -> " : "", count,
+                       role, sum);
+      if (w > 0 && off + (size_t)w < chain_out_sz)
+        off += (size_t)w;
+      X509_free(cert);
+    }
+    pos += cert_len;
+    count++;
+    if (pos + 2 > end)
+      break;
+    size_t ext_len = ((size_t)buf[pos] << 8) | buf[pos + 1];
+    pos += 2 + ext_len;
+  }
+  return count;
+}
+
 // MSG CALLBACK — logs individual handshake messages and detects HRR.
 // Must be attached with SSL_set_msg_callback on each SSL object:
 // SSL_CTX_set_msg_callback only affects SSL objects created afterwards
@@ -437,6 +661,33 @@ void msg_callback(int write_p, int version, int content_type,
                  client_hello_count - 1, len);
         log_event("client", "handshake_msg", m);
       }
+    } else if (msg_type == 11) {
+      char wire_chain[2048];
+      int cert_count = inspect_wire_certificate_msg(
+          (const unsigned char *)buf, len, wire_chain, sizeof(wire_chain));
+      char m[200];
+      if (cert_count == 2) {
+        snprintf(m, sizeof(m),
+                 "Certificate sent (2 certs: Leaf + Intermediate CA, %zu B)",
+                 len);
+      } else if (cert_count > 2) {
+        snprintf(m, sizeof(m), "Certificate sent (%d certs on wire, %zu B)",
+                 cert_count, len);
+      } else if (cert_count == 1) {
+        snprintf(m, sizeof(m), "Certificate sent (1 cert: Leaf, %zu B)", len);
+      } else {
+        snprintf(m, sizeof(m), "Certificate sent (empty, %zu B)", len);
+      }
+      log_event(side, "handshake_msg", m);
+
+      if (cert_count > 0 && wire_chain[0]) {
+        char detail_msg[2304];
+        snprintf(detail_msg, sizeof(detail_msg),
+                 "Wire Certificate message (%d %s; Root CA stays in trust "
+                 "store per RFC 9846 s4.4.2): %s",
+                 cert_count, cert_count == 1 ? "cert" : "certs", wire_chain);
+        log_event(side, "cert_chain_sent", detail_msg);
+      }
     } else {
       char m[160];
       snprintf(m, sizeof(m), "%s sent (%zu B)", name, len);
@@ -451,9 +702,9 @@ void msg_callback(int write_p, int version, int content_type,
       hrr_detected = 1;
       log_event("client", "hello_retry",
                 "HelloRetryRequest received: the server-random matches the "
-                "RFC 8446 §4.1.3 HRR constant. The server wants a different "
+                "RFC 9846 s4.1.3 HRR constant. The server wants a different "
                 "key exchange group than the ClientHello's key_share offered. "
-                "Client will resend ClientHello with an updated key_share — "
+                "Client will resend ClientHello with an updated key_share - "
                 "the handshake is now 2-RTT instead of 1-RTT.");
     } else {
       char m[128];
@@ -556,13 +807,14 @@ char *execute_tls_simulation(const char *client_conf_path,
   SSL_CTX *s_ctx = NULL;
   SSL *c_ssl = NULL;
   SSL *s_ssl = NULL;
-  BIO *c_bio = NULL;
-  BIO *s_bio = NULL;
-  int ret = 0;
 
   reset_log();
   client_hello_count = 0;
   hrr_detected = 0;
+  wire_handshake_bytes = 0;
+  wire_ticket_bytes = 0;
+  wire_app_bytes = 0;
+  app_plaintext_bytes = 0;
 
   // 1. Initialize Contexts
   c_ctx = SSL_CTX_new(TLS_client_method());
@@ -573,22 +825,56 @@ char *execute_tls_simulation(const char *client_conf_path,
     return log_buffer;
   }
 
+  // Disable implicit trust-store auto-chaining so self-signed Root CAs in the
+  // verify store are never silently appended onto wire Certificate messages;
+  // SSL_CTX_use_certificate_chain_file below sends the exact chain configured
+  // in /ssl/server.crt and /ssl/client.crt (Leaf, or Leaf + Intermediate CAs).
+  SSL_CTX_set_mode(c_ctx, SSL_MODE_NO_AUTO_CHAIN);
+  SSL_CTX_set_mode(s_ctx, SSL_MODE_NO_AUTO_CHAIN);
+
   // 2. Configure Client
   SSL_CTX_set_min_proto_version(c_ctx, TLS1_3_VERSION);
   SSL_CTX_set_max_proto_version(c_ctx, TLS1_3_VERSION);
 
+  int client_ca_loaded = 0;
   if (client_conf_path)
-    apply_config(c_ctx, client_conf_path, "client");
+    client_ca_loaded = apply_config(c_ctx, client_conf_path, "client");
 
   if (access("/ssl/client.crt", F_OK) == 0) {
-    SSL_CTX_use_certificate_file(c_ctx, "/ssl/client.crt", SSL_FILETYPE_PEM);
-    if (access("/ssl/client.key", F_OK) == 0)
-      SSL_CTX_use_PrivateKey_file(c_ctx, "/ssl/client.key", SSL_FILETYPE_PEM);
+    ERR_clear_error();
+    if (SSL_CTX_use_certificate_chain_file(c_ctx, "/ssl/client.crt") != 1) {
+      char ssl_err[256];
+      ERR_error_string_n(ERR_get_error(), ssl_err, sizeof(ssl_err));
+      char msg[384];
+      snprintf(msg, sizeof(msg), "Failed to load client certificate chain: %s",
+               ssl_err);
+      log_event("client", "error", msg);
+    } else {
+      log_configured_chain_details("client", "/ssl/client.crt");
+    }
+    if (access("/ssl/client.key", F_OK) == 0) {
+      ERR_clear_error();
+      if (SSL_CTX_use_PrivateKey_file(c_ctx, "/ssl/client.key",
+                                      SSL_FILETYPE_PEM) != 1) {
+        char ssl_err[256];
+        ERR_error_string_n(ERR_get_error(), ssl_err, sizeof(ssl_err));
+        char msg[384];
+        snprintf(msg, sizeof(msg), "Failed to load client private key: %s",
+                 ssl_err);
+        log_event("client", "error", msg);
+      }
+    }
   }
-  // Load CA to verify server certificate
+  // Load CA to verify server certificate (if not already loaded via client.cnf)
   if (access("/ssl/client-ca.crt", F_OK) == 0) {
-    if (SSL_CTX_load_verify_locations(c_ctx, "/ssl/client-ca.crt", NULL) > 0)
-      SSL_CTX_set_verify(c_ctx, SSL_VERIFY_PEER, NULL);
+    if (!client_ca_loaded) {
+      if (SSL_CTX_load_verify_locations(c_ctx, "/ssl/client-ca.crt", NULL) >
+          0) {
+        log_event("client", "config_ca", "Loaded CA File");
+        log_ca_details("client", "/ssl/client-ca.crt");
+      }
+    }
+    SSL_CTX_set_verify(c_ctx, SSL_VERIFY_PEER, verify_callback);
   }
   log_event("client", "init", "Created TLS 1.3 Client Context");
 
@@ -596,8 +882,9 @@ char *execute_tls_simulation(const char *client_conf_path,
   SSL_CTX_set_min_proto_version(s_ctx, TLS1_3_VERSION);
   SSL_CTX_set_max_proto_version(s_ctx, TLS1_3_VERSION);
 
+  int server_ca_loaded = 0;
   if (server_conf_path)
-    apply_config(s_ctx, server_conf_path, "server");
+    server_ca_loaded = apply_config(s_ctx, server_conf_path, "server");
 
   if (hsm_mode_enabled()) {
     /* HSM mode: server private key is generated inside softhsmv3 and
@@ -606,32 +893,56 @@ char *execute_tls_simulation(const char *client_conf_path,
     if (hsm_setup_server_credentials(s_ctx) != 0) {
       log_event("server", "warning",
                 "HSM setup failed; falling back to PEM server cert/key");
-      if (access("/ssl/server.crt", F_OK) == 0)
-        SSL_CTX_use_certificate_file(s_ctx, "/ssl/server.crt", SSL_FILETYPE_PEM);
+      if (access("/ssl/server.crt", F_OK) == 0) {
+        if (SSL_CTX_use_certificate_chain_file(s_ctx, "/ssl/server.crt") == 1)
+          log_configured_chain_details("server", "/ssl/server.crt");
+      }
       if (access("/ssl/server.key", F_OK) == 0)
         SSL_CTX_use_PrivateKey_file(s_ctx, "/ssl/server.key", SSL_FILETYPE_PEM);
     } else if (access("/ssl/hsm-server.crt", F_OK) == 0) {
       /* HSM succeeded: the server cert is self-signed with ML-DSA-65.
        * Add it to the client's trust store so the chain-of-trust check passes. */
       SSL_CTX_load_verify_locations(c_ctx, "/ssl/hsm-server.crt", NULL);
-      SSL_CTX_set_verify(c_ctx, SSL_VERIFY_PEER, NULL);
+      SSL_CTX_set_verify(c_ctx, SSL_VERIFY_PEER, verify_callback);
       log_event("client", "hsm_ca_loaded",
                 "HSM self-signed cert added to client trust store");
     }
   } else {
     if (access("/ssl/server.crt", F_OK) == 0) {
-      SSL_CTX_use_certificate_file(s_ctx, "/ssl/server.crt", SSL_FILETYPE_PEM);
+      ERR_clear_error();
+      if (SSL_CTX_use_certificate_chain_file(s_ctx, "/ssl/server.crt") != 1) {
+        char ssl_err[256];
+        ERR_error_string_n(ERR_get_error(), ssl_err, sizeof(ssl_err));
+        char msg[384];
+        snprintf(msg, sizeof(msg),
+                 "Failed to load server certificate chain: %s", ssl_err);
+        log_event("server", "error", msg);
+      } else {
+        log_configured_chain_details("server", "/ssl/server.crt");
+      }
     }
     if (access("/ssl/server.key", F_OK) == 0) {
-      SSL_CTX_use_PrivateKey_file(s_ctx, "/ssl/server.key", SSL_FILETYPE_PEM);
+      ERR_clear_error();
+      if (SSL_CTX_use_PrivateKey_file(s_ctx, "/ssl/server.key",
+                                      SSL_FILETYPE_PEM) != 1) {
+        char ssl_err[256];
+        ERR_error_string_n(ERR_get_error(), ssl_err, sizeof(ssl_err));
+        char msg[384];
+        snprintf(msg, sizeof(msg), "Failed to load server private key: %s",
+                 ssl_err);
+        log_event("server", "error", msg);
+      }
     }
   }
-  // Load CA to verify client certificate (mTLS)
-  if (access("/ssl/server-ca.crt", F_OK) == 0) {
-    SSL_CTX_load_verify_locations(s_ctx, "/ssl/server-ca.crt", NULL);
-    STACK_OF(X509_NAME) *list = SSL_load_client_CA_file("/ssl/server-ca.crt");
-    if (list)
-      SSL_CTX_set_client_CA_list(s_ctx, list);
+  // Load CA to verify client certificate (mTLS, if not already loaded via server.cnf)
+  if (access("/ssl/server-ca.crt", F_OK) == 0 && !server_ca_loaded) {
+    if (SSL_CTX_load_verify_locations(s_ctx, "/ssl/server-ca.crt", NULL) > 0) {
+      log_event("server", "config_ca", "Loaded CA File");
+      log_ca_details("server", "/ssl/server-ca.crt");
+      STACK_OF(X509_NAME) *list = SSL_load_client_CA_file("/ssl/server-ca.crt");
+      if (list)
+        SSL_CTX_set_client_CA_list(s_ctx, list);
+    }
   }
   log_event("server", "init", "Created TLS 1.3 Server Context");
 
@@ -698,9 +1009,11 @@ char *execute_tls_simulation(const char *client_conf_path,
   int handshake_done = 0;
   while (steps < 20 && !handshake_done) {
     steps++;
-    // Pump data between BIOs
-    pump_flash_drive(c_wbio, s_rbio, "client");
-    pump_flash_drive(s_wbio, c_rbio, "server");
+    // Pump handshake data between BIOs and count exact network wire bytes
+    wire_handshake_bytes +=
+        (size_t)pump_flash_drive(c_wbio, s_rbio, "client");
+    wire_handshake_bytes +=
+        (size_t)pump_flash_drive(s_wbio, c_rbio, "server");
 
     int c_done = SSL_is_init_finished(c_ssl);
     int s_done = SSL_is_init_finished(s_ssl);
@@ -711,6 +1024,8 @@ char *execute_tls_simulation(const char *client_conf_path,
       if (r <= 0) {
         int err = SSL_get_error(c_ssl, r);
         if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
+          wire_handshake_bytes +=
+              (size_t)pump_flash_drive(c_wbio, s_rbio, "client");
           char msg[512];
           char ssl_err[256];
           ERR_error_string_n(ERR_get_error(), ssl_err, sizeof(ssl_err));
@@ -733,6 +1048,7 @@ char *execute_tls_simulation(const char *client_conf_path,
             }
           }
 
+          emit_byte_metrics();
           close_log("failed", "Client handshake failed");
           goto cleanup;
         }
@@ -744,6 +1060,8 @@ char *execute_tls_simulation(const char *client_conf_path,
       if (r <= 0) {
         int err = SSL_get_error(s_ssl, r);
         if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
+          wire_handshake_bytes +=
+              (size_t)pump_flash_drive(s_wbio, c_rbio, "server");
           char msg[512];
           char ssl_err[256];
           ERR_error_string_n(ERR_get_error(), ssl_err, sizeof(ssl_err));
@@ -767,6 +1085,7 @@ char *execute_tls_simulation(const char *client_conf_path,
             }
           }
 
+          emit_byte_metrics();
           close_log("failed", "Server handshake failed");
           goto cleanup;
         }
@@ -775,6 +1094,13 @@ char *execute_tls_simulation(const char *client_conf_path,
 
     if (SSL_is_init_finished(c_ssl) && SSL_is_init_finished(s_ssl)) {
       handshake_done = 1;
+      // Flush any trailing client handshake flight bytes, then flush the
+      // post-handshake NewSessionTicket records emitted by s_ssl separately so
+      // ticket bytes never pollute Handshake or Application Data totals.
+      wire_handshake_bytes +=
+          (size_t)pump_flash_drive(c_wbio, s_rbio, "client");
+      wire_ticket_bytes +=
+          (size_t)pump_flash_drive(s_wbio, c_rbio, "server");
       char msg[128];
       snprintf(msg, sizeof(msg), "Negotiated: %s", SSL_get_cipher_name(c_ssl));
       log_event("connection", "established", msg);
@@ -905,6 +1231,7 @@ char *execute_tls_simulation(const char *client_conf_path,
 
   if (!handshake_done) {
     log_event("connection", "error", "Handshake not completed after max steps");
+    emit_byte_metrics();
     close_log("failed", "Handshake timeout");
     goto cleanup;
   }
@@ -922,29 +1249,35 @@ char *execute_tls_simulation(const char *client_conf_path,
 
         if (strncmp(line, "CLIENT_SEND:", 12) == 0) {
           const char *msg = line + 12;
+          const char *trimmed = (*msg == ' ') ? msg + 1 : msg;
           current_side = "client";
           // Log the message being sent (before encryption)
           char send_msg[4200];
           snprintf(send_msg, sizeof(send_msg), "Sending: %s", msg);
           log_event("client", "message_sent", send_msg);
           SSL_write(c_ssl, msg, strlen(msg));
+          app_plaintext_bytes += strlen(trimmed);
 
           // Move data from Client Write BIO to Server Read BIO
-          pump_flash_drive(c_wbio, s_rbio, "client");
+          wire_app_bytes +=
+              (size_t)pump_flash_drive(c_wbio, s_rbio, "client");
 
           // Server needs to read it
           process_reads(s_ssl, "server");
         } else if (strncmp(line, "SERVER_SEND:", 12) == 0) {
           const char *msg = line + 12;
+          const char *trimmed = (*msg == ' ') ? msg + 1 : msg;
           current_side = "server";
           // Log the message being sent (before encryption)
           char send_msg[4200];
           snprintf(send_msg, sizeof(send_msg), "Sending: %s", msg);
           log_event("server", "message_sent", send_msg);
           SSL_write(s_ssl, msg, strlen(msg));
+          app_plaintext_bytes += strlen(trimmed);
 
           // Move data from Server Write BIO to Client Read BIO
-          pump_flash_drive(s_wbio, c_rbio, "server");
+          wire_app_bytes +=
+              (size_t)pump_flash_drive(s_wbio, c_rbio, "server");
 
           // Client needs to read it
           process_reads(c_ssl, "client");
@@ -967,6 +1300,7 @@ char *execute_tls_simulation(const char *client_conf_path,
     }
   }
 
+  emit_byte_metrics();
   close_log("success", NULL);
 
 cleanup:

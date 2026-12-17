@@ -75,6 +75,7 @@ export interface TLSRunRecord {
   serverCaKeyType: string // CA signature algorithm for server cert
   totalBytes: number
   handshakeBytes: number
+  sessionTicketBytes?: number
   appDataBytes: number
   success: boolean
   roundTrips?: number
@@ -129,7 +130,7 @@ MinProtocol = TLSv1.3
 MaxProtocol = TLSv1.3
 Ciphersuites = TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256:TLS_CHACHA20_POLY1305_SHA256
 Groups = X25519MLKEM768:X25519:P-256
-SignatureAlgorithms = mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ed25519:rsa_pss_rsae_sha256
+SignatureAlgorithms = mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:rsa_pss_rsae_sha256:rsa_pss_pss_sha256
 `
 
 // Hybrid-first defaults: ClientHello offers X25519MLKEM768 first so a fresh
@@ -140,6 +141,15 @@ const V3_DEFAULT_SIG_ALGS = [
   'mldsa65',
   'mldsa87',
   'ecdsa_secp256r1_sha256',
+  'rsa_pss_rsae_sha256',
+]
+const V4_DEFAULT_SIG_ALGS = [
+  'mldsa44',
+  'mldsa65',
+  'mldsa87',
+  'ecdsa_secp256r1_sha256',
+  'ecdsa_secp384r1_sha384',
+  'ed25519',
   'rsa_pss_rsae_sha256',
 ]
 
@@ -180,8 +190,10 @@ const DEFAULT_CONFIG: TLSConfig = {
     'mldsa87',
     'ecdsa_secp256r1_sha256',
     'ecdsa_secp384r1_sha384',
+    'ecdsa_secp521r1_sha512',
     'ed25519',
     'rsa_pss_rsae_sha256',
+    'rsa_pss_pss_sha256',
   ],
   certificates: {},
   rawConfig: DEFAULT_RAW_CONFIG,
@@ -420,7 +432,7 @@ system_default = system_default_sect
     }),
     {
       name: 'tls-learning-storage',
-      version: 4,
+      version: 5,
       storage: createJSONStorage(() => localStorage),
       // Only persist configuration and history, not ephemeral simulation state
       partialize: (state) => ({
@@ -526,6 +538,26 @@ system_default = system_default_sect
           }
           migratePartyToV4(state.clientConfig)
           migratePartyToV4(state.serverConfig)
+        }
+
+        // v4 -> v5: expand unmodified v4 default signatureAlgorithms so the
+        // bundled ECDSA P-521 (ecdsa_secp521r1_sha512) and RSA-PSS 2048
+        // (rsa_pss_pss_sha256) presets negotiate out of the box while keeping
+        // any learner-customized signatureAlgorithms untouched.
+        if (version < 5) {
+          const migratePartyToV5 = (cfg: unknown) => {
+            if (!cfg || typeof cfg !== 'object') return
+            const config = cfg as { signatureAlgorithms?: unknown }
+            if (
+              Array.isArray(config.signatureAlgorithms) &&
+              config.signatureAlgorithms.length === V4_DEFAULT_SIG_ALGS.length &&
+              config.signatureAlgorithms.every((alg, idx) => alg === V4_DEFAULT_SIG_ALGS[idx])
+            ) {
+              config.signatureAlgorithms = [...DEFAULT_CONFIG.signatureAlgorithms]
+            }
+          }
+          migratePartyToV5(state.clientConfig)
+          migratePartyToV5(state.serverConfig)
         }
 
         // Revive Date objects in runHistory (JSON serializes Date as ISO string)

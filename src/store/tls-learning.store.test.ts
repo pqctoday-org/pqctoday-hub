@@ -42,7 +42,7 @@ describe('tls-learning.store defaults', () => {
     expect(serverConfig.groups).toContain('X25519')
   })
 
-  it('keeps mldsa44/65/87 + classical signature algorithms by default', () => {
+  it('keeps mldsa44/65/87 + all classical signature algorithms (including P-521 & RSA-PSS) by default', () => {
     const { clientConfig } = useTLSStore.getState()
     expect(clientConfig.signatureAlgorithms).toEqual(
       expect.arrayContaining([
@@ -51,8 +51,10 @@ describe('tls-learning.store defaults', () => {
         'mldsa87',
         'ecdsa_secp256r1_sha256',
         'ecdsa_secp384r1_sha384',
+        'ecdsa_secp521r1_sha512',
         'ed25519',
         'rsa_pss_rsae_sha256',
+        'rsa_pss_pss_sha256',
       ])
     )
   })
@@ -337,6 +339,62 @@ describe('tls-learning.store migration v3 -> v4', () => {
       expect(clientConfig.certificates.caPem).toBe(DEFAULT_MLDSA_ROOT_CA)
       expect(serverConfig.certificates.caPem).toBe(customCert)
       expect(clientConfig.signatureAlgorithms).toEqual(['mldsa65'])
+    })
+  })
+})
+
+describe('tls-learning.store migration v4 -> v5', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('expands unmodified v4 default signatureAlgorithms to include ecdsa_secp521r1_sha512 and rsa_pss_pss_sha256', () => {
+    const v4State = {
+      state: {
+        clientConfig: {
+          trustSelection: 'sample-default',
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768'],
+          signatureAlgorithms: [
+            'mldsa44',
+            'mldsa65',
+            'mldsa87',
+            'ecdsa_secp256r1_sha256',
+            'ecdsa_secp384r1_sha384',
+            'ed25519',
+            'rsa_pss_rsae_sha256',
+          ],
+          certificates: {},
+          rawConfig: '# v4',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        serverConfig: {
+          trustSelection: 'sample-default',
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768'],
+          signatureAlgorithms: ['mldsa87'],
+          certificates: {},
+          rawConfig: '# v4 custom server',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        runHistory: [],
+        clientMessage: 'Hello Server (Encrypted)',
+        serverMessage: 'Hello Client (Encrypted)',
+      },
+      version: 4,
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(v4State))
+
+    return useTLSStore.persist.rehydrate()?.then(() => {
+      const { clientConfig, serverConfig } = useTLSStore.getState()
+      expect(clientConfig.signatureAlgorithms).toContain('ecdsa_secp521r1_sha512')
+      expect(clientConfig.signatureAlgorithms).toContain('rsa_pss_pss_sha256')
+      // Customized server list stays untouched
+      expect(serverConfig.signatureAlgorithms).toEqual(['mldsa87'])
     })
   })
 })

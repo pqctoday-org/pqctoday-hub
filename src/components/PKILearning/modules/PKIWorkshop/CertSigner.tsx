@@ -397,10 +397,10 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       // Priority: OID_TO_SHORT[a.id] → a.id (if already a short name)
       const subjectParts: string[] = []
       attributes
-        .filter((a) => a.enabled && a.elementType === 'SubjectRDN')
+        .filter((a) => a.enabled && a.elementType === 'SubjectRDN' && a.value.trim().length > 0)
         .forEach((a) => {
           const key = OID_TO_SHORT[a.id] ?? a.id
-          subjectParts.push(`/${key}=${escapeConfigValue(a.value)}`)
+          subjectParts.push(`/${key}=${escapeConfigValue(a.value.trim())}`)
         })
       const subjArg = subjectParts.join('')
 
@@ -471,7 +471,10 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
       )
       if (!serialResult.error) {
         const serialMatch = serialResult.stdout.match(/serial=([0-9A-Fa-f]+)/i)
-        if (serialMatch) actualSerial = serialMatch[1].toUpperCase()
+        if (serialMatch) {
+          const rawSerial = serialMatch[1].toUpperCase()
+          actualSerial = rawSerial.length % 2 === 1 ? `0${rawSerial}` : rawSerial
+        }
       }
       setOutput(
         (prev) =>
@@ -480,13 +483,37 @@ export const CertSigner: React.FC<CertSignerProps> = ({ onComplete }) => {
           `  The CA assigned this serial via -CAcreateserial. It uniquely identifies this certificate within the CA's namespace and is what a CRL entry references.\n\n`
       )
 
+      let resolvedSubject = subjArg
+      if (!resolvedSubject) {
+        const subjectResult = await openSSLService.execute(
+          `openssl x509 -in pkiworkshopcert.pem -subject -nameopt compat -noout`,
+          [certFile]
+        )
+        if (!subjectResult.error) {
+          const rawSubj = subjectResult.stdout
+            .trim()
+            .replace(/^subject=\s*/i, '')
+            .trim()
+          if (rawSubj) {
+            resolvedSubject = rawSubj.startsWith('/')
+              ? rawSubj
+              : '/' +
+                rawSubj
+                  .split(/(?<!\\),/)
+                  .map((p) => p.trim())
+                  .filter(Boolean)
+                  .join('/')
+          }
+        }
+      }
+
       addCertificate({
         id: `cert-${Date.now()}`,
         name: certName,
         pem: certContent,
         created: Date.now(),
         metadata: {
-          subject: subjArg || 'Extracted from CSR',
+          subject: resolvedSubject || `/CN=${certName}`,
           issuer: caCert.name,
           serial: actualSerial,
           notBefore: Date.now(),

@@ -7,6 +7,7 @@ import { useSampleTrustDefaults } from './useSampleTrustDefaults'
 import {
   SAMPLE_IDENTITIES,
   sampleCaForCertificate,
+  sampleChainDepthForCertificate,
   sampleIdentityLabel,
   initialSampleCertificateSelection,
   requireSampleTrustInputs,
@@ -20,28 +21,51 @@ import {
   DEFAULT_MLDSA_ROOT_CA,
   DEFAULT_ROOT_CA,
 } from './defaultCertificates'
+import {
+  THREE_TIER_DEFAULT_SERVER_CHAIN,
+  THREE_TIER_DEFAULT_ROOT_CA,
+  THREE_TIER_MLDSA_SERVER_CHAIN,
+  THREE_TIER_MLDSA_ROOT_CA,
+} from './defaultCertificates3Tier'
 
 beforeEach(() => {
   localStorage.clear()
   useTLSStore.getState().reset()
 })
 describe('sample trust selection', () => {
-  it('only maps exact bundled certificates to roots across all 9 types and sizes', () => {
-    expect(SAMPLE_IDENTITIES).toHaveLength(9)
+  it('maps exact bundled 3-tier and 2-tier certificates to their matching roots across all 11 types and sizes', () => {
+    expect(SAMPLE_IDENTITIES).toHaveLength(11)
     for (const preset of SAMPLE_IDENTITIES) {
       expect(sampleCaForCertificate(preset.serverCert)).toBe(preset.rootCa)
       expect(sampleCaForCertificate(preset.clientCert)).toBe(preset.rootCa)
+      expect(sampleCaForCertificate(preset.threeTier.serverChain)).toBe(preset.threeTier.rootCa)
+      expect(sampleCaForCertificate(preset.threeTier.clientChain)).toBe(preset.threeTier.rootCa)
       expect(sampleIdentityLabel(preset.serverCert)).toBe(preset.identityLabel)
       expect(sampleIdentityLabel(preset.clientCert)).toBe(preset.identityLabel)
+      expect(sampleIdentityLabel(preset.threeTier.serverChain)).toBe(preset.identityLabel)
+      expect(sampleIdentityLabel(preset.threeTier.clientChain)).toBe(preset.identityLabel)
+      expect(sampleChainDepthForCertificate(preset.serverCert)).toBe('2-tier')
+      expect(sampleChainDepthForCertificate(preset.threeTier.serverChain)).toBe('3-tier')
     }
     expect(sampleCaForCertificate(DEFAULT_SERVER_CERT)).toBe(DEFAULT_ROOT_CA)
+    expect(sampleCaForCertificate(THREE_TIER_DEFAULT_SERVER_CHAIN)).toBe(THREE_TIER_DEFAULT_ROOT_CA)
     expect(sampleCaForCertificate(DEFAULT_MLDSA_SERVER_CERT)).toBe(DEFAULT_MLDSA_ROOT_CA)
+    expect(sampleCaForCertificate(THREE_TIER_MLDSA_SERVER_CHAIN)).toBe(THREE_TIER_MLDSA_ROOT_CA)
     expect(sampleCaForCertificate('unknown sample certificate')).toBeUndefined()
     expect(sampleCaForCertificate()).toBeUndefined()
   })
-  it('initialises truly fresh examples and tracks known presets only in default mode', () => {
+  it('initialises fresh sessions to 3-tier RSA-2048 and tracks known presets in default mode', () => {
     renderHook(useSampleTrustDefaults)
-    expect(useTLSStore.getState().serverConfig.certificates.certPem).toBe(DEFAULT_SERVER_CERT)
+    expect(useTLSStore.getState().serverConfig.certificates.certPem).toBe(
+      THREE_TIER_DEFAULT_SERVER_CHAIN
+    )
+    expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(THREE_TIER_DEFAULT_ROOT_CA)
+    act(() =>
+      useTLSStore
+        .getState()
+        .setServerConfig({ certificates: { certPem: THREE_TIER_MLDSA_SERVER_CHAIN } })
+    )
+    expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(THREE_TIER_MLDSA_ROOT_CA)
     act(() =>
       useTLSStore
         .getState()
@@ -54,6 +78,18 @@ describe('sample trust selection', () => {
         .setServerConfig({ certificates: { certPem: 'unknown sample certificate' } })
     )
     expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe('')
+  })
+  it('switches between 3-tier and 2-tier chain depths in the server panel', () => {
+    renderHook(useSampleTrustDefaults)
+    render(
+      <MemoryRouter>
+        <TLSServerPanel />
+      </MemoryRouter>
+    )
+    expect(screen.getByRole('radio', { name: /3-tier/i })).toHaveAttribute('aria-checked', 'true')
+    fireEvent.click(screen.getByRole('radio', { name: /2-tier/i }))
+    expect(useTLSStore.getState().serverConfig.certificates.certPem).toBe(DEFAULT_SERVER_CERT)
+    expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(DEFAULT_ROOT_CA)
   })
   it('preserves legacy custom inputs and deliberately empty CA fields on mount', () => {
     const store = useTLSStore.getState()
@@ -86,14 +122,14 @@ describe('sample trust selection', () => {
         },
       })
     )
-    act(() => store.setServerConfig({ certificates: { certPem: DEFAULT_MLDSA_SERVER_CERT } }))
+    act(() => store.setServerConfig({ certificates: { certPem: THREE_TIER_MLDSA_SERVER_CHAIN } }))
     expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(
       'deliberately wrong sample root'
     )
     const view = render(<SampleTrustControls side="client" />)
     fireEvent.click(screen.getByRole('button', { name: 'Use matching sample CA' }))
     await waitFor(() =>
-      expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(DEFAULT_MLDSA_ROOT_CA)
+      expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(THREE_TIER_MLDSA_ROOT_CA)
     )
     expect(useTLSStore.getState().clientConfig.trustSelection).toBe('sample-default')
     view.unmount()
