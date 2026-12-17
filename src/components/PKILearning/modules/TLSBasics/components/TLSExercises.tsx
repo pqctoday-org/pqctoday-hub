@@ -51,6 +51,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'Record the baseline handshake byte count the simulator reports — you will compare it against every subsequent scenario. Note the RSA signature in the CertificateVerify message.',
       apply: () => {
         setClientConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
@@ -61,6 +62,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           },
         })
         setServerConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
@@ -84,6 +86,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'Compare handshake bytes vs Scenario 1. ML-DSA-87 signatures are significantly larger than RSA, increasing the Certificate and CertificateVerify messages.',
       apply: () => {
         setClientConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519'],
           signatureAlgorithms: ['mldsa87', 'rsa_pss_rsae_sha256'],
@@ -94,6 +97,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           },
         })
         setServerConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519'],
           signatureAlgorithms: ['mldsa87', 'rsa_pss_rsae_sha256'],
@@ -117,6 +121,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'Record the handshake bytes and check the "vs baseline" column in the Comparison Table — this shows the percentage increase from the ML-KEM key share (1,184 B, FIPS 203). The Key Exchange badge will show the hybrid group name. Forward secrecy note: because ML-KEM keys are generated fresh per handshake, compromising the server\'s long-term RSA signing key later cannot decrypt past sessions.',
       apply: () => {
         setClientConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519MLKEM768'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
@@ -127,6 +132,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           },
         })
         setServerConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519MLKEM768'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
@@ -150,6 +156,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'This will have the largest handshake overhead. Compare the total bytes with Scenario 1 to quantify the PQC migration cost.',
       apply: () => {
         setClientConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['MLKEM1024'],
           signatureAlgorithms: ['mldsa87'],
@@ -160,6 +167,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           },
         })
         setServerConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['MLKEM1024'],
           signatureAlgorithms: ['mldsa87'],
@@ -183,6 +191,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'Watch for the CertificateRequest message from the server, and the client Certificate + CertificateVerify responses. Both cert verification statuses should show "Verified".',
       apply: () => {
         setClientConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
@@ -193,6 +202,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           },
         })
         setServerConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
@@ -216,6 +226,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'Compare total bytes with Scenario 5 (RSA mTLS) — both sides now send large PQC certificates and signatures, roughly doubling the PQC certificate overhead. Record the handshake bytes for the Comparison Table.',
       apply: () => {
         setClientConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519MLKEM768'],
           signatureAlgorithms: ['mldsa87'],
@@ -226,6 +237,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           },
         })
         setServerConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519MLKEM768'],
           signatureAlgorithms: ['mldsa87'],
@@ -249,6 +261,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'Look for the "HRR" badge and the 2-RTT indicator in results. The Protocol Log shows two ClientHellos: a small first one (X25519 key share only) and a larger retry carrying the ML-KEM-768 + X25519 key share (in the Hub\'s sample capture the ClientHello was 159 B offering only X25519 and 1,337 B offering only the hybrid group; the simulator\'s own sizes may differ). The negotiated group is X25519MLKEM768. Compare with Scenario 3 (same group, 1-RTT): listing X25519MLKEM768 first on the client removes the retry.',
       apply: () => {
         setClientConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519', 'X25519MLKEM768'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
@@ -259,6 +272,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           },
         })
         setServerConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519MLKEM768'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
@@ -282,6 +296,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'The handshake fails with no HRR: the Protocol Log shows one ClientHello, then a fatal handshake_failure alert from the server ("no suitable key share"). A hybrid group does not match a pure ML-KEM or a pure X25519 offer. To fix it, add X25519MLKEM768 to the client groups: listed first it negotiates in 1-RTT; listed after ML-KEM-1024 it triggers an HRR, as in Scenario 7.',
       apply: () => {
         setClientConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['MLKEM1024'],
           signatureAlgorithms: ['mldsa87', 'rsa_pss_rsae_sha256'],
@@ -292,6 +307,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           },
         })
         setServerConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_256_GCM_SHA384'],
           groups: ['X25519MLKEM768'],
           signatureAlgorithms: ['mldsa87', 'rsa_pss_rsae_sha256'],
@@ -315,6 +331,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
         'The negotiated cipher in the result banner should be TLS_AES_128_GCM_SHA256 — the only cipher the server accepts, regardless of client ordering. This shows that the server controls cipher selection in TLS 1.3. To test ordering: add a second cipher to the server (e.g. TLS_AES_256_GCM_SHA384 first) and re-run to see which wins.',
       apply: () => {
         setClientConfig({
+          trustSelection: 'sample-default',
           cipherSuites: [
             'TLS_AES_256_GCM_SHA384',
             'TLS_AES_128_GCM_SHA256',
@@ -330,6 +347,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
           },
         })
         setServerConfig({
+          trustSelection: 'sample-default',
           cipherSuites: ['TLS_AES_128_GCM_SHA256'],
           groups: ['X25519'],
           signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],

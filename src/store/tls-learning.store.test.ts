@@ -3,12 +3,15 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { useTLSStore } from './tls-learning.store'
 import {
   DEFAULT_ROOT_CA,
+  DEFAULT_CLIENT_CERT,
+  DEFAULT_CLIENT_KEY,
   DEFAULT_SERVER_CERT,
   DEFAULT_SERVER_KEY,
   DEFAULT_MLDSA_ROOT_CA,
   DEFAULT_MLDSA_CLIENT_CERT,
   DEFAULT_MLDSA_CLIENT_KEY,
 } from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates'
+import { THREE_TIER_DEFAULT_ROOT_CA } from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates3Tier'
 import * as ExpiredDefaultCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates-expired'
 import * as ExpiredLegacyRsaCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates_RSA-expired'
 
@@ -395,6 +398,101 @@ describe('tls-learning.store migration v4 -> v5', () => {
       expect(clientConfig.signatureAlgorithms).toContain('rsa_pss_pss_sha256')
       // Customized server list stays untouched
       expect(serverConfig.signatureAlgorithms).toEqual(['mldsa87'])
+    })
+  })
+})
+
+describe('tls-learning.store migration v5 -> v6', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  it('restores trustSelection: sample-default when missing on bundled sample Root CAs while preserving custom/empty CAs', () => {
+    const v4ReturningVisitor = {
+      state: {
+        clientConfig: {
+          // Missing trustSelection from pre-provenance storage
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768'],
+          signatureAlgorithms: ['rsa_pss_rsae_sha256'],
+          certificates: {
+            certPem: DEFAULT_CLIENT_CERT,
+            keyPem: DEFAULT_CLIENT_KEY,
+            caPem: DEFAULT_ROOT_CA,
+          },
+          rawConfig: '# legacy client',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        serverConfig: {
+          // Missing trustSelection with custom/empty CA must NOT be converted to sample-default
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768'],
+          signatureAlgorithms: ['rsa_pss_rsae_sha256'],
+          certificates: {
+            certPem: 'custom-server-cert',
+            keyPem: 'custom-server-key',
+            caPem: 'custom-root-ca',
+          },
+          rawConfig: '# legacy custom server',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        runHistory: [],
+        clientMessage: 'Hello Server (Encrypted)',
+        serverMessage: 'Hello Client (Encrypted)',
+      },
+      version: 4,
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(v4ReturningVisitor))
+
+    return useTLSStore.persist.rehydrate()?.then(() => {
+      const { clientConfig, serverConfig } = useTLSStore.getState()
+      expect(clientConfig.trustSelection).toBe('sample-default')
+      expect(serverConfig.trustSelection).toBeUndefined()
+      expect(serverConfig.certificates.caPem).toBe('custom-root-ca')
+    })
+  })
+
+  it('restores trustSelection: sample-default for 3-tier bundled Root CAs and empty legacy certificate objects on v5 -> v6', () => {
+    const v5ReturningVisitor = {
+      state: {
+        clientConfig: {
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768'],
+          signatureAlgorithms: ['rsa_pss_rsae_sha256'],
+          certificates: {
+            caPem: THREE_TIER_DEFAULT_ROOT_CA,
+          },
+          rawConfig: '# v5 client',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        serverConfig: {
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768'],
+          signatureAlgorithms: ['rsa_pss_rsae_sha256'],
+          certificates: {},
+          rawConfig: '# v5 empty server',
+          mode: 'ui',
+          verifyClient: false,
+          clientAuthEnabled: true,
+        },
+        runHistory: [],
+        clientMessage: 'Hello Server (Encrypted)',
+        serverMessage: 'Hello Client (Encrypted)',
+      },
+      version: 5,
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(v5ReturningVisitor))
+
+    return useTLSStore.persist.rehydrate()?.then(() => {
+      const { clientConfig, serverConfig } = useTLSStore.getState()
+      expect(clientConfig.trustSelection).toBe('sample-default')
+      expect(serverConfig.trustSelection).toBe('sample-default')
     })
   })
 })

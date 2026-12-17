@@ -16,6 +16,7 @@ import {
   sampleCertMaterial,
   sampleChainDepthForCertificate,
   sampleIdentityPresetById,
+  shouldFollowSampleDefaultCa,
 } from './utils/sampleTrust'
 import { SampleTrustControls } from './components/SampleTrustControls'
 import { SignatureSizeReference } from './components/SignatureSizeReference'
@@ -42,6 +43,8 @@ const CERTS = [
 
 export const TLSServerPanel: React.FC = () => {
   const {
+    clientConfig,
+    setClientConfig,
     serverConfig,
     setServerConfig,
     setMode,
@@ -84,6 +87,15 @@ export const TLSServerPanel: React.FC = () => {
           keyPem: material.keyPem,
         },
       })
+      if (shouldFollowSampleDefaultCa(clientConfig)) {
+        setClientConfig({
+          trustSelection: 'sample-default',
+          certificates: {
+            ...clientConfig.certificates,
+            caPem: material.caPem,
+          },
+        })
+      }
     }
   }
 
@@ -98,6 +110,15 @@ export const TLSServerPanel: React.FC = () => {
         keyPem: material.keyPem,
       },
     })
+    if (shouldFollowSampleDefaultCa(clientConfig)) {
+      setClientConfig({
+        trustSelection: 'sample-default',
+        certificates: {
+          ...clientConfig.certificates,
+          caPem: material.caPem,
+        },
+      })
+    }
   }
 
   return (

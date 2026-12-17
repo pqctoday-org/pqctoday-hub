@@ -20,6 +20,7 @@ import {
   DEFAULT_MLDSA87_CLIENT_KEY,
   DEFAULT_MLDSA87_CLIENT_CERT,
 } from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates'
+import { isBundledSampleRootCa } from '@/components/PKILearning/modules/TLSBasics/utils/sampleTrust'
 import * as ExpiredDefaultCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates-expired'
 import * as ExpiredLegacyRsaCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates_RSA-expired'
 
@@ -432,7 +433,7 @@ system_default = system_default_sect
     }),
     {
       name: 'tls-learning-storage',
-      version: 5,
+      version: 6,
       storage: createJSONStorage(() => localStorage),
       // Only persist configuration and history, not ephemeral simulation state
       partialize: (state) => ({
@@ -558,6 +559,36 @@ system_default = system_default_sect
           }
           migratePartyToV5(state.clientConfig)
           migratePartyToV5(state.serverConfig)
+        }
+
+        // v5 -> v6: restore `trustSelection: 'sample-default'` on legacy
+        // persisted sessions (`trustSelection === undefined`) whose `caPem` is a
+        // bundled sample Root CA (or whose `certificates` object is still empty),
+        // so switching 2-tier <-> 3-tier chain depth updates the peer's bundled
+        // Root CA instead of leaving a 2-tier Root CA paired with a 3-tier chain.
+        // Custom or deliberately empty CAs keep `trustSelection === undefined`.
+        if (version < 6) {
+          const migratePartyToV6 = (cfg: unknown) => {
+            if (!cfg || typeof cfg !== 'object') return
+            const config = cfg as {
+              trustSelection?: 'sample-default' | 'learner-selected'
+              certificates?: Record<string, unknown>
+            }
+            if (config.trustSelection !== undefined) return
+            const certs =
+              config.certificates && typeof config.certificates === 'object'
+                ? config.certificates
+                : undefined
+            const hasAnyCertMaterial = certs ? Object.values(certs).some(Boolean) : false
+            if (
+              !hasAnyCertMaterial ||
+              (typeof certs?.caPem === 'string' && isBundledSampleRootCa(certs.caPem))
+            ) {
+              config.trustSelection = 'sample-default'
+            }
+          }
+          migratePartyToV6(state.clientConfig)
+          migratePartyToV6(state.serverConfig)
         }
 
         // Revive Date objects in runHistory (JSON serializes Date as ISO string)
