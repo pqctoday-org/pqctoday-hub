@@ -51,7 +51,12 @@ export function readSections(root: HTMLElement, moduleId: string): MapSection[] 
     // reading sections: "Section n of N" counts the others.
     if (el.dataset.readerKind === 'prerequisites' || el.dataset.readerKind === 'end') return
     seen.add(id)
-    const heading = el.querySelector(':scope > [data-section-fold-header] h2, h1, h2, h3, h4')
+    const heading =
+      el.querySelector('[data-fold-orig-heading]') ??
+      Array.from(el.querySelectorAll('h1, h2, h3, h4')).find(
+        (h) => !h.closest('[data-section-fold-header]')
+      ) ??
+      null
     const rawTitle = labels.get(id) || squash(heading?.textContent) || id
     // Strip manual section prefixes ("1. ", "2b. ", "9A. ") because ContentsRail auto-numbers items.
     const title = rawTitle.replace(/^\d+[a-zA-Z]?\.\s+/, '') || rawTitle

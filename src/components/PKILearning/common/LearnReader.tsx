@@ -255,6 +255,9 @@ export function LearnReader({
             child.removeAttribute('hidden')
           }
         }
+        m.el.querySelectorAll('[data-section-slots]').forEach((h) => {
+          if (h.getAttribute('hidden') === 'until-found') h.removeAttribute('hidden')
+        })
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by sectionIdsKey so summary/title updates don't tear down hosts
@@ -280,6 +283,13 @@ export function LearnReader({
           child.setAttribute('hidden', 'until-found')
         }
       }
+      el.querySelectorAll('[data-section-slots]').forEach((h) => {
+        if (isOpen) {
+          if (h.getAttribute('hidden') === 'until-found') h.removeAttribute('hidden')
+        } else {
+          h.setAttribute('hidden', 'until-found')
+        }
+      })
     }
   }, [foldingActive, sections, openIds, foldHosts])
 
