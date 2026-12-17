@@ -92,10 +92,7 @@ test('PLAY → Executive Overview starts the narrated run with working transport
   await expect(modal.getByText(/Play it yourself/i)).toBeVisible()
 
   // Start the Executive Overview (first card's Play button).
-  await modal
-    .getByRole('button', { name: /▶ Play$/ })
-    .first()
-    .click()
+  await modal.getByRole('button', { name: 'Play', exact: true }).first().click()
 
   // The scenario-framing / pass-intro cards auto-advance (voice-off hold is
   // short) — click through one if it's up, but don't require it: the stable

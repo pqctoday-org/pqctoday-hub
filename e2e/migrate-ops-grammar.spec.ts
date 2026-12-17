@@ -187,11 +187,14 @@ test.describe('Migrate: replace what you own and plan', () => {
       expect(total).toBeGreaterThan(50)
       const rows = products.locator('[data-record-tag]')
       await expect(rows).toHaveCount(25)
-      const fmt = (n: number) => n.toLocaleString('en-GB')
-      await expect(products.getByText(`Showing 1–25 of ${fmt(total)}`)).toBeVisible()
+      // ReplaceTab groups multi-CPU builds into a single row, so the paged list count can be <= total.
+      const showing = products.getByText(/^Showing 1–25 of [\d,]+$/)
+      await expect(showing).toBeVisible()
+      const groupedTotal = (await showing.textContent())!.replace('Showing 1–25 of ', '')
+      expect(Number(groupedTotal.replace(/,/g, ''))).toBeLessThanOrEqual(total)
       await products.getByRole('button', { name: 'Show 25 more' }).click()
       await expect(rows).toHaveCount(50)
-      await expect(products.getByText(`Showing 1–50 of ${fmt(total)}`)).toBeVisible()
+      await expect(products.getByText(`Showing 1–50 of ${groupedTotal}`)).toBeVisible()
     })
   }
 

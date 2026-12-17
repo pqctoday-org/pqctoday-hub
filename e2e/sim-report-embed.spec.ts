@@ -24,7 +24,7 @@ test.describe('Simulation — Executive Report embeds under the sim header', () 
       localStorage.setItem('pqc-tour-completed', 'true')
       localStorage.setItem(
         'pqc-simulation',
-        JSON.stringify({ state: { tourSeen: true }, version: 12 })
+        JSON.stringify({ state: { tourSeen: true, difficulty: 'easy' }, version: 12 })
       )
       localStorage.setItem(
         'pqc-assessment-form',

@@ -37,10 +37,7 @@ for (const [name, viewport] of [
       await seedHub(page)
     })
 
-    const glossaryPanel = (p: Page) =>
-      isPhone(p)
-        ? p.getByRole('dialog', { name: 'Glossary', exact: true })
-        : p.getByRole('region', { name: 'Glossary', exact: true })
+    const glossaryPanel = (p: Page) => p.getByRole('dialog', { name: 'Glossary', exact: true })
 
     async function closeGlossary(p: Page, panel: Locator) {
       if (isPhone(p)) await panel.getByRole('button', { name: 'Close', exact: true }).click()
