@@ -144,7 +144,7 @@ const INITIAL_ATTRIBUTES: X509Attribute[] = [
     label: 'Common Name',
     oid: 'CN',
     status: 'mandatory',
-    value: '',
+    value: 'PQC Demo Root CA',
     enabled: true,
     placeholder: 'e.g., Root CA',
     description: 'The name of the Root CA.',
@@ -483,15 +483,21 @@ export const RootCAGenerator: React.FC<RootCAGeneratorProps> = ({ onComplete }) 
 
       if (!keyFile) throw new Error('Key file preparation failed')
 
+      const activeSubjectRdns = attributes.filter(
+        (a) => a.enabled && a.elementType === 'SubjectRDN' && a.value.trim().length > 0
+      )
+      if (activeSubjectRdns.length === 0) {
+        throw new Error(
+          'Subject Distinguished Name requires at least one non-empty attribute (for example, Common Name / CN).'
+        )
+      }
+
       // Identify custom OIDs (numeric OIDs that are NOT in the known list)
-      const customOids = attributes
+      const customOids = activeSubjectRdns
         .filter(
           (a) =>
-            a.enabled &&
-            a.elementType === 'SubjectRDN' &&
             // eslint-disable-next-line security/detect-unsafe-regex
-            /^\d+(\.\d+)+$/.test(a.id) &&
-            !KNOWN_OIDS[a.id]
+            /^\d+(\.\d+)+$/.test(a.id) && !KNOWN_OIDS[a.id]
         )
         .map((a, index) => ({
           oid: a.id,
@@ -531,22 +537,20 @@ x509_extensions = v3_ca
       }
 
       configContent += `\n[ dn ]\n`
-      attributes
-        .filter((a) => a.enabled && a.elementType === 'SubjectRDN')
-        .forEach((a) => {
-          const safeValue = escapeConfigValue(a.value)
-          if (KNOWN_OIDS[a.id]) {
-            configContent += `${KNOWN_OIDS[a.id]} = ${safeValue}\n`
-            // eslint-disable-next-line security/detect-unsafe-regex
-          } else if (/^\d+(\.\d+)+$/.test(a.id)) {
-            const custom = customOids.find((o) => o.oid === a.id)
-            if (custom) {
-              configContent += `${custom.name} = ${safeValue}\n`
-            }
-          } else {
-            configContent += `${a.id} = ${safeValue}\n`
+      activeSubjectRdns.forEach((a) => {
+        const safeValue = escapeConfigValue(a.value.trim())
+        if (KNOWN_OIDS[a.id]) {
+          configContent += `${KNOWN_OIDS[a.id]} = ${safeValue}\n`
+          // eslint-disable-next-line security/detect-unsafe-regex
+        } else if (/^\d+(\.\d+)+$/.test(a.id)) {
+          const custom = customOids.find((o) => o.oid === a.id)
+          if (custom) {
+            configContent += `${custom.name} = ${safeValue}\n`
           }
-        })
+        } else {
+          configContent += `${a.id} = ${safeValue}\n`
+        }
+      })
 
       configContent += `\n[ v3_ca ]\n`
       if (!selectedProfile) {

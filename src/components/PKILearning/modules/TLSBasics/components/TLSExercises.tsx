@@ -16,6 +16,7 @@ import {
   DEFAULT_MLDSA87_CLIENT_KEY,
   DEFAULT_MLDSA87_ROOT_CA,
 } from '../utils/defaultCertificates'
+import * as ExpiredDefaultCerts from '../utils/defaultCertificates-expired'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
 
@@ -336,6 +337,41 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
             certPem: DEFAULT_SERVER_CERT,
             keyPem: DEFAULT_SERVER_KEY,
             caPem: DEFAULT_ROOT_CA,
+          },
+          verifyClient: false,
+        })
+      },
+    },
+    {
+      id: 'expired-cert-rejection',
+      title: '10. Expired Certificate Rejection',
+      description:
+        'Load an archived RSA-2048 server certificate whose notAfter validity window has passed, while trusting the exact Root CA that signed it. See how OpenSSL path validation rejects expired certificates even when the cryptographic signature and issuer chain match.',
+      badge: 'Certificate Expiry',
+      badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
+      observe:
+        'The handshake aborts during certificate verification: the Protocol Log reports "certificate has expired" (X509_V_ERR_CERT_HAS_EXPIRED) and the client sends a fatal certificate_expired alert — distinct from an "unable to get local issuer certificate" trust-anchor mismatch. In production, check upcoming expirations before an outage with: openssl x509 -checkend 2592000 -noout -in server.crt (exits non-zero if the certificate expires within 30 days).',
+      apply: () => {
+        setClientConfig({
+          trustSelection: 'learner-selected',
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768', 'X25519'],
+          signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
+          certificates: {
+            certPem: ExpiredDefaultCerts.DEFAULT_CLIENT_CERT,
+            keyPem: ExpiredDefaultCerts.DEFAULT_CLIENT_KEY,
+            caPem: ExpiredDefaultCerts.DEFAULT_ROOT_CA,
+          },
+        })
+        setServerConfig({
+          trustSelection: 'learner-selected',
+          cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+          groups: ['X25519MLKEM768', 'X25519'],
+          signatureAlgorithms: ['rsa_pss_rsae_sha256', 'ecdsa_secp256r1_sha256'],
+          certificates: {
+            certPem: ExpiredDefaultCerts.DEFAULT_SERVER_CERT,
+            keyPem: ExpiredDefaultCerts.DEFAULT_SERVER_KEY,
+            caPem: ExpiredDefaultCerts.DEFAULT_ROOT_CA,
           },
           verifyClient: false,
         })

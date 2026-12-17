@@ -11,12 +11,16 @@ import { Button } from '@/components/ui/button'
 import { Expander, TagChip } from '@/components/grammar'
 import {
   SAMPLE_IDENTITIES,
+  type SampleChainDepth,
   initialSampleCertificateSelection,
+  sampleCertMaterial,
+  sampleChainDepthForCertificate,
   sampleIdentityPresetById,
 } from './utils/sampleTrust'
 import { SampleTrustControls } from './components/SampleTrustControls'
 import { SignatureSizeReference } from './components/SignatureSizeReference'
 import {
+  ChainDepthChoice,
   CipherChoices,
   GroupChoices,
   MessageView,
@@ -62,6 +66,7 @@ export const TLSClientPanel: React.FC = () => {
   const [inspectCert, setInspectCert] = useState<{ pem: string; title: string } | null>(null)
 
   const isConnected = sessionStatus === 'connected'
+  const chainDepth = sampleChainDepthForCertificate(clientConfig.certificates.certPem)
 
   // Handle Cert Selection
   const handleCertSelection = (nextSelection: string) => {
@@ -85,14 +90,28 @@ export const TLSClientPanel: React.FC = () => {
     }
     const preset = sampleIdentityPresetById(nextSelection)
     if (preset) {
+      const material = sampleCertMaterial(preset, 'client', chainDepth)
       setClientConfig({
         certificates: {
           ...clientConfig.certificates,
-          certPem: preset.clientCert,
-          keyPem: preset.clientKey,
+          certPem: material.certPem,
+          keyPem: material.keyPem,
         },
       })
     }
+  }
+
+  const handleChainDepthChange = (nextDepth: SampleChainDepth) => {
+    const preset = sampleIdentityPresetById(certSelection)
+    if (!preset) return
+    const material = sampleCertMaterial(preset, 'client', nextDepth)
+    setClientConfig({
+      certificates: {
+        ...clientConfig.certificates,
+        certPem: material.certPem,
+        keyPem: material.keyPem,
+      },
+    })
   }
 
   return (
@@ -107,12 +126,7 @@ export const TLSClientPanel: React.FC = () => {
           <span
             className={clsx('w-3 h-3 rounded-full', isConnected ? 'bg-success' : 'bg-primary')}
           />
-          TLS Client{' '}
-          {isConnected && (
-            <TagChip className="text-success bg-success/10 px-2 py-0.5 rounded ml-2">
-              Connected
-            </TagChip>
-          )}
+          TLS Client {isConnected && <TagChip>Connected</TagChip>}
         </h2>
         <PartyLens
           side="client"
@@ -228,6 +242,17 @@ export const TLSClientPanel: React.FC = () => {
                     </Button>
                   )}
                 </div>
+
+                {certSelection !== 'custom' && certSelection !== 'none' && (
+                  <div className="mt-3">
+                    <ChainDepthChoice
+                      side="client"
+                      value={chainDepth}
+                      disabled={isConnected}
+                      onChange={handleChainDepthChange}
+                    />
+                  </div>
+                )}
 
                 {certSelection === 'custom' && (
                   <div className="space-y-3 mt-3">

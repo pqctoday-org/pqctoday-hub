@@ -80,6 +80,16 @@ function pemToDerSize(pem: string): number {
   return Math.floor((b64.length * 3) / 4) - padding
 }
 
+/** End-entity / wire credential DER bytes (excludes trust-store Root CAs). */
+function subjectDerSize(certs: IssuedCertView[]): number {
+  return certs.filter((c) => c.role !== 'ca').reduce((sum, c) => sum + pemToDerSize(c.pem), 0)
+}
+
+/** Trust-store Issuer CA DER bytes (0 when self-signed or unsigned). */
+function issuerCaDerSize(certs: IssuedCertView[]): number {
+  return certs.filter((c) => c.role === 'ca').reduce((sum, c) => sum + pemToDerSize(c.pem), 0)
+}
+
 /** The checks of one format as verdict rows: the summary line first, then one row per check. */
 function verdictRowsOf(formatId: HybridFormatId, result: FormatResult): VerdictRowData[] {
   if (result.checks.length === 0) return []
@@ -296,10 +306,23 @@ export const HybridCertFormats: React.FC = () => {
               compositeSigning === 'one-call'
                 ? hybridCryptoService.generateCompositeCertOneCall.bind(hybridCryptoService)
                 : hybridCryptoService.generateCompositeCert.bind(hybridCryptoService)
-            const r = await generate(subject, M, hSession, track, chosen.profile, run)
+            const r = await generate(subject, M, hSession, track, chosen.profile, run, {
+              withIssuerCA: true,
+            })
             const checks: VerificationCheck[] = []
             if (!r.error) {
-              const v = await verifyCompositeCert(pemToDer(r.pem))
+              const caDer = r.caPem ? pemToDer(r.caPem) : undefined
+              if (caDer) {
+                const vCa = await verifyCompositeCert(caDer)
+                checks.push({
+                  name: `CA: ${chosen.profile.label.replace(/^id-/, '')} self-signature verifies`,
+                  ok: vCa.valid,
+                  detail: vCa.errors.join(' '),
+                })
+              }
+              const v = caDer
+                ? await verifyCompositeCert(pemToDer(r.pem), caDer)
+                : await verifyCompositeCert(pemToDer(r.pem))
               checks.push(
                 {
                   name: `${v.mldsa?.algorithm ?? 'ML-DSA'} component verifies`,
@@ -310,7 +333,9 @@ export const HybridCertFormats: React.FC = () => {
                   ok: v.classical?.verified === true,
                 },
                 {
-                  name: 'RFC 10073 self-signature profile and both components',
+                  name: caDer
+                    ? 'RFC 10073 CA-issued profile and both components'
+                    : 'RFC 10073 self-signature profile and both components',
                   ok: v.valid,
                   detail: v.errors.join(' '),
                 }
@@ -320,6 +345,17 @@ export const HybridCertFormats: React.FC = () => {
               certs: r.error
                 ? []
                 : [
+                    ...(r.caPem
+                      ? [
+                          {
+                            label: `Workshop CA (${chosen.profile.label.replace(/^id-/, '')})`,
+                            pem: r.caPem,
+                            parsed: r.caParsed ?? '',
+                            type: 'pqc' as const,
+                            role: 'ca' as const,
+                          },
+                        ]
+                      : []),
                     {
                       label: `Composite: ${chosen.profile.label.replace(/^id-/, '')}${compositeSigning === 'one-call' ? ' (one CKM_COMP_SIG call)' : ''}`,
                       pem: r.pem,
@@ -741,8 +777,8 @@ export const HybridCertFormats: React.FC = () => {
           )}
           {result && !result.error && (
             <div className="space-y-3">
-              {/* Timing + DER size */}
-              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+              {/* Timing + DER size (end-entity separated from trust-store CA) */}
+              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                 <span>
                   Total:{' '}
                   <strong className="text-foreground">
@@ -750,11 +786,19 @@ export const HybridCertFormats: React.FC = () => {
                   </strong>
                 </span>
                 <span>
-                  DER:{' '}
+                  End-Entity DER:{' '}
                   <strong className="text-foreground">
-                    {formatBytes(result.certs.reduce((sum, c) => sum + pemToDerSize(c.pem), 0))}
+                    {formatBytes(subjectDerSize(result.certs))}
                   </strong>
                 </span>
+                {issuerCaDerSize(result.certs) > 0 && (
+                  <span>
+                    CA DER:{' '}
+                    <strong className="text-foreground">
+                      {formatBytes(issuerCaDerSize(result.certs))}
+                    </strong>
+                  </span>
+                )}
                 <span>
                   Certs: <strong className="text-foreground">{result.certs.length}</strong>
                 </span>
@@ -1092,13 +1136,31 @@ export const HybridCertFormats: React.FC = () => {
                     ))}
                   </tr>
                   <tr className="border-b border-border/50">
-                    <td className="p-2 text-muted-foreground">DER Size</td>
+                    <td className="p-2 text-muted-foreground">End-Entity DER (wire)</td>
                     {comparisonFormats.map((fmt) => {
                       const r = results[fmt.id]
-                      const size = r?.certs.reduce((s, c) => s + pemToDerSize(c.pem), 0) ?? 0
+                      const size = r ? subjectDerSize(r.certs) : 0
                       return (
                         <td key={fmt.id} className="p-2 text-center font-mono text-xs">
-                          {r && !r.error && size > 0 ? `${size} B` : '—'}
+                          {r && !r.error && size > 0 ? `${size.toLocaleString()} B` : '—'}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                  <tr className="border-b border-border/50">
+                    <td className="p-2 text-muted-foreground">Issuer CA DER (trust store)</td>
+                    {comparisonFormats.map((fmt) => {
+                      const r = results[fmt.id]
+                      const caSize = r ? issuerCaDerSize(r.certs) : 0
+                      return (
+                        <td key={fmt.id} className="p-2 text-center font-mono text-xs">
+                          {!r || r.error
+                            ? '—'
+                            : caSize > 0
+                              ? `${caSize.toLocaleString()} B`
+                              : fmt.id === 'unsigned-kem'
+                                ? 'Unsigned'
+                                : 'Self-signed'}
                         </td>
                       )
                     })}

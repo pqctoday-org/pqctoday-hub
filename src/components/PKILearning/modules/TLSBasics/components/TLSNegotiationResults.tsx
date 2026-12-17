@@ -2,15 +2,16 @@
 import React, { useState, useEffect } from 'react'
 import { clsx } from 'clsx'
 import { Lock, FileText, Check, Copy, Activity } from 'lucide-react'
-import { AsnConvert } from '@peculiar/asn1-schema'
-import { Certificate } from '@peculiar/asn1-x509'
 import { type SimulationResult, useTLSStore } from '@/store/tls-learning.store'
 import { CryptoLogDisplay } from './CryptoLogDisplay'
 import type { TraceEvent } from './CryptoLogDisplay'
 import { KeyColumn } from './KeyOverview'
 import { sampleIdentityLabel } from '../utils/sampleTrust'
+import { getCaTypeFromPem } from '../utils/caKeyType'
+import { calculateTlsProtocolOverhead } from '../utils/parseTLSSimulationResult'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 // Determine identity from certificate PEM (independent per side)
 const getIdentityFromCert = (certPem: string | undefined): string => {
@@ -18,56 +19,7 @@ const getIdentityFromCert = (certPem: string | undefined): string => {
   return sampleIdentityLabel(certPem) ?? 'Custom'
 }
 
-// SubjectPublicKeyInfo algorithm OIDs (RFC 5280 section 4.1.2.7) for the CA key labels.
-const CA_KEY_OIDS: Record<string, string> = {
-  '1.2.840.113549.1.1.1': 'RSA', // rsaEncryption, RFC 8017
-  '1.3.101.112': 'Ed25519', // RFC 8410
-  '1.3.101.113': 'Ed448', // RFC 8410
-  '2.16.840.1.101.3.4.3.17': 'ML-DSA-44', // FIPS 204
-  '2.16.840.1.101.3.4.3.18': 'ML-DSA-65',
-  '2.16.840.1.101.3.4.3.19': 'ML-DSA-87',
-}
-const EC_PUBLIC_KEY_OID = '1.2.840.10045.2.1' // id-ecPublicKey, RFC 5480
-// DER of the namedCurve parameter (an OBJECT IDENTIFIER), RFC 5480 section 2.1.1.1
-const EC_CURVES: Record<string, string> = {
-  '06082a8648ce3d030107': 'P-256',
-  '06052b81040022': 'P-384',
-  '06052b81040023': 'P-521',
-}
-const UNKNOWN_CA_KEY_TYPE = 'Unknown'
-
-const spkiLabel = (der: Uint8Array): string => {
-  const algorithm = AsnConvert.parse(der, Certificate).tbsCertificate.subjectPublicKeyInfo.algorithm
-  if (algorithm.algorithm === EC_PUBLIC_KEY_OID) {
-    const params = algorithm.parameters
-      ? Array.from(new Uint8Array(algorithm.parameters), (b) => b.toString(16).padStart(2, '0'))
-      : []
-    const curve = EC_CURVES[params.join('')]
-    return curve ? `EC (${curve})` : 'EC'
-  }
-  return CA_KEY_OIDS[algorithm.algorithm] ?? UNKNOWN_CA_KEY_TYPE
-}
-
-/**
- * Label the CA by the SubjectPublicKeyInfo algorithm inside the CA certificate itself.
- * PEM bodies are base64 DER, so the text of the PEM never names the algorithm; a PEM that
- * cannot be parsed or uses an unlisted algorithm stays "Unknown" rather than defaulting to RSA.
- */
-const getCaTypeFromPem = (caPem: string | undefined): string => {
-  if (!caPem) return 'N/A'
-  const blocks =
-    caPem.match(/-----BEGIN CERTIFICATE-----[A-Za-z0-9+/=\s]+?-----END CERTIFICATE-----/g) ?? []
-  const labels = blocks.map((block) => {
-    try {
-      const base64 = block.replace(/-----(BEGIN|END) CERTIFICATE-----|\s/g, '')
-      const der = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
-      return spkiLabel(der)
-    } catch {
-      return UNKNOWN_CA_KEY_TYPE
-    }
-  })
-  return labels.length > 0 ? [...new Set(labels)].join(' + ') : UNKNOWN_CA_KEY_TYPE
-}
+export { getCaTypeFromPem }
 
 // One result object represents one execution even when multiple views render it.
 const recordedResults = new WeakSet<SimulationResult>()
@@ -111,23 +63,9 @@ export const TLSNegotiationResults: React.FC = () => {
       results.status !== 'failed'
     const negotiatedCipher = connectionEvent?.details?.match(/Negotiated: (.+)/)?.[1]
 
-    // Calculate overhead
-    let totalBytes = 0
-    let handshakeBytes = 0
-    let appDataBytes = 0
-    let handshakeComplete = false
-    events.forEach((e) => {
-      if (e.event === 'handshake_done') handshakeComplete = true
-      if (e.event === 'crypto_trace_state') {
-        const match = e.details.match(/^dec (\d+)/)
-        if (match) {
-          const bytes = parseInt(match[1], 10)
-          totalBytes += bytes
-          if (!handshakeComplete) handshakeBytes += bytes
-          else appDataBytes += bytes
-        }
-      }
-    })
+    // Calculate exact network wire overhead (handshake, session tickets, application data)
+    const { totalBytes, handshakeBytes, sessionTicketBytes, appDataBytes } =
+      calculateTlsProtocolOverhead(events)
 
     // Extract key exchange and signature from events
     const keyExchangeEvent = events.find((e) => e.details.includes('Key Exchange:'))
@@ -165,6 +103,7 @@ export const TLSNegotiationResults: React.FC = () => {
       serverCaKeyType,
       totalBytes,
       handshakeBytes,
+      sessionTicketBytes,
       appDataBytes,
       success: isSuccess ?? false,
       roundTrips: rtt,
@@ -211,38 +150,7 @@ export const TLSNegotiationResults: React.FC = () => {
   const roundTripsEvent = events.find((e) => e.event === 'round_trips')
   const roundTrips = roundTripsEvent?.details || '1'
 
-  // Calculate Protocol Overhead from crypto traces
-  // Parse "dec XXX" from crypto_trace_state events to get total bytes
-  const calculateProtocolOverhead = () => {
-    let totalBytes = 0
-    let handshakeBytes = 0
-    let appDataBytes = 0
-    let handshakeComplete = false
-
-    events.forEach((e) => {
-      if (e.event === 'handshake_done') {
-        handshakeComplete = true
-      }
-
-      if (e.event === 'crypto_trace_state') {
-        // Parse "dec XXX" format
-        const match = e.details.match(/^dec (\d+)/)
-        if (match) {
-          const bytes = parseInt(match[1], 10)
-          totalBytes += bytes
-          if (!handshakeComplete) {
-            handshakeBytes += bytes
-          } else {
-            appDataBytes += bytes
-          }
-        }
-      }
-    })
-
-    return { totalBytes, handshakeBytes, appDataBytes }
-  }
-
-  const overhead = calculateProtocolOverhead()
+  const overhead = calculateTlsProtocolOverhead(events)
 
   return (
     <div className="flex flex-col gap-4 h-full">
@@ -352,26 +260,26 @@ export const TLSNegotiationResults: React.FC = () => {
           </div>
         )}
 
-        {/* Protocol Overhead - Total Data Exchanged */}
+        {/* Protocol Overhead - Network Wire Bytes Exchanged */}
         {overhead.totalBytes > 0 && (
-          <div className="flex gap-4 text-sm pt-2 border-t border-current/20">
+          <div className="flex flex-wrap gap-4 text-sm pt-2 border-t border-current/20">
             <div className="flex items-center gap-2">
-              <span className="text-muted-foreground text-xs">Total Data:</span>
-              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 type-chip">
-                {(overhead.totalBytes / 1024).toFixed(2)} KiB
-              </span>
+              <span className="text-muted-foreground text-xs">Total Wire:</span>
+              <TagChip>{(overhead.totalBytes / 1024).toFixed(2)} KiB</TagChip>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">Handshake:</span>
-              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 type-chip">
-                {(overhead.handshakeBytes / 1024).toFixed(2)} KiB
-              </span>
+              <TagChip>{(overhead.handshakeBytes / 1024).toFixed(2)} KiB</TagChip>
             </div>
+            {overhead.sessionTicketBytes > 0 && (
+              <div className="flex items-center gap-2">
+                <span className="text-muted-foreground text-xs">Session Tickets:</span>
+                <TagChip>{overhead.sessionTicketBytes} B</TagChip>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <span className="text-muted-foreground text-xs">App Data:</span>
-              <span className="font-mono bg-background/50 px-2 py-0.5 rounded border border-border/50 type-chip">
-                {overhead.appDataBytes} B
-              </span>
+              <TagChip>{overhead.appDataBytes} B</TagChip>
             </div>
           </div>
         )}

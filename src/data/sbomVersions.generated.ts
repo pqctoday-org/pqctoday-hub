@@ -429,8 +429,8 @@ export const SBOM_BUILDS: Readonly<
   },
   'openssl-pkcs11': {
     repo: 'pqctoday-org/pqctoday-hsm',
-    commit: 'fd2a7bad0878fd2fdef77cfe6ed6c76a03e1a697',
-    sha256: '14018bc6a684babf4c1db381de73e226cc73f6f6b51a2d29fa52ea051203ee29',
+    commit: 'b928f007a96a61472c495cae262dbce8a1bfee6e',
+    sha256: '0112b1eb0d3d135af191c7bf0554cb5506d86e12ec0af63c429b8d29f14e19d4',
   },
   'pqctoday-tpm': {
     repo: 'pqctoday-org/pqctoday-tpm',

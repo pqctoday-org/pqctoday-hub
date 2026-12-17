@@ -105,9 +105,12 @@ export const CRLGenerator: React.FC<CRLGeneratorProps> = ({ onComplete }) => {
 
       let serial = 'unknown'
       if (!serialResult.error) {
-        // Output: "serial=01234567ABCD..."
+        // Output: "serial=01234567ABCD..." — OpenSSL ca index.txt requires even-length hex serials
         const match = serialResult.stdout.match(/serial=([0-9A-Fa-f]+)/)
-        if (match) serial = match[1].toUpperCase()
+        if (match) {
+          const rawHex = match[1].toUpperCase()
+          serial = rawHex.length % 2 === 1 ? `0${rawHex}` : rawHex
+        }
       }
 
       const revocationDate = formatUtcTime()
@@ -169,12 +172,23 @@ export const CRLGenerator: React.FC<CRLGeneratorProps> = ({ onComplete }) => {
           const revDate = entry.revocationDate
           const reasonCode = entry.reason !== 'unspecified' ? entry.reason : ''
           const revField = reasonCode ? `${revDate},${reasonCode}` : revDate
-          // S5-B fix: use the cert's Subject DN from metadata, not its filename
+          // S5-B fix: use the cert's Subject DN from metadata (slash-separated for OpenSSL TXT_DB), not its filename
           const certArtifact = endEntityCerts.find((c) => c.id === entry.certId)
-          const subjectDN = certArtifact?.metadata?.subject || `/CN=${entry.certName}`
-          indexContent += `R\t${expiry}\t${revField}\t${entry.serial}\tunknown\t${subjectDN}\n`
+          const rawSubject = certArtifact?.metadata?.subject
+          const subjectDN =
+            rawSubject && rawSubject !== 'Extracted from CSR'
+              ? rawSubject.startsWith('/')
+                ? rawSubject
+                : `/${rawSubject}`
+              : `/CN=${entry.certName}`
+          const normalizedSerial =
+            entry.serial.length % 2 === 1 && /^[0-9A-Fa-f]+$/.test(entry.serial)
+              ? `0${entry.serial.toUpperCase()}`
+              : entry.serial
+          indexContent += `R\t${expiry}\t${revField}\t${normalizedSerial}\tunknown\t${subjectDN}\n`
           setOutput(
-            (prev) => prev + `  Serial ${entry.serial}: ${entry.reason} (subject: ${subjectDN})\n`
+            (prev) =>
+              prev + `  Serial ${normalizedSerial}: ${entry.reason} (subject: ${subjectDN})\n`
           )
         }
       } else {

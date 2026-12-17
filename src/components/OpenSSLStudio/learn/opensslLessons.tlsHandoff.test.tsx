@@ -14,7 +14,7 @@ import { useOpenSSLStore } from '../store'
 import { useTLSStore } from '@/store/tls-learning.store'
 import { useSampleTrustDefaults } from '@/components/PKILearning/modules/TLSBasics/utils/useSampleTrustDefaults'
 import { TLSServerPanel } from '@/components/PKILearning/modules/TLSBasics/TLSServerPanel'
-import { DEFAULT_SERVER_CERT } from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates'
+import { THREE_TIER_DEFAULT_SERVER_CHAIN } from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates3Tier'
 
 const capstone = OPENSSL_LESSONS.find((l) => l.id === 'capstone-tls')!
 const lessonText = [
@@ -77,7 +77,7 @@ describe('capstone hand-off to the TLS Simulator', () => {
       </MemoryRouter>
     )
     const { certPem, keyPem } = useTLSStore.getState().serverConfig.certificates
-    expect(certPem).toBe(DEFAULT_SERVER_CERT)
+    expect(certPem).toBe(THREE_TIER_DEFAULT_SERVER_CHAIN)
     expect(certPem).not.toBe(LESSON_CERT_PEM)
     expect(keyPem).not.toBe(LESSON_KEY_PEM)
   })
