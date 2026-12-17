@@ -102,14 +102,10 @@ describe('instantSearch — cold-start lightweight entity/route/glossary/tool/al
         )
       ).toBe(true)
       expect(
-        vendorHits.some(
-          (r) => r.source === 'vendors' && r.deepLink?.startsWith('/migrate?vendor=')
-        )
+        vendorHits.some((r) => r.source === 'vendors' && r.deepLink?.startsWith('/migrate?vendor='))
       ).toBe(true)
       expect(
-        libraryHits.some(
-          (r) => r.source === 'library' && r.deepLink?.startsWith('/library?ref=')
-        )
+        libraryHits.some((r) => r.source === 'library' && r.deepLink?.startsWith('/library?ref='))
       ).toBe(true)
       expect(
         aiHits.some((r) => r.source === 'ai-references' && r.deepLink?.startsWith('/ai?id=AI%3A'))
