@@ -86,7 +86,9 @@ for (const moduleId of ALL_MODULE_IDS) {
       await expect(toggle).toHaveAttribute('aria-expanded', 'true')
       const items = checklist.locator('ul > li')
       await expect(items).toHaveCount(spec!.productionCapabilities.length)
-      await expect(items).toHaveText(spec!.productionCapabilities)
+      await expect(items).toHaveText(
+        spec!.productionCapabilities.map((s) => s.replace(/`([^`\n]+)`/g, '$1'))
+      )
     }
 
     expect(runtimeErrors, `Runtime errors opening /learn/${moduleId}`).toEqual([])

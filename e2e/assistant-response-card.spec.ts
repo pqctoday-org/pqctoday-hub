@@ -239,7 +239,7 @@ test.describe('Response card, wide screen', () => {
     await expect.poll(async () => (await widths(page)).padding).toBe(520)
 
     // Drag the left edge 80 px to the left.
-    const handle = drawer.getByRole('separator', { name: 'Resize the Assistant' })
+    const handle = drawer.getByRole('separator', { name: 'Resize Assistant' })
     await expect(handle).toHaveAttribute('aria-valuenow', '520')
     // The drawer slides in: grab the handle once it has stopped moving.
     let box = (await handle.boundingBox())!
@@ -283,7 +283,7 @@ test.describe('Response card, wide screen', () => {
     await drawer.getByRole('button', { name: 'Wider' }).click()
     await expect.poll(async () => (await widths(page)).drawer).toBe(460)
 
-    const handle = drawer.getByRole('separator', { name: 'Resize the Assistant' })
+    const handle = drawer.getByRole('separator', { name: 'Resize Assistant' })
     await handle.focus()
     await page.keyboard.press('ArrowLeft')
     await expect.poll(async () => (await widths(page)).drawer).toBe(480)

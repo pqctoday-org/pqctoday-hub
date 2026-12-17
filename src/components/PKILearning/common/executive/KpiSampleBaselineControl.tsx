@@ -2,7 +2,6 @@
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { ToolStartBar } from '@/components/BusinessCenter/widgets/ToolStartBar'
-import { verbLabel } from '@/components/grammar'
 
 interface KpiSampleBaselineControlProps {
   loaded: boolean
@@ -22,15 +21,11 @@ export const KpiSampleBaselineControl: React.FC<KpiSampleBaselineControlProps> =
 }) => (
   <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
     {/* The KPIs the reader does not type in come from their own data; clearing the sample shows them again. */}
-    <ToolStartBar loadSample={onLoad} seedFromAssessment={onClear} />
+    <ToolStartBar loadSample={loaded ? undefined : onLoad} seedFromAssessment={onClear} />
     <div className="flex flex-wrap items-center gap-2">
-      {loaded ? (
+      {loaded && (
         <Button type="button" variant="outline" size="sm" onClick={onClear}>
           Clear sample baseline
-        </Button>
-      ) : (
-        <Button type="button" variant="outline" size="sm" onClick={onLoad}>
-          {verbLabel('loadSample')}
         </Button>
       )}
       <span role="status">

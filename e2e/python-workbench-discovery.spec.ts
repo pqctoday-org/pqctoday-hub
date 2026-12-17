@@ -23,7 +23,7 @@ for (const width of [1280, 390]) {
     await expect(scope).toContainText('cannot open TLS sockets or validate certificates')
     await expect(scope.getByRole('link', { name: 'Pyodide’s documented limits' })).toHaveAttribute(
       'href',
-      'https://pyodide.org/en/314.0.8/usage/wasm-constraints.html'
+      'https://pyodide.org/en/stable/usage/wasm-constraints.html'
     )
   })
 

@@ -224,6 +224,7 @@ const SandboxRuntimeToggle: React.FC = () => {
   const status = useSandboxStore((s) => s.status)
   const probe = useSandboxStore((s) => s.probe)
   const disable = useSandboxStore((s) => s.disable)
+  const setLocalSandboxEnabled = useSandboxStore((s) => s.setLocalSandboxEnabled)
   const runtimeOn = isSandboxAvailable(status)
   const [open, setOpen] = useState(false)
   const wrapperRef = React.useRef<HTMLDivElement | null>(null)
@@ -252,7 +253,9 @@ const SandboxRuntimeToggle: React.FC = () => {
       setOpen(false)
       return
     }
-    // Off → try to connect; reveal the access path if it can't.
+    // Off → explicit user opt-in to probe the local/configured sandbox runtime;
+    // reveal the access path if it can't connect.
+    setLocalSandboxEnabled(true)
     void probe()
     setOpen(true)
   }

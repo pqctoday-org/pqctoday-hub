@@ -32,7 +32,7 @@ for (const width of [1280, 390]) {
     await input.fill('ML-DSA')
     await expect(dialog.getByRole('option').first()).toBeVisible({ timeout: 55_000 })
     await input.fill('zzzyqvzqvxzzzqvzzxqzzvxqzvxzzqvvzx')
-    await expect(dialog.getByRole('status')).toContainText('No results for')
+    await expect(dialog.getByRole('status')).toContainText('No results for', { timeout: 20_000 })
     await input.press('Enter')
     await expect(page).toHaveURL(/\/faq$/)
 

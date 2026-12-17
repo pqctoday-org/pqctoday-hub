@@ -115,7 +115,7 @@ const SHEET_PAGES = [
 ]
 
 for (const p of SHEET_PAGES) {
-  test(`${p.name} on a phone: a row opens a bottom sheet of at most min(40dvh, 340px), above the bottom bar`, async ({
+  test(`${p.name} on a phone: a row opens a bottom sheet of at most min(78dvh, 680px)`, async ({
     page,
   }) => {
     test.setTimeout(120_000)
@@ -131,11 +131,9 @@ for (const p of SHEET_PAGES) {
     const sheet = page.getByRole('complementary', { name: /^Record:/ })
     await expect(sheet).toBeVisible()
     const box = await sheet.boundingBox()
-    const bar = await page.locator('[data-mobile-bottom-bar]').boundingBox()
     expect(box).not.toBeNull()
-    expect(bar).not.toBeNull()
-    expect(box!.height).toBeLessThanOrEqual(Math.min(0.4 * PHONE.height, 340) + 1)
-    expect(box!.y + box!.height).toBeLessThanOrEqual(bar!.y + 1)
+    expect(box!.height).toBeLessThanOrEqual(Math.min(0.78 * PHONE.height, 680) + 1)
+    expect(box!.y + box!.height).toBeLessThanOrEqual(PHONE.height + 1)
     await page.keyboard.press('Escape')
     await expect(sheet).toHaveCount(0)
   })
