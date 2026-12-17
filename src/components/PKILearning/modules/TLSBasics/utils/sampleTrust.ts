@@ -412,6 +412,26 @@ export function sampleIdentityLabel(pem?: string): string | undefined {
   return sampleIdentityPresetForCertificate(pem)?.identityLabel
 }
 
+const BUNDLED_SAMPLE_ROOT_CAS = new Set<string>(
+  SAMPLE_IDENTITIES.flatMap((preset) => [preset.rootCa.trim(), preset.threeTier.rootCa.trim()])
+)
+
+export function isBundledSampleRootCa(pem?: string): boolean {
+  return typeof pem === 'string' && BUNDLED_SAMPLE_ROOT_CAS.has(pem.trim())
+}
+
+/**
+ * True when the party's trusted CA tracks the peer's bundled sample preset:
+ * either explicit `'sample-default'`, or legacy persisted storage (`trustSelection === undefined`)
+ * whose `caPem` is still one of the bundled sample Root CAs. Custom or deliberately empty CAs
+ * with `trustSelection === undefined` return false so legacy custom inputs stay preserved.
+ */
+export function shouldFollowSampleDefaultCa(config: TLSConfig): boolean {
+  if (config.trustSelection === 'sample-default') return true
+  if (config.trustSelection === 'learner-selected') return false
+  return isBundledSampleRootCa(config.certificates.caPem)
+}
+
 /** Exact bundled identities only. Unknown certificates never imply a trusted CA. */
 export function sampleCaForCertificate(pem?: string): string | undefined {
   if (!pem) return undefined

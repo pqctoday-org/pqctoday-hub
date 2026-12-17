@@ -15,13 +15,18 @@ import {
 import { TLSClientPanel } from '../TLSClientPanel'
 import { TLSServerPanel } from '../TLSServerPanel'
 import { SampleTrustControls } from '../components/SampleTrustControls'
+import { TLSExercises } from '../components/TLSExercises'
 import {
+  DEFAULT_CLIENT_CERT,
+  DEFAULT_CLIENT_KEY,
   DEFAULT_SERVER_CERT,
+  DEFAULT_SERVER_KEY,
   DEFAULT_MLDSA_SERVER_CERT,
   DEFAULT_MLDSA_ROOT_CA,
   DEFAULT_ROOT_CA,
 } from './defaultCertificates'
 import {
+  THREE_TIER_DEFAULT_CLIENT_CHAIN,
   THREE_TIER_DEFAULT_SERVER_CHAIN,
   THREE_TIER_DEFAULT_ROOT_CA,
   THREE_TIER_MLDSA_SERVER_CHAIN,
@@ -90,6 +95,154 @@ describe('sample trust selection', () => {
     fireEvent.click(screen.getByRole('radio', { name: /2-tier/i }))
     expect(useTLSStore.getState().serverConfig.certificates.certPem).toBe(DEFAULT_SERVER_CERT)
     expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(DEFAULT_ROOT_CA)
+  })
+  it('updates peer bundled Root CAs when a returning v3/v4 localStorage visitor with trustSelection: undefined switches Server/Client chain depth to 3-tier', async () => {
+    localStorage.setItem(
+      'tls-learning-storage',
+      JSON.stringify({
+        state: {
+          clientConfig: {
+            // Returning v3/v4 visitor: missing trustSelection + 2-tier bundled certs
+            cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+            groups: ['X25519MLKEM768', 'X25519'],
+            signatureAlgorithms: ['rsa_pss_rsae_sha256'],
+            certificates: {
+              certPem: DEFAULT_CLIENT_CERT,
+              keyPem: DEFAULT_CLIENT_KEY,
+              caPem: DEFAULT_ROOT_CA,
+            },
+            rawConfig: '# returning v4 client',
+            mode: 'ui',
+            verifyClient: false,
+            clientAuthEnabled: true,
+          },
+          serverConfig: {
+            cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+            groups: ['X25519MLKEM768', 'X25519'],
+            signatureAlgorithms: ['rsa_pss_rsae_sha256'],
+            certificates: {
+              certPem: DEFAULT_SERVER_CERT,
+              keyPem: DEFAULT_SERVER_KEY,
+              caPem: DEFAULT_ROOT_CA,
+            },
+            rawConfig: '# returning v4 server',
+            mode: 'ui',
+            verifyClient: true,
+            clientAuthEnabled: true,
+          },
+          runHistory: [],
+          clientMessage: 'Hello Server (Encrypted)',
+          serverMessage: 'Hello Client (Encrypted)',
+        },
+        version: 4,
+      })
+    )
+    await act(async () => {
+      await useTLSStore.persist.rehydrate()
+    })
+    renderHook(useSampleTrustDefaults)
+    render(
+      <MemoryRouter>
+        <TLSServerPanel />
+        <TLSClientPanel />
+      </MemoryRouter>
+    )
+    // Both panels start on 2-tier from saved storage
+    const threeTierRadios = screen.getAllByRole('radio', { name: /3-tier/i })
+    expect(threeTierRadios).toHaveLength(2)
+    // Switch Server chain depth to 3-tier -> Client trusted CA must follow to THREE_TIER_DEFAULT_ROOT_CA
+    fireEvent.click(threeTierRadios[0])
+    expect(useTLSStore.getState().serverConfig.certificates.certPem).toBe(
+      THREE_TIER_DEFAULT_SERVER_CHAIN
+    )
+    expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(THREE_TIER_DEFAULT_ROOT_CA)
+    expect(useTLSStore.getState().clientConfig.trustSelection).toBe('sample-default')
+
+    // Switch Client chain depth to 3-tier -> Server trusted CA must follow to THREE_TIER_DEFAULT_ROOT_CA
+    fireEvent.click(threeTierRadios[1])
+    expect(useTLSStore.getState().clientConfig.certificates.certPem).toBe(
+      THREE_TIER_DEFAULT_CLIENT_CHAIN
+    )
+    expect(useTLSStore.getState().serverConfig.certificates.caPem).toBe(THREE_TIER_DEFAULT_ROOT_CA)
+    expect(useTLSStore.getState().serverConfig.trustSelection).toBe('sample-default')
+  })
+  it('self-heals an already-mismatched v5 returning session (3-tier server chain with 2-tier client CA and trustSelection: undefined)', async () => {
+    localStorage.setItem(
+      'tls-learning-storage',
+      JSON.stringify({
+        state: {
+          clientConfig: {
+            cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+            groups: ['X25519MLKEM768', 'X25519'],
+            signatureAlgorithms: ['rsa_pss_rsae_sha256'],
+            certificates: {
+              certPem: DEFAULT_CLIENT_CERT,
+              keyPem: DEFAULT_CLIENT_KEY,
+              caPem: DEFAULT_ROOT_CA,
+            },
+            rawConfig: '# mismatched v5 client',
+            mode: 'ui',
+            verifyClient: false,
+            clientAuthEnabled: true,
+          },
+          serverConfig: {
+            cipherSuites: ['TLS_AES_256_GCM_SHA384'],
+            groups: ['X25519MLKEM768', 'X25519'],
+            signatureAlgorithms: ['rsa_pss_rsae_sha256'],
+            certificates: {
+              certPem: THREE_TIER_DEFAULT_SERVER_CHAIN,
+              keyPem: DEFAULT_SERVER_KEY,
+              caPem: DEFAULT_ROOT_CA,
+            },
+            rawConfig: '# mismatched v5 server',
+            mode: 'ui',
+            verifyClient: false,
+            clientAuthEnabled: true,
+          },
+          runHistory: [],
+          clientMessage: 'Hello Server (Encrypted)',
+          serverMessage: 'Hello Client (Encrypted)',
+        },
+        version: 5,
+      })
+    )
+    await act(async () => {
+      await useTLSStore.persist.rehydrate()
+    })
+    renderHook(useSampleTrustDefaults)
+    await waitFor(() =>
+      expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(
+        THREE_TIER_DEFAULT_ROOT_CA
+      )
+    )
+    expect(useTLSStore.getState().clientConfig.trustSelection).toBe('sample-default')
+  })
+  it('restores sample-default trust when loading a standard exercise after Scenario 10 (Expired Certificate Rejection)', () => {
+    renderHook(useSampleTrustDefaults)
+    const { unmount } = render(
+      <MemoryRouter>
+        <TLSExercises onNavigateToSimulate={() => {}} />
+      </MemoryRouter>
+    )
+    const loadButtons = screen.getAllByRole('button', { name: /Load & Run/i })
+    // Load Scenario 10 (Expired Certificate Rejection -> learner-selected)
+    fireEvent.click(loadButtons[9])
+    expect(useTLSStore.getState().clientConfig.trustSelection).toBe('learner-selected')
+    // Load Scenario 1 (Basic RSA Handshake -> sample-default)
+    fireEvent.click(loadButtons[0])
+    expect(useTLSStore.getState().clientConfig.trustSelection).toBe('sample-default')
+    unmount()
+
+    render(
+      <MemoryRouter>
+        <TLSServerPanel />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('radio', { name: /3-tier/i }))
+    expect(useTLSStore.getState().serverConfig.certificates.certPem).toBe(
+      THREE_TIER_DEFAULT_SERVER_CHAIN
+    )
+    expect(useTLSStore.getState().clientConfig.certificates.caPem).toBe(THREE_TIER_DEFAULT_ROOT_CA)
   })
   it('preserves legacy custom inputs and deliberately empty CA fields on mount', () => {
     const store = useTLSStore.getState()
