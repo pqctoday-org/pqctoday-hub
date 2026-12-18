@@ -144,9 +144,16 @@ describe('IKE_AUTH_SK_BYTES', () => {
     'ML-DSA-44': 6600,
     'ML-DSA-65': 9000,
     'ML-DSA-87': 12300,
+    'Composite ML-DSA-65 + ECDSA P-256': 9400,
+    'Composite ML-DSA-65 + RSA-3072 PSS': 10300,
+    'Composite ML-DSA-65 + Ed25519': 9200,
+    'Composite ML-DSA-87 + RSA-4096 PSS': 15500,
+    'SLH-DSA-SHA2-128s': 16300,
+    'SLH-DSA-SHA2-192s': 32900,
+    'SLH-DSA-SHA2-256s': 60100,
   }
 
-  it('has exactly the 7 expected auth methods', () => {
+  it('has exactly the expected auth methods', () => {
     expect(Object.keys(IKE_AUTH_SK_BYTES).sort()).toEqual(Object.keys(EXPECTED).sort())
   })
 

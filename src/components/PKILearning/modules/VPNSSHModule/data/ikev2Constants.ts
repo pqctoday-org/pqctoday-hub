@@ -78,6 +78,17 @@ export const IKE_AUTH_SK_BYTES: Record<string, number> = {
   'ML-DSA-44': 6600,
   'ML-DSA-65': 9000,
   'ML-DSA-87': 12300,
+  // SLH-DSA-SHA2 small variants: the certificate and the AUTH payload each carry one signature
+  // (7856 / 16224 / 29792 B), plus the 32 / 48 / 64 B key and the same ~430 B of framing.
+  // Composite ML-DSA (RFC 10073): the certificate and the AUTH payload each carry a signature made
+  // of both components. Rough sizes, from the certificates the daemon generated.
+  'Composite ML-DSA-65 + ECDSA P-256': 9400,
+  'Composite ML-DSA-65 + RSA-3072 PSS': 10300,
+  'Composite ML-DSA-65 + Ed25519': 9200,
+  'Composite ML-DSA-87 + RSA-4096 PSS': 15500,
+  'SLH-DSA-SHA2-128s': 16300,
+  'SLH-DSA-SHA2-192s': 32900,
+  'SLH-DSA-SHA2-256s': 60100,
 }
 
 export interface IKEv2ExchangeData {
