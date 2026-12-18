@@ -766,7 +766,7 @@ export const LESSON_GRAMMAR_COPY: Record<string, LessonGrammarEntry> = {
     nextAction: {
       hubStep: { label: 'Open the Executive Role Board', href: '/?persona=executive' },
       ownToolsStep:
-        'Approve a scoped discovery charter covering your top 3 business services (public portals, long-lived archives, and software signing) with a 90-day readout.',
+        'Approve a scoped discovery charter covering your top 3 business services (public portals, records archiving and retrieval, and software signing) with a 90-day readout.',
     },
   },
   'ops-quantum-impact': {

@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'tls-basics',
   version: '1.1.1',
   lastReviewed: '2026-08-23',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('FIPS 203'),
@@ -47,6 +47,19 @@ export const content: ModuleContent = {
     getStandard('RFC-9162'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('A-Standard-for-the-Transmission-of-IP-Datagrams-over-Etherne'), // m-tls-basics: wave 4c
+    getStandard('draft-ietf-tls-mlkem-11'),
+    getStandard('draft-ietf-tls-composite-mldsa'),
+    getStandard('draft-ietf-tls-mldsa-06'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9954-Hybrid-Key-Exchange-in-TLS-1-3'),
+    getStandard('NIST IR 8547'),
+    getStandard('RFC 5280'),
+    getStandard('IETF RFC 5480'),
+    getStandard('RFC 7748'),
+    getStandard('RFC 8017'),
+    getStandard('RFC 9180'),
+    getStandard('RFC-8032'),
+    getStandard('RFC-8410'),
   ],
 
   algorithms: [
@@ -68,7 +81,7 @@ export const content: ModuleContent = {
     mtuSize: '1,500 B',
     mlDsa65Size: '3,309 B',
     ecdsaSigSize: '72 B',
-    mtcProofSize: '~736 B (typical; scales 384B-1024B with subtree size)',
+    mtcProofSize: '~736 B (typical; scales 384–1,024 B with subtree size)',
     ctStandard: 'RFC 9162',
   },
 }

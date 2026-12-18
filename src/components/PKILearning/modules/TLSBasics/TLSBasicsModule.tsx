@@ -33,7 +33,6 @@ import {
   certificateVerifyHex,
   verifyCapturedBytes,
 } from './utils/certificateVerifySample'
-import { Button } from '@/components/ui/button'
 
 const TLS_HSM_OPERATIONS = [
   'C_CreateObject',
@@ -45,7 +44,7 @@ const TLS_HSM_OPERATIONS = [
 
 import { useSampleTrustDefaults } from './utils/useSampleTrustDefaults'
 import manifest from './manifest'
-import { RoleButton } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 
 const MODULE_ID = 'tls-basics'
 /** The Workshop step that holds the downgrade scenario (the last one in the manifest). */
@@ -110,7 +109,7 @@ const TLS_PARTS = workshopPartsFromManifest(
 )
 
 export const TLSBasicsModule: React.FC = () => {
-  const { updateModuleProgress, markStepComplete } = useModuleStore()
+  const { markStepComplete } = useModuleStore()
 
   /* The TLS simulator's HSM mode (live softhsm keygen + cert-mint at session
    * start, with CertificateVerify signing through pkcs11-provider) was
@@ -131,6 +130,7 @@ export const TLSBasicsModule: React.FC = () => {
     results,
     setResults,
     commands,
+    runHistory,
     clearSession,
     clientMessage,
     serverMessage,
@@ -142,6 +142,15 @@ export const TLSBasicsModule: React.FC = () => {
   }, [clearSession])
 
   useSampleTrustDefaults()
+
+  useEffect(() => {
+    const completedRuns = (runHistory ?? []).filter(
+      (run) => run.success && run.handshakeBytes > 0
+    ).length
+    if (completedRuns >= 2) {
+      markStepComplete(MODULE_ID, 'comparison')
+    }
+  }, [runHistory, markStepComplete])
 
   // --- Simulation ---
   const triggerSimulation = useCallback(async () => {
@@ -199,7 +208,6 @@ export const TLSBasicsModule: React.FC = () => {
       setResults(result)
       if (result.status === 'success') {
         markStepComplete(MODULE_ID, 'simulate')
-        markStepComplete(MODULE_ID, 'comparison')
       } else {
         console.error('[TLS Debug] Simulation Failed:', result.error)
       }
@@ -388,24 +396,11 @@ export const TLSBasicsModule: React.FC = () => {
 
       {/* Detailed Results */}
       <TLSNegotiationResults />
-
-      {/* Complete Module — shown after a successful simulation */}
-      {results?.status === 'success' && (
-        <div className="flex justify-end">
-          <RoleButton
-            emphasis="primary"
-            onClick={() => {
-              markStepComplete(MODULE_ID, 'simulate')
-              updateModuleProgress(MODULE_ID, { status: 'completed' })
-            }}
-            className="px-6 py-3 min-h-touch font-bold rounded-lg transition-colors"
-          >
-            Complete Module
-          </RoleButton>
-        </div>
-      )}
     </>
   )
+
+  const clientGroupsLabel = (clientConfig?.groups ?? []).join(', ') || 'Default'
+  const serverGroupsLabel = (serverConfig?.groups ?? []).join(', ') || 'Default'
 
   const renderWorkshopStep = (index: number, configKey: number) => {
     const stepId = TLS_PARTS[index]?.id
@@ -413,6 +408,31 @@ export const TLSBasicsModule: React.FC = () => {
       case 'simulate':
         return (
           <div className="space-y-6" data-workshop-step="simulate" key={`simulate-${configKey}`}>
+            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>
+                  <strong className="text-foreground">Client groups:</strong>{' '}
+                  <code className="font-mono">{clientGroupsLabel}</code>
+                </span>
+                <span>
+                  <strong className="text-foreground">Server groups:</strong>{' '}
+                  <code className="font-mono">{serverGroupsLabel}</code>
+                </span>
+                <span>
+                  <strong className="text-foreground">mTLS:</strong>{' '}
+                  {serverConfig?.verifyClient ? 'Required' : 'Off'}
+                </span>
+              </div>
+              <Expander
+                title="Configure Client & Server Parameters (Groups, Certificates & Ciphers)"
+                compact
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-3">
+                  <TLSClientPanel />
+                  <TLSServerPanel />
+                </div>
+              </Expander>
+            </div>
             {runControls}
             {runResults}
           </div>
@@ -479,7 +499,7 @@ export const TLSBasicsModule: React.FC = () => {
               <KeyEncodingSizingExercise />
 
               {hsm.isReady && (
-                <div className="glass-panel p-4 space-y-3">
+                <div className="rounded-xl border border-border bg-card p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-semibold">
                       Verify the retained server CertificateVerify
@@ -570,15 +590,13 @@ export const TLSBasicsModule: React.FC = () => {
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
             The quantum downgrade attack scenario is now the last step of the Workshop.{' '}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-sm text-primary max-md:min-h-touch"
+            <RoleButton
+              emphasis="quiet"
+              dense
               onClick={() => api.goToWorkshop(DOWNGRADE_STEP_INDEX)}
             >
               Open the downgrade attack scenario
-            </Button>
+            </RoleButton>
           </p>
           <ModuleVisualTab moduleId={MODULE_ID} />
         </div>

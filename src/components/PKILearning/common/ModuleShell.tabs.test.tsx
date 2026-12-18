@@ -111,6 +111,18 @@ describe('module tab order and address', () => {
     expect(tabNames()).toEqual(['Learn'])
   })
 
+  it('keeps Tools & Products visible when a module has a Playground tool even with zero Migrate products', () => {
+    window.history.replaceState(null, '', '/?tab=tools-products')
+    renderShell(
+      <ModuleShell manifest={{ ...bare, playgroundTool: 'openssl-studio' }} learn={<div>L</div>} />
+    )
+    expect(
+      screen.getByRole('tab', { name: 'Tools & Products', selected: true })
+    ).toBeInTheDocument()
+    expect(screen.getByText('Practice in Playground')).toBeInTheDocument()
+    expect(screen.queryByText('No tools or products yet')).not.toBeInTheDocument()
+  })
+
   it('has at most 6 tabs and one tabpanel, named by the selected tab', () => {
     renderShell(
       <ModuleShell

@@ -102,6 +102,23 @@ describe('Attestation: a software co-signature does not make TPM attestation qua
     )
     expect(quote?.pqcMigrationPath).toMatch(/a software key has no hardware root of trust/)
   })
+
+  it('selecting DICE in AttestationFlowDesigner renders the sourced TCG DICE + Caliptra ML-DSA migration path', () => {
+    render(
+      <MemoryRouter>
+        <AttestationFlowDesigner />
+      </MemoryRouter>
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Attestation Type/i }))
+    fireEvent.click(
+      screen.getByRole('option', { name: /DICE \(Device Identity Composition Engine\)/i })
+    )
+    const text = flat(document.body.textContent)
+    expect(text).not.toContain('not sourced in the Library')
+    expect(text).toMatch(/TCG DICE/)
+    expect(text).toMatch(/Caliptra 2\.1/)
+    expect(text).toMatch(/Adams Bridge ML-DSA-87/)
+  })
 })
 
 describe('Secure Boot introduction: interim hybrid attestation sketch', () => {

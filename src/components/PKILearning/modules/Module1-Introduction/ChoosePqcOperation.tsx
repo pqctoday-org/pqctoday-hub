@@ -3,7 +3,7 @@ import { useId, useState } from 'react'
 import { equalBytes } from '@noble/ciphers/utils.js'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 const tasks = [
   {
@@ -79,11 +79,10 @@ export function ChoosePqcOperation() {
       <fieldset className="flex flex-wrap gap-2">
         <legend className="mb-2 text-sm font-medium">What are you trying to do?</legend>
         {tasks.map((item) => (
-          <Button
+          <RoleButton
             key={item.id}
-            variant="outline"
+            emphasis={item.id === taskId ? 'primary' : 'secondary'}
             aria-pressed={item.id === taskId}
-            className="h-auto min-h-10 whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/10"
             onClick={() => {
               setTaskId(item.id)
               setOperation(null)
@@ -92,7 +91,7 @@ export function ChoosePqcOperation() {
             }}
           >
             {item.label}
-          </Button>
+          </RoleButton>
         ))}
       </fieldset>
       <p className="text-sm text-muted-foreground">{task.situation}</p>
@@ -114,9 +113,9 @@ export function ChoosePqcOperation() {
           </label>
         ))}
       </fieldset>
-      <Button onClick={run} disabled={operation === null}>
+      <RoleButton emphasis="primary" onClick={run} disabled={operation === null}>
         Run the sample operation
-      </Button>
+      </RoleButton>
       {error && (
         <p role="alert" className="text-sm text-status-error">
           The sample operation failed. Try again.

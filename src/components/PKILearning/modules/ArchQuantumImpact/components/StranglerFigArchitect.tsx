@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { Server, Share2, Shield, ArrowRight, CheckCircle2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 export const StranglerFigArchitect: React.FC = () => {
   const [migrationStep, setMigrationStep] = useState(0)
@@ -97,14 +97,22 @@ export const StranglerFigArchitect: React.FC = () => {
 
       <div className="flex flex-col items-center gap-4 pt-4">
         {migrationStep === 0 && (
-          <Button onClick={() => setMigrationStep(1)} className="w-full sm:w-auto">
+          <RoleButton
+            emphasis="primary"
+            onClick={() => setMigrationStep(1)}
+            className="w-full sm:w-auto"
+          >
             Deploy PQC API Gateway (Step 1)
-          </Button>
+          </RoleButton>
         )}
         {migrationStep === 1 && (
-          <Button onClick={() => setMigrationStep(2)} className="w-full sm:w-auto">
+          <RoleButton
+            emphasis="primary"
+            onClick={() => setMigrationStep(2)}
+            className="w-full sm:w-auto"
+          >
             Carve out PQC Microservice (Step 2)
-          </Button>
+          </RoleButton>
         )}
         {migrationStep === 2 && (
           <div className="text-center">
@@ -116,9 +124,9 @@ export const StranglerFigArchitect: React.FC = () => {
               cryptographic traffic is handled by the microservice while remaining legacy routes
               stay on the monolith until they are migrated and it can be retired.
             </p>
-            <Button variant="outline" onClick={() => setMigrationStep(0)} className="mt-4">
+            <RoleButton emphasis="secondary" onClick={() => setMigrationStep(0)} className="mt-4">
               Reset Architecture
-            </Button>
+            </RoleButton>
           </div>
         )}
       </div>

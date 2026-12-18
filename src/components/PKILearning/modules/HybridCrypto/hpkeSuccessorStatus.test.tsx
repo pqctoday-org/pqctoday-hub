@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 
 vi.mock('@/wasm/softhsm', async (importOriginal) => ({
@@ -54,7 +55,11 @@ describe('HybridCrypto: RFC 9180 successor and the Auth / AuthPSK modes', () => 
   })
 
   it('renders the workshop with the post-quantum default, where the Auth modes are hidden', () => {
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     expect(flat(document.body.textContent ?? '')).toContain('Auth/AuthPSK are hidden for this KEM')
   })
 })

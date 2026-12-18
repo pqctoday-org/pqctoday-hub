@@ -73,7 +73,7 @@ export const CLAIMS: DrillItem[] = [
     options: [
       { text: `The US requires everyone to switch by ${KEY_EST_YEAR}.`, correct: false },
       {
-        text: `Under Executive Order 14412, US federal civilian high-value and high-impact systems, and the contractors serving them must use post-quantum key establishment by the end of ${KEY_EST_YEAR}.`,
+        text: `Under Executive Order 14412 and OMB M-26-15, US federal civilian agencies must move high-value and high-impact systems to post-quantum key establishment by the end of ${KEY_EST_YEAR} and digital signatures by the end of ${EO_14412.digitalSignatures}; for contractors, EO 14412 directs a proposed FAR rule (${KEY_EST_YEAR} key-establishment target) that binds contractors only once finalized in the FAR and incorporated into contracts.`,
         correct: true,
       },
       {
@@ -81,7 +81,7 @@ export const CLAIMS: DrillItem[] = [
         correct: false,
       },
     ],
-    why: 'Every real deadline belongs to someone and applies to specific systems. US national security systems follow a different schedule (CNSA 2.0), which reaches government suppliers through procurement requirements.',
+    why: 'Every real deadline belongs to someone and applies to specific systems. EO 14412 and OMB M-26-15 bind federal civilian agencies (2030 for key establishment, 2031 for digital signatures), whereas contractor obligations require a finalized FAR clause in a contract (and the 2031 signature date is agency-only). US National Security Systems follow a separate schedule under CNSA 2.0.',
   },
   {
     id: 'q-day',

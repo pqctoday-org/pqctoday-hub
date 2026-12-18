@@ -803,34 +803,65 @@ export interface ThresholdConfig {
 }
 
 export interface CrvSizeRow {
+  id: string
   levels: number
   label: string
+  paramBasis: string
   twoOfThree: string
   threeOfFive: string
   fiveOfTen: string
   practical: boolean
 }
 
+/**
+ * Order-of-magnitude Common Reference Value (CRV) scaling for Haystack threshold stateful
+ * hash-based signatures (Kelsey, Lucks & Lang, Communications in Cryptology, 2025).
+ *
+ * The CRV stores per-node / per-coalition correction material across the 2^H tree leaves
+ * partitioned among C = (n choose t) coalitions:
+ * - At H = 20 (2^20 = 1,048,576 leaves, SHA-256 M32, W = 4/8), Kelsey, Lucks & Lang report
+ *   roughly 0.1–10 GiB across typical small coalition counts (C < ~100; at 5-of-10, C = 252
+ *   coalitions pushes the upper bound and leaves ~4,161 signatures per coalition).
+ * - At H = 15 (2^15 = 32,768 leaves, 32x smaller tree), CRV storage scales down proportionally.
+ * - Multi-level HSS hypertrees (L >= 2) and stateless HBS require impractically large setup and
+ *   reference strings per Kelsey, Lucks & Lang.
+ */
 export const CRV_SIZE_TABLE: CrvSizeRow[] = [
   {
+    id: 'lms-h15',
     levels: 1,
-    label: 'LMS (single-level)',
-    twoOfThree: '~2 MB',
-    threeOfFive: '~50 MB',
-    fiveOfTen: '~500 MB',
+    label: 'LMS single-tree (H=15, W=4/8)',
+    paramBasis: 'SHA-256 M32, 32,768 leaves (2^-5 scale of H=20)',
+    twoOfThree: '~4–10 MiB',
+    threeOfFive: '~15–35 MiB',
+    fiveOfTen: '~250–350 MiB',
     practical: true,
   },
   {
+    id: 'lms-h20',
+    levels: 1,
+    label: 'LMS single-tree (H=20, W=4/8)',
+    paramBasis: 'SHA-256 M32, 1,048,576 leaves (Kelsey–Lucks–Lang 2025: ~0.1–10 GiB)',
+    twoOfThree: '~0.1–0.3 GiB',
+    threeOfFive: '~0.5–1.0 GiB',
+    fiveOfTen: '~8–10 GiB',
+    practical: true,
+  },
+  {
+    id: 'hss-l2',
     levels: 2,
-    label: 'HSS (2-level)',
-    twoOfThree: '~1 GB',
-    threeOfFive: '~20 GB',
+    label: 'HSS 2-level (L=2 hypertree)',
+    paramBasis: 'Multi-tree correction tables per sub-tree and coalition',
+    twoOfThree: 'Impractical',
+    threeOfFive: 'Impractical',
     fiveOfTen: 'Impractical',
     practical: false,
   },
   {
+    id: 'hss-l3',
     levels: 3,
-    label: 'HSS (3+ levels)',
+    label: 'HSS 3+ levels (L ≥ 3)',
+    paramBasis: 'Exponential multi-level hypertree state',
     twoOfThree: 'Impractical',
     threeOfFive: 'Impractical',
     fiveOfTen: 'Impractical',

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { formatDate } from '@/lib/format'
+import { QUIZ_GRAMMAR_COPY } from '@/data/lessonGrammarCopy'
 import React, { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import {
@@ -470,11 +471,11 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           eyebrow="Learn"
           title="PQC Knowledge Quiz"
           titleClassName="page-title"
-          decision="Your decision: check which PQC topics need review before committing to migration or compliance work."
+          decision={QUIZ_GRAMMAR_COPY.decision}
           takeaway={
             isScoped
-              ? `Scoped to ${scopedTitle} — quiz scores highlight learning gaps and do not verify production readiness.`
-              : `Pick your role scope, time budget, difficulty, and focus areas across ${categories.length} topic areas — quiz scores highlight learning gaps and do not verify production readiness.`
+              ? `Scoped to ${scopedTitle} — ${QUIZ_GRAMMAR_COPY.takeaway}`
+              : `Pick your focus across ${categories.length} topic areas — ${QUIZ_GRAMMAR_COPY.takeaway}`
           }
           count={
             isScoped

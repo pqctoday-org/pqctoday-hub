@@ -20,7 +20,7 @@ const PHASES = [
   {
     id: 'mid',
     label: 'Mid (2029–2030)',
-    body: 'KpqC winners (SMAUG-T, NTRU+, HAETAE, AIMer) were selected in January 2025; we found no Korean deployment or standardisation date in the documents we hold. ISO/IEC adoption of NIST on-ramp winners may follow once NIST sets standardisation dates; we found no CACR / OSCCA publication date for PQC-extended SM-series specifications.',
+    body: 'KpqC winners (SMAUG-T, NTRU+, HAETAE, AIMer) were selected in January 2025; in its 22 April 2026 notice the KpqC Research Group reported that Korean Standard (KS) proposals had been submitted for the two KEMs while proposals for the two signatures remained under review, with no final KS publication date set. ISO/IEC adoption of NIST on-ramp winners may follow once NIST sets standardisation dates; we found no CACR / OSCCA publication date for PQC-extended SM-series specifications.',
   },
   {
     id: 'long',

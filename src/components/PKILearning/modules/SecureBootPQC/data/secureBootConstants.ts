@@ -281,11 +281,11 @@ export const BOOT_CHAIN_STAGES: BootChainStage[] = [
     name: 'UEFI Secure Boot Validation',
     order: 1,
     description:
-      'UEFI checks the bootloader against the Authorized Signature Database (db): db must hold the image hash or a certificate that verifies the image signature, and dbx must not forbid it (UEFI Specification 2.10, Sec. 32.5). Who may change db is a separate question: updates to db and dbx must be signed by an enrolled KEK (or the PK), and updates to the KEK list by the PK. The image-signing trust in db and the update-authorizing PK and KEK are two different PQC migration surfaces.',
+      'UEFI checks the bootloader against the Authorized Signature Database (db): db must hold the image hash or a certificate that verifies the image signature, and dbx must not forbid it (UEFI Specification 2.11, Sec. 32.5). Who may change db is a separate question: updates to db and dbx must be signed by an enrolled KEK (or the PK), and updates to the KEK list by the PK. The image-signing trust in db and the update-authorizing PK and KEK are two different PQC migration surfaces.',
     signingKey: 'Bootloader Code Signing Certificate (in db)',
     currentAlgorithm: 'RSA-2048 or RSA-4096 EFI signature list',
     pqcStatus:
-      'Image checks need firmware that supports the algorithm and db entries that use it; PK and KEK (update authorization) are migrated as a separate step. The UEFI Specification 2.10 Secure Boot section read here names no post-quantum signature type, so check the current specification and your firmware vendor.',
+      'Image checks need firmware that supports the algorithm and db entries that use it; PK and KEK (update authorization) are migrated as a separate step. The UEFI Specification 2.11 Secure Boot section read here names no post-quantum signature type, so check the current specification and your firmware vendor.',
     forgeryUrgency: 'critical',
   },
   {
@@ -360,7 +360,7 @@ export const ATTESTATION_TYPES: AttestationTypeInfo[] = [
     currentCrypto: 'ECDSA P-256 or Ed25519 (layer-derived keys)',
     forgeryUrgency: 'high',
     pqcMigrationPath:
-      'No DICE post-quantum migration path is cited in this module (not sourced in the Library).',
+      'TCG DICE Hardware Requirements anchor per-layer Compound Device Identifiers (CDIs) in unique per-asset entropy derived via quantum-safe symmetric/hash functions (such as HKDF-SHA-256/384), while layer certificates and PCR attestations migrate from ECDSA/Ed25519 to ML-DSA. Open silicon Root-of-Trust designs implementing TCG DICE — such as CHIPS Alliance Caliptra 2.1 (with its Adams Bridge ML-DSA-87 hardware accelerator and PCR_SIGN control) and Caliptra 2.2 (target window as of late 2026, adding a smaller, fully masked Adams Bridge accelerator) — provide hardware-rooted ML-DSA signing for DICE attestation chains; existing fixed-ROM silicon without PQC verifiers requires hardware replacement in new manufacturing runs.',
     tpmNative: false,
     standardsBody: 'TCG DICE Working Group / IETF RATS',
   },

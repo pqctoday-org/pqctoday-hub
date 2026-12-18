@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useId, useState } from 'react'
+import { Link } from 'react-router'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { HYBRID_TLS_KEY_SHARES } from '../utils/hybridKeyShareSizes'
 
@@ -21,7 +22,10 @@ export function TLSKeyShareBudget() {
   const serverFits = Number(serverCapacity) >= share.server
 
   return (
-    <section aria-labelledby="tls-share-fit" className="glass-panel mt-4 space-y-3 p-4">
+    <section
+      aria-labelledby="tls-share-fit"
+      className="rounded-xl border border-border bg-card mt-4 space-y-3 p-4"
+    >
       <h3 id="tls-share-fit" className="type-block-title">
         Check the TLS key-share field capacity
       </h3>
@@ -103,12 +107,12 @@ export function TLSKeyShareBudget() {
         >
           RFC 10024 negotiated groups
         </a>
-        <a
+        <Link
           className="text-primary underline"
-          href="https://www.ietf.org/ietf-ftp/rfc/rfc9846.html#section-7.1"
+          to="/library?ref=RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1"
         >
-          TLS 1.3 key schedule
-        </a>
+          TLS 1.3 key schedule (RFC 9846)
+        </Link>
       </p>
     </section>
   )

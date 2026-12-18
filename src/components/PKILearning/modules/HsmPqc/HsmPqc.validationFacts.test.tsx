@@ -12,9 +12,10 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
+import fs from 'node:fs'
 import { HsmPqcIntroduction } from './components/HsmPqcIntroduction'
 import { HsmPqcExercises } from './components/HsmPqcExercises'
-import { PKCS11_MECHANISMS } from './data/hsmConstants'
+import { FIPS_VALIDATIONS, FIPS_VALIDATIONS_AS_OF, PKCS11_MECHANISMS } from './data/hsmConstants'
 import { HSM_PKCS11_OPERATIONS, HSM_VENDORS } from './data/hsmVendorData'
 import ragSummary from './rag-summary.md?raw'
 import curiousSummary from './curious-summary.md?raw'
@@ -100,13 +101,16 @@ describe('HsmPqc: what the lab tests and the vendor statements', () => {
     }
   })
 
-  it('shows both AWS statements as unreconciled and keeps "FIPS mode" apart from "on the certificate"', () => {
+  it('distinguishes AWS CloudHSM FIPS mode from CMVP #4703 and requires exact firmware verification against Marvell CMVP #5588', () => {
     const page = openIntroText()
-    expect(page).toContain('two statements we could not reconcile')
+    expect(page).toContain('cmvp #5588')
+    expect(page).toContain('exact validated firmware version on #5588')
     expect(page).toContain('we show both statements and prefer neither')
     expect(page).toContain('different claims')
+    expect(page).toContain('ckk_slh_dsa (0x0000004b)')
     const rag = flat(ragSummary)
-    expect(rag).toContain('two statements are unreconciled')
+    expect(rag).toContain('cmvp #5588')
+    expect(rag).toContain('exact validated firmware version on cmvp #5588')
     expect(rag).toContain('different claims')
   })
 
@@ -197,7 +201,8 @@ describe('HsmPqc: what the lab tests and the vendor statements', () => {
     expect(t).not.toContain('enabled by default in all production hsms')
     expect(t).toContain('in v13.9.0 ml-kem and slh-dsa were ncore-only')
     expect(t).not.toContain('full cnsa 2.0 signature suite')
-    expect(t).toContain('we have not found a document that reconciles the last two')
+    expect(t).toContain('marvell’s separate cmvp #5588'.replace('’', "'"))
+    expect(t).toContain('exact validated firmware version on #5588')
     expect(t).toContain('under 30%')
     expect(t).not.toContain('our own migrate catalogue records cavp ml-kem and ml-dsa validations')
   })
@@ -365,6 +370,48 @@ describe('HsmPqc: Azure Cloud HSM, Azure Managed HSM, Securosys and Tessera card
     expect(tessera).toContain('no product or certificate yet')
     for (const word of ['ships', 'now available', 'is certified', 'in every server']) {
       expect(tessera.slice(0, 1800), word).not.toContain(word)
+    }
+  })
+
+  it('synchronizes FIPS 140-3 CMVP entries, Securosys CAVP A6129-A6131, and PKCS#11 v3.0/v3.1 attributions', () => {
+    expect(FIPS_VALIDATIONS_AS_OF).toBe('2026-12-18')
+    const compRaw = fs.readFileSync('public/data/compliance-data.json', 'utf8')
+    const records = JSON.parse(compRaw) as {
+      id: string
+      status: string
+      pqcCoverage?: string
+    }[]
+    const byId = new Map(records.map((r) => [String(r.id), r]))
+
+    for (const entry of FIPS_VALIDATIONS.filter(
+      (v) => v.certType === 'FIPS 140-3' && v.certId !== 'MIP'
+    )) {
+      const rec = byId.get(entry.certId)
+      expect(rec, `CMVP #${entry.certId} in compliance-data.json`).toBeDefined()
+      expect(entry.status, `CMVP #${entry.certId} status`).toBe(rec?.status)
+      const expectedAlgs =
+        !rec?.pqcCoverage || rec.pqcCoverage === 'No PQC Mechanisms Detected'
+          ? []
+          : rec.pqcCoverage.split(',').map((s) => s.trim())
+      expect(entry.algorithms, `CMVP #${entry.certId} algorithms`).toEqual(expectedAlgs)
+    }
+
+    for (const cavpId of ['A6129', 'A6130', 'A6131']) {
+      expect(FIPS_VALIDATIONS.find((v) => v.certId === cavpId)).toBeDefined()
+    }
+
+    for (const v30Id of [
+      'ckm-ecdsa-sha3-224',
+      'ckm-ecdsa-sha3-256',
+      'ckm-ecdsa-sha3-384',
+      'ckm-ecdsa-sha3-512',
+      'ckm-sp800-108-counter-kdf',
+      'ckm-sp800-108-feedback-kdf',
+    ]) {
+      expect(PKCS11_MECHANISMS.find((m) => m.id === v30Id)?.pkcs11Version).toBe('v3.0')
+    }
+    for (const v31Id of ['ckm-hss-key-pair-gen', 'ckm-hss']) {
+      expect(PKCS11_MECHANISMS.find((m) => m.id === v31Id)?.pkcs11Version).toBe('v3.1')
     }
   })
 })

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Pkcs11Error } from '@/wasm/softhsm'
 import { HpkeWorkshop } from './HpkeWorkshop'
@@ -54,7 +55,11 @@ describe('HPKE probe controls dependent wizard steps (composed hybrid sequence)'
     sample.read.mockImplementation(() => {
       throw new Pkcs11Error(0x11, 'C_GetAttributeValue(len)')
     })
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Encapsulate' }))
     expect(await screen.findByText(/Sample plaintext-read refusal observed:/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Next step' })).toBeEnabled()
@@ -63,7 +68,11 @@ describe('HPKE probe controls dependent wizard steps (composed hybrid sequence)'
     sample.read.mockImplementation(() => {
       throw new Pkcs11Error(0xb3, 'C_GetAttributeValue(len)')
     })
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Encapsulate' }))
     expect(
       (await screen.findAllByText(/Protected-key read check incomplete:/)).length
@@ -75,7 +84,11 @@ describe('HPKE probe controls dependent wizard steps (composed hybrid sequence)'
   })
   it('keeps an unexpectedly readable key failed and does not unlock Next', async () => {
     sample.read.mockReturnValue(new Uint8Array(32))
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Encapsulate' }))
     expect(
       (await screen.findAllByText(/reading CKA_VALUE unexpectedly succeeded/)).length

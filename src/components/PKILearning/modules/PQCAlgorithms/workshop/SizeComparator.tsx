@@ -30,8 +30,8 @@ export const SizeComparator = () => {
           <div>
             <h3 className="type-block-title">Size comparator</h3>
             <p className="text-sm text-muted-foreground">
-              Compare sizes in bytes across the parameter sets and two classical entries. Values
-              come from the Hub&rsquo;s algorithm registry.
+              Compare sizes in bytes across ML-KEM, ML-DSA, SLH-DSA, single-tree LMS, and two
+              classical entries. Values come from the Hub&rsquo;s algorithm registry.
             </p>
           </div>
         </div>
@@ -80,6 +80,7 @@ export const SizeComparator = () => {
                 key={c.id}
                 dense
                 emphasis={column === c.id ? 'primary' : 'secondary'}
+                aria-pressed={column === c.id}
                 onClick={() => setColumn(c.id)}
               >
                 {c.label}
@@ -91,7 +92,7 @@ export const SizeComparator = () => {
         <ul className="space-y-1.5" aria-label="Size bars">
           {ROWS.map((r) => (
             <li key={r.name} className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground w-28 shrink-0">{r.name}</span>
+              <span className="text-xs text-muted-foreground w-44 shrink-0">{r.name}</span>
               <div className="flex-1 bg-muted rounded-full h-2 overflow-hidden">
                 <div
                   className="h-2 rounded-full bg-primary"
@@ -109,11 +110,13 @@ export const SizeComparator = () => {
       <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
         <h3 className="type-block-title">Where the sizes are stated</h3>
         <p className="text-sm text-muted-foreground">
-          Compare the ML-KEM and ML-DSA rows with these sentences.
+          Compare the ML-KEM, ML-DSA, and SLH-DSA rows with these primary-source sentences.
         </p>
         {ROWS.filter((r) => r.claim).map((r) => (
           <ClaimLine key={r.name} id={r.claim!} />
         ))}
+        <ClaimLine id="ALG-C07" />
+        <ClaimLine id="ALG-C08" />
       </section>
     </div>
   )

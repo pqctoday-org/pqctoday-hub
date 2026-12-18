@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'merkle-tree-certs',
   version: '1.3.0',
   lastReviewed: '2026-08-22',
-  lastEdited: '2026-12-05',
+  lastEdited: '2026-12-18',
 
   standards: [
     // The MTC spec itself — cited by section (§2.1 roles, §5.3 TreeHead, §6.2-6.4
@@ -41,6 +41,10 @@ export const content: ModuleContent = {
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('NIST SP 800-208'),
     getStandard('draft-sheffer-tls-pqc-continuity'),
+    getStandard('WebPKI PQC Timeline'),
+    getStandard('A-Post-Quantum-Future-for-Let-s-Encrypt'),
+    getStandard('Radboud-MTC-Thesis-2025'),
+    getStandard('Cloudflare-MTC-Blog'),
   ],
 
   algorithms: [

@@ -19,6 +19,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { PKIIntroduction } from './components/PKIIntroduction'
 import { PKIExercises } from './components/PKIExercises'
 import { WorkshopStepHeader } from '../../common/WorkshopStepHeader'
+import { OptionalReferenceBadge } from '../../common/LearnPathPicker'
 import { WorkshopStartOver, WorkshopStepFooter } from '../../common/WorkshopStepNav'
 import { CSRGenerator } from './CSRGenerator'
 import { RootCAGenerator } from './RootCAGenerator'
@@ -29,7 +30,7 @@ import { MTCComparison } from './MTCComparison'
 import { AcmePqcWalkthrough } from './AcmePqcWalkthrough'
 import { CertCapacityCalculator } from './CertCapacityCalculator'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
-import { Expander, LearningFrame } from '@/components/grammar'
+import { Expander, LearningFrame, RoleButton } from '@/components/grammar'
 import { PlaygroundNextStep } from '@/components/Playground/components/PlaygroundNextStep'
 import manifest from './manifest'
 import { useSyncedToolStep } from '@/components/Playground/toolFrame/toolAddress'
@@ -140,6 +141,9 @@ const ArtifactSummaryStrip: React.FC = () => {
 }
 
 const MODULE_ID = 'pki-workshop'
+const OPTIONAL_STEP_IDS = new Set(
+  (manifest.workshopSteps ?? []).filter((step) => step.optional).map((step) => step.id)
+)
 
 const ALL_PARTS: WorkshopPart[] = [
   {
@@ -276,12 +280,11 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
   const [playgroundStep, setPlaygroundStep] = useSyncedToolStep(parts.length, initialStep)
   const { updateModuleProgress, markStepComplete, resetModuleProgress } = useModuleStore()
   const [workshopRevision, setWorkshopRevision] = useState(0)
+  const [confirmingReset, setConfirmingReset] = useState(false)
   const completedSteps = useModuleStore((state) => state.modules[MODULE_ID]?.completedSteps)
   const { skipped, skip } = useSkippedSteps(completedSteps)
-  const earlierStepsRecorded = parts
-    .slice(0, -1)
-    .every((part) => part.id === 'acme' || completedSteps?.includes(part.id))
-  const allStepsRecorded = parts.every((part) => completedSteps?.includes(part.id))
+  const requiredParts = parts.filter((part) => !OPTIONAL_STEP_IDS.has(part.id))
+  const allRequiredStepsRecorded = requiredParts.every((part) => completedSteps?.includes(part.id))
 
   const recordStep = (stepIndex: number) => {
     const part = ALL_PARTS.at(stepIndex)
@@ -293,38 +296,57 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
   }
 
   const renderWorkshopPanel = (currentStep: number, setCurrentStep: (step: number) => void) => {
+    const currentPart = parts[currentStep]
+    const currentOptional = OPTIONAL_STEP_IDS.has(currentPart.id)
+
     const handlePartChange = (newStep: number) => {
       if (newStep > currentStep) recordStep(currentStep)
       setCurrentStep(newStep)
     }
 
-    const handleReset = () => {
-      if (confirm('Reset PKI workshop progress and return to the first exercise?')) {
-        resetModuleProgress(MODULE_ID)
-        setCurrentStep(0)
-        setWorkshopRevision((revision) => revision + 1)
-      }
+    const executeConfirmedReset = () => {
+      setConfirmingReset(false)
+      resetModuleProgress(MODULE_ID)
+      setCurrentStep(0)
+      setWorkshopRevision((revision) => revision + 1)
     }
 
     return (
       <div className="max-w-7xl mx-auto space-y-3">
-        <WorkshopStartOver onClick={handleReset} />
+        <div className="flex justify-end gap-2">
+          {confirmingReset ? (
+            <>
+              <RoleButton emphasis="primary" dense onClick={executeConfirmedReset}>
+                Confirm reset
+              </RoleButton>
+              <RoleButton emphasis="quiet" dense onClick={() => setConfirmingReset(false)}>
+                Cancel
+              </RoleButton>
+            </>
+          ) : (
+            <WorkshopStartOver onClick={() => setConfirmingReset(true)} />
+          )}
+        </div>
 
         {/* Content Area */}
         <div
           key={workshopRevision}
           className="glass-panel p-4 sm:p-5 min-h-[400px] md:min-h-[600px]"
         >
+          {currentOptional ? <OptionalReferenceBadge className="mb-2" /> : null}
           <WorkshopStepHeader
             moduleId={MODULE_ID}
-            stepId={parts[currentStep].id}
-            stepTitle={parts[currentStep].title}
-            stepDescription={parts[currentStep].description}
+            stepId={currentPart.id}
+            stepTitle={currentPart.title}
+            stepDescription={currentPart.description}
             stepIndex={currentStep}
             totalSteps={parts.length}
-            steps={parts.map((p) => ({ id: p.id, label: p.title }))}
+            steps={parts.map((p) => ({
+              id: p.id,
+              label: OPTIONAL_STEP_IDS.has(p.id) ? `${p.title} (optional reference)` : p.title,
+            }))}
             skippedSteps={skipped}
-            onStepClick={setCurrentStep}
+            onStepClick={handlePartChange}
           />
 
           <ArtifactSummaryStrip />
@@ -337,13 +359,13 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
           {currentStep === 5 && <MTCComparison onComplete={() => recordStep(5)} />}
           {currentStep === 6 && <AcmePqcWalkthrough />}
           {currentStep === 7 && <CertCapacityCalculator />}
-          {parts[currentStep].frame ? (
+          {currentPart.frame ? (
             <LearningFrame
-              key={`frame-${parts[currentStep].id}`}
+              key={`frame-${currentPart.id}`}
               className="mt-6"
-              shows={parts[currentStep].frame.shows}
-              limits={parts[currentStep].frame.limits}
-              withYourTools={parts[currentStep].frame.withYourTools}
+              shows={currentPart.frame.shows}
+              limits={currentPart.frame.limits}
+              withYourTools={currentPart.frame.withYourTools}
             />
           ) : null}
         </div>
@@ -354,18 +376,15 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
           total={parts.length}
           onBack={() => handlePartChange(Math.max(0, currentStep - 1))}
           onSkip={() => {
-            skip(parts[currentStep].id)
+            skip(currentPart.id)
             setCurrentStep(Math.min(parts.length - 1, currentStep + 1))
           }}
           onNext={() => handlePartChange(Math.min(parts.length - 1, currentStep + 1))}
           onFinish={() => recordStep(currentStep)}
-          finishDisabled={!earlierStepsRecorded || allStepsRecorded}
+          finishDisabled={
+            allRequiredStepsRecorded && Boolean(completedSteps?.includes(currentPart.id))
+          }
         />
-        {currentStep === parts.length - 1 && !earlierStepsRecorded && (
-          <p className="text-xs text-muted-foreground">
-            Review the earlier workshop steps to finish this section.
-          </p>
-        )}
       </div>
     )
   }
@@ -403,7 +422,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
           </span>
         </>
       }
-      learn={(api) => <PKIIntroduction onNavigateToWorkshop={() => api.goToWorkshop()} />}
+      learn={(api) => <PKIIntroduction onNavigateToWorkshop={(step) => api.goToWorkshop(step)} />}
       workshop={(api) => renderWorkshopPanel(api.currentWorkshopStep, api.selectWorkshopStep)}
       exercises={(api) => (
         <PKIExercises

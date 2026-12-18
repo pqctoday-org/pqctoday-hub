@@ -136,36 +136,36 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     name: 'CKM_ECDSA_SHA3_224',
     type: 'classical',
     mechanismCode: '0x00001047',
-    description: 'ECDSA with SHA3-224 prehash (PKCS#11 v3.2 §6.3)',
+    description: 'ECDSA with SHA3-224 prehash (introduced in PKCS#11 v3.0; v3.2 §6.3)',
     keySize: '256-521 bits',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v3.0',
   },
   {
     id: 'ckm-ecdsa-sha3-256',
     name: 'CKM_ECDSA_SHA3_256',
     type: 'classical',
     mechanismCode: '0x00001048',
-    description: 'ECDSA with SHA3-256 prehash (PKCS#11 v3.2 §6.3)',
+    description: 'ECDSA with SHA3-256 prehash (introduced in PKCS#11 v3.0; v3.2 §6.3)',
     keySize: '256-521 bits',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v3.0',
   },
   {
     id: 'ckm-ecdsa-sha3-384',
     name: 'CKM_ECDSA_SHA3_384',
     type: 'classical',
     mechanismCode: '0x00001049',
-    description: 'ECDSA with SHA3-384 prehash (PKCS#11 v3.2 §6.3)',
+    description: 'ECDSA with SHA3-384 prehash (introduced in PKCS#11 v3.0; v3.2 §6.3)',
     keySize: '384-521 bits',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v3.0',
   },
   {
     id: 'ckm-ecdsa-sha3-512',
     name: 'CKM_ECDSA_SHA3_512',
     type: 'classical',
     mechanismCode: '0x0000104a',
-    description: 'ECDSA with SHA3-512 prehash (PKCS#11 v3.2 §6.3)',
+    description: 'ECDSA with SHA3-512 prehash (introduced in PKCS#11 v3.0; v3.2 §6.3)',
     keySize: '521 bits',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v3.0',
   },
   {
     id: 'ckm-pkcs5-pbkd2',
@@ -194,7 +194,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     description:
       'NIST SP 800-108 Counter mode KBKDF — PRF(Ki, [i]_r ∥ Label ∥ Context). Supports HMAC-SHA2/SHA3 and AES-CMAC PRFs.',
     keySize: 'Variable (1–512 B)',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v3.0',
   },
   {
     id: 'ckm-sp800-108-feedback-kdf',
@@ -204,7 +204,7 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     description:
       'NIST SP 800-108 Feedback mode KBKDF — K(i) = PRF(Ki, K(i−1) ∥ Label ∥ Context). Optional IV seed for initial K(0).',
     keySize: 'Variable (1–512 B)',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v3.0',
   },
   {
     id: 'ckm-ecdh1-cofactor-derive',
@@ -478,30 +478,27 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
     name: 'CKM_HSS_KEY_PAIR_GEN',
     type: 'pqc',
     mechanismCode: '0x00004032',
-    description: 'Generate HSS/LMS stateful hash-based key pair (NIST SP 800-208)',
+    description: 'Generate HSS/LMS stateful hash-based key pair (NIST SP 800-208; PKCS#11 v3.1+)',
     keySize: 'LMS (H=5/10/15/20/25)',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v3.1',
   },
   {
     id: 'ckm-hss',
     name: 'CKM_HSS',
     type: 'pqc',
     mechanismCode: '0x00004033',
-    description: 'HSS/LMS stateful sign/verify via C_Sign/C_Verify',
+    description: 'HSS/LMS stateful sign/verify via C_Sign/C_Verify (PKCS#11 v3.1+)',
     keySize: 'LMS (H=5/10/15/20/25)',
-    pkcs11Version: 'v3.2',
+    pkcs11Version: 'v3.1',
   },
 ]
 
 /**
- * Certificate data below was checked against the NIST CMVP and CAVP certificate pages on
- * 2026-09-24. It is a static snapshot: re-check the linked page before relying on an entry.
- *
- * It is deliberately NOT derived from public/data/compliance-data.json: on 2026-09-24 that file
- * listed ML-KEM/ML-DSA for CMVP #5300 and #5502, whose certificate pages do not include them in
- * the approved-algorithm list, and still showed #4250, #4765 and #4086 as Active.
+ * Certificate data below is synchronized against NIST CMVP/CAVP certificate pages and
+ * public/data/compliance-data.json as of 2026-12-18. Re-check the linked certificate page
+ * and Security Policy before relying on an entry for procurement or audit decisions.
  */
-export const FIPS_VALIDATIONS_AS_OF = '2026-09-24'
+export const FIPS_VALIDATIONS_AS_OF = '2026-12-18'
 
 export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
   // === CAVP (tested via ACVP) — algorithm validations ===
@@ -610,6 +607,42 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
     certLink:
       'https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=18297',
   },
+  {
+    vendorId: 'securosys',
+    vendorName: 'Securosys Primus HSM ML-KEM firmware implementation',
+    certType: 'CAVP',
+    certId: 'A6129',
+    algorithms: ['ML-KEM'],
+    status: 'Active',
+    date: '2024-11-07',
+    certLink:
+      'https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=18823',
+    note: 'Primus HSM firmware v3.1.0 (type FIRMWARE). Algorithm validation only — not a FIPS 140-3 module certificate.',
+  },
+  {
+    vendorId: 'securosys',
+    vendorName: 'Securosys Primus HSM ML-DSA firmware implementation',
+    certType: 'CAVP',
+    certId: 'A6130',
+    algorithms: ['ML-DSA'],
+    status: 'Active',
+    date: '2024-11-07',
+    certLink:
+      'https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=18824',
+    note: 'Primus HSM firmware v3.1.0 (type FIRMWARE). Algorithm validation only — not a FIPS 140-3 module certificate.',
+  },
+  {
+    vendorId: 'securosys',
+    vendorName: 'Securosys Primus HSM SLH-DSA firmware implementation',
+    certType: 'CAVP',
+    certId: 'A6131',
+    algorithms: ['SLH-DSA'],
+    status: 'Active',
+    date: '2024-11-07',
+    certLink:
+      'https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/details?product=18825',
+    note: 'Primus HSM firmware v3.1.0 (type FIRMWARE). Algorithm validation only — not a FIPS 140-3 module certificate.',
+  },
   // === CMVP — module certificates ===
   // `algorithms` lists the PQC algorithms that appear in the certificate's Approved Algorithms
   // list. Apart from a few vendor-affirmed functions, each is backed by a CAVP certificate. An empty list means the certificate
@@ -660,11 +693,11 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
     certId: '5329',
     algorithms: [],
     status: 'Active',
-    date: '2026-06-15',
+    date: '2026-11-10',
     level: 'Level 3',
     certLink:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5329',
-    note: 'Replaces #4765, now Historical. No PQC algorithm in the approved list.',
+    note: 'Replaces #4765, now Historical (latest update 10 Nov 2026). No PQC algorithm in the approved list.',
   },
   {
     vendorId: 'entrust-nshield',
@@ -693,6 +726,19 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
   },
   {
     vendorId: 'marvell-ls2',
+    vendorName: 'Marvell LS2 HSM Family module',
+    certType: 'FIPS 140-3',
+    certId: '5588',
+    algorithms: ['ML-KEM', 'ML-DSA'],
+    status: 'Active',
+    date: '2026-11-16',
+    level: 'Level 3',
+    certLink:
+      'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5588',
+    note: 'Hardware module (Marvell Semiconductor, Inc.; sunset date 15 Nov 2031). Approved PQC algorithms: ML-KEM and ML-DSA. CloudHSM or OEM adopters must verify whether their deployed firmware version matches the exact validated firmware on #5588.',
+  },
+  {
+    vendorId: 'marvell-ls2',
     vendorName: 'Marvell LS2 HSM Family',
     certType: 'FIPS 140-3',
     certId: '5502',
@@ -711,11 +757,11 @@ export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
     certId: '4703',
     algorithms: [],
     status: 'Active',
-    date: '2024-06-06',
+    date: '2026-11-12',
     level: 'Level 3',
     certLink:
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4703',
-    note: 'Marvell LiquidSecurity family; Microsoft says Managed HSMs use Marvell LiquidSecurity HSM adapters but does not name this certificate. No PQC algorithm in the approved list.',
+    note: 'Marvell LiquidSecurity family (latest update 12 Nov 2026); no PQC algorithm in the approved list. Separate Marvell certificate #5588 (16 Nov 2026) approves ML-KEM and ML-DSA for its validated firmware.',
   },
   {
     vendorId: 'futurex-cryptohub',
@@ -906,9 +952,9 @@ export const FIRMWARE_UPGRADE_PATHS: FirmwareUpgradePath[] = [
     upgradeComplexity: 'low',
     estimatedDowntime: 'None for the customer — provider-managed',
     certificateNote:
-      'Provider-managed. Certificate 4703 (Marvell LS2 HSM Family) lists no post-quantum algorithm.',
+      'Provider-managed. AWS cites certificate 4703 (no PQC approved); Marvell also holds certificate 5588 (ML-KEM and ML-DSA approved 16 Nov 2026) — verify exact deployed CloudHSM firmware.',
     notes:
-      'ML-DSA-44/65/87 key generation and signing inside the HSM; available in FIPS mode on hsm2m.medium clusters from 1 Sep 2026 (AWS CloudHSM documentation, checked 5 Nov 2026). No ML-KEM command is documented. CMVP certificate #4703 (Marvell LS2 HSM Family) lists no PQC algorithm (checked 5 Nov 2026), so FIPS mode is not the same as appearing on the certificate. AWS manages the HSM side; customers update the client SDK.',
+      'ML-DSA-44/65/87 key generation and signing inside the HSM; available in FIPS mode on hsm2m.medium clusters from 1 Sep 2026 (AWS CloudHSM documentation). No ML-KEM command is documented. CMVP certificate #4703 (Marvell LS2 HSM Family, updated 12 Nov 2026) lists no PQC algorithm, while Marvell’s separate CMVP certificate #5588 (LS2 HSM Family module, validated 16 Nov 2026) approves ML-KEM and ML-DSA; verify with AWS whether your cluster’s deployed firmware build matches the exact validated firmware version on #5588 rather than assuming module-family equivalence. AWS manages the HSM side; customers update the client SDK.',
   },
   {
     vendorId: 'azure-dhsm',

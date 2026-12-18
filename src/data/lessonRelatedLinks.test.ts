@@ -59,7 +59,7 @@ describe('kept lesson links: what the data holds', () => {
   it('holds every link the lessons listed by hand, in two groups', () => {
     const lessons = all.filter((l) => l.kind === 'lessons').length
     const pages = all.filter((l) => l.kind === 'pages').length
-    expect({ lessons, pages }).toEqual({ lessons: 182, pages: 74 })
+    expect({ lessons, pages }).toEqual({ lessons: 182, pages: 79 })
     expect(entries.length).toBe(50)
   })
 

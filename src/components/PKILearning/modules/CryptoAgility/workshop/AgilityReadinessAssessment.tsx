@@ -101,7 +101,7 @@ const DIMENSIONS: DimensionDef[] = [
       {
         id: 'inv-cbom',
         text: 'Your organization maintains a CBOM (Cryptographic Bill of Materials) — a structured inventory of every algorithm, key size, certificate, and crypto library in use across all services.',
-        hint: 'Tools: IBM Quantum Safe Explorer, Keyfactor CBOM Generator, InfoSec Global AgileSec, or CycloneDX CBOM format in your SBOM pipeline.',
+        hint: 'Tools: IBM Quantum Safe Explorer, Keyfactor AgileSec / CBOM Generator (incorporating acquired InfoSec Global AgileSec), SandboxAQ AQtive Guard (Cryptosense), or CycloneDX CBOM format in your SBOM pipeline.',
       },
       {
         id: 'inv-discovery',

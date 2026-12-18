@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { buildMerkleTree, type MerkleNode, type CertLeaf } from '../utils/merkleTree'
 import { bindSubjectKeys, generateSubjectKey } from '../utils/subjectKeys'
-import { SAMPLE_CERTS, truncateHash, formatBytes } from '../data/mtcConstants'
+import { SAMPLE_CERTS, rollingCertValidity, truncateHash, formatBytes } from '../data/mtcConstants'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 
@@ -107,8 +107,7 @@ export const MerkleTreeBuilder: React.FC<MerkleTreeBuilderProps> = ({
       algorithm: newAlgo,
       publicKeySize: algoInfo.keySize,
       // Seven-day validity, as in the samples (draft §6.5 assumes short lifetimes)
-      notBefore: '2026-12-01',
-      notAfter: '2026-12-08',
+      ...rollingCertValidity(),
     }
     setCerts((prev) => [...prev, cert])
     setNewSubject('')

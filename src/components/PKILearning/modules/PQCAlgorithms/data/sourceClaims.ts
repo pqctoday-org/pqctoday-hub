@@ -38,6 +38,13 @@ export const SOURCE_CLAIMS = {
     edition: 'Recommendation for Key-Derivation Methods in Key-Establishment Schemes, 2020-08',
     locator: 'Section 1 Introduction, PDF page 9',
   },
+  'ALG-A35': {
+    id: 'ALG-A35',
+    text: 'NIST SP 800-108 Rev. 1 specifies approved pseudorandom-function key-derivation families—including counter mode and feedback mode using HMAC, CMAC, or KMAC—for deriving additional symmetric keys from a shared key-derivation key.',
+    sourceId: 'NIST-SP-800-108-R1',
+    edition: 'Recommendation for Key Derivation Using Pseudorandom Functions, 2022-08',
+    locator: 'Section 1 Introduction and Section 4 Key Derivation Functions, PDF pages 9-12',
+  },
   'ALG-A28': {
     id: 'ALG-A28',
     text: 'NIST SP 800-227 states that most applications require authentication and cryptographic integrity checking, for example to prevent machine-in-the-middle attacks, typically using additional elements such as digital signatures and certificates.',
@@ -133,9 +140,16 @@ export const SOURCE_CLAIMS = {
     edition: 'NIST Selects HQC as Fifth Algorithm for Post-Quantum Encryption, 2025-03',
     locator: 'News release (web page, no PDF page numbers)',
   },
+  'ALG-D15': {
+    id: 'ALG-D15',
+    text: 'NIST IR 8545 records the close of the fourth round of the NIST PQC standardization process in March 2025, selecting HQC as the only fourth-round key-establishment algorithm for standardization.',
+    sourceId: 'NIST IR 8545',
+    edition: 'Status Report on the Fourth Round of the NIST PQC Standardization Process, 2025-03',
+    locator: 'Abstract and Section 2, PDF page 1',
+  },
   'ALG-D11': {
     id: 'ALG-D11',
-    text: "NIST's announcement states that NIST plans to release a draft HQC standard for public comment in about a year, followed by a 90-day comment period and a finalized standard in 2027.",
+    text: "NIST's March 2025 announcement projected releasing a draft HQC standard for public comment in about a year, followed by a 90-day comment period and a finalized standard in 2027; as of December 2026, NIST has not yet published a draft HQC FIPS.",
     sourceId: 'NIST-Selects-HQC-as-Fifth-Algorithm-for-Post-Quantum-Encrypt',
     edition: 'NIST Selects HQC as Fifth Algorithm for Post-Quantum Encryption, 2025-03',
     locator: 'News release (web page, no PDF page numbers)',
@@ -634,6 +648,13 @@ export const SOURCE_CLAIMS = {
     edition: 'CNSA 2.0 Frequently Asked Questions, 2026-10',
     locator: 'Background, Table: Commercial National Security Algorithm Suite 2.0, p. 7',
   },
+  'ALG-E06': {
+    id: 'ALG-E06',
+    text: 'For software and firmware signing, the NSA CNSA 2.0 FAQ also approves single-tree Leighton-Micali Signature (LMS) and eXtended Merkle Signature Scheme (XMSS) parameters from NIST SP 800-208 using SHA-256/192 or SHA-256/256 for all classification levels.',
+    sourceId: 'NSA CNSA 2.0 FAQ',
+    edition: 'CNSA 2.0 Frequently Asked Questions, 2026-10',
+    locator: 'Background, Table: Commercial National Security Algorithm Suite 2.0, pp. 7-8',
+  },
   'ALG-G19': {
     id: 'ALG-G19',
     text: 'BSI TR-02102-1 identifies itself as Version 2026-01, dated January 23, 2026, and its version-history table lists 23.01.2026 in the Date column for version 2026-01.',
@@ -700,7 +721,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-F10': {
     id: 'ALG-F10',
-    text: 'The draft-ietf-tls-mlkem-11 specification defines standalone ML-KEM-512, ML-KEM-768, and ML-KEM-1024 as NamedGroups in the IANA TLS Supported Groups registry for post-quantum key establishment in TLS 1.3.',
+    text: 'The draft-ietf-tls-mlkem-11 specification (in the RFC Editor queue as of late 2026, intended status Informational) defines standalone ML-KEM-512, ML-KEM-768, and ML-KEM-1024 as NamedGroups in the IANA TLS Supported Groups registry for pure post-quantum key establishment in TLS 1.3.',
     sourceId: 'draft-ietf-tls-mlkem-11',
     edition: 'ML-KEM Post-Quantum Key Agreement for TLS 1.3, 2026-09',
     locator: 'Abstract; Section 5. Security Considerations (no PDF page markers in source file)',
@@ -758,7 +779,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-E05': {
     id: 'ALG-E05',
-    text: 'The NSA CNSA 2.0 FAQ states that only ML-KEM and ML-DSA are in CNSA 2.0, and any algorithm called CRYSTALS-Kyber or CRYSTALS-Dilithium that does not adhere to FIPS 203 or 204 is not CNSA 2.0 compliant.',
+    text: 'Comparing final FIPS standards against pre-standard Round 3 drafts, the NSA CNSA 2.0 FAQ states that only final ML-KEM and ML-DSA—not pre-standard CRYSTALS-Kyber or CRYSTALS-Dilithium implementations that do not adhere to FIPS 203 or 204—are CNSA 2.0 compliant, alongside the suite’s approved SP 800-208 firmware-signing schemes.',
     sourceId: 'NSA CNSA 2.0 FAQ',
     edition: 'CNSA 2.0 Frequently Asked Questions, 2026-10',
     locator:

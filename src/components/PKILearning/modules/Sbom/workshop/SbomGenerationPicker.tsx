@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState } from 'react'
 import { Hammer, ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface ToolInfo {
   name: string
@@ -117,17 +117,20 @@ export function SbomGenerationPicker() {
           The right SBOM tool depends on what you&apos;re building, not on a single org-wide choice.
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {SCENARIOS.map((s) => (
-            <Button
-              key={s.id}
-              variant="outline"
-              size="sm"
-              onClick={() => setPick(s.id)}
-              className={pick === s.id ? 'border-primary bg-primary/15 text-primary' : ''}
-            >
-              {s.label}
-            </Button>
-          ))}
+          {SCENARIOS.map((s) => {
+            const selected = pick === s.id
+            return (
+              <RoleButton
+                key={s.id}
+                dense
+                emphasis={selected ? 'primary' : 'secondary'}
+                aria-pressed={selected}
+                onClick={() => setPick(s.id)}
+              >
+                {s.label}
+              </RoleButton>
+            )
+          })}
         </div>
       </div>
 

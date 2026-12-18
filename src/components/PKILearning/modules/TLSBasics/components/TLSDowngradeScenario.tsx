@@ -2,7 +2,6 @@
 /* eslint-disable security/detect-object-injection */
 import React, { useState } from 'react'
 import { Shield, ShieldOff, AlertTriangle, CheckCircle2, ArrowRight, Lock } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { RoleButton } from '@/components/grammar'
 
 type ScenarioMode = 'normal' | 'attack' | 'defended'
@@ -139,7 +138,9 @@ function StepCard({ step, index }: { step: Step; index: number }) {
       : ''
 
   return (
-    <div className={`glass-panel p-4 border-l-4 ${base} ${borderExtra} space-y-1`}>
+    <div
+      className={`rounded-xl border border-border bg-card p-4 border-l-4 ${base} ${borderExtra} space-y-1`}
+    >
       <div className="flex items-center gap-2">
         <span className="type-eyebrow text-muted-foreground">{ACTOR_LABELS[step.actor]}</span>
         {step.isCompromised && <AlertTriangle className="w-3.5 h-3.5 text-status-error" />}
@@ -162,7 +163,7 @@ export function TLSDowngradeScenario() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="glass-panel p-5">
+      <div className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-start gap-3">
           <ShieldOff className="w-5 h-5 text-status-error mt-0.5 shrink-0" />
           <div>
@@ -185,31 +186,38 @@ export function TLSDowngradeScenario() {
 
       {/* Mode Selector */}
       <div className="flex flex-wrap gap-2">
-        <RoleButton emphasis="primary" onClick={() => setMode('normal')} className="gap-2">
+        <RoleButton
+          emphasis={mode === 'normal' ? 'primary' : 'secondary'}
+          aria-pressed={mode === 'normal'}
+          onClick={() => setMode('normal')}
+          className="gap-2"
+        >
           <CheckCircle2 className="w-4 h-4" />
           Normal Connection
         </RoleButton>
-        <Button
-          variant={mode === 'attack' ? 'destructive' : 'outline'}
+        <RoleButton
+          emphasis={mode === 'attack' ? 'primary' : 'secondary'}
+          aria-pressed={mode === 'attack'}
           onClick={() => setMode('attack')}
           className="gap-2"
         >
           <AlertTriangle className="w-4 h-4" />
           Under Attack
-        </Button>
-        <Button
-          variant={mode === 'defended' ? 'secondary' : 'outline'}
+        </RoleButton>
+        <RoleButton
+          emphasis={mode === 'defended' ? 'primary' : 'secondary'}
+          aria-pressed={mode === 'defended'}
           onClick={() => setMode('defended')}
           className="gap-2"
         >
           <Shield className="w-4 h-4" />
           With PQ Lock + Continuity
-        </Button>
+        </RoleButton>
       </div>
 
       {/* Scenario description banner */}
       {mode === 'normal' && (
-        <div className="glass-panel p-4 border-l-4 border-primary/50">
+        <div className="rounded-xl border border-border bg-card p-4 border-l-4 border-l-primary/50">
           <div className="flex items-center gap-2 mb-1">
             <CheckCircle2 className="w-4 h-4 text-status-success" />
             <span className="text-sm font-semibold">Hybrid X25519MLKEM768 — no attacker</span>
@@ -223,7 +231,7 @@ export function TLSDowngradeScenario() {
       )}
 
       {mode === 'attack' && (
-        <div className="glass-panel p-4 border-l-4 border-status-error">
+        <div className="rounded-xl border border-border bg-card p-4 border-l-4 border-l-status-error">
           <div className="flex items-center gap-2 mb-1">
             <AlertTriangle className="w-4 h-4 text-status-error" />
             <span className="text-sm font-semibold text-status-error">
@@ -241,7 +249,7 @@ export function TLSDowngradeScenario() {
       )}
 
       {mode === 'defended' && (
-        <div className="glass-panel p-4 border-l-4 border-status-success">
+        <div className="rounded-xl border border-border bg-card p-4 border-l-4 border-l-status-success">
           <div className="flex items-center gap-2 mb-1">
             <Lock className="w-4 h-4 text-status-success" />
             <span className="text-sm font-semibold">
@@ -276,7 +284,7 @@ export function TLSDowngradeScenario() {
       </div>
 
       {/* Concept summary table */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title">Mitigation Comparison</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

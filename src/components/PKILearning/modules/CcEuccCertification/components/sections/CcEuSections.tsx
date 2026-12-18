@@ -3061,15 +3061,15 @@ export const NiapPqcRoute = () => (
     </P>
     <P>
       NIAP adds the CNSA rule by Technical Decision TD1011, published 26 March 2026. NIAP endorsed
-      CPP_DSC_V2.1 on that date, and the older CPP_DSC_V1.0E “will sunset effective 26 September
-      2026” (<ExternalSource name="NIAP news item" />
-      ). TD1011 says: “In order to be listed on the NIAP PCL, evaluations against CPP_DSC_V2.1 must
-      meet the following requirements:” and “Each applicable Cryptographic SFR (FCS_) must include
-      at least one selection conforming to Commercial National Security Algorithm (CNSA) Suite V1.0
-      or V2.0;”. Its list includes “ML-KEM-1024”, “ML-DSA-87” and “LMS or XMSS (LMS 256-192
-      preferred) for soft/firmware signature”, next to “ECDH 384”, “ECDSA 384” and “RSA with minimum
-      3072-bit modulus”; and “Evaluations certified by NIAP must only make CNSA-compliant
-      selections.” (
+      CPP_DSC_V2.1 on that date, and stated that the older CPP_DSC_V1.0E “will sunset effective 26
+      September 2026” (<ExternalSource name="NIAP news item" />; that 26 September 2026 sunset date
+      has now passed). TD1011 says: “In order to be listed on the NIAP PCL, evaluations against
+      CPP_DSC_V2.1 must meet the following requirements:” and “Each applicable Cryptographic SFR
+      (FCS_) must include at least one selection conforming to Commercial National Security
+      Algorithm (CNSA) Suite V1.0 or V2.0;”. Its list includes “ML-KEM-1024”, “ML-DSA-87” and “LMS
+      or XMSS (LMS 256-192 preferred) for soft/firmware signature”, next to “ECDH 384”, “ECDSA 384”
+      and “RSA with minimum 3072-bit modulus”; and “Evaluations certified by NIAP must only make
+      CNSA-compliant selections.” (
       <SourceCite id="NIAP-TD1011-DSC-v2-1-Endorsement" label="TD1011" />) So post-quantum is one
       allowed route, not the only one: CNSA 1.0 selections such as ECDSA 384 and RSA 3072 also
       count.
@@ -3378,11 +3378,13 @@ export const NiapPqcRoute = () => (
     </P>
 
     <P>
-      Related lessons:{' '}
+      Related lessons and procurement tools:{' '}
       <InLink to="/learn/stateful-signatures">Stateful Hash-Based Signatures</InLink> (LMS and XMSS
-      in both profiles), <InLink to="/learn/hsm-pqc">HSM and PQC</InLink>, and the{' '}
+      in both profiles), <InLink to="/learn/hsm-pqc">HSM and PQC</InLink>, the{' '}
       <InLink to="/compliance?tab=records">Compliance product records</InLink> (real certificates
-      and their claimed profiles).
+      and their claimed profiles), the{' '}
+      <InLink to="/business/tools/vendor-scorecard">Vendor PQC Scorecard</InLink>, and the{' '}
+      <InLink to="/business/tools/contract-clause">Contract Clause Builder</InLink>.
     </P>
 
     <Sources readOn="23 October 2026">

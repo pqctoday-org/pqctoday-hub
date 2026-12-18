@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import { Info, Key, PenLine } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
@@ -208,6 +209,18 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
     }
   }, [hsm, activeKeyHandle, messageToSign])
 
+  const inRouter = useInRouterContext()
+  const LibraryRefLink: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) =>
+    inRouter ? (
+      <Link to={to} className="text-primary underline hover:text-foreground">
+        {children}
+      </Link>
+    ) : (
+      <a href={to} className="text-primary underline hover:text-foreground">
+        {children}
+      </a>
+    )
+
   return (
     <div className="space-y-6">
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
@@ -217,24 +230,9 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
           Select an LMS parameter set to visualize the Merkle tree structure, key sizes, and signing
           capacity. The tree height determines how many one-time signatures are available. Parameter
           formats are described in{' '}
-          <a
-            href="https://www.rfc-editor.org/rfc/rfc8554.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary underline"
-          >
-            RFC 8554
-          </a>
-          , with additional n=24 and SHAKE typecodes in{' '}
-          <a
-            href="https://www.rfc-editor.org/rfc/rfc9858.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary underline"
-          >
-            RFC 9858
-          </a>
-          .
+          <LibraryRefLink to="/library?ref=RFC%208554">RFC 8554</LibraryRefLink>, with additional
+          n=24 and SHAKE typecodes in{' '}
+          <LibraryRefLink to="/library?ref=RFC%209858">RFC 9858</LibraryRefLink>.
         </p>
         <p className="text-xs text-status-warning mt-2 flex items-center gap-1.5">
           <span className="font-bold">NSA CNSA 2.0:</span> single-tree LMS and XMSS are approved for

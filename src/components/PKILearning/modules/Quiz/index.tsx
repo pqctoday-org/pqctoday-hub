@@ -6,6 +6,7 @@ import { useModuleStore } from '@/store/useModuleStore'
 import { usePersonaStore } from '@/store/usePersonaStore'
 import { PERSONAS } from '@/data/learningPersonas'
 import { QUIZ_QUESTIONS, quizMetadata, QUIZ_CATEGORIES } from '@/data/quizData'
+import { resolveModuleQuizCategory } from '@/data/moduleQuizCategory'
 import { QuizIntro } from './QuizIntro'
 import { OTHER_ROLES_SCORE_NOTE } from './roleScope'
 import { QuizWizard } from './QuizWizard'
@@ -188,15 +189,15 @@ function sampleQuestions(questions: QuizQuestion[], count: number): QuizQuestion
   return shuffleArray(sampled)
 }
 
-/** Parse and validate ?category= comma-separated URL param */
+/** Parse and validate ?category= comma-separated URL param (resolving module aliases like ai-crypto-attacks → ai-crypto-threats) */
 function parseCategoryParam(param: string | null): QuizCategory[] | null {
   if (!param) return null
   const validIds = new Set<string>(QUIZ_CATEGORIES.map((c) => c.id))
   const parsed = param
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => resolveModuleQuizCategory(s.trim()))
     .filter((s) => validIds.has(s)) as QuizCategory[]
-  return parsed.length > 0 ? parsed : null
+  return parsed.length > 0 ? [...new Set(parsed)] : null
 }
 
 export const QuizModule: React.FC = () => {

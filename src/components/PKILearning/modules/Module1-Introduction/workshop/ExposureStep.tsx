@@ -101,22 +101,47 @@ export const ExposureStep = ({ onComplete }: { onComplete: () => void }) => {
         </div>
         <p className="text-xs text-muted-foreground">{TEXT.assumptionNote}</p>
 
-        <div className="space-y-2" aria-hidden="true">
-          <div className="flex h-5 w-full overflow-hidden rounded bg-muted">
-            <div
-              className="h-full bg-primary/60"
-              style={{ width: `${(migration / total) * 100}%` }}
-            />
-            <div
-              className="h-full bg-secondary/60"
-              style={{ width: `${(secrecy / total) * 100}%` }}
-            />
+        <div className="space-y-2">
+          <div
+            data-testid="exposure-legend"
+            className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="inline-block h-3 w-3 rounded-xs bg-primary/60" />
+              Migration time ({migration} years)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3 w-3 rounded-xs bg-secondary/60"
+              />
+              Data secrecy lifetime ({secrecy} years)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-3 w-3 rounded-xs bg-status-warning/60"
+              />
+              Assumed quantum arrival ({arrival} years)
+            </span>
           </div>
-          <div className="flex h-5 w-full overflow-hidden rounded bg-muted">
-            <div
-              className="h-full bg-status-warning/60"
-              style={{ width: `${(arrival / total) * 100}%` }}
-            />
+          <div className="space-y-2" aria-hidden="true">
+            <div className="flex h-5 w-full overflow-hidden rounded bg-muted">
+              <div
+                className="h-full bg-primary/60"
+                style={{ width: `${(migration / total) * 100}%` }}
+              />
+              <div
+                className="h-full bg-secondary/60"
+                style={{ width: `${(secrecy / total) * 100}%` }}
+              />
+            </div>
+            <div className="flex h-5 w-full overflow-hidden rounded bg-muted">
+              <div
+                className="h-full bg-status-warning/60"
+                style={{ width: `${(arrival / total) * 100}%` }}
+              />
+            </div>
           </div>
         </div>
 

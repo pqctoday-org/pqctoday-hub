@@ -18,10 +18,10 @@ import { getAlgorithm } from '@/data/algorithmProperties'
 export const content: ModuleContent = {
   moduleId: 'talking-about-pqc',
   lastReviewed: '2026-10-27',
-  version: '1.0.0',
+  version: '1.1.0',
   // lastReviewed set by record_module_review.py: owner review, 1 Oct 2026,
   // clean (revisions.jsonl review_only entry). Never edit it by hand.
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('FIPS 203'),
@@ -36,6 +36,7 @@ export const content: ModuleContent = {
     getStandard('NIST-CMVP-MIP-List'),
     getStandard('NIST-CMVP-Validated-Modules'),
     getStandard('ETSI-GR-QSC-001'),
+    getStandard('RFC-10024'),
   ],
 
   algorithms: [getAlgorithm('ML-KEM-768')],

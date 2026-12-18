@@ -674,7 +674,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             productId: lib.productId,
             rowName: lib.name,
             pqcSupport: 'none',
-            notes: 'No entry in jose-library-pqc-status.json — fill in via audit script.',
+            notes: 'No status entry recorded for this library.',
             evidence: '',
           })
           continue

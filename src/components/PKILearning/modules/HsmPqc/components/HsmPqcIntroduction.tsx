@@ -224,7 +224,7 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
 
           <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <h3 className="type-block-title mb-2">New PQC Key Types</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
                 <span className="font-mono text-primary">CKK_ML_KEM</span>
                 <p className="text-muted-foreground mt-1">
@@ -243,7 +243,23 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   overflow.
                 </p>
               </div>
+              <div>
+                <span className="font-mono text-primary">CKK_SLH_DSA (0x0000004b)</span>
+                <p className="text-muted-foreground mt-1">
+                  Key type for SLH-DSA (FIPS 205) stateless hash-based signatures in PKCS#11 v3.2.
+                  Public keys stay compact (32–64 B), while signatures range from 7,856 B
+                  (SLH-DSA-128s) to 49,856 B (SLH-DSA-256f), making dynamic null-buffer output
+                  sizing essential.
+                </p>
+              </div>
             </div>
+            <p className="text-xs text-muted-foreground mt-3">
+              Practice live PKCS#11 v3.2 key generation, encapsulation and signing calls in the{' '}
+              <Link to="/playground/hsm" className="text-primary underline hover:text-foreground">
+                SoftHSMv3 PKCS#11 Playground
+              </Link>
+              .
+            </p>
           </div>
 
           {/* Classical Mechanisms Table */}
@@ -689,8 +705,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                 <div>
                   <span className="text-muted-foreground">FIPS:</span>{' '}
                   <span className="text-foreground">
-                    hsm2m.medium: FIPS 140-3 Level 3, CMVP #4703 (Marvell LS2 HSM Family); the
-                    certificate lists no PQC algorithm among its approved ones
+                    hsm2m.medium: AWS cites FIPS 140-3 Level 3 CMVP #4703 (Marvell LS2 HSM Family,
+                    updated 12 Nov 2026; no PQC approved); Marvell&apos;s separate CMVP #5588 (LS2
+                    HSM Family module, 16 Nov 2026) approves ML-KEM and ML-DSA
                   </span>
                 </div>
               </div>
@@ -700,20 +717,27 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   PKCS#11 mechanisms (CKM_CLOUDHSM_ML_DSA_KEY_PAIR_GEN, CKM_CLOUDHSM_ML_DSA and
                   CKM_CLOUDHSM_EXT_MU_ML_DSA), not the standard v3.2 CKM_ML_DSA; AWS&apos;s PKCS#11
                   library is documented as compliant with PKCS#11 version 2.40. AWS-LC has its own
-                  CMVP certificates as a Level 1 software module (AWS-LC 3, #5298/#5314, approve
-                  ML-KEM but not ML-DSA); they do not change the HSM&apos;s Level 3 certificate.
-                  Checked 23 Oct 2026.
+                  CMVP certificates as a Level 1 software module (AWS-LC 3 #5298/#5314 approve
+                  ML-KEM; AWS-LC 4 #5595/#5596, validated 19 Nov 2026, approve ML-KEM and ML-DSA);
+                  they do not change the HSM&apos;s Level 3 certificate. Checked 18 Dec 2026.
                 </p>
                 <div className="bg-warning/10 rounded-lg p-3 border border-warning/20 space-y-2">
                   <h4 className="type-block-title">
-                    ML-DSA and FIPS: two statements we could not reconcile
+                    ML-DSA and FIPS: CMVP #4703 vs. Marvell CMVP #5588 and exact firmware builds
                   </h4>
                   <p>
                     &ldquo;Available in FIPS mode&rdquo; and &ldquo;listed on the certificate&rdquo;
                     are different claims. FIPS mode is an AWS cluster setting; the certificate and
                     its Security Policy are NIST CMVP documents, which speak of an &ldquo;approved
-                    mode of operation&rdquo;. The AWS pages we read do not say the two are the same.
-                    We show both statements and prefer neither.
+                    mode of operation&rdquo;. Even when the hardware vendor receives a new PQC
+                    certificate for the module family — Marvell&apos;s <strong>CMVP #5588</strong> (
+                    <em>LS2 HSM Family module</em>, FIPS 140-3 Level 3, validated 16 Nov 2026) now
+                    lists <strong>ML-KEM and ML-DSA</strong> among its approved algorithms — you
+                    cannot assume module-family equivalence for a cloud HSM service until you verify
+                    that the cloud provider&apos;s deployed appliance and firmware build match the
+                    exact validated firmware version on #5588 rather than classical-only #4703.
+                    Where AWS documentation and #4703 conflict, we show both statements and prefer
+                    neither.
                   </p>
                   <p className="font-medium text-foreground">AWS documentation says:</p>
                   <LabQuote source="AWS CloudHSM User Guide, CloudHSM CLI, key generate-asymmetric-pair ml-dsa; read 23 Oct 2026">
@@ -725,9 +749,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                     and algorithms can be used.
                   </LabQuote>
                   <p className="font-medium text-foreground">
-                    The NIST Security Policy for the same module says (CMVP #4703, Marvell LS2 HSM
-                    Family, policy dated January 29, 2026; NIST&apos;s certificate page shows its
-                    latest update on 26 February 2026):
+                    The NIST Security Policy for CMVP #4703 says (Marvell LS2 HSM Family, policy
+                    dated January 29, 2026; latest certificate update 12 November 2026, still with
+                    no PQC algorithm in the approved list):
                   </p>
                   <p>
                     Table 6, &ldquo;Non-Approved Algorithms Not Allowed in the Approved Mode of
@@ -746,9 +770,12 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   </LabQuote>
                   <p>
                     <strong>What to do with it:</strong> for a procurement or an audit, ask AWS in
-                    writing which statement applies to your cluster, and which CMVP certificate or
-                    update covers ML-DSA. Until then treat ML-DSA on CloudHSM as available but not
-                    shown to be on the certificate.
+                    writing whether your <code className="font-mono">hsm2m.medium</code> cluster
+                    runs the exact validated firmware version covered by Marvell{' '}
+                    <strong>CMVP #5588</strong> (which approves ML-KEM and ML-DSA) or a firmware
+                    build covered only by <strong>CMVP #4703</strong> (which lists no PQC
+                    algorithm). Never infer FIPS-approved PQC coverage from shared{' '}
+                    <em>LS2 HSM Family</em> hardware naming alone.
                   </p>
                 </div>
                 <p>
@@ -983,9 +1010,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   subsystem root of trust&rdquo;; the Caliptra specifications and figures in this
                   module and in PQC Hardware Acceleration come from the Caliptra 2.1 documentation,
                   and Microsoft&apos;s 13 October 2026 post says Caliptra 2.2 is &ldquo;scheduled
-                  for release in December&rdquo;. (Tessera Definition and Chip Requirements
-                  specifications v0.5.0, the DARC specification, the SDK README and Microsoft&apos;s
-                  Project Tessera announcement, read 8 Nov 2026.){' '}
+                  for release in December&rdquo; (target window as of late 2026). (Tessera
+                  Definition and Chip Requirements specifications v0.5.0, the DARC specification,
+                  the SDK README and Microsoft&apos;s Project Tessera announcement, read 8 Nov
+                  2026.){' '}
                   <Link
                     to="/learn/arch-quantum-impact?tab=workshop&step=5"
                     className="text-primary hover:underline"
@@ -1602,7 +1630,18 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
             <h3 className="type-block-title">Ready to explore HSM operations?</h3>
             <p className="text-sm text-muted-foreground">
               Step through PKCS#11 PQC operations, compare vendors, and plan firmware migrations in
-              the interactive workshop.
+              the interactive workshop — or size workloads directly in the{' '}
+              <Link
+                to="/playground/hsm-capacity"
+                className="text-primary underline hover:text-foreground"
+              >
+                HSM Capacity Calculator
+              </Link>{' '}
+              and review vendor PQC readiness in the{' '}
+              <Link to="/migrate" className="text-primary underline hover:text-foreground">
+                Migrate Product Catalog
+              </Link>
+              .
             </p>
           </div>
           <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">

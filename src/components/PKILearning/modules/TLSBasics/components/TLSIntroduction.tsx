@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Link } from 'react-router'
 import {
   Shield,
   Key,
@@ -196,15 +197,18 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
               PQC (<InlineTooltip term="ML-KEM">ML-KEM</InlineTooltip>)
             </div>
             <p className="text-xs text-muted-foreground">
-              ML-KEM-512/768/1024. Quantum-resistant. Larger keys (1,184 B for ML-KEM-768, FIPS 203)
-              increase handshake size.
+              ML-KEM-512/768/1024 (<code>draft-ietf-tls-mlkem-11</code>, in the RFC Editor queue).
+              Quantum-resistant. Larger keys (1,184 B for ML-KEM-768, FIPS 203) increase handshake
+              size.
             </p>
           </div>
           <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
             <div className="text-sm font-bold text-warning mb-1">Hybrid</div>
             <p className="text-xs text-muted-foreground">
-              <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip> combines both.
-              Already deployed in Chrome and Firefox. Secure even if one algorithm is broken.
+              <InlineTooltip term="X25519MLKEM768">X25519MLKEM768</InlineTooltip> (RFC 10024)
+              combines both. Broadly deployed across Chrome, Edge, Firefox, Safari (iOS 26 &amp;
+              macOS 26), OpenSSL 3.5+, Go 1.24+, Cloudflare, and AWS. Secure even if one algorithm
+              is broken.
             </p>
           </div>
         </div>
@@ -469,40 +473,48 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <h3 className="type-block-title mb-2">Deployment Roadmap</h3>
           <div className="space-y-2 text-xs text-muted-foreground">
             <div className="flex items-start gap-2">
-              <span className="text-status-success font-bold shrink-0">Phase 1 (Now)</span>
+              <span className="text-status-success font-bold shrink-0">
+                Phase 1 (Feb–Aug 2026, concluded)
+              </span>
               <span>
-                Feasibility testing with Cloudflare on live traffic; all MTC connections backed by
-                traditional X.509 certificates as fallback
+                Live traffic feasibility experiment with Cloudflare concluded in August 2026,
+                validating MTC handshakes backed by traditional X.509 certificates as fallback
               </span>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-primary font-bold shrink-0">
-                Phase 2 (sample plan, Q1 2027)
+                Chrome Root Policy (Dec 2026) &amp; Let&apos;s Encrypt (Feb 2027)
               </span>
               <span>
-                Inviting Certificate Transparency log operators to bootstrap public MTC
-                infrastructure
+                Chrome Quantum-resistant Root Program (CQRP) Policy v1.0.0 published in December
+                2026; Let&apos;s Encrypt targets February 2027 General Availability for MTC issuance
               </span>
             </div>
             <div className="flex items-start gap-2">
-              <span className="text-warning font-bold shrink-0">
-                Phase 3 (sample plan, Q3 2027)
-              </span>
+              <span className="text-warning font-bold shrink-0">Phase 2 &amp; 3 (2027+)</span>
               <span>
-                Establishing Chrome Quantum-resistant Root Store (CQRS) with new requirements for
-                MTC Certificate Authorities
+                Onboarding Certificate Transparency log operators into public MTC log infrastructure
+                and CQRP root-store governance
               </span>
             </div>
           </div>
         </div>
-        <a
-          href="https://security.googleblog.com/2026/02/cultivating-robust-and-efficient.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-3"
-        >
-          Google Security Blog: Quantum-safe HTTPS <ExternalLink size={11} />
-        </a>
+        <div className="flex flex-wrap items-center gap-4 mt-3">
+          <Link
+            to="/learn/merkle-tree-certs"
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            Explore the Merkle Tree Certificates module <ArrowRight size={11} />
+          </Link>
+          <a
+            href="https://security.googleblog.com/2026/02/cultivating-robust-and-efficient.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+          >
+            Google Security Blog: Quantum-safe HTTPS <ExternalLink size={11} />
+          </a>
+        </div>
       </section>
 
       {/* Encrypted Client Hello */}

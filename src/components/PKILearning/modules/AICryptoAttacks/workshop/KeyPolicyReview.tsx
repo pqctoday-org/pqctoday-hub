@@ -54,18 +54,21 @@ export const KeyPolicyReview: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Key policy templates">
-          {KEY_POLICY_TEMPLATES.map((t) => (
-            <RoleButton
-              emphasis="primary"
-              key={t.id}
-              type="button"
-              onClick={() => selectTemplate(t.id)}
-              className="text-xs"
-              aria-pressed={t.id === template.id}
-            >
-              {t.name}
-            </RoleButton>
-          ))}
+          {KEY_POLICY_TEMPLATES.map((t) => {
+            const isSelected = t.id === template.id
+            return (
+              <RoleButton
+                emphasis={isSelected ? 'primary' : 'secondary'}
+                key={t.id}
+                type="button"
+                onClick={() => selectTemplate(t.id)}
+                className="text-xs"
+                aria-pressed={isSelected}
+              >
+                {t.name}
+              </RoleButton>
+            )
+          })}
         </div>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-3">

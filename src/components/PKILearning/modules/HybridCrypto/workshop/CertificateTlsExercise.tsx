@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useId, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -275,8 +276,9 @@ export function CertificateTlsExercise() {
         >
           TLS working group’s Composite ML-DSA draft
         </a>{' '}
-        proposes separate CertificateVerify schemes. Both peers need a compatible scheme for
-        composite TLS authentication.
+        (<code>draft-ietf-tls-composite-mldsa</code>, in TLS Working Group Last Call since 4
+        December 2026) proposes separate CertificateVerify schemes. Both peers need a compatible
+        scheme for composite TLS authentication.
       </p>
       <p className="text-sm">
         <a
@@ -288,14 +290,12 @@ export function CertificateTlsExercise() {
           RFC 9935
         </a>{' '}
         specifies encipherment usage for an ML-KEM subject key. In TLS 1.3,{' '}
-        <a
+        <Link
           className="text-primary underline"
-          href="https://www.ietf.org/ietf-ftp/rfc/rfc9846.html#section-4.5.2"
-          target="_blank"
-          rel="noopener noreferrer"
+          to="/library?ref=RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1"
         >
-          CertificateVerify
-        </a>{' '}
+          CertificateVerify (RFC 9846 §4.5.2)
+        </Link>{' '}
         requires a compatible signing key from the end-entity certificate.
       </p>
       <p className="text-xs text-muted-foreground">
@@ -304,9 +304,9 @@ export function CertificateTlsExercise() {
         inspect the negotiated group and signature scheme, and test incompatible peers and trust
         anchors. These sample results do not assess a deployed service or public-browser trust.
       </p>
-      <a className="text-sm text-primary underline" href="/learn/tls-basics?tab=workshop">
+      <Link className="text-sm text-primary underline" to="/learn/tls-basics?tab=workshop">
         Explore the TLS simulator
-      </a>
+      </Link>
     </section>
   )
 }

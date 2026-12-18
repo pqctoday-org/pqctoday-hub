@@ -80,6 +80,11 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-140'),
     getStandard('NIST-SP-800-140B'),
     getStandard('NIST-SP-800-140C'),
+    getStandard('RFC-9124'),
+    getStandard('NIST-SP-800-57-Pt1-R5'),
+    getStandard('TCG-TPM-V185-Part0'),
+    getStandard('TCG-TPM-V185-Part2'),
+    getStandard('FIDO-FDO-v1.1-PS'),
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('secure-boot-pqc'),
   ],

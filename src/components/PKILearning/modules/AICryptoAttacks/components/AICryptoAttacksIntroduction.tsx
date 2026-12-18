@@ -12,7 +12,7 @@ import {
   Scale,
   ArrowRight,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection, useActiveLearnPath } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
@@ -546,9 +546,9 @@ export const AICryptoAttacksIntroduction: React.FC<Props> = ({ onNavigateToWorks
           </ul>
         </ReadingNote>
 
-        <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
-          Practise in the five toy-data Workshop labs <ArrowRight size={14} className="ml-1" />
-        </Button>
+        <RoleButton emphasis="secondary" onClick={onNavigateToWorkshop} className="gap-1.5 text-sm">
+          Practise in the five toy-data Workshop labs <ArrowRight size={14} />
+        </RoleButton>
       </LearnSection>
 
       <ReadingCompleteButton />

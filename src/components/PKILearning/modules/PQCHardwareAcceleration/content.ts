@@ -23,6 +23,7 @@ export const content: ModuleContent = {
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
     getStandard('FIPS 205'),
+    getStandard('PKCS11-V32-OS-OASIS'),
     // CRYSTALS-Dilithium, TCHES 2018 — the reference-vs-AVX2 cycle counts cited in Learn.
     getStandard('IACR-2018-952'),
     // SPHINCS+ (CCS 2019) — parallel-hash (AVX2) implementation strategy.

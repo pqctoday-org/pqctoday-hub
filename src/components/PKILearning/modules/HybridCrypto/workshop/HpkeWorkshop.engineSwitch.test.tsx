@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 
 const hsmStub = vi.hoisted(() => ({
@@ -53,7 +54,11 @@ describe('HPKE workshop: v3.3 draft sequence and engine changes', () => {
   })
 
   it('a KEM change that leaves the v3.3 sequence resets keys and log like any sequence switch', () => {
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     fireEvent.click(screen.getByRole('button', { name: /PKCS#11 v3\.3 draft — CKM_COMP_KEM/ }))
     expect(pageText()).toContain('CKK_COMP_KEM keypair')
     hsmStub.clearKeys.mockClear()
@@ -68,14 +73,22 @@ describe('HPKE workshop: v3.3 draft sequence and engine changes', () => {
   })
 
   it('a KEM change that stays inside the v3.3 sequence keeps it', () => {
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     fireEvent.click(screen.getByRole('button', { name: /PKCS#11 v3\.3 draft — CKM_COMP_KEM/ }))
     chooseKem('MLKEM768-P256 (PQ-hybrid)')
     expect(pageText()).toContain('CKK_COMP_KEM keypair')
   })
 
   it('a KEM change inside the composed sequence also starts the run again', () => {
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     hsmStub.clearKeys.mockClear()
     hsmStub.clearLog.mockClear()
     chooseKem('ML-KEM-768 (PQ only)')
@@ -85,7 +98,11 @@ describe('HPKE workshop: v3.3 draft sequence and engine changes', () => {
   })
 
   it('choosing the KEM that is already selected changes nothing', () => {
-    render(<HpkeWorkshop />)
+    render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     hsmStub.clearKeys.mockClear()
     hsmStub.clearLog.mockClear()
     chooseKem('MLKEM768-X25519 (PQ-hybrid)')
@@ -95,16 +112,28 @@ describe('HPKE workshop: v3.3 draft sequence and engine changes', () => {
 
   it('"Not in this engine yet" is dropped when the other engine is loaded', () => {
     support.compKem = false
-    const { rerender } = render(<HpkeWorkshop />)
+    const { rerender } = render(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     fireEvent.click(screen.getByRole('button', { name: /PKCS#11 v3\.3 draft — CKM_COMP_KEM/ }))
     expect(pageText()).toContain('Not in this engine yet')
 
     hsmStub.engine = 'cpp'
-    rerender(<HpkeWorkshop />)
+    rerender(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     expect(pageText()).not.toContain('Not in this engine yet')
 
     hsmStub.engine = 'rust'
-    rerender(<HpkeWorkshop />)
+    rerender(
+      <MemoryRouter>
+        <HpkeWorkshop />
+      </MemoryRouter>
+    )
     expect(pageText()).toContain('Not in this engine yet')
   })
 })

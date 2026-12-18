@@ -59,6 +59,12 @@ export const content: ModuleContent = {
     getStandard('NIST IR 8547'),
     // round 9 wave 4c (2026-09-20): cited for the figures the accuracy record found unmapped
     getStandard('What-is-Azure-Dedicated-HSM'), // m-hsm-pqc: wave 4c
+    // Hardware maintenance section (hardwareMaintenanceSection.ts) active Library sources:
+    getStandard('NIST SP 800-53'),
+    getStandard('PCI-PTS-HSM-Modular-Security-Requirements-v4-0'),
+    getStandard('NIST SP 800-88'),
+    getStandard('ENISA-EUCC-Assurance-Continuity-Change-Scenarios'),
+    getStandard('NIST-SP-800-57-Pt1-R6'),
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('hsm-pqc'),
   ],

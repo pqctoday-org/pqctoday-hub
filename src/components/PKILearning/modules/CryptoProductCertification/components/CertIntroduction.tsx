@@ -153,6 +153,32 @@ export const CertIntroduction = ({
         )
       })}
 
+      {['crypto-product-certification', 'cc-eucc-certification'].includes(manifest.id) && (
+        <div className="rounded-lg border border-border bg-muted/30 p-4 text-xs text-muted-foreground space-y-1">
+          <p className="font-semibold text-foreground">
+            Procurement &amp; supplier evaluation templates (Business Center)
+          </p>
+          <p>
+            Translate certificate-boundary and scheme-scope checks into supplier questionnaires and
+            contractual requirements using the{' '}
+            <Link
+              to="/business/tools/vendor-scorecard"
+              className="text-primary underline-offset-2 hover:underline"
+            >
+              Vendor PQC Scorecard
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/business/tools/contract-clause"
+              className="text-primary underline-offset-2 hover:underline"
+            >
+              Contract Clause Builder
+            </Link>
+            .
+          </p>
+        </div>
+      )}
+
       <div className="flex items-center justify-start">
         <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
           <BadgeCheck size={16} className="mr-2" aria-hidden="true" />

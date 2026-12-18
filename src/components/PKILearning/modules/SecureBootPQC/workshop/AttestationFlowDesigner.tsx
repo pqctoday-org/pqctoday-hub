@@ -15,7 +15,6 @@ interface FlowStep {
 interface AttestationFlow {
   id: AttestationType
   steps: FlowStep[]
-  currentMigrationPath: string
   /** Module estimate of how long the device and its attestation trust anchors stay in service (0 = no signature involved). */
   fieldLifeYears: number
 }
@@ -76,8 +75,6 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
         pqcStatus: 'quantum-safe',
       },
     ],
-    currentMigrationPath:
-      'Measured Boot itself requires no PQC migration — PCR extend operations use SHA-256 which is quantum-safe. Migration is needed for TPM Quote signatures used to attest the PCR values to remote verifiers.',
     fieldLifeYears: 0,
   },
   {
@@ -114,40 +111,36 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
         pqcStatus: 'vulnerable',
       },
     ],
-    currentMigrationPath:
-      'Interim sketch for a TPM built to a library version earlier than 185 (illustrative, with limits): (1) TPM RSA AIK signs quote as normal, (2) a software ML-DSA-65 key signs the same nonce together with the quote and the reported PCR values, (3) verifier validates both. A software key has no hardware root of trust and how the verifier trusts its public key is unresolved, so this is not by itself quantum-safe attestation. In TPM 2.0 Library v185 (March 2026), TPMU_SIGNATURE is a union of the signature types that a given TPM implementation supports.',
     fieldLifeYears: 10,
   },
   {
     id: 'dice',
     steps: [
       {
-        actor: 'Hardware (DICE layer 0)',
+        actor: 'Hardware RoT (DICE layer 0)',
         action: 'Derive CDI from UDS + firmware measurement via HKDF',
-        crypto: 'HKDF-SHA-256 (quantum-safe)',
+        crypto: 'HKDF-SHA-256/384 (quantum-safe)',
         pqcStatus: 'quantum-safe',
       },
       {
-        actor: 'Firmware (DICE layer 1)',
-        action: 'Generate key pair from CDI, create layer certificate',
-        crypto: 'ECDSA P-256 (current) / ML-DSA-44 (PQC)',
+        actor: 'Silicon RoT / Firmware (DICE layer 1)',
+        action: 'Generate key pair from CDI or sign PCRs (e.g., Caliptra Adams Bridge)',
+        crypto: 'ECDSA P-256/P-384 (current) / ML-DSA-87 (Caliptra 2.1/2.2 PQC)',
         pqcStatus: 'hybrid',
       },
       {
         actor: 'Bootloader (DICE layer 2)',
-        action: 'Measure next layer, derive new CDI, issue certificate',
-        crypto: 'ECDSA P-256 or ML-DSA-44',
+        action: 'Measure next layer, derive next CDI, issue layer certificate',
+        crypto: 'ECDSA or ML-DSA layer certificate',
         pqcStatus: 'hybrid',
       },
       {
         actor: 'Verifier',
-        action: 'Validate DICE certificate chain to root of trust',
+        action: 'Validate DICE certificate and PCR attestation chain to silicon RoT',
         crypto: 'ECDSA or ML-DSA certificate chain verification',
         pqcStatus: 'hybrid',
       },
     ],
-    currentMigrationPath:
-      'DICE specification update adds ML-DSA-44 for constrained devices. Key derivation (HKDF) is already quantum-safe. New device provisioning uses ML-DSA-44 DevID. Existing devices: hardware reset required (CDI is immutable). Deploy ML-DSA certificates in new device manufacturing runs.',
     fieldLifeYears: 8,
   },
   {
@@ -184,8 +177,6 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
         pqcStatus: 'quantum-safe',
       },
     ],
-    currentMigrationPath:
-      'FIDO Alliance FDO specification (planned PQC update) adds ML-DSA-65 support. OEM must issue PQC device attestation certs at manufacture. Update rendezvous server and owner onboarding server to support ML-DSA certificate verification. Voucher signing chain migrates to ML-DSA-65.',
     fieldLifeYears: 12,
   },
   {
@@ -222,8 +213,6 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
         pqcStatus: 'quantum-safe',
       },
     ],
-    currentMigrationPath:
-      'Two-layer migration: (1) TLS layer — migrate to ML-KEM-768 key exchange + ML-DSA-65 certificates (follow TLS 1.3 PQC hybrid migration). (2) Attestation layer — replace embedded ECDSA/RSA signatures with ML-DSA-65 (depends on TPM/DICE PQC timeline). Both layers must migrate: the TLS key exchange is exposed to harvest-now-decrypt-later, while the attestation signatures are a forgery risk once a CRQC exists.',
     fieldLifeYears: 15,
   },
 ]

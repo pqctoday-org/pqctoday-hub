@@ -363,3 +363,107 @@ export const EXEC_GUIDE_DATA: RoleGuideData = {
     },
   ],
 }
+
+export interface ExecutiveServiceChecklist {
+  id: 'public-portal-connections' | 'records-archiving-service' | 'software-signing'
+  title: string
+  businessService: string
+  protectedAsset: string
+  productionToolCapabilities: string
+  capabilityQuestions: string[]
+  fictionalEvidenceExample: {
+    organization: string
+    artefactLabel: string
+    summary: string
+  }
+  whatCheckEstablishes: string
+  limitations: string
+  verifyWithOwnTools: string
+}
+
+export const EXEC_SERVICE_VS_ASSET_SUMMARY =
+  'Scope discovery charters around operated business services rather than treating stored data as a service. A business service is an operated system, pipeline, or workflow that has a technical owner, cryptographic configuration, and telemetry — whereas a protected asset is the data or artifact that service safeguards. For example, the records archiving and retrieval service is the business service that protects long-lived retained records (the protected asset); the records themselves are not a service.'
+
+export const EXEC_SERVICE_CHECKLISTS: ExecutiveServiceChecklist[] = [
+  {
+    id: 'public-portal-connections',
+    title: '1. Public Portal Connections',
+    businessService:
+      'Customer and partner web/API portal delivery service (CDN edge, external load balancers, and reverse-proxy TLS termination)',
+    protectedAsset:
+      'Live customer sessions, authentication tokens, and confidential transaction payloads in transit',
+    productionToolCapabilities:
+      'Production edge proxies and load balancers must support hybrid TLS 1.3 key exchange (such as X25519MLKEM768 under FIPS 203), export per-group negotiation telemetry to SIEM/observability tools, and provide immediate configuration rollback if legacy middleboxes drop larger ClientHello messages.',
+    capabilityQuestions: [
+      'Which external hostnames terminate TLS at gateways we control versus vendor-managed SaaS edges, and what percentage of live handshakes negotiate hybrid ML-KEM key exchange today?',
+      'Do our internal hops behind the edge gateway re-terminate on classical-only TLS across shared or untrusted networks?',
+      'Can our edge observability tools alert on silent downgrade from hybrid TLS 1.3 back to classical-only key exchange?',
+    ],
+    fictionalEvidenceExample: {
+      organization: 'Northbridge Regional Bank',
+      artefactLabel: 'NRB-EDGE-TLS-2026-Q4 (Gateway Telemetry Extract)',
+      summary:
+        '30-day production ingress export for retail.northbridge-example.bank showing TLS 1.3 NamedGroup distribution (68% X25519MLKEM768, 32% classical X25519 from legacy clients), gateway build version, and zero backend PQC coverage past the DMZ load balancer.',
+    },
+    whatCheckEstablishes:
+      'Establishes whether live ingress connections on named public endpoints actually negotiate hybrid PQC key establishment in production, rather than relying on a vendor datasheet claim.',
+    limitations:
+      'Protects newly negotiated sessions against future HNDL decryption on the external hop only. It does not protect traffic already captured in prior years, internal east-west hops still using classical TLS, or application-layer signatures.',
+    verifyWithOwnTools:
+      'Ask your network/platform owner for a 30-day TLS group-negotiation telemetry export from your own CDN, WAF, or load balancer and verify the exact gateway software build in your configuration repository.',
+  },
+  {
+    id: 'records-archiving-service',
+    title: '2. Retained Records (Records Archiving & Retrieval Service)',
+    businessService:
+      'Records archiving and retrieval service (ingest replication links, KMS/HSM key-wrapping tier, and integrity timestamping workflow)',
+    protectedAsset:
+      'Long-lived retained records (such as 30-year loan files, health records, regulatory filings, and trade-secret archives — protected assets safeguarded by the service, not a service themselves)',
+    productionToolCapabilities:
+      'Production archiving and KMS/HSM tools must separate bulk symmetric data encryption (AES-256) from quantum-resilient key wrapping and replication transport, support envelope re-wrapping without corrupting immutable retention locks, and support PQC or hash-based RFC 3161 archive re-timestamping before classical signature trust expires.',
+    capabilityQuestions: [
+      'Which replication or cross-region backup links transmit long-lived retained records over networks where an adversary could capture classical TLS or IPsec key exchange?',
+      'How are archive data-encryption keys wrapped in our KMS or HSM, and does the deployed module carry a current FIPS 140-3 CMVP validation covering FIPS 203/204 where regulated?',
+      'For records requiring multi-decade non-repudiation, how will the archiving service re-timestamp classical digital signatures before classical signature algorithms are disallowed?',
+    ],
+    fictionalEvidenceExample: {
+      organization: 'Northbridge Regional Bank',
+      artefactLabel: 'NRB-ARCH-KMS-2026-11 (Vault Replication & Key-Hierarchy Map)',
+      summary:
+        'Architecture and KMS export for the Northbridge Mortgage Vault Service showing AES-256-GCM object encryption, cross-region replication upgraded to IPsec IKEv2 with ML-KEM-768, and an open gap on RSA-2048 RFC 3161 archive timestamps scheduled for re-timestamping.',
+    },
+    whatCheckEstablishes:
+      'Establishes how the records archiving and retrieval service protects long-lived retained records across transport, key wrapping, and long-term integrity — separating real HNDL transport exposure from at-rest AES-256 storage.',
+    limitations:
+      'Migrating archive replication transport today cannot undo HNDL exposure if ciphertext was already intercepted over classical WAN links, and AES-256 at rest does not prove that key-escrow or timestamping paths are quantum-safe.',
+    verifyWithOwnTools:
+      'Have your storage and KMS owners export the active key-wrapping hierarchy, cross-site replication cipher configuration, and retention-duration mapping from your own KMS, HSM, and archive management tools.',
+  },
+  {
+    id: 'software-signing',
+    title: '3. Software Signing',
+    businessService:
+      'Software build, release signing, and update verification service (HSM signing keys, CI/CD signing pipeline, and endpoint trust-store distribution)',
+    protectedAsset:
+      'First-party software releases, container images, and firmware updates distributed to customer devices and production servers',
+    productionToolCapabilities:
+      'Production signing HSMs and release pipelines must protect private signing keys inside hardware boundaries, support FIPS 204 (ML-DSA) or NIST SP 800-208 stateful hash-based schemes (LMS/XMSS with strict state-counter enforcement), and support dual/hybrid trust-anchor rollout so existing field endpoints verify updates cleanly during transition.',
+    capabilityQuestions: [
+      'Which software, container, or firmware update verifiers remain deployed in the field beyond 2030, and can their trust anchors be updated remotely to verify ML-DSA or LMS/XMSS signatures?',
+      'Are production signing keys generated and held inside a FIPS 140-3 validated HSM (rather than a retired Historical FIPS 140-2 module or software build runner)?',
+      'If stateful hash-based signatures (LMS or XMSS) are used for firmware signing, what hardware control prevents catastrophic state-counter reuse across backup or disaster-recovery HSMs?',
+    ],
+    fictionalEvidenceExample: {
+      organization: 'Northbridge Regional Bank',
+      artefactLabel: 'NRB-SIGN-REL-2026-Q4 (Signing Key & Verifier Fleet Inventory)',
+      summary:
+        'Release-engineering inventory for the Northbridge Mobile & Branch Terminal Signing Service listing HSM module certificate scope, dual-signed RSA-3072 + ML-DSA-65 pilot packages, and 1,400 legacy branch terminals whose bootloaders cannot parse larger PQC signatures without a staged loader update.',
+    },
+    whatCheckEstablishes:
+      'Establishes both signing-side readiness (HSM key protection and PQC algorithm support) and verification-side fleet compatibility before classical code-signing trust anchors must be retired.',
+    limitations:
+      'Generating a valid PQC signature in a build pipeline or Hub playground does not prove deployed endpoints accept the larger signature or protect the trust-store update mechanism against tampering.',
+    verifyWithOwnTools:
+      'Ask release engineering and device-management teams for your signing HSM certificate inventory, CI/CD signing policy export, and staging verification logs across every supported client platform.',
+  },
+]

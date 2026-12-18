@@ -68,7 +68,7 @@ export const KMS_PROVIDERS: KMSProvider[] = [
       'Import uses an RSA wrapping key (RSA_2048, RSA_3072 or RSA_4096; an SM2 wrapping key is also offered in the China Regions), so the wrap is not quantum-safe. ML-KEM keys can establish a secret but cannot receive imported key material.',
     kmipSupport: false,
     fipsLevel:
-      'AWS KMS HSMs: FIPS 140-3 Level 3 (CMVP #4884). AWS-LC (CMVP #5314) is a separate software module validated at Level 1.',
+      'AWS KMS HSMs: FIPS 140-3 Level 3 (CMVP #4884, classical-only — no PQC mechanisms in the HSM certificate). AWS-LC 3 (CMVP #5314, ML-KEM) and AWS-LC 4 (CMVP #5595 / #5596, validated 2026-11-19, ML-KEM and ML-DSA) are separate software modules validated at Level 1.',
     hybridSupport: true,
     apiPattern: `// AWS KMS — ML-DSA signing
 aws kms create-key \\
@@ -94,7 +94,7 @@ aws kms decapsulate \\
   --encapsulation-algorithm ML_KEM \\
   --shared-secret-ciphertext-blob fileb://ct.bin`,
     notes:
-      'AWS KMS supports hybrid post-quantum TLS that combines ECDH with ML-KEM on its service endpoints. AWS lists hybrid post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS Payment Cryptography and the AWS CloudHSM control plane. AWS pages differ on the edges, so check the endpoint and Region you use: the AWS KMS hybrid post-quantum TLS page says all endpoints including FIPS 140-3 validated endpoints in the Regions where AWS KMS is available, the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched, and the Infrastructure security in AWS KMS page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions and does not support it on AWS GovCloud (US) FIPS endpoints. Built on AWS-LC, an open-source library whose FIPS module has its own validation (CMVP #5314, Level 1), separate from the KMS HSM certificate.',
+      'AWS KMS supports hybrid post-quantum TLS that combines ECDH with ML-KEM on its service endpoints. AWS lists hybrid post-quantum key exchange as launched on FIPS and non-FIPS endpoints for AWS KMS, AWS Payment Cryptography and the AWS CloudHSM control plane. AWS pages differ on the edges, so check the endpoint and Region you use: the AWS KMS hybrid post-quantum TLS page says all endpoints including FIPS 140-3 validated endpoints in the Regions where AWS KMS is available, the AWS PQ readiness page lists FIPS and non-FIPS endpoints in commercial and US GovCloud Regions as launched, and the Infrastructure security in AWS KMS page says AWS KMS supports hybrid post-quantum TLS in all Regions except the China Regions and does not support it on AWS GovCloud (US) FIPS endpoints. Built on AWS-LC, an open-source library whose Level 1 software FIPS modules hold separate CMVP validations (AWS-LC 3 #5314 for ML-KEM; AWS-LC 4 #5595 / #5596, validated 19 Nov 2026, for ML-KEM and ML-DSA), distinct from the classical-only Level 3 AWS KMS HSM certificate (#4884).',
   },
   {
     id: 'gcp-kms',

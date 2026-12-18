@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { Link } from 'react-router'
 import { DPoPProofSizeExample } from './DPoPProofSizeExample'
 import {
   KeyRound,
@@ -11,9 +12,9 @@ import {
   Shield,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
+import { RoleButton, TagChip } from '@/components/grammar'
 import { VULNERABILITY_TABLE, JOSE_HEADER_COMPARISONS, OAUTH_MIGRATION_ITEMS } from '../constants'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 
@@ -152,15 +153,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
                     <td className="p-2 text-muted-foreground">{row.type}</td>
                     <td className="p-2 text-xs text-muted-foreground">{row.attack}</td>
                     <td className="p-2">
-                      {row.broken ? (
-                        <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-destructive/20 text-destructive border-destructive/50">
-                          Vulnerable to a CRQC
-                        </span>
-                      ) : (
-                        <span className="text-xs font-semibold tracking-wide px-2 py-0.5 rounded border bg-success/20 text-success border-success/50">
-                          Post-quantum
-                        </span>
-                      )}
+                      <TagChip>{row.broken ? 'Vulnerable to a CRQC' : 'Post-quantum'}</TagChip>
                     </td>
                   </tr>
                 ))}
@@ -205,9 +198,11 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
         </div>
         <div className="space-y-4 text-sm text-foreground/80">
           <p>
-            <strong>RFC 9964</strong> (published May 2026 by the{' '}
-            <InlineTooltip term="IETF">IETF</InlineTooltip> COSE working group) registers JOSE/COSE{' '}
-            <code className="text-foreground/70">alg</code> values for{' '}
+            <Link to="/library?ref=RFC-9964" className="font-bold text-primary hover:underline">
+              RFC 9964
+            </Link>{' '}
+            (published May 2026 by the <InlineTooltip term="IETF">IETF</InlineTooltip> COSE working
+            group) registers JOSE/COSE <code className="text-foreground/70">alg</code> values for{' '}
             <InlineTooltip term="ML-DSA">ML-DSA</InlineTooltip>-44/65/87 (
             <InlineTooltip term="FIPS 204">FIPS 204</InlineTooltip>), along with a new{' '}
             <code className="text-foreground/70">kty="AKP"</code> (Algorithm Key Pair) key type that
@@ -215,14 +210,23 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             signing. The rest of the JOSE PQC stack is still in draft: SLH-DSA (
             <code className="text-foreground/70">draft-ietf-cose-sphincs-plus-10</code>, two
             parameter sets), PQ/T composite signatures (
-            <code className="text-foreground/70">draft-ietf-jose-pq-composite-sigs-06</code>), and
-            ML-KEM encryption for JWE, which now goes through HPKE (
-            <code className="text-foreground/70">draft-ietf-jose-hpke-encrypt</code>, in the RFC
-            Editor queue and being edited, plus the PQ suites in{' '}
-            <code className="text-foreground/70">draft-ietf-jose-hpke-pq-pqt</code>, a working-group
-            draft at revision <code className="text-foreground/70">-02</code>), which the
-            workshop&apos;s JWE tab implements. An earlier direct-KEM draft for JWE was narrowed to
-            COSE in its revision <code className="text-foreground/70">-06</code>.
+            <code className="text-foreground/70">draft-ietf-jose-pq-composite-sigs-06</code>, seven
+            Table 4 combinations including{' '}
+            <code className="text-foreground/70">ML-DSA-65-ES384</code> and{' '}
+            <code className="text-foreground/70">ML-DSA-65-Ed25519</code>), and ML-KEM encryption
+            for JWE, which now goes through HPKE (
+            <code className="text-foreground/70">draft-ietf-jose-hpke-encrypt-22</code>, in the RFC
+            Editor queue, plus the PQ suites in{' '}
+            <code className="text-foreground/70">draft-ietf-jose-hpke-pq-pqt-02</code>, which
+            entered JOSE Working Group Last Call on 4 December 2026), which the workshop&apos;s JWE
+            tab implements. An earlier direct-KEM draft for JWE (
+            <code className="text-foreground/70">draft-ietf-jose-pqc-kem-06</code>) was narrowed to
+            COSE in its revision <code className="text-foreground/70">-06</code>. Track live JOSE
+            specification and library maturity in the{' '}
+            <Link to="/algorithms?tab=protocol-support" className="text-primary hover:underline">
+              PQC Protocol Support Matrix
+            </Link>
+            .
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -570,17 +574,7 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
               <div key={item.component} className="bg-muted/50 rounded-lg p-4 border border-border">
                 <div className="flex items-center justify-between mb-1">
                   <div className="text-sm font-bold text-foreground">{item.component}</div>
-                  <span
-                    className={`text-xs font-semibold tracking-wide px-2 py-0.5 rounded border ${
-                      item.priority === 'high'
-                        ? 'bg-destructive/20 text-destructive border-destructive/50'
-                        : item.priority === 'medium'
-                          ? 'bg-warning/20 text-warning border-warning/50'
-                          : 'bg-muted text-muted-foreground border-border'
-                    }`}
-                  >
-                    {item.priority.toUpperCase()} PRIORITY
-                  </span>
+                  <TagChip>{item.priority.toUpperCase()} PRIORITY</TagChip>
                 </div>
                 <p className="text-xs text-muted-foreground mb-1">{item.description}</p>
                 <p className="text-xs text-foreground/80">{item.impact}</p>
@@ -690,13 +684,9 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="default"
-          onClick={onNavigateToWorkshop}
-          className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
-        >
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
           Try it in the Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Decode JWTs, sign with ML-DSA, create hybrid tokens, and analyze sizes interactively.
         </p>

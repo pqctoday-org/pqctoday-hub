@@ -105,17 +105,18 @@ export const PQCHardwareAccelerationModule: FC = () => (
       />
     )}
     workshopParts={PARTS}
-    renderWorkshopStep={(index, configKey, config) => {
+    renderWorkshopStep={(index, configKey, config, goToStep) => {
       switch (index) {
         case 0:
           return (
             <AccelerationModelExplainer
               key={`models-${configKey}`}
               initialModel={config?.model as ModelId | undefined}
+              goToStep={goToStep}
             />
           )
         case 1:
-          return <BuildingBlocksExplainer key={`blocks-${configKey}`} />
+          return <BuildingBlocksExplainer key={`blocks-${configKey}`} goToStep={goToStep} />
         case 2:
           return <PlatformExplorer key={`platforms-${configKey}`} />
         case 3:

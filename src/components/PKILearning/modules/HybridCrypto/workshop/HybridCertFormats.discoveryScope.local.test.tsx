@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { generateKeyPairSync, sign } from 'node:crypto'
 import { AsnConvert, OctetString } from '@peculiar/asn1-schema'
@@ -150,7 +151,11 @@ describe('Discovery reports exactly its actual selected checks', () => {
         'Secondary certificate hash matches the advertised certHash (SHA-256)'
       )
       vi.spyOn(hybridCryptoService, 'generateCertDiscovery').mockResolvedValue(output)
-      render(<HybridCertFormats />)
+      render(
+        <MemoryRouter>
+          <HybridCertFormats />
+        </MemoryRouter>
+      )
       const card = screen.getByRole('region', { name: /^Certificate Discovery/ })
       expect(card).toBeTruthy()
       fireEvent.click(within(card).getByRole('button', { name: /^Generate$/ }))
@@ -170,7 +175,11 @@ describe('Discovery reports exactly its actual selected checks', () => {
       const output = await fixture(mode)
       expect(output.checks.some((check) => !check.ok)).toBe(true)
       vi.spyOn(hybridCryptoService, 'generateCertDiscovery').mockResolvedValue(output)
-      render(<HybridCertFormats />)
+      render(
+        <MemoryRouter>
+          <HybridCertFormats />
+        </MemoryRouter>
+      )
       const card = screen.getByRole('region', { name: /^Certificate Discovery/ })
       fireEvent.click(within(card).getByRole('button', { name: /^Generate$/ }))
       expect(await within(card).findByText(/of .* checks failed/)).toBeInTheDocument()

@@ -2,8 +2,7 @@
 import type { FC } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton, roleButtonClass } from '@/components/grammar'
 
 interface Props {
   onNavigateToWorkshop?: (step?: number) => void
@@ -37,7 +36,7 @@ const EXERCISES: SbomExercise[] = [
     id: 'cdx-spdx-crypto-metadata',
     title: '2. Compare CycloneDX vs SPDX Component & Cryptography Metadata',
     prompt:
-      'Inspect the same sample package in both CycloneDX and SPDX in Step 1 (SBOM Format Explorer). Map the nine minimum elements (including 2026 hash and license additions) onto each format’s fields, then check whether either base SBOM entry captures cryptographic algorithm or key-length metadata.',
+      'Inspect the same sample package in both CycloneDX and SPDX in Step 1 (SBOM Format Explorer). Map the seven 2021 NTIA baseline elements plus two per-component 2026 CISA additions (hash and license) onto each format’s fields, then check whether either base SBOM entry captures cryptographic algorithm or key-length metadata.',
     observe:
       'CycloneDX uses component.supplier.name, component.purl, component.hashes[], and component.licenses[], while SPDX uses supplier, externalRefs[] (purl), checksums[], and licenseDeclared. Dependency graphs live at the document level, and neither base component entry describes cryptographic algorithms or key lengths.',
     selfCheck:
@@ -90,21 +89,17 @@ export const SbomExercises: FC<Props> = ({ onNavigateToWorkshop }) => (
         </Expander>
         <div>
           {ex.linkTo ? (
-            <Link
-              to={ex.linkTo}
-              className="inline-flex items-center gap-1.5 rounded-md border border-primary px-3 py-1.5 text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
-            >
+            <Link to={ex.linkTo} className={roleButtonClass('secondary', false, 'gap-1.5')}>
               {ex.cta} <ArrowRight size={13} />
             </Link>
           ) : (
-            <Button
-              variant="outline"
-              size="sm"
+            <RoleButton
+              emphasis="secondary"
               onClick={() => onNavigateToWorkshop?.(ex.step)}
-              className="gap-1.5 border-primary text-primary hover:bg-primary/10"
+              className="gap-1.5"
             >
               {ex.cta} <ArrowRight size={13} />
-            </Button>
+            </RoleButton>
           )}
         </div>
       </div>

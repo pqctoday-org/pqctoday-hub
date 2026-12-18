@@ -46,18 +46,21 @@ export const DefencePlanner: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Sample system profiles">
-          {SYSTEM_PROFILES.map((p) => (
-            <RoleButton
-              emphasis="primary"
-              key={p.id}
-              type="button"
-              onClick={() => setProfileId(p.id)}
-              className="text-xs"
-              aria-pressed={p.id === profile.id}
-            >
-              {p.name}
-            </RoleButton>
-          ))}
+          {SYSTEM_PROFILES.map((p) => {
+            const isSelected = p.id === profile.id
+            return (
+              <RoleButton
+                emphasis={isSelected ? 'primary' : 'secondary'}
+                key={p.id}
+                type="button"
+                onClick={() => setProfileId(p.id)}
+                className="text-xs"
+                aria-pressed={isSelected}
+              >
+                {p.name}
+              </RoleButton>
+            )
+          })}
         </div>
 
         <div className="p-4 rounded-lg bg-muted/50 border border-border space-y-2">
@@ -145,7 +148,17 @@ export const DefencePlanner: React.FC = () => {
                     <Link to={opt.relatedLink.to} className="text-primary hover:underline">
                       {opt.relatedLink.label}
                     </Link>
-                    {opt.plainTextFurtherReading ? ` · ${opt.plainTextFurtherReading}` : ''}
+                    {opt.furtherReadingLink ? (
+                      <>
+                        {' · '}
+                        <Link
+                          to={opt.furtherReadingLink.to}
+                          className="text-primary hover:underline"
+                        >
+                          {opt.furtherReadingLink.label}
+                        </Link>
+                      </>
+                    ) : null}
                   </p>
                 ) : null}
               </div>

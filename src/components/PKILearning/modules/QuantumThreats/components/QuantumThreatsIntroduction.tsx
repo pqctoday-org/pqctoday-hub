@@ -384,11 +384,23 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           <p className="text-xs text-muted-foreground">
             <strong className="text-foreground">Mosca&apos;s Theorem (Migration Deadline):</strong>{' '}
             If your data must remain secure for <em>X</em> years, your migration will take{' '}
-            <em>Y</em> years, and a CRQC is expected in <em>Z</em> years, you must start migrating{' '}
-            within <strong>Z &minus; X &minus; Y</strong> years. For data with 25-year sensitivity,
-            a 5-year migration time, and a CRQC in {crqc.planningYear} (the midpoint of the{' '}
-            {crqc.low}&ndash;{crqc.high} planning range this site uses), migration should have
-            started by {crqc.planningYear - 25 - 5}.
+            <em>Y</em> years, and a CRQC arrives in <em>Z</em> years from today (at calendar year{' '}
+            <em>
+              T<sub>CRQC</sub>
+            </em>{' '}
+            = today + <em>Z</em>), you must start migrating within{' '}
+            <strong>Z &minus; X &minus; Y</strong> years — that is, by calendar year{' '}
+            <strong>
+              T<sub>CRQC</sub> &minus; X &minus; Y
+            </strong>
+            . For data with 25-year sensitivity (<em>X</em> = 25), a 5-year migration time (
+            <em>Y</em> = 5), and a CRQC planning year{' '}
+            <em>
+              T<sub>CRQC</sub>
+            </em>{' '}
+            = {crqc.planningYear} (the midpoint of the {crqc.low}&ndash;{crqc.high} planning range
+            this site uses), migration should have started by calendar year{' '}
+            {crqc.planningYear - 25 - 5} ({crqc.planningYear} &minus; 25 &minus; 5).
           </p>
         </div>
         <UnresolvedEstimatesNotice detail="oneFigure" className="mt-3" />
@@ -453,7 +465,7 @@ export const QuantumThreatsIntroduction: React.FC<QuantumThreatsIntroductionProp
           <div className="rounded-lg border border-border p-3">
             <div className="text-xs font-bold text-foreground mb-1">Why it&apos;s urgent now</div>
             <p className="text-xs text-muted-foreground">
-              A Root CA issued today with a 20-year validity period is modeled as trusted through
+              A Root CA issued today with a 20-year validity period is modeled as trusted through{' '}
               {new Date().getFullYear() + 20}. If a CRQC arrives within the planning range this site
               uses ({crqc.low}&ndash;
               {crqc.high}), an attacker could recover its RSA or ECDSA key and issue new

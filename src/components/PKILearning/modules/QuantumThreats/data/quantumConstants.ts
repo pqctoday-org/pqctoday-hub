@@ -35,7 +35,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: 2043,
     status: 'broken',
     notes:
-      "Larger key does not help — Shor's scales polynomially with key size, and the revised circuits scale as n/2 + o(n). Gidney 2025 estimates 2,043 logical qubits for RSA-3072, as reported by Chevignard et al. (EUROCRYPT 2026) — down from the older 2016-era 2n+2 estimate, which gives 6,146 (arXiv:1611.07995). Note this is BELOW the 2,124 qubits the best space-optimised attack needs for a 256-bit elliptic curve at comparable classical security.",
+      "Larger key does not help — Shor's scales polynomially with key size, and the revised circuits scale as n/2 + o(n). Gidney 2025 estimates 2,043 logical qubits for RSA-3072, as reported by Chevignard et al. (EUROCRYPT 2026) — down from the older 2016-era 2n+2 estimate, which gives 6,146 (arXiv:1611.07995). At comparable 128-bit classical security, 2026 256-bit elliptic-curve discrete-log estimates require even fewer logical qubits (\u22641,200 on secp256k1 per Google Quantum AI Mar 2026, or 1,193 at higher gate cost per Chevignard et al., EUROCRYPT 2026), whereas earlier general 256-bit ECC circuits required ~2,330+ (Roetteler et al. 2017).",
   },
   {
     name: 'RSA-4096',
@@ -304,7 +304,7 @@ export const ALGORITHM_SECURITY_DATA: AlgorithmSecurityData[] = [
     estimatedQubits: null,
     status: 'safe',
     notes:
-      'NIST Level 1. Compact lattice-based signature (NTRU lattice). FIPS 206 (FN-DSA) is still under development: as of September 2026 it is listed in neither final nor public-draft status, so check NIST’s publication record before relying on it.',
+      'NIST Level 1. Compact lattice-based signature (NTRU lattice). FIPS 206 (FN-DSA) is still under development: as of December 2026 it is listed in neither final nor public-draft status, so check NIST’s publication record before relying on it.',
   },
   {
     name: 'HQC-128',
@@ -770,7 +770,7 @@ export interface CrqcTrajectoryPoint {
  * Logical-qubit trajectory: 5 years of demonstrated progress + a 10-year forecast
  * band. Demonstrated points track the best per-year result from
  * `CURRENT_QUANTUM_COMPUTERS` (2023 ~5 → 2024 ~24 → 2025 96; 2026 unchanged at 96 as
- * of 2026-07-16, no verified record beyond QuEra's 96 yet). The forecast band is
+ * of December 2026, no verified record beyond QuEra's 96 yet). The forecast band is
  * deliberately wide because vendor roadmaps diverge by orders of magnitude. Read
  * against `CRQC_QUBIT_THRESHOLDS`, the chart shows how close Q-Day is: the band
  * crosses the Bitcoin/ECC line around 2028–2032.

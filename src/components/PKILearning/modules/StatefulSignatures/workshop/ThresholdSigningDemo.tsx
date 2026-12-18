@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button'
 import {
   CRV_SIZE_TABLE,
+  HSS_FRAMING_BYTES,
   THRESHOLD_DEMO_PARAMS,
   LMS_PARAMETER_SETS,
 } from '../data/statefulSigsConstants'
@@ -237,7 +238,8 @@ export const ThresholdSigningDemo: React.FC = () => {
                 <div className="flex flex-wrap gap-2">
                   {THRESHOLD_DEMO_PARAMS.map((pid) => (
                     <RoleButton
-                      emphasis="primary"
+                      emphasis={paramId === pid ? 'primary' : 'secondary'}
+                      aria-pressed={paramId === pid}
                       key={pid}
                       onClick={() => setParamId(pid)}
                       className="text-sm"
@@ -248,8 +250,10 @@ export const ThresholdSigningDemo: React.FC = () => {
                 </div>
                 {paramSet && (
                   <p className="text-xs text-muted-foreground">
-                    Sig size: {paramSet.signatureSize.toLocaleString()} B · Max sigs:{' '}
-                    {paramSet.maxSignatures.toLocaleString()}
+                    Sig size: {paramSet.signatureSize.toLocaleString()} B (includes{' '}
+                    {HSS_FRAMING_BYTES} B PKCS#11 HSS Nspk framing;{' '}
+                    {(paramSet.signatureSize - HSS_FRAMING_BYTES).toLocaleString()} B bare RFC 8554
+                    LMS) · Max sigs: {paramSet.maxSignatures.toLocaleString()}
                   </p>
                 )}
               </div>
@@ -300,9 +304,14 @@ export const ThresholdSigningDemo: React.FC = () => {
                     CRV (Published)
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Correction values for each tree node. Real size ≈{' '}
-                    {n <= 3 ? CRV_SIZE_TABLE[0].twoOfThree : CRV_SIZE_TABLE[0].threeOfFive} for {t}
-                    -of-{n}.
+                    Correction values for each tree node (toy demo tree H=
+                    {paramSet?.treeHeight ?? 5}). On a full H=20 production tree (W=4/8), CRV size ≈{' '}
+                    {n <= 3
+                      ? CRV_SIZE_TABLE[1].twoOfThree
+                      : n <= 5
+                        ? CRV_SIZE_TABLE[1].threeOfFive
+                        : CRV_SIZE_TABLE[1].fiveOfTen}{' '}
+                    for {t}-of-{n} (Kelsey–Lucks–Lang 2025).
                   </p>
                   <div className="space-y-1">
                     {Array.from({ length: 4 }, (_, i) => (
@@ -505,37 +514,49 @@ export const ThresholdSigningDemo: React.FC = () => {
           <div className="rounded-xl border border-border bg-card p-4 space-y-3">
             <div className="flex items-center gap-2">
               <Network size={16} className="text-primary" />
-              <h4 className="type-block-title">CRV Size vs. HSS Levels</h4>
+              <h4 className="type-block-title">CRV Size vs. Tree Height &amp; HSS Levels</h4>
             </div>
             <p className="text-xs text-muted-foreground">
-              Common Reference Value grows explosively with tree levels — making HSS hypertrees
-              impractical for thresholdisation.
+              Assumes SHA-256 (M32) with Winternitz W = 4 or 8. Common Reference Value scales with
+              tree leaves (2<sup>H</sup>) and coalition count C = (n choose t): Kelsey, Lucks &amp;
+              Lang (<em>Communications in Cryptology</em>, 2025) report roughly{' '}
+              <strong>0.1–10 GiB</strong> for typical H = 20 single-tree LMS parameters and mark
+              multi-level HSS hypertrees impractical.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-muted-foreground border-b border-border">
-                    <th className="text-left py-1 pr-2 font-medium">Scheme</th>
+                    <th className="text-left py-1 pr-2 font-medium">Scheme / Params</th>
                     <th className="text-right py-1 px-1 font-medium">2-of-3</th>
-                    <th className="text-right py-1 pl-1 font-medium">3-of-5</th>
+                    <th className="text-right py-1 px-1 font-medium">3-of-5</th>
+                    <th className="text-right py-1 pl-1 font-medium">5-of-10</th>
                   </tr>
                 </thead>
                 <tbody>
                   {CRV_SIZE_TABLE.map((row) => (
                     <tr
-                      key={row.levels}
+                      key={row.id}
                       className={`border-b border-border/50 ${!row.practical ? 'opacity-60' : ''}`}
                     >
-                      <td className="py-1 pr-2 text-foreground">{row.label}</td>
+                      <td className="py-1 pr-2 text-foreground">
+                        <div>{row.label}</div>
+                        <div className="type-small text-muted-foreground">{row.paramBasis}</div>
+                      </td>
                       <td
                         className={`text-right py-1 px-1 font-mono ${row.twoOfThree === 'Impractical' ? 'text-status-error' : 'text-foreground'}`}
                       >
                         {row.twoOfThree}
                       </td>
                       <td
-                        className={`text-right py-1 pl-1 font-mono ${row.threeOfFive === 'Impractical' ? 'text-status-error' : 'text-foreground'}`}
+                        className={`text-right py-1 px-1 font-mono ${row.threeOfFive === 'Impractical' ? 'text-status-error' : 'text-foreground'}`}
                       >
                         {row.threeOfFive}
+                      </td>
+                      <td
+                        className={`text-right py-1 pl-1 font-mono ${row.fiveOfTen === 'Impractical' ? 'text-status-error' : 'text-foreground'}`}
+                      >
+                        {row.fiveOfTen}
                       </td>
                     </tr>
                   ))}

@@ -265,9 +265,9 @@ export const JWEEncryption: React.FC = () => {
             rel="noopener noreferrer"
             className="text-primary underline"
           >
-            draft-ietf-jose-hpke-encrypt
+            draft-ietf-jose-hpke-encrypt-22
           </a>{' '}
-          (RFC Editor queue, editing in progress as of November 2026) defines how HPKE carries a
+          (RFC Editor queue, editing in progress as of December 2026) defines how HPKE carries a
           JWE, and{' '}
           <a
             href="https://www.ietf.org/archive/id/draft-ietf-jose-hpke-pq-pqt-02.txt"
@@ -278,13 +278,14 @@ export const JWEEncryption: React.FC = () => {
             draft-ietf-jose-hpke-pq-pqt-02
           </a>{' '}
           registers the ML-KEM suites used here. This workshop checks its examples against revision
-          -02 (25 October 2026). Compared with -01, that revision adds references for the KEM
-          serialization and drops the sentence preferring hybrid suites; the HPKE-8, -9, -10, -12
-          and -13 parameters and the published examples are unchanged. All operations run real
-          crypto in your browser, and the code is checked against the examples published in that
-          draft. It is still a working-group draft (as of November 2026), so the algorithm names may
-          change — not a format to deploy yet. An earlier direct-KEM design
-          (draft-ietf-jose-pqc-kem) was dropped for JOSE in 2026.
+          -02 (25 October 2026), which entered IETF JOSE Working Group Last Call on 4 December 2026.
+          Compared with -01, that revision adds references for the KEM serialization and drops the
+          sentence preferring hybrid suites; the HPKE-8, -9, -10, -12 and -13 parameters and the
+          published examples are unchanged. All operations run real crypto in your browser, and the
+          code is checked against the examples published in that draft. Because it is still in
+          Working Group Last Call rather than a published RFC, algorithm identifiers could still
+          change before final publication. An earlier direct-KEM design (draft-ietf-jose-pqc-kem-06)
+          was dropped for JOSE in 2026.
         </p>
       </div>
 

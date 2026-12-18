@@ -112,4 +112,23 @@ describe('FAEST v3.0 paired size example', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText(/3.5 to 6.3 KB/)).not.toBeInTheDocument()
   })
+
+  it('sets aria-pressed on filter and use-case buttons and splits flash-pinned vs bundled IoT firmware modes', () => {
+    render(<CandidateComparator />)
+    const allBtn = screen.getByRole('button', { name: 'All' })
+    const mpcBtn = screen.getByRole('button', { name: 'MPC-in-the-Head' })
+    expect(allBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(mpcBtn).toHaveAttribute('aria-pressed', 'false')
+
+    const pinnedBtn = screen.getByRole('button', { name: 'IoT OTA (flash-pinned key)' })
+    const bundledBtn = screen.getByRole('button', { name: 'IoT update (bundled key + sig)' })
+    expect(pinnedBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(bundledBtn).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByText(/wire sig 96 B, flash\/cert pk 66,576 B/)).toBeInTheDocument()
+
+    fireEvent.click(bundledBtn)
+    expect(pinnedBtn).toHaveAttribute('aria-pressed', 'false')
+    expect(bundledBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(/wire sig 148 B, flash\/cert pk 65 B/)).toBeInTheDocument()
+  })
 })

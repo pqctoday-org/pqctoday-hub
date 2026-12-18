@@ -109,7 +109,7 @@ const HSM_VENDOR_SCENARIOS: Omit<HSMVendor, 'supportedPQCAlgorithms' | 'notes'>[
     type: 'on-prem',
     catalogName: 'Marvell LiquidSecurity 2',
     fips140Level:
-      'FIPS 140-3 Level 3 (CMVP #4703 and #5502, Marvell LS2 HSM Family; no PQC algorithm among the approved algorithms of either certificate, and both security policies list ML-DSA and ML-KEM only as non-compliant operations; checked 2026-10-29)',
+      'FIPS 140-3 Level 3 (CMVP #5588, LS2 HSM Family module, validated 2026-11-16, approves ML-KEM and ML-DSA; classical-only #4703 updated 2026-11-12 and #5502 list no PQC algorithm as approved; checked 2026-12-18)',
     formFactor: 'pcie',
     firmwareVersion: 'Beta firmware',
     pkcs11Version: '2.40',
@@ -135,7 +135,7 @@ const HSM_VENDOR_SCENARIOS: Omit<HSMVendor, 'supportedPQCAlgorithms' | 'notes'>[
     type: 'cloud',
     catalogName: 'AWS CloudHSM',
     fips140Level:
-      'FIPS 140-3 Level 3 (hsm2m.medium: CMVP #4703, Marvell LS2 HSM Family; no PQC algorithm on the certificate, checked 2026-10-15)',
+      'FIPS 140-3 Level 3 (hsm2m.medium: AWS cites CMVP #4703, no PQC approved; Marvell LS2 HSM Family module holds CMVP #5588 approving ML-KEM & ML-DSA on 2026-11-16 — verify exact CloudHSM firmware build against #5588; checked 2026-12-18)',
     formFactor: 'cloud',
     firmwareVersion: 'Provider-managed',
     pkcs11Version: '2.40 (ML-DSA via vendor-defined mechanisms)',
@@ -429,7 +429,7 @@ C_GetAttributeValue(
 // CRITICAL: State must persist to NVRAM before each signature is released`,
     description: 'Check remaining one-time signatures for an LMS/HSS stateful key.',
     detail:
-      'LMS/HSS and XMSS are stateful hash-based schemes: each leaf can only sign ONCE. The HSM must increment and persist the NVRAM state before each signature leaves the module. Power failure during state update can brick the key. NSA’s CNSA 2.0 FAQ says to implement signing and state management in hardware, such as an HSM, approves only LMS and XMSS for use in NSS, and does not allow the multi-tree HSS and XMSSMT; NIST SP 800-208 requires key and signature generation in hardware cryptographic modules that do not allow secret keying material to be exported. PKCS#11 v3.2 defines CKA_HSS_KEYS_REMAINING for HSS private keys.',
+      'LMS/HSS and XMSS are stateful hash-based schemes: each leaf can only sign ONCE. The HSM must increment and persist the NVRAM state before each signature leaves the module. Power failure during state update can brick the key. NSA’s CNSA 2.0 FAQ says to implement signing and state management in hardware, such as an HSM, approves only LMS and XMSS for use in NSS, and does not allow the multi-tree HSS and XMSSMT; NIST SP 800-208 requires key and signature generation in hardware cryptographic modules that do not allow secret keying material to be exported. PKCS#11 v3.1 (carried forward in v3.2) defines CKA_HSS_KEYS_REMAINING for HSS private keys.',
     output: `CKR_OK
   Key Type:              CKK_HSS
   Tree Height:           H=20 (1,048,576 total signatures)

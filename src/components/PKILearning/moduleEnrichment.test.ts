@@ -13,19 +13,25 @@ import {
 } from './moduleEnrichment'
 
 describe('moduleEnrichment — playground mapping (P2-1)', () => {
-  it('returns the curated tool id for known modules', () => {
+  it('returns the curated tool id for known modules and falls back to derived tools_*.csv reverse links', () => {
     expect(getPlaygroundToolForModule('tls-basics')).toBe('tls-simulator')
     expect(getPlaygroundToolForModule('email-signing')).toBe('email-signing')
     expect(getPlaygroundToolForModule('pki-workshop')).toBe('pki-workshop')
+    expect(getPlaygroundToolForModule('crypto-agility')).toBe('cacp-kmip')
+    expect(getPlaygroundToolForModule('secure-boot-pqc')).toBe('firmware-signing')
+    expect(getPlaygroundToolForModule('iam-pqc')).toBe('token-migration')
+    expect(getPlaygroundToolForModule('crypto-dev-apis')).toBe('openssl-studio')
+    expect(getPlaygroundToolForModule('confidential-computing')).toBe('tee-channel')
   })
 
-  it('returns undefined for modules without a curated mapping', () => {
+  it('returns undefined for modules without a curated or derived mapping', () => {
     expect(getPlaygroundToolForModule('pqc-101')).toBeUndefined()
     expect(getPlaygroundToolForModule('nonexistent-module')).toBeUndefined()
   })
 
   it('shouldShowPlaygroundLink only fires for ops persona with a mapped module', () => {
     expect(shouldShowPlaygroundLink('ops', 'tls-basics')).toBe(true)
+    expect(shouldShowPlaygroundLink('ops', 'secure-boot-pqc')).toBe(true)
     expect(shouldShowPlaygroundLink('ops', 'pqc-101')).toBe(false) // no mapping
     expect(shouldShowPlaygroundLink('developer', 'tls-basics')).toBe(false) // wrong persona
     expect(shouldShowPlaygroundLink(null, 'tls-basics')).toBe(false)

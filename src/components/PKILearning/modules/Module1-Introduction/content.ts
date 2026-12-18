@@ -37,6 +37,7 @@ export const content: ModuleContent = {
     // reference_id is EO-2026-06-22-Securing-the-Nation and the module writes
     // "Executive Order 14412", so the literal-id match never fired.
     getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('OMB-M-26-15'),
     // DECLARED 2026-08-22 by writeback_module_declarations.py: documents this
     // module already names to a reader. Mechanical since the four-document
     // sampler cap was lifted the same day — declaring no longer costs coverage.
@@ -53,6 +54,7 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('NIST SP 800-227'),
+    getStandard('NIST SP 800-208'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
     getStandard('SEC2-v2'), // m-pqc-101: secp256k1
     getStandard('A-Public-Key-Cryptosystem-Based-On-Algebraic-Coding-Theory'), // m-pqc-101: 1978
@@ -66,6 +68,15 @@ export const content: ModuleContent = {
     getStandard('UK-NCSC-Migration-Timelines-2025'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('CA-TBS-SPIN-PQC-2025'),
+    // Active Library standards cited in buildingBlocksSection.ts, PQC101Module.tsx, lessonText.ts, and scenarioQuestions.ts
+    getStandard('NIST-SP-800-175B'),
+    getStandard('FIPS-180-4'),
+    getStandard('NIST IR 8105'),
+    getStandard('AU-ASD-ISM-Crypto-2024'),
+    getStandard('CNSSP 15'),
+    getStandard('BSI TR-02102-1'),
+    getStandard('RFC-3161-Internet-X-509-Public-Key-Infrastructure-Time-Stamp'),
+    getStandard('RFC 4998'),
   ],
 
   algorithms: [
@@ -92,9 +103,9 @@ export const content: ModuleContent = {
     },
     {
       label:
-        'EO 14412: PQC key establishment on U.S. federal high value assets and high impact systems (excluding NSS)',
+        'EO 14412 & OMB M-26-15: PQC key establishment on U.S. federal high value assets and high impact systems (excluding NSS)',
       year: EO_KEY_ESTABLISHMENT,
-      source: 'EO 14412',
+      source: 'EO 14412 / OMB M-26-15',
     },
     {
       label: 'NIST: deprecate RSA, ECC and DH (all key sizes, 112-bit security and up)',
@@ -102,9 +113,9 @@ export const content: ModuleContent = {
       source: 'NIST IR 8547',
     },
     {
-      label: 'EO 14412: PQC digital signatures on the same systems',
+      label: 'EO 14412 & OMB M-26-15: PQC digital signatures on the same systems',
       year: EO_14412.digitalSignatures,
-      source: 'EO 14412',
+      source: 'EO 14412 / OMB M-26-15',
     },
     {
       label: CNSA_MANDATE_LABEL,
@@ -183,7 +194,7 @@ export const timelineMilestones = [
   {
     year: '2026',
     event:
-      'EO 14412 directs PQC guidance for U.S. federal high value assets and high impact systems, excluding NSS (key establishment 2030, signatures 2031); NIST finalizes IR 8547 (October 2026)',
+      'EO 14412 (22 June 2026) and OMB M-26-15 (24 June 2026) establish PQC migration guidance and execution milestones for U.S. federal high value assets and high impact systems, excluding NSS (key establishment 2030, signatures 2031); NIST finalizes IR 8547 (October 2026)',
     phase: 'Policy',
   },
   { year: '2026', event: LESSON_TEXT.timeline.events['2026-10'], phase: 'Policy' },
@@ -201,7 +212,7 @@ export const timelineMilestones = [
   {
     year: String(EO_KEY_ESTABLISHMENT),
     event:
-      'EO 14412: U.S. federal high value assets and high impact systems (excluding NSS) use PQC for key establishment (31 December 2030)',
+      'EO 14412: U.S. federal high value assets and high impact systems (excluding NSS) use PQC for key establishment under OMB M-26-15 (31 December 2030)',
     phase: 'Deadline',
   },
   {
@@ -216,7 +227,8 @@ export const timelineMilestones = [
   },
   {
     year: String(EO_14412.digitalSignatures),
-    event: 'EO 14412: the same federal systems use PQC for digital signatures (31 December 2031)',
+    event:
+      'EO 14412 & OMB M-26-15: the same federal systems use PQC for digital signatures (31 December 2031)',
     phase: 'Deadline',
   },
   {

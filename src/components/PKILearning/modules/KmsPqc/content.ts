@@ -96,6 +96,11 @@ export const content: ModuleContent = {
     getStandard('NIST-SP-800-57-Pt1-R6'),
     // CMVP implementation guidance for ML-KEM and hybrid schemes in the approved mode.
     getStandard('NIST-FIPS140-3-IG-PQC'),
+    // Enterprise key escrow & recovery section (keyEscrowSection.ts) active Library sources:
+    getStandard('PCI-PIN-v3-1-ROC-Reporting-Template'),
+    getStandard('NIST-SP-800-152'),
+    getStandard('NIST-SP-800-131A-Rev3'),
+    getStandard('RFC-9936'),
     // Interim PQC key-wrapping around classical HSM operations (v3.0; v2.1 is superseded).
     // Release 4.202 trust-hardware changes: the Library rows the new statements come from.
     ...citedStandards('kms-pqc'),
