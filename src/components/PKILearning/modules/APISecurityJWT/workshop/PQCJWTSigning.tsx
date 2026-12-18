@@ -68,8 +68,6 @@ type SigningAlgorithm =
   | 'ML-DSA-65-ES384'
   | 'ML-DSA-87-ES384'
   | 'ML-DSA-44-Ed25519'
-  | 'ML-DSA-65-Ed25519'
-  | 'ML-DSA-87-Ed448'
 
 // `primitiveOnly`: exercised as an SLH-DSA primitive, but NOT a registered JOSE
 // algorithm — draft-ietf-cose-sphincs-plus-10 registers only SHA2-128s and SHAKE-128s.
@@ -93,8 +91,6 @@ const SIGNABLE_ALGS: {
   { jose: 'ML-DSA-65-ES384', nistLevel: 3, sigBytes: 3413 },
   { jose: 'ML-DSA-87-ES384', nistLevel: 5, sigBytes: 4731 },
   { jose: 'ML-DSA-44-Ed25519', nistLevel: 2, sigBytes: 2484 },
-  { jose: 'ML-DSA-65-Ed25519', nistLevel: 3, sigBytes: 3373 },
-  { jose: 'ML-DSA-87-Ed448', nistLevel: 5, sigBytes: 4741 },
 ]
 
 const ES256_SIG_BYTES = JOSE_SIGNING_ALGORITHMS.find((a) => a.jose === 'ES256')?.sigBytes ?? 64
@@ -277,7 +273,7 @@ export const PQCJWTSigning: React.FC = () => {
             rel="noopener noreferrer"
             className="text-primary underline"
           >
-            draft-ietf-jose-pq-composite-sigs-06
+            draft-ietf-jose-pq-composite-sigs-07
           </a>{' '}
           — both still Internet-Drafts.
         </p>

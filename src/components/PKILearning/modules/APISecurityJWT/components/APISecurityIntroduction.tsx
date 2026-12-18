@@ -210,11 +210,12 @@ export const APISecurityIntroduction: React.FC<APISecurityIntroductionProps> = (
             signing. The rest of the JOSE PQC stack is still in draft: SLH-DSA (
             <code className="text-foreground/70">draft-ietf-cose-sphincs-plus-10</code>, two
             parameter sets), PQ/T composite signatures (
-            <code className="text-foreground/70">draft-ietf-jose-pq-composite-sigs-06</code>, seven
+            <code className="text-foreground/70">draft-ietf-jose-pq-composite-sigs-07</code>, five
             Table 4 combinations including{' '}
             <code className="text-foreground/70">ML-DSA-65-ES384</code> and{' '}
-            <code className="text-foreground/70">ML-DSA-65-Ed25519</code>), and ML-KEM encryption
-            for JWE, which now goes through HPKE (
+            <code className="text-foreground/70">ML-DSA-44-Ed25519</code>; revision -06 also listed
+            ML-DSA-65-Ed25519 and ML-DSA-87-Ed448, which -07 removed), and ML-KEM encryption for
+            JWE, which now goes through HPKE (
             <code className="text-foreground/70">draft-ietf-jose-hpke-encrypt-22</code>, in the RFC
             Editor queue, plus the PQ suites in{' '}
             <code className="text-foreground/70">draft-ietf-jose-hpke-pq-pqt-02</code>, which
