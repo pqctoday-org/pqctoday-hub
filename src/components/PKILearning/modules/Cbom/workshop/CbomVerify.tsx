@@ -13,22 +13,28 @@ import { ALGORITHM_REGISTRY } from '@/data/algorithmProperties'
 
 type Verdict = 'rule-accepted' | 'rule-rejected' | 'na' | 'unknown'
 
-const PQC_FAMILIES = ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'FN-DSA', 'HQC']
-const SYMMETRIC = ['AES', 'ChaCha', 'SHA-2', 'SHA-3', 'SHA-256', 'SHA-512']
+const PQC_FAMILIES = ['ML-KEM', 'MLKEM', 'ML-DSA', 'MLDSA', 'SLH-DSA', 'SLHDSA', 'FN-DSA', 'HQC']
+const CLASSICAL_REGEX = /RSA|ECDSA|ECDH|EdDSA|Ed25519|Ed448|X25519|X448|SecP256r1|SecP384r1|DSA|DH/i
+const PQC_REGEX = /ML-?KEM|ML-?DSA|SLH-?DSA|FN-?DSA|HQC/i
+const SYMMETRIC = ['AES', 'ChaCha', 'SHA-2', 'SHA-3', 'SHA-256', 'SHA-512', 'SHA-1']
 
 function isHybrid(algo: string) {
-  return /hybrid|x25519\+|\+ml-kem|rsa\+ml/i.test(algo)
+  return (
+    /hybrid/i.test(algo) ||
+    (CLASSICAL_REGEX.test(algo) && PQC_REGEX.test(algo) && /\+|MLKEM|MLDSA/i.test(algo))
+  )
 }
 
 function evaluate(asset: Pick<InventoryAsset, 'currentAlgorithm'>, pureOnly: boolean): Verdict {
   const algo = asset.currentAlgorithm
   if (algo.includes('(unparsed)')) return 'unknown'
-  // Pure-symmetric / hash-only assets are out of scope for a PQC key policy.
-  const hasAsymmetric = /RSA|ECDSA|ECDH|EdDSA|Ed25519|X25519|ML-KEM|ML-DSA|SLH-DSA/i.test(algo)
+  const hasClassical = CLASSICAL_REGEX.test(algo)
+  const hasPqc = PQC_FAMILIES.some((f) => algo.toUpperCase().includes(f))
+  const hasAsymmetric = hasClassical || hasPqc
+  // Pure-symmetric / hash-only assets are out of scope for an asymmetric key policy.
   if (!hasAsymmetric && SYMMETRIC.some((s) => algo.includes(s))) return 'na'
   if (isHybrid(algo)) return pureOnly ? 'rule-rejected' : 'rule-accepted'
-  if (PQC_FAMILIES.some((f) => algo.includes(f)) && !/RSA|ECDSA|ECDH/i.test(algo))
-    return 'rule-accepted'
+  if (hasPqc && !hasClassical) return 'rule-accepted'
   return hasAsymmetric ? 'rule-rejected' : 'unknown'
 }
 
@@ -83,8 +89,10 @@ export function CbomVerify() {
     return c
   }, [results])
 
-  const inScope = counts['rule-accepted'] + counts['rule-rejected']
-  const compliance = inScope ? Math.round((counts['rule-accepted'] / inScope) * 100) : 0
+  const classified = counts['rule-accepted'] + counts['rule-rejected']
+  const nonSymmetric = classified + counts['unknown']
+  const compliance = nonSymmetric ? Math.round((counts['rule-accepted'] / nonSymmetric) * 100) : 0
+  const allClean = classified > 0 && counts['rule-rejected'] === 0 && counts['unknown'] === 0
   const shown = results.filter((r) => filter === 'all' || r.verdict === filter)
 
   return (
@@ -139,16 +147,22 @@ export function CbomVerify() {
             </div>
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-semibold text-foreground">
-                Name-rule acceptance (classified sample rows)
+                Name-rule acceptance (counting unknown gaps in denominator)
               </span>
-              <span className="text-sm text-status-success">
-                {inScope ? `${compliance}%` : 'Not assessed'}
+              <span
+                className={`text-sm ${allClean ? 'text-status-success' : 'text-status-warning'}`}
+              >
+                {classified
+                  ? `${counts['rule-accepted']}/${nonSymmetric} (${compliance}%)`
+                  : 'Not assessed'}
               </span>
             </div>
             <div className="mt-2 h-2 w-full overflow-hidden rounded bg-muted">
               <div
-                className="h-full bg-status-success transition-all"
-                style={{ width: `${compliance}%` }}
+                className={`h-full transition-all ${
+                  allClean ? 'bg-status-success' : 'bg-status-warning'
+                }`}
+                style={{ width: `${classified ? compliance : 0}%` }}
               />
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -181,8 +195,8 @@ export function CbomVerify() {
                     <div className="font-mono text-xs text-muted-foreground">
                       {asset.currentAlgorithm}
                       {reg?.fipsStandard && (
-                        <span className="ml-1 text-status-success">
-                          · Registry standard reference: {reg.fipsStandard}
+                        <span className="ml-1 text-muted-foreground">
+                          · Algorithm specified in: {reg.fipsStandard}
                         </span>
                       )}
                     </div>

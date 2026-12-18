@@ -9,19 +9,13 @@ import { getAlgorithm } from '@/data/algorithmProperties'
 
 export const content: ModuleContent = {
   moduleId: 'cbom',
-  version: '1.0.1',
+  version: '1.0.2',
   lastReviewed: '2026-08-22',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('OWASP-CycloneDX-CBOM-Guide'),
     getStandard('CycloneDX-Cryptography-Registry'),
-    // Both added 2026-08-22. The module made two dated, checkable claims — the EU
-    // end-2026 inventory milestone and the CBOM-Profiles WG launch — against documents
-    // it never cited, so the accuracy spot-check could only return NOT-IN-EVIDENCE for
-    // each. Both are supported once the evidence is declared here; the EU one was also
-    // overstated and has been corrected. Four entries is the sampler's cap, so all four
-    // are read.
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('EO-2026-06-22-Securing-the-Nation'),
     getStandard('OMB-M-26-15'),
