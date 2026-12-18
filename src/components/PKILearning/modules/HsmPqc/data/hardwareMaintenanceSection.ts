@@ -40,7 +40,7 @@ export const HARDWARE_MAINTENANCE_SECTION: SourcedSectionData = {
           sourceId: 'NIST-FIPS140-3-IG-PQC',
           edition:
             'Implementation Guidance for FIPS 140-3 and the Cryptographic Module Validation Program, 2026-08',
-          locator: 'Section 7.4.3.4 / IG 10.3.F Resolution 9, PDF p. 128',
+          locator: 'Section 7.4.3.4 / IG 10.3.F Additional Comment 9, PDF p. 128',
         },
       ],
     },
