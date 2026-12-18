@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSyncedToolParam } from '../toolFrame/toolAddress'
-import { ClosedSection, Expander, RoleButton, verbLabel } from '@/components/grammar'
+import { ClosedSection, RoleButton, verbLabel } from '@/components/grammar'
 import { useScrollToWhenOpen } from '@/hooks/useScrollToWhenOpen'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
@@ -652,10 +652,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const [proposalRejected, setProposalRejected] = useState(false)
   const [responderKemSize, setResponderKemSize] = useState<KemSize | null>(null)
   const [sabError, setSabError] = useState<string | null>(null)
-  const [rpcMode, setRpcMode] = useState(() => {
-    const p = new URLSearchParams(window.location.search).get('vpnRpc')
-    return p !== '0' // default true unless explicitly disabled
-  })
   // RAW escape hatch (2026-08-31) — lets an e2e/manual test request an exact,
   // arbitrary IKE proposal string (e.g. a mixed-size hybrid like
   // "aes256-sha256-mlkem768-ke1_mlkem512" that the kemSize selector below
@@ -4323,27 +4319,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               {pskMismatch && <span className="type-small text-status-warning">mismatch</span>}
             </div>
           )}
-          {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') && (
-            <div className="flex flex-col gap-0.5">
-              <label className="max-md:min-h-touch flex items-center gap-1.5 type-small text-muted-foreground cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rpcMode}
-                  onChange={(e) => setRpcMode(e.target.checked)}
-                  className="accent-primary"
-                />
-                Prepare main-thread HSM (experimental)
-              </label>
-              <Expander compact title="What this means">
-                Each charon daemon runs in its own worker with its own in-process softhsmv3 token.
-                Key generation, KEM encapsulation and decapsulation, and signing all happen there,
-                and those calls are what the Diagnostic Boundary below logs. Forwarding the calls to
-                a single token on the main thread is designed but not yet wired in the engine, so
-                this switch only prepares the page-side token; it does not change where the
-                handshake&apos;s cryptography runs.
-              </Expander>
-            </div>
-          )}
           {currentStep === 0 && (ssState === 'UNINITIALIZED' || ssState === 'READY') ? (
             <div className="flex items-center gap-2 flex-wrap">
               {authMode === 'dual' && (
@@ -4406,11 +4381,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       algType === 2 ? parseInt(serverSize) || 65 : rsaBitsFromChoice(serverClassAlg)
                     strongSwanEngine.setKeySpec(algType, slot0Size, slot1Size)
 
-                    // In RPC mode, ensure the main-thread softhsmv3 is initialized and
+                    // Ensure the page-side softhsmv3 is initialized and
                     // both VPN tokens (initiator + responder) are ready in their own slots.
                     // NOTE: moduleRef.current may already be set by another HSM panel —
                     // we guard with vpnRpcInitRef, not moduleRef.
-                    if (rpcMode) {
+                    {
                       // Same as generateCerts: pin the Rust engine so the
                       // SAB-RPC dispatcher and the cert provisioning operate on
                       // the same softhsm instance.
@@ -4566,7 +4541,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           '/etc/ipsec.d/certs/initiator.crt': certData.initCert,
                         },
                         { initPsk: clientPsk, respPsk: serverPsk },
-                        rpcMode,
+                        false,
                         proposalMode,
                         {
                           authMode,
@@ -4581,7 +4556,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         { 'strongswan.conf': activeInitConfig, 'ipsec.conf': activeInitIpsec },
                         { 'strongswan.conf': activeRespConfig, 'ipsec.conf': activeRespIpsec },
                         { initPsk: clientPsk, respPsk: serverPsk },
-                        rpcMode,
+                        false,
                         proposalMode,
                         {
                           authMode,
@@ -4971,7 +4946,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               <Cpu size={16} /> PKCS#11 Cryptographic Diagnostic Boundary
             </h3>
             <div className="text-xs text-muted-foreground flex items-center gap-1">
-              {rpcMode && ssState !== 'UNINITIALIZED' ? (
+              {ssState !== 'UNINITIALIZED' ? (
                 <>
                   <span className="w-2 h-2 rounded-full bg-status-success"></span>
                   In-worker softhsmv3 tokens active
