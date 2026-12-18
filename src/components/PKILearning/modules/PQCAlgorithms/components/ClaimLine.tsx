@@ -3,6 +3,7 @@ import React from 'react'
 import { Link } from 'react-router'
 import { Info } from 'lucide-react'
 import { getStandard } from '@/data/standardsRegistry'
+import { TagChip } from '@/components/grammar'
 import { SOURCE_CLAIMS, type SourceClaimId } from '../data/sourceClaims'
 
 /** A sentence the lesson makes about a named document, with the document edition and place it rests on. */
@@ -12,11 +13,7 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
   const std = getStandard(claim.sourceId)
   return (
     <div className="p-3 rounded-lg bg-muted/50 border border-border" data-claim={id}>
-      {chip ? (
-        <span className="inline-block type-small px-2 py-0.5 rounded border font-bold mb-1 bg-primary/10 text-primary border-primary/30">
-          {chip}
-        </span>
-      ) : null}
+      {chip ? <TagChip className="mb-1">{chip}</TagChip> : null}
       <p className="text-sm text-foreground">{claim.text}</p>
       <p className="text-xs text-muted-foreground mt-1">
         Source:{' '}

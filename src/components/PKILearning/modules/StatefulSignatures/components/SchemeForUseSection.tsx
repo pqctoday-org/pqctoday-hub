@@ -34,7 +34,7 @@ export const SchemeForUseSection: React.FC = () => {
   }))
 
   return (
-    <section className="glass-panel p-6" data-testid="scheme-for-use">
+    <section className="rounded-xl border border-border bg-card p-6" data-testid="scheme-for-use">
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2 rounded-lg bg-primary/10">
           <ListChecks size={24} className="text-primary" />

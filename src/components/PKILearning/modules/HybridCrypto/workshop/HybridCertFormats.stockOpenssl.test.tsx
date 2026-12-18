@@ -6,6 +6,7 @@
 // where the algorithm should be, and reads it as a broken certificate. The
 // card must say, next to the PEM, that this is OpenSSL and not the certificate.
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const generateCompositeCert = vi.fn()
@@ -82,12 +83,20 @@ describe('stock OpenSSL note on the composite cards', () => {
   })
 
   it('shows nothing before a certificate exists', () => {
-    render(<HybridCertFormats />)
+    render(
+      <MemoryRouter>
+        <HybridCertFormats />
+      </MemoryRouter>
+    )
     expect(screen.queryByTestId('stock-openssl-note')).toBeNull()
   })
 
   it('explains the OpenSSL output on the composite signature certificate', async () => {
-    render(<HybridCertFormats />)
+    render(
+      <MemoryRouter>
+        <HybridCertFormats />
+      </MemoryRouter>
+    )
     const select = screen.getByLabelText(/Composite profile/i)
     const card = select.closest<HTMLElement>('[role="region"]')!
     clickGenerate(card)
@@ -103,7 +112,11 @@ describe('stock OpenSSL note on the composite cards', () => {
   })
 
   it('says it is the end-entity certificate that OpenSSL cannot read on the composite KEM card', async () => {
-    const { container } = render(<HybridCertFormats />)
+    const { container } = render(
+      <MemoryRouter>
+        <HybridCertFormats />
+      </MemoryRouter>
+    )
     const card = cardFor(container, 'Composite KEM (ML-KEM-768 + X25519)')
     clickGenerate(card)
 

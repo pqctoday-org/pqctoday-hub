@@ -28,8 +28,8 @@ export const content: ModuleContent = {
   lastReviewed: '2026-11-01',
   // lastReviewed is the owner's sign-off of 1 November 2026 (moduleReviewHonesty.test.ts); the
   // revision record backs it. The on-page notice follows it (common/moduleReviewStatus.ts).
-  version: '0.1.0',
-  lastEdited: '2026-11-18',
+  version: '1.0.0',
+  lastEdited: '2026-12-18',
 
   standards: [
     // ── FIPS 140-3 / CMVP (Path A) ──
@@ -40,6 +40,7 @@ export const content: ModuleContent = {
     getStandard('NIST-CMVP-Validated-Modules'),
     getStandard('NIST-CMVP-140-2-to-140-3-Transition-Timeline'),
     getStandard('EO-2026-06-22-Securing-the-Nation'), // EO 14412 §6(b)
+    getStandard('OMB-M-26-15'),
     getStandard('NIST-SP-800-140B'),
     getStandard('NIST-ACVP'),
     getStandard('NIST-CMVP-ESV'),
@@ -52,6 +53,7 @@ export const content: ModuleContent = {
     getStandard('FIPS 203'),
     getStandard('FIPS 204'),
     getStandard('FIPS 205'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
 
     // ── Common Criteria / CCRA (Path B) ──
     getStandard('CCMC-2023-04-001-CC2022-Transition-Policy'),
@@ -65,6 +67,9 @@ export const content: ModuleContent = {
     getStandard('CIR-EU-2024-3144-EUCC-Amendment'),
     getStandard('CIR-EU-2025-2462-EUCC-Amendment'),
     getStandard('EUCC v2.0 ACM'), // not the duplicate row ECCG-ACM-v2 (same PDF)
+    getStandard('ECCG-ACM-v3-Draft-2026'),
+    getStandard('BSI TR-02102-1'),
+    getStandard('ANSSI-PQC-FAQ-2025'),
     getStandard('ENISA-Hybridization-Standardisation-Status'),
     getStandard('ENISA-EUCC-Assurance-Continuity-Change-Scenarios'), // new-platform section
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
@@ -93,5 +98,14 @@ export const content: ModuleContent = {
     // clocks (plan r2 §5.8) are cited to their library rows in the prose.
   ],
 
-  narratives: {},
+  narratives: {
+    overview:
+      'Cryptographic Product Certification: Fundamentals distinguishes four separate assurance mechanisms that buyers and vendors routinely conflate: FIPS 140-3 cryptographic module validation under CMVP, Common Criteria product evaluation criteria, EUCC certification scheme rules under EU law (separate from eIDAS legal trust-service obligations), and PCI PTS HSM payment-device approval. Using a fictional multi-market network HSM ("Orrin N7") as an educational anchor, it teaches how to read exact certificate scope before assurance level and what adding ML-KEM, ML-DSA, or SLH-DSA changes across each scheme.',
+    keyConcepts:
+      'Scope precedes level: a validation or evaluation record applies only to the named module, Target of Evaluation, or payment device at its evaluated version, configuration, operational environment, and security boundary. Scheme positions on standalone versus hybrid PQC differ: FIPS 140-3 approves standalone ML-KEM, ML-DSA, and SLH-DSA (and allows hybrid KEMs under IG D.S Scenario 2 conditions), whereas EUCC (ECCG ACM v2 and v3 draft), BSI TR-02102-1, and ANSSI recommend hybrid combinations for lattice-based mechanisms while allowing hash-based signatures standalone. IETF Composite ML-DSA was published as RFC 10073 in November 2026, though neither the FIPS 140-3 IG nor ECCG ACM names it yet. Market deadlines (NIST IR 8547, EO 14412, OMB M-26-15, and the 21/22 September 2026 CMVP move of FIPS 140-2 certificates to the Historical List) create schedule urgency without creating certification shortcuts.',
+    workshopSummary:
+      'The workshop provides three core exercises and two optional reference tools around the fictional Orrin N7 network HSM: (1) Which scheme answers the question? matches buyer and tender claims to FIPS 140-3, Common Criteria, EUCC, or PCI records; (2) Draw the certification boundary shows how placing SDKs, firmware, crypto libraries, or cloud tenant partitions inside or outside the evaluated boundary changes what a certificate covers; (3) One product, four markets builds a cross-scheme release-planning matrix; plus optional PQC change-route analysis and a synthetic evidence-exchange teaching demo.',
+    relatedStandards:
+      'FIPS 140-3 and CMVP Management Manual; NIST FIPS 140-3 Implementation Guidance (IG D.S hybrid KEM conditions) and ACVP/ESV programs; FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), and RFC 10073 (Composite ML-DSA in X.509); NIST IR 8547, EO 14412, and OMB M-26-15; Common Criteria (CC:2022) and CCDB-014 Assurance Continuity; EUCC Implementing Regulation (EU) 2024/482 (as amended by 2024/3144 and 2025/2462), ECCG ACM v2 and v3 draft, BSI TR-02102-1, ANSSI PQC FAQ, and eIDAS 2.0; PCI PTS HSM v5.0, KMO v1.0, P2PE, and PCI DSS v4.0.1.',
+  },
 }

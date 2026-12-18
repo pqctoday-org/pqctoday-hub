@@ -51,7 +51,7 @@ export const TLSSummary: React.FC<TLSSummaryProps> = ({ events, status, mTLSEnab
   const isSuccess = status === 'success'
 
   return (
-    <div className="glass-panel p-4 mb-4 border-l-4 border-l-primary/50">
+    <div className="rounded-xl border border-border bg-card p-4 mb-4 border-l-4 border-l-primary/50">
       <div className="flex items-start gap-3">
         {isSuccess ? (
           <CheckCircle size={20} className="text-success shrink-0 mt-0.5" />

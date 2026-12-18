@@ -1627,7 +1627,7 @@ export const SOURCE_CLAIMS = {
     edition: 'Module AI Layer Synthesis & Executive Verdict (as of 2026-12-05)',
     locator:
       'Synthesised from AI-1.1 through AI-7.9 (assessed deadlines: NIST IR 8547, NSA CNSA 2.0)',
-    claimStatus: 'demonstrated',
+    claimStatus: 'hypothesised',
     causalRole: 'mixed',
     asOfDate: '2026-12-05',
     premiseIds: [

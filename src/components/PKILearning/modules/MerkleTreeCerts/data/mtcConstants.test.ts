@@ -11,6 +11,8 @@ import {
   MTC_LANDMARK_SUBTREE_CERTS,
   MTC_STANDALONE_PROOF_BYTES,
   MTC_STANDALONE_SUBTREE_CERTS,
+  rollingCertValidity,
+  SAMPLE_CERTS,
   traditionalChainSize,
 } from './mtcConstants'
 
@@ -89,5 +91,17 @@ describe('MTC handshake size model', () => {
       expect(b.reductionPercent).toBeLessThan(45)
       expect(b.landmarkReductionPercent).toBeLessThan(70)
     }
+  })
+
+  it('keeps SAMPLE_CERTS and newly generated rolling certificates currently valid (notAfter > today)', () => {
+    const today = new Date().toISOString().slice(0, 10)
+    expect(SAMPLE_CERTS.length).toBeGreaterThanOrEqual(8)
+    for (const cert of SAMPLE_CERTS) {
+      expect(cert.notBefore <= today, `${cert.subject} notBefore ${cert.notBefore}`).toBe(true)
+      expect(cert.notAfter > today, `${cert.subject} notAfter ${cert.notAfter}`).toBe(true)
+    }
+    const added = rollingCertValidity()
+    expect(added.notBefore).toBe(today)
+    expect(added.notAfter > today).toBe(true)
   })
 })

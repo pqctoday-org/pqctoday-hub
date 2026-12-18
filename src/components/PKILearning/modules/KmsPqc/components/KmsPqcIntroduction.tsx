@@ -108,7 +108,14 @@ const CloudKeyExchange: React.FC = () => (
       encrypting data with a KMS. This section sets out what AWS KMS, Google Cloud KMS and Azure Key
       Vault document for key import and key establishment as of November 2026, whether each path is
       quantum-safe, and where the key ends up. Workshop Step 7, &ldquo;Cloud KMS Key
-      Exchange,&rdquo; simulates these flows in the browser; no cloud service is called.
+      Exchange,&rdquo; simulates these flows in the browser (also available standalone in the{' '}
+      <Link
+        to="/playground/cloud-kms-key-exchange"
+        className="text-primary underline hover:text-foreground"
+      >
+        Cloud KMS Key Exchange Playground
+      </Link>
+      ); no cloud service is called.
     </p>
     <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
       <p className="text-sm text-foreground">
@@ -428,7 +435,14 @@ export const KmsPqcIntroduction: React.FC<KmsPqcIntroductionProps> = ({ onNaviga
           module&apos;s design, ML-KEM encapsulates &rarr; derives a wrapping key via HKDF &rarr;
           wraps the DEK with AES-KW. The shared secret key from ML-KEM does not itself require
           further key derivation (NIST PQC FAQ); the HKDF step binds the wrapping key to this
-          protocol and version.
+          protocol and version. You can run this flow end-to-end in the{' '}
+          <Link
+            to="/playground/envelope-encrypt"
+            className="text-primary underline hover:text-foreground"
+          >
+            Envelope Encryption Playground
+          </Link>
+          .
         </p>
 
         <div className="space-y-3">

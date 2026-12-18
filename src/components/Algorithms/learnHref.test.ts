@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'fs'
 import { join } from 'path'
-import { learnHref, INDUSTRY_TO_PATH } from './learnHref'
+import { learnHref, INDUSTRY_TO_PATH, INDUSTRY_MODULE_TO_PATH } from './learnHref'
 import { MANIFEST_BY_ID } from '@/components/PKILearning/manifest/registry'
 import { loadIndustryLandscape } from '@/data/industryLandscapeData'
 
@@ -81,8 +81,32 @@ describe('learnHref', () => {
     expect(learnHref('emv-payment-pqc', 'Finance & Banking')).toBe(
       '/learn/emv-payment-pqc?path=banking&section=interbank-rails'
     )
+    expect(learnHref('emv-payment-pqc', 'Semiconductors / Secure Elements')).toBe(
+      '/learn/emv-payment-pqc?path=cards&section=emv-ecosystem'
+    )
+    expect(learnHref('cc-eucc-certification', 'Semiconductors / Secure Elements')).toBe(
+      '/learn/cc-eucc-certification?path=cc&section=cc-model'
+    )
     expect(learnHref('healthcare-pqc', 'Healthcare / Pharmaceutical')).toBe('/learn/healthcare-pqc')
     // Industry mapped to a path the module does not declare → module top.
     expect(learnHref('healthcare-pqc', 'Finance & Banking')).toBe('/learn/healthcare-pqc')
+  })
+
+  it('every INDUSTRY_MODULE_TO_PATH entry resolves to a declared path and real LearnSection', () => {
+    for (const [industry, byModule] of Object.entries(INDUSTRY_MODULE_TO_PATH)) {
+      for (const [moduleId, pathId] of Object.entries(byModule)) {
+        const path = MANIFEST_BY_ID[moduleId]?.learnPaths?.find((p) => p.id === pathId)
+        expect(path, `${industry} → ${moduleId}: learnPaths has no "${pathId}"`).toBeDefined()
+        expect(path!.sections).toContain(path!.entrySection)
+        const src = moduleSourceFor(moduleId)
+        for (const section of path!.sections) {
+          const re = new RegExp(`(?:id|sectionId)\\s*[=:]\\s*\\{?["']${section}["']`)
+          expect(
+            re.test(src),
+            `${moduleId}/${pathId}: section "${section}" has no LearnSection in the module`
+          ).toBe(true)
+        }
+      }
+    }
   })
 })

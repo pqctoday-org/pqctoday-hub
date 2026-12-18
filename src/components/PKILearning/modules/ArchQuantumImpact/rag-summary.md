@@ -57,7 +57,8 @@ The workshop has six steps:
 - `hsm-pqc` — HSM PQC capability matrix, PKCS#11 v3.2 CKM_ML_DSA/CKM_ML_KEM, key hierarchy design
 - `hybrid-crypto` — hybrid certificate formats (Composite, Alt-Sig, Related Certificates; Chameleon as a historical design), hybrid KEM combiners
 - `tls-basics` — TLS handshake fundamentals, hybrid group negotiation, certificate chain delivery
-- `iot-ot-pqc` — DTLS 1.3 PQC for IoT, constrained device algorithm selection, CoAP + ML-KEM
+- `iot-pqc` — DTLS 1.3 PQC for IoT, constrained device algorithm selection, CoAP + ML-KEM
+- `ot-pqc` — operational technology and ICS PQC constraints, safety lifecycles, and deterministic control networks
 - `secure-boot-pqc` — TPM and Caliptra roots of trust, firmware signing
 - `pqc-hw-acceleration` — Caliptra Adams Bridge and other accelerators
 - `confidential-computing` — TEEs, attestation and key release

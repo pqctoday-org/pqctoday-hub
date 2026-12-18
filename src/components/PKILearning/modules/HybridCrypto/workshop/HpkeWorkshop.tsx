@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -1144,14 +1145,9 @@ export const HpkeWorkshop: React.FC = () => {
               composes HPKE&apos;s KeySchedule, DHKEM/hybrid-KEM, and Seal/Open from
               CKM_ECDH1_DERIVE / CKM_ML_KEM / CKM_HKDF_DERIVE / C_Sign(HMAC) / CKM_AES_GCM /
               CKM_CHACHA20_POLY1305 primitives, byte-exact against{' '}
-              <a
-                href="/library?ref=RFC 9180"
-                className="text-primary underline"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <Link to="/library?ref=RFC%209180" className="text-primary underline">
                 RFC 9180
-              </a>{' '}
+              </Link>{' '}
               Appendix A for the classical DHKEM suites. Hybrid round trips alone do not establish
               conformance to published hybrid KEM vectors.
             </>
@@ -1262,9 +1258,9 @@ export const HpkeWorkshop: React.FC = () => {
           the CFRG and X-Wing vectors instead). The PQCToday proposal supports the seed interface
           and is tested against published CFRG and HPKE vectors. For browser X-Wing KATs and NIST
           component samples, open the{' '}
-          <a className="text-primary underline" href="/playground/api-security-jwt">
+          <Link className="text-primary underline" to="/playground/api-security-jwt">
             API Security &amp; JWT workshop (Step 4, HPKE-9)
-          </a>
+          </Link>
           .
         </p>
       </div>

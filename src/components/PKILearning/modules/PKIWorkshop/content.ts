@@ -16,7 +16,7 @@ export const content: ModuleContent = {
   moduleId: 'pki-workshop',
   version: '1.1.1',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('FIPS 204'),
@@ -55,6 +55,7 @@ export const content: ModuleContent = {
     // before declaring — the check that caught RFC 4210, RFC 6712, SP 800-161r1
     // and a misnamed RFC 9700 row earlier the same day.
     getStandard('RFC-9909'),
+    getStandard('RFC-8410'),
     getStandard('RFC 9810'),
     getStandard('RFC-9935'),
     // round 9 wave 4 (2026-09-19): cited for the figures the accuracy record found unmapped
@@ -62,6 +63,18 @@ export const content: ModuleContent = {
     getStandard('Electronic-Signatures-and-Infrastructures-ESI-Certificate-Pr'), // m-pki-workshop: ETSI EN 319 412-2
     getStandard('Lightweight-Directory-Access-Protocol-v3-UTF-8-String-Repres'), // m-pki-workshop: RFC2253
     getStandard('Network-Domain-Security-NDS-Authentication-Framework-AF'), // m-pki-workshop: 3GPP TS 33.310
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9964'),
+    getStandard('RFC-7638'),
+    getStandard('RFC-9846-The-Transport-Layer-Security-TLS-Protocol-Version-1'),
+    getStandard('draft-ietf-plants-merkle-tree-certs'),
+    getStandard('draft-ietf-lamps-pq-composite-kem-23'),
+    getStandard('draft-bonnell-lamps-chameleon-certs-07'),
+    getStandard('NSA CNSA 2.0'),
+    getStandard('NSA CNSA 2.0 FAQ'),
+    getStandard('CABF-TLS-BR-v2-2-9'),
+    getStandard('PKCS11-V32-OS-OASIS'),
+    getStandard('BSI TR-02102-1'),
   ],
 
   algorithms: [

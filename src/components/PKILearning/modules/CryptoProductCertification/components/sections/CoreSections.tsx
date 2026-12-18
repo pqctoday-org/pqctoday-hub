@@ -527,8 +527,23 @@ export const ScopeBeforeLevel = () => {
           Scope first: object, version, configuration, services, environment. Then the level of{' '}
           <em>that</em> object. The <strong>Draw the certification boundary</strong> step lets you
           place each {ANCHOR_SCENARIO.name} component inside or outside a FIPS module, a CC TOE or a
-          PCI device, and shows what the resulting certificate would — and would not — cover.{' '}
-          <AsOf />
+          PCI device, and shows what the resulting certificate would — and would not — cover. When
+          translating certificate scope checks into supplier evaluations or RFP terms, practice with
+          sample templates in the{' '}
+          <Link
+            to="/business/tools/vendor-scorecard"
+            className="text-primary underline-offset-2 hover:underline"
+          >
+            Vendor PQC Scorecard
+          </Link>{' '}
+          and{' '}
+          <Link
+            to="/business/tools/contract-clause"
+            className="text-primary underline-offset-2 hover:underline"
+          >
+            Contract Clause Builder
+          </Link>
+          . <AsOf />
         </p>
       </Callout>
     </Prose>

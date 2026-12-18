@@ -15,11 +15,11 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { PKICertificateLifecycleDiagram } from './PKICertificateLifecycleDiagram'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
-import { Button } from '@/components/ui/button'
+import { RoleButton, roleButtonClass } from '@/components/grammar'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 
 interface PKIIntroductionProps {
-  onNavigateToWorkshop: () => void
+  onNavigateToWorkshop: (step?: number) => void
 }
 
 export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWorkshop }) => {
@@ -170,19 +170,26 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
             <div className="type-block-title text-primary mb-2">Signing (CA)</div>
             <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
-              <li>Construct TBSCertificate (subject, key, extensions)</li>
-              <li>Hash the TBSCertificate (SHA-256, SHA-384, etc.)</li>
-              <li>Sign hash with CA private key</li>
-              <li>Append signature algorithm OID + signature value</li>
+              <li>Construct DER-encoded TBSCertificate (subject, key, extensions)</li>
+              <li>
+                Classical RSA / ECDSA: pre-hash TBSCertificate externally (SHA-256 / SHA-384) and
+                sign the digest; pure ML-DSA, SLH-DSA, and EdDSA: pass the raw TBSCertificate bytes
+                directly into the primitive, which hashes internally (RFC 9881, RFC 9909, RFC 8410)
+              </li>
+              <li>Sign with the CA private key</li>
+              <li>Append signature algorithm OID + BIT STRING signature value</li>
             </ol>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
             <div className="type-block-title text-success mb-2">Verification (Relying Party)</div>
             <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
-              <li>Extract signature from certificate</li>
-              <li>Hash the TBSCertificate independently</li>
-              <li>Verify signature against CA public key</li>
-              <li>Check validity period, extensions, revocation</li>
+              <li>Extract signature algorithm OID and signature value</li>
+              <li>
+                Re-encode TBSCertificate bytes (pre-hash externally only for classical digest-based
+                OIDs; pass full TBSCertificate to pure ML-DSA / SLH-DSA / EdDSA verifiers)
+              </li>
+              <li>Verify signature against the issuer CA public key</li>
+              <li>Check validity period, extensions, and revocation status</li>
             </ol>
           </div>
         </div>
@@ -211,7 +218,8 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             <div className="type-block-title text-primary mb-1">Classical (RSA / ECDSA)</div>
             <p className="text-xs text-muted-foreground">
               Proven, widely deployed. Small signatures and keys: an RSA-2048 signature is 256 B; an
-              ECDSA P-256 signature is 64 B (raw r and s) with a 65 B uncompressed public key.
+              ECDSA P-256 signature is 70–72 B (ASN.1 DER in X.509 and TLS, versus 64 B raw r || s
+              in JWS) with a 65 B uncompressed public key (SEC1; 64 B raw X || Y, 91 B SPKI).
               Vulnerable to quantum computers running Shor&apos;s algorithm.
             </p>
           </div>
@@ -263,16 +271,12 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-4">
           Key migration challenges include certificate size growth (ML-DSA-87 public keys are ~2,592
           B), constrained device support, and maintaining cross-signed trust chains during the
-          transition period. NIST SP 800-131A Rev 2 provides guidance on algorithm deprecation
-          timelines.
+          transition period. NIST SP 800-131A Rev 3 (Initial Public Draft) proposes algorithm
+          deprecation timelines.
         </p>
-        <Button
-          variant="ghost"
-          onClick={onNavigateToWorkshop}
-          className="btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
-        >
+        <RoleButton emphasis="primary" onClick={() => onNavigateToWorkshop()}>
           Try It in the Workshop <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </section>
 
       {/* Section 7: Merkle Tree Certificates */}
@@ -283,10 +287,10 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-3">
           Post-quantum signatures are dramatically larger than their classical counterparts:{' '}
           <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip> signatures are{' '}
-          <strong>2,420 B</strong> compared to just <strong>64 B</strong> for ECDSA P-256 &mdash; a{' '}
-          <strong>~38&times;</strong> increase. A TLS server using ML-DSA-44 throughout sends its
-          leaf and one intermediate certificate (two public keys and two certificate signatures) and
-          signs the handshake once more in CertificateVerify. That is{' '}
+          <strong>2,420 B</strong> compared to <strong>70–72 B</strong> (ASN.1 DER) for ECDSA P-256
+          &mdash; a <strong>~34&times;</strong> increase. A TLS server using ML-DSA-44 throughout
+          sends its leaf and one intermediate certificate (two public keys and two certificate
+          signatures) and signs the handshake once more in CertificateVerify. That is{' '}
           <strong>9,884 B (~9.9 KB)</strong> of keys and signatures in every full handshake, which
           can break constrained clients and degrade performance. The figure grows with the algorithm
           and the chain length: the same chain needs 13,831 B with ML-DSA-65 and 19,065 B with
@@ -369,17 +373,10 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="ghost"
-            onClick={onNavigateToWorkshop}
-            className="btn inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
-          >
+          <RoleButton emphasis="primary" onClick={() => onNavigateToWorkshop(5)}>
             Try MTC Comparison in Workshop <ArrowRight size={16} />
-          </Button>
-          <Link
-            to="/learn/merkle-tree-certs"
-            className="btn inline-flex items-center justify-center rounded-md border border-border bg-muted px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted/80 flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
-          >
+          </RoleButton>
+          <Link to="/learn/merkle-tree-certs" className={roleButtonClass('secondary')}>
             <TreePine size={14} /> Full MTC Workshop Module
           </Link>
         </div>

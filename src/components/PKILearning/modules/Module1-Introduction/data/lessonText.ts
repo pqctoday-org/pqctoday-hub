@@ -59,6 +59,10 @@ export const LESSON_TEXT = {
             text: 'Executive Order 14412 (22 June 2026) directs guidance requiring agencies to move non-national-security high value assets and high impact systems to post-quantum cryptography by 31 December 2030 for key establishment and 31 December 2031 for signatures.',
           },
           {
+            id: 'WN-12',
+            text: 'OMB Memorandum M-26-15 (24 June 2026) implements Executive Order 14412 for federal executive departments and agencies (excluding National Security Systems), requiring migration plans within 120 days and setting a five-phase execution schedule across discovery (2026–2027), pilots (2027–2028), prioritized key establishment (2028–2030), digital signatures (2031), and remaining systems (2035).',
+          },
+          {
             id: 'WN-02',
             text: 'NIST IR 8547 (October 2026) deprecates RSA, elliptic-curve cryptography, and Diffie-Hellman (112 bits of security and up) after 2030 and disallows them under NIST standards and guidelines after 2035.',
           },
@@ -365,8 +369,8 @@ export const LESSON_TEXT = {
             '2031: Transition those systems to PQC for digital signatures (by 31 December 2031).',
           ],
           scope:
-            'Executive Order 14412 directs federal guidance for U.S. federal civilian high value assets and high impact systems, excluding NSS.',
-          source: 'Executive Order 14412 (22 June 2026)',
+            'OMB Memorandum M-26-15 implements Executive Order 14412 for U.S. federal civilian executive agencies (excluding NSS), while EO 14412 also directs a proposed FAR rule for covered contractors.',
+          source: 'Executive Order 14412 (22 June 2026); OMB Memorandum M-26-15 (24 June 2026)',
         },
         {
           id: 'nist',
@@ -499,12 +503,12 @@ export const LESSON_TEXT = {
     },
     {
       q: 'What major policy and advisory developments accelerated the PQC transition in 2026?',
-      hint: 'In June 2026, Executive Order 14412 directed guidance requiring federal agencies to move high value assets and high impact systems (excluding NSS) to PQC for key establishment by 2030 and signatures by 2031, and in October 2026 NIST finalized IR 8547 while NSA highlighted 2027 National Security Systems (NSS) acquisition dates and active HNDL activity. On 2 December 2026, the Office of the National Cyber Director (ONCD), NSA, and the Cybersecurity and Infrastructure Security Agency (CISA) issued a joint statement reporting frontier Super Intelligence model disclosures affecting some unnamed cryptography, while assessing no immediate and widespread threat and accelerating the Executive Order 14412 effort. In December 2026, NSA also published six ordered immediate actions to push toward post-quantum.',
+      hint: 'In June 2026, Executive Order 14412 (22 June 2026) and its implementing guidance OMB Memorandum M-26-15 (24 June 2026) set federal civilian execution deadlines to move high value assets and high impact systems (excluding NSS) to PQC for key establishment by 2030 and signatures by 2031, with a five-phase agency schedule running to 2035. In October 2026, NIST finalized IR 8547 while NSA highlighted 2027 National Security Systems (NSS) acquisition dates and active HNDL activity. On 2 December 2026, the Office of the National Cyber Director (ONCD), NSA, and the Cybersecurity and Infrastructure Security Agency (CISA) issued a joint statement reporting frontier Super Intelligence model disclosures affecting some unnamed cryptography, while assessing no immediate and widespread threat and accelerating the Executive Order 14412 effort. In December 2026, NSA also published six ordered immediate actions to push toward post-quantum.',
       workshopStep: null,
     },
     {
-      q: 'How do the U.S. NSS dates under CNSA 2.0 differ from the U.S. federal civilian dates under Executive Order 14412?',
-      hint: 'For U.S. NSS, CNSA 2.0 FAQ version 2.2 sets three dates: new acquisitions compliant from 1 January 2027, non-supporting equipment and services phased out by 31 December 2030, and CNSA 2.0 algorithms mandated by 31 December 2031 unless otherwise noted. Executive Order 14412 covers U.S. federal civilian high value assets and high impact systems (excluding NSS) with two dates: key establishment by 31 December 2030 and digital signatures by 31 December 2031. Keeping these scopes separate avoids applying one set of rules to the wrong systems.',
+      q: 'How do the U.S. NSS dates under CNSA 2.0 differ from the U.S. federal civilian dates under Executive Order 14412 and OMB M-26-15?',
+      hint: 'For U.S. NSS, CNSA 2.0 FAQ version 2.2 sets three dates: new acquisitions compliant from 1 January 2027, non-supporting equipment and services phased out by 31 December 2030, and CNSA 2.0 algorithms mandated by 31 December 2031 unless otherwise noted. Executive Order 14412 and OMB Memorandum M-26-15 cover U.S. federal civilian high value assets and high impact systems (excluding NSS) with two headline cutoffs—key establishment by 31 December 2030 and digital signatures by 31 December 2031—inside a five-phase migration schedule running through 2035. Keeping these scopes separate avoids applying one set of rules to the wrong systems.',
       workshopStep: 3,
     },
     {

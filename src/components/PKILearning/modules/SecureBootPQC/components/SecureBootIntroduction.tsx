@@ -14,6 +14,7 @@ import {
   formatVendorDate,
 } from '../data/secureBootProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { LabTestsSummary } from './LabTestsSummary'
 import { TagChip, RoleButton } from '@/components/grammar'
@@ -1089,6 +1090,7 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
           flows.
         </p>
       </div>
+      <RecordDecisionLink topic="hsm-choice" />
       <ReadingCompleteButton />
     </div>
   )

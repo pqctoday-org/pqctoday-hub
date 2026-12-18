@@ -13,12 +13,11 @@ import {
   ClipboardCheck,
   ArrowRight,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { CollapsibleSection } from '@/components/ui/CollapsibleSection'
+import { Expander, RoleButton } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection, useActiveLearnPath } from '@/components/PKILearning/common/LearnSection'
 import { LESSON_OUTLINE, type OutlineBlock, type OutlineSection } from '../data/lessonOutline'
-import { ClaimLine } from './ClaimLine'
+import { ClaimLine, ReadingNote } from './ClaimLine'
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -44,6 +43,92 @@ const PANEL_LABEL = {
   },
 } as const
 
+const FAMILY_COMPARISON_ROWS = [
+  {
+    scheme: 'ML-KEM (FIPS 203)',
+    role: 'Key establishment',
+    foundation: 'Module lattices (MLWE)',
+    state: 'Stateless',
+    sizes: '800–1,568 B pk · 768–1,568 B ct',
+  },
+  {
+    scheme: 'HQC (NIST IR 8545)',
+    role: 'Key establishment (backup)',
+    foundation: 'Error-correcting codes',
+    state: 'Stateless',
+    sizes: 'Draft FIPS pending as of Dec 2026',
+  },
+  {
+    scheme: 'ML-DSA (FIPS 204)',
+    role: 'Digital signature',
+    foundation: 'Module lattices (MLWE + MSIS)',
+    state: 'Stateless',
+    sizes: '1,312–2,592 B pk · 2,420–4,627 B sig',
+  },
+  {
+    scheme: 'FN-DSA / Falcon',
+    role: 'Digital signature (compact)',
+    foundation: 'Structured NTRU lattices',
+    state: 'Stateless',
+    sizes: 'FIPS 206 in development',
+  },
+  {
+    scheme: 'SLH-DSA (FIPS 205)',
+    role: 'Digital signature',
+    foundation: 'Hash functions only (SPHINCS+)',
+    state: 'Stateless',
+    sizes: '32–64 B pk · 7,856–49,856 B sig',
+  },
+  {
+    scheme: 'LMS / XMSS (SP 800-208)',
+    role: 'Firmware & software signing',
+    foundation: 'Hash functions only (Merkle trees)',
+    state: 'Stateful (HSM state tracking required)',
+    sizes: '60 B HSS-framed (56 B bare) LMS-H20/W8 pk · 64 B XMSS pk · ~1.8–2.8 KiB sig',
+  },
+] as const
+
+const FamilySummaryTable: React.FC = () => (
+  <ReadingNote title="Cross-family comparison at a glance">
+    <div className="overflow-x-auto">
+      <table className="w-full text-xs border-collapse">
+        <thead>
+          <tr className="border-b border-border text-left text-muted-foreground">
+            <th scope="col" className="py-1.5 pr-3">
+              Algorithm / Standard
+            </th>
+            <th scope="col" className="py-1.5 pr-3">
+              Primary Job
+            </th>
+            <th scope="col" className="py-1.5 pr-3">
+              Hardness Foundation
+            </th>
+            <th scope="col" className="py-1.5 pr-3">
+              Signer / Key State
+            </th>
+            <th scope="col" className="py-1.5">
+              Public Key &amp; Wire Size
+            </th>
+          </tr>
+        </thead>
+        <tbody className="text-foreground">
+          {FAMILY_COMPARISON_ROWS.map((row) => (
+            <tr key={row.scheme} className="border-b border-border/50 last:border-b-0">
+              <th scope="row" className="py-2 pr-3 font-semibold text-left">
+                {row.scheme}
+              </th>
+              <td className="py-2 pr-3 text-muted-foreground">{row.role}</td>
+              <td className="py-2 pr-3 text-muted-foreground">{row.foundation}</td>
+              <td className="py-2 pr-3 text-muted-foreground">{row.state}</td>
+              <td className="py-2 font-mono">{row.sizes}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </ReadingNote>
+)
+
 const BlockBody: React.FC<{ block: OutlineBlock }> = ({ block }) => (
   <div className="space-y-2">
     <h3 className="type-block-title">{block.heading}</h3>
@@ -58,14 +143,22 @@ const Block: React.FC<{ block: OutlineBlock }> = ({ block }) => {
   if (block.panel === 'none') return <BlockBody block={block} />
   const { label, icon } = PANEL_LABEL[block.panel]
   return (
-    <CollapsibleSection title={`${label}: ${block.heading}`} icon={icon} className="bg-muted/30">
-      <div className="space-y-2" data-panel={block.panel}>
+    <Expander
+      title={
+        <span className="inline-flex items-center gap-2">
+          {icon}
+          <span>{`${label}: ${block.heading}`}</span>
+        </span>
+      }
+      className="rounded-lg border border-border bg-muted/30 px-4"
+    >
+      <div className="space-y-2 pt-1" data-panel={block.panel}>
         {block.bridge ? <p className="text-sm text-muted-foreground">{block.bridge}</p> : null}
         {block.claims.map((id) => (
           <ClaimLine key={id} id={id} />
         ))}
       </div>
-    </CollapsibleSection>
+    </Expander>
   )
 }
 
@@ -96,14 +189,19 @@ export const PQCAlgorithmsIntroduction: React.FC<Props> = ({ onNavigateToWorksho
           icon={SECTION_ICONS[section.id]}
         >
           <p className="text-muted-foreground">{section.lead}</p>
+          {section.id === 'the-families-at-a-glance' ? <FamilySummaryTable /> : null}
           {section.blocks.map((block) => (
             <Block key={block.heading} block={block} />
           ))}
           <GoDeeper links={section.goDeeper} />
           {i === LESSON_OUTLINE.length - 1 ? (
-            <Button variant="outline" onClick={onNavigateToWorkshop} className="text-sm">
-              Open the Workshop <ArrowRight size={14} className="ml-1" />
-            </Button>
+            <RoleButton
+              emphasis="secondary"
+              onClick={onNavigateToWorkshop}
+              className="gap-1.5 text-sm"
+            >
+              Open the Workshop <ArrowRight size={14} />
+            </RoleButton>
           ) : null}
         </LearnSection>
       ))}

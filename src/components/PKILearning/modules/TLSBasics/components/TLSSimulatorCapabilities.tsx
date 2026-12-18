@@ -2,7 +2,7 @@
 import { Link } from 'react-router'
 
 export const TLSSimulatorCapabilities = () => (
-  <div className="glass-panel p-4 border-l-4 border-primary/50">
+  <div className="rounded-xl border border-border bg-card p-4 border-l-4 border-l-primary/50">
     <h3 className="type-block-title mb-2">TLS 1.3 key exchange and authentication</h3>
     <ul className="text-xs text-muted-foreground space-y-2">
       <li>

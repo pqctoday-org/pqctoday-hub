@@ -26,5 +26,5 @@ The PKI Workshop is a hands-on learning module that teaches Public Key Infrastru
 ## Related Standards
 
 - RFC 5280 (X.509v3 certificates and CRL profile), RFC 2986 (PKCS#10 CSR), RFC 6960 (OCSP), RFC 8555 (ACME), RFC 9810 (CMP, obsoletes RFC 4210)
-- FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), RFC 9881 (ML-DSA in X.509), RFC 9909 (SLH-DSA in X.509), RFC 10073 (Composite ML-DSA in X.509), NIST IR 8547 (PQC transition guidance), NIST SP 800-131A Rev 3 (algorithm deprecation)
+- FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), RFC 9881 (ML-DSA in X.509), RFC 9909 (SLH-DSA in X.509), RFC 8410 (EdDSA in X.509), RFC 10073 (Composite ML-DSA in X.509), NIST IR 8547 (PQC transition guidance), NIST SP 800-131A Rev 3 (Initial Public Draft, algorithm deprecation)
 - CNSA 2.0 (NSA PQC timeline), IETF draft-ietf-plants-merkle-tree-certs (Merkle Tree Certificates; replaced draft-davidben-tls-merkle-tree-certs)

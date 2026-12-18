@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { ListChecks, CheckCircle2, XCircle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import {
   CLAIM_SORTER_ITEMS,
   CLAIM_SORTER_SCOPES,
@@ -90,19 +89,22 @@ export const ClaimSorter: React.FC = () => {
                       role="group"
                       aria-label={`Maturity ${idx + 1}`}
                     >
-                      {(['demonstrated', 'reported', 'hypothesised'] as const).map((m) => (
-                        <RoleButton
-                          emphasis="primary"
-                          key={m}
-                          type="button"
-                          dense
-                          onClick={() => updateAnswer(item.id, { maturity: m, revealed: false })}
-                          className="text-xs"
-                          aria-pressed={ans.maturity === m}
-                        >
-                          {m}
-                        </RoleButton>
-                      ))}
+                      {(['demonstrated', 'reported', 'hypothesised'] as const).map((m) => {
+                        const isSelected = ans.maturity === m
+                        return (
+                          <RoleButton
+                            emphasis={isSelected ? 'primary' : 'secondary'}
+                            key={m}
+                            type="button"
+                            dense
+                            onClick={() => updateAnswer(item.id, { maturity: m, revealed: false })}
+                            className="text-xs"
+                            aria-pressed={isSelected}
+                          >
+                            {m}
+                          </RoleButton>
+                        )
+                      })}
                     </div>
                   </div>
 
@@ -113,32 +115,36 @@ export const ClaimSorter: React.FC = () => {
                       role="group"
                       aria-label={`Target scope ${idx + 1}`}
                     >
-                      {CLAIM_SORTER_SCOPES.map((sc) => (
-                        <RoleButton
-                          emphasis="primary"
-                          key={sc}
-                          type="button"
-                          dense
-                          onClick={() => updateAnswer(item.id, { scope: sc, revealed: false })}
-                          className="text-xs"
-                          aria-pressed={ans.scope === sc}
-                        >
-                          {sc}
-                        </RoleButton>
-                      ))}
+                      {CLAIM_SORTER_SCOPES.map((sc) => {
+                        const isSelected = ans.scope === sc
+                        return (
+                          <RoleButton
+                            emphasis={isSelected ? 'primary' : 'secondary'}
+                            key={sc}
+                            type="button"
+                            dense
+                            onClick={() => updateAnswer(item.id, { scope: sc, revealed: false })}
+                            className="text-xs"
+                            aria-pressed={isSelected}
+                          >
+                            {sc}
+                          </RoleButton>
+                        )
+                      })}
                     </div>
                   </div>
 
                   <div className="self-end">
-                    <Button
+                    <RoleButton
+                      emphasis="secondary"
                       type="button"
-                      size="sm"
-                      variant="secondary"
+                      dense
                       disabled={!ans.maturity || !ans.scope}
                       onClick={() => updateAnswer(item.id, { revealed: true })}
+                      className="text-xs"
                     >
                       Check &amp; Reveal Source
-                    </Button>
+                    </RoleButton>
                   </div>
                 </div>
 

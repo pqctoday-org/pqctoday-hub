@@ -32,7 +32,7 @@ export const ClockStep = ({ onComplete }: { onComplete: () => void }) => {
             { id: NONE, label: 'None of these' },
           ].map((option) => (
             <RoleButton
-              emphasis="primary"
+              emphasis={picked === option.id ? 'primary' : 'secondary'}
               key={option.id}
               type="button"
               aria-pressed={picked === option.id}

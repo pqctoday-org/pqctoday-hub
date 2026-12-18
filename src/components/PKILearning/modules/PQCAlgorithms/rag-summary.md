@@ -1,8 +1,10 @@
 # The PQC Algorithms: How They Work and How to Choose
 
+Intermediate-level module (40 min, 3 workshop steps) in the Foundations track (`pqc-algorithms`, `LM-088`).
+
 ## Overview
 
-The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermediate, Foundations track) reads the standardised post-quantum algorithms from the documents that define and guide their use, one sentence at a time. Each sentence below comes from a named document; the lesson shows the document, its edition and the place in it beside every sentence. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes.
+The PQC Algorithms: How They Work and How to Choose module reads the standardised post-quantum algorithms from the documents that define and guide their use, one sentence at a time. Each sentence below comes from a named document; the lesson shows the document, its edition and the place in it beside every sentence. The workshop runs ML-KEM and ML-DSA in the browser and compares sizes across ML-KEM, ML-DSA, SLH-DSA, single-tree LMS, and classical RSA/ECDSA.
 
 ## Key Concepts
 
@@ -13,6 +15,7 @@ The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermed
 - NIST SP 800-227 explains that after a KEM establishes a shared secret key, an application may use key derivation to produce multiple symmetric keys from that initial key.
 - NIST SP 800-227 states that when an application needs a different amount of keying material than a KEM outputs, the shared secret key may be supplied to an approved key-derivation method from SP 800-108 or SP 800-56C.
 - NIST SP 800-56C Rev. 2 requires that derived keying material be computed in full before output and used only as secret keying material, such as symmetric keys for data encryption or message integrity.
+- NIST SP 800-108 Rev. 1 specifies approved pseudorandom-function key-derivation families—including counter mode and feedback mode using HMAC, CMAC, or KMAC—for deriving additional symmetric keys from a shared key-derivation key.
 
 **Authentication and digital signatures**
 
@@ -40,7 +43,8 @@ The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermed
 - Although Dilithium and Falcon are based on structured lattices, NIST decided to standardize Falcon as well because some applications cannot work as designed when signatures and signed data exceed one internet packet.
 - On March 11, 2025, NIST announced that HQC, like ML-KEM, is a key encapsulation mechanism, built around error-correcting codes rather than structured lattices.
 - NIST's announcement explains that HQC will serve as a backup to ML-KEM using different mathematics in case a weakness is discovered in ML-KEM, while ML-KEM remains the recommended choice.
-- NIST's announcement states that NIST plans to release a draft HQC standard for public comment in about a year, followed by a 90-day comment period and a finalized standard in 2027.
+- NIST IR 8545 records the close of the fourth round of the NIST PQC standardization process in March 2025, selecting HQC as the only fourth-round key-establishment algorithm for standardization.
+- NIST's March 2025 announcement projected releasing a draft HQC standard for public comment in about a year, followed by a 90-day comment period and a finalized standard in 2027; as of December 2026, NIST has not yet published a draft HQC FIPS.
 - NIST IR 8547 states that NIST is developing a FIPS specifying a digital signature algorithm derived from FALCON as an additional alternative to its other digital signature standards.
 
 ### ML-KEM (FIPS 203)
@@ -167,6 +171,7 @@ The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermed
 - The NSA CNSA 2.0 FAQ states that CNSA 2.0 requirements are for National Security System (NSS) owners, operators, and vendors, and are not mandated outside NSS, though they may serve as guidance.
 - The NSA CNSA 2.0 FAQ lists ML-KEM (previously CRYSTALS-Kyber) as the asymmetric algorithm for key establishment, using ML-KEM-1024 for all classification levels.
 - The NSA CNSA 2.0 FAQ lists ML-DSA (previously CRYSTALS-Dilithium) for digital signatures in any use case, using ML-DSA-87 for all classification levels.
+- For software and firmware signing, the NSA CNSA 2.0 FAQ also approves single-tree Leighton-Micali Signature (LMS) and eXtended Merkle Signature Scheme (XMSS) parameters from NIST SP 800-208 using SHA-256/192 or SHA-256/256 for all classification levels.
 
 **BSI**
 
@@ -188,7 +193,7 @@ The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermed
 **TLS 1.3**
 
 - RFC 10024 defines three hybrid key agreement mechanisms for TLS 1.3—X25519MLKEM768, SecP256r1MLKEM768, and SecP384r1MLKEM1024—that combine post-quantum ML-KEM with ephemeral elliptic curve Diffie-Hellman (ECDHE).
-- The draft-ietf-tls-mlkem-11 specification defines standalone ML-KEM-512, ML-KEM-768, and ML-KEM-1024 as NamedGroups in the IANA TLS Supported Groups registry for post-quantum key establishment in TLS 1.3.
+- The draft-ietf-tls-mlkem-11 specification (in the RFC Editor queue as of late 2026, intended status Informational) defines standalone ML-KEM-512, ML-KEM-768, and ML-KEM-1024 as NamedGroups in the IANA TLS Supported Groups registry for pure post-quantum key establishment in TLS 1.3.
 
 ### Implementation considerations
 
@@ -207,7 +212,7 @@ The PQC Algorithms: How They Work and How to Choose module (40 minutes, intermed
 **Stateful key reuse and compliance pitfalls** (for developers)
 
 - NIST SP 800-208 says that signatures on two messages using one OTS key make forgery computationally feasible; if the private key is stored in nonvolatile memory, its state must mark that OTS key unavailable before its signature is exported.
-- The NSA CNSA 2.0 FAQ states that only ML-KEM and ML-DSA are in CNSA 2.0, and any algorithm called CRYSTALS-Kyber or CRYSTALS-Dilithium that does not adhere to FIPS 203 or 204 is not CNSA 2.0 compliant.
+- Comparing final FIPS standards against pre-standard Round 3 drafts, the NSA CNSA 2.0 FAQ states that only final ML-KEM and ML-DSA—not pre-standard CRYSTALS-Kyber or CRYSTALS-Dilithium implementations that do not adhere to FIPS 203 or 204—are CNSA 2.0 compliant, alongside the suite’s approved SP 800-208 firmware-signing schemes.
 
 ## Workshop
 
@@ -215,4 +220,4 @@ ML-KEM Round Trip: generate a key pair, encapsulate, decapsulate, then change on
 
 ML-DSA Sign and Verify: generate a key pair, sign in the hedged or deterministic mode with or without a context string, and verify against the same or a changed message or context.
 
-Size Comparator: compare key, signature and ciphertext sizes from the algorithm registry next to the sentences that state them.
+Size Comparator: compare key, signature and ciphertext sizes from the algorithm registry across ML-KEM-512/768/1024, ML-DSA-44/65/87, SLH-DSA-SHA2-128s, SLH-DSA-SHA2-256f, single-tree LMS-SHA256 (H20/W8), RSA-2048, and ECDSA P-256 next to the primary-source sentences that state them.

@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, ExternalLink, Trophy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { formatBytes } from '@/lib/format'
 import { CANDIDATES } from '../data/candidates'
 import { FAMILIES, type FamilyId } from '../data/families'
 import { TagChip, RoleButton } from '@/components/grammar'
@@ -15,9 +16,18 @@ type SortDir = 'asc' | 'desc'
 
 const USE_CASES = [
   {
-    id: 'iot',
-    label: 'IoT / firmware update',
-    pickerHint: 'Minimise combined pk+sig — total wire bytes per signed update',
+    id: 'iot-pinned',
+    label: 'IoT OTA (flash-pinned key)',
+    pickerHint:
+      'Bootloader pins pk in flash once; minimise per-update OTA wire signature (sig), checking flash pk budget separately',
+    score: (_pk: number, sig: number) => sig,
+    lowerIsBetter: true,
+  },
+  {
+    id: 'iot-bundled',
+    label: 'IoT update (bundled key + sig)',
+    pickerHint:
+      'Certificate or key travels on the wire with each update; minimise combined pk + sig',
     score: (pk: number, sig: number) => pk + sig,
     lowerIsBetter: true,
   },
@@ -69,7 +79,7 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
   const [sortKey, setSortKey] = useState<SortKey>('combined')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
   const [familyFilter, setFamilyFilter] = useState<FamilyId | 'all'>('all')
-  const [useCaseId, setUseCaseId] = useState<string>('iot')
+  const [useCaseId, setUseCaseId] = useState<string>('iot-pinned')
 
   const useCase = USE_CASES.find((u) => u.id === useCaseId) ?? USE_CASES[0]
 
@@ -122,22 +132,27 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
             <div className="type-eyebrow text-muted-foreground mb-2">Family filter</div>
             <div className="flex flex-wrap gap-2">
               <RoleButton
-                emphasis="primary"
+                emphasis={familyFilter === 'all' ? 'primary' : 'secondary'}
+                aria-pressed={familyFilter === 'all'}
                 onClick={() => setFamilyFilter('all')}
                 className="text-xs"
               >
                 All
               </RoleButton>
-              {Object.values(FAMILIES).map((f) => (
-                <RoleButton
-                  emphasis="primary"
-                  key={f.id}
-                  onClick={() => setFamilyFilter(f.id)}
-                  className="text-xs"
-                >
-                  {f.label}
-                </RoleButton>
-              ))}
+              {Object.values(FAMILIES).map((f) => {
+                const isActive = familyFilter === f.id
+                return (
+                  <RoleButton
+                    emphasis={isActive ? 'primary' : 'secondary'}
+                    aria-pressed={isActive}
+                    key={f.id}
+                    onClick={() => setFamilyFilter(f.id)}
+                    className="text-xs"
+                  >
+                    {f.label}
+                  </RoleButton>
+                )
+              })}
             </div>
           </div>
           <div>
@@ -145,24 +160,29 @@ export const CandidateComparator: React.FC<CandidateComparatorProps> = ({ initia
               Use case (highlights the winner)
             </div>
             <div className="flex flex-wrap gap-2">
-              {USE_CASES.map((u) => (
-                <RoleButton
-                  emphasis="primary"
-                  key={u.id}
-                  onClick={() => setUseCaseId(u.id)}
-                  className="text-xs"
-                >
-                  {u.label}
-                </RoleButton>
-              ))}
+              {USE_CASES.map((u) => {
+                const isActive = useCase.id === u.id
+                return (
+                  <RoleButton
+                    emphasis={isActive ? 'primary' : 'secondary'}
+                    aria-pressed={isActive}
+                    key={u.id}
+                    onClick={() => setUseCaseId(u.id)}
+                    className="text-xs"
+                  >
+                    {u.label}
+                  </RoleButton>
+                )
+              })}
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Trophy size={16} className="text-status-success shrink-0" />
+        <div className="flex items-start gap-2">
+          <Trophy size={16} className="text-status-success shrink-0 mt-0.5" />
           <span className="text-xs text-foreground">
-            <strong>Winner for "{useCase.label}":</strong> {winner.name} —{' '}
-            <span className="text-muted-foreground">{useCase.pickerHint}</span>
+            <strong>Winner for &ldquo;{useCase.label}&rdquo;:</strong> {winner.name} (wire sig{' '}
+            {formatBytes(winner.signatureBytes)}, flash/cert pk {formatBytes(winner.publicKeyBytes)}
+            ) — <span className="text-muted-foreground">{useCase.pickerHint}</span>
           </span>
         </div>
       </div>

@@ -64,9 +64,15 @@ function transformQuizRow(row: RawQuizRow): QuizQuestion | null {
   const correctAnswer: string | string[] =
     type === 'multi-select' ? row.correct_answer.split('|') : row.correct_answer
 
+  // Normalize module-ID alias `ai-crypto-attacks` onto canonical quiz category `ai-crypto-threats`
+  // so either spelling in CSV or test fixtures groups cleanly into one category bucket.
+  const normalizedCategory = (
+    row.category === 'ai-crypto-attacks' ? 'ai-crypto-threats' : row.category
+  ) as QuizCategory
+
   const q: QuizQuestion = {
     id: row.id,
-    category: row.category as QuizCategory,
+    category: normalizedCategory,
     type,
     difficulty: row.difficulty as 'beginner' | 'intermediate' | 'advanced',
     quizMode,
@@ -535,6 +541,34 @@ const CATEGORY_CONFIG: Record<QuizCategory, { label?: string; description: strin
       icon: 'AlertTriangle',
     },
   }
+
+/**
+ * Explicit mapping from domain-grouped quiz categories (whose IDs are not 1:1
+ * Learn lesson slugs) to their primary `/learn/<module>` lesson route.
+ */
+export const QUIZ_CATEGORY_LEARN_MODULE_MAP: Record<string, string> = {
+  'pqc-fundamentals': 'pqc-101',
+  'algorithm-families': 'pqc-algorithms',
+  'nist-standards': 'standards-bodies',
+  'migration-planning': 'migration-program',
+  compliance: 'compliance-strategy',
+  'protocol-integration': 'tls-basics',
+  'industry-threats': 'quantum-threats',
+  'crypto-operations': 'hsm-pqc',
+  'pki-infrastructure': 'pki-workshop',
+  'ai-crypto-threats': 'ai-crypto-attacks',
+  'ai-crypto-attacks': 'ai-crypto-attacks',
+  'trust-services-pqc': 'trust-services-pqc',
+}
+
+/** Resolve any QuizCategory ID (or lesson alias) to its `/learn/<module>` path. */
+export function resolveQuizCategoryLearnPath(categoryId: string): string | null {
+  const mappedModuleId = QUIZ_CATEGORY_LEARN_MODULE_MAP[categoryId] ?? categoryId
+  if (mappedModuleId in LEARN_MODULE_BY_ID && mappedModuleId !== 'quiz') {
+    return `/learn/${mappedModuleId}`
+  }
+  return null
+}
 
 function categoryLabel(id: QuizCategory): string {
   const own = CATEGORY_CONFIG[id].label

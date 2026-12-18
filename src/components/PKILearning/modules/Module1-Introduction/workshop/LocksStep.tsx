@@ -42,7 +42,7 @@ export const LocksStep = ({ onComplete }: { onComplete: () => void }) => {
                 <div className="flex flex-wrap gap-1.5" role="group" aria-label={item.name}>
                   {GROUPS.map((group) => (
                     <RoleButton
-                      emphasis="primary"
+                      emphasis={choice === group ? 'primary' : 'secondary'}
                       key={group}
                       type="button"
                       aria-pressed={choice === group}

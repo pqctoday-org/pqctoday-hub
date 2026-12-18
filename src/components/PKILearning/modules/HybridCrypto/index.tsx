@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { FC } from 'react'
+import { useState, useCallback, type FC } from 'react'
 import { Key, Lock, Shield, Layers, Search, Fingerprint, LockKeyhole } from 'lucide-react'
 import { HybridCryptoIntroduction } from './components/HybridCryptoIntroduction'
 import { HybridCryptoExercises } from './components/HybridCryptoExercises'
@@ -11,7 +11,14 @@ import { HybridCertInspector } from './workshop/HybridCertInspector'
 import { HybridSignatures } from './workshop/HybridSignatures'
 import { HpkeWorkshop } from './workshop/HpkeWorkshop'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
+import { useOpenSSLStore } from '@/components/OpenSSLStudio/store'
+import type { CertResult } from './services/HybridCryptoService'
 import manifest from './manifest'
+
+interface SavedCASummary {
+  classicalLabel?: string
+  pqcLabel?: string
+}
 
 const PARTS: WorkshopPart[] = [
   {
@@ -117,39 +124,99 @@ const PARTS: WorkshopPart[] = [
   },
 ]
 
-export const HybridCryptoModule: FC = () => (
-  <ModuleShell
-    manifest={manifest}
-    title="Hybrid & Composite Cryptography"
-    description="Combine classical and PQC algorithms for defense in depth during the quantum transition."
-    learn={(api) => <HybridCryptoIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
-    exercises={(api) => (
-      <HybridCryptoExercises
-        onNavigateToWorkshop={api.goToWorkshop}
-        onSetWorkshopConfig={(config) => api.openWorkshopStep(config.step, { ...config })}
-      />
-    )}
-    workshopParts={PARTS}
-    renderWorkshopStep={(index, configKey, config) => {
-      const c = config as { category?: 'kem' | 'signature' } | undefined
-      switch (index) {
-        case 0:
-          return <HybridKeyGeneration key={`keygen-${configKey}`} initialCategory={c?.category} />
-        case 1:
-          return <HybridEncryptionDemo key={`enc-${configKey}`} />
-        case 2:
-          return <HpkeWorkshop key={`hpke-${configKey}`} />
-        case 3:
-          return <HybridSignatures key={`hybrid-sigs-${configKey}`} />
-        case 4:
-          return <HybridCASetup key={`ca-${configKey}`} />
-        case 5:
-          return <HybridCertFormats key={`formats-${configKey}`} />
-        case 6:
-          return <HybridCertInspector key={`inspect-${configKey}`} />
-        default:
-          return null
+export const HybridCryptoModule: FC = () => {
+  const [savedCAs, setSavedCAs] = useState<SavedCASummary | null>(null)
+
+  const handleCAGenerated = useCallback(
+    (cas: {
+      classical: (CertResult & { label: string }) | null
+      pqc: (CertResult & { label: string }) | null
+    }) => {
+      const { addFile, removeFile } = useOpenSSLStore.getState()
+      const encoder = new TextEncoder()
+      removeFile('step5-classical-ecdsa-root-ca.pem')
+      removeFile('step5-pqc-mldsa65-root-ca.pem')
+      if (cas.classical?.pem && !cas.classical.error) {
+        const bytes = encoder.encode(cas.classical.pem)
+        addFile({
+          name: 'step5-classical-ecdsa-root-ca.pem',
+          type: 'cert',
+          content: bytes,
+          size: bytes.length,
+          timestamp: Date.now(),
+        })
       }
-    }}
-  />
-)
+      if (cas.pqc?.pem && !cas.pqc.error) {
+        const bytes = encoder.encode(cas.pqc.pem)
+        addFile({
+          name: 'step5-pqc-mldsa65-root-ca.pem',
+          type: 'cert',
+          content: bytes,
+          size: bytes.length,
+          timestamp: Date.now(),
+        })
+      }
+      setSavedCAs({
+        classicalLabel:
+          cas.classical?.pem && !cas.classical.error ? cas.classical.label : undefined,
+        pqcLabel: cas.pqc?.pem && !cas.pqc.error ? cas.pqc.label : undefined,
+      })
+    },
+    []
+  )
+
+  return (
+    <ModuleShell
+      manifest={manifest}
+      title="Hybrid & Composite Cryptography"
+      description="Combine classical and PQC algorithms for defense in depth during the quantum transition."
+      learn={(api) => <HybridCryptoIntroduction onNavigateToWorkshop={api.goToWorkshop} />}
+      exercises={(api) => (
+        <HybridCryptoExercises
+          onNavigateToWorkshop={api.goToWorkshop}
+          onSetWorkshopConfig={(config) => api.openWorkshopStep(config.step, { ...config })}
+        />
+      )}
+      workshopParts={PARTS}
+      onReset={() => {
+        const { removeFile } = useOpenSSLStore.getState()
+        removeFile('step5-classical-ecdsa-root-ca.pem')
+        removeFile('step5-pqc-mldsa65-root-ca.pem')
+        setSavedCAs(null)
+      }}
+      renderWorkshopStep={(index, configKey, config) => {
+        const c = config as { category?: 'kem' | 'signature' } | undefined
+        switch (index) {
+          case 0:
+            return <HybridKeyGeneration key={`keygen-${configKey}`} initialCategory={c?.category} />
+          case 1:
+            return <HybridEncryptionDemo key={`enc-${configKey}`} />
+          case 2:
+            return <HpkeWorkshop key={`hpke-${configKey}`} />
+          case 3:
+            return <HybridSignatures key={`hybrid-sigs-${configKey}`} />
+          case 4:
+            return (
+              <div className="space-y-4" key={`ca-${configKey}`}>
+                <HybridCASetup onCAGenerated={handleCAGenerated} />
+                {(savedCAs?.classicalLabel || savedCAs?.pqcLabel) && (
+                  <p className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-muted-foreground">
+                    <strong className="text-foreground">Saved to OpenSSL Studio workspace:</strong>{' '}
+                    {[savedCAs.classicalLabel, savedCAs.pqcLabel].filter(Boolean).join(' and ')}.
+                    Note: Step 6 mints dedicated per-format SoftHSMv3 CAs so each of the seven
+                    hybrid/PQC certificate formats is verified independently across engines.
+                  </p>
+                )}
+              </div>
+            )
+          case 5:
+            return <HybridCertFormats key={`formats-${configKey}`} />
+          case 6:
+            return <HybridCertInspector key={`inspect-${configKey}`} />
+          default:
+            return null
+        }
+      }}
+    />
+  )
+}

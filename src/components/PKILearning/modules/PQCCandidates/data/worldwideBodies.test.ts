@@ -41,9 +41,12 @@ describe('worldwide bodies: ANSSI and BSI hybrid stance', () => {
     expect(text).not.toMatch(/mandatory hybrid PQC for high-sensitivity|must use hybrid/)
   })
 
-  it('does not call BSI TR-02102-1 an authoritative procurement reference', () => {
+  it('does not call BSI TR-02102-1 an authoritative procurement reference and notes the Oct 2026 Classic McEliece advisory', () => {
     expect(bsi).toBeDefined()
     expect(bsi.detail).toMatch(/recommendation to developers/)
     expect(bsi.detail).not.toMatch(/Authoritative reference for German federal procurement/)
+    expect(bsi.detail).toMatch(/1 October 2026/)
+    expect(bsi.detail).toMatch(/advising against new use of Classic McEliece/)
+    expect(bsi.detail).not.toMatch(/withdr[ae]w/i)
   })
 })

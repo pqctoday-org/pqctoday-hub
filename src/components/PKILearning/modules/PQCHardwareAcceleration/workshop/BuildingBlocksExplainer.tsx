@@ -479,9 +479,14 @@ const ShakeVisual: React.FC = () => (
 
 // ── Component ──────────────────────────────────────────────────────────────
 
-export const BuildingBlocksExplainer: React.FC = () => {
+interface BuildingBlocksExplainerProps {
+  goToStep?: (step: number) => void
+}
+
+export const BuildingBlocksExplainer: React.FC<BuildingBlocksExplainerProps> = ({ goToStep }) => {
   const [idx, setIdx] = useState(0)
   const block = BLOCKS[idx] // eslint-disable-line security/detect-object-injection
+  const isLastBlock = idx === BLOCKS.length - 1
   return (
     <MotionConfig reducedMotion="user">
       <div className="space-y-6">
@@ -561,11 +566,23 @@ export const BuildingBlocksExplainer: React.FC = () => {
           </Button>
           <RoleButton
             emphasis="primary"
-            onClick={() => setIdx(Math.min(BLOCKS.length - 1, idx + 1))}
-            disabled={idx === BLOCKS.length - 1}
+            onClick={() => {
+              if (isLastBlock && goToStep) {
+                goToStep(2)
+              } else {
+                setIdx(Math.min(BLOCKS.length - 1, idx + 1))
+              }
+            }}
+            disabled={isLastBlock && !goToStep}
             className="gap-2"
           >
-            Next <ChevronRight size={14} />
+            {isLastBlock && goToStep ? (
+              'Continue to Step 3 ›'
+            ) : (
+              <>
+                Next <ChevronRight size={14} />
+              </>
+            )}
           </RoleButton>
         </div>
       </div>

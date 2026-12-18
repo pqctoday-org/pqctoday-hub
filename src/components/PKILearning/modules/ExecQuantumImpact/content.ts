@@ -6,15 +6,17 @@ import type { ModuleContent } from '@/types/ModuleContentTypes'
 import { CNSA_2_0, EO_14412 } from '@/data/regulatoryTimelines'
 import {
   CNSA_2022_PREFERRED_LABEL,
+  CNSA_ACQUISITION_LABEL,
+  CNSA_MANDATE_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'exec-quantum-impact',
-  version: '1.2.0',
+  version: '1.3.0',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('NSA CNSA 2.0'),
@@ -25,6 +27,7 @@ export const content: ModuleContent = {
     getStandard('OMB-M-26-15'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('DORA-REG-2022-2554'),
+    getStandard('eIDAS-2-Regulation'),
     // DECLARED 2026-08-22 by writeback_module_declarations.py: documents this
     // module already names to a reader. Mechanical since the four-document
     // sampler cap was lifted the same day — declaring no longer costs coverage.
@@ -41,16 +44,26 @@ export const content: ModuleContent = {
       year: CNSA_2_0.softwarePreferred,
       source: 'CNSA 2.0',
     },
+    {
+      label: CNSA_ACQUISITION_LABEL,
+      year: CNSA_2_0.networkingRequired,
+      source: 'CNSA 2.0',
+    },
     { label: CNSA_PHASE_OUT_LABEL, year: CNSA_2_0.softwareExclusive, source: 'CNSA 2.0' },
     {
-      label: 'EO 14412: federal civilian key establishment on PQC',
-      year: EO_14412.keyEstablishment,
-      source: 'EO 14412',
+      label: CNSA_MANDATE_LABEL,
+      year: CNSA_2_0.networkingExclusive,
+      source: 'CNSA 2.0',
     },
     {
-      label: 'EO 14412: federal civilian digital signatures on PQC',
+      label: 'EO 14412 / OMB M-26-15: federal civilian agency key establishment on PQC',
+      year: EO_14412.keyEstablishment,
+      source: 'EO 14412 / OMB M-26-15',
+    },
+    {
+      label: 'EO 14412 / OMB M-26-15: federal civilian agency digital signatures on PQC',
       year: EO_14412.digitalSignatures,
-      source: 'EO 14412',
+      source: 'EO 14412 / OMB M-26-15',
     },
   ],
 

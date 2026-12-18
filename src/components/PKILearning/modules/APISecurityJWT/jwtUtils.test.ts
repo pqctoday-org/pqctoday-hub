@@ -9,6 +9,7 @@ import {
   verifyJWS,
   type JwsAlg,
 } from './jwtUtils'
+import { SAMPLE_ES256_PUBLIC_JWK, SAMPLE_JWTS } from './constants'
 
 const PAYLOAD = {
   sub: '1234567890',
@@ -313,5 +314,37 @@ describe('standards compliance — JWS framing', () => {
     expect(decoded?.header?.alg).toBe('ML-DSA-65-Ed25519')
     // draft-ietf-jose-pq-composite-sigs-06 §4: direct concat, ML-DSA first
     expect(signed.signature.length).toBe(3309 + 64)
+  })
+})
+
+describe('SAMPLE_JWTS.ES256 RFC 7518 §3.4 raw R || S signature', () => {
+  it('decodes to 64 raw R || S bytes (86 base64url chars, not ASN.1 DER 0x30) and verifies with WebCrypto P-256', async () => {
+    const parts = SAMPLE_JWTS.ES256.split('.')
+    expect(parts).toHaveLength(3)
+    const [headerB64, payloadB64, sigB64] = parts
+
+    // RFC 7518 §3.4: 64-octet raw R || S encodes to 86 unpadded base64url chars
+    expect(sigB64).toHaveLength(86)
+    expect(sigB64).not.toContain('=')
+
+    const sigBytes = base64urlDecode(sigB64)
+    expect(sigBytes).toHaveLength(64)
+    expect(sigBytes[0]).not.toBe(0x30) // Not an ASN.1 DER SEQUENCE
+
+    const pubKey = await crypto.subtle.importKey(
+      'jwk',
+      SAMPLE_ES256_PUBLIC_JWK,
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['verify']
+    )
+    const signingInput = new TextEncoder().encode(`${headerB64}.${payloadB64}`)
+    const valid = await crypto.subtle.verify(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      pubKey,
+      new Uint8Array(sigBytes),
+      new Uint8Array(signingInput)
+    )
+    expect(valid).toBe(true)
   })
 })

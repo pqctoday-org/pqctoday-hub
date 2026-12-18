@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import React, { useState } from 'react'
+import React from 'react'
+import { Link } from 'react-router'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { TreePine, ArrowRight, AlertTriangle, Shield, Globe, Scale, Eye, Users } from 'lucide-react'
-import { ClosedSection, TagChip, RoleButton } from '@/components/grammar'
+import { TagChip, RoleButton } from '@/components/grammar'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { EstimateNote } from '@/components/ui/EstimateNote'
@@ -143,7 +144,6 @@ interface MTCIntroductionProps {
 export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWorkshop }) => {
   useSectionAnchors()
 
-  const [showSignatureless, setShowSignatureless] = useState(false)
   const example = getSizeBreakdown(ALGORITHM_SIZES.find((a) => a.shortName === 'ML-DSA-44')!)
   const ecdsaExample = getSizeBreakdown(ALGORITHM_SIZES.find((a) => a.shortName === 'ECDSA')!)
   const exactBytes = (bytes: number) => `${bytes.toLocaleString('en-US')} B`
@@ -519,153 +519,144 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
       </section>
 
       {/* Section 4.5: Advanced — Signatureless Certificates */}
-      <section data-section-id="landmark-certs" className="scroll-mt-20">
-        <ClosedSection
-          id="landmark-certs-deep-dive"
-          title="Deep Dive: Landmark-relative Certificates"
-          open={showSignatureless}
-          onOpenChange={setShowSignatureless}
-        >
-          <div className="space-y-4">
-            <p className="text-foreground/80 leading-relaxed">
-              Landmark-relative certificates need no embedded signatures. Instead of embedding
-              cosignatures, relying parties periodically pre-sync &ldquo;landmark&rdquo; subtrees
-              out-of-band (the spec suggests allocating landmarks at regular intervals, e.g. every
-              hour), then verify inclusion proofs against their cached landmark subtree &mdash; the
-              certificate needs no CA signature at all. The server still signs the handshake itself
-              (CertificateVerify), so that signature and the server&apos;s public key remain in the
-              handshake.
-            </p>
+      <section data-section-id="landmark-certs" className="glass-panel p-6 scroll-mt-20">
+        <h2 className="type-section-title mb-3">Deep Dive: Landmark-relative Certificates</h2>
+        <div className="space-y-4">
+          <p className="text-foreground/80 leading-relaxed">
+            Landmark-relative certificates need no embedded signatures. Instead of embedding
+            cosignatures, relying parties periodically pre-sync &ldquo;landmark&rdquo; subtrees
+            out-of-band (the spec suggests allocating landmarks at regular intervals, e.g. every
+            hour), then verify inclusion proofs against their cached landmark subtree &mdash; the
+            certificate needs no CA signature at all. The server still signs the handshake itself
+            (CertificateVerify), so that signature and the server&apos;s public key remain in the
+            handshake.
+          </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
-                <div className="text-xs font-bold text-primary mb-1">1. Landmark allocation</div>
-                <p className="text-xs text-muted-foreground">
-                  Periodically (e.g., every hour), the CA designates its latest checkpoint tree size
-                  as a landmark. With projected short-lived certificate issuance rates (~5.4M
-                  certs/hour for a large CA), each landmark subtree spans millions of entries.
-                </p>
-              </div>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
-                <div className="text-xs font-bold text-success mb-1">2. Background pre-sync</div>
-                <p className="text-xs text-muted-foreground">
-                  Browsers and OS clients periodically download and cache trusted landmark subtrees,
-                  with cosignatures checked against relying party requirements &mdash; similar to
-                  certificate revocation syncs today. No online step required during the TLS
-                  handshake.
-                </p>
-              </div>
-              <div className="bg-muted/50 rounded-lg p-3 border border-border">
-                <div className="text-xs font-bold text-warning mb-1">3. Proof-only handshake</div>
-                <p className="text-xs text-muted-foreground">
-                  The TLS server presents its certificate (including its 1,312 B public key) with a
-                  23-hash inclusion proof (736 B), then signs the handshake (2,420 B
-                  CertificateVerify). The client verifies the proof against its cached landmark
-                  root.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
-              <h3 className="type-block-title mb-3">
-                ML-DSA-44 Authentication Component Comparison
-              </h3>
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="text-muted-foreground border-b border-border">
-                    <th className="text-left py-2 pr-3">Mode</th>
-                    <th className="text-right py-2 px-2">Sigs + Keys</th>
-                    <th className="text-right py-2 px-2">Proof</th>
-                    <th className="text-right py-2 px-2">Total</th>
-                    <th className="text-right py-2 pl-2">Savings</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    {
-                      mode: 'Traditional X.509',
-                      parts: example.traditional,
-                      proof: 0,
-                      total: example.traditionalTotal,
-                      saving: null,
-                    },
-                    {
-                      mode: 'Standalone MTC',
-                      parts: example.mtc,
-                      proof: MTC_STANDALONE_PROOF_BYTES,
-                      total: example.mtcTotal,
-                      saving: example.reductionPercent,
-                    },
-                    {
-                      mode: 'Landmark MTC (no cosignatures)',
-                      parts: example.mtcLandmark,
-                      proof: MTC_LANDMARK_PROOF_BYTES,
-                      total: example.mtcLandmarkTotal,
-                      saving: example.landmarkReductionPercent,
-                    },
-                  ].map((row) => (
-                    <tr key={row.mode} className="border-b border-border/50">
-                      <td className="py-2 pr-3 font-medium text-foreground">{row.mode}</td>
-                      <td className="text-right py-2 px-2 font-mono">
-                        {exactBytes(keyAndSigBytes(row.parts))}
-                      </td>
-                      <td className="text-right py-2 px-2 font-mono">
-                        {row.proof === 0 ? '0 B (not used)' : exactBytes(row.proof)}
-                      </td>
-                      <td className="text-right py-2 px-2 font-mono font-bold">
-                        {exactBytes(row.total)}
-                      </td>
-                      <td className="text-right py-2 pl-2 font-bold">
-                        {row.saving === null ? 'baseline' : `${row.saving}%`}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="type-small text-muted-foreground mt-2">
-                Same scenario in every row: a leaf-plus-intermediate chain, the root already in the
-                client&apos;s trust store. Traditional: 3 sigs (7,260 B: leaf cert, intermediate
-                cert, CertificateVerify) + 2 keys (2,624 B) + 2 SCTs (238 B) + metadata (400 B).
-                Standalone: server key (1,312 B) + CertificateVerify (2,420 B) + 1 CA cosignature
-                (2,420 B, the minimum) + 384 B proof + 200 B metadata. Landmark: server key +
-                CertificateVerify + 736 B proof + 200 B metadata; no cosignature because the client
-                has the trusted subtree cached. The two proofs differ because they reach different
-                subtrees: a standalone proof stops at the latest checkpoint (~3,000 entries), a
-                landmark proof at the last landmark (~5.4M). The number of cosignatures is relying
-                party policy; each extra one adds a signature. Chrome&apos;s root program requires
-                at least two on a standalone certificate (the CA&apos;s and an independent mirroring
-                cosigner&apos;s), which with ML-DSA-44 makes the standalone total 9,156 B, about 13%
-                below the traditional chain rather than 36%.
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="text-xs font-bold text-primary mb-1">1. Landmark allocation</div>
+              <p className="text-xs text-muted-foreground">
+                Periodically (e.g., every hour), the CA designates its latest checkpoint tree size
+                as a landmark. With projected short-lived certificate issuance rates (~5.4M
+                certs/hour for a large CA), each landmark subtree spans millions of entries.
               </p>
-              <p className="text-xs text-muted-foreground mt-2">
-                These totals use the Size Comparison workshop&apos;s authored component model, not
-                measured DER certificates or a complete TLS handshake: raw public-key and signature
-                sizes, 200 B metadata per certificate and 2 × 119 B SCTs in the traditional chain.
-                KEM shares, other handshake messages, record and transport framing, and out-of-band
-                landmark synchronization are outside the denominator. The ECDSA counterexample uses
-                a fixed 64 B signature input and 65 B public point:
-                {exactBytes(ecdsaExample.traditionalTotal)} traditional versus{' '}
-                {exactBytes(ecdsaExample.mtcTotal)} standalone ({ecdsaExample.reductionPercent}%
-                smaller), but {exactBytes(ecdsaExample.mtcLandmarkTotal)} landmark (
-                {-ecdsaExample.landmarkReductionPercent}% larger). TLS ECDSA signatures are DER
-                encoded and can differ from that fixed input.
-              </p>
-              <EstimateNote
-                className="mt-2"
-                what="the authentication-component estimates in this table. Signature and key sizes are FIPS 204's; the proof, SCT and metadata sizes come from this module's own tree model (a checkpoint of about 3,000 entries, a landmark of about 5.4 million)."
-              />
             </div>
-
-            <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-xs text-muted-foreground">
-              <strong className="text-warning">Tradeoff:</strong> Landmark-relative certificates
-              require relying parties to pre-sync landmark subtrees regularly (the draft&apos;s
-              example allocates one landmark an hour). A client that has not synced the landmark a
-              certificate needs cannot use the landmark-relative form; the server must fall back to
-              its standalone certificate. That suits always-online clients (browsers, mobile) far
-              better than air-gapped or intermittently connected devices.
+            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="text-xs font-bold text-success mb-1">2. Background pre-sync</div>
+              <p className="text-xs text-muted-foreground">
+                Browsers and OS clients periodically download and cache trusted landmark subtrees,
+                with cosignatures checked against relying party requirements &mdash; similar to
+                certificate revocation syncs today. No online step required during the TLS
+                handshake.
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3 border border-border">
+              <div className="text-xs font-bold text-warning mb-1">3. Proof-only handshake</div>
+              <p className="text-xs text-muted-foreground">
+                The TLS server presents its certificate (including its 1,312 B public key) with a
+                23-hash inclusion proof (736 B), then signs the handshake (2,420 B
+                CertificateVerify). The client verifies the proof against its cached landmark root.
+              </p>
             </div>
           </div>
-        </ClosedSection>
+
+          <div className="bg-muted/50 rounded-lg p-4 border border-border overflow-x-auto">
+            <h3 className="type-block-title mb-3">ML-DSA-44 Authentication Component Comparison</h3>
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-muted-foreground border-b border-border">
+                  <th className="text-left py-2 pr-3">Mode</th>
+                  <th className="text-right py-2 px-2">Sigs + Keys</th>
+                  <th className="text-right py-2 px-2">Proof</th>
+                  <th className="text-right py-2 px-2">Total</th>
+                  <th className="text-right py-2 pl-2">Savings</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  {
+                    mode: 'Traditional X.509',
+                    parts: example.traditional,
+                    proof: 0,
+                    total: example.traditionalTotal,
+                    saving: null,
+                  },
+                  {
+                    mode: 'Standalone MTC',
+                    parts: example.mtc,
+                    proof: MTC_STANDALONE_PROOF_BYTES,
+                    total: example.mtcTotal,
+                    saving: example.reductionPercent,
+                  },
+                  {
+                    mode: 'Landmark MTC (no cosignatures)',
+                    parts: example.mtcLandmark,
+                    proof: MTC_LANDMARK_PROOF_BYTES,
+                    total: example.mtcLandmarkTotal,
+                    saving: example.landmarkReductionPercent,
+                  },
+                ].map((row) => (
+                  <tr key={row.mode} className="border-b border-border/50">
+                    <td className="py-2 pr-3 font-medium text-foreground">{row.mode}</td>
+                    <td className="text-right py-2 px-2 font-mono">
+                      {exactBytes(keyAndSigBytes(row.parts))}
+                    </td>
+                    <td className="text-right py-2 px-2 font-mono">
+                      {row.proof === 0 ? '0 B (not used)' : exactBytes(row.proof)}
+                    </td>
+                    <td className="text-right py-2 px-2 font-mono font-bold">
+                      {exactBytes(row.total)}
+                    </td>
+                    <td className="text-right py-2 pl-2 font-bold">
+                      {row.saving === null ? 'baseline' : `${row.saving}%`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="type-small text-muted-foreground mt-2">
+              Same scenario in every row: a leaf-plus-intermediate chain, the root already in the
+              client&apos;s trust store. Traditional: 3 sigs (7,260 B: leaf cert, intermediate cert,
+              CertificateVerify) + 2 keys (2,624 B) + 2 SCTs (238 B) + metadata (400 B). Standalone:
+              server key (1,312 B) + CertificateVerify (2,420 B) + 1 CA cosignature (2,420 B, the
+              minimum) + 384 B proof + 200 B metadata. Landmark: server key + CertificateVerify +
+              736 B proof + 200 B metadata; no cosignature because the client has the trusted
+              subtree cached. The two proofs differ because they reach different subtrees: a
+              standalone proof stops at the latest checkpoint (~3,000 entries), a landmark proof at
+              the last landmark (~5.4M). The number of cosignatures is relying party policy; each
+              extra one adds a signature. Chrome&apos;s root program requires at least two on a
+              standalone certificate (the CA&apos;s and an independent mirroring cosigner&apos;s),
+              which with ML-DSA-44 makes the standalone total 9,156 B, about 13% below the
+              traditional chain rather than 36%.
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              These totals use the Size Comparison workshop&apos;s authored component model, not
+              measured DER certificates or a complete TLS handshake: raw public-key and signature
+              sizes, 200 B metadata per certificate and 2 × 119 B SCTs in the traditional chain. KEM
+              shares, other handshake messages, record and transport framing, and out-of-band
+              landmark synchronization are outside the denominator. The ECDSA counterexample uses a
+              fixed 64 B signature input and 65 B public point:
+              {exactBytes(ecdsaExample.traditionalTotal)} traditional versus{' '}
+              {exactBytes(ecdsaExample.mtcTotal)} standalone ({ecdsaExample.reductionPercent}%
+              smaller), but {exactBytes(ecdsaExample.mtcLandmarkTotal)} landmark (
+              {-ecdsaExample.landmarkReductionPercent}% larger). TLS ECDSA signatures are DER
+              encoded and can differ from that fixed input.
+            </p>
+            <EstimateNote
+              className="mt-2"
+              what="the authentication-component estimates in this table. Signature and key sizes are FIPS 204's; the proof, SCT and metadata sizes come from this module's own tree model (a checkpoint of about 3,000 entries, a landmark of about 5.4 million)."
+            />
+          </div>
+
+          <div className="bg-warning/5 rounded-lg p-3 border border-warning/20 text-xs text-muted-foreground">
+            <strong className="text-warning">Tradeoff:</strong> Landmark-relative certificates
+            require relying parties to pre-sync landmark subtrees regularly (the draft&apos;s
+            example allocates one landmark an hour). A client that has not synced the landmark a
+            certificate needs cannot use the landmark-relative form; the server must fall back to
+            its standalone certificate. That suits always-online clients (browsers, mobile) far
+            better than air-gapped or intermittently connected devices.
+          </div>
+        </div>
       </section>
 
       {/* Section 5: IETF Standardization */}
@@ -688,10 +679,13 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           Track, but it is not a published RFC. Version 09 is a cleanup: it fixes the ASN.1 module,
           addresses IANA feedback and moves the landmark publishing format to a separate C2SP
           specification for tiled transparency logs. The draft has five authors across Google,
-          Apple, Cloudflare, and Geomys.{' '}
-          <TagChip className="inline-flex items-center gap-1 px-2 py-0.5 bg-warning/20 text-warning border border-warning/40">
-            Draft — not yet an RFC
-          </TagChip>
+          Apple, Cloudflare, and Geomys. <TagChip>Draft — not yet an RFC</TagChip>{' '}
+          <Link
+            to="/library?ref=draft-ietf-plants-merkle-tree-certs"
+            className="text-xs font-medium text-primary underline"
+          >
+            View in Library
+          </Link>
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border">
@@ -794,6 +788,14 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           >
             <TreePine size={16} /> Start the Workshop <ArrowRight size={16} />
           </RoleButton>
+          <div className="flex flex-wrap items-center justify-center gap-4 mt-4 text-xs">
+            <Link to="/playground/merkle-proof" className="text-primary hover:underline">
+              Open Merkle Proof Playground
+            </Link>
+            <Link to="/learn/tls-basics" className="text-primary hover:underline">
+              Review TLS 1.3 Basics &amp; Handshake Scaling
+            </Link>
+          </div>
         </div>
       </ReaderSection>
       <ReadingCompleteButton />

@@ -131,7 +131,7 @@ function SelfAssessmentStep() {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-6 space-y-4">
+      <div className="rounded-lg border border-border bg-card p-6 space-y-4">
         <h2 className="type-section-title">Architecture Crypto Exposure Checklist</h2>
         <p className="text-sm text-muted-foreground">
           Check every statement that applies to your architecture. Your score reflects how much
@@ -175,7 +175,7 @@ function SelfAssessmentStep() {
         </div>
       </div>
 
-      <div className="glass-panel p-6 space-y-3">
+      <div className="rounded-lg border border-border bg-card p-6 space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-foreground">Your exposure score</span>
           <span className={`type-stat ${band.color}`}>

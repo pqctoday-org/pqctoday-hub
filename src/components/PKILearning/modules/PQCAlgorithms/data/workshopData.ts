@@ -9,6 +9,11 @@ import type { SourceClaimId } from './sourceClaims'
 
 export const KEM_PARAMETER_SETS = ['ML-KEM-512', 'ML-KEM-768', 'ML-KEM-1024'] as const
 export const DSA_PARAMETER_SETS = ['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'] as const
+export const HASH_SIGNATURE_SETS = [
+  'SLH-DSA-SHA2-128s',
+  'SLH-DSA-SHA2-256f',
+  'LMS-SHA256 (H20/W8)',
+] as const
 export const CLASSICAL_ENTRIES = ['RSA-2048', 'ECDSA P-256'] as const
 
 export type KemParameterSet = (typeof KEM_PARAMETER_SETS)[number]
@@ -36,6 +41,7 @@ export interface SizeRow {
 export const COMPARATOR_NAMES: readonly string[] = [
   ...KEM_PARAMETER_SETS,
   ...DSA_PARAMETER_SETS,
+  ...HASH_SIGNATURE_SETS,
   ...CLASSICAL_ENTRIES,
 ]
 

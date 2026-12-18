@@ -138,7 +138,7 @@ export const TLSClientPanel: React.FC = () => {
   return (
     <div
       className={clsx(
-        'glass-panel p-0 overflow-hidden flex flex-col h-full border-t-4',
+        'rounded-xl border border-border bg-card p-0 overflow-hidden flex flex-col h-full border-t-4',
         isConnected ? 'border-t-success' : 'border-t-primary'
       )}
     >

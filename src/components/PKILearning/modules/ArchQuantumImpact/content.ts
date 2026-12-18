@@ -3,9 +3,11 @@
  * Structured content for the ArchQuantumImpact module.
  */
 import type { ModuleContent } from '@/types/ModuleContentTypes'
-import { CNSA_2_0 } from '@/data/regulatoryTimelines'
+import { CNSA_2_0, EO_14412 } from '@/data/regulatoryTimelines'
 import {
   CNSA_2022_PREFERRED_LABEL,
+  CNSA_ACQUISITION_LABEL,
+  CNSA_MANDATE_LABEL,
   CNSA_PHASE_OUT_LABEL,
 } from '@/components/PKILearning/modules/PQCRiskManagement/data/cnsaLabels'
 import { getAlgorithm } from '@/data/algorithmProperties'
@@ -13,9 +15,9 @@ import { getStandard } from '@/data/standardsRegistry'
 
 export const content: ModuleContent = {
   moduleId: 'arch-quantum-impact',
-  version: '1.0.0',
+  version: '1.1.0',
   lastReviewed: '2026-08-18',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-18',
 
   // ORDER MATTERS — the accuracy spot-check samples this list by even stride and
   // reads only four. Sampled at 0,1,3,5: FIPS 203 (the ML-KEM ciphertext sizes this module quotes),
@@ -33,6 +35,20 @@ export const content: ModuleContent = {
     // module already names to a reader. Mechanical since the four-document
     // sampler cap was lifted the same day — declaring no longer costs coverage.
     getStandard('NSA CNSA 2.0'),
+    getStandard('NIST SP 800-53'),
+    getStandard('CISA-Bad-Practices-PQC-2025'),
+    getStandard('COMMON-CRITERIA'),
+    getStandard('RFC 9334'),
+    getStandard('draft-elekula-rats-pqc-attestation-00'),
+    getStandard('NIST CSWP 39'),
+    getStandard('ETSI TR 103 619'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
+    getStandard('OMB-M-26-15'),
+    getStandard('RFC-10073-Composite-ML-DSA-for-Use-in-X-509-Public-Key-Infra'),
+    getStandard('RFC-9763'),
+    getStandard('NIST IR 8320E'),
+    getStandard('TCG-TPM-V185-Part1'),
+    getStandard('TCG-PC-Client-Platform-TPM-Profile-v1.07'),
   ],
 
   algorithms: [
@@ -56,7 +72,27 @@ export const content: ModuleContent = {
       year: CNSA_2_0.softwarePreferred,
       source: 'CNSA 2.0',
     },
+    {
+      label: CNSA_ACQUISITION_LABEL,
+      year: CNSA_2_0.networkingRequired,
+      source: 'CNSA 2.0',
+    },
     { label: CNSA_PHASE_OUT_LABEL, year: CNSA_2_0.softwareExclusive, source: 'CNSA 2.0' },
+    {
+      label: CNSA_MANDATE_LABEL,
+      year: CNSA_2_0.networkingExclusive,
+      source: 'CNSA 2.0',
+    },
+    {
+      label: 'EO 14412 / OMB M-26-15: federal civilian agency key establishment on PQC',
+      year: EO_14412.keyEstablishment,
+      source: 'EO 14412 / OMB M-26-15',
+    },
+    {
+      label: 'EO 14412 / OMB M-26-15: federal civilian agency digital signatures on PQC',
+      year: EO_14412.digitalSignatures,
+      source: 'EO 14412 / OMB M-26-15',
+    },
   ],
 
   narratives: {

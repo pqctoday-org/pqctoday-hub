@@ -14,8 +14,8 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'sbom',
   lastReviewed: '2026-08-24',
-  version: '1.0.0',
-  lastEdited: '2026-11-18',
+  version: '1.1.0',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('SPDX-Spec-ISO-5962'),
@@ -31,6 +31,7 @@ export const content: ModuleContent = {
     getStandard('2026-Minimum-Elements-for-a-Software-Bill-of-Materials-SBOM'),
     getStandard('OASIS-CSAF-2.0-VEX'),
     getStandard('EO-14028'),
+    getStandard('EO-2026-06-22-Securing-the-Nation'),
     getStandard('EU-CRA-REG-2024-2847'),
   ],
 
@@ -38,9 +39,10 @@ export const content: ModuleContent = {
 
   deadlines: [
     {
-      label: 'Federal agencies may require an SBOM in software solicitations under OMB M-22-18',
-      year: 2022,
-      source: 'OMB Memorandum M-22-18',
+      label:
+        'OMB M-26-05 rescinds M-22-18 and M-23-16; agencies may adopt contractual terms requiring a current SBOM upon request (23 Jan 2026)',
+      year: 2026,
+      source: 'OMB Memorandum M-26-05',
     },
     {
       label: 'EU CRA full SBOM/technical-documentation obligation applies (11 Dec 2027)',
@@ -65,7 +67,7 @@ export const content: ModuleContent = {
       'The 2021 minimum elements remained the baseline for about five years while SBOM tooling matured — the 2026 update provides a revised set of elements. Ten elements are new: seven document-level (SBOM Author Signature, SBOM Data Format Name, SBOM Data Format Version, SBOM Tool Name, SBOM Tool Version, SBOM Version, SBOM Generation Context) and three per-component (Component Hash Algorithm, Component Hash Value, Component License). Existing elements are revised rather than carried over unchanged: Appendix B replaces Supplier Name with Component Producer, Other Unique Identifiers with Component Identifiers, Author of SBOM Data with SBOM Author, and Version of the Component with Component Version, and removes the Access Control element. Check anything built against the 2021 baseline against Appendix B.',
     vex: 'An SBOM lists components; it does not establish whether a vulnerable code path is reachable in a particular product. VEX (Vulnerability Exploitability eXchange) communicates a product’s status for a vulnerability and the supporting rationale. OASIS CSAF 2.0 defines a VEX profile with product statuses such as known affected, known not affected, fixed, or under investigation. A VEX statement is evidence for triage, not proof by itself that a vulnerability is or is not exploitable.',
     regulation:
-      'US federal procurement requirements are contract- and agency-specific: OMB Memorandum M-22-18 says agencies may require an SBOM in solicitations based on software criticality or agency determination, and points to NTIA minimum-elements guidance or a CISA successor. Executive Order 14028 directed federal software supply-chain security work, including development of the original NTIA elements; it is not a blanket rule that every vendor selling software to the federal government must provide an SBOM. The EU Cyber Resilience Act (Regulation EU 2024/2847) requires manufacturers of in-scope products with digital elements to document components and vulnerabilities, including an SBOM in a commonly used machine-readable format covering at least top-level dependencies. The general application date is 11 December 2027, subject to earlier application dates for specified provisions.',
+      'US federal procurement requirements are contract- and agency-specific: OMB Memorandum M-26-05 (23 January 2026) rescinded M-22-18 and M-23-16 and states agencies may choose to adopt contractual terms requiring a software producer to provide a current SBOM upon request (so agencies may require an SBOM in solicitations and contracts where appropriate, rather than under a rescinded government-wide attestation mandate). Executive Order 14028 directed federal software supply-chain security work, including development of the original NTIA elements; it is not a blanket rule that every vendor selling software to the federal government must provide an SBOM. The EU Cyber Resilience Act (Regulation EU 2024/2847) requires manufacturers of in-scope products with digital elements to document components and vulnerabilities, including an SBOM in a commonly used machine-readable format covering at least top-level dependencies. The general application date is 11 December 2027, subject to earlier application dates for specified provisions.',
     bridge:
       'In this module\'s staged model, an SBOM is one possible discovery input, not a CBOM output. Crypto-asset discovery combines SBOM dependency data with certificate and key inventories, scanner results, runtime observation, and manual investigation. If the question is "what cryptographic algorithms and keys does this component use," see the CBOM module. If the question is "what does this vendor call ML-KEM in their KMIP inventory versus their TLS stack," see the CycloneDX Cryptography Registry module.',
   },

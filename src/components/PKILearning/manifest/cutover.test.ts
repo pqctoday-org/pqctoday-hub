@@ -524,6 +524,15 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
           ...secs.slice(idx),
         ]
       })(),
+      'exec-quantum-impact': (() => {
+        const secs = readerSections4229['exec-quantum-impact']
+        const idx = secs.findIndex((s) => s.id === 'how-to-act')
+        return [
+          ...secs.slice(0, idx),
+          { id: 'service-checklists', label: 'Service Scope & Educational Checklists' },
+          ...secs.slice(idx),
+        ]
+      })(),
     })
   })
   it('WORKSHOP_STEPS', () => {
@@ -613,6 +622,10 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
         { id: 'ml-dsa-sign-verify', label: 'ML-DSA Sign and Verify' },
         { id: 'size-comparator', label: 'Size Comparator' },
       ],
+      // 2026-12-18: retitled Quantum Threats Step 6 to match CrqcTrajectoryChart.
+      'quantum-threats': golden.WORKSHOP_STEPS['quantum-threats'].map((s) =>
+        s.id === 'crqc-trajectory' ? { ...s, label: 'CRQC Progress Evidence' } : s
+      ),
       // 2026-12-13: 4.242 Learn audit clarified workshop step labels in compliance-strategy & tls-basics.
       'compliance-strategy': golden.WORKSHOP_STEPS['compliance-strategy'].map((s) =>
         s.id === 'audit-readiness'

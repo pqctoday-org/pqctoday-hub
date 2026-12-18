@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import '@testing-library/jest-dom'
 import { AccelerationModelExplainer } from './AccelerationModelExplainer'
+import { BuildingBlocksExplainer } from './BuildingBlocksExplainer'
 import { MODELS } from '../data/models'
 
 describe('Model fit remains authored workload guidance', () => {
@@ -38,5 +39,25 @@ describe('Model fit remains authored workload guidance', () => {
     await userEvent.click(screen.getByRole('button', { name: 'FPGA' }))
     expect(screen.getByText(/Authored fit guidance/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'FPGA' })).toBeInTheDocument()
+  })
+
+  it('switches the final sub-item button to Continue to Step 2 / Step 3 and invokes goToStep', async () => {
+    const goToStep = vi.fn()
+    const { unmount } = render(
+      <AccelerationModelExplainer initialModel="npu" goToStep={goToStep} />
+    )
+    const step2Btn = screen.getByRole('button', { name: 'Continue to Step 2 ›' })
+    expect(step2Btn).toBeEnabled()
+    await userEvent.click(step2Btn)
+    expect(goToStep).toHaveBeenCalledWith(1)
+    unmount()
+
+    const goToStep2 = vi.fn()
+    render(<BuildingBlocksExplainer goToStep={goToStep2} />)
+    await userEvent.click(screen.getByRole('button', { name: 'SHAKE' }))
+    const step3Btn = screen.getByRole('button', { name: 'Continue to Step 3 ›' })
+    expect(step3Btn).toBeEnabled()
+    await userEvent.click(step3Btn)
+    expect(goToStep2).toHaveBeenCalledWith(2)
   })
 })

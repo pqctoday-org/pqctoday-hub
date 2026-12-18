@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useRef, useState } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 import {
   FileText,
   Search,
@@ -56,6 +57,7 @@ export const CertParser: React.FC<CertParserProps> = ({ onComplete }) => {
   const [selectedArtifactName, setSelectedArtifactName] = useState('')
   const [parsedOutput, setParsedOutput] = useState<string | null>(null)
   const [isParsing, setIsParsing] = useState(false)
+  const inRouter = useInRouterContext()
   const [isConverting, setIsConverting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [conversionResult, setConversionResult] = useState<{
@@ -761,8 +763,22 @@ d7GcfwCsBbg9jA4hv3kzM6NO9As3wqXyPKjWLBV7cGUO+vvAqg2aqHax4ZY9q2W1
           <p className="mt-3 text-xs text-muted-foreground">
             Hybrid/PQC certificates are optional. To explore the hybrid formats (Pure PQC,
             Composite, Alt-Sig, Related Certs, KEM certificates), generate them in{' '}
-            <span className="text-primary font-medium">Playground → Hybrid Certs</span>, then return
-            here to parse and compare their X.509 structures.
+            {inRouter ? (
+              <Link
+                to="/playground/hybrid-certs"
+                className="text-primary font-medium hover:underline"
+              >
+                Playground → Hybrid Certs
+              </Link>
+            ) : (
+              <a
+                href="/playground/hybrid-certs"
+                className="text-primary font-medium hover:underline"
+              >
+                Playground → Hybrid Certs
+              </a>
+            )}
+            , then return here to parse and compare their X.509 structures.
           </p>
         )}
       </div>

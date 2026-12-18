@@ -27,7 +27,7 @@ import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSect
 import { PROTOCOL_DESIGN_SECTION } from '../data/protocolDesignSection'
 
 interface HybridCryptoIntroductionProps {
-  onNavigateToWorkshop: () => void
+  onNavigateToWorkshop: (step?: number) => void
 }
 
 export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> = ({
@@ -325,7 +325,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
           <p className="text-xs text-muted-foreground">
             <Button
               variant="link"
-              onClick={onNavigateToWorkshop}
+              onClick={() => onNavigateToWorkshop(1)}
               className="h-auto p-0 text-primary underline font-medium text-xs align-baseline max-md:min-h-touch"
             >
               Try it in the Step 2 workshop
@@ -764,10 +764,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                     COSE
                   </Link>
                 </strong>{' '}
-                extend it to wrap a JWT or CWT payload the same way. Status in November 2026:
+                extend it to wrap a JWT or CWT payload the same way. Status in late 2026:
                 draft-ietf-jose-hpke-encrypt-22 is in the RFC Editor queue, the JOSE post-quantum
-                suites (draft-ietf-jose-hpke-pq-pqt-02) are a working-group draft, and
-                draft-ietf-cose-hpke-27 is with the IESG waiting for an Area Director go-ahead.
+                suites (draft-ietf-jose-hpke-pq-pqt-02) are an active working-group Internet-Draft,
+                and draft-ietf-cose-hpke-27 is with the IESG waiting for an Area Director go-ahead.
               </li>
             </ul>
           </div>
@@ -890,7 +890,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
               LabeledExtract/LabeledExpand, and AES-GCM / ChaCha20-Poly1305 for Seal/Open.{' '}
               <Button
                 variant="link"
-                onClick={onNavigateToWorkshop}
+                onClick={() => onNavigateToWorkshop(2)}
                 className="h-auto p-0 text-primary underline font-medium text-xs align-baseline max-md:min-h-touch"
               >
                 Try it in the Step 3 workshop
@@ -1450,7 +1450,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
       <div className="text-center">
         <RoleButton
           emphasis="primary"
-          onClick={onNavigateToWorkshop}
+          onClick={() => onNavigateToWorkshop()}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Expander, ImageLightbox } from '@/components/grammar'
+import { Expander, ImageLightbox, RoleButton } from '@/components/grammar'
 import { VENN } from '../data/trustHardwareVenn'
 import { SourceList } from './SourceList'
 
@@ -12,9 +11,8 @@ export const TrustHardwareVenn: React.FC = () => {
   return (
     <figure className="max-w-3xl mx-auto space-y-2" data-testid="trust-venn">
       <div className="w-full bg-muted/30 rounded-lg border border-border p-2 sm:p-3 flex flex-col items-center">
-        <Button
-          variant="ghost"
-          type="button"
+        <RoleButton
+          emphasis="quiet"
           onClick={() => setOpen(true)}
           className="block w-full p-0 h-auto bg-transparent hover:bg-transparent cursor-zoom-in max-md:min-h-touch"
           aria-label="View the overlap diagram full size"
@@ -28,7 +26,7 @@ export const TrustHardwareVenn: React.FC = () => {
             decoding="async"
             className="w-full h-auto rounded-md shadow-md"
           />
-        </Button>
+        </RoleButton>
         <p className="text-center type-small text-muted-foreground mt-1.5">Click image to zoom</p>
       </div>
       <figcaption className="text-xs text-muted-foreground text-center">{VENN.caption}</figcaption>

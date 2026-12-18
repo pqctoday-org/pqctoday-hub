@@ -8,6 +8,7 @@ const manifest: ModuleManifest = {
   learnSections: [
     { id: 'why-it-matters', label: 'The Executive Quantum Challenge' },
     { id: 'what-to-learn', label: 'Why Now?' },
+    { id: 'service-checklists', label: 'Service Scope & Educational Checklists' },
     { id: 'how-to-act', label: 'What This Module Covers' },
   ],
   workshopSteps: [

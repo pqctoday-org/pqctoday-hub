@@ -300,8 +300,10 @@ export const CandidatesIntroduction: React.FC<CandidatesIntroductionProps> = ({
           NIST announced the third round on 14 May 2026 and names no standardisation year for any
           candidate. It signals a longer expected timeline for multivariate schemes, which are
           unlikely to be standardised without a further round. HAWK, the only lattice candidate, was
-          withdrawn in July 2026. KpqC concluded its competition on 16 January 2025; we found no
-          later Korean standardisation date in the documents we hold.
+          withdrawn in July 2026. KpqC concluded its competition on 16 January 2025, and in its 22
+          April 2026 notice reported that Korean Standard (KS) proposals had been submitted for the
+          two KEMs (NTRU+ and SMAUG-T) while proposals for the two signatures (AIMer and HAETAE)
+          remained under review, with no final KS publication date set.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="rounded-lg border border-status-success/30 bg-status-success/5 p-4">

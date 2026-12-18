@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useState, type FC } from 'react'
 import { CheckCircle2, XCircle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 import type { DrillItem } from '../data'
 
 interface Props {
@@ -51,10 +51,9 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
                         ? 'border-status-error bg-status-error/10'
                         : 'border-border'
                   return (
-                    <Button
+                    <RoleButton
                       key={i}
-                      type="button"
-                      variant="outline"
+                      emphasis={selected ? 'primary' : 'secondary'}
                       disabled={done}
                       aria-pressed={selected}
                       onClick={() => setPicked((prev) => ({ ...prev, [item.id]: i }))}
@@ -75,7 +74,7 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
                         />
                       )}
                       <span className="text-foreground">{option.text}</span>
-                    </Button>
+                    </RoleButton>
                   )
                 })}
               </div>
@@ -86,15 +85,9 @@ export const ChoiceDrill: FC<Props> = ({ heading, intro, items }) => {
       })}
 
       {answered.length > 0 && (
-        <Button
-          className="max-md:min-h-touch"
-          type="button"
-          variant="link"
-          size="sm"
-          onClick={() => setPicked({})}
-        >
+        <RoleButton emphasis="quiet" onClick={() => setPicked({})}>
           Start again
-        </Button>
+        </RoleButton>
       )}
     </div>
   )

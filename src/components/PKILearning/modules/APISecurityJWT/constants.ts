@@ -255,9 +255,16 @@ import joseKat from '@/data/acvp/cose-dilithium-11-jose-kat.json'
 const kat = (joseKat as { vectors: { alg: string; jws: string }[] }).vectors
 const findJws = (alg: string): string => kat.find((v) => v.alg === alg)?.jws ?? ''
 
+export const SAMPLE_ES256_PUBLIC_JWK: JsonWebKey = {
+  kty: 'EC',
+  crv: 'P-256',
+  x: '_hiu44acjC9fAsCWRIgmPV2Bx5Y-P_SH6GOPwXXiItk',
+  y: 'xW79_-gM04zYFRbexo0qO1cbJeY1WtrLsBrdBq7B-9I',
+}
+
 export const SAMPLE_JWTS: Record<string, string> = {
   ES256:
-    'eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsaWNlIEVuZ2luZWVyIiwiaWF0IjoxNzM1Njg5NjAwLCJleHAiOjE3MzU3NzYwMDAsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUuY29tIiwicm9sZXMiOlsiZGV2ZWxvcGVyIiwiYWRtaW4iXX0.MEUCIQDKZokqnCjrRtw0tni8BHPtBrGJ3WEZVaRAwJk8tJbOzAIgK2DZ8f3sCGPBHH-5qUY-NfQaJ7x',
+    'eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFsaWNlIEVuZ2luZWVyIiwiaWF0IjoxNzM1Njg5NjAwLCJleHAiOjE3MzU3NzYwMDAsImlzcyI6Imh0dHBzOi8vYXV0aC5leGFtcGxlLmNvbSIsImF1ZCI6Imh0dHBzOi8vYXBpLmV4YW1wbGUuY29tIiwicm9sZXMiOlsiZGV2ZWxvcGVyIiwiYWRtaW4iXX0.cIIJErQBjyV327e5UYy-mFPzaLzL_nUwtbg4zBB5zSIzRe-nKwuziJc85KKDr6RxvY6cUO1jb8iUyccD1Uwf6Q',
   'ML-DSA-44': findJws('ML-DSA-44'),
   'ML-DSA-65': findJws('ML-DSA-65'),
   'ML-DSA-87': findJws('ML-DSA-87'),

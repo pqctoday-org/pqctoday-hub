@@ -26,9 +26,23 @@ export const INDUSTRY_TO_PATH: Record<string, string> = {
   'Retail & E-Commerce': 'retail',
 }
 
+/**
+ * Industry × module → learn path id, for industries whose use cases span
+ * multiple multi-path modules (e.g. Semiconductors / Secure Elements routes
+ * payment-card secure elements to `emv-payment-pqc?path=cards` and security-IC
+ * evaluations to `cc-eucc-certification?path=cc`).
+ */
+export const INDUSTRY_MODULE_TO_PATH: Record<string, Record<string, string>> = {
+  'Semiconductors / Secure Elements': {
+    'emv-payment-pqc': 'cards',
+    'cc-eucc-certification': 'cc',
+  },
+}
+
 export const learnHref = (moduleId: string, industry: string): string => {
   const base = `/learn/${moduleId}`
-  const pathId = INDUSTRY_TO_PATH[industry]
+  // eslint-disable-next-line security/detect-object-injection
+  const pathId = INDUSTRY_MODULE_TO_PATH[industry]?.[moduleId] ?? INDUSTRY_TO_PATH[industry]
   if (!pathId) return base
 
   const path = MANIFEST_BY_ID[moduleId]?.learnPaths?.find((p) => p.id === pathId)

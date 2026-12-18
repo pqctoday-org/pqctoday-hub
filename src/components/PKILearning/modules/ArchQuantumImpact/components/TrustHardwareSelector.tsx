@@ -3,8 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, CheckCircle2, CircleHelp } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { AccordionGroup } from '@/components/grammar'
+import { AccordionGroup, RoleButton } from '@/components/grammar'
 import {
   CATEGORY_IDS,
   CATEGORY_NAMES,
@@ -52,7 +51,7 @@ const CardsView: React.FC = () => (
     {TRUST_CARDS.map((card) => (
       <article
         key={card.id}
-        className="glass-panel p-5 space-y-3"
+        className="rounded-lg border border-border bg-card p-5 space-y-3"
         aria-labelledby={`thc-${card.id}`}
         data-testid={`trust-card-${card.id}`}
       >
@@ -121,7 +120,7 @@ const GridView: React.FC = () => {
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {GRID_FINDINGS.map((f) => (
-          <div key={f.heading} className="glass-panel p-4 space-y-1">
+          <div key={f.heading} className="rounded-lg border border-border bg-card p-4 space-y-1">
             <h3 className="type-block-title">{f.heading}</h3>
             <p className="text-sm text-foreground/90">{f.text}</p>
             <SourceList ids={f.sources} />
@@ -272,7 +271,7 @@ const PickView: React.FC = () => {
 
   return (
     <div className="space-y-4" data-testid="trust-pick">
-      <div className="glass-panel p-5 space-y-2">
+      <div className="rounded-lg border border-border bg-card p-5 space-y-2">
         <h3 className="type-block-title">Pick the right one</h3>
         <p className="text-sm text-muted-foreground">
           Read the scenario, choose one or two of the eight kinds, then check your answer. The
@@ -283,7 +282,7 @@ const PickView: React.FC = () => {
         </p>
       </div>
 
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-lg border border-border bg-card p-5 space-y-4">
         <div className="space-y-1">
           <h4 className="type-block-title">{scenario.title}</h4>
           <p className="text-sm text-foreground/90">{scenario.prompt}</p>
@@ -299,10 +298,10 @@ const PickView: React.FC = () => {
             const selected = picked.includes(id)
             const isBest = checked && scenario.best.includes(id)
             return (
-              <Button
+              <RoleButton
                 key={id}
-                size="sm"
-                variant={selected ? 'default' : 'outline'}
+                dense
+                emphasis={selected ? 'primary' : 'secondary'}
                 aria-pressed={selected}
                 className={`h-auto min-h-10 whitespace-normal text-left py-2 ${
                   isBest ? 'ring-2 ring-status-success' : ''
@@ -310,15 +309,20 @@ const PickView: React.FC = () => {
                 onClick={() => togglePick(id)}
               >
                 {CATEGORY_NAMES[id]}
-              </Button>
+              </RoleButton>
             )
           })}
         </div>
 
         {!checked && (
-          <Button onClick={check} disabled={picked.length === 0} className="w-full sm:w-auto">
+          <RoleButton
+            emphasis="primary"
+            onClick={check}
+            disabled={picked.length === 0}
+            className="w-full sm:w-auto"
+          >
             Check my answer
-          </Button>
+          </RoleButton>
         )}
 
         {checked && (
@@ -365,22 +369,22 @@ const PickView: React.FC = () => {
         )}
 
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
-          <Button
-            variant="outline"
-            size="sm"
+          <RoleButton
+            dense
+            emphasis="secondary"
             disabled={index === 0}
             onClick={() => goTo(index - 1)}
           >
             Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
+          </RoleButton>
+          <RoleButton
+            dense
+            emphasis="secondary"
             disabled={index === SCENARIOS.length - 1}
             onClick={() => goTo(index + 1)}
           >
             Next scenario
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>
@@ -397,7 +401,7 @@ const CombineView: React.FC = () => {
 
   return (
     <div className="space-y-4" data-testid="trust-combine">
-      <div className="glass-panel p-5 space-y-2">
+      <div className="rounded-lg border border-border bg-card p-5 space-y-2">
         <h3 className="type-block-title">How they combine</h3>
         <p className="text-sm text-muted-foreground">
           Four documented flows, each from its own sources. Read the steps, then reveal what the
@@ -408,20 +412,20 @@ const CombineView: React.FC = () => {
 
       <div role="group" aria-label="Choose a case" className="flex flex-wrap gap-2">
         {COMBINE_CASES.map((c, i) => (
-          <Button
+          <RoleButton
             key={c.id}
-            size="sm"
-            variant={c.id === caseId ? 'default' : 'outline'}
+            dense
+            emphasis={c.id === caseId ? 'primary' : 'secondary'}
             aria-pressed={c.id === caseId}
             className="h-auto min-h-10 whitespace-normal text-left py-2"
             onClick={() => setCaseId(c.id)}
           >
             Case {i + 1}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-lg border border-border bg-card p-5 space-y-4">
         <div className="space-y-1">
           <h4 className="type-block-title">{active.title}</h4>
           <p className="text-xs text-muted-foreground">
@@ -437,13 +441,13 @@ const CombineView: React.FC = () => {
           ))}
         </ol>
         {!showTakeaway ? (
-          <Button
-            variant="outline"
-            size="sm"
+          <RoleButton
+            dense
+            emphasis="secondary"
             onClick={() => setRevealed((prev) => new Set(prev).add(active.id))}
           >
             What does this case teach?
-          </Button>
+          </RoleButton>
         ) : (
           <div
             className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-1"
@@ -483,16 +487,16 @@ export const TrustHardwareSelector: React.FC = () => {
         className="flex flex-wrap gap-2 justify-center"
       >
         {VIEWS.map((v) => (
-          <Button
+          <RoleButton
             key={v.id}
-            size="sm"
-            variant={view === v.id ? 'default' : 'outline'}
+            dense
+            emphasis={view === v.id ? 'primary' : 'secondary'}
             aria-pressed={view === v.id}
             className="h-auto min-h-10 whitespace-normal py-2"
             onClick={() => setView(v.id)}
           >
             {v.label}
-          </Button>
+          </RoleButton>
         ))}
       </div>
 
