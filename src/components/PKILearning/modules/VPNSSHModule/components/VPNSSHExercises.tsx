@@ -60,7 +60,7 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       id: 'ssh-classical',
       title: '3. SSH Key Exchange (curve25519-sha256)',
       description:
-        'Observe the classical SSH key exchange using X25519. Step through SSH_MSG_KEXINIT negotiation, ECDH_INIT, and ECDH_REPLY messages. Note the compact 32 B public keys.',
+        'Observe the classical SSH key exchange using X25519. Step through SSH_MSG_KEXINIT negotiation, KEX_ECDH_INIT, and KEX_ECDH_REPLY messages. Note the compact 32 B public keys.',
       badge: 'SSH',
       badgeColor: 'bg-secondary/20 text-secondary border-secondary/50',
       observe:
@@ -79,8 +79,19 @@ export const VPNSSHExercises: React.FC<VPNSSHExercisesProps> = ({
       config: { step: 1, sshKex: 'mlkem768x25519-sha256' },
     },
     {
+      id: 'ssh-host-key',
+      title: '5. Compare host key sizes in SSH key exchange',
+      description:
+        "Select ssh-ed25519, then switch to ssh-mldsa44-ed25519 and ssh-mldsa-87 in the simulator. Inspect the server's key exchange reply message and the public key user authentication step, noting the public key and signature byte counts for each key type.",
+      badge: 'Auth',
+      badgeColor: 'bg-warning/20 text-warning border-warning/50',
+      observe:
+        'Moving from Ed25519 (32-byte key, 64-byte signature) to ssh-mldsa44-ed25519 (1344-byte key, 2484-byte signature) or ssh-mldsa-87 (2592-byte key, 4627-byte signature) enlarges the server reply containing K_S and the exchange-hash signature, and enlarges public key authentication messages.',
+      config: { step: 1, sshKex: 'mlkem768x25519-sha256' },
+    },
+    {
       id: 'protocol-compare',
-      title: '5. Cross-Protocol Size Comparison',
+      title: '6. Cross-Protocol Size Comparison',
       description:
         'View the comprehensive comparison table across IKEv2, SSH, WireGuard, and TLS 1.3. Filter by protocol and mode to understand the relative impact of PQC on each protocol.',
       badge: 'Compare',

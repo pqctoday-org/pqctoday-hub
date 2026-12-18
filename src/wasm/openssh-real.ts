@@ -12,6 +12,8 @@
 // bridge is far simpler than StrongSwanEngine: one worker, one run, an event
 // stream over postMessage. No SharedArrayBuffer, no RPC.
 
+import { sshKexMessageNames } from './sshKexNames'
+
 /** A structured handshake event emitted by the binary (payload is a JSON string). */
 export interface SshRealEvent {
   evType: string
@@ -179,9 +181,8 @@ export function mapPkcs11Event(
 }
 
 // The KEX the shim currently runs for real (hardcoded in drive_kex until
-// M2a parameterizes it). The model's KEX id `mlkem768-curve25519-sha256` is the
-// same algorithm as OpenSSH's wire name `mlkem768x25519-sha256`.
-export const REAL_KEX_ID = 'mlkem768-curve25519-sha256'
+// M2a parameterizes it): OpenSSH's wire name, which is also the model's id.
+export const REAL_KEX_ID = 'mlkem768x25519-sha256'
 // Default/primary real host-key id — kept for back-compat with existing callers
 // (e.g. the honesty-banner default combo). Prefer REAL_HOSTKEY_IDS for a
 // membership check.
@@ -285,14 +286,16 @@ function buildWirePackets(
     sizeBytes,
     hexPreview: msgNum.toString(16).padStart(2, '0'),
   })
+  // Messages 30/31 carry the name the KEX's own specification gives them.
+  const names = sshKexMessageNames(r.kex_algorithm)
   return [
     pkt('C→S', 'SSH_MSG_KEXINIT', SSH_MSG.KEXINIT, 1100),
     pkt('S→C', 'SSH_MSG_KEXINIT', SSH_MSG.KEXINIT, 1100),
-    pkt('C→S', 'SSH_MSG_KEX_ECDH_INIT', SSH_MSG.KEX_ECDH_INIT, r.kex_share_bytes + 8),
+    pkt('C→S', names.init, SSH_MSG.KEX_ECDH_INIT, r.kex_share_bytes + 8),
     // Reply carries the host public key + server KEX share + exchange-hash signature.
     pkt(
       'S→C',
-      'SSH_MSG_KEX_ECDH_REPLY',
+      names.reply,
       SSH_MSG.KEX_ECDH_REPLY,
       r.host_pubkey_bytes + r.kex_reply_share_bytes + r.host_sig_bytes + 24
     ),

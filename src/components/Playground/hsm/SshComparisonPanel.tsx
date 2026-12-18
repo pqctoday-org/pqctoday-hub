@@ -27,11 +27,11 @@ const SPEC_CITATIONS = [
     href: 'https://www.rfc-editor.org/rfc/rfc10042',
   },
   {
-    label: 'draft-josefsson-ntruprime-ssh',
-    href: 'https://datatracker.ietf.org/doc/draft-josefsson-ntruprime-ssh/',
+    label: 'RFC 9941 (sntrup761x25519-sha512)',
+    href: 'https://www.rfc-editor.org/rfc/rfc9941',
   },
   {
-    label: 'draft-sfluhrer-ssh-mldsa-06',
+    label: 'draft-sfluhrer-ssh-mldsa-08',
     href: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/',
   },
   { label: 'FIPS 204 (ML-DSA)', href: 'https://doi.org/10.6028/NIST.FIPS.204' },

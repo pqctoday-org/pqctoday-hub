@@ -10,7 +10,7 @@ export const content: ModuleContent = {
   moduleId: 'vpn-ssh-pqc',
   version: '1.0.1',
   lastReviewed: '2026-08-23',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-18',
 
   // Expanded from a single line 2026-08-23. The one-line form is why the five
   // declarations below first landed in algorithms[] — an applier that looked for the
@@ -47,6 +47,12 @@ export const content: ModuleContent = {
     getStandard('OpenSSH-9-9'), // Historical source for ML-KEM key exchange introduction
     getStandard('OpenSSH-Post-Quantum-Cryptography'), // Current PQ status; release notes qualify role/version support
     getStandard('Multiple-Authentication-Exchanges-in-the-Internet-Key-Exchan'), // pt-vpn-sim: RFC 4739
+    // DECLARED 2026-12-18: the SSH section now names each of these to the reader.
+    getStandard('RFC 9941'), // sntrup761x25519-sha512
+    getStandard('RFC 4252'), // SSH user authentication (publickey method)
+    getStandard('draft-harrison-sshm-mlkem'), // ML-KEM alone
+    getStandard('draft-sfluhrer-ssh-mldsa'), // ssh-mldsa-44/65/87
+    getStandard('draft-becker-cnsa2-ssh-profile'), // CNSA 2.0 profile for SSH
   ],
 
   algorithms: [

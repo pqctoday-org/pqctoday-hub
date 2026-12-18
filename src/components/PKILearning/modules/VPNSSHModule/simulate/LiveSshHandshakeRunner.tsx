@@ -32,8 +32,8 @@ function algoToMode(algo: SSHKexAlgorithm): 'classical' | 'pqc' | 'spec-only' {
   return 'spec-only'
 }
 
-/** Share names as each spec writes them: RFC 8731 uses Q_C / Q_S, the ML-KEM
- *  hybrid draft (draft-ietf-sshm-mlkem-hybrid-kex) uses C_INIT / S_REPLY. */
+/** Share names as each spec writes them: RFC 8731 uses Q_C / Q_S, RFC 10042
+ *  (the ML-KEM hybrids) uses C_INIT / S_REPLY. */
 function shareLabels(mode: 'classical' | 'pqc'): { client: string; server: string } {
   return mode === 'pqc'
     ? { client: 'Client share (C_INIT)', server: 'Server share (S_REPLY)' }
@@ -149,10 +149,9 @@ function RunnerInner({ algorithm }: Props) {
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
           The byte sizes shown above come from{' '}
-          <span className="font-mono text-foreground">{sizes.id}</span>&apos;s spec
-          (draft-josefsson-ntruprime-ssh). The sntrup761 KEM isn&apos;t bundled in this build (it
-          would require an additional crypto library outside our dependency set), so the shared SSH
-          engine can&apos;t execute it. Pick{' '}
+          <span className="font-mono text-foreground">{sizes.id}</span>&apos;s spec (RFC 9941). The
+          sntrup761 KEM isn&apos;t bundled in this build (it would require an additional crypto
+          library outside our dependency set), so the shared SSH engine can&apos;t execute it. Pick{' '}
           <span className="font-mono text-foreground">curve25519-sha256</span> or{' '}
           <span className="font-mono text-foreground">mlkem768x25519-sha256</span> above to run a
           token-operation sample.

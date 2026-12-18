@@ -9,8 +9,11 @@ The VPN/IPsec and SSH PQC module explores how post-quantum key exchange is being
 - **IKEv2 handshake** (RFC 7296) — two-phase process: IKE_SA_INIT (Diffie-Hellman key exchange with KE payload, nonces, and SPIs) and IKE_AUTH (identity verification with encrypted auth payloads); derives SKEYSEED from shared secret
 - **ML-KEM in IKEv2** — draft-ietf-ipsecme-ikev2-mlkem uses the multiple key exchanges framework (RFC 9370) to add ML-KEM encapsulation in IKE_INTERMEDIATE with RFC 9370 limiting its changes to the exchanged messages and the IKEv2 state machine; encapsulation key is 1,184 B; combined SKEYSEED derived from both DH and KEM shared secrets via PRF
 - **ML-DSA in IKEv2** — draft-ietf-ipsecme-ikev2-pqc-auth updates IKE_AUTH to support ML-DSA (FIPS 204) for post-quantum certificate-based authentication
-- **SSH PQC evolution**: OpenSSH 8.5 (2021) added sntrup761x25519-sha512; OpenSSH 9.0 (2022) made it the default KEX; OpenSSH 9.9 (2024) added mlkem768x25519-sha256, OpenSSH's hybrid of ML-KEM-768 (FIPS 203, standardised by NIST) and X25519, in the default KexAlgorithms list; OpenSSH 10.0 (2025) made it the preferred default KEX
-- **SSH hybrid KEX** works by concatenating the PQC and classical public keys (PQC first) in SSH_MSG_KEX_ECDH_INIT and combining shares in SSH_MSG_KEX_ECDH_REPLY
+- **SSH PQC evolution:** OpenSSH 9.0 (2022-04-08) defaulted to `sntrup761x25519-sha512@openssh.com`, 9.9 (2024-09-19) added `mlkem768x25519-sha256` and `sntrup761x25519-sha512`, and 10.0 (2025-04-09) made `mlkem768x25519-sha256` the default. OpenSSH 10.6 (2026-10-06) enabled `ssh-mldsa44-ed25519`, and 10.6p2 (2026-11-05) allowed it as a CA signature algorithm.
+- **SSH hybrid exchange:** RFC 9941 (April 2026) specifies `sntrup761x25519-sha512`, and RFC 10042 (August 2026) specifies `mlkem768x25519-sha256`, `mlkem768nistp256-sha256`, and `mlkem1024nistp384-sha384`. In RFC 10042, `SSH_MSG_KEX_HYBRID_INIT` sends ML-KEM then classical keys, `SSH_MSG_KEX_HYBRID_REPLY` sends ciphertext then classical key, and `K = HASH(K_PQ || K_CL)`.
+- **ML-KEM alone and CNSA 2.0:** Internet-Draft `draft-harrison-sshm-mlkem-03` (22 November 2026) defines standalone `mlkem512-sha256`, `mlkem768-sha256`, and `mlkem1024-sha384` using `SSH_MSG_KEX_KEM_INIT` and `SSH_MSG_KEX_KEM_REPLY`, with no classical backstop. Internet-Draft `draft-becker-cnsa2-ssh-profile-08` (3 December 2026) mandates `mlkem1024-sha384`, `ssh-mldsa-87`, AES-256-GCM, and no Trust on First Use.
+- **SSH post-quantum signatures:** Internet-Draft `draft-sfluhrer-ssh-mldsa-08` (28 August 2026) defines standalone `ssh-mldsa-44`, `ssh-mldsa-65`, and `ssh-mldsa-87`. Internet-Draft `draft-ietf-sshm-composite-sigs-01` (17 November 2026) defines composite `ssh-mldsa44-ed25519` and `ssh-mldsa87-p384`. OpenSSH release notes through 10.6p2 enable only `ssh-mldsa44-ed25519` and list no standalone ML-DSA or SLH-DSA keys.
+- **SSH warnings:** OpenSSH 10.1 (2025-10-06) added a client warning when a connection negotiates a non-post-quantum key exchange, controlled by `WarnWeakCrypto` (on by default) due to "store now, decrypt later" risk. OpenSSH 10.6 (2026-10-06) added `WarnWeakCrypto` to `sshd_config`, on by default, to log non-post-quantum connections.
 - **WireGuard** uses a fixed cipher suite (X25519, ChaCha20-Poly1305, BLAKE2s) with zero crypto agility — algorithms cannot be negotiated
 - **Rosenpass** — a companion daemon that runs a separate post-quantum key exchange (Classic McEliece-460896 for the static keys, round-3 Kyber-512 for the ephemeral keys; this is not FIPS 203 ML-KEM) and injects the resulting PSK into WireGuard's pre-shared key slot; WireGuard's classical security holds even if Rosenpass is compromised, but the post-quantum protection does not
 - **Protocol size impact** (this workshop's message model): IKEv2 classical 1,400 B to hybrid 3,784 B (+170%); SSH 984 B to 3,296 B (+235%); WireGuard is not in the comparison: adding Rosenpass means four extra Rosenpass messages totalling 2,464 B (InitHello 1,092, RespHello 1,132, InitConf 176, EmptyData 64; Rosenpass white paper, Figure 2), the paper gives no WireGuard comparison, and the McEliece public keys are exchanged out of band; TLS 1.3 1,200 B to 3,500 B (+192%)
@@ -23,7 +26,7 @@ The VPN/IPsec and SSH PQC module explores how post-quantum key exchange is being
 The workshop has 3 simulation steps:
 
 1. **IKEv2 Handshake Simulator** — step through the full IKEv2 handshake in three modes: Classical (ECP-256 DH), Hybrid (ECP-256 + ML-KEM-768 additional key exchange), and Pure PQC (ML-KEM-768 only); shows packet sizes, round trips, and key derivation at each stage
-2. **SSH Key Exchange Simulator** — compare SSH KEX algorithms side by side: curve25519-sha256 (classical), sntrup761x25519-sha512 (NTRU hybrid), and mlkem768x25519-sha256 (ML-KEM hybrid); shows key sizes, exchange messages, and derived session keys
+2. **SSH Key Exchange Simulator** — compare SSH KEX algorithms side by side: curve25519-sha256 (classical), sntrup761x25519-sha512 (NTRU hybrid), and mlkem768x25519-sha256 (ML-KEM hybrid); shows key sizes and exchange messages, then the host key and user login steps for a chosen key type (ssh-ed25519, ssh-mldsa-44/65/87, ssh-mldsa44-ed25519)
 3. **Protocol Comparison Table** — comprehensive comparison of IKEv2 vs SSH vs WireGuard vs TLS 1.3 covering handshake sizes, round trips, key exchange mechanisms, authentication methods, crypto agility, and PQC readiness
 
 ## Related Standards
@@ -35,4 +38,6 @@ The workshop has 3 simulation steps:
 - FIPS 203 (ML-KEM)
 - FIPS 204 (ML-DSA)
 - OpenSSH 9.9 & 10.0 Release Notes (mlkem768x25519-sha256 added in 9.9, default in 10.0)
+- RFC 9941 (sntrup761x25519-sha512 for SSH) and RFC 10042 (ML-KEM hybrid key exchange for SSH)
+- draft-harrison-sshm-mlkem-03, draft-sfluhrer-ssh-mldsa-08, draft-ietf-sshm-composite-sigs-01, draft-becker-cnsa2-ssh-profile-08 (Internet-Drafts)
 - Rosenpass white paper (protocol specification)

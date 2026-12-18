@@ -27,6 +27,7 @@ import {
   hsm_extractKeyValue,
   hsm_digest,
   CKM_SHA256,
+  CKM_SHA384,
   CKP_SLH_DSA_SHA2_128S,
   CKP_SLH_DSA_SHA2_128F,
   CKP_SLH_DSA_SHAKE_128S,
@@ -37,6 +38,10 @@ import {
   CKP_SLH_DSA_SHAKE_256F,
   createLoggingProxy,
 } from './softhsm'
+
+import { sshKexMessageNames } from './sshKexNames'
+
+export { sshKexMessageNames }
 
 // CKD_NULL is not exported from softhsm.ts so we declare our own alias.
 const CKD_NULL_VALUE = 0x00000001
@@ -109,31 +114,48 @@ export interface SshWirePacket {
 }
 
 /**
- * SSH KEX algorithms exposed by this engine.
+ * SSH KEX algorithms exposed by this engine. Every id is the method name the
+ * IANA SSH key exchange registry carries — nothing here is a local invention.
  *
  * Classical:
  *   - curve25519-sha256                  RFC 8731 (X25519 only)
  *
- * Hybrid ML-KEM + classical (draft-ietf-sshm-mlkem-hybrid-kex-10):
- *   - mlkem512-curve25519-sha256
- *   - mlkem768-curve25519-sha256         (current production hybrid)
- *   - mlkem1024-curve25519-sha256
- *   - mlkem512-nistp256-sha256
- *   - mlkem768-nistp256-sha256
+ * Hybrid ML-KEM + classical (RFC 10042, Informational, August 2026):
+ *   - mlkem768x25519-sha256              (OpenSSH default since 10.0)
+ *   - mlkem768nistp256-sha256
+ *   - mlkem1024nistp384-sha384
  *
- * Pure ML-KEM (CNSA 2.0 SSH profile, no classical fallback):
- *   - mlkem768
- *   - mlkem1024
+ * Pure ML-KEM (draft-harrison-sshm-mlkem-03, an individual Internet-Draft; the
+ * CNSA 2.0 SSH profile requires mlkem1024-sha384):
+ *   - mlkem512-sha256
+ *   - mlkem768-sha256
+ *   - mlkem1024-sha384
  */
 export type SshKexAlg =
   | 'curve25519-sha256'
-  | 'mlkem512-curve25519-sha256'
-  | 'mlkem768-curve25519-sha256'
-  | 'mlkem1024-curve25519-sha256'
-  | 'mlkem512-nistp256-sha256'
-  | 'mlkem768-nistp256-sha256'
-  | 'mlkem768'
-  | 'mlkem1024'
+  | 'mlkem768x25519-sha256'
+  | 'mlkem768nistp256-sha256'
+  | 'mlkem1024nistp384-sha384'
+  | 'mlkem512-sha256'
+  | 'mlkem768-sha256'
+  | 'mlkem1024-sha384'
+
+/**
+ * Ids this engine used before 2026-12-18, mapped to the registered method name
+ * of the same algorithm, so an old `?alg=` link still opens the right choice.
+ * Three earlier options (ML-KEM-512 or ML-KEM-1024 with X25519, ML-KEM-512 with
+ * P-256) had no specification behind them and were removed; their links open
+ * the default hybrid.
+ */
+export const SSH_KEX_LEGACY_IDS: Readonly<Record<string, SshKexAlg>> = {
+  'mlkem768-curve25519-sha256': 'mlkem768x25519-sha256',
+  'mlkem768-nistp256-sha256': 'mlkem768nistp256-sha256',
+  mlkem768: 'mlkem768-sha256',
+  mlkem1024: 'mlkem1024-sha384',
+  'mlkem512-curve25519-sha256': 'mlkem768x25519-sha256',
+  'mlkem1024-curve25519-sha256': 'mlkem768x25519-sha256',
+  'mlkem512-nistp256-sha256': 'mlkem768x25519-sha256',
+}
 
 /**
  * SSH host-key signature algorithms exposed by this engine.
@@ -175,68 +197,81 @@ export const SSH_KEX_OPTIONS: ReadonlyArray<{
   id: SshKexAlg
   label: string
   family: 'classical' | 'hybrid' | 'pure'
-  /** Public-share bytes shipped by the client in KEX_ECDH_INIT (Q_C in RFC 8731, C_INIT in the ML-KEM hybrid draft). */
+  /** The document that defines the method name. */
+  spec: string
+  /** Public-share bytes shipped by the client in KEX_ECDH_INIT (Q_C in RFC 8731, C_INIT in RFC 10042). */
   clientShareBytes: number
-  /** Reply share bytes shipped by the server in KEX_ECDH_REPLY (Q_S in RFC 8731, S_REPLY in the ML-KEM hybrid draft). */
+  /** Reply share bytes shipped by the server in KEX_ECDH_REPLY (Q_S in RFC 8731, S_REPLY in RFC 10042). */
   serverShareBytes: number
 }> = [
   {
     id: 'curve25519-sha256',
     label: 'curve25519-sha256 (classical)',
     family: 'classical',
+    spec: 'RFC 8731',
     clientShareBytes: 32,
     serverShareBytes: 32,
   },
   {
-    id: 'mlkem512-curve25519-sha256',
-    label: 'mlkem512-curve25519-sha256 (hybrid)',
+    id: 'mlkem768x25519-sha256',
+    label: 'mlkem768x25519-sha256 (hybrid)',
     family: 'hybrid',
-    clientShareBytes: 800 + 32,
-    serverShareBytes: 768 + 32,
-  },
-  {
-    id: 'mlkem768-curve25519-sha256',
-    label: 'mlkem768-curve25519-sha256 (hybrid)',
-    family: 'hybrid',
+    spec: 'RFC 10042',
     clientShareBytes: 1184 + 32,
     serverShareBytes: 1088 + 32,
   },
   {
-    id: 'mlkem1024-curve25519-sha256',
-    label: 'mlkem1024-curve25519-sha256 (hybrid)',
+    id: 'mlkem768nistp256-sha256',
+    label: 'mlkem768nistp256-sha256 (hybrid)',
     family: 'hybrid',
-    clientShareBytes: 1568 + 32,
-    serverShareBytes: 1568 + 32,
-  },
-  {
-    id: 'mlkem512-nistp256-sha256',
-    label: 'mlkem512-nistp256-sha256 (hybrid)',
-    family: 'hybrid',
-    clientShareBytes: 800 + 65,
-    serverShareBytes: 768 + 65,
-  },
-  {
-    id: 'mlkem768-nistp256-sha256',
-    label: 'mlkem768-nistp256-sha256 (hybrid)',
-    family: 'hybrid',
+    spec: 'RFC 10042',
     clientShareBytes: 1184 + 65,
     serverShareBytes: 1088 + 65,
   },
   {
-    id: 'mlkem768',
-    label: 'mlkem768 (pure ML-KEM)',
+    id: 'mlkem1024nistp384-sha384',
+    label: 'mlkem1024nistp384-sha384 (hybrid)',
+    family: 'hybrid',
+    spec: 'RFC 10042',
+    clientShareBytes: 1568 + 97,
+    serverShareBytes: 1568 + 97,
+  },
+  {
+    id: 'mlkem512-sha256',
+    label: 'mlkem512-sha256 (pure ML-KEM)',
     family: 'pure',
+    spec: 'draft-harrison-sshm-mlkem-03',
+    clientShareBytes: 800,
+    serverShareBytes: 768,
+  },
+  {
+    id: 'mlkem768-sha256',
+    label: 'mlkem768-sha256 (pure ML-KEM)',
+    family: 'pure',
+    spec: 'draft-harrison-sshm-mlkem-03',
     clientShareBytes: 1184,
     serverShareBytes: 1088,
   },
   {
-    id: 'mlkem1024',
-    label: 'mlkem1024 (pure ML-KEM)',
+    id: 'mlkem1024-sha384',
+    label: 'mlkem1024-sha384 (pure ML-KEM)',
     family: 'pure',
+    spec: 'draft-harrison-sshm-mlkem-03',
     clientShareBytes: 1568,
     serverShareBytes: 1568,
   },
 ]
+
+/**
+ * The CNSA 2.0 profile for SSH (draft-becker-cnsa2-ssh-profile-08, an
+ * Independent Submission with the RFC Editor): ML-KEM-1024 alone for key
+ * exchange, ML-DSA-87 for host and user authentication, AES-256-GCM for the
+ * session. The session cipher is outside what this engine models.
+ */
+export const SSH_CNSA2_PRESET: SshHandshakeConfig = {
+  kex: 'mlkem1024-sha384',
+  hostKey: 'ssh-mldsa-87',
+}
 
 export const SSH_HOST_KEY_OPTIONS: ReadonlyArray<{ id: SshHostKeyAlg; label: string }> = [
   { id: 'ssh-ed25519', label: 'ssh-ed25519 (classical)' },
@@ -296,80 +331,52 @@ function stripP256DerWrapper(raw: Uint8Array): Uint8Array {
   return raw
 }
 
+/** The same for P-384: `04 61 04 X Y` (99 bytes) down to the 97-byte SEC1 point. */
+function stripP384DerWrapper(raw: Uint8Array): Uint8Array {
+  if (raw.length === 99 && raw[0] === 0x04 && raw[1] === 0x61) return raw.slice(2)
+  return raw
+}
+
 // ── Per-algorithm parameter resolution ───────────────────────────────────────
 
 function kexAlgInfo(kex: SshKexAlg): {
   mlkemVariant: 512 | 768 | 1024 | null
-  classicalCurve: 'X25519' | 'P-256' | null
+  classicalCurve: 'X25519' | 'P-256' | 'P-384' | null
+  /** The hash the method name ends in; it derives K and the exchange hash H. */
+  hash: 'sha256' | 'sha384'
   isHybrid: boolean
   isPurePqc: boolean
   isClassicalOnly: boolean
 } {
+  const hybrid = { isHybrid: true, isPurePqc: false, isClassicalOnly: false } as const
+  const pure = {
+    classicalCurve: null,
+    isHybrid: false,
+    isPurePqc: true,
+    isClassicalOnly: false,
+  } as const
   switch (kex) {
     case 'curve25519-sha256':
       return {
         mlkemVariant: null,
         classicalCurve: 'X25519',
+        hash: 'sha256',
         isHybrid: false,
         isPurePqc: false,
         isClassicalOnly: true,
       }
-    case 'mlkem512-curve25519-sha256':
-      return {
-        mlkemVariant: 512,
-        classicalCurve: 'X25519',
-        isHybrid: true,
-        isPurePqc: false,
-        isClassicalOnly: false,
-      }
-    case 'mlkem768-curve25519-sha256':
-      return {
-        mlkemVariant: 768,
-        classicalCurve: 'X25519',
-        isHybrid: true,
-        isPurePqc: false,
-        isClassicalOnly: false,
-      }
-    case 'mlkem1024-curve25519-sha256':
-      return {
-        mlkemVariant: 1024,
-        classicalCurve: 'X25519',
-        isHybrid: true,
-        isPurePqc: false,
-        isClassicalOnly: false,
-      }
-    case 'mlkem512-nistp256-sha256':
-      return {
-        mlkemVariant: 512,
-        classicalCurve: 'P-256',
-        isHybrid: true,
-        isPurePqc: false,
-        isClassicalOnly: false,
-      }
-    case 'mlkem768-nistp256-sha256':
-      return {
-        mlkemVariant: 768,
-        classicalCurve: 'P-256',
-        isHybrid: true,
-        isPurePqc: false,
-        isClassicalOnly: false,
-      }
-    case 'mlkem768':
-      return {
-        mlkemVariant: 768,
-        classicalCurve: null,
-        isHybrid: false,
-        isPurePqc: true,
-        isClassicalOnly: false,
-      }
-    case 'mlkem1024':
-      return {
-        mlkemVariant: 1024,
-        classicalCurve: null,
-        isHybrid: false,
-        isPurePqc: true,
-        isClassicalOnly: false,
-      }
+    case 'mlkem768x25519-sha256':
+      return { mlkemVariant: 768, classicalCurve: 'X25519', hash: 'sha256', ...hybrid }
+    case 'mlkem768nistp256-sha256':
+      return { mlkemVariant: 768, classicalCurve: 'P-256', hash: 'sha256', ...hybrid }
+    case 'mlkem1024nistp384-sha384':
+      return { mlkemVariant: 1024, classicalCurve: 'P-384', hash: 'sha384', ...hybrid }
+    case 'mlkem512-sha256':
+      return { mlkemVariant: 512, hash: 'sha256', ...pure }
+    case 'mlkem768-sha256':
+      return { mlkemVariant: 768, hash: 'sha256', ...pure }
+    case 'mlkem1024-sha384':
+      return { mlkemVariant: 1024, hash: 'sha384', ...pure }
   }
 }
 
@@ -488,7 +495,12 @@ function checkedVerification(
   return valid
 }
 function equalSecrets(a: Uint8Array, b: Uint8Array): boolean {
-  return a.length === 32 && b.length === 32 && a.every((value, i) => value === b.at(i))
+  // 32 bytes for ML-KEM, X25519, P-256 and SHA-256; 48 for P-384 and SHA-384.
+  return (
+    (a.length === 32 || a.length === 48) &&
+    a.length === b.length &&
+    a.every((value, i) => value === b.at(i))
+  )
 }
 function operationChecks(shared: boolean, host: boolean, client: boolean): SshOperationChecks {
   return {
@@ -711,8 +723,9 @@ async function runClassical(
 
 // ── PQC handshake (ML-KEM KEX + ML-DSA/SLH-DSA host key) ─────────────────────
 //
-// Handles hybrid (ML-KEM + classical X25519/P-256, draft-ietf-sshm-mlkem-hybrid-kex)
-// and pure ML-KEM-{768,1024} (CNSA 2.0 SSH profile) modes against any of the
+// Handles hybrid (ML-KEM + classical X25519/P-256/P-384, RFC 10042) and pure
+// ML-KEM (draft-harrison-sshm-mlkem; mlkem1024-sha384 is the CNSA 2.0 SSH
+// profile's key exchange) modes against any of the
 // three ML-DSA host-key parameter sets, or any of the 8 SLH-DSA parameter sets
 // (generateHostKeyPair/signWithHostKeyFamily dispatch on config.hostKey's family).
 
@@ -755,11 +768,16 @@ async function runPqc(
   // ML-KEM public key: CKA_VALUE on public key object.
   const clientKemPub = hsm_extractKeyValue(M, h, clientKem.pubHandle)
 
-  // Classical EC public keys (X25519: raw 32B; P-256: SEC1 uncompressed 65B).
+  // Classical EC public keys (X25519: raw 32B; P-256 / P-384: SEC1 uncompressed 65B / 97B).
   let serverEcRaw: Uint8Array | null = null
   let clientEcRaw: Uint8Array | null = null
   if (serverEc && clientEc && kex.classicalCurve) {
-    const stripper = kex.classicalCurve === 'X25519' ? stripX25519DerWrapper : stripP256DerWrapper
+    const stripper =
+      kex.classicalCurve === 'X25519'
+        ? stripX25519DerWrapper
+        : kex.classicalCurve === 'P-384'
+          ? stripP384DerWrapper
+          : stripP256DerWrapper
     serverEcRaw = stripper(hsm_extractECPoint(M, h, serverEc.pubHandle))
     clientEcRaw = stripper(hsm_extractECPoint(M, h, clientEc.pubHandle))
   }
@@ -779,7 +797,8 @@ async function runPqc(
   const clientKemSSHandle = hsm_decapsulate(M, h, clientKem.privHandle, kemCt, kex.mlkemVariant)
   const clientSS_pq = hsm_extractKeyValue(M, h, clientKemSSHandle)
 
-  // Classical ECDH (hybrid only)
+  // Classical ECDH (hybrid only). The shared secret is the curve's field size.
+  const ecSecretLen = kex.classicalCurve === 'P-384' ? 48 : 32
   let SS_classical: Uint8Array | null = null
   let clientSS_classical: Uint8Array | null = null
   if (serverEc && clientEcRaw) {
@@ -790,7 +809,7 @@ async function runPqc(
       clientEcRaw,
       CKD_NULL_VALUE,
       undefined,
-      { keyLen: 32, extractable: true }
+      { keyLen: ecSecretLen, extractable: true }
     )
     SS_classical = hsm_extractKeyValue(M, h, serverDerived)
     if (!clientEc || !serverEcRaw) throw new Error('Missing modeled hybrid peer key')
@@ -801,20 +820,19 @@ async function runPqc(
       serverEcRaw,
       CKD_NULL_VALUE,
       undefined,
-      { keyLen: 32, extractable: true }
+      { keyLen: ecSecretLen, extractable: true }
     )
     clientSS_classical = hsm_extractKeyValue(M, h, clientDerived)
   }
 
   // K derivation:
-  //   hybrid: K = SHA-256(SS_pq || SS_classical) per draft-kampanakis §3.1
-  //   pure ML-KEM: K = SHA-256(SS_pq) — single-component hash for transcript stability
-  const hybridInput = SS_classical ? concat(SS_pq, SS_classical) : SS_pq
-  const K = hsm_digest(M, h, hybridInput, CKM_SHA256)
-  const clientHybridInput = clientSS_classical
-    ? concat(clientSS_pq, clientSS_classical)
+  //   hybrid: K = HASH(SS_pq || SS_classical), HASH being the one the method names (RFC 10042)
+  //   pure ML-KEM: K = SS_pq itself — the draft feeds K_PQ into H unhashed
+  const kexHash = kex.hash === 'sha384' ? CKM_SHA384 : CKM_SHA256
+  const K = SS_classical ? hsm_digest(M, h, concat(SS_pq, SS_classical), kexHash) : SS_pq
+  const clientK = clientSS_classical
+    ? hsm_digest(M, h, concat(clientSS_pq, clientSS_classical), kexHash)
     : clientSS_pq
-  const clientK = hsm_digest(M, h, clientHybridInput, CKM_SHA256)
   const sharedEqual =
     equalSecrets(SS_pq, clientSS_pq) &&
     (!SS_classical || (!!clientSS_classical && equalSecrets(SS_classical, clientSS_classical))) &&
@@ -836,8 +854,8 @@ async function runPqc(
   const Q_S = sshString(serverReplyShare)
   const K_wrapped = sshString(K)
   const hashInput = concat(sshString(K_S), Q_C, Q_S, K_wrapped)
-  const H = hsm_digest(M, h, hashInput, CKM_SHA256)
-  const clientH = hsm_digest(M, h, concat(sshString(K_S), Q_C, Q_S, sshString(clientK)), CKM_SHA256)
+  const H = hsm_digest(M, h, hashInput, kexHash)
+  const clientH = hsm_digest(M, h, concat(sshString(K_S), Q_C, Q_S, sshString(clientK)), kexHash)
 
   // Host signature (ML-DSA or SLH-DSA, per config.hostKey's family)
   const hostSig = signWithHostKeyFamily(M, h, host, hostDsa.privHandle, H)
@@ -877,14 +895,14 @@ async function runPqc(
     },
     {
       direction: 'C→S',
-      msgType: 'SSH_MSG_KEX_ECDH_INIT',
+      msgType: sshKexMessageNames(config.kex).init,
       msgNum: 30,
       sizeBytes: 4 + kex_share_bytes,
       hexPreview: hexPrev(30, clientInitShare),
     },
     {
       direction: 'S→C',
-      msgType: 'SSH_MSG_KEX_ECDH_REPLY',
+      msgType: sshKexMessageNames(config.kex).reply,
       msgNum: 31,
       sizeBytes: replySize,
       hexPreview: hexPrev(31, host_dsa_pub_raw),
@@ -962,7 +980,7 @@ function normaliseConfig(input: SshAlgoMode | SshHandshakeConfig): SshHandshakeC
   if (typeof input === 'string') {
     return input === 'classical'
       ? { kex: 'curve25519-sha256', hostKey: 'ssh-ed25519' }
-      : { kex: 'mlkem768-curve25519-sha256', hostKey: 'ssh-mldsa-65' }
+      : { kex: 'mlkem768x25519-sha256', hostKey: 'ssh-mldsa-65' }
   }
   return input
 }

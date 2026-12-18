@@ -149,7 +149,7 @@ export const PERSONA_BLOCKS: Record<string, PersonaBlockSet> = {
   },
   '/playground/pqc-ssh-sim': {
     developer:
-      'Pick a key exchange such as mlkem768-curve25519-sha256 (marked REAL) and a host key like ssh-mldsa-65, press Run comparison, read the Run Log and Wire Packets tabs beside the classical baseline, and use Show PKCS#11 calls.',
+      'Pick a key exchange such as mlkem768x25519-sha256 (marked REAL) and a host key like ssh-mldsa-65, press Run comparison, read the Run Log and Wire Packets tabs beside the classical baseline, and use Show PKCS#11 calls.',
     architect:
       'Compare the displayed algorithm identifiers, byte counts and timing for the classical and PQC samples. Check the retained result origin: a modeled operation trace does not measure network round trips or establish authentication. The Host Trust & TOFU note explains the host-key transition context.',
     researcher:

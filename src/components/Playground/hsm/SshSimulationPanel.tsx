@@ -34,6 +34,8 @@ import { SshLearnSection } from './SshLearnSection'
 import {
   sshEngine,
   SSH_KEX_OPTIONS,
+  SSH_KEX_LEGACY_IDS,
+  SSH_CNSA2_PRESET,
   SSH_HOST_KEY_OPTIONS,
   type SshHandshakeResult,
   type SshKexAlg,
@@ -77,8 +79,11 @@ export function SshSimulationPanel() {
   const [pqcKex, setPqcKex] = useSyncedToolParam<SshKexAlg>(
     'alg',
     SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical').map((o) => o.id),
-    'mlkem768-curve25519-sha256',
-    { start: readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg | undefined }
+    'mlkem768x25519-sha256',
+    {
+      start: readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg | undefined,
+      aliases: SSH_KEX_LEGACY_IDS,
+    }
   )
   // The output tabs are in the address too (?tab=, the slug of the visible label; Run Log, the first, leaves it).
   const [outputTab, setOutputTab] = useSyncedToolParam<SshOutputTab>(
@@ -111,6 +116,7 @@ export function SshSimulationPanel() {
   // PQC-family KEX options excluding the classical baseline (which is the
   // implicit comparison run).
   const pqcKexOptions = useMemo(() => SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical'), [])
+  const pqcKexFamily = SSH_KEX_OPTIONS.find((o) => o.id === pqcKex)?.family
   // ML-DSA/SLH-DSA host-key options. Ed25519 stays on the classical baseline
   // run and is never paired with a PQC KEX in this simulator.
   const pqcHostKeyOptions = useMemo(
@@ -292,7 +298,7 @@ export function SshSimulationPanel() {
             label="PQC KEX algorithm"
             options={pqcKexOptions.map((opt) => ({
               value: opt.id,
-              label: opt.id,
+              label: `${opt.id} · ${opt.spec}`,
               marker: <RealityBadge real={opt.id === REAL_KEX_ID} />,
             }))}
             value={pqcKex}
@@ -303,7 +309,24 @@ export function SshSimulationPanel() {
             }}
           />
           <p className="type-small text-muted-foreground">
-            hybrid = classical ECDH ⊕ ML-KEM; pure = ML-KEM only (CNSA 2.0)
+            Every name is the one in the IANA SSH registry. Hybrid (RFC 10042) = classical ECDH with
+            ML-KEM; pure (draft-harrison-sshm-mlkem, an Internet-Draft) = ML-KEM only. Stock OpenSSH
+            implements only mlkem768x25519-sha256 of these, so the others are modeled.
+          </p>
+          <RoleButton
+            disabled={isRunning}
+            onClick={() => {
+              handleReset()
+              setPqcKex(SSH_CNSA2_PRESET.kex)
+              setPqcHostKey(SSH_CNSA2_PRESET.hostKey)
+            }}
+          >
+            Use the CNSA 2.0 profile choices
+          </RoleButton>
+          <p className="type-small text-muted-foreground">
+            The CNSA 2.0 profile for SSH (draft-becker-cnsa2-ssh-profile, with the RFC Editor)
+            requires mlkem1024-sha384 as the only key exchange, ML-DSA-87 for host and user keys,
+            and AES-256-GCM. This run is modeled and does not cover the session cipher.
           </p>
         </div>
 
@@ -364,37 +387,41 @@ export function SshSimulationPanel() {
               <span className="font-mono">ssh-mldsa-87</span>) or any of the 8 real SLH-DSA host
               keys (SHA2/SHAKE × 128-/256-bit × small/fast, e.g.{' '}
               <span className="font-mono">ssh-slh-dsa-sha2-128s</span>) — select one of those to
-              drive the genuine handshake. Other KEX combos are simulated for comparison.{' '}
-              {/* The host-key names are pre-standard: they come from Internet-Drafts
-                  (one with a competing proposal), and neither has an IANA assignment.
-                  The VPN simulator already discloses the equivalent status for its own
-                  ML-DSA draft; this tool presented the ML-DSA name as settled. */}
-              The <span className="font-mono">ssh-mldsa-*</span> host-key names come from{' '}
-              <a
-                href="https://datatracker.ietf.org/doc/draft-rpe-ssh-mldsa/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline"
-              >
-                draft-rpe-ssh-mldsa
-              </a>
-              , an Internet-Draft — not a ratified standard. A competing proposal
-              (draft-sfluhrer-ssh-mldsa) covers the same ground, and the name has no IANA assignment
-              yet, so it may still change. The <span className="font-mono">ssh-slh-dsa-*</span>{' '}
-              names come from a separate, also pre-standard draft,{' '}
-              <a
-                href="https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline"
-              >
-                draft-josefsson-ssh-sphincs
-              </a>
-              . That draft only names the 128-/256-bit SLH-DSA parameter sets — it defines no
-              standalone wire name for 192-bit SLH-DSA, so this simulator can&apos;t offer it
-              either.
+              drive the genuine handshake. Other KEX combos are simulated for comparison.
             </>
           )}
+        </p>
+      </div>
+
+      {/* Status of the host-key names: shown for real and modeled runs alike. The ML-DSA names
+          are registered but come from an individual Internet-Draft; the SLH-DSA names come from
+          an expired one and are unofficial. */}
+      <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+        <p>
+          The <span className="font-mono">ssh-mldsa-*</span> host-key names come from{' '}
+          <a
+            href="https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline"
+          >
+            draft-sfluhrer-ssh-mldsa
+          </a>
+          , an individual Internet-Draft — not a ratified standard, though its three names are in
+          the IANA SSH public key registry. An earlier proposal (draft-rpe-ssh-mldsa) has expired,
+          and stock OpenSSH does not implement standalone ML-DSA keys. The{' '}
+          <span className="font-mono">ssh-slh-dsa-*</span> names come from an expired Internet-Draft
+          with no IANA registration, so they are unofficial:{' '}
+          <a
+            href="https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline"
+          >
+            draft-josefsson-ssh-sphincs
+          </a>
+          . That draft names the 128-/256-bit FIPS 205 parameter sets offered here; it has no name
+          for the FIPS 205 192-bit sets (192s, 192f), so this simulator can&apos;t offer them.
         </p>
       </div>
 
@@ -433,51 +460,46 @@ export function SshSimulationPanel() {
       )}
 
       {/* Hybrid KEX rationale (shown for hybrid PQC runs only) */}
-      {(phase === 'running-pqc' || phase === 'done') &&
-        pqcKex.includes('-curve25519-') === false &&
-        pqcKex.includes('-nistp256-') === false && (
-          <div className="my-4 flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
-            <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" />
-            <div className="space-y-1">
-              <p className="font-medium text-foreground">
-                Pure ML-KEM mode: no classical fallback.
-              </p>
-              <p className="text-muted-foreground text-xs">
-                <strong className="text-foreground">{pqcKex}</strong> runs ML-KEM alone, with no
-                classical Diffie-Hellman component. This matches the CNSA 2.0 SSH profile target
-                end-state but offers no algorithmic defense in depth: if ML-KEM is broken, the
-                session key is exposed.
-              </p>
-            </div>
+      {(phase === 'running-pqc' || phase === 'done') && pqcKexFamily === 'pure' && (
+        <div className="my-4 flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+          <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" />
+          <div className="space-y-1">
+            <p className="font-medium text-foreground">Pure ML-KEM mode: no classical fallback.</p>
+            <p className="text-muted-foreground text-xs">
+              <strong className="text-foreground">{pqcKex}</strong> runs ML-KEM alone, with no
+              classical Diffie-Hellman component. The CNSA 2.0 SSH profile requires this form
+              (mlkem1024-sha384), but it offers no algorithmic defense in depth: if ML-KEM is
+              broken, the session key is exposed.
+            </p>
           </div>
-        )}
-      {(phase === 'running-pqc' || phase === 'done') &&
-        (pqcKex.includes('-curve25519-') || pqcKex.includes('-nistp256-')) && (
-          <div className="my-4 flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
-            <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" />
-            <div className="space-y-1">
-              <p className="font-medium text-foreground">Why hybrid? Defense in depth.</p>
-              <p className="text-muted-foreground text-xs">
-                <strong className="text-foreground">{pqcKex}</strong> combines a classical ECDH
-                exchange with ML-KEM in a single key exchange. Both algorithms must be broken for
-                the session key to be compromised.
-              </p>
-              <p className="text-muted-foreground text-xs">
-                The classical leg protects against classical adversaries today. The ML-KEM leg
-                protects against &quot;harvest now, decrypt later&quot; (HNDL) attacks by quantum
-                computers.
-              </p>
-              <a
-                href="https://www.rfc-editor.org/rfc/rfc10042.html"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-primary underline hover:text-primary/80 flex items-center gap-0.5 w-fit"
-              >
-                RFC 10042 (Informational) <ExternalLink size={9} />
-              </a>
-            </div>
+        </div>
+      )}
+      {(phase === 'running-pqc' || phase === 'done') && pqcKexFamily === 'hybrid' && (
+        <div className="my-4 flex items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+          <ShieldCheck size={16} className="mt-0.5 shrink-0 text-primary" />
+          <div className="space-y-1">
+            <p className="font-medium text-foreground">Why hybrid? Defense in depth.</p>
+            <p className="text-muted-foreground text-xs">
+              <strong className="text-foreground">{pqcKex}</strong> combines a classical ECDH
+              exchange with ML-KEM in a single key exchange. Both algorithms must be broken for the
+              session key to be compromised.
+            </p>
+            <p className="text-muted-foreground text-xs">
+              The classical leg protects against classical adversaries today. The ML-KEM leg
+              protects against &quot;harvest now, decrypt later&quot; (HNDL) attacks by quantum
+              computers.
+            </p>
+            <a
+              href="https://www.rfc-editor.org/rfc/rfc10042.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-primary underline hover:text-primary/80 flex items-center gap-0.5 w-fit"
+            >
+              RFC 10042 (Informational) <ExternalLink size={9} />
+            </a>
           </div>
-        )}
+        </div>
+      )}
 
       {/* Comparison */}
       <SshComparisonPanel classical={classicalResult} pqc={pqcResult} />

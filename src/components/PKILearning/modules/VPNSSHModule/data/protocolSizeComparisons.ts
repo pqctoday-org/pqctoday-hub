@@ -264,7 +264,7 @@ export const PROTOCOL_FEATURE_COMPARISON: ProtocolFeature[] = [
   {
     feature: 'PQC Auth Status',
     ikev2: 'draft-ietf-ipsecme-ikev2-pqc-auth (ML-DSA, SLH-DSA; RFC Editor queue)',
-    ssh: 'No PQC host key standard yet; OpenSSH 10.6 added hybrid ssh-mldsa44-ed25519',
+    ssh: 'Internet-Drafts only (ML-DSA, composite ML-DSA); OpenSSH 10.6 enables hybrid ssh-mldsa44-ed25519',
     wireguard: 'Rosenpass authenticates with static Classic McEliece keys',
     tls13: 'draft-ietf-tls-mldsa (ML-DSA certs)',
   },

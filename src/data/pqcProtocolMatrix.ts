@@ -53,7 +53,7 @@
 import type { Freshness } from './contentFreshness'
 
 /** ISO date of the last manual update to PROTOCOL_MATRIX below. */
-export const PROTOCOL_MATRIX_LAST_UPDATED = '2026-12-05'
+export const PROTOCOL_MATRIX_LAST_UPDATED = '2026-12-18'
 
 /**
  * Structured freshness for the content-freshness manifest — pairs the snapshot
@@ -506,50 +506,54 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     latestDraft: [
       {
         id: 'draft-harrison-sshm-mlkem',
-        title: 'draft-harrison-sshm-mlkem — Pure ML-KEM KEX for SSH',
+        title:
+          'draft-harrison-sshm-mlkem-03 — Pure ML-KEM KEX for SSH (mlkem512-sha256, mlkem768-sha256, mlkem1024-sha384)',
         url: 'https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/',
-        date: '2026-02',
+        date: '2026-11-23',
       },
       {
         id: 'draft-sfluhrer-ssh-mldsa',
-        title: 'draft-sfluhrer-ssh-mldsa — ML-DSA Authentication for SSH',
+        title:
+          'draft-sfluhrer-ssh-mldsa-08 — ML-DSA Authentication for SSH (ssh-mldsa-44, ssh-mldsa-65, ssh-mldsa-87)',
         url: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/',
-        date: '2026-01',
+        date: '2026-08-28',
       },
       {
         id: 'draft-josefsson-ssh-sphincs',
-        title: 'draft-josefsson-ssh-sphincs — SLH-DSA Authentication for SSH',
+        title:
+          'draft-josefsson-ssh-sphincs-02 — SLH-DSA Authentication for SSH (expired Internet-Draft; names not IANA-registered)',
         url: 'https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/',
-        date: '2025-11',
+        date: '2026-05-06',
       },
       {
         id: 'draft-ietf-sshm-composite-sigs',
         title:
-          'draft-ietf-sshm-composite-sigs — Post-Quantum Composite Signatures in SSH (WG-adopted; was draft-miller-sshm-composite-sigs)',
+          'draft-ietf-sshm-composite-sigs-01 — Post-Quantum Composite Signatures in SSH (WG document; ssh-mldsa44-ed25519, ssh-mldsa87-p384; was draft-miller-sshm-composite-sigs)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/',
-        date: '2026-08-21',
+        date: '2026-11-17',
       },
       {
-        id: 'draft-becker-cnsa2-ssh-profile-07',
+        id: 'draft-becker-cnsa2-ssh-profile-08',
         title:
-          'draft-becker-cnsa2-ssh-profile-07 — CNSA 2.0 Profile for SSH (Independent Submission, sent to the RFC Editor)',
+          'draft-becker-cnsa2-ssh-profile-08 — CNSA 2.0 Profile for SSH (Independent Submission, with the RFC Editor; would obsolete RFC 9212)',
         url: 'https://datatracker.ietf.org/doc/draft-becker-cnsa2-ssh-profile/',
-        date: '2026-10-30',
+        date: '2026-12-03',
       },
     ],
     dimensions: {
       pureKem: {
         value: 'draft',
         stage: 'individual-draft',
-        stageNote: 'Internet-Draft',
-        note: 'ML-KEM-1024 required by CNSA 2.0 SSH profile from 2027 (Independent Submission track).',
+        stageNote:
+          'Individual Internet-Draft (draft-harrison-sshm-mlkem-03, 2026-11-23), not adopted by the SSHM working group. Its three method names are in the IANA SSH key exchange registry as MAY.',
+        note: 'Method names: mlkem512-sha256, mlkem768-sha256, mlkem1024-sha384. The CNSA 2.0 SSH profile (draft-becker-cnsa2-ssh-profile-08, Independent Submission) requires mlkem1024-sha384 and allows no other key exchange. Stock OpenSSH 10.6 does not implement pure ML-KEM.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-harrison-sshm-mlkem',
             title: 'Pure ML-KEM KEX for SSH',
             url: 'https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/',
-            publishedOn: '2026-02',
+            publishedOn: '2026-11-23',
           },
         ],
       },
@@ -557,7 +561,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'rfc',
         stage: 'rfc-published',
         stageNote:
-          'RFC 9941 (sntrup761 hybrid) published 2026-04; the ML-KEM hybrid key exchange was published as RFC 10042 (Informational) in August 2026.',
+          'RFC 9941 (sntrup761x25519-sha512, Informational) published 2026-04. RFC 10042 (Informational, August 2026) defines three ML-KEM hybrids: mlkem768x25519-sha256, mlkem768nistp256-sha256 and mlkem1024nistp384-sha384. All four names are in the IANA registry as SHOULD.',
+        note: 'OpenSSH implements sntrup761x25519-sha512 and mlkem768x25519-sha256; stock OpenSSH 10.6 does not implement the two NIST-curve hybrids of RFC 10042.',
         refs: [
           {
             kind: 'rfc',
@@ -580,21 +585,23 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       pureSig: {
         value: 'draft',
         stage: 'individual-draft',
-        stageNote: 'Internet-Drafts (individual)',
+        stageNote:
+          'ML-DSA: draft-sfluhrer-ssh-mldsa-08 (2026-08-28), an active individual Internet-Draft; ssh-mldsa-44, ssh-mldsa-65 and ssh-mldsa-87 are in the IANA SSH public key registry. SLH-DSA: draft-josefsson-ssh-sphincs-02 has expired and its names are not registered.',
+        note: 'Stock OpenSSH 10.6 has no standalone ML-DSA or SLH-DSA keys; its only post-quantum signature is the composite ssh-mldsa44-ed25519. The CNSA 2.0 SSH profile requires ML-DSA-87 for host and user authentication.',
         refs: [
           {
             kind: 'draft',
             id: 'draft-sfluhrer-ssh-mldsa',
             title: 'ML-DSA Authentication for SSH',
             url: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ssh-mldsa/',
-            publishedOn: '2026-01',
+            publishedOn: '2026-08-28',
           },
           {
             kind: 'draft',
             id: 'draft-josefsson-ssh-sphincs',
-            title: 'SLH-DSA Authentication for SSH',
+            title: 'SLH-DSA Authentication for SSH (expired Internet-Draft)',
             url: 'https://datatracker.ietf.org/doc/draft-josefsson-ssh-sphincs/',
-            publishedOn: '2025-11',
+            publishedOn: '2026-05-06',
           },
         ],
       },
@@ -602,8 +609,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'Verified live 2026-09-01: the individual submission was adopted by the SSHM working group and replaced by draft-ietf-sshm-composite-sigs (WG document, IESG state "I-D Exists"). Was individual-draft.',
-        note: 'Composite ML-DSA+Ed25519 host-key authentication track; the CNSA 2.0 SSH profile (Independent Submission) also touches composite-sig host-key semantics. OpenSSH 10.4 (2026-07-06) shipped the first implementation — experimental, opt-in support for mldsa44-ed25519 host keys and user auth (ssh-keygen -t mldsa44-ed25519; not enabled by default).',
+          'Verified live 2026-12-18: draft-ietf-sshm-composite-sigs-01 is an SSHM working group document (IESG state "I-D Exists"); it replaced the earlier individual submission.',
+        note: 'draft-ietf-sshm-composite-sigs-01 (2026-11-17) defines ssh-mldsa44-ed25519 (ML-DSA-44 + Ed25519) and ssh-mldsa87-p384 (ML-DSA-87 + ECDSA P-384); both names are in the IANA SSH public key registry. OpenSSH 10.4 (2026-07-06) shipped experimental, opt-in support under a vendor-suffixed name; OpenSSH 10.6 (2026-10-06) enabled ssh-mldsa44-ed25519 under its final name (keys from the experimental version must be regenerated), and 10.6p2 (2026-11-05) allowed it as a CA signature algorithm. A second, individual proposal exists (draft-sun-ssh-composite-sigs).',
         refs: [
           {
             kind: 'draft',
@@ -611,7 +618,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             title:
               'Post-Quantum Composite Signatures in SSH (WG document; was draft-miller-sshm-composite-sigs)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/',
-            publishedOn: '2026-08-21',
+            publishedOn: '2026-11-17',
+          },
+          {
+            kind: 'draft',
+            id: 'draft-sun-ssh-composite-sigs',
+            title:
+              'Composite ML-DSA signatures for SSH (individual Internet-Draft, a second proposal)',
+            url: 'https://datatracker.ietf.org/doc/draft-sun-ssh-composite-sigs/',
           },
           {
             kind: 'rfc',
@@ -629,7 +643,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         productId: 'openssh',
         name: 'OpenSSH',
         versionNote:
-          '10.0+ (mlkem768x25519 default KEX); 10.4 (2026-07-06) adds experimental opt-in composite ML-DSA-44+Ed25519 signatures',
+          '10.0+ (mlkem768x25519 default KEX); 10.6 (2026-10-06) enables the composite ssh-mldsa44-ed25519 signature algorithm (experimental since 10.4); 10.6p2 allows it for CA signatures',
       },
     ],
     commercialLibraries: [
@@ -648,12 +662,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           pureSig: 'full',
           hybridSig: 'none',
         },
+        pureKemNote:
+          'Modeled only: stock OpenSSH has no pure ML-KEM key exchange, so the tool shows token operations and message sizes, not an OpenSSH run.',
       },
     ],
     liveDeployments: [
       {
         provider: 'OpenSSH',
-        what: 'mlkem768x25519-sha256 default key exchange since OpenSSH 10.0 (added in 9.9); 10.1+ warns on non-PQ KEX',
+        what: 'mlkem768x25519-sha256 default key exchange since OpenSSH 10.0 (added in 9.9); the client warns on non-PQ KEX from 10.1 and the server logs it from 10.6 (WarnWeakCrypto)',
         since: '2025-04',
         referenceUrl: 'https://www.openssh.com/pq.html',
       },
@@ -674,12 +690,12 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
     ],
     recommended: true,
     recommendedReason:
-      'RFC 9941 published (April 2026) standardizes sntrup761x25519 — the hybrid GitHub SSH runs; mlkem768x25519 ships by default in OpenSSH 10.0 and is offered by AWS Transfer Family.',
+      'RFC 9941 (April 2026) specifies sntrup761x25519, the hybrid GitHub SSH runs; RFC 10042 (August 2026) specifies mlkem768x25519, the OpenSSH default since 10.0 and offered by AWS Transfer Family.',
     sources: [
       {
         label: 'OpenSSH release notes',
         url: 'https://www.openssh.com/releasenotes.html',
-        note: 'mlkem768x25519 default since 10.0 (Apr 2025); 10.4 (2026-07-06) adds experimental composite ML-DSA-44+Ed25519 signatures (opt-in)',
+        note: 'mlkem768x25519 default since 10.0 (Apr 2025); composite ssh-mldsa44-ed25519 signatures experimental in 10.4 (2026-07-06), enabled in 10.6 (2026-10-06), CA signatures in 10.6p2 (2026-11-05)',
       },
       {
         label: 'IETF SSHM working group documents',
