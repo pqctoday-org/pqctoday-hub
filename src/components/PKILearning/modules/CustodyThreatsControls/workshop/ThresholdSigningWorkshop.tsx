@@ -270,9 +270,9 @@ export const ThresholdSigningWorkshop: React.FC<ThresholdSigningProps> = ({ init
             </svg>
             <p className="text-xs text-muted-foreground">
               Even when code executes inside the physical enclosure, check whether the custom
-              extension is an <strong>Excluded Component</strong> (FIPS 140-3 IG 2.3.D) outside the
-              validated cryptographic boundary and how Software/Firmware Loading (IG 10.3.F) is
-              authorized.
+              extension is an <strong>Excluded Component</strong> (FIPS 140-3 IG 2.3.D) excluded
+              from the standard's requirements but still inside the boundary, and how
+              Software/Firmware Loading (IG 10.3.F) is authorized.
             </p>
           </div>
         )}
