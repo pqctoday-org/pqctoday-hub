@@ -33,7 +33,7 @@ export const CandidatesExercises: React.FC<CandidatesExercisesProps> = ({
       id: 'uov-wedge',
       title: '1. UOV under the 2025 wedge attack',
       description:
-        'Open the Lifecycle Simulator and advance UOV through Round 2. Watch the Ran wedge-attack event fire and see three of four parameter sets drop below their security target.',
+        'Open the Lifecycle Simulator and advance UOV through Round 2. Watch the Ran wedge-attack and Furue–Ikematsu small-field events fire and see three of four parameter sets drop below their security target.',
       badge: 'Cryptanalysis',
       badgeColor: 'bg-status-error/20 text-status-error border-status-error/50',
       observe:

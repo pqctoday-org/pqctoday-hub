@@ -75,7 +75,7 @@ export const FAMILIES: Record<FamilyId, MathFamily> = {
     whyKept:
       'Potentially smallest signatures of any PQC family. SNOVA odd-characteristic reparameterisation reaches sub-FN-DSA combined sizes. No attack has broken the underlying UOV construction itself.',
     openConcerns:
-      "The 2025 Ran wedge attack and the Furue–Ikematsu small-field attack each pushed 3 of UOV's 4 parameter sets below their security targets, hit MAYO-2 by ~30 bits, and broke most SNOVA parameter sets. QR-UOV (odd characteristic) survived unscathed.",
+      "The 2025 Ran wedge attack cut the margins of 3 of UOV's 4 parameter sets and hit MAYO-2 by ~30 bits; the 2026 Furue–Ikematsu small-field attack pushed those UOV sets below their targets; and a 2026 wedge variant broke most SNOVA parameter sets. QR-UOV (odd characteristic) survived unscathed.",
     candidateIds: ['uov', 'mayo', 'qr-uov', 'snova'],
     colorClass: 'text-status-warning',
     borderClass: 'border-status-warning/40',

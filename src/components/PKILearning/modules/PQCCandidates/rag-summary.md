@@ -17,7 +17,7 @@ PQC standardisation is a **rolling process**, not a single event. NIST finalised
 
 ## Validation process
 
-Candidates enter a round, get benchmarked against NIST evaluation criteria (security, performance, implementation characteristics, IP), and undergo public cryptanalysis. NIST publishes a status report (IR series) at the end of each round.
+Candidates enter a round, get benchmarked against NIST evaluation criteria (security, cost and performance, algorithm and implementation characteristics), and undergo public cryptanalysis. NIST publishes a status report (IR series) at the end of each round.
 
 ## Worldwide parallel processes
 
