@@ -487,7 +487,7 @@ export const FHE_REFERENCE_GROUPS: FheReferenceGroup[] = [
         libraryId: 'IACR-ePrint-2024-127',
       },
       {
-        text: 'Loftus, May, Smart, Vercauteren. On CCA-Secure Fully Homomorphic Encryption. IACR ePrint 2010/560.',
+        text: 'Loftus, May, Smart, Vercauteren. On CCA-Secure Somewhat Homomorphic Encryption. IACR ePrint 2010/560.',
         url: 'https://eprint.iacr.org/2010/560',
         libraryId: 'IACR-ePrint-2010-560',
       },
