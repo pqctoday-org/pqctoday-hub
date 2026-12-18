@@ -394,7 +394,7 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                   <td className="p-2">Cloudflare IPsec</td>
                   <td className="p-2">
                     Hybrid ML-KEM IKEv2 with third-party devices, documented for Cisco 8000 Series
-                    Secure Routers (IOS XR 26.1.1) and Fortinet FortiOS (7.6.6 and later)
+                    Secure Routers (release 26.1.1) and Fortinet FortiOS (7.6.6 and later)
                   </td>
                   <td className="p-2">April 2026</td>
                 </tr>
