@@ -33,7 +33,14 @@ async function pick(page: Page, trigger: string, option: string) {
   await page.getByRole('option', { name: option, exact: true }).click()
 }
 
-async function runHandshake(page: Page): Promise<string> {
+// Lines where one peer VERIFIED the other's signature. charon also logs its own
+// signing as "authentication of '<id>' (myself) with ..."; those are excluded.
+function verified(log: string, scheme: string): Set<string> {
+  const re = new RegExp(`authentication of '([^']+)' with ${scheme} successful`, 'g')
+  return new Set([...log.matchAll(re)].map((m) => m[1]))
+}
+
+async function runHandshake(page: Page, lastVerification: RegExp): Promise<string> {
   await page.locator('[data-testid="vpn-gen-certs"]').click()
   // RSA key generation in WASM is slow; wait for the start button to enable.
   await page.waitForFunction(
@@ -42,7 +49,10 @@ async function runHandshake(page: Page): Promise<string> {
     { timeout: 300_000 }
   )
   await page.locator('[data-testid="vpn-start-daemon"]').click()
+  // The initiator verifies the responder last; wait for that line, not only
+  // for the responder's own ESTABLISHED state.
   await page.locator('text=/state change.*ESTABLISHED/').first().waitFor({ timeout: 120_000 })
+  await page.getByText(lastVerification).first().waitFor({ timeout: 60_000 })
   return page.evaluate(() => document.body.innerText)
 }
 
@@ -53,20 +63,19 @@ test.describe('VPN certificate authentication', () => {
     test.setTimeout(600_000)
     await open(page)
     await pick(page, 'Client authentication key type', 'RSA (Classical)')
+    // A non-default size on one peer proves the size choice reaches key generation.
+    await pick(page, 'Client RSA key size', 'RSA-2048')
     await page
       .getByRole('tab', { name: /Server Token/i })
       .first()
       .click()
     await pick(page, 'Server authentication key type', 'RSA (Classical)')
-    const log = await runHandshake(page)
-    // One line per peer; the log is shown in more than one place, so count distinct peers.
-    const peers = new Set(
-      [...log.matchAll(/authentication of '([^']+)' with RSA_EMSA_PKCS1_SHA2_256 successful/g)].map(
-        (m) => m[1]
-      )
-    )
-    expect(peers.size).toBe(2)
+    const log = await runHandshake(page, /' with RSA_EMSA_PKCS1_SHA2_256 successful/)
+    // Each peer verified the other: two distinct identities.
+    expect(log).toContain('RSA-2048 (initiator) and RSA-3072 (responder) certs provisioned')
+    expect(verified(log, 'RSA_EMSA_PKCS1_SHA2_256').size).toBe(2)
     expect(log).not.toContain('no private key found')
+    expect(log).not.toContain('signature validation failed')
   })
 
   test('RSA client and ML-DSA server establishes the tunnel with one signature of each', async ({
@@ -75,9 +84,15 @@ test.describe('VPN certificate authentication', () => {
     test.setTimeout(600_000)
     await open(page)
     await pick(page, 'Client authentication key type', 'RSA (Classical)')
-    const log = await runHandshake(page)
-    expect(log).toMatch(/with RSA_EMSA_PKCS1_SHA2_256 successful/)
-    expect(log).toMatch(/with ML_DSA_65 successful/)
+    const log = await runHandshake(page, /' with ML_DSA_65 successful/)
+    // The client (initiator) holds the RSA key and the server the ML-DSA key.
+    expect(log).toContain('RSA-3072 (initiator) and ML-DSA-65 (responder) certs provisioned')
+    const rsaPeers = verified(log, 'RSA_EMSA_PKCS1_SHA2_256')
+    const mldsaPeers = verified(log, 'ML_DSA_65')
+    expect(rsaPeers.size).toBe(1)
+    expect(mldsaPeers.size).toBe(1)
+    expect([...rsaPeers][0]).not.toBe([...mldsaPeers][0])
     expect(log).not.toContain('no private key found')
+    expect(log).not.toContain('signature validation failed')
   })
 })

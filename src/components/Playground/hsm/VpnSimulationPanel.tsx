@@ -745,9 +745,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const pskMismatch = clientPsk !== serverPsk
 
   // Key Gen State for Client. Certificate mode starts with ML-DSA on both
-  // peers so the post-quantum IKE_AUTH runs without
-  // the learner changing anything; the daemon signs with ML-DSA only when both
-  // peers use it (generateCertsViaWorker).
+  // peers so the post-quantum IKE_AUTH runs without the learner changing
+  // anything. Each daemon signs with whatever key type its peer was given
+  // (generateCertsViaWorker).
   const [clientAlg, setClientAlg] = useState('ML-DSA')
   const [clientSize, setClientSize] = useState('65')
   const [clientClassAlg, setClientClassAlg] = useState('RSA-3072')
@@ -3074,6 +3074,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               family: 'rsa',
               role: keyRole,
               label: `RSA-${rsaBits} ${keyRole === 'public' ? 'Public' : 'Private'} Key (worker)`,
+              variant: `RSA-${rsaBits}`,
+              wasmContext: role === 'initiator' ? 'worker-init' : 'worker-resp',
               engine: 'rust',
               generatedAt: rsaTs,
               slotId: rsaSlotId,
@@ -3524,7 +3526,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               REAL
             </span>
             {authMode === 'dual'
-              ? 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY; with ML-DSA on both peers, C_SignInit/C_Sign run in-process via statically-linked softhsmv3.'
+              ? 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY; C_SignInit/C_Sign run inside each daemon, in its statically-linked softhsmv3 token.'
               : 'IKE_AUTH: charon authenticates both peers with the pre-shared key (AUTH_CLASS_PSK). No signature is made in this mode; choose Certificate to sign with ML-DSA on the soft token.'}
           </div>
           <div className="md:col-span-2 mt-1 pt-1 border-t border-border type-small">
@@ -4393,7 +4395,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       if (moduleRef.current && moduleRef.current !== rawM) {
                         strongSwanEngine.dispatchLog({
                           level: 'info',
-                          text: '[VPN] Pinning the VPN run to the softhsmv3 Rust engine (the RPC dispatcher and cert provisioning must share one instance).',
+                          text: '[VPN] Pinning the VPN run to the softhsmv3 Rust engine (the page-side key panels use one instance).',
                         })
                       }
                       moduleRef.current = rawM
@@ -4454,14 +4456,14 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
                         strongSwanEngine.dispatchLog({
                           level: 'info',
-                          text: `[RPC] softhsmv3 ready — initSlot=${realInitSlot} respSlot=${realRespSlot}`,
+                          text: `[HSM] page-side softhsmv3 ready — initSlot=${realInitSlot} respSlot=${realRespSlot}`,
                         })
                       } else {
                         // Slots already initialized by generateCerts (pre-provisioning flow).
                         // Key pairs are already in the HSM and Key Inspector — do not regenerate.
                         strongSwanEngine.dispatchLog({
                           level: 'info',
-                          text: `[RPC] reusing pre-provisioned VPN slots — initSlot=${vpnSlotsRef.current.init} respSlot=${vpnSlotsRef.current.resp}`,
+                          text: `[HSM] reusing page-side VPN slots — initSlot=${vpnSlotsRef.current.init} respSlot=${vpnSlotsRef.current.resp}`,
                         })
                       }
 
@@ -4482,6 +4484,19 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       text: `[START] click — authMode=${authMode} clientAlg=${clientAlg} serverAlg=${serverAlg} dualWorkerReady=${dualWorkerReadyRef.current} certData=${certData ? `set(initCkaId=${certData.initCkaId?.slice(0, 12)}…/respCkaId=${certData.respCkaId?.slice(0, 12)}…)` : 'null'}`,
                     })
 
+                    if (authMode === 'dual' && !dualWorkerReadyRef.current) {
+                      // Certificates from another flow (a benchmark run or a loaded
+                      // session) belong to keys the daemons cannot reach. Make fresh
+                      // keys and certificates in the daemon tokens, then stop so the
+                      // next click starts from the new state.
+                      strongSwanEngine.dispatchLog({
+                        level: 'info',
+                        text: '[CERT] Making keys and certificates in the daemon tokens first. Click Run IKEv2 exchange again when they are ready.',
+                      })
+                      await generateCertsViaWorker()
+                      return
+                    }
+
                     if (dualWorkerReadyRef.current) {
                       // Workers were already spawned + provisioned by
                       // generateCertsViaWorker (dual+ML-DSA flow): keys live
@@ -4501,56 +4516,6 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         text: `[CERT] Workers already provisioned for certificate auth. keyIds=${keyIds ? `init=${keyIds.initKeyId.slice(0, 12)}…/resp=${keyIds.respKeyId.slice(0, 12)}…` : 'UNDEFINED — falling back to PSK!'}`,
                       })
                       strongSwanEngine.start(keyIds)
-                    } else if (authMode === 'dual' && certData) {
-                      // Use pre-provisioned certs generated before daemon start (C8 flow).
-                      // ipsec.secrets: PSK only — charon's pkcs11 plugin discovers the private
-                      // key via PKCS#11 RPC (C_FindObjects matching the cert's public key modulus).
-                      // No RSA key file needed in ipsec.secrets when leftauth=pubkey via pkcs11.
-                      const initSecrets = `: PSK "${clientPsk}"\n`
-                      const respSecrets = `: PSK "${serverPsk}"\n`
-                      strongSwanEngine.dispatchLog({
-                        level: 'info',
-                        text: `[CERT] Loading pre-provisioned ${clientAlg}/${serverAlg} certificates into daemon filesystem. Private keys accessed via PKCS#11 RPC.`,
-                      })
-                      // For ML-DSA dual auth, pass the keyIds (hex CKA_IDs) to
-                      // workers via ENV. wasm_setup_config builds ID_KEY_ID
-                      // identities from those, hitting get_private fast path.
-                      const keyIds =
-                        clientAlg === 'ML-DSA' &&
-                        serverAlg === 'ML-DSA' &&
-                        certData.initCkaId &&
-                        certData.respCkaId
-                          ? {
-                              initKeyId: certData.initCkaId,
-                              respKeyId: certData.respCkaId,
-                            }
-                          : undefined
-                      strongSwanEngine.init(
-                        {
-                          'strongswan.conf': activeInitConfig,
-                          'ipsec.conf': activeInitIpsec,
-                          'ipsec.secrets': initSecrets,
-                          '/etc/ipsec.d/certs/initiator.crt': certData.initCert,
-                          '/etc/ipsec.d/certs/responder.crt': certData.respCert,
-                        },
-                        {
-                          'strongswan.conf': activeRespConfig,
-                          'ipsec.conf': activeRespIpsec,
-                          'ipsec.secrets': respSecrets,
-                          '/etc/ipsec.d/certs/responder.crt': certData.respCert,
-                          '/etc/ipsec.d/certs/initiator.crt': certData.initCert,
-                        },
-                        { initPsk: clientPsk, respPsk: serverPsk },
-                        false,
-                        proposalMode,
-                        {
-                          authMode,
-                          keyIds,
-                          fragmentation: allowFragmentation,
-                          childSa: true,
-                          kemOverride: kemOverrideProposal,
-                        }
-                      )
                     } else {
                       strongSwanEngine.init(
                         { 'strongswan.conf': activeInitConfig, 'ipsec.conf': activeInitIpsec },

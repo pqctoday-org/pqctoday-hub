@@ -207,7 +207,8 @@ self.onmessage = (e) => {
         const ATTR_SIZE = 12 // sizeof(CK_ATTRIBUTE) on wasm32
         const tmplPtr = M._malloc(attrs.length * ATTR_SIZE)
         const valPtrs = []
-        const dv = new DataView(M.HEAPU8.buffer)
+        // A fresh view per write: any _malloc may grow the heap and detach an older view.
+        const w32 = (ptr, value) => new DataView(M.HEAPU8.buffer).setUint32(ptr, value, true)
         for (let i = 0; i < attrs.length; i++) {
           const a = attrs[i]
           let valPtr, valLen
@@ -223,12 +224,12 @@ self.onmessage = (e) => {
             // 'ulong' (default)
             valLen = 4
             valPtr = M._malloc(valLen)
-            dv.setUint32(valPtr, (a.value >>> 0) >>> 0, true)
+            w32(valPtr, (a.value >>> 0) >>> 0)
           }
           valPtrs.push(valPtr)
-          dv.setUint32(tmplPtr + i * ATTR_SIZE + 0, a.type >>> 0, true)
-          dv.setUint32(tmplPtr + i * ATTR_SIZE + 4, valPtr, true)
-          dv.setUint32(tmplPtr + i * ATTR_SIZE + 8, valLen, true)
+          w32(tmplPtr + i * ATTR_SIZE + 0, a.type >>> 0)
+          w32(tmplPtr + i * ATTR_SIZE + 4, valPtr)
+          w32(tmplPtr + i * ATTR_SIZE + 8, valLen)
         }
         return { tmplPtr, valPtrs, count: attrs.length }
       }
@@ -575,7 +576,8 @@ self.onmessage = (e) => {
           const dataPtr = M._malloc(data.length)
           M.HEAPU8.set(data, dataPtr)
           const sigLenPtr = M._malloc(4)
-          dv.setUint32(sigLenPtr, 0, true)
+          // Fresh views after every call that may grow the WASM heap.
+          new DataView(M.HEAPU8.buffer).setUint32(sigLenPtr, 0, true)
           rv = M._C_Sign(hSess, dataPtr, data.length, 0, sigLenPtr) >>> 0
           if (rv !== 0) {
             M._free(mechPtr)
@@ -584,12 +586,11 @@ self.onmessage = (e) => {
             reply(rv, {})
             break
           }
-          // Some PKCS#11 impls require a fresh SignInit between size-query and full call;
-          // softhsmv3 supports re-init via state machine. Call SignInit again to be safe.
-          M._C_SignInit(hSess, mechPtr, hPri)
+          // The size query leaves the signing operation active (PKCS#11), so the
+          // second C_Sign below completes it; no second C_SignInit.
           const sigLen = new DataView(M.HEAPU8.buffer).getUint32(sigLenPtr, true)
           const sigPtr = M._malloc(sigLen)
-          dv.setUint32(sigLenPtr, sigLen, true)
+          new DataView(M.HEAPU8.buffer).setUint32(sigLenPtr, sigLen, true)
           rv = M._C_Sign(hSess, dataPtr, data.length, sigPtr, sigLenPtr) >>> 0
           let sig = null
           if (rv === 0) {
