@@ -15,6 +15,7 @@ import {
   Gauge,
   ClipboardCheck,
   ListChecks,
+  KeyRound,
 } from 'lucide-react'
 import type React from 'react'
 import type { PersonaId } from '@/data/learningPersonas'
@@ -31,7 +32,11 @@ export const CATEGORY_META: Record<WorkshopCategory, CategoryMeta> = {
   'OpenSSL Studio': {
     icon: Terminal,
     description:
-      'OpenSSL 4.1 WebAssembly tools and educational PKI enrollment, S/MIME and JWT workflows.',
+      'OpenSSL 4.1 WebAssembly tools and educational PKI enrollment and S/MIME workflows.',
+  },
+  'Tokens & APIs': {
+    icon: KeyRound,
+    description: 'JSON Web Tokens and API security with post-quantum signatures and key handling.',
   },
   'HSM / PKCS#11': {
     icon: Cpu,

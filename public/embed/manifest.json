@@ -779,7 +779,7 @@
       {
         "id": "api-security-jwt",
         "name": "API Security & JWT Workshop",
-        "category": "OpenSSL Studio",
+        "category": "Tokens & APIs",
         "difficulty": "intermediate"
       },
       {

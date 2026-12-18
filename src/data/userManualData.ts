@@ -281,11 +281,11 @@ export const pageManuals: Record<PageId, PageManual> = {
   playground: {
     title: 'Interactive Playground',
     summary:
-      'Generate real post-quantum cryptographic keys, encrypt data, and sign messages directly in your browser using WebAssembly. 34 workshop tools across 6 index categories plus four full playgrounds — Interactive Crypto Lab, PKCS#11 HSM, KMIP 3.0 Control Plane, and Developer Sandbox.',
+      'Generate real post-quantum cryptographic keys, encrypt data, and sign messages directly in your browser using WebAssembly. 34 workshop tools across 7 index categories plus four full playgrounds — Interactive Crypto Lab, PKCS#11 HSM, KMIP 3.0 Control Plane, and Developer Sandbox.',
     sections: [
       {
         heading: 'Workshop Grid',
-        body: 'The main /playground view lists 34 workshop tools across 6 index categories: HSM / PKCS#11, Entropy & Random, Certificates & Proofs, Protocol Simulations, Digital identity and digital assets (combining Digital Identity with Blockchain & Digital Assets), and OpenSSL Studio. Each card shows how it runs (Real cryptography, Protocol model, Calculator, Simulation, or Sandbox only) and role-aware recommendations.',
+        body: 'The main /playground view lists 34 workshop tools across 6 index categories: HSM / PKCS#11, Entropy & Random, Certificates & Proofs, Protocol Simulations, Digital identity and digital assets (combining Digital Identity with Blockchain & Digital Assets), OpenSSL Studio, and Tokens & APIs. Each card shows how it runs (Real cryptography, Protocol model, Calculator, Simulation, or Sandbox only) and role-aware recommendations.',
       },
       {
         heading: 'Interactive Crypto Lab',
