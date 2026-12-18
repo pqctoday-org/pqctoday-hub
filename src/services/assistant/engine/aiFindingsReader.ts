@@ -202,8 +202,43 @@ export function extractAiFindings(
   return out
 }
 
+/** Broad framing tokens that match almost any crypto/code paper and must not carry a match without a specific topic hit. */
+const GENERIC_AI_QUERY_TOKENS = new Set([
+  'pqc',
+  'post-quantum',
+  'quantum',
+  'crypto',
+  'cryptography',
+  'cryptographic',
+  'security',
+  'secure',
+  'code',
+  'source',
+  'software',
+  'system',
+  'systems',
+  'attack',
+  'attacks',
+  'improve',
+  'accelerate',
+  'automate',
+  'help',
+  'machine',
+  'learning',
+  'neural',
+  'classical',
+  'implementations',
+  'implementation',
+  'parameters',
+  'parameter',
+  'difference',
+  'between',
+  'hub',
+  'library',
+])
+
 /** Hyphenated algorithm/standard tokens (e.g. `ml-kem`, `ml-dsa`, `rsa-2048`, `aes-256`, `slh-dsa`). */
-const SPECIFIC_ENTITY_RE = /\b(?:ml-kem(?:-\d+)?|ml-dsa(?:-\d+)?|slh-dsa(?:-[a-z0-9-]+)?|rsa(?:-\d+)?|ecdsa|ecdh|aes(?:-\d+)?|tls(?:\s*1\.[23])?|cnsa|fips|lattice|lattices)\b/gi
+const SPECIFIC_ENTITY_RE = /\b(?:ml-kem(?:-\d+)?|ml-dsa(?:-\d+)?|slh-dsa(?:-[a-z0-9-]+)?|rsa(?:-\d+)?|ecdsa|ecdh|aes(?:-\d+)?|tls(?:\s*1\.[23])?|cnsa|fips|lattice|lattices|kyber|dilithium|lwe|mlwe|hawk)\b/gi
 
 function scoreFinding(question: string, qTokens: string[], finding: ParsedAiFinding): number {
   const haystack = [
@@ -223,22 +258,47 @@ function scoreFinding(question: string, qTokens: string[], finding: ParsedAiFind
     .join(' ')
     .toLowerCase()
 
+  // Reject a purely quantum-algorithm finding when the visitor explicitly asked about classical-only cryptanalysis or ML side-channels.
+  const asksClassicalOnly = /\bclassical\b/i.test(question) && !/\bquantum\b/i.test(question)
+  const isQuantumAlgoFinding =
+    /^\s*quantum\s+attack\b/i.test(finding.conditions) ||
+    /\bquantum[,\s-]+(?:quasi-polynomial|polynomial|exponential|subexponential)?[- ]*(?:time\s+)?(?:algorithm|attack|circuit)\b/i.test(
+      `${finding.conditions} ${finding.shown}`
+    )
+  if (asksClassicalOnly && isQuantumAlgoFinding && !/\bclassical\b/i.test(finding.shown)) {
+    return 0
+  }
+  const asksSideChannel = /\b(?:side-channel|power\s+analysis|electromagnetic|fault\s+injection)\b/i.test(
+    question
+  )
+  if (
+    asksSideChannel &&
+    !/\b(?:side-channel|power\s+analysis|electromagnetic|fault\s+injection)\b/i.test(findingTextOnly)
+  ) {
+    return 0
+  }
+
   // Check if question names specific cryptographic entities; if so, reward exact mentions strongly.
   const entities = [...new Set((question.toLowerCase().match(SPECIFIC_ENTITY_RE) ?? []).map((e) => e.trim()))]
   let entityHits = 0
   for (const ent of entities) {
-    if (haystack.includes(ent)) entityHits += 1
+    if (haystack.includes(ent) || ((ent === 'kyber' || ent === 'lwe' || ent === 'mlwe') && haystack.includes('lattice'))) {
+      entityHits += 1
+    }
   }
   if (entities.length > 0 && entityHits === 0) {
     // Question asked about a specific algorithm/protocol (e.g. ML-KEM) that this finding doesn't mention at all.
     return 0
   }
 
+  const specificQTokens = qTokens.filter((t) => !GENERIC_AI_QUERY_TOKENS.has(t) && !entities.includes(t))
   let score = entityHits * 6
   let matchedTokens = 0
+  let matchedSpecificTokens = 0
 
   for (const tok of qTokens) {
-    const variants = [tok, ...(QUERY_SYNONYMS[tok] ?? [])]
+    const isSpecific = !GENERIC_AI_QUERY_TOKENS.has(tok) && !entities.includes(tok)
+    const variants = isSpecific ? [tok, ...(QUERY_SYNONYMS[tok] ?? [])] : [tok]
     let bestHit = 0
     for (let i = 0; i < variants.length; i++) {
       const v = variants[i]
@@ -253,8 +313,21 @@ function scoreFinding(question: string, qTokens: string[], finding: ParsedAiFind
     }
     if (bestHit > 0) {
       matchedTokens += 1
-      score += bestHit
+      if (isSpecific) matchedSpecificTokens += 1
+      score += isSpecific ? bestHit : bestHit * 0.4
     }
+  }
+
+  // When the visitor asked about a specific technical mechanism (e.g. "side-channel power analysis",
+  // "CBOM discovery", "model weights"), at least one specific topic word must appear in the finding.
+  if (specificQTokens.length > 0 && matchedSpecificTokens === 0 && entityHits === 0) {
+    return 0
+  }
+  if (
+    /\b(?:side-channel|power\s+analysis|electromagnetic|cbom|bill\s+of\s+materials|model\s+weights)\b/i.test(question) &&
+    matchedSpecificTokens === 0
+  ) {
+    return 0
   }
 
   // Topic alignment bonus

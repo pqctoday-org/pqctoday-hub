@@ -126,6 +126,7 @@ export class HubAnswers {
   private readonly quantum: HubQuantumData | null
   private readonly needs: readonly HubNeed[]
   private readonly faq: readonly HubFaq[]
+  private readonly siteFaqs: { question: string; answer: string; toks: Set<string> }[] = []
   private readonly qaOf: (id: string, question: string) => string
   private readonly ways: { need: HubNeed; toks: Set<string>; act: Act }[] = []
   private readonly wayDf = new Map<string, number>()
@@ -154,7 +155,14 @@ export class HubAnswers {
     for (const r of records) this.byId.set(r.id, r)
     this.learnNames(core, records)
 
-    for (const f of faq) if (!ABOUT_SITE.test(f.question)) this.addUnit('PAGE:faq', 'faq', f.question, f.answer)
+    for (const f of faq) {
+      if (!ABOUT_SITE.test(f.question)) {
+        this.addUnit('PAGE:faq', 'faq', f.question, f.answer)
+      } else {
+        const toks = new Set(this.folder.tokens(f.question, true).filter((t) => !FRAME.has(t)))
+        if (toks.size > 0) this.siteFaqs.push({ question: f.question, answer: f.answer, toks })
+      }
+    }
     for (const r of records) {
       for (const qa of entries[r.id]?.qa ?? []) {
         if (!SCENARIO.test(qa.question) && !LESSON_ONLY.test(qa.question) && !LESSON_ONLY.test(qa.answer)) this.addUnit(r.id, 'qa', qa.question, qa.answer)
@@ -267,6 +275,12 @@ export class HubAnswers {
   answer(question: string, scope: 'known' | 'tables' | 'strict' | 'full' = 'full'): HubAnswer | null {
     const q = this.read(question)
     if (!q) return null
+    // Exact site-guide FAQ match (e.g. clicking "Ask Assistant" on /faq or asking "What is the World page (/world)?")
+    const siteHit = this.siteFaqAnswer(q)
+    if (siteHit) return siteHit
+    // Specific US patent number query ("US12676741", "patent US12580751"): answer from that patent record only, never from generic license FAQs
+    const patHit = this.specificPatentAnswer(question)
+    if (patHit !== undefined) return patHit
     const table = scope === 'known' ? null :
       this.quantumTiming(q) ??
       this.qubitCount(q) ??
@@ -445,10 +459,7 @@ export class HubAnswers {
 
     const distinctIds = uniq(verified.map((q) => q.id))
     let kept = verified
-    // When a need stitches quotes from multiple PRD: or GL: records (e.g. AWS/Azure/Google KMS, or Code signing + Sigstore,
-    // or Lattice + Code-based + Multivariate), drop sibling PRD:/GL: quotes whose own record name was NOT asked when another
-    // quoted record WAS explicitly asked (or when an unasked PRD: quote is tacked onto a general non-product question).
-    if (distinctIds.length > 1 && question) {
+    if (question) {
       const qToks = new Set(this.folder.tokens(question, true))
       const qLow = question.toLowerCase()
       const matchesRec = (id: string): boolean => {
@@ -465,30 +476,36 @@ export class HubAnswers {
       const anyExplicitPrdOrGl = distinctIds.some(
         (id) => (id.startsWith('PRD:') || id.startsWith('GL:')) && matchesRec(id)
       )
-      const asksProducts = /\b(?:tools?|products?|vendors?|scanners?|apps?|cloud|kms|which|open-source|fips\s*140-3|cmvp|validat\w*)\b/i.test(qLow)
-      const asksSpecificCloud =
-        /\b(?:google\s+cloud|gcp)\b/i.test(qLow) ||
-        /\b(?:aws|amazon)\b/i.test(qLow) ||
-        /\b(?:azure|microsoft)\b/i.test(qLow)
-      const filtered = verified.filter((q) => {
-        if (anyExplicitPrdOrGl && (q.id.startsWith('PRD:') || q.id.startsWith('GL:'))) {
-          return matchesRec(q.id)
-        }
-        if (asksSpecificCloud && q.id.startsWith('PRD:') && !matchesRec(q.id)) {
-          return false
-        }
-        // Drop a tacked-on single PRD: status quote when a general algorithm/concept question didn't ask for products (e.g. A092 Sigstore)
-        if (
-          q.id.startsWith('PRD:') &&
-          !asksProducts &&
-          !matchesRec(q.id) &&
-          verified.some((o) => !o.id.startsWith('PRD:'))
-        ) {
-          return false
-        }
-        return true
-      })
-      if (filtered.length > 0) kept = filtered
+      const asksProducts = /\b(?:tools?|products?|vendors?|scanners?|apps?|cloud|kms|databases?|mysql|oracle|postgres\w*|which|open-source|fips\s*140-3|cmvp|validat\w*)\b/i.test(qLow)
+      // Never let unasked PRD: product rows masquerade as the direct answer to a general protocol/how-to question (e.g. "How do I migrate TLS 1.3...")
+      if (verified.every((q) => q.id.startsWith('PRD:')) && !asksProducts && !anyExplicitPrdOrGl) {
+        return null
+      }
+      if (distinctIds.length > 1) {
+        const asksSpecificCloud =
+          /\b(?:google\s+cloud|gcp)\b/i.test(qLow) ||
+          /\b(?:aws|amazon)\b/i.test(qLow) ||
+          /\b(?:azure|microsoft)\b/i.test(qLow)
+        const filtered = verified.filter((q) => {
+          if (anyExplicitPrdOrGl && (q.id.startsWith('PRD:') || q.id.startsWith('GL:'))) {
+            return matchesRec(q.id)
+          }
+          if (asksSpecificCloud && q.id.startsWith('PRD:') && !matchesRec(q.id)) {
+            return false
+          }
+          // Drop a tacked-on single PRD: status quote when a general algorithm/concept question didn't ask for products (e.g. A092 Sigstore)
+          if (
+            q.id.startsWith('PRD:') &&
+            !asksProducts &&
+            !matchesRec(q.id) &&
+            verified.some((o) => !o.id.startsWith('PRD:'))
+          ) {
+            return false
+          }
+          return true
+        })
+        if (filtered.length > 0) kept = filtered
+      }
     }
 
     const multi = uniq(kept.map((q) => q.id)).length > 1
@@ -685,6 +702,52 @@ export class HubAnswers {
     return out.sort((a, b) => b.held * b.share - a.held * a.share || a.n.toks.length - b.n.toks.length).map((x) => x.n)
   }
 
+  private siteFaqAnswer(q: Q): HubAnswer | null {
+    const qOwn = q.toks.filter((t) => !FRAME.has(t))
+    if (!qOwn.length) return null
+    let best: { answer: string; score: number } | null = null
+    for (const sf of this.siteFaqs) {
+      if (squash(sf.question).toLowerCase() === squash(q.question).toLowerCase()) {
+        return { value: lead(substance(sf.answer), 700), field: 'faq', id: 'PAGE:faq', reader: 'faq', exact: true, score: 1 }
+      }
+      const both = qOwn.filter((t) => sf.toks.has(t))
+      if (!both.length) continue
+      const prec = both.length / qOwn.length
+      const rec = both.length / sf.toks.size
+      const f1 = (2 * prec * rec) / (prec + rec)
+      if (f1 >= 0.82 && (!best || f1 > best.score)) {
+        best = { answer: sf.answer, score: f1 }
+      }
+    }
+    return best
+      ? { value: lead(substance(best.answer), 700), field: 'faq', id: 'PAGE:faq', reader: 'faq', exact: true, score: best.score }
+      : null
+  }
+
+  /**
+   * Returns `undefined` when no specific US patent number is in the question;
+   * returns a `HubAnswer` when that patent is active in `this.byId`, or `null` when
+   * the queried patent number is absent/inactive so unrelated license FAQs never hijack it.
+   */
+  private specificPatentAnswer(question: string): HubAnswer | null | undefined {
+    const m = /\bUS\s*(\d{7,11})\b/i.exec(question) ?? /\bpatent\s+(?:number\s+|#)?(\d{7,11})\b/i.exec(question)
+    if (!m?.[1]) return undefined
+    const digits = m[1]
+    const rec = this.byId.get(`PAT:${digits}`) ?? this.byId.get(`PAT:US${digits}`)
+    if (!rec) return null
+    const fullLines = this.full(rec.id)
+      .split(/\r?\n/)
+      .filter((l) => l.trim() && !FIELD_LINE.test(l))
+    const summary = lead(fullLines[0] || (rec.extract ?? ''), 520)
+    if (!summary) return null
+    const assignee = str(rec.fields?.assignee)
+    const prefix = `US${digits} — ${rec.label.trim()}${assignee ? ` (${assignee})` : ''}`
+    const value = summary.toLowerCase().startsWith(rec.label.trim().toLowerCase())
+      ? `US${digits}${assignee ? ` (${assignee})` : ''} — ${summary}`
+      : `${prefix}: ${summary}`
+    return { value, field: 'definition', id: rec.id, reader: 'definition' }
+  }
+
   private definition(q: Q): HubAnswer | null {
     const asks =
       /^(?:so |ok |hi |hey )*(?:what(?:'s| is| are| does)|define|explain|describe|eli5|meaning of|tell me about|can you explain)\b/.test(
@@ -694,7 +757,13 @@ export class HubAnswers {
     if (['howmany', 'when', 'compare', 'who', 'howto', 'why', 'yesno'].includes(q.act) || (!asks && q.toks.length < 2)) return null
     if (/\b(?:slower|faster|larger|smaller|bigger|better|vs\.?|versus|support|supports|supported|and\s+(?:how|why|when|is|are))\b/.test(q.low)) return null
     if (ABOUT_POSITION.test(q.low)) return null
-    const pool = [...this.terms, ...this.families]
+    const pool = [
+      ...this.terms,
+      ...this.families,
+      ...[...this.byId.values()]
+        .filter((r) => (r.type === 'standard' || r.type === 'document') && /\d/.test(r.label) && r.label.split(/\s+/).length <= 7)
+        .map((rec) => ({ rec, toks: uniq(this.folder.tokens(rec.label)) })),
+    ]
     const hit = this.namedIn(q, pool, 0.99)[0]
     if (!hit) return null
     const extraAllowed = new Set([
@@ -753,10 +822,20 @@ export class HubAnswers {
     const size = (r: KnowledgeRecord) => Number(str(r.fields?.public_key_bytes)) + Number(str(r.fields?.signature_ciphertext_bytes) || 0)
     return (own.length ? own : all).sort((a, b) => size(a) - size(b))
   }
-  private sizeLine(r: KnowledgeRecord): string {
+  private sizeLine(r: KnowledgeRecord, includeSharedSecret = false): string {
     const f = r.fields ?? {}
     const out = outputName(f.algorithm_family)
-    return [`public key ${bytes(f.public_key_bytes)}`, bytes(f.signature_ciphertext_bytes) && `${out} ${bytes(f.signature_ciphertext_bytes)}`].filter((x) => x && !x.endsWith(' ')).join(', ')
+    const ss =
+      includeSharedSecret && out === 'ciphertext'
+        ? bytes(f.shared_secret_bytes) || (/\bml-kem\b/i.test(r.label) ? '32 bytes' : '')
+        : ''
+    return [
+      `public key ${bytes(f.public_key_bytes)}`,
+      bytes(f.signature_ciphertext_bytes) && `${out} ${bytes(f.signature_ciphertext_bytes)}`,
+      ss && `shared secret ${ss}`,
+    ]
+      .filter((x) => x && !x.endsWith(' '))
+      .join(', ')
   }
   private sizes(q: Q): HubAnswer | null {
     if (!/\b(?:sizes?|bytes?|big|bigger|large|larger|small|smaller|length)\b/.test(q.low) || /\bqubits?\b/.test(q.low)) return null
@@ -777,6 +856,7 @@ export class HubAnswers {
     const parts: string[] = []
     const asksSig = /\bsignatures?\b/.test(q.low)
     const asksCt = /\bciphertexts?\b/.test(q.low)
+    const asksSs = /\bshared\s+secrets?\b/.test(q.low)
     let used: KnowledgeRecord | null = null
     for (const rec of recs) {
       const sets = this.setsOf(rec)
@@ -785,7 +865,7 @@ export class HubAnswers {
       const kind = outputName(sets[0].fields?.algorithm_family)
       if (recs.length === 1 && ((asksSig && !asksCt && kind === 'ciphertext') || (asksCt && !asksSig && kind === 'signature')))
         parts.push(`${rec.label} has no ${asksSig ? 'signature' : 'ciphertext'}: the Hub records it as ${kind === 'ciphertext' ? 'a key encapsulation mechanism (KEM)' : 'a signature scheme'}.`)
-      parts.push(`${sets.slice(0, 6).map((s) => `${s.label}: ${this.sizeLine(s)}`).join('; ')}.`)
+      parts.push(`${sets.slice(0, 6).map((s) => `${s.label}: ${this.sizeLine(s, asksSs)}`).join('; ')}.`)
     }
     return used && parts.length ? { value: parts.join(' '), field: 'sizes', id: used.id, reader: 'sizes' } : null
   }
@@ -910,7 +990,9 @@ export class HubAnswers {
       byUse.set(group, names)
     }
     const parts: string[] = []
-    const asked = /\bsign|\bcertificates?\b|\bpki\b/.test(q.low) ? 'signatures' : /\bkey (?:exchange|agreement|establish|transport|wrap)|\bencrypt|\bkem\b/.test(q.low) ? 'key establishment' : ''
+    const wantsSig = /\bsign|\bcertificates?\b|\bpki\b/.test(q.low)
+    const wantsKem = /\bkey (?:exchange|agreement|establish|transport|wrap)|\bencrypt|\bkem\b/.test(q.low)
+    const asked = wantsSig && wantsKem ? '' : wantsSig ? 'signatures' : wantsKem ? 'key establishment' : ''
     for (const [group, names] of byUse) {
       if (asked && byUse.get(asked)?.size && group !== asked) continue
       const done = [...names].filter(([, t]) => t === 0).map(([n]) => n).sort()
@@ -930,7 +1012,7 @@ export class HubAnswers {
   }
   /** Nothing but an algorithm and the question of its replacement is named: no protocol, device, PKI certificate or use. */
   private onlyAbout(q: Q): boolean {
-    const plain = new Set(['replac', 'pqc', 'quantum', 'safe', 'key', 'exchang', 'encrypt', 'signatur', 'sign', 'break', 'comput', 'crypto', 'migr'])
+    const plain = new Set(['replac', 'pqc', 'quantum', 'safe', 'key', 'exchang', 'encrypt', 'signatur', 'sign', 'digit', 'asymmetric', 'public', 'classic', 'tradit', 'standard', 'current', 'today', 'break', 'comput', 'crypto', 'migr'])
     const rest = q.toks.filter((t) => !FRAME.has(t) && !plain.has(t) && !this.isAlgorithmWord(t) && !/^\d+$/.test(t) && !this.families.some((f) => this.sameFamilyOfNames(t, f.toks[0])))
     return this.weight(rest) <= 0.15 * this.weight(q.toks) || rest.length === 0 || rest.every((t) => this.classicalIn(q).includes(t))
   }
@@ -975,7 +1057,8 @@ export class HubAnswers {
       n.toks.forEach((t) => used.add(t))
       pick.push(n)
     }
-    const rest = q.toks.filter((t) => !used.has(t) && !FRAME.has(t) && t !== 'differ')
+    const compareFrame = new Set(['differ', 'differenc', 'between', 'compar', 'impact', 'affect', 'effect', 'crypto', 'cryptograph'])
+    const rest = q.toks.filter((t) => !used.has(t) && !FRAME.has(t) && !compareFrame.has(t))
     if (pick.length < 2 || this.weight(rest) > 0.25 * this.weight(q.toks)) return null
     const ordered = pick.slice(0, 3).sort((a, b) => q.toks.indexOf(a.toks[0]) - q.toks.indexOf(b.toks[0]))
     return { value: ordered.map((n) => `${n.rec.label}: ${lead(this.full(n.rec.id).split('\n')[0] || (n.rec.extract ?? ''), 300)}`).join(' '), field: 'definitions', id: ordered[0].rec.id, reader: 'compareTerms' }

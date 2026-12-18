@@ -165,16 +165,28 @@ export const useAssistantSessionStore = create<AssistantSessionState>()((set, ge
       for (let i = prevTurns.length - 1; i >= 0; i--) {
         const t = prevTurns[i]
         if (t.status === 'done') {
+          const isContainerTag = (tag: string | undefined) => !tag || /^(?:PAGE:|LM-|PL:)/.test(tag)
+          const findRowTitle = (tag: string | undefined): string | undefined => {
+            if (!tag) return undefined
+            for (const g of t.answer.groups) {
+              for (const r of [...g.rows, ...g.more]) {
+                if (r.tag === tag) return r.title
+              }
+            }
+            return undefined
+          }
+          const primaryNamedTag = t.answer.namedTags?.find((tag) => !isContainerTag(tag))
+          const namedRowTitle = findRowTitle(primaryNamedTag)
           const entity =
             t.answer.state === 'name'
               ? t.answer.nameCard.title
-              : t.answer.state === 'direct' && t.answer.direct.tag !== 'PAGE:faq'
+              : t.answer.state === 'direct' && !isContainerTag(t.answer.direct.tag)
                 ? t.answer.direct.evidence.title
-                : 'source' in t.answer &&
-                    t.answer.source &&
-                    !t.answer.source.tag.startsWith('PAGE:')
-                  ? t.answer.source.title
-                  : undefined
+                : namedRowTitle
+                  ? namedRowTitle
+                  : 'source' in t.answer && t.answer.source && !isContainerTag(t.answer.source.tag)
+                    ? t.answer.source.title
+                    : undefined
           const entityList = extractEntityListFromTurn(t)
           prior = {
             question: t.question,

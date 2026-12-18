@@ -174,6 +174,10 @@ const DEFINE_SUBJECT_RX =
   /^(?:what (?:is|are)|define|explain|describe|tell me about|who is)\s+(?:(?:a|an|the)\s+)?(.+)$/i
 const WHICH_SUBJECT_RX =
   /^(?:which|what)\s+([A-Za-z0-9][A-Za-z0-9\s-]{1,40}?)\s+(?:are|is|do|does|support|apply|have|use|exist|require|enforce)\b/i
+const DOES_SUBJECT_RX =
+  /^(?:(?:what|which|when|how)\s+)?(?:does|do|did)\s+([A-Za-z0-9][A-Za-z0-9.+/\s-]{1,40}?)\s+(?:require|mandate|say|recommend|support|replace|cover|certify|publish|do|mean|apply|enforce)\b/i
+const AUX_SUBJECT_RX =
+  /^(?:is|are|can|will|should)\s+([A-Za-z0-9][A-Za-z0-9.+/\s-]{1,35}?)\s+(?:quantum-safe|safe|vulnerable|broken|deprecated|disallowed|mandatory|required|supported|approved|standardized)\b/i
 
 const DEMO_SINGULAR_NOUN_RX =
   /\b(?:this|that)\s+(?:one|standard|algorithm|module|tool|framework|regulation|directive|policy|protocol|library|product|vendor|document|lesson|workshop|topic|subject|mechanism|scheme|cipher|signature|timeline|deadline|requirement|guide|specification|spec|approach|method|benchmark|profile)\b/gi
@@ -277,7 +281,7 @@ const NON_ENTITY_DETERMINER_NOUNS = new Set([
 ])
 const BARE_DEMO_END_RX = /\b(this|that|these|those)$/i
 const BARE_DEMO_AUX_RX =
-  /^((?:is|was|are|were|does|do|did|will|would|can|could|should|has|have|how\s+does|how\s+do|when\s+does|when\s+do|when\s+is|when\s+are|where\s+is|where\s+are|why\s+is|why\s+are|why\s+does|why\s+do)\s+)(this|that|these|those)(\s+)(\S+)/i
+  /^((?:is|was|are|were|does|do|did|will|would|can|could|should|has|have|how\s+does|how\s+do|how\s+will|how\s+can|how\s+is|how\s+are|when\s+does|when\s+do|when\s+is|when\s+are|when\s+will|when\s+would|when\s+can|when\s+could|when\s+might|where\s+is|where\s+are|why\s+is|why\s+are|why\s+does|why\s+do)\s+)(this|that|these|those)(\s+)(\S+)/i
 const BARE_DEMO_PREP_RX =
   /(\b(?:compare|about|for|with|on|in|from|replace|try|test|use|learn|read|explain|describe)\s+)(this|that|these|those)(?=\s+(?:with|to|for|in|on|vs\.?|versus|today|now|here|locally|hands-on)\b)/i
 const THAT_RELATIVE_CLAUSE_RX =
@@ -345,8 +349,17 @@ function extractEntity(prior: PriorTurnContext): string | null {
   if (!base) return null
   const m = DEFINE_SUBJECT_RX.exec(base)
   if (m && m[1] && m[1].trim().split(/\s+/).length <= 5) return cleanTrail(m[1])
+  const d = DOES_SUBJECT_RX.exec(base)
+  if (d && d[1] && d[1].trim().split(/\s+/).length <= 5) return cleanTrail(d[1])
+  const a = AUX_SUBJECT_RX.exec(base)
+  if (a && a[1] && a[1].trim().split(/\s+/).length <= 5) return cleanTrail(a[1])
   const w = WHICH_SUBJECT_RX.exec(base)
   if (w && w[1] && w[1].trim().split(/\s+/).length <= 4) return cleanTrail(w[1])
+  const whoM =
+    /^\s*who\s+(?:makes?|develops?|maintains?|publishes?|enforces?|issued|created|owns?|leads?)\s+(.+)$/i.exec(
+      base
+    )
+  if (whoM && whoM[1] && whoM[1].trim().split(/\s+/).length <= 6) return cleanTrail(whoM[1])
   if (!STANDALONE_LEAD.test(base) && base.split(/\s+/).length <= 5) return base
   return null
 }
@@ -408,7 +421,7 @@ function resolvePronounFollowUp(
       return {
         effectiveQuestion: replaced,
         carriedSubject: entity,
-        rootSubject: prior.rootSubject?.trim() || prior.question.trim(),
+        rootSubject: replaced,
       }
     }
   }
@@ -447,6 +460,26 @@ function resolveDemonstrativeFollowUp(
   const singular = extractEntity(prior)
   const plural = extractPluralTarget(prior)
   const rootSubject = prior.rootSubject?.trim() || prior.question.trim()
+
+  // 0. Event-timing demonstrative ("When will that happen?", "When could this happen?") after a quantum-break/qubit question
+  if (
+    /^when\s+(?:will|would|could|might|does|is)\s+(?:that|this)(?:\s+(?:happen|occur|arrive|take\s+place))?$/i.test(
+      cleaned
+    )
+  ) {
+    const priorText = `${prior.question} ${rootSubject}`
+    if (
+      /\b(?:qubits?|quantum|crqc|q-?day|shor)\b/i.test(priorText) &&
+      /\b(?:break|crack|factor|decrypt|threat|rsa|ecc|ecdsa)\b/i.test(priorText)
+    ) {
+      const targetAlg = /\brsa(?:-\d+)?\b/i.exec(priorText)?.[0] ?? singular ?? 'RSA'
+      return {
+        effectiveQuestion: `When will quantum computers break ${targetAlg}?`,
+        carriedSubject: targetAlg,
+        rootSubject: `When will quantum computers break ${targetAlg}`,
+      }
+    }
+  }
 
   // 1. Demonstrative + generic back-reference noun ("that standard", "this topic", "those algorithms")
   if (singular && DEMO_SINGULAR_NOUN_RX.test(cleaned)) {
@@ -690,6 +723,30 @@ export function resolveFollowUp(
   const modifier = cleanTrail(question.replace(STRIP_CONNECTOR, ''))
   if (!root || !modifier) {
     return { effectiveQuestion: question, carriedSubject: null, rootSubject: baseRoot }
+  }
+
+  // Entity-substitution pivot on chained attribute turns:
+  // e.g. Turn 2: "What is the ML-KEM-768 ciphertext size" -> Turn 3: "And ML-DSA-65?"
+  const hasLeadingPrep = /^(?:in|for|under|with|on|by|from|to|at|vs\.?|versus)\b/i.test(modifier)
+  const rawPrevEntity = extractEntity(prior)
+  const prevEntity = rawPrevEntity
+    ?.replace(/^the\s+/i, '')
+    .replace(
+      /\s+(?:(?:public|private|secret|shared)[\s-]+(?:key|secret)|key|ciphertext|signature|output|block|digest)(?:\s+or\s+(?:ciphertext|signature))?\s+sizes?$/i,
+      ''
+    )
+    .trim()
+  if (!hasLeadingPrep && STANDALONE_LEAD.test(root) && prevEntity && hasNewNamedEntity(modifier)) {
+    const esc = prevEntity.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const entityRx = new RegExp(`\\b${esc}(?![\\w-])`, 'i')
+    if (entityRx.test(root) && modifier.toLowerCase() !== prevEntity.toLowerCase()) {
+      const substituted = root.replace(entityRx, modifier).replace(/\s+/g, ' ').trim()
+      return {
+        effectiveQuestion: substituted,
+        carriedSubject: root,
+        rootSubject: substituted,
+      }
+    }
   }
 
   return {

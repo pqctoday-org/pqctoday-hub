@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { CITY_BUILDINGS } from '@/components/World/cityBuildings'
+import { CITY_ROOMS } from '@/components/World/cityRooms'
+import { CITY_STORIES } from '@/components/World/cityStories'
+import { worldLayers, worldRoutes, worldSites } from '@/data/worldSourcesData'
+import type { KnowledgeCore } from '@/services/knowledge/knowledgeTypes'
+import { validateDeepLink } from '@/services/search/deepLinkGrammar'
+import { queryCertsAndMip, resetCertMipCache } from './engine/certMipReader'
+import { queryCves, resetCveCache } from './engine/cveReader'
+import { queryWorldAndCity } from './engine/worldCityReader'
+import { answerOnThisThread, forgetThisThread } from './engineHost'
+import { resolveFollowUp } from './followUp'
+import { stubKnowledgeFetch } from './testSupport'
+
+const ROOT = process.cwd()
+const core = JSON.parse(
+  readFileSync(join(ROOT, 'public/data/knowledge-core.json'), 'utf8')
+) as KnowledgeCore
+const coreIds = new Set(core.records.map((r) => r.id))
+
+function stubExtendedDataFetch() {
+  vi.stubGlobal('fetch', (url: string) => {
+    const clean = url.split('?')[0]
+    try {
+      const parsed = JSON.parse(readFileSync(join(ROOT, 'public', clean), 'utf8'))
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(parsed) })
+    } catch {
+      return Promise.resolve({
+        ok: false,
+        status: 404,
+        json: () => Promise.reject(new Error(`not found: ${clean}`)),
+      })
+    }
+  })
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  forgetThisThread()
+  resetCertMipCache()
+  resetCveCache()
+})
+
+describe('PQC City & World Globe reader (worldCityReader)', () => {
+  it('reaches every PQC City story, building, and room with valid /world deep-links', () => {
+    expect(CITY_STORIES.length).toBeGreaterThanOrEqual(43)
+    for (const story of CITY_STORIES) {
+      const hit = queryWorldAndCity(`Show the PQC City story "${story.title}"`, coreIds)
+      expect(hit, story.id).not.toBeNull()
+      expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
+      expect(hit!.value.toLowerCase()).toContain('illustrative')
+    }
+
+    for (const b of CITY_BUILDINGS) {
+      const hit = queryWorldAndCity(`Open the ${b.name} building in PQC City`, coreIds)
+      expect(hit, b.id).not.toBeNull()
+      expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
+    }
+
+    for (const [roomId, room] of Object.entries(CITY_ROOMS)) {
+      const hit = queryWorldAndCity(`PQC City control room ${room.title}`, coreIds)
+      expect(hit, roomId).not.toBeNull()
+      expect(validateDeepLink(hit!.deepLink), hit!.deepLink).toBeNull()
+    }
+  })
+
+  it('reaches World Globe layers, routes, and infrastructure sites with valid /world deep-links', () => {
+    expect(worldLayers.length).toBeGreaterThanOrEqual(60)
+    expect(worldSites.length).toBeGreaterThanOrEqual(650)
+    expect(worldRoutes.length).toBeGreaterThanOrEqual(70)
+
+    const layerHit = queryWorldAndCity(`Show "${worldLayers[0].label}" on the World Globe`, coreIds)
+    expect(layerHit).not.toBeNull()
+    expect(validateDeepLink(layerHit!.deepLink)).toBeNull()
+    expect(layerHit!.deepLink).toContain('level=globe')
+
+    const siteHit = queryWorldAndCity(`What is World Globe site ${worldSites[0].siteId}?`, coreIds)
+    expect(siteHit).not.toBeNull()
+    expect(validateDeepLink(siteHit!.deepLink)).toBeNull()
+    expect(siteHit!.deepLink).toBe(
+      `/world?level=globe&site=${encodeURIComponent(worldSites[0].siteId)}`
+    )
+
+    const routeHit = queryWorldAndCity(
+      `Tell me about World route ${worldRoutes[0].routeId}`,
+      coreIds
+    )
+    expect(routeHit).not.toBeNull()
+    expect(validateDeepLink(routeHit!.deepLink)).toBeNull()
+  })
+})
+
+describe('Lazy Compliance Certificates & CMVP MIP/IUT reader (certMipReader)', () => {
+  it('answers ESV, EUCC, CSPN, and ACVP certificates with scope limitations and valid deep-links', async () => {
+    stubExtendedDataFetch()
+    const acvpHit = await queryCertsAndMip('What does ACVP certificate A8481 validate?', coreIds)
+    expect(acvpHit).not.toBeNull()
+    expect(acvpHit!.value).toContain('A8481')
+    expect(acvpHit!.value).toContain('Scope note:')
+    expect(validateDeepLink(acvpHit!.deepLink)).toBeNull()
+
+    for (const scheme of ['ESV', 'EUCC', 'CSPN']) {
+      const hit = await queryCertsAndMip(`How many ${scheme} certificates are tracked?`, coreIds)
+      expect(hit, scheme).not.toBeNull()
+      expect(hit!.value).toContain(scheme)
+      expect(validateDeepLink(hit!.deepLink)).toBeNull()
+    }
+  })
+
+  it('answers NIST CMVP Modules in Process (MIP) and IUT queries with non-validated limitation', async () => {
+    stubExtendedDataFetch()
+    const mipSummary = await queryCertsAndMip('What is on the NIST CMVP MIP list?', coreIds)
+    expect(mipSummary).not.toBeNull()
+    expect(mipSummary!.value).toMatch(/not\s+(?:a\s+)?completed\s+FIPS\s+140-3\s+validation/i)
+    expect(validateDeepLink(mipSummary!.deepLink)).toBeNull()
+
+    const vendorMip = await queryCertsAndMip(
+      'AMD FIPS 140-3 Modules in Process MIP status',
+      coreIds
+    )
+    expect(vendorMip).not.toBeNull()
+    expect(vendorMip!.value).toMatch(/AMD|Granite Ridge/i)
+    expect(validateDeepLink(vendorMip!.deepLink)).toBeNull()
+  })
+})
+
+describe('Lazy Tracked CVE reader (cveReader)', () => {
+  it('answers exact CVE IDs and product-scoped CVE queries with valid /migrate?tab=vulnerabilities deep-links', async () => {
+    stubExtendedDataFetch()
+    const snapshot = JSON.parse(
+      readFileSync(join(ROOT, 'public/data/cve-snapshot.json'), 'utf8')
+    ) as { byCpe: Record<string, Array<{ cveId: string }>> }
+    const sampleCve = Object.values(snapshot.byCpe).find((list) => list.length > 0)![0].cveId
+
+    const hit = await queryCves(`What is ${sampleCve}?`, coreIds)
+    expect(hit).not.toBeNull()
+    expect(hit!.value).toContain(sampleCve)
+    expect(validateDeepLink(hit!.deepLink)).toBeNull()
+    expect(hit!.deepLink.startsWith('/migrate?tab=vulnerabilities')).toBe(true)
+  })
+})
+
+describe('End-to-end Assistant accuracy, dual transitions, patents, and follow-up pivots', () => {
+  it('names both ML-KEM and ML-DSA / SLH-DSA when asked broadly what replaces RSA and ECC', async () => {
+    stubKnowledgeFetch()
+    const ans = await answerOnThisThread('What replaces RSA and ECC?')
+    expect(ans.state).toBe('direct')
+    if (ans.state === 'direct') {
+      expect(ans.direct.value).toMatch(/ML-KEM/)
+      expect(ans.direct.value).toMatch(/ML-DSA/)
+    }
+  })
+
+  it('answers ML-KEM shared secret byte size directly', async () => {
+    stubKnowledgeFetch()
+    const ans = await answerOnThisThread('What is the ML-KEM-768 shared secret size in bytes?')
+    expect(ans.state).toBe('direct')
+    if (ans.state === 'direct') {
+      expect(ans.direct.value).toMatch(/32\s*bytes/i)
+    }
+  })
+
+  it('resolves a specific US patent number instead of falling back to PAGE:faq', async () => {
+    stubKnowledgeFetch()
+    const patentsShard = JSON.parse(
+      readFileSync(join(ROOT, 'public/data/knowledge-core-patents.json'), 'utf8')
+    ) as { records: Array<{ id: string; status?: string }> }
+    const activeUs = patentsShard.records.find(
+      (r) => r.status === 'active' && /^PAT:(?:US)?\d{7,11}$/i.test(r.id)
+    )
+    expect(activeUs).toBeDefined()
+    const digits = activeUs!.id.slice(4).replace(/^US/i, '')
+    const ans = await answerOnThisThread(`What is patent US${digits} about?`)
+    expect(ans.state).not.toBe('not-held')
+    if (ans.state === 'direct') {
+      expect(ans.direct.tag).toBe(activeUs!.id)
+    }
+  })
+
+  it('handles multi-turn subject carryover, event-timing demonstratives, and 3-turn entity pivots', () => {
+    const r1 = resolveFollowUp('When will that happen?', {
+      question: 'How many qubits are needed to break RSA-2048?',
+      entity: 'RSA-2048',
+    })
+    expect(r1.carriedSubject).not.toBeNull()
+    expect(r1.effectiveQuestion.toLowerCase()).toMatch(/quantum|break|rsa-2048/)
+
+    const r2 = resolveFollowUp('Does OpenSSH support it?', {
+      question: 'What is ML-KEM?',
+      entity: 'ML-KEM',
+    })
+    expect(r2.carriedSubject).not.toBeNull()
+    expect(r2.effectiveQuestion).toMatch(/ML-KEM/)
+
+    const r3 = resolveFollowUp('And ML-DSA-65?', {
+      question: 'What is the ML-KEM-768 ciphertext or signature size?',
+      rootSubject: 'What is the ML-KEM-768 ciphertext or signature size',
+      entity: 'ML-KEM-768',
+    })
+    expect(r3.carriedSubject).not.toBeNull()
+    expect(r3.effectiveQuestion).toContain('ML-DSA-65')
+    expect(r3.effectiveQuestion).not.toContain('ML-KEM-768')
+  })
+})
