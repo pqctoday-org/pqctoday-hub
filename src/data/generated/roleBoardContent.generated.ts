@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * GENERATED — do not edit by hand.
- * Source: src/data/role_board_content_12062026_r2.csv
+ * Source: src/data/role_board_content_12182026.csv
  * Regenerate: npm run generate:role-board-content
  */
 import type { PersonaJourneyBoard, RoleBoardVariant } from '../personaConfig'
@@ -1122,7 +1122,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'Build the CBOM',
         ctaSecondaryHref: '/business/tools/crypto-cbom-builder',
         proofChips: [
-          'Real OpenSSL 3.6.3 WASM in your browser',
+          'Real OpenSSL 4.1.1 WASM in your browser',
           'Inspect each catalogue entry’s evidence and status',
           'No signup, no key required',
         ],
@@ -2736,7 +2736,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
         ctaSecondary: 'See what a generated report contains',
         ctaSecondaryHref: '/report?example=1',
         proofChips: [
-          "OpenSSL 3.6.3's own primitives, not asserted",
+          "OpenSSL 4.1.1's own primitives, not asserted",
           'Real PKCS#11 and Rust HSM, compiled to WASM',
           'Log exportable',
           'Drift guards fail the build on silent data change',
@@ -2746,7 +2746,7 @@ export const PERSONA_JOURNEY_BOARD_VARIANTS: Record<PersonaId, RoleBoardVariant[
           tone: 'accent' as 'bad' | 'warn' | 'info' | 'accent',
           provenance: 'sourced' as 'sourced' | 'illustrative' | 'guidance',
           rows: [
-            { label: 'Primitives', value: "OpenSSL 3.6.3's own ML-KEM and ML-DSA" },
+            { label: 'Primitives', value: "OpenSSL 4.1.1's own ML-KEM and ML-DSA" },
             { label: 'Invocation', value: 'yours, not ours' },
             { label: 'Output', value: 'exportable, diffable' },
           ],
