@@ -33,7 +33,6 @@ export const GLOBE_VENDOR_IDS: ReadonlySet<string> = new Set([
   'VND-018',
   'VND-019',
   'VND-021',
-  'VND-022',
   'VND-023',
   'VND-024',
   'VND-027',
@@ -43,7 +42,6 @@ export const GLOBE_VENDOR_IDS: ReadonlySet<string> = new Set([
   'VND-031',
   'VND-032',
   'VND-033',
-  'VND-035',
   'VND-037',
   'VND-039',
   'VND-041',
@@ -52,7 +50,6 @@ export const GLOBE_VENDOR_IDS: ReadonlySet<string> = new Set([
   'VND-057',
   'VND-060',
   'VND-064',
-  'VND-091',
   'VND-116',
   'VND-125',
   'VND-151',
@@ -67,14 +64,11 @@ export const GLOBE_VENDOR_IDS: ReadonlySet<string> = new Set([
   'VND-233',
   'VND-284',
   'VND-304',
-  'VND-341',
   'VND-358',
   'VND-389',
   'VND-452',
   'VND-468',
   'VND-472',
-  'VND-606',
-  'VND-614',
 ])
 
 /** Countries and supranational scopes with a presence drawer on the Globe (Leaders, Compliance, Timeline). */
