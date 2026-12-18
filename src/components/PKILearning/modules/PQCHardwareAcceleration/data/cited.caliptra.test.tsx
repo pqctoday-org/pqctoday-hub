@@ -123,6 +123,10 @@ describe('Tessera accelerator note', () => {
     )
     expect(CITED_FACTS.tesseraAccelerator).toContain('come from the Caliptra 2.1 documentation')
     expect(CITED_FACTS.tesseraAccelerator).toContain('“scheduled for release in December”')
+    expect(CITED_FACTS.tesseraAccelerator).toContain(
+      'Adams Bridge v3.0.0 with ML-DSA 87, ML-KEM 1024'
+    )
+    expect(CITED_FACTS.tesseraAccelerator).toContain('15 December 2026')
     expect(CITED_FACTS.adamsBridge).toMatch(/ML-DSA-87 and ML-KEM-1024 parameter sets only/)
   })
 

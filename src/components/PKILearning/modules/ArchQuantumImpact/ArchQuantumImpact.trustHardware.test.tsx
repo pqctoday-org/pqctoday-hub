@@ -443,6 +443,7 @@ describe('Overlap picture', () => {
   it('keeps the text version in step with the picture, with notes and cited sources', () => {
     expect(VENN.caption).toMatch(/Caliptra 2\.2 is the version the Tessera specification requires/)
     expect(VENN.caption).toMatch(/scheduled for release in December 2026/)
+    expect(VENN.caption).toMatch(/released it on 15 December 2026/)
     expect(VENN.caption).toMatch(/covers four of the eight kinds/)
     expect(VENN.caption).not.toMatch(/bring-your-own-key/)
     expect(VENN.regions.find((r) => r.startsWith('Traditional and cloud HSMs'))).toMatch(

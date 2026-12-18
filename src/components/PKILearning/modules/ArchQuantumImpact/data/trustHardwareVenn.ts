@@ -9,7 +9,7 @@ export const VENN = {
   height: 780,
   alt: 'A five-shape overlap diagram comparing hardware key protection in TPM 2.0 V1.85, Tessera with Caliptra 2.2, traditional HSMs and cloud HSMs. The picture shows the overlap diagram only; the post-quantum and PKCS#11 comparison follows as a table below.',
   caption:
-    'What TPM 2.0, Tessera with Caliptra, traditional HSMs and cloud HSMs share and where they differ. It covers four of the eight kinds and is a desk comparison of published documents (November 2026); products and models vary. Caliptra 2.2 is the version the Tessera specification requires and is scheduled for release in December 2026. The picture is an independent illustration.',
+    'What TPM 2.0, Tessera with Caliptra, traditional HSMs and cloud HSMs share and where they differ. It covers four of the eight kinds and is a desk comparison of published documents (November 2026); products and models vary. Caliptra 2.2 is the version the Tessera specification requires; it was scheduled for release in December 2026 and the CHIPS Alliance released it on 15 December 2026. The picture is an independent illustration.',
   /** The same content as the picture, readable without it. */
   regions: [
     'TPM 2.0 only: sealing to platform state, authorization policies, NV storage and counters.',
