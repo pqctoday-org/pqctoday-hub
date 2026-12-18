@@ -50,7 +50,7 @@ const PARTS: WorkshopPart[] = [
     icon: Layers,
     frame: {
       shows:
-        'Two ways to carry a classical and a PQC signature in one JWT, a nested ES256 inside ML-DSA-65 and a single composite ML-DSA-65-Ed25519 token, with their sizes and what a verifier must check.',
+        'Two ways to carry a classical and a PQC signature in one JWT, a nested ES256 inside ML-DSA-65 and a single composite ML-DSA-44-Ed25519 token, with their sizes and what a verifier must check.',
       limits:
         'Neither form works with an unmodified classical verifier. The composite form follows a working-group draft and is experimental. Keys are fresh and only held in the page.',
       withYourTools:
@@ -78,7 +78,7 @@ const PARTS: WorkshopPart[] = [
     icon: BarChart3,
     frame: {
       shows:
-        'How much larger a compact JWT becomes with each signing algorithm, from ES256 to ML-DSA, SLH-DSA and the composite forms, using browser-measured ML-DSA, SLH-DSA-SHA2-128s and ML-DSA-65-Ed25519 composite signatures and specified sizes for the rest, and the Authorization header line they create.',
+        'How much larger a compact JWT becomes with each signing algorithm, from ES256 to ML-DSA, SLH-DSA and the composite forms, using browser-measured ML-DSA, SLH-DSA-SHA2-128s and ML-DSA-44-Ed25519 composite signatures and specified sizes for the rest, and the Authorization header line they create.',
       limits:
         'Sizes cover the sample claims you edit and one HTTP/1 header line only. The 4 KiB and 8 KiB markers and the line budget are illustrative references, not limits of any server, cookie or proxy.',
       withYourTools:

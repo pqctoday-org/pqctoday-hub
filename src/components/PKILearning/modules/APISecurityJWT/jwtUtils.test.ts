@@ -83,15 +83,13 @@ describe('signJWS / verifyJWS — noble backend', () => {
     })
   }
 
-  describe('composite (all 7 Table 4 algs) sign+verify roundtrip', () => {
+  describe('composite (all 5 Table 4 algs) sign+verify roundtrip', () => {
     const algs = [
       'ML-DSA-44-ES256',
       'ML-DSA-65-ES256',
       'ML-DSA-65-ES384',
       'ML-DSA-87-ES384',
       'ML-DSA-44-Ed25519',
-      'ML-DSA-65-Ed25519',
-      'ML-DSA-87-Ed448',
     ] as const
 
     for (const alg of algs) {
@@ -114,16 +112,16 @@ describe('signJWS / verifyJWS — noble backend', () => {
     }
   })
 
-  it('composite MLDSA65-Ed25519: signing the same payload twice is byte-equal (deterministic)', async () => {
-    const kp = await generateJwsKeyPair({ alg: 'ML-DSA-65-Ed25519', backend: 'noble' })
+  it('composite MLDSA44-Ed25519: signing the same payload twice is byte-equal (deterministic)', async () => {
+    const kp = await generateJwsKeyPair({ alg: 'ML-DSA-44-Ed25519', backend: 'noble' })
     const a = await signJWS({
-      alg: 'ML-DSA-65-Ed25519',
+      alg: 'ML-DSA-44-Ed25519',
       payload: PAYLOAD,
       keyPair: kp,
       backend: 'noble',
     })
     const b = await signJWS({
-      alg: 'ML-DSA-65-Ed25519',
+      alg: 'ML-DSA-44-Ed25519',
       payload: PAYLOAD,
       keyPair: kp,
       backend: 'noble',
@@ -131,17 +129,17 @@ describe('signJWS / verifyJWS — noble backend', () => {
     expect(a.token).toBe(b.token)
   })
 
-  it('composite MLDSA65-Ed25519: sign+verify roundtrip succeeds', async () => {
-    const kp = await generateJwsKeyPair({ alg: 'ML-DSA-65-Ed25519', backend: 'noble' })
+  it('composite MLDSA44-Ed25519: sign+verify roundtrip succeeds', async () => {
+    const kp = await generateJwsKeyPair({ alg: 'ML-DSA-44-Ed25519', backend: 'noble' })
     const signed = await signJWS({
-      alg: 'ML-DSA-65-Ed25519',
+      alg: 'ML-DSA-44-Ed25519',
       payload: PAYLOAD,
       keyPair: kp,
       backend: 'noble',
     })
     expect(signed.token.split('.').length).toBe(3)
-    // draft-ietf-jose-pq-composite-sigs-06 §4: 3309 B ML-DSA-65 || 64 B Ed25519
-    expect(signed.signature.length).toBe(3309 + 64)
+    // draft-ietf-jose-pq-composite-sigs-07 §4: 2420 B ML-DSA-44 || 64 B Ed25519
+    expect(signed.signature.length).toBe(2420 + 64)
 
     const v = await verifyJWS({
       token: signed.token,
@@ -152,17 +150,17 @@ describe('signJWS / verifyJWS — noble backend', () => {
   })
 
   it('composite: tampering the Ed25519 component fails the composite check', async () => {
-    const kp = await generateJwsKeyPair({ alg: 'ML-DSA-65-Ed25519', backend: 'noble' })
+    const kp = await generateJwsKeyPair({ alg: 'ML-DSA-44-Ed25519', backend: 'noble' })
     const signed = await signJWS({
-      alg: 'ML-DSA-65-Ed25519',
+      alg: 'ML-DSA-44-Ed25519',
       payload: PAYLOAD,
       keyPair: kp,
       backend: 'noble',
     })
     const parts = signed.token.split('.')
     const sig = base64urlDecode(parts[2])
-    // Flip a byte inside the Ed25519 section (offset 3309 starts the Ed25519 sig per §4.4)
-    sig[3310] ^= 0x42
+    // Flip a byte inside the Ed25519 section (offset 2420 starts the Ed25519 sig per §4.4)
+    sig[2421] ^= 0x42
     const tampered = `${parts[0]}.${parts[1]}.${base64urlEncode(sig)}`
     const v = await verifyJWS({
       token: tampered,
@@ -214,7 +212,7 @@ describe('isSoftHsmSupported', () => {
     expect(isSoftHsmSupported('SLH-DSA-SHA2-128s')).toBe(true)
     expect(isSoftHsmSupported('SLH-DSA-SHA2-192s')).toBe(true)
     expect(isSoftHsmSupported('SLH-DSA-SHA2-256s')).toBe(true)
-    expect(isSoftHsmSupported('ML-DSA-65-Ed25519')).toBe(false)
+    expect(isSoftHsmSupported('ML-DSA-44-Ed25519')).toBe(false)
   })
 })
 
@@ -302,18 +300,18 @@ describe('standards compliance — JWS framing', () => {
     expect(decoded?.header?.alg).toBe('ML-DSA-87')
   })
 
-  it('draft-ietf-jose-pq-composite-sigs-06 §5.1: ML-DSA-65-Ed25519 alg + framed sig length', async () => {
-    const kp = await generateJwsKeyPair({ alg: 'ML-DSA-65-Ed25519', backend: 'noble' })
+  it('draft-ietf-jose-pq-composite-sigs-07 §5.1: ML-DSA-44-Ed25519 alg + framed sig length', async () => {
+    const kp = await generateJwsKeyPair({ alg: 'ML-DSA-44-Ed25519', backend: 'noble' })
     const signed = await signJWS({
-      alg: 'ML-DSA-65-Ed25519',
+      alg: 'ML-DSA-44-Ed25519',
       payload: PAYLOAD,
       keyPair: kp,
       backend: 'noble',
     })
     const decoded = decodeJWT(signed.token)
-    expect(decoded?.header?.alg).toBe('ML-DSA-65-Ed25519')
-    // draft-ietf-jose-pq-composite-sigs-06 §4: direct concat, ML-DSA first
-    expect(signed.signature.length).toBe(3309 + 64)
+    expect(decoded?.header?.alg).toBe('ML-DSA-44-Ed25519')
+    // draft-ietf-jose-pq-composite-sigs-07 §4: direct concat, ML-DSA first
+    expect(signed.signature.length).toBe(2420 + 64)
   })
 })
 
