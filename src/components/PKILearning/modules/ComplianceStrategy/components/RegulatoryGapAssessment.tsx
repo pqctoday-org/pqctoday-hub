@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { Button } from '@/components/ui/button'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import React, { useMemo, useState } from 'react'
 import { AlertTriangle, Globe, Info, ChevronRight } from 'lucide-react'
@@ -18,6 +17,7 @@ import {
   type CaseAnswer,
   type CaseTopicId,
 } from './regulatoryGapCase'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface RegulatoryGapAssessmentProps {
   selectedJurisdictions: string[]
@@ -110,24 +110,26 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
           production tools to establish applicable obligations, control facts and dependencies.
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button
-            className="btn-primary"
+          <RoleButton
+            emphasis="primary"
+            className=""
             onClick={() => {
               setAnswers(loadedCaseAnswers())
               setCaseLoaded(true)
             }}
           >
             Load fictional case
-          </Button>
-          <Button
-            className="btn-secondary"
+          </RoleButton>
+          <RoleButton
+            emphasis="secondary"
+            className=""
             onClick={() => {
               setAnswers(emptyCaseAnswers())
               setCaseLoaded(false)
             }}
           >
             Clear case answers
-          </Button>
+          </RoleButton>
         </div>
         <p className="text-sm">
           {caseLoaded
@@ -243,14 +245,14 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {gaps.length > 0 && (
-                    <span className="type-chip px-2 py-1 rounded-full bg-status-error/10 text-status-error border border-status-error/20">
+                    <TagChip className="px-2 py-1 bg-status-error/10 text-status-error border border-status-error/20">
                       {gaps.length} flagged topic{gaps.length !== 1 ? 's' : ''}
-                    </span>
+                    </TagChip>
                   )}
                   {met.length > 0 && (
-                    <span className="type-chip px-2 py-1 rounded-full bg-status-success/10 text-status-success border border-status-success/20">
+                    <TagChip className="px-2 py-1 bg-status-success/10 text-status-success border border-status-success/20">
                       {met.length} other topics
-                    </span>
+                    </TagChip>
                   )}
                 </div>
               </div>
@@ -258,12 +260,12 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
               {/* Secondary frameworks */}
               <div className="flex flex-wrap gap-1">
                 {jf.secondaryFrameworks.map((sf) => (
-                  <span
+                  <TagChip
                     key={sf}
-                    className="type-chip px-2 py-0.5 rounded border border-border text-muted-foreground"
+                    className="px-2 py-0.5 rounded border border-border text-muted-foreground"
                   >
                     {sf}
-                  </span>
+                  </TagChip>
                 ))}
               </div>
 
@@ -286,11 +288,11 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                     <div className="min-w-0 flex-1 space-y-1">
                       <p className="text-xs text-foreground leading-relaxed">{req.requirement}</p>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`type-chip px-1.5 py-0.5 rounded border ${CATEGORY_COLORS[req.category] ?? 'bg-muted text-muted-foreground border-border'}`}
+                        <TagChip
+                          className={`px-1.5 py-0.5 rounded border ${CATEGORY_COLORS[req.category] ?? 'bg-muted text-muted-foreground border-border'}`}
                         >
                           {req.category}
-                        </span>
+                        </TagChip>
                         <span className="text-xs text-muted-foreground">{req.framework}</span>
                         {req.deadline && (
                           <span className="text-xs text-primary font-semibold">
@@ -299,11 +301,11 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                         )}
                       </div>
                     </div>
-                    <span
-                      className={`type-chip px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[req.effort] ?? ''}`}
+                    <TagChip
+                      className={`px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[req.effort] ?? ''}`}
                     >
                       {req.effort}
-                    </span>
+                    </TagChip>
                   </div>
                 ))}
               </div>
@@ -359,11 +361,11 @@ export const RegulatoryGapAssessment: React.FC<RegulatoryGapAssessmentProps> = (
                     )}
                   </p>
                 </div>
-                <span
-                  className={`type-chip px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[gap.effort] ?? ''}`}
+                <TagChip
+                  className={`px-2 py-0.5 rounded border shrink-0 ${EFFORT_BADGE[gap.effort] ?? ''}`}
                 >
                   {gap.effort}
-                </span>
+                </TagChip>
               </div>
             ))}
           </div>

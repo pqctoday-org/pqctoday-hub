@@ -827,9 +827,9 @@ export const HybridSignatures: React.FC = () => {
           const constructionState = state[c.id]
           const hasKeys = constructionState?.keys !== null
           return (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={c.id}
-              variant={isActive ? 'gradient' : 'outline'}
               aria-pressed={isActive}
               onClick={() => setActiveConstruction(c.id)}
               className="flex items-center gap-2 text-sm relative"
@@ -839,7 +839,7 @@ export const HybridSignatures: React.FC = () => {
               {hasKeys && (
                 <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-status-success" />
               )}
-            </Button>
+            </RoleButton>
           )
         })}
       </div>

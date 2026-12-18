@@ -2,7 +2,7 @@
 import React from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { Expander } from '@/components/grammar'
-import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface PQCBusinessCaseExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -113,13 +113,10 @@ export const PQCBusinessCaseExercises: React.FC<PQCBusinessCaseExercisesProps> =
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    variant="gradient"
+                  <ExerciseStepButton
+                    stepIndex={exercise.step}
                     onClick={() => onNavigateToWorkshop(exercise.step)}
-                    className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-                  >
-                    Open {exercise.stepLabel} →
-                  </Button>
+                  />
                 </div>
               </div>
               <Expander compact title="Decision Checklist">

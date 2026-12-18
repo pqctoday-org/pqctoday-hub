@@ -20,11 +20,10 @@
  * a required `sectionId` that must match the module manifest's
  * `learnSections[].id`.
  */
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { useDeepLinkTarget } from './useDeepLinkTarget'
 import { isAutoRunFillActive } from '@/components/Simulation/autorun/autoRunFill'
-import { Expander } from '@/components/grammar'
 import { useModuleStore } from '@/store/useModuleStore'
 import { MANIFEST_BY_ID } from '../manifest/registry'
 import {
@@ -163,6 +162,10 @@ export const useSectionAnchors = (): void => {
           const el = entry.target as HTMLElement
           const id = el.dataset.sectionId ?? el.id
           if (!id) continue
+          if (el.getAttribute('data-section-open') === 'false') {
+            clear(id)
+            continue
+          }
           if (isHalfRead(entry)) {
             if (timers.has(id)) continue
             timers.set(
@@ -243,7 +246,6 @@ export const useActiveLearnPath = (): void => {
 export const LearnSection: React.FC<LearnSectionProps> = ({
   sectionId,
   title,
-  defaultOpen = true,
   steps = 'auto',
   bodyClassName,
   kind,
@@ -266,19 +268,9 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
   const offPath = !isLearnSectionInPath(manifest, sectionId, activePathId)
   const hidden = offPath && manifest?.offPathSections === 'hide' && !isTarget
 
-  // Open state is DERIVED, not synced in an effect: a deep-linked section is
-  // open because the URL names it, not because something called setState after
-  // render. `userToggled` stays null until the reader actually clicks, so a
-  // deep link opens the section without an effect-driven cascading render.
-  const [userToggled, setUserToggled] = useState<boolean | null>(null)
-  const isOpen = userToggled ?? (defaultOpen || isTarget)
-
   const ref = useRef<HTMLElement | null>(null)
   const headingId = `${useId()}-heading`
 
-  // Scroll only — the opening is handled by the derivation above. Deferred past
-  // paint so the expanded body has laid out first; scrolling to a collapsed
-  // height lands short.
   useEffect(() => {
     if (!isTarget) return
     const raf = requestAnimationFrame(() => {
@@ -288,16 +280,21 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
   }, [isTarget])
 
   // Mark read once half the section (see isHalfRead) has been on screen for a beat — but only
-  // while it is open, so a collapsed header scrolling past does not count as
-  // having read it. The dwell matches useSectionAnchors above: an accordion
-  // already expanded on arrival would otherwise be marked read on load.
+  // while it is open (LearnReader sets data-section-open="false" when folded).
   useEffect(() => {
     const el = ref.current
-    if (!el || !moduleId || !isOpen || hidden || isAutoRunFillActive()) return
+    if (!el || !moduleId || hidden || isAutoRunFillActive()) return
     let timer: ReturnType<typeof setTimeout> | undefined
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          if (el.getAttribute('data-section-open') === 'false') {
+            if (timer) {
+              clearTimeout(timer)
+              timer = undefined
+            }
+            continue
+          }
           if (isHalfRead(entry)) {
             if (timer) continue
             timer = setTimeout(() => {
@@ -317,7 +314,7 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
       observer.disconnect()
       if (timer) clearTimeout(timer)
     }
-  }, [moduleId, sectionId, isOpen, hidden, markLearnSectionRead])
+  }, [moduleId, sectionId, hidden, markLearnSectionRead])
 
   if (hidden) return null
 
@@ -331,41 +328,28 @@ export const LearnSection: React.FC<LearnSectionProps> = ({
       aria-labelledby={headingId}
       className={`border-b border-border pb-5 ${READER_SCROLL_MARGIN_CLASS}`}
     >
-      <Expander
-        open={isOpen}
-        onOpenChange={(next) => setUserToggled(next)}
-        className="border-b-0"
-        title={
-          /* The section's title is the page's section heading (teal, Fredoka). The labels sit after it
-             and wrap under it on a phone; the title wraps instead of overflowing. The lesson's own icon
-             is not drawn: the page mockup's sections are headings with text. */
-          <span className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3">
-            <h2
-              id={headingId}
-              className="type-section-title min-w-0 whitespace-normal text-heading"
-            >
-              {title}
-            </h2>
-            {optional || offPath ? (
-              <span className="flex flex-wrap gap-1.5">
-                {optional ? <OptionalReferenceBadge /> : null}
-                {offPath ? (
-                  <OffPathBadge pathLabel={resolveLearnPath(manifest, activePathId)?.label ?? ''} />
-                ) : null}
-              </span>
+      <div
+        data-learn-section-heading=""
+        className="flex min-w-0 flex-col items-start gap-1 py-2 sm:flex-row sm:items-center sm:gap-3"
+      >
+        <h2 id={headingId} className="type-section-title min-w-0 whitespace-normal text-heading">
+          {title}
+        </h2>
+        {optional || offPath ? (
+          <span className="flex flex-wrap gap-1.5">
+            {optional ? <OptionalReferenceBadge /> : null}
+            {offPath ? (
+              <OffPathBadge pathLabel={resolveLearnPath(manifest, activePathId)?.label ?? ''} />
             ) : null}
           </span>
-        }
-      >
-        {isOpen && (
-          <div className={`space-y-4 pt-1${bodyClassName ? ` ${bodyClassName}` : ''}`}>
-            <SubsectionSteps steps={steps} className="space-y-4">
-              {children}
-            </SubsectionSteps>
-            {moduleId ? <SectionReadControl moduleId={moduleId} sectionId={sectionId} /> : null}
-          </div>
-        )}
-      </Expander>
+        ) : null}
+      </div>
+      <div className={`space-y-4 pt-1${bodyClassName ? ` ${bodyClassName}` : ''}`}>
+        <SubsectionSteps steps={steps} className="space-y-4">
+          {children}
+        </SubsectionSteps>
+        {moduleId ? <SectionReadControl moduleId={moduleId} sectionId={sectionId} /> : null}
+      </div>
     </section>
   )
 }

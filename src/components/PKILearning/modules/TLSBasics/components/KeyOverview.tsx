@@ -5,6 +5,7 @@ import { Key, Shield, Lock, Eye } from 'lucide-react'
 import type { TraceEvent } from './CryptoLogDisplay'
 import type { TLSConfig } from '@/store/tls-learning.store'
 import { Button } from '@/components/ui/button'
+import { getCaTypeFromPem } from '../utils/caKeyType'
 
 interface KeyColumnProps {
   title: string
@@ -14,16 +15,10 @@ interface KeyColumnProps {
   color: 'blue' | 'purple'
 }
 
-// PEM bodies are base64 DER, so the text never names the algorithm: look for the FIPS 204
-// ML-DSA OIDs (2.16.840.1.101.3.4.3.17 to .19) in the decoded certificate instead.
-const isMlDsaCa = (caPem: string): boolean => {
-  try {
-    const bytes = atob(caPem.replace(/-----(BEGIN|END) CERTIFICATE-----|\s/g, ''))
-    const hex = Array.from(bytes, (c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
-    return ['11', '12', '13'].some((n) => hex.includes(`6086480165030403${n}`))
-  } catch {
-    return false
-  }
+// Resolve the Root CA display label from the certificate's SubjectPublicKeyInfo OID.
+const describeRootCaLabel = (caPem: string): string => {
+  const caType = getCaTypeFromPem(caPem)
+  return caType === 'Unknown' || caType === 'N/A' ? 'Root CA' : `${caType} Root CA`
 }
 
 const SECRET_DESCRIPTIONS: Record<string, string> = {
@@ -67,16 +62,17 @@ const KeyExchangeBadge: React.FC<{ algorithm: string }> = ({ algorithm }) => {
   return (
     <div className="flex items-center gap-2">
       {/* eslint-disable-next-line security/detect-object-injection -- type is a fixed union from getKeyExchangeType() */}
-      <span className={clsx('type-chip px-2 py-0.5 rounded border', colors[type])}>
+      <TagChip className={clsx('px-2 py-0.5 rounded border', colors[type])}>
         {/* eslint-disable-next-line security/detect-object-injection -- type is a fixed union from getKeyExchangeType() */}
         {labels[type]}
-      </span>
+      </TagChip>
       <span className="font-mono text-xs text-foreground">{algorithm}</span>
     </div>
   )
 }
 
 import { CertificateInspector } from './CertificateInspector'
+import { TagChip } from '@/components/grammar'
 
 // ... (existing helper functions) ...
 
@@ -210,7 +206,7 @@ export const KeyColumn: React.FC<KeyColumnProps> = ({ title, config, trace, side
                     </Button>
                   </div>
                   <div className="font-mono type-code text-foreground break-all px-1">
-                    {isMlDsaCa(config.certificates.caPem) ? 'ML-DSA Root CA' : 'RSA Root CA'}
+                    {describeRootCaLabel(config.certificates.caPem)}
                   </div>
                 </div>
               )}

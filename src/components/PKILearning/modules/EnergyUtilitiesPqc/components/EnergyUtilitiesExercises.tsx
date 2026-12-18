@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Expander } from '@/components/grammar'
-import { Play, ShieldAlert, Cpu, Clock, ClipboardCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Expander, TagChip } from '@/components/grammar'
+import { ShieldAlert, Cpu, Clock, ClipboardCheck } from 'lucide-react'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface EnergyUtilitiesWorkshopConfig {
   step: number
@@ -156,23 +156,18 @@ export const EnergyUtilitiesExercises: React.FC<EnergyUtilitiesExercisesProps> =
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="p-2 rounded-lg bg-primary/10 shrink-0 mt-0.5">{ex.icon}</div>
                   <div className="space-y-1 min-w-0">
-                    <span
-                      className={`inline-block type-chip px-2 py-0.5 rounded border ${ex.roleBadgeColor}`}
+                    <TagChip
+                      className={`inline-block px-2 py-0.5 rounded border ${ex.roleBadgeColor}`}
                     >
                       {ex.role}
-                    </span>
+                    </TagChip>
                     <h3 className="type-block-title">{ex.title}</h3>
                   </div>
                 </div>
-                <Button
-                  variant="gradient"
-                  size="sm"
+                <ExerciseStepButton
+                  stepIndex={ex.workshopStep}
                   onClick={() => handleJump(ex.workshopStep)}
-                  aria-label={ex.workshopLabel}
-                >
-                  <Play size={14} className="mr-1.5" />
-                  {ex.workshopLabel}
-                </Button>
+                />
               </div>
 
               <div className="space-y-2 text-sm text-foreground/85">

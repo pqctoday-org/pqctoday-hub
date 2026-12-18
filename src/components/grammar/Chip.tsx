@@ -73,9 +73,9 @@ export function chipLabel(
 }
 
 /**
- * The one chip: a pill, 11 px, Nunito 800, a 1.5 px border, the word always visible. The family
- * and word come from the registry (chipRegistry.ts); a word the family does not hold renders
- * nothing and fails the type check.
+ * The one chip: slightly rounded square corners, 11 px, Nunito 800, a 1.5 px border, the word
+ * always visible. The family and word come from the registry (chipRegistry.ts); a word the family
+ * does not hold renders nothing and fails the type check.
  */
 export function Chip(props: ChipProps) {
   const { family, word, className, title, tone } = props
@@ -88,7 +88,7 @@ export function Chip(props: ChipProps) {
       data-chip-tone={spec.tone}
       title={title}
       className={cn(
-        'type-chip inline-flex items-center gap-1 rounded-full border-[1.5px] px-2.5 py-1 whitespace-nowrap',
+        'type-chip inline-flex items-center gap-1 rounded-[6px] border-[1.5px] px-2.5 py-1 whitespace-nowrap',
         TONE_CLASS[spec.tone],
         BORDER_CLASS[spec.border ?? 'solid'],
         className

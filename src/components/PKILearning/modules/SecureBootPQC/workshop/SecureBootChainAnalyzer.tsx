@@ -4,7 +4,7 @@ import { Shield, AlertTriangle, CheckCircle, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { UEFI_KEY_TYPES, BOOT_CHAIN_STAGES } from '../data/secureBootConstants'
 import { DbxRevocationCheck } from './DbxRevocationCheck'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip, RoleButton } from '@/components/grammar'
 
 type AnalysisState = 'idle' | 'analyzed'
 
@@ -105,7 +105,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
       </div>
 
       {/* Key Hierarchy Diagram */}
-      <div className="glass-panel p-6">
+      <div className="rounded-2xl border border-border bg-card p-6">
         <h4 className="type-block-title mb-4">UEFI Key Hierarchy</h4>
 
         {/* Visual hierarchy */}
@@ -174,11 +174,11 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                               {keyType.name}
                             </code>
                             {isAnalyzed && analysis && (
-                              <span
-                                className={`type-chip px-2 py-0.5 rounded border capitalize ${PRIORITY_COLOR[analysis.risk]} border-current/30 bg-current/5`}
+                              <TagChip
+                                className={`px-2 py-0.5 rounded border capitalize ${PRIORITY_COLOR[analysis.risk]} border-current/30 bg-current/5`}
                               >
                                 {analysis.risk} risk
-                              </span>
+                              </TagChip>
                             )}
                           </span>
                           <span className="flex items-center gap-4 mt-1 flex-wrap">
@@ -257,10 +257,14 @@ export const SecureBootChainAnalyzer: React.FC = () => {
         {/* Analyze / Reset buttons */}
         <div className="flex gap-3 mt-5">
           {analysisState === 'idle' ? (
-            <Button onClick={handleAnalyze} variant="gradient" className="flex items-center gap-2">
+            <RoleButton
+              emphasis="primary"
+              onClick={handleAnalyze}
+              className="flex items-center gap-2"
+            >
               <Shield size={16} />
               Analyze PQC Requirements
-            </Button>
+            </RoleButton>
           ) : (
             <Button onClick={handleReset} variant="outline" className="flex items-center gap-2">
               Reset Analysis
@@ -271,7 +275,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
 
       {/* Size Impact Summary */}
       {analysisState === 'analyzed' && (
-        <div className="glass-panel p-6">
+        <div className="rounded-2xl border border-border bg-card p-6">
           <div className="flex items-center gap-2 mb-4">
             <Info size={16} className="text-primary" />
             <h4 className="type-block-title">db Storage Size Impact</h4>
@@ -299,7 +303,7 @@ export const SecureBootChainAnalyzer: React.FC = () => {
       )}
 
       {/* Boot Chain Stages */}
-      <div className="glass-panel p-6">
+      <div className="rounded-2xl border border-border bg-card p-6">
         <h4 className="type-block-title mb-4">Boot Chain: Signing Surfaces</h4>
         <div className="space-y-3 divide-y divide-border">
           {BOOT_CHAIN_STAGES.map((stage) => {
@@ -318,11 +322,11 @@ export const SecureBootChainAnalyzer: React.FC = () => {
                       <span className="flex-1 min-w-0">
                         <span className="flex items-center gap-2 flex-wrap">
                           <span className="text-sm font-medium text-foreground">{stage.name}</span>
-                          <span
-                            className={`type-chip px-1.5 py-0.5 rounded border capitalize ${PRIORITY_COLOR[stage.forgeryUrgency]} border-current/30`}
+                          <TagChip
+                            className={`px-1.5 py-0.5 rounded border capitalize ${PRIORITY_COLOR[stage.forgeryUrgency]} border-current/30`}
                           >
                             {stage.forgeryUrgency} migration urgency
-                          </span>
+                          </TagChip>
                         </span>
                         <span className="block type-small text-muted-foreground mt-0.5">
                           {stage.currentAlgorithm}

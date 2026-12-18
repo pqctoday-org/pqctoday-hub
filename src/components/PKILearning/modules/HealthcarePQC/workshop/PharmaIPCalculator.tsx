@@ -166,7 +166,7 @@ export const PharmaIPCalculator: React.FC = () => {
       </p>
 
       {/* ── Scenario years ─────────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <label
           htmlFor="pharma-base-year"
           className="block text-sm font-bold text-foreground mb-1 flex items-center gap-2"
@@ -192,7 +192,7 @@ export const PharmaIPCalculator: React.FC = () => {
       </div>
 
       {/* ── Pipeline Builder ──────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <FlaskConical size={16} className="text-primary" />
           Fictional Compound Records
@@ -466,7 +466,7 @@ export const PharmaIPCalculator: React.FC = () => {
       </div>
 
       {/* ── CRQC Year Slider ──────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-2">
           <label
             htmlFor="crqc-year"
@@ -495,7 +495,7 @@ export const PharmaIPCalculator: React.FC = () => {
       </div>
 
       {/* ── Value dashboard: total value and vulnerable-path value, separately ── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <DollarSign size={16} className="text-primary" />
           Value and Key-Protection Path
@@ -592,7 +592,7 @@ export const PharmaIPCalculator: React.FC = () => {
       </div>
 
       {/* ── R&D time from the visible steps ───────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <TrendingUp size={16} className="text-status-warning" />
           R&amp;D Time From the Steps You Entered
@@ -623,7 +623,7 @@ export const PharmaIPCalculator: React.FC = () => {
       </div>
 
       {/* ── Summary Panel ─────────────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Portfolio Summary

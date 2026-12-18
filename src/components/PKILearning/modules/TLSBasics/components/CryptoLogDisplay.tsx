@@ -17,6 +17,7 @@ import {
 import { clsx } from 'clsx'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 export interface TraceEvent {
   side: string
@@ -226,15 +227,11 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
         <div>
           {msgType && (
             <div className="mb-1.5">
-              <span
-                className={`type-chip px-1.5 py-0.5 rounded border inline-block ${
-                  msgType.isEncrypted
-                    ? 'bg-success/20 border-success/50 text-success'
-                    : `bg-muted border-border ${msgType.color}`
-                }`}
+              <TagChip
+                className={`px-1.5 py-0.5 rounded border inline-block ${msgType.isEncrypted ? 'bg-success/20 border-success/50 text-success' : `bg-muted border-border ${msgType.color}`}`}
               >
                 {msgType.type}
-              </span>
+              </TagChip>
               {flightNote && (
                 <p className="mt-0.5 type-small text-muted-foreground leading-snug">{flightNote}</p>
               )}
@@ -274,71 +271,53 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
   const getEventBadge = (type: string) => {
     if (type === 'wire_data')
       return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-secondary/20 text-secondary">WIRE</span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-secondary/20 text-secondary">WIRE</TagChip>
       )
     if (type === 'handshake_start')
-      return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-primary/20 text-primary">START</span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-primary/20 text-primary">START</TagChip>
     if (type === 'handshake_done')
-      return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-success/20 text-success">DONE</span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-success/20 text-success">DONE</TagChip>
     if (type === 'handshake_state')
-      return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-primary/10 text-primary">STATE</span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-primary/10 text-primary">STATE</TagChip>
     if (type === 'message_sent')
-      return <span className="type-chip px-1.5 py-0.5 rounded bg-success/20 text-success">TX</span>
+      return <TagChip className="px-1.5 py-0.5 rounded bg-success/20 text-success">TX</TagChip>
     if (type === 'message_received')
-      return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary">RX</span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary">RX</TagChip>
     if (type === 'alert')
       return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
+        <TagChip className="px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
           ALERT
-        </span>
+        </TagChip>
       )
     if (type === 'keylog')
-      return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-warning/20 text-warning">SECRET</span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-warning/20 text-warning">SECRET</TagChip>
     if (type.includes('crypto_trace_provider'))
       return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-accent/20 text-accent">
-          PROVIDER CONF
-        </span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-accent/20 text-accent">PROVIDER CONF</TagChip>
       )
     if (type.includes('crypto_trace_evp'))
       return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary">EVP OP</span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-tertiary/20 text-tertiary">EVP OP</TagChip>
       )
     if (type.includes('crypto_trace_coder'))
-      return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-warning/20 text-warning">CODEC</span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-warning/20 text-warning">CODEC</TagChip>
     if (type.includes('crypto_trace_init'))
       return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground">INIT</span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground">INIT</TagChip>
       )
     if (type.includes('crypto_trace'))
       return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-warning/10 text-warning/70">
-          INTERNAL
-        </span>
+        <TagChip className="px-1.5 py-0.5 rounded bg-warning/10 text-warning/70">INTERNAL</TagChip>
       )
     if (type === 'pkcs11_call')
-      return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-success/20 text-success">PKCS#11</span>
-      )
+      return <TagChip className="px-1.5 py-0.5 rounded bg-success/20 text-success">PKCS#11</TagChip>
     if (type === 'hsm_mode' || type === 'hsm_provider_loaded' || type === 'hsm_cert_minted')
-      return <span className="type-chip px-1.5 py-0.5 rounded bg-accent/20 text-accent">HSM</span>
+      return <TagChip className="px-1.5 py-0.5 rounded bg-accent/20 text-accent">HSM</TagChip>
     if (type === 'hsm_error')
       return (
-        <span className="type-chip px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
+        <TagChip className="px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
           HSM ERR
-        </span>
+        </TagChip>
       )
     return null
   }
@@ -417,16 +396,16 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                         if (info) {
                           return (
                             <>
-                              <span
+                              <TagChip
                                 className={clsx(
-                                  'type-chip px-1.5 py-0.5 rounded',
+                                  'px-1.5 py-0.5 rounded',
                                   info.isEncrypted
                                     ? 'bg-secondary/20 text-secondary'
                                     : 'bg-primary/20 text-primary'
                                 )}
                               >
                                 {info.badge}
-                              </span>
+                              </TagChip>
                               <span className="type-small text-muted-foreground">{info.type}</span>
                             </>
                           )
@@ -435,9 +414,9 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                       })()) ||
                       getEventBadge(evt.event)}
                   </div>
-                  <span
+                  <TagChip
                     className={clsx(
-                      'type-chip px-1.5 py-0.5 rounded border',
+                      'px-1.5 py-0.5 rounded border',
                       evt.side === 'client'
                         ? 'border-primary/30 text-primary'
                         : evt.side === 'server'
@@ -446,7 +425,7 @@ export const CryptoLogDisplay: React.FC<Props> = ({ events, title = 'Wire Data' 
                     )}
                   >
                     {evt.side}
-                  </span>
+                  </TagChip>
                 </div>
                 <div className="bg-muted/30 rounded border border-border p-2 overflow-x-auto">
                   {formatDetails(evt.details, evt.event)}

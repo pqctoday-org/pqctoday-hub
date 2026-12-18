@@ -24,6 +24,7 @@ import {
 import { ECU_ZONES, BUS_PROFILES, VEHICLE_TYPES } from '../data/vehicleArchitectureData'
 import type { ECUZoneConfig } from '../data/vehicleArchitectureData'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -119,17 +120,17 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <Cpu size={20} className="mx-auto text-primary mb-1" />
           <div className="type-stat">{stats.totalECUs}</div>
           <div className="text-xs text-muted-foreground">Total ECUs</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <ShieldAlert size={20} className="mx-auto text-status-error mb-1" />
           <div className="type-stat">{stats.highRiskZones}</div>
           <div className="text-xs text-muted-foreground">High Quantum Risk Zones</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <ShieldCheck size={20} className="mx-auto text-status-success mb-1" />
           <div className="type-stat">{stats.pqcFeasibleBusZones}</div>
           <div className="text-xs text-muted-foreground">PQC-Feasible Bus Zones</div>
@@ -137,7 +138,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
       </div>
 
       {/* Vehicle Type Selector */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Car size={16} className="text-primary" />
           Vehicle Type
@@ -165,7 +166,7 @@ export const VehicleArchitectureMapper: React.FC = () => {
       </div>
 
       {/* Architecture Style Toggle */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Zap size={16} className="text-primary" />
           Architecture Style
@@ -226,9 +227,9 @@ export const VehicleArchitectureMapper: React.FC = () => {
               >
                 {/* Zone name with color accent */}
                 <div className="flex w-full items-center justify-between mb-2">
-                  <span className={`type-chip px-2 py-0.5 rounded border ${ZONE_COLORS[zone.id]}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border ${ZONE_COLORS[zone.id]}`}>
                     {ZONE_LABELS[zone.id]}
-                  </span>
+                  </TagChip>
                   <ChevronRight
                     size={14}
                     className={`transition-transform ${isSelected ? 'rotate-90 text-primary' : 'text-muted-foreground'}`}
@@ -262,16 +263,16 @@ export const VehicleArchitectureMapper: React.FC = () => {
 
       {/* Zone Detail Panel */}
       {selectedZoneConfig && (
-        <div className="glass-panel p-5 space-y-5">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
           {/* Header */}
           <div className="flex items-start justify-between">
             <div>
               <h4 className="type-block-title flex items-center gap-2">
-                <span
-                  className={`type-chip px-2 py-0.5 rounded border ${ZONE_COLORS[selectedZoneConfig.id]}`}
+                <TagChip
+                  className={`px-2 py-0.5 rounded border ${ZONE_COLORS[selectedZoneConfig.id]}`}
                 >
                   {ZONE_LABELS[selectedZoneConfig.id]}
-                </span>
+                </TagChip>
                 {selectedZoneConfig.name}
               </h4>
               <p className="text-sm text-muted-foreground mt-1">{selectedZoneConfig.description}</p>

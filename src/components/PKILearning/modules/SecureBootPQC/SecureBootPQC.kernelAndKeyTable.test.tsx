@@ -10,7 +10,7 @@
  *    stacked block with its CNSA 2.0 / NSS line, and the text above the table names that column.
  */
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { SecureBootIntroduction } from './components/SecureBootIntroduction'
@@ -47,8 +47,7 @@ describe('Secure Boot: role line for the certification engineer', () => {
       "Start with 'What the lab tests', inside 'ML-DSA-65 for Firmware Signature Migration' on the Learn tab"
     )
     renderLearn()
-    const block = screen.getByRole('button', { name: /ML-DSA-65 for Firmware Signature Migration/ })
-    fireEvent.click(block)
+
     expect(screen.getByRole('heading', { name: 'What the lab tests' })).toBeInTheDocument()
   })
 })

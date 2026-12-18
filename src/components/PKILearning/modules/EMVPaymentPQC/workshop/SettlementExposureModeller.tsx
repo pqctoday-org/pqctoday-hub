@@ -13,9 +13,9 @@ import { Link } from 'react-router'
 import { Landmark, TriangleAlert, ShieldCheck, Clock } from 'lucide-react'
 import { SETTLEMENT_RAILS } from '../data/bankingData'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
-import { Button } from '@/components/ui/button'
 import { CRQC_ESTIMATES } from '@/data/regulatoryTimelines'
 import { UnresolvedEstimatesNotice } from '@/components/common/UnresolvedEstimatesNotice'
+import { RoleButton } from '@/components/grammar'
 
 /** Conservative / central / optimistic CRQC arrival bands, in calendar years. */
 const CRQC_BANDS = [
@@ -54,7 +54,7 @@ export const SettlementExposureModeller = () => {
   return (
     <div className="space-y-6">
       <UnresolvedEstimatesNotice detail="workshopExample" />
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Landmark size={20} className="text-primary" />
@@ -95,17 +95,17 @@ export const SettlementExposureModeller = () => {
             </legend>
             <div className="flex flex-wrap gap-1.5">
               {RETENTION_PRESETS.map((y) => (
-                <Button
+                <RoleButton
+                  emphasis="primary"
                   key={y}
                   type="button"
-                  variant={retention === y ? 'gradient' : 'outline'}
                   onClick={() => setRetention(y)}
                   className="px-2.5 py-1 text-xs"
                   aria-pressed={retention === y}
                   aria-label={`${y} year confidentiality lifetime`}
                 >
                   {y}y
-                </Button>
+                </RoleButton>
               ))}
             </div>
           </fieldset>
@@ -121,7 +121,7 @@ export const SettlementExposureModeller = () => {
       </section>
 
       <section
-        className={`glass-panel p-6 border-l-4 ${
+        className={`rounded-2xl border border-border bg-card p-6 border-l-4 ${
           result.exposed ? 'border-l-status-error' : 'border-l-status-success'
         }`}
       >
@@ -158,7 +158,7 @@ export const SettlementExposureModeller = () => {
         </div>
       </section>
 
-      <section className="glass-panel p-6 space-y-3">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
         <h4 className="type-block-title">{rail.label}</h4>
         <p className="text-sm text-muted-foreground">{rail.description}</p>
         <dl className="grid gap-3 sm:grid-cols-3 text-sm">

@@ -20,6 +20,7 @@ import {
   reviewContextKey,
   vendorDraftKey,
 } from './hsmMigrationRequirements'
+import { RoleButton } from '@/components/grammar'
 
 const PHASES = [
   {
@@ -189,7 +190,7 @@ export const HsmMigrationPlanner: React.FC = () => {
       </div>
 
       {/* Phase Selector */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-2 overflow-x-auto">
           {PHASES.map((phase, idx) => {
             const Icon = phase.icon
@@ -225,7 +226,7 @@ export const HsmMigrationPlanner: React.FC = () => {
 
       {/* Phase 1: Assessment */}
       {currentPhase === 0 && (
-        <div className="glass-panel p-6 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
           <h4 className="type-block-title">Phase 1: Assessment</h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -322,15 +323,15 @@ export const HsmMigrationPlanner: React.FC = () => {
             </div>
           </div>
 
-          <Button variant="gradient" onClick={() => setCurrentPhase(1)}>
+          <RoleButton emphasis="primary" onClick={() => setCurrentPhase(1)}>
             Proceed to Firmware Planning
-          </Button>
+          </RoleButton>
         </div>
       )}
 
       {/* Phase 2: Firmware Planning */}
       {currentPhase === 1 && (
-        <div className="glass-panel p-6 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
           <h4 className="type-block-title">Phase 2: Firmware Planning</h4>
 
           <div>
@@ -392,16 +393,16 @@ export const HsmMigrationPlanner: React.FC = () => {
             <Button variant="outline" onClick={() => setCurrentPhase(0)}>
               &larr; Back
             </Button>
-            <Button variant="gradient" onClick={() => setCurrentPhase(2)}>
+            <RoleButton emphasis="primary" onClick={() => setCurrentPhase(2)}>
               Proceed to Key Migration
-            </Button>
+            </RoleButton>
           </div>
         </div>
       )}
 
       {/* Phase 3: Key Migration */}
       {currentPhase === 2 && (
-        <div className="glass-panel p-6 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
           <h4 className="type-block-title">Phase 3: Key Migration</h4>
 
           {/* Backup Size Calculation */}
@@ -509,16 +510,16 @@ export const HsmMigrationPlanner: React.FC = () => {
             <Button variant="outline" onClick={() => setCurrentPhase(1)}>
               &larr; Back
             </Button>
-            <Button variant="gradient" onClick={() => setCurrentPhase(3)}>
+            <RoleButton emphasis="primary" onClick={() => setCurrentPhase(3)}>
               Proceed to Validation
-            </Button>
+            </RoleButton>
           </div>
         </div>
       )}
 
       {/* Phase 4: Validation */}
       {currentPhase === 3 && (
-        <div className="glass-panel p-6 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
           <h4 className="type-block-title">Phase 4: Validation Planning</h4>
           <p className="text-sm text-muted-foreground">
             Select the topics you have reviewed in this sample plan. These acknowledgments do not

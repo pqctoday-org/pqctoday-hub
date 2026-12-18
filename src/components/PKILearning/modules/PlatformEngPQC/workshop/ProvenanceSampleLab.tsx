@@ -8,7 +8,10 @@ export function ProvenanceSampleLab() {
   const [kind, setKind] = useState<'trusted' | 'changed-artifact' | 'changed-statement'>('trusted')
   const files = provenanceFilesForCase(kind)
   return (
-    <section aria-label="Signed provenance sample" className="glass-panel p-4 space-y-4">
+    <section
+      aria-label="Signed provenance sample"
+      className="rounded-2xl border border-border bg-card p-4 space-y-4"
+    >
       <h3 className="type-block-title">Verify a signed fictional build statement</h3>
       <p className="text-sm text-muted-foreground">
         Download all six files into one empty directory, then run the copied Python verifier with

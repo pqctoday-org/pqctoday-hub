@@ -4,6 +4,7 @@ import React from 'react'
 import { COVERAGE_GRID, REGION_LABELS, ORG_TYPE_LABELS } from '../data'
 import type { RegionKey, OrgTypeKey } from '../data'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 export interface GridSelection {
   region: RegionKey
@@ -123,16 +124,12 @@ export const CoverageGrid: React.FC<CoverageGridProps> = ({ selection, onSelect 
           {/* Org list */}
           <div className="flex flex-wrap gap-2">
             {selectedCell.orgs.map((org, idx) => (
-              <span
+              <TagChip
                 key={idx}
-                className={`inline-flex items-center px-3 py-1.5 rounded-full type-chip border ${
-                  org === '—'
-                    ? 'text-muted-foreground border-border bg-muted/20'
-                    : 'text-foreground border-primary/30 bg-primary/5'
-                }`}
+                className={`inline-flex items-center px-3 py-1.5 border ${org === '—' ? 'text-muted-foreground border-border bg-muted/20' : 'text-foreground border-primary/30 bg-primary/5'}`}
               >
                 {org}
-              </span>
+              </TagChip>
             ))}
           </div>
 

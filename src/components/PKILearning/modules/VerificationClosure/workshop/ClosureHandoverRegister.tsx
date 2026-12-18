@@ -85,7 +85,7 @@ export function ClosureHandoverRegister() {
             preserved; this draft can still be inspected or downloaded. Save is unavailable.
           </p>
         )}
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h3 className="type-block-title mb-1">Sample closure &amp; BAU handover checklist</h3>
           <p className="text-sm text-muted-foreground">
             Use fictional owners, dates and acknowledgments to explore a closure discussion. This
@@ -95,7 +95,7 @@ export function ClosureHandoverRegister() {
           </p>
         </div>
 
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-2">
             Handover register ({ownedCount}/{CAPABILITIES.length} assigned)
           </h4>
@@ -127,7 +127,7 @@ export function ClosureHandoverRegister() {
           </div>
         </div>
 
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-2">Entered sample acknowledgments</h4>
           <div className="space-y-1.5">
             {CRITERIA.map((c) => (
@@ -157,7 +157,7 @@ export function ClosureHandoverRegister() {
         </div>
 
         <div
-          className={`glass-panel border p-4 ${ready ? 'border-status-success/40' : 'border-status-warning/30'}`}
+          className={`rounded-2xl border border-border bg-card border p-4 ${ready ? 'border-status-success/40' : 'border-status-warning/30'}`}
         >
           <div className="flex items-center gap-2 text-sm font-semibold">
             {ready ? (

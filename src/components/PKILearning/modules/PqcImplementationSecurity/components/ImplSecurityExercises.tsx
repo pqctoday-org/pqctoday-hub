@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { Play, Code2, ShieldAlert, Cpu, ClipboardCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Code2, ShieldAlert, Cpu, ClipboardCheck } from 'lucide-react'
 import { Expander } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface ImplSecurityWorkshopConfig {
   step: number
@@ -172,15 +172,10 @@ export const ImplSecurityExercises: React.FC<ImplSecurityExercisesProps> = ({
                     <span>{ex.title}</span>
                   </h3>
                 </div>
-                <Button
-                  variant="gradient"
-                  size="sm"
+                <ExerciseStepButton
+                  stepIndex={ex.workshopStep}
                   onClick={() => handleJump(ex.workshopStep)}
-                  className="shrink-0"
-                >
-                  <Play size={14} className="mr-1.5" />
-                  {ex.workshopLabel}
-                </Button>
+                />
               </div>
 
               <div className="space-y-2 text-xs leading-relaxed">

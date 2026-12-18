@@ -5,6 +5,7 @@
  * server panel. The lens (Form or Config) of a party panel is the same segmented control.
  */
 import { PickerField } from '@/components/grammar'
+import type { SampleChainDepth } from '../utils/sampleTrust'
 import {
   applyChoice,
   CIPHER_SUITES,
@@ -66,6 +67,33 @@ export function MessageView({
       options={[
         { value: 'text', label: 'Text' },
         { value: 'hex', label: 'Hex' },
+      ]}
+    />
+  )
+}
+
+/** 3-tier (Root -> Intermediate -> Leaf) or 2-tier (Root -> Leaf) sample chain depth. */
+export function ChainDepthChoice({
+  side,
+  value,
+  onChange,
+  disabled,
+}: {
+  side: 'client' | 'server'
+  value: SampleChainDepth
+  onChange: (v: SampleChainDepth) => void
+  disabled?: boolean
+}) {
+  return (
+    <PickerField
+      id={`${side}-chain-depth`}
+      label="Chain depth"
+      value={value}
+      disabled={disabled}
+      onChange={(v) => onChange(v === '2-tier' ? '2-tier' : '3-tier')}
+      options={[
+        { value: '3-tier', label: '3-tier (Root → Int → Leaf)' },
+        { value: '2-tier', label: '2-tier (Root → Leaf)' },
       ]}
     />
   )

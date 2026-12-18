@@ -21,6 +21,16 @@ describe('getModuleDeepLink', () => {
   it('returns defaults when no URL params', () => {
     const result = getModuleDeepLink()
     expect(result).toEqual({
+      initialTab: 'visual',
+      initialStep: 0,
+      initialFlow: null,
+      stepGiven: false,
+    })
+  })
+
+  it('opens Learn when ?section= is given without ?tab=', () => {
+    setSearch('?section=harvest-now')
+    expect(getModuleDeepLink()).toEqual({
       initialTab: 'learn',
       initialStep: 0,
       initialFlow: null,
@@ -51,7 +61,7 @@ describe('getModuleDeepLink', () => {
   it('ignores invalid tab values', () => {
     setSearch('?tab=invalid')
     expect(getModuleDeepLink()).toEqual({
-      initialTab: 'learn',
+      initialTab: 'visual',
       initialStep: 0,
       initialFlow: null,
       stepGiven: false,
@@ -61,7 +71,7 @@ describe('getModuleDeepLink', () => {
   it('clamps negative step to 0', () => {
     setSearch('?step=-1')
     expect(getModuleDeepLink()).toEqual({
-      initialTab: 'learn',
+      initialTab: 'visual',
       initialStep: 0,
       initialFlow: null,
       stepGiven: false,
@@ -71,27 +81,27 @@ describe('getModuleDeepLink', () => {
   it('ignores non-numeric step', () => {
     setSearch('?step=abc')
     expect(getModuleDeepLink()).toEqual({
-      initialTab: 'learn',
+      initialTab: 'visual',
       initialStep: 0,
       initialFlow: null,
       stepGiven: false,
     })
   })
 
-  it('clamps step to maxStep', () => {
+  it('clamps step to maxStep and opens workshop', () => {
     setSearch('?step=99')
     expect(getModuleDeepLink({ maxStep: 4 })).toEqual({
-      initialTab: 'learn',
+      initialTab: 'workshop',
       initialStep: 4,
       initialFlow: null,
       stepGiven: true,
     })
   })
 
-  it('allows step within bounds', () => {
+  it('allows step within bounds and opens workshop', () => {
     setSearch('?step=2')
     expect(getModuleDeepLink({ maxStep: 4 })).toEqual({
-      initialTab: 'learn',
+      initialTab: 'workshop',
       initialStep: 2,
       initialFlow: null,
       stepGiven: true,
@@ -118,20 +128,20 @@ describe('getModuleDeepLink', () => {
     })
   })
 
-  it('handles step=0 explicitly', () => {
+  it('handles step=0 explicitly and opens workshop', () => {
     setSearch('?step=0')
     expect(getModuleDeepLink()).toEqual({
-      initialTab: 'learn',
+      initialTab: 'workshop',
       initialStep: 0,
       initialFlow: null,
       stepGiven: true,
     })
   })
 
-  it('parses ?flow=btc', () => {
+  it('parses ?flow=btc and opens workshop', () => {
     setSearch('?flow=btc')
     expect(getModuleDeepLink()).toEqual({
-      initialTab: 'learn',
+      initialTab: 'workshop',
       initialStep: 0,
       initialFlow: 'btc',
       stepGiven: false,

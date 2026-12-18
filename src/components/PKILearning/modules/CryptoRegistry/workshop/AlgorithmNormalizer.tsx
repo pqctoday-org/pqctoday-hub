@@ -4,6 +4,7 @@ import { Search, CheckCircle2, XCircle } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { normalizeAlgorithmName } from '@/data/cyclonedxCryptoRegistry'
+import { TagChip } from '@/components/grammar'
 
 /**
  * Algorithm Name Normalizer — the "one mechanism, many names" problem made
@@ -36,7 +37,7 @@ export function AlgorithmNormalizer() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <Search size={18} className="text-primary" />
           <h3 className="type-block-title">Resolve a messy identifier</h3>
@@ -69,7 +70,10 @@ export function AlgorithmNormalizer() {
         </div>
       </div>
 
-      <section className="glass-panel p-4 space-y-2" aria-label="Sample deployment policy">
+      <section
+        className="rounded-2xl border border-border bg-card p-4 space-y-2"
+        aria-label="Sample deployment policy"
+      >
         <FilterDropdown
           label="Deployment profile"
           items={Object.entries(SIGNING_PROFILES).map(([id, entry]) => ({
@@ -94,7 +98,7 @@ export function AlgorithmNormalizer() {
       </section>
 
       {searched && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           {match ? (
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-status-success">
@@ -108,12 +112,12 @@ export function AlgorithmNormalizer() {
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[...new Set(match.family.variant.map((v) => v.primitive))].map((p) => (
-                  <span
+                  <TagChip
                     key={p}
-                    className="type-chip rounded bg-muted/50 px-1.5 py-0.5 text-muted-foreground"
+                    className="rounded bg-muted/50 px-1.5 py-0.5 text-muted-foreground"
                   >
                     {p}
-                  </span>
+                  </TagChip>
                 ))}
               </div>
               {match.family.standard.length > 0 && (

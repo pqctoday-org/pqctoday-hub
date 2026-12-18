@@ -39,6 +39,7 @@ import {
   SEVERITY_COLORS,
   SEVERITY_LABELS,
 } from '../data/emvConstants'
+import { RoleButton } from '@/components/grammar'
 
 // The local CollapsibleSection this module used to declare was replaced by the
 // shared, anchored LearnSection (2026-07-30) so that industry deep links can
@@ -899,10 +900,10 @@ export const EMVPaymentIntroduction: React.FC<EMVPaymentIntroductionProps> = ({
       </LearnSection>
 
       <div className="flex items-center justify-start">
-        <Button variant="gradient" onClick={() => onNavigateToWorkshop()}>
+        <RoleButton emphasis="primary" onClick={() => onNavigateToWorkshop()}>
           <ShieldCheck size={16} className="mr-2" />
           Start Workshop
-        </Button>
+        </RoleButton>
       </div>
       <ReadingCompleteButton />
     </div>

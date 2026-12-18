@@ -139,6 +139,31 @@ const describeCertificateAlgorithms = (output: string) => {
   return primary ? { key, signature, primary } : null
 }
 
+// Split a multi-certificate PEM bundle (e.g. Leaf + Intermediate CA) into individual blocks.
+const extractPemBlocks = (pem: string): string[] => {
+  const matches = pem.match(/-----BEGIN [^-]+-----[\s\S]+?-----END [^-]+-----/g)
+  if (matches && matches.length > 0) return matches
+  return pem.trim() ? [pem] : []
+}
+
+// Compute exact DER byte size of a single PEM block (base64 decoded), or null if unreadable.
+const derByteLength = (block: string): number | null => {
+  try {
+    const b64 = block.replace(/-----BEGIN [^-]+-----|-----END [^-]+-----|\s+/g, '')
+    if (!b64) return null
+    return atob(b64).length
+  } catch {
+    return null
+  }
+}
+
+const chainTabLabel = (idx: number, total: number): string => {
+  if (idx === 0) return 'Cert 1 (Leaf)'
+  if (idx === 1 && total === 2) return 'Cert 2 (Intermediate CA)'
+  if (idx === total - 1 && total >= 3) return `Cert ${idx + 1} (Root CA)`
+  return `Cert ${idx + 1} (Intermediate CA)`
+}
+
 export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   isOpen,
   onClose,
@@ -146,18 +171,28 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   title,
 }) => {
   const [viewMode, setViewMode] = useState<'tree' | 'raw'>('tree')
+  const [selectedCertIdx, setSelectedCertIdx] = useState(0)
   const [parsedOutput, setParsedOutput] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const pemBlocks = React.useMemo(() => extractPemBlocks(pem), [pem])
+  const safeIdx = selectedCertIdx < pemBlocks.length ? selectedCertIdx : 0
+  // eslint-disable-next-line security/detect-object-injection
+  const activePem = pemBlocks[safeIdx] ?? pem
+
   useEffect(() => {
-    if (isOpen && pem) {
-      parseCertificate(pem)
+    setSelectedCertIdx(0)
+  }, [pem])
+
+  useEffect(() => {
+    if (isOpen && activePem) {
+      parseCertificate(activePem)
     } else {
       setParsedOutput(null)
       setError(null)
     }
-  }, [isOpen, pem])
+  }, [isOpen, activePem])
 
   const parseCertificate = async (certPem: string) => {
     setIsLoading(true)
@@ -330,6 +365,14 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
   // the text (subject, SAN, extensions) are never used.
 
   const pqcAlgos = parsedOutput ? describeCertificateAlgorithms(parsedOutput) : null
+  const activeDerBytes = derByteLength(activePem)
+  const totalChainDerBytes =
+    pemBlocks.length > 1
+      ? pemBlocks.reduce<number | null>((acc, block) => {
+          const b = derByteLength(block)
+          return acc !== null && b !== null ? acc + b : null
+        }, 0)
+      : activeDerBytes
   const dialogRef = useFocusTrap(isOpen, onClose)
 
   // --- Main Render ---
@@ -393,6 +436,29 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
                 </Button>
               </div>
             </div>
+
+            {/* Chain Level Tabs (when inspecting a multi-certificate wire bundle) */}
+            {pemBlocks.length > 1 && (
+              <div className="flex flex-wrap items-center gap-1.5 px-4 py-2 border-b bg-muted/20">
+                <span className="text-xs text-muted-foreground mr-1">
+                  Chain ({pemBlocks.length} certificates):
+                </span>
+                {pemBlocks.map((_, idx) => (
+                  <Button
+                    key={idx}
+                    variant="ghost"
+                    onClick={() => setSelectedCertIdx(idx)}
+                    className={`px-2.5 py-1 text-xs font-medium rounded transition-colors max-md:min-h-touch ${
+                      safeIdx === idx
+                        ? 'bg-primary/15 text-primary border border-primary/40 font-semibold'
+                        : 'text-muted-foreground hover:text-foreground border border-transparent'
+                    }`}
+                  >
+                    {chainTabLabel(idx, pemBlocks.length)}
+                  </Button>
+                ))}
+              </div>
+            )}
 
             {/* Content */}
             <div className="flex-grow overflow-hidden relative bg-muted/10">
@@ -468,7 +534,13 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
             {/* Footer */}
             <div className="p-3 border-t bg-muted/30 type-small text-muted-foreground flex justify-between">
               <span>Powered by OpenSSL 3.6.3 (WASM)</span>
-              <span className="font-mono">{pem.length} B loaded</span>
+              <span className="font-mono">
+                {activeDerBytes !== null
+                  ? pemBlocks.length > 1 && totalChainDerBytes !== null
+                    ? `${activeDerBytes.toLocaleString()} B DER · Chain (${pemBlocks.length} certs): ${totalChainDerBytes.toLocaleString()} B DER (${pem.length.toLocaleString()} B PEM)`
+                    : `${activeDerBytes.toLocaleString()} B DER (${activePem.length.toLocaleString()} B PEM)`
+                  : `${pem.length} B loaded`}
+              </span>
             </div>
           </div>
         </div>

@@ -3,7 +3,7 @@ import React from 'react'
 import { Link } from 'react-router'
 import { Info } from 'lucide-react'
 import { getStandard } from '@/data/standardsRegistry'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import {
   SOURCE_CLAIMS,
   type ClaimMaturity,
@@ -33,23 +33,21 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string }> = ({ id, 
         <span className="type-code font-mono px-1.5 py-0.5 rounded bg-card border border-border text-muted-foreground">
           {claim.id}
         </span>
-        <span
-          className={`type-chip inline-block px-2 py-0.5 rounded border ${
-            MATURITY_BADGE[claim.claimStatus]
-          }`}
+        <TagChip
+          className={`inline-block px-2 py-0.5 rounded border ${MATURITY_BADGE[claim.claimStatus]}`}
         >
           {claim.claimStatus}
-        </span>
-        <span className="inline-block type-chip px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
+        </TagChip>
+        <TagChip className="inline-block px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
           AI role: {claim.causalRole}
-        </span>
-        <span className="inline-block type-chip px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
+        </TagChip>
+        <TagChip className="inline-block px-2 py-0.5 rounded border bg-card border-border text-muted-foreground">
           scope: {claim.scopeLevel}
-        </span>
+        </TagChip>
         {chip ? (
-          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
+          <TagChip className="inline-block px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
             {chip}
-          </span>
+          </TagChip>
         ) : null}
       </div>
 

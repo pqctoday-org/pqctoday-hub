@@ -33,6 +33,7 @@ import {
   MPC_HSM_VARIANTS,
   TAKEAWAYS_MATRIX,
 } from '../data/custodyThreatsData'
+import { TagChip } from '@/components/grammar'
 
 interface CustodyThreatsIntroductionProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -293,9 +294,9 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="type-block-title">Case 1 — Bybit (21 February 2025)</h3>
-            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary">
+            <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary">
               UI Tampering + Blind Signing + delegatecall
-            </span>
+            </TagChip>
           </div>
           <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-2.1a-bybit" chip="Victim Statement (2025-02-26)" />
@@ -320,9 +321,9 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <div className="space-y-3 border-t border-border pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="type-block-title">Case 2 — Drift (1 April 2026)</h3>
-            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary">
+            <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary">
               Social Engineering + Durable Nonce Pre-Approvals
-            </span>
+            </TagChip>
           </div>
           <div className="grid grid-cols-1 divide-y divide-border">
             <ClaimLine id="DA-2.4a" chip="Victim Loss & Recovery Pool (2026-04-16)" />
@@ -345,9 +346,9 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <div className="space-y-3 border-t border-border pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="type-block-title">Case 3 — {BINANCE_INCIDENT_METADATA.title}</h3>
-            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary">
+            <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary">
               Signing-Service Abuse + EIP-7702 Persistence
-            </span>
+            </TagChip>
           </div>
 
           <p className="text-xs text-muted-foreground">

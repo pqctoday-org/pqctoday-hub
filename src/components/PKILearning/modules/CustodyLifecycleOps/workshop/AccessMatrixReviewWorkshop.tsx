@@ -16,7 +16,7 @@ export const AccessMatrixReviewWorkshop: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-5 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h3 className="type-block-title flex items-center gap-2">
             <ShieldCheck size={16} className="text-primary" aria-hidden="true" />
@@ -41,7 +41,7 @@ export const AccessMatrixReviewWorkshop: React.FC = () => {
           const isCorrect = isMarked === row.isConflict
           const inputId = `w15-${row.id}`
           return (
-            <div key={row.id} className="glass-panel p-4 space-y-2.5">
+            <div key={row.id} className="rounded-2xl border border-border bg-card p-4 space-y-2.5">
               <div className="flex items-start gap-3">
                 <input
                   id={inputId}

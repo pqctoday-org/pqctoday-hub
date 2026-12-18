@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { Button } from '@/components/ui/button'
-import { ClosedSection } from '@/components/grammar'
+import { ClosedSection, TagChip } from '@/components/grammar'
 import { Input } from '@/components/ui/input'
 import { EvidenceCite } from '../components/FheEvidenceCite'
 import {
@@ -79,7 +79,7 @@ const WhatYouSee: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 )
 
 const IllustrationLabel: React.FC = () => (
-  <p className="type-chip inline-block rounded-full border border-warning/50 bg-warning/10 px-2 py-0.5 text-warning">
+  <p className="type-chip inline-block rounded-[6px] border border-warning/50 bg-warning/10 px-2 py-0.5 text-warning">
     Illustration (simplified, not real encryption)
   </p>
 )
@@ -227,7 +227,7 @@ const NoiseBudgetDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) =
         </Button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="glass-panel p-3 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-3 space-y-2">
           <p className="text-sm font-semibold text-foreground">CKKS: levels left</p>
           <Bar
             pct={levelPct}
@@ -252,7 +252,7 @@ const NoiseBudgetDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) =
             ))}
           </ul>
         </div>
-        <div className="glass-panel p-3 space-y-2">
+        <div className="rounded-2xl border border-border bg-card p-3 space-y-2">
           <p className="text-sm font-semibold text-foreground">TFHE: noise</p>
           <Bar
             pct={noise}
@@ -276,7 +276,7 @@ const NoiseBudgetDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) =
           </ul>
         </div>
       </div>
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
         <p>
           <strong className="text-foreground">Measured:</strong> one CKKS bootstrap at N = 2¹⁶ took{' '}
           {BOOTSTRAP_MEASURED.map((b, i) => (
@@ -337,7 +337,7 @@ const TfheBitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
   const bits = Array.from({ length: TOY_BITS }, (_, i) => (word >> (TOY_BITS - 1 - i)) & 1)
   const regionOf = (i: number) => (i === 0 ? 'padding' : i <= 4 ? 'message' : 'noise')
   return (
-    <div className="glass-panel p-3 space-y-3">
+    <div className="rounded-2xl border border-border bg-card p-3 space-y-3">
       <p className="text-sm font-semibold text-foreground">TFHE: message in the top bits</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="text-xs text-muted-foreground space-y-1">
@@ -551,7 +551,7 @@ const EncodeDecodeDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) 
         alone does not establish confidentiality. Our HSM decryption policy v2 releases this rounded
         integer to the data owner.
       </p>
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground">
         <strong className="text-foreground">Measured:</strong> our HSM owner releases at
         precisionBits 20 kept{' '}
         {RELEASE_PRECISION_MEASURED.map((m, i) => (
@@ -623,7 +623,7 @@ const CircuitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
           { title: 'TFHE (data-oblivious)', code: p.tfhe },
           { title: 'CKKS (add and multiply only)', code: p.ckks },
         ].map((c) => (
-          <div key={c.title} className="glass-panel p-3 min-w-0">
+          <div key={c.title} className="rounded-2xl border border-border bg-card p-3 min-w-0">
             <p className="text-sm font-semibold text-foreground mb-2">{c.title}</p>
             <pre className="text-xs font-mono text-foreground bg-muted rounded p-2 overflow-x-auto whitespace-pre">
               {c.code}
@@ -632,7 +632,7 @@ const CircuitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         ))}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <div className="glass-panel p-3 space-y-1">
+        <div className="rounded-2xl border border-border bg-card p-3 space-y-1">
           <p className="text-sm font-semibold text-foreground">TFHE</p>
           <p className="text-muted-foreground">
             Operations: <span className="text-foreground">{p.tfheOps}</span>
@@ -646,7 +646,7 @@ const CircuitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
           )}
           <p className="text-muted-foreground">{p.tfheNote}</p>
         </div>
-        <div className="glass-panel p-3 space-y-1">
+        <div className="rounded-2xl border border-border bg-card p-3 space-y-1">
           <p className="text-sm font-semibold text-foreground">CKKS</p>
           <p className="text-muted-foreground">
             Operations: <span className="text-foreground">{p.ckksOps}</span>
@@ -658,7 +658,7 @@ const CircuitDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         </div>
       </div>
       <CkksAccuracyCheck onComplete={onInteract} />
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground">
         TFHE-rs CPU benchmark, FheUint64 (vendor figures, AWS hpc8a.96xlarge): add{' '}
         {TFHE_RS_U64_MS.add} ms, compare {TFHE_RS_U64_MS.compare} ms, select {TFHE_RS_U64_MS.select}{' '}
         ms, multiply {TFHE_RS_U64_MS.mul} ms, divide {(TFHE_RS_U64_MS.div / 1000).toFixed(2)} s.
@@ -789,7 +789,7 @@ const StreamDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         </div>
       </div>
 
-      <div className="glass-panel p-3 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-3 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <p className="text-sm font-semibold text-foreground">
             Token → network → FHE server, {fmtInt(calls)} calls of {limbs} limb
@@ -825,7 +825,10 @@ const StreamDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         </p>
       </div>
 
-      <div className="glass-panel p-3 space-y-1 text-sm" aria-live="polite">
+      <div
+        className="rounded-2xl border border-border bg-card p-3 space-y-1 text-sm"
+        aria-live="polite"
+      >
         <p className="font-semibold text-foreground">
           {dev.label}, {limbs} limb{limbs > 1 ? 's' : ''} per call
         </p>
@@ -866,7 +869,7 @@ const StreamDemo: React.FC<{ onInteract: () => void }> = ({ onInteract }) => {
         )}
       </div>
 
-      <div className="glass-panel p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
+      <div className="rounded-2xl border border-border bg-card p-3 bg-muted/30 text-xs text-muted-foreground space-y-1">
         <p>
           <strong className="text-foreground">Trade-off:</strong> smaller chunks need less token
           memory but more calls. In the first version every call paid a fixed cost (the token
@@ -1017,17 +1020,13 @@ export const FheConceptsWorkshop: React.FC<{
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>Progress:</span>
           {cards.map((c) => (
-            <span
+            <TagChip
               key={c.id}
-              className={`type-chip px-2 py-0.5 rounded-full border ${
-                done.has(c.id)
-                  ? 'border-success text-success bg-success/10'
-                  : 'border-border text-muted-foreground'
-              }`}
+              className={`px-2 py-0.5 border ${done.has(c.id) ? 'border-success text-success bg-success/10' : 'border-border text-muted-foreground'}`}
             >
               {c.short}
               {done.has(c.id) && ' ✓'}
-            </span>
+            </TagChip>
           ))}
         </div>
         {cards.map((c) => (

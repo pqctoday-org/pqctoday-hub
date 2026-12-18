@@ -148,7 +148,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
 
       {/* Step Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="glass-panel p-5 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <h3 className="type-block-title flex items-center gap-2">
             <Eye size={16} className="text-primary" aria-hidden="true" />
             1. What the Compromised Frontend Displays vs Submits
@@ -200,7 +200,7 @@ export const BlindVsClearWorkshop: React.FC<BlindVsClearProps> = ({ initialPrese
           </div>
         </div>
 
-        <div className="glass-panel p-5 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <h3 className="type-block-title flex items-center gap-2">
             <Lock size={16} className="text-primary" aria-hidden="true" />
             2. Custody Boundary Mode Before C_Sign(CKM_ECDSA)

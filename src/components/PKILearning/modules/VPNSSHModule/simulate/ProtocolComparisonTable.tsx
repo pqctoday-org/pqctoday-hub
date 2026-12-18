@@ -9,7 +9,7 @@ import {
   type CryptoMode,
 } from '../data/protocolSizeComparisons'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { tlsSample } from '../data/measuredTlsHandshake'
 import { MeasuredSshSamples } from './MeasuredSshSamples'
 
@@ -189,11 +189,11 @@ export const ProtocolComparisonTable: React.FC = () => {
                   {entry.protocol}
                 </td>
                 <td className="p-2">
-                  <span
-                    className={`type-chip px-2 py-0.5 rounded border font-bold ${MODE_COLORS[entry.mode]}`}
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border font-bold ${MODE_COLORS[entry.mode]}`}
                   >
                     {entry.modeLabel}
-                  </span>
+                  </TagChip>
                 </td>
                 <td className="p-2 text-muted-foreground">{entry.kexAlgorithm}</td>
                 <td className="p-2 text-right text-foreground font-medium">

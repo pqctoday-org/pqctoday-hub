@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { HW_CLAIM_CARDS, FIVE_HW_QUESTIONS, type HwPartId } from '../data/custodyPqcData'
 import type { ClaimMaturity } from '../data/sourceClaims'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
+import { TagChip } from '@/components/grammar'
 
 interface Props {
   initialPreset?: string
@@ -47,7 +48,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
 
   return (
     <div className="space-y-6 w-full">
-      <div className="glass-panel p-6 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Cpu className="text-primary" size={20} aria-hidden="true" />
@@ -55,9 +56,9 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
               W13: Hardware Wallet &ldquo;Quantum-Ready&rdquo; Claim Reader
             </h2>
           </div>
-          <span className="type-chip px-2.5 py-1 rounded-full bg-muted border border-border text-muted-foreground">
+          <TagChip className="px-2.5 py-1 bg-muted border border-border text-muted-foreground">
             Fully classified: {completedCount}/{HW_CLAIM_CARDS.length}
-          </span>
+          </TagChip>
         </div>
         <p className="text-sm text-muted-foreground">
           Dissect six hardware-wallet and secure-element statements into the four architectural
@@ -67,7 +68,7 @@ export const HwWalletClaimReaderWorkshop: React.FC<Props> = ({ initialPreset }) 
       </div>
 
       {/* Card selector */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap gap-2">
           {HW_CLAIM_CARDS.map((c) => {
             const active = c.id === card.id

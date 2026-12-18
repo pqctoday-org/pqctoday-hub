@@ -15,7 +15,7 @@ import {
   Microscope,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 import { Link } from 'react-router'
 
 export interface WorkshopConfig {
@@ -248,9 +248,9 @@ export const EntropyExercises: React.FC<EntropyExercisesProps> = ({
           Ready to test what you&apos;ve learned about entropy and randomness?
         </p>
         <Link to="/learn/quiz?category=entropy-randomness">
-          <Button variant="gradient">
+          <RoleButton emphasis="primary">
             Take the Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </Link>
       </section>
     </div>

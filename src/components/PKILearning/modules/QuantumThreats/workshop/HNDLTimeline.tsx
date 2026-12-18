@@ -7,6 +7,7 @@ import {
 } from '../data/quantumConstants'
 import { Button } from '@/components/ui/button'
 import { EstimateClaims } from '@/components/common/EstimateClaims'
+import { TagChip } from '@/components/grammar'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
@@ -83,7 +84,7 @@ export const HNDLTimeline: React.FC<{ initialDataLifetime?: number }> = ({
 
       {/* Input controls */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <label
             htmlFor="data-lifetime-slider"
             className="block text-sm font-medium text-foreground mb-2"
@@ -140,7 +141,7 @@ export const HNDLTimeline: React.FC<{ initialDataLifetime?: number }> = ({
           </div>
         </div>
 
-        <div className="glass-panel p-4 space-y-6">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-6">
           <div>
             <label
               htmlFor="crqc-year-slider"
@@ -224,15 +225,13 @@ export const HNDLTimeline: React.FC<{ initialDataLifetime?: number }> = ({
       </div>
 
       {/* Result */}
-      <div className={`glass-panel p-6 border ${urgency.bg}`}>
+      <div className={`rounded-2xl border border-border bg-card p-6 border ${urgency.bg}`}>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span
-                className={`type-chip px-2 py-0.5 rounded border ${urgency.bg} ${urgency.color}`}
-              >
+              <TagChip className={`px-2 py-0.5 rounded border ${urgency.bg} ${urgency.color}`}>
                 {urgency.label}
-              </span>
+              </TagChip>
               <span className="text-sm text-muted-foreground">Migration Deadline</span>
             </div>
             <div className={`type-stat ${urgency.color}`}>{migrationDeadline}</div>
@@ -251,7 +250,7 @@ export const HNDLTimeline: React.FC<{ initialDataLifetime?: number }> = ({
       </div>
 
       {/* Visual timeline */}
-      <div className="glass-panel p-6">
+      <div className="rounded-2xl border border-border bg-card p-6">
         <h4 className="type-block-title mb-4">Visual Timeline</h4>
         <div className="relative h-16">
           {/* Timeline bar */}

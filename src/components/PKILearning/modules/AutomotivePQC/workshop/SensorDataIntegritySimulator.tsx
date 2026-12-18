@@ -83,7 +83,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
 
       <p className="text-xs text-muted-foreground">{AUTOMOTIVE_TIMING_BASIS}</p>
       {/* ── Sensor Toggle Panel ──────────────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Radio size={14} className="text-primary" />
           <span className="text-sm font-bold text-foreground">Sensor Selection</span>
@@ -123,7 +123,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
 
       {/* ── Algorithm Comparison Table ────────────────────────────────── */}
       {enabledProfiles.length > 0 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="flex items-center gap-2 mb-3">
             <Activity size={14} className="text-primary" />
             <span className="text-sm font-bold text-foreground">
@@ -221,7 +221,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
       )}
 
       {/* ── Latency Budget Visualization ──────────────────────────────── */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Gauge size={14} className="text-primary" />
           <span className="text-sm font-bold text-foreground">Latency Budget Analysis</span>
@@ -320,7 +320,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
 
       {/* ── Bandwidth Impact ──────────────────────────────────────────── */}
       {enabledProfiles.length > 0 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="text-sm font-bold text-foreground mb-3">Signature Bandwidth Overhead</div>
           <p className="type-small text-muted-foreground mb-3">
             Percentage of raw sensor data rate consumed by signature bytes at message frequency.
@@ -400,7 +400,7 @@ export const SensorDataIntegritySimulator: React.FC = () => {
       <V2XChannelLoadPanel />
 
       {enabledProfiles.length === 0 && (
-        <div className="glass-panel p-8 text-center">
+        <div className="rounded-2xl border border-border bg-card p-8 text-center">
           <Radio size={24} className="text-muted-foreground mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">
             Enable at least one sensor above to see algorithm comparison data.

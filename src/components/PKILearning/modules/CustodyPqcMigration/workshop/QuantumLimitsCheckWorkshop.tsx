@@ -4,6 +4,7 @@ import { ShieldAlert, CheckCircle2, XCircle, Radio, ArrowRight } from 'lucide-re
 import { Button } from '@/components/ui/button'
 import { QUANTUM_STACK_SCENARIOS, HNDL_CHANNEL_MESSAGES } from '../data/custodyPqcData'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
+import { TagChip } from '@/components/grammar'
 
 interface Props {
   initialPreset?: string
@@ -33,7 +34,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
 
   return (
     <div className="space-y-6 w-full">
-      <div className="glass-panel p-6 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
         <div className="flex items-center gap-2">
           <ShieldAlert className="text-primary" size={20} aria-hidden="true" />
           <h2 className="type-section-title">W5: Quantum Limits &amp; HNDL Channel Check</h2>
@@ -47,7 +48,7 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
       </div>
 
       {/* Part A: Stack selector & first-break diagnosis */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title">Part 1: What Breaks First in Each Custody Combination?</h3>
         <div className="flex flex-wrap gap-2">
           {QUANTUM_STACK_SCENARIOS.map((s) => {
@@ -157,16 +158,16 @@ export const QuantumLimitsCheckWorkshop: React.FC<Props> = ({ initialPreset }) =
       </div>
 
       {/* Part B: HNDL Party-to-Party Message Panel */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Radio size={18} className="text-primary" aria-hidden="true" />
             <h3 className="type-block-title">Part 2: Party-to-Party HNDL Exposure Panel</h3>
           </div>
-          <span className="type-chip px-2.5 py-1 rounded-full bg-muted border border-border text-muted-foreground">
+          <TagChip className="px-2.5 py-1 bg-muted border border-border text-muted-foreground">
             Classified: {hndlAnswered}/{HNDL_CHANNEL_MESSAGES.length} · Correct: {hndlScore}/
             {HNDL_CHANNEL_MESSAGES.length}
-          </span>
+          </TagChip>
         </div>
         <p className="text-sm text-muted-foreground">
           Mark which messages carried over classical key exchange or classical envelopes are exposed

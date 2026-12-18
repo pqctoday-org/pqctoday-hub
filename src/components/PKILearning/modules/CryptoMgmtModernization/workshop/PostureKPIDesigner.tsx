@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { POSTURE_KPIS, type KpiAudience } from '../data/postureKPIs'
 import { PILLARS, type PillarId } from '../data/cpmMaturityModel'
+import { RoleButton } from '@/components/grammar'
 
 const AUDIENCE_LABELS: Record<KpiAudience, string> = {
   board: 'Board',
@@ -59,14 +60,9 @@ export const PostureKPIDesigner: React.FC = () => {
       <div className="flex flex-wrap gap-2 items-center">
         <span className="text-xs text-muted-foreground">Audience emphasis:</span>
         {(Object.keys(AUDIENCE_LABELS) as KpiAudience[]).map((a) => (
-          <Button
-            key={a}
-            variant={audience === a ? 'gradient' : 'outline'}
-            onClick={() => setAudience(a)}
-            className="text-xs"
-          >
+          <RoleButton emphasis="primary" key={a} onClick={() => setAudience(a)} className="text-xs">
             {AUDIENCE_LABELS[a]}
-          </Button>
+          </RoleButton>
         ))}
         <span className="type-small text-muted-foreground ml-2">
           ({filteredByAudience.length} KPIs suggested for {AUDIENCE_LABELS[audience]})

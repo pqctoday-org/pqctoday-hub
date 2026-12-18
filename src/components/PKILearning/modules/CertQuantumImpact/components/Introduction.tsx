@@ -3,9 +3,9 @@ import React from 'react'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { ShieldCheck, Clock, Scale, AlertTriangle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RoleButton } from '@/components/grammar'
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -224,9 +224,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               The interactive workshop takes about 25 minutes to complete.
             </p>
           </div>
-          <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
             Go to Workshop &rarr;
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

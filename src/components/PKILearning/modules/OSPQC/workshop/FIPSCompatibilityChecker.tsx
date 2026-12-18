@@ -238,7 +238,7 @@ export const FIPSCompatibilityChecker: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* FIPS + PQC matrix overview */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-1">
           FIPS 140-3 + PQC Compatibility Matrix
         </div>
@@ -387,7 +387,7 @@ export const FIPSCompatibilityChecker: React.FC = () => {
       />
 
       {/* Migration path recommendation */}
-      <div className="glass-panel p-4 border-primary/20">
+      <div className="rounded-2xl border border-border bg-card p-4 border-primary/20">
         <div className="text-sm font-bold text-foreground mb-3">
           Recommended Migration Path: FIPS + PQC
         </div>

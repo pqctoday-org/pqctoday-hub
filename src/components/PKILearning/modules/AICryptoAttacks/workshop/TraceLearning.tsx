@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useMemo, useState } from 'react'
 import { Activity } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 import { generateSyntheticTraceComparison } from '../data/traceLearningData'
 import { ClaimLine, ReadingNote } from '../components/ClaimLine'
 
@@ -18,7 +17,7 @@ export const TraceLearning: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <Activity size={20} className="text-primary" />
@@ -67,16 +66,16 @@ export const TraceLearning: React.FC = () => {
             </span>
             <div className="flex gap-2" role="group" aria-label="Masking order">
               {([1, 2, 3] as const).map((ord) => (
-                <Button
+                <RoleButton
+                  emphasis="primary"
                   key={ord}
                   type="button"
-                  size="sm"
-                  variant={maskingOrder === ord ? 'gradient' : 'outline'}
+                  dense
                   onClick={() => setMaskingOrder(ord)}
                   aria-pressed={maskingOrder === ord}
                 >
                   Order {ord}
-                </Button>
+                </RoleButton>
               ))}
             </div>
             <p className="type-small text-muted-foreground">

@@ -4,7 +4,7 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { Shield, ArrowRight, Network, Terminal, Lock, Ruler, AlertTriangle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface VPNSSHIntroductionProps {
   onNavigateToSimulate: () => void
@@ -479,13 +479,13 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToSimulate}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Simulator <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Step through IKEv2 and SSH handshakes, compare classical vs hybrid vs pure PQC modes.
         </p>

@@ -1443,3 +1443,20 @@ code:not(pre code) {
   box-shadow: none !important;
   background: none !important;
 }
+
+/* Hide a section's original heading row when LearnReader provides the fold header above it. */
+[data-section-fold-managed='true'] [data-fold-orig-heading='true'] {
+  display: none;
+}
+
+@media print {
+  [hidden='until-found'] {
+    display: block !important;
+    content-visibility: visible !important;
+    margin: revert !important;
+    padding: revert !important;
+    border-width: revert !important;
+    min-height: revert !important;
+    background: revert !important;
+  }
+}

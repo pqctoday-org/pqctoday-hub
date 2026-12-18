@@ -20,8 +20,7 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Cite } from '@/components/PKILearning/modules/AcvpLabWorkflow/components/Cite'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
-import { ClosedSection } from '@/components/grammar'
+import { RoleButton } from '@/components/grammar'
 import manifest from '../manifest'
 import { CERTIFICATION_PATH } from '../data/learnPathTags'
 import { SourcedSectionBody } from '@/components/PKILearning/common/SourcedSection'
@@ -37,24 +36,11 @@ interface CollapsibleSectionProps {
   sectionId?: string
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  title,
-  defaultOpen = false,
-  children,
-  sectionId,
-}) => (
-  <div data-section-id={sectionId} className="scroll-mt-20">
-    <ClosedSection
-      id={`pqctest-${title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '')}`}
-      title={title}
-      defaultOpen={defaultOpen}
-    >
-      <div className="space-y-4 text-sm text-foreground/80">{children}</div>
-    </ClosedSection>
-  </div>
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children, sectionId }) => (
+  <section data-section-id={sectionId} className="border-b border-border pb-6 scroll-mt-24">
+    <h2 className="type-section-title mb-3 text-heading">{title}</h2>
+    <div className="space-y-4 text-sm text-foreground/80">{children}</div>
+  </section>
 )
 
 interface PQCTestingIntroductionProps {
@@ -793,13 +779,13 @@ export const PQCTestingIntroduction: React.FC<PQCTestingIntroductionProps> = ({
               : 'Work through 7 interactive workshops covering passive discovery, active scanning, performance benchmarking, interop testing, TVLA analysis, strategy building, and ACVP validation.'}
           </p>
         </div>
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors whitespace-nowrap"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
       </ReaderSection>
     </div>
   )

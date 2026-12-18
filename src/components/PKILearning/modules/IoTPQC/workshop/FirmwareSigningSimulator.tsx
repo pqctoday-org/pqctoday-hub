@@ -42,6 +42,7 @@ import {
 } from '@/wasm/softhsm'
 import { CKM_HSS, CKP_LMS_SHA256_M32_H10, CKP_LMOTS_SHA256_N32_W4 } from '@/wasm/softhsm/constants'
 import type { SoftHSMModule } from '@pqctoday/softhsm-wasm'
+import { RoleButton } from '@/components/grammar'
 
 export interface FirmwareSigningConfig {
   deviceId?: string
@@ -269,7 +270,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
 
       <LiveHSMToggle hsm={hsm} operations={LIVE_OPERATIONS} />
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">1. Device</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {IOT_DEVICE_TYPES.map((d) => (
@@ -293,7 +294,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">2. Signature algorithm</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {FIRMWARE_ALGORITHMS.map((a) => {
@@ -344,8 +345,8 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
       </div>
 
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={sign}
           disabled={busy || (isLiveAlg && !live)}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg disabled:opacity-50"
@@ -358,7 +359,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
             : isLiveAlg
               ? 'Sign and verify the manifest'
               : 'Build the manifest (sizes only)'}
-        </Button>
+        </RoleButton>
         {isLiveAlg && !live && (
           <p className="text-xs text-muted-foreground mt-2">
             Waiting for the live HSM. Nothing is faked while it loads.
@@ -367,7 +368,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
       </div>
 
       {outcome && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           {outcome.error && (
             <div className="flex items-start gap-2 text-xs text-destructive">
               <AlertTriangle size={14} className="shrink-0 mt-0.5" /> {outcome.error}
@@ -506,7 +507,7 @@ export const FirmwareSigningSimulator: React.FC<{ initial?: FirmwareSigningConfi
       </div>
 
       {/* Verify ranking */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-1">
           Verification cost on the device (fastest build of each)
         </div>

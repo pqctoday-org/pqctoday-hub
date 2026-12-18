@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { Shield, ShieldOff, AlertTriangle, CheckCircle2, ArrowRight, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 type ScenarioMode = 'normal' | 'attack' | 'defended'
 
@@ -184,14 +185,10 @@ export function TLSDowngradeScenario() {
 
       {/* Mode Selector */}
       <div className="flex flex-wrap gap-2">
-        <Button
-          variant={mode === 'normal' ? 'gradient' : 'outline'}
-          onClick={() => setMode('normal')}
-          className="gap-2"
-        >
+        <RoleButton emphasis="primary" onClick={() => setMode('normal')} className="gap-2">
           <CheckCircle2 className="w-4 h-4" />
           Normal Connection
-        </Button>
+        </RoleButton>
         <Button
           variant={mode === 'attack' ? 'destructive' : 'outline'}
           onClick={() => setMode('attack')}

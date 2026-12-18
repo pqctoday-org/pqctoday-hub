@@ -151,9 +151,7 @@ describe('ML-DSA-65 box: no invented timings', () => {
         <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
       </MemoryRouter>
     )
-    fireEvent.click(
-      screen.getByRole('button', { name: /ML-DSA-65 for Firmware Signature Migration/ })
-    )
+
     for (const title of ['RSA-2048 (Current)', 'ML-DSA-65 (Target)']) {
       const box = screen.getByText(title).parentElement as HTMLElement // eslint-disable-line testing-library/no-node-access -- the list sits beside its title
       const text = flat(box.textContent ?? '')
@@ -171,9 +169,7 @@ describe('ML-DSA-65 box: no invented timings', () => {
         <SecureBootIntroduction onNavigateToWorkshop={() => {}} />
       </MemoryRouter>
     )
-    fireEvent.click(
-      screen.getByRole('button', { name: /ML-DSA-65 for Firmware Signature Migration/ })
-    )
+
     const text = flat(document.body.textContent ?? '')
     expect(text).toContain(
       'Secure Boot variable storage is platform-specific; firmware reports it through QueryVariableInfo() (UEFI 2.11 section 8.2.4).'

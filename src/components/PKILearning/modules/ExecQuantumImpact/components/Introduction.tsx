@@ -3,9 +3,9 @@ import React from 'react'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Briefcase, Clock, Scale, AlertTriangle } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
+import { RoleButton } from '@/components/grammar'
 
 interface Props {
   onNavigateToWorkshop: () => void
@@ -225,9 +225,9 @@ export const Introduction: React.FC<Props> = ({ onNavigateToWorkshop }) => {
               Move on to the interactive workshop to apply what you have read.
             </p>
           </div>
-          <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
             Go to Workshop &rarr;
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

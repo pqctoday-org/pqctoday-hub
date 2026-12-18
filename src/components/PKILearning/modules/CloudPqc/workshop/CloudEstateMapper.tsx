@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
-import { StatTiles } from '@/components/grammar'
+import { StatTiles, TagChip, RoleButton } from '@/components/grammar'
 import { Layers, Shield, AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CLOUD_WORKLOAD_SURFACES, type ControlOwner } from '../data/cloudPqcData'
@@ -107,15 +107,15 @@ export const CloudEstateMapper: React.FC = () => {
               { id: 'provider', label: 'Provider-Controlled' },
             ] as const
           ).map((opt) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={opt.id}
-              variant={ownerFilter === opt.id ? 'gradient' : 'outline'}
-              size="sm"
+              dense
               aria-pressed={ownerFilter === opt.id}
               onClick={() => setOwnerFilter(opt.id)}
             >
               {opt.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </div>
@@ -158,16 +158,16 @@ export const CloudEstateMapper: React.FC = () => {
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">{surface.serviceExample}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
-                  <span
-                    className={`type-chip px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border ${OWNER_BADGE_CLASSES[surface.owner]}`}
                   >
                     {OWNER_LABELS[surface.owner]}
-                  </span>
-                  <span
-                    className={`type-chip px-2 py-0.5 rounded border ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
+                  </TagChip>
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border ${URGENCY_BADGE_CLASSES[surface.hndlUrgency]}`}
                   >
                     HNDL: {surface.hndlUrgency}
-                  </span>
+                  </TagChip>
                 </div>
               </div>
             )
@@ -175,17 +175,17 @@ export const CloudEstateMapper: React.FC = () => {
         </div>
 
         {/* Inspector Panel */}
-        <div className="lg:col-span-3 glass-panel p-5 space-y-4">
+        <div className="lg:col-span-3 rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
             <div>
               <h3 className="type-block-title">{activeSurface.layer}</h3>
               <p className="text-xs text-muted-foreground">{activeSurface.serviceExample}</p>
             </div>
-            <span
-              className={`type-chip px-2.5 py-1 rounded border ${OWNER_BADGE_CLASSES[activeSurface.owner]}`}
+            <TagChip
+              className={`px-2.5 py-1 rounded border ${OWNER_BADGE_CLASSES[activeSurface.owner]}`}
             >
               {OWNER_LABELS[activeSurface.owner]}
-            </span>
+            </TagChip>
           </div>
 
           {/* Service vs Protected Asset Callout */}

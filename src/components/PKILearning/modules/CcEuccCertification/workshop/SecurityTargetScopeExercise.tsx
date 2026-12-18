@@ -17,7 +17,7 @@ export function SecurityTargetScopeExercise() {
   const [checked, setChecked] = useState(false)
   const example = SECURITY_TARGET_SCOPE_EXAMPLES[index]
   return (
-    <div className="glass-panel p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <Expander title="Read the exact Security Target scope" className="border-b-0">
         <div className="space-y-4">
           <p className="text-sm">

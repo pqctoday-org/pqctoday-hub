@@ -9,9 +9,9 @@
  */
 import { useState } from 'react'
 import { FileSearch } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { ClaimLine } from '../components/ClaimLine'
 import { ENCODINGS, SIGNATURE_CHOICES, STAGES, VERIFICATION_CHECKS } from '../data/provenanceData'
+import { RoleButton } from '@/components/grammar'
 
 export const ProvenanceChainCheck = () => {
   const [choiceId, setChoiceId] = useState(SIGNATURE_CHOICES[1].id)
@@ -22,7 +22,7 @@ export const ProvenanceChainCheck = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <FileSearch size={20} className="text-primary" />
@@ -38,7 +38,7 @@ export const ProvenanceChainCheck = () => {
       </section>
 
       {STAGES.map((s) => (
-        <section key={s.id} className="glass-panel p-6 space-y-3">
+        <section key={s.id} className="rounded-2xl border border-border bg-card p-6 space-y-3">
           <h4 className="type-block-title">{s.title}</h4>
 
           {s.claims.map((c) => (
@@ -53,16 +53,16 @@ export const ProvenanceChainCheck = () => {
               </p>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Signature algorithm">
                 {SIGNATURE_CHOICES.map((c) => (
-                  <Button
+                  <RoleButton
+                    emphasis="primary"
                     key={c.id}
                     type="button"
-                    variant={choiceId === c.id ? 'gradient' : 'outline'}
                     onClick={() => setChoiceId(c.id)}
                     className="px-3 py-1 text-xs"
                     aria-pressed={choiceId === c.id}
                   >
                     {c.label}
-                  </Button>
+                  </RoleButton>
                 ))}
               </div>
               {ENCODINGS.map((e) => {
@@ -91,16 +91,16 @@ export const ProvenanceChainCheck = () => {
               </p>
               <div className="flex flex-col gap-1.5" role="group" aria-label="Verification checks">
                 {VERIFICATION_CHECKS.map((c) => (
-                  <Button
+                  <RoleButton
+                    emphasis="primary"
                     key={c.id}
                     type="button"
-                    variant={done[c.id] ? 'gradient' : 'outline'}
                     onClick={() => setDone((p) => ({ ...p, [c.id]: !p[c.id] }))}
                     className="px-3 py-1.5 text-xs justify-start text-left"
                     aria-pressed={!!done[c.id]}
                   >
                     {c.label}
-                  </Button>
+                  </RoleButton>
                 ))}
               </div>
               <p className="text-sm text-foreground">

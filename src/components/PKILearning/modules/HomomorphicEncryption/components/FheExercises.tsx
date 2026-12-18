@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 import { useLearnPathFilter } from '@/components/PKILearning/common/useLearnPath'
 import type { PathScoped } from '@/components/PKILearning/manifest/types'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface ExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -178,13 +179,10 @@ export const FheExercises: React.FC<ExercisesProps> = ({
                     </Button>
                   )
                 ) : (
-                  <Button
-                    variant="ghost"
+                  <ExerciseStepButton
+                    stepIndex={scenario.workshopStep ?? 0}
                     onClick={() => onNavigateToWorkshop(scenario.workshopStep)}
-                    className="flex items-center gap-2 max-md:min-h-touch"
-                  >
-                    <Play size={14} fill="currentColor" /> Open Workshop
-                  </Button>
+                  />
                 )}
               </div>
             </div>
@@ -205,13 +203,13 @@ export const FheExercises: React.FC<ExercisesProps> = ({
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => navigate('/learn/quiz?category=homomorphic-encryption')}
-            className="btn btn-secondary flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
+            className="flex items-center gap-2 px-4 py-2 max-md:min-h-touch"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

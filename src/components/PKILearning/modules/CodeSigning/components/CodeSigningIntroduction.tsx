@@ -16,7 +16,7 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { CODE_SIGNING_ALGORITHMS, PACKAGE_MANAGERS, SIGSTORE_STEPS } from '../constants'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface CodeSigningIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -625,9 +625,9 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
                 },
               ].map((m) => (
                 <div key={m.year} className="flex items-start gap-2">
-                  <span className="type-chip text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
+                  <TagChip className="text-primary bg-primary/10 rounded px-1.5 py-0.5 shrink-0">
                     {m.year}
-                  </span>
+                  </TagChip>
                   <span className="type-small text-muted-foreground">{m.text}</span>
                 </div>
               ))}
@@ -688,13 +688,13 @@ export const CodeSigningIntroduction: React.FC<CodeSigningIntroductionProps> = (
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Try it in the Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Sign binaries, build certificate chains, explore Sigstore keyless signing, and verify
           secure boot trust chains.

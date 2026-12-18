@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react'
 import { Calculator, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander, StatTiles } from '@/components/grammar'
+import { Expander, StatTiles, TagChip } from '@/components/grammar'
 import {
   estimateDEKCount,
   estimateKEKCount,
@@ -94,7 +94,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
       </div>
 
       {/* Presets */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-2">Quick Presets</h4>
         <div className="flex flex-wrap gap-2">
           {PLANNER_PRESETS.map((ref) => (
@@ -115,7 +115,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
       </p>
 
       {/* Input parameters */}
-      <div className="glass-panel p-4 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
         <h4 className="type-block-title flex items-center gap-2">
           <Calculator size={16} className="text-primary" />
           Infrastructure Parameters
@@ -207,7 +207,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
       </div>
 
       {/* Results */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Illustrative Sizing Estimates
@@ -289,7 +289,7 @@ export const ScaleEncryptionPlanner: React.FC = () => {
         </p>
         <div className="space-y-2">
           {MIGRATION_PHASE_TEMPLATES.map((phase) => (
-            <div key={phase.phase} className="glass-panel p-4">
+            <div key={phase.phase} className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-center justify-between mb-2">
                 <h5 className="type-block-title">
                   Phase {phase.phase}: {phase.name}
@@ -298,11 +298,11 @@ export const ScaleEncryptionPlanner: React.FC = () => {
                   <span className="text-xs text-muted-foreground">
                     {phase.durationMonths} months
                   </span>
-                  <span
-                    className={`type-chip px-2 py-0.5 rounded border ${EFFORT_COLORS[phase.effortLevel]}`}
+                  <TagChip
+                    className={`px-2 py-0.5 rounded border ${EFFORT_COLORS[phase.effortLevel]}`}
                   >
                     {phase.effortLevel}
-                  </span>
+                  </TagChip>
                 </div>
               </div>
               <ul className="text-xs text-foreground/80 space-y-1 list-disc list-inside">
@@ -337,24 +337,20 @@ export const ScaleEncryptionPlanner: React.FC = () => {
           {showPrivacy && (
             <div className="space-y-2 mt-3">
               {PRIVACY_TECH_PROFILES.map((tech) => (
-                <div key={tech.id} className="glass-panel p-4">
+                <div key={tech.id} className="rounded-2xl border border-border bg-card p-4">
                   <div className="flex items-center justify-between mb-2">
                     <h5 className="type-block-title">{tech.name}</h5>
                     <div className="flex items-center gap-2">
-                      <span
-                        className={`type-chip px-2 py-0.5 rounded border ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}
+                      <TagChip
+                        className={`px-2 py-0.5 rounded border ${PRIVACY_MATURITY_COLORS[tech.maturity]}`}
                       >
                         {tech.maturity}
-                      </span>
-                      <span
-                        className={`type-chip px-2 py-0.5 rounded border ${
-                          tech.quantumSafe
-                            ? 'bg-status-success/20 text-status-success border-status-success/50'
-                            : 'bg-status-warning/20 text-status-warning border-status-warning/50'
-                        }`}
+                      </TagChip>
+                      <TagChip
+                        className={`px-2 py-0.5 rounded border ${tech.quantumSafe ? 'bg-status-success/20 text-status-success border-status-success/50' : 'bg-status-warning/20 text-status-warning border-status-warning/50'}`}
                       >
                         {tech.quantumSafe ? 'Quantum-Safe' : 'Needs PQC'}
-                      </span>
+                      </TagChip>
                     </div>
                   </div>
                   <p className="text-xs text-foreground/80">{tech.description}</p>

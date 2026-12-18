@@ -41,7 +41,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
 
   return (
     <div className="space-y-6 w-full">
-      <div className="glass-panel p-6 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-6 space-y-2">
         <div className="flex items-center gap-2">
           <KeyRound className="text-primary" size={20} aria-hidden="true" />
           <h2 className="type-section-title">W8: Shamir Seed &amp; Hybrid KEM-DEM Envelope Demo</h2>
@@ -54,7 +54,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
       </div>
 
       {/* Panel 1: Ideal Shamir vs SLIP-39 t-1 behavior */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title">Panel 1: Ideal Shamir (t−1 Shares) vs SLIP-39 Encoding</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
           <div className="p-3 rounded-lg bg-muted/40 border border-border">
@@ -167,7 +167,7 @@ export const ShamirSeedBackupWorkshop: React.FC = () => {
       </div>
 
       {/* Panel 2: Share Envelope (RSA/ECDH vs Hybrid KEM-DEM) & Ceremony Binding */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Lock size={18} className="text-primary" aria-hidden="true" />
           <h3 className="type-block-title">

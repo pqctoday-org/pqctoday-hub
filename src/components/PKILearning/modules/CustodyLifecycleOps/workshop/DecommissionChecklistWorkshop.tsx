@@ -16,7 +16,7 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <h3 className="type-block-title flex items-center gap-2">
           <Trash2 size={16} className="text-primary" aria-hidden="true" />
           W17: Sequence Decommissioning &amp; Keep-vs-Destroy Decisions
@@ -44,7 +44,10 @@ export const DecommissionChecklistWorkshop: React.FC = () => {
           const stepOk = pickedOrder === step.correctOrder && pickedKeep === expectedKeep
 
           return (
-            <div key={step.id} className="glass-panel p-4 space-y-2.5 text-xs">
+            <div
+              key={step.id}
+              className="rounded-2xl border border-border bg-card p-4 space-y-2.5 text-xs"
+            >
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <p className="font-semibold text-foreground flex-1">{step.label}</p>
                 <div className="flex items-center gap-2 flex-wrap">

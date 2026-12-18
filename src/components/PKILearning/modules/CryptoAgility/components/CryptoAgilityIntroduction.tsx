@@ -4,9 +4,9 @@ import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import { Repeat, Layers, FileSearch, Route, Building2, ArrowRight } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { SourcedSectionPanel } from '@/components/PKILearning/common/SourcedSection'
 import { SYSTEMS_ENGINEERING_SECTION } from '../data/systemsEngineeringSection'
+import { RoleButton } from '@/components/grammar'
 
 interface CryptoAgilityIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -290,13 +290,13 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Explore abstraction layers, scan a sample CBOM, and plan a PQC migration.
         </p>

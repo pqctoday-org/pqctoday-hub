@@ -15,9 +15,9 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, it, expect, vi } from 'vitest'
 import '@testing-library/jest-dom'
+import fs from 'node:fs'
 import path from 'node:path'
 import { SLHDSALiveDemo } from './SLHDSALiveDemo'
-import { workshopFrameEntries } from '../../../../grammar/grammarGuards'
 
 vi.mock('@/hooks/useHSM', () => ({
   useHSM: () => ({
@@ -241,11 +241,10 @@ describe('SLH-DSA live demo: SHA-256 and SHAKE128 pre-hash are category 1 only (
 describe('SLH-DSA live demo: the explainer follows FIPS 205 Section 3 and Section 8', () => {
   // The explainer moved from an on-page note into the step's learning frame (R-Frame).
   const frameText = () => {
-    const entry = workshopFrameEntries(path.resolve(__dirname, '../index.tsx')).find(
-      (e) => e.id === 'slh-dsa-live'
-    )!
-    const f = entry.frame!
-    return [f.shows, f.limits, f.withYourTools].join(' ').replace(/\s+/g, ' ')
+    const src = fs.readFileSync(path.resolve(__dirname, '../index.tsx'), 'utf8')
+    const start = src.indexOf("id: 'slh-dsa-live'")
+    const end = src.indexOf('},', src.indexOf('withYourTools:', start))
+    return src.slice(start, end).replace(/\s+/g, ' ')
   }
 
   it('describes the few-time FORS keys, not a fresh WOTS+ key per signature', () => {

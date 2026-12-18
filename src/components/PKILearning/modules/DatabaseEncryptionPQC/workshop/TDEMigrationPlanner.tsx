@@ -6,6 +6,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { TDE_MIGRATION_STEPS, DATABASE_PROFILES } from '../data/databaseConstants'
 import { Button } from '@/components/ui/button'
 import { BackupWrappingExercise } from './BackupWrappingExercise'
+import { TagChip } from '@/components/grammar'
 
 const SUPPORTED_DBS = ['oracle', 'sqlserver', 'postgresql', 'mongodb']
 const DB_ITEMS = DATABASE_PROFILES.filter((p) => SUPPORTED_DBS.includes(p.id)).map((p) => ({
@@ -133,18 +134,16 @@ export const TDEMigrationPlanner: React.FC = () => {
       {/* Step content */}
       {!showSummary ? (
         <div className="space-y-4">
-          <div className="glass-panel p-5">
+          <div className="rounded-2xl border border-border bg-card p-5">
             <div className="flex items-start justify-between gap-3 mb-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                  <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                     Step {step.step} of {TDE_MIGRATION_STEPS.length}
-                  </span>
-                  <span
-                    className={`type-chip px-2 py-0.5 rounded border ${RISK_STYLES[step.risk]}`}
-                  >
+                  </TagChip>
+                  <TagChip className={`px-2 py-0.5 rounded border ${RISK_STYLES[step.risk]}`}>
                     {step.risk.charAt(0).toUpperCase() + step.risk.slice(1)} Risk
-                  </span>
+                  </TagChip>
                   <span className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock size={12} />
                     Downtime: {step.downtime}
@@ -240,7 +239,7 @@ export const TDEMigrationPlanner: React.FC = () => {
         </div>
       ) : (
         /* Migration plan summary */
-        <div className="glass-panel p-6 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
           <div className="flex items-center gap-2 mb-4">
             <CheckCircle size={20} className="text-status-success" />
             <h3 className="type-block-title">TDE Migration Plan Generated</h3>

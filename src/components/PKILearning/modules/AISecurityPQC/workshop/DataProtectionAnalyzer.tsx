@@ -5,7 +5,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { AI_PIPELINE_PROFILES } from '../data/aiPipelineData'
 import { PIPELINE_STAGE_COLORS, PIPELINE_STAGE_LABELS } from '../data/aiSecurityConstants'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 
 const PIPELINE_ITEMS = AI_PIPELINE_PROFILES.map((p) => ({ id: p.id, label: p.name }))
 
@@ -39,7 +39,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
       </div>
 
       {/* Controls */}
-      <div className="glass-panel p-4 flex flex-wrap items-center gap-4">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-center gap-4">
         <FilterDropdown
           items={PIPELINE_ITEMS}
           selectedId={selectedPipeline}
@@ -76,7 +76,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
       </div>
 
       {/* Pipeline description */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <p className="text-sm text-foreground/80">{profile.description}</p>
       </div>
 
@@ -90,7 +90,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
           return (
             <div
               key={stage.id}
-              className={`glass-panel overflow-hidden border-l-4 ${
+              className={`rounded-2xl border border-border bg-card overflow-hidden border-l-4 ${
                 isVulnerable ? 'border-l-status-error' : 'border-l-status-success'
               }`}
             >
@@ -100,16 +100,16 @@ export const DataProtectionAnalyzer: React.FC = () => {
                 className="px-4 border-b-0"
                 title={
                   <span className="flex min-w-0 items-center gap-3">
-                    <span className={`type-chip px-2 py-0.5 rounded border shrink-0 ${stageColor}`}>
+                    <TagChip className={`px-2 py-0.5 rounded border shrink-0 ${stageColor}`}>
                       {PIPELINE_STAGE_LABELS[stage.stage]}
-                    </span>
+                    </TagChip>
                     <span className="text-sm font-medium text-foreground truncate">
                       {stage.operation.toUpperCase()}: {stage.description.slice(0, 80)}...
                     </span>
                     {stage.hndlExposure && (
-                      <span className="type-chip px-2 py-0.5 rounded border shrink-0 bg-status-warning/20 text-status-warning border-status-warning/50">
+                      <TagChip className="px-2 py-0.5 rounded border shrink-0 bg-status-warning/20 text-status-warning border-status-warning/50">
                         HNDL
-                      </span>
+                      </TagChip>
                     )}
                     {isVulnerable ? (
                       <AlertTriangle size={16} className="text-status-error shrink-0" />
@@ -169,7 +169,7 @@ export const DataProtectionAnalyzer: React.FC = () => {
       </div>
 
       {/* Scorecard */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Shield size={16} className="text-primary" />
           Pipeline Security Scorecard

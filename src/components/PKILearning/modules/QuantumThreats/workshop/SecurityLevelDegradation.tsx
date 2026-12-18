@@ -133,7 +133,7 @@ export const SecurityLevelDegradation: React.FC<SecurityLevelDegradationProps> =
       {/* Visual comparison */}
       {algorithmData && (
         <div className="space-y-4">
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="space-y-4">
               {/* Classical security bar */}
               <div>

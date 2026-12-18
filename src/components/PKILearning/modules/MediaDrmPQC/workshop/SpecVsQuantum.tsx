@@ -8,8 +8,8 @@
  */
 import { useState } from 'react'
 import { FileSearch, Info } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { EDITIONS } from '../data/editionData'
+import { RoleButton } from '@/components/grammar'
 
 export const SpecVsQuantum = () => {
   const [selectedId, setSelectedId] = useState(EDITIONS[0].id)
@@ -17,7 +17,7 @@ export const SpecVsQuantum = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
             <FileSearch size={20} className="text-primary" />
@@ -31,21 +31,24 @@ export const SpecVsQuantum = () => {
         </div>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Edition">
           {EDITIONS.map((x) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={x.id}
               type="button"
-              variant={selectedId === x.id ? 'gradient' : 'outline'}
               onClick={() => setSelectedId(x.id)}
               className="px-3 py-1 text-xs"
               aria-pressed={selectedId === x.id}
             >
               {x.name}
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </section>
 
-      <section className="glass-panel p-6 space-y-4" aria-live="polite">
+      <section
+        className="rounded-2xl border border-border bg-card p-6 space-y-4"
+        aria-live="polite"
+      >
         <h4 className="type-block-title">
           {e.name}: {e.edition}
         </h4>

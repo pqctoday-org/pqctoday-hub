@@ -74,7 +74,7 @@ export function SbomFormatExplorer() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <FileJson size={18} className="text-primary" />
           <h3 className="type-block-title">SPDX vs CycloneDX for a generic component</h3>
@@ -100,7 +100,7 @@ export function SbomFormatExplorer() {
       </div>
 
       <div className="grid gap-2 lg:grid-cols-2">
-        <div className="glass-panel p-3">
+        <div className="rounded-2xl border border-border bg-card p-3">
           <div className="mb-2 text-xs font-semibold text-status-success">
             CycloneDX component entry
           </div>
@@ -108,7 +108,7 @@ export function SbomFormatExplorer() {
             {JSON.stringify(cycloneDX(component), null, 2)}
           </pre>
         </div>
-        <div className="glass-panel p-3">
+        <div className="rounded-2xl border border-border bg-card p-3">
           <div className="mb-2 text-xs font-semibold text-status-info">SPDX package entry</div>
           <pre className="overflow-x-auto whitespace-pre-wrap break-words type-small leading-snug text-foreground/90">
             {JSON.stringify(spdx(component), null, 2)}
@@ -116,7 +116,7 @@ export function SbomFormatExplorer() {
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h3 className="type-block-title mb-2">Example mappings for nine minimum elements</h3>
         <div className="space-y-1">
           {ELEMENT_MAP.map((m) => (

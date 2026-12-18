@@ -9,6 +9,7 @@ import {
   type SourceClaim,
   type SourceClaimId,
 } from '../data/sourceClaims'
+import { TagChip } from '@/components/grammar'
 
 const MATURITY_BADGE: Record<ClaimMaturity, { label: string; className: string }> = {
   standard: {
@@ -52,17 +53,17 @@ export const ClaimLine: React.FC<{ id: SourceClaimId; chip?: string; ruled?: boo
     <div className={ruled ? 'border-t border-border pt-3' : undefined} data-claim={id}>
       <div className="flex flex-wrap items-center gap-1.5 mb-1">
         {chip ? (
-          <span className="inline-block type-chip px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
+          <TagChip className="inline-block px-2 py-0.5 rounded border bg-primary/10 text-primary border-primary/30">
             {chip}
-          </span>
+          </TagChip>
         ) : null}
-        <span className={`inline-block type-chip px-2 py-0.5 rounded border ${maturity.className}`}>
+        <TagChip className={`inline-block px-2 py-0.5 rounded border ${maturity.className}`}>
           {maturity.label}
-        </span>
+        </TagChip>
         {claim.asOfDate ? (
-          <span className="inline-block type-chip px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
+          <TagChip className="inline-block px-2 py-0.5 rounded border border-border bg-background/60 text-muted-foreground">
             As of {claim.asOfDate}
-          </span>
+          </TagChip>
         ) : null}
       </div>
       <p className="text-sm text-foreground">{claim.text}</p>

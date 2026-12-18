@@ -23,6 +23,7 @@ import { NICE_WORK_ROLES } from '@/data/niceFramework'
 
 describe('role table cites NICE v2.2.0', () => {
   it('renders the official work-role code for every core role', () => {
+    window.history.replaceState(null, '', '/?tab=learn')
     render(
       <EmbedProvider>
         <MemoryRouter>

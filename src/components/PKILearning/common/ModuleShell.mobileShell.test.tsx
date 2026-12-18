@@ -72,6 +72,7 @@ describe('ModuleShell — mobile UX layer wiring', () => {
     expect(screen.queryByText('LM-999')).not.toBeInTheDocument()
     expect(screen.getByText('Intermediate')).toBeInTheDocument()
     expect(screen.getByText('Because it matters a lot.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     expect(screen.getByText('LEARN BODY')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Learn' })).toBeInTheDocument()
   })
@@ -99,6 +100,7 @@ describe('ModuleShell — mobile UX layer wiring', () => {
     renderShell(
       <ModuleShell manifest={base} learn={<div>WRONG</div>} learnRaw={<div>RAW BODY</div>} />
     )
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     expect(screen.getByText('RAW BODY')).toBeInTheDocument()
     expect(screen.queryByText('WRONG')).not.toBeInTheDocument()
   })
@@ -116,6 +118,7 @@ describe('ModuleShell — mobile UX layer wiring', () => {
           learn={(api) => <Button onClick={() => api.goToWorkshop()}>Start Workshop</Button>}
         />
       )
+      fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
       fireEvent.click(screen.getByRole('button', { name: 'Start Workshop' }))
       expect(mockNavigate).toHaveBeenCalledWith('/playground/tls-simulator')
     })

@@ -2,6 +2,7 @@
   "fixtureVersion": 1,
   "runtime": "OpenSSL 3.6.3",
   "measuredOn": "2026-11-09",
+  "capturedAt": "2026-11-09T00:00:00Z",
   "cipherSuite": "TLS_AES_128_GCM_SHA256",
   "hostname": "example.test",
   "certificateComposition": "leaf + intermediate; local root omitted",

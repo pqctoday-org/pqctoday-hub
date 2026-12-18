@@ -11,6 +11,7 @@
  */
 
 import { listSavedAnswers, saveAnswer as saveToMyWork } from './savedAnswers'
+import type { AssistantComparison, AssistantSteps } from './contract'
 import { useMyWorkStore } from '@/store/useMyWorkStore'
 
 export interface SavedAnswerDraft {
@@ -19,6 +20,8 @@ export interface SavedAnswerDraft {
   note: string
   sourceTag?: string
   rowTags: string[]
+  comparison?: AssistantComparison
+  steps?: AssistantSteps
 }
 
 export interface SavedReferenceDraft {
@@ -62,6 +65,8 @@ function createMyWorkPort(): SavedAnswersPort {
           note: draft.note,
           sourceTag: draft.sourceTag,
           rowTags: draft.rowTags,
+          ...(draft.comparison ? { comparison: draft.comparison } : {}),
+          ...(draft.steps ? { steps: draft.steps } : {}),
         },
       })
       return result.ok ? { ok: true, alreadySaved: result.duplicate } : { ok: false }

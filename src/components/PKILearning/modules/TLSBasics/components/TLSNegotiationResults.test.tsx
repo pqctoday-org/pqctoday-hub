@@ -6,7 +6,15 @@ import { TLSNegotiationResults } from './TLSNegotiationResults'
 import { useTLSStore, type TLSConfig } from '@/store/tls-learning.store'
 import {
   DEFAULT_ROOT_CA,
+  DEFAULT_RSAPSS2048_ROOT_CA,
+  DEFAULT_RSA3072_ROOT_CA,
+  DEFAULT_RSA4096_ROOT_CA,
+  DEFAULT_ECDSA_P256_ROOT_CA,
+  DEFAULT_ECDSA_P384_ROOT_CA,
+  DEFAULT_ECDSA_P521_ROOT_CA,
+  DEFAULT_ED25519_ROOT_CA,
   DEFAULT_MLDSA_ROOT_CA,
+  DEFAULT_MLDSA65_ROOT_CA,
   DEFAULT_MLDSA87_ROOT_CA,
 } from '../utils/defaultCertificates'
 
@@ -69,16 +77,20 @@ describe('TLS run record: CA key type comes from the CA certificate itself', () 
     useTLSStore.getState().clearRunHistory()
   })
 
-  it('names the bundled ML-DSA-44 root by its public-key algorithm, not RSA', () => {
-    expect(recordedCaTypes(DEFAULT_MLDSA_ROOT_CA).serverCa).toBe('ML-DSA-44')
-  })
-
-  it('names the bundled ML-DSA-87 root by its public-key algorithm, not RSA', () => {
-    expect(recordedCaTypes(DEFAULT_MLDSA87_ROOT_CA).serverCa).toBe('ML-DSA-87')
-  })
-
-  it('names the bundled classical root RSA', () => {
-    expect(recordedCaTypes(DEFAULT_ROOT_CA).serverCa).toBe('RSA')
+  it.each([
+    ['RSA-2048', DEFAULT_ROOT_CA, 'RSA'],
+    ['RSA-PSS 2048', DEFAULT_RSAPSS2048_ROOT_CA, 'RSA-PSS'],
+    ['RSA-3072', DEFAULT_RSA3072_ROOT_CA, 'RSA'],
+    ['RSA-4096', DEFAULT_RSA4096_ROOT_CA, 'RSA'],
+    ['ECDSA P-256', DEFAULT_ECDSA_P256_ROOT_CA, 'EC (P-256)'],
+    ['ECDSA P-384', DEFAULT_ECDSA_P384_ROOT_CA, 'EC (P-384)'],
+    ['ECDSA P-521', DEFAULT_ECDSA_P521_ROOT_CA, 'EC (P-521)'],
+    ['Ed25519', DEFAULT_ED25519_ROOT_CA, 'Ed25519'],
+    ['ML-DSA-44', DEFAULT_MLDSA_ROOT_CA, 'ML-DSA-44'],
+    ['ML-DSA-65', DEFAULT_MLDSA65_ROOT_CA, 'ML-DSA-65'],
+    ['ML-DSA-87', DEFAULT_MLDSA87_ROOT_CA, 'ML-DSA-87'],
+  ])('names the bundled %s root as %s from its SPKI', (_label, caPem, expected) => {
+    expect(recordedCaTypes(caPem).serverCa).toBe(expected)
   })
 
   it('names a learner-supplied ECDSA root as EC, never RSA', () => {
@@ -104,5 +116,38 @@ describe('TLS run record: CA key type comes from the CA certificate itself', () 
       serverCa: 'N/A',
       clientCa: 'N/A',
     })
+  })
+
+  it('records separated handshake, session ticket, and app data wire bytes from byte_metrics', () => {
+    const { clientConfig, serverConfig } = useTLSStore.getState()
+    useTLSStore.setState({
+      clientConfig: withCa(clientConfig, DEFAULT_ECDSA_P256_ROOT_CA),
+      serverConfig: withCa(serverConfig, undefined, false),
+      results: {
+        status: 'success',
+        trace: [
+          ...SUCCESS.trace,
+          {
+            side: 'connection',
+            event: 'byte_metrics',
+            details: 'handshake=3840 tickets=566 app=106 app_plain=50 total=4512',
+          },
+        ],
+      },
+    })
+    const view = render(
+      <MemoryRouter>
+        <TLSNegotiationResults />
+      </MemoryRouter>
+    )
+    const [run] = useTLSStore.getState().runHistory
+    expect(run.handshakeBytes).toBe(3840)
+    expect(run.sessionTicketBytes).toBe(566)
+    expect(run.appDataBytes).toBe(106)
+    expect(run.totalBytes).toBe(4512)
+    // KeyOverview renders EC (P-256) Root CA instead of hardcoding RSA Root CA
+    expect(view.container.textContent).toContain('EC (P-256) Root CA')
+    expect(view.container.textContent).toContain('566 B')
+    expect(view.container.textContent).toContain('106 B')
   })
 })

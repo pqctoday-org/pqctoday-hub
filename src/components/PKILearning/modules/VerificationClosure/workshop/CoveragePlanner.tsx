@@ -91,7 +91,7 @@ export function CoveragePlanner() {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="mb-1 flex items-center gap-2">
           <ClipboardCheck size={18} className="text-primary" />
           <h3 className="type-block-title">Plan verification coverage</h3>
@@ -104,7 +104,7 @@ export function CoveragePlanner() {
         </p>
       </div>
 
-      <div className="glass-panel space-y-2 p-4">
+      <div className="rounded-2xl border border-border bg-card space-y-2 p-4">
         <Field label="Tier-1 systems (business-critical)" value={tier1Input} onChange={setTier1} />
         <Field
           label="Tier-2 systems (internal, sensitive)"
@@ -131,11 +131,11 @@ export function CoveragePlanner() {
       </div>
 
       {error ? (
-        <p role="alert" className="glass-panel p-4 text-status-error">
+        <p role="alert" className="rounded-2xl border border-border bg-card p-4 text-status-error">
           {error}
         </p>
       ) : (
-        <div className="glass-panel border border-primary/30 p-4">
+        <div className="rounded-2xl border border-border bg-card border border-primary/30 p-4">
           <h4 className="type-block-title mb-2 flex items-center gap-2">
             <Calculator size={15} className="text-primary" /> Verification plan
           </h4>

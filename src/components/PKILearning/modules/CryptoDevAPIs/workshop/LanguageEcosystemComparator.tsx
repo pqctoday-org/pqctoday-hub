@@ -3,7 +3,7 @@ import React, { useState, useMemo } from 'react'
 import { Link } from 'react-router'
 import { PYTHON_SIGNATURE_EXERCISE_PATH } from '@/data/pythonWorkbench'
 import { CheckSquare, Square } from 'lucide-react'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { DEV_LANGUAGES, type DevLanguage, type MemorySafety } from '../data/languageData'
 import { Button } from '@/components/ui/button'
@@ -45,21 +45,19 @@ const LangCard: React.FC<LangCardProps> = ({
   compareMode,
 }) => (
   <div
-    className={`glass-panel overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
+    className={`rounded-2xl border border-border bg-card overflow-hidden transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}
   >
     <div className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="type-block-title">{lang.name}</h3>
-            <span
-              className={`type-chip px-2 py-0.5 rounded-full border ${MEM_COLORS[lang.memorySafety]}`}
-            >
+            <TagChip className={`px-2 py-0.5 border ${MEM_COLORS[lang.memorySafety]}`}>
               {lang.memorySafety}
-            </span>
-            <span className="type-chip px-2 py-0.5 rounded-full border border-border text-muted-foreground">
+            </TagChip>
+            <TagChip className="px-2 py-0.5 border border-border text-muted-foreground">
               {lang.compiledOrInterpreted}
-            </span>
+            </TagChip>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
             {lang.cryptoDevContext.slice(0, 120)}…
@@ -139,12 +137,12 @@ const LangCard: React.FC<LangCardProps> = ({
               <h4 className="type-eyebrow mb-1">PQC Bindings Available</h4>
               <div className="flex flex-wrap gap-1">
                 {lang.pqcBindings.map((b) => (
-                  <span
+                  <TagChip
                     key={b}
-                    className="type-chip px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/30"
+                    className="px-2 py-0.5 bg-primary/10 text-primary border border-primary/30"
                   >
                     {b}
-                  </span>
+                  </TagChip>
                 ))}
               </div>
             </div>
@@ -174,12 +172,12 @@ const LangCard: React.FC<LangCardProps> = ({
               <h4 className="type-eyebrow mb-1">Notable Deployments</h4>
               <div className="flex flex-wrap gap-1">
                 {lang.notableDeployments.map((d) => (
-                  <span
+                  <TagChip
                     key={d}
-                    className="type-chip px-2 py-0.5 rounded-full border border-border text-muted-foreground"
+                    className="px-2 py-0.5 border border-border text-muted-foreground"
                   >
                     {d}
-                  </span>
+                  </TagChip>
                 ))}
               </div>
             </div>
@@ -294,13 +292,13 @@ export const LanguageEcosystemComparator: React.FC = () => {
       </p>
 
       {compareMode && compareLangs.length >= 2 && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h3 className="type-block-title mb-4">Language Comparison</h3>
           <CompareTable langs={compareLangs} />
         </div>
       )}
       {compareMode && compareLangs.length < 2 && (
-        <div className="glass-panel p-4 text-center text-muted-foreground text-sm">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center text-muted-foreground text-sm">
           Select 2–3 languages using the checkboxes on their cards.
         </div>
       )}

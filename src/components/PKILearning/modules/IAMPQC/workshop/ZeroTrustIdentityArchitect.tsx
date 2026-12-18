@@ -9,6 +9,7 @@ import {
   type MigrationYear,
   type HNDLRisk,
 } from '../data/iamConstants'
+import { RoleButton } from '@/components/grammar'
 
 const RISK_STYLES: Record<HNDLRisk, { badge: string; label: string }> = {
   critical: {
@@ -121,7 +122,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
       </div>
 
       {/* Summary Timeline Bar */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-xs font-bold text-foreground mb-3">Migration Timeline Overview</div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {ZERO_TRUST_MIGRATION_YEARS.map((year) => (
@@ -150,7 +151,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
           const yearColor = YEAR_COLORS[selectedYear]
 
           return (
-            <div key={layer.id} className="glass-panel p-5">
+            <div key={layer.id} className="rounded-2xl border border-border bg-card p-5">
               <div className="flex flex-col lg:flex-row gap-4">
                 {/* Layer Info */}
                 <div className="flex-1 min-w-0 space-y-3">
@@ -220,14 +221,14 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
 
       {/* Actions */}
       <div className="flex flex-col sm:flex-row gap-3">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={() => setShowRoadmap((p) => !p)}
           className="flex items-center gap-2"
         >
           <ArrowRight size={14} aria-hidden="true" />
           {showRoadmap ? 'Hide Roadmap' : 'Generate Roadmap'}
-        </Button>
+        </RoleButton>
         <Button
           variant="outline"
           onClick={handleExport}
@@ -240,7 +241,7 @@ export const ZeroTrustIdentityArchitect: React.FC = () => {
 
       {/* Roadmap Output */}
       {showRoadmap && (
-        <div className="glass-panel p-5 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <h4 className="type-block-title">PQC Zero Trust Identity Migration Roadmap</h4>
           {ZERO_TRUST_MIGRATION_YEARS.map((year) => {
             const items = roadmap[year]

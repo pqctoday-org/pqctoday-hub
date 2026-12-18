@@ -20,6 +20,11 @@ export const PLAYGROUND_INCIDENTAL_ALGORITHM_MENTIONS: Record<string, Incidental
       reason:
         'Comparison text: the quantum-exposure table and summary name ML-DSA as a post-quantum signature option; the workshop derives secp256k1 and Ed25519 keys and addresses only.',
     },
+    'tls-simulator:LMS': {
+      coverage: 'teaches',
+      reason:
+        'Incidental base64 substring matches inside bundled 10-year X.509 v3 sample certificate PEM constants; the TLS 1.3 Simulator executes ML-KEM, ML-DSA, RSA, ECDSA, and Ed25519 only.',
+    },
     'hd-wallet:XMSS': {
       coverage: 'models',
       reason:

@@ -110,7 +110,7 @@ export const IAMCryptoInventory: React.FC = () => {
       </div>
 
       {/* Risk Summary */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-4">
           <Shield size={16} className="text-primary" />
           <h4 className="type-block-title">Risk Summary — 8 IAM Components</h4>
@@ -140,7 +140,7 @@ export const IAMCryptoInventory: React.FC = () => {
       </div>
 
       {/* Table */}
-      <div className="glass-panel p-0 overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card p-0 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-border bg-muted/30">
@@ -254,7 +254,7 @@ export const IAMCryptoInventory: React.FC = () => {
       </div>
 
       {/* Immediate Action Items */}
-      <div className="glass-panel p-5 border-status-error/20">
+      <div className="rounded-2xl border border-border bg-card p-5 border-status-error/20">
         <div className="flex items-center gap-2 mb-3">
           <AlertTriangle size={16} className="text-status-error" aria-hidden="true" />
           <h4 className="type-block-title">Immediate Migration Actions</h4>

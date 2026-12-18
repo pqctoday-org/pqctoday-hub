@@ -76,7 +76,7 @@ export const LpwanAirtimeSimulator: React.FC<{ initial?: LpwanConfig }> = ({ ini
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="glass-panel p-4 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
           <div>
             <span className="text-xs font-bold text-foreground block mb-1">Link</span>
             <FilterDropdown
@@ -150,7 +150,10 @@ export const LpwanAirtimeSimulator: React.FC<{ initial?: LpwanConfig }> = ({ ini
           </label>
         </div>
 
-        <div className="glass-panel p-4 space-y-4" data-testid="airtime-results">
+        <div
+          className="rounded-2xl border border-border bg-card p-4 space-y-4"
+          data-testid="airtime-results"
+        >
           <h3 className="type-block-title flex items-center gap-2">
             <Radio size={16} className={result.fitsWindow ? 'text-success' : 'text-destructive'} />
             Airtime — model estimate

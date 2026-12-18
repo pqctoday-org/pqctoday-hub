@@ -10,7 +10,7 @@ import {
 } from '../data/secureBootProviderData'
 import type { VendorTier, FirmwareVendorStatus } from '../data/secureBootProviderData'
 import { Button } from '@/components/ui/button'
-import { AccordionGroup } from '@/components/grammar'
+import { AccordionGroup, TagChip } from '@/components/grammar'
 
 const TIER_LABELS: Record<VendorTier, string> = {
   enterprise: 'Enterprise',
@@ -117,7 +117,7 @@ export const FirmwareVendorMatrix: React.FC = () => {
       {/* Vendor Table */}
       <div className="space-y-3">
         {filtered.length === 0 ? (
-          <div className="glass-panel p-8 text-center text-muted-foreground">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
             <Building2 size={32} className="mx-auto mb-2 opacity-30" aria-hidden="true" />
             <p className="text-sm">No vendors match the selected filters.</p>
           </div>
@@ -140,17 +140,15 @@ export const FirmwareVendorMatrix: React.FC = () => {
                     <span className="flex-1 min-w-0">
                       <span className="flex items-center gap-2 mb-1 flex-wrap">
                         <span className="text-sm font-bold text-foreground">{vendor.product}</span>
-                        <span className="type-chip px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
+                        <TagChip className="px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                           {vendor.vendor}
-                        </span>
-                        <span
-                          className={`type-chip px-2 py-0.5 rounded border ${status.className}`}
-                        >
+                        </TagChip>
+                        <TagChip className={`px-2 py-0.5 rounded border ${status.className}`}>
                           {status.label}
-                        </span>
-                        <span className="type-chip px-1.5 py-0.5 rounded bg-muted/50 border border-border text-muted-foreground">
+                        </TagChip>
+                        <TagChip className="px-1.5 py-0.5 rounded bg-muted/50 border border-border text-muted-foreground">
                           {TIER_LABELS[vendor.tier]}
-                        </span>
+                        </TagChip>
                       </span>
                       <span className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 type-small font-normal text-muted-foreground">
                         <span>Category: {vendor.category}</span>
@@ -169,12 +167,12 @@ export const FirmwareVendorMatrix: React.FC = () => {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {vendor.products.map((product) => (
-                          <span
+                          <TagChip
                             key={product}
-                            className="type-chip px-2 py-0.5 rounded bg-muted border border-border text-foreground/80"
+                            className="px-2 py-0.5 rounded bg-muted border border-border text-foreground/80"
                           >
                             {product}
-                          </span>
+                          </TagChip>
                         ))}
                       </div>
                     </div>

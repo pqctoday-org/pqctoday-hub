@@ -14,10 +14,9 @@ import {
   formatVendorDate,
 } from '../data/secureBootProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
-import { Button } from '@/components/ui/button'
 import { ResponsiveTable } from '@/components/ui/ResponsiveTable'
 import { LabTestsSummary } from './LabTestsSummary'
-import { ClosedSection } from '@/components/grammar'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface SecureBootIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -31,16 +30,10 @@ interface CollapsibleSectionProps {
 }
 
 /** One closed section of the lesson: the shared ClosedSection, so its heading holds the button. */
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  title,
-  defaultOpen = false,
-  children,
-  sectionId,
-}) => (
-  <section data-section-id={sectionId} className="scroll-mt-20">
-    <ClosedSection id={`${sectionId}-section`} title={title} defaultOpen={defaultOpen}>
-      <div className="space-y-4 text-sm text-foreground/80">{children}</div>
-    </ClosedSection>
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ title, children, sectionId }) => (
+  <section data-section-id={sectionId} className="border-b border-border pb-6 scroll-mt-24">
+    <h2 className="type-section-title mb-3 text-heading">{title}</h2>
+    <div className="space-y-4 text-sm text-foreground/80">{children}</div>
   </section>
 )
 
@@ -179,20 +172,12 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <span key="cnsa" className="type-small text-muted-foreground">
                 {kt.cnsaAlgorithm}
               </span>,
-              <span
+              <TagChip
                 key="priority"
-                className={`type-chip px-1.5 py-0.5 rounded capitalize font-bold ${
-                  kt.migrationPriority === 'critical'
-                    ? 'text-status-error'
-                    : kt.migrationPriority === 'high'
-                      ? 'text-status-warning'
-                      : kt.migrationPriority === 'medium'
-                        ? 'text-status-info'
-                        : 'text-status-success'
-                }`}
+                className={`px-1.5 py-0.5 rounded capitalize font-bold ${kt.migrationPriority === 'critical' ? 'text-status-error' : kt.migrationPriority === 'high' ? 'text-status-warning' : kt.migrationPriority === 'medium' ? 'text-status-info' : 'text-status-success'}`}
               >
                 {kt.migrationPriority}
-              </span>,
+              </TagChip>,
             ])}
           />
         </div>
@@ -962,14 +947,12 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
               <div key={vendor.id} className="p-4">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <span className="text-sm font-bold text-foreground">{vendor.product}</span>
-                  <span className="type-chip px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
+                  <TagChip className="px-1.5 py-0.5 rounded bg-muted border border-border text-muted-foreground">
                     {vendor.vendor}
-                  </span>
-                  <span
-                    className={`type-chip px-2 py-0.5 rounded border font-bold ${status.className}`}
-                  >
+                  </TagChip>
+                  <TagChip className={`px-2 py-0.5 rounded border font-bold ${status.className}`}>
                     {status.label}
-                  </span>
+                  </TagChip>
                   <span className="type-small text-muted-foreground">
                     Source dated {formatVendorDate(vendor.statementDate)}
                   </span>
@@ -1094,13 +1077,13 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Analyze UEFI key hierarchies, migrate firmware signatures, and explore TPM attestation
           flows.

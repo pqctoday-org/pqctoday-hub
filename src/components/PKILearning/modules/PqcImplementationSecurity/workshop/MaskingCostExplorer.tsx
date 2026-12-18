@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { AlertTriangle, Cpu, Layers, ShieldAlert } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import {
   FAULT_DEFENSE_PROFILES,
   MASKING_TARGET_PROFILES,
@@ -9,6 +8,7 @@ import {
   type MaskingOrder,
   type TargetComponentId,
 } from '../data/implSecurityData'
+import { RoleButton } from '@/components/grammar'
 
 const MASKING_ORDER_META: Record<
   MaskingOrder,
@@ -75,7 +75,7 @@ export const MaskingCostExplorer: React.FC = () => {
     <div className="space-y-6">
       {/* Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="glass-panel p-4 space-y-2.5">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2.5">
           <span className="type-eyebrow text-muted-foreground">
             1. Masking Order (Passive Power / EM Defense)
           </span>
@@ -87,21 +87,21 @@ export const MaskingCostExplorer: React.FC = () => {
                 { id: 'second-order', label: '2nd-Order (3 Shares)' },
               ] as const
             ).map((opt) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={opt.id}
-                variant={maskingOrder === opt.id ? 'gradient' : 'outline'}
-                size="sm"
+                dense
                 aria-pressed={maskingOrder === opt.id}
                 onClick={() => setMaskingOrder(opt.id)}
                 className="text-xs"
               >
                 {opt.label}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
 
-        <div className="glass-panel p-4 space-y-2.5">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-2.5">
           <span className="type-eyebrow text-muted-foreground">
             2. Fault-Injection Countermeasure (Active Glitch / Laser)
           </span>
@@ -111,10 +111,10 @@ export const MaskingCostExplorer: React.FC = () => {
             className="flex flex-wrap gap-2"
           >
             {FAULT_DEFENSE_PROFILES.map((fd) => (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={fd.id}
-                variant={faultDefense === fd.id ? 'gradient' : 'outline'}
-                size="sm"
+                dense
                 aria-pressed={faultDefense === fd.id}
                 onClick={() => setFaultDefense(fd.id)}
                 className="text-xs"
@@ -124,7 +124,7 @@ export const MaskingCostExplorer: React.FC = () => {
                   : fd.id === 'redundant-verify'
                     ? 'Redundant Verify'
                     : 'Shuffling + Redundancy'}
-              </Button>
+              </RoleButton>
             ))}
           </div>
         </div>
@@ -141,22 +141,22 @@ export const MaskingCostExplorer: React.FC = () => {
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
         >
           {MASKING_TARGET_PROFILES.map((profile) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={profile.id}
-              variant={selectedTarget === profile.id ? 'gradient' : 'outline'}
               aria-pressed={selectedTarget === profile.id}
               onClick={() => setSelectedTarget(profile.id)}
               className="h-auto py-2.5 px-3 text-left flex-col items-start gap-0.5 whitespace-normal"
             >
               <span className="text-xs font-bold">{profile.label}</span>
               <span className="type-small opacity-80">{profile.standard}</span>
-            </Button>
+            </RoleButton>
           ))}
         </div>
       </div>
 
       {/* Selected Profile Summary */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Cpu size={18} className="text-primary shrink-0" />

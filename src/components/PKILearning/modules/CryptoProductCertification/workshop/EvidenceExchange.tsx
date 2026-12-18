@@ -24,6 +24,7 @@ import {
   type PackageIssue,
 } from '../data/sharedData'
 import { Callout, FictionalBadge } from '../components/sections/CoreSections'
+import { RoleButton } from '@/components/grammar'
 
 export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
   const [roles, setRoles] = useState<Record<string, EvidenceRole>>({})
@@ -37,7 +38,7 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel space-y-2 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-2 p-5">
         <h3 className="type-section-title flex items-center gap-2">
           <FlaskConical size={18} className="text-primary" aria-hidden="true" /> Evidence exchange
           demo
@@ -52,7 +53,10 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
         </Callout>
       </div>
 
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="exchange-part-1">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="exchange-part-1"
+      >
         <h4 id="exchange-part-1" className="type-block-title">
           1 — Who stands behind each item?
         </h4>
@@ -71,15 +75,15 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
                   aria-label={`Role of item ${i + 1}`}
                 >
                   {EVIDENCE_ROLES.map((r) => (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={r.id}
-                      size="sm"
-                      variant={chosen === r.id ? 'gradient' : 'outline'}
+                      dense
                       aria-pressed={chosen === r.id}
                       onClick={() => setRoles((prev) => ({ ...prev, [item.id]: r.id }))}
                     >
                       {r.label}
-                    </Button>
+                    </RoleButton>
                   ))}
                 </div>
                 {chosen ? (
@@ -114,7 +118,10 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
         </p>
       </section>
 
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="exchange-part-2">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="exchange-part-2"
+      >
         <h4 id="exchange-part-2" className="type-block-title">
           2 — Send the package, fix the round trips
         </h4>
@@ -152,13 +159,13 @@ export const EvidenceExchange: FC<CertWorkshopStepProps> = () => {
           })}
         </ul>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="gradient"
-            size="sm"
+          <RoleButton
+            emphasis="primary"
+            dense
             onClick={() => setSubmissions((prev) => [...prev, issues])}
           >
             <Send size={14} className="mr-1.5" aria-hidden="true" /> Submit package
-          </Button>
+          </RoleButton>
           <Button
             className="max-md:min-h-touch"
             variant="ghost"

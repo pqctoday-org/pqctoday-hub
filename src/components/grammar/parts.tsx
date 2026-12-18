@@ -795,9 +795,15 @@ export interface RecordRowProps {
 }
 
 /** A free word (a topic) in the one chip shape: neutral tone, no glyph. Registry words use `Chip`. */
-export function TagChip({ children }: { children: React.ReactNode }) {
+export function TagChip({ children, className, ...rest }: React.HTMLAttributes<HTMLSpanElement>) {
   return (
-    <span className="type-chip inline-flex items-center rounded-full border-[1.5px] border-chip-neutral-border bg-chip-neutral-bg px-2.5 py-1 whitespace-nowrap text-chip-neutral-fg">
+    <span
+      {...rest}
+      className={cn(
+        'type-chip inline-flex items-center gap-1 rounded-[6px] border-[1.5px] border-chip-neutral-border bg-chip-neutral-bg px-2.5 py-1 whitespace-nowrap text-chip-neutral-fg',
+        className
+      )}
+    >
       {children}
     </span>
   )

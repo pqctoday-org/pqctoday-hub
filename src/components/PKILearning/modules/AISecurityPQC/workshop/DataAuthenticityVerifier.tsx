@@ -15,6 +15,7 @@ import type { KatTestSpec } from '@/utils/katRunner'
 import { Button } from '@/components/ui/button'
 import { ObservationEvaluation } from './ObservationEvaluation'
 import { ModelManifestCheck } from './ModelManifestCheck'
+import { TagChip } from '@/components/grammar'
 
 const AI_SECURITY_PRIMITIVE_SPECS: KatTestSpec[] = [
   {
@@ -84,7 +85,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
       </div>
 
       {/* Scenario selector */}
-      <div className="glass-panel p-4 flex flex-wrap items-center gap-4">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-center gap-4">
         <FilterDropdown
           items={SCENARIO_ITEMS}
           selectedId={selectedScenario}
@@ -94,15 +95,15 @@ export const DataAuthenticityVerifier: React.FC = () => {
           hideDefaultOption
           noContainer
         />
-        <span
-          className={`type-chip px-2 py-0.5 rounded border ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
+        <TagChip
+          className={`px-2 py-0.5 rounded border ${DATASET_RISK_COLORS[scenario.riskLevel]}`}
         >
           {scenario.riskLevel.toUpperCase()} RISK
-        </span>
+        </TagChip>
       </div>
 
       {/* Scenario details */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <p className="text-sm text-foreground/80">{scenario.description}</p>
         <p className="text-xs text-muted-foreground mt-2">
           Illustrative synthetic share: <strong>{scenario.typicalSyntheticPercent}%</strong>
@@ -125,7 +126,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
                 type="button"
                 aria-pressed={isEnabled}
                 key={layer.id}
-                className={`max-md:min-h-touch flex-col items-stretch h-auto whitespace-normal w-full text-left glass-panel p-4 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                className={`max-md:min-h-touch flex-col items-stretch h-auto whitespace-normal w-full text-left rounded-2xl border border-border bg-card p-4 cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   isEnabled ? 'border-primary/50 ring-1 ring-primary/30' : ''
                 }`}
                 onClick={() => toggleLayer(layer.id)}
@@ -145,15 +146,15 @@ export const DataAuthenticityVerifier: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     {isRecommended && (
-                      <span className="type-chip px-2 py-0.5 rounded border bg-primary/20 text-primary border-primary/50">
+                      <TagChip className="px-2 py-0.5 rounded border bg-primary/20 text-primary border-primary/50">
                         Recommended
-                      </span>
+                      </TagChip>
                     )}
-                    <span
-                      className={`type-chip px-2 py-0.5 rounded border ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
+                    <TagChip
+                      className={`px-2 py-0.5 rounded border ${PRIVACY_MATURITY_COLORS[layer.maturity]}`}
                     >
                       {layer.maturity}
-                    </span>
+                    </TagChip>
                   </div>
                 </div>
                 <p className="text-xs text-foreground/70 mt-2 ml-8">{layer.description}</p>
@@ -173,7 +174,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
           <AlertTriangle size={16} className="text-status-warning" />
           Model Collapse Across Generations
         </h4>
-        <div className="glass-panel overflow-x-auto">
+        <div className="rounded-2xl border border-border bg-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
@@ -220,7 +221,7 @@ export const DataAuthenticityVerifier: React.FC = () => {
       {/* Signing overhead */}
       <div>
         <h4 className="type-block-title mb-3">Manifest Signing Overhead</h4>
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <FilterDropdown
             items={SIGNING_ITEMS}
             selectedId={selectedSigning}
@@ -252,15 +253,11 @@ export const DataAuthenticityVerifier: React.FC = () => {
               <p className="text-xs text-muted-foreground">NIST Level</p>
             </div>
             <div>
-              <span
-                className={`inline-block type-chip px-2 py-0.5 rounded border ${
-                  signingProfile.quantumSafe
-                    ? 'bg-status-success/20 text-status-success border-status-success/50'
-                    : 'bg-status-error/20 text-status-error border-status-error/50'
-                }`}
+              <TagChip
+                className={`inline-block px-2 py-0.5 rounded border ${signingProfile.quantumSafe ? 'bg-status-success/20 text-status-success border-status-success/50' : 'bg-status-error/20 text-status-error border-status-error/50'}`}
               >
                 {signingProfile.quantumSafe ? 'Quantum-Safe' : 'Vulnerable'}
-              </span>
+              </TagChip>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">

@@ -120,6 +120,33 @@ export const FAQ_DATA: FAQCategory[] = [
           'HQC (Hamming Quasi-Cyclic) is a code-based Key Encapsulation Mechanism selected by NIST on 11 March 2025 as a non-lattice backup to ML-KEM, with three parameter sets (HQC-128, HQC-192, and HQC-256) undergoing standardization as a future FIPS. Classic McEliece (a conservative code-based KEM with very large public keys and tiny ciphertexts) and FrodoKEM (a conservative unstructured-lattice KEM) are tracked alongside HQC in the Hub because agencies such as BSI, ANSSI, and ISO evaluate them for high-assurance or algorithm-diversity use cases. The Algorithms page compares their parameter sizes, standardization status, and maturity.',
         deepLink: '/algorithms?highlight=hqc',
       },
+      {
+        question: 'Is ML-KEM faster or slower than X25519, ECDH, and RSA?',
+        answer:
+          'In raw CPU execution on modern 64-bit processors (such as x86-64 with AVX2), ML-KEM-768 encapsulation (~35 microseconds) and decapsulation (~22 microseconds) are faster than classical X25519 key agreement (~53 microseconds) and orders of magnitude faster than RSA-2048 private-key operations. When deployed as the hybrid group X25519MLKEM768, both algorithms run (~80 microseconds combined CPU time), so network latency comes mainly from the larger 1,216-byte client key share and 1,120-byte server key share (occasionally splitting ClientHello across TCP packets) rather than CPU cost. For signatures, ML-DSA signing and verification are competitive with RSA and ECDSA in CPU speed (~2.4 to 4.6 KiB signatures) and much faster than hash-based SLH-DSA.',
+        deepLink: '/algorithms?highlight=ml-kem',
+      },
+      {
+        question:
+          'Why are post-quantum keys and signatures larger than RSA and ECC, and why did NIST choose lattices?',
+        answer:
+          "Classical RSA and elliptic-curve keys represent a single large integer or curve point (32 to 512 B), whereas post-quantum schemes must embed enough multidimensional structure to resist both Shor's algorithm and classical lattice-reduction or decoding attacks: lattice schemes (ML-KEM, ML-DSA) transmit vectors and matrices of polynomials with bounded noise over Module-LWE and Module-SIS (~0.8 to 4.6 KiB), stateless hash-based signatures (SLH-DSA) reveal many hash-chain authentication paths across a hypertree (~7.8 to 50 KiB), and code-based schemes like Classic McEliece publish large random-looking error-correcting generator matrices (~255 KiB to over 1 MiB). NIST selected module-lattice schemes as its primary standards because they provide the best balanced trade-off across both key establishment and digital signatures — combining kilobyte-scale keys and ciphertexts with sub-millisecond CPU speed — while standardizing hash-based SLH-DSA and selecting code-based HQC for non-lattice mathematical diversity.",
+        deepLink: '/algorithms',
+      },
+      {
+        question:
+          'How does ML-DSA generate a signature, and is there a non-interactive post-quantum Diffie-Hellman?',
+        answer:
+          'ML-DSA (FIPS 204) uses the lattice Fiat-Shamir with Aborts construction: the signer samples a short masking vector, hashes the commitment together with the message to derive a sparse challenge polynomial, computes a candidate response using the secret key, and repeats with a fresh mask ("aborts") if the response coefficients exceed safety bounds that would leak information about the private key. For key establishment, NIST standardized Key Encapsulation Mechanisms (ML-KEM, FIPS 203) rather than a static-static non-interactive Diffie-Hellman replacement: a sender encapsulates a fresh random secret to the recipient\'s public key and sends the resulting ciphertext, because no post-quantum non-interactive key exchange (such as isogeny-based CSIDH) offers standardized security and efficiency comparable to ML-KEM.',
+        deepLink: '/algorithms?highlight=ml-dsa,ml-kem',
+      },
+      {
+        question:
+          'Is there a difference between post-quantum, quantum-resistant, and quantum-safe cryptography?',
+        answer:
+          'Standards bodies use post-quantum cryptography (PQC) and quantum-resistant cryptography interchangeably for cryptographic algorithms that run on conventional classical computers and resist attacks from both classical and cryptographically relevant quantum computers (such as ML-KEM, ML-DSA, and SLH-DSA). Quantum-safe is used by ETSI, ENISA, and national cyber agencies largely as a synonym in migration guidance, though some frameworks use it more broadly to cover the entire defensive posture (PQC algorithms, symmetric key management, and physical-layer options). Standards bodies avoid the term "quantum-proof" because cryptographic security rests on computational hardness assumptions rather than absolute mathematical proof of unbreakability.',
+        deepLink: '/learn/pqc-101',
+      },
     ],
   },
 
@@ -183,6 +210,19 @@ export const FAQ_DATA: FAQCategory[] = [
         answer:
           "Physical qubits are hardware units; logical qubits use quantum error correction to make computations reliable. There is no universal physical-to-logical conversion ratio: code, physical error rate, connectivity, algorithm and target runtime matter. For a concrete comparison, Gidney's 2025 RSA-2048 resource estimate uses fewer than one million noisy physical qubits for less than a week, whereas the earlier Gidney-Ekera 2019 estimate used 20 million for eight hours. Both assume a square nearest-neighbor grid, 0.1% gate errors, 1 microsecond surface-code cycles and 10 microsecond control reaction time; the newer design changes arithmetic, storage codes and magic-state production. These are fault-tolerant resource estimates, not executed RSA attacks or hardware thresholds. Compare the full assumptions and runtime tradeoff when evaluating a resource claim; raw device qubit counts alone do not establish a CRQC.",
         deepLink: '/threats',
+      },
+      {
+        question:
+          "How do Shor's and Grover's algorithms work, and have quantum computers or Chinese D-Wave experiments broken RSA?",
+        answer:
+          "Shor's algorithm breaks RSA and elliptic-curve cryptography by turning factoring or discrete logarithms into a modular period-finding problem: a gate-based quantum computer evaluates modular exponentiation in superposition and applies the Quantum Fourier Transform so constructive interference reveals the period in polynomial time, from which classical continued fractions recover the factors. Grover's algorithm searches an unstructured space of N possibilities in O(sqrt(N)) serial iterations by repeatedly flipping the phase of the target state and inverting amplitudes about the mean (amplitude amplification). Neither threat exists at cryptographic scale today: gate-based Shor demonstrations without pre-compiled shortcuts remain limited to toy integers (such as 15 and 21), and widely reported 2024 Shanghai University experiments used a D-Wave quantum annealer (combinatorial optimization, not Shor's algorithm) to factor 22-bit to 50-bit integers — trivially small numbers far below 2048-bit RSA that do not scale polynomially to cryptographic key sizes.",
+        deepLink: '/threats',
+      },
+      {
+        question: 'Do quantum computers break passwords, or do I need longer passwords for PQC?',
+        answer:
+          'Quantum computers do not magically crack properly protected user passwords: online logins are bounded by server rate-limiting and multi-factor authentication, while stolen offline password databases are protected by salted, deliberately slow memory-hard password hashes (such as Argon2id, bcrypt, scrypt, or high-iteration PBKDF2) where each serial Grover iteration would have to evaluate the entire expensive hash circuit inside coherent quantum memory. Weak, short, or reused passwords remain vulnerable to ordinary classical GPU cracking first, so standard NIST SP 800-63B practices — unique high-entropy passphrases (for example, 15 or more characters) or phishing-resistant MFA — remain sound; note that FIDO2/WebAuthn passkeys currently use classical ECDSA or Ed25519 signatures and will transition through FIDO/WebAuthn updates over time before CRQCs exist.',
+        deepLink: '/learn/quantum-threats',
       },
     ],
   },
@@ -255,6 +295,18 @@ export const FAQ_DATA: FAQCategory[] = [
         answer:
           'RFC 9881 defines algorithm identifiers for ML-DSA within the X.509 Public Key Infrastructure — specifying OIDs and SubjectPublicKeyInfo encodings for ML-DSA public keys and signatures in certificates. RFC 9882 covers the use of ML-DSA within the Cryptographic Message Syntax (CMS), enabling ML-DSA digital signatures in S/MIME, code signing, and timestamping. Together they provide the interoperability foundation for ML-DSA across PKI and messaging protocols. The Reference Library catalogs both alongside the broader suite of PQC-related RFCs.',
         deepLink: '/library',
+      },
+      {
+        question: 'Are ML-KEM, ML-DSA, and SLH-DSA covered by patents or royalties?',
+        answer:
+          'NIST negotiated worldwide, royalty-free patent license agreements covering third-party lattice patents held by CNRS / University of Limoges (Gaborit and Aguilar-Melchor) and Jintai Ding so anyone can implement the official FIPS 203 (ML-KEM) specification without paying royalties or signing separate licenses; the royalty-free grant applies strictly to compliant implementations of the NIST standard. ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) were standardized with royalty-free declarations from their submitter teams for standard-compliant implementations.',
+        deepLink: '/algorithms?highlight=ml-kem',
+      },
+      {
+        question: 'How and why did SIKE get broken?',
+        answer:
+          "In July 2022, Wouter Castryck and Thomas Decru broke SIDH and the NIST Round 4 candidate SIKE using a classical (non-quantum) algebraic attack based on Kani's reducibility criterion for higher-dimensional abelian surfaces (gluing elliptic curves via Richelot isogenies). Because SIKE transmitted images of auxiliary torsion points alongside its public isogeny curves and started from a curve with a known small endomorphism, the attack recovered the SIKEp434 private key in roughly 1 hour on a single CPU core (later optimized to about 10 minutes) and broke SIKEp751 in about 20 hours, leading the SIKE team and NIST to withdraw SIKE completely; lattice (ML-KEM, ML-DSA), hash-based (SLH-DSA), and code-based (HQC) standards use unrelated mathematics unaffected by the attack.",
+        deepLink: '/algorithms',
       },
     ],
   },
@@ -427,6 +479,20 @@ export const FAQ_DATA: FAQCategory[] = [
           'PCI DSS v4.0.1 is the only active version of the standard (v4.0 retired on 31 December 2024) and the new requirements of v4.0 have been effective since 31 March 2025 (PCI SSC announcement, 11 June 2024). The public PCI SSC pages used for this FAQ state no PQC algorithm, parameter set or deadline for PCI DSS, so organizations subject to PCI DSS should treat a cryptographic inventory as a sensible starting point for PQC migration planning. The Compliance Tracker cross-references PCI DSS requirements with NIST migration guidance.',
         deepLink: '/compliance?framework=PCI-DSS',
       },
+      {
+        question:
+          'Does China have its own post-quantum cryptography standards or a PQC migration deadline?',
+        answer:
+          'China is pursuing an independent domestic commercial PQC standardization track rather than adopting NIST FIPS 203, 204, and 205: the Institute of Commercial Cryptography Standards (ICCS) and Chinese Association for Cryptologic Research (CACR), under the State Cryptography Administration (OSCCA), launched the Next-Generation Commercial Cryptographic Algorithms (NGCC) solicitation (submissions closed June 2026, with Round 1 evaluations running into 2027) alongside domestic SM2, SM3, and SM4 commercial cryptography mandates. As of late 2026, OSCCA has not published a binding national PQC migration deadline for commercial organizations in China.',
+        deepLink: '/compliance',
+      },
+      {
+        question:
+          'Do the SWIFT Customer Security Controls Framework (CSCF) or HIPAA require post-quantum cryptography?',
+        answer:
+          "Neither framework mandates post-quantum algorithms by name today: SWIFT CSCF v2026 contains no mandatory PQC control for customer attestation (while SWIFT prepares network-level PQC readiness on its own SwiftNet Release 8.0 roadmap), and the HIPAA Security Rule (including HHS OCR's 2025 Security Rule NPRM strengthening encryption requirements for ePHI) does not prescribe a specific PQC cutoff date. However, HIPAA requires risk analysis of reasonably anticipated threats to long-lived electronic Protected Health Information (ePHI) and references NIST cryptographic guidance (which deprecates RSA and ECDSA after 2030 under NIST IR 8547), and financial institutions on SWIFT remain subject to jurisdictional ICT risk rules such as EU DORA, MAS, or OSFI.",
+        deepLink: '/compliance',
+      },
     ],
   },
 
@@ -496,6 +562,20 @@ export const FAQ_DATA: FAQCategory[] = [
         answer:
           'The Decommissioning & Program Closure module covers the final phase: verifying that quantum-vulnerable algorithms are fully removed, retiring classical crypto without breaking interoperability, capturing evidence that the work is complete, and handing the program over to business-as-usual operations. It closes the loop so a migration does not quietly leave vulnerable cryptography in place.',
         deepLink: '/learn/verification-closure',
+      },
+      {
+        question:
+          'When should we move from hybrid to pure PQC, which hybrid group should we choose, and why migrate key exchange before signatures?',
+        answer:
+          'Migrate key exchange first because encrypted traffic recorded today is immediately exposed to Harvest Now, Decrypt Later (HNDL) attacks, whereas digital signatures generally cannot be forged retroactively until a cryptographically relevant quantum computer actually exists (except for long-lived trust anchors, root certificates, and immutable boot ROMs that cannot be rotated easily). During the 2020s transition, use X25519MLKEM768 for general TLS 1.3 interoperability (default across browsers, CDNs, Go, and OpenSSL 3.5), SecP256r1MLKEM768 or SecP384r1MLKEM1024 when a FIPS-validated classical NIST curve is required alongside ML-KEM, or pure ML-KEM-1024 where NSA CNSA 2.0 mandates non-hybrid NSS profiles. European authorities (ANSSI and BSI) advise keeping hybrid protection throughout the 2020s and only considering standalone pure PQC in Phase 3 (around or after 2030) once multi-year cryptanalytic and side-channel implementation maturity is established.',
+        deepLink: '/learn/hybrid-crypto',
+      },
+      {
+        question:
+          'What should small businesses and individuals do about quantum computing, and what PQC questions should we ask vendors?',
+        answer:
+          "Individual consumers and most small businesses that rely on modern browsers, auto-updating operating systems, and mainstream cloud or SaaS providers do not need to deploy custom cryptography themselves — keeping browsers, OSes, and VPN clients updated automatically enables hybrid post-quantum TLS and SSH (X25519MLKEM768). Small and mid-sized organizations should check three practical items: (1) identify any long-lived sensitive data (10+ year confidentiality) or self-managed VPN, firewall, or PKI appliances, (2) avoid signing multi-year hardware contracts for non-upgradable classical-only security appliances, and (3) ask critical SaaS, cloud, and security vendors — following ASD's Questions to ask your vendors checklist — which asymmetric algorithms protect your data today, when they will support NIST FIPS 203 and 204 (ML-KEM and ML-DSA) or hybrid TLS 1.3, whether existing hardware needs paid replacement or only a firmware update, and whether they can provide a Cryptographic Bill of Materials (CBOM).",
+        deepLink: '/migrate',
       },
     ],
   },
@@ -589,6 +669,26 @@ export const FAQ_DATA: FAQCategory[] = [
           'The Algorithms page has a Protocol Support tab — a matrix showing post-quantum readiness across protocols (TLS 1.2/1.3, SSH, IKEv2/IPsec, S/MIME, DNSSEC, KMIP, MLS, and more) along four dimensions: pure and hybrid KEM, and pure and hybrid signatures. Open any protocol for a detail view of its standardization status and available implementations — each opens with its own shareable link.',
         deepLink: '/algorithms?tab=support',
       },
+      {
+        question:
+          'How can I check whether my browser connection uses post-quantum encryption, and how much web traffic uses PQC today?',
+        answer:
+          "Browser address-bar icons do not display a separate post-quantum badge, so inspect the connection in developer tools: in Chrome or Edge (version 131+), press F12 (Inspect), open the Security panel, and check the Connection section — a hybrid post-quantum TLS 1.3 session lists X25519MLKEM768 as the key exchange group (you can also visit /cdn-cgi/trace on any Cloudflare-hosted domain and verify kex=X25519MLKEM768). Driven by default enablement in Chrome, Edge, Firefox, Safari/iOS 26, and major CDNs, Cloudflare Radar reports that over 70% of human HTTPS requests to Cloudflare's global edge already negotiate hybrid post-quantum key agreement (X25519MLKEM768), while peer certificate authentication remains classical RSA or ECDSA until public WebPKI post-quantum certificates roll out.",
+        deepLink: '/learn/tls-basics',
+      },
+      {
+        question:
+          'Is email in transit between mail servers (SMTP STARTTLS) protected by post-quantum cryptography?',
+        answer:
+          'Server-to-server email over SMTP (STARTTLS) automatically negotiates hybrid post-quantum TLS 1.3 key agreement (X25519MLKEM768) whenever both the sending and receiving Mail Transfer Agents run a PQC-capable TLS stack such as OpenSSL 3.5+ (for example, Postfix 3.10 or 3.11+ linked against OpenSSL 3.5) or BoringSSL. However, opportunistic STARTTLS alone can be stripped by an active network attacker and leaves stored messages readable on mail servers, so operators must enforce TLS transport with MTA-STS (RFC 8461) or DANE (RFC 7672) to prevent downgrade to cleartext, and use end-to-end message encryption (PQC S/MIME or OpenPGP) when stored mail confidentiality is required.',
+        deepLink: '/learn/email-signing',
+      },
+      {
+        question: 'Should I switch OpenSSH from sntrup761x25519-sha512 to mlkem768x25519-sha256?',
+        answer:
+          'sntrup761x25519-sha512 (Streamlined NTRU Prime + X25519, default from OpenSSH 9.0 through 9.9) remains cryptographically sound with no known quantum or classical weakness, so existing SSH sessions using it are already protected against harvest-now-decrypt-later attacks. OpenSSH 9.9 added mlkem768x25519-sha256 and OpenSSH 10.0 (April 2025) made mlkem768x25519-sha256 the new default key exchange (while keeping sntrup761x25519-sha512 enabled as a fallback), so organizations subject to NIST FIPS 203, CNSA 2.0, or government compliance baselines should prefer mlkem768x25519-sha256 (or mlkem1024 profiles where required) on OpenSSH 9.9 and 10.0+.',
+        deepLink: '/learn/vpn-ssh-pqc',
+      },
     ],
   },
 
@@ -661,6 +761,18 @@ export const FAQ_DATA: FAQCategory[] = [
           'Known-answer validation (such as ACVP vector testing) confirms that an implementation computes the right mathematical output, not that its compiled binary or silicon resists timing, power, electromagnetic, or fault-injection attacks. Real-world lattice vulnerabilities such as KyberSlash leaked ML-KEM secret keys through variable-latency hardware division instructions on modulus q = 3329, requiring constant-time Barrett or Montgomery reduction verified on compiled binaries via per-ISA disassembly scans (banning DIV/SDIV/UDIV), dudect timing statistics, and Timecop/ctgrind taint analysis. FIPS 203 Algorithm 18 also mandates Fujisaki-Okamoto implicit rejection in ML-KEM.Decaps — computing K_bar = J(z || c) unconditionally, comparing re-encrypted ciphertexts in constant time, selecting K or K_bar via branchless conditional move, and zeroizing intermediate values without returning a decryption error oracle. For HSMs, smart cards, and embedded targets, defenses combine arithmetic and boolean masking, operation shuffling, and verify-after-sign fault checks, evaluated with leakage screening such as ISO/IEC 17825 Welch’s t-test (TVLA |t| <= 4.5, noting that a first-order TVLA pass screens statistical leakage rather than proving higher-order or template-attack resistance). The PQC Implementation Security module covers each defense and its evaluation limits.',
         deepLink: '/learn/pqc-implementation-security',
       },
+      {
+        question: 'Does YubiKey support post-quantum cryptography (ML-DSA or ML-KEM)?',
+        answer:
+          'Current production YubiKey 5 Series hardware tokens (including firmware 5.7 and 5.8) do not support ML-DSA or ML-KEM on their existing secure element and cannot gain PQC algorithms via firmware update because YubiKey firmware is non-field-upgradable by design; they perform classical RSA (up to 4096-bit), ECC (P-256 and P-384), and Ed25519/X25519 operations (with CTAP 2.3 capability-discovery plumbing added in 5.8). Yubico has introduced a separate next-generation PQC-ready YubiKey hardware beta with a redesigned secure element supporting ML-DSA (FIPS 204) and ML-KEM (FIPS 203) for early developer and enterprise testing.',
+        deepLink: '/learn/iam-pqc',
+      },
+      {
+        question: 'Do PHP, Ruby, and other scripting languages support post-quantum cryptography?',
+        answer:
+          'PHP and Ruby do not ship standalone pure-language PQC implementations in their core standard libraries, and built-in libsodium bindings (ext-sodium and rbnacl) remain classical (X25519 and Ed25519), but both languages inherit post-quantum TLS 1.3 hybrid key exchange (X25519MLKEM768) and EVP_PKEY support automatically when their OpenSSL extension (ext-openssl in PHP, openssl gem in Ruby) is compiled and linked against OpenSSL 3.5 or newer (or when TLS terminates at an updated Nginx, Envoy, Apache, or CDN reverse proxy). Verify the linked library version (OPENSSL_VERSION_TEXT in PHP or OpenSSL::OPENSSL_VERSION in Ruby) rather than the language version alone.',
+        deepLink: '/migrate',
+      },
     ],
   },
 
@@ -730,6 +842,13 @@ export const FAQ_DATA: FAQCategory[] = [
         answer:
           'Digital identity systems including the EU Digital Identity Wallet (EUDI), mobile driver licenses (mDL via ISO 18013-5), and FIDO2/WebAuthn passwordless authentication all rely on digital signatures that are quantum-vulnerable. These systems issue long-lived credentials that must remain trustworthy for years, making early PQC adoption critical. The Digital Identity module explores the PQC migration for each identity framework.',
         deepLink: '/learn/digital-id',
+      },
+      {
+        question:
+          'Are there post-quantum cryptography requirements or deadlines for the rail sector?',
+        answer:
+          'There is no rail-specific binding post-quantum cutoff date published by railway safety regulators (such as ERA or the FRA) today, but rail operators are covered as essential transport entities under the EU NIS2 Directive and national critical-infrastructure roadmaps (whose EU Coordinated Implementation Roadmap targets high-risk critical-infrastructure PQC transition plans by 2026–2030). Because railway signalling and telecom assets such as ETCS and the 5G-based FRMCS (Future Railway Mobile Communication System, replacing GSM-R) have 25-to-40-year operational lifespans, procurement specifications should require cryptographic agility, firmware-upgradable HSMs and modules, and long-term symmetric or hybrid key management now.',
+        deepLink: '/compliance',
       },
     ],
   },

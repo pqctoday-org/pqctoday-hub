@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import type { FC } from 'react'
-import { Play } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface MLSExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -79,14 +78,10 @@ export const MLSExercises: FC<MLSExercisesProps> = ({ onNavigateToWorkshop }) =>
               <h3 className="type-block-title">{scenario.title}</h3>
               <p className="text-sm text-foreground/80">{scenario.prompt}</p>
             </div>
-            <Button
-              type="button"
-              variant="gradient"
+            <ExerciseStepButton
+              stepIndex={scenario.step}
               onClick={() => onNavigateToWorkshop(scenario.step)}
-              className="flex items-center gap-2 shrink-0 max-md:min-h-touch"
-            >
-              <Play size={14} fill="currentColor" aria-hidden="true" /> {scenario.stepLabel}
-            </Button>
+            />
           </div>
           <Expander compact title="What to observe & self-check">
             <p className="text-sm text-muted-foreground leading-relaxed">{scenario.selfCheck}</p>

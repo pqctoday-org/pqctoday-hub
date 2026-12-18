@@ -14,6 +14,7 @@ const ALGO_DISPLAY: Record<string, string> = {
   'slhdsa-sha2-128f': 'SLH-DSA-128f',
   ecdsa_secp256r1_sha256: 'ECDSA P-256',
   ecdsa_secp384r1_sha384: 'ECDSA P-384',
+  ecdsa_secp521r1_sha512: 'ECDSA P-521',
   rsa_pss_rsae_sha256: 'RSA-PSS / RSAE / SHA-256',
   rsa_pss_rsae_sha384: 'RSA-PSS / RSAE / SHA-384',
   rsa_pss_pss_sha256: 'RSA-PSS / PSS / SHA-256',
@@ -112,8 +113,11 @@ export const TLSComparisonTable: React.FC = () => {
               </th>
               <th className="px-3 py-2 text-left font-bold border-r border-border">Cipher</th>
               <th className="px-3 py-2 text-center font-bold border-r border-border">RTT</th>
-              <th className="px-3 py-2 text-right font-bold border-r border-border">Total Data</th>
+              <th className="px-3 py-2 text-right font-bold border-r border-border">Total Wire</th>
               <th className="px-3 py-2 text-right font-bold border-r border-border">Handshake</th>
+              <th className="px-3 py-2 text-right font-bold border-r border-border">
+                Session Tickets
+              </th>
               <th className="px-3 py-2 text-right font-bold border-r border-border">App Data</th>
               <th className="px-3 py-2 text-right font-bold">vs baseline</th>
             </tr>
@@ -179,6 +183,9 @@ export const TLSComparisonTable: React.FC = () => {
                 </td>
                 <td className="px-3 py-2 text-right font-mono border-r border-border">
                   {(run.handshakeBytes / 1024).toFixed(2)} KiB
+                </td>
+                <td className="px-3 py-2 text-right font-mono border-r border-border">
+                  {run.sessionTicketBytes !== undefined ? `${run.sessionTicketBytes} B` : '—'}
                 </td>
                 <td className="px-3 py-2 text-right font-mono border-r border-border">
                   {run.appDataBytes} B

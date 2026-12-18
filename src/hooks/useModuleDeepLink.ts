@@ -6,6 +6,25 @@ import { REORDERED_WORKSHOP_STEPS } from '@/components/PKILearning/manifest/modu
 import { moduleTabFromParam, moduleTabSlug } from '@/components/PKILearning/manifest/moduleTabs'
 
 /**
+ * Decides the opening tab when the URL does not carry an explicit `?tab=`.
+ * Shared by both reading (`getModuleDeepLink`) and writing (`useSyncDeepLink`)
+ * so Back/Forward and shared links always agree:
+ * - `?section=` implies Learn (existing section links omit `?tab=`)
+ * - a valid `?step=` or `?flow=` implies Workshop
+ * - otherwise falls back to `fallback` (`'visual'`).
+ */
+export function resolveDefaultModuleTab(params: URLSearchParams, fallback = 'visual'): string {
+  if (params.get('section')) return 'learn'
+  const stepParam = params.get('step')
+  if (stepParam !== null) {
+    const parsed = parseInt(stepParam, 10)
+    if (!Number.isNaN(parsed) && parsed >= 0) return 'workshop'
+  }
+  if (params.get('flow')) return 'workshop'
+  return fallback
+}
+
+/**
  * Parses ?tab= and ?step= from the current URL for module deep-linking.
  * Called inside useState initializers — runs once per mount.
  */
@@ -23,17 +42,25 @@ export function getModuleDeepLink(
   stepGiven: boolean
 } {
   const {
-    validTabs = ['learn', 'visual', 'workshop', 'exercises', 'references', 'tools'],
+    validTabs = ['visual', 'learn', 'workshop', 'exercises', 'references', 'tools'],
     maxStep,
-    defaultTab = 'learn',
+    defaultTab,
   } = opts
   const params = new URLSearchParams(window.location.search)
+
+  const resolvedDefault =
+    defaultTab !== undefined ? defaultTab : resolveDefaultModuleTab(params, 'visual')
 
   // The address names a tab by the slug of its label (`tools-products`); the older value (`tools`)
   // still works. Either way the module gets the tab's value.
   const tabParam = params.get('tab')
   const tabValue = moduleTabFromParam(tabParam) ?? tabParam
-  const initialTab = tabValue && validTabs.includes(tabValue) ? tabValue : defaultTab
+  const initialTab =
+    tabValue && validTabs.includes(tabValue)
+      ? tabValue
+      : validTabs.includes(resolvedDefault)
+        ? resolvedDefault
+        : (validTabs[0] ?? 'visual')
 
   const stepParam = params.get('step')
   let initialStep = 0
@@ -61,7 +88,7 @@ export function useSyncDeepLink(
   tab: string,
   step: number,
   flow?: string | null,
-  defaultTab = 'learn'
+  defaultTab = 'visual'
 ) {
   const isEmbed = useEmbeddedLearn()
   const isMounted = useRef(false)
@@ -72,12 +99,6 @@ export function useSyncDeepLink(
     const url = new URL(window.location.href)
     const tabChanged = isMounted.current && previousTab.current !== tab
     previousTab.current = tab
-
-    if (tab !== defaultTab) {
-      url.searchParams.set('tab', moduleTabSlug(tab))
-    } else {
-      url.searchParams.delete('tab')
-    }
 
     if (step > 0) {
       url.searchParams.set('step', String(step))
@@ -102,6 +123,13 @@ export function useSyncDeepLink(
       url.searchParams.set('flow', flow)
     } else {
       url.searchParams.delete('flow')
+    }
+
+    const effectiveDefault = resolveDefaultModuleTab(url.searchParams, defaultTab)
+    if (tab !== effectiveDefault) {
+      url.searchParams.set('tab', moduleTabSlug(tab))
+    } else {
+      url.searchParams.delete('tab')
     }
 
     // A tab change adds an entry unless the address already says so (Back and Forward set the tab

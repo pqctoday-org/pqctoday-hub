@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ScoreBreakdown } from './components/ScoreBreakdown'
-import { CheckYourself } from '@/components/grammar'
+import { CheckYourself, RoleButton } from '@/components/grammar'
 import { toCheckQuestion } from '../../common/quizCheckQuestion'
 import type { QuizScoreSummary, QuizQuestion, CategoryScore } from './types'
 import { CHECKPOINT_PASS_THRESHOLD } from '@/components/PKILearning/redesign/learnRedesign.helpers'
@@ -184,10 +184,10 @@ export const QuizResults: React.FC<QuizResultsProps> = ({
 
       {/* Actions */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <Button variant="gradient" onClick={onRetake} className="gap-2">
+        <RoleButton emphasis="primary" onClick={onRetake} className="gap-2">
           <RotateCcw size={16} />
           Retake Quiz
-        </Button>
+        </RoleButton>
         <Button variant="outline" onClick={onChangeTopics} className="gap-2">
           <ArrowLeft size={16} />
           Try Different Topics

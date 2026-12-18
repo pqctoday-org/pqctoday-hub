@@ -18,6 +18,7 @@ import {
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { EntropyGauge } from './EntropyGauge'
 import { BitMatrixGrid } from './BitMatrixGrid'
+import { RoleButton } from '@/components/grammar'
 
 type StreamSource = 'webcrypto' | 'mathrandom' | 'lcg' | 'zeros' | 'pattern' | 'increment'
 
@@ -209,10 +210,10 @@ export const StreamingEntropyMonitor: React.FC = () => {
         />
 
         {!running ? (
-          <Button variant="gradient" size="sm" onClick={start} className="gap-1.5">
+          <RoleButton emphasis="primary" dense onClick={start} className="gap-1.5">
             <Play size={14} />
             Start
-          </Button>
+          </RoleButton>
         ) : (
           <Button variant="outline" size="sm" onClick={stop} className="gap-1.5">
             <Pause size={14} />

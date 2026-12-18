@@ -5,8 +5,8 @@
  */
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { LESSON_TEXT } from '../data/lessonText'
+import { RoleButton } from '@/components/grammar'
 
 const TEXT = LESSON_TEXT.workshop.clock
 const NONE = 'none'
@@ -22,7 +22,7 @@ export const ClockStep = ({ onComplete }: { onComplete: () => void }) => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <h3 className="type-block-title">{TEXT.title}</h3>
         <p className="text-sm text-muted-foreground">{TEXT.intro}</p>
 
@@ -31,16 +31,16 @@ export const ClockStep = ({ onComplete }: { onComplete: () => void }) => {
             ...TEXT.profiles.map((p) => ({ id: p.id, label: p.label })),
             { id: NONE, label: 'None of these' },
           ].map((option) => (
-            <Button
+            <RoleButton
+              emphasis="primary"
               key={option.id}
               type="button"
-              variant={picked === option.id ? 'gradient' : 'outline'}
               aria-pressed={picked === option.id}
               onClick={() => pick(option.id)}
               className="text-xs h-auto min-h-touch md:min-h-0 whitespace-normal text-left"
             >
               {option.label}
-            </Button>
+            </RoleButton>
           ))}
         </div>
 

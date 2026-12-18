@@ -7,6 +7,7 @@ import { VAULT_TRANSIT_SCENARIOS } from '../data/secretsConstants'
 import { OPENBAO_SIGNING_CONTRACT } from '../data/openBaoSigningContract'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
+import { TagChip } from '@/components/grammar'
 
 const SECRETS_KAT_SPECS: KatTestSpec[] = [
   {
@@ -257,9 +258,9 @@ export const VaultPQCSimulator: React.FC = () => {
           {upgradedAlgo ? (
             <>
               <div className="flex items-start gap-3">
-                <span className="type-chip px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 shrink-0">
+                <TagChip className="px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 shrink-0">
                   CHANGE
-                </span>
+                </TagChip>
                 <div className="text-xs text-muted-foreground">
                   {scenario.id === 'sign-verify' ? (
                     <>
@@ -277,9 +278,9 @@ export const VaultPQCSimulator: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="type-chip px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 shrink-0">
+                <TagChip className="px-2 py-0.5 rounded bg-status-warning/10 text-status-warning border border-status-warning/30 shrink-0">
                   CHANGE
-                </span>
+                </TagChip>
                 <div className="text-xs text-muted-foreground">
                   <strong className="text-foreground">Raw public-key components</strong>:{' '}
                   {sizes.pqcKey.toLocaleString()} B versus {sizes.classicalKey.toLocaleString()} B.
@@ -287,9 +288,9 @@ export const VaultPQCSimulator: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <span className="type-chip px-2 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 shrink-0">
+                <TagChip className="px-2 py-0.5 rounded bg-status-error/10 text-status-error border border-status-error/30 shrink-0">
                   BREAKING
-                </span>
+                </TagChip>
                 <div className="text-xs text-muted-foreground">
                   <strong className="text-foreground">Client applications</strong>: Must update to
                   handle {sizes.pqcCt.toLocaleString()} B outputs (was{' '}
@@ -300,9 +301,9 @@ export const VaultPQCSimulator: React.FC = () => {
             </>
           ) : (
             <div className="flex items-start gap-3">
-              <span className="type-chip px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/30 shrink-0">
+              <TagChip className="px-2 py-0.5 rounded bg-status-success/10 text-status-success border border-status-success/30 shrink-0">
                 NO CHANGE
-              </span>
+              </TagChip>
               <div className="text-xs text-muted-foreground">
                 The symmetric primitive is unchanged. Inspect actual seal, backup and transport
                 protection separately; a symmetric key-encryption key does not require ML-KEM.
@@ -310,9 +311,9 @@ export const VaultPQCSimulator: React.FC = () => {
             </div>
           )}
           <div className="flex items-start gap-3">
-            <span className="type-chip px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
+            <TagChip className="px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
               REQUIRED
-            </span>
+            </TagChip>
             <div className="text-xs text-muted-foreground">
               {scenario.id === 'sign-verify' ? (
                 <>

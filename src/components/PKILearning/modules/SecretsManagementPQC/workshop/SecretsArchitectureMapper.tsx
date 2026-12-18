@@ -18,7 +18,7 @@ import {
   type PQCRiskLevel,
 } from '../data/secretsConstants'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 
 const SECRET_TYPE_ICONS: Record<string, React.ReactNode> = {
   'api-key': <Key size={20} className="text-primary" />,
@@ -68,7 +68,7 @@ const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle })
     // `nested-interactive` + `label`), and "Show mitigation" is now a sibling of
     // the checkbox rather than a descendant of it, for the same reason.
     <div
-      className={`glass-panel p-4 transition-all border-2 ${
+      className={`rounded-2xl border border-border bg-card p-4 transition-all border-2 ${
         selected ? 'border-primary' : 'border-border'
       }`}
     >
@@ -108,9 +108,9 @@ const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle })
         <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{category.description}</p>
 
         <div className="flex flex-wrap gap-2 mb-2">
-          <span className={`type-chip px-2 py-0.5 rounded border ${riskClass}`}>
+          <TagChip className={`px-2 py-0.5 rounded border ${riskClass}`}>
             {HNDL_RISK_LABELS[category.pqcRisk]} Risk
-          </span>
+          </TagChip>
           <span className={`type-small font-medium ${hndlClass}`}>
             {HNDL_LABELS[category.hndlExposure]}
           </span>
@@ -135,12 +135,12 @@ const SecretCard: React.FC<SecretCardProps> = ({ category, selected, onToggle })
             <div className="type-small font-bold text-muted-foreground mb-1">Example Products</div>
             <div className="flex flex-wrap gap-1">
               {category.exampleProducts.map((p) => (
-                <span
+                <TagChip
                   key={p}
-                  className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
+                  className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border"
                 >
                   {p}
-                </span>
+                </TagChip>
               ))}
             </div>
           </div>
@@ -222,7 +222,7 @@ export const SecretsArchitectureMapper: React.FC = () => {
       </div>
 
       {/* Summary Panel */}
-      <div className="glass-panel p-6 border-primary/20">
+      <div className="rounded-2xl border border-border bg-card p-6 border-primary/20">
         <h3 className="type-block-title mb-4">Risk Summary</h3>
 
         {selectedIds.size === 0 ? (
@@ -282,11 +282,11 @@ export const SecretsArchitectureMapper: React.FC = () => {
                 <div className="space-y-2 divide-y divide-border">
                   {priorityActions.map((cat, idx) => (
                     <div key={cat.id} className="flex items-start gap-3 p-3">
-                      <span
-                        className={`type-chip px-1.5 py-0.5 rounded border shrink-0 ${RISK_BADGE_CLASSES[cat.pqcRisk]}`}
+                      <TagChip
+                        className={`px-1.5 py-0.5 rounded border shrink-0 ${RISK_BADGE_CLASSES[cat.pqcRisk]}`}
                       >
                         P{idx + 1}
-                      </span>
+                      </TagChip>
                       <div className="flex-1 min-w-0">
                         <div className="text-xs font-bold text-foreground">{cat.name}</div>
                         <p className="type-small text-muted-foreground mt-0.5">

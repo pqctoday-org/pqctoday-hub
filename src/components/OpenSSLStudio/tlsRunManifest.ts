@@ -71,7 +71,7 @@ export function tlsRunManifest(i: TlsRunManifestInput, site?: RunManifest['site'
         },
         {
           id: 'size',
-          actual: `${run.handshakeBytes} B handshake, ${run.appDataBytes} B application data, ${run.totalBytes} B total, ${run.roundTrips ?? 1} round trip(s)${run.hrrDetected ? ', HelloRetryRequest' : ''}`,
+          actual: `${run.handshakeBytes} B handshake, ${run.sessionTicketBytes && run.sessionTicketBytes > 0 ? `${run.sessionTicketBytes} B session tickets, ` : ''}${run.appDataBytes} B application data, ${run.totalBytes} B total, ${run.roundTrips ?? 1} round trip(s)${run.hrrDetected ? ', HelloRetryRequest' : ''}`,
           pass: run.success,
         },
       ],

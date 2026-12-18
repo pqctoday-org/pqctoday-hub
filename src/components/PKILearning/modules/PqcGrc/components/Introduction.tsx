@@ -13,7 +13,6 @@ import {
   BarChart3,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { AppliedQuantumCredit } from '@/components/PKILearning/common/FrameworkCredit'
 import {
@@ -28,6 +27,7 @@ import {
   CRISIS_COMMS_TEMPLATES,
   type KriLevel,
 } from '../data/grcData'
+import { RoleButton } from '@/components/grammar'
 
 const LEVEL_ORDER: KriLevel[] = ['board', 'ciso', 'operational']
 
@@ -389,9 +389,9 @@ const Step5ResourcesAndCta: React.FC<{ onNavigateToWorkshop: () => void }> = ({
 }) => (
   <div className="space-y-8 w-full">
     <div className="text-center">
-      <Button variant="gradient" onClick={() => onNavigateToWorkshop()} className="gap-2">
+      <RoleButton emphasis="primary" onClick={() => onNavigateToWorkshop()} className="gap-2">
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Build a three-level KRI dashboard, then triage an exception register into a SOC suppression
         list.

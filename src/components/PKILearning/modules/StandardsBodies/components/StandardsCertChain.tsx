@@ -5,7 +5,7 @@ import { CheckCircle2, ChevronRight, XCircle } from 'lucide-react'
 import { CHAIN_SCENARIOS } from '../data'
 import type { ChainNode } from '../data'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 
 type ChainRole = ChainNode['role']
 
@@ -103,11 +103,11 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
       <ul className="grid gap-1 text-xs text-muted-foreground md:grid-cols-3" aria-label="The jobs">
         {ROLES.map((role) => (
           <li key={role}>
-            <span
-              className={`mr-1.5 inline-flex items-center rounded-full border px-2 py-0.5 type-chip ${roleBadgeClass(role)}`}
+            <TagChip
+              className={`mr-1.5 inline-flex items-center border px-2 py-0.5 ${roleBadgeClass(role)}`}
             >
               {roleLabel(role)}
-            </span>
+            </TagChip>
             {roleMeaning(role)}
           </li>
         ))}
@@ -164,11 +164,11 @@ export const StandardsCertChain: React.FC<StandardsCertChainProps> = ({
                 <div className="flex items-center justify-between min-h-6">
                   {placed ? (
                     <>
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full type-chip border ${roleBadgeClass(node.role)}`}
+                      <TagChip
+                        className={`inline-flex items-center px-2 py-0.5 border ${roleBadgeClass(node.role)}`}
                       >
                         {roleLabel(node.role)}
-                      </span>
+                      </TagChip>
                       <span className="text-xs text-muted-foreground">Step {idx + 1}</span>
                     </>
                   ) : (

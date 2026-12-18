@@ -135,20 +135,16 @@
       }
     },
     "openssl-pkcs11": {
-      "hsmCommit": "fd2a7bad0878fd2fdef77cfe6ed6c76a03e1a697",
-      "release": {
-        "tag": "engines-8",
-        "asset": "openssl-pkcs11-fd2a7bad.tar.gz",
-        "tarballSha256": "3d516ed3f854f397f951d7fcc6e71585d655e636a21d73a962e1ad556d98ae0d"
-      },
+      "hsmCommit": "b928f007a96a61472c495cae262dbce8a1bfee6e",
+      "release": null,
       "files": {
         "public/wasm/openssl.js": {
-          "sha256": "a040907d611ff8e33cfebb119ac76dfb7c152ef884ad2e1a84ff55b26fdcdebe",
-          "bytes": 268592
+          "sha256": "658f1cbf206b852f93a19b1bc99ad03f7ec5eb30dd89f6cd15403f92cae4ba21",
+          "bytes": 268560
         },
         "public/wasm/openssl.wasm": {
-          "sha256": "14018bc6a684babf4c1db381de73e226cc73f6f6b51a2d29fa52ea051203ee29",
-          "bytes": 8389239
+          "sha256": "0112b1eb0d3d135af191c7bf0554cb5506d86e12ec0af63c429b8d29f14e19d4",
+          "bytes": 8394954
         }
       }
     },

@@ -87,6 +87,7 @@ const GENERATORS: Record<string, Generator> = {
 const EXPECTED_KU: Record<string, string> = {
   'pure-pqc': 'Digital Signature',
   'pure-pqc-slh': 'Digital Signature',
+  'alt-sig': 'Digital Signature',
   'related-certs': 'Digital Signature',
   'pure-pqc-kem': 'Key Encipherment',
   'composite-kem': 'Key Encipherment',
