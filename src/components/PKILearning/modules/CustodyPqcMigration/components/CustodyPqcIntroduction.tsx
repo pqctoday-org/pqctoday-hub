@@ -113,10 +113,10 @@ export const CustodyPqcIntroduction: React.FC<IntroProps> = ({ onNavigateToWorks
             Confidential Computing Delta — Classical Attestation Chains &amp; Attested TLS
           </h3>
           <p className="text-sm text-muted-foreground">
-            Today’s TEE attestation chains verify under classical elliptic-curve roots (SGX DCAP,
-            Nitro COSE ES384, AMD SEV-SNP VCEK P-384, Intel TDX DCAP). Forging attestation lets a
-            rogue enclave receive keys or signing approvals. Meanwhile, attested TLS requires hybrid
-            key exchange to stop passive recording.
+            Today’s TEE attestation chains verify under classical roots: elliptic-curve (SGX DCAP,
+            Nitro COSE ES384, Intel TDX DCAP) or RSA-4096 (AMD SEV-SNP ARK/ASK, with an ECDSA P-384
+            VCEK leaf). Forging attestation lets a rogue enclave receive keys or signing approvals.
+            Meanwhile, attested TLS requires hybrid key exchange to stop passive recording.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <ClaimLine id="DA-6.5a" chip="Intel SGX" />

@@ -452,7 +452,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'client-segregation': {
         claimId: 'DA-18.3',
-        citation: 'SFC VATP Guidelines §10.3–10.5',
+        citation: 'SFC VATP Guidelines §10.1 & §10.5',
         bindingVerb: 'should / guidance',
         text: 'Client virtual assets should be held on trust through an associated entity, segregated from platform operator assets.',
       },
@@ -486,9 +486,10 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         text: 'Not stated as a fixed rotation interval in the cited SFC texts.',
       },
       'key-destruction': {
-        notStated: true,
-        bindingVerb: 'not stated',
-        text: 'Not stated as a standalone key-destruction procedure in the cited SFC texts.',
+        claimId: 'DA-18.3',
+        citation: 'SFC VATP Guidelines §10.6(e) & §10.8(b)',
+        bindingVerb: 'should / guidance',
+        text: 'Expects detailed specifications for authorising and validating access to cryptographic devices, covering key generation, distribution, storage, use and destruction; no standalone destruction procedure is stated.',
       },
       'third-party-ict': {
         claimId: 'DA-18.7d',
@@ -682,7 +683,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.5',
         citation: '23 NYCRR §§500.5 & 500.17 (Amendment 2)',
         bindingVerb: 'shall / binding',
-        text: 'Requires penetration testing and vulnerability assessments (§500.5) and notifying the Superintendent within 72 hours of determining a covered cybersecurity event occurred (§500.17).',
+        text: 'Requires penetration testing and vulnerability assessments (§500.5) and notifying the Superintendent within 72 hours of determining a cybersecurity incident occurred (§500.17).',
       },
     },
   },
@@ -699,9 +700,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       effectiveVersion:
         'Payment Services Regulations 2019 (as amended for DPT safeguarding); MAS PS-G03 (19 Sept 2024); MAS TRM Guidelines (Jan 2021)',
       exemptionsAndLimits:
-        'Distinguish binding "shall" rules in PSR Regs. 18B–18C & 18G from non-binding supervisory expectations in PS-G03 and TRM.',
+        'Distinguish binding "must" rules in PSR Regs. 18B–18C & 18G from non-binding supervisory expectations in PS-G03 and TRM.',
       bindingForceSummary:
-        'PSR 2019 Regs. 18B–18C & 18G are binding subsidiary legislation ("shall"); PS-G03 & TRM are guidelines.',
+        'PSR 2019 Regs. 18B–18C & 18G are binding subsidiary legislation ("must"); PS-G03 & TRM are guidelines.',
     },
     cells: {
       'key-gen-storage': {
@@ -720,7 +721,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.17',
         citation: 'Payment Services Regulations 2019 Regs. 18B–18C & PS-G03',
         bindingVerb: 'shall / binding',
-        text: 'PSR Regs. 18B–18C mandate safeguarding customer assets in statutory trust accounts segregated from the licensee’s own assets; PS-G03 adds daily reconciliation guidance.',
+        text: 'PSR Regs. 18B–18C mandate safeguarding customer assets in statutory trust accounts segregated from the licensee’s own assets; Reg. 18H requires a computation of customer assets by the end of every business day; PS-G03 adds guidance on periodic reconciliation.',
       },
       'hot-cold-split': {
         claimId: 'DA-18.7c',
@@ -768,7 +769,7 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         claimId: 'DA-18.7c',
         citation: 'MAS PS-G03 & MAS TRM Guidelines',
         bindingVerb: 'should / guidance',
-        text: 'Expects daily reconciliations, audit logs, and monitoring of key-management operations.',
+        text: 'Expects periodic reconciliations, audit logs, and monitoring of key-management operations.',
       },
       'incident-testing': {
         claimId: 'DA-18.6',
@@ -844,9 +845,10 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
         text: 'Not stated in the cited excerpts.',
       },
       'third-party-ict': {
-        notStated: true,
-        bindingVerb: 'not stated',
-        text: 'Not stated as a standalone custody sub-delegation rule in the cited excerpts.',
+        claimId: 'DA-18.10b',
+        citation: 'Payment Services Act Art. 63-9 & Cabinet Office Order Arts. 16, 27(1)(ii)',
+        bindingVerb: 'shall / binding',
+        text: 'Requires guidance and other necessary measures over third parties entrusted with part of the exchange services (Art. 63-9) and segregation of user cryptoassets a third party manages (Order Art. 27(1)(ii)).',
       },
       'audit-logging-ceremonies': {
         claimId: 'DA-18.10b',
@@ -1016,9 +1018,9 @@ export const JURISDICTION_PROFILES: readonly JurisdictionProfile[] = [
       },
       'third-party-ict': {
         claimId: 'DA-18.12',
-        citation: 'IOSCO FR11/2023 Rec. 15',
+        citation: 'IOSCO FR11/2023 Rec. 14',
         bindingVerb: 'policy / voluntary',
-        text: 'Recommends transparent disclosure and governance of sub-custody and third-party custody arrangements.',
+        text: 'Recommends disclosure of the use of an independent custodian, sub-custodian or related-party custodian.',
       },
       'audit-logging-ceremonies': {
         claimId: 'DA-18.13',
@@ -1061,7 +1063,7 @@ export const US_FEDERAL_CONTEXT_BAND: readonly UsFederalContextItem[] = [
     claimId: 'DA-18.9b',
     instrumentType: 'Accounting Bulletin',
     title: 'SEC Staff Accounting Bulletin No. 122',
-    asOfVersion: 'Effective 23 January 2025',
+    asOfVersion: 'Dated 23 January 2025; effective 30 January 2025',
     whyExcludedFromControlCells:
       'Directs loss-contingency evaluation under FASB ASC 450-20 / IAS 37 — financial reporting context, not key-management technical controls.',
   },
@@ -1081,7 +1083,7 @@ export const US_FEDERAL_CONTEXT_BAND: readonly UsFederalContextItem[] = [
     title: 'OCC Interpretive Letter 1184',
     asOfVersion: '7 May 2025',
     whyExcludedFromControlCells:
-      'Clarifies national banks may provide and outsource crypto custody/execution without prior supervisory non-objection; permissibility context only.',
+      'Clarifies national banks may buy and sell custodied crypto-assets at customer direction and use sub-custodians, subject to third-party risk management; permissibility context only.',
   },
 ]
 
@@ -1110,7 +1112,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4b',
       sourceLabel: 'WTW (2023, broker commentary)',
-      text: 'Asks how private keys are generated, whether cold-storage specie assets are physically/logically isolated, and what hardware/MPC boundary protects them.',
+      text: 'Distinguishes cold-storage specie cover (evolved from physical vault insurance) from broader crime cover; key-generation and isolation questions are not stated in this source.',
     },
     auditorTests: {
       claimId: 'DA-19.5c',
@@ -1124,7 +1126,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4a',
       sourceLabel: 'Aon (2025, broker brief)',
-      text: 'Scrutinises multi-party signing quorums, clear transaction verification, and collusion exclusions following high-profile exchange compromises.',
+      text: 'Notes the February 2025 Bybit multisignature cold-wallet and signing-interface breach; signing-quorum and collusion-exclusion scrutiny is not stated in this source.',
     },
     auditorTests: {
       claimId: 'DA-19.5a',
@@ -1166,7 +1168,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4a',
       sourceLabel: 'Aon (2025, broker brief)',
-      text: 'Reviews operator authentication, staff vetting, and social-engineering / authorised-push boundary conditions.',
+      text: 'Notes sophisticated social engineering as a breach trend; operator-authentication, staff-vetting and authorised-push questions are not stated in this source.',
     },
     auditorTests: {
       claimId: 'DA-19.5c',
@@ -1180,7 +1182,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4b',
       sourceLabel: 'WTW (2023, broker commentary)',
-      text: 'Examines how key-recovery shares are stored and protected against insider collusion or coercion.',
+      text: 'Not stated in this source.',
     },
     auditorTests: {
       claimId: 'DA-18.13',
@@ -1248,7 +1250,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4b',
       sourceLabel: 'WTW (2023, broker commentary)',
-      text: 'Asks for documented key ceremonies, chain-of-custody logs, and real-time anomaly monitoring.',
+      text: 'Not stated in this source.',
     },
     auditorTests: {
       claimId: 'DA-18.16',
@@ -1262,7 +1264,7 @@ export const INSURER_AUDITOR_MATRIX: Record<ControlId, MarketPracticeCell> = {
     insurerAsks: {
       claimId: 'DA-19.4a',
       sourceLabel: 'Aon (2025, broker brief)',
-      text: 'Reviews recent penetration tests, breach-response readiness, and loss-history disclosures during renewal underwriting.',
+      text: 'Not stated in this source (Aon lists its own incident-response and adversary-simulation advisory services).',
     },
     auditorTests: {
       claimId: 'DA-19.6',

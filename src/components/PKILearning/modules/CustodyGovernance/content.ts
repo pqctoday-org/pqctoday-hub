@@ -9,7 +9,7 @@ import { getStandard } from '@/data/standardsRegistry'
 export const content: ModuleContent = {
   moduleId: 'custody-governance',
   version: '1.0.0',
-  lastEdited: '2026-11-21',
+  lastEdited: '2026-12-18',
 
   standards: [
     // EU: MiCA, DORA, RTS, ESMA/EBA
