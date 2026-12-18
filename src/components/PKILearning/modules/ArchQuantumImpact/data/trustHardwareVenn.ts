@@ -133,6 +133,7 @@ export const VENN = {
     'Tessera-Integrated-HSM-Architectural-Specification-Deploymen',
     'Tessera-Integrated-HSM-SDK-tessera-sw-README',
     'Advancing-hardware-security-through-open-source-collaboratio',
+    'Caliptra-RTL-v2.2.0',
     'Product-Brief-Luna-Network-HSM-7',
     'Primus-HSM-CyberVault-X2-models-fact-sheet-Securosys',
     'Overview-of-Azure-Cloud-HSM',
