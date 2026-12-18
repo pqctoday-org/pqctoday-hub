@@ -6,6 +6,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
+import { RoleButton } from '@/components/grammar'
 
 const NETSEC_KAT_SPECS: KatTestSpec[] = [
   {
@@ -150,7 +151,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
       </div>
 
       {/* Controls */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <h4 className="type-block-title mb-4">Policy Configuration</h4>
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
           <div className="flex-1">
@@ -197,14 +198,14 @@ export const NGFWCipherAnalyzer: React.FC = () => {
           </div>
 
           <div className="shrink-0">
-            <Button
-              variant={pqcEnabled ? 'outline' : 'gradient'}
+            <RoleButton
+              emphasis="primary"
               onClick={handleTogglePQC}
               className="flex items-center gap-2"
             >
               <Shield size={14} />
               {pqcEnabled ? 'Disable PQC' : 'Enable PQC'}
-            </Button>
+            </RoleButton>
           </div>
         </div>
         <div className="mt-4 space-y-2">
@@ -239,7 +240,9 @@ export const NGFWCipherAnalyzer: React.FC = () => {
 
       {/* Active Policy */}
       {primarySuite && (
-        <div className={`glass-panel p-5 border-2 ${MODE_LABELS[selectedMode].bg}`}>
+        <div
+          className={`rounded-2xl border border-border bg-card p-5 border-2 ${MODE_LABELS[selectedMode].bg}`}
+        >
           <div className="flex items-center gap-2 mb-4">
             <Shield size={16} className={MODE_LABELS[selectedMode].colorClass} />
             <h4 className="type-block-title">Active Cipher Policy</h4>
@@ -299,7 +302,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
 
       {/* Impact Analysis */}
       {analysis && primarySuite && selectedTierData && (
-        <div className="glass-panel p-5">
+        <div className="rounded-2xl border border-border bg-card p-5">
           <h4 className="type-block-title mb-4">Impact Analysis</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="space-y-4">
@@ -371,7 +374,7 @@ export const NGFWCipherAnalyzer: React.FC = () => {
       )}
 
       {/* Comparison Table */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <h4 className="type-block-title mb-4">Cipher Policy Comparison</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

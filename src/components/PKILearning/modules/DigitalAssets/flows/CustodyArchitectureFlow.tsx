@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState, useCallback, useEffect } from 'react'
-import { AccordionGroup } from '@/components/grammar'
+import { AccordionGroup, TagChip, RoleButton } from '@/components/grammar'
 import { Link } from 'react-router'
 import {
   Globe,
@@ -64,14 +64,12 @@ const ThreatBadge: React.FC<{ level: ThreatLevel; size?: 'sm' | 'md' }> = ({
 }) => {
   const config = THREAT_LEVEL_CONFIG[level]
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full ${config.bgClass} ${config.colorClass} ${
-        size === 'sm' ? 'px-2 py-0.5 type-chip' : 'px-3 py-1 text-sm'
-      }`}
+    <TagChip
+      className={`inline-flex items-center gap-1 ${config.bgClass} ${config.colorClass} ${size === 'sm' ? 'px-2 py-0.5' : 'px-3 py-1 text-sm'}`}
     >
       <AlertTriangle size={size === 'sm' ? 10 : 12} />
       {config.label}
-    </span>
+    </TagChip>
   )
 }
 
@@ -273,14 +271,14 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                 <span className="block min-w-0">
                   <span className="flex items-center gap-2 flex-wrap">
                     <span className="type-block-title">{layer.name}</span>
-                    <span className="type-chip font-mono px-2 py-0.5 bg-muted rounded hidden sm:inline-block">
+                    <TagChip className="font-mono px-2 py-0.5 bg-muted rounded hidden sm:inline-block">
                       {layer.depthLabel}
-                    </span>
+                    </TagChip>
                     <ThreatBadge level={worstThreat} />
                     {isHighlightedByTxFlow && (
-                      <span className="type-chip px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary">
+                      <TagChip className="px-2 py-0.5 rounded border border-primary/40 bg-primary/10 text-primary">
                         Active in walkthrough
-                      </span>
+                      </TagChip>
                     )}
                   </span>
                   <span className="block type-small text-muted-foreground mt-0.5">
@@ -367,10 +365,10 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
                 Step {currentTxStep.step}: {currentTxStep.title}
               </h3>
               <div className="flex items-center gap-2 mt-1">
-                <span className="type-chip font-mono text-muted-foreground px-2 py-0.5 bg-muted rounded">
+                <TagChip className="font-mono text-muted-foreground px-2 py-0.5 bg-muted rounded">
                   Active layer:{' '}
                   {ARCHITECTURE_LAYERS.find((l) => l.id === currentTxStep.activeLayerId)?.name}
-                </span>
+                </TagChip>
               </div>
             </div>
 
@@ -421,8 +419,8 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
             Previous
           </Button>
           {txFlowStep < TRANSACTION_FLOW_STEPS.length - 1 ? (
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={() =>
                 handleTxStepChange(Math.min(TRANSACTION_FLOW_STEPS.length - 1, txFlowStep + 1))
               }
@@ -430,17 +428,17 @@ export const CustodyArchitectureFlow: React.FC<CustodyArchitectureFlowProps> = (
             >
               Next Step
               <ChevronRight size={16} />
-            </Button>
+            </RoleButton>
           ) : (
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={onComplete ?? onBack}
               disabled={!reviewedAllTxSteps}
               className="flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium"
             >
               Complete
               <CheckCircle size={16} />
-            </Button>
+            </RoleButton>
           )}
         </div>
         {txFlowStep === TRANSACTION_FLOW_STEPS.length - 1 && !reviewedAllTxSteps && (

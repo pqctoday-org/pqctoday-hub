@@ -66,8 +66,8 @@ describe('module tab order and address', () => {
       )
     ).toEqual(['learn', 'workshop', 'tools'])
     expect(MODULE_TAB_ORDER).toEqual([
-      'learn',
       'visual',
+      'learn',
       'workshop',
       'exercises',
       'references',
@@ -147,15 +147,15 @@ describe('module tab order and address', () => {
     expect(window.location.search).toBe('')
     fireEvent.click(screen.getByRole('tab', { name: 'Tools & Products' }))
     expect(new URLSearchParams(window.location.search).get('tab')).toBe('tools-products')
-    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Visual' }))
     expect(new URLSearchParams(window.location.search).has('tab')).toBe(false)
   })
 
-  it('lands on Learn when the address names a tab this lesson does not show', () => {
+  it('lands on the first available tab when the address names a tab this lesson does not show', () => {
     window.history.replaceState(null, '', '/?tab=exercises')
     renderShell(<ModuleShell manifest={bare} learn={<div>LEARN BODY</div>} />)
     expect(screen.getByText('LEARN BODY')).toBeInTheDocument()
-    expect(window.location.search).toBe('')
+    expect(screen.getByRole('tab', { name: 'Learn', selected: true })).toBeInTheDocument()
   })
 
   it('opening a tab adds a history entry, and Back returns to the tab before', async () => {
@@ -171,8 +171,7 @@ describe('module tab order and address', () => {
     expect(window.history.length).toBe(before + 1)
     expect(screen.getByText('EXERCISE BODY')).toBeInTheDocument()
     act(() => window.history.back())
-    expect(await screen.findByText('LEARN BODY')).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Learn', selected: true })).toBeInTheDocument()
+    expect(await screen.findByRole('tab', { name: 'Visual', selected: true })).toBeInTheDocument()
   })
 
   it('moves between tabs with the arrow keys, Home and End', () => {

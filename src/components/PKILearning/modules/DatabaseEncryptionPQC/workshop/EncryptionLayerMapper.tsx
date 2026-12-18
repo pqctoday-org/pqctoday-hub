@@ -11,6 +11,7 @@ import {
   type DatabaseEncryptionProfile,
 } from '../data/databaseConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 interface LayerInfo {
   id: EncryptionLayer
@@ -160,13 +161,13 @@ export const EncryptionLayerMapper: React.FC = () => {
                   </span>
                   <span className="flex items-center gap-2 shrink-0">
                     {isSupported ? (
-                      <span className="type-chip px-1.5 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30">
+                      <TagChip className="px-1.5 py-0.5 rounded bg-status-success/15 text-status-success border border-status-success/30">
                         Supported
-                      </span>
+                      </TagChip>
                     ) : (
-                      <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                      <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                         Not Available
-                      </span>
+                      </TagChip>
                     )}
                     {isSelected && <ChevronRight size={14} className="rotate-90 text-primary" />}
                   </span>
@@ -187,18 +188,18 @@ export const EncryptionLayerMapper: React.FC = () => {
         <div className="space-y-4">
           {activeLayerInfo ? (
             <div className="space-y-3">
-              <div className="glass-panel p-4">
+              <div className="rounded-2xl border border-border bg-card p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Layers size={18} className="text-primary" />
                   <h3 className="type-block-title">{activeLayerInfo.label}</h3>
-                  <span className="type-chip px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                  <TagChip className="px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                     {activeLayerInfo.depth}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-muted-foreground">{activeLayerInfo.description}</p>
               </div>
 
-              <div className="glass-panel p-4 space-y-3">
+              <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
                 <div>
                   <div className="text-xs font-bold text-foreground mb-1">What It Encrypts</div>
                   <p className="text-xs text-muted-foreground">{activeLayerInfo.whatItEncrypts}</p>
@@ -220,7 +221,7 @@ export const EncryptionLayerMapper: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="glass-panel p-6 flex flex-col items-center justify-center min-h-[200px] text-center">
+            <div className="rounded-2xl border border-border bg-card p-6 flex flex-col items-center justify-center min-h-[200px] text-center">
               <Layers size={32} className="text-muted-foreground mb-3" />
               <p className="text-muted-foreground text-sm">
                 Select a layer from the stack to see details
@@ -233,7 +234,7 @@ export const EncryptionLayerMapper: React.FC = () => {
 
           {/* Database coverage summary */}
           {selectedDb && (
-            <div className="glass-panel p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="text-xs font-bold text-foreground mb-3">
                 {selectedDb.dbName} — Coverage Analysis
               </div>

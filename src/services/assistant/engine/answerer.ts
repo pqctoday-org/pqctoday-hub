@@ -4,6 +4,7 @@
  * It reads the Hub through a `Catalogue` (resources, passages, curriculum, dimensions, role paths) and the strict reader's model;
  * both are what the Hub's knowledge-file reader supplies. Rules, orders, notes and weights come from `data.generated.json`.
  */
+import { answerFromAiFindings, buildAiFindingsResult, isAiFindingsQuestion } from './aiFindingsReader'
 import { buildVocab, Engine, fixTypo, normName, type Data, type Reading } from './engine'
 import { parseQuestion } from './parseQuestion'
 import { Strict, type Model, type Rec, type Result } from './strict'
@@ -748,6 +749,20 @@ export class Answerer {
     const spec = this.data.intents.intents[intent]
     const res = this.answerRaw(question)
     const linked = this.linkedAnswer(res)
+    if (
+      !linked &&
+      !['learning', 'name', 'site', 'people', 'planning', 'business_tool'].includes(intent) &&
+      isAiFindingsQuestion(question)
+    ) {
+      const aiRes = buildAiFindingsResult(
+        question,
+        this.cat,
+        this.strict.records,
+        this.paid,
+        (ev) => this.fmt(this.data.notes.evidence, ev)
+      )
+      if (aiRes !== null) return aiRes
+    }
     if ((intent === 'concept' || intent === 'risk') && !linked) {
       const g = this.glossaryAnswer(reading)
       if (g !== null) return g
@@ -1623,6 +1638,7 @@ export class Answerer {
     if (this.offTopicRx && this.offTopicRx.test(reading.clean)) return true
     if (reading.filters.industries.length) return false
     if (reading.names.some((n) => !this.weakNames.has(n.text) && n.ids.some((i) => this.rec(i).type !== 'country'))) return false
+    if (isAiFindingsQuestion(reading.clean) && answerFromAiFindings(reading.clean, this.cat, this.strict.records, this.paid) !== null) return false
     return true
   }
   orderByObjective(group: string, reading: Reading & { question: string }, shown: Item[], more: Item[], objective: string): [Item[], Item[]] {
@@ -1693,7 +1709,10 @@ export class Answerer {
     // The source line still names the closest source: the first row of the group the finder marked as leading, else of
     // the group this kind of question ranks first.
     const words = findReading.clean === reading.clean ? this.contentWords(findReading) : [] // the introduction is shown in its own words
-    const d = intent !== 'broad' && intent !== 'not_fact' ? this.direct(question, reading, groups) : null
+    const d =
+      (intent !== 'broad' && intent !== 'not_fact') || isAiFindingsQuestion(question)
+        ? this.direct(question, reading, groups)
+        : null
     model.direct = d ? { value: d.value, evidence_line: d.evidence_line, tag: d.tag, field: d.field, evidence: d.evidence } : null
     if (d && d.members) groups = this.membersFirst(groups, d.members)
     // read after the named members join their groups, so a group they fill counts
@@ -1721,9 +1740,9 @@ export class Answerer {
     }
     model.groups = outGroups
     const label = spec.label
-    if (intent === 'broad') model.note = N.note.broad
+    if (d) { model.note = N.note.direct.replace('{label}', label); model.source = { label: N.source_line.direct, ...d.evidence, tag: d.tag } }
+    else if (intent === 'broad') model.note = N.note.broad
     else if (intent === 'not_fact') model.note = N.note.not_fact
-    else if (d) { model.note = N.note.direct.replace('{label}', label); model.source = { label: N.source_line.direct, ...d.evidence, tag: d.tag } }
     else { model.note = N.note.no_direct.replace('{label}', label); if (first) model.source = { label: N.source_line.no_direct, kind: first.kind, title: first.title, tag: first.tag } }
     return model
   }

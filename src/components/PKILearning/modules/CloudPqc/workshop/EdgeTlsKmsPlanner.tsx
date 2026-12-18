@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { AlertTriangle, CheckCircle2, RotateCcw, Terminal, ListChecks } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CUTOVER_FAILURE_MODES, CUTOVER_PHASES } from '../data/cloudPqcData'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 export const EdgeTlsKmsPlanner: React.FC = () => {
   const [selectedFailureId, setSelectedFailureId] = useState<string>(CUTOVER_FAILURE_MODES[0].id)
@@ -30,10 +31,10 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
           {CUTOVER_FAILURE_MODES.map((mode) => {
             const isSelected = mode.id === activeFailure.id
             return (
-              <Button
+              <RoleButton
+                emphasis="primary"
                 key={mode.id}
-                variant={isSelected ? 'gradient' : 'outline'}
-                size="sm"
+                dense
                 aria-pressed={isSelected}
                 onClick={() => setSelectedFailureId(mode.id)}
                 className="h-auto py-3 px-3.5 justify-start text-left whitespace-normal"
@@ -42,28 +43,24 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
                   <div className="font-semibold text-sm">{mode.title}</div>
                   <div className="type-small opacity-80">{mode.layer}</div>
                 </div>
-              </Button>
+              </RoleButton>
             )
           })}
         </div>
       </div>
 
       {/* Active Failure Mode Diagnostic Card */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
           <div>
             <h4 className="type-block-title">{activeFailure.title}</h4>
             <p className="text-xs text-muted-foreground">{activeFailure.layer}</p>
           </div>
-          <span
-            className={`type-chip px-2.5 py-1 rounded border ${
-              activeFailure.severity === 'high'
-                ? 'bg-status-error/15 text-status-error border-status-error/40'
-                : 'bg-status-warning/15 text-status-warning border-status-warning/40'
-            }`}
+          <TagChip
+            className={`px-2.5 py-1 rounded border ${activeFailure.severity === 'high' ? 'bg-status-error/15 text-status-error border-status-error/40' : 'bg-status-warning/15 text-status-warning border-status-warning/40'}`}
           >
             Severity: {activeFailure.severity}
-          </span>
+          </TagChip>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -113,7 +110,7 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
       </div>
 
       {/* 4-Phase Cutover Sequencer */}
-      <div className="glass-panel p-5 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ListChecks size={17} className="text-primary" />
@@ -141,9 +138,9 @@ export const EdgeTlsKmsPlanner: React.FC = () => {
                     <span className="font-bold text-foreground">
                       Phase {phase.phase}: {phase.title}
                     </span>
-                    <span className="type-chip px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                    <TagChip className="px-2 py-0.5 rounded bg-muted text-muted-foreground">
                       {phase.ownerRoles}
-                    </span>
+                    </TagChip>
                   </div>
                   <p className="text-muted-foreground">{phase.goal}</p>
                   <p className="text-foreground/85">

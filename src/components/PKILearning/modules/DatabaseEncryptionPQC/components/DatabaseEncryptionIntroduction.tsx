@@ -14,7 +14,7 @@ import {
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface DatabaseEncryptionIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -83,15 +83,15 @@ const DataAtRestStrategyChooser: React.FC = () => {
       <span className="text-xs font-medium text-muted-foreground w-44 shrink-0">{label}</span>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <Button
+          <RoleButton
+            emphasis="primary"
             key={o.id}
-            variant={o.active ? 'gradient' : 'outline'}
-            size="sm"
+            dense
             onClick={o.onClick}
             aria-pressed={o.active}
           >
             {o.label}
-          </Button>
+          </RoleButton>
         ))}
       </div>
     </div>
@@ -659,13 +659,13 @@ export const DatabaseEncryptionIntroduction: React.FC<DatabaseEncryptionIntroduc
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Map encryption layers, plan TDE migration, design BYOK architecture, and assess your fleet
           readiness.

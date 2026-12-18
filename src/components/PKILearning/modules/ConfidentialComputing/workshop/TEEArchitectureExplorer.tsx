@@ -3,7 +3,7 @@ import React, { useState, useMemo, useCallback } from 'react'
 import { Cpu, CheckSquare, Square, AlertTriangle } from 'lucide-react'
 import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { TEE_ARCHITECTURES } from '../data/teeArchitectureData'
 import {
   SCOPE_LABELS,
@@ -154,7 +154,7 @@ export const TEEArchitectureExplorer: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center gap-3">
           <FilterDropdown
             items={SCOPE_ITEMS}
@@ -188,15 +188,15 @@ export const TEEArchitectureExplorer: React.FC = () => {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-stat">{stats.total}</div>
           <div className="text-xs text-muted-foreground">TEEs Shown</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-stat text-status-success">{stats.mature}</div>
           <div className="text-xs text-muted-foreground">Mature Platforms</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-stat text-primary">{stats.pqcReady}</div>
           <div className="text-xs text-muted-foreground">PQC-Ready</div>
         </div>
@@ -229,21 +229,21 @@ export const TEEArchitectureExplorer: React.FC = () => {
                 </span>
                 <span className="flex flex-wrap items-center gap-2">
                   {/* Scope Badge */}
-                  <span className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
+                  <TagChip className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border">
                     {SCOPE_LABELS[tee.scope]}
-                  </span>
+                  </TagChip>
                   {/* Maturity Badge */}
-                  <span
-                    className={`type-chip px-1.5 py-0.5 rounded border ${MATURITY_COLORS[tee.maturityLevel]}`}
+                  <TagChip
+                    className={`px-1.5 py-0.5 rounded border ${MATURITY_COLORS[tee.maturityLevel]}`}
                   >
                     {MATURITY_LABELS[tee.maturityLevel]}
-                  </span>
+                  </TagChip>
                   {/* PQC Readiness Badge */}
-                  <span
-                    className={`type-chip px-1.5 py-0.5 rounded border ${PQC_READINESS_COLORS[tee.pqcReadiness]}`}
+                  <TagChip
+                    className={`px-1.5 py-0.5 rounded border ${PQC_READINESS_COLORS[tee.pqcReadiness]}`}
                   >
                     PQC: {PQC_READINESS_LABELS[tee.pqcReadiness]}
-                  </span>
+                  </TagChip>
                   {/* Memory Encryption */}
                   <span className="type-small text-muted-foreground hidden sm:inline">
                     {tee.memoryEncryption.split(',')[0]}
@@ -256,7 +256,7 @@ export const TEEArchitectureExplorer: React.FC = () => {
           return (
             <div
               key={tee.id}
-              className={`glass-panel overflow-hidden transition-colors ${
+              className={`rounded-2xl border border-border bg-card overflow-hidden transition-colors ${
                 isSelectedForCompare ? 'ring-2 ring-primary' : ''
               }`}
             >
@@ -332,12 +332,12 @@ export const TEEArchitectureExplorer: React.FC = () => {
                                 </span>
                                 <div className="flex flex-wrap gap-1 mt-1">
                                   {tee.cloudProviders.map((cp) => (
-                                    <span
+                                    <TagChip
                                       key={cp}
-                                      className="type-chip px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
+                                      className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground"
                                     >
                                       {cp}
-                                    </span>
+                                    </TagChip>
                                   ))}
                                 </div>
                               </div>
@@ -387,7 +387,7 @@ export const TEEArchitectureExplorer: React.FC = () => {
         })}
 
         {filtered.length === 0 && (
-          <div className="glass-panel p-8 text-center">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <p className="text-sm text-muted-foreground">
               No TEE architectures match the current filters. Try adjusting the scope, deployment,
               or PQC readiness filters.
@@ -398,7 +398,7 @@ export const TEEArchitectureExplorer: React.FC = () => {
 
       {/* Comparison Table */}
       {compareMode && comparedTEEs.length >= 2 && (
-        <div className="glass-panel overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className="p-4 border-b border-border">
             <h4 className="type-block-title">Side-by-Side Comparison</h4>
           </div>

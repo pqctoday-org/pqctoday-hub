@@ -12,7 +12,7 @@
  */
 import { useEffect, useMemo, useState, type FC, type ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, CircleDashed, Download, Timer, XCircle } from 'lucide-react'
-import { ClosedSection } from '@/components/grammar'
+import { ClosedSection, RoleButton } from '@/components/grammar'
 import { Button } from '@/components/ui/button'
 import { Textarea, type TextareaProps } from '@/components/ui/textarea'
 import { ExportableArtifact } from '@/components/PKILearning/common/executive/ExportableArtifact'
@@ -113,15 +113,15 @@ function Choice<T extends string>({
       <p className="text-xs font-semibold text-foreground">{label}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
         {options.map((o) => (
-          <Button
+          <RoleButton
+            emphasis="primary"
             key={o.id}
-            size="sm"
-            variant={value === o.id ? 'gradient' : 'outline'}
+            dense
             aria-pressed={value === o.id}
             onClick={() => onChange(o.id)}
           >
             {o.label}
-          </Button>
+          </RoleButton>
         ))}
       </div>
     </div>
@@ -141,7 +141,11 @@ const Artifact = ({
   minutes?: number
   children: ReactNode
 }) => (
-  <section id={id} className="glass-panel space-y-4 p-5 scroll-mt-24" aria-labelledby={`${id}-h`}>
+  <section
+    id={id}
+    className="rounded-2xl border border-border bg-card space-y-4 p-5 scroll-mt-24"
+    aria-labelledby={`${id}-h`}
+  >
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h4 id={`${id}-h`} className="type-block-title">
         Artifact {n} — {title}
@@ -250,7 +254,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel space-y-3 p-5">
+      <div className="rounded-2xl border border-border bg-card space-y-3 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="type-section-title">One product, four markets</h3>
           <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
@@ -303,15 +307,15 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                   {ANCHOR_SCENARIO.components.map((c) => {
                     const on = s.boundaries[l.id].includes(c.id)
                     return (
-                      <Button
+                      <RoleButton
+                        emphasis="primary"
                         key={c.id}
-                        size="sm"
-                        variant={on ? 'gradient' : 'outline'}
+                        dense
                         aria-pressed={on}
                         onClick={() => toggleBoundary(l.id, c.id)}
                       >
                         {c.label}
-                      </Button>
+                      </RoleButton>
                     )
                   })}
                 </div>
@@ -534,10 +538,10 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                 {PCI_CLOUD_MODULES.map((m) => {
                   const on = s.pci.cloudModules.includes(m)
                   return (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={m}
-                      size="sm"
-                      variant={on ? 'gradient' : 'outline'}
+                      dense
                       aria-pressed={on}
                       onClick={() =>
                         update({
@@ -551,7 +555,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                       }
                     >
                       {m}
-                    </Button>
+                    </RoleButton>
                   )
                 })}
               </div>
@@ -564,10 +568,10 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                 {PCI_ENTITY_ASSESSMENTS.map((m) => {
                   const on = s.pci.entity.includes(m)
                   return (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={m}
-                      size="sm"
-                      variant={on ? 'gradient' : 'outline'}
+                      dense
                       aria-pressed={on}
                       onClick={() =>
                         update({
@@ -579,7 +583,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
                       }
                     >
                       {m}
-                    </Button>
+                    </RoleButton>
                   )
                 })}
               </div>
@@ -749,7 +753,10 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
       </ClosedSection>
 
       {/* Checks and rubric */}
-      <section className="glass-panel space-y-4 p-5" aria-labelledby="capstone-checks">
+      <section
+        className="rounded-2xl border border-border bg-card space-y-4 p-5"
+        aria-labelledby="capstone-checks"
+      >
         <h4 id="capstone-checks" className="type-block-title">
           Advisory checks and rubric
         </h4>

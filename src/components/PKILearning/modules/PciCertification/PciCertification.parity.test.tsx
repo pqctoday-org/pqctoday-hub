@@ -7,7 +7,7 @@
 import { moduleHasReferences } from '../../common/ModuleReferencesTab'
 import { moduleToolItems } from '../../common/ModuleMigrateTab'
 import { afterEach, describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -40,14 +40,17 @@ const sectionIds = (manifest.learnSections ?? []).map((s) => s.id)
 const stepIds = (manifest.workshopSteps ?? []).map((s) => s.id)
 const pathIds = (manifest.learnPaths ?? []).map((p) => p.id)
 
-const renderModule = (search = '') =>
-  render(
+const renderModule = (search = '') => {
+  const view = render(
     <EmbedProvider>
       <MemoryRouter initialEntries={[`/learn/pci-certification${search}`]}>
         <PciCertificationModule />
       </MemoryRouter>
     </EmbedProvider>
   )
+  fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
+  return view
+}
 
 describe('PciCertification render parity', () => {
   afterEach(() => useModuleStore.getState().setActiveLearnPath(manifest.id, ''))

@@ -17,6 +17,7 @@ import {
   THRESHOLD_DEMO_PARAMS,
   LMS_PARAMETER_SETS,
 } from '../data/statefulSigsConstants'
+import { RoleButton } from '@/components/grammar'
 
 type Phase = 'config' | 'setup' | 'signing' | 'result'
 
@@ -235,14 +236,14 @@ export const ThresholdSigningDemo: React.FC = () => {
                 <span className="text-sm font-medium text-foreground">LMS Parameter Set</span>
                 <div className="flex flex-wrap gap-2">
                   {THRESHOLD_DEMO_PARAMS.map((pid) => (
-                    <Button
+                    <RoleButton
+                      emphasis="primary"
                       key={pid}
-                      variant={paramId === pid ? 'gradient' : 'outline'}
                       onClick={() => setParamId(pid)}
                       className="text-sm"
                     >
                       {PARAM_LABELS[pid]}
-                    </Button>
+                    </RoleButton>
                   ))}
                 </div>
                 {paramSet && (

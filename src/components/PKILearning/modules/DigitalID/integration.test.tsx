@@ -128,13 +128,14 @@ describe('EUDI Digital ID Integration', () => {
     // ModuleShell's STANDARD_TABS: asserted in full so a tab silently
     // appearing or disappearing fails here. This test claimed "4-tab
     // navigation" until 2026-07-31 while the module actually rendered six.
+    expect(screen.getByRole('tab', { name: 'Visual' })).toBeDefined()
     expect(screen.getByRole('tab', { name: 'Learn' })).toBeDefined()
-    expect(screen.getByText('Visual')).toBeDefined()
-    expect(screen.getByText('Workshop')).toBeDefined()
-    expect(screen.getByText('Exercises')).toBeDefined()
-    expect(screen.getByText('References')).toBeDefined()
-    expect(screen.getByText('Tools & Products')).toBeDefined()
-    // Learn tab is active by default — shows eIDAS 2.0 overview content
+    expect(screen.getByRole('tab', { name: 'Workshop' })).toBeDefined()
+    expect(screen.getByRole('tab', { name: 'Exercises' })).toBeDefined()
+    expect(screen.getByRole('tab', { name: 'References' })).toBeDefined()
+    expect(screen.getByRole('tab', { name: 'Tools & Products' })).toBeDefined()
+    // Switch to Learn tab — shows eIDAS 2.0 overview content
+    fireEvent.click(screen.getByRole('tab', { name: 'Learn' }))
     expect(screen.getAllByText(/What is eIDAS 2\.0/i).length).toBeGreaterThan(0)
   })
 

@@ -23,6 +23,7 @@ import {
   MOCK_FIRMWARE_IMAGE,
   type FirmwareSigningAlgorithmId,
 } from '../constants'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 /** Map icon string names to actual components */
 const ICON_MAP: Record<string, React.FC<{ size?: number; className?: string }>> = {
@@ -235,7 +236,7 @@ export const SecureBootChain: React.FC = () => {
       </div>
 
       {/* Algorithm Selector */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Firmware Signing Algorithm</h4>
         <div className="flex flex-wrap gap-2">
           {FIRMWARE_SIGNING_ALGORITHMS.map((alg) => (
@@ -274,7 +275,7 @@ export const SecureBootChain: React.FC = () => {
       </div>
 
       {/* Firmware Image Info */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Cpu size={16} className="text-primary" />
           <h4 className="type-block-title">Firmware Image</h4>
@@ -313,7 +314,7 @@ export const SecureBootChain: React.FC = () => {
       </div>
 
       {/* Boot Trust Chain — Vertical Stepper */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-4">Boot Trust Chain</h4>
         <div className="space-y-1">
           {BOOT_CHAIN_STAGES.map((stage, idx) => {
@@ -458,8 +459,8 @@ export const SecureBootChain: React.FC = () => {
 
       {/* Sign Firmware Button */}
       <div className="flex justify-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={handleSignFirmware}
           disabled={isSimulating}
           className="text-sm px-6"
@@ -473,12 +474,12 @@ export const SecureBootChain: React.FC = () => {
               <Shield size={14} className="mr-2" /> Sign Firmware Image
             </>
           )}
-        </Button>
+        </RoleButton>
       </div>
 
       {/* Signing Steps Animation */}
       {isSimulating && (
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <h4 className="type-block-title mb-3">Firmware Signing Progress</h4>
           <div className="space-y-2">
             {simulationSteps.map((step, idx) => (
@@ -509,7 +510,7 @@ export const SecureBootChain: React.FC = () => {
       {/* Signing Result */}
       {signingResult && (
         <div className="space-y-4">
-          <div className="glass-panel p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center gap-2 mb-3">
               <CheckCircle size={16} className="text-success" />
               <h4 className="type-block-title">Firmware Signed Successfully</h4>
@@ -606,7 +607,7 @@ export const SecureBootChain: React.FC = () => {
       )}
 
       {/* Algorithm Comparison Table */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3">Firmware Signing Algorithm Comparison</h4>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -689,9 +690,9 @@ export const SecureBootChain: React.FC = () => {
             },
           ].map((milestone) => (
             <div key={milestone.year} className="flex items-start gap-3">
-              <span className="type-chip text-primary bg-primary/10 rounded px-2 py-0.5 shrink-0">
+              <TagChip className="text-primary bg-primary/10 rounded px-2 py-0.5 shrink-0">
                 {milestone.year}
-              </span>
+              </TagChip>
               <p className="text-xs text-muted-foreground">{milestone.text}</p>
             </div>
           ))}

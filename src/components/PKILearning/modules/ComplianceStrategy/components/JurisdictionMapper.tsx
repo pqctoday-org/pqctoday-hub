@@ -27,6 +27,7 @@ import { productMatchesIndustry } from '@/data/industryMatch'
 import { JURISDICTIONS, type JurisdictionConfig } from '../data/jurisdictions'
 import { FipsStatusBadge } from '@/components/common/FipsStatusBadge'
 import { formatDateStamp } from '@/lib/format'
+import { TagChip } from '@/components/grammar'
 
 function getEarliestDeadline(country: CountryData): number | null {
   let earliest: number | null = null
@@ -212,14 +213,14 @@ function ProductPreviewCard({ product }: { product: SoftwareItem }) {
         )}
         <div className="flex items-center gap-1 shrink-0">
           {isFullPqc && (
-            <span className="inline-flex items-center gap-0.5 type-chip px-1.5 py-0.5 rounded-full bg-status-success/15 text-status-success">
+            <TagChip className="inline-flex items-center gap-0.5 px-1.5 py-0.5 bg-status-success/15 text-status-success">
               <CheckCircle2 size={10} /> PQC
-            </span>
+            </TagChip>
           )}
           {isLimited && (
-            <span className="type-chip px-1.5 py-0.5 rounded-full bg-status-warning/15 text-status-warning">
+            <TagChip className="px-1.5 py-0.5 bg-status-warning/15 text-status-warning">
               Limited
-            </span>
+            </TagChip>
           )}
           <FipsStatusBadge
             fipsValidated={product.fipsValidated}
@@ -525,17 +526,11 @@ export const JurisdictionMapper: React.FC<JurisdictionMapperProps> = ({
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <span
-                    className={`type-chip px-1.5 py-0.5 rounded ${
-                      conflict.severity === 'high'
-                        ? 'bg-status-error/20 text-status-error'
-                        : conflict.severity === 'medium'
-                          ? 'bg-status-warning/20 text-status-warning'
-                          : 'bg-muted text-muted-foreground'
-                    }`}
+                  <TagChip
+                    className={`px-1.5 py-0.5 rounded ${conflict.severity === 'high' ? 'bg-status-error/20 text-status-error' : conflict.severity === 'medium' ? 'bg-status-warning/20 text-status-warning' : 'bg-muted text-muted-foreground'}`}
                   >
                     {conflict.severity}
-                  </span>
+                  </TagChip>
                   <span className="text-xs text-muted-foreground">
                     {conflict.jurisdictions.join(' / ')}
                   </span>

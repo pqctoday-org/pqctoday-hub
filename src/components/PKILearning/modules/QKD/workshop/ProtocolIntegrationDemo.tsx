@@ -15,6 +15,7 @@ import {
   type PpkMixResult,
   type PpkPathOutcome,
 } from './ikev2KeyDerivationSample'
+import { RoleButton } from '@/components/grammar'
 
 function getRandomHex(bytes: number): string {
   const buf = new Uint8Array(bytes)
@@ -134,7 +135,7 @@ const TLSPanel: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-2">
           <ShieldCheck size={16} className="text-primary" />
           <h3 className="type-block-title">TLS 1.3 — Executed Importer Mechanics Sample</h3>
@@ -210,14 +211,14 @@ const TLSPanel: React.FC = () => {
         </ul>
       </div>
 
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={run}
         disabled={running}
         className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
       >
         <Play size={14} /> {running ? 'Calculating…' : 'Run TLS Importer Mechanics'}
-      </Button>
+      </RoleButton>
 
       {error && (
         <p role="alert" className="text-sm text-status-error">
@@ -436,7 +437,7 @@ const IKEv2Panel: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <Wifi size={16} className="text-primary" />
           <h3 className="type-block-title">
@@ -530,14 +531,14 @@ const IKEv2Panel: React.FC = () => {
         </p>
       </div>
 
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={run}
         disabled={running}
         className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
       >
         <Play size={14} /> {running ? 'Calculating…' : 'Run IKEv2 + RFC 8784 Key Derivation'}
-      </Button>
+      </RoleButton>
 
       {error && (
         <p role="alert" className="text-sm text-status-error">
@@ -696,7 +697,7 @@ const MACsecPanel: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-2">
           <Server size={16} className="text-primary" />
           <h3 className="type-block-title">MACsec Context — Local HKDF Illustration</h3>
@@ -764,14 +765,14 @@ const MACsecPanel: React.FC = () => {
         </p>
       </div>
 
-      <Button
-        variant="gradient"
+      <RoleButton
+        emphasis="primary"
         onClick={run}
         disabled={running}
         className="px-4 py-2 font-bold rounded text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
       >
         <Play size={14} /> {running ? 'Simulating…' : 'Run Local MACsec-Context HKDF Example'}
-      </Button>
+      </RoleButton>
 
       {error && (
         <p role="alert" className="text-sm text-status-error">
@@ -846,7 +847,7 @@ const SSHPanel: React.FC = () => {
       : null
   return (
     <div className="space-y-5">
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <h3 className="type-block-title">SSH — Complete Exchange-Hash Reference Sample</h3>
         <p className="text-xs text-muted-foreground">
           Existing conventional profile: curve25519-sha256 / ssh-ed25519, aes128-ctr, hmac-sha2-256,
@@ -871,17 +872,17 @@ const SSHPanel: React.FC = () => {
           RFC 8731 / RFC 5656 exchange fields
         </a>
       </div>
-      <Button
+      <RoleButton
+        emphasis="primary"
         className="max-w-full h-auto whitespace-normal text-left"
         onClick={() => execute()}
         disabled={running}
-        variant="gradient"
       >
         {running ? 'Calculating…' : 'Run Complete SSH Exchange-Hash Sample'}
-      </Button>
+      </RoleButton>
       {error && <p role="alert">Sample operation failed: {error}. Retry when ready.</p>}
       {result && checked && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <p className="font-bold" role="status">
             {checked.verified
               ? 'Host signature VALID for this complete transcript'

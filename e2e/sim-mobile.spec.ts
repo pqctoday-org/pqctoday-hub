@@ -114,6 +114,25 @@ const seedUnlockedAssessment = async (page: Page) => {
     .toBeTruthy()
 }
 
+/** Open the simulation. The seeding page can still be reloading itself (the
+ *  development server does this when it first meets a module), which cancels a
+ *  navigation started at that moment, so a cancelled one is tried again. */
+async function openSimulation(page: Page, search = ''): Promise<void> {
+  await expect(async () => {
+    await page.goto(`/simulation${search}`, { waitUntil: 'domcontentloaded', timeout: 45_000 })
+  }).toPass({ timeout: 60_000 })
+  // The app shows its loading screen first; wait for the simulation itself.
+  await expect(
+    page
+      .getByTestId('sim-start-card')
+      .or(page.getByTestId('sim-mobile-overview'))
+      .or(page.getByTestId('sim-mobile-decide'))
+      .or(page.getByTestId('sim-board'))
+      .filter({ visible: true })
+      .first()
+  ).toBeVisible({ timeout: 30_000 })
+}
+
 /** Answer whatever quiz dialog is currently open (learn gate or Brief check),
  *  trying each option in turn until Check answer reveals a passing outcome. */
 async function passAnyOpenQuiz(page: Page): Promise<void> {
@@ -182,8 +201,7 @@ async function pickCorrect(page: Page, decide: Locator): Promise<boolean> {
  *  was, for the test to assert "at least one activity step" happened. */
 async function completeOneStep(
   page: Page,
-  decide: Locator,
-  baseUrl: string
+  decide: Locator
 ): Promise<'activity' | 'workshop' | 'architecture' | 'learn' | 'catalog' | 'reference' | 'stuck'> {
   // Every kind's own completion control (Mark complete / Read the brief /
   // See the result / the Hybrid-Pure PQC picker / the plain "open ->" link)
@@ -244,8 +262,15 @@ async function completeOneStep(
   const openLink = decide.getByRole('link', { name: /open/i }).first()
   if (await openLink.count()) {
     await openLink.click()
-    await page.waitForTimeout(500)
-    await page.goto(`${baseUrl}/simulation`, { waitUntil: 'domcontentloaded', timeout: 20_000 })
+    // Let the resource page take over first: going back while that navigation
+    // is still running is a race that fails at random.
+    await page.waitForURL((url) => url.pathname !== '/simulation', { timeout: 20_000 })
+    // The way back a player uses: the "Resume Simulation" bar.
+    await page
+      .getByRole('link', { name: /Resume Simulation/i })
+      .first()
+      .click({ timeout: 20_000 })
+    await page.waitForURL((url) => url.pathname === '/simulation', { timeout: 20_000 })
     // The app boots through an "Initializing Secure Environment" (WASM
     // crypto) screen before the sim mounts — wait for the real Decide view
     // to reappear rather than a flat timeout, or the NEXT loop iteration
@@ -263,7 +288,7 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
 
   test('every phase chip is reachable and shows a real Play CTA', async ({ page }) => {
     await seedUnlockedAssessment(page)
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await expect(group).toBeVisible({ timeout: 20_000 })
     const chipCount = await group.locator('button').count()
@@ -279,10 +304,10 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
   test('"Play This Phase" in the Watch chooser opens real Decide, not the narrated engine', async ({
     page,
   }) => {
-    // Reached from the LOCKED screen's "Watch the full migration" button —
+    // Reached from the LOCKED screen's "Watch a guided tour" button —
     // exercise it from a genuinely locked state (no seeded assessment).
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
-    await page.getByRole('button', { name: /Watch the full migration/i }).click()
+    await openSimulation(page)
+    await page.getByRole('button', { name: /Watch a guided tour/i }).click()
     await page
       .getByText(/Play This Phase/i)
       .first()
@@ -295,10 +320,9 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
 
   test('Executive Mandate plays to L2 on the phone, including a Brief + check, and a mid-run reload resumes', async ({
     page,
-  }, testInfo) => {
+  }) => {
     await seedUnlockedAssessment(page)
-    const baseUrl = new URL(testInfo.project.use.baseURL ?? 'http://localhost:4173').origin
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
 
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await group.getByRole('button', { name: /Executive Mandate/ }).click()
@@ -318,7 +342,7 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
       if (levelMatch && Number(levelMatch[1]) >= 2) break
       // Also treat "PHASE CLEARED" (no next move left) as done.
       if (await decide.getByText('PHASE CLEARED', { exact: false }).count()) break
-      const kind = await completeOneStep(page, decide, baseUrl)
+      const kind = await completeOneStep(page, decide)
       kinds.push(kind)
       if (kind === 'stuck') break
 
@@ -346,10 +370,9 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
 
   test('a wrong pick on Realistic is not a dead end — the sound move completes the step (09-28 WP1)', async ({
     page,
-  }, testInfo) => {
+  }) => {
     await seedUnlockedAssessment(page)
-    const baseUrl = new URL(testInfo.project.use.baseURL ?? 'http://localhost:4173').origin
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await group.getByRole('button', { name: /Executive Mandate/ }).click()
     await page.getByRole('button', { name: /(Play|Resume) Executive Mandate/i }).click()
@@ -377,7 +400,7 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
         // no retry on Realistic — the pick stands
         await expect(decide.getByRole('button', { name: /try again/i })).toHaveCount(0)
       }
-      const kind = await completeOneStep(page, decide, baseUrl)
+      const kind = await completeOneStep(page, decide)
       expect(kind).not.toBe('stuck')
       await expect.poll(counter, { timeout: 15_000 }).toBeGreaterThan(before)
     }
@@ -388,7 +411,7 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
     page,
   }) => {
     await seedUnlockedAssessment(page)
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await expect(group).toBeVisible({ timeout: 20_000 })
 
@@ -409,30 +432,33 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
     await page.getByRole('button', { name: /(Play|Resume) Executive Mandate/i }).click()
     const decide = page.locator('[data-testid="sim-mobile-decide"]')
     await expect(decide).toBeVisible({ timeout: 10_000 })
-    await expect(decide.getByText('Q1 2026')).toBeVisible()
+    // The start quarter moves with the calendar, so read it rather than type it in.
+    const quarterLabel = decide.getByText(/^Q[1-4] 20\d\d$/).first()
+    await expect(quarterLabel).toBeVisible()
+    const startQuarter = (await quarterLabel.innerText()).trim()
     await decide.getByRole('button', { name: /End quarter/ }).click()
     // the quarter report opens over Decide; close it and the turn has moved
     await page.keyboard.press('Escape')
     // (a quarter's events can add a setback, so assert "moved on", not "Q2")
-    await expect(decide.getByText('Q1 2026')).toHaveCount(0)
+    await expect(decide.getByText(startQuarter, { exact: true })).toHaveCount(0)
 
-    // Decide: Reset from the menu, confirmed, brings the run back to Q1
+    // Decide: Reset from the menu, confirmed, brings the run back to the start
     await decide.getByRole('button', { name: 'More run actions' }).click()
     await page.getByRole('menuitem', { name: /Reset run/ }).click()
     await page
       .getByRole('alertdialog')
       .getByRole('button', { name: /Reset run/ })
       .click()
-    // a reset lands on the Overview (a fresh run starts there), back at Q1
+    // a reset lands on the Overview (a fresh run starts there), back at the start quarter
     await expect(decide).toHaveCount(0)
-    await expect(page.getByText('Q1 2026', { exact: true })).toBeVisible()
+    await expect(page.getByText(startQuarter, { exact: true }).first()).toBeVisible()
   })
 
   test('phone: sector-track steps appear in Resources and can be completed (09-28)', async ({
     page,
   }) => {
     await seedUnlockedAssessment(page)
-    await page.goto('/simulation', { waitUntil: 'domcontentloaded', timeout: 45_000 })
+    await openSimulation(page)
     const group = page.getByRole('group', { name: /Choose a playable phase/i })
     await expect(group).toBeVisible({ timeout: 20_000 })
     // play as the government sector
@@ -453,4 +479,345 @@ test.describe('Simulation — phone play (iPhone 13)', () => {
       .click()
     await expect(page.getByRole('dialog').last()).toBeVisible()
   })
+})
+
+/** The whole element is on screen: text that exists below the fold is not a pass. */
+async function expectFullyOnScreen(page: Page, target: Locator): Promise<void> {
+  await expect(target).toBeInViewport({ ratio: 0.99 })
+  const box = (await target.boundingBox())!
+  const view = page.viewportSize()!
+  expect(box.x).toBeGreaterThanOrEqual(-1)
+  expect(box.x + box.width).toBeLessThanOrEqual(view.width + 1)
+}
+
+const BAD_SAVE = { name: 'not-a-save.json', mimeType: 'application/json', buffer: Buffer.from('{') }
+
+test.describe('Simulation — phone layout in every orientation', () => {
+  for (const size of [
+    { width: 863, height: 360 },
+    { width: 844, height: 390 },
+    { width: 750, height: 342 },
+  ]) {
+    test(`a phone on its side (${size.width}x${size.height}) shows the phone screens`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await seedUnlockedAssessment(page)
+      await openSimulation(page)
+      await expect(page.getByTestId('sim-mobile-overview')).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByTestId('sim-board')).toBeHidden()
+    })
+  }
+
+  for (const size of [
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+  ]) {
+    test(`a tablet (${size.width}x${size.height}) keeps the board`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await seedUnlockedAssessment(page)
+      await openSimulation(page)
+      await expect(page.getByTestId('sim-board')).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByTestId('sim-mobile-overview')).toBeHidden()
+    })
+  }
+
+  test('turning the phone during a decision keeps the phase and the answer', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    await page.getByRole('button', { name: /Play Executive Mandate/i }).click()
+    const decide = page.getByTestId('sim-mobile-decide')
+    await decide.locator('button[aria-label^="Option A:"]').click()
+    const locked = decide.locator('button[aria-label^="Option B:"]')
+    await expect(locked).toBeDisabled()
+    await page.setViewportSize({ width: 844, height: 390 })
+    await expect(decide).toBeVisible()
+    await expect(decide.getByRole('heading', { name: 'Executive Mandate' })).toBeVisible()
+    await expect(locked).toBeDisabled()
+  })
+})
+
+test.describe('Simulation — messages are visible on a phone', () => {
+  test('a file that is not a save says so on the start screen', async ({ page }) => {
+    await openSimulation(page)
+    await page.getByLabel('Saved simulation file').setInputFiles(BAD_SAVE)
+    await expectFullyOnScreen(page, page.getByRole('alert').filter({ hasText: /Could not read/ }))
+  })
+
+  test('a bad file, an export and a restored run each show a message during a run', async ({
+    page,
+  }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    const overview = page.getByTestId('sim-mobile-overview')
+    await expect(overview).toBeVisible({ timeout: 20_000 })
+    const notice = page.getByTestId('sim-notice')
+
+    await page.locator('input[type="file"]').first().setInputFiles(BAD_SAVE)
+    await expectFullyOnScreen(page, notice)
+    await expect(notice).toHaveRole('alert')
+    await notice.getByRole('button', { name: 'Dismiss notice' }).click()
+    await expect(notice).toHaveCount(0)
+
+    await overview.getByRole('button', { name: 'More run actions' }).click()
+    const download = page.waitForEvent('download')
+    await page.getByRole('menuitem', { name: /^Export/ }).click()
+    const save = await (await download).path()
+    await expect(notice).toContainText('Run saved to your downloads')
+    await expectFullyOnScreen(page, notice)
+
+    await page.locator('input[type="file"]').first().setInputFiles(save)
+    await page.getByRole('button', { name: 'Restore run' }).click()
+    await expect(notice).toContainText(/Restored the/)
+    await expectFullyOnScreen(page, notice)
+  })
+})
+
+const UPRIGHT = [
+  { width: 390, height: 664 },
+  { width: 360, height: 640 },
+]
+
+test.describe('Simulation — phone start screen, overview and play menu', () => {
+  for (const size of [...UPRIGHT, { width: 320, height: 568 }]) {
+    test(`start and overview fit without scrolling at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await openSimulation(page)
+      const play = page.getByRole('button', { name: /Play with a sample company/i })
+      await expectFullyOnScreen(page, play)
+      await expectFullyOnScreen(page, page.getByRole('button', { name: /Watch a guided tour/i }))
+      await expectFullyOnScreen(page, page.getByRole('link', { name: /Use my own organization/i }))
+      await expectFullyOnScreen(page, page.getByRole('button', { name: 'Import a saved run' }))
+      const header = await page.getByRole('banner', { name: 'Simulation console' }).boundingBox()
+      expect(header!.height).toBeLessThanOrEqual(56)
+
+      await play.click()
+      await expectFullyOnScreen(page, page.getByRole('button', { name: /▶ Play .* now/ }))
+      await expect(page.getByTestId('sim-run-strip')).toContainText('Sample data')
+    })
+  }
+
+  for (const size of [...UPRIGHT, { width: 863, height: 360 }]) {
+    test(`the play menu opens on screen with its link at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await openSimulation(page)
+      await page.getByRole('button', { name: /Watch a guided tour/i }).click()
+      const menu = page.getByRole('dialog', { name: 'Choose how to play' })
+      await expectFullyOnScreen(page, menu.getByRole('heading', { name: 'Choose how to play' }))
+      await expectFullyOnScreen(page, menu.getByRole('button', { name: 'Copy link to play menu' }))
+      await expect
+        .poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')))
+        .toBe(true)
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
+    })
+  }
+
+  test('Copy link copies the address that opens the play menu', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text: string) => {
+            document.documentElement.dataset.copied = text
+          },
+        },
+      })
+    })
+    await openSimulation(page)
+    await page.getByRole('button', { name: /Watch a guided tour/i }).click()
+    await page.getByRole('button', { name: 'Copy link to play menu' }).click()
+    await expect(page.getByText('Link copied')).toBeVisible()
+    const copied = await page.evaluate(() => document.documentElement.dataset.copied)
+    expect(new URL(copied!).search).toBe('?play=menu')
+    await page.goto(copied!)
+    await expectFullyOnScreen(page, page.getByRole('heading', { name: 'Choose how to play' }))
+  })
+
+  test('the 10-minute intro starts on a phone', async ({ page }) => {
+    await openSimulation(page)
+    await page.getByRole('button', { name: /Watch a guided tour/i }).click()
+    await page.getByRole('button', { name: /-minute intro/ }).click()
+    await expect(page.getByRole('button', { name: /Stop/ }).first()).toBeVisible()
+  })
+
+  test('the mode picker shows three modes, and Leave sample returns to the start', async ({
+    page,
+  }) => {
+    await openSimulation(page)
+    await page.getByRole('button', { name: /Play with a sample company/i }).click()
+    const actions = page.getByRole('button', { name: 'More run actions' })
+    await actions.click()
+    await page.getByRole('menuitem', { name: /Mode: Realistic/ }).click()
+    const modes = page.getByRole('group', { name: 'Simulation mode' })
+    await expect(modes.getByRole('button')).toHaveCount(3)
+    await expect(modes.getByRole('button', { name: /realistic/i })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await modes.getByRole('button', { name: /easy/i }).click()
+    await expect(page.getByTestId('sim-run-strip')).toContainText(/easy/i)
+    await actions.click()
+    await page.getByRole('menuitem', { name: /Leave sample/ }).click()
+    await expect(page.getByRole('button', { name: /Play with a sample company/i })).toBeVisible()
+  })
+
+  test('a link to a late phase shows its chip', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page, '?phase=p5')
+    const chip = page.locator('[aria-label="Choose a playable phase"] [aria-pressed="true"]')
+    await expect(chip).toContainText('Pilots')
+    await expectFullyOnScreen(page, chip)
+  })
+})
+
+test.describe('Simulation — phone decisions', () => {
+  test.setTimeout(180_000)
+
+  const openPhase = async (page: Page, name: string): Promise<Locator> => {
+    await page
+      .getByRole('group', { name: /Choose a playable phase/i })
+      .getByRole('button', { name: new RegExp(name) })
+      .click()
+    await page.getByRole('button', { name: new RegExp(`(Play|Resume) ${name}`) }).click()
+    const decide = page.getByTestId('sim-mobile-decide')
+    await expect(decide).toBeVisible()
+    return decide
+  }
+
+  test('the result of each pick is on screen, under the fixed header, and has focus', async ({
+    page,
+  }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    const decide = await openPhase(page, 'Discovery & Inventory')
+    const bar = decide.getByRole('button', { name: '← Overview' })
+    for (let i = 0; i < 4; i++) {
+      await decide.locator('button[aria-label^="Option "]').last().click()
+      const outcome = decide.getByTestId('decision-outcome')
+      await expect(outcome).toBeFocused()
+      const firstLine = outcome.getByText(/✓ Right call|✕ Common failure/).first()
+      await expectFullyOnScreen(page, firstLine)
+      await expectFullyOnScreen(page, bar)
+      const barBox = (await bar.boundingBox())!
+      await expect
+        .poll(async () => (await firstLine.boundingBox())!.y)
+        .toBeGreaterThanOrEqual(barBox.y + barBox.height)
+      expect(await completeOneStep(page, decide)).not.toBe('stuck')
+      await expect(outcome).toHaveCount(0)
+    }
+  })
+
+  test('the closing target leads to the connection choices and back', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    const decide = await openPhase(page, 'Verification & Closure')
+    await expect(decide.getByText(/Verify & Close/)).toBeVisible()
+    const go = decide.getByRole('button', { name: 'Go to Pilots & Migration' })
+    for (let i = 0; i < 12; i++) {
+      await pickCorrect(page, decide)
+      if (await go.count()) break
+      expect(await completeOneStep(page, decide)).not.toBe('stuck')
+    }
+    await go.click()
+    const picker = decide.getByTestId('sim-link-picker')
+    await expectFullyOnScreen(page, picker.getByRole('heading', { name: 'Decide the connections' }))
+    const hybrid = picker.getByRole('button', { name: 'Hybrid' })
+    const choices = await hybrid.count()
+    expect(choices).toBeGreaterThan(0)
+    await hybrid.first().click()
+    await expect(picker.getByRole('button', { name: /^Undo/ })).toHaveCount(1)
+    await picker.getByRole('button', { name: /Back to Verification & Closure/ }).click()
+    await expect(decide.getByRole('heading', { name: 'Verification & Closure' })).toBeVisible()
+    await expect(picker).toHaveCount(0)
+  })
+})
+
+test.describe('Simulation — links into a phone', () => {
+  test('a lesson link opens the lesson, and Back does not loop', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page)
+    await page.goto('/simulation?open=1~p0~learn~/learn/pqc-business-case')
+    await page.waitForURL(/\/learn\/pqc-business-case/, { timeout: 30_000 })
+    await expect(page.getByRole('link', { name: /Resume Simulation/i }).first()).toBeVisible({
+      timeout: 20_000,
+    })
+    await page.goBack()
+    await page.waitForURL((url) => url.pathname === '/simulation')
+    await expect(page.getByTestId('sim-mobile-overview')).toBeVisible({ timeout: 30_000 })
+    expect(new URL(page.url()).search).toBe('')
+  })
+
+  test('a link that matches nothing says so and opens no page', async ({ page }) => {
+    await seedUnlockedAssessment(page)
+    await openSimulation(page, '?open=1~p0~learn~/learn/no-such-lesson')
+    await expectFullyOnScreen(page, page.getByRole('alert').filter({ hasText: /no longer opens/ }))
+    expect(new URL(page.url()).pathname).toBe('/simulation')
+    await expect(page.locator('[data-sim-embed-pane]')).toHaveCount(0)
+  })
+
+  for (const tab of ['progress', 'resources']) {
+    test(`?tab=${tab} opens that section`, async ({ page }) => {
+      await seedUnlockedAssessment(page)
+      await openSimulation(page, `?tab=${tab}`)
+      const section = page.locator(`#sim-phone-${tab}`)
+      const toggle = section.getByRole('button', { name: new RegExp(tab, 'i') }).first()
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      await expectFullyOnScreen(page, toggle)
+    })
+  }
+})
+
+test.describe('Simulation — guided tour on a phone', () => {
+  for (const size of [
+    { width: 390, height: 664 },
+    { width: 320, height: 568 },
+  ]) {
+    test(`shows its chapter, with a small control bar, at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size)
+      await seedUnlockedAssessment(page)
+      await openSimulation(page)
+      await page.getByRole('button', { name: /Watch the Executive Overview/ }).click()
+      const begin = page.getByRole('button', { name: /^Begin/ }).filter({ visible: true })
+      await expect(begin.first()).toBeVisible({ timeout: 15_000 })
+      await expectFullyOnScreen(page, begin.first())
+      await begin.first().click()
+      const chapter = page.getByTestId('sim-phone-chapter')
+      await expectFullyOnScreen(page, chapter.getByRole('heading', { level: 1 }))
+      const bar = (await page.getByTestId('sim-phone-transport').boundingBox())!
+      expect(bar.height).toBeLessThanOrEqual(size.height * 0.15)
+      for (const b of await page
+        .getByRole('group', { name: 'Tour controls' })
+        .locator('button')
+        .all())
+        await expectFullyOnScreen(page, b)
+      await page
+        .getByRole('button', { name: 'Stop', exact: true })
+        .filter({ visible: true })
+        .click()
+      await expect(page.getByRole('button', { name: /Play Executive Mandate/ })).toBeVisible()
+    })
+  }
+})
+
+test('Simulation — phone buttons are at least 44 px high', async ({ page }) => {
+  await seedUnlockedAssessment(page)
+  await openSimulation(page)
+  const small = (id: string) =>
+    page
+      .getByTestId(id)
+      .evaluate((root) =>
+        [...root.querySelectorAll('button, [data-step-link]')]
+          .filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 43.5)
+          .map((e) => e.textContent)
+      )
+  expect(await small('sim-mobile-overview')).toEqual([])
+  await page.getByRole('button', { name: /Play Executive Mandate/ }).click()
+  await page.getByTestId('sim-mobile-decide').locator('button[aria-label^="Option A:"]').click()
+  expect(await small('sim-mobile-decide')).toEqual([])
 })

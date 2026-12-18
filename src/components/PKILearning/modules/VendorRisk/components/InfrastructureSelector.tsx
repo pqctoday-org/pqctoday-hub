@@ -8,6 +8,7 @@ import { softwareData } from '@/data/migrateData'
 import { LAYERS } from '@/data/infrastructureLayers'
 import type { SoftwareItem } from '@/types/MigrateTypes'
 import { FipsStatusBadge } from '@/components/common/FipsStatusBadge'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 /** Resolve product keys to SoftwareItem objects, grouped by infrastructure layer */
 function resolveSelections(keys: string[]): Map<string, SoftwareItem[]> {
@@ -47,11 +48,9 @@ function renderPqcBadge(support: string) {
     badgeClass = 'bg-destructive/10 text-status-error border-destructive/20'
   }
   return (
-    <span
-      className={`inline-flex items-center type-chip px-1.5 py-0.5 rounded-full border ${badgeClass}`}
-    >
+    <TagChip className={`inline-flex items-center px-1.5 py-0.5 border ${badgeClass}`}>
       {support || 'Unknown'}
-    </span>
+    </TagChip>
   )
 }
 
@@ -93,10 +92,10 @@ export const InfrastructureSelector: React.FC = () => {
           selections will persist and be used to personalize the Vendor Scorecard and Supply Chain
           Matrix.
         </p>
-        <Button variant="gradient" onClick={() => navigate('/migrate')}>
+        <RoleButton emphasis="primary" onClick={() => navigate('/migrate')}>
           <ExternalLink size={16} className="mr-2" />
           Go to Migrate Catalog
-        </Button>
+        </RoleButton>
       </div>
     )
   }

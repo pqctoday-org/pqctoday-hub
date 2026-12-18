@@ -10,7 +10,7 @@ import {
   type PatientImpact,
 } from '../data/healthcareConstants'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
@@ -110,7 +110,7 @@ const DeviceProfileCard: React.FC<{ device: MedicalDeviceProfile }> = ({ device 
   const lifetimeWarning = device.deviceLifetimeYears > 10
 
   return (
-    <div className="glass-panel p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h3 className="type-block-title flex items-center gap-2">
@@ -119,11 +119,9 @@ const DeviceProfileCard: React.FC<{ device: MedicalDeviceProfile }> = ({ device 
           </h3>
           <p className="text-sm text-muted-foreground mt-1">{device.category}</p>
         </div>
-        <span
-          className={`type-chip px-3 py-1 rounded-full border ${FDA_CLASS_STYLES[device.fdaClass]}`}
-        >
+        <TagChip className={`px-3 py-1 border ${FDA_CLASS_STYLES[device.fdaClass]}`}>
           FDA Class {device.fdaClass}
-        </span>
+        </TagChip>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
@@ -201,7 +199,7 @@ const AttackScenarioCard: React.FC<{
   const impactLabel = IMPACT_LABELS[scenario.patientImpact]
 
   return (
-    <div className="glass-panel overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card overflow-hidden">
       <Expander
         open={isExpanded}
         onOpenChange={onToggle}
@@ -272,7 +270,7 @@ const FeasibilityTable: React.FC<{ device: MedicalDeviceProfile }> = ({ device }
   const totalCount = device.pqcFeasibility.length
 
   return (
-    <div className="glass-panel p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center gap-2 mb-1">
         <Shield size={18} className="text-primary" />
         <h3 className="type-block-title">Sample Algorithm Feasibility Assumptions</h3>
@@ -358,7 +356,7 @@ const FDAChecklistSection: React.FC<{
   const progressPct = Math.round((completedCount / totalCount) * 100)
 
   return (
-    <div className="glass-panel p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <AlertTriangle size={18} className="text-status-warning" />
@@ -501,7 +499,7 @@ export const DeviceSafetySimulator: React.FC = () => {
       </p>
 
       {/* Device Selector */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-3 flex-wrap">
           <span className="text-sm font-bold text-foreground">Select Medical Device:</span>
           <FilterDropdown

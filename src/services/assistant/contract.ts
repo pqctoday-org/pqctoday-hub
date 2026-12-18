@@ -145,6 +145,40 @@ export interface AssistantEvidence {
   line: string
 }
 
+/** One cell in a structured comparison table, with its optional Hub source record tag. */
+export interface AssistantComparisonCell {
+  value: string
+  source?: string
+}
+
+/** One attribute row in a structured comparison table. */
+export interface AssistantComparisonRow {
+  label: string
+  cells: AssistantComparisonCell[]
+}
+
+/** Structured side-by-side comparison (columns = compared records, rows = attributes). */
+export interface AssistantComparison {
+  columns: string[]
+  rows: AssistantComparisonRow[]
+}
+
+/** One numbered step or verification check linked back to its Hub record. */
+export interface AssistantStepItem {
+  text: string
+  link: string
+  recordTag: string
+  /** Numbered workshop step (default) or checklist verification check. */
+  kind?: 'step' | 'check'
+}
+
+/** Structured how-to steps drawn from a matching Hub lesson's recorded workshop steps. */
+export interface AssistantSteps {
+  /** Neutral intro naming the lesson (never presented as a verified migration procedure). */
+  intro?: string
+  items: AssistantStepItem[]
+}
+
 /**
  * The direct answer (handoff 9.4). Present only when the intent allows one, exactly one record matches the thing the
  * question names, and that record holds the value and has evidence. A direct answer is never shown alone.
@@ -158,6 +192,10 @@ export interface AssistantDirect {
   tag: string
   goLink: string
   evidence: AssistantEvidence
+  /** Optional structured comparison table (absent in older saved answers and plain direct answers). */
+  comparison?: AssistantComparison
+  /** Optional numbered lesson steps and checks (absent in older saved answers and plain direct answers). */
+  steps?: AssistantSteps
 }
 
 /** The source line under the answer (handoff 9.5). Hidden for a name, a broad question and a not-a-fact question. */

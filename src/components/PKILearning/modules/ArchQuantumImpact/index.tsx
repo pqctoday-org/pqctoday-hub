@@ -16,9 +16,9 @@ import { ARCH_GUIDE_DATA } from './data'
 import { ARCH_QUANTUM_EXERCISES } from './exercises'
 import { RoleWhyItMatters, RoleWhatToLearn, RoleHowToAct } from '../../common/roleGuide'
 import { ModuleShell, type WorkshopPart } from '@/components/PKILearning/common/ModuleShell'
-import { Button } from '@/components/ui/button'
 import manifest from './manifest'
 import { rolePracticeResources } from './content'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 const PARTS: WorkshopPart[] = [
   {
@@ -215,14 +215,10 @@ function ExercisesTab({ onOpenWorkshopStep }: { onOpenWorkshopStep: (step: numbe
             <div key={idx} className="rounded-xl border border-border bg-card p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                 <h3 className="type-block-title">{exercise.title}</h3>
-                <Button
-                  variant="outline"
-                  size="sm"
+                <ExerciseStepButton
+                  stepIndex={exercise.recommendedStep}
                   onClick={() => onOpenWorkshopStep(exercise.recommendedStep)}
-                  className="shrink-0 text-xs"
-                >
-                  Open {exercise.recommendedStepLabel}
-                </Button>
+                />
               </div>
               <p className="text-sm text-foreground/80">{exercise.prompt}</p>
               <div className="bg-muted/50 rounded-lg p-3 border border-border space-y-1.5 text-xs text-muted-foreground">

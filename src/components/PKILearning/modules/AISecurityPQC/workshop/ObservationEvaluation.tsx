@@ -65,7 +65,10 @@ export function ObservationEvaluation() {
   }
 
   return (
-    <section className="glass-panel p-4 space-y-4" aria-labelledby={`${id}-heading`}>
+    <section
+      className="rounded-2xl border border-border bg-card p-4 space-y-4"
+      aria-labelledby={`${id}-heading`}
+    >
       <h4 id={`${id}-heading`} className="type-block-title">
         Evaluate fictional tool observations
       </h4>

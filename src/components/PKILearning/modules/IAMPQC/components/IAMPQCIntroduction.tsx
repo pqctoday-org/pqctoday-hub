@@ -13,7 +13,7 @@ import {
 import { IAM_VENDORS, PQC_STATUS_LABELS, getVendorPqcStatus } from '../data/iamProviderData'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 interface IAMPQCIntroductionProps {
   onNavigateToWorkshop: () => void
@@ -458,13 +458,13 @@ export const IAMPQCIntroduction: React.FC<IAMPQCIntroductionProps> = ({ onNaviga
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} aria-hidden="true" />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Audit IAM crypto, migrate JWT signing, analyze directory services, and design a zero trust
           PQC roadmap.

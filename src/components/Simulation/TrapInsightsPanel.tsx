@@ -22,7 +22,12 @@ import {
   type TrapTallyEntry,
 } from './simTrapTally'
 
-export function TrapInsightsPanel() {
+export function TrapInsightsPanel({
+  hideWhenEmpty = false,
+}: {
+  /** Draw nothing until there is a mistake to learn from (the phone, where space is short). */
+  hideWhenEmpty?: boolean
+}) {
   const [tally, setTally] = useState<TrapTallyEntry[]>(() => readTrapTally())
   const [expanded, setExpanded] = useState(false)
   useEffect(() => {
@@ -31,6 +36,7 @@ export function TrapInsightsPanel() {
     return () => window.removeEventListener(TRAP_EVENT, refresh)
   }, [])
   const total = tally.reduce((n, e) => n + e.count, 0)
+  if (hideWhenEmpty && total === 0) return null
 
   return (
     <section

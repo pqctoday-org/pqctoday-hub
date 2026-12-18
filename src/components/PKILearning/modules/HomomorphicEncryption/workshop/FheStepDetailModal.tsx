@@ -18,6 +18,7 @@ import {
   type StepCost,
 } from '../data/fheHsmCosts'
 import { COMPUTE_KIND_LABELS, type ComputeKind, type StepIO } from '../data/fheHsmStepIO'
+import { RoleButton } from '@/components/grammar'
 
 const KIND_CLASS: Record<ComputeKind, string> = {
   keygen: 'text-status-success border-success/40 bg-success/10',
@@ -249,15 +250,15 @@ export const FheStepDetailModal: React.FC<FheStepDetailModalProps> = ({
         >
           <ChevronLeft size={14} /> Previous step
         </Button>
-        <Button
-          variant="gradient"
-          size="sm"
+        <RoleButton
+          emphasis="primary"
+          dense
           onClick={() => onNavigate(index + 1)}
           disabled={index === flow.steps.length - 1}
           className="gap-1"
         >
           Next step <ChevronRight size={14} />
-        </Button>
+        </RoleButton>
       </div>
     </section>
   )

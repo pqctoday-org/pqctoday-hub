@@ -76,7 +76,7 @@ export function Rsa2048ResourceEstimates() {
   return (
     <section
       aria-labelledby="rsa2048-estimates-heading"
-      className="glass-panel p-3 space-y-3"
+      className="rounded-2xl border border-border bg-card p-3 space-y-3"
       data-testid="rsa2048-estimates"
     >
       <h3 id="rsa2048-estimates-heading" className="type-block-title">

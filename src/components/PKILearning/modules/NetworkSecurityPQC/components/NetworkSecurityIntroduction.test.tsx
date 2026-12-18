@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../../embed/EmbedProvider'
@@ -14,7 +14,7 @@ function zeroTrustText(): string {
       </MemoryRouter>
     </EmbedProvider>
   )
-  fireEvent.click(screen.getByRole('button', { name: /Zero Trust Network Access with PQC/ }))
+
   return (document.body.textContent ?? '').replace(/\s+/g, ' ')
 }
 

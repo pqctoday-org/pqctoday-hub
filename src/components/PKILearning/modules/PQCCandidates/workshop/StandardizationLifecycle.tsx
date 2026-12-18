@@ -7,6 +7,7 @@ import { CANDIDATES, getCandidate } from '../data/candidates'
 import { LIFECYCLE_EVENTS } from '../data/rounds'
 import { FAMILIES } from '../data/families'
 import { LifecycleOutcomeExamples } from '../components/LifecycleOutcomeExamples'
+import { RoleButton } from '@/components/grammar'
 
 interface StandardizationLifecycleProps {
   initialCandidateId?: string
@@ -77,7 +78,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
   return (
     <div className="space-y-6">
       {/* Candidate picker */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <span className="text-sm font-semibold text-foreground">Pick a candidate to follow</span>
           <FilterDropdown
@@ -102,7 +103,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       </div>
 
       {/* Round timeline */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
           <h3 className="type-block-title">Standardisation rounds</h3>
           <span className="text-xs text-muted-foreground">
@@ -144,7 +145,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
 
       {/* Current round detail */}
       {round && (
-        <div className="glass-panel p-4 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
           <div>
             <h3 className="type-block-title">{round.label}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed mt-1">
@@ -225,7 +226,7 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
       )}
 
       {/* Worked examples: two real outcomes */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <LifecycleOutcomeExamples />
       </div>
 
@@ -239,14 +240,14 @@ export const StandardizationLifecycle: React.FC<StandardizationLifecycleProps> =
         >
           <ChevronLeft size={14} /> Previous round
         </Button>
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={() => setRoundIdx(Math.min(ROUNDS.length - 1, roundIdx + 1))}
           disabled={roundIdx === ROUNDS.length - 1}
           className="gap-2"
         >
           Next round <ChevronRight size={14} />
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

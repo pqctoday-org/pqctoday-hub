@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface StandardsBodiesExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -97,13 +97,10 @@ export const StandardsBodiesExercises: React.FC<StandardsBodiesExercisesProps> =
                   </ul>
                 </Expander>
               </div>
-              <Button
-                variant="gradient"
+              <ExerciseStepButton
+                stepIndex={exercise.step ?? 0}
                 onClick={() => onNavigateToWorkshop(exercise.step)}
-                className="px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-              >
-                Go to Workshop
-              </Button>
+              />
             </div>
           </div>
         ))}

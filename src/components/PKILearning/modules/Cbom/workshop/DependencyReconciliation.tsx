@@ -62,7 +62,10 @@ export function DependencyReconciliation() {
   }
 
   return (
-    <section className="glass-panel space-y-3 p-4" aria-label="Reconcile a signing dependency">
+    <section
+      className="rounded-2xl border border-border bg-card space-y-3 p-4"
+      aria-label="Reconcile a signing dependency"
+    >
       <h3 className="type-block-title">Reconcile a signing dependency</h3>
       <p className="text-sm text-muted-foreground">
         The fictional update service delegates signing to a library. Its baseline inventory was

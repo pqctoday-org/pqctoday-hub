@@ -8,7 +8,7 @@ import {
   type SensitivityTier,
 } from '../data/sensitivityConstants'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { logQuizAnswer } from '@/utils/analytics'
 
 interface ClassificationChallengeProps {
@@ -84,11 +84,11 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
                         {a.assetType.replace('-', ' ')}
                       </td>
                       <td className="px-4 py-2">
-                        <span
-                          className={`type-chip px-2 py-0.5 rounded-full ${tierCfg?.bgClass ?? ''} ${tierCfg?.colorClass ?? ''}`}
+                        <TagChip
+                          className={`px-2 py-0.5 ${tierCfg?.bgClass ?? ''} ${tierCfg?.colorClass ?? ''}`}
                         >
                           {tierCfg?.label ?? a.sensitivityTier}
-                        </span>
+                        </TagChip>
                       </td>
                       <td className="px-4 py-2 text-muted-foreground">{a.retentionPeriod}</td>
                       <td className="px-4 py-2 text-muted-foreground text-xs">
@@ -236,12 +236,12 @@ export const ClassificationChallenge: React.FC<ClassificationChallengeProps> = (
                     {scenario.relevantFrameworks.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {scenario.relevantFrameworks.map((fw) => (
-                          <span
+                          <TagChip
                             key={fw}
-                            className="type-chip px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20"
+                            className="px-2 py-0.5 bg-primary/10 text-primary border border-primary/20"
                           >
                             {fw}
-                          </span>
+                          </TagChip>
                         ))}
                       </div>
                     )}

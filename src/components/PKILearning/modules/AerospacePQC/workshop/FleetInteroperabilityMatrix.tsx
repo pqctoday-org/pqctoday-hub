@@ -6,6 +6,7 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { AIRCRAFT_TYPES, getInteropStatus, INTEROP_COLORS } from '../data/fleetData'
 import { GENERATION_COLORS } from '../data/aerospaceConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 const PLANNING_LABELS = {
   pqc: 'Native upgrade candidates',
@@ -82,7 +83,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Fleet Selector */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
           <Plane size={16} className="text-primary" /> Fleet Composition
         </h3>
@@ -91,7 +92,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
           {fleetAircraft.map((ac) => (
             <div
               key={ac.id}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-full type-chip border ${GENERATION_COLORS[ac.generation]}`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-[6px] type-chip border ${GENERATION_COLORS[ac.generation]}`}
             >
               {ac.name}
               <Button
@@ -129,7 +130,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
 
       {/* Interoperability Matrix */}
       {fleetAircraft.length >= 2 && (
-        <div className="glass-panel p-4 space-y-3">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
           <h3 className="type-block-title">Sample Upgrade-Category Matrix</h3>
           <p className="text-xs text-muted-foreground">
             These pair labels use the profiles&apos; declared upgrade categories, independently of
@@ -172,11 +173,11 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
                       const status = getInteropStatus(rowAc, colAc)
                       return (
                         <td key={colAc.id} className="text-center py-2 px-3">
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded type-chip ${INTEROP_COLORS[status]}`}
+                          <TagChip
+                            className={`inline-block px-2 py-0.5 rounded ${INTEROP_COLORS[status]}`}
                           >
                             {PLANNING_LABELS[status]}
-                          </span>
+                          </TagChip>
                         </td>
                       )
                     })}
@@ -202,7 +203,7 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
       )}
 
       {/* PQC Penetration Slider */}
-      <div className="glass-panel p-4 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
         <h3 className="type-block-title">Fleet PQC Deployment Scenario</h3>
         <div className="space-y-2">
           <div className="flex justify-between text-xs">
@@ -252,18 +253,18 @@ export const FleetInteroperabilityMatrix: React.FC = () => {
       </div>
 
       {/* Aircraft Detail Cards */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Aircraft Crypto Profiles</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {fleetAircraft.map((ac) => (
             <div key={ac.id} className="bg-muted/50 rounded-lg p-3 text-xs space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-foreground">{ac.name}</span>
-                <span
-                  className={`px-2 py-0.5 rounded type-chip border ${GENERATION_COLORS[ac.generation]}`}
+                <TagChip
+                  className={`px-2 py-0.5 rounded border ${GENERATION_COLORS[ac.generation]}`}
                 >
                   {ac.generation}
-                </span>
+                </TagChip>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-muted-foreground">
                 <div>

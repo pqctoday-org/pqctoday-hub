@@ -39,7 +39,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="glass-panel p-4 space-y-4">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
           <div>
             <div className="text-sm font-bold mb-1">Algorithm</div>
             <div className="grid grid-cols-2 gap-2">
@@ -95,7 +95,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
           </div>
         </div>
 
-        <div className="glass-panel p-4 flex flex-col justify-center">
+        <div className="rounded-2xl border border-border bg-card p-4 flex flex-col justify-center">
           <div className="text-center space-y-3">
             <Zap
               size={40}
@@ -139,7 +139,7 @@ export const BootVerifyLatencySimulator: React.FC = () => {
       </div>
 
       {/* Comparison across all algorithms at the current settings */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold mb-2">All algorithms at these settings</div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">

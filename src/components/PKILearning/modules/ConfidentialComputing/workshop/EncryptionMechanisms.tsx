@@ -3,7 +3,7 @@ import React, { useState, useMemo } from 'react'
 import { Shield, AlertTriangle, CheckCircle, XCircle, ArrowDown, Lock, Info } from 'lucide-react'
 import { MEMORY_ENCRYPTION_ENGINES } from '../data/attestationData'
 import type { QuantumImpact } from '../data/ccConstants'
-import { AccordionGroup } from '@/components/grammar'
+import { AccordionGroup, TagChip } from '@/components/grammar'
 
 const QUANTUM_IMPACT_BADGES: Record<QuantumImpact, { label: string; className: string }> = {
   none: {
@@ -124,9 +124,9 @@ export const EncryptionMechanisms: React.FC = () => {
                         ? 'not documented'
                         : `${engine.keyWidth}-bit`}
                     </span>
-                    <span className={`type-chip px-1.5 py-0.5 rounded border ${badge.className}`}>
+                    <TagChip className={`px-1.5 py-0.5 rounded border ${badge.className}`}>
                       {badge.label}
-                    </span>
+                    </TagChip>
                   </span>
                 </span>
               </span>
@@ -197,7 +197,7 @@ export const EncryptionMechanisms: React.FC = () => {
       />
 
       {/* Grover Impact Calculator */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3 flex items-center gap-2">
           <AlertTriangle size={16} className="text-status-warning" />
           Grover Impact Calculator (idealized illustration)
@@ -278,7 +278,7 @@ export const EncryptionMechanisms: React.FC = () => {
       </div>
 
       {/* Encryption Scope Comparison Table */}
-      <div className="glass-panel overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
         <div className="p-4 border-b border-border">
           <h4 className="type-block-title">Encryption Scope Comparison</h4>
           <p className="text-xs text-muted-foreground mt-1">
@@ -359,7 +359,7 @@ export const EncryptionMechanisms: React.FC = () => {
       </div>
 
       {/* Sealing Key Derivation Section */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3 flex items-center gap-2">
           <Lock size={16} className="text-primary" />
           Sealing Key Derivation Chains

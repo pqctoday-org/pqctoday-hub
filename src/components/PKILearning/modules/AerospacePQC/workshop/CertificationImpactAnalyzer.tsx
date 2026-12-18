@@ -8,6 +8,7 @@ import {
   CERTIFICATION_AUTHORITIES,
 } from '../data/certificationData'
 import { DAL_COLORS } from '../data/aerospaceConstants'
+import { TagChip } from '@/components/grammar'
 
 const systemItems = AVIONICS_SYSTEMS.map((s) => ({ id: s.id, label: `${s.acronym} — ${s.name}` }))
 
@@ -48,16 +49,14 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       </div>
 
       {/* System Overview */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="type-block-title">
             {system.acronym}: {system.name}
           </h3>
-          <span
-            className={`px-3 py-1 rounded-full type-chip border ${DAL_COLORS[system.dalLevel]}`}
-          >
+          <TagChip className={`px-3 py-1 border ${DAL_COLORS[system.dalLevel]}`}>
             DAL-{system.dalLevel}: {dalInfo.name}
-          </span>
+          </TagChip>
         </div>
         <p className="text-xs text-muted-foreground">{system.description}</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
@@ -87,7 +86,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       {/* Cost & Timeline Comparison */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Retrofit */}
-        <div className="glass-panel p-4 space-y-3 border-l-4 border-status-warning">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3 border-l-4 border-status-warning">
           <h3 className="type-block-title flex items-center gap-2">
             <DollarSign size={16} className="text-status-warning" />
             Retrofit (STC)
@@ -120,7 +119,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
         </div>
 
         {/* Clean Sheet */}
-        <div className="glass-panel p-4 space-y-3 border-l-4 border-status-success">
+        <div className="rounded-2xl border border-border bg-card p-4 space-y-3 border-l-4 border-status-success">
           <h3 className="type-block-title flex items-center gap-2">
             <Clock size={16} className="text-status-success" />
             Clean-Sheet (New TC)
@@ -159,7 +158,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       </div>
 
       {/* Code Impact */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Code Impact Assessment</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
           <div className="bg-muted/50 rounded-lg p-3 text-center">
@@ -189,7 +188,7 @@ export const CertificationImpactAnalyzer: React.FC = () => {
       </div>
 
       {/* Certification Authorities */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Certification Authority Guidance</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {CERTIFICATION_AUTHORITIES.map((auth) => (
@@ -201,15 +200,11 @@ export const CertificationImpactAnalyzer: React.FC = () => {
               <div className="text-muted-foreground mb-1">
                 {auth.framework} &middot; {auth.standard}
               </div>
-              <span
-                className={`type-chip px-2 py-0.5 rounded border ${
-                  auth.status.includes('Mandated')
-                    ? 'bg-status-success/15 text-status-success border-status-success/30'
-                    : 'bg-status-warning/15 text-status-warning border-status-warning/30'
-                }`}
+              <TagChip
+                className={`px-2 py-0.5 rounded border ${auth.status.includes('Mandated') ? 'bg-status-success/15 text-status-success border-status-success/30' : 'bg-status-warning/15 text-status-warning border-status-warning/30'}`}
               >
                 {auth.status}
-              </span>
+              </TagChip>
             </div>
           ))}
         </div>

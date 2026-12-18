@@ -10,7 +10,6 @@ import {
   AlertTriangle,
   BookOpen,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { useSectionAnchors } from '@/components/PKILearning/common/LearnSection'
 import {
   ReaderSection,
@@ -27,6 +26,7 @@ import {
   JURISDICTION_PROFILES,
   US_FEDERAL_CONTEXT_BAND,
 } from '../data/custodyGovernanceData'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: (stepIndex?: number) => void
@@ -186,9 +186,9 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
                   >
                     <div className="space-y-2">
                       <div className="flex items-center gap-2">
-                        <span className="type-chip px-2 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
+                        <TagChip className="px-2 py-0.5 rounded bg-primary/15 text-primary border border-primary/30">
                           {q.number}
-                        </span>
+                        </TagChip>
                         <h3 className="type-block-title">{q.title}</h3>
                       </div>
                       <p className="text-xs text-muted-foreground italic">{q.question}</p>
@@ -375,14 +375,14 @@ export const CustodyGovernanceIntroduction: React.FC<IntroductionProps> = ({
           </ReaderSubsection>
 
           <div className="flex justify-end">
-            <Button
-              variant="ghost"
+            <RoleButton
+              emphasis="primary"
               onClick={() => onNavigateToWorkshop(0)}
-              className="btn btn-primary flex items-center gap-2 max-md:min-h-touch"
+              className="flex items-center gap-2 max-md:min-h-touch"
             >
               Open W11 Regulation &amp; Assurance Control Mapper{' '}
               <ArrowRight size={14} aria-hidden="true" />
-            </Button>
+            </RoleButton>
           </div>
         </SubsectionSteps>
       </section>

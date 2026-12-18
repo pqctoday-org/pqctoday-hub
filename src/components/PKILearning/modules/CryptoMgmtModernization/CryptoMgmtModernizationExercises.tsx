@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Button } from '@/components/ui/button'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface CryptoMgmtModernizationExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -140,13 +140,10 @@ export const CryptoMgmtModernizationExercises: React.FC<CryptoMgmtModernizationE
                   <strong className="text-foreground">Hint:</strong> {exercise.hint}
                 </p>
               </div>
-              <Button
-                variant="gradient"
+              <ExerciseStepButton
+                stepIndex={exercise.step}
                 onClick={() => onNavigateToWorkshop(exercise.step)}
-                className="whitespace-nowrap text-xs"
-              >
-                Open Step {exercise.step + 1}
-              </Button>
+              />
             </div>
           </div>
         ))}

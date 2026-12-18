@@ -78,7 +78,7 @@ for (const viewport of VIEWPORTS) {
         page,
       }) => {
         await seedFirstVisit(page)
-        await page.goto(`/learn/${lesson}`)
+        await page.goto(`/learn/${lesson}?tab=learn`)
         await settle(page)
 
         const box = boxOf(page)
@@ -194,7 +194,7 @@ for (const viewport of VIEWPORTS) {
     for (const { lesson, filtered } of KEPT) {
       test(`/learn/${lesson}: Related lessons and Elsewhere on the Hub`, async ({ page }) => {
         await seedFirstVisit(page)
-        await page.goto(`/learn/${lesson}`)
+        await page.goto(`/learn/${lesson}?tab=learn`)
         await settle(page)
         const box = boxOf(page)
         await box.scrollIntoViewIfNeeded({ timeout: 30_000 })
@@ -227,6 +227,7 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
 
         // The next lesson starts closed again: nothing is remembered between lessons.
+        await page.getByRole('tab', { name: 'Learn', exact: true }).first().click()
         const next = boxOf(page)
         await expect(next.locator('h3 > button').first()).toBeVisible({ timeout: 30_000 })
         await expect(next.locator('h3 > button[aria-expanded="true"]')).toHaveCount(0)
@@ -236,7 +237,7 @@ for (const viewport of VIEWPORTS) {
         page,
       }) => {
         await seedFirstVisit(page)
-        await page.goto(`/learn/${lesson}`)
+        await page.goto(`/learn/${lesson}?tab=learn`)
         await settle(page)
         const box = boxOf(page)
         await box.scrollIntoViewIfNeeded({ timeout: 30_000 })
@@ -291,7 +292,7 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await seedFirstVisit(page)
-      await page.goto('/learn/stateful-signatures')
+      await page.goto('/learn/stateful-signatures?tab=learn')
       await settle(page)
       const box = boxOf(page)
       await box.scrollIntoViewIfNeeded({ timeout: 30_000 })
@@ -354,7 +355,7 @@ for (const viewport of VIEWPORTS) {
       page,
     }) => {
       await seedFirstVisit(page)
-      await page.goto('/learn/pki-workshop')
+      await page.goto('/learn/pki-workshop?tab=learn')
       await settle(page)
       const box = boxOf(page)
       await expect(box.locator('h3 > button').first()).toBeVisible({ timeout: 30_000 })

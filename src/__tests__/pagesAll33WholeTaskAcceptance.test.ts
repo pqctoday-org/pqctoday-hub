@@ -1301,8 +1301,8 @@ describe('All 33 Active Pages — Purpose-Specific Whole-Task Verification', () 
     }
     expect(fetchLog.urls.every((u) => u.startsWith('/data/knowledge-'))).toBe(true)
     expect(named.state).toBe('choices')
-    expect(concept.state).toBe('resources')
-    if (concept.state !== 'resources') throw new Error('unreachable')
+    expect(['direct', 'resources']).toContain(concept.state)
+    if (concept.state !== 'direct' && concept.state !== 'resources') throw new Error('unreachable')
     const conceptRows = concept.groups.flatMap((g) => g.rows)
     expect(conceptRows.length).toBeGreaterThan(0)
     expect(

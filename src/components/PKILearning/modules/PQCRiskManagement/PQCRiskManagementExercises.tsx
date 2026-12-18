@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React, { useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Expander } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 interface PQCRiskManagementExercisesProps {
   onNavigateToWorkshop: (step?: number) => void
@@ -103,13 +103,10 @@ export const PQCRiskManagementExercises: React.FC<PQCRiskManagementExercisesProp
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <Button
-                      variant="ghost"
+                    <ExerciseStepButton
+                      stepIndex={exercise.workshopStep}
                       onClick={() => onNavigateToWorkshop(exercise.workshopStep)}
-                      className="text-xs text-primary hover:underline shrink-0 max-md:min-h-touch"
-                    >
-                      Open {exercise.workshopStepLabel.split(' — ')[0]} →
-                    </Button>
+                    />
                   </div>
                 </div>
                 <Expander

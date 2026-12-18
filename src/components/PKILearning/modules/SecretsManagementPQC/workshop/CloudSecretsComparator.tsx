@@ -9,7 +9,7 @@ import {
   type SecretsProviderPqcStatus,
 } from '../data/secretsConstants'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 
 type FilterType = 'all' | 'cloud' | 'on-prem' | 'hybrid'
 
@@ -110,18 +110,18 @@ export const CloudSecretsComparator: React.FC = () => {
                       </Button>
                     </td>
                     <td className="py-3 px-2">
-                      <span
-                        className={`type-chip px-1.5 py-0.5 rounded border ${TYPE_BADGE[provider.type]}`}
+                      <TagChip
+                        className={`px-1.5 py-0.5 rounded border ${TYPE_BADGE[provider.type]}`}
                       >
                         {provider.type}
-                      </span>
+                      </TagChip>
                     </td>
                     <td className="py-3 px-2">
-                      <span
-                        className={`type-chip px-1.5 py-0.5 rounded border ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
+                      <TagChip
+                        className={`px-1.5 py-0.5 rounded border ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
                       >
                         {PQC_STATUS_LABELS[getProviderPqcStatus(provider)]}
-                      </span>
+                      </TagChip>
                     </td>
                     <td className="py-3 px-2 text-center">
                       <BoolIndicator value={provider.envelopeEncryption} />
@@ -198,23 +198,21 @@ export const CloudSecretsComparator: React.FC = () => {
       <div className="sm:hidden space-y-3">
         {filtered.map((provider) => {
           return (
-            <div key={provider.id} className="glass-panel p-4">
+            <div key={provider.id} className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div>
                   <div className="text-sm font-bold text-foreground">{provider.product}</div>
                   <div className="type-small text-muted-foreground">{provider.name}</div>
                 </div>
                 <div className="flex flex-col gap-1 items-end">
-                  <span
-                    className={`type-chip px-1.5 py-0.5 rounded border ${TYPE_BADGE[provider.type]}`}
-                  >
+                  <TagChip className={`px-1.5 py-0.5 rounded border ${TYPE_BADGE[provider.type]}`}>
                     {provider.type}
-                  </span>
-                  <span
-                    className={`type-chip px-1.5 py-0.5 rounded border ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
+                  </TagChip>
+                  <TagChip
+                    className={`px-1.5 py-0.5 rounded border ${PQC_STATUS_BADGE[getProviderPqcStatus(provider)]}`}
                   >
                     {PQC_STATUS_LABELS[getProviderPqcStatus(provider)]}
-                  </span>
+                  </TagChip>
                 </div>
               </div>
               <div className="flex gap-3 type-small text-muted-foreground">

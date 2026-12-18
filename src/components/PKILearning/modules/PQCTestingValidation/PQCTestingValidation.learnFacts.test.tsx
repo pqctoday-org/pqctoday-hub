@@ -20,14 +20,16 @@ import { PerformanceBenchmarkDesigner } from './workshop/PerformanceBenchmarkDes
 import manifest from './manifest'
 import ragSummary from './rag-summary.md?raw'
 
-const renderModule = () =>
-  render(
+const renderModule = () => {
+  window.history.replaceState(null, '', '/?tab=learn')
+  return render(
     <EmbedProvider>
       <MemoryRouter initialEntries={['/learn/pqc-testing-validation']}>
         <PQCTestingValidationModule />
       </MemoryRouter>
     </EmbedProvider>
   )
+}
 
 beforeEach(() => {
   useModuleStore.getState().resetProgress()

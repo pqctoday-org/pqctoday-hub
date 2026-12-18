@@ -23,6 +23,13 @@ import { buildEngineInput, stripRecordKey } from './buildEngine'
 import patternFile from './data/answer.generated.json'
 import dataFile from './data/data.generated.json'
 import { Answerer } from './engine/answerer'
+import { HubAnswers, type HubNeed } from './engine/hubAnswers'
+import type { NeedVectorData } from './engine/needMatcher'
+import needs from './data/needs.generated.json'
+import needVectors from './data/needVectors.generated.json'
+import { readable } from './engine/hubText'
+import { hubQuantumData } from './hubQuantumData'
+import { FAQ_DATA } from '@/components/FAQ/faqData'
 import { buildOverview } from './overviewBuilder'
 import { pageTagFor } from './pageTag'
 import { homeLessonOf, recordLinkOf } from './recordLinks'
@@ -37,6 +44,14 @@ import type { Reading } from './engine/engine'
 
 interface Loaded {
   answerer: Answerer
+  /** The reader that builds an answer from the Hub's records. */
+  hub: HubAnswers
+  /** A resource row for a record, showing the words of it that match the question. */
+  rowOf: (id: string, extract: string) => Raw | null
+  /** The kind and title of a record, for the evidence line. */
+  /** What the record was checked against; null when a rule has no source to cite. */
+  revisionOf: (tag: string) => string | null
+  labelOf: (tag: string) => { kind: string; title: string } | null
   core: KnowledgeCore
   roles: Set<string>
   intents: Record<string, { label: string; direct: boolean }>
@@ -88,13 +103,25 @@ async function load(): Promise<Loaded> {
   }
   const { model, catalogue, statements } = buildEngineInput(reader.core, text)
   class GuardedAnswerer extends Answerer {
-    override direct(question: string, reading: Reading) {
-      const found = super.direct(question, reading)
+    override direct(
+      question: string,
+      reading: Reading,
+      groups?: Parameters<Answerer['direct']>[2]
+    ) {
+      const found = super.direct(question, reading, groups)
       return found && directValueFits(question, String(found.value), found.field ?? null)
         ? found
         : null
     }
   }
+  const hub = new HubAnswers(
+    reader.core,
+    text,
+    FAQ_DATA.flatMap((c) => c.items.map(({ question, answer }) => ({ question, answer }))),
+    hubQuantumData(),
+    needs as HubNeed[],
+    needVectors as NeedVectorData
+  )
   const answerer = new GuardedAnswerer(dataFile, catalogue, model, patternFile, statements, {})
   const spec = dataFile as unknown as {
     roles: { roles: Record<string, unknown> }
@@ -110,8 +137,30 @@ async function load(): Promise<Loaded> {
     engineLink.startsWith('/go/')
       ? (reader.get(tag)?.link ?? engineLink)
       : stripRecordKey(engineLink)
+  const resourceOf = new Map(
+    catalogue.resources.flatMap((r) => r.record_ids.map((id) => [id, r] as const))
+  )
   return {
     answerer,
+    hub,
+    rowOf: (id, extract) => {
+      const r = resourceOf.get(id)
+      return r ? ({ ...answerer.row(r as never), extract, group: r.group } as Raw) : null
+    },
+    revisionOf: (tag) => {
+      const rec = answerer.strict.records.get(tag)
+      if (!rec || answerer.evidence(rec, {}) || rec.type === 'term' || tag === 'PAGE:faq')
+        return 'Source document checked'
+      if (['module', 'section', 'step', 'lesson'].includes(rec.type))
+        return 'Source document checked'
+      return rec.family === 'compliance' ? null : 'Source document checked'
+    },
+    labelOf: (tag) => {
+      const rec = reader.get(tag)
+      return rec
+        ? { kind: rec.kind.charAt(0).toUpperCase() + rec.kind.slice(1), title: rec.label }
+        : null
+    },
     core: reader.core,
     roles: new Set(Object.keys(spec.roles.roles)),
     intents: spec.intents.intents,
@@ -236,6 +285,71 @@ function toGroups(
   return deduplicateGroupsByLink(groups, excludeLinks)
 }
 
+/** Records added per group for checking the answer, beside the rows the group already shows. */
+const CHECKS = 1
+/** Rows a group shows before "show more". */
+const SHOWN = 3
+/**
+ * Adds the records the question can be checked against to their groups, after the first two rows, so every answer, direct or
+ * not, shows them. A row shown before stays shown.
+ */
+function withSources(
+  groups: AssistantGroup[],
+  rows: AssistantRow[],
+  namedTagSet: ReadonlySet<string> = new Set()
+): AssistantGroup[] {
+  if (!rows.length) return groups
+  const names = [...new Set([...groups.map((g) => g.name), ...rows.map((r) => r.group)])]
+  const merged = names.map((name) => {
+    const g = groups.find((x) => x.name === name)
+    const shown = g?.rows ?? []
+    const links = new Set(shown.map((r) => r.link))
+    const add = rows.filter((r) => r.group === name && !links.has(r.link)).slice(0, CHECKS)
+    const added = new Set(add.map((r) => r.link))
+    const keepNamedCount =
+      shown.length >= SHOWN &&
+      (shown.every((r) => namedTagSet.has(r.tag)) ||
+        shown.some((r) => r.type === 'patent' || r.tag.startsWith('PAT:')))
+        ? SHOWN
+        : 2
+    return {
+      name,
+      rows: [...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)].slice(
+        0,
+        SHOWN
+      ),
+      more: [
+        ...[...shown.slice(0, keepNamedCount), ...add, ...shown.slice(keepNamedCount)].slice(SHOWN),
+        ...(g?.more ?? []),
+      ].filter((r) => !added.has(r.link)),
+      ...(g?.late && !add.length ? { late: true as const } : {}),
+    }
+  })
+  const order = ASSISTANT_GROUPS as readonly string[]
+  return deduplicateGroupsByLink(
+    merged.sort((x, y) => order.indexOf(x.name) - order.indexOf(y.name))
+  )
+}
+/** Asks for lessons, people, news or the site itself are answered by the rows; only a known way of asking adds an answer. */
+const ROWS_ANSWER = new Set<string>(['site', 'learning', 'people', 'name'])
+const clip = (t: string, max = 240) =>
+  t.length <= max ? t : `${t.slice(0, t.lastIndexOf(' ', max - 1)).trim()}…`
+/** Values the older readers quote from a text instead of reading from a field: the Hub reader is asked first. */
+const LOOSE = new Set([
+  'passage_answer',
+  'definition',
+  'definition+partial',
+  'faq',
+  'lesson_answer',
+  'module_qa',
+  'quantum_assessment',
+  'pqc_support',
+  'requires_pqc',
+])
+/** Readers of the data tables: they answer the exact question, so they come first. */
+const TABLES = new Set(['timing', 'qubits', 'sizes', 'compare', 'replacement'])
+const OUTSIDE = /outside what the hub states/i
+
 function related(list: Raw[] | undefined) {
   return (list ?? []).map((x) => ({
     title: String(x.title),
@@ -283,6 +397,83 @@ export async function answerOnThisThread(
       ? new Set<string>([stripRecordKey(String(raw.nameCard.link))])
       : undefined
   const namedTags = namedTagsFor(loaded, question)
+  const had = toGroups(raw.groups ?? [], loaded, excludeLinks)
+  const asked = loaded.answerer.answerRaw(question)
+  const outside = !had.length || OUTSIDE.test(String(asked.reason ?? ''))
+  const REVISION_QUERY_RE =
+    /\b(?:what\s+changed\s+in|changelog|release\s+notes?|version\s+4\.\d+|v?4\.\d{3})\b/i
+  const CRYPTO_QUERY_RE =
+    /\b(?:pqc|post-quantum|quantum|ml-kem|ml-dsa|slh-dsa|fn-dsa|kyber|dilithium|sphincs|falcon|hqc|mceliece|sike|frodo|bike|lms|xmss|sntrup\w*|mlkem\w*|rsa|ecc|ecdsa|ecdh|ed25519|x25519|diffie-hellman|aes|sha-\d+|sha3|tls|ssh|openssh|ipsec|ikev2|wireguard|jwt|x\.?509|pki|certificates?|signatures?|ciphertexts?|encrypt\w*|decrypt\w*|cryptograph\w*|cbom|hsms?|tpm|kms|fips|cnsa|nist|anssi|bsi|dora|nis2|clienthello|middlebox\w*|mtu|lattice\w*|lwe|mlwe|qkd|qrng|shor|grover|hndl|hashes|hashing)\b/i
+  // Decline non-crypto out-of-scope or Hub-revision-log questions whenever the core engine returned zero resource groups!
+  if (
+    !had.length &&
+    (REVISION_QUERY_RE.test(question) ||
+      !(CRYPTO_QUERY_RE.test(question) || loaded.hub.known(question)))
+  ) {
+    return {
+      state: 'not-held',
+      question,
+      intent,
+      persona,
+      answerText: ASSISTANT_NOT_HELD_TEXT,
+      note: ASSISTANT_NOT_HELD_NOTE,
+      groups: [],
+    }
+  }
+  const isQuestionPhrase =
+    /\?/.test(question) ||
+    /^\s*(?:what|how|why|when|where|which|who|is|are|was|were|does|do|did|can|could|should|will|would|explain|define|describe|compare)\b/i.test(
+      question
+    )
+  const nameCardType = raw.nameCard?.tag ? loaded.typeOf(String(raw.nameCard.tag)) : undefined
+  const suppressNameCard =
+    intent === 'name' &&
+    (isQuestionPhrase || ['section', 'step', 'exercise'].includes(nameCardType ?? ''))
+  const asksRoleOrLessonList =
+    /\b(?:which|what)\s+(?:lessons?|modules?|courses?|paths?)\b/i.test(question) ||
+    /\b(?:lessons?|modules?|courses?|paths?)\s+(?:are\s+)?for\b/i.test(question) ||
+    /\bstart\s+learning\b/i.test(question)
+  const effectiveRowsAnswer = asksRoleOrLessonList || (ROWS_ANSWER.has(intent) && !suppressNameCard)
+  const asksFutureBreakByYear =
+    /\b(?:will|going\s+to)\b.*\b(?:be\s+broken|break|cracked|fail)\b.*\bby\s+20\d\d\b/i.test(
+      question
+    )
+  const scope = !had.length
+    ? 'strict'
+    : effectiveRowsAnswer && !suppressNameCard
+      ? 'tables'
+      : 'full'
+  // "What does <tool> do?" is answered by the tool itself, in the rows
+  const aboutTool =
+    /\bdo(?:es)?\b.*\bdo\s*\?*$/i.test(question) &&
+    namedTags.some((t) => ['tool', 'toolitem', 'playground'].includes(loaded.typeOf(t) ?? ''))
+  const suppressDirect =
+    (intent === 'name' && !suppressNameCard) ||
+    aboutTool ||
+    asksRoleOrLessonList ||
+    asksFutureBreakByYear ||
+    (intent === 'broad' && !isQuestionPhrase)
+  const found = suppressDirect ? null : loaded.hub.answer(question, scope)
+  // a question the Hub does not cover gets no resources of its own, unless it is a known gap with a reading list or answered by HubAnswers
+  const checks =
+    (intent === 'name' && !suppressNameCard) ||
+    (!found && (outside || effectiveRowsAnswer) && !loaded.hub.known(question))
+      ? []
+      : loaded.hub.sources(question)
+  if (found) {
+    const citedIds = [found.id, ...(found.extraIds ?? [])]
+    for (let i = citedIds.length - 1; i >= 0; i--) {
+      const cid = citedIds[i]
+      checks.unshift({
+        id: cid,
+        extract: checks.find((c) => c.id === cid)?.extract ?? found.value,
+      })
+    }
+  }
+  const checkRows = [...new Map(checks.map((c) => [c.id, c])).values()].flatMap((c) => {
+    const raw = loaded.rowOf(c.id, clip(c.extract))
+    return raw ? [toRow(raw, loaded)] : []
+  })
   const base = {
     question,
     intent,
@@ -290,11 +481,11 @@ export async function answerOnThisThread(
     persona,
     answerText: String(raw.answerText),
     note: String(raw.note),
-    groups: toGroups(raw.groups ?? [], loaded, excludeLinks),
+    groups: withSources(had, checkRows, new Set(namedTags)),
     ...(namedTags.length ? { namedTags } : {}),
   }
 
-  if (intent === 'name') {
+  if (intent === 'name' && (!suppressNameCard || !found)) {
     if (raw.choices) {
       return {
         ...base,
@@ -340,7 +531,7 @@ export async function answerOnThisThread(
         }
       : null
 
-  if (raw.direct && raw.source && base.groups.length) {
+  const older = (): AssistantAnswer => {
     const d = raw.direct as Raw
     const ev = d.evidence as Raw
     return {
@@ -362,6 +553,45 @@ export async function answerOnThisThread(
       source: source(raw.source) as AssistantSource,
     }
   }
+  const read =
+    raw.direct && raw.source && base.groups.length ? String(raw.direct.field ?? '') : null
+  if (read !== null && !LOOSE.has(read) && !(found && TABLES.has(found.reader))) return older()
+  const label = found ? loaded.labelOf(found.id) : null
+  const revision = found ? loaded.revisionOf(found.id) : null
+  if (found && label && revision && base.groups.length) {
+    const goLink = assistantGoLink(found.id)
+    return {
+      ...base,
+      intent: ['broad', 'not_fact'].includes(intent) ? 'concept' : intent,
+      state: 'direct',
+      direct: {
+        value: readable(found.value),
+        field: found.field,
+        tag: found.id,
+        goLink,
+        evidence: {
+          ...label,
+          tag: found.id,
+          revision,
+          line: `Evidence: ${label.kind}: ${label.title} (${found.id}). ${revision}. Checked against the record.`,
+        },
+        ...(found.comparison ? { comparison: found.comparison } : {}),
+      },
+      source: {
+        label: 'Answer drawn from',
+        ...label,
+        tag: found.id,
+        goLink,
+        recordLink: loaded.about(found.id, '').recordLink,
+      },
+    }
+  }
+  if (
+    read !== null &&
+    read !== 'passage_answer' &&
+    loaded.hub.covers(question, String(raw.direct.value), String(raw.direct.evidence?.title ?? ''))
+  )
+    return older()
   if (intent === 'broad' && base.groups.length) return { ...base, state: 'broad' }
   if (intent === 'not_fact' && base.groups.length) return { ...base, state: 'not-a-fact' }
   if (!base.groups.length) {

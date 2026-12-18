@@ -3,7 +3,7 @@
 import { useState, type FC } from 'react'
 import { AlertTriangle, ArrowRight, BookOpen, Rocket, Radar, ClipboardCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { Introduction } from './components/Introduction'
 import { SOC_GUIDE_DATA } from './data'
 import { SOC_QUANTUM_EXERCISES } from './exercises'
@@ -164,19 +164,12 @@ function DetectionPlannerStep() {
                     <span className="font-medium text-foreground/90">Severity:</span> {uc.severity}
                   </span>
                 </span>
-                <span
+                <TagChip
                   aria-hidden="true"
-                  className={`self-start sm:self-center flex-shrink-0 type-chip px-2.5 py-1 rounded-full border
-                    ${
-                      state === 'operational'
-                        ? 'border-status-success text-status-success bg-status-success/10'
-                        : state === 'building'
-                          ? 'border-status-warning text-status-warning bg-status-warning/10'
-                          : 'border-border text-muted-foreground bg-muted/40'
-                    }`}
+                  className={`self-start sm:self-center flex-shrink-0 px-2.5 py-1 border ${state === 'operational' ? 'border-status-success text-status-success bg-status-success/10' : state === 'building' ? 'border-status-warning text-status-warning bg-status-warning/10' : 'border-border text-muted-foreground bg-muted/40'}`}
                 >
                   {COVERAGE_LABEL[state]}
-                </span>
+                </TagChip>
               </button>
             )
           })}

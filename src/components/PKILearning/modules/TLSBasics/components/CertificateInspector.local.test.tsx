@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import { CertificateInspector } from './CertificateInspector'
 import { openSSLService } from '@/services/crypto/OpenSSLService'
 
@@ -128,5 +128,37 @@ describe('CertificateInspector PQC annotation', () => {
   it('ignores identifiers that only look like object properties', async () => {
     await inspect(certText({ keyAlgo: 'constructor', sigAlgo: '__proto__' }))
     expect(panelText()).not.toContain('NIST category')
+  })
+
+  it('splits a 2-certificate chain bundle into Leaf and Intermediate CA tabs and reports DER wire bytes', async () => {
+    vi.mocked(openSSLService.execute)
+      .mockResolvedValueOnce({
+        stdout: certText({ keyAlgo: 'ML-DSA-44', sigAlgo: 'ML-DSA-44', commonName: 'localhost' }),
+        stderr: '',
+        files: [],
+      })
+      .mockResolvedValueOnce({
+        stdout: certText({
+          keyAlgo: 'ML-DSA-44',
+          sigAlgo: 'ML-DSA-44',
+          commonName: 'PQC Demo ML-DSA-44 Intermediate CA',
+        }),
+        stderr: '',
+        files: [],
+      })
+    const multiPem = [
+      '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----',
+      '-----BEGIN CERTIFICATE-----\nMIICBA==\n-----END CERTIFICATE-----',
+    ].join('\n')
+    render(<CertificateInspector isOpen onClose={() => {}} pem={multiPem} title="Server Chain" />)
+    await waitFor(() => expect(screen.queryByText(/Parsing Certificate Structure/)).toBeNull())
+    expect(screen.getByRole('button', { name: 'Cert 1 (Leaf)' })).toBeTruthy()
+    const intTab = screen.getByRole('button', { name: 'Cert 2 (Intermediate CA)' })
+    expect(intTab).toBeTruthy()
+    // MIIB = 3 B DER, MIICBA== = 4 B DER -> 7 B DER total chain
+    expect(panelText()).toContain('3 B DER · Chain (2 certs): 7 B DER')
+    fireEvent.click(intTab)
+    await waitFor(() => expect(panelText()).toContain('PQC Demo ML-DSA-44 Intermediate CA'))
+    expect(panelText()).toContain('4 B DER · Chain (2 certs): 7 B DER')
   })
 })

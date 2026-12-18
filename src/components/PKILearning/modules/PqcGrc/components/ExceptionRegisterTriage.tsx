@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { ExportableArtifact } from '../../../common/executive'
 import { scopedArtifactInputs, useSavedArtifactInputs } from '@/hooks/useSavedArtifactInputs'
 import { formatDateStamp } from '@/lib/format'
+import { RoleButton } from '@/components/grammar'
 
 const MODULE_ID = 'pqc-grc'
 /** This workshop step saves under the `risk-register` document type, which the
@@ -263,15 +264,15 @@ export const ExceptionRegisterTriage: React.FC = () => {
       </div>
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           type="button"
           disabled={!allAnswered}
           onClick={() => setRevealed(true)}
           className="px-5 py-2 font-bold rounded-lg disabled:opacity-50"
         >
           Check Triage
-        </Button>
+        </RoleButton>
         {revealed && (
           <span className="text-sm text-muted-foreground">
             {score} / {ENTRIES.length} match the framework rule.

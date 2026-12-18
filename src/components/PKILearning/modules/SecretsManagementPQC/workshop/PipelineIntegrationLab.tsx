@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { CheckCircle, AlertCircle, GitBranch } from 'lucide-react'
 import { GITLAB_VAULT_SAMPLE_SETUP, PIPELINE_INTEGRATION_PATTERNS } from '../data/secretsConstants'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 type TabId = string
 
@@ -40,15 +41,15 @@ export const PipelineIntegrationLab: React.FC = () => {
             <p className="text-sm text-muted-foreground">{pattern.pattern}</p>
           </div>
           {pattern.pqcReady ? (
-            <span className="flex items-center gap-1.5 type-chip text-status-success bg-status-success/10 border border-status-success/30 px-3 py-1.5 rounded-lg shrink-0">
+            <TagChip className="flex items-center gap-1.5 text-status-success bg-status-success/10 border border-status-success/30 px-3 py-1.5 rounded-lg shrink-0">
               <CheckCircle size={13} />
               PQC Ready
-            </span>
+            </TagChip>
           ) : (
-            <span className="flex items-center gap-1.5 type-chip text-status-warning bg-status-warning/10 border border-status-warning/30 px-3 py-1.5 rounded-lg shrink-0">
+            <TagChip className="flex items-center gap-1.5 text-status-warning bg-status-warning/10 border border-status-warning/30 px-3 py-1.5 rounded-lg shrink-0">
               <AlertCircle size={13} />
               PQC Pending
-            </span>
+            </TagChip>
           )}
         </div>
 

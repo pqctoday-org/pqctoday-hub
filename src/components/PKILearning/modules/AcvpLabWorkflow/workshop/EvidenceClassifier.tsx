@@ -35,7 +35,7 @@ export const EvidenceClassifier: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel p-4 text-sm">
+      <div className="rounded-2xl border border-border bg-card p-4 text-sm">
         <p className="text-foreground/80">
           Each card is an observation from a test log. Pick the one evidence class it supports — or
           “Not test evidence” if nothing it describes compares an output with an expected value or
@@ -66,7 +66,7 @@ export const EvidenceClassifier: React.FC = () => {
         return (
           <article
             key={s.id}
-            className="glass-panel space-y-3 p-4"
+            className="rounded-2xl border border-border bg-card space-y-3 p-4"
             aria-labelledby={`evidence-scenario-${s.id}`}
             data-testid={`evidence-scenario-${s.id}`}
           >

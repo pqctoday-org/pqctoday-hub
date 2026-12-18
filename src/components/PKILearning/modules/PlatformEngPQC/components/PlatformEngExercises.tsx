@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { BookOpen } from 'lucide-react'
 import { Expander } from '@/components/grammar'
 import { PIPELINE_STAGES } from '../data/pipelineStagesData'
 import { assessProtectionWindows, describeWindowCounts } from '../utils/protectionWindows'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -149,17 +149,14 @@ export const PlatformEngExercises: React.FC<ExercisesProps> = ({
             </div>
           </Expander>
 
-          <Button
-            variant="ghost"
+          <ExerciseStepButton
+            stepIndex={scenario.config.step}
+            prefills={Object.keys(scenario.config).some((k) => k !== 'step')}
             onClick={() => {
               if (onSetWorkshopConfig) onSetWorkshopConfig(scenario.config)
               onNavigateToWorkshop()
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium max-md:min-h-touch"
-          >
-            <Play size={14} />
-            Open Step {scenario.config.step + 1}
-          </Button>
+          />
         </div>
       ))}
     </div>

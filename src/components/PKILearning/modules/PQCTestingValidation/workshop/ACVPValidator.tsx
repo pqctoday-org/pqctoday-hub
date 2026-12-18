@@ -15,6 +15,7 @@ import { Cite } from '@/components/PKILearning/modules/AcvpLabWorkflow/component
 import type { KatTestSpec } from '@/utils/katRunner'
 import { KAT_EVIDENCE_META, evidenceForVectorFile } from '@/utils/katEvidence'
 import { Button } from '@/components/ui/button'
+import { RoleButton } from '@/components/grammar'
 
 const TESTING_KAT_SPECS: KatTestSpec[] = [
   {
@@ -320,14 +321,14 @@ export const ACVPValidator: React.FC = () => {
             </p>
           </div>
           {status === 'idle' || status === 'done' ? (
-            <Button
-              variant="gradient"
+            <RoleButton
+              emphasis="primary"
               onClick={status === 'done' ? reset : runValidation}
               className="flex items-center gap-2 px-4 py-2 font-bold rounded-lg transition-colors text-xs"
             >
               {status === 'done' ? <RefreshCcw size={14} /> : <Code size={14} />}
               {status === 'done' ? 'Reset Simulation' : `Simulate ${activeAlg.vectorCount} Vectors`}
-            </Button>
+            </RoleButton>
           ) : (
             <div className="flex items-center gap-2 px-4 py-2 bg-muted text-muted-foreground font-bold rounded-lg text-xs border border-border">
               <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />

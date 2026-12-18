@@ -66,7 +66,9 @@ describe('PQC101Module: signature risk and the healthcare example', () => {
     expect(t).toMatch(/harvest now, decrypt later/)
     expect(t).toMatch(/trust now, exploit later/)
     expect(t).toMatch(/do not present an immediate and widespread threat/)
-    const claims = screen.getAllByRole('listitem').filter((el) => el.hasAttribute('data-claim'))
+    const claims = screen
+      .getAllByRole('listitem')
+      .filter((el) => /^WN-/.test(el.getAttribute('data-claim') ?? ''))
     expect(claims).toHaveLength(11)
     const statement = claims
       .filter((el) => /^WN-0[6-9]$/.test(el.getAttribute('data-claim') ?? ''))
@@ -81,8 +83,7 @@ describe('PQC101Module: signature risk and the healthcare example', () => {
     const actions = screen
       .getAllByRole('listitem')
       .map((el) => el.getAttribute('data-claim'))
-      .filter((id): id is string => Boolean(id))
-      .filter((id) => id !== 'FA-00')
+      .filter((id): id is string => Boolean(id && /^FA-0[1-9]$/.test(id)))
     expect(actions).toEqual([
       'FA-01',
       'FA-02',

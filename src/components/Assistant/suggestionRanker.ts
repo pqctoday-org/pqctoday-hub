@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { questionKey } from './askedKey'
-import { CURIOUS_STARTING_SUGGESTIONS, STARTING_SUGGESTIONS } from './copy'
+import { PERSONA_STARTING_SUGGESTIONS, STARTING_SUGGESTIONS } from './copy'
 import type { AnswerSuggestion } from './Suggestions'
 
 /**
@@ -317,7 +317,9 @@ function candidates(state: SuggestionState): RankedSuggestion[] {
 
   // the starting questions of the copy deck, so the list is never empty
   const startingSuggestions =
-    role?.id === 'curious' ? CURIOUS_STARTING_SUGGESTIONS : STARTING_SUGGESTIONS
+    role?.id && role.id in PERSONA_STARTING_SUGGESTIONS
+      ? PERSONA_STARTING_SUGGESTIONS[role.id as keyof typeof PERSONA_STARTING_SUGGESTIONS]
+      : STARTING_SUGGESTIONS
   for (const s of startingSuggestions) {
     out.push({
       rule: 6,

@@ -16,8 +16,7 @@ import {
   Sigma,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
-import { ClosedSection } from '@/components/grammar'
+import { TagChip, RoleButton } from '@/components/grammar'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { TEE_ARCHITECTURES } from '../data/teeArchitectureData'
 import {
@@ -41,15 +40,11 @@ interface CollapsibleSectionProps {
   children: React.ReactNode
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-  id,
-  title,
-  defaultOpen = false,
-  children,
-}) => (
-  <ClosedSection id={id} title={title} defaultOpen={defaultOpen}>
-    <div className="space-y-4 px-4 pb-6 pt-2">{children}</div>
-  </ClosedSection>
+const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({ id, title, children }) => (
+  <section id={id} className="border-b border-border pb-6 scroll-mt-24">
+    <h2 className="type-section-title mb-3 text-heading">{title}</h2>
+    <div className="space-y-4 px-4 pb-2 pt-2">{children}</div>
+  </section>
 )
 
 // ── Introduction Component ───────────────────────────────────────────────
@@ -209,17 +204,17 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <h3 className="type-block-title">{arch.name}</h3>
-                      <span
-                        className={`type-chip px-1.5 py-0.5 rounded border ${SCOPE_LABELS[arch.scope] ? 'bg-primary/10 text-primary border-primary/30' : ''}`}
+                      <TagChip
+                        className={`px-1.5 py-0.5 rounded border ${SCOPE_LABELS[arch.scope] ? 'bg-primary/10 text-primary border-primary/30' : ''}`}
                       >
                         {SCOPE_LABELS[arch.scope]}
-                      </span>
+                      </TagChip>
                     </div>
-                    <span
-                      className={`type-chip px-2 py-0.5 rounded border ${MATURITY_COLORS[arch.maturityLevel]}`}
+                    <TagChip
+                      className={`px-2 py-0.5 rounded border ${MATURITY_COLORS[arch.maturityLevel]}`}
                     >
                       {arch.maturityLevel.toUpperCase()}
-                    </span>
+                    </TagChip>
                   </div>
                   <ul className="text-xs text-muted-foreground space-y-1 mb-2">
                     <li>
@@ -235,11 +230,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   </ul>
                   <div className="flex items-center gap-2">
                     <span className="type-small text-muted-foreground font-medium">PQC:</span>
-                    <span
-                      className={`type-chip px-1.5 py-0.5 rounded border ${PQC_READINESS_COLORS[arch.pqcReadiness]}`}
+                    <TagChip
+                      className={`px-1.5 py-0.5 rounded border ${PQC_READINESS_COLORS[arch.pqcReadiness]}`}
                     >
                       {arch.pqcReadiness.replace('-', ' ').toUpperCase()}
-                    </span>
+                    </TagChip>
                   </div>
                 </div>
               ))}
@@ -274,11 +269,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       <td className="p-2 text-xs text-muted-foreground">{arch.attestationType}</td>
                       <td className="p-2 text-xs text-muted-foreground">{arch.deploymentModel}</td>
                       <td className="p-2 text-center">
-                        <span
-                          className={`type-chip px-2 py-0.5 rounded border ${MATURITY_COLORS[arch.maturityLevel]}`}
+                        <TagChip
+                          className={`px-2 py-0.5 rounded border ${MATURITY_COLORS[arch.maturityLevel]}`}
                         >
                           {arch.maturityLevel.toUpperCase()}
-                        </span>
+                        </TagChip>
                       </td>
                     </tr>
                   ))}
@@ -372,11 +367,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                         {flow.hashAlgorithm}
                       </td>
                       <td className="p-2 text-center">
-                        <span
-                          className={`type-chip px-2 py-0.5 rounded border ${PQC_READINESS_COLORS[flow.pqcMigrationStatus]}`}
+                        <TagChip
+                          className={`px-2 py-0.5 rounded border ${PQC_READINESS_COLORS[flow.pqcMigrationStatus]}`}
                         >
                           {flow.pqcMigrationStatus.replace('-', ' ').toUpperCase()}
-                        </span>
+                        </TagChip>
                       </td>
                     </tr>
                   ))}
@@ -452,19 +447,15 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       </td>
                       <td className="p-2 text-xs text-muted-foreground">{engine.integrityKind}</td>
                       <td className="p-2 text-center">
-                        <span
-                          className={`type-chip px-2 py-0.5 rounded border ${
-                            engine.quantumImpact === 'grover-halved'
-                              ? 'bg-status-warning/20 text-status-warning border-status-warning/50'
-                              : 'bg-status-success/20 text-status-success border-status-success/50'
-                          }`}
+                        <TagChip
+                          className={`px-2 py-0.5 rounded border ${engine.quantumImpact === 'grover-halved' ? 'bg-status-warning/20 text-status-warning border-status-warning/50' : 'bg-status-success/20 text-status-success border-status-success/50'}`}
                         >
                           {engine.quantumImpact === 'grover-halved'
                             ? 'Idealized key search'
                             : engine.quantumImpact === 'key-expansion-needed'
                               ? 'EXPANSION NEEDED'
                               : 'NO AES KEY DOCUMENTED'}
-                        </span>
+                        </TagChip>
                       </td>
                     </tr>
                   ))}
@@ -679,11 +670,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                       <td className="p-2 text-xs font-bold text-foreground">{threat.name}</td>
                       <td className="p-2 text-xs text-muted-foreground">{threat.component}</td>
                       <td className="p-2 text-center">
-                        <span
-                          className={`type-chip px-2 py-0.5 rounded border ${SEVERITY_COLORS[threat.severity]}`}
+                        <TagChip
+                          className={`px-2 py-0.5 rounded border ${SEVERITY_COLORS[threat.severity]}`}
                         >
                           {threat.severity.toUpperCase()}
-                        </span>
+                        </TagChip>
                       </td>
                       <td className="p-2 text-center">
                         {threat.hndlExposure ? (
@@ -721,11 +712,11 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
                   >
                     <div className="text-xs font-bold text-foreground mb-1">{v.vendor}</div>
                     <div className="type-stat text-primary">{v.year}</div>
-                    <span
-                      className={`type-chip px-1.5 py-0.5 rounded border ${PQC_READINESS_COLORS[v.status]}`}
+                    <TagChip
+                      className={`px-1.5 py-0.5 rounded border ${PQC_READINESS_COLORS[v.status]}`}
                     >
                       {v.status.toUpperCase()}
-                    </span>
+                    </TagChip>
                   </div>
                 ))}
               </div>
@@ -772,9 +763,9 @@ export const Introduction: React.FC<IntroductionProps> = ({ onNavigateToWorkshop
               migration readiness in the interactive workshop.
             </p>
           </div>
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="shrink-0">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">
             Open Workshop <ArrowRight size={14} className="ml-1" />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

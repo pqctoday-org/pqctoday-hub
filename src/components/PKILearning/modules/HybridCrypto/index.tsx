@@ -81,7 +81,7 @@ const PARTS: WorkshopPart[] = [
       limits:
         'Both roots are throwaway 365-day sandbox CAs kept in the browser session, with no policy, revocation or key protection. The step does not test whether any relying party accepts an ML-DSA root.',
       withYourTools:
-        'Create a test root yourself with openssl genpkey -algorithm ML-DSA-65 -out ca.key, then openssl req -new -x509 -key ca.key -out ca.crt -days 365 -subj /CN=TestRoot on OpenSSL 3.5 or later.',
+        'Create a test root yourself with openssl genpkey -algorithm ML-DSA-65 -out ca.key, then openssl req -new -x509 -key ca.key -out ca.crt -days 365 -subj /CN=TestRoot -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" on OpenSSL 3.5 or later.',
     },
     title: 'Step 5: CA Setup',
     description: 'Generate classical and PQC root CAs for the certificate sandbox.',

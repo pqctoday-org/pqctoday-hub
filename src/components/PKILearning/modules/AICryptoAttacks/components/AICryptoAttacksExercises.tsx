@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { claimText } from '../data/sourceClaims'
 import { CLAIM_SORTER_ITEMS } from '../data/claimSorterData'
+import { TagChip, RoleButton } from '@/components/grammar'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 
 export interface WorkshopConfig {
   step: number
@@ -106,22 +107,20 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="ghost"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step ?? 0}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step' && k !== 'part')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="max-md:min-h-touch btn btn-primary flex items-center gap-2 px-4 py-2 shrink-0"
-              >
-                <Play size={14} fill="currentColor" /> Load &amp; Run
-              </Button>
+              />
             </div>
           </div>
         ))}
@@ -139,13 +138,13 @@ export const AICryptoAttacksExercises: React.FC<ExercisesProps> = ({
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
+          <RoleButton
+            emphasis="secondary"
             onClick={() => navigate('/learn/quiz?category=ai-crypto-threats')}
-            className="max-md:min-h-touch btn btn-secondary flex items-center gap-2 px-4 py-2 shrink-0"
+            className="max-md:min-h-touch flex items-center gap-2 px-4 py-2 shrink-0"
           >
             Take Quiz <ArrowRight size={14} />
-          </Button>
+          </RoleButton>
         </div>
       </div>
     </div>

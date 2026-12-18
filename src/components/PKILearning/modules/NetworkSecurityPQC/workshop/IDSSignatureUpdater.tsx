@@ -73,12 +73,12 @@ export const IDSSignatureUpdater: React.FC = () => {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div className="type-stat text-primary">{stats.enabledCount}</div>
           <div className="type-small text-muted-foreground">Active Rule Sets</div>
           <div className="type-small text-muted-foreground">of {stats.totalCount} total</div>
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div
             className={`type-stat ${stats.uniqueCoverage > 80 ? 'text-status-success' : stats.uniqueCoverage > 50 ? 'text-status-warning' : 'text-status-error'}`}
           >
@@ -87,7 +87,7 @@ export const IDSSignatureUpdater: React.FC = () => {
           <div className="type-small text-muted-foreground">Detection Coverage</div>
           <div className="type-small text-muted-foreground">PQC traffic</div>
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div
             className={`type-stat ${stats.adjustedFpRate > 15 ? 'text-status-error' : stats.adjustedFpRate > 8 ? 'text-status-warning' : 'text-status-success'}`}
           >
@@ -96,7 +96,7 @@ export const IDSSignatureUpdater: React.FC = () => {
           <div className="type-small text-muted-foreground">Est. False Positive</div>
           <div className="type-small text-muted-foreground">rate</div>
         </div>
-        <div className="glass-panel p-4 text-center">
+        <div className="rounded-2xl border border-border bg-card p-4 text-center">
           <div
             className={`type-stat ${stats.highFpEnabled > 0 ? 'text-status-warning' : 'text-status-success'}`}
           >
@@ -108,7 +108,7 @@ export const IDSSignatureUpdater: React.FC = () => {
       </div>
 
       {/* Coverage Bar */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-3">
           <Activity size={16} className="text-primary" />
           <h4 className="type-block-title">Detection Coverage</h4>
@@ -137,7 +137,7 @@ export const IDSSignatureUpdater: React.FC = () => {
       </div>
 
       {/* FP Rate Slider */}
-      <div className="glass-panel p-5">
+      <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-3">
           <Bell size={16} className="text-primary" />
           <h4 className="type-block-title">Base False Positive Rate: {fpRate}%</h4>

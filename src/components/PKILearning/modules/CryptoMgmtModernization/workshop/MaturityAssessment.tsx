@@ -11,7 +11,6 @@ import {
   Legend,
 } from 'recharts'
 import { Database } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { MaturityEvidenceGrid } from '@/components/Compliance/MaturityEvidenceGrid'
 import { maturityRequirements } from '@/data/maturityGovernanceData'
 import {
@@ -25,6 +24,7 @@ import {
   type AssetClass,
 } from '../data/cpmMaturityModel'
 import type { MaturityOutput } from '../types'
+import { RoleButton } from '@/components/grammar'
 
 type AssetScores = Record<AssetClass, MaturityLevel>
 type Scores = Record<PillarId, AssetScores>
@@ -174,14 +174,14 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
                       </span>
                       <div className="flex gap-1 flex-1">
                         {([1, 2, 3, 4] as MaturityLevel[]).map((lvl) => (
-                          <Button
+                          <RoleButton
+                            emphasis="primary"
                             key={lvl}
-                            variant={scores[p.id][ac] === lvl ? 'gradient' : 'outline'}
                             onClick={() => setScore(p.id, ac, lvl)}
                             className="max-md:min-h-touch flex-1 py-0.5 type-small font-bold h-7 min-w-0"
                           >
                             {lvl}
-                          </Button>
+                          </RoleButton>
                         ))}
                       </div>
                     </div>
@@ -289,7 +289,7 @@ export const MaturityAssessment: React.FC<MaturityAssessmentProps> = ({ onOutput
       </div>
 
       {/* Authoritative Evidence */}
-      <section className="glass-panel p-5 border border-border rounded-lg">
+      <section className="rounded-2xl border border-border bg-card p-5 border border-border rounded-lg">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 rounded-lg bg-accent/10">
             <Database size={20} className="text-accent" />

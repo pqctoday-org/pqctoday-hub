@@ -6,7 +6,7 @@ import { COMMERCE_FLOWS } from '../data/agentAuthData'
 import { COMMERCE_ACTOR_COLORS, COMMERCE_ACTOR_LABELS } from '../data/aiSecurityConstants'
 import type { CommerceActor } from '../data/aiSecurityConstants'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, TagChip } from '@/components/grammar'
 import { relativeChangePercent, commerceOverheadBand } from '../data/scenarioCalculations'
 
 const FLOW_ITEMS = COMMERCE_FLOWS.map((f) => ({ id: f.id, label: f.name }))
@@ -48,7 +48,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
       </div>
 
       {/* Controls */}
-      <div className="glass-panel p-4 flex flex-wrap items-center gap-4">
+      <div className="rounded-2xl border border-border bg-card p-4 flex flex-wrap items-center gap-4">
         <FilterDropdown
           items={FLOW_ITEMS}
           selectedId={selectedFlow}
@@ -85,7 +85,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
       </div>
 
       {/* Flow description */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <p className="text-sm text-foreground/80">{flow.description}</p>
       </div>
 
@@ -100,7 +100,10 @@ export const AgenticCommerceSimulator: React.FC = () => {
             : ''
 
           return (
-            <div key={step.id} className={`glass-panel overflow-hidden ${borderClass}`}>
+            <div
+              key={step.id}
+              className={`rounded-2xl border border-border bg-card overflow-hidden ${borderClass}`}
+            >
               <Expander
                 open={isExpanded}
                 onOpenChange={(open) => setExpandedStep(open ? step.id : null)}
@@ -110,17 +113,17 @@ export const AgenticCommerceSimulator: React.FC = () => {
                     <span className="text-sm font-bold text-muted-foreground w-6 shrink-0">
                       {step.order}
                     </span>
-                    <span
-                      className={`type-chip px-2 py-0.5 rounded border shrink-0 ${COMMERCE_ACTOR_COLORS[step.fromActor as CommerceActor]}`}
+                    <TagChip
+                      className={`px-2 py-0.5 rounded border shrink-0 ${COMMERCE_ACTOR_COLORS[step.fromActor as CommerceActor]}`}
                     >
                       {COMMERCE_ACTOR_LABELS[step.fromActor as CommerceActor]}
-                    </span>
+                    </TagChip>
                     <ArrowRight size={12} className="text-muted-foreground shrink-0" />
-                    <span
-                      className={`type-chip px-2 py-0.5 rounded border shrink-0 ${COMMERCE_ACTOR_COLORS[step.toActor as CommerceActor]}`}
+                    <TagChip
+                      className={`px-2 py-0.5 rounded border shrink-0 ${COMMERCE_ACTOR_COLORS[step.toActor as CommerceActor]}`}
                     >
                       {COMMERCE_ACTOR_LABELS[step.toActor as CommerceActor]}
-                    </span>
+                    </TagChip>
                     <span className="text-sm text-foreground truncate ml-2">{step.label}</span>
                     {quantumOverlay &&
                       (step.quantumVulnerable ? (
@@ -169,7 +172,7 @@ export const AgenticCommerceSimulator: React.FC = () => {
       </div>
 
       {/* Latency analysis */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-block-title mb-3 flex items-center gap-2">
           <ShoppingCart size={16} className="text-primary" />
           Latency Analysis

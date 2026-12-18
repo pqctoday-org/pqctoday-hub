@@ -4,7 +4,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { Key, Shield, RefreshCw, Cloud, Terminal, ArrowRight, Lock } from 'lucide-react'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
-import { Button } from '@/components/ui/button'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 // Local CollapsibleSection replaced by the shared anchored LearnSection (2026-07-30).
 
@@ -478,9 +478,9 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
             <div key={item.provider} className="bg-muted/50 rounded-lg p-4 border border-border">
               <div className="flex items-center gap-2 mb-3 flex-wrap">
                 <span className="text-sm font-bold text-foreground">{item.provider}</span>
-                <span className={`type-chip px-2 py-0.5 rounded border ${item.statusCls}`}>
+                <TagChip className={`px-2 py-0.5 rounded border ${item.statusCls}`}>
                   {item.status}
-                </span>
+                </TagChip>
               </div>
               <ul className="space-y-1 mb-3">
                 {item.details.map((d) => (
@@ -601,13 +601,13 @@ export const SecretsManagementIntroduction: React.FC<SecretsManagementIntroducti
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Classify secrets by risk, simulate Vault transit PQC, design rotation policies, and
           compare cloud providers.

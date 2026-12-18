@@ -73,18 +73,18 @@ export const VendorComparison: React.FC = () => {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-stat text-foreground">{stats.total}</div>
           <div className="text-xs text-muted-foreground">Total Vendors</div>
         </div>
-        <div className="glass-panel p-3 text-center">
+        <div className="rounded-2xl border border-border bg-card p-3 text-center">
           <div className="type-stat text-success">{stats.listedAvailable}</div>
           <div className="text-xs text-muted-foreground">Listed as available</div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <Filter size={14} className="text-muted-foreground" />
@@ -269,7 +269,7 @@ export const VendorComparison: React.FC = () => {
         })}
 
         {filteredVendors.length === 0 && (
-          <div className="glass-panel p-8 text-center">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <p className="text-sm text-muted-foreground">
               No vendors match the current filters. Try adjusting type or status filters.
             </p>

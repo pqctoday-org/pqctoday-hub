@@ -14,9 +14,11 @@ export const TLSSimulatorCapabilities = () => (
         ). Standalone ML-KEM groups are also available.
       </li>
       <li>
-        <strong>Sample certificates.</strong> The client and server offer RSA-2048, ML-DSA-44 and
-        ML-DSA-87 identities. The peers negotiate a handshake signature independently of the key
-        exchange group.
+        <strong>Sample certificates.</strong> The client and server offer 11 classical (RSA-2048,
+        RSA-PSS 2048, RSA-3072, RSA-4096, ECDSA P-256, ECDSA P-384, ECDSA P-521, Ed25519) and
+        post-quantum (ML-DSA-44, ML-DSA-65, ML-DSA-87) X.509 v3 identities in both 3-tier (Root CA →
+        Intermediate CA → Leaf, default) and 2-tier (Root CA → Leaf) chains. The peers negotiate a
+        handshake signature independently of the key exchange group.
       </li>
       <li>
         <strong>Composite certificates.</strong> Explore X.509 Composite ML-DSA (

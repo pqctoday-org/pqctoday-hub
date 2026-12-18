@@ -19,7 +19,7 @@ import { InlineTooltip } from '@/components/ui/InlineTooltip'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { RecordDecisionLink } from '@/components/PKILearning/RecordDecisionLink'
 import { Button } from '@/components/ui/button'
-import { Expander } from '@/components/grammar'
+import { Expander, RoleButton } from '@/components/grammar'
 import { HybridRisks, HybridPositions } from './HybridRisksAndPositions'
 import { CombinerComparison } from './CombinerComparison'
 import { HybridInCryptoApis } from './HybridInCryptoApis'
@@ -1448,13 +1448,13 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
 
       {/* CTA */}
       <div className="text-center">
-        <Button
-          variant="gradient"
+        <RoleButton
+          emphasis="primary"
           onClick={onNavigateToWorkshop}
           className="inline-flex items-center gap-2 px-6 py-3 font-bold rounded-lg transition-colors"
         >
           Start Workshop <ArrowRight size={18} />
-        </Button>
+        </RoleButton>
         <p className="text-xs text-muted-foreground mt-2">
           Generate hybrid keys, run KEM operations, and inspect{' '}
           <InlineTooltip term="Composite Certificate">composite certificates</InlineTooltip>.

@@ -290,12 +290,12 @@ export const SystemTLSConfigurator: React.FC = () => {
 
       {/* Current vs PQC policy */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="glass-panel p-4">
+        <div className="rounded-2xl border border-border bg-card p-4">
           <div className="type-eyebrow text-muted-foreground mb-2">Current Policy</div>
           <div className="text-sm font-bold text-foreground">{config.currentPolicy}</div>
           <div className="text-xs text-muted-foreground mt-1">Config: {config.configFile}</div>
         </div>
-        <div className="glass-panel p-4 border-primary/20">
+        <div className="rounded-2xl border border-border bg-card p-4 border-primary/20">
           <div className="type-eyebrow text-primary mb-2">PQC Target Policy</div>
           <div className="text-sm font-bold text-foreground">{config.pqcPolicy}</div>
           <div className="text-xs text-muted-foreground mt-1">Config: {config.configFile}</div>
@@ -303,7 +303,7 @@ export const SystemTLSConfigurator: React.FC = () => {
       </div>
 
       {/* Cipher/KEM group comparison */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">
           TLS Cipher &amp; KEM Group Priority List
         </div>
@@ -368,7 +368,7 @@ export const SystemTLSConfigurator: React.FC = () => {
       </div>
 
       {/* Before / After config toggle */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <Button
           variant="ghost"
           onClick={() => setShowAfter((prev) => !prev)}

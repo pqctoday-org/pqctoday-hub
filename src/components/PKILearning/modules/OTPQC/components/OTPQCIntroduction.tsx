@@ -15,7 +15,6 @@ import {
   Route,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { ReaderSection } from '@/components/PKILearning/common/ReaderSection'
@@ -30,6 +29,7 @@ import {
   mldsa87Bytes,
   signingProjectLms,
 } from '../data/learnFigures'
+import { RoleButton } from '@/components/grammar'
 
 type PathId = 'A' | 'B' | 'C'
 
@@ -934,9 +934,9 @@ export const OTPQCIntroduction: React.FC<IntroductionProps> = ({ onNavigateToWor
               score consequences, build a sector roadmap and size a firmware-signing scheme.
             </p>
           </div>
-          <Button variant="gradient" onClick={onNavigateToWorkshop} className="shrink-0">
+          <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="shrink-0">
             Open Workshop <ArrowRight size={14} className="ml-1" />
-          </Button>
+          </RoleButton>
         </div>
       </ReaderSection>
 

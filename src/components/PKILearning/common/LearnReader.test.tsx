@@ -321,6 +321,7 @@ describe('takeaway and check slots', () => {
       </LearnReader>
     )
     const section = document.querySelector('[data-section-id="hndl"]') as HTMLElement
+    fireEvent.click(within(section).getByRole('button'))
     expect(within(section).getByText('written takeaway')).toBeInTheDocument()
     expect(within(section).getByRole('region', { name: 'Check yourself' })).toBeInTheDocument()
     // a blank takeaway is not written text
@@ -356,7 +357,7 @@ describe('takeaway and check slots', () => {
   })
 })
 
-describe('fold view (D4), built and switched off', () => {
+describe('section folding (first open, Open all, hidden=until-found)', () => {
   beforeEach(() => {
     useModuleStore.getState().resetProgress()
     Element.prototype.scrollIntoView = vi.fn()
@@ -367,48 +368,62 @@ describe('fold view (D4), built and switched off', () => {
     Element.prototype.getBoundingClientRect = realRect
   })
 
-  it('ships off, so learners get the continuous page', () => {
-    expect(FOLD_VIEW_ENABLED).toBe(false)
+  it('ships enabled: only the first section starts open, with an Open all button', async () => {
+    expect(FOLD_VIEW_ENABLED).toBe(true)
     renderReader(
       <LearnReader moduleId={MODULE_ID}>
         <Lesson />
       </LearnReader>
     )
-    expect(screen.queryByRole('button', { name: /One section at a time/ })).not.toBeInTheDocument()
-    expect(document.querySelector('[data-folded]')).toBeNull()
+    const toggles = screen
+      .getAllByRole('button')
+      .filter((b) => b.hasAttribute('aria-expanded') && (b.closest('h2') || b.querySelector('h2')))
+    expect(toggles).toHaveLength(3)
+    expect(toggles[0]).toHaveAttribute('aria-expanded', 'true')
+    expect(toggles[1]).toHaveAttribute('aria-expanded', 'false')
+    expect(toggles[2]).toHaveAttribute('aria-expanded', 'false')
+
+    const openAll = screen.getByRole('button', { name: 'Open all' })
+    await userEvent.click(openAll)
+    for (const t of toggles) expect(t).toHaveAttribute('aria-expanded', 'true')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Close all' }))
+    expect(toggles[0]).toHaveAttribute('aria-expanded', 'true')
+    expect(toggles[1]).toHaveAttribute('aria-expanded', 'false')
+    expect(toggles[2]).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('when the switch is on, folds every other section to its title without removing it', async () => {
+  it('opens a closed section when clicked or when browser Find fires beforematch', async () => {
     renderReader(
-      <LearnReader moduleId={MODULE_ID} foldView>
+      <LearnReader moduleId={MODULE_ID}>
         <Lesson />
       </LearnReader>
     )
-    const toggle = screen.getByRole('button', { name: 'One section at a time' })
-    expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    expect(document.querySelector('[data-folded]')).toBeNull()
-    await userEvent.click(toggle)
-    expect(
-      screen.getByRole('button', { name: 'Show all sections on one page' })
-    ).toBeInTheDocument()
-    expect(document.querySelectorAll('[data-folded="true"]')).toHaveLength(2)
-    // all three headings are still in the page
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3)
-    await userEvent.click(screen.getByRole('button', { name: 'Show all sections on one page' }))
-    expect(document.querySelector('[data-folded]')).toBeNull()
+    const toggles = screen
+      .getAllByRole('button')
+      .filter((b) => b.hasAttribute('aria-expanded') && (b.closest('h2') || b.querySelector('h2')))
+    await userEvent.click(toggles[2])
+    expect(toggles[2]).toHaveAttribute('aria-expanded', 'true')
+
+    const second = document.querySelector('[data-section-id="hndl"]') as HTMLElement
+    expect(toggles[1]).toHaveAttribute('aria-expanded', 'false')
+    act(() => {
+      second.dispatchEvent(new Event('beforematch', { bubbles: true }))
+    })
+    expect(toggles[1]).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('opens a folded section when it is clicked', async () => {
+  it('opens the deep-linked section when ?section= is in the URL', () => {
     renderReader(
-      <LearnReader moduleId={MODULE_ID} foldView>
+      <LearnReader moduleId={MODULE_ID}>
         <Lesson />
-      </LearnReader>
+      </LearnReader>,
+      `/learn/${MODULE_ID}?section=hndl`
     )
-    await userEvent.click(screen.getByRole('button', { name: 'One section at a time' }))
-    const third = document.querySelector('[data-section-id="security-levels"]') as HTMLElement
-    expect(third).toHaveAttribute('data-folded', 'true')
-    fireEvent.click(within(third).getByRole('heading', { level: 2 }))
-    expect(third).not.toHaveAttribute('data-folded')
+    const toggles = screen
+      .getAllByRole('button')
+      .filter((b) => b.hasAttribute('aria-expanded') && (b.closest('h2') || b.querySelector('h2')))
+    expect(toggles[1]).toHaveAttribute('aria-expanded', 'true')
   })
 })
 

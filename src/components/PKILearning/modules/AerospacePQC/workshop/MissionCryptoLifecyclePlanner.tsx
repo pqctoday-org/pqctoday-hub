@@ -251,7 +251,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
       </div>
 
       {/* Platform Info */}
-      <div className="glass-panel p-4 space-y-2">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-2">
         <div className="flex items-center gap-2">
           <Rocket size={16} className="text-primary" />
           <h3 className="type-block-title">{platform.label}</h3>
@@ -265,7 +265,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
       </div>
 
       {/* Lifecycle Timeline */}
-      <div className="glass-panel p-4 space-y-4">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-4">
         <h3 className="type-block-title flex items-center gap-2">
           <Clock size={16} className="text-primary" /> Crypto Lifecycle Timeline
         </h3>
@@ -326,7 +326,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
       </div>
 
       {/* Phase Details */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title">Phase Details</h3>
         <div className="space-y-3">
           {phases.map((phase) => (
@@ -344,7 +344,7 @@ export const MissionCryptoLifecyclePlanner: React.FC = () => {
       </div>
 
       {/* Readiness Assessment */}
-      <div className="glass-panel p-4 space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-4 space-y-3">
         <h3 className="type-block-title flex items-center gap-2">
           <ShieldCheck size={16} className="text-primary" /> Illustrative Mission Timing
         </h3>

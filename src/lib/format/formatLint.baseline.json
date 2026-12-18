@@ -520,7 +520,7 @@
       "ambiguous unit (KB, decimal or binary not stated; listed, not guessed)": 2
     }
   },
-  "src/components/PKILearning/modules/TLSBasics/utils/defaultCertificates.ts": {
+  "src/components/PKILearning/modules/TLSBasics/utils/defaultCertificates-expired.ts": {
     "byteCount": {
       "encoded data (base64 certificate)": 1
     }

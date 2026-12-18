@@ -14,6 +14,7 @@ import { CLM_SCENARIOS } from '../data/clmScenarios'
 import { ASSET_CLASSES, ASSET_CLASS_LABELS, type AssetClass } from '../data/cpmMaturityModel'
 import { DURATION_CASES, summarizeRemediationDurations } from './remediationDurations'
 import { PreFilledBanner } from '@/components/BusinessCenter/widgets/PreFilledBanner'
+import { RoleButton } from '@/components/grammar'
 
 const VALID_ASSET_CLASSES: AssetClass[] = ASSET_CLASSES
 
@@ -140,9 +141,9 @@ export const InventoryLifecycleSimulator: React.FC<InventoryLifecycleSimulatorPr
         <Button variant="outline" onClick={advanceAll} className="text-xs">
           Advance all →
         </Button>
-        <Button variant="gradient" onClick={nextIteration} className="text-xs">
+        <RoleButton emphasis="primary" onClick={nextIteration} className="text-xs">
           Reassess · next iteration
-        </Button>
+        </RoleButton>
       </div>
 
       <section className="space-y-3" aria-label="Fictional remediation durations">

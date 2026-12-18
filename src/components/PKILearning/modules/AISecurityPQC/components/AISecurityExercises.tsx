@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import React from 'react'
+import { ExerciseStepButton } from '@/components/PKILearning/common/ExerciseStepButton'
 import { useNavigate } from 'react-router'
-import { Play, BookOpen, ArrowRight } from 'lucide-react'
+import { BookOpen, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { TagChip } from '@/components/grammar'
 
 export interface WorkshopConfig {
   step: number
@@ -131,23 +133,20 @@ export const AISecurityExercises: React.FC<AISecurityExercisesProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <h3 className="type-block-title">{scenario.title}</h3>
-                  <span className={`type-chip px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
+                  <TagChip className={`px-2 py-0.5 rounded border ${scenario.badgeColor}`}>
                     {scenario.badge}
-                  </span>
+                  </TagChip>
                 </div>
                 <p className="text-sm text-foreground/80 mb-2">{scenario.description}</p>
                 <p className="text-xs text-muted-foreground">
                   <strong>What to observe:</strong> {scenario.observe}
                 </p>
               </div>
-              <Button
-                variant="gradient"
+              <ExerciseStepButton
+                stepIndex={scenario.config.step}
+                prefills={Object.keys(scenario.config).some((k) => k !== 'step')}
                 onClick={() => handleLoadAndRun(scenario)}
-                className="flex items-center gap-1.5 px-4 py-2 font-bold rounded-lg transition-colors text-sm shrink-0"
-              >
-                <Play size={14} />
-                Load
-              </Button>
+              />
             </div>
           </div>
         ))}

@@ -3,6 +3,26 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 import { useHistoryStore } from './useHistoryStore'
+import {
+  DEFAULT_ROOT_CA,
+  DEFAULT_SERVER_KEY,
+  DEFAULT_SERVER_CERT,
+  DEFAULT_CLIENT_KEY,
+  DEFAULT_CLIENT_CERT,
+  DEFAULT_MLDSA_ROOT_CA,
+  DEFAULT_MLDSA_SERVER_KEY,
+  DEFAULT_MLDSA_SERVER_CERT,
+  DEFAULT_MLDSA_CLIENT_KEY,
+  DEFAULT_MLDSA_CLIENT_CERT,
+  DEFAULT_MLDSA87_ROOT_CA,
+  DEFAULT_MLDSA87_SERVER_KEY,
+  DEFAULT_MLDSA87_SERVER_CERT,
+  DEFAULT_MLDSA87_CLIENT_KEY,
+  DEFAULT_MLDSA87_CLIENT_CERT,
+} from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates'
+import { isBundledSampleRootCa } from '@/components/PKILearning/modules/TLSBasics/utils/sampleTrust'
+import * as ExpiredDefaultCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates-expired'
+import * as ExpiredLegacyRsaCerts from '@/components/PKILearning/modules/TLSBasics/utils/defaultCertificates_RSA-expired'
 
 export interface TLSConfig {
   /** Missing provenance on saved configurations preserves learner choices. */
@@ -56,6 +76,7 @@ export interface TLSRunRecord {
   serverCaKeyType: string // CA signature algorithm for server cert
   totalBytes: number
   handshakeBytes: number
+  sessionTicketBytes?: number
   appDataBytes: number
   success: boolean
   roundTrips?: number
@@ -110,12 +131,51 @@ MinProtocol = TLSv1.3
 MaxProtocol = TLSv1.3
 Ciphersuites = TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256:TLS_CHACHA20_POLY1305_SHA256
 Groups = X25519MLKEM768:X25519:P-256
-SignatureAlgorithms = mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256
+SignatureAlgorithms = mldsa44:mldsa65:mldsa87:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:rsa_pss_rsae_sha256:rsa_pss_pss_sha256
 `
 
 // Hybrid-first defaults: ClientHello offers X25519MLKEM768 first so a fresh
 // run already demonstrates the PQC hybrid story before any user reconfiguration.
 const V1_LEGACY_GROUPS = ['X25519', 'P-256', 'P-384']
+const V3_DEFAULT_SIG_ALGS = [
+  'mldsa44',
+  'mldsa65',
+  'mldsa87',
+  'ecdsa_secp256r1_sha256',
+  'rsa_pss_rsae_sha256',
+]
+const V4_DEFAULT_SIG_ALGS = [
+  'mldsa44',
+  'mldsa65',
+  'mldsa87',
+  'ecdsa_secp256r1_sha256',
+  'ecdsa_secp384r1_sha384',
+  'ed25519',
+  'rsa_pss_rsae_sha256',
+]
+
+const EXPIRED_BUNDLED_PEM_UPGRADES = new Map<string, string>([
+  [ExpiredDefaultCerts.DEFAULT_ROOT_CA.trim(), DEFAULT_ROOT_CA],
+  [ExpiredDefaultCerts.DEFAULT_SERVER_KEY.trim(), DEFAULT_SERVER_KEY],
+  [ExpiredDefaultCerts.DEFAULT_SERVER_CERT.trim(), DEFAULT_SERVER_CERT],
+  [ExpiredDefaultCerts.DEFAULT_CLIENT_KEY.trim(), DEFAULT_CLIENT_KEY],
+  [ExpiredDefaultCerts.DEFAULT_CLIENT_CERT.trim(), DEFAULT_CLIENT_CERT],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA_ROOT_CA.trim(), DEFAULT_MLDSA_ROOT_CA],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA_SERVER_KEY.trim(), DEFAULT_MLDSA_SERVER_KEY],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA_SERVER_CERT.trim(), DEFAULT_MLDSA_SERVER_CERT],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA_CLIENT_KEY.trim(), DEFAULT_MLDSA_CLIENT_KEY],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA_CLIENT_CERT.trim(), DEFAULT_MLDSA_CLIENT_CERT],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA87_ROOT_CA.trim(), DEFAULT_MLDSA87_ROOT_CA],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA87_SERVER_KEY.trim(), DEFAULT_MLDSA87_SERVER_KEY],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA87_SERVER_CERT.trim(), DEFAULT_MLDSA87_SERVER_CERT],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA87_CLIENT_KEY.trim(), DEFAULT_MLDSA87_CLIENT_KEY],
+  [ExpiredDefaultCerts.DEFAULT_MLDSA87_CLIENT_CERT.trim(), DEFAULT_MLDSA87_CLIENT_CERT],
+  [ExpiredLegacyRsaCerts.DEFAULT_ROOT_CA.trim(), DEFAULT_ROOT_CA],
+  [ExpiredLegacyRsaCerts.DEFAULT_SERVER_KEY.trim(), DEFAULT_SERVER_KEY],
+  [ExpiredLegacyRsaCerts.DEFAULT_SERVER_CERT.trim(), DEFAULT_SERVER_CERT],
+  [ExpiredLegacyRsaCerts.DEFAULT_CLIENT_KEY.trim(), DEFAULT_CLIENT_KEY],
+  [ExpiredLegacyRsaCerts.DEFAULT_CLIENT_CERT.trim(), DEFAULT_CLIENT_CERT],
+])
 
 const DEFAULT_CONFIG: TLSConfig = {
   trustSelection: 'sample-default',
@@ -130,7 +190,11 @@ const DEFAULT_CONFIG: TLSConfig = {
     'mldsa65',
     'mldsa87',
     'ecdsa_secp256r1_sha256',
+    'ecdsa_secp384r1_sha384',
+    'ecdsa_secp521r1_sha512',
+    'ed25519',
     'rsa_pss_rsae_sha256',
+    'rsa_pss_pss_sha256',
   ],
   certificates: {},
   rawConfig: DEFAULT_RAW_CONFIG,
@@ -369,7 +433,7 @@ system_default = system_default_sect
     }),
     {
       name: 'tls-learning-storage',
-      version: 3,
+      version: 6,
       storage: createJSONStorage(() => localStorage),
       // Only persist configuration and history, not ephemeral simulation state
       partialize: (state) => ({
@@ -441,6 +505,90 @@ system_default = system_default_sect
           }
           canonicalizeGroups(state.clientConfig)
           canonicalizeGroups(state.serverConfig)
+        }
+
+        // v3 -> v4: replace cached expired Dec-2025/Feb-2026 bundled sample PEMs
+        // with the renewed 10-year X.509 v3 sample PEMs (preserving any learner
+        // custom PEMs), and expand unmodified v3 default signatureAlgorithms so
+        // ECDSA P-384 and Ed25519 presets negotiate out of the box.
+        if (version < 4) {
+          const upgradePem = (pem: unknown): unknown => {
+            if (typeof pem !== 'string' || !pem.trim()) return pem
+            return EXPIRED_BUNDLED_PEM_UPGRADES.get(pem.trim()) ?? pem
+          }
+          const migratePartyToV4 = (cfg: unknown) => {
+            if (!cfg || typeof cfg !== 'object') return
+            const config = cfg as {
+              signatureAlgorithms?: unknown
+              certificates?: Record<string, unknown>
+            }
+            if (config.certificates && typeof config.certificates === 'object') {
+              for (const field of ['certPem', 'keyPem', 'caPem'] as const) {
+                if (field in config.certificates) {
+                  config.certificates[field] = upgradePem(config.certificates[field])
+                }
+              }
+            }
+            if (
+              Array.isArray(config.signatureAlgorithms) &&
+              config.signatureAlgorithms.length === V3_DEFAULT_SIG_ALGS.length &&
+              config.signatureAlgorithms.every((alg, idx) => alg === V3_DEFAULT_SIG_ALGS[idx])
+            ) {
+              config.signatureAlgorithms = [...DEFAULT_CONFIG.signatureAlgorithms]
+            }
+          }
+          migratePartyToV4(state.clientConfig)
+          migratePartyToV4(state.serverConfig)
+        }
+
+        // v4 -> v5: expand unmodified v4 default signatureAlgorithms so the
+        // bundled ECDSA P-521 (ecdsa_secp521r1_sha512) and RSA-PSS 2048
+        // (rsa_pss_pss_sha256) presets negotiate out of the box while keeping
+        // any learner-customized signatureAlgorithms untouched.
+        if (version < 5) {
+          const migratePartyToV5 = (cfg: unknown) => {
+            if (!cfg || typeof cfg !== 'object') return
+            const config = cfg as { signatureAlgorithms?: unknown }
+            if (
+              Array.isArray(config.signatureAlgorithms) &&
+              config.signatureAlgorithms.length === V4_DEFAULT_SIG_ALGS.length &&
+              config.signatureAlgorithms.every((alg, idx) => alg === V4_DEFAULT_SIG_ALGS[idx])
+            ) {
+              config.signatureAlgorithms = [...DEFAULT_CONFIG.signatureAlgorithms]
+            }
+          }
+          migratePartyToV5(state.clientConfig)
+          migratePartyToV5(state.serverConfig)
+        }
+
+        // v5 -> v6: restore `trustSelection: 'sample-default'` on legacy
+        // persisted sessions (`trustSelection === undefined`) whose `caPem` is a
+        // bundled sample Root CA (or whose `certificates` object is still empty),
+        // so switching 2-tier <-> 3-tier chain depth updates the peer's bundled
+        // Root CA instead of leaving a 2-tier Root CA paired with a 3-tier chain.
+        // Custom or deliberately empty CAs keep `trustSelection === undefined`.
+        if (version < 6) {
+          const migratePartyToV6 = (cfg: unknown) => {
+            if (!cfg || typeof cfg !== 'object') return
+            const config = cfg as {
+              trustSelection?: 'sample-default' | 'learner-selected'
+              certificates?: Record<string, unknown>
+            }
+            if (config.trustSelection !== undefined) return
+            const certs =
+              config.certificates && typeof config.certificates === 'object'
+                ? config.certificates
+                : undefined
+            const hasAnyCertMaterial = certs ? Object.values(certs).some(Boolean) : false
+            if (
+              !hasAnyCertMaterial ||
+              (typeof certs?.caPem === 'string' && isBundledSampleRootCa(certs.caPem))
+            ) {
+              config.trustSelection = 'sample-default'
+            }
+          }
+          migratePartyToV6(state.clientConfig)
+          migratePartyToV6(state.serverConfig)
         }
 
         // Revive Date objects in runHistory (JSON serializes Date as ISO string)

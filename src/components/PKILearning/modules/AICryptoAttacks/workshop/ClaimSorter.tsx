@@ -9,6 +9,7 @@ import {
 } from '../data/claimSorterData'
 import type { ClaimMaturity } from '../data/sourceClaims'
 import { ClaimLine } from '../components/ClaimLine'
+import { RoleButton } from '@/components/grammar'
 
 interface AnswerState {
   maturity?: ClaimMaturity
@@ -38,7 +39,7 @@ export const ClaimSorter: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <section className="glass-panel p-6 space-y-4">
+      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
@@ -90,17 +91,17 @@ export const ClaimSorter: React.FC = () => {
                       aria-label={`Maturity ${idx + 1}`}
                     >
                       {(['demonstrated', 'reported', 'hypothesised'] as const).map((m) => (
-                        <Button
+                        <RoleButton
+                          emphasis="primary"
                           key={m}
                           type="button"
-                          size="sm"
-                          variant={ans.maturity === m ? 'gradient' : 'outline'}
+                          dense
                           onClick={() => updateAnswer(item.id, { maturity: m, revealed: false })}
                           className="text-xs"
                           aria-pressed={ans.maturity === m}
                         >
                           {m}
-                        </Button>
+                        </RoleButton>
                       ))}
                     </div>
                   </div>
@@ -113,17 +114,17 @@ export const ClaimSorter: React.FC = () => {
                       aria-label={`Target scope ${idx + 1}`}
                     >
                       {CLAIM_SORTER_SCOPES.map((sc) => (
-                        <Button
+                        <RoleButton
+                          emphasis="primary"
                           key={sc}
                           type="button"
-                          size="sm"
-                          variant={ans.scope === sc ? 'gradient' : 'outline'}
+                          dense
                           onClick={() => updateAnswer(item.id, { scope: sc, revealed: false })}
                           className="text-xs"
                           aria-pressed={ans.scope === sc}
                         >
                           {sc}
-                        </Button>
+                        </RoleButton>
                       ))}
                     </div>
                   </div>

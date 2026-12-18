@@ -2,6 +2,7 @@
 import React from 'react'
 import { CheckCircle, XCircle } from 'lucide-react'
 import type { TraceEvent } from './CryptoLogDisplay'
+import { calculateTlsProtocolOverhead } from '../utils/parseTLSSimulationResult'
 
 interface TLSSummaryProps {
   events: TraceEvent[]
@@ -20,23 +21,9 @@ export const TLSSummary: React.FC<TLSSummaryProps> = ({ events, status, mTLSEnab
   const sigEvent = events.find((e) => e.details.includes('Peer Signature Algorithm:'))
   const signature = sigEvent?.details.match(/Peer Signature Algorithm: (.+)/)?.[1]
 
-  // Calculate overhead
-  let totalBytes = 0
-  let handshakeBytes = 0
-  let appDataBytes = 0
-  let handshakeComplete = false
-  events.forEach((e) => {
-    if (e.event === 'handshake_done') handshakeComplete = true
-    if (e.event === 'crypto_trace_state') {
-      const match = e.details.match(/^dec (\d+)/)
-      if (match) {
-        const bytes = parseInt(match[1], 10)
-        totalBytes += bytes
-        if (!handshakeComplete) handshakeBytes += bytes
-        else appDataBytes += bytes
-      }
-    }
-  })
+  // Calculate true network wire overhead (handshake, session tickets, application data)
+  const { totalBytes, handshakeBytes, sessionTicketBytes, appDataBytes } =
+    calculateTlsProtocolOverhead(events)
 
   // Detect HelloRetryRequest
   const hrrEvent = events.find(
@@ -103,7 +90,14 @@ export const TLSSummary: React.FC<TLSSummaryProps> = ({ events, status, mTLSEnab
                   <strong className="text-foreground">
                     {(handshakeBytes / 1024).toFixed(2)} KiB
                   </strong>{' '}
-                  of data.
+                  on the wire.
+                  {sessionTicketBytes > 0 && (
+                    <>
+                      {' '}
+                      Post-handshake session tickets used{' '}
+                      <strong className="text-foreground">{sessionTicketBytes} B</strong>.
+                    </>
+                  )}
                   {appDataBytes > 0 && (
                     <>
                       {' '}

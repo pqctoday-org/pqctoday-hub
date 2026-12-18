@@ -14,10 +14,10 @@ import {
   Plane,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { ReadingCompleteButton } from '@/components/PKILearning/ReadingCompleteButton'
 import { LearnSection } from '@/components/PKILearning/common/LearnSection'
 import { EstimateNote } from '@/components/ui/EstimateNote'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 // -- Local CollapsibleSection ------------------------------------------------
 
@@ -542,9 +542,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 NATO allies; narrow exemptions such as AUKUS (22 CFR 126.7) apply only if every
                 condition is met.
               </p>
-              <span className="type-chip px-2 py-0.5 rounded border bg-status-error/15 text-status-error border-status-error/30">
+              <TagChip className="px-2 py-0.5 rounded border bg-status-error/15 text-status-error border-status-error/30">
                 Per-Destination License
-              </span>
+              </TagChip>
             </div>
             <div className="glass-panel p-4">
               <h3 className="type-block-title mb-2">Civil Crypto (EAR)</h3>
@@ -553,9 +553,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
                 CFR 740.17) covers most civil deployments, but requires BIS classification ruling
                 for novel algorithms.
               </p>
-              <span className="type-chip px-2 py-0.5 rounded border bg-status-warning/15 text-status-warning border-status-warning/30">
+              <TagChip className="px-2 py-0.5 rounded border bg-status-warning/15 text-status-warning border-status-warning/30">
                 License Exception Available
-              </span>
+              </TagChip>
             </div>
           </div>
 
@@ -721,9 +721,9 @@ export const AerospaceIntroduction: React.FC<IntroductionProps> = ({ onNavigateT
       {/* -- Reading Complete + Workshop CTA ----------------------------------- */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 glass-panel p-6">
         <ReadingCompleteButton />
-        <Button variant="gradient" onClick={onNavigateToWorkshop} className="gap-2">
+        <RoleButton emphasis="primary" onClick={onNavigateToWorkshop} className="gap-2">
           Ready for Workshop <ArrowRight size={16} />
-        </Button>
+        </RoleButton>
       </div>
     </div>
   )

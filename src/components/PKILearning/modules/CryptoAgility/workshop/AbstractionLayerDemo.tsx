@@ -11,6 +11,7 @@ import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 import { Button } from '@/components/ui/button'
 import { SigningRolloutExercise } from './SigningRolloutExercise'
+import { TagChip } from '@/components/grammar'
 
 const AGILITY_KAT_SPECS: KatTestSpec[] = [
   {
@@ -123,15 +124,11 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
                     <span className="text-sm font-bold text-foreground">{layer.label}</span>
                   </div>
                   {isAlgorithmLayer && (
-                    <span
-                      className={`type-chip px-2 py-0.5 rounded border ${
-                        backend.quantumSafe
-                          ? 'bg-success/10 text-success border-success/20'
-                          : 'bg-destructive/10 text-status-error border-destructive/20'
-                      }`}
+                    <TagChip
+                      className={`px-2 py-0.5 rounded border ${backend.quantumSafe ? 'bg-success/10 text-success border-success/20' : 'bg-destructive/10 text-status-error border-destructive/20'}`}
                     >
                       {backend.algorithm}
-                    </span>
+                    </TagChip>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -227,17 +224,16 @@ export const AbstractionLayerDemo: React.FC<AbstractionLayerDemoProps> = ({
         <h4 className="type-block-title mb-3">Common Anti-Patterns</h4>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           {ANTI_PATTERNS.map((pattern) => (
-            <div key={pattern.id} className="glass-panel p-3 space-y-2">
+            <div
+              key={pattern.id}
+              className="rounded-2xl border border-border bg-card p-3 space-y-2"
+            >
               <div className="flex items-center gap-2">
-                <span
-                  className={`type-chip px-2 py-0.5 rounded border ${
-                    pattern.severity === 'critical'
-                      ? 'bg-destructive/10 text-status-error border-destructive/20'
-                      : 'bg-warning/10 text-warning border-warning/20'
-                  }`}
+                <TagChip
+                  className={`px-2 py-0.5 rounded border ${pattern.severity === 'critical' ? 'bg-destructive/10 text-status-error border-destructive/20' : 'bg-warning/10 text-warning border-warning/20'}`}
                 >
                   {pattern.severity.toUpperCase()}
-                </span>
+                </TagChip>
                 <span className="text-xs font-bold text-foreground">{pattern.label}</span>
               </div>
               <p className="type-small text-muted-foreground">{pattern.description}</p>

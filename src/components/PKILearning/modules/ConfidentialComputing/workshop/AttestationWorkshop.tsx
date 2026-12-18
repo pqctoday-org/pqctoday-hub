@@ -18,6 +18,7 @@ import { ACTOR_LABELS, ACTOR_COLORS } from '../data/ccConstants'
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 import { AmdSnpReportVerifier } from './AmdSnpReportVerifier'
+import { TagChip, RoleButton } from '@/components/grammar'
 
 // These four checks run generic algorithm operations on the engine. None of them parses an
 // attestation quote, verifies a certificate chain, appraises a measurement, runs DICE or uses
@@ -171,7 +172,7 @@ export const AttestationWorkshop: React.FC = () => {
       </div>
 
       {/* Flow Selector */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <FilterDropdown
           items={flowItems}
           selectedId={selectedFlowId}
@@ -184,7 +185,7 @@ export const AttestationWorkshop: React.FC = () => {
       </div>
 
       {/* Certificate Chain Info */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <h4 className="type-eyebrow mb-3">Flow Configuration</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div>
@@ -218,7 +219,7 @@ export const AttestationWorkshop: React.FC = () => {
           <ChevronLeft size={14} className="mr-1" />
           Previous
         </Button>
-        <Button variant="gradient" size="sm" onClick={handleRunPause}>
+        <RoleButton emphasis="primary" dense onClick={handleRunPause}>
           {isRunning ? (
             <>
               <Pause size={14} className="mr-1" />
@@ -230,7 +231,7 @@ export const AttestationWorkshop: React.FC = () => {
               {currentStep >= flow.steps.length - 1 ? 'Restart' : 'Run Attestation'}
             </>
           )}
-        </Button>
+        </RoleButton>
         <Button
           variant="outline"
           size="sm"
@@ -278,7 +279,7 @@ export const AttestationWorkshop: React.FC = () => {
           return (
             <div
               key={step.id}
-              className={`glass-panel p-4 border-2 transition-all ${borderClass} ${
+              className={`rounded-2xl border border-border bg-card p-4 border-2 transition-all ${borderClass} ${
                 status === 'future' ? 'border-dashed' : ''
               }`}
             >
@@ -286,11 +287,9 @@ export const AttestationWorkshop: React.FC = () => {
               <div className="flex items-center justify-between mb-2">
                 <span className="type-code font-mono text-muted-foreground">Step {step.order}</span>
                 {/* Actor Badge */}
-                <span
-                  className={`type-chip px-2 py-0.5 rounded border ${ACTOR_COLORS[step.actor]}`}
-                >
+                <TagChip className={`px-2 py-0.5 rounded border ${ACTOR_COLORS[step.actor]}`}>
                   {ACTOR_LABELS[step.actor]}
-                </span>
+                </TagChip>
               </div>
 
               {/* Step Label */}
@@ -345,7 +344,7 @@ export const AttestationWorkshop: React.FC = () => {
       </div>
 
       {/* Quantum Vulnerability Summary */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <AlertTriangle size={16} className="text-status-warning" />
           <h4 className="type-block-title">Quantum Vulnerability Summary</h4>

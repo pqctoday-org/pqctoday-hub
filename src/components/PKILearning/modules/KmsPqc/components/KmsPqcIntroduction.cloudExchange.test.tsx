@@ -25,7 +25,7 @@ function lessonText(): string {
   )
   // The reader opens every section by default; each is already expanded.
   for (const title of SECTION_TITLES) {
-    expect(screen.getByRole('button', { name: title })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
   }
   return (document.body.textContent ?? '').replace(/\s+/g, ' ')
 }

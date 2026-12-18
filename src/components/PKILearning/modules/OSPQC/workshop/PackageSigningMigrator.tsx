@@ -367,7 +367,7 @@ export const PackageSigningMigrator: React.FC = () => {
       </div>
 
       {/* Signing method badge */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-3">
           <Package size={20} className="text-primary shrink-0" />
           <div>
@@ -437,7 +437,7 @@ export const PackageSigningMigrator: React.FC = () => {
       />
 
       {/* Trust chain */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">Repository Trust Chain</div>
         <div className="divide-y divide-border">
           {workflow.trustChain.map((level, idx) => (
@@ -464,7 +464,7 @@ export const PackageSigningMigrator: React.FC = () => {
       </div>
 
       {/* Tool compatibility */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">
           Package Manager PQC Support Status
         </div>
@@ -488,7 +488,7 @@ export const PackageSigningMigrator: React.FC = () => {
       </div>
 
       {/* PACKAGE_FORMATS reference */}
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground mb-3">Ecosystem Status Summary</div>
         <div className="divide-y divide-border">
           {PACKAGE_FORMATS.map((fmt) => (

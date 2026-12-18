@@ -19,10 +19,10 @@ import {
   Puzzle,
 } from 'lucide-react'
 import { InlineTooltip } from '@/components/ui/InlineTooltip'
-import { Button } from '@/components/ui/button'
 import { LearnStepper } from '@/components/PKILearning/LearnStepper'
 import { ReaderSubsection } from '@/components/PKILearning/common/ReaderSection'
 import { ETSI_MEMBERS, ITU_MEMBERS, SC27_MEMBERS, THREEGPP_MEMBERSHIP } from '../data'
+import { RoleButton } from '@/components/grammar'
 
 interface IntroductionProps {
   onNavigateToWorkshop: () => void
@@ -957,9 +957,9 @@ const Step5IETFProcess: React.FC<{ onNavigateToWorkshop: () => void }> = ({
     </ReaderSubsection>
 
     <div className="text-center">
-      <Button variant="gradient" size="lg" onClick={onNavigateToWorkshop}>
+      <RoleButton emphasis="primary" onClick={onNavigateToWorkshop}>
         Start Workshop <ArrowRight size={18} />
-      </Button>
+      </RoleButton>
       <p className="text-xs text-muted-foreground mt-2">
         Classify bodies, explore organizations, trace compliance chains, and tackle real scenarios.
       </p>

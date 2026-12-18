@@ -115,7 +115,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
 
           const p = postures[zone.id]
           return (
-            <div key={zone.id} className="glass-panel p-4">
+            <div key={zone.id} className="rounded-2xl border border-border bg-card p-4">
               <div className="flex flex-col gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -187,7 +187,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
         })}
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Layers size={16} className="text-primary" />
           <h3 className="type-block-title">Zone migration order</h3>
@@ -236,7 +236,7 @@ export const ZoneConduitPlanner: React.FC<ZoneConduitPlannerProps> = ({
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <ArrowLeftRight size={16} className="text-primary" />
           <h3 className="type-block-title">Conduits</h3>

@@ -112,7 +112,7 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
         priority. Model estimate.
       </p>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <Factory size={16} className="text-primary" />
           <h3 className="type-block-title">Substation profile</h3>
@@ -200,7 +200,7 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-4">
           <MapPin size={16} className="text-primary" />
           <h3 className="type-block-title">Zone migration priority</h3>
@@ -277,7 +277,7 @@ export const SubstationMigrationPlanner: React.FC<SubstationMigrationPlannerProp
         </div>
       </div>
 
-      <div className="glass-panel p-4">
+      <div className="rounded-2xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 mb-3">
           <Zap size={16} className="text-primary" />
           <h3 className="type-block-title">Migration summary</h3>
