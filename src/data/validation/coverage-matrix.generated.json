@@ -5,7 +5,7 @@
   "inputs": {
     "src/data/validation/mechanism-inventory.generated.json": "1c17011217a7fe7b296c57f8d08a631118b75b1799ef7c50d38ad65135ec7e6b",
     "src/data/validation/capability-map.json": "fd009f6e5f5b3631815f61582ea945e237956e8e9bf9cead03e88d63250dcee5",
-    "src/data/validation/vector-manifest.json": "aeb40c5abb02c84e8b73f245e1c541090defe457c765cbd95c46b4c342de7d1f",
+    "src/data/validation/vector-manifest.json": "057f496ddd9cab74d6fce147b829452a0819247788dee9d21db2218e1888288b",
     "src/data/validation/coverage-waivers.json": "fe317efdb0c74eb7c3a21b14578fcb76a525d515a1983ba497fda083f840451d",
     "src/data/validation/open-gaps.json": "15474c6ebb6674302c3ca0ad1dc9d67d8c58992ef3e80f822ea06885cb8c48df",
     "src/data/validation/testRegistry.ts": "cd841a45738efb3073cf5ea21efb511c4217159a217e118d796686f0e2c6597c"

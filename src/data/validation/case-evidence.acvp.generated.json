@@ -1,7 +1,7 @@
 {
   "schema": "pqctoday.case-evidence/v1",
   "inputs": {
-    "manifestSha256": "c02c28af2cd7b084733906e360719a1a182ced47e68314c7e15dbd6820b812d0",
+    "manifestSha256": "085e71c81bf0f66aee2524a94ccd7010637b0388bffaeefb0e3c5a784e535a44",
     "registrySha256": "05f7e95226b915d4d375d3cd1b15474efd0d22dce6bc8e56b0dd1455ea83c43a"
   },
   "records": {
