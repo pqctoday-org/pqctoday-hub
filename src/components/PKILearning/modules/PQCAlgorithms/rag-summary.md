@@ -171,7 +171,7 @@ The PQC Algorithms: How They Work and How to Choose module reads the standardise
 - The NSA CNSA 2.0 FAQ states that CNSA 2.0 requirements are for National Security System (NSS) owners, operators, and vendors, and are not mandated outside NSS, though they may serve as guidance.
 - The NSA CNSA 2.0 FAQ lists ML-KEM (previously CRYSTALS-Kyber) as the asymmetric algorithm for key establishment, using ML-KEM-1024 for all classification levels.
 - The NSA CNSA 2.0 FAQ lists ML-DSA (previously CRYSTALS-Dilithium) for digital signatures in any use case, using ML-DSA-87 for all classification levels.
-- For software and firmware signing, the NSA CNSA 2.0 FAQ also approves single-tree Leighton-Micali Signature (LMS) and eXtended Merkle Signature Scheme (XMSS) parameters from NIST SP 800-208 using SHA-256/192 or SHA-256/256 for all classification levels.
+- For software and firmware signing, the NSA CNSA 2.0 FAQ also approves single-tree Leighton-Micali Signature (LMS) and eXtended Merkle Signature Scheme (XMSS) parameters from NIST SP 800-208 using all parameter sets for all classification levels (LMS with SHA-256/192 recommended).
 
 **BSI**
 
