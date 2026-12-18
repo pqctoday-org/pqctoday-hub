@@ -12,7 +12,6 @@
 import { CITY_BUILDINGS, type CityBuilding } from '@/components/World/cityBuildings'
 import { CITY_ROOMS, type CityRoom } from '@/components/World/cityRooms'
 import { CITY_STORIES, STORY_KIND_LABEL, type CityStory } from '@/components/World/cityStories'
-import { storyBuilding } from '@/components/World/cityTour'
 import { vendors } from '@/data/vendorData'
 import {
   evidenceState,
@@ -23,6 +22,13 @@ import {
   type WorldRoute,
   type WorldSite,
 } from '@/data/worldSourcesData'
+
+/** The building a story belongs to (same rule as the City tour, kept here so
+ *  the Assistant worker does not pull in the City tour's threat data). */
+function storyBuilding(s: CityStory, buildings: CityBuilding[]): string | undefined {
+  if (s.buildingId) return s.buildingId
+  return buildings.find((b) => s.useCaseId && b.useCaseIds.includes(s.useCaseId))?.id
+}
 
 export interface WorldCityHit {
   /** Backing knowledge-core tag to cite (`THR:*`, `LIB:*`, `IL:*`, `VND-*`, or `PAGE:world`). */
