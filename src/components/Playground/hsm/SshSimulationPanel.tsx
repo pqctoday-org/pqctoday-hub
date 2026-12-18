@@ -380,10 +380,11 @@ export function SshSimulationPanel() {
             Ed25519 key that OpenSSH 10.6 enabled; here the token holds both keys and makes one
             signature with each. Choose <span className="font-mono">ecdsa-sha2-nistp256</span> (real
             run) or <span className="font-mono">ssh-ed25519</span> (modeled) to see a post-quantum
-            key exchange with a classical host key: OpenSSH 10.0 made hybrid post-quantum
-            mlkem768x25519-sha256 key agreement the default while classical host keys remained
-            supported and hybrid post-quantum signatures were not enabled until 10.6, so key
-            exchange and signatures migrate separately.
+            key exchange with a classical host key. OpenSSH has used a hybrid post-quantum key
+            exchange by default since 9.0 (sntrup761 with X25519, then mlkem768x25519-sha256 from
+            10.0) while classical host keys stayed supported; its hybrid signature key was
+            experimental in 10.4 and enabled only in 10.6. Key exchange and signatures migrate
+            separately.
           </p>
         </div>
       </div>
@@ -419,7 +420,7 @@ export function SshSimulationPanel() {
               <strong className="text-foreground">Modeled in TypeScript.</strong> The real OpenSSH
               binary runs <span className="font-mono">mlkem768x25519-sha256</span> or{' '}
               <span className="font-mono">sntrup761x25519-sha512</span> paired with any ML-DSA host
-              key, any of the 8 SLH-DSA host keys, the hybrid{' '}
+              key, any of the 8 SLH-DSA host keys offered here, the hybrid{' '}
               <span className="font-mono">ssh-mldsa44-ed25519</span> key or the classical{' '}
               <span className="font-mono">ecdsa-sha2-nistp256</span> key. Select one of those
               pairings to drive the genuine handshake. Other combinations are simulated for
@@ -468,9 +469,9 @@ export function SshSimulationPanel() {
       </GateReason>
       <GateReason when={pairingUnavailable} className="mt-0">
         {pqcKex} with {pqcHostKey} cannot run here. sntrup761x25519-sha512, ssh-mldsa44-ed25519 and
-        ecdsa-sha2-nistp256 run only in the real OpenSSH program, which negotiates
-        mlkem768x25519-sha256 or sntrup761x25519-sha512; pair them with each other or with an ML-DSA
-        or SLH-DSA host key.
+        ecdsa-sha2-nistp256 run only in the real OpenSSH program. Choose mlkem768x25519-sha256 or
+        sntrup761x25519-sha512 as the key exchange, with ssh-mldsa44-ed25519, ecdsa-sha2-nistp256 or
+        an ML-DSA or SLH-DSA host key.
       </GateReason>
       <div className="flex items-center gap-2 flex-wrap">
         <RoleButton
