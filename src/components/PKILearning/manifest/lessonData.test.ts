@@ -215,6 +215,10 @@ describe('the move changed nothing a page shows', () => {
     'skills-team-structure',
   ]
 
+  // Lessons whose content changed in 4.250.0 (VPN and SSH source corrections, hybrid crypto library
+  // row), one recorded update each.
+  const REVISED_IN_4250 = ['hybrid-crypto', 'vpn-ssh-pqc']
+
   // Lessons added after the move (none of them is in the pre-move snapshot). They are left out of
   // these comparisons; their facts come from their own data row, checked by the tests above and below.
   const ADDED_AFTER_MOVE = ['web-crypto-pqc']
@@ -254,6 +258,7 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4235) expected[id] += 1
       for (const id of REVISED_IN_4236) expected[id] += 1
       for (const id of REVISED_IN_4239) expected[id] += 1
+      for (const id of REVISED_IN_4250) expected[id] += 1
     }
     if (key === 'relatedLessonLinks') {
       // 12 Dec 2026 (Playground audit): /playground/docker added to PAGE_RELATIONS (links to
