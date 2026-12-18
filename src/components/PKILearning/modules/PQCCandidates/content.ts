@@ -36,6 +36,7 @@ export const content: ModuleContent = {
     getStandard('NIST IR 8545'), // HQC selection, March 2025; the fourth-round field incl. SIKE
     getStandard('FIPS 204'),
     getStandard('KpqC-Competition-Results'), // Jan 2025, the four Korean winners
+    getStandard('KpqC-April-2026-Notice'), // 22 Apr 2026, KS proposals for the two KEMs
     getStandard('FIPS 205'),
     getStandard('NIST IR 8413'), // Round 3 history
     getStandard('NIST IR 8547'),
