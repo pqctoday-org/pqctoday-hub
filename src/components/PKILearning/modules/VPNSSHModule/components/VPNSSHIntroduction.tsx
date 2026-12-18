@@ -75,8 +75,9 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
           <p className="text-xs text-muted-foreground">
             The KE payload carries{' '}
             <InlineTooltip term="Diffie-Hellman">Diffie-Hellman</InlineTooltip> public values. Both
-            parties derive the same shared secret (SKEYSEED) from their DH exchange, nonces, and
-            SPIs, then derive encryption and integrity keys for the IKE SA.
+            parties derive the same shared secret from their DH exchange, then compute SKEYSEED from
+            that secret and the nonces, and derive the encryption and integrity keys for the IKE SA
+            from SKEYSEED, the nonces, and the SPIs.
           </p>
         </div>
       </section>
@@ -179,13 +180,13 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                   {
                     name: 'ML-KEM-768 (36)',
                     size: '1,192 / 1,096 B',
-                    rule: 'SHOULD NOT over UDP without PMTU discovery when the path MTU is unknown, unless IKE runs over TCP',
+                    rule: 'SHOULD NOT over UDP without PMTU discovery when the PMTU is unknown or restricted; MAY be used with reliable transport or a guaranteed sufficient PMTU',
                     color: 'text-warning',
                   },
                   {
                     name: 'ML-KEM-1024 (37)',
                     size: '1,576 / 1,576 B',
-                    rule: 'SHOULD NOT over UDP without PMTU discovery when the path MTU is unknown, unless IKE runs over TCP',
+                    rule: 'SHOULD NOT over UDP without PMTU discovery when the PMTU is unknown or restricted; MAY be used with reliable transport or a guaranteed sufficient PMTU',
                     color: 'text-warning',
                   },
                 ].map((row) => (
@@ -392,17 +393,18 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
                 <tr className="border-b border-border/50">
                   <td className="p-2">Cloudflare IPsec</td>
                   <td className="p-2">
-                    Hybrid ML-KEM IKEv2, with interoperability confirmed against Cisco 8000 Series
-                    branch connectors (after 26.1.1) and Fortinet FortiOS (7.6.6 and later)
+                    Hybrid ML-KEM IKEv2 with third-party devices, documented for Cisco 8000 Series
+                    Secure Routers (IOS XR 26.1.1) and Fortinet FortiOS (7.6.6 and later)
                   </td>
                   <td className="p-2">April 2026</td>
                 </tr>
                 <tr className="border-b border-border/50">
                   <td className="p-2">Palo Alto Networks PAN-OS</td>
                   <td className="p-2">
-                    Hybrid IKEv2 with pre-standard KEMs in 11.2; ML-KEM itself from 12.1
+                    Hybrid IKEv2 (RFC 9370) from 11.2; the documentation does not name the KEM per
+                    release, and ML-KEM for GlobalProtect IKEv2 tunnels needs 12.1.8 or later
                   </td>
-                  <td className="p-2">11.2; 12.1 for ML-KEM</td>
+                  <td className="p-2">11.2; 12.1.8 for GlobalProtect ML-KEM</td>
                 </tr>
                 <tr>
                   <td className="p-2">Cisco Secure Firewall</td>
@@ -452,14 +454,14 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
               {
                 version: 'OpenSSH 8.5',
                 year: '2021',
-                kex: 'sntrup761x25519-sha512',
-                status: 'Available',
+                kex: 'sntrup761x25519-sha512@openssh.com',
+                status: 'Off by default',
                 statusColor: 'text-warning',
               },
               {
                 version: 'OpenSSH 9.0',
                 year: '2022',
-                kex: 'sntrup761x25519-sha512',
+                kex: 'sntrup761x25519-sha512@openssh.com',
                 status: 'Default (9.0–9.9)',
                 statusColor: 'text-success',
               },
@@ -679,10 +681,10 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             even if Rosenpass is compromised; the post-quantum protection does not.
           </p>
           <p className="text-xs text-muted-foreground mt-2">
-            Classic McEliece is under review. On 1 October 2026 the German BSI advised against it in
-            new developments while reporting no practical attack, and liboqs 0.17.0 (9 December
-            2026) turns it off by default ahead of removing it in 0.18.0. A deployment that relies
-            on Rosenpass should follow how the project responds.
+            Classic McEliece is under review. In a notice dated 29 September 2026 the German BSI
+            advised against it in new developments while reporting no practical attack, and liboqs
+            0.17.0 (9 December 2026) turns it off by default ahead of removing it in 0.18.0. A
+            deployment that relies on Rosenpass should follow how the project responds.
           </p>
         </div>
       </section>

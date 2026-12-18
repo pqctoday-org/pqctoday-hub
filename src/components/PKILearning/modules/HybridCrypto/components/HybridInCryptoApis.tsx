@@ -235,7 +235,8 @@ const MATRIX: MatrixRow[] = [
     pure: 'ML-KEM, ML-DSA, SLH-DSA and more',
     tls: 'Hybrid groups offered; on OpenSSL 3.5+ OpenSSL’s own are used',
     kemApi: NOT_OFFERED,
-    sigApi: 'Not offered: the experimental composite integration was removed',
+    sigApi:
+      'Its own hybrid signature algorithms (classical prefix, such as p256_); the experimental composite integration was removed',
     sources: [
       { label: 'liboqs 0.17.0', refId: 'liboqs-0-17-0-Release' },
       { label: 'oqs-provider 0.12.0', refId: 'oqs-provider-0-12-0-Release' },

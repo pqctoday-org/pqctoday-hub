@@ -62,6 +62,14 @@ export const content: ModuleContent = {
     getStandard('draft-harrison-sshm-mlkem'), // ML-KEM alone
     getStandard('draft-sfluhrer-ssh-mldsa-08'), // ssh-mldsa-44/65/87
     getStandard('draft-becker-cnsa2-ssh-profile-08'), // CNSA 2.0 profile for SSH
+    getStandard('draft-ietf-sshm-composite-sigs-01'), // ML-DSA-44 + Ed25519 composite signatures for SSH
+    getStandard('OpenSSH-10.1-Release-Notes'), // client warnings for non-PQ key exchange
+    getStandard('OpenSSH-10.4-Release-Notes'), // experimental ML-DSA44+Ed25519, off by default
+    getStandard('OpenSSH-10.6-Release-Notes'), // ssh-mldsa44-ed25519 enabled
+    getStandard('OpenSSH-10.6p2-Release-Notes'), // allowed as CA signature algorithm
+    getStandard('strongSwan-6-2-0-Release'), // ML-DSA and composite signatures in IKEv2
+    getStandard('Libreswan-5-4-Release'), // ML-KEM-768 additional key exchange
+    getStandard('Rosenpass-0-2-3-Release'), // Rosenpass message sizes and primitives
   ],
 
   algorithms: [
