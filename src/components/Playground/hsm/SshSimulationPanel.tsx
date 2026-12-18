@@ -48,10 +48,11 @@ import {
   buildSshConfigArtifacts,
   canBuildNativeSshRecipe,
   isRealCombo,
-  REAL_KEX_ID,
+  REAL_KEX_IDS,
   REAL_HOSTKEY_IDS,
+  REAL_ONLY_KEX_OPTIONS,
+  REAL_ONLY_HOSTKEY_OPTIONS,
   REAL_CLASSICAL,
-  REAL_PQC,
 } from '@/wasm/openssh-real'
 import type { Pkcs11LogEntry } from '@/wasm/softhsm'
 import { useHsmContext } from './HsmContext'
@@ -66,6 +67,22 @@ function ts() {
   return new Date().toISOString().slice(11, 23)
 }
 
+// The panel's choices: the modeled engine's own, plus the ones only the real OpenSSH binary runs.
+type SshPanelKex = SshKexAlg | (typeof REAL_ONLY_KEX_OPTIONS)[number]['id']
+type SshPanelHostKey = SshHostKeyAlg | (typeof REAL_ONLY_HOSTKEY_OPTIONS)[number]['id']
+const PANEL_KEX_OPTIONS: ReadonlyArray<{
+  id: SshPanelKex
+  family: 'classical' | 'hybrid' | 'pure'
+  spec: string
+}> = [
+  ...SSH_KEX_OPTIONS.filter((o) => o.id === 'mlkem768x25519-sha256'),
+  ...REAL_ONLY_KEX_OPTIONS,
+  ...SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical' && o.id !== 'mlkem768x25519-sha256'),
+]
+const isModeledKex = (id: string): id is SshKexAlg => SSH_KEX_OPTIONS.some((o) => o.id === id)
+const isModeledHostKey = (id: string): id is SshHostKeyAlg =>
+  SSH_HOST_KEY_OPTIONS.some((o) => o.id === id)
+
 const SSH_OUTPUT_TABS = ['run-log', 'wire-packets', 'config'] as const
 type SshOutputTab = (typeof SSH_OUTPUT_TABS)[number]
 
@@ -76,12 +93,12 @@ export function SshSimulationPanel() {
   const [phase, setPhase] = useState<
     'idle' | 'initializing' | 'running-classical' | 'running-pqc' | 'done' | 'error'
   >('idle')
-  const [pqcKex, setPqcKex] = useSyncedToolParam<SshKexAlg>(
+  const [pqcKex, setPqcKex] = useSyncedToolParam<SshPanelKex>(
     'alg',
-    SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical').map((o) => o.id),
+    PANEL_KEX_OPTIONS.map((o) => o.id),
     'mlkem768x25519-sha256',
     {
-      start: readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshKexAlg | undefined,
+      start: readAlgorithmLaunch('pqc-ssh-sim')?.parameter as SshPanelKex | undefined,
       aliases: SSH_KEX_LEGACY_IDS,
     }
   )
@@ -91,7 +108,7 @@ export function SshSimulationPanel() {
     SSH_OUTPUT_TABS,
     'run-log'
   )
-  const [pqcHostKey, setPqcHostKey] = useState<SshHostKeyAlg>('ssh-mldsa-65')
+  const [pqcHostKey, setPqcHostKey] = useState<SshPanelHostKey>('ssh-mldsa-65')
   const [classicalResult, setClassicalResult] = useState<SshHandshakeResult | undefined>()
   const [pqcResult, setPqcResult] = useState<SshHandshakeResult | undefined>()
   const [logs, setLogs] = useState<LogEntry[]>([])
@@ -115,14 +132,15 @@ export function SshSimulationPanel() {
 
   // PQC-family KEX options excluding the classical baseline (which is the
   // implicit comparison run).
-  const pqcKexOptions = useMemo(() => SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical'), [])
-  const pqcKexFamily = SSH_KEX_OPTIONS.find((o) => o.id === pqcKex)?.family
-  // ML-DSA and SLH-DSA host keys, then the classical ssh-ed25519 one: stock OpenSSH pairs its
-  // post-quantum key exchange with a classical host key by default, so that pairing is offered
-  // too (modeled; the bundled binary's classical host key is the ECDSA baseline).
+  const pqcKexOptions = PANEL_KEX_OPTIONS
+  const pqcKexFamily = PANEL_KEX_OPTIONS.find((o) => o.id === pqcKex)?.family
+  // ML-DSA and SLH-DSA host keys, OpenSSH 10.6's hybrid ML-DSA-44 + Ed25519 key, then the two
+  // classical ones: stock OpenSSH pairs its post-quantum key exchange with a classical host key
+  // by default, so that pairing is offered too (ECDSA in the real binary, Ed25519 modeled).
   const pqcHostKeyOptions = useMemo(
     () => [
       ...SSH_HOST_KEY_OPTIONS.filter((o) => o.id !== 'ssh-ed25519'),
+      ...REAL_ONLY_HOSTKEY_OPTIONS,
       ...SSH_HOST_KEY_OPTIONS.filter((o) => o.id === 'ssh-ed25519'),
     ],
     []
@@ -188,12 +206,10 @@ export function SshSimulationPanel() {
       // binary; every signature is a real token C_Sign. Other combos are modeled.
       setPhase('running-pqc')
       if (isRealCombo(pqcKex, pqcHostKey)) {
-        // REAL_PQC.kex is the real binary's only wire-driven KEX; the host-key
-        // wire name is identical to the modeled id for every real-capable
-        // combo (see REAL_HOSTKEY_IDS), so the user's own selection passes
-        // straight through instead of the old single hardcoded value.
-        appendLog(`Starting REAL OpenSSH handshake (${REAL_PQC.kex} + ${pqcHostKey})…`)
-        const pqc = await runRealLeg(REAL_PQC.kex, pqcHostKey)
+        // Both names are OpenSSH's own wire names (see REAL_KEX_IDS and
+        // REAL_HOSTKEY_IDS), so the selection passes straight to the binary.
+        appendLog(`Starting REAL OpenSSH handshake (${pqcKex} + ${pqcHostKey})…`)
+        const pqc = await runRealLeg(pqcKex, pqcHostKey)
         if (!current()) return
         setPqcResult(pqc)
         appendLog(
@@ -201,6 +217,9 @@ export function SshSimulationPanel() {
         )
       } else {
         // Modeled combo — needs the shared softhsm.
+        if (!isModeledKex(pqcKex) || !isModeledHostKey(pqcHostKey)) {
+          throw new Error(`${pqcKex} with ${pqcHostKey} is not available in this simulator`)
+        }
         appendLog(`Starting MODELED PQC handshake (${pqcKex} + ${pqcHostKey})…`)
         if (!isReady || !moduleRef.current || !hSessionRef.current) {
           appendLog('Initializing softhsmv3…')
@@ -250,6 +269,9 @@ export function SshSimulationPanel() {
     phase === 'initializing' || phase === 'running-classical' || phase === 'running-pqc'
   // True when the chosen PQC combo is the one the genuine OpenSSH binary runs.
   const realSelected = isRealCombo(pqcKex, pqcHostKey)
+  // A choice only the real binary runs, paired with one only the model runs: nothing can run it.
+  const pairingUnavailable =
+    !realSelected && (!isModeledKex(pqcKex) || !isModeledHostKey(pqcHostKey))
 
   const runLabel =
     phase === 'initializing'
@@ -303,19 +325,21 @@ export function SshSimulationPanel() {
             options={pqcKexOptions.map((opt) => ({
               value: opt.id,
               label: `${opt.id} · ${opt.spec}`,
-              marker: <RealityBadge real={opt.id === REAL_KEX_ID} />,
+              marker: <RealityBadge real={REAL_KEX_IDS.has(opt.id)} />,
             }))}
             value={pqcKex}
             disabled={isRunning}
             onChange={(id) => {
               handleReset()
-              setPqcKex(id as SshKexAlg)
+              setPqcKex(id as SshPanelKex)
             }}
           />
           <p className="type-small text-muted-foreground">
             Every name is the one in the IANA SSH registry. Hybrid (RFC 10042) = classical ECDH with
             ML-KEM; pure (draft-harrison-sshm-mlkem, an Internet-Draft) = ML-KEM only. Stock OpenSSH
-            implements only mlkem768x25519-sha256 of these, so the others are modeled.
+            implements mlkem768x25519-sha256 and sntrup761x25519-sha512 (RFC 9941, Streamlined NTRU
+            Prime with X25519) of these, so those two run in the real OpenSSH program and the others
+            are modeled.
           </p>
           <RoleButton
             disabled={isRunning}
@@ -347,16 +371,19 @@ export function SshSimulationPanel() {
             disabled={isRunning}
             onChange={(id) => {
               handleReset()
-              setPqcHostKey(id as SshHostKeyAlg)
+              setPqcHostKey(id as SshPanelHostKey)
             }}
           />
           <p className="type-small text-muted-foreground">
-            softhsmv3 generates and signs with the chosen ML-DSA or SLH-DSA parameter set. Choose{' '}
-            <span className="font-mono">ssh-ed25519</span> to see a post-quantum key exchange with a
-            classical host key (modeled): OpenSSH 10.0 made hybrid post-quantum
-            mlkem768x25519-sha256 key agreement the default while ed25519 keys remained supported
-            and hybrid post-quantum signatures were not enabled until 10.6, so key exchange and
-            signatures migrate separately.
+            softhsmv3 generates and signs with the chosen ML-DSA or SLH-DSA parameter set.{' '}
+            <span className="font-mono">ssh-mldsa44-ed25519</span> is the hybrid ML-DSA-44 and
+            Ed25519 key that OpenSSH 10.6 enabled; here the token holds both keys and makes one
+            signature with each. Choose <span className="font-mono">ecdsa-sha2-nistp256</span> (real
+            run) or <span className="font-mono">ssh-ed25519</span> (modeled) to see a post-quantum
+            key exchange with a classical host key: OpenSSH 10.0 made hybrid post-quantum
+            mlkem768x25519-sha256 key agreement the default while classical host keys remained
+            supported and hybrid post-quantum signatures were not enabled until 10.6, so key
+            exchange and signatures migrate separately.
           </p>
         </div>
       </div>
@@ -381,7 +408,7 @@ export function SshSimulationPanel() {
                 Runs the bundled, modified OpenSSH binary.
               </strong>{' '}
               This Hub build adds experimental post-quantum signature names and softhsmv3
-              integration to OpenSSH 10.x; it is not an unmodified stock build. This combo drives
+              integration to OpenSSH 10.6p2; it is not an unmodified stock build. This combo drives
               its handshake compiled to WASM — both the host-key and user-key signatures are
               produced by <span className="font-mono">C_Sign</span> inside the embedded softhsmv3
               token. The private keys never leave the HSM. (Client and server run in one WASM
@@ -390,13 +417,13 @@ export function SshSimulationPanel() {
           ) : (
             <>
               <strong className="text-foreground">Modeled in TypeScript.</strong> The real OpenSSH
-              binary currently runs <span className="font-mono">mlkem768x25519-sha256</span> paired
-              with any ML-DSA host key (<span className="font-mono">ssh-mldsa-44</span>,{' '}
-              <span className="font-mono">ssh-mldsa-65</span>, or{' '}
-              <span className="font-mono">ssh-mldsa-87</span>) or any of the 8 real SLH-DSA host
-              keys (SHA2/SHAKE × 128-/256-bit × small/fast, e.g.{' '}
-              <span className="font-mono">ssh-slh-dsa-sha2-128s</span>) — select one of those to
-              drive the genuine handshake. Other KEX combos are simulated for comparison.
+              binary runs <span className="font-mono">mlkem768x25519-sha256</span> or{' '}
+              <span className="font-mono">sntrup761x25519-sha512</span> paired with any ML-DSA host
+              key, any of the 8 SLH-DSA host keys, the hybrid{' '}
+              <span className="font-mono">ssh-mldsa44-ed25519</span> key or the classical{' '}
+              <span className="font-mono">ecdsa-sha2-nistp256</span> key. Select one of those
+              pairings to drive the genuine handshake. Other combinations are simulated for
+              comparison.
             </>
           )}
         </p>
@@ -439,11 +466,17 @@ export function SshSimulationPanel() {
         The handshakes need a Chromium-based browser (Chrome, Edge or Brave) for the live softhsmv3
         session.
       </GateReason>
+      <GateReason when={pairingUnavailable} className="mt-0">
+        {pqcKex} with {pqcHostKey} cannot run here. sntrup761x25519-sha512, ssh-mldsa44-ed25519 and
+        ecdsa-sha2-nistp256 run only in the real OpenSSH program, which negotiates
+        mlkem768x25519-sha256 or sntrup761x25519-sha512; pair them with each other or with an ML-DSA
+        or SLH-DSA host key.
+      </GateReason>
       <div className="flex items-center gap-2 flex-wrap">
         <RoleButton
           emphasis="primary"
           onClick={runHandshakes}
-          disabled={isRunning || !browserSupport.supported}
+          disabled={isRunning || !browserSupport.supported || pairingUnavailable}
           aria-label="Run SSH comparison"
           aria-busy={isRunning}
         >
