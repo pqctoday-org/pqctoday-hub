@@ -13,19 +13,6 @@ import {
   formatBytes,
   type LMSParameterSet,
 } from '../data/statefulSigsConstants'
-
-const LibraryRefLink: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => {
-  const inRouter = useInRouterContext()
-  return inRouter ? (
-    <Link to={to} className="text-primary underline hover:text-foreground">
-      {children}
-    </Link>
-  ) : (
-    <a href={to} className="text-primary underline hover:text-foreground">
-      {children}
-    </a>
-  )
-}
 import { CKM_HSS_KEY_PAIR_GEN, CKK_HSS, CKM_HSS } from '@/wasm/softhsm/constants'
 import { hsm_generateStatefulKeyPair, hsm_statefulSignBytes } from '@/wasm/softhsm/pqc'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
@@ -40,6 +27,19 @@ import { translateCryptoError } from '@/utils/cryptoErrorHint'
 import { decodeHssSignature, type DecodedHssSignature } from './hssSignatureDecode'
 import { HssSignatureLayout } from './HssSignatureLayout'
 import { formatSessionTime } from '@/lib/format'
+
+const LibraryRefLink: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => {
+  const inRouter = useInRouterContext()
+  return inRouter ? (
+    <Link to={to} className="text-primary underline hover:text-foreground">
+      {children}
+    </Link>
+  ) : (
+    <a href={to} className="text-primary underline hover:text-foreground">
+      {children}
+    </a>
+  )
+}
 
 const LIVE_OPERATIONS = ['C_GenerateKeyPair', 'C_SignInit', 'C_Sign']
 

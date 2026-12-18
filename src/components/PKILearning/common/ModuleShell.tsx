@@ -203,6 +203,8 @@ export interface ModuleShellProps {
   /** Workshop steps named after the old `?flow=` values: an address with `?flow=<step id>` and no
    *  `?step=` opens that step. Off for every module that uses `?flow=` for something else. */
   flowOpensStep?: boolean
+  /** Optional predicate controlling whether moving forward past a workshop step marks it complete. */
+  canAutoCompleteStep?: (stepId: string, stepIndex: number) => boolean
   /** One sentence shown above the Tools & Products list, for a lesson whose listed
    *  products are things that were tested rather than tools the lesson teaches with. */
   toolsIntro?: ReactNode
@@ -412,6 +414,7 @@ export const ModuleShell = ({
   renderWorkshopStep,
   onReset,
   flowOpensStep,
+  canAutoCompleteStep,
   toolsIntro,
   toolFilter,
   children,
@@ -462,6 +465,7 @@ export const ModuleShell = ({
     dotSteps: manifest.workshopSteps?.filter((st) => requiredStepIds.includes(st.id)),
     resetLabel: `Restart ${manifest.title}?`,
     flowOpensStep,
+    canAutoCompleteStep,
   })
 
   // Indices of `parts` visible on the active path, and where the stepper

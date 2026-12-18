@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
 import {
   FileKey,
@@ -281,10 +281,24 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
   const { updateModuleProgress, markStepComplete, resetModuleProgress } = useModuleStore()
   const [workshopRevision, setWorkshopRevision] = useState(0)
   const [confirmingReset, setConfirmingReset] = useState(false)
+  const resetBarRef = useRef<HTMLDivElement>(null)
+  const pendingResetFocusRef = useRef<'confirm' | 'start-over' | null>(null)
   useEffect(() => {
     if (!confirmingReset) return
-    const timer = window.setTimeout(() => setConfirmingReset(false), 5000)
+    const timer = window.setTimeout(() => {
+      if (resetBarRef.current?.contains(document.activeElement)) {
+        pendingResetFocusRef.current = 'start-over'
+      }
+      setConfirmingReset(false)
+    }, 5000)
     return () => window.clearTimeout(timer)
+  }, [confirmingReset])
+  useEffect(() => {
+    const target = pendingResetFocusRef.current
+    if (!target) return
+    pendingResetFocusRef.current = null
+    const firstBtn = resetBarRef.current?.querySelector<HTMLButtonElement>('button')
+    firstBtn?.focus()
   }, [confirmingReset])
   const completedSteps = useModuleStore((state) => state.modules[MODULE_ID]?.completedSteps)
   const { skipped, skip } = useSkippedSteps(completedSteps)
@@ -310,6 +324,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
     }
 
     const executeConfirmedReset = () => {
+      pendingResetFocusRef.current = 'start-over'
       setConfirmingReset(false)
       resetModuleProgress(MODULE_ID)
       setCurrentStep(0)
@@ -318,18 +333,30 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
 
     return (
       <div className="max-w-7xl mx-auto space-y-3">
-        <div className="flex justify-end gap-2">
+        <div ref={resetBarRef} className="flex justify-end gap-2">
           {confirmingReset ? (
             <>
               <RoleButton emphasis="primary" dense onClick={executeConfirmedReset}>
                 Confirm reset
               </RoleButton>
-              <RoleButton emphasis="quiet" dense onClick={() => setConfirmingReset(false)}>
+              <RoleButton
+                emphasis="quiet"
+                dense
+                onClick={() => {
+                  pendingResetFocusRef.current = 'start-over'
+                  setConfirmingReset(false)
+                }}
+              >
                 Cancel
               </RoleButton>
             </>
           ) : (
-            <WorkshopStartOver onClick={() => setConfirmingReset(true)} />
+            <WorkshopStartOver
+              onClick={() => {
+                pendingResetFocusRef.current = 'confirm'
+                setConfirmingReset(true)
+              }}
+            />
           )}
         </div>
 

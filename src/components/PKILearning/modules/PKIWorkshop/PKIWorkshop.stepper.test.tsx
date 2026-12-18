@@ -59,12 +59,25 @@ describe('PKIWorkshop custom stepper', () => {
     expect(useModuleStore.getState().modules['pki-workshop']?.status).toBe('completed')
     expect(screen.getByRole('button', { name: /Finish/i })).not.toBeDisabled()
 
-    // Inline two-click Confirm reset (no window.confirm)
+    // Inline two-click Confirm reset (no window.confirm) with focus management
     fireEvent.click(screen.getByRole('button', { name: /Start over/i }))
     expect(confirmSpy).not.toHaveBeenCalled()
-    const confirmResetBtn = screen.getByRole('button', { name: /Confirm reset/i })
+    let confirmResetBtn = screen.getByRole('button', { name: /Confirm reset/i })
+    expect(confirmResetBtn).toHaveFocus()
+
+    // Cancelling returns focus to Start over without resetting completed steps
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/i }))
+    const startOverAfterCancel = screen.getByRole('button', { name: /Start over/i })
+    expect(startOverAfterCancel).toHaveFocus()
+    expect(useModuleStore.getState().modules['pki-workshop']?.status).toBe('completed')
+
+    // Confirming reset clears progress and returns focus to Start over
+    fireEvent.click(startOverAfterCancel)
+    confirmResetBtn = screen.getByRole('button', { name: /Confirm reset/i })
+    expect(confirmResetBtn).toHaveFocus()
     fireEvent.click(confirmResetBtn)
     expect(confirmSpy).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: /Start over/i })).toHaveFocus()
     expect(useModuleStore.getState().modules['pki-workshop']?.completedSteps ?? []).toEqual([])
     confirmSpy.mockRestore()
   })

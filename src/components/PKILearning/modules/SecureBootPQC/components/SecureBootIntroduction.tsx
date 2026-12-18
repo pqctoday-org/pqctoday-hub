@@ -922,8 +922,8 @@ export const SecureBootIntroduction: React.FC<SecureBootIntroductionProps> = ({
                 PCR signing and boot sections) and the{' '}
                 <LibCite std={ADAMS_MLDSA}>Adams Bridge ML-DSA page</LibCite>. All of this is from
                 the Caliptra 2.1 documentation; Caliptra 2.2, which the Tessera Chip Requirements
-                call for, is &ldquo;scheduled for release in December&rdquo; (target window as of
-                late 2026; Microsoft, 13 October 2026).
+                call for, is &ldquo;scheduled for release in December&rdquo; (Microsoft, 13 October
+                2026).
               </p>
             </div>
           </div>

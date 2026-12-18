@@ -201,11 +201,11 @@ export const CryptoAgilityIntroduction: React.FC<CryptoAgilityIntroductionProps>
               </div>
               <ul className="text-xs text-muted-foreground space-y-1">
                 <li>&bull; IBM Quantum Safe Explorer</li>
+                <li>&bull; Keyfactor AgileSec (formerly InfoSec Global AgileSec)</li>
                 <li>
-                  &bull; Keyfactor AgileSec &amp; CBOM Generator (incorporating acquired InfoSec
-                  Global AgileSec)
+                  &bull; SandboxAQ AQtive Guard and Cryptosense Analyzer (Cryptosense SA, now part
+                  of SandboxAQ)
                 </li>
-                <li>&bull; SandboxAQ AQtive Guard (incorporating Cryptosense Analyzer)</li>
                 <li>&bull; Manual audit + code scanning</li>
               </ul>
             </div>

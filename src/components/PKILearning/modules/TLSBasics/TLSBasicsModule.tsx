@@ -2,7 +2,7 @@
 import { TLSSimulatorCapabilities } from './components/TLSSimulatorCapabilities'
 import { parseTLSSimulationResult } from './utils/parseTLSSimulationResult'
 import { requireSampleTrustInputs } from './utils/sampleTrust'
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Play, Loader2, Settings, Table, KeyRound, ShieldAlert } from 'lucide-react'
 import { useTLSStore } from '@/store/tls-learning.store'
 import { useModuleStore } from '@/store/useModuleStore'
@@ -143,14 +143,19 @@ export const TLSBasicsModule: React.FC = () => {
 
   useSampleTrustDefaults()
 
+  const completedSimulatorRuns = useMemo(
+    () =>
+      (runHistory ?? []).filter(
+        (run) => run.success && run.handshakeBytes > 0 && Boolean(run.inputs)
+      ).length,
+    [runHistory]
+  )
+
   useEffect(() => {
-    const completedRuns = (runHistory ?? []).filter(
-      (run) => run.success && run.handshakeBytes > 0
-    ).length
-    if (completedRuns >= 2) {
+    if (completedSimulatorRuns >= 2) {
       markStepComplete(MODULE_ID, 'comparison')
     }
-  }, [runHistory, markStepComplete])
+  }, [completedSimulatorRuns, markStepComplete])
 
   // --- Simulation ---
   const triggerSimulation = useCallback(async () => {
@@ -611,6 +616,7 @@ export const TLSBasicsModule: React.FC = () => {
       )}
       workshopParts={TLS_PARTS}
       renderWorkshopStep={renderWorkshopStep}
+      canAutoCompleteStep={(stepId) => stepId !== 'comparison' || completedSimulatorRuns >= 2}
       onReset={resetWorkshopState}
     />
   )

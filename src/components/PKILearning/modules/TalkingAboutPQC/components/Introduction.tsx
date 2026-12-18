@@ -218,9 +218,9 @@ export const Introduction: FC<Props> = ({ onNavigateToWorkshop }) => {
         </ul>
         <div className="rounded-lg border border-status-warning/30 bg-status-warning/10 p-3 text-xs text-foreground/90">
           <strong>Do not cite retired FIPS 140-2 certificates as active PQC validations:</strong>{' '}
-          all remaining active FIPS 140-2 certificates moved to the CMVP Historical List on 21/22
-          September 2026. Historical FIPS 140-2 records never cover NIST PQC algorithms (FIPS 203,
-          204, 205), which are validated exclusively under FIPS 140-3.
+          NIST’s CMVP transition timeline scheduled all remaining active FIPS 140-2 certificates to
+          move to the Historical List on 21/22 September 2026. FIPS 140-2 records never cover NIST
+          PQC algorithms (FIPS 203, 204, 205), which are validated exclusively under FIPS 140-3.
         </div>
         <p>
           Other schemes — Common Criteria and the EU’s EUCC, for example — work differently, but the

@@ -1010,10 +1010,9 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   subsystem root of trust&rdquo;; the Caliptra specifications and figures in this
                   module and in PQC Hardware Acceleration come from the Caliptra 2.1 documentation,
                   and Microsoft&apos;s 13 October 2026 post says Caliptra 2.2 is &ldquo;scheduled
-                  for release in December&rdquo; (target window as of late 2026). (Tessera
-                  Definition and Chip Requirements specifications v0.5.0, the DARC specification,
-                  the SDK README and Microsoft&apos;s Project Tessera announcement, read 8 Nov
-                  2026.){' '}
+                  for release in December&rdquo;. (Tessera Definition and Chip Requirements
+                  specifications v0.5.0, the DARC specification, the SDK README and Microsoft&apos;s
+                  Project Tessera announcement, read 8 Nov 2026.){' '}
                   <Link
                     to="/learn/arch-quantum-impact?tab=workshop&step=5"
                     className="text-primary hover:underline"
