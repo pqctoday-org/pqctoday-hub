@@ -114,7 +114,7 @@ describe('Aerospace exercises match their actual sample models', () => {
         <AerospaceExercises onNavigateToWorkshop={navigate} onSetWorkshopConfig={config} />
       </MemoryRouter>
     )
-    const buttons = screen.getAllByRole('button', { name: /Load & Run/ })
+    const buttons = screen.getAllByRole('button', { name: /^Open step \d+$/ })
     buttons.forEach((button, step) => {
       if (![0, 1, 3, 5].includes(step)) return
       fireEvent.click(button)

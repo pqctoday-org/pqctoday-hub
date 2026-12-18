@@ -98,7 +98,7 @@ describe('fictional protection windows', () => {
     expect(screen.getByText(/2030: confidentiality — 3 extend beyond horizon/)).toHaveTextContent(
       '2035: confidentiality — 2 extend beyond horizon, 0 end by horizon, 1 indeterminate'
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Open Step 2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open step 2' }))
     expect(configure).toHaveBeenCalledWith({ step: 1 })
     expect(navigate).toHaveBeenCalledOnce()
   })

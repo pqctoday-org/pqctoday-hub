@@ -224,7 +224,7 @@ describe('sample trust selection', () => {
         <TLSExercises onNavigateToSimulate={() => {}} />
       </MemoryRouter>
     )
-    const loadButtons = screen.getAllByRole('button', { name: /Load & Run/i })
+    const loadButtons = screen.getAllByRole('button', { name: /^Open step \d+$/ })
     // Load Scenario 10 (Expired Certificate Rejection -> learner-selected)
     fireEvent.click(loadButtons[9])
     expect(useTLSStore.getState().clientConfig.trustSelection).toBe('learner-selected')

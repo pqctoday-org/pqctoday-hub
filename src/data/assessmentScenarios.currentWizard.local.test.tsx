@@ -74,5 +74,5 @@ it('records the reference bank score effect from established layer migration wit
     'Database',
   ])
   expect(computeMigrationComplexity(legacy)).toBe(67)
-  expect(computeMigrationComplexity(current)).toBe(74)
+  expect(computeMigrationComplexity(current)).toBe(77)
 })

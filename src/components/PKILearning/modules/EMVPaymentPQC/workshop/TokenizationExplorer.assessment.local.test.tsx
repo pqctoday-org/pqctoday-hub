@@ -72,7 +72,7 @@ describe('tokenization sample protection boundaries', () => {
     expect(screen.getByText(/All six VTS steps/)).toHaveTextContent('classical')
     expect(screen.getByText(/All six VTS steps/)).toHaveTextContent('AES')
     expect(screen.getByText(/All six VTS steps/)).toHaveTextContent('certificate')
-    fireEvent.click(screen.getAllByRole('button', { name: /Load.*Run/ })[3])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[3])
     expect(onSetWorkshopConfig).toHaveBeenCalledWith({ step: 3 })
     expect(onNavigateToWorkshop).toHaveBeenCalledOnce()
   })

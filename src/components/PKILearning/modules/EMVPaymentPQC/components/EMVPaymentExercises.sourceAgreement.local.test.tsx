@@ -28,7 +28,7 @@ describe('payment network exercise follows the evidence available to the learner
       /quantum lab since 2022|pending GB\/T|single largest quantum-vulnerable/
     )
     expect(screen.queryByText(/Calculate the total cards at risk/)).not.toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Load & Run' })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[0])
     expect(configure).toHaveBeenCalledExactlyOnceWith({ step: 0 })
     expect(navigate).toHaveBeenCalledExactlyOnceWith()
   })

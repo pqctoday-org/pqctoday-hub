@@ -39,7 +39,7 @@ describe('IDS exercise interpretation of the existing illustrative model', () =>
     expect(screen.getByText(/all five components set to Hybrid/)).toHaveTextContent(
       '40 (Moderate Risk)'
     )
-    fireEvent.click(screen.getAllByRole('button', { name: /Load.*Run/ })[2])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[2])
     expect(onSetWorkshopConfig).toHaveBeenCalledWith({ step: 2 })
     expect(onNavigateToWorkshop).toHaveBeenCalledOnce()
   })

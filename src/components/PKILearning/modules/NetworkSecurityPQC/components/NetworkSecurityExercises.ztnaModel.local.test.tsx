@@ -37,7 +37,7 @@ describe('ZTNA exercise interpretation of the unchanged sample model', () => {
     expect(observation).toHaveTextContent('Selecting Hybrid does not establish compatibility')
     expect(observation).toHaveTextContent('certificate or token profile support')
     expect(observation).toHaveTextContent('test it with your own tools')
-    fireEvent.click(screen.getAllByRole('button', { name: /Load.*Run/ })[4])
+    fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ })[4])
     expect(onSetWorkshopConfig).toHaveBeenCalledWith({ step: 4 })
     expect(onNavigateToWorkshop).toHaveBeenCalledOnce()
   })

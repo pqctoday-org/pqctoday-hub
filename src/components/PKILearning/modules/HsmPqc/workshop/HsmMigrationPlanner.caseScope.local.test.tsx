@@ -107,7 +107,7 @@ it('the rendered migration exercise names the explicit records-request case and 
   expect(
     screen.queryByText(/adding PQC algorithms in new firmware needs CAVP/)
   ).not.toBeInTheDocument()
-  fireEvent.click(screen.getAllByRole('button', { name: 'Load & Run' }).at(4)!)
+  fireEvent.click(screen.getAllByRole('button', { name: /^Open step \d+$/ }).at(4)!)
   expect(configure).toHaveBeenCalledExactlyOnceWith({ step: 2 })
   expect(navigate).toHaveBeenCalledExactlyOnceWith()
 })

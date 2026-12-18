@@ -346,7 +346,7 @@ describe('linked sample plan inputs and real serialized outputs', () => {
     sample.saved = { ...legacy, milestones: [past] }
     render(<ComplianceTimelineBuilder selectedJurisdictions={['us']} />)
     const chip = screen.getByText('Planned year passed, not recorded done')
-    expect(chip).toHaveClass('bg-muted')
+    expect(chip).toHaveAttribute('data-chip-tone', 'mute')
     expect(chip).not.toHaveClass('text-status-success')
     expect(screen.queryByText('Planned by reference year')).not.toBeInTheDocument()
     expect(
