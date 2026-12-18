@@ -28,7 +28,7 @@ export const DEFENCE_OPTIONS: readonly DefenceLayerOption[] = [
   {
     id: 'push-protection-oidc',
     layer: 'Keys & Secrets in Software',
-    controlLabel: 'Pre-commit push protection + short-lived OIDC workload identity',
+    controlLabel: 'Push protection + short-lived OIDC workload identity',
     addressesDelta:
       'Blocks static secrets pre-push and eliminates long-lived CI tokens targeted by infostealers and LLM enumeration.',
     residualRisk:
