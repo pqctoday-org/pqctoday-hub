@@ -1,0 +1,53 @@
+[
+  {
+    "platform_name": "DataKrypto FHEnom for AI",
+    "category": "AI/ML Security Platforms",
+    "product_name": "FHEnom for AI™",
+    "product_brief": "Continuous encryption platform keeping AI datasets, model weights, prompts, and outputs encrypted using FHE across the AI lifecycle.",
+    "pqc_support": "Partial — marketing page claims \"Quantum-Resistant by Design\" but names no PQC algorithm",
+    "pqc_capability_description": "Page claims FHEnom for AI's encryption is \"quantum-resistant by mathematical design\" with no NIST retrofit required and labels Tier 4 \"QUANTUM SAFE\". No PQC algorithms (ML-KEM, ML-DSA, etc.) are named; marketing page only.",
+    "pqc_migration_priority": "High",
+    "crypto_primitives": "Fully Homomorphic Encryption (FHE); ephemeral session key; optional TEE integration",
+    "key_management_model": "Ephemeral session key held by client; optional TEE integration for hardware-hardened key custody",
+    "supported_blockchains": "Unknown",
+    "architecture_type": "FHE-based continuous encryption (computation on ciphertext on GPU cores), with optional TEE integration",
+    "infrastructure_layer": "Application, Security Stack",
+    "license_type": "Unknown",
+    "license": "Unknown",
+    "latest_version": "Unknown",
+    "release_date": "Unknown",
+    "fips_validated": "FIPS 140-3 Validated (no further details stated)",
+    "primary_platforms": "Cloud, on-prem, and edge infrastructure; GPU-based processing",
+    "target_industries": "Regulated PHI (HIPAA), cross-border finance, sovereign data, pharma R&D, enterprise AI",
+    "regulatory_status": "Unknown",
+    "pqc_roadmap_details": "Unknown",
+    "consensus_mechanism": "Unknown",
+    "signature_schemes": "Unknown",
+    "authoritative_source_url": "Unknown",
+    "implementation_attack_surface": "Unknown",
+    "cryptographic_discovery_&_inventory": "Unknown",
+    "testing_&_validation_methods": "Unknown",
+    "qkd_protocols_&_quantum_networking": "Unknown",
+    "qrng_&_entropy_sources": "Unknown",
+    "constrained_device_&_iot_suitability": "Unknown",
+    "supply_chain_&_vendor_risk": "Unknown",
+    "deployment_&_migration_complexity": "Unknown",
+    "financial_&_business_impact": "Unknown",
+    "organizational_readiness": "Unknown",
+    "hybrid_kem_support": "",
+    "hybrid_sig_support": "",
+    "mtc_support": "",
+    "evidence": {
+      "PQC Support": "Quantum-Resistant by Design",
+      "PQC Capability Description": "FHEnom for AI™'s encryption is quantum-resistant by mathematical design. No new hardware. No migration. No NIST retrofit required.",
+      "FIPS Validated": "FIPS 140-3 Validated",
+      "Crypto Primitives": "Model weights, parameters, tensors, and architecture are encrypted using FHE."
+    },
+    "withheld_no_excerpt": [],
+    "_generation": {
+      "model": "automated extraction",
+      "backend": "remote",
+      "generated_at": "2026-12-18"
+    }
+  }
+]
