@@ -55,7 +55,7 @@ export function DependencyReconciliation() {
       ...JSON.parse(json),
       dependencies: [
         { ref: service.bomRef, dependsOn: [library.bomRef] },
-        { ref: library.bomRef, dependsOn: [] },
+        { ref: library.bomRef, dependsOn: [`${library.bomRef}#${observedName}`] },
       ],
     }
     downloadCbomJson(JSON.stringify(document, null, 2), 'workshop-signing-dependency')
@@ -88,7 +88,7 @@ export function DependencyReconciliation() {
         <p>
           {observed === baseline
             ? 'The version and declared signature match the baseline inventory.'
-            : 'Replace the dependency version and its ECDSA entry with the observed version and ML-DSA-65. Check that update verifiers accept the new signatures before rollout.'}
+            : 'Update the dependency version and its declared algorithm to ML-DSA-65. A library declaration does not prove the service migrated: provision the new signing key, confirm custody, keep ECDSA verification active for already-shipped updates, and verify downstream verifiers accept ML-DSA-65 before rollout.'}
         </p>
       </div>
       <Button type="button" size="sm" variant="outline" onClick={download}>
