@@ -1009,10 +1009,11 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                   Tessera. Tessera&apos;s Chip Requirements say it &ldquo;MUST have a Caliptra 2.2
                   subsystem root of trust&rdquo;; the Caliptra specifications and figures in this
                   module and in PQC Hardware Acceleration come from the Caliptra 2.1 documentation,
-                  and Microsoft&apos;s 13 October 2026 post says Caliptra 2.2 is &ldquo;scheduled
-                  for release in December&rdquo;. (Tessera Definition and Chip Requirements
-                  specifications v0.5.0, the DARC specification, the SDK README and Microsoft&apos;s
-                  Project Tessera announcement, read 8 Nov 2026.){' '}
+                  and Microsoft&apos;s 13 October 2026 post said Caliptra 2.2 was &ldquo;scheduled
+                  for release in December&rdquo;; the CHIPS Alliance published &ldquo;Caliptra RTL
+                  v2.2.0 Release&rdquo; on 15 December 2026. (Tessera Definition and Chip
+                  Requirements specifications v0.5.0, the DARC specification, the SDK README and
+                  Microsoft&apos;s Project Tessera announcement, read 8 Nov 2026.){' '}
                   <Link
                     to="/learn/arch-quantum-impact?tab=workshop&step=5"
                     className="text-primary hover:underline"
@@ -1046,6 +1047,10 @@ export const HsmPqcIntroduction: React.FC<HsmPqcIntroductionProps> = ({ onNaviga
                     {
                       id: 'Advancing-hardware-security-through-open-source-collaboratio',
                       label: 'Microsoft OCP 2026 post (Caliptra 2.2)',
+                    },
+                    {
+                      id: 'Caliptra-RTL-v2.2.0',
+                      label: 'Caliptra RTL v2.2.0 release (CHIPS Alliance)',
                     },
                   ]}
                 />

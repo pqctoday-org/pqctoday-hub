@@ -276,6 +276,8 @@ describe('HsmPqc: Azure Cloud HSM, Azure Managed HSM, Securosys and Tessera card
     'MUST have a Caliptra 2.2 subsystem root of trust',
     'come from the Caliptra 2.1 documentation',
     'scheduled for release in December',
+    'Caliptra RTL v2.2.0 Release',
+    '15 December 2026',
     'https://<hsm-name>.managedhsm.azure.net',
     'a fully managed Microsoft service',
     'Marvell LiquidSecurity',
