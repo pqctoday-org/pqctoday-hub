@@ -35149,6 +35149,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "tianocore-edk2-uefi-firmware",
+      "refId": "tianocore-edk2-uefi-firmware",
+      "file": "tianocore-edk2-uefi-firmware-9af46eb0.html",
+      "sizeBytes": 153165,
+      "content_type": "text/html",
+      "url": "https://github.com/tianocore/edk2/releases/tag/edk2-stable202611",
+      "sha256": "0a461658d115019b366656f148a3eaafafd57ff92fe98562c91937b8d84131bb",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-18T17:47:48.992478+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
