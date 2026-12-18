@@ -283,6 +283,13 @@ test.describe('VPN workshop extras on the real engine', () => {
       await pick(page, 'Server authentication key type', /SLH-DSA/)
       await pick(page, 'Server SLH-DSA parameter set', new RegExp(`SLH-DSA-SHA2-${bits}s`))
       await startCert(page)
+      // The signing line is logged before the handshake; large signatures then fill the
+      // 500-line log window, so read it as soon as it appears.
+      await expect
+        .poll(async () => page.evaluate(() => document.body.innerText), { timeout: 600_000 })
+        .toContain(
+          `SLH-DSA-SHA2-${bits}s: certificate signed in the token, signature ${sigBytes} B`
+        )
       await page.locator('text=/state change.*ESTABLISHED/').first().waitFor({ timeout: 600_000 })
       const method = `SLH_DSA_SHA2_${bits}S`
       await expect
@@ -292,11 +299,6 @@ test.describe('VPN workshop extras on the real engine', () => {
       const resp = await peerLines(page, 'responder')
       expect(verifiedBy(init, method)).toHaveLength(1)
       expect(verifiedBy(resp, method)).toHaveLength(1)
-      // The signature the token made is the FIPS 205 size, and the page says so.
-      const body = await page.evaluate(() => document.body.innerText)
-      expect(body).toContain(
-        `SLH-DSA-SHA2-${bits}s: certificate signed in the token, signature ${sigBytes} B`
-      )
       expect([...init, ...resp].join('\n')).not.toContain('exceeds the maximum packet size')
     })
   }
