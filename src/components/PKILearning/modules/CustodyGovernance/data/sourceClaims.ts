@@ -92,7 +92,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.5': {
     id: 'DA-18.5',
-    text: 'NYDFS 23 NYCRR Part 500 (Amendment 2) requires covered entities to maintain a cybersecurity program, limit and review user access privileges (§500.7), enforce multi-factor authentication (§500.12), maintain audit trails (§500.6), conduct penetration testing and vulnerability assessments (§500.5), and notify the Superintendent within 72 hours of determining a covered cybersecurity event has occurred (§500.17).',
+    text: 'NYDFS 23 NYCRR Part 500 (Amendment 2) requires covered entities to maintain a cybersecurity program, limit and review user access privileges (§500.7), enforce multi-factor authentication (§500.12), maintain audit trails (§500.6), conduct penetration testing and vulnerability assessments (§500.5), and notify the Superintendent within 72 hours of determining a cybersecurity incident has occurred (§500.17).',
     sourceId: 'NY-DFS-23-NYCRR-500-A2',
     edition:
       'NYDFS 23 NYCRR Part 500 (Second Amendment, adopted 1 Nov 2023; phased compliance through Nov 2025)',
@@ -125,7 +125,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.7c': {
     id: 'DA-18.7c',
-    text: 'MAS Guidelines PS-G03 (19 September 2024) set supervisory guidance for Digital Payment Token (DPT) service providers on customer-asset segregation in statutory trusts, private-key storage expectations (including cold-storage practices), daily reconciliations, and operational controls — issued as guidelines alongside the binding Payment Services Regulations.',
+    text: 'MAS Guidelines PS-G03 (19 September 2024) set supervisory guidance for Digital Payment Token (DPT) service providers on customer-asset segregation in statutory trusts, private-key storage expectations (including cold-storage practices), periodic reconciliations, and operational controls — issued as guidelines alongside the binding Payment Services Regulations.',
     sourceId: 'MAS-PS-G03-Consumer-Protection-DPT',
     edition: 'MAS Guidelines PS-G03 (19 September 2024)',
     locator: 'Safeguarding, private-key storage & reconciliation guidance',
@@ -143,7 +143,7 @@ export const SOURCE_CLAIMS = {
     id: 'DA-18.8a',
     text: 'Commission Delegated Regulation (EU) 2025/305 specifies the ICT security, custody policy, private-key management, and operational-resilience disclosures that CASP applicants must submit for MiCA authorisation.',
     sourceId: 'EU-MiCA-RTS-2025-305',
-    edition: 'Commission Delegated Regulation (EU) 2025/305 (OJ 20 April 2025)',
+    edition: 'Commission Delegated Regulation (EU) 2025/305 (OJ 31 March 2025; in force 20 April 2025)',
     locator: 'CASP authorisation ICT & custody policy requirements',
     force: 'binding-rts',
   },
@@ -189,7 +189,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.9d': {
     id: 'DA-18.9d',
-    text: 'OCC Interpretive Letter 1184 clarifies that national banks and federal savings associations may provide and outsource crypto-asset custody and execution services without prior supervisory non-objection, subject to safe-and-sound risk management — a permissibility text, not a technical key-control list.',
+    text: 'OCC Interpretive Letter 1184 clarifies that national banks and federal savings associations may provide and outsource crypto-asset custody and execution services including buying and selling custodied assets at the customer’s direction and using sub-custodians, subject to appropriate third-party risk management and safe-and-sound practices — a permissibility text, not a technical key-control list.',
     sourceId: 'OCC-Interpretive-Letter-1184',
     edition: 'OCC Interpretive Letter 1184 (7 May 2025)',
     locator: 'Clarification on bank custody & sub-custodian outsourcing',
@@ -241,7 +241,7 @@ export const SOURCE_CLAIMS = {
     text: 'IOSCO Final Report FR11/2023 issues 18 policy recommendations for crypto and digital asset markets, including custody recommendations covering legal and operational segregation of client assets, safeguarding of private keys, reconciliation, and disclosure of custody and sub-custody arrangements.',
     sourceId: 'IOSCO-FR11-2023-Crypto-Digital-Asset-Markets',
     edition: 'IOSCO Final Report FR11/2023 (November 2023)',
-    locator: 'Chapter 5 — Custody & Client Asset Protection (Recommendations 12–15)',
+    locator: 'Chapter 7 — Recommendations on Custody of Client Monies and Assets (Recommendations 12–16)',
     force: 'international-policy',
   },
   'DA-18.13': {
@@ -262,7 +262,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-18.17': {
     id: 'DA-18.17',
-    text: 'Singapore Payment Services Regulations 2019 (binding subsidiary legislation) set statutory "shall" obligations for DPT service providers on safeguarding customer assets in statutory trust accounts (Regs. 18B–18C) and on security of DPT instruments, operational controls, and segregation of duties (Reg. 18G), distinct from the non-binding guidance in MAS PS-G03.',
+    text: 'Singapore Payment Services Regulations 2019 (binding subsidiary legislation) set statutory "must" obligations for DPT service providers on safeguarding customer assets in statutory trust accounts (Regs. 18B–18C) and on security of DPT instruments, operational controls, and segregation of duties (Reg. 18G), distinct from the non-binding guidance in MAS PS-G03.',
     sourceId: 'Singapore-Payment-Services-Regulations-2019',
     edition: 'Singapore Payment Services Regulations 2019 (as amended for DPT safeguarding)',
     locator: 'Regs. 18B–18C (safeguarding) & Reg. 18G (security & segregation of duties)',
@@ -294,7 +294,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-19.4a': {
     id: 'DA-19.4a',
-    text: 'Aon’s Financial Services Group brief (2025, market-practice broker commentary) notes that digital-asset crime and specie underwriters scrutinise wallet architecture, hot-vs-cold storage splits, multi-party signing controls, and transaction-verification practices after high-profile exchange breaches — reflecting broker-reported underwriting questions rather than regulatory mandates.',
+    text: 'Aon’s Financial Services Group brief (2025, market-practice broker commentary) reviews the February 2025 Bybit multisignature cold-wallet breach and notes that Cyber, Tech E&O, Hot and Cold Wallet Crime and Cold Storage Specie policies can help organizations improve their risk controls during underwriting — reflecting broker-reported underwriting questions rather than regulatory mandates.',
     sourceId: 'Aon-Recent-Digital-Asset-Breach-2024',
     edition: 'Aon Financial Services Group Brief (2025, broker document)',
     locator: 'Crime & specie underwriting considerations',
@@ -302,7 +302,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-19.4b': {
     id: 'DA-19.4b',
-    text: 'WTW’s industry commentary (2023, broker document) describes how financial-institution insurance markets distinguish cold-storage specie cover from hot-wallet crime and cyber cover, and highlights underwriting scrutiny of key generation, physical/logical segregation, quorum controls, insider-collusion exclusions, social-engineering/authorised-push boundaries, and hot-wallet sub-limits.',
+    text: 'WTW’s industry commentary (2023, broker document) describes cold-storage specie cover (evolved from physical vault insurance) versus broader crime cover that can include social-engineering exposures.',
     sourceId: 'WTW-Digital-Assets-Evolving-Insurance-2023',
     edition: 'WTW Industry Commentary (2023, broker document)',
     locator: 'Digital asset custody cover classes, underwriting & exclusions',
@@ -352,7 +352,7 @@ export const SOURCE_CLAIMS = {
     id: 'DA-19.8',
     text: 'Commission Delegated Regulation (EU) 2025/1190 (DORA TLPT RTS) sets the criteria under Article 2 for competent authorities to identify which financial entities must perform Threat-Led Penetration Testing (TLPT) based on impact, systemic character, and ICT-risk assessment, distinguishing CASPs from entity classes presumptively required to run TLPT under paragraph 2 (see also Recital 3).',
     sourceId: 'EU-DORA-TLPT-RTS-2025-1190',
-    edition: 'Commission Delegated Regulation (EU) 2025/1190 (OJ 8 July 2025)',
+    edition: 'Commission Delegated Regulation (EU) 2025/1190 (OJ 18 June 2025; in force 8 July 2025)',
     locator: 'Art. 2 (Identification criteria) & Recital 3',
     force: 'binding-rts',
   },
