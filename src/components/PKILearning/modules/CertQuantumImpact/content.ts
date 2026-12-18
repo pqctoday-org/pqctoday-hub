@@ -68,12 +68,12 @@ export const content: ModuleContent = {
       source: 'CNSA 2.0 FAQ v2.2',
     },
     {
-      label: 'EO 14412: federal civilian key establishment on PQC',
+      label: 'EO 14412: federal civilian HVA and high-impact system key establishment on PQC',
       year: EO_14412.keyEstablishment ?? 2030,
       source: 'EO 14412',
     },
     {
-      label: 'EO 14412: federal civilian digital signatures on PQC',
+      label: 'EO 14412: federal civilian HVA and high-impact system digital signatures on PQC',
       year: EO_14412.digitalSignatures,
       source: 'EO 14412',
     },
@@ -93,7 +93,7 @@ export const content: ModuleContent = {
     overview:
       'The Certification Engineer Quantum Impact module equips CSTL lab testers, cryptographic module vendor engineers, and scheme reviewers with the decision framework needed to plan, scope, and verify post-quantum product certifications. It covers six validation-engineering impacts (FIPS 140-2 Historical transition and CMVP queue pressure, ACVP seed-driven AFT keyGen and CAST/PCT under IG 10.3.A, Entropy Source Validation under SP 800-90B/90C, EUCC and NIAP Policy #33 cut-offs, PCI PTS HSM v5.0 vs. PCI DSS v4.0.1 boundaries, and avoiding ACVP-vs.-CMVP claim conflation), a nine-criterion certification evidence-scope checklist, and a phased action plan.',
     keyConcepts:
-      'Algorithm validation (ACVP/CAVP) is not module validation (CMVP) — an ACVP validation record proves only that an algorithm implementation passed automated test vectors on a specific OE, not that the surrounding cryptographic module satisfies FIPS 140-3 physical, firmware, SSP, or self-test requirements. Post-quantum schemes add seed-driven AFT keyGen vectors, pre-operational CASTs and conditional PCTs (IG 10.3.A), and mandatory ESV entropy certificates under SP 800-90B/90C. Multi-scheme products must map separate evidence boundaries across FIPS 140-3, EUCC (CIR (EU) 2024/482 and EUCC ACM v2), NIAP Policy #33, and PCI PTS HSM v5.0.',
+      'Algorithm validation (ACVP/CAVP) is not module validation (CMVP) — an ACVP validation record proves only that an algorithm implementation passed automated test vectors on a specific OE, not that the surrounding cryptographic module satisfies FIPS 140-3 physical, firmware, SSP, or self-test requirements. Post-quantum schemes add seed-driven AFT keyGen vectors, conditional CASTs (run before first operational use) and conditional PCTs (IG 10.3.A), and ESV entropy certificates under SP 800-90B/90C where the module claims internal or TOEPP entropy. Multi-scheme products must map separate evidence boundaries across FIPS 140-3, EUCC (CIR (EU) 2024/482 and EUCC ACM v2), NIAP Policy #33, and PCI PTS HSM v5.0.',
     workshopSummary:
       'The workshop has 4 interactive steps: review six certification-engineering impact drivers; identify priority learning gaps across CMVP, ACVP, ESV, EUCC, and PCI; build a phased validation-readiness plan; and complete a nine-item Certification Evidence Scope checklist with Yes, No, or Unknown. Unanswered items are never treated as low exposure.',
     relatedStandards:

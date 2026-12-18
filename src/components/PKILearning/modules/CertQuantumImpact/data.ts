@@ -20,13 +20,13 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       severity: 'critical',
       timeframe: 'Active now (Sept 2026 sunset)',
       exampleScenario:
-        'A product team assumes an existing FIPS 140-2 Level 3 HSM certificate can be patched with ML-KEM-768 in six weeks. In reality, the FIPS 140-2 certificate is Historical, federal procurements require FIPS 140-3, and a new CMVP submission plus CSTL testing requires multi-quarter lead time.',
+        'A product team assumes an existing FIPS 140-2 Level 3 HSM certificate can be patched with ML-KEM-768 in six weeks. In reality, the FIPS 140-2 certificate is Historical, historical modules remain purchasable for existing systems but cannot take new PQC algorithms without a FIPS 140-3 validation, and a new CMVP submission plus CSTL testing requires multi-quarter lead time.',
     },
     {
       id: 'acvp-aft-cast-pct',
       title: 'ACVP Seed-Driven AFT keyGen & CAST/PCT (IG 10.3.A)',
       description:
-        'PQC algorithm validation introduces deterministic seed-driven Algorithm Functional Tests (AFT) for keyGen alongside encapsulation/decapsulation and signing/verification vectors. Inside the module, FIPS 140-3 IG 10.3.A requires pre-operational Cryptographic Algorithm Self-Tests (CASTs) and conditional Pairwise Consistency Tests (PCTs) for ML-KEM, ML-DSA, and SLH-DSA.',
+        'PQC algorithm validation introduces deterministic seed-driven Algorithm Functional Tests (AFT) for keyGen alongside encapsulation/decapsulation and signing/verification vectors. Inside the module, FIPS 140-3 IG 10.3.A requires conditional Cryptographic Algorithm Self-Tests (CASTs, run before first operational use) and conditional Pairwise Consistency Tests (PCTs) for ML-KEM, ML-DSA, and SLH-DSA.',
       severity: 'critical',
       timeframe: 'Immediate lab & firmware impact',
       exampleScenario:
@@ -36,7 +36,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'esv-entropy-validation',
       title: 'Entropy Source Validation (ESV / SP 800-90B / SP 800-90C)',
       description:
-        'FIPS 140-3 modules require validated entropy sources under NIST SP 800-90B via the CMVP Entropy Source Validation (ESV) program, and RBG constructions must align with NIST SP 800-90C (finalized September 2025). PQC key generation (especially ML-KEM and ML-DSA seed material) depends on full-entropy seeding and documented health tests.',
+        'FIPS 140-3 modules claiming internal or TOEPP entropy require validated entropy sources under NIST SP 800-90B via the CMVP Entropy Source Validation (ESV) program, and RBG constructions must align with NIST SP 800-90C (finalized September 2025). PQC key generation (especially ML-KEM and ML-DSA seed material) depends on full-entropy seeding and documented health tests.',
       severity: 'high',
       timeframe: 'Mandatory for FIPS 140-3 submissions',
       exampleScenario:
@@ -46,7 +46,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
       id: 'eucc-niap-policy-33',
       title: 'EUCC (CIR (EU) 2024/482) & NIAP Policy #33 CNSA 2.0 Cut-Offs',
       description:
-        'Common Criteria evaluations now split across regional schemes with distinct PQC rules: the EUCC scheme under CIR (EU) 2024/482 references the EUCC Agreed Cryptographic Mechanisms (ACM v2) for PQC parameter guidance, while US NIAP CCEVS Policy Letter #33 enforces CNSA 2.0 algorithm cut-offs for National Security System Protection Profiles.',
+        'Common Criteria evaluations now split across regional schemes with distinct PQC rules: the EUCC scheme under CIR (EU) 2024/482 references the EUCC Agreed Cryptographic Mechanisms (ACM v2) for PQC parameter guidance, while US NIAP CCEVS Policy Letter #33 enforces CNSA 2.0 algorithm cut-offs for products evaluated for National Security Systems (evaluation acceptance from 1 January 2028, PCL posting from 1 January 2029).',
       severity: 'high',
       timeframe: '2026–2031 scheme milestones',
       exampleScenario:
@@ -90,7 +90,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
     {
       id: 'cast-pct-ig103a',
       label:
-        'We have not yet verified pre-operational CAST and conditional PCT coverage for PQC algorithms against FIPS 140-3 IG 10.3.A',
+        'We have not yet verified conditional CAST (run before first operational use) and conditional PCT coverage for PQC algorithms against FIPS 140-3 IG 10.3.A',
       weight: 12,
     },
     {
@@ -276,7 +276,7 @@ export const CERT_GUIDE_DATA: RoleGuideData = {
         'Confirm your module or test lab harness can execute PQC ACVP vector sets and FIPS 140-3 self-tests.',
       checklist: [
         'Verify deterministic seed-driven AFT keyGen harness support for ML-KEM, ML-DSA, and SLH-DSA',
-        'Map pre-operational CASTs and conditional PCTs against current FIPS 140-3 IG 10.3.A',
+        'Map conditional CASTs and conditional PCTs against current FIPS 140-3 IG 10.3.A',
         'Confirm operating environment (OE) equivalence and compiler/ABI flags match the Security Policy',
       ],
     },

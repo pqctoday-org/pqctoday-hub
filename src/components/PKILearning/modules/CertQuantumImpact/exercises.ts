@@ -29,7 +29,7 @@ export const CERT_QUANTUM_EXERCISES: CertExercise[] = [
     decisionChecklist: [
       'Module A (Historical FIPS 140-2, federal civilian): cannot be updated under FIPS 140-2; schedule a full FIPS 140-3 submission (including SP 800-90B ESV certificate and SP 800-90C RBG documentation) aligned with EO 14412 / OMB M-26-15 milestones (2030 key establishment, 2031 signatures).',
       'Module B (Active FIPS 140-3 Level 1 software library): verify whether adding ML-KEM-768/ML-DSA-65 qualifies for a CMVP update route or requires a new validation, build deterministic seed-driven ACVP AFT keyGen harnesses, and verify IG 10.3.A CAST/PCT self-tests before CSTL submission.',
-      'Module C (NSS appliance, CNSA 2.0): verify NIAP Policy #33 Protection Profile cut-offs alongside FIPS 140-3; flag the January 2027 new-acquisition gate immediately so program management can plan exception governance or validated PQC readiness rather than assuming a lab can turn around validation in time.',
+      'Module C (NSS appliance, CNSA 2.0): verify NIAP Policy #33 evaluation and PCL cut-offs alongside FIPS 140-3; flag the January 2027 new-acquisition gate immediately so program management can plan exception governance or validated PQC readiness rather than assuming a lab can turn around validation in time.',
     ],
   },
   {
