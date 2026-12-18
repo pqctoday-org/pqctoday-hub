@@ -773,6 +773,20 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   // Composite run: give the responder a certificate for the initiator that is NOT the one the
   // initiator signs with, to see the refusal.
   const [compositeWrongCert, setCompositeWrongCert] = useState(false)
+  const [compositeWrongRespCert, setCompositeWrongRespCert] = useState(false)
+  // The options of the run now on screen, taken when it started: the proof reads these, not the
+  // form, and the log it reads is cleared at the same moment.
+  const [runSnapshot, setRunSnapshot] = useState<{
+    ppk: {
+      enabled: boolean
+      id: string
+      initiatorHasSecret: boolean
+      responderHasSecret: boolean
+      required: boolean
+    }
+    rekey: { enabled: boolean; secs: number }
+    hybrid: boolean
+  } | null>(null)
   // Timed rekey of the running tunnel (off by default), started by the initiator.
   const [rekeyEnabled, setRekeyEnabled] = useState(false)
   const [rekeySecs, setRekeySecs] = useState(5)
@@ -794,6 +808,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         : undefined,
     [ppkEnabled, ppkId, clientPpk, serverPpk, ppkRequired]
   )
+  // "Required" with no value on either peer is not a PPK run at all: the engine only applies the
+  // requirement to a peer that holds a PPK, so nothing would be enforced. Do not start it.
+  const ppkNothingToRequire = !!ppkOptions?.required && !clientPpk && !serverPpk
   const rekeyOptions = React.useMemo(
     () =>
       rekeyEnabled && rekeySecs >= 2
@@ -801,6 +818,21 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         : undefined,
     [rekeyEnabled, rekeySecs]
   )
+  // A run begins: forget the previous run's lines and snapshot the options it uses.
+  const beginRun = useCallback(() => {
+    setSsLogs([])
+    setRunSnapshot({
+      ppk: {
+        enabled: !!ppkOptions,
+        id: ppkOptions?.id ?? '',
+        initiatorHasSecret: !!ppkOptions?.initiatorSecret,
+        responderHasSecret: !!ppkOptions?.responderSecret,
+        required: !!ppkOptions?.required,
+      },
+      rekey: { enabled: !!rekeyOptions, secs: Math.round(rekeySecs) },
+      hybrid: selectedMode === 'hybrid',
+    })
+  }, [ppkOptions, rekeyOptions, rekeySecs, selectedMode])
 
   // Key Gen State for Client. Certificate mode starts with ML-DSA on both
   // peers so the post-quantum IKE_AUTH runs without the learner changing
@@ -2611,6 +2643,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const handleReset = useCallback(() => {
     setCurrentStep(0)
     setSsLogs([])
+    setRunSnapshot(null)
     setCharonFailed(false)
     setCertData(null)
     setKemSecrets({})
@@ -2979,6 +3012,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
    */
   const generateCertsViaWorker = useCallback(async () => {
     setCertGenLoading(true)
+    beginRun()
     try {
       // Each peer keeps its own ML-DSA parameter set (the responder used to
       // silently take the initiator's).
@@ -3360,9 +3394,34 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
       // Step 3: Land cert PEMs in BOTH workers (each peer needs its own cert
       // and the other peer's cert for trust).
+      // Mirror demo: the INITIATOR is handed a different certificate for the responder. The
+      // responder then accepts the initiator and may log "established" before the initiator
+      // rejects the responder's AUTH.
+      let respCertSeenByInitiator = respResult.certPem
+      if (compositeRun && compositeWrongRespCert) {
+        const other = await strongSwanEngine.pkcs11(
+          'initiator',
+          'wasm_gen_composite',
+          {
+            type: compositeVariant(serverSize).id,
+            dn: 'CN=other-responder, O=PQC-Simulation',
+            days: 3650,
+            keyPath: '/tmp/other-responder.key',
+            certPath: '/tmp/other-responder.crt',
+            ca: false,
+          },
+          300_000
+        )
+        if (other.rv !== 0) throw new Error('initiator could not make the substitute certificate')
+        respCertSeenByInitiator = other.data.pem as string
+        strongSwanEngine.dispatchLog({
+          level: 'info',
+          text: '[CERT-WORKER] initiator was given a different certificate for the responder (refusal demo)',
+        })
+      }
       strongSwanEngine.writeFiles('initiator', {
         '/etc/ipsec.d/certs/initiator.crt': initResult.certPem,
-        '/etc/ipsec.d/certs/responder.crt': respResult.certPem,
+        '/etc/ipsec.d/certs/responder.crt': respCertSeenByInitiator,
       })
       // Refusal demo: the responder is handed a DIFFERENT composite certificate as "the
       // initiator's" (same variant, another key), so it holds no trusted key for the signer.
@@ -3431,8 +3490,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     kemOverrideProposal,
     ppkOptions,
     rekeyOptions,
+    beginRun,
     compositeRun,
     compositeWrongCert,
+    compositeWrongRespCert,
     serverPsk,
     serverSize,
   ])
@@ -3460,6 +3521,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
 
   // Benchmark keygen + self-sign across RSA-3072 and ML-DSA-{44,65,87}.
   // Reuses the initiator session if already initialized; otherwise initializes it first.
+  const benchmarkBlocked =
+    authMode === 'dual' && [clientAlg, serverAlg].some((a) => a === 'SLH-DSA' || a === 'COMPOSITE')
   const runBenchmarkMatrix = useCallback(async () => {
     setBenchmarkRunning(true)
     try {
@@ -3573,6 +3636,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       // Destroy running daemon — config changes require restart
       strongSwanEngine.destroy()
       setSsLogs([])
+      setRunSnapshot(null)
       setSelectedMode(mode)
       setCurrentStep(0)
       setCharonFailed(false)
@@ -3598,6 +3662,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     (size: KemSize) => {
       strongSwanEngine.destroy()
       setSsLogs([])
+      setRunSnapshot(null)
       setKemSize(size)
       setCurrentStep(0)
       setCharonFailed(false)
@@ -4083,11 +4148,17 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                 The matrix needs a Chromium-based browser (Chrome, Edge or Brave) for the live
                 softhsmv3 session.
               </GateReason>
+              {benchmarkBlocked && (
+                <p data-testid="vpn-benchmark-blocked" className="type-small text-muted-foreground">
+                  The matrix prepares its session from the selected key type and supports RSA and
+                  ML-DSA only. Choose RSA or ML-DSA for both peers to run it.
+                </p>
+              )}
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
                   className="text-xs whitespace-nowrap"
-                  disabled={benchmarkRunning || !browserSupport.supported}
+                  disabled={benchmarkRunning || !browserSupport.supported || benchmarkBlocked}
                   onClick={runBenchmarkMatrix}
                 >
                   {benchmarkRunning ? 'Benchmarking…' : 'Run algorithm matrix'}
@@ -4541,7 +4612,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     data-testid="vpn-gen-certs"
                     variant="ghost"
                     onClick={generateCertsViaWorker}
-                    disabled={certGenLoading}
+                    disabled={certGenLoading || ppkNothingToRequire}
                     className="max-md:min-h-touch px-4 py-2 bg-secondary text-secondary-foreground hover:text-secondary-foreground font-bold rounded shadow-sm hover:bg-secondary/90 text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {certGenLoading
@@ -4729,6 +4800,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                       })
                       strongSwanEngine.start(keyIds)
                     } else {
+                      beginRun()
                       strongSwanEngine.init(
                         { 'strongswan.conf': activeInitConfig, 'ipsec.conf': activeInitIpsec },
                         { 'strongswan.conf': activeRespConfig, 'ipsec.conf': activeRespIpsec },
@@ -4754,9 +4826,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                   }
                 }}
                 disabled={
-                  authMode === 'dual'
+                  ppkNothingToRequire ||
+                  (authMode === 'dual'
                     ? !certData // certs ready → workers already up, browser is fine
-                    : !browserSupport.supported
+                    : !browserSupport.supported)
                 }
                 className="px-4 py-2 font-bold rounded shadow-sm text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="vpn-start-daemon"
@@ -4766,6 +4839,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               </Button>
               {authMode === 'dual' && !certData && (
                 <p className="type-small text-muted-foreground">Generate certificates first.</p>
+              )}
+              {ppkNothingToRequire && (
+                <p data-testid="vpn-ppk-nothing" className="type-small text-status-warning">
+                  A PPK is required but neither peer has a PPK value, so there is nothing to
+                  require. Give at least one peer a value, or clear “require”.
+                </p>
               )}
               {authMode === 'dual' &&
                 certData &&
@@ -4865,18 +4944,14 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       </div>
 
       <div className="mt-3">
-        <VpnRunProof
-          logs={ssLogs}
-          ppk={{
-            enabled: !!ppkOptions,
-            id: ppkOptions?.id ?? '',
-            initiatorHasSecret: !!ppkOptions?.initiatorSecret,
-            responderHasSecret: !!ppkOptions?.responderSecret,
-            required: !!ppkOptions?.required,
-          }}
-          rekey={{ enabled: !!rekeyOptions, secs: Math.round(rekeySecs) }}
-          hybrid={selectedMode === 'hybrid'}
-        />
+        {runSnapshot && (
+          <VpnRunProof
+            logs={ssLogs}
+            ppk={runSnapshot.ppk}
+            rekey={runSnapshot.rekey}
+            hybrid={runSnapshot.hybrid}
+          />
+        )}
       </div>
 
       <div className="pt-4 border-t border-border space-y-3">
@@ -5318,11 +5393,14 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     </span>
                   </label>
                   <p className="type-small text-muted-foreground">
-                    RFC 8784 mixes the PPK into SK_d, SK_pi and SK_pr. SK_d is the source of the
-                    IPsec (CHILD_SA) keys, so those keys depend on the PPK as well as on the key
-                    exchange. The encryption and integrity keys of the first IKE SA are not changed
-                    by the PPK, so that first exchange is protected by the key exchange alone. RFC
-                    9867, a later specification, addresses that; it is not implemented here.
+                    RFC 8784 mixes the PPK into SK_d, SK_pi and SK_pr. The IPsec (CHILD_SA) keys and
+                    the keys of any IKE SA made by rekeying the first one derive from SK_d, and the
+                    AUTH payloads use SK_pi and SK_pr, so those keys and the peer authentication
+                    depend on the PPK. The encryption and integrity keys of the first IKE SA (SK_ei,
+                    SK_er, SK_ai, SK_ar) are not changed by the PPK, so what that first IKE SA
+                    carries (identities, traffic selectors) is only as quantum-safe as its key
+                    exchange. RFC 9867, a later specification, addresses that; it is not implemented
+                    here.
                   </p>
                   {ppkEnabled && (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -5381,15 +5459,32 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         </span>
                       </label>
                       <p className="type-small text-muted-foreground md:col-span-3">
-                        Leave a value empty to give that peer no PPK. Two different values, or one
-                        peer without a value while a PPK is required, make the exchange fail; the
-                        reason shown below is the daemon's own log line.
+                        Leave a value empty to give that peer no PPK. With “require” chosen, a peer
+                        without a value is refused: the peer that does hold the PPK insists on it.
+                        Two different values also make the exchange fail. If neither peer has a
+                        value there is no PPK at all, so a required PPK cannot be run. The reason
+                        shown for a refusal is the daemon's own log line.
                       </p>
                     </div>
                   )}
                 </div>
                 {authMode === 'dual' && compositeRun && (
                   <label className="max-md:min-h-touch flex items-center gap-2 cursor-pointer border-t border-border pt-3">
+                    <input
+                      type="checkbox"
+                      data-testid="vpn-composite-wrong-resp-cert"
+                      checked={compositeWrongRespCert}
+                      onChange={(e) => setCompositeWrongRespCert(e.target.checked)}
+                      className="w-3 h-3 accent-primary"
+                    />
+                    <span className="text-xs text-foreground">
+                      Give the initiator a different certificate for the responder (the exchange
+                      should be refused)
+                    </span>
+                  </label>
+                )}
+                {authMode === 'dual' && compositeRun && (
+                  <label className="max-md:min-h-touch flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
                       data-testid="vpn-composite-wrong-cert"
@@ -5573,7 +5668,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           />
                         )}
                         <span className="type-small text-muted-foreground mr-4">
-                          Keys generated in worker HSM
+                          {clientAlg === 'COMPOSITE'
+                            ? 'Key generated in the VPN daemon'
+                            : 'Keys generated in worker HSM'}
                         </span>
                       </div>
                       {clientAlg === 'COMPOSITE' && (
@@ -5761,7 +5858,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                           />
                         )}
                         <span className="type-small text-muted-foreground mr-4">
-                          Keys generated in worker HSM
+                          {serverAlg === 'COMPOSITE'
+                            ? 'Key generated in the VPN daemon'
+                            : 'Keys generated in worker HSM'}
                         </span>
                       </div>
                       {serverAlg === 'COMPOSITE' && (

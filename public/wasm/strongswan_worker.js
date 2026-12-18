@@ -497,14 +497,26 @@ self.onmessage = (e) => {
             M.stringToUTF8(str, ptr, n)
             return ptr
           }
-          const pemPtr = M._wasm_gen_composite(
-            cstr(args.type),
-            cstr(args.dn),
-            args.days | 0,
-            cstr(args.keyPath),
-            cstr(args.certPath),
-            args.ca ? 1 : 0
-          )
+          const typePtr = cstr(args.type)
+          const dnPtr = cstr(args.dn)
+          const keyPathPtr = cstr(args.keyPath)
+          const certPathPtr = cstr(args.certPath)
+          let pemPtr = 0
+          try {
+            pemPtr = M._wasm_gen_composite(
+              typePtr,
+              dnPtr,
+              args.days | 0,
+              keyPathPtr,
+              certPathPtr,
+              args.ca ? 1 : 0
+            )
+          } finally {
+            M._free(typePtr)
+            M._free(dnPtr)
+            M._free(keyPathPtr)
+            M._free(certPathPtr)
+          }
           if (!pemPtr) {
             reply(1, {})
             break

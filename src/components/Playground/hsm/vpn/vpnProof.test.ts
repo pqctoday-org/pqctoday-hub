@@ -79,3 +79,24 @@ describe('findRefusal', () => {
     expect(findRefusal([L('initiator', 'IKE_SA wasm[1] established between a...b')])).toBeNull()
   })
 })
+
+describe('findRefusal, peer without a PPK', () => {
+  it('names the initiator that requires a PPK the responder does not support', () => {
+    const r = findRefusal([
+      { role: 'initiator', text: '12:38:43 00[CFG] PPK required but peer does not support PPK' },
+    ])
+    expect(r?.role).toBe('initiator')
+    expect(r?.meaning).toMatch(/requires a post-quantum pre-shared key/)
+  })
+})
+
+describe('IKE_SA rekey ids', () => {
+  it('accepts any IKE_SA id other than 1, including 10 to 19', () => {
+    for (const id of ['2', '9', '10', '12', '19', '25', '100']) {
+      const s = summarizeVpnRun([
+        { role: 'initiator', text: `IKE_SA wasm[${id}] rekeyed between a...b` },
+      ])
+      expect(s.initiator.ikeSaRekeyed).toBe(`wasm[${id}]`)
+    }
+  })
+})

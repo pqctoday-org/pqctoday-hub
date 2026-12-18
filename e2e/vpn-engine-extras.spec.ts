@@ -110,6 +110,17 @@ test.describe('VPN workshop extras on the real engine', () => {
     const refusal = page.locator('[data-testid="vpn-proof-refusal"]')
     await expect(refusal).toBeVisible({ timeout: 90_000 })
     await expect(refusal).toContainText('MAC mismatched')
+    // The PPK was loaded on both peers before the AUTH check failed: no PPK row may be green.
+    for (const role of ['initiator', 'responder'] as Role[]) {
+      await expect(page.locator(`[data-testid="vpn-proof-ppk-${role}"]`)).toHaveAttribute(
+        'data-state',
+        'bad'
+      )
+    }
+    await expect(page.locator('[data-testid="vpn-proof-ppk-responder"]')).toContainText(
+      'before the exchange was refused'
+    )
+    await expect(page.locator('[data-state="ok"]')).toHaveCount(0)
     // The responder is the daemon that could not verify the AUTH payload.
     const responder = (await peerLines(page, 'responder')).join('\n')
     expect(responder).toMatch(/tried 1 shared key .* but MAC mismatched/)
@@ -142,6 +153,90 @@ test.describe('VPN workshop extras on the real engine', () => {
     expect(initiator).not.toMatch(/IKE_SA \S+\[\d+\] established between/)
   })
 
+  test('PPK: required but the SERVER has no value is refused by the peer that holds the PPK', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000)
+    await open(page, 'vpnMode=classical&vpnAuth=psk')
+    await page.locator('[data-testid="vpn-ppk-enable"]').check()
+    await page.locator('[data-testid="vpn-ppk-required"]').check()
+    await page.locator('[data-testid="vpn-ppk-server"]').fill('')
+    await startPsk(page)
+    const refusal = page.locator('[data-testid="vpn-proof-refusal"]')
+    await expect(refusal).toBeVisible({ timeout: 90_000 })
+    await expect(refusal).toContainText('PPK required but peer does not support PPK')
+    expect((await peerLines(page, 'initiator')).join('\n')).toContain(
+      'PPK required but peer does not support PPK'
+    )
+    const all = [
+      ...(await peerLines(page, 'initiator')),
+      ...(await peerLines(page, 'responder')),
+    ].join('\n')
+    expect(all).not.toMatch(/IKE_SA \S+\[\d+\] established between/)
+    await expect(page.locator('[data-state="ok"]')).toHaveCount(0)
+  })
+
+  test('The page-side algorithm matrix is disabled, with a reason, for SLH-DSA and composite', async ({
+    page,
+  }) => {
+    await open(page, 'vpnMode=classical&vpnAuth=dual')
+    for (const alg of [/SLH-DSA/, /Composite ML-DSA/]) {
+      await pick(page, 'Client authentication key type', alg)
+      await page.getByRole('tab', { name: 'Config' }).click()
+      await expect(page.locator('[data-testid="vpn-benchmark-blocked"]')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Run algorithm matrix' })).toBeDisabled()
+      await page.getByRole('tab', { name: 'Form' }).click()
+    }
+    await pick(page, 'Client authentication key type', /ML-DSA \(PQC\)/)
+    await page.getByRole('tab', { name: 'Config' }).click()
+    await expect(page.locator('[data-testid="vpn-benchmark-blocked"]')).toHaveCount(0)
+  })
+
+  test('PPK: required with no value on either peer cannot be started', async ({ page }) => {
+    await open(page, 'vpnMode=classical&vpnAuth=psk')
+    await page.locator('[data-testid="vpn-ppk-enable"]').check()
+    await page.locator('[data-testid="vpn-ppk-required"]').check()
+    await page.locator('[data-testid="vpn-ppk-client"]').fill('')
+    await page.locator('[data-testid="vpn-ppk-server"]').fill('')
+    await expect(page.locator('[data-testid="vpn-ppk-nothing"]')).toBeVisible()
+    await expect(page.locator('[data-testid="vpn-start-daemon"]')).toBeDisabled()
+  })
+
+  test('PPK proof belongs to the current run: a later run without PPK shows none', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000)
+    await open(page, 'vpnMode=classical&vpnAuth=psk')
+    await page.locator('[data-testid="vpn-ppk-enable"]').check()
+    await startPsk(page)
+    await expect(page.locator('[data-testid="vpn-proof-ppk-responder"]')).toHaveAttribute(
+      'data-state',
+      'ok',
+      { timeout: 120_000 }
+    )
+    await expect(page.locator('[data-testid="vpn-proof-ppk-initiator"]')).toHaveAttribute(
+      'data-state',
+      'ok'
+    )
+    // Start over, switch the PPK off and run again.
+    await page
+      .getByRole('button', { name: /start over/i })
+      .first()
+      .click()
+    await page.locator('[data-testid="vpn-ppk-enable"]').uncheck()
+    await startPsk(page)
+    await expect(page.locator('[data-testid="vpn-status-button"]')).toHaveText(
+      /Tunnel Established/i,
+      { timeout: 120_000 }
+    )
+    await expect(page.locator('[data-testid="vpn-proof-ppk"]')).toHaveCount(0)
+    const all = [
+      ...(await peerLines(page, 'initiator')),
+      ...(await peerLines(page, 'responder')),
+    ].join('\n')
+    expect(all).not.toContain('using PPK')
+  })
+
   test('ML-DSA-87 certificates (large signatures) complete the handshake', async ({ page }) => {
     test.setTimeout(300_000)
     await open(page, 'vpnMode=hybrid&vpnAuth=dual')
@@ -169,31 +264,42 @@ test.describe('VPN workshop extras on the real engine', () => {
     expect(all).not.toContain('signature validation failed')
   })
 
-  test('SLH-DSA-SHA2-128s certificates complete the handshake on both peers', async ({ page }) => {
-    test.setTimeout(420_000)
-    await open(page, 'vpnMode=classical&vpnAuth=dual')
-    await pick(page, 'Client authentication key type', /SLH-DSA/)
-    await pick(page, 'Client SLH-DSA parameter set', /SLH-DSA-SHA2-128s/)
-    await page
-      .getByRole('tab', { name: /Server Token/i })
-      .first()
-      .click()
-    await pick(page, 'Server authentication key type', /SLH-DSA/)
-    await pick(page, 'Server SLH-DSA parameter set', /SLH-DSA-SHA2-128s/)
-    await startCert(page)
-    await page.locator('text=/state change.*ESTABLISHED/').first().waitFor({ timeout: 180_000 })
-    await expect
-      .poll(async () => (await peerLines(page, 'initiator')).join('\n'), { timeout: 120_000 })
-      .toMatch(/authentication of '[^']+' with SLH_DSA_SHA2_128S successful/)
-    const init = await peerLines(page, 'initiator')
-    const resp = await peerLines(page, 'responder')
-    expect(verifiedBy(init, 'SLH_DSA_SHA2_128S')).toHaveLength(1)
-    expect(verifiedBy(resp, 'SLH_DSA_SHA2_128S')).toHaveLength(1)
-    // The signature the token made is the FIPS 205 size, and the page says so.
-    const body = await page.evaluate(() => document.body.innerText)
-    expect(body).toMatch(/SLH-DSA-SHA2-128s: certificate signed in the token, signature 7856 B/)
-    expect([...init, ...resp].join('\n')).not.toContain('exceeds the maximum packet size')
-  })
+  for (const [bits, sigBytes] of [
+    [128, 7856],
+    [192, 16224],
+    [256, 29792],
+  ] as const) {
+    test(`SLH-DSA-SHA2-${bits}s certificates complete the handshake on both peers`, async ({
+      page,
+    }) => {
+      test.setTimeout(900_000)
+      await open(page, 'vpnMode=classical&vpnAuth=dual')
+      await pick(page, 'Client authentication key type', /SLH-DSA/)
+      await pick(page, 'Client SLH-DSA parameter set', new RegExp(`SLH-DSA-SHA2-${bits}s`))
+      await page
+        .getByRole('tab', { name: /Server Token/i })
+        .first()
+        .click()
+      await pick(page, 'Server authentication key type', /SLH-DSA/)
+      await pick(page, 'Server SLH-DSA parameter set', new RegExp(`SLH-DSA-SHA2-${bits}s`))
+      await startCert(page)
+      await page.locator('text=/state change.*ESTABLISHED/').first().waitFor({ timeout: 600_000 })
+      const method = `SLH_DSA_SHA2_${bits}S`
+      await expect
+        .poll(async () => (await peerLines(page, 'initiator')).join('\n'), { timeout: 300_000 })
+        .toMatch(new RegExp(`authentication of '[^']+' with ${method} successful`))
+      const init = await peerLines(page, 'initiator')
+      const resp = await peerLines(page, 'responder')
+      expect(verifiedBy(init, method)).toHaveLength(1)
+      expect(verifiedBy(resp, method)).toHaveLength(1)
+      // The signature the token made is the FIPS 205 size, and the page says so.
+      const body = await page.evaluate(() => document.body.innerText)
+      expect(body).toContain(
+        `SLH-DSA-SHA2-${bits}s: certificate signed in the token, signature ${sigBytes} B`
+      )
+      expect([...init, ...resp].join('\n')).not.toContain('exceeds the maximum packet size')
+    })
+  }
 
   test('Rekey: both peers log the CHILD_SA and IKE_SA rekey (hybrid)', async ({ page }) => {
     test.setTimeout(240_000)
@@ -282,5 +388,28 @@ test.describe('VPN workshop extras on the real engine', () => {
     const init = (await peerLines(page, 'initiator')).join('\n')
     expect(init).toContain('received AUTHENTICATION_FAILED notify error')
     expect(init).not.toMatch(/IKE_SA \S+\[\d+\] established between/)
+  })
+
+  test('Composite: the initiator given the wrong responder certificate shows the refusal', async ({
+    page,
+  }) => {
+    test.setTimeout(300_000)
+    await open(page, 'vpnMode=classical&vpnAuth=dual')
+    await pick(page, 'Client authentication key type', /Composite ML-DSA/)
+    await page.locator('[data-testid="vpn-composite-wrong-resp-cert"]').check()
+    await startCert(page)
+    const refusal = page.locator('[data-testid="vpn-proof-refusal"]')
+    await expect(refusal).toBeVisible({ timeout: 120_000 })
+    await expect(refusal).toContainText('Initiator logged')
+    await expect(refusal).toContainText('no trusted MLDSA65_ECDSA_P256 public key found')
+    const init = (await peerLines(page, 'initiator')).join('\n')
+    expect(init).toMatch(/no trusted MLDSA65_ECDSA_P256 public key found for '([0-9a-f]{2}:){19}/)
+    expect(init).not.toMatch(/IKE_SA \S+\[\d+\] established between/)
+    // The responder accepted the initiator's signature: it verified it, whether or not it already
+    // logged ESTABLISHED. The banner must show either way.
+    const resp = (await peerLines(page, 'responder')).join('\n')
+    expect(resp).toMatch(/authentication of '[^']+' with MLDSA65_ECDSA_P256 successful/)
+    // The ordering the banner must survive: the responder is already established.
+    expect(resp).toMatch(/IKE_SA \S+\[\d+\] established between/)
   })
 })

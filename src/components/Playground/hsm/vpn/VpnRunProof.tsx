@@ -53,7 +53,10 @@ function Row({
 export const VpnRunProof: React.FC<VpnRunProofProps> = ({ logs, ppk, rekey, hybrid }) => {
   const peers = useMemo(() => summarizeVpnRun(logs), [logs])
   const refusal = useMemo(() => findRefusal(logs), [logs])
-  const anyEstablished = peers.initiator.established || peers.responder.established
+  // In IKEv2 the responder can log "established" before the initiator has verified the
+  // responder's AUTH and rejects it, so a run counts as up only when BOTH peers say so.
+  const bothEstablished = peers.initiator.established && peers.responder.established
+  const refused = !!refusal && !bothEstablished
   if (!ppk.enabled && !rekey.enabled && !refusal) return null
 
   const hasSecret: Record<VpnRole, boolean> = {
@@ -62,8 +65,9 @@ export const VpnRunProof: React.FC<VpnRunProofProps> = ({ logs, ppk, rekey, hybr
   }
 
   const ppkState = (p: PeerProof): 'ok' | 'pending' | 'bad' => {
-    if (p.ppkUsedFor) return 'ok'
-    return refusal && !anyEstablished ? 'bad' : 'pending'
+    if (refused) return 'bad'
+    if (p.ppkUsedFor === ppk.id && p.established && bothEstablished) return 'ok'
+    return 'pending'
   }
 
   return (
@@ -89,15 +93,28 @@ export const VpnRunProof: React.FC<VpnRunProofProps> = ({ logs, ppk, rekey, hybr
                 <Row key={r} testId={`vpn-proof-ppk-${r}`} state={st}>
                   <span className="font-semibold">{ROLE_LABEL[r]}</span>{' '}
                   {hasSecret[r] ? 'holds a PPK value' : 'holds no PPK value'}.{' '}
-                  {p.ppkUsedFor ? (
+                  {st === 'bad' && p.ppkUsedFor ? (
+                    <>
+                      Loaded the PPK for PPK_ID '{p.ppkUsedFor}' (it logged{' '}
+                      <span className="font-mono">using PPK</span>), but the exchange was refused,
+                      so the PPK did not protect a tunnel.
+                    </>
+                  ) : st === 'ok' ? (
                     <>
                       Logged{' '}
                       <span className="font-mono">using PPK for PPK_ID '{p.ppkUsedFor}'</span>
                       {p.usePpkNotify ? '; saw N(USE_PPK) in IKE_SA_INIT' : ''}
-                      {p.ppkIdNotify ? ' and N(PPK_ID) in IKE_AUTH' : ''}.
+                      {p.ppkIdNotify ? ' and N(PPK_ID) in IKE_AUTH' : ''}; the IKE_SA is
+                      established.
+                    </>
+                  ) : p.ppkUsedFor ? (
+                    <>
+                      Logged{' '}
+                      <span className="font-mono">using PPK for PPK_ID '{p.ppkUsedFor}'</span>;
+                      waiting for the IKE_SA to be established.
                     </>
                   ) : st === 'bad' ? (
-                    <>No “using PPK” line: the PPK was not applied for this peer.</>
+                    <>No “using PPK” line was logged before the exchange was refused.</>
                   ) : (
                     <>No “using PPK” line yet.</>
                   )}
@@ -152,7 +169,7 @@ export const VpnRunProof: React.FC<VpnRunProofProps> = ({ logs, ppk, rekey, hybr
         </div>
       )}
 
-      {refusal && !anyEstablished && (
+      {refused && refusal && (
         <div
           data-testid="vpn-proof-refusal"
           className="rounded border border-status-error/40 bg-status-error/10 p-2 space-y-1"

@@ -76,7 +76,7 @@ export function summarizeVpnRun(logs: ProofLogLine[]): Record<VpnRole, PeerProof
       p.ppkIdNotify = true
     }
     if ((m = /using PPK for PPK_ID '([^']*)'/.exec(t))) p.ppkUsedFor = m[1]
-    if ((m = /IKE_SA (\S+\[[2-9]\d*\]) rekeyed between/.exec(t))) p.ikeSaRekeyed = m[1]
+    if ((m = /IKE_SA (\S+\[(?!1\])\d+\]) rekeyed between/.exec(t))) p.ikeSaRekeyed = m[1]
     if (/rekeyed CHILD_SA \S+\{\d+\} with SPIs \S+ \S+ with \S+\{\d+\} with SPIs/.test(t)) {
       p.childSaRekeyed = true
     }
@@ -98,6 +98,14 @@ export function summarizeVpnRun(logs: ProofLogLine[]): Record<VpnRole, PeerProof
 export function findRefusal(logs: ProofLogLine[]): RefusalReason | null {
   for (const l of logs) {
     if (!l.role) continue
+    if (/PPK required but peer does not support PPK/.test(l.text)) {
+      return {
+        role: l.role,
+        line: l.text,
+        meaning:
+          'This peer requires a post-quantum pre-shared key, and the other peer did not accept one (its IKE_SA_INIT response carried no USE_PPK notification), so it refused to continue.',
+      }
+    }
     if (/selected peer config '[^']*' unacceptable: PPK policy mismatch/.test(l.text)) {
       return {
         role: l.role,
