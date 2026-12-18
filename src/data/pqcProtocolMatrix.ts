@@ -509,7 +509,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         title:
           'draft-harrison-sshm-mlkem-03 — Pure ML-KEM KEX for SSH (mlkem512-sha256, mlkem768-sha256, mlkem1024-sha384)',
         url: 'https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/',
-        date: '2026-11-23',
+        date: '2026-11-22',
       },
       {
         id: 'draft-sfluhrer-ssh-mldsa',
@@ -545,7 +545,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'individual-draft',
         stageNote:
-          'Individual Internet-Draft (draft-harrison-sshm-mlkem-03, 2026-11-23), not adopted by the SSHM working group. Its three method names are in the IANA SSH key exchange registry as MAY.',
+          'Individual Internet-Draft (draft-harrison-sshm-mlkem-03, 2026-11-22), not adopted by the SSHM working group. Its three method names are in the IANA SSH key exchange registry as MAY.',
         note: 'Method names: mlkem512-sha256, mlkem768-sha256, mlkem1024-sha384. The CNSA 2.0 SSH profile (draft-becker-cnsa2-ssh-profile-08, Independent Submission) requires mlkem1024-sha384 and allows no other key exchange. Stock OpenSSH 10.6 does not implement pure ML-KEM.',
         refs: [
           {
@@ -553,7 +553,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             id: 'draft-harrison-sshm-mlkem',
             title: 'Pure ML-KEM KEX for SSH',
             url: 'https://datatracker.ietf.org/doc/draft-harrison-sshm-mlkem/',
-            publishedOn: '2026-11-23',
+            publishedOn: '2026-11-22',
           },
         ],
       },
