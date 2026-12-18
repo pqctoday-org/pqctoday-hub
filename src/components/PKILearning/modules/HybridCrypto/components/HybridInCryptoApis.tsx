@@ -165,7 +165,7 @@ const MATRIX: MatrixRow[] = [
     kemApi: NOT_OFFERED,
     sigApi: NOT_OFFERED,
     sources: [
-      { label: '4.1.0', refId: 'OpenSSL-4-1-0-Release' },
+      { label: '4.1.1', refId: 'OpenSSL-4-1-1-Release' },
       { label: '3.5 groups', refId: 'OpenSSL-SSL-CTX-set1-curves-3-5' },
       { label: '3.6', refId: 'OpenSSL-3-6-Release-Notes' },
     ],
@@ -231,13 +231,13 @@ const MATRIX: MatrixRow[] = [
     sources: [{ label: '5.9.4', refId: 'wolfSSL-5-9-4-Release' }],
   },
   {
-    name: 'liboqs 0.16 / oqs-provider 0.12',
+    name: 'liboqs 0.17 / oqs-provider 0.12',
     pure: 'ML-KEM, ML-DSA, SLH-DSA and more',
     tls: 'Hybrid groups offered; on OpenSSL 3.5+ OpenSSL’s own are used',
     kemApi: NOT_OFFERED,
     sigApi: 'Not offered: the experimental composite integration was removed',
     sources: [
-      { label: 'liboqs 0.16.0', refId: 'liboqs-0-16-0-Release' },
+      { label: 'liboqs 0.17.0', refId: 'liboqs-0-17-0-Release' },
       { label: 'oqs-provider 0.12.0', refId: 'oqs-provider-0-12-0-Release' },
     ],
   },

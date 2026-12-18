@@ -678,6 +678,12 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             resistance. The PSK is rotated periodically. WireGuard&apos;s classical security holds
             even if Rosenpass is compromised; the post-quantum protection does not.
           </p>
+          <p className="text-xs text-muted-foreground mt-2">
+            Classic McEliece is under review. On 1 October 2026 the German BSI advised against it in
+            new developments while reporting no practical attack, and liboqs 0.17.0 (9 December
+            2026) turns it off by default ahead of removing it in 0.18.0. A deployment that relies
+            on Rosenpass should follow how the project responds.
+          </p>
         </div>
       </section>
 
