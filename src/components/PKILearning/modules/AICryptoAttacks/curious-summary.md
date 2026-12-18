@@ -14,4 +14,4 @@ The immediate practical risk from AI is not a sudden collapse of post-quantum or
 
 ## What's Happening
 
-Defenders protect cryptographic systems against AI-assisted attackers with disciplined engineering: pre-commit secret push protection and short-lived workload identity, fast patching of cryptographic libraries (discovery now outpaces patching), human-in-the-loop review around AI coding tools, immutable non-exportable HSM key policies, and attack-based side-channel evaluation for embedded targets.
+Defenders protect cryptographic systems against AI-assisted attackers with disciplined engineering: secret push protection and short-lived workload identity, fast patching of cryptographic libraries (discovery now outpaces patching), human-in-the-loop review around AI coding tools, immutable non-exportable HSM key policies, and attack-based side-channel evaluation for embedded targets.

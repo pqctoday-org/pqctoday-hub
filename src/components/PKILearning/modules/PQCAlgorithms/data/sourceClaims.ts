@@ -650,7 +650,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-E06': {
     id: 'ALG-E06',
-    text: 'For software and firmware signing, the NSA CNSA 2.0 FAQ also approves single-tree Leighton-Micali Signature (LMS) and eXtended Merkle Signature Scheme (XMSS) parameters from NIST SP 800-208 using SHA-256/192 or SHA-256/256 for all classification levels.',
+    text: 'For software and firmware signing, the NSA CNSA 2.0 FAQ also approves single-tree Leighton-Micali Signature (LMS) and eXtended Merkle Signature Scheme (XMSS) parameters from NIST SP 800-208 using all parameter sets for all classification levels (LMS with SHA-256/192 recommended).',
     sourceId: 'NSA CNSA 2.0 FAQ',
     edition: 'CNSA 2.0 Frequently Asked Questions, 2026-10',
     locator: 'Background, Table: Commercial National Security Algorithm Suite 2.0, pp. 7-8',

@@ -48,7 +48,7 @@ const PLACES: Record<string, Place> = {
   },
   'WN-12': {
     ...OMB_M_26_15,
-    locator: 'Section 4 Phased Migration Schedule and Deadlines, PDF pp. 5–7',
+    locator: 'Section 3.D Plan Submission, PDF pp. 4–5',
   },
   'WN-02': { ...IR_8547, locator: 'Section 4 PQC Standards Transition Timeline, PDF p. 20' },
   'WN-03': {

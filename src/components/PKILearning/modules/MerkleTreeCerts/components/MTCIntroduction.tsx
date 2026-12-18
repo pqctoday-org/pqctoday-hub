@@ -162,11 +162,12 @@ export const MTCIntroduction: React.FC<MTCIntroductionProps> = ({ onNavigateToWo
           Post-quantum digital signatures are dramatically larger than their classical counterparts.
           This model uses a raw <InlineTooltip term="ECDSA">ECDSA</InlineTooltip> P-256 signature
           input of <strong>64 B</strong>, an <InlineTooltip term="ML-DSA">ML-DSA-44</InlineTooltip>{' '}
-          signature is <strong>2,420 B</strong> &mdash; a <strong>37&times;</strong> increase. In a
-          typical TLS handshake the server sends a leaf and one intermediate certificate (two public
-          keys and two certificate signatures; the root is already in the client&apos;s trust
-          store), signs the handshake once more in CertificateVerify, and usually adds Certificate
-          Transparency <InlineTooltip term="SCT">SCTs</InlineTooltip>.
+          signature is <strong>2,420 B</strong> &mdash; an increase of{' '}
+          <strong>about 38&times;</strong>. In a typical TLS handshake the server sends a leaf and
+          one intermediate certificate (two public keys and two certificate signatures; the root is
+          already in the client&apos;s trust store), signs the handshake once more in
+          CertificateVerify, and usually adds Certificate Transparency{' '}
+          <InlineTooltip term="SCT">SCTs</InlineTooltip>.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
           <div className="bg-muted/50 rounded-lg p-3 border border-border text-center">

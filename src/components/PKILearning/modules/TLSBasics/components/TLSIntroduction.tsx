@@ -71,9 +71,9 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <InlineTooltip term="TLS">TLS</InlineTooltip> 1.3 is the latest version of the Transport
           Layer Security protocol, securing virtually all HTTPS traffic on the internet. It is
           specified by RFC 9846 (July 2026), which obsoleted the original RFC 8446. It was a major
-          overhaul from TLS 1.2, removing insecure legacy features and introducing mandatory{' '}
-          <InlineTooltip term="Forward Secrecy">forward secrecy</InlineTooltip>, a faster 1-RTT
-          handshake, and a dramatically simplified cipher suite list.
+          overhaul from TLS 1.2, removing insecure legacy features and introducing{' '}
+          <InlineTooltip term="Forward Secrecy">forward secrecy</InlineTooltip> for public-key key
+          exchange, a faster 1-RTT handshake, and a dramatically simplified cipher suite list.
         </p>
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
@@ -87,7 +87,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <div>
             <div className="text-sm font-bold text-primary mb-1">Added</div>
             <ul className="text-xs text-muted-foreground space-y-1">
-              <li>Mandatory ECDHE forward secrecy</li>
+              <li>Forward secrecy from (EC)DHE and KEM key exchange</li>
               <li>
                 0-RTT early data (optional){' '}
                 <span className="text-status-warning font-normal">
@@ -177,8 +177,9 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <Key size={20} /> Key Exchange: Classical, PQC, and Hybrid
         </h2>
         <p className="text-foreground/80 leading-relaxed mb-3">
-          TLS 1.3 uses ephemeral key exchange for every connection, ensuring forward secrecy. With
-          post-quantum cryptography (PQC), three approaches are available:
+          TLS 1.3 gets forward secrecy from its ephemeral (EC)DHE or KEM key exchange (PSK-only
+          resumption has none). With post-quantum cryptography (PQC), three approaches are
+          available:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
@@ -188,8 +189,8 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
             <p className="text-xs text-muted-foreground">
               <InlineTooltip term="X25519">X25519</InlineTooltip>,{' '}
               <InlineTooltip term="P-256">P-256</InlineTooltip>,{' '}
-              <InlineTooltip term="P-384">P-384</InlineTooltip>. Fast and small (~32 byte keys).
-              Vulnerable to quantum computers.
+              <InlineTooltip term="P-384">P-384</InlineTooltip>. Fast and small (X25519 32 B; P-256
+              65 B; P-384 97 B). Vulnerable to quantum computers.
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
@@ -245,7 +246,7 @@ export const TLSIntroduction: React.FC<TLSIntroductionProps> = ({ onNavigateToSi
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground font-mono text-xs">3.</span>
             <span className="text-foreground/80">
-              <strong className="text-success">Master Secret</strong> — produces{' '}
+              <strong className="text-success">Main Secret</strong> — produces{' '}
               <code className="text-xs bg-muted px-1 rounded">CLIENT_TRAFFIC_SECRET_0</code> and{' '}
               <code className="text-xs bg-muted px-1 rounded">SERVER_TRAFFIC_SECRET_0</code> for
               application data

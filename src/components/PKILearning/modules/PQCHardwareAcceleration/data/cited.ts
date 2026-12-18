@@ -303,7 +303,7 @@ export const ISA_MATRIX: IsaRow[] = [
 
 export const CITED_FACTS = {
   dilithiumAvx2:
-    'Reference C vs AVX2 on Skylake: ML-DSA’s NTT-based polynomial multiplication is about 4.5× faster, and a whole signature about 3.4× faster (1,157,783 vs 344,174 cycles, median).',
+    'Reference C vs AVX2: the NTT-based polynomial multiplication is about 4.5× faster (Haswell), and a whole signature about 3.4× faster on Skylake (1,157,783 vs 344,174 median cycles).',
   sphincsAvx2:
     'The SPHINCS+ AVX2 code computes 8 SHA-256 or 4 Keccak (SHAKE) hashes in parallel, filling the vector register with independent tree nodes.',
   keccakArm:

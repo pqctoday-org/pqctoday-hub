@@ -83,7 +83,7 @@ export const KEY_POLICY_TEMPLATES: readonly KeyPolicyTemplate[] = [
     explanation:
       'Allowing unrestricted key-import/unwrap templates without modern authenticated wrapping (AES-KW / OAEP) risks exposing historical padding-oracle behaviour on import error paths (AI-5.5 classical baseline, non-AI) and permits unconstrained unwrapped key attributes.',
     remediation:
-      'Restrict CKA_UNWRAP_TEMPLATE / CKA_WRAP_TEMPLATE to approved mechanisms (e.g., AES-KW or RSA-OAEP / ML-KEM envelope wrapping) with uniform error handling.',
+      'Restrict permitted mechanisms with CKA_ALLOWED_MECHANISMS (e.g., AES-KW or RSA-OAEP / ML-KEM envelope wrapping) and constrain key attributes with CKA_WRAP_TEMPLATE / CKA_UNWRAP_TEMPLATE, with uniform error handling.',
     claimIds: ['AI-5.2', 'AI-5.5'],
   },
   {
@@ -138,7 +138,7 @@ export const POLICY_SETTING_META: readonly PolicySettingMeta[] = [
     key: 'ckaWrapTemplateRestricted',
     label: 'Strict CKA_WRAP_TEMPLATE / CKA_UNWRAP_TEMPLATE',
     expectedSafeValue: true,
-    meaning: 'Locks permitted mechanisms and resulting attributes on wrapped/unwrapped objects.',
+    meaning: 'Locks required attributes of keys to be wrapped and the attributes applied to unwrapped keys.',
   },
   {
     key: 'dualControlRequired',

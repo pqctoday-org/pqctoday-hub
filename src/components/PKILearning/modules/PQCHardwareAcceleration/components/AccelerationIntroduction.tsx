@@ -943,7 +943,7 @@ export const AccelerationIntroduction: React.FC<AccelerationIntroductionProps> =
                 rel="noopener noreferrer"
                 className="underline"
               >
-                FIPS 206
+                FIPS 206 (planned)
               </a>
             </p>
           </div>

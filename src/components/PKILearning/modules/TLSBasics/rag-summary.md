@@ -6,15 +6,15 @@ The TLS Basics module provides a comprehensive introduction to Transport Layer S
 
 ## Key Concepts
 
-- **TLS 1.3 improvements**: removed RSA key exchange (no forward secrecy), CBC cipher modes, renegotiation, and compression; added mandatory ECDHE forward secrecy, 0-RTT early data, and encrypted handshake messages; simplified to 5 cipher suites and 1-RTT handshake
+- **TLS 1.3 improvements**: removed RSA key exchange (no forward secrecy), CBC cipher modes, renegotiation, and compression; added forward secrecy from the ephemeral (EC)DHE or KEM key exchange (PSK-only resumption has none), 0-RTT early data, and encrypted handshake messages; simplified to 5 cipher suites and 1-RTT handshake
 - **TLS 1.3 cipher suites** specify only symmetric encryption and hash (key exchange negotiated separately): TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_CHACHA20_POLY1305_SHA256, TLS_AES_128_CCM_SHA256, TLS_AES_128_CCM_8_SHA256
 - **Key exchange approaches**:
-  - **Classical (ECDH)** — X25519, P-256, P-384; fast with small keys (~32 B); quantum-vulnerable
+  - **Classical (ECDH)** — X25519, P-256, P-384; fast with small keys (X25519 32 B; P-256 65 B; P-384 97 B); quantum-vulnerable
   - **PQC (ML-KEM)** — ML-KEM-512/768/1024 (`draft-ietf-tls-mlkem-11`, in the RFC Editor queue); quantum-resistant; larger keys (~1,184 B for ML-KEM-768)
   - **Hybrid** — X25519MLKEM768 (RFC 10024, TLS NamedGroup codepoint `0x11EC`) combines X25519 and ML-KEM-768; broadly deployed across Chrome, Edge, Firefox, Safari (iOS 26 & macOS 26), OpenSSL 3.5+, Go 1.24+, Cloudflare, and AWS; secure even if one algorithm is broken
 - **HelloRetryRequest (HRR)** — per RFC 9846 §4.2.4, the server sends an HRR when client and server share a supported group but the ClientHello carried no key_share for the group the server selects; the client retries with that key share (2-RTT). If no group is supported by both sides, no HRR is possible and the server aborts with a handshake_failure alert. A hybrid such as X25519MLKEM768 is its own NamedGroup codepoint (RFC 10024): a classical-only client matches only if the server also supports plain X25519 as a separate group, and that classical fallback needs a policy that prevents silent downgrade
-- **HKDF key schedule**: derives all session keys through Extract and Expand operations — Early Secret (from PSK), Handshake Secret (from ECDHE/KEM shared secret, producing client and server handshake traffic secrets), and Master Secret (producing application traffic secrets)
-- **Forward secrecy** — TLS 1.3 mandates ephemeral key exchange for every connection; session keys cannot be recovered even if long-term keys are compromised
+- **HKDF key schedule**: derives all session keys through Extract and Expand operations — Early Secret (from PSK), Handshake Secret (from ECDHE/KEM shared secret, producing client and server handshake traffic secrets), and Main Secret (producing application traffic secrets)
+- **Forward secrecy** — TLS 1.3 gets forward secrecy from the ephemeral (EC)DHE or KEM key exchange (PSK-only resumption has none); session keys cannot be recovered even if long-term keys are compromised
 - **HNDL threat** — adversaries can record TLS-encrypted traffic today and decrypt it once quantum computers break the ECDH key exchange, recovering the symmetric session keys
 - **PQC size trade-off** — ML-KEM-768 public keys are approximately 1,184 B versus 32 B for X25519, increasing handshake overhead; in the Hub's measured sample capture (seven handshake-layer messages, leaf and intermediate certificates) the handshake is 2,233 B for X25519 with RSA-2048, 4,499 B for X25519MLKEM768 with RSA-2048 and 16,944 B for ML-KEM-768 with ML-DSA-65; no handshake time was measured
 - **Mutual TLS (mTLS)** — the simulator supports both standard TLS and mutual authentication where both client and server present certificates

@@ -33,7 +33,7 @@ export const SAMPLE_REPO_FILES: readonly RepoSecretArtifact[] = [
     ].join('\n'),
     regexDetectable: true,
     whyRegexMissesOrHits:
-      'Matches simple prefix/assignment regexes (`SIGNING_API_TOKEN=...`), so pre-commit push protection can block it before push.',
+      'Matches simple prefix/assignment regexes (`SIGNING_API_TOKEN=...`), so push protection can block it before push.',
     remediationTitle: 'Remove static token, revoke & use workload OIDC',
     remediationSteps: [
       'Block commit with push protection before it reaches remote history.',

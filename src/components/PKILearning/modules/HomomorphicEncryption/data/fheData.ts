@@ -229,7 +229,7 @@ export const FHE_IMPLEMENTATIONS: FheImplementation[] = [
     id: 'fhe-rs',
     name: 'fhe.rs',
     maintainer: 'tlepoint',
-    license: 'BSD-3-Clause',
+    license: 'MIT',
     schemes: 'BFV',
     wasm: 'Rust library; no supported browser package documented here',
     caveat: 'Listed for coverage; this module has no local performance or interoperability run',

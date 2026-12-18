@@ -88,8 +88,8 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           revocation. RFC 5280 Section 3 presents an architectural model, while RFC 6960 (
           <InlineTooltip term="OCSP">OCSP</InlineTooltip>) and RFC 5280 Section 5 (
           <InlineTooltip term="Certificate Revocation List">CRL</InlineTooltip>s) define the
-          revocation checking mechanisms that relying parties use to verify certificate validity in
-          real time.
+          revocation checking mechanisms that relying parties use to verify certificate validity
+          (CRLs are published periodically; OCSP answers on demand).
         </p>
         <PKICertificateLifecycleDiagram />
       </section>
@@ -162,7 +162,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-3">
           Certificate issuance and verification rely on{' '}
           <InlineTooltip term="Digital Signature">digital signatures</InlineTooltip> as defined in
-          RFC 5280 Section 4.1.1.2. The CA signs the TBSCertificate using its private key, and any
+          RFC 5280 Section 4.1.1.3. The CA signs the TBSCertificate using its private key, and any
           relying party can verify the signature using the CA&apos;s public key from a trusted root
           store.
         </p>
@@ -364,10 +364,10 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
           <div className="flex items-start gap-2">
             <GitBranch size={16} className="text-primary mt-0.5 shrink-0" />
             <p className="text-xs text-muted-foreground">
-              <strong className="text-foreground">Tradeoff:</strong> MTC clients must periodically
-              fetch transparency service updates (similar to CRLite). This trades per-handshake size
-              for background data synchronization &mdash; a favorable tradeoff for high-traffic
-              servers and constrained IoT devices.
+              <strong className="text-foreground">Tradeoff:</strong> MTC clients that want smaller
+              landmark-relative certificates may periodically fetch trusted-subtree updates (similar
+              to CRLite). This trades per-handshake size for background data synchronization &mdash;
+              a favorable tradeoff for high-traffic servers and constrained IoT devices.
             </p>
           </div>
         </div>
