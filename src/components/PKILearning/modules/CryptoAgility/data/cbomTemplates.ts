@@ -504,11 +504,18 @@ export const CBOM_CYCLONEDX_SAMPLE = {
         algorithmProperties: {
           primitive: 'hash',
           parameterSetIdentifier: '160',
-          classicalSecurityLevel: 80,
           nistQuantumSecurityLevel: 0,
         },
         oid: '1.3.14.3.2.26',
       },
+      // classicalSecurityLevel is an integer in CycloneDX, so no value is given for SHA-1:
+      // its collision resistance is below 80 bits (NIST IR 8547 Table 8), not 80.
+      properties: [
+        {
+          name: 'classicalSecurityLevelNote',
+          value: '<80 bits (collision resistance; NIST IR 8547 Table 8)',
+        },
+      ],
     },
     {
       type: 'cryptographic-asset',
