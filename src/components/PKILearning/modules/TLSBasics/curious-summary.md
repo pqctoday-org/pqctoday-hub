@@ -14,4 +14,4 @@ The industry is already deploying "Hybrid" key exchange (X25519MLKEM768) to prot
 
 ### What's Happening
 
-Major browsers and CDN providers are already deploying hybrid key exchange (X25519MLKEM768) in production TLS 1.3, and the IETF published it as RFC 10024. Downgrade-memory proposals such as `draft-sheffer-tls-pqc-continuity` are still individual drafts under discussion, while the IETF PLANTS working group develops Merkle Tree Certificates to address certificate bloat.
+Major browsers and CDN providers are already deploying hybrid key exchange (X25519MLKEM768) in production TLS 1.3, and the IETF published it as RFC 10024. The downgrade-memory proposal `draft-sheffer-tls-pqc-continuity` is an individual draft (-02, June 2026) that expired in December 2026 without working-group adoption, while the IETF PLANTS working group develops Merkle Tree Certificates to address certificate bloat.
