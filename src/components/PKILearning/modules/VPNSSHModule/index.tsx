@@ -36,7 +36,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'The key exchange you pick run as a sample of PKCS#11 token operations in the browser HSM, with its client and server key-share byte counts set beside the specification values for that method.',
       limits:
-        'sntrup761 is not run here because its KEM is not bundled, so its figures are specification values only. For the other methods the run uses HSM token operations with a modeled transcript, so it does not establish a network connection, the complete SSH exchange or user authentication.',
+        'sntrup761 is not run in this step, so its figures here are specification values only; the PQC SSH Simulator in the Playground runs it in a real OpenSSH program. For the other methods the run uses HSM token operations with a modeled transcript, so it does not establish a network connection, the complete SSH exchange or user authentication.',
       withYourTools:
         'Run ssh -Q kex to list the key exchange methods your OpenSSH client supports, then ssh -vv followed by the host name, and find the kex algorithm line to see what your own connection negotiated.',
     },

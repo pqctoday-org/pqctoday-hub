@@ -136,6 +136,8 @@ export function parseEvent<T = Record<string, unknown>>(
 const MECH_NAMES: Record<number, string> = {
   0x1c: 'CKM_ML_DSA_KEY_PAIR_GEN',
   0x1d: 'CKM_ML_DSA',
+  0x1055: 'CKM_EC_EDWARDS_KEY_PAIR_GEN',
+  0x1057: 'CKM_EDDSA',
 }
 
 /**
@@ -180,9 +182,29 @@ export function mapPkcs11Event(
   }
 }
 
-// The KEX the shim currently runs for real (hardcoded in drive_kex until
-// M2a parameterizes it): OpenSSH's wire name, which is also the model's id.
+// The default real post-quantum KEX: OpenSSH's wire name, which is also the
+// model's id.
 export const REAL_KEX_ID = 'mlkem768x25519-sha256'
+// Every post-quantum KEX the OpenSSH 10.6p2 binary negotiates for real: its two
+// hybrid methods (RFC 10042 ML-KEM-768 + X25519, RFC 9941 sntrup761 + X25519).
+export const REAL_KEX_IDS: ReadonlySet<string> = new Set([REAL_KEX_ID, 'sntrup761x25519-sha512'])
+/** KEX choices only the real binary can run (the modeled engine has no sntrup761). */
+export const REAL_ONLY_KEX_OPTIONS = [
+  {
+    id: 'sntrup761x25519-sha512',
+    family: 'hybrid',
+    spec: 'RFC 9941',
+    clientShareBytes: 1158 + 32,
+    serverShareBytes: 1039 + 32,
+  },
+] as const
+/** Host-key choices only the real binary can run: OpenSSH 10.6's own hybrid
+ * ML-DSA-44 + Ed25519 key, and the classical ECDSA key that shows a
+ * post-quantum key exchange beside classical authentication. */
+export const REAL_ONLY_HOSTKEY_OPTIONS = [
+  { id: 'ssh-mldsa44-ed25519' },
+  { id: 'ecdsa-sha2-nistp256' },
+] as const
 // Default/primary real host-key id — kept for back-compat with existing callers
 // (e.g. the honesty-banner default combo). Prefer REAL_HOSTKEY_IDS for a
 // membership check.
@@ -216,11 +238,20 @@ export const REAL_HOSTKEY_IDS: ReadonlySet<string> = new Set([
   'ssh-slh-dsa-sha2-256f',
   'ssh-slh-dsa-shake-256s',
   'ssh-slh-dsa-shake-256f',
+  // OpenSSH 10.6 composite key: the connector signs it with two token keys.
+  'ssh-mldsa44-ed25519',
+  // Classical host key beside a post-quantum key exchange.
+  'ecdsa-sha2-nistp256',
 ])
 
 /** True when the chosen PQC combo is one the real binary actually runs. */
 export function isRealCombo(kex: string, hostKey: string): boolean {
-  return kex === REAL_KEX_ID && REAL_HOSTKEY_IDS.has(hostKey)
+  return REAL_KEX_IDS.has(kex) && REAL_HOSTKEY_IDS.has(hostKey)
+}
+
+/** A host key that leaves authentication without a post-quantum algorithm. */
+export function isClassicalHostKey(hostKey: string): boolean {
+  return hostKey === 'ecdsa-sha2-nistp256' || hostKey === 'ssh-ed25519'
 }
 
 // Public-key wire sizes by host-key algorithm (approx, for the size bars).
@@ -243,10 +274,12 @@ const HOST_PUBKEY_BYTES: Record<string, number> = {
   'ssh-slh-dsa-shake-256s': 64,
   'ssh-slh-dsa-shake-256f': 64,
   'ecdsa-sha2-nistp256': 65, // uncompressed P-256 point Q
+  'ssh-mldsa44-ed25519': 1312 + 32, // ML-DSA-44 public key followed by the Ed25519 one
 }
 // KEX init/reply share sizes by KEX algorithm.
 const KEX_SHARES: Record<string, [number, number]> = {
   'mlkem768x25519-sha256': [1184 + 32, 1088 + 32], // ML-KEM-768 pk/ct + X25519
+  'sntrup761x25519-sha512': [1158 + 32, 1039 + 32], // sntrup761 pk/ct + X25519 (RFC 9941)
   'curve25519-sha256': [32, 32],
   'ecdh-sha2-nistp256': [65, 65],
   'ecdh-sha2-nistp384': [97, 97],
@@ -328,18 +361,24 @@ export function mapRealEventsToResult(
   const start = parseEvent<{ kex: string; hostkey: string }>(events, 'kex_start')
   const hostSign = parseEvent<{ sig_len: number }>(events, 'host_key_sign')
   const userSign = parseEvent<{ user_sig_len: number }>(events, 'user_key_sign')
-  const newkeys = parseEvent<{ hostsign: string }>(events, 'newkeys')
+  const newkeys = parseEvent<{
+    hostsign: string
+    kex_negotiated?: string
+    hostkey_negotiated?: string
+  }>(events, 'newkeys')
   const success = parseEvent<{ usersign: string }>(events, 'userauth_success')
   const connection_ok = rv === 0 && success != null && newkeys != null
 
-  const kex = start?.kex ?? 'mlkem768x25519-sha256'
-  const hostalg = start?.hostkey ?? 'ssh-mldsa-65'
+  // Prefer the names OpenSSH reports it negotiated over the ones requested.
+  const kex = newkeys?.kex_negotiated ?? start?.kex ?? 'mlkem768x25519-sha256'
+  const hostalg = newkeys?.hostkey_negotiated ?? start?.hostkey ?? 'ssh-mldsa-65'
   const [clientShare, serverShare] = KEX_SHARES[kex] ?? [0, 0]
   const pub = HOST_PUBKEY_BYTES[hostalg] ?? 0
-  // Quantum-safe when the KEX uses ML-KEM and the host key uses ML-DSA or
-  // SLH-DSA (both PQC signature families the real binary can run).
+  // Quantum-safe when the KEX is one of the post-quantum hybrids and the host
+  // key uses ML-DSA (alone or in the hybrid key) or SLH-DSA.
   const quantum_safe =
-    kex.includes('mlkem') && (hostalg.includes('mldsa') || hostalg.includes('slh-dsa'))
+    (kex.includes('mlkem') || kex.includes('sntrup761')) &&
+    (hostalg.includes('mldsa') || hostalg.includes('slh-dsa'))
 
   const result: import('./openssh').SshHandshakeResult = {
     connection_ok,
@@ -406,7 +445,12 @@ export function canBuildNativeSshRecipe(r: import('./openssh').SshHandshakeResul
     r.token_module === 'softhsmv3 (WASM, embedded — real OpenSSH)' &&
     r.client_auth_algorithm === r.host_key_algorithm &&
     ((r.kex_algorithm === REAL_CLASSICAL.kex && r.host_key_algorithm === REAL_CLASSICAL.hostalg) ||
-      (r.kex_algorithm === REAL_PQC.kex && REAL_HOSTKEY_IDS.has(r.host_key_algorithm)))
+      // The pinned native example predates OpenSSH 10.6: it covers ML-KEM-768 +
+      // X25519 with a standalone ML-DSA or SLH-DSA key only.
+      (r.kex_algorithm === REAL_PQC.kex &&
+        REAL_HOSTKEY_IDS.has(r.host_key_algorithm) &&
+        r.host_key_algorithm !== 'ssh-mldsa44-ed25519' &&
+        !isClassicalHostKey(r.host_key_algorithm)))
   )
 }
 

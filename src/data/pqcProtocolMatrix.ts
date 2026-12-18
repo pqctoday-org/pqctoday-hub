@@ -660,7 +660,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
           pureKem: 'full',
           hybridKem: 'full',
           pureSig: 'full',
-          hybridSig: 'none',
+          hybridSig: 'full',
         },
         pureKemNote:
           'Modeled only: stock OpenSSH has no pure ML-KEM key exchange, so the tool shows token operations and message sizes, not an OpenSSH run.',
