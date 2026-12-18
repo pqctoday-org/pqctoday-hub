@@ -315,14 +315,14 @@ authorityKeyIdentifier = keyid:always
                 `    This is what a relying party checks: if the cert's serial appears here, reject it.\n\n`
               : '\n') +
             `  How do relying parties find this CRL? (S5-E — CDP & OCSP)\n` +
-            `    In production, every issued certificate contains a cRLDistributionPoints (CDP)\n` +
+            `    In production, most issued certificates contain a cRLDistributionPoints (CDP)\n` +
             `    extension (OID 2.5.29.31) that holds one or more URLs where the current CRL is hosted.\n` +
             `    Example CDP URL: http://pki.example.com/crl/root.crl\n` +
             `    Browsers and TLS stacks download the CRL from this URL to check revocation.\n\n` +
             `    OCSP (Online Certificate Status Protocol, RFC 6960) can provide revocation status instead of, or alongside, periodic CRL checks:\n` +
             `    instead of downloading a full CRL, the client queries an OCSP responder for a\n` +
             `    single certificate's status. The certificate's Authority Information Access (AIA)\n` +
-            `    extension (OID 1.3.6.1.5.5.7.48.1) contains the OCSP responder URL.\n` +
+            `    extension (OID 1.3.6.1.5.5.7.1.1) lists the OCSP responder URL (access method OID 1.3.6.1.5.5.7.48.1).\n` +
             `    OCSP Stapling (RFC 6066) lets the server pre-fetch and cache the OCSP response,\n` +
             `    eliminating the client's need to contact the OCSP responder directly.\n`
         )

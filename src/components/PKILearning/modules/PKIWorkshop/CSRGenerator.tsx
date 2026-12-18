@@ -636,7 +636,7 @@ distinguished_name = dn
               if (!algo || algo.group !== 'Quantum-Safe') return null
               const levelMap: Record<string, string> = {
                 '1': 'NIST Level 1 (~AES-128 security)',
-                '2': 'NIST Level 2 (~AES-128 target, Category 2)',
+                '2': 'NIST Level 2 (~SHA-256 collision search, Category 2)',
                 '3': 'NIST Level 3 (~AES-192 security)',
                 '5': 'NIST Level 5 (~AES-256 security)',
               }
@@ -655,7 +655,7 @@ distinguished_name = dn
               const algoLower = existingKey.algorithm.toLowerCase()
               if (!algoLower.includes('ml-dsa') && !algoLower.includes('slh-dsa')) return null
               // Derive level from algorithm name
-              if (algoLower.includes('-44')) label = 'NIST Level 2 (~AES-128 target, Category 2)'
+              if (algoLower.includes('-44')) label = 'NIST Level 2 (~SHA-256 collision search, Category 2)'
               else if (algoLower.includes('-65')) label = 'NIST Level 3 (~AES-192 security)'
               else if (algoLower.includes('-87')) label = 'NIST Level 5 (~AES-256 security)'
               else if (algoLower.includes('128')) label = 'NIST Level 1 (~AES-128 security)'

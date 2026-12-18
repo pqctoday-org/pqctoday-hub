@@ -81,7 +81,7 @@ const parseKeySize = (label: string): number => {
 const getNistLevelLabel = (algoId: string, keySizeLabel: string): string | null => {
   const levelMap: Record<string, string> = {
     '1': 'NIST Level 1 (~AES-128 security)',
-    '2': 'NIST Level 2 (~AES-128 target, Category 2)',
+    '2': 'NIST Level 2 (~SHA-256 collision search, Category 2)',
     '3': 'NIST Level 3 (~AES-192 security)',
     '5': 'NIST Level 5 (~AES-256 security)',
   }
