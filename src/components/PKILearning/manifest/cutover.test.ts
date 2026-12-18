@@ -707,7 +707,16 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
     expect(actual).toEqual(expected)
   })
   it('MODULE_PLAYGROUND_TOOL', () =>
-    expect(buildPlaygroundTools(MANIFESTS)).toEqual(golden.MODULE_PLAYGROUND_TOOL))
+    expect(buildPlaygroundTools(MANIFESTS)).toEqual({
+      ...golden.MODULE_PLAYGROUND_TOOL,
+      // Lessons whose playground tool already names them as its home now name the tool back.
+      'crypto-agility': 'cacp-kmip',
+      'iam-pqc': 'token-migration',
+      'secure-boot-pqc': 'firmware-signing',
+      'crypto-dev-apis': 'openssl-studio',
+      'confidential-computing': 'tee-channel',
+      qkd: 'kdf-derivation',
+    }))
   it('MODULE_TAXONOMY', () => {
     const hybrid = golden.MODULE_TAXONOMY['hybrid-crypto']
     const cryptoRegistry = golden.MODULE_TAXONOMY['crypto-registry']
@@ -744,6 +753,37 @@ describe('cut-over: manifests rebuild every legacy map (vs frozen golden)', () =
       'soc-implementation-pqc': {
         ...socImpl,
         standards: [socImpl.standards[0], 'RFC 10024', ...socImpl.standards.slice(1)],
+      },
+      'merkle-tree-certs': {
+        algorithms: ['ML-DSA'],
+        standards: ['FIPS 204', 'RFC 9162', 'draft-ietf-plants-merkle-tree-certs'],
+      },
+      'vpn-ssh-pqc': {
+        algorithms: ['ML-KEM', 'ML-DSA', 'ECDH'],
+        standards: ['RFC 9370', 'RFC 9941', 'RFC 10042'],
+      },
+      'api-security-jwt': {
+        algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
+        standards: ['JOSE', 'RFC 9964'],
+      },
+      'secure-boot-pqc': {
+        ...golden.MODULE_TAXONOMY['secure-boot-pqc'],
+        algorithms: ['ML-DSA', 'ML-KEM', 'SLH-DSA', 'LMS/XMSS'],
+      },
+      'pqc-101': {
+        ...golden.MODULE_TAXONOMY['pqc-101'],
+        standards: [
+          'FIPS 203',
+          'FIPS 204',
+          'FIPS 205',
+          'NIST IR 8547',
+          'OMB M-26-15',
+          'NSA CNSA 2.0',
+        ],
+      },
+      'pqc-candidates': {
+        ...golden.MODULE_TAXONOMY['pqc-candidates'],
+        standards: ['NIST IR 8545', 'BSI TR-02102-1'],
       },
       'cert-quantum-impact': {
         algorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA'],
