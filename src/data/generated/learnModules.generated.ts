@@ -728,7 +728,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
       'FIPS 140-3',
       'RFC 9180',
     ],
-    contentVersion: 2,
+    contentVersion: 3,
     seoTitle: 'Cloud-Native & SaaS PQC Migration — AWS, Azure, GCP & Hybrid TLS | PQC Today',
     niceStatementsTaught: [
       'K0698',
@@ -1345,7 +1345,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ECDSA', 'ML-DSA'],
     taxonomyStandards: ['MiCA', 'DORA', 'SOC 2', 'ISAE 3402', 'ISAE 3000'],
-    contentVersion: 2,
+    contentVersion: 3,
     seoTitle: 'Custody Governance & Assurance — Regulation, Insurance & Audits | PQC Today',
     seoDescription:
       'How a digital-asset custody design is evaluated, regulated, insured, and audited: Q1–Q6 evaluation patterns with Rule G1 checks, jurisdiction control maps with applicability gates, and SOC/ISAE/PoR limits.',
@@ -1444,7 +1444,7 @@ export const LEARN_MODULES: readonly LearnModuleRecord[] = [
     isCommonGround: false,
     taxonomyAlgorithms: ['ML-KEM', 'ML-DSA', 'SLH-DSA', 'Falcon', 'ECDSA'],
     taxonomyStandards: ['FIPS 203', 'FIPS 204', 'FIPS 205', 'PKCS#11', 'RFC 10024'],
-    contentVersion: 4,
+    contentVersion: 5,
     seoTitle: 'Custody PQC Migration — HSM, MPC, SLIP-39 & Smart Accounts | PQC Today',
     seoDescription:
       'What a quantum attacker changes for digital-asset custody and how to migrate: HSM/MPC/enclave deltas, PQ threshold research, SLIP-39 seeds, hardware wallet claims, and PQ smart accounts.',
