@@ -20,9 +20,9 @@ export const THRESHOLD_COMPARISON_ROWS: ThresholdComparisonRow[] = [
   {
     family: 'Classical Threshold Schnorr / EdDSA (today)',
     example: 'RFC 9591 FROST (secp256k1 / Ed25519)',
-    maturity: 'standard',
+    maturity: 'research',
     verifierCompatibility: 'Standard Schnorr / EdDSA verifier (quantum-vulnerable)',
-    rounds: '2 rounds (1 with preprocessing)',
+    rounds: '2 rounds',
     partyModel: 'Arbitrary t-of-n threshold',
     signatureSize: '64 B',
     claimId: 'DA-6.2a',
@@ -52,7 +52,7 @@ export const THRESHOLD_COMPARISON_ROWS: ThresholdComparisonRow[] = [
     example: 'Mithril / Efficient Threshold ML-DSA (ePrint 2026/013)',
     maturity: 'research',
     verifierCompatibility: 'Unmodified FIPS 204 ML-DSA verifier',
-    rounds: '3–4 rounds (small-group optimized)',
+    rounds: '3 rounds per attempt (small-group optimized, N ≤ 6)',
     partyModel: 'Small signing quorums (e.g., 2-of-3, 3-of-5)',
     signatureSize: '2,420 B (ML-DSA-44) / 3,309 B (ML-DSA-65)',
     claimId: 'DA-9.3a',
@@ -111,7 +111,7 @@ export const TAKEAWAY_MATRIX: TakeawayRow[] = [
   },
   {
     component: 'Enclave & hardware attestation chains (SGX/Nitro/SEV-SNP/TDX)',
-    quantumLimit: 'Platform endorsement roots use classical ECDSA P-256 / P-384 today',
+    quantumLimit: 'Platform endorsement roots use classical ECDSA P-256 / P-384 or RSA-4096 today',
     riskType: 'Future Forgery (Auth)',
     migrateNow: 'Track vendor migration (TPM 2.0 V185, SPDM 1.4.1, Caliptra 2.1); hybrid TLS now',
     maturity: 'vendor-shipped',
@@ -717,7 +717,7 @@ export const HW_CLAIM_CARDS: HwClaimCard[] = [
     id: 'blockstream-donjon-se',
     productLabel: 'Wallet MCU Hash-Based Timings & SE Side-Channel Risk',
     statement:
-      'Blockstream benchmarks hash-based schemes on Jade/Trezor/Ledger/BitBox02 while Ledger Donjon analyzes SE RAM/flash limits and EM/power side-channel leaks during PQ signing.',
+      'Blockstream benchmarks hash-based schemes on Jade/Trezor/Ledger/BitBox02 while Ledger Donjon analyzes embedded RAM/flash constraints and EM side-channel leaks during ML-KEM decryption on an STM32F4 MCU.',
     correctPart: 'transaction-signing',
     correctMaturity: 'research',
     explanation:
