@@ -50,7 +50,7 @@ export const content: ModuleContent = {
     getStandard('CIR-EU-2024-3144-EUCC-Amendment'),
     getStandard('CIR-EU-2025-2462-EUCC-Amendment'),
     getStandard('EUCC v2.0 ACM'), // not the duplicate row ECCG-ACM-v2 (same PDF)
-    getStandard('ECCG-ACM-v3-Draft-2026'),
+    getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
     getStandard('ENISA-Hybridization-Standardisation-Status'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('EIDAS-REG-910-2014'),
@@ -109,7 +109,7 @@ export const content: ModuleContent = {
   ],
 
   // The anchor product's change (build spec §5): adding ML-KEM and ML-DSA. The
-  // parameter sets are the ones EUCC ACM v2 recommends (plan r2 §5, Path C).
+  // parameter sets are the ones EUCC ACM v3 recommends (plan r2 §5, Path C).
   algorithms: [
     getAlgorithm('ML-KEM-768'),
     getAlgorithm('ML-DSA-65'),
@@ -133,6 +133,6 @@ export const content: ModuleContent = {
     workshopSummary:
       'The workshop provides two evidence-reading exercises: Decode the certificate claim walks through real Common Criteria and EUCC certificate records and Security Target excerpts (including global vs. sub-TSF EAL claims and exact evaluated PQC/LMS parameter sets) to separate supported claims from overclaims; Regulation-to-certificate trace maps remote and card-held qualified signing scenarios from eIDAS articles down to designated assessment bodies, Protection Profiles (such as EN 419 221-5 and BSI-CC-PP-0084), and certificate scope.',
     relatedStandards:
-      'Common Criteria CC:2022 Parts 1–5 and CEM, CCMC CC:2022 Transition Policy, CCDB-014 Assurance Continuity, and CCMC-011 CCRA/EUCC Coexistence; EUCC Implementing Regulation (EU) 2024/482 (with amendments 2024/3144 and 2025/2462), ECCG ACM v2 and v3, and SOG-IS cessation notice; eIDAS Regulation (EU) 910/2014 and eIDAS 2.0 (EU) 2024/1183, Implementing Regulations 2025/1567 and 2025/1570, ANSSI EN 419 221-5 / 419 241-2 PPs, and BSI-CC-PP-0084; NIAP CCEVS Policy #33, DSC cPP v2.1, Network Devices cPP v4.0, Application Software PP v2.0, TD1010, and TD1011.',
+      'Common Criteria CC:2022 Parts 1–5 and CEM, CCMC CC:2022 Transition Policy, CCDB-014 Assurance Continuity, and CCMC-011 CCRA/EUCC Coexistence; EUCC Implementing Regulation (EU) 2024/482 (with amendments 2024/3144 and 2025/2462), ECCG ACM v3 (published 3 December 2026; v2 archived), and SOG-IS cessation notice; eIDAS Regulation (EU) 910/2014 and eIDAS 2.0 (EU) 2024/1183, Implementing Regulations 2025/1567 and 2025/1570, ANSSI EN 419 221-5 / 419 241-2 PPs, and BSI-CC-PP-0084; NIAP CCEVS Policy #33, DSC cPP v2.1, Network Devices cPP v4.0, Application Software PP v2.0, TD1010, and TD1011.',
   },
 }

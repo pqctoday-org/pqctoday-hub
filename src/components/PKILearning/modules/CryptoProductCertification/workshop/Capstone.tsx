@@ -502,7 +502,7 @@ export const Capstone: FC<CertWorkshopStepProps> = ({ config }) => {
             />
             <TextField
               id="capstone-field-5"
-              label={<>Notes (QSCD cycle, ACM v2 hybridisation, PP version)</>}
+              label={<>Notes (QSCD cycle, ACM v3 hybridisation, PP version)</>}
 
               rows={3}
               value={s.eidas.notes}

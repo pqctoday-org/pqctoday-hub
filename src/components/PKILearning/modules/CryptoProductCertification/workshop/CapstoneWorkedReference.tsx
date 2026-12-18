@@ -68,7 +68,7 @@ export function CapstoneWorkedReference({
         : path === 'cc'
           ? [SHARED_SOURCES.ccPart2, SHARED_SOURCES.ccdb014]
           : path === 'eucc-eidas'
-            ? [SHARED_SOURCES.eidas, SHARED_SOURCES.eucc, SHARED_SOURCES.acm2]
+            ? [SHARED_SOURCES.eidas, SHARED_SOURCES.eucc, SHARED_SOURCES.acm3]
             : [SHARED_SOURCES.ptsV5, SHARED_SOURCES.ptsListing, SHARED_SOURCES.kmo]
 
   return (

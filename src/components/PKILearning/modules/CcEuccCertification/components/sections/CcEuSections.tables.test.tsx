@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /**
  * Every table in the Common Criteria lesson must read on a phone, including the worked-example tables
- * of "PQC under EUCC today (ACM v2)": below 640 px each row is a stacked block with its column
+ * of "PQC under EUCC today (ACM v3)": below 640 px each row is a stacked block with its column
  * headings as labels, from 640 px up it is a table, and nothing keeps a fixed minimum width. jsdom
  * does not apply Tailwind, so these assertions pin the markup and classes that produce that layout.
  */

@@ -225,12 +225,12 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
     recheck: 'https://eur-lex.europa.eu/eli/reg_impl/2024/482/oj/eng',
   },
   {
-    id: 'cpc-cceu-acm-v2-applicable-v3-draft',
+    id: 'cpc-cceu-acm-v3-applicable',
     claim:
-      'EUCC cryptography: ECCG ACM v2 (document dated April 2025; listed by ENISA 6 May 2025) is the applicable version and lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS, LMS with lattice hybridisation; ACM v3 is a draft (public review closed end of July 2026)',
+      'EUCC cryptography: ECCG ACM v3 (Version 3.0, December 2026; published 3 December 2026) is the applicable version and lists ML-KEM, FrodoKEM, ML-DSA, SLH-DSA, XMSS, LMS as recommended, with lattice hybridisation; v2 (document dated April 2025) is archived',
     source:
       'src/components/PKILearning/modules/CcEuccCertification/components/sections/CcEuSections.tsx',
-    asOf: '2026-09-24',
+    asOf: '2026-12-18',
     recheck: 'https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography_en',
   },
   {
@@ -393,11 +393,11 @@ export const FRESHNESS_CLAIMS: FreshnessClaim[] = [
       'https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules/search',
   },
   {
-    id: 'cert-shared-eucc-acm-v2',
+    id: 'cert-shared-eucc-acm-v3',
     claim:
-      'Crypto Product Certification: ECCG ACM v2 is the applicable EUCC cryptography (lists ML-KEM, ML-DSA and more; lattice KEMs hybridised); ACM v3 is still a draft',
+      'Crypto Product Certification: ECCG ACM v3 (published 3 December 2026) is the applicable EUCC cryptography (lists ML-KEM, ML-DSA and more; lattice KEMs hybridised)',
     source: 'src/components/PKILearning/modules/CryptoProductCertification/data/sharedData.ts',
-    asOf: '2026-09-24',
+    asOf: '2026-12-18',
     recheck: 'https://certification.enisa.europa.eu/',
   },
   {

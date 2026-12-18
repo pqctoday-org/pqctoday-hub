@@ -678,7 +678,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
         id: 'algorithms',
         title: 'Algorithms',
         question:
-          'The vendor adds ML-DSA for qualified signatures. What does the EUCC cryptography guidance (ACM v2, the version dated April 2025) say?',
+          'The vendor adds ML-DSA for qualified signatures. What does the EUCC cryptography guidance (ACM v3, published 3 December 2026) say?',
         options: [
           {
             id: 'hybrid',
@@ -686,7 +686,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'ML-DSA is an agreed mechanism, preferably ML-DSA-87 or ML-DSA-65, and lattice-based schemes should be combined with a classical mechanism rather than used standalone',
             correct: true,
             feedback:
-              'Right. ACM v2 lists ML-DSA and recommends the highest standardised parameter set (ML-DSA-87 or -65). Its Note 51 says these novel primitives “shouldn’t be used in a standalone way” — hybridise, for example by concatenating signatures that must all verify.',
+              'Right. ACM v3 lists ML-DSA as recommended and recommends the highest standardised parameter set (ML-DSA-87 or -65, Note 57). Its Note 52 says these novel primitives “shouldn’t be used in a standalone way” — hybridise, for example by concatenating signatures that must all verify.',
           },
           {
             id: 'v3',
@@ -704,8 +704,8 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'ACM is the EU’s own list. It recommends ML-DSA-65/87 and hybridisation; NIST approval does not import NIST’s parameter choices into EUCC.',
           },
         ],
-        link: 'Algorithms: EUCC Guidelines on Cryptography v2 / ECCG ACM v2 — ML-DSA-65/87, hybridised with a classical signature',
-        sourceIds: ['EUCC v2.0 ACM'],
+        link: 'Algorithms: ECCG ACM v3 — ML-DSA-65/87, hybridised with a classical signature',
+        sourceIds: ['ECCG-Agreed-Cryptographic-Mechanisms-version-3'],
       },
       {
         id: 'validity',
@@ -911,7 +911,7 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
         id: 'algorithms',
         title: 'Algorithms',
         question:
-          'The card vendor wants a standalone post-quantum signature for long-lived qualified signatures. What does ACM v2 allow?',
+          'The card vendor wants a standalone post-quantum signature for long-lived qualified signatures. What does ACM v3 allow?',
         options: [
           {
             id: 'hash-based',
@@ -919,25 +919,25 @@ export const EIDAS_TRACE_SCENARIOS: readonly TraceScenario[] = [
               'Hash-based signatures (SLH-DSA at security level 3 or 5, LMS, XMSS) may be used standalone; stateful LMS/XMSS need their state protected against rollback',
             correct: true,
             feedback:
-              'Right. ACM v2 Note 53 makes hybridisation optional for hash-based schemes, Note 52 agrees the SLH-DSA parameter sets at security levels 3 and 5, and Note 54 treats the LMS/XMSS state as critical data.',
+              'Right. ACM v3 Note 54 makes hybridisation optional for hash-based schemes, Note 53 agrees the SLH-DSA parameter sets at security levels 3 and 5, and Note 55 treats the LMS/XMSS state as critical data.',
           },
           {
             id: 'mldsa-standalone',
             label: 'ML-DSA-44 standalone, because it is the smallest',
             correct: false,
             feedback:
-              'ACM v2 recommends ML-DSA-87 or -65 and says lattice schemes should not be used standalone.',
+              'ACM v3 recommends ML-DSA-87 or -65 and says lattice schemes should not be used standalone.',
           },
           {
             id: 'rsa',
             label: 'RSA-4096 standalone, because larger RSA keys resist quantum attack',
             correct: false,
             feedback:
-              'ACM v2 says RSA falls to Shor’s algorithm whatever its size. Where quantum resistance is required, RSA must be combined with a quantum-resistant mechanism.',
+              'ACM v3 says RSA falls to Shor’s algorithm whatever its size. Where quantum resistance is required, RSA must be combined with a quantum-resistant mechanism.',
           },
         ],
-        link: 'Algorithms: ACM v2 — hash-based signatures (SLH-DSA L3/L5, LMS, XMSS) may be standalone; lattice schemes hybrid',
-        sourceIds: ['EUCC v2.0 ACM'],
+        link: 'Algorithms: ACM v3 — hash-based signatures (SLH-DSA L3/L5, LMS, XMSS) may be standalone; lattice schemes hybrid',
+        sourceIds: ['ECCG-Agreed-Cryptographic-Mechanisms-version-3'],
       },
       {
         id: 'validity',
@@ -1088,11 +1088,11 @@ export const exercises: ExerciseItem[] = [
   {
     id: 'eucc-acm-hybrid',
     paths: ['eucc-eidas'],
-    title: 'What does ACM v2 expect of ML-DSA?',
+    title: 'What does ACM v3 expect of ML-DSA?',
     description:
       'Jump to the algorithms layer of the remote-signing trace and pick what the applicable EUCC cryptography guidance says.',
     observe:
-      'v2 vs v3: ACM v2 (document dated April 2025) already lists ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS and FrodoKEM, and expects lattice schemes hybridised; ACM v3 was published on 3 December 2026.',
+      'v2 vs v3: ACM v3 (published 3 December 2026, the applicable version) lists ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS and FrodoKEM as recommended and expects lattice schemes hybridised; v2 (document dated April 2025) is archived.',
     stepId: 'eidas-trace',
     config: { scenario: 'remote-signing', layer: 'algorithms' },
   },

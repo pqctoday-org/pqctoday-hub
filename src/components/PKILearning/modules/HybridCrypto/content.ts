@@ -104,7 +104,7 @@ export const content: ModuleContent = {
     getStandard('UK-NCSC-PQC-Whitepaper-2024'),
     getStandard('CA-CCCS-ITSP-40-111'),
     getStandard('EUCC v2.0 ACM'),
-    getStandard('ECCG-ACM-v3-Draft-2026'), // draft, not yet applicable
+    getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
     getStandard('ENISA-Hybridization-Standardisation-Status'),
     getStandard('ETSI TS 103 744'),
     getStandard('ETSI-TR-103-966'),
