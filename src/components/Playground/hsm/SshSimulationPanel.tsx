@@ -117,10 +117,14 @@ export function SshSimulationPanel() {
   // implicit comparison run).
   const pqcKexOptions = useMemo(() => SSH_KEX_OPTIONS.filter((o) => o.family !== 'classical'), [])
   const pqcKexFamily = SSH_KEX_OPTIONS.find((o) => o.id === pqcKex)?.family
-  // ML-DSA/SLH-DSA host-key options. Ed25519 stays on the classical baseline
-  // run and is never paired with a PQC KEX in this simulator.
+  // ML-DSA and SLH-DSA host keys, then the classical ssh-ed25519 one: stock OpenSSH pairs its
+  // post-quantum key exchange with a classical host key by default, so that pairing is offered
+  // too (modeled; the bundled binary's classical host key is the ECDSA baseline).
   const pqcHostKeyOptions = useMemo(
-    () => SSH_HOST_KEY_OPTIONS.filter((o) => o.id !== 'ssh-ed25519'),
+    () => [
+      ...SSH_HOST_KEY_OPTIONS.filter((o) => o.id !== 'ssh-ed25519'),
+      ...SSH_HOST_KEY_OPTIONS.filter((o) => o.id === 'ssh-ed25519'),
+    ],
     []
   )
 
@@ -347,7 +351,12 @@ export function SshSimulationPanel() {
             }}
           />
           <p className="type-small text-muted-foreground">
-            softhsmv3 generates and signs with the chosen ML-DSA or SLH-DSA parameter set
+            softhsmv3 generates and signs with the chosen ML-DSA or SLH-DSA parameter set. Choose{' '}
+            <span className="font-mono">ssh-ed25519</span> to see a post-quantum key exchange with a
+            classical host key (modeled): OpenSSH 10.0 made hybrid post-quantum
+            mlkem768x25519-sha256 key agreement the default while ed25519 keys remained supported
+            and hybrid post-quantum signatures were not enabled until 10.6, so key exchange and
+            signatures migrate separately.
           </p>
         </div>
       </div>

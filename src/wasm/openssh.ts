@@ -21,6 +21,8 @@ import {
   hsm_encapsulate,
   hsm_decapsulate,
   hsm_eddsaVerify,
+  hsm_signBytesEdDSA,
+  hsm_eddsaVerifyBytes,
   hsm_verifyBytesMLDSA,
   hsm_slhdsaVerifyBytes,
   hsm_extractECPoint,
@@ -433,7 +435,8 @@ function generateHostKeyPair(
   if (host.slhdsaParamSet !== null) {
     return hsm_generateSLHDSAKeyPair(M, h, host.slhdsaParamSet, extractable)
   }
-  throw new Error('generateHostKeyPair invoked on non-PQC host key')
+  // ssh-ed25519: a classical host key beside a post-quantum key exchange.
+  return hsm_generateEdDSAKeyPair(M, h, 'Ed25519', extractable)
 }
 
 /**
@@ -450,7 +453,7 @@ function signWithHostKeyFamily(
 ): Uint8Array {
   if (host.mldsaVariant !== null) return hsm_signBytesMLDSA(M, h, privHandle, data)
   if (host.slhdsaParamSet !== null) return hsm_signBytesSLHDSA(M, h, privHandle, data)
-  throw new Error('signWithHostKeyFamily invoked on non-PQC host key')
+  return hsm_signBytesEdDSA(M, h, privHandle, data)
 }
 
 /** Observe the existing verifier RV without changing a module or helper API.
@@ -522,7 +525,7 @@ function verifyWithHostKeyFamily(
     if (host.mldsaVariant !== null) return hsm_verifyBytesMLDSA(module, h, pub, message, signature)
     if (host.slhdsaParamSet !== null)
       return hsm_slhdsaVerifyBytes(module, h, pub, message, signature)
-    throw new Error('Unsupported modeled verification family')
+    return hsm_eddsaVerifyBytes(module, h, pub, message, signature)
   })
 }
 
@@ -721,13 +724,15 @@ async function runClassical(
   }
 }
 
-// ── PQC handshake (ML-KEM KEX + ML-DSA/SLH-DSA host key) ─────────────────────
+// ── PQC handshake (ML-KEM KEX + ML-DSA, SLH-DSA or Ed25519 host key) ─────────
 //
 // Handles hybrid (ML-KEM + classical X25519/P-256/P-384, RFC 10042) and pure
 // ML-KEM (draft-harrison-sshm-mlkem; mlkem1024-sha384 is the CNSA 2.0 SSH
 // profile's key exchange) modes against any of the
 // three ML-DSA host-key parameter sets, or any of the 8 SLH-DSA parameter sets
-// (generateHostKeyPair/signWithHostKeyFamily dispatch on config.hostKey's family).
+// (generateHostKeyPair/signWithHostKeyFamily dispatch on config.hostKey's family),
+// or the classical ssh-ed25519 host key that stock OpenSSH pairs with its
+// post-quantum key exchange by default.
 
 async function runPqc(
   M: SoftHSMModule,
@@ -739,9 +744,6 @@ async function runPqc(
   const host = hostKeyAlgInfo(config.hostKey)
   if (kex.mlkemVariant === null) {
     throw new Error(`runPqc invoked on non-PQC KEX ${config.kex}`)
-  }
-  if (host.mldsaVariant === null && host.slhdsaParamSet === null) {
-    throw new Error(`runPqc invoked on non-PQC host key ${config.hostKey}`)
   }
 
   const kexInitBytes = 112
@@ -848,7 +850,10 @@ async function runPqc(
 
   // Exchange hash H
   const enc = new TextEncoder()
-  const host_dsa_pub_raw = hsm_extractKeyValue(M, h, hostDsa.pubHandle)
+  // ML-DSA and SLH-DSA public keys are CKA_VALUE; Ed25519's is the EC point.
+  const host_dsa_pub_raw = host.isClassical
+    ? stripX25519DerWrapper(hsm_extractECPoint(M, h, hostDsa.pubHandle))
+    : hsm_extractKeyValue(M, h, hostDsa.pubHandle)
   const K_S = concat(sshString(enc.encode(config.hostKey)), sshString(host_dsa_pub_raw))
   const Q_C = sshString(clientInitShare)
   const Q_S = sshString(serverReplyShare)
@@ -947,7 +952,8 @@ async function runPqc(
   return {
     connection_ok: checks.outcome === 'passed',
     operation_checks: checks,
-    quantum_safe: true,
+    // A classical host key leaves authentication open to a quantum attacker.
+    quantum_safe: !host.isClassical,
     host_key_algorithm: config.hostKey,
     client_auth_algorithm: config.hostKey,
     kex_algorithm: config.kex,

@@ -162,6 +162,8 @@ describe.each([
     { kex: 'mlkem1024nistp384-sha384', hostKey: 'ssh-mldsa-87' },
     { kex: 'mlkem1024-sha384', hostKey: 'ssh-mldsa-87' },
     { kex: 'mlkem512-sha256', hostKey: 'ssh-mldsa-44' },
+    // Post-quantum key exchange with a classical host key, as stock OpenSSH pairs them.
+    { kex: 'mlkem768x25519-sha256', hostKey: 'ssh-ed25519' },
   ] as SshHandshakeConfig[])(
     'executes matching secrets and both signature checks for $kex/$hostKey',
     async (config) => {
