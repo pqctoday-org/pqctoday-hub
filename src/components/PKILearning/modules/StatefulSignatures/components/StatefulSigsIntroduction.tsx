@@ -327,8 +327,8 @@ const Step2LmsXmss: React.FC = () => (
                 </div>
               ))}
               <p className="text-xs text-muted-foreground mt-2 pt-2 border-t border-border">
-                <strong>Security note:</strong> W has <em>zero impact on security level</em>. It
-                only controls the size&thinsp;/&thinsp;speed trade-off. Security is determined by
+                <strong>Security note:</strong> W has <em>little effect on security level</em>. It
+                mainly controls the size&thinsp;/&thinsp;speed trade-off. Security is determined by
                 the hash function and n (hash output length), not by W.
               </p>
             </div>
@@ -435,7 +435,7 @@ const Step2LmsXmss: React.FC = () => (
             <p>
               <strong className="text-foreground">XMSS internals:</strong> Two key constructions
               distinguish XMSS from LMS. An <strong>L-tree</strong> compresses the WOTS+ public key
-              (up to 67 hash values) into a single leaf via an unbalanced binary tree.{' '}
+              (67 hash values for the 256-bit parameter sets, 131 for RFC 8391&rsquo;s 512-bit sets) into a single leaf via an unbalanced binary tree.{' '}
               <strong>RAND_HASH</strong> randomizes each internal node by XOR&rsquo;ing inputs with
               PRF-derived bitmasks before hashing, providing domain separation and multi-target
               attack resistance. These add ~4&times; the hash computations of LMS but yield a
