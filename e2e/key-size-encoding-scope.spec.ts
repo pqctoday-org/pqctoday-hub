@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test, expect } from './fixtures/blockAnalytics'
+import { openSection } from './fixtures/learnSection'
 
 for (const { route, open, step, note } of [
   {
     route: 'hsm-pqc',
-    // The PKCS#11 section is open on arrival and tall, so it reads in steps; the note is in this one.
+    open: 'PKCS#11 v3.2 PQC Mechanisms',
+    // The PKCS#11 section is tall, so it reads in steps; the note is in this one.
     step: 'PQC Mechanisms (v3.2)',
     note: /RSA public-key value is the modulus width/,
   },
@@ -14,7 +16,7 @@ for (const { route, open, step, note } of [
   },
   {
     route: 'secure-boot-pqc',
-    open: 'ML-DSA-65 for Firmware Signature Migration',
+    open: 'Firmware PQC Migration',
     note: /signature entries are DER upper bounds/,
   },
 ]) {
@@ -31,7 +33,7 @@ for (const { route, open, step, note } of [
       localStorage.setItem('pqc-tour-completed', 'true')
     })
     await page.goto(`/learn/${route}?tab=learn`)
-    if (open) await page.getByRole('button', { name: open, exact: true }).click()
+    if (open) await openSection(page, open)
     if (step)
       await page
         .getByRole('list', { name: 'Subsections' })

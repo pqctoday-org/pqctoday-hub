@@ -1066,6 +1066,11 @@ export class HubAnswers {
   /** "What tools ...?": products of the category the question names, those with recorded support first. */
   private productList(q: Q): HubAnswer | null {
     if (!/\b(?:what|which|any|list|are there)\b.*\b(?:tools?|products?|vendors?|librar(?:y|ies)|software|solutions?|browsers?|hsms?|vpns?|apps?|servers?)\b/.test(q.low)) return null
+    // a question that names one product ("What is Nuvoton Cryptographic Library 3.0?") asks about it, not about its category
+    const spaced = (t: string) => ` ${t.toLowerCase().replace(/[^a-z0-9.+]+/g, ' ').trim()} `
+    const asked = spaced(q.question.replace(/[?!.]+\s*$/, ''))
+    const names = (p: Named) => spaced(p.rec.label.replace(/\([^)]*\)/g, ' '))
+    if (this.products.some((p) => names(p).trim().split(' ').length >= 3 && asked.includes(names(p)))) return null
     const cats = new Map<string, Named[]>()
     for (const p of this.products) {
       const c = str(p.rec.fields?.category_name)

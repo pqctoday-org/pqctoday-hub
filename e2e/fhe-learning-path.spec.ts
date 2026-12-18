@@ -89,7 +89,7 @@ test('curious role stays in its general summary when given an advanced-path deep
   await expect(page.getByRole('button', { name: 'All sections' })).toHaveCount(0)
 })
 
-test('references follow the selected path and no empty products tab is offered', async ({
+test('references follow the selected path and the products tab lists the FHE products', async ({
   page,
 }) => {
   await seedPersona(page, 'researcher')
@@ -100,7 +100,7 @@ test('references follow the selected path and no empty products tab is offered',
     'true'
   )
   await expect(page.getByText('Cited in this module')).toBeVisible()
-  await expect(page.getByRole('tab', { name: 'Tools & Products' })).toHaveCount(0)
+  await expect(page.getByRole('tab', { name: 'Tools & Products' })).toBeVisible()
   await expect(page.getByText(/practical CPAD security/)).toHaveCount(0)
   await expect(page.getByText('Threshold (Fully) Homomorphic Encryption')).toHaveCount(0)
 

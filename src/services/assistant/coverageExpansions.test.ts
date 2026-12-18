@@ -233,3 +233,21 @@ describe('End-to-end Assistant accuracy, dual transitions, patents, and follow-u
     expect(r3.effectiveQuestion).not.toContain('ML-KEM-768')
   })
 })
+
+describe('questions about one named record', () => {
+  it('answers what a certificate covers and who holds it with the linked record itself', async () => {
+    stubKnowledgeFetch()
+    const covers = await answerOnThisThread('What does ACVP #A5276 certify?')
+    expect(covers.direct?.value).toBe('Nuvoton Cryptographic Library 3.0')
+    const holder = await answerOnThisThread('Who was ACVP #A5276 issued to?')
+    expect(holder.direct?.value).toBe('Nuvoton Technology Corporation')
+  })
+
+  it('does not answer a question about one product with a list of its category', async () => {
+    stubKnowledgeFetch()
+    const one = await answerOnThisThread('What is Nuvoton Cryptographic Library 3.0?')
+    expect(one.direct?.value ?? '').not.toMatch(/catalogue lists \d+ products/)
+    const list = await answerOnThisThread('Which certificate lifecycle management tools are there?')
+    expect(list.direct?.value ?? '').toMatch(/catalogue lists \d+ products/)
+  })
+})
