@@ -1,12 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-export interface IKEv2Transform {
-  type: string
-  id: string
-  name: string
-  keySize: number
-  description: string
-}
-
 export interface IKEv2Payload {
   name: string
   abbreviation: string
@@ -330,41 +322,3 @@ export const IKE_V2_EXCHANGES: Record<IKEv2Mode, IKEv2ExchangeData> = {
   hybrid: buildIkeV2Exchange('hybrid'),
   'pure-pqc': buildIkeV2Exchange('pure-pqc'),
 }
-
-export const IKE_V2_TRANSFORM_TYPES: IKEv2Transform[] = [
-  {
-    type: 'Encryption',
-    id: 'ENCR_AES_GCM_16',
-    name: 'AES-256-GCM-16',
-    keySize: 256,
-    description: 'Authenticated encryption with associated data (AEAD)',
-  },
-  {
-    type: 'PRF',
-    id: 'PRF_HMAC_SHA2_256',
-    name: 'PRF-HMAC-SHA-256',
-    keySize: 256,
-    description: 'Pseudorandom function for key derivation',
-  },
-  {
-    type: 'Integrity',
-    id: 'AUTH_HMAC_SHA2_256_128',
-    name: 'HMAC-SHA-256-128',
-    keySize: 256,
-    description: 'Message authentication (unused with GCM)',
-  },
-  {
-    type: 'DH Group',
-    id: 'DH_GROUP_19',
-    name: 'ECP-256 (secp256r1)',
-    keySize: 256,
-    description: '256-bit Elliptic Curve Diffie-Hellman',
-  },
-  {
-    type: 'Additional KE',
-    id: 'ML_KEM_768',
-    name: 'ML-KEM-768',
-    keySize: 192,
-    description: 'Module-Lattice Key Encapsulation Mechanism (NIST FIPS 203)',
-  },
-]

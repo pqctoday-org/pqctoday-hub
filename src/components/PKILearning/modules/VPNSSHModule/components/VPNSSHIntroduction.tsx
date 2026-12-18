@@ -541,7 +541,8 @@ export const VPNSSHIntroduction: React.FC<VPNSSHIntroductionProps> = ({ onNaviga
             post-quantum protection with Rosenpass means four extra Rosenpass messages, InitHello
             1,092 B, RespHello 1,132 B, InitConf 176 B and EmptyData 64 B, 2,464 B in total
             (Rosenpass white paper, Figure 2). The paper gives no comparison with WireGuard&apos;s
-            own handshake, so none is stated here. Rosenpass&apos;s large McEliece public keys are
+            own handshake; Step 3 sets the two side by side (240 B for WireGuard alone, plus 2,464 B
+            when Rosenpass runs beside it). Rosenpass&apos;s large McEliece public keys are
             exchanged out of band, not in the handshake. IKEv2 handles fragmentation explicitly (RFC
             7383) over UDP, but only for encrypted messages, so it cannot help IKE_SA_INIT. SSH
             handles larger payloads natively because it relies on TCP transport.

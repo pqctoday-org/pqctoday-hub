@@ -108,9 +108,10 @@ the simulator does, not whether the result is safe to run. It is not.
   required. The ML-KEM IKEv2 Key Exchange Method IDs (35/36/37) are
   IANA-assigned.
 - ML-DSA certificate OIDs follow RFC 9881 (ML-DSA in X.509) — verify your
-  peer strongSwan understands these OIDs before deploying. ML-DSA as an
-  IKEv2 AUTH method (draft-sfluhrer-ipsecme-ikev2-mldsa) has no IANA
-  assignment yet.
+  peer strongSwan understands these OIDs before deploying. ML-DSA signs
+  IKE_AUTH through the existing Digital Signature method (RFC 7427), as
+  set out in draft-ietf-ipsecme-ikev2-pqc-auth (RFC Editor queue); no new
+  IANA assignment is needed.
 
 Generated ${new Date().toISOString()}.
 `

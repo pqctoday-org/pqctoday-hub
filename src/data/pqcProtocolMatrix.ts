@@ -2550,13 +2550,19 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         id: 'RFC-9867',
         title: 'RFC 9867 — PSK Mixing in IKE_INTERMEDIATE / CREATE_CHILD_SA',
         url: 'https://datatracker.ietf.org/doc/html/rfc9867',
-        date: '2025',
+        date: '2025-11',
       },
       {
         id: 'RFC-9242',
         title: 'RFC 9242 — IKE_INTERMEDIATE Exchange',
         url: 'https://datatracker.ietf.org/doc/html/rfc9242',
         date: '2022-05',
+      },
+      {
+        id: 'RFC-9329',
+        title: 'RFC 9329 — TCP Encapsulation of IKE and IPsec Packets',
+        url: 'https://datatracker.ietf.org/doc/html/rfc9329',
+        date: '2022-11',
       },
     ],
     latestDraft: [
@@ -2572,13 +2578,49 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         title:
           'draft-ietf-ipsecme-ikev2-pqc-auth-12 — PQ Authentication in IKEv2 (RFC Editor Queue)',
         url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/',
-        date: '2026-08-20',
+        date: '2026-08-21',
+      },
+      {
+        id: 'draft-ietf-ipsecme-ikev2-downgrade-prevention-08',
+        title:
+          'draft-ietf-ipsecme-ikev2-downgrade-prevention-08 — Downgrade Prevention for IKEv2 (RFC Editor Queue)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-downgrade-prevention/',
+        date: '2026-07-01',
+      },
+      {
+        id: 'draft-ietf-ipsecme-pq-hybrid-auth-01',
+        title:
+          'draft-ietf-ipsecme-pq-hybrid-auth-01 — Use of Composite Signatures in IKEv2 (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/',
+        date: '2026-11-02',
+      },
+      {
+        id: 'draft-ietf-ipsecme-hybrid-kem-ikev2-frodo-03',
+        title:
+          'draft-ietf-ipsecme-hybrid-kem-ikev2-frodo-03 — Post-quantum Key Exchange in IKEv2 with FrodoKEM (IPSECME WG document)',
+        url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-hybrid-kem-ikev2-frodo/',
+        date: '2026-08-11',
+      },
+      {
+        id: 'draft-guthrie-cnsa2-ipsec-profile-06',
+        title:
+          'draft-guthrie-cnsa2-ipsec-profile-06 — CNSA 2.0 Profile for IPsec (Independent Submission, with the RFC Editor)',
+        url: 'https://datatracker.ietf.org/doc/draft-guthrie-cnsa2-ipsec-profile/',
+        date: '2026-12-08',
+      },
+      {
+        id: 'draft-reddy-ipsecme-ikev2-hqc-00',
+        title:
+          'draft-reddy-ipsecme-ikev2-hqc-00 — Post-Quantum Key Exchange with HQC in IKEv2 (individual draft)',
+        url: 'https://datatracker.ietf.org/doc/draft-reddy-ipsecme-ikev2-hqc/',
+        date: '2026-10-24',
       },
       {
         id: 'draft-hu-ipsecme-pqt-hybrid-auth',
-        title: 'draft-hu-ipsecme-pqt-hybrid-auth — PQ/T Hybrid Authentication for IKEv2',
+        title:
+          'draft-hu-ipsecme-pqt-hybrid-auth-05 — PQ/T Hybrid Authentication for IKEv2 (individual draft; the working-group document above carries this work)',
         url: 'https://datatracker.ietf.org/doc/draft-hu-ipsecme-pqt-hybrid-auth/',
-        date: '2026-04',
+        date: '2026-06-26',
       },
     ],
     dimensions: {
@@ -2606,7 +2648,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         note: 'Same draft as Pure KEM. No standalone RFC for hybrid KEM in IKEv2 (corrects an earlier mis-encoding to "rfc"). RFC 9370 multi-KE framework + draft-ietf-ipsecme-ikev2-mlkem together define the hybrid binding; the binding draft itself is still in the RFC Editor queue, matching Pure KEM. An IPSECME working-group draft defines FrodoKEM key exchange for IKEv2, and FrodoKEM is not a NIST-standardized algorithm.',
         deploymentPosture: 'production',
         deploymentNote:
-          'Cisco, Fortinet, Cloudflare, Palo Alto have shipped hybrid IKEv2 with multi-KE + ML-KEM in production while the binding draft is at IESG.',
+          'Cloudflare IPsec, Fortinet FortiOS 7.6.6 and later, Cisco 8000 Series branch connectors after version 26.1.1 and Palo Alto PAN-OS 12.1 and later ship hybrid IKEv2 with multi-KE + ML-KEM while the binding draft is in the RFC Editor queue. ML-KEM on Cisco Secure Firewall is still on the roadmap (see the deployments below).',
         refs: [
           {
             kind: 'draft',
@@ -2628,14 +2670,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'rfc-editor-queue',
         stageNote:
-          'Verified live 2026-09-01: draft-ietf-ipsecme-ikev2-pqc-auth has cleared IESG evaluation and is now in the RFC Editor queue, "Awaiting Editor Assignment" (revision -12, last updated 2026-08-31; OPSDIR review of -10 on 2026-08-04, SECDIR review of -10 on 2026-07-26, both clean). Supersedes the 2026-08-22 reading of "Submitted to IESG for Publication".',
+          'Verified live 2026-12-18: draft-ietf-ipsecme-ikev2-pqc-auth has cleared IESG evaluation and is in the RFC Editor queue (revision -12, published 2026-08-21; OPSDIR review of -10 on 2026-08-04, SECDIR review of -10 on 2026-07-26, both clean). Supersedes the 2026-08-22 reading of "Submitted to IESG for Publication".',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-ipsecme-ikev2-pqc-auth',
             title: 'PQ Authentication in IKEv2',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/',
-            publishedOn: '2026-08-20',
+            publishedOn: '2026-08-21',
           },
         ],
       },
@@ -2643,15 +2685,15 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         value: 'draft',
         stage: 'wg-document',
         stageNote:
-          'draft-ietf-ipsecme-pq-hybrid-auth-00 is an IPSECME working-group document, published 2026-10-29',
-        note: 'The IPSECME working-group document specifies composite-signature authentication for IKEv2; an earlier individual submission by overlapping authors remains listed for context.',
+          'draft-ietf-ipsecme-pq-hybrid-auth-01 is an IPSECME working-group document (-00 published 2026-10-29, -01 on 2026-11-02)',
+        note: 'The IPSECME working-group document specifies composite-signature authentication for IKEv2; an earlier individual submission by overlapping authors remains listed for context. strongSwan 6.2.0 (2026-12-07) shipped the first open-source implementation of composite ML-DSA signatures for IKEv2 (compsigs plugin).',
         refs: [
           {
             kind: 'draft',
             id: 'draft-ietf-ipsecme-pq-hybrid-auth',
             title: 'Use of Composite Signatures in IKEv2 (IPSECME WG document)',
             url: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-pq-hybrid-auth/',
-            publishedOn: '2026-10-29',
+            publishedOn: '2026-11-02',
           },
           {
             kind: 'draft',
@@ -2659,7 +2701,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
             title:
               'PQ/T Hybrid Authentication for IKEv2 (earlier individual draft by overlapping authors)',
             url: 'https://datatracker.ietf.org/doc/draft-hu-ipsecme-pqt-hybrid-auth/',
-            publishedOn: '2026-04',
+            publishedOn: '2026-06-26',
           },
           {
             kind: 'rfc',
@@ -2676,9 +2718,14 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         productId: 'strongswan',
         name: 'strongSwan',
-        versionNote: '6.0.1+ (ML-KEM + ML-DSA via plugin)',
+        versionNote:
+          '6.0.0+ (ML-KEM and RFC 9370 multiple key exchanges); 6.2.0 (2026-12-07) adds ML-DSA certificates and IKEv2 authentication, and composite signatures',
       },
-      { productId: 'libreswan', name: 'Libreswan' },
+      {
+        productId: 'libreswan',
+        name: 'Libreswan',
+        versionNote: '5.4+ (ML-KEM-768 with RFC 9370 additional key exchanges)',
+      },
     ],
     commercialLibraries: [
       { productId: 'cisco-ios-xe-pqc', name: 'Cisco IOS XE PQC' },
@@ -2782,7 +2829,8 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
       {
         productId: 'rosenpass',
         name: 'Rosenpass',
-        versionNote: 'Rust daemon — ML-KEM + Classic McEliece PSK injection',
+        versionNote:
+          'Rust daemon — Classic McEliece-460896 + round-3 Kyber-512 PSK injection (not FIPS 203 ML-KEM)',
       },
       {
         productId: 'mullvad-vpn-app',

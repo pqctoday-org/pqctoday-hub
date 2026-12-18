@@ -22,7 +22,7 @@ const PARTS: WorkshopPart[] = [
       shows:
         'An IKEv2 exchange between two strongSwan peers running as WebAssembly in the browser, in the classical, hybrid or pure ML-KEM mode you select, with each message available to inspect as the peers exchanged it.',
       limits:
-        'No ESP traffic crosses the tunnel. The payload sizes in the step diagram come from a teaching model, and only certificate authentication signs with ML-DSA; the pre-shared key mode is simulated.',
+        'No ESP traffic crosses the tunnel. The payload sizes in the step diagram come from a teaching model, and only certificate authentication signs with ML-DSA; the pre-shared key mode authenticates with the shared key and makes no signature.',
       withYourTools:
         'On a strongSwan gateway you run, list the negotiated IKE proposal with swanctl --list-sas and compare its key exchange with the mode you chose here.',
     },

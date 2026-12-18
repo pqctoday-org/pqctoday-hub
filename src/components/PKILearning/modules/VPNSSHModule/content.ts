@@ -71,7 +71,7 @@ export const content: ModuleContent = {
     ikeClassicalSize: "1,400 B (this workshop's sample handshake)",
     ikeHybridSize: "3,784 B (this workshop's sample handshake)",
     wireGuardIncrease:
-      "about 10x with Rosenpass (Rosenpass's 2,464 B of messages against WireGuard's 240 B handshake)",
+      "about 11x with Rosenpass (WireGuard's 240 B handshake plus Rosenpass's 2,464 B of messages, 2,704 B in all; this workshop's arithmetic, not a figure from the Rosenpass paper)",
     sshClassicalSize: "984 B (this workshop's sample handshake)",
     sshHybridSize: "3,296 B (this workshop's sample handshake)",
   },

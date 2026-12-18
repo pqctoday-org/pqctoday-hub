@@ -118,12 +118,23 @@ describe('VPN current peer request scope', () => {
     renderPanel()
     fireEvent.click(screen.getByRole('button', { name: 'Certificate (pubkey)' }))
     const note = within(screen.getByRole('note', { name: 'Current peer authentication requests' }))
-    expect(note.getByText(/Current initiator authentication request: RSA-/)).toBeInTheDocument()
-    expect(note.getByText(/Current responder authentication request: ML-DSA-/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Client authentication key type' }))
-    fireEvent.click(screen.getByRole('option', { name: 'ML-DSA (PQC)' }))
+    // Certificate mode starts with ML-DSA on both peers.
     expect(note.getByText(/Current initiator authentication request: ML-DSA-/)).toBeInTheDocument()
     expect(note.getByText(/Current responder authentication request: ML-DSA-/)).toBeInTheDocument()
+    expect(
+      screen.getByText('ML-DSA cert generation and the IKE handshake are both real.')
+    ).toBeInTheDocument()
+    // One peer on RSA is an asymmetric request, and the panel says so.
+    fireEvent.click(screen.getByRole('button', { name: 'Client authentication key type' }))
+    fireEvent.click(screen.getByRole('option', { name: 'RSA (Classical)' }))
+    expect(note.getByText(/Current initiator authentication request: RSA-/)).toBeInTheDocument()
+    expect(note.getByText(/Current responder authentication request: ML-DSA-/)).toBeInTheDocument()
+    expect(
+      screen.getByText('Mixed RSA and ML-DSA: auth is NOT fully quantum-safe.')
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('ML-DSA cert generation and the IKE handshake are both real.')
+    ).not.toBeInTheDocument()
     expect(
       note.getByText('Authentication outcome for each peer: Not assessed by this capture summary.')
     ).toBeInTheDocument()

@@ -47,8 +47,8 @@ const SPEC_CITATIONS = [
     href: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-mlkem/',
   },
   {
-    label: 'draft-sfluhrer-ipsecme-ikev2-mldsa',
-    href: 'https://datatracker.ietf.org/doc/draft-sfluhrer-ipsecme-ikev2-mldsa/',
+    label: 'draft-ietf-ipsecme-ikev2-pqc-auth',
+    href: 'https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/',
   },
   { label: 'RFC 9881 (ML-DSA in X.509)', href: 'https://www.rfc-editor.org/rfc/rfc9881' },
   { label: 'FIPS 203 (ML-KEM)', href: 'https://doi.org/10.6028/NIST.FIPS.203' },
@@ -285,8 +285,9 @@ export function VpnComparisonPanel({ selectedMode }: Props) {
         </div>
         <p className="type-small text-muted-foreground leading-relaxed">
           ML-KEM key exchange uses IANA-assigned IKEv2 KE Methods 35/36/37 (ML-KEM-512/768/1024);
-          the ML-DSA IKEv2 AUTH method (draft-sfluhrer-ipsecme-ikev2-mldsa) has no IANA assignment
-          yet. ML-DSA X.509 certificate OIDs are standardised in RFC 9881. PSK authentication is
+          ML-DSA authentication needs no new number: it uses the existing Digital Signature method
+          of RFC 7427, as set out in draft-ietf-ipsecme-ikev2-pqc-auth (in the RFC Editor queue).
+          ML-DSA X.509 certificate OIDs are standardised in RFC 9881. PSK authentication is
           symmetric and therefore quantum-resistant, provided the key is distributed securely and
           has sufficient entropy.
         </p>

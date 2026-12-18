@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { vpnDerivationExample, vpnExchangeLabel } from './vpn/exchangeDescription'
+import { rsaBitsFromChoice } from './vpn/rsaChoice'
 /* eslint-disable security/detect-object-injection */
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { GateReason } from '@/components/shared/GateReason'
@@ -738,12 +739,11 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const [serverPsk, setServerPsk] = useState('pqc-wasm-demo-key-2026')
   const pskMismatch = clientPsk !== serverPsk
 
-  // Key Gen State for Client — default to RSA so the daemon handshake works out
-  // of the box. Users can switch to ML-DSA to generate real PQC cert artifacts
-  // (visible via Inspect + HSM panels) but the daemon won't run on ML-DSA yet;
-  // see VpnSimulationPanel's Start Daemon tooltip and pqctoday-hsm's
-  // strongswan-wasm-shims/STATUS.md for context.
-  const [clientAlg, setClientAlg] = useState('RSA')
+  // Key Gen State for Client. Certificate mode starts with ML-DSA on both
+  // peers so the post-quantum IKE_AUTH runs without
+  // the learner changing anything; the daemon signs with ML-DSA only when both
+  // peers use it (generateCertsViaWorker).
+  const [clientAlg, setClientAlg] = useState('ML-DSA')
   const [clientSize, setClientSize] = useState('65')
   const [clientClassAlg, setClientClassAlg] = useState('RSA-3072')
 
@@ -2662,16 +2662,18 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       const { init: realInitSlot, resp: realRespSlot } = vpnSlotsRef.current
       const ts = new Date().toISOString()
 
+      type RsaVariant = 'RSA-2048' | 'RSA-3072' | 'RSA-4096'
       const provisionKeys = (
         alg: string,
         size: string,
+        rsaChoice: string,
         hSess: number,
         label: string
       ): {
         pubHandle: number
         privHandle: number
         family: 'rsa' | 'ml-dsa'
-        variant: 'RSA-3072' | 'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87'
+        variant: RsaVariant | 'ML-DSA-44' | 'ML-DSA-65' | 'ML-DSA-87'
         mldsaVariant?: 44 | 65 | 87
         keyId?: Uint8Array
       } => {
@@ -2691,17 +2693,31 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             keyId,
           }
         }
-        const keys = hsm_generateRSAKeyPair(M, hSess, 3072, false, label, true)
+        // Honour the size the learner picked (was fixed at 3072 whatever the menu said).
+        const rsaBits = rsaBitsFromChoice(rsaChoice)
+        const keys = hsm_generateRSAKeyPair(M, hSess, rsaBits, false, label, true)
         return {
           pubHandle: keys.pubHandle,
           privHandle: keys.privHandle,
           family: 'rsa',
-          variant: 'RSA-3072',
+          variant: `RSA-${rsaBits}` as RsaVariant,
         }
       }
 
-      const initKeys = provisionKeys(clientAlg, clientSize, hSessInit, 'vpn-initiator')
-      const respKeys = provisionKeys(serverAlg, serverSize, hSessResp, 'vpn-responder')
+      const initKeys = provisionKeys(
+        clientAlg,
+        clientSize,
+        clientClassAlg,
+        hSessInit,
+        'vpn-initiator'
+      )
+      const respKeys = provisionKeys(
+        serverAlg,
+        serverSize,
+        serverClassAlg,
+        hSessResp,
+        'vpn-responder'
+      )
 
       // ── Diagnostic: dump panel softhsm slot list as charon will see it ──────────
       // Goal: confirm our VPN init/resp slots are visible to C_GetSlotList(tokenPresent=TRUE).
@@ -2858,8 +2874,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     addHsmKey,
     clientAlg,
     clientSize,
+    clientClassAlg,
     serverAlg,
     serverSize,
+    serverClassAlg,
     selectedMode,
     kemSize,
     authMode,
@@ -2878,7 +2896,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
   const generateCertsViaWorker = useCallback(async () => {
     setCertGenLoading(true)
     try {
-      const variant = (parseInt(clientSize, 10) as 44 | 65 | 87) || 65
+      // Each peer keeps its own ML-DSA parameter set (the responder used to
+      // silently take the initiator's).
+      const clientVariant = (parseInt(clientSize, 10) as 44 | 65 | 87) || 65
+      const serverVariant = (parseInt(serverSize, 10) as 44 | 65 | 87) || 65
 
       // Pre-generate CKA_IDs BEFORE engine.init. Emscripten's getenv() reads
       // from a snapshot taken during preRun (Module instantiation, triggered
@@ -2964,7 +2985,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       const provisionRole = async (
         role: 'initiator' | 'responder',
         cn: string,
-        ckaId: Uint8Array
+        ckaId: Uint8Array,
+        variant: 44 | 65 | 87
       ): Promise<{ certPem: string; ckaId: Uint8Array }> => {
         // softhsmv3's slot IDs are NOT 0/1 — wasm_hsm_init discovers
         // empty slots via C_GetSlotList. Ask the worker for the actual IDs
@@ -3067,8 +3089,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
         return { certPem, ckaId }
       }
 
-      const initResult = await provisionRole('initiator', 'vpn-initiator', initCkaId)
-      const respResult = await provisionRole('responder', 'vpn-responder', respCkaId)
+      const initResult = await provisionRole('initiator', 'vpn-initiator', initCkaId, clientVariant)
+      const respResult = await provisionRole('responder', 'vpn-responder', respCkaId, serverVariant)
 
       // Step 3: Land cert PEMs in BOTH workers (each peer needs its own cert
       // and the other peer's cert for trust).
@@ -3091,7 +3113,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
       dualWorkerReadyRef.current = true
       strongSwanEngine.dispatchLog({
         level: 'info',
-        text: `[CERT-WORKER] ML-DSA-${variant} certs provisioned in worker softhsm. Click Run IKEv2 exchange.`,
+        text: `[CERT-WORKER] ML-DSA-${clientVariant} (initiator) and ML-DSA-${serverVariant} (responder) certs provisioned in worker softhsm. Click Run IKEv2 exchange.`,
       })
     } catch (err: unknown) {
       const msg = translateCryptoError(err instanceof Error ? err.message : String(err))
@@ -3114,6 +3136,7 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
     kemSize,
     kemOverrideProposal,
     serverPsk,
+    serverSize,
   ])
 
   // Retry after the engine reports ERROR: full reset (terminates the workers,
@@ -3414,18 +3437,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             Step auto-advance: driven by log-string heuristics, not by charon bus events.
           </div>
           <div>
-            {authMode === 'dual' ? (
-              <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
-                REAL
-              </span>
-            ) : (
-              <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-warning/15 text-status-warning border border-status-warning/30 mr-1">
-                Simulated
-              </span>
-            )}
+            <span className="inline-block px-1.5 py-0.5 rounded type-small bg-status-success/15 text-status-success border border-status-success/30 mr-1">
+              REAL
+            </span>
             {authMode === 'dual'
-              ? 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY + ML-DSA cert; C_SignInit/C_Sign run in-process via statically-linked softhsmv3.'
-              : 'IKE_AUTH uses the pre-shared key in this mode; choose PSK + Certificate to sign with ML-DSA on the soft token.'}
+              ? 'IKE_AUTH: charon uses AUTH_CLASS_PUBKEY; with ML-DSA on both peers, C_SignInit/C_Sign run in-process via statically-linked softhsmv3.'
+              : 'IKE_AUTH: charon authenticates both peers with the pre-shared key (AUTH_CLASS_PSK). No signature is made in this mode; choose Certificate to sign with ML-DSA on the soft token.'}
           </div>
           <div className="md:col-span-2 mt-1 pt-1 border-t border-border type-small">
             <strong className="text-foreground">Roadmap:</strong> remaining work is the ESP data
@@ -4301,13 +4318,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     // algType: 1=RSA, 2=ML-DSA. size: RSA bits or ML-DSA level.
                     const algType = clientAlg === 'ML-DSA' ? 2 : 1
                     const slot0Size =
-                      algType === 2
-                        ? parseInt(clientSize) || 65
-                        : parseInt(clientClassAlg.split('-')[1] || '3072') || 3072
+                      algType === 2 ? parseInt(clientSize) || 65 : rsaBitsFromChoice(clientClassAlg)
                     const slot1Size =
-                      algType === 2
-                        ? parseInt(serverSize) || 65
-                        : parseInt(serverClassAlg.split('-')[1] || '3072') || 3072
+                      algType === 2 ? parseInt(serverSize) || 65 : rsaBitsFromChoice(serverClassAlg)
                     strongSwanEngine.setKeySpec(algType, slot0Size, slot1Size)
 
                     // In RPC mode, ensure the main-thread softhsmv3 is initialized and
@@ -4519,7 +4532,8 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
               )}
               {authMode === 'dual' &&
                 certData &&
-                (clientAlg === 'ML-DSA' || serverAlg === 'ML-DSA') && (
+                clientAlg === 'ML-DSA' &&
+                serverAlg === 'ML-DSA' && (
                   <p className="type-small text-muted-foreground">
                     ML-DSA cert auth runs end-to-end: charon uses AUTH_CLASS_PUBKEY, looks up the
                     private key via CKA_ID=cert SKID in the statically-linked softhsmv3, and signs
@@ -4915,25 +4929,34 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                     <div className="flex items-start gap-2 p-2 rounded border border-status-warning/40 bg-status-warning/10 type-small text-foreground">
                       <ShieldAlert size={12} className="text-status-warning mt-0.5 shrink-0" />
                       <span>
-                        {clientAlg === 'ML-DSA' || serverAlg === 'ML-DSA' ? (
+                        {clientAlg === 'ML-DSA' && serverAlg === 'ML-DSA' ? (
                           <>
                             <span className="font-semibold text-status-warning">
                               ML-DSA cert generation and the IKE handshake are both real.
                             </span>{' '}
-                            Generate Certs produces a real ML-DSA-{clientSize}–signed X.509 in the
-                            worker softhsmv3 (visible in Inspect + HSM Key panels + PKCS#11 log),
-                            and the daemon runs the ML-DSA handshake end-to-end: charon looks up the
-                            private key via CKA_ID and signs IKE_AUTH with C_Sign (CKM_ML_DSA) in
-                            its in-process softhsmv3.
+                            Generate Certs produces real ML-DSA-{clientSize} (client) and ML-DSA-
+                            {serverSize} (server) X.509 certificates in the worker softhsmv3
+                            (visible in Inspect + HSM Key panels + PKCS#11 log), and the daemon runs
+                            the ML-DSA handshake end-to-end: charon looks up the private key via
+                            CKA_ID and signs IKE_AUTH with C_Sign (CKM_ML_DSA) in its in-process
+                            softhsmv3.
+                          </>
+                        ) : clientAlg === 'ML-DSA' || serverAlg === 'ML-DSA' ? (
+                          <>
+                            <span className="font-semibold text-status-warning">
+                              Mixed RSA and ML-DSA: auth is NOT fully quantum-safe.
+                            </span>{' '}
+                            One peer still proves its identity with RSA, a classical algorithm. The
+                            end-to-end ML-DSA handshake in this workshop runs only when both peers
+                            use ML-DSA. Select ML-DSA for both below.
                           </>
                         ) : (
                           <>
                             <span className="font-semibold text-status-warning">
                               Auth is NOT quantum-safe.
                             </span>{' '}
-                            Certificate auth uses RSA-3072 — a classical algorithm. Select ML-DSA
-                            below to generate a real post-quantum cert artifact (daemon handshake
-                            remains classical for now).
+                            Both certificates use RSA, a classical algorithm. Select ML-DSA for both
+                            peers below to sign IKE_AUTH with ML-DSA.
                           </>
                         )}
                       </span>
@@ -5026,7 +5049,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         </p>
                       )}
                       <p className="type-small text-muted-foreground mt-1">
-                        PSK can be distributed via QKD for quantum-safe key establishment.
+                        This key only authenticates the two peers. It is not mixed into the session
+                        keys; RFC 8784 defines a separate post-quantum pre-shared key for that,
+                        which this workshop does not run.
                       </p>
                     </div>
                     <div>
@@ -5077,9 +5102,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         <div className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]">
                           <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
                           <div className="type-small text-status-warning font-medium leading-tight">
-                            ML-DSA requires an IANA AUTH assignment not yet standardized. This
-                            simulation relies on preliminary draft constructs matching{' '}
-                            <em>draft-sfluhrer-ipsecme-ikev2-mldsa</em>.
+                            ML-DSA signs IKE_AUTH through the existing Digital Signature
+                            authentication method (RFC 7427), so no new IANA number is needed. The
+                            rules are in <em>draft-ietf-ipsecme-ikev2-pqc-auth</em>, which is in the
+                            RFC Editor queue and not yet an RFC.
                           </div>
                         </div>
                       )}
@@ -5126,7 +5152,9 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         </p>
                       )}
                       <p className="type-small text-muted-foreground mt-1">
-                        PSK can be distributed via QKD for quantum-safe key establishment.
+                        This key only authenticates the two peers. It is not mixed into the session
+                        keys; RFC 8784 defines a separate post-quantum pre-shared key for that,
+                        which this workshop does not run.
                       </p>
                     </div>
                     <div>
@@ -5177,9 +5205,10 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
                         <div className="mt-2 p-2 bg-warning/10 border border-status-warning/30 rounded flex items-start gap-2 max-w-[500px]">
                           <FlaskConical className="text-status-warning shrink-0 mt-0.5" size={14} />
                           <div className="type-small text-status-warning font-medium leading-tight">
-                            ML-DSA requires an IANA AUTH assignment not yet standardized. This
-                            simulation relies on preliminary draft constructs matching{' '}
-                            <em>draft-sfluhrer-ipsecme-ikev2-mldsa</em>.
+                            ML-DSA signs IKE_AUTH through the existing Digital Signature
+                            authentication method (RFC 7427), so no new IANA number is needed. The
+                            rules are in <em>draft-ietf-ipsecme-ikev2-pqc-auth</em>, which is in the
+                            RFC Editor queue and not yet an RFC.
                           </div>
                         </div>
                       )}
@@ -5250,12 +5279,12 @@ export const VpnSimulationPanel: React.FC<VpnSimulationPanelProps> = ({ initialM
             draft-ietf-ipsecme-ikev2-mlkem →
           </Link>
           <Link
-            to="/library?ref=draft-sfluhrer-ipsecme-ikev2-mldsa"
+            to="/library?ref=draft-ietf-ipsecme-ikev2-pqc-auth-12"
             className="text-primary hover:underline font-medium"
             target="_blank"
             rel="noopener noreferrer"
           >
-            draft-sfluhrer-ipsecme-ikev2-mldsa →
+            draft-ietf-ipsecme-ikev2-pqc-auth →
           </Link>
           <Link
             to="/library?ref=FIPS%20203"
