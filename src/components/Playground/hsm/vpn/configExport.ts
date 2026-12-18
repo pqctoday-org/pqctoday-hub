@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { vpnExchangeLabel } from './exchangeDescription'
+import { authKeyLabel } from './authKeys'
 /**
  * Export the current VPN simulator configuration as a downloadable bundle.
  * Produces a .zip containing strongswan.conf, ipsec.conf / swanctl.conf,
@@ -49,8 +50,8 @@ Exported from the pqctoday-hub PKCS#11 VPN simulator.
 
 - IKE mode: \`${cfg.mode}\`
 - Auth mode: \`${cfg.authMode}\`
-- Initiator signature: ${cfg.clientAlg === 'RSA' ? cfg.clientClassAlg : `ML-DSA-${cfg.clientSize}`}
-- Responder signature: ${cfg.serverAlg === 'RSA' ? cfg.serverClassAlg : `ML-DSA-${cfg.serverSize}`}
+- Initiator signature: ${authKeyLabel(cfg.clientAlg, cfg.clientSize, cfg.clientClassAlg)}
+- Responder signature: ${authKeyLabel(cfg.serverAlg, cfg.serverSize, cfg.serverClassAlg)}
 - MTU: ${cfg.mtu}
 - Fragmentation: ${cfg.allowFragmentation ? 'enabled' : 'disabled'}
 
