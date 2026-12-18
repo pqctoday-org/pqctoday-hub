@@ -35074,6 +35074,21 @@
       "admittedBy": "evidence admission",
       "identity": "RELEVANT",
       "tier": "curl_cffi:chrome124"
+    },
+    {
+      "product_id": "libreswan",
+      "refId": "libreswan",
+      "file": "libreswan-5beddae4.html",
+      "sizeBytes": 182848,
+      "content_type": "text/html",
+      "url": "https://github.com/libreswan/libreswan/releases/tag/v5.4",
+      "sha256": "af1a5201771061b531e4c68776c712e084743759b9290d3565fb006a7d74222a",
+      "artefact": "SOURCE",
+      "unified": "converted",
+      "admittedAt": "2026-12-18T10:43:25.064375+00:00",
+      "admittedBy": "evidence admission",
+      "identity": "RELEVANT",
+      "tier": "curl_cffi:chrome124"
     }
   ],
   "hashBackfillNote": "sha256 and sizeBytes added for 175 entr(ies) on 2026-09-27 by maintenance/lineage/rebuild_manifest.py --additive. No existing field was modified; entries whose file could not be located were left untouched."
