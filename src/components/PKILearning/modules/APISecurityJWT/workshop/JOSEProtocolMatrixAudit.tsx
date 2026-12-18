@@ -228,7 +228,7 @@ const PRIMITIVE_KAT_SPECS: KatTestSpec[] = [
   },
   {
     id: 'jose-hmac-sha256-acvp',
-    useCase: 'HMAC-SHA256 (RFC 7515 §3.5 baseline integrity)',
+    useCase: 'HMAC-SHA256 (RFC 7518 §3.2 baseline integrity)',
     standard: 'FIPS 198-1 + NIST ACVP',
     referenceUrl: 'https://csrc.nist.gov/pubs/fips/198-1/final',
     kind: { type: 'hmac-verify', hashAlg: 'SHA-256' },
@@ -338,23 +338,23 @@ async function runJwsFramingCompliance(): Promise<ComplianceCheck[]> {
     evidence: `Lengths: header=${parts[0]?.length} payload=${parts[1]?.length} sig=${parts[2]?.length}`,
   })
 
-  // ── 5. RFC 9964 §2.1 — alg code strings ─────────────
+  // ── 5. RFC 9964 §5 — alg code strings ─────────────
   const decoded = decodeJWT(signed.token)
   const alg = decoded?.header?.['alg']
   const expectedAlgs = new Set(['ML-DSA-44', 'ML-DSA-65', 'ML-DSA-87'])
   checks.push({
     id: 'cose-dilithium-11-alg-code',
-    spec: 'RFC 9964 §2.1',
+    spec: 'RFC 9964 §5',
     reference: 'https://www.rfc-editor.org/rfc/rfc9964.html',
     description: 'JOSE header carries the canonical alg code (JOSE inherits from COSE)',
     passed: typeof alg === 'string' && expectedAlgs.has(alg),
     evidence: `Observed alg="${String(alg)}"`,
   })
 
-  // ── 6. FIPS 204 — ML-DSA-65 size invariants (table 1) ───────────────────
+  // ── 6. FIPS 204 — ML-DSA-65 size invariants (table 2) ───────────────────
   checks.push({
     id: 'fips-204-mldsa65-pk-size',
-    spec: 'FIPS 204 Table 1',
+    spec: 'FIPS 204 Table 2',
     reference: 'https://csrc.nist.gov/pubs/fips/204/final',
     description: 'ML-DSA-65 public key is exactly 1952 B',
     passed: kp.publicKey.length === 1952,
@@ -362,7 +362,7 @@ async function runJwsFramingCompliance(): Promise<ComplianceCheck[]> {
   })
   checks.push({
     id: 'fips-204-mldsa65-sig-size',
-    spec: 'FIPS 204 Table 1',
+    spec: 'FIPS 204 Table 2',
     reference: 'https://csrc.nist.gov/pubs/fips/204/final',
     description: 'ML-DSA-65 signature is exactly 3309 B',
     passed: signed.signature.length === 3309,
@@ -415,7 +415,7 @@ async function runJwsFramingCompliance(): Promise<ComplianceCheck[]> {
     spec: 'draft-ietf-jose-pq-composite-sigs-06 §4',
     reference: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
     description:
-      'Composite signature = direct concat: 3309 B ML-DSA-65 || 64 B Ed25519 (ML-DSA first per §4.4)',
+      'Composite signature = direct concat: 3309 B ML-DSA-65 || 64 B Ed25519 (ML-DSA first per §4)',
     passed: compSigned.signature.length === 3309 + 64,
     evidence: `Observed composite signature length = ${compSigned.signature.length}`,
   })

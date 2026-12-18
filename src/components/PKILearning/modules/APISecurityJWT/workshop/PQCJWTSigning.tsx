@@ -423,7 +423,7 @@ export const PQCJWTSigning: React.FC = () => {
                         )}
                       </pre>
                       <p className="type-small text-muted-foreground mt-1">
-                        Per RFC 9964 §3, ML-DSA private keys are encoded as the 32 B FIPS 204 KeyGen
+                        Per RFC 9964 §4, ML-DSA private keys are encoded as the 32 B FIPS 204 KeyGen
                         seed (not the expanded secret key).
                         {keypair.hsmHandles && ' Seed sealed in SoftHSM3 — omitted from JWK above.'}
                       </p>
