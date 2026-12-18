@@ -138,6 +138,12 @@ describe('resolveLibraryRef — draft revisions', () => {
   })
 })
 
+it('draft-ietf-sshm-composite-sigs opens its Library entry by name, since the entry carries the draft name', () => {
+  expect(resolveLibraryRef('draft-ietf-sshm-composite-sigs')).toBe(
+    'draft-ietf-sshm-composite-sigs-01'
+  )
+})
+
 describe('resolveLibraryRef — address-only matches', () => {
   it.each([
     [
@@ -159,11 +165,6 @@ describe('resolveLibraryRef — address-only matches', () => {
       'draft-ietf-emu-hybrid-pqc-eapaka-01',
       'https://datatracker.ietf.org/doc/draft-ietf-emu-hybrid-pqc-eapaka/',
       'Enhancing-Security-in-EAP-AKA-prime-with-Hybrid-Post-Quantum',
-    ],
-    [
-      'draft-ietf-sshm-composite-sigs',
-      'https://datatracker.ietf.org/doc/draft-ietf-sshm-composite-sigs/',
-      'Post-Quantum-Composite-Signatures-in-SSH',
     ],
     [
       'draft-westerbaan-dnssec-mldsa-04',
