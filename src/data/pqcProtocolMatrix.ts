@@ -2795,7 +2795,7 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
         stage: 'experimental',
         stageNote:
           'Vendor/community technique (Rosenpass whitepaper, formally verified with ProVerif) — not an IETF or WireGuard-project standard',
-        note: "Rosenpass runs a separate handshake using Classic McEliece-460896 (static keys) and round-3 Kyber-512 (ephemeral keys), not FIPS 203 ML-KEM, and injects the combined shared secret into WireGuard's existing pre-shared-key (PSK) slot — an out-of-band combiner, not a change to the WireGuard wire protocol. Several VPN vendors ship equivalent WireGuard + ML-KEM hybrid combiners.",
+        note: "Rosenpass runs a separate handshake using Classic McEliece-460896 (static keys) and round-3 Kyber-512 (ephemeral keys), not FIPS 203 ML-KEM, and injects the combined shared secret into WireGuard's existing pre-shared-key (PSK) slot — an out-of-band combiner, not a change to the WireGuard wire protocol. Several VPN vendors ship equivalent WireGuard + ML-KEM hybrid combiners. Classic McEliece is under review: on 1 Oct 2026 the BSI advised against it in new developments while reporting no practical attack, and liboqs 0.17.0 (2026-12-09), the library Rosenpass takes it from, turns it off by default ahead of removing it in 0.18.0.",
         deploymentPosture: 'production',
         deploymentNote:
           'Mullvad ships this by default on all desktop platforms since Jan 2025; NordVPN, Surfshark, Windscribe, and IVPN ship comparable WireGuard + ML-KEM hybrid combiners.',
@@ -2807,6 +2807,20 @@ export const PROTOCOL_MATRIX: ProtocolMatrixRow[] = [
               'Rosenpass: Formally Verified Post-Quantum Protocol for WireGuard (whitepaper; not an IETF or WireGuard-project standard)',
             url: 'https://rosenpass.eu/whitepaper.pdf',
             publishedOn: '2024-06',
+          },
+          {
+            kind: 'spec',
+            id: 'BSI Classic McEliece note',
+            title: 'BSI: Notes on recent developments concerning Classic McEliece',
+            url: 'https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2',
+            publishedOn: '2026-10',
+          },
+          {
+            kind: 'spec',
+            id: 'liboqs 0.17.0',
+            title: 'liboqs 0.17.0 release notes (Classic McEliece disabled by default)',
+            url: 'https://github.com/open-quantum-safe/liboqs/releases/tag/0.17.0',
+            publishedOn: '2026-12',
           },
         ],
       },
