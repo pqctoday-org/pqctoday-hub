@@ -201,6 +201,22 @@ export const MECH_TABLE: Record<number, MechEntry> = {
       'Composite ML-KEM encapsulate / decapsulate, SHA3-256 combiner (PKCS#11 v3.3 working draft, draft-ietf-lamps-pq-composite-kem)',
     family: 'pqc',
   },
+  // ── KMAC (PKCS#11 v3.3 working draft, committee header c55388c, pkcs11t.h:1273-1274) ──
+  // Standard-number KMAC, C_Sign / C_Verify only (CK_KMAC_PARAMS). These two
+  // numbers are unassigned in the v3.2 canonical header; the engine answers to
+  // them next to its vendor numbers 0x80000100 / 0x80000101.
+  0x0000001e: {
+    name: 'CKM_KMAC128',
+    description:
+      'KMAC128 message authentication (NIST SP 800-185; PKCS#11 v3.3 working draft, approved codepoint; not in v3.2)',
+    family: 'symmetric',
+  },
+  0x00000022: {
+    name: 'CKM_KMAC256',
+    description:
+      'KMAC256 message authentication (NIST SP 800-185; PKCS#11 v3.3 working draft, approved codepoint; not in v3.2)',
+    family: 'symmetric',
+  },
   0x0000001f: {
     name: 'CKM_HASH_ML_DSA',
     description: 'HashML-DSA generic pre-hash (FIPS 204 §5.4/5.5)',

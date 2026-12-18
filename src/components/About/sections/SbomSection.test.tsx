@@ -110,8 +110,8 @@ describe('SBOM content is the shipped build, not a hand-typed list', () => {
   })
 
   it('reads OpenSSL and strongSwan from the binaries', () => {
-    expect(sbomVersionLabel(byName(/^OpenSSL WASM/))).toBe('v3.6.3')
-    expect(sbomVersionLabel(byName(/^strongSwan/))).toBe('v6.0.5')
+    expect(sbomVersionLabel(byName(/^OpenSSL WASM/))).toBe('v4.1.1')
+    expect(sbomVersionLabel(byName(/^strongSwan/))).toBe('v6.2.0')
   })
 
   it('records strongSwan’s licence and links the exact source it was built from', () => {

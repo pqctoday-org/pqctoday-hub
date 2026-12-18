@@ -37,7 +37,7 @@ const BROWSER_ENGINES: Record<PrototypeEngineId, { label: string; bundle: string
     cpp: {
       label: 'softhsmv3 C++ engine',
       bundle: 'softhsm-cpp-engine',
-      impl: 'pqctoday-hsm softhsmv3 C++ (OpenSSL 3.6 backend), Emscripten WASM',
+      impl: 'pqctoday-hsm softhsmv3 C++ (OpenSSL 3.5 backend), Emscripten WASM',
     },
     rust: {
       label: 'softhsmv3 Rust engine',

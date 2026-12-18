@@ -2,5 +2,5 @@
   "profile": "release",
   "features": ["acvp", "educational-replication"],
   "acvp_test_hooks": true,
-  "wasm_sha256": "fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0"
+  "wasm_sha256": "9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd"
 }

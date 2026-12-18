@@ -27,7 +27,7 @@ const FULL_PLAYGROUND_CHECKLISTS: Record<string, PlaygroundCapabilitySpec> = {
   interactive: {
     toolId: 'interactive',
     whatCheckEstablishes:
-      'Runs real in-browser key generation, ML-KEM encapsulation/decapsulation, ML-DSA and SLH-DSA signing/verification, symmetric encryption, and hashing via WebAssembly engines (OpenSSL 3.6.3 and SoftHSMv3).',
+      'Runs real in-browser key generation, ML-KEM encapsulation/decapsulation, ML-DSA and SLH-DSA signing/verification, symmetric encryption, and hashing via WebAssembly engines (OpenSSL 4.1.1 and SoftHSMv3).',
     sandboxLimitation:
       'Executes inside browser WebAssembly memory with ephemeral session keys; it does not provide FIPS 140-3 validated module boundaries, side-channel resistance, or hardware key isolation.',
     productionToolRequirements: [
@@ -406,7 +406,7 @@ const PLAYGROUND_SEEDS: Record<string, RawPlaygroundSeed> = {
   },
   'openssl-studio': {
     whatCheckEstablishes:
-      'Executes real OpenSSL 3.6.3 WebAssembly CLI commands (`genpkey`, `pkeyutl -encap/-decap`, `dgst`, `x509`, `cms`, `asn1parse`) on synthetic files in an in-browser virtual filesystem.',
+      'Executes real OpenSSL 4.1.1 WebAssembly CLI commands (`genpkey`, `pkeyutl -encap/-decap`, `dgst`, `x509`, `cms`, `asn1parse`) on synthetic files in an in-browser virtual filesystem.',
     sandboxLimitation:
       'Single-threaded browser WASM binary with virtual FS; it does not validate your production OS shared libraries (`libcrypto.so`), FIPS provider module, or HSM PKCS#11 engine.',
     productionToolRequirements: [

@@ -56,7 +56,6 @@
   "src/components/Playground/TpmPlayground/ComplianceRunner.tsx",
   "src/components/Playground/TpmPlayground/ExecutionLog.tsx",
   "src/components/Playground/TpmPlayground/StateInspector.tsx",
-  "src/components/Playground/TpmPlayground/TpmPlayground.tsx",
   "src/components/Playground/TpmPlayground/V2p7EkCertReader.tsx",
   "src/components/Playground/TpmPlayground/V2p7EkExplorer.tsx",
   "src/components/Playground/TpmPlayground/tpmCommandDefs.ts",

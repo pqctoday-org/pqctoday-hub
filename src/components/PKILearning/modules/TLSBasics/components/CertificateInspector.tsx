@@ -533,7 +533,7 @@ export const CertificateInspector: React.FC<CertificateInspectorProps> = ({
 
             {/* Footer */}
             <div className="p-3 border-t bg-muted/30 type-small text-muted-foreground flex justify-between">
-              <span>Powered by OpenSSL 3.6.3 (WASM)</span>
+              <span>Powered by OpenSSL 4.1.1 (WASM)</span>
               <span className="font-mono">
                 {activeDerBytes !== null
                   ? pemBlocks.length > 1 && totalChainDerBytes !== null

@@ -39,11 +39,22 @@ const payloadFields = (d: ReturnType<typeof decodeTpmResponse>) =>
   )
 
 describe('Bounded TPM response decoding', () => {
-  it('binds the captured responses to the unchanged shipped binary and existing bridge', () => {
-    for (const [file, hash] of Object.entries(captures.provenance.files))
+  // Captured with the files in provenance.files; layouts re-verified with the Rust
+  // engine in provenance.layoutsReverified (tpmResponseReplay.local.test.ts). Every
+  // file must match its captured hash, except the Rust engine, which may match the
+  // captured hash or the recorded re-verified hash, and nothing else.
+  it('pins every capture file to its captured hash; the Rust engine to the captured or the re-verified hash only', () => {
+    const rustFile = 'public/wasm/rust/softhsmrustv3_bg.wasm'
+    for (const [file, hash] of Object.entries(captures.provenance.files)) {
       // Checked-in provenance paths, never a user-provided filesystem path.
       // eslint-disable-next-line security/detect-non-literal-fs-filename
-      expect(createHash('sha256').update(readFileSync(file)).digest('hex'), file).toBe(hash)
+      const actual = createHash('sha256').update(readFileSync(file)).digest('hex')
+      if (file === rustFile)
+        expect([hash, captures.provenance.layoutsReverified.rustEngineSha256], file).toContain(
+          actual
+        )
+      else expect(actual, file).toBe(hash)
+    }
   })
   it.each(captures.records)(
     'reads the actual $name $algorithm response without payload/header confusion',

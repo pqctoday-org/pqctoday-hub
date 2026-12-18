@@ -55,7 +55,7 @@ const RUST_BUNDLES = {
 const EMBEDDED_SCANS: Record<string, { file: string; re: RegExp }> = {
   openssl: {
     file: 'public/wasm/openssl.wasm',
-    re: /OpenSSL (3\.\d+\.\d+) \d+ [A-Z][a-z]{2} \d{4}/,
+    re: /OpenSSL (\d+\.\d+\.\d+) \d+ [A-Z][a-z]{2} \d{4}/,
   },
   strongswan: { file: 'public/wasm/strongswan.wasm', re: /strongSwan (\d+\.\d+\.\d+)/ },
   'pkcs11-provider': {

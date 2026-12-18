@@ -1352,8 +1352,17 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
   };
   
   
+  var zeroMemory = (ptr, size) => HEAPU8.fill(0, ptr, ptr + size);
+  
+  var alignMemory = (size, alignment) => {
+      assert(alignment, 'alignment argument is required');
+      return Math.ceil(size / alignment) * alignment;
+    };
   var mmapAlloc = (size) => {
-      abort('internal error: mmapAlloc called but `emscripten_builtin_memalign` native symbol not exported');
+      size = alignMemory(size, 65536);
+      var ptr = _emscripten_builtin_memalign(65536, size);
+      if (ptr) zeroMemory(ptr, size);
+      return ptr;
     };
   
   var MEMFS = {
@@ -4382,7 +4391,6 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
       ];
     };
   
-  var zeroMemory = (ptr, size) => HEAPU8.fill(0, ptr, ptr + size);
   
   
   /** @type {!Int16Array} */
@@ -5931,6 +5939,53 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
     ;
   }
 
+  
+  
+  
+  
+  
+  
+  
+  function __mmap_js(len, prot, flags, fd, offset, allocated, addr) {
+    offset = bigintToI53Checked(offset);
+  
+  
+  try {
+  
+      // musl's mmap doesn't allow values over a certain limit
+      // see OFF_MASK in mmap.c.
+      assert(!isNaN(offset));
+      var stream = SYSCALLS.getStreamFromFD(fd);
+      var res = FS.mmap(stream, len, offset, prot, flags);
+      var ptr = res.ptr;
+      HEAP32[((allocated)>>2)] = res.allocated;
+      HEAPU32[((addr)>>2)] = ptr;
+      return 0;
+    } catch (e) {
+    if (typeof FS == 'undefined' || !(e.name === 'ErrnoError')) throw e;
+    return -e.errno;
+  }
+  ;
+  }
+
+  
+  function __munmap_js(addr, len, prot, flags, fd, offset) {
+    offset = bigintToI53Checked(offset);
+  
+  
+  try {
+  
+      var stream = SYSCALLS.getStreamFromFD(fd);
+      if (prot & 2) {
+        SYSCALLS.doMsync(addr, stream, len, flags, offset);
+      }
+    } catch (e) {
+    if (typeof FS == 'undefined' || !(e.name === 'ErrnoError')) throw e;
+    return -e.errno;
+  }
+  ;
+  }
+
   var timers = {
   };
   
@@ -6137,10 +6192,6 @@ var stringToUTF8Array = (str, heap, outIdx, maxBytesToWrite) => {
 
 
   
-  var alignMemory = (size, alignment) => {
-      assert(alignment, 'alignment argument is required');
-      return Math.ceil(size / alignment) * alignment;
-    };
   
   var growMemory = (size) => {
       var oldHeapSize = wasmMemory.buffer.byteLength;
@@ -7353,6 +7404,7 @@ var _emscripten_stack_get_end = makeInvalidEarlyAccess('_emscripten_stack_get_en
 var _emscripten_stack_get_base = makeInvalidEarlyAccess('_emscripten_stack_get_base');
 var _htonl = makeInvalidEarlyAccess('_htonl');
 var _htons = makeInvalidEarlyAccess('_htons');
+var _emscripten_builtin_memalign = makeInvalidEarlyAccess('_emscripten_builtin_memalign');
 var __emscripten_timeout = makeInvalidEarlyAccess('__emscripten_timeout');
 var _emscripten_stack_init = makeInvalidEarlyAccess('_emscripten_stack_init');
 var _emscripten_stack_get_free = makeInvalidEarlyAccess('_emscripten_stack_get_free');
@@ -7361,7 +7413,7 @@ var __emscripten_stack_alloc = makeInvalidEarlyAccess('__emscripten_stack_alloc'
 var _emscripten_stack_get_current = makeInvalidEarlyAccess('_emscripten_stack_get_current');
 var memory = makeInvalidEarlyAccess('memory');
 var __indirect_function_table = makeInvalidEarlyAccess('__indirect_function_table');
-var __RNvCs7byCvDedVM1_12wasm_bindgen32___WASM_BINDGEN_EMSCRIPTEN_MARKER = Module['__RNvCs7byCvDedVM1_12wasm_bindgen32___WASM_BINDGEN_EMSCRIPTEN_MARKER'] = makeInvalidEarlyAccess('__RNvCs7byCvDedVM1_12wasm_bindgen32___WASM_BINDGEN_EMSCRIPTEN_MARKER');
+var __ZN12wasm_bindgen32__WASM_BINDGEN_EMSCRIPTEN_MARKER17h57148b1cbd1ffdcfE = Module['__ZN12wasm_bindgen32__WASM_BINDGEN_EMSCRIPTEN_MARKER17h57148b1cbd1ffdcfE'] = makeInvalidEarlyAccess('__ZN12wasm_bindgen32__WASM_BINDGEN_EMSCRIPTEN_MARKER17h57148b1cbd1ffdcfE');
 var wasmMemory = makeInvalidEarlyAccess('wasmMemory');
 var wasmTable = makeInvalidEarlyAccess('wasmTable');
 
@@ -7423,6 +7475,7 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['emscripten_stack_get_base'] != 'undefined', 'missing Wasm export: emscripten_stack_get_base');
   assert(typeof wasmExports['htonl'] != 'undefined', 'missing Wasm export: htonl');
   assert(typeof wasmExports['htons'] != 'undefined', 'missing Wasm export: htons');
+  assert(typeof wasmExports['emscripten_builtin_memalign'] != 'undefined', 'missing Wasm export: emscripten_builtin_memalign');
   assert(typeof wasmExports['_emscripten_timeout'] != 'undefined', 'missing Wasm export: _emscripten_timeout');
   assert(typeof wasmExports['emscripten_stack_init'] != 'undefined', 'missing Wasm export: emscripten_stack_init');
   assert(typeof wasmExports['emscripten_stack_get_free'] != 'undefined', 'missing Wasm export: emscripten_stack_get_free');
@@ -7431,7 +7484,7 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['emscripten_stack_get_current'] != 'undefined', 'missing Wasm export: emscripten_stack_get_current');
   assert(typeof wasmExports['memory'] != 'undefined', 'missing Wasm export: memory');
   assert(typeof wasmExports['__indirect_function_table'] != 'undefined', 'missing Wasm export: __indirect_function_table');
-  assert(typeof wasmExports['_RNvCs7byCvDedVM1_12wasm_bindgen32___WASM_BINDGEN_EMSCRIPTEN_MARKER'] != 'undefined', 'missing Wasm export: _RNvCs7byCvDedVM1_12wasm_bindgen32___WASM_BINDGEN_EMSCRIPTEN_MARKER');
+  assert(typeof wasmExports['_ZN12wasm_bindgen32__WASM_BINDGEN_EMSCRIPTEN_MARKER17h57148b1cbd1ffdcfE'] != 'undefined', 'missing Wasm export: _ZN12wasm_bindgen32__WASM_BINDGEN_EMSCRIPTEN_MARKER17h57148b1cbd1ffdcfE');
   _asn1parse_main = Module['_asn1parse_main'] = createExportWrapper('asn1parse_main', wasmExports['asn1parse_main'], 2);
   _cmp_main = Module['_cmp_main'] = createExportWrapper('cmp_main', wasmExports['cmp_main'], 2);
   _cms_main = Module['_cms_main'] = createExportWrapper('cms_main', wasmExports['cms_main'], 2);
@@ -7489,6 +7542,7 @@ function assignWasmExports(wasmExports) {
   _emscripten_stack_get_base = wasmExports['emscripten_stack_get_base'];
   _htonl = createExportWrapper('htonl', wasmExports['htonl'], 1);
   _htons = createExportWrapper('htons', wasmExports['htons'], 1);
+  _emscripten_builtin_memalign = createExportWrapper('emscripten_builtin_memalign', wasmExports['emscripten_builtin_memalign'], 2);
   __emscripten_timeout = createExportWrapper('_emscripten_timeout', wasmExports['_emscripten_timeout'], 2);
   _emscripten_stack_init = wasmExports['emscripten_stack_init'];
   _emscripten_stack_get_free = wasmExports['emscripten_stack_get_free'];
@@ -7497,7 +7551,7 @@ function assignWasmExports(wasmExports) {
   _emscripten_stack_get_current = wasmExports['emscripten_stack_get_current'];
   memory = wasmMemory = wasmExports['memory'];
   __indirect_function_table = wasmTable = wasmExports['__indirect_function_table'];
-  __RNvCs7byCvDedVM1_12wasm_bindgen32___WASM_BINDGEN_EMSCRIPTEN_MARKER = Module['__RNvCs7byCvDedVM1_12wasm_bindgen32___WASM_BINDGEN_EMSCRIPTEN_MARKER'] = wasmExports['_RNvCs7byCvDedVM1_12wasm_bindgen32___WASM_BINDGEN_EMSCRIPTEN_MARKER'].value;
+  __ZN12wasm_bindgen32__WASM_BINDGEN_EMSCRIPTEN_MARKER17h57148b1cbd1ffdcfE = Module['__ZN12wasm_bindgen32__WASM_BINDGEN_EMSCRIPTEN_MARKER17h57148b1cbd1ffdcfE'] = wasmExports['_ZN12wasm_bindgen32__WASM_BINDGEN_EMSCRIPTEN_MARKER17h57148b1cbd1ffdcfE'].value;
 }
 
 var wasmImports = {
@@ -7593,6 +7647,10 @@ var wasmImports = {
   _gmtime_js: __gmtime_js,
   /** @export */
   _localtime_js: __localtime_js,
+  /** @export */
+  _mmap_js: __mmap_js,
+  /** @export */
+  _munmap_js: __munmap_js,
   /** @export */
   _setitimer_js: __setitimer_js,
   /** @export */

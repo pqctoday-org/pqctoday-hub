@@ -66,7 +66,7 @@ const PARTS: WorkshopPart[] = [
     icon: FlaskConical,
     frame: {
       shows:
-        'Whether the bundled OpenSSL 3.6.3 worker and PKCS#11 provider start in this browser, and then real ML-DSA-65 signing, ML-KEM encryption and dual-signature runs through that provider with a software token key.',
+        'Whether the bundled OpenSSL 4.1.1 worker and PKCS#11 provider start in this browser, and then real ML-DSA-65 signing, ML-KEM encryption and dual-signature runs through that provider with a software token key.',
       limits:
         'The token is a software token inside the browser, so a pass does not establish physical-HSM protection, deployed trust or support for every mechanism. A start-up check is not an operation result, and the sample PIN is a public fictional value.',
       withYourTools:

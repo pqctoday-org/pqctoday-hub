@@ -402,7 +402,7 @@ export const PAGE_PERSONA_NOTES: Record<string, PagePersonaNotes> = {
   },
   '/openssl': {
     executive:
-      'This is a hands-on engineering tool — a real OpenSSL 3.6.3 running in your browser, not a FIPS-validated module; the banner at the top links you to the Compliance landscape and Migration framework instead.',
+      'This is a hands-on engineering tool — a real OpenSSL 4.1.1 running in your browser, not a FIPS-validated module; the banner at the top links you to the Compliance landscape and Migration framework instead.',
     grc: 'The header states plainly that this build is educational and not FIPS-validated; the Explore tab\'s "Query this build" lists which providers are self-reported versus actually verified, and the banner links to the Compliance landscape.',
     developer:
       'The "Quick jump" strip drops you straight into genpkey, req, x509, dgst, kem or enc on the Workbench tab — the same binary and flags you would put in a script; "Recent Commands" keeps what you ran.',

@@ -585,7 +585,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/email-signing',
     title: 'S/MIME & CMS Workshop — PQC Crypto Lab | PQC Today',
     description:
-      'Real OpenSSL 3.6 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt.',
+      'Real OpenSSL 4.1 WASM CMS SignedData sign+verify (ML-DSA-44/65/87, SLH-DSA, RSA-PSS) and ML-KEM-768 AuthEnvelopedData encrypt+decrypt.',
     kind: 'browser-tool',
     index: true,
     sourceGlobs: [
@@ -770,7 +770,7 @@ export const TOOL_ROUTE_META: readonly ToolRouteMeta[] = [
     path: '/playground/openssl-studio',
     title: 'OpenSSL Studio — PQC Crypto Lab | PQC Today',
     description:
-      'Full OpenSSL v3.6.3 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM',
+      'Full OpenSSL v4.1.1 environment: keygen, certificates, CSR, KEM, signing, KDF, encryption — all via WASM',
     kind: 'browser-tool',
     index: true,
     sourceGlobs: [

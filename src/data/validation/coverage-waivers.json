@@ -196,6 +196,26 @@
       "owner": "PQC Today, LLC",
       "date": "2026-10-28",
       "status": "approved"
+    },
+    {
+      "id": "baseline-CKM_KMAC128",
+      "mechanism": "CKM_KMAC128",
+      "engines": ["rust"],
+      "cells": ["sign|*|*"],
+      "reason": "Recorded 18 Dec 2026 when the Rust engine began advertising the PKCS #11 v3.3 working-draft number CKM_KMAC128 (0x1e); awaiting owner review. The NIST samples are verify cases, so no registered row signs through this number.",
+      "owner": "PQC Today, LLC",
+      "date": "2026-12-18",
+      "status": "baseline-pending-review"
+    },
+    {
+      "id": "baseline-CKM_KMAC256",
+      "mechanism": "CKM_KMAC256",
+      "engines": ["rust"],
+      "cells": ["sign|*|*", "verify|*|*"],
+      "reason": "Recorded 18 Dec 2026 when the Rust engine began advertising the PKCS #11 v3.3 working-draft number CKM_KMAC256 (0x22); awaiting owner review. The hub holds no KMAC256 NIST sample, so no registered row runs this number.",
+      "owner": "PQC Today, LLC",
+      "date": "2026-12-18",
+      "status": "baseline-pending-review"
     }
   ]
 }

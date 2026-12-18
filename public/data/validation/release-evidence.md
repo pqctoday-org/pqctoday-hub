@@ -15,14 +15,14 @@ Every number below is read from a generated file; `npm run gen:release-evidence:
 | Vector files (active / quarantined / total)             |       98 / 7 / 105 | `src/data/validation/validation-counts.generated.json`            |
 | Cases (active / quarantined / total)                    | 5,557 / 58 / 5,615 | `src/data/validation/validation-counts.generated.json`            |
 | Active cases: positive / negative                       |      3,775 / 1,782 | `src/data/validation/validation-counts.generated.json`            |
-| C++: advertised capability cells (denominator)          |              2,211 | `public/data/validation/coverage-matrix.json`                     |
-| Rust: advertised capability cells (denominator)         |              2,235 | `public/data/validation/coverage-matrix.json`                     |
-| Coverage waivers (entries; all statuses)                |                 19 | `src/data/validation/coverage-waivers.json`                       |
+| C++: advertised capability cells (denominator)          |              2,208 | `public/data/validation/coverage-matrix.json`                     |
+| Rust: advertised capability cells (denominator)         |              2,239 | `public/data/validation/coverage-matrix.json`                     |
+| Coverage waivers (entries; all statuses)                |                 21 | `src/data/validation/coverage-waivers.json`                       |
 | Waivers approved                                        |                 19 | `src/data/validation/coverage-waivers.json`                       |
-| Open gaps (register entries)                            |                 95 | `public/data/validation/coverage-matrix.json`                     |
+| Open gaps (register entries)                            |                 97 | `public/data/validation/coverage-matrix.json`                     |
 | Workbench test groups / families                        |             71 / 8 | `src/components/Playground/hsm/acvp/useAcvpSuite.ts (CATEGORIES)` |
 
-**Waivers:** 0 of 19 waivers are baseline-pending-review (not approvals); 19 approved.
+**Waivers:** 2 of 21 waivers are baseline-pending-review (not approvals); 19 approved.
 
 ## Vector files and cases by evidence class
 
@@ -45,15 +45,15 @@ Every number below is read from a generated file; `npm run gen:release-evidence:
 
 ### C++ engine
 
-165 mechanisms · 2,211 advertised cells (denominator) · 32 unsupported cells shown separately · source commit `d1f62a418ce02d6d4aa90fc32674b7aad1a5f2a0`
+163 mechanisms · 2,208 advertised cells (denominator) · 39 unsupported cells shown separately · source commit `defcff88307405343ddefb10822c54ca6b36a208`
 
 | Polarity    | Covered | Sampled | Untested | Denominator |
 | ----------- | ------: | ------: | -------: | ----------: |
-| positive    |     250 |   1,828 |      133 |       2,211 |
-| negative    |      93 |      63 |    2,055 |       2,211 |
-| boundary    |      46 |     193 |    1,972 |       2,211 |
-| state-error |     917 |       0 |    1,294 |       2,211 |
-| **overall** |      16 |   2,173 |       22 |       2,211 |
+| positive    |     250 |   1,828 |      130 |       2,208 |
+| negative    |      93 |      63 |    2,052 |       2,208 |
+| boundary    |      46 |     193 |    1,969 |       2,208 |
+| state-error |     917 |       0 |    1,291 |       2,208 |
+| **overall** |      16 |   2,173 |       19 |       2,208 |
 
 | Artifact kind | Status     | Registered cells | Recorded pass | Recorded fail |
 | ------------- | ---------- | ---------------: | ------------: | ------------: |
@@ -63,37 +63,37 @@ Every number below is read from a generated file; `npm run gen:release-evidence:
 
 Artifacts:
 
-- `public/wasm/softhsm.wasm` — SHA-256 `9ce56d71c324a4893b7fd0080a63ff8ec379b9bf654ee6216915587ff13ad83b`
-- `public/wasm/softhsm.js` — SHA-256 `367f93cfbcd2bab3575cd05d8e5aeb244ec7e054b69445ae7cdd018e5fbd0547`
+- `public/wasm/softhsm.wasm` — SHA-256 `d9c090cda553504e03ecac7492adeccff5401a807cb82f4e23a850ab0d5905c5`
+- `public/wasm/softhsm.js` — SHA-256 `2b154d4f52d18639ec1fdedaaebfda504a0cf2a7e1d8ac6401cdaafc5b50a4a3`
 
 ### Rust engine
 
-179 mechanisms · 2,235 advertised cells (denominator) · 8 unsupported cells shown separately · source commit `5443f045961e32ced16fdecc48b2700a4a1bc015`
+181 mechanisms · 2,239 advertised cells (denominator) · 8 unsupported cells shown separately · source commit `defcff88307405343ddefb10822c54ca6b36a208`
 
 | Polarity    | Covered | Sampled | Untested | Denominator |
 | ----------- | ------: | ------: | -------: | ----------: |
-| positive    |     254 |   1,851 |      130 |       2,235 |
-| negative    |      94 |      66 |    2,075 |       2,235 |
-| boundary    |      47 |     193 |    1,995 |       2,235 |
-| state-error |     923 |       1 |    1,311 |       2,235 |
-| **overall** |      16 |   2,193 |       26 |       2,235 |
+| positive    |     254 |   1,852 |      133 |       2,239 |
+| negative    |      94 |      67 |    2,078 |       2,239 |
+| boundary    |      47 |     193 |    1,999 |       2,239 |
+| state-error |     923 |       1 |    1,315 |       2,239 |
+| **overall** |      16 |   2,194 |       29 |       2,239 |
 
 | Artifact kind | Status     | Registered cells | Recorded pass | Recorded fail |
 | ------------- | ---------- | ---------------: | ------------: | ------------: |
-| wasm          | registered |            2,209 |         2,197 |             5 |
+| wasm          | registered |            2,210 |         2,198 |             5 |
 | native        | not-run    |                0 |             0 |             0 |
 | hardware      | not-run    |                0 |             0 |             0 |
 
 Artifacts:
 
-- `src/wasm/softhsmrustv3_bg.wasm` — SHA-256 `fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0`
+- `src/wasm/softhsmrustv3_bg.wasm` — SHA-256 `9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd`
 - `src/wasm/softhsmrustv3_bg.js` — SHA-256 `1e4692718112fdceeb7373ab3d8eab348b5b067fc2fb996bbe05cb8bb2342d88`
 
 ## Recorded runs
 
-- `src/data/validation/run-results/wasm-node-errorPathProbes.json` — errorPathProbes (every registered error-path case, dual engine); wasm on Node.js via vitest local venue (not a browser); recorded 2026-10-30 at hub `9e61dd12cd10`; 4,988 results: cpp 2,434 pass, 60 skip; rust 2,469 pass, 25 skip.
-- `src/data/validation/run-results/wasm-node-katRunner.json` — katRunner (every registered KatKind); wasm on Node.js via vitest local venue (not a browser); recorded 2026-10-30 at hub `9e61dd12cd10`; 96 results: rust 96 pass.
-- `src/data/validation/run-results/wasm-node-useAcvpSuite.json` — useAcvpSuite (all categories, dual engine); wasm on Node.js via vitest local venue (not a browser); recorded 2026-11-13 at hub `d6011cede34e`; 14,092 results: cpp 7,029 pass, 13 fail, 4 skip; rust 7,015 pass, 31 fail.
+- `src/data/validation/run-results/wasm-node-errorPathProbes.json` — errorPathProbes (every registered error-path case, dual engine); wasm on Node.js via vitest local venue (not a browser); recorded 2026-12-18 at hub `c57504de4f1d`; 4,988 results: cpp 2,434 pass, 60 skip; rust 2,469 pass, 25 skip.
+- `src/data/validation/run-results/wasm-node-katRunner.json` — katRunner (every registered KatKind); wasm on Node.js via vitest local venue (not a browser); recorded 2026-12-18 at hub `c57504de4f1d`; 96 results: rust 96 pass.
+- `src/data/validation/run-results/wasm-node-useAcvpSuite.json` — useAcvpSuite (all categories, dual engine); wasm on Node.js via vitest local venue (not a browser); recorded 2026-12-18 at hub `c57504de4f1d`; 14,094 results: cpp 7,029 pass, 13 fail, 4 skip; rust 7,017 pass, 31 fail.
   - **fail** on cpp: `acvp.18b#pbkdf2_acvp_test#/testGroups/0/tests/3`
   - **fail** on rust: `acvp.18b#pbkdf2_acvp_test#/testGroups/0/tests/3`
   - **fail** on rust: `acvp.36#rsa_oaep_test#/testGroups/0/tests/0`
@@ -143,11 +143,11 @@ Artifacts:
 
 Imported from the reports pqctoday-hsm committed; nothing here was executed by the Hub or in a browser. Pinned hsm commit `73f8b74a863c` (2026-11-04).
 
-| Suite                                                        | Engine       |  Pass | Fail |         Skip | Total | Engine commit               | Engine commits behind the pinned hsm commit | Engine = WASM bundle commit?                                                    |
-| ------------------------------------------------------------ | ------------ | ----: | ---: | -----------: | ----: | --------------------------- | ------------------------------------------: | ------------------------------------------------------------------------------- |
-| C++ engine (softhsmv3) PKCS#11 v3.2 compliance suite         | cpp          |   962 |    0 |            2 |   967 | `7dee23c2ea40` (2026-10-22) |                                          22 | no — bundle `d1f62a418ce0`: 2 commit(s) ahead of the engine commit, 0 behind it |
-| Rust engine (softhsmrustv3) PKCS#11 v3.2 conformance harness | rust         | 1,102 |    0 | not reported | 1,102 | `0ed070be2151` (2026-11-03) |                                           3 | no — bundle `5443f045961e`: 0 commit(s) ahead of the engine commit, 7 behind it |
-| Cross-engine (C++ vs Rust) differential harness              | cross-engine |     — |    — |            — |     — | no report committed         |                                           — | —                                                                               |
+| Suite                                                        | Engine       |  Pass | Fail |         Skip | Total | Engine commit               | Engine commits behind the pinned hsm commit | Engine = WASM bundle commit?                                                      |
+| ------------------------------------------------------------ | ------------ | ----: | ---: | -----------: | ----: | --------------------------- | ------------------------------------------: | --------------------------------------------------------------------------------- |
+| C++ engine (softhsmv3) PKCS#11 v3.2 compliance suite         | cpp          |   962 |    0 |            2 |   967 | `7dee23c2ea40` (2026-10-22) |                                          22 | no — bundle `defcff883074`: 105 commit(s) ahead of the engine commit, 0 behind it |
+| Rust engine (softhsmrustv3) PKCS#11 v3.2 conformance harness | rust         | 1,102 |    0 | not reported | 1,102 | `0ed070be2151` (2026-11-03) |                                           3 | no — bundle `defcff883074`: 81 commit(s) ahead of the engine commit, 0 behind it  |
+| Cross-engine (C++ vs Rust) differential harness              | cross-engine |     — |    — |            — |     — | no report committed         |                                           — | —                                                                                 |
 
 ## Cross-target evidence runs
 
@@ -269,7 +269,7 @@ Statuses are kept separate: `not run`, `unsupported` and `not comparable` are ne
 
 ## Open-gaps register
 
-95 entries — by status: open 86, in-progress 1, accepted-limitation 8; by origin: curated 30, generated 65; owner unassigned: 95.
+97 entries — by status: open 88, in-progress 1, accepted-limitation 8; by origin: curated 30, generated 67; owner unassigned: 97.
 
 | Curated gap                                                                                                                                          | Status              | Plan item       | Owner      |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------------- | ---------- |
@@ -313,7 +313,7 @@ Valid review records: 96.
 | Kind                      | Items not approved |
 | ------------------------- | -----------------: |
 | vector-source             |                  2 |
-| coverage-waiver           |                 19 |
+| coverage-waiver           |                 21 |
 | public-claim              |                  3 |
 | learn-module-practitioner |                  1 |
 
@@ -332,7 +332,7 @@ Machine-evaluated. A human item is never marked PASS.
 
 |   # | Item                                                                                                       | Status             | Evidence                                                                                                                                                                                                                                                                                                                                                                              | Basis                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | --: | ---------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-|   1 | Every visible test has a correct evidence-class label                                                      | **PASS**           | `src/data/validation/coverage-matrix.generated.json`<br>`src/data/validation/validation-counts.generated.json`<br>`src/utils/katEvidence.test.ts`                                                                                                                                                                                                                                     | All 9769 registered cases carry one of the 8 plan §2.1 classes and 0 active cases are unverified. UI wording is held to those classes by the static guards in src/utils/katEvidence.test.ts (unit suite, not re-run here).                                                                                                                                                                                                                                                                                                                                   |
+|   1 | Every visible test has a correct evidence-class label                                                      | **PASS**           | `src/data/validation/coverage-matrix.generated.json`<br>`src/data/validation/validation-counts.generated.json`<br>`src/utils/katEvidence.test.ts`                                                                                                                                                                                                                                     | All 9771 registered cases carry one of the 8 plan §2.1 classes and 0 active cases are unverified. UI wording is held to those classes by the static guards in src/utils/katEvidence.test.ts (unit suite, not re-run here).                                                                                                                                                                                                                                                                                                                                   |
 |   2 | All active vectors have provenance or are blocked/quarantined                                              | **PASS**           | `src/data/validation/vector-manifest.json`<br>`src/data/validation/validation-counts.generated.json`                                                                                                                                                                                                                                                                                  | 98 active vector files, 0 without provenance; 58 case(s) quarantined. Recorded publishability gaps (provenance present but incomplete): oracle-version-not-recorded ×1.                                                                                                                                                                                                                                                                                                                                                                                      |
 |   3 | Deck, script, UI and report counts are generated from the same manifest                                    | **HUMAN-REQUIRED** | `src/data/validation/validation-counts.generated.json`<br>`public/data/validation/release-evidence.json`<br>`scripts/audit-validation-claims.ts`                                                                                                                                                                                                                                      | This report and the UI read the generated counts (validation-counts.generated.json). The deck and script live outside this repo, so a person must run `npm run gen:release-evidence:check -- <presentation dir>` on the FINAL deck; `npm run release:freeze -- --presentation <dir>` records that result in the freeze manifest.                                                                                                                                                                                                                             |
 |   4 | The disclaimer is visible in the workbench and the report                                                  | **PASS**           | `src/components/Playground/dev/pipeline/suites/AcvpSuiteWorkbench.tsx`<br>`src/components/Algorithms/KATView.tsx`<br>`src/components/Algorithms/CoverageMatrixView.tsx`<br>`public/data/validation/coverage-matrix.{md,html,json}`<br>`public/data/validation/release-evidence.md`<br>`e2e/validation-release-evidence.spec.ts`                                                       | Workbench, Algorithms KAT view and coverage matrix render <ValidationDisclaimer/> (the one shared constant); all three coverage exports (.md, .html and the machine-readable .json) and this report carry it verbatim; e2e/validation-release-evidence.spec.ts asserts it is visible in a browser.                                                                                                                                                                                                                                                           |
@@ -359,12 +359,12 @@ Machine-evaluated. A human item is never marked PASS.
 | `evidence/acvp-xplat/2026-09-25-kv260-default/targets.json`             | `fbb4a93a7c36dcadd333debe7857946d32e1f31e7031cda459c926a2d69c9ac5` |
 | `evidence/acvp-xplat/2026-09-25-native/matrix.json`                     | `2bf46211678ecf95a8e283d9db0aa05a43e5604544de9ac802d73951517471d4` |
 | `evidence/acvp-xplat/2026-09-25-native/targets.json`                    | `4beb1c02010466c5987963b0abf649ba08c17acf4116e86c835b28a766e1bc18` |
-| `public/data/validation/coverage-matrix.json`                           | `5aef1af6cfe1df566423989b07bdc1cd1dbce790d51e81971838c0946267c68c` |
-| `src/data/validation/coverage-waivers.json`                             | `67a60b365bb4b9b55ee7d992f52a02cf59ef8649017d95f5945ad4e6a597fa99` |
-| `src/data/validation/native-conformance.generated.json`                 | `dacd169b03823adb896d61e4a939bf15273633ef26580bc7b26f15dfe57d0700` |
-| `src/data/validation/open-gaps.json`                                    | `fdb9f768b8901caf0f5e2f044e00688796bc3d39bfedcb7185f4d00fc0fde7d1` |
-| `src/data/validation/run-results/wasm-node-errorPathProbes.json`        | `b0b7ed7661e07bef8039fa4fc35b6388b1c992c494664fdf068148e4d21a0b4a` |
-| `src/data/validation/run-results/wasm-node-katRunner.json`              | `f8c458ba8f79c9065cb5dc14e2c425fb073f00f2cf78acef2363af98230b9ebb` |
-| `src/data/validation/run-results/wasm-node-useAcvpSuite.json`           | `27de80b7569bbad21255e6305a7f751314f2626db6e18d8940b11722bb9f104e` |
+| `public/data/validation/coverage-matrix.json`                           | `b65bdd1e68cc55667bdf01ba9f28c7ec2fbde006c2bd83596a36a8fb5e9e1c39` |
+| `src/data/validation/coverage-waivers.json`                             | `fe317efdb0c74eb7c3a21b14578fcb76a525d515a1983ba497fda083f840451d` |
+| `src/data/validation/native-conformance.generated.json`                 | `96d8311966dbaab80d7439720cdf0e6f3332156a4ce0583e01e7bad6799a3bbb` |
+| `src/data/validation/open-gaps.json`                                    | `15474c6ebb6674302c3ca0ad1dc9d67d8c58992ef3e80f822ea06885cb8c48df` |
+| `src/data/validation/run-results/wasm-node-errorPathProbes.json`        | `f7650902dae3240b56b8036adde36c075b0e668782f2d488cfa76c5d20feb6ba` |
+| `src/data/validation/run-results/wasm-node-katRunner.json`              | `f62c762016a1d52878f0f4c6a9a528e63ee67a2a41a41aa3f0f0ab7c96d228e7` |
+| `src/data/validation/run-results/wasm-node-useAcvpSuite.json`           | `1cee7e98e2dd9a7127b245da78f5939a04384e414976dfe0d8df225006ff0b6a` |
 | `src/data/validation/validation-counts.generated.json`                  | `98ea3e2d964a8692a6c223e8f9083d11fca80eaf2a25e7713e54faad2f2c349d` |
 | `src/data/validation/vector-manifest.json`                              | `aeb40c5abb02c84e8b73f245e1c541090defe457c765cbd95c46b4c342de7d1f` |

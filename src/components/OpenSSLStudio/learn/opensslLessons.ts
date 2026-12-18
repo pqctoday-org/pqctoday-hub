@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 // opensslLessons.ts — OpenSSL Studio's guided curriculum: 11 lessons whose
-// steps run REAL `openssl` commands against the same OpenSSL 3.6.3 WASM
+// steps run REAL `openssl` commands against the same OpenSSL 4.1.1 WASM
 // engine the Workbench drives (via OpenSslLearnContext — see
 // opensslLearnContext.ts for why the same lesson code runs in both the
 // browser and the Node curriculum-replay test). No mocked output anywhere;
@@ -111,7 +111,7 @@ export const OPENSSL_LESSONS: OpenSslLesson[] = [
     blurb:
       'genpkey generates both eras of key with the same command shape — only the -algorithm value changes. Watch what changes (and what stays the same) between an RSA-2048 key and an ML-DSA-65 key.',
     setup:
-      "ML-DSA (FIPS 204) and ML-KEM (FIPS 203) have been native in OpenSSL's default provider since 3.5 (this Studio runs 3.6.3) — no external provider needed. The PQC variant name (e.g. ml-dsa-65) IS the -algorithm value; it is not a -pkeyopt. That trips up first-time users coming from RSA, where key size is a separate -pkeyopt.",
+      "ML-DSA (FIPS 204) and ML-KEM (FIPS 203) have been native in OpenSSL's default provider since 3.5 (this Studio runs 4.1.1) — no external provider needed. The PQC variant name (e.g. ml-dsa-65) IS the -algorithm value; it is not a -pkeyopt. That trips up first-time users coming from RSA, where key size is a separate -pkeyopt.",
     steps: [
       {
         op: 'genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out learn-l1-rsa.key',
@@ -520,7 +520,7 @@ export const OPENSSL_LESSONS: OpenSslLesson[] = [
       },
     ],
     notes: [
-      'The real error is "Error initializing LMS context" plus an EVP fetch failure naming Algorithm LMS as unsupported — that text comes straight from this build\'s OpenSSL 3.6.3, not paraphrased. It is the error any OpenSSL build prints when LMS was not compiled in, so what it shows is a missing option in this build, not a policy decision.',
+      'The real error is "Error initializing LMS context" plus an EVP fetch failure naming Algorithm LMS as unsupported — that text comes straight from this build\'s OpenSSL 4.1.1, not paraphrased. It is the error any OpenSSL build prints when LMS was not compiled in, so what it shows is a missing option in this build, not a policy decision.',
       'The HSS refusal reads differently: it comes from this build\'s PKCS#11 provider, which reports that no token is present to generate the key, not from the "unsupported algorithm" fetch failure shown for LMS. Either way, core OpenSSL generates no LMS or HSS key.',
       'A build configured with enable-lms can verify LMS signatures: the OpenSSL 3.6 documentation says the providers "only support LMS signature verification". This build cannot, because it was not configured with enable-lms. Generation and signing stay out of scope for OpenSSL core either way, for the reason the maintainer gives above.',
       "The Studio's LMS panel (Workbench → lms) generates, signs and verifies with a bundled WebAssembly engine; none of its three actions runs through the openssl CLI. The Command Preview it shows for LMS is for reference only.",

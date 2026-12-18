@@ -31,7 +31,7 @@ export const CATEGORY_META: Record<WorkshopCategory, CategoryMeta> = {
   'OpenSSL Studio': {
     icon: Terminal,
     description:
-      'OpenSSL 3.6 WebAssembly tools and educational PKI enrollment, S/MIME and JWT workflows.',
+      'OpenSSL 4.1 WebAssembly tools and educational PKI enrollment, S/MIME and JWT workflows.',
   },
   'HSM / PKCS#11': {
     icon: Cpu,

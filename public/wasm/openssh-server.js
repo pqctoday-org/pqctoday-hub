@@ -88,7 +88,7 @@ var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIR
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: /Users/pqctoday/Antigravity/pqctoday-hsm/.worktrees/openssl-provider-remediation/src/wasm/softhsm_pre.js
+// include: /src/src/wasm/softhsm_pre.js
 // softhsm_pre.js — Emscripten pre-JS shim for SoftHSMv3 WASM
 //
 // Loaded by emcc --pre-js before the WASM module starts executing.
@@ -121,7 +121,7 @@ Module['preRun'].push(function() {
         'log.level = ERROR\n'
     );
 });
-// end include: /Users/pqctoday/Antigravity/pqctoday-hsm/.worktrees/openssl-provider-remediation/src/wasm/softhsm_pre.js
+// end include: /src/src/wasm/softhsm_pre.js
 
 
 var programArgs = [];
@@ -655,12 +655,9 @@ async function instantiateAsync(binary, binaryFile, imports) {
   if (!binary
       // Don't use streaming for file:// delivered objects in a webview, fetch them synchronously.
       && !isFileURI(binaryFile)
-      // Avoid instantiateStreaming() on Node.js environment for now, as while
-      // Node.js v18.1.0 implements it, it does not have a full fetch()
-      // implementation yet.
-      //
-      // Reference:
-      //   https://github.com/emscripten-core/emscripten/pull/16917
+      // Avoid using instantiateStreaming() on Node.js since the `fetch()` API
+      // does not support `file://` URLs.
+      // See: https://github.com/emscripten-core/emscripten/pull/16917
       && !ENVIRONMENT_IS_NODE
      ) {
     try {
@@ -898,12 +895,16 @@ async function createWasm() {
     }
   
   var uncaughtExceptionCount = 0;
+  
+  var __Unwind_RaiseException = (ex) => {
+      assert(false, 'Exception thrown, but exception catching is not enabled. Compile with -sNO_DISABLE_EXCEPTION_CATCHING or -sEXCEPTION_CATCHING_ALLOWED=[..] to catch.');
+    };
   var ___cxa_throw = (ptr, type, destructor) => {
       var info = new ExceptionInfo(ptr);
       // Initialize ExceptionInfo content after it was allocated in __cxa_allocate_exception.
       info.init(type, destructor);
       uncaughtExceptionCount++;
-      assert(false, 'Exception thrown, but exception catching is not enabled. Compile with -sNO_DISABLE_EXCEPTION_CATCHING or -sEXCEPTION_CATCHING_ALLOWED=[..] to catch.');
+      __Unwind_RaiseException(ptr);
     };
 
   var initRandomFill = () => {
@@ -1277,12 +1278,15 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
             } catch (e) {
               throw new FS.ErrnoError(29);
             }
-            if (result === undefined && bytesRead === 0) {
+            if (result === undefined && !bytesRead) {
               throw new FS.ErrnoError(6);
             }
             if (result === null || result === undefined) break;
             bytesRead++;
             buffer[offset+i] = result;
+            // We currently only support canonical mode (ICANON), where
+            // read(2) returns as soon as a line delimiter is read.
+            if (result === 10) break;
           }
           if (bytesRead) {
             stream.node.atime = Date.now();
@@ -1609,10 +1613,10 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
           node.mtime = node.ctime = Date.now();
   
           if (canOwn) {
-            assert(position === 0, 'canOwn must imply no weird position inside the file');
+            assert(!position, 'canOwn must imply no weird position inside the file');
             node.contents = buffer.subarray(offset, offset + length);
             node.usedBytes = length;
-          } else if (node.usedBytes === 0 && position === 0) { // If this is a simple first write to an empty file, do a fast set since we don't need to care about old data.
+          } else if (!node.usedBytes && !position) { // If this is a simple first write to an empty file, do a fast set since we don't need to care about old data.
             node.contents = buffer.slice(offset, offset + length);
             node.usedBytes = length;
           } else {
@@ -1919,7 +1923,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       assert(id, 'addRunDependency requires an ID')
       assert(!runDependencyTracking[id]);
       runDependencyTracking[id] = 1;
-      if (runDependencyWatcher === null && globalThis.setInterval) {
+      if (!runDependencyWatcher && globalThis.setInterval) {
         // Check for missing dependencies every few seconds
         runDependencyWatcher = setInterval(() => {
           if (ABORT) {
@@ -3174,8 +3178,8 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
         // to write to file opened in read-only mode with MAP_PRIVATE flag,
         // as all modifications will be visible only in the memory of
         // the current process.
-        if ((prot & 2) !== 0
-            && (flags & 2) === 0
+        if ((prot & 2)
+            && !(flags & 2)
             && (stream.flags & 2097155) !== 2) {
           throw new FS.ErrnoError(2);
         }
@@ -3268,7 +3272,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
         // use a buffer to avoid overhead of individual crypto calls per byte
         var randomBuffer = new Uint8Array(1024), randomLeft = 0;
         var randomByte = () => {
-          if (randomLeft === 0) {
+          if (!randomLeft) {
             randomFill(randomBuffer);
             randomLeft = randomBuffer.byteLength;
           }
@@ -3484,7 +3488,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
               } catch (e) {
                 throw new FS.ErrnoError(29);
               }
-              if (result === undefined && bytesRead === 0) {
+              if (result === undefined && !bytesRead) {
                 throw new FS.ErrnoError(6);
               }
               if (result === null || result === undefined) break;
@@ -3725,13 +3729,17 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
            ) {
           throw new FS.ErrnoError(5);
         }
-        type &= ~526336; // Some applications may pass it; it makes no sense for a single process.
+        var flags = 2;
+        type &= ~526336; // SOCK_CLOEXEC makes no sense for a single process.
         // Emscripten only supports SOCK_STREAM and SOCK_DGRAM
         if (type != 1 && type != 2) {
           throw new FS.ErrnoError(28);
         }
         var streaming = type == 1;
-        if (streaming && protocol && protocol != 6) {
+        // The IPPROTO_TCP protocol guard only applies to INET stream sockets; unix
+        // stream sockets use protocol 0.
+        if (streaming && protocol && protocol != 6
+           ) {
           throw new FS.ErrnoError(66); // if SOCK_STREAM, must be tcp or 0.
         }
   
@@ -3758,7 +3766,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
         var stream = FS.createStream({
           path: name,
           node,
-          flags: 2,
+          flags,
           seekable: false,
           stream_ops: SOCKFS.stream_ops
         });
@@ -4402,7 +4410,10 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       var v4part = '';
       // check if the 10 high-order bytes are all zeros (first 5 words)
       for (i = 0; i < 5; i++) {
-        if (parts[i] !== 0) { hasipv4 = false; break; }
+        if (parts[i]) {
+          hasipv4 = false;
+          break;
+        }
       }
   
       if (hasipv4) {
@@ -4415,7 +4426,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
           return str;
         }
         // IPv4-compatible IPv6 address if 16-bit value (bytes 11 and 12) == 0x0000 (6th word)
-        if (parts[5] === 0) {
+        if (!parts[5]) {
           str = '::';
           // special case IPv6 addresses
           if (v4part === '0.0.0.0') v4part = ''; // any/unspecified address
@@ -4429,7 +4440,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
   
       // first run to find the longest contiguous zero words
       for (word = 0; word < 8; word++) {
-        if (parts[word] === 0) {
+        if (!parts[word]) {
           if (word - lastzero > 1) {
             len = 0;
           }
@@ -4445,10 +4456,10 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       for (word = 0; word < 8; word++) {
         if (longest > 1) {
           // compress contiguous zeros - to produce '::'
-          if (parts[word] === 0 && word >= zstart && word < (zstart + longest) ) {
+          if (!parts[word] && word >= zstart && word < (zstart + longest) ) {
             if (word === zstart) {
               str += ':';
-              if (zstart === 0) str += ':'; //leading zeros case
+              if (!zstart) str += ':'; //leading zeros case
             }
             continue;
           }
@@ -4942,11 +4953,15 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
   
   
   
+  
   /** @param {number=} addrlen */
   var writeSockaddr = (sa, family, addr, port, addrlen) => {
       switch (family) {
         case 2:
-          addr = inetPton4(addr);
+          // The address may still be an unresolved hostname (e.g. a peer name
+          // recorded at connect time); map it to its (possibly fake) IP here so
+          // callers can pass names and IPs alike.
+          addr = inetPton4(DNS.lookup_name(addr));
           zeroMemory(sa, 16);
           if (addrlen) {
             HEAP32[((addrlen)>>2)] = 16;
@@ -4956,7 +4971,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
           HEAP16[(((sa)+(2))>>1)] = _htons(port);
           break;
         case 10:
-          addr = inetPton6(addr);
+          addr = inetPton6(DNS.lookup_name(addr));
           zeroMemory(sa, 28);
           if (addrlen) {
             HEAP32[((addrlen)>>2)] = 28;
@@ -4973,7 +4988,6 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       }
       return 0;
     };
-  
   function ___syscall_getpeername(fd, addr, len, u1, u2, u3) {
   try {
   
@@ -4981,7 +4995,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       if (!sock.daddr) {
         return -53; // The socket is not connected.
       }
-      var errno = writeSockaddr(addr, sock.family, DNS.lookup_name(sock.daddr), sock.dport, len);
+      var errno = writeSockaddr(addr, sock.family, sock.daddr, sock.dport, len);
       assert(!errno);
       return 0;
     } catch (e) {
@@ -4992,13 +5006,13 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
   
 
   
-  
   function ___syscall_getsockname(fd, addr, len, u1, u2, u3) {
   try {
   
       var sock = getSocketFromFD(fd);
+      var defaultAddr = '0.0.0.0';
       // TODO: sock.saddr should never be undefined, see TODO in websocket_sock_ops.getname
-      var errno = writeSockaddr(addr, sock.family, DNS.lookup_name(sock.saddr || '0.0.0.0'), sock.sport, len);
+      var errno = writeSockaddr(addr, sock.family, sock.saddr || defaultAddr, sock.sport, len);
       assert(!errno);
       return 0;
     } catch (e) {
@@ -5434,17 +5448,17 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
           // When the last write end closes, wake any poll/epoll waiter on the read
           // end with POLLHUP so a reader blocked on the writer dropping unblocks.
           if ((stream.flags & 2097155) === 1) {
-            if (--pipe.writerCount === 0) {
+            if (!--pipe.writerCount) {
               pipe.writeClosed = true;
               pipe.readNode.notifyListeners(16 | 64 | 1);
             }
-          } else if (--pipe.readerCount === 0) {
+          } else if (!--pipe.readerCount) {
             // Mirror: when the last read end closes, wake any poll/epoll waiter on
             // the write end with POLLERR (a further write would get EPIPE).
             pipe.readClosed = true;
             pipe.writeNode.notifyListeners(8 | 256 | 4);
           }
-          if (pipe.readerCount === 0 && pipe.writerCount === 0) {
+          if (!pipe.readerCount && !pipe.writerCount) {
             pipe.buckets = null;
           }
         },
@@ -5491,9 +5505,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       if (!stream) return 32;
       // Streams without a poll handler (regular files, incl. NODERAWFS/NODEFS
       // which leave stream_ops unset) are treated as always readable+writable.
-      var flags = stream.stream_ops?.poll
-        ? stream.stream_ops.poll(stream)
-        : 5;
+      var flags = stream.stream_ops?.poll?.(stream) ?? 5;
       return flags & (events | 8 | 16 | 32);
     };
   
@@ -5848,6 +5860,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       2147483648;
   var _emscripten_get_heap_max = () => getHeapMax();
 
+
   
   
   var growMemory = (size) => {
@@ -6077,7 +6090,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       var stream = SYSCALLS.getStreamFromFD(fd);
       FS.llseek(stream, offset, whence);
       HEAP64[((newOffset)>>3)] = BigInt(stream.position);
-      if (stream.getdents && offset === 0 && whence === 0) stream.getdents = null; // reset readdir state
+      if (stream.getdents && !offset && whence === 0) stream.getdents = null; // reset readdir state
       return 0;
     } catch (e) {
     if (typeof FS == 'undefined' || !(e.name === 'ErrnoError')) throw e;
@@ -6183,6 +6196,9 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       }
       quit_(code, new ExitStatus(code));
     };
+
+  
+  var _random_get = (buffer, size) => randomFill(HEAPU8.subarray(buffer, buffer + size));
 
   var runAndAbortIfError = (func) => {
       try {
@@ -6359,7 +6375,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
   maybeStopUnwind() {
         if (Asyncify.currData &&
             Asyncify.state === Asyncify.State.Unwinding &&
-            Asyncify.exportCallStack.length === 0) {
+            !Asyncify.exportCallStack.length) {
           // We just finished unwinding.
           // Be sure to set the state before calling any other functions to avoid
           // possible infinite recursion here (For example in debug pthread builds
@@ -6585,7 +6601,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
         for (var i = 0; i < args.length; i++) {
           var converter = toC[argTypes[i]];
           if (converter) {
-            if (stack === 0) stack = stackSave();
+            if (!stack) stack = stackSave();
             cArgs[i] = converter(args[i]);
           } else {
             cArgs[i] = args[i];
@@ -6597,7 +6613,7 @@ var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
       var ret = func(...cArgs);
       function onDone(ret) {
         runtimeKeepalivePop();
-        if (stack !== 0) stackRestore(stack);
+        if (stack) stackRestore(stack);
         return convertReturnValue(ret);
       }
     var asyncMode = opts?.async;
@@ -6846,6 +6862,7 @@ if (Module['printErr']) err = Module['printErr'];
   'wasiRightsToMuslOFlags',
   'wasiOFlagsToMuslOFlags',
   'safeSetTimeout',
+  'safeClearTimeout',
   'setImmediateWrapped',
   'safeRequestAnimationFrame',
   'clearImmediateWrapped',
@@ -7203,6 +7220,7 @@ var _ntohs = makeInvalidEarlyAccess('_ntohs');
 var _emscripten_stack_get_end = makeInvalidEarlyAccess('_emscripten_stack_get_end');
 var _emscripten_stack_get_base = makeInvalidEarlyAccess('_emscripten_stack_get_base');
 var _emscripten_builtin_memalign = makeInvalidEarlyAccess('_emscripten_builtin_memalign');
+var _setThrew = makeInvalidEarlyAccess('_setThrew');
 var _emscripten_stack_init = makeInvalidEarlyAccess('_emscripten_stack_init');
 var _emscripten_stack_get_free = makeInvalidEarlyAccess('_emscripten_stack_get_free');
 var __emscripten_stack_restore = makeInvalidEarlyAccess('__emscripten_stack_restore');
@@ -7260,6 +7278,7 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['emscripten_stack_get_end'] != 'undefined', 'missing Wasm export: emscripten_stack_get_end');
   assert(typeof wasmExports['emscripten_stack_get_base'] != 'undefined', 'missing Wasm export: emscripten_stack_get_base');
   assert(typeof wasmExports['emscripten_builtin_memalign'] != 'undefined', 'missing Wasm export: emscripten_builtin_memalign');
+  assert(typeof wasmExports['setThrew'] != 'undefined', 'missing Wasm export: setThrew');
   assert(typeof wasmExports['emscripten_stack_init'] != 'undefined', 'missing Wasm export: emscripten_stack_init');
   assert(typeof wasmExports['emscripten_stack_get_free'] != 'undefined', 'missing Wasm export: emscripten_stack_get_free');
   assert(typeof wasmExports['_emscripten_stack_restore'] != 'undefined', 'missing Wasm export: _emscripten_stack_restore');
@@ -7314,6 +7333,7 @@ function assignWasmExports(wasmExports) {
   _emscripten_stack_get_end = wasmExports['emscripten_stack_get_end'];
   _emscripten_stack_get_base = wasmExports['emscripten_stack_get_base'];
   _emscripten_builtin_memalign = createExportWrapper('emscripten_builtin_memalign', wasmExports['emscripten_builtin_memalign'], 2);
+  _setThrew = createExportWrapper('setThrew', wasmExports['setThrew'], 2);
   _emscripten_stack_init = wasmExports['emscripten_stack_init'];
   _emscripten_stack_get_free = wasmExports['emscripten_stack_get_free'];
   __emscripten_stack_restore = wasmExports['_emscripten_stack_restore'];
@@ -7437,6 +7457,8 @@ var wasmImports = {
   /** @export */
   emscripten_get_heap_max: _emscripten_get_heap_max,
   /** @export */
+  emscripten_get_now: _emscripten_get_now,
+  /** @export */
   emscripten_resize_heap: _emscripten_resize_heap,
   /** @export */
   environ_get: _environ_get,
@@ -7456,6 +7478,8 @@ var wasmImports = {
   getnameinfo: _getnameinfo,
   /** @export */
   proc_exit: _proc_exit,
+  /** @export */
+  random_get: _random_get,
   /** @export */
   wasm_emit_event
 };

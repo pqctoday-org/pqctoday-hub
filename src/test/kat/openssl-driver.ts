@@ -21,6 +21,9 @@ import { webcrypto } from 'node:crypto'
 // Vitest runs with cwd = repo root, so resolve openssl.wasm via cwd
 // instead of `import.meta.url` (which under Vite's transform isn't a
 // file:// URL and trips fileURLToPath).
+/** Version the bundled openssl.wasm reports. Tests that pin the engine version read this one value. */
+export const BUNDLED_OPENSSL_VERSION = '4.1.1'
+
 const REPO_ROOT = process.cwd()
 const WASM_DIR = join(REPO_ROOT, 'public', 'wasm')
 const OPENSSL_JS = join(WASM_DIR, 'openssl.js')

@@ -1432,7 +1432,7 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
 
           <p className="text-xs text-muted-foreground">
             <strong>Deployment guidance:</strong> This module&apos;s advice: Pure PQC (ML-DSA) is
-            ready today (RFC 9881; the workshop is tested with OpenSSL 3.6.3). Pure SLH-DSA is also
+            ready today (RFC 9881; the workshop is tested with OpenSSL 4.1.1). Pure SLH-DSA is also
             ready (RFC 9909). Composite (RFC 10073) requires both parties to support it &mdash; best
             suited to closed PKI. Alt-Sig works with legacy verifiers via extensions. Related Certs
             (RFC 9763) keeps the classical certificate fully usable on its own. Watchlist: FN-DSA

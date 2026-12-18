@@ -76,7 +76,7 @@ export const SBOM_PACKAGE_VERSIONS: Readonly<Record<string, string>> = {
   three: '0.185.1',
   tsx: '4.23.15',
   typescript: '5.9.3',
-  vite: '7.3.7',
+  vite: '7.3.8',
   'vite-plugin-pwa': '1.3.0',
   'vite-plugin-top-level-await': '1.6.0',
   'vite-plugin-wasm': '3.6.0',
@@ -392,10 +392,10 @@ export const SBOM_EMBEDDED_VERSIONS: Readonly<Record<string, string>> = {
   'entropy90b.libdivsufsort': '2.0.1',
   'entropy90b.openssl': '3.6.4',
   'entropy90b.tool': '1.1.8',
-  openssl: '3.6.3',
+  openssl: '4.1.1',
   'pkcs11-provider': '0.4.0',
   python: '3.14.2',
-  strongswan: '6.0.5',
+  strongswan: '6.2.0',
 }
 
 /** Where each shipped wasm bundle was built from; commit is null when nothing records it. */
@@ -404,8 +404,8 @@ export const SBOM_BUILDS: Readonly<
 > = {
   'cacp-kmip': {
     repo: 'pqctoday-org/pqctoday-hsm',
-    commit: '48967aeeb31aadf487238c4102894a779377ba20',
-    sha256: '77fd95ff3b72e7cc91450a4755dae1f05d774f570c0e5cc5a392076207fc1dab',
+    commit: 'defcff88307405343ddefb10822c54ca6b36a208',
+    sha256: '5fe099dbaabfb3d07c0c312e1163c9c6c0413ba31dafe8be93a1eec97719c0ca',
   },
   entropy90b: {
     repo: 'usnistgov/SP800-90B_EntropyAssessment',
@@ -424,13 +424,13 @@ export const SBOM_BUILDS: Readonly<
   },
   'openssh-pkcs11': {
     repo: 'pqctoday-org/pqctoday-hsm',
-    commit: 'bc92034d12d32b3a1b32111d2114e6a1fb8a6205',
-    sha256: 'bcdef08aae1879433cd735548e1564d7664c8c41945056ffce64c4c3a11bcb70',
+    commit: 'fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c',
+    sha256: '55d0349f22b3789a8668806e52290dbbf95c5f863d42a2d74f4d28ff2bc34811',
   },
   'openssl-pkcs11': {
     repo: 'pqctoday-org/pqctoday-hsm',
-    commit: 'b928f007a96a61472c495cae262dbce8a1bfee6e',
-    sha256: '0112b1eb0d3d135af191c7bf0554cb5506d86e12ec0af63c429b8d29f14e19d4',
+    commit: 'defcff88307405343ddefb10822c54ca6b36a208',
+    sha256: '9f688e080551a491fc2c31bac022bcb2237e9ad0518eb2cdb2d320b8a7b2c6c5',
   },
   'pqctoday-tpm': {
     repo: 'pqctoday-org/pqctoday-tpm',
@@ -439,17 +439,17 @@ export const SBOM_BUILDS: Readonly<
   },
   'softhsm-cpp-engine': {
     repo: 'pqctoday-org/pqctoday-hsm',
-    commit: 'd1f62a418ce02d6d4aa90fc32674b7aad1a5f2a0',
-    sha256: '9ce56d71c324a4893b7fd0080a63ff8ec379b9bf654ee6216915587ff13ad83b',
+    commit: 'defcff88307405343ddefb10822c54ca6b36a208',
+    sha256: 'd9c090cda553504e03ecac7492adeccff5401a807cb82f4e23a850ab0d5905c5',
   },
   'softhsmrustv3-engine': {
     repo: 'pqctoday-org/pqctoday-hsm',
-    commit: '5443f045961e32ced16fdecc48b2700a4a1bc015',
-    sha256: 'fbabbc6880500e78f7f410088c4c05ac773513f285f1c6db8606cf8f8ce08ef0',
+    commit: 'defcff88307405343ddefb10822c54ca6b36a208',
+    sha256: '9d5415e1ea8b6591d50e0087116ffe5618e30424c6af2bbcf2a9289d4e3b77dd',
   },
   strongswan: {
     repo: 'pqctoday-org/pqctoday-hsm',
-    commit: 'bf53023b78b42078b5936dab91809eaeb9f756e3',
-    sha256: '43a5e9cede0c399c2ccc40daa8281f22be55a9e93bc8250fbf2f6c579abd72db',
+    commit: 'defcff88307405343ddefb10822c54ca6b36a208',
+    sha256: '800930dd9db9074c82b1da44aaf221f81ae5a18357605224c743e8a1196dfb7e',
   },
 }

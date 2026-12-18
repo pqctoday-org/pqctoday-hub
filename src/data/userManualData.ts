@@ -329,11 +329,11 @@ export const pageManuals: Record<PageId, PageManual> = {
   'openssl-studio': {
     title: 'OpenSSL Studio',
     summary:
-      'Interactive OpenSSL v3.6.3 environment running entirely in your browser via WebAssembly. Learn PQC CLI workflows, explore supported algorithms, and execute real OpenSSL commands in a visual workbench.',
+      'Interactive OpenSSL v4.1.1 environment running entirely in your browser via WebAssembly. Learn PQC CLI workflows, explore supported algorithms, and execute real OpenSSL commands in a visual workbench.',
     sections: [
       {
         heading: 'Three Tabs: Learn, Explore & Workbench',
-        body: 'Switch between Learn (guided step-by-step lessons running real OpenSSL 3.6.3 commands), Explore (the Algorithm Explorer showing native PQC and classical algorithms, OIDs, and provider support in this build), and Workbench (visual command builder, file manager, and terminal).',
+        body: 'Switch between Learn (guided step-by-step lessons running real OpenSSL 4.1.1 commands), Explore (the Algorithm Explorer showing native PQC and classical algorithms, OIDs, and provider support in this build), and Workbench (visual command builder, file manager, and terminal).',
       },
       {
         heading: 'Command Categories',
@@ -341,7 +341,7 @@ export const pageManuals: Record<PageId, PageManual> = {
       },
       {
         heading: 'Workbench & Terminal Output',
-        body: 'Upload or create input files, edit command parameters, inspect the exact OpenSSL command line, and click Run to execute against the in-browser OpenSSL 3.6.3 WASM instance. Outputs appear in the terminal panel below, and the Logs view records raw execution output.',
+        body: 'Upload or create input files, edit command parameters, inspect the exact OpenSSL command line, and click Run to execute against the in-browser OpenSSL 4.1.1 WASM instance. Outputs appear in the terminal panel below, and the Logs view records raw execution output.',
       },
       {
         heading: 'File Viewer',
