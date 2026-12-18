@@ -540,16 +540,6 @@ const CATEGORY_CONFIG: Record<QuizCategory, { label?: string; description: strin
         'Evidence-bounded assessment of AI attacks on software secrets, crypto libraries, side channels, KMS/HSM policies, and mathematical primitives.',
       icon: 'AlertTriangle',
     },
-    'ai-crypto-attacks': {
-      description:
-        'Evidence-bounded assessment of AI attacks on software secrets, crypto libraries, side channels, KMS/HSM policies, and mathematical primitives.',
-      icon: 'AlertTriangle',
-    },
-    'trust-services-pqc': {
-      description:
-        'Qualified Trust Service Providers, qualified electronic signatures and seals, long-term archival preservation, and post-quantum migration under eIDAS and ETSI trust-service standards.',
-      icon: 'FileCheck',
-    },
   }
 
 /**

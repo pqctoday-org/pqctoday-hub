@@ -374,7 +374,7 @@ describe('HsmPqc: Azure Cloud HSM, Azure Managed HSM, Securosys and Tessera card
   })
 
   it('synchronizes FIPS 140-3 CMVP entries, Securosys CAVP A6129-A6131, and PKCS#11 v3.0/v3.1 attributions', () => {
-    expect(FIPS_VALIDATIONS_AS_OF).toBe('2026-12-18')
+    expect(FIPS_VALIDATIONS_AS_OF).toBe('2026-12-13')
     const compRaw = fs.readFileSync('public/data/compliance-data.json', 'utf8')
     const records = JSON.parse(compRaw) as {
       id: string

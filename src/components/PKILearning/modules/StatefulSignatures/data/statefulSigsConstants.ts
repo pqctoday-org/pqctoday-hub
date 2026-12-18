@@ -814,37 +814,40 @@ export interface CrvSizeRow {
 }
 
 /**
- * Order-of-magnitude Common Reference Value (CRV) scaling for Haystack threshold stateful
+ * Illustrative Common Reference Value (CRV) scaling model for Haystack threshold stateful
  * hash-based signatures (Kelsey, Lucks & Lang, Communications in Cryptology, 2025).
  *
- * The CRV stores per-node / per-coalition correction material across the 2^H tree leaves
- * partitioned among C = (n choose t) coalitions:
- * - At H = 20 (2^20 = 1,048,576 leaves, SHA-256 M32, W = 4/8), Kelsey, Lucks & Lang report
- *   roughly 0.1–10 GiB across typical small coalition counts (C < ~100; at 5-of-10, C = 252
- *   coalitions pushes the upper bound and leaves ~4,161 signatures per coalition).
- * - At H = 15 (2^15 = 32,768 leaves, 32x smaller tree), CRV storage scales down proportionally.
- * - Multi-level HSS hypertrees (L >= 2) and stateless HBS require impractically large setup and
- *   reference strings per Kelsey, Lucks & Lang.
+ * Source facts reported by Kelsey, Lucks & Lang:
+ * - Typical single-tree LMS parameters (e.g., H = 20, 2^20 = 1,048,576 leaves) require a
+ *   published CRV of roughly 0.1 to 10 GiB across small coalition counts (fewer than ~100
+ *   coalitions; 5-of-10 has C = 252 coalitions and leaves ~4,161 signatures per coalition).
+ * - Applying the construction to multi-level HSS hypertrees (L >= 2) or stateless HBS generally
+ *   requires an impractically large setup and reference string.
+ *
+ * The per-coalition cells below are an illustrative proportional scaling model (2^H leaves × C
+ * coalitions) positioned within that reported 0.1–10 GiB envelope — not per-configuration
+ * measurements published in the paper.
  */
 export const CRV_SIZE_TABLE: CrvSizeRow[] = [
   {
     id: 'lms-h15',
     levels: 1,
     label: 'LMS single-tree (H=15, W=4/8)',
-    paramBasis: 'SHA-256 M32, 32,768 leaves (2^-5 scale of H=20)',
-    twoOfThree: '~4–10 MiB',
-    threeOfFive: '~15–35 MiB',
-    fiveOfTen: '~250–350 MiB',
+    paramBasis: 'Illustrative 2^-5 leaf-count scaling from H=20 (32,768 leaves)',
+    twoOfThree: '~4–10 MiB (est.)',
+    threeOfFive: '~15–35 MiB (est.)',
+    fiveOfTen: '~250–350 MiB (est.)',
     practical: true,
   },
   {
     id: 'lms-h20',
     levels: 1,
     label: 'LMS single-tree (H=20, W=4/8)',
-    paramBasis: 'SHA-256 M32, 1,048,576 leaves (Kelsey–Lucks–Lang 2025: ~0.1–10 GiB)',
-    twoOfThree: '~0.1–0.3 GiB',
-    threeOfFive: '~0.5–1.0 GiB',
-    fiveOfTen: '~8–10 GiB',
+    paramBasis:
+      'Illustrative C-coalition split within paper’s ~0.1–10 GiB range (1,048,576 leaves)',
+    twoOfThree: '~0.1–0.3 GiB (est.)',
+    threeOfFive: '~0.5–1.0 GiB (est.)',
+    fiveOfTen: '~8–10 GiB (est.)',
     practical: true,
   },
   {

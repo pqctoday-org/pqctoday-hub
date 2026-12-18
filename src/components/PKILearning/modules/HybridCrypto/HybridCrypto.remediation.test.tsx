@@ -8,12 +8,15 @@ import { LessonStepBarHost, useHostedFlowBar } from '@/components/PKILearning/co
 import { HybridCryptoIntroduction } from './components/HybridCryptoIntroduction'
 import { HybridCryptoExercises } from './components/HybridCryptoExercises'
 import { CertificateTlsExercise } from './workshop/CertificateTlsExercise'
-import { ContainedStepWizardHost } from './workshop/ContainedStepWizardHost'
 import { StepWizard } from '@/components/PKILearning/modules/DigitalAssets/components/StepWizard'
 
 function OuterLessonObserver() {
   const outerFlow = useHostedFlowBar()
-  return <div data-testid="outer-flow-state">{outerFlow ? 'locked' : 'unlocked'}</div>
+  return (
+    <div data-testid="outer-flow-state">
+      {outerFlow ? `single-bar:${outerFlow.step + 1}/${outerFlow.total}` : 'none'}
+    </div>
+  )
 }
 
 describe('HybridCrypto remediations', () => {
@@ -33,30 +36,28 @@ describe('HybridCrypto remediations', () => {
     expect(nav).toHaveBeenLastCalledWith(2)
   })
 
-  it('keeps outer LessonStepBarHost unlocked when StepWizard runs inside ContainedStepWizardHost', () => {
+  it('registers StepWizard directly with the single LessonStepBarHost bar (no duplicate inner bar)', () => {
     render(
       <LessonStepBarHost>
         <OuterLessonObserver />
-        <ContainedStepWizardHost>
-          <StepWizard
-            steps={[
-              { id: 's1', title: '1. Gen', description: 'desc', code: 'x', language: 'bash' },
-              { id: 's2', title: '2. Encap', description: 'desc', code: 'y', language: 'bash' },
-            ]}
-            currentStepIndex={0}
-            onNext={vi.fn()}
-            onBack={vi.fn()}
-            onExecute={async () => {}}
-            isExecuting={false}
-            output={null}
-            error={null}
-            isStepComplete={false}
-          />
-        </ContainedStepWizardHost>
+        <StepWizard
+          steps={[
+            { id: 's1', title: '1. Gen', description: 'desc', code: 'x', language: 'bash' },
+            { id: 's2', title: '2. Encap', description: 'desc', code: 'y', language: 'bash' },
+          ]}
+          currentStepIndex={0}
+          onNext={vi.fn()}
+          onBack={vi.fn()}
+          onExecute={async () => {}}
+          isExecuting={false}
+          output={null}
+          error={null}
+          isStepComplete={false}
+        />
       </LessonStepBarHost>
     )
-    expect(screen.getByTestId('outer-flow-state')).toHaveTextContent('unlocked')
-    expect(screen.getByText('Sub-step 1 of 2')).toBeInTheDocument()
+    expect(screen.getByTestId('outer-flow-state')).toHaveTextContent('single-bar:1/2')
+    expect(screen.queryByText('Sub-step 1 of 2')).not.toBeInTheDocument()
   })
 
   it('includes guided exercises for Steps 6 (Hybrid Formats) and 7 (Certificate Inspector)', () => {

@@ -210,41 +210,41 @@ function ExercisesTab({ onGoToWorkshop }: { onGoToWorkshop: (step?: number) => v
     <div className="w-full space-y-6">
       <div className="glass-panel p-6">
         <h2 className="type-section-title mb-2">Executive Exercises</h2>
-        <p className="text-sm text-muted-foreground mb-6">
+        <p className="text-sm text-muted-foreground">
           Apply what you learned in the workshop to these executive-level scenarios. Open the
           executive decision checklist on each scenario to verify your framing against authority,
           scope, and evidence rules.
         </p>
-        <div className="space-y-4">
-          {EXEC_QUANTUM_EXERCISES.map((exercise, idx) => {
-            return (
-              <div key={idx} className="glass-panel-row p-5 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="type-block-title">{exercise.title}</h3>
-                  <ExerciseStepButton
-                    stepIndex={exercise.workshopStepIndex}
-                    onClick={() => onGoToWorkshop(exercise.workshopStepIndex)}
-                  />
-                </div>
-                <p className="text-sm text-foreground/80">{exercise.prompt}</p>
-                <div className="border-t border-border pt-3 space-y-2">
-                  <p className="text-xs text-muted-foreground italic">
-                    Use all four workshop steps. Classify claims by authority, record Unknown where
-                    evidence is missing, and carry only verified organizational measurements into
-                    the KPI Dashboard.
-                  </p>
-                  <Expander compact title="Decision checklist">
-                    <ul className="list-disc list-inside space-y-1.5 pt-2 border-t border-border text-xs text-foreground/90">
-                      {exercise.decisionChecklist.map((point, pointIdx) => (
-                        <li key={pointIdx}>{point}</li>
-                      ))}
-                    </ul>
-                  </Expander>
-                </div>
+      </div>
+      <div className="space-y-4">
+        {EXEC_QUANTUM_EXERCISES.map((exercise, idx) => {
+          return (
+            <div key={idx} className="glass-panel p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="type-block-title">{exercise.title}</h3>
+                <ExerciseStepButton
+                  stepIndex={exercise.workshopStepIndex}
+                  onClick={() => onGoToWorkshop(exercise.workshopStepIndex)}
+                />
               </div>
-            )
-          })}
-        </div>
+              <p className="text-sm text-foreground/80">{exercise.prompt}</p>
+              <div className="border-t border-border pt-3 space-y-2">
+                <p className="text-xs text-muted-foreground italic">
+                  Use all four workshop steps. Classify claims by authority, record Unknown where
+                  evidence is missing, and carry only verified organizational measurements into the
+                  KPI Dashboard.
+                </p>
+                <Expander compact title="Decision checklist">
+                  <ul className="list-disc list-inside space-y-1.5 pt-2 border-t border-border text-xs text-foreground/90">
+                    {exercise.decisionChecklist.map((point, pointIdx) => (
+                      <li key={pointIdx}>{point}</li>
+                    ))}
+                  </ul>
+                </Expander>
+              </div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )

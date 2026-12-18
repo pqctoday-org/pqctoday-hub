@@ -779,7 +779,7 @@ export const SOURCE_CLAIMS = {
   },
   'ALG-E05': {
     id: 'ALG-E05',
-    text: 'Comparing final FIPS standards against pre-standard Round 3 drafts, the NSA CNSA 2.0 FAQ states that only final ML-KEM and ML-DSA—not pre-standard CRYSTALS-Kyber or CRYSTALS-Dilithium implementations that do not adhere to FIPS 203 or 204—are CNSA 2.0 compliant, alongside the suite’s approved SP 800-208 firmware-signing schemes.',
+    text: 'The NSA CNSA 2.0 FAQ states that only final FIPS 203 ML-KEM and FIPS 204 ML-DSA—not pre-standard CRYSTALS-Kyber or CRYSTALS-Dilithium implementations—are CNSA 2.0 compliant for lattice schemes, alongside the suite’s approved SP 800-208 firmware-signing schemes.',
     sourceId: 'NSA CNSA 2.0 FAQ',
     edition: 'CNSA 2.0 Frequently Asked Questions, 2026-10',
     locator:

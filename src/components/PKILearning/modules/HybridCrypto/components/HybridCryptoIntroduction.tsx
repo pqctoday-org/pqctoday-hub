@@ -733,8 +733,8 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                 <Link to="/learn/mls-group-messaging" className="text-primary underline">
                   MLS Group Messaging
                 </Link>{' '}
-                module). Its post-quantum cipher suites (draft-ietf-mls-pq-ciphersuites-08)
-                completed IETF Last Call on 3 December 2026.
+                module). Its post-quantum cipher suites (draft-ietf-mls-pq-ciphersuites-07) have
+                been sent to the IESG with a request for publication.
               </li>
               <li>
                 <strong>
@@ -764,11 +764,10 @@ export const HybridCryptoIntroduction: React.FC<HybridCryptoIntroductionProps> =
                     COSE
                   </Link>
                 </strong>{' '}
-                extend it to wrap a JWT or CWT payload the same way. Status in December 2026:
+                extend it to wrap a JWT or CWT payload the same way. Status in late 2026:
                 draft-ietf-jose-hpke-encrypt-22 is in the RFC Editor queue, the JOSE post-quantum
-                suites (draft-ietf-jose-hpke-pq-pqt-02) entered JOSE Working Group Last Call on 4
-                December 2026, and draft-ietf-cose-hpke-27 is with the IESG waiting for an Area
-                Director go-ahead.
+                suites (draft-ietf-jose-hpke-pq-pqt-02) are an active working-group Internet-Draft,
+                and draft-ietf-cose-hpke-27 is with the IESG waiting for an Area Director go-ahead.
               </li>
             </ul>
           </div>

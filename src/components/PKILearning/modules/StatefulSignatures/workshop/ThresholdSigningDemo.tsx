@@ -305,13 +305,15 @@ export const ThresholdSigningDemo: React.FC = () => {
                   </div>
                   <p className="text-xs text-muted-foreground">
                     Correction values for each tree node (toy demo tree H=
-                    {paramSet?.treeHeight ?? 5}). On a full H=20 production tree (W=4/8), CRV size ≈{' '}
+                    {paramSet?.treeHeight ?? 5}). Kelsey, Lucks &amp; Lang (2025) report roughly
+                    0.1–10 GiB across typical single-tree parameters; our illustrative {t}-of-{n}{' '}
+                    scaling estimate for H=20 is{' '}
                     {n <= 3
                       ? CRV_SIZE_TABLE[1].twoOfThree
                       : n <= 5
                         ? CRV_SIZE_TABLE[1].threeOfFive
-                        : CRV_SIZE_TABLE[1].fiveOfTen}{' '}
-                    for {t}-of-{n} (Kelsey–Lucks–Lang 2025).
+                        : CRV_SIZE_TABLE[1].fiveOfTen}
+                    .
                   </p>
                   <div className="space-y-1">
                     {Array.from({ length: 4 }, (_, i) => (
@@ -517,11 +519,12 @@ export const ThresholdSigningDemo: React.FC = () => {
               <h4 className="type-block-title">CRV Size vs. Tree Height &amp; HSS Levels</h4>
             </div>
             <p className="text-xs text-muted-foreground">
-              Assumes SHA-256 (M32) with Winternitz W = 4 or 8. Common Reference Value scales with
-              tree leaves (2<sup>H</sup>) and coalition count C = (n choose t): Kelsey, Lucks &amp;
-              Lang (<em>Communications in Cryptology</em>, 2025) report roughly{' '}
-              <strong>0.1–10 GiB</strong> for typical H = 20 single-tree LMS parameters and mark
-              multi-level HSS hypertrees impractical.
+              Kelsey, Lucks &amp; Lang (<em>Communications in Cryptology</em>, 2025) report roughly{' '}
+              <strong>0.1–10 GiB</strong> for typical single-tree LMS parameters and mark
+              multi-level HSS hypertrees impractical. The per-coalition cells below are an{' '}
+              <strong>illustrative scaling model</strong> (proportional to 2<sup>H</sup> leaves and
+              C = (n choose t) coalitions within that 0.1–10 GiB envelope), not per-configuration
+              measurements from the paper.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">

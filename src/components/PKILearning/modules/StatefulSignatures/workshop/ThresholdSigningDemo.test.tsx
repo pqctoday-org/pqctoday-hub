@@ -47,10 +47,12 @@ describe('Threshold signing demo: research basis', () => {
     expect(t).not.toMatch(/Practical only for small thresholds \(n ≤ 5–6\)/)
   })
 
-  it('attributes CRV_SIZE_TABLE to explicit H=15/H=20 parameter sets aligned with Kelsey-Lucks-Lang 2025 and notes 4 B HSS framing', () => {
+  it('labels CRV_SIZE_TABLE per-coalition cells as an illustrative scaling model within the reported 0.1-10 GiB range and notes 4 B HSS framing', () => {
     const t = pageText()
     expect(t).toContain('LMS single-tree (H=20, W=4/8)')
     expect(t).toContain('0.1–10 GiB')
+    expect(t).toMatch(/illustrative scaling model/i)
+    expect(t).toMatch(/not per-configuration measurements from the paper/i)
     expect(t).toContain('includes 4 B PKCS#11 HSS Nspk framing')
     expect(t).toContain('bare RFC 8554 LMS')
   })

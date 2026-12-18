@@ -47,7 +47,7 @@ describe('TLSBasics remediations', () => {
       </EmbedProvider>
     )
     fireEvent.click(screen.getByText(/Algorithm trade-off reference/i))
-    expect(screen.getByText('65 B (SEC1) / 91 B (SPKI)')).toBeInTheDocument()
+    expect(screen.getByText('65 B (SEC1; 64 B raw X||Y) / 91 B (SPKI)')).toBeInTheDocument()
     expect(screen.getByText('270 B (PKCS#1) / 294 B (SPKI)')).toBeInTheDocument()
   })
 })

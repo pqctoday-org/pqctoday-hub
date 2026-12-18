@@ -174,7 +174,7 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
               <li>
                 Classical RSA / ECDSA: pre-hash TBSCertificate externally (SHA-256 / SHA-384) and
                 sign the digest; pure ML-DSA, SLH-DSA, and EdDSA: pass the raw TBSCertificate bytes
-                directly into the primitive, which hashes internally (RFC 9881, RFC 9810)
+                directly into the primitive, which hashes internally (RFC 9881, RFC 9909, RFC 8410)
               </li>
               <li>Sign with the CA private key</li>
               <li>Append signature algorithm OID + BIT STRING signature value</li>
@@ -219,8 +219,8 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
             <p className="text-xs text-muted-foreground">
               Proven, widely deployed. Small signatures and keys: an RSA-2048 signature is 256 B; an
               ECDSA P-256 signature is 70–72 B (ASN.1 DER in X.509 and TLS, versus 64 B raw r || s
-              in JWS) with a 65 B uncompressed public key (91 B SPKI). Vulnerable to quantum
-              computers running Shor&apos;s algorithm.
+              in JWS) with a 65 B uncompressed public key (SEC1; 64 B raw X || Y, 91 B SPKI).
+              Vulnerable to quantum computers running Shor&apos;s algorithm.
             </p>
           </div>
           <div className="bg-success/5 rounded-lg p-3 border border-success/20">
@@ -271,8 +271,8 @@ export const PKIIntroduction: React.FC<PKIIntroductionProps> = ({ onNavigateToWo
         <p className="text-foreground/80 leading-relaxed mb-4">
           Key migration challenges include certificate size growth (ML-DSA-87 public keys are ~2,592
           B), constrained device support, and maintaining cross-signed trust chains during the
-          transition period. NIST SP 800-131A Rev 3 provides guidance on algorithm deprecation
-          timelines.
+          transition period. NIST SP 800-131A Rev 3 (Initial Public Draft) proposes algorithm
+          deprecation timelines.
         </p>
         <RoleButton emphasis="primary" onClick={() => onNavigateToWorkshop()}>
           Try It in the Workshop <ArrowRight size={16} />

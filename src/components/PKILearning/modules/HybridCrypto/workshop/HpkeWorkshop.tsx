@@ -12,7 +12,6 @@ import { FilterDropdown } from '@/components/common/FilterDropdown'
 import { StepWizard } from '@/components/PKILearning/modules/DigitalAssets/components/StepWizard'
 import type { Step } from '@/components/PKILearning/modules/DigitalAssets/components/StepWizard'
 import { useStepWizard } from '@/components/PKILearning/modules/DigitalAssets/hooks/useStepWizard'
-import { ContainedStepWizardHost } from './ContainedStepWizardHost'
 import { WorkshopOperationLog } from '@/components/PKILearning/common/WorkshopOperationLog'
 import {
   hsm_generateECKeyPair,
@@ -1359,23 +1358,21 @@ export const HpkeWorkshop: React.FC = () => {
       </div>
 
       <div className="px-6">
-        <ContainedStepWizardHost>
-          <StepWizard
-            steps={STEPS}
-            isExecuteDisabled={!hsm.isReady}
-            plainEnglishEnabled={true}
-            currentStepIndex={wizard.currentStep}
-            onNext={wizard.handleNext}
-            onBack={wizard.handleBack}
-            onExecute={async () => {
-              await wizard.execute(executeCurrentStep)
-            }}
-            isExecuting={wizard.isExecuting}
-            output={chronological(wizard.output)}
-            error={wizard.error}
-            isStepComplete={wizard.isStepComplete}
-          />
-        </ContainedStepWizardHost>
+        <StepWizard
+          steps={STEPS}
+          isExecuteDisabled={!hsm.isReady}
+          plainEnglishEnabled={true}
+          currentStepIndex={wizard.currentStep}
+          onNext={wizard.handleNext}
+          onBack={wizard.handleBack}
+          onExecute={async () => {
+            await wizard.execute(executeCurrentStep)
+          }}
+          isExecuting={wizard.isExecuting}
+          output={chronological(wizard.output)}
+          error={wizard.error}
+          isStepComplete={wizard.isStepComplete}
+        />
 
         {wizard.logEntries.length > 0 && (
           <div className="mt-4">

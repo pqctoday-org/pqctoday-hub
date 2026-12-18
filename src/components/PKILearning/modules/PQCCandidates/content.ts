@@ -62,7 +62,6 @@ export const content: ModuleContent = {
     getStandard('ISO/IEC 18033-2:2006'), // m-pqc-candidates: wave 4c
     // Active Library sources cited in lifecycleOutcomes.ts and worldwideBodies.ts
     getStandard('HAWK-n-Key-Recovery-Reduces-to-SVP-in-Dimension-n-2-1'),
-    getStandard('Why-Mythos-Finding-a-Flaw-in-HAWK-is-Good-for-PQC-Entrust'),
     getStandard('BSI-Hinweise-zu-aktuellen-Entwicklungen-um-Classic-McEliece'),
     getStandard('BSI TR-02102-1'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),

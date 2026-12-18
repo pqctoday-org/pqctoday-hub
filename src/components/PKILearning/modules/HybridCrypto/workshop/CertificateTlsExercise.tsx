@@ -276,9 +276,9 @@ export function CertificateTlsExercise() {
         >
           TLS working group’s Composite ML-DSA draft
         </a>{' '}
-        (<code>draft-ietf-tls-composite-mldsa</code>, in TLS Working Group Last Call since 4
-        December 2026) proposes separate CertificateVerify schemes. Both peers need a compatible
-        scheme for composite TLS authentication.
+        (<code>draft-ietf-tls-composite-mldsa</code>, working-group Internet-Draft) proposes
+        separate CertificateVerify schemes. Both peers need a compatible scheme for composite TLS
+        authentication.
       </p>
       <p className="text-sm">
         <a

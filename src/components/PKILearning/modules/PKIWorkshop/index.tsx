@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 /* eslint-disable security/detect-object-injection */
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useSkippedSteps } from '@/components/PKILearning/common/useSkippedSteps'
 import {
   FileKey,
@@ -281,6 +281,11 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
   const { updateModuleProgress, markStepComplete, resetModuleProgress } = useModuleStore()
   const [workshopRevision, setWorkshopRevision] = useState(0)
   const [confirmingReset, setConfirmingReset] = useState(false)
+  useEffect(() => {
+    if (!confirmingReset) return
+    const timer = window.setTimeout(() => setConfirmingReset(false), 5000)
+    return () => window.clearTimeout(timer)
+  }, [confirmingReset])
   const completedSteps = useModuleStore((state) => state.modules[MODULE_ID]?.completedSteps)
   const { skipped, skip } = useSkippedSteps(completedSteps)
   const requiredParts = parts.filter((part) => !OPTIONAL_STEP_IDS.has(part.id))
@@ -371,6 +376,11 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
         </div>
 
         {/* Part Navigation */}
+        {currentStep === parts.length - 1 && !allRequiredStepsRecorded ? (
+          <p className="text-xs text-muted-foreground text-right">
+            Complete the six core workshop steps (Steps 1–6) to finish the workshop.
+          </p>
+        ) : null}
         <WorkshopStepFooter
           position={currentStep}
           total={parts.length}
@@ -382,7 +392,7 @@ export const PKIWorkshop: React.FC<PKIWorkshopProps> = ({
           onNext={() => handlePartChange(Math.min(parts.length - 1, currentStep + 1))}
           onFinish={() => recordStep(currentStep)}
           finishDisabled={
-            allRequiredStepsRecorded && Boolean(completedSteps?.includes(currentPart.id))
+            !allRequiredStepsRecorded || Boolean(completedSteps?.includes(currentPart.id))
           }
         />
       </div>

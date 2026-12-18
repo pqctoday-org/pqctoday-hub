@@ -54,7 +54,7 @@ const DATES: { what: string; who: string; status: string }[] = [
   },
   {
     what: `Proposed FAR rule directed for covered federal contractors (31 Dec ${KEY_EST_YEAR} NIST FIPS / PQC key-establishment target; the ${EO_14412.digitalSignatures} digital-signatures date applies to federal agencies)`,
-    who: 'Covered US federal contractors (EO 14412 Sec. 5 rulemaking direction to FAR Council)',
+    who: 'Covered US federal contractors (EO 14412 Sec. 6(c) procurement rulemaking direction to FAR Council)',
     status:
       'Rulemaking directed — not binding on contractors until finalized in the FAR and incorporated into contracts',
   },

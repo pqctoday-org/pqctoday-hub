@@ -13,6 +13,19 @@ import {
   formatBytes,
   type LMSParameterSet,
 } from '../data/statefulSigsConstants'
+
+const LibraryRefLink: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => {
+  const inRouter = useInRouterContext()
+  return inRouter ? (
+    <Link to={to} className="text-primary underline hover:text-foreground">
+      {children}
+    </Link>
+  ) : (
+    <a href={to} className="text-primary underline hover:text-foreground">
+      {children}
+    </a>
+  )
+}
 import { CKM_HSS_KEY_PAIR_GEN, CKK_HSS, CKM_HSS } from '@/wasm/softhsm/constants'
 import { hsm_generateStatefulKeyPair, hsm_statefulSignBytes } from '@/wasm/softhsm/pqc'
 import { useHSM, type HsmKey } from '@/hooks/useHSM'
@@ -208,18 +221,6 @@ export const LMSKeyGenDemo: React.FC<LMSKeyGenDemoProps> = ({
       setOpError(translateCryptoError(e instanceof Error ? e.message : String(e)))
     }
   }, [hsm, activeKeyHandle, messageToSign])
-
-  const inRouter = useInRouterContext()
-  const LibraryRefLink: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) =>
-    inRouter ? (
-      <Link to={to} className="text-primary underline hover:text-foreground">
-        {children}
-      </Link>
-    ) : (
-      <a href={to} className="text-primary underline hover:text-foreground">
-        {children}
-      </a>
-    )
 
   return (
     <div className="space-y-6">

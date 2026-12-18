@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { HNFLTimeline } from './HNFLTimeline'
@@ -8,6 +8,15 @@ import { PARTS } from '../index'
 const HNFL_FRAME = PARTS.find((p) => p.id === 'hnfl-timeline')?.frame
 
 describe('HNFL timeline scenario and signature-history scope', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-18T12:00:00Z'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('labels the year as a scenario and avoids claiming old signatures change', () => {
     const { container } = render(<HNFLTimeline />)
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')

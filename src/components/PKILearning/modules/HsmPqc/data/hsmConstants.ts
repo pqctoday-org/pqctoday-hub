@@ -495,10 +495,10 @@ export const PKCS11_MECHANISMS: PKCS11Mechanism[] = [
 
 /**
  * Certificate data below is synchronized against NIST CMVP/CAVP certificate pages and
- * public/data/compliance-data.json as of 2026-12-18. Re-check the linked certificate page
+ * public/data/compliance-data.json as of 2026-12-13. Re-check the linked certificate page
  * and Security Policy before relying on an entry for procurement or audit decisions.
  */
-export const FIPS_VALIDATIONS_AS_OF = '2026-12-18'
+export const FIPS_VALIDATIONS_AS_OF = '2026-12-13'
 
 export const FIPS_VALIDATIONS: FipsValidationEntry[] = [
   // === CAVP (tested via ACVP) — algorithm validations ===

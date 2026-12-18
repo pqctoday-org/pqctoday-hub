@@ -24,7 +24,7 @@ describe('PKI introduction: CNSA 2.0 and size comparison', () => {
     expect(text).toMatch(/new acquisitions from 1 January 2027/)
     expect(text).toMatch(/phased out by 31 December 2030 absent an exception/)
     expect(text).toMatch(/mandated by 31 December 2031 unless otherwise noted/)
-    expect(text).toMatch(/NIST SP 800-131A Rev 3/)
+    expect(text).toMatch(/NIST SP 800-131A Rev 3 \(Initial Public Draft\)/)
     // the superseded "2033 for large PKI" schedule is only mentioned as the earlier advisory's view
     expect(text).not.toMatch(/exclusive PQC use in national security systems by 2033/)
     expect(text).toMatch(/earlier 2022 advisory anticipated a later 2033 date/)
@@ -36,7 +36,9 @@ describe('PKI introduction: CNSA 2.0 and size comparison', () => {
     expect(text).toMatch(
       /ECDSA P-256 signature is 70–72 B \(ASN\.1 DER.*65 B uncompressed public key/
     )
-    expect(text).toMatch(/pure ML-DSA, SLH-DSA, and EdDSA.*hashes internally/)
+    expect(text).toMatch(
+      /pure ML-DSA, SLH-DSA, and EdDSA.*hashes internally \(RFC 9881, RFC 9909, RFC 8410\)/
+    )
     expect(text).toMatch(/3,309 B signature and 1,952 B public key/)
     expect(text).toMatch(/7,856 B signature and 32 B public key/)
     expect(text).not.toMatch(/Small signatures \(256-512 B\)/)

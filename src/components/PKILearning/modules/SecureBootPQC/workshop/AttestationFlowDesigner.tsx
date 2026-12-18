@@ -118,26 +118,27 @@ const ATTESTATION_FLOWS: AttestationFlow[] = [
     steps: [
       {
         actor: 'Hardware RoT (DICE layer 0)',
-        action: 'Derive CDI from UDS + firmware measurement via HKDF',
-        crypto: 'HKDF-SHA-256/384 (quantum-safe)',
+        action: 'Derive CDI from unique per-asset hardware entropy + firmware measurement',
+        crypto: 'One-way hash / KDF derivation (quantum-safe)',
         pqcStatus: 'quantum-safe',
       },
       {
         actor: 'Silicon RoT / Firmware (DICE layer 1)',
-        action: 'Generate key pair from CDI or sign PCRs (e.g., Caliptra Adams Bridge)',
-        crypto: 'ECDSA P-256/P-384 (current) / ML-DSA-87 (Caliptra 2.1/2.2 PQC)',
+        action: 'Generate layer key or sign PCRs (e.g., Caliptra 2.1 silicon RoT example)',
+        crypto:
+          'ECC sign flow (Caliptra 2.1 PCR signing) or separate Adams Bridge ML-DSA-87 control',
         pqcStatus: 'hybrid',
       },
       {
         actor: 'Bootloader (DICE layer 2)',
         action: 'Measure next layer, derive next CDI, issue layer certificate',
-        crypto: 'ECDSA or ML-DSA layer certificate',
+        crypto: 'Layer certificate signature (algorithm depends on implementation)',
         pqcStatus: 'hybrid',
       },
       {
         actor: 'Verifier',
         action: 'Validate DICE certificate and PCR attestation chain to silicon RoT',
-        crypto: 'ECDSA or ML-DSA certificate chain verification',
+        crypto: 'Certificate / PCR signature verification',
         pqcStatus: 'hybrid',
       },
     ],

@@ -56,9 +56,10 @@ describe('Quiz results: review all answers, one question at a time', () => {
 })
 
 describe('ScoreBreakdown lesson remediation links & quizDataLoader categories', () => {
-  it('registers trust-services-pqc and maps ai-crypto-attacks cleanly alongside ai-crypto-threats', () => {
-    expect(QUIZ_CATEGORIES).toContain('trust-services-pqc')
-    expect(QUIZ_CATEGORIES).toContain('ai-crypto-attacks')
+  it('normalizes ai-crypto-attacks onto canonical ai-crypto-threats without registering empty duplicate categories', () => {
+    expect(QUIZ_CATEGORIES).toContain('ai-crypto-threats')
+    expect(QUIZ_CATEGORIES).not.toContain('ai-crypto-attacks')
+    expect(QUIZ_CATEGORIES).not.toContain('trust-services-pqc')
     expect(resolveQuizCategoryLearnPath('trust-services-pqc')).toBe('/learn/trust-services-pqc')
     expect(resolveQuizCategoryLearnPath('ai-crypto-threats')).toBe('/learn/ai-crypto-attacks')
     expect(resolveQuizCategoryLearnPath('ai-crypto-attacks')).toBe('/learn/ai-crypto-attacks')
@@ -79,7 +80,7 @@ describe('ScoreBreakdown lesson remediation links & quizDataLoader categories', 
           scores={{
             'pqc-fundamentals': { correct: 1, total: 4, percentage: 25 },
             'ai-crypto-threats': { correct: 1, total: 2, percentage: 50 },
-            'trust-services-pqc': { correct: 0, total: 1, percentage: 0 },
+            'tls-basics': { correct: 0, total: 1, percentage: 0 },
           }}
         />
       </MemoryRouter>
@@ -92,9 +93,9 @@ describe('ScoreBreakdown lesson remediation links & quizDataLoader categories', 
     expect(
       screen.getByRole('link', { name: 'Review lesson: AI & Cryptographic Threats' })
     ).toHaveAttribute('href', '/learn/ai-crypto-attacks')
-    expect(screen.getByRole('link', { name: 'Review lesson: trust-services-pqc' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Review lesson: TLS Basics' })).toHaveAttribute(
       'href',
-      '/learn/trust-services-pqc'
+      '/learn/tls-basics'
     )
   })
 })

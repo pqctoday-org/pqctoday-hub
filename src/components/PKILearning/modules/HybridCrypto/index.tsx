@@ -132,8 +132,10 @@ export const HybridCryptoModule: FC = () => {
       classical: (CertResult & { label: string }) | null
       pqc: (CertResult & { label: string }) | null
     }) => {
-      const { addFile } = useOpenSSLStore.getState()
+      const { addFile, removeFile } = useOpenSSLStore.getState()
       const encoder = new TextEncoder()
+      removeFile('step5-classical-ecdsa-root-ca.pem')
+      removeFile('step5-pqc-mldsa65-root-ca.pem')
       if (cas.classical?.pem && !cas.classical.error) {
         const bytes = encoder.encode(cas.classical.pem)
         addFile({
@@ -176,7 +178,12 @@ export const HybridCryptoModule: FC = () => {
         />
       )}
       workshopParts={PARTS}
-      onReset={() => setSavedCAs(null)}
+      onReset={() => {
+        const { removeFile } = useOpenSSLStore.getState()
+        removeFile('step5-classical-ecdsa-root-ca.pem')
+        removeFile('step5-pqc-mldsa65-root-ca.pem')
+        setSavedCAs(null)
+      }}
       renderWorkshopStep={(index, configKey, config) => {
         const c = config as { category?: 'kem' | 'signature' } | undefined
         switch (index) {

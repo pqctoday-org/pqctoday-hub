@@ -278,14 +278,13 @@ export const JWEEncryption: React.FC = () => {
             draft-ietf-jose-hpke-pq-pqt-02
           </a>{' '}
           registers the ML-KEM suites used here. This workshop checks its examples against revision
-          -02 (25 October 2026), which entered IETF JOSE Working Group Last Call on 4 December 2026.
-          Compared with -01, that revision adds references for the KEM serialization and drops the
-          sentence preferring hybrid suites; the HPKE-8, -9, -10, -12 and -13 parameters and the
-          published examples are unchanged. All operations run real crypto in your browser, and the
-          code is checked against the examples published in that draft. Because it is still in
-          Working Group Last Call rather than a published RFC, algorithm identifiers could still
-          change before final publication. An earlier direct-KEM design (draft-ietf-jose-pqc-kem-06)
-          was dropped for JOSE in 2026.
+          -02 (25 October 2026), an active JOSE working-group Internet-Draft. Compared with -01,
+          that revision adds references for the KEM serialization and drops the sentence preferring
+          hybrid suites; the HPKE-8, -9, -10, -12 and -13 parameters and the published examples are
+          unchanged. All operations run real crypto in your browser, and the code is checked against
+          the examples published in that draft. Because it is still an Internet-Draft rather than a
+          published RFC, algorithm identifiers could still change before final publication. An
+          earlier direct-KEM design (draft-ietf-jose-pqc-kem-06) was dropped for JOSE in 2026.
         </p>
       </div>
 

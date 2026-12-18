@@ -84,7 +84,7 @@ const FAMILY_COMPARISON_ROWS = [
     role: 'Firmware & software signing',
     foundation: 'Hash functions only (Merkle trees)',
     state: 'Stateful (HSM state tracking required)',
-    sizes: '60–64 B pk · ~1.8–2.8 KiB single-tree sig',
+    sizes: '60 B HSS-framed (56 B bare) LMS-H20/W8 pk · 64 B XMSS pk · ~1.8–2.8 KiB sig',
   },
 ] as const
 

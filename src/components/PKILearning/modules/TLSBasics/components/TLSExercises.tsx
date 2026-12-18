@@ -454,7 +454,7 @@ export const TLSExercises: React.FC<TLSExercisesProps> = ({ onNavigateToSimulate
                         alg: 'ECDSA P-256',
                         level: 'Classical',
                         sig: '70–72 B (DER)',
-                        pub: '65 B (SEC1) / 91 B (SPKI)',
+                        pub: '65 B (SEC1; 64 B raw X||Y) / 91 B (SPKI)',
                         speed: 'Very fast',
                       },
                       {

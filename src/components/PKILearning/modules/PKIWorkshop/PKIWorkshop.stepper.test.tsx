@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import '@testing-library/jest-dom'
 import { EmbedProvider } from '../../../../embed/EmbedProvider'
@@ -43,16 +43,21 @@ describe('PKIWorkshop custom stepper', () => {
     })
     expect(step8Chip).toBeInTheDocument()
 
-    // Jumping directly via step chip does not block Finish
+    // Jumping directly to optional Step 8 while required Steps 1–6 are incomplete keeps Finish disabled with hint
     fireEvent.click(step8Chip)
-    const finishBtn = screen.getByRole('button', { name: /Finish/i })
-    expect(finishBtn).not.toBeDisabled()
+    expect(screen.getByRole('button', { name: /Finish/i })).toBeDisabled()
+    expect(
+      screen.getByText(/Complete the six core workshop steps \(Steps 1–6\) to finish/i)
+    ).toBeInTheDocument()
 
-    // Completing the 6 required steps (0..5) marks the module completed without requiring Steps 7–8
-    for (const id of ['csr', 'root-ca', 'sign', 'parse', 'revoke', 'mtc']) {
-      useModuleStore.getState().markStepComplete('pki-workshop', id)
-    }
+    // Completing the 6 required steps (0..5) marks the module completed and enables Finish on Step 8 without requiring Steps 7–8
+    act(() => {
+      for (const id of ['csr', 'root-ca', 'sign', 'parse', 'revoke', 'mtc']) {
+        useModuleStore.getState().markStepComplete('pki-workshop', id)
+      }
+    })
     expect(useModuleStore.getState().modules['pki-workshop']?.status).toBe('completed')
+    expect(screen.getByRole('button', { name: /Finish/i })).not.toBeDisabled()
 
     // Inline two-click Confirm reset (no window.confirm)
     fireEvent.click(screen.getByRole('button', { name: /Start over/i }))

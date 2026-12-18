@@ -472,11 +472,13 @@ export const QuizIntro: React.FC<QuizIntroProps> = ({
           title="PQC Knowledge Quiz"
           titleClassName="page-title"
           decision={QUIZ_GRAMMAR_COPY.decision}
-          takeaway={
-            isScoped
-              ? `Scoped to ${scopedTitle} — ${QUIZ_GRAMMAR_COPY.takeaway}`
-              : `Pick your focus across ${categories.length} topic areas — ${QUIZ_GRAMMAR_COPY.takeaway}`
-          }
+          takeaway={(() => {
+            const lower =
+              QUIZ_GRAMMAR_COPY.takeaway[0].toLowerCase() + QUIZ_GRAMMAR_COPY.takeaway.slice(1)
+            return isScoped
+              ? `Scoped to ${scopedTitle} — ${lower}`
+              : `Pick your focus across ${categories.length} topic areas — ${lower}`
+          })()}
           count={
             isScoped
               ? availableCount > 0

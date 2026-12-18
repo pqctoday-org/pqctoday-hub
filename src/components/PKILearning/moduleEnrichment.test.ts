@@ -37,6 +37,20 @@ describe('moduleEnrichment — playground mapping (P2-1)', () => {
     expect(shouldShowPlaygroundLink(null, 'tls-basics')).toBe(false)
   })
 
+  it('prefers explicit MODULE_PLAYGROUND_TOOL overrides over derived tools_*.csv reverse links', () => {
+    const mutable = MODULE_PLAYGROUND_TOOL as Record<string, string | undefined>
+    const prev = mutable['secure-boot-pqc']
+    try {
+      mutable['secure-boot-pqc'] = 'custom-manifest-override'
+      expect(getPlaygroundToolForModule('secure-boot-pqc')).toBe('custom-manifest-override')
+      delete mutable['secure-boot-pqc']
+      expect(getPlaygroundToolForModule('secure-boot-pqc')).toBe('firmware-signing')
+    } finally {
+      if (prev === undefined) delete mutable['secure-boot-pqc']
+      else mutable['secure-boot-pqc'] = prev
+    }
+  })
+
   it('every mapped Playground tool id is non-empty and lowercase-hyphen', () => {
     for (const [moduleId, toolId] of Object.entries(MODULE_PLAYGROUND_TOOL)) {
       expect(toolId.length).toBeGreaterThan(0)
