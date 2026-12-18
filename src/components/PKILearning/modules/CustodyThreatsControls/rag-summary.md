@@ -49,7 +49,7 @@ The Custody Key Threats & Controls module (35 minutes, intermediate, Industries 
 
 ## Related Standards
 
-- IETF RFC 6979, RFC 9591 (FROST), IETF RATS `draft-ietf-rats-pkix-key-attestation-08`
+- RFC 6979, IRTF RFC 9591 (FROST), IETF RATS `draft-ietf-rats-pkix-key-attestation-08`
 - OASIS PKCS#11 v3.2, OASIS KMIP 2.1 & KMIP 3.0 CSD02
 - NIST FIPS 140-3 IG (2026-08-19), NIST IR 8320E (ipd), Confidential Computing Consortium v1.3
 - Ethereum EIP-2612, EIP-7702, ERC-7730, ERC-8176, Safe.sol

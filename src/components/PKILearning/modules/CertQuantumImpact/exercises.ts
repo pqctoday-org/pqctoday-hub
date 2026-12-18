@@ -29,7 +29,7 @@ export const CERT_QUANTUM_EXERCISES: CertExercise[] = [
     decisionChecklist: [
       'Module A (Historical FIPS 140-2, federal civilian): cannot be updated under FIPS 140-2; schedule a full FIPS 140-3 submission (including SP 800-90B ESV certificate and SP 800-90C RBG documentation) aligned with EO 14412 / OMB M-26-15 milestones (2030 key establishment, 2031 signatures).',
       'Module B (Active FIPS 140-3 Level 1 software library): verify whether adding ML-KEM-768/ML-DSA-65 qualifies for a CMVP update route or requires a new validation, build deterministic seed-driven ACVP AFT keyGen harnesses, and verify IG 10.3.A CAST/PCT self-tests before CSTL submission.',
-      'Module C (NSS appliance, CNSA 2.0): verify NIAP Policy #33 Protection Profile cut-offs alongside FIPS 140-3; flag the January 2027 new-acquisition gate immediately so program management can plan exception governance or validated PQC readiness rather than assuming a lab can turn around validation in time.',
+      'Module C (NSS appliance, CNSA 2.0): verify NIAP Policy #33 evaluation and PCL cut-offs alongside FIPS 140-3; flag the January 2027 new-acquisition gate immediately so program management can plan exception governance or validated PQC readiness rather than assuming a lab can turn around validation in time.',
     ],
   },
   {
@@ -40,7 +40,7 @@ export const CERT_QUANTUM_EXERCISES: CertExercise[] = [
     workshopStepLabel: 'Step 4: Certification Evidence Scope',
     decisionChecklist: [
       'US federal civilian scope: governed by FIPS 140-3 (CMVP) plus ACVP and ESV, with EO 14412 / OMB M-26-15 setting 2030 key-establishment and 2031 signature dates for agency HVAs/high-impact systems (and NIST IR 8547 setting 2030 deprecation / post-2035 disallowance).',
-      'European QTSP / eIDAS scope: governed by EUCC (CIR (EU) 2024/482) and eIDAS QSCD Protection Profiles (e.g., EN 419 221-5) with EUCC ACM v2 guiding PQC parameter sets; a FIPS 140-3 certificate does not substitute for an EUCC certificate or QSCD conformity assessment.',
+      'European QTSP / eIDAS scope: governed by EUCC (CIR (EU) 2024/482) and eIDAS QSCD Protection Profiles (e.g., EN 419 221-5) with EUCC ACM v3 guiding PQC parameter sets; a FIPS 140-3 certificate does not substitute for an EUCC certificate or QSCD conformity assessment.',
       'Payment network scope: device approval is governed by PCI PTS HSM v5.0 (no current PQC mandate), while operational cryptographic inventory and key-management controls fall under PCI DSS v4.0.1, PIN Security v3.1, P2PE, and KMO v1.0 — keep device approval and operational assessment evidence strictly separated.',
     ],
   },

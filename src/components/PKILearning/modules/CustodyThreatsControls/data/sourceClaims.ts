@@ -30,7 +30,7 @@ export const SOURCE_CLAIMS = {
     id: 'DA-1.1',
     text: 'ECDSA requires a fresh, random, uniformly chosen per-signature nonce k; RFC 6979 defines deterministic nonce generation so verifiers need no changes while avoiding RNG reuse failures.',
     sourceId: 'IETF RFC 6979',
-    edition: 'IETF RFC 6979 (Informational, August 2013)',
+    edition: 'RFC 6979 (Independent Submission, Informational, August 2013)',
     locator: '§1 Introduction (pp. 2–3)',
   },
   'DA-1.3a': {
@@ -281,7 +281,7 @@ export const SOURCE_CLAIMS = {
   },
   'DA-3.7b': {
     id: 'DA-3.7b',
-    text: 'The AWS Nitro System anchors secure boot in its dedicated Nitro Security Chip hardware root of trust before measuring and isolating Nitro Enclaves.',
+    text: 'The AWS Nitro System anchors secure boot in the Nitro Controller hardware root of trust, which the Nitro Security Chip extends to the system main board.',
     sourceId: 'The-Security-Design-of-the-AWS-Nitro-System',
     edition: 'AWS Nitro System Security Design Whitepaper',
     locator: 'The components of the Nitro System (doc p. 5)',

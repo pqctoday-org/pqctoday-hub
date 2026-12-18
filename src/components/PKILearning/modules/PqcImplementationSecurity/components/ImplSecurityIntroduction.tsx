@@ -70,10 +70,10 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             <h3 className="type-block-title">KyberSlash Division Timing (t / q)</h3>
             <p className="text-xs leading-relaxed text-muted-foreground">
               Dividing secret-dependent intermediate values by <code>q = 3329</code> in{' '}
-              <code>Compress_d</code> or <code>Decompress_d</code> compiles to variable-latency
-              hardware <code>DIV</code>/<code>SDIV</code> instructions on many x86, ARM, and RISC-V
-              cores. Replace divisions with constant-time Barrett or Montgomery multiply-shift
-              reductions and enforce disassembly gates in CI.
+              <code>Compress_d</code> compiles to variable-latency hardware <code>DIV</code>/
+              <code>SDIV</code> instructions on many x86, ARM, and RISC-V cores. Replace divisions
+              with constant-time Barrett or Montgomery multiply-shift reductions and enforce
+              disassembly gates in CI.
             </p>
           </div>
           <div className="space-y-2">
@@ -260,9 +260,9 @@ export const ImplSecurityIntroduction: React.FC<ImplSecurityIntroductionProps> =
             <p className="text-xs leading-relaxed text-muted-foreground">
               Following the September 2026 transition of FIPS 140-2 to Historical status, new
               acquisitions rely on <InlineTooltip term="FIPS 140-3">FIPS 140-3</InlineTooltip>{' '}
-              (ISO/IEC 19790), with non-invasive attack mitigation test methods referenced in
-              ISO/IEC 17825, NIST SP 800-140F, and FIPS 140-3 IG PQC. Verify active CMVP certificate
-              scope and Security Policy coverage of PQC primitives.
+              (ISO/IEC 19790), where NIST SP 800-140F currently lists “No additional requirements at
+              this time” for non-invasive attack mitigation test metrics. Verify active CMVP
+              certificate scope and Security Policy coverage of PQC primitives.
             </p>
           </div>
           <div className="space-y-2">

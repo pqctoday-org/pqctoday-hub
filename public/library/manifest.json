@@ -31823,6 +31823,21 @@
       "unified": "converted",
       "admittedAt": "2026-12-18T18:42:27.849705+00:00",
       "admittedBy": "evidence admission"
+    },
+    {
+      "refId": "ECCG-Agreed-Cryptographic-Mechanisms-version-3",
+      "title": "ECCG Agreed Cryptographic Mechanisms version 3",
+      "url": "https://certification.enisa.europa.eu/document/download/66de2afa-4863-4115-8253-855a557b6967_en?filename=202612-eccg-acm-3.0.pdf",
+      "status": "downloaded",
+      "filename": "ECCG-Agreed-Cryptographic-Mechanisms-version-3.pdf",
+      "sizeBytes": 417786,
+      "contentType": "application/pdf",
+      "sha256": "aacb312ebdd45c0051591749b974c6beedbcba0cc9f21e2dfd2ab379a53dc1e1",
+      "artefact": "SOURCE",
+      "identity": "SKIPPED",
+      "unified": "converted",
+      "admittedAt": "2026-12-18T19:37:57.530495+00:00",
+      "admittedBy": "evidence admission"
     }
   ],
   "archivedEntries": [

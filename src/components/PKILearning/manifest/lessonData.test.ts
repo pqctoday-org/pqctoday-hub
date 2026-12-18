@@ -217,7 +217,18 @@ describe('the move changed nothing a page shows', () => {
 
   // Lessons whose content changed in 4.250.0 (VPN and SSH source corrections, hybrid crypto library
   // row), one recorded update each.
-  const REVISED_IN_4250 = ['hybrid-crypto', 'vpn-ssh-pqc']
+  const REVISED_IN_4250 = ['hybrid-crypto', 'standards-bodies', 'vpn-ssh-pqc']
+
+  // Lessons whose source citations and wording were corrected against their sources in 4.250.0.
+  const CORRECTED_IN_4250 = [
+    'cert-quantum-impact',
+    'custody-lifecycle-ops',
+    'custody-threats-controls',
+    'dnssec-pqc',
+    'energy-utilities-pqc',
+    'pqc-implementation-security',
+    'software-supply-chain-pqc',
+  ]
 
   // Lessons whose source citations were corrected in 4.250.0 (one recorded update each).
   const CITATIONS_CORRECTED_IN_4250 = ['cloud-pqc', 'custody-governance', 'custody-pqc-migration']
@@ -389,6 +400,7 @@ describe('the move changed nothing a page shows', () => {
       for (const id of REVISED_IN_4239) expected[id] += 1
       for (const id of REVISED_IN_4250) expected[id] += 1
       for (const id of CITATIONS_CORRECTED_IN_4250) expected[id] += 1
+      for (const id of CORRECTED_IN_4250) expected[id] += 1
       for (const id of RECORDED_IN_4250) expected[id] += 1
       for (const id of TOOL_LINKED_IN_4250) expected[id] += 1
     }

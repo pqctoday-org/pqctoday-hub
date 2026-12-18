@@ -181,7 +181,7 @@ export const PqcImpact = () => (
 
     <p>
       Three distinct observations matter here. First, <strong>EUCC has PQC guidance</strong>: the
-      applicable ECCG ACM v2 (<SourceLink source={SHARED_SOURCES.acm2} />) already names the PQC
+      applicable ECCG ACM v3 (<SourceLink source={SHARED_SOURCES.acm3} />) already names the PQC
       mechanisms and parameter sets (its hybrid rules are in the table below). Do not turn that
       guidance into a blanket legal requirement; check the applicable scheme rules, PP and Security
       Target. Second, <strong>FIPS 140-3 certificates with PQC already exist</strong>: four active
@@ -259,8 +259,8 @@ export const PqcImpact = () => (
       paired with RSA, ECDSA, Ed25519 or Ed448) was published as RFC 10073 in November 2026 (
       <SourceLink source={SHARED_SOURCES.compositeMlDsa} label="RFC 10073" />; tracked in ENISA’s{' '}
       <SourceLink source={SHARED_SOURCES.enisaHybrid} label="hybridisation status report" />
-      ). Neither the FIPS 140-3 Implementation Guidance nor the ECCG mechanisms (v2 or the v3 draft)
-      names it yet. Re-check before relying on this table.
+      ). Neither the FIPS 140-3 Implementation Guidance nor the ECCG mechanisms (v3) names it yet.
+      Re-check before relying on this table.
     </p>
 
     <H3>Five strengths of claim</H3>
@@ -288,7 +288,7 @@ export const PqcImpact = () => (
       </li>
       <li>
         Which <strong>parameter sets</strong>: ML-KEM-512, -768 or -1024; ML-DSA-44, -65 or -87?
-        (Under EUCC, ACM v2 recommends ML-KEM-768/1024 and ML-DSA-65/87.)
+        (Under EUCC, ACM v3 recommends ML-KEM-768/1024 and ML-DSA-65/87.)
       </li>
       <li>
         Which <strong>services</strong> use it in approved mode — key generation, encapsulation,
@@ -326,7 +326,7 @@ export const PqcImpact = () => (
         analysis; very likely re-evaluation of the affected claims.
       </li>
       <li>
-        <strong>EUCC:</strong> review the applicable scheme rules and cryptographic guidance. ACM v2
+        <strong>EUCC:</strong> review the applicable scheme rules and cryptographic guidance. ACM v3
         recommends mechanisms, parameter choices and hybridisation for ML-KEM; the mechanism name
         alone does not determine acceptance of an implementation.
       </li>
@@ -495,7 +495,7 @@ export const HybridScope = () => (
       <strong className="text-foreground">In a Common Criteria or EUCC certificate</strong> the
       algorithm claims sit in the Security Target’s cryptographic requirements, not in the assurance
       level. The EU’s agreed cryptographic mechanisms (
-      <SourceLink source={SHARED_SOURCES.acm2} label="ECCG ACM v2.0, Note 40" />) say LWE- or
+      <SourceLink source={SHARED_SOURCES.acm3} label="ECCG ACM v3, Note 41" />) say LWE- or
       MLWE-based mechanisms “shouldn’t be used in a standalone way to provide the intended security
       functionality, but should be combined with a well established classical cryptomechanism”, and
       ENISA’s <SourceLink source={SHARED_SOURCES.enisaHybrid} label="survey of hybrid standards" />{' '}
@@ -528,7 +528,7 @@ export const HybridScope = () => (
           to="/learn/cc-eucc-certification?tab=learn&section=eucc-pqc-today"
           className="text-primary underline"
         >
-          PQC under EUCC today (ACM v2)
+          PQC under EUCC today (ACM v3)
         </Link>
       </li>
       <li>

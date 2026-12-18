@@ -15,7 +15,7 @@ describe('Library "Start here" picks', () => {
     expect(getLibraryStartPicks('cert-engineer').map((p) => p.referenceId)).toEqual([
       'NIST-FIPS140-3-IG-PQC',
       'NIST SP 800-227',
-      'EUCC v2.0 ACM',
+      'ECCG-Agreed-Cryptographic-Mechanisms-version-3',
     ])
   })
 

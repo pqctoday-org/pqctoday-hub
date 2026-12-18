@@ -22,7 +22,7 @@ describe('eIDAS / QSCD row of the scheme table', () => {
     expect(row?.current).toMatch(/listed assessment standard/)
     expect(row?.current).toMatch(/comparable security levels/)
     expect(row?.current).toMatch(/follows the assessment route used, not ACM alone/)
-    expect(row?.current).toMatch(/ACM v2 is guidance/)
+    expect(row?.current).toMatch(/ACM v3 is guidance/)
   })
 
   it('says the text read sets no algorithm or PQC deadline', () => {

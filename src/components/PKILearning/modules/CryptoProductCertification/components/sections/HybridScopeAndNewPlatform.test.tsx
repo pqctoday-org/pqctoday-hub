@@ -90,7 +90,7 @@ describe('hybrid-scope section', () => {
     wrap(<HybridScope />)
     expectCited([
       'NIST-FIPS140-3-IG-PQC',
-      'EUCC v2.0 ACM',
+      'ECCG-Agreed-Cryptographic-Mechanisms-version-3',
       'ENISA-Hybridization-Standardisation-Status',
     ])
     expect(screen.getByText(/indicative, not recommendations/)).toBeInTheDocument()

@@ -45,7 +45,7 @@ export const SubstationMtuBudget: React.FC = () => {
         status: 'LEGACY — Fits Link Budget, but Quantum-Vulnerable',
         tone: 'border-status-warning/50 bg-status-warning/10 text-status-warning',
         icon: <ShieldAlert size={17} className="shrink-0" />,
-        guidance: `${mech.label} fits within the ${link.mtuBytes.toLocaleString()} B MTU and ${link.latencyBudgetMs} ms budget, but is broken by Shor’s algorithm and deprecated by 2030 under NIST IR 8547.`,
+        guidance: `${mech.label} fits within the ${link.mtuBytes.toLocaleString()} B MTU and ${link.latencyBudgetMs} ms budget, but is broken by Shor’s algorithm and deprecated after 2030 under NIST IR 8547.`,
       }
     }
     if (exceedsMtu) {

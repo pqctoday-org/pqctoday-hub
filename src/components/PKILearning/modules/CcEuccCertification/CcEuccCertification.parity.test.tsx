@@ -150,9 +150,9 @@ describe('CcEuccCertification scaffold contract (build spec §4)', () => {
     )
     expect(screen.getByText(/they are not certification verdicts/)).toBeInTheDocument()
     expect(
-      screen.getByRole('columnheader', { name: 'Alignment with cited ACM v2 guidance' })
+      screen.getByRole('columnheader', { name: 'Alignment with cited ACM v3 guidance' })
     ).toBeInTheDocument()
-    expect(screen.queryByText('Fits ACM v2?')).not.toBeInTheDocument()
+    expect(screen.queryByText('Fits ACM v3?')).not.toBeInTheDocument()
   })
   it('every Learn section id has exactly one owner component, and nothing else does', () => {
     expect([...SECTION_COMPONENTS.keys()].sort()).toEqual([...sectionIds].sort())

@@ -22,7 +22,7 @@ export const NEW_ALGORITHMS: NewAlgorithm[] = [
   { registryId: 'ML-DSA-44', label: 'ML-DSA-44', claims: ['SC-2.11'] },
   { registryId: 'ML-DSA-65', label: 'ML-DSA-65', claims: ['SC-2.11'] },
   { registryId: 'ML-DSA-87', label: 'ML-DSA-87', claims: ['SC-5.3', 'SC-2.11'] },
-  { registryId: 'SLH-DSA-SHA2-128s', label: 'SLH-DSA-SHA2-128s', claims: ['SC-2.11'] },
+  { registryId: 'SLH-DSA-SHA2-128s', label: 'SLH-DSA-SHA2-128s', claims: [] },
   {
     registryId: 'LMS-SHA256 (H20/W8)',
     label: 'LMS-SHA256 (H20/W8)',

@@ -261,12 +261,12 @@ export const DNSSECIntroduction: React.FC<DNSSECIntroductionProps> = ({ onNaviga
           </p>
           <p className="text-xs text-muted-foreground">
             Two parallel efforts attack the same signature-size problem differently:{' '}
-            <strong>draft-sheth-pqc-dnssec-strategy</strong> surveys SLH-DSA-MTL, Falcon, XMSS, and
-            LMS as DNSSEC candidates. The Fregly SLH-DSA-MTL draft -06 expired on 1 October 2026; it
-            is an expired individual Internet-Draft, not an active standard. The Fregly and Kaizer
-            drafts explore <em>Merkle Tree Ladder</em> mode with SLH-DSA and ML-DSA respectively to
-            shrink per-query signature cost. These remain individual drafts without IETF
-            working-group adoption.
+            <strong>draft-sheth-pqc-dnssec-strategy</strong> surveys SLH-DSA, ML-DSA (including its
+            MTL mode), Falcon, XMSS, and LMS as DNSSEC candidates. The Fregly SLH-DSA-MTL draft -06
+            expired on 1 October 2026; it is an expired individual Internet-Draft, not an active
+            standard. The Fregly and Kaizer drafts explore <em>Merkle Tree Ladder</em> mode with
+            SLH-DSA and ML-DSA respectively to shrink per-query signature cost. These remain
+            individual drafts without IETF working-group adoption.
           </p>
         </div>
       </section>

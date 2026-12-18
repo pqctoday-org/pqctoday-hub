@@ -26,7 +26,7 @@ export const TIMING_LEAK_PATTERNS: TimingLeakPattern[] = [
     id: 'kyberslash-division',
     title: 'KyberSlash-Class Secret-Dependent Division (t / q)',
     algorithm: 'ML-KEM',
-    standardRef: 'FIPS 203 (Compress_1 / Decompress_1)',
+    standardRef: 'FIPS 203 (Compress_1)',
     leakClass: 'Variable-Latency Division',
     severity: 'Critical',
     vulnerableTitle: 'Vulnerable: Compiler emits variable-time DIV / SDIV instruction',
@@ -325,7 +325,7 @@ export const MASKING_TARGET_PROFILES: MaskingTargetProfile[] = [
       'second-order': 'Very High (fresh randomness per non-linear gadget per retry loop)',
     },
     nonLinearCostNote:
-      'Because ML-DSA signing repeats on rejection (~4–5 iterations on average for ML-DSA-65), masked non-linear bound checks and masked SHAKE multiply across every loop attempt.',
+      'Because ML-DSA signing repeats on rejection (~5.1 iterations on average for ML-DSA-65), masked non-linear bound checks and masked SHAKE multiply across every loop attempt.',
   },
   {
     id: 'ntt-core',
@@ -474,9 +474,9 @@ export const TVLA_EVIDENCE_ITEMS: TvlaChecklistItem[] = [
       'Does the cryptographic module hold an active FIPS 140-3 CMVP validation covering PQC algorithms and applicable non-invasive attack mitigation (ISO/IEC 19790 / NIST SP 800-140F / IG PQC)?',
     whyItMatters:
       'FIPS 140-2 moved to Historical status in September 2026. ACVP functional certificates alone do not prove module-level physical or non-invasive side-channel security.',
-    drivers: ['FIPS 140-3', 'ISO/IEC 19790:2025', 'FIPS 140-3 IG PQC'],
+    drivers: ['FIPS 140-3', 'ISO/IEC 19790:2012', 'FIPS 140-3 IG'],
     evidenceRequest:
-      'Active CMVP FIPS 140-3 certificate number, Security Policy confirming ML-KEM/ML-DSA/SLH-DSA in Approved mode, and non-invasive test evidence (ISO/IEC 17825 / SP 800-140F where required by security level).',
+      'Active CMVP FIPS 140-3 certificate number, Security Policy confirming ML-KEM/ML-DSA/SLH-DSA in Approved mode, and any separately required non-invasive test evidence (e.g. ISO/IEC 17825; NIST SP 800-140F currently lists no additional requirements).',
   },
   {
     id: 'eucc-ava-van-scope',
@@ -484,7 +484,7 @@ export const TVLA_EVIDENCE_ITEMS: TvlaChecklistItem[] = [
     question:
       'For high-assurance hardware (HSMs, smart cards, secure elements), is there an EUCC or Common Criteria certificate at AVA_VAN.4 or AVA_VAN.5 bound to the exact shipping firmware and silicon revision?',
     whyItMatters:
-      'EUCC (CIR (EU) 2024/482) high-level assurance requires independent lab vulnerability analysis (AVA_VAN.4/5) scoring attack potential across side-channel and fault-injection vectors; firmware updates outside the certified TOE invalidate coverage.',
+      'EUCC (CIR (EU) 2024/482) assurance level “high” covers AVA_VAN.3, 4 or 5; the highest-resistance hardware domains use AVA_VAN.4/5, with independent lab vulnerability analysis scoring attack potential across side-channel and fault-injection vectors; firmware updates outside the certified TOE invalidate coverage.',
     drivers: ['EUCC CIR (EU) 2024/482', 'AVA_VAN.4 / AVA_VAN.5'],
     evidenceRequest:
       'EUCC / CC certificate and Certification Report confirming TOE version, Protection Profile, AVA_VAN level (4 or 5), and PQC algorithm inclusion in the evaluated TOE scope.',

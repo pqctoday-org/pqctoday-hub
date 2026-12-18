@@ -374,7 +374,7 @@ export const W12_SCRIPT_STEPS: CeremonyScriptStep[] = [
     isDefect: true,
     controlName: 'Role Separation (Split Knowledge & Dual Control)',
     explanation:
-      'Defect: the Ceremony Administrator runs the script and must hold no key material. ICANN Root Zone KSK DPS §4.2.2 and NIST SP 800-57 Part 2 Rev. 1 separate administrators, crypto officers, share holders, and witnesses.',
+      'Defect: the Ceremony Administrator runs the script and must hold no key material. ICANN Root Zone KSK DPS §4.2.1–4.2.2 and NIST SP 800-57 Part 2 Rev. 1 separate administrators, crypto officers, share holders, and witnesses.',
     claimId: 'DA-21.1',
   },
   {

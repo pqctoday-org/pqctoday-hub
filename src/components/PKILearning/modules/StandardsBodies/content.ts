@@ -15,7 +15,7 @@ export const content: ModuleContent = {
   moduleId: 'standards-bodies',
   version: '1.0.3',
   lastReviewed: '2026-10-28',
-  lastEdited: '2026-11-28',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('FIPS 203'),
@@ -43,7 +43,7 @@ export const content: ModuleContent = {
     getStandard('ENISA PQC Guidelines'),
     getStandard('ETSI TR 103 619'),
     getStandard('ETSI TS 103 744'),
-    getStandard('EUCC v2.0 ACM'),
+    getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
     getStandard('CIR-EU-2024-482-EUCC-Cybersecurity-Certification-Scheme'),
     getStandard('ISO-IEC-18033-2-2006-Amd-2-2026-Information-technology-Secur'),
     getStandard('ISO/IEC 14888-4:2024'),

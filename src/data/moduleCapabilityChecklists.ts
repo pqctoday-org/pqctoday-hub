@@ -40,7 +40,7 @@ const MODULE_CAPABILITY_SEEDS: Record<string, RawModuleCapabilitySeed> = {
     productionCapabilities: [
       'Separate CAVP/ACVP algorithm-validation certificates from CMVP FIPS 140-3 module certificates and verify that FIPS 203/204/205 algorithms sit inside the validated cryptographic boundary.',
       'Track SP 800-90B Entropy Source Validation (ESV) certificates and SP 800-90C RBG constructions required for PQC key generation under FIPS 140-3 IG.',
-      'Map scheme-specific evidence across CMVP (FIPS 140-3), EUCC v2.0 ACM / NIAP Policy #33 (Common Criteria), and PCI PTS HSM v5.0 scope boundaries without conflating scheme claims.',
+      'Map scheme-specific evidence across CMVP (FIPS 140-3), ECCG ACM v3 / NIAP Policy #33 (Common Criteria), and PCI PTS HSM v5.0 scope boundaries without conflating scheme claims.',
     ],
     evaluationMethod:
       'Cross-check vendor-supplied certificate numbers against the official NIST CMVP/CAVP/ESV portals, EUCC/NIAP certified product lists, and PCI PTS HSM approval tables, confirming exact firmware versions and approved modes.',

@@ -50,7 +50,7 @@ export const content: ModuleContent = {
     getStandard('CIR-EU-2024-3144-EUCC-Amendment'),
     getStandard('CIR-EU-2025-2462-EUCC-Amendment'),
     getStandard('EUCC v2.0 ACM'), // not the duplicate row ECCG-ACM-v2 (same PDF)
-    getStandard('ECCG-ACM-v3-Draft-2026'),
+    getStandard('ECCG-Agreed-Cryptographic-Mechanisms-version-3'),
     getStandard('ENISA-Hybridization-Standardisation-Status'),
     getStandard('EU-NIS-CG-Roadmap-v1.1'),
     getStandard('EIDAS-REG-910-2014'),
@@ -109,7 +109,7 @@ export const content: ModuleContent = {
   ],
 
   // The anchor product's change (build spec §5): adding ML-KEM and ML-DSA. The
-  // parameter sets are the ones EUCC ACM v2 recommends (plan r2 §5, Path C).
+  // parameter sets are the ones EUCC ACM v3 recommends (plan r2 §5, Path C).
   algorithms: [
     getAlgorithm('ML-KEM-768'),
     getAlgorithm('ML-DSA-65'),
@@ -129,10 +129,10 @@ export const content: ModuleContent = {
     overview:
       'Common Criteria, EUCC & eIDAS Certification examines product evaluation criteria and European/international certification schemes across three focused paths: Common Criteria (ISO/IEC 15408 / CC:2022) evaluation criteria and regional CCRA schemes (including NIAP cPPs and Policy #33), the EUCC cybersecurity certification scheme under Commission Implementing Regulation (EU) 2024/482, and eIDAS conformity chains for Qualified Signature/Seal Creation Devices (QSCDs) and trust services.',
     keyConcepts:
-      'Common Criteria defines evaluation criteria (Security Targets, Protection Profiles, SFRs such as FCS_CKM and FCS_COP, and EAL plus named augmentations like AVA_VAN.5 — "EAL4+" alone is meaningless without its augmentations). EUCC applies CC:2022 under EU law with substantial and high assurance levels, five-year maximum validity, CIR 2025/2462 minor/major change rules, and ECCG Agreed Cryptographic Mechanisms (ACM v2 and v3 draft, recommending classical hybridization for lattice-based ML-KEM and ML-DSA while permitting standalone hash-based signatures). Under US NIAP, cPPs such as Dedicated Security Component v2.1 and Technical Decisions TD1010/TD1011 offer PQC algorithms alongside CNSA 1.0 choices while Policy #33 requires CNSA 2.0 compliance for PCL intake from 1 January 2028. eIDAS remains a separate legal framework distinguishing HSM component certificates from complete QSCD certification and qualified trust-service status.',
+      'Common Criteria defines evaluation criteria (Security Targets, Protection Profiles, SFRs such as FCS_CKM and FCS_COP, and EAL plus named augmentations like AVA_VAN.5 — "EAL4+" alone is meaningless without its augmentations). EUCC applies CC:2022 under EU law with substantial and high assurance levels, five-year maximum validity, CIR 2025/2462 minor/major change rules, and ECCG Agreed Cryptographic Mechanisms (ACM v2 and v3 (published 3 December 2026), recommending classical hybridization for lattice-based ML-KEM and ML-DSA while permitting standalone hash-based signatures). Under US NIAP, cPPs such as Dedicated Security Component v2.1 and Technical Decisions TD1010/TD1011 offer PQC algorithms alongside CNSA 1.0 choices while Policy #33 requires CNSA 2.0 compliance for PCL intake from 1 January 2028. eIDAS remains a separate legal framework distinguishing HSM component certificates from complete QSCD certification and qualified trust-service status.',
     workshopSummary:
       'The workshop provides two evidence-reading exercises: Decode the certificate claim walks through real Common Criteria and EUCC certificate records and Security Target excerpts (including global vs. sub-TSF EAL claims and exact evaluated PQC/LMS parameter sets) to separate supported claims from overclaims; Regulation-to-certificate trace maps remote and card-held qualified signing scenarios from eIDAS articles down to designated assessment bodies, Protection Profiles (such as EN 419 221-5 and BSI-CC-PP-0084), and certificate scope.',
     relatedStandards:
-      'Common Criteria CC:2022 Parts 1–5 and CEM, CCMC CC:2022 Transition Policy, CCDB-014 Assurance Continuity, and CCMC-011 CCRA/EUCC Coexistence; EUCC Implementing Regulation (EU) 2024/482 (with amendments 2024/3144 and 2025/2462), ECCG ACM v2 and v3 draft, and SOG-IS cessation notice; eIDAS Regulation (EU) 910/2014 and eIDAS 2.0 (EU) 2024/1183, Implementing Regulations 2025/1567 and 2025/1570, ANSSI EN 419 221-5 / 419 241-2 PPs, and BSI-CC-PP-0084; NIAP CCEVS Policy #33, DSC cPP v2.1, Network Devices cPP v4.0, Application Software PP v2.0, TD1010, and TD1011.',
+      'Common Criteria CC:2022 Parts 1–5 and CEM, CCMC CC:2022 Transition Policy, CCDB-014 Assurance Continuity, and CCMC-011 CCRA/EUCC Coexistence; EUCC Implementing Regulation (EU) 2024/482 (with amendments 2024/3144 and 2025/2462), ECCG ACM v3 (published 3 December 2026; v2 archived), and SOG-IS cessation notice; eIDAS Regulation (EU) 910/2014 and eIDAS 2.0 (EU) 2024/1183, Implementing Regulations 2025/1567 and 2025/1570, ANSSI EN 419 221-5 / 419 241-2 PPs, and BSI-CC-PP-0084; NIAP CCEVS Policy #33, DSC cPP v2.1, Network Devices cPP v4.0, Application Software PP v2.0, TD1010, and TD1011.',
   },
 }

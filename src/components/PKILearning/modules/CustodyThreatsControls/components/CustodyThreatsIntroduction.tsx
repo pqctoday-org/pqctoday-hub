@@ -438,9 +438,11 @@ export const CustodyThreatsIntroduction: React.FC<CustodyThreatsIntroductionProp
         <p className="text-xs text-muted-foreground">
           Note the FIPS 140-3 Implementation Guidance distinction: CAVP validates an algorithm
           implementation, not the whole cryptographic module; custom code loaded inside the module
-          enclosure may sit in <strong>Excluded Components</strong> (IG 2.3.D) outside the validated
-          boundary and requires checking the <strong>Approved Security Service Indicator</strong>{' '}
-          (IG 2.4.A/C) and <strong>Software/Firmware Loading</strong> rules (IG 10.3.F).
+          enclosure may be an <strong>Excluded Component</strong> (IG 2.3.D): inside the module
+          boundary but excluded from the standard's requirements, so modifying it still triggers
+          re-validation. It also requires checking the{' '}
+          <strong>Approved Security Service Indicator</strong> (IG 2.4.A/C) and{' '}
+          <strong>Software/Firmware Loading</strong> rules (IG 10.3.F).
         </p>
 
         <h3 className="type-block-title pt-2">

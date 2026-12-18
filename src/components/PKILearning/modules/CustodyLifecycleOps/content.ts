@@ -11,7 +11,7 @@ import { BINANCE_INCIDENT_SOURCE_IDS } from '@/data/canonicalBinanceIncident'
 export const content: ModuleContent = {
   moduleId: 'custody-lifecycle-ops',
   version: '1.0.0',
-  lastEdited: '2026-11-21',
+  lastEdited: '2026-12-18',
 
   standards: [
     getStandard('NIST-IR-8214'),

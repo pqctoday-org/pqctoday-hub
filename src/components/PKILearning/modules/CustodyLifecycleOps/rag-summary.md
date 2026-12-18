@@ -26,7 +26,7 @@ The Custody Key Lifecycle Operations module (38 minutes, intermediate, Industrie
 
 ### Key ceremonies (§5g)
 
-- Separates ceremony administrator, key custodians, operators, independent witnesses, and auditor (citing ICANN Root Zone KSK DPS 8th Edition §4.2.2, IANA Root KSK Ceremonies, NIST SP 800-57 Part 2 Rev. 1, CCSS v9.0 Level 3, and CA/B Forum TLS BR v2.2.9 §6.1.1.1 — which allows either a Qualified Auditor witness OR a video recording of the whole generation).
+- Separates ceremony administrator, key custodians, operators, independent witnesses, and auditor (citing ICANN Root Zone KSK DPS 8th Edition §4.2.1–4.2.2, IANA Root KSK Ceremonies, NIST SP 800-57 Part 2 Rev. 1, CCSS v9.0 Level 3, and CA/B Forum TLS BR v2.2.9 §6.1.1.1 — which allows either a Qualified Auditor witness OR a video recording of the whole generation).
 - Contrasts custody root ceremonies with automated per-vault MPC DKG and with zero-knowledge trusted-setup ceremonies (Ethereum KZG Ceremony) whose goal is secret destruction.
 
 ### Monitoring and alerting (§5h)
