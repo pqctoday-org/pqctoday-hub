@@ -359,12 +359,12 @@ Machine-evaluated. A human item is never marked PASS.
 | `evidence/acvp-xplat/2026-09-25-kv260-default/targets.json`             | `fbb4a93a7c36dcadd333debe7857946d32e1f31e7031cda459c926a2d69c9ac5` |
 | `evidence/acvp-xplat/2026-09-25-native/matrix.json`                     | `2bf46211678ecf95a8e283d9db0aa05a43e5604544de9ac802d73951517471d4` |
 | `evidence/acvp-xplat/2026-09-25-native/targets.json`                    | `4beb1c02010466c5987963b0abf649ba08c17acf4116e86c835b28a766e1bc18` |
-| `public/data/validation/coverage-matrix.json`                           | `5474fd9e6050e653be3284349f65f6e20d4fa9144879447ffef457007960dcda` |
+| `public/data/validation/coverage-matrix.json`                           | `8b69df69213f947cb7100d2c942927fa8751de1e8f341df4f5e765b06323660f` |
 | `src/data/validation/coverage-waivers.json`                             | `fe317efdb0c74eb7c3a21b14578fcb76a525d515a1983ba497fda083f840451d` |
 | `src/data/validation/native-conformance.generated.json`                 | `96d8311966dbaab80d7439720cdf0e6f3332156a4ce0583e01e7bad6799a3bbb` |
 | `src/data/validation/open-gaps.json`                                    | `15474c6ebb6674302c3ca0ad1dc9d67d8c58992ef3e80f822ea06885cb8c48df` |
 | `src/data/validation/run-results/wasm-node-errorPathProbes.json`        | `f7650902dae3240b56b8036adde36c075b0e668782f2d488cfa76c5d20feb6ba` |
 | `src/data/validation/run-results/wasm-node-katRunner.json`              | `f62c762016a1d52878f0f4c6a9a528e63ee67a2a41a41aa3f0f0ab7c96d228e7` |
 | `src/data/validation/run-results/wasm-node-useAcvpSuite.json`           | `1cee7e98e2dd9a7127b245da78f5939a04384e414976dfe0d8df225006ff0b6a` |
-| `src/data/validation/validation-counts.generated.json`                  | `3f16d2c4770a88952eef0605320521a1dde845b72b100908c895830905405b8f` |
-| `src/data/validation/vector-manifest.json`                              | `057f496ddd9cab74d6fce147b829452a0819247788dee9d21db2218e1888288b` |
+| `src/data/validation/validation-counts.generated.json`                  | `c7bb5a943a8e92d58c71b2ca72d34a12115470ed9fc7ef4961ab78d7fb8e14c3` |
+| `src/data/validation/vector-manifest.json`                              | `94330d3dad350f5f9dd35115d12cfd8a7e090d5fd790cdf82880e7f29af080f4` |

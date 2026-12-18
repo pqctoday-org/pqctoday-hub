@@ -6363,7 +6363,7 @@
     {
       "id": "composite-sigs-07-jose-examples",
       "path": "src/data/acvp/composite-sigs-07-jose-examples.json",
-      "sha256": "aef0e001938e80ad288e700954cf897c0ce9195fd7616970e831264fcff68821",
+      "sha256": "0b32c318b102897e49d47725fc1e1818e3cf37eacf7f6a2019e092448bd78ac4",
       "status": "quarantined",
       "evidenceClass": "published-standard-kat",
       "source": {
