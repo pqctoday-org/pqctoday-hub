@@ -65,16 +65,15 @@ const manifest: ModuleManifest = {
     'IACR-ePrint-2024-116': ['hsm-custody'],
     'IACR-ePrint-2025-699': ['hsm-custody'],
   },
-  // The catalogue currently has no reviewed FHE product records. Do not show
-  // the generic empty Tools & Products tab or imply that a related Playground
-  // tool exists; maintained open-source implementations live in Learn and
-  // their pinned primary sources live in References.
+  // The Tools & Products tab lists the FHE libraries and products in the catalogue
+  // that are tagged to this lesson.
   tabs: [
     { value: 'learn', label: 'Learn' },
     { value: 'visual', label: 'Visual' },
     { value: 'workshop', label: 'Workshop' },
     { value: 'exercises', label: 'Exercises' },
     { value: 'references', label: 'References' },
+    { value: 'tools', label: 'Tools & Products' },
   ],
   startHere: {
     step: 'fhe-concepts',

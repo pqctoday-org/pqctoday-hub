@@ -37,7 +37,7 @@ import {
 import { KatValidationPanel } from '@/components/shared/KatValidationPanel'
 import type { KatTestSpec } from '@/utils/katRunner'
 import coseDilithiumKat from '@/data/acvp/cose-dilithium-11-jose-kat.json'
-import compositeExamples from '@/data/acvp/composite-sigs-06-jose-examples.json'
+import compositeExamples from '@/data/acvp/composite-sigs-07-jose-examples.json'
 import hpkeExamples from '@/data/acvp/jose-hpke-pq-pqt-02-examples.json'
 import { type HpkeJweAlg, hpkeJweDecrypt } from '../hpkeJwe'
 
@@ -111,8 +111,8 @@ async function runJoseKatSuite(): Promise<JoseKatResult[]> {
     })
   }
 
-  // ── Published composite examples (draft-ietf-jose-pq-composite-sigs-06 A.1) ─
-  // The draft authors' own JOSE examples for all seven algorithms — external
+  // ── Published composite examples (draft-ietf-jose-pq-composite-sigs-07 A.1) ─
+  // The draft authors' own JOSE examples for all five algorithms — external
   // evidence, unlike the self-pinned -01 snapshot this replaced.
   for (const v of (
     compositeExamples as { vectors: { alg: string; jws: string; jwk: { pub: string } }[] }
@@ -134,9 +134,9 @@ async function runJoseKatSuite(): Promise<JoseKatResult[]> {
       evidence = `threw: ${e instanceof Error ? e.message : String(e)}`
     }
     out.push({
-      id: `composite-sigs-06-${v.alg}`,
-      spec: 'draft-ietf-jose-pq-composite-sigs-06 Appendix A.1 (published example)',
-      reference: 'https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-06.txt',
+      id: `composite-sigs-07-${v.alg}`,
+      spec: 'draft-ietf-jose-pq-composite-sigs-07 Appendix A.1 (published example)',
+      reference: 'https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-07.txt',
       vector: v.alg,
       description: `Verify the draft's published ${v.alg} JWS under its published AKP public key`,
       passed,
@@ -392,10 +392,10 @@ async function runJwsFramingCompliance(): Promise<ComplianceCheck[]> {
     evidence: 'verifyJWS({tampered header}) returned valid=false',
   })
 
-  // ── 8. draft-ietf-jose-pq-composite-sigs-06 — composite framing (self round-trip) ─
-  const compKp = await generateJwsKeyPair({ alg: 'ML-DSA-65-Ed25519', backend: 'noble' })
+  // ── 8. draft-ietf-jose-pq-composite-sigs-07 — composite framing (self round-trip) ─
+  const compKp = await generateJwsKeyPair({ alg: 'ML-DSA-44-Ed25519', backend: 'noble' })
   const compSigned = await signJWS({
-    alg: 'ML-DSA-65-Ed25519',
+    alg: 'ML-DSA-44-Ed25519',
     payload: { sub: 'compliance-probe' },
     keyPair: compKp,
     backend: 'noble',
@@ -404,19 +404,19 @@ async function runJwsFramingCompliance(): Promise<ComplianceCheck[]> {
   const compAlg = compDecoded?.header?.['alg']
   checks.push({
     id: 'composite-sigs-alg-code',
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 §5.1',
+    spec: 'draft-ietf-jose-pq-composite-sigs-07 §5.1',
     reference: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
-    description: 'Composite token uses the ML-DSA-65-Ed25519 alg identifier',
-    passed: compAlg === 'ML-DSA-65-Ed25519',
+    description: 'Composite token uses the ML-DSA-44-Ed25519 alg identifier',
+    passed: compAlg === 'ML-DSA-44-Ed25519',
     evidence: `Observed alg="${String(compAlg)}"`,
   })
   checks.push({
     id: 'composite-sigs-size',
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 §4',
+    spec: 'draft-ietf-jose-pq-composite-sigs-07 §4',
     reference: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
     description:
-      'Composite signature = direct concat: 3309 B ML-DSA-65 || 64 B Ed25519 (ML-DSA first per §4)',
-    passed: compSigned.signature.length === 3309 + 64,
+      'Composite signature = direct concat: 2420 B ML-DSA-44 || 64 B Ed25519 (ML-DSA first per §4)',
+    passed: compSigned.signature.length === 2420 + 64,
     evidence: `Observed composite signature length = ${compSigned.signature.length}`,
   })
   const compVerify = await verifyJWS({
@@ -426,7 +426,7 @@ async function runJwsFramingCompliance(): Promise<ComplianceCheck[]> {
   })
   checks.push({
     id: 'composite-sigs-verify',
-    spec: 'draft-ietf-jose-pq-composite-sigs-06 §4.1',
+    spec: 'draft-ietf-jose-pq-composite-sigs-07 §4.1',
     reference: 'https://datatracker.ietf.org/doc/draft-ietf-jose-pq-composite-sigs/',
     description: 'Composite verify accepts a freshly signed token (self round-trip)',
     passed: compVerify.valid === true,
@@ -693,14 +693,14 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
       }
 
       // 4a. Composite (hybridSig) self-test — sign+verify a real
-      //     ML-DSA-65-Ed25519 token. Drives the second delta below.
+      //     ML-DSA-44-Ed25519 token. Drives the second delta below.
       const tComp0 = performance.now()
       let compositeValid = false
       let compositeDurationMs = 0
       try {
-        const compKp = await generateJwsKeyPair({ alg: 'ML-DSA-65-Ed25519', backend: 'noble' })
+        const compKp = await generateJwsKeyPair({ alg: 'ML-DSA-44-Ed25519', backend: 'noble' })
         const compSigned = await signJWS({
-          alg: 'ML-DSA-65-Ed25519',
+          alg: 'ML-DSA-44-Ed25519',
           payload: { iss: 'jose-matrix-audit-hybrid', iat: Math.floor(Date.now() / 1000) },
           keyPair: compKp,
           backend: 'noble',
@@ -747,7 +747,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             current_state_slug: hybridSigDraft?.iesg_state ?? 'draft',
             last_updated: hybridSigDraft?.current_date ?? today,
             notes: [
-              `In-browser ML-DSA-65-Ed25519 composite sign+verify self round-trip ${compositeValid ? 'passed' : 'FAILED'} in ${compositeDurationMs.toFixed(0)}ms (self-consistency; conformance comes from the published draft-ietf-jose-pq-composite-sigs-06 Appendix A examples).`,
+              `In-browser ML-DSA-44-Ed25519 composite sign+verify self round-trip ${compositeValid ? 'passed' : 'FAILED'} in ${compositeDurationMs.toFixed(0)}ms (self-consistency; conformance comes from the published draft-ietf-jose-pq-composite-sigs-07 Appendix A examples).`,
               `Spec: draft-ietf-jose-pq-composite-sigs-${hybridSigDraft?.current_version ?? '?'} (${hybridSigDraft?.current_date ?? '?'})`,
             ],
           },
@@ -947,7 +947,7 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
             rel="noopener noreferrer"
             className="text-primary underline"
           >
-            draft-ietf-jose-pq-composite-sigs-06
+            draft-ietf-jose-pq-composite-sigs-07
           </a>
           . The test panel below runs the same primitives the workshop uses: ML-DSA and ML-KEM
           functional round-trips plus one HMAC-SHA256 check against a public NIST ACVP-Server
@@ -1005,15 +1005,15 @@ export const JOSEProtocolMatrixAudit: React.FC = () => {
           >
             RFC 9964
           </a>{' '}
-          Appendix A.1 (3 official IETF JWS vectors for ML-DSA-44/65/87), the seven published
+          Appendix A.1 (3 official IETF JWS vectors for ML-DSA-44/65/87), the five published
           composite examples in{' '}
           <a
-            href="https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-06.txt"
+            href="https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-07.txt"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary underline"
           >
-            draft-ietf-jose-pq-composite-sigs-06
+            draft-ietf-jose-pq-composite-sigs-07
           </a>{' '}
           Appendix A.1, and the HPKE-12 and HPKE-9 JWE examples in{' '}
           <a

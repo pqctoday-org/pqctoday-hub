@@ -70,7 +70,7 @@ const MEASURABLE_ALGS = new Set<string>([
   'ML-DSA-65',
   'ML-DSA-87',
   'SLH-DSA-SHA2-128s',
-  'ML-DSA-65-Ed25519',
+  'ML-DSA-44-Ed25519',
 ])
 
 export const TokenSizeAnalyzer: React.FC = () => {
@@ -201,7 +201,7 @@ export const TokenSizeAnalyzer: React.FC = () => {
         <h3 className="type-section-title mb-2">Interactive Token Size Comparison</h3>
         <p className="text-sm text-muted-foreground">
           Edit the JWT payload below and see how total token size changes across every signing
-          algorithm in scope. The ML-DSA, SLH-DSA-SHA2-128s and ML-DSA-65-Ed25519 composite rows are{' '}
+          algorithm in scope. The ML-DSA, SLH-DSA-SHA2-128s and ML-DSA-44-Ed25519 composite rows are{' '}
           <span className="font-bold text-primary">measured</span> against real signatures made in
           the browser; the other rows use spec sizes.
         </p>

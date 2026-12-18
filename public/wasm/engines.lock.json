@@ -5,9 +5,9 @@
     "cacp-kmip": {
       "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
       "release": {
-        "tag": "engines-5",
-        "asset": "cacp-kmip-48967aee.tar.gz",
-        "tarballSha256": "3df8ac3525e4e0009538e3800ddb27bdd31c994dcf0be24b37b9df9b5ed1a34d"
+        "tag": "engines-9",
+        "asset": "cacp-kmip-defcff88.tar.gz",
+        "tarballSha256": "a39d9586423a92d3a4fb0f61cec023df946cc6ce1368f6002b67eeab87e6e144"
       },
       "files": {
         "public/wasm/rust-kmip/pqctoday_kmip_wasm_bg.wasm": {
@@ -119,9 +119,9 @@
     "openssh-pkcs11": {
       "hsmCommit": "fe5cada8084ee6d338a9fd6d8e3cbd6bfe61943c",
       "release": {
-        "tag": "engines-5",
-        "asset": "openssh-pkcs11-bc92034d.tar.gz",
-        "tarballSha256": "7959697c3d786376d070f25ac1716297f63fa597fc581b298a29230ede9d424e"
+        "tag": "engines-9",
+        "asset": "openssh-pkcs11-fe5cada8.tar.gz",
+        "tarballSha256": "549d33093b8c02ed2e36805343dbe6be6da571c60122cbe09a55965380e47db0"
       },
       "files": {
         "public/wasm/openssh-server.js": {
@@ -136,7 +136,11 @@
     },
     "openssl-pkcs11": {
       "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
-      "release": null,
+      "release": {
+        "tag": "engines-9",
+        "asset": "openssl-pkcs11-defcff88.tar.gz",
+        "tarballSha256": "f7bb288be1ffa1b60903001ffffc51346cb779e0d893c43c91516488b0114205"
+      },
       "files": {
         "public/wasm/openssl.js": {
           "sha256": "48768200c54163f50565c6de385b018ad9ff299fa03381d3fa9ba9d83c1448af",
@@ -167,9 +171,9 @@
     "softhsm-cpp-engine": {
       "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
       "release": {
-        "tag": "engines-5",
-        "asset": "softhsm-cpp-engine-d1f62a41.tar.gz",
-        "tarballSha256": "e25ca4a0bef036ea17ac7f20a7b9d992619176a29ad40f86bf071ad26501537b"
+        "tag": "engines-9",
+        "asset": "softhsm-cpp-engine-defcff88.tar.gz",
+        "tarballSha256": "09daf6523d17d52a7e644e455f55df3964a4c6fe88da643a4d63ed5b9f301423"
       },
       "files": {
         "public/wasm/libsofthsmv3.wasm": {
@@ -189,9 +193,9 @@
     "softhsmrustv3-engine": {
       "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
       "release": {
-        "tag": "engines-6",
-        "asset": "softhsmrustv3-engine-5443f045.tar.gz",
-        "tarballSha256": "1973135e2a105707fdc139dc35a2293f09eea6aedad25e53155e4a7d73cbe975"
+        "tag": "engines-9",
+        "asset": "softhsmrustv3-engine-defcff88.tar.gz",
+        "tarballSha256": "beb05757c447c1d2d019ef1165286fa7183c7bd6a85217a09f3866354b618438"
       },
       "files": {
         "public/wasm/rust/build-profile.json": {
@@ -263,9 +267,9 @@
     "strongswan": {
       "hsmCommit": "defcff88307405343ddefb10822c54ca6b36a208",
       "release": {
-        "tag": "engines-5",
-        "asset": "strongswan-bf53023b.tar.gz",
-        "tarballSha256": "1e006b30f8af82710c01274c7791b2fa749d3731d3be6f603a539150c2337dda"
+        "tag": "engines-9",
+        "asset": "strongswan-defcff88.tar.gz",
+        "tarballSha256": "c33a92e94fc62c99cf18d327a2bcab064a16d73f240d8a08b6f93453f723cc34"
       },
       "files": {
         "public/wasm/strongswan.wasm": {
